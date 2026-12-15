@@ -10,20 +10,22 @@
 //   STRIPE_WEBHOOK_SECRET  whsec_... from the webhook endpoint for /api/stripe/webhook
 // STRIPE_API_BASE is only for local tests against a mock server.
 
-// Family covers math and reading. One-subject plans cover math or reading only ($6.99/month or $49/year).
+// Family covers math and reading. One-subject plans cover math or reading only ($6.99/month or $59/year).
 export const PLANS = {
   month: { lookup: 'owlmark_family_monthly', amount: 999, label: '$9.99 per month', interval: 'month', subject: null, name: 'Family plan' },
   year: { lookup: 'owlmark_family_yearly', amount: 7900, label: '$79 per year', interval: 'year', subject: null, name: 'Family plan' },
   math: { lookup: 'owlmark_math_monthly', amount: 699, label: '$6.99 per month', interval: 'month', subject: 'math', name: 'Math plan' },
   read: { lookup: 'owlmark_reading_monthly', amount: 699, label: '$6.99 per month', interval: 'month', subject: 'read', name: 'Reading plan' },
-  math_year: { lookup: 'owlmark_math_yearly', amount: 4900, label: '$49 per year', interval: 'year', subject: 'math', name: 'Math plan' },
-  read_year: { lookup: 'owlmark_reading_yearly', amount: 4900, label: '$49 per year', interval: 'year', subject: 'read', name: 'Reading plan' }
+  math_year: { lookup: 'owlmark_math_yearly_59', amount: 5900, label: '$59 per year', interval: 'year', subject: 'math', name: 'Math plan' },
+  read_year: { lookup: 'owlmark_reading_yearly_59', amount: 5900, label: '$59 per year', interval: 'year', subject: 'read', name: 'Reading plan' }
 };
 const PRODUCTS = {
   family: { name: 'Owlmark Family', description: 'Weekly plans, full-length practice tests, topic sets, progress tracking and stickers in math and reading for up to 3 children.' },
   subject: { name: 'Owlmark One Subject', description: 'Weekly plans, full-length practice tests, topic sets, progress tracking and stickers in one subject (math or reading) for up to 3 children.' }
 };
-const subjectOfLookup = k => { const e = Object.values(PLANS).find(p => p.lookup === k); return e ? e.subject : null; };
+// Earlier $49/year test-mode prices keep their subject.
+const LEGACY_SUBJECT = { owlmark_math_yearly: 'math', owlmark_reading_yearly: 'read' };
+const subjectOfLookup = k => { if (LEGACY_SUBJECT[k]) return LEGACY_SUBJECT[k]; const e = Object.values(PLANS).find(p => p.lookup === k); return e ? e.subject : null; };
 const ACTIVE = new Set(['active', 'trialing', 'past_due']);
 
 export const billingOn = env => !!env.STRIPE_SECRET_KEY;
