@@ -56,7 +56,7 @@ async function sendEmail(env, to, subject, text, html) {
   return true;
 }
 const mailWrap = (title, body) => `<!doctype html><html><body style="margin:0;background:#e3f0f1;font-family:Arial,sans-serif;color:#10262d">
-<div style="max-width:520px;margin:0 auto;padding:28px 20px"><div style="font-size:22px;font-weight:bold;color:#0f4c5c;margin-bottom:14px">Owlmark</div>
+<div style="max-width:520px;margin:0 auto;padding:28px 20px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:14px"><tr><td style="padding-right:10px"><img src="${SITE}/logo-email.png" width="52" height="52" alt="" style="display:block"></td><td style="font-size:24px;font-weight:bold;color:#0f4c5c">Owlmark</td></tr></table>
 <div style="background:#fff;border-radius:14px;padding:24px"><h1 style="font-size:20px;margin:0 0 12px">${title}</h1>${body}</div>
 <p style="font-size:12px;color:#4c6168;margin-top:16px">Owlmark, Big Data Analytics Consulting, LLC, 2811 Safe Harbor Dr, Tampa, FL 33618. Questions: privacy@owlmarkapp.com</p></div></body></html>`;
 const button = (href, label) => `<p><a href="${href}" style="display:inline-block;background:#ffc93c;color:#10262d;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">${label}</a></p>`;
@@ -174,7 +174,7 @@ async function addResult(req, p, env) {
   const n = int(d.n, 200), got = Math.min(int(d.got, 200), n);
   if (!n || !GRADES.has(String(d.grade))) return fail(400, 'Bad result.');
   const cats = {};
-  for (const [k, v] of Object.entries(d.cats || {}).slice(0, 8)) if (/^[a-z]{1,8}$/.test(k) && Array.isArray(v)) cats[k] = [int(v[0], 200), int(v[1], 200)];
+  for (const [k, v] of Object.entries(d.cats || {}).slice(0, 8)) if (/^[a-z]{1,8}$/.test(k) && Array.isArray(v)) cats[k] = v[2] == null ? [int(v[0], 200), int(v[1], 200)] : [int(v[0], 200), int(v[1], 200), Math.max(1, Math.min(3, int(v[2], 3)))];
   const missed = (Array.isArray(d.missed) ? d.missed : []).map(String).filter(c => /^(MA\.[K0-9]{1,2}\.[A-Z]{1,3}|ELA\.[K0-9]{1,2}\.[A-Z]{1,2})\.\d\.\d$/.test(c)).slice(0, 60);
   await env.DB.prepare(`INSERT OR IGNORE INTO results (id, kid_id, parent_id, t0, t1, grade, test, mode, got, n, cats, missed, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)

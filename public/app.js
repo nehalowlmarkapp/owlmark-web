@@ -26,18 +26,60 @@ function setup(g){
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
-  // passage-based banks keep authored order so questions stay with their passage
-  if (bank.ordered){
-    const pk = Object.keys(bank.passages || {}), at = i => i.psg ? pk.indexOf([].concat(i.psg)[0]) : -1;
-    full.length = 0; full.push(...all.map((i, n) => [i, n]).sort((x, y) => at(x[0]) - at(y[0]) || x[1] - y[1]).map(x => x[0]));
+  const flagged = all.filter(i => i.sample);
+  const lenS = (bank.len && bank.len.sample) || (flagged.length || 10), lenF = Math.min(all.length, (bank.len && bank.len.full) || all.length);
+  sets = { sample: full.slice(0, lenS), full: full.slice(0, lenF) };
+  byId = Object.fromEntries(all.map(i => [i.id, i]));
+  // Adaptive units: a standalone question, or all questions that share a reading passage (kept in order).
+  const seen = {}; units = [];
+  // Passage banks: the quick sample adapts over the sample-flagged questions only, so it stays about 10 long.
+  const pool = bank.ordered && st.mode !== 'full' && flagged.length ? flagged : all;
+  for (const it of pool){
+    if (it.psg){ const key = [].concat(it.psg).join('+'), p0 = [].concat(it.psg)[0];
+      if (!seen[key]){ seen[key] = { ids: [], cat: it.cat, diff: (bank.passages && bank.passages[p0] && bank.passages[p0].diff) || it.diff || 2 }; units.push(seen[key]); }
+      seen[key].ids.push(it.id); }
+    else units.push({ ids: [it.id], cat: it.cat, diff: it.diff || 2 });
   }
-  const flagged = (bank.ordered ? full : all).filter(i => i.sample);
-  sets = { sample: flagged.length ? flagged : full.slice(0, 10), full };
+  share = {}; for (const u of units) share[u.cat] = (share[u.cat] || 0) + u.ids.length;
+}
+
+/* Adaptive engine. Each skill area has a target level (1 easy, 2 medium, 3 hard) that starts at 2.
+   After each question (or passage) in an area, the level goes up if most answers were right and down if not.
+   The next question comes from the area least covered so far (keeping the test blueprint balance),
+   choosing the unused question whose difficulty is closest to that area's level. */
+let byId = {}, units = [], share = {};
+const unitOf = id => units.find(u => u.ids.includes(id));
+function levels(seq, ans){
+  const lv = {}, done = new Set();
+  for (const id of seq){
+    const u = unitOf(id); if (!u || done.has(u)) continue;
+    if (!u.ids.every(x => seq.includes(x))) continue;
+    done.add(u);
+    const ok = u.ids.filter(x => correct(byId[x], ans[x])).length / u.ids.length;
+    const cur = lv[u.cat] || 2;
+    lv[u.cat] = Math.max(1, Math.min(3, cur + (ok >= .5 ? 1 : -1)));
+  }
+  return lv;
+}
+function extend(){
+  const target = (sets[st.mode] || sets.sample).length;
+  if (st.seq.length >= target) return false;
+  const used = new Set(st.seq), lv = levels(st.seq, st.ans);
+  const free = units.filter(u => !u.ids.some(id => used.has(id)));
+  if (!free.length) return false;
+  const asked = {}; st.seq.forEach(id => { const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; });
+  const catsFree = [...new Set(free.map(u => u.cat))];
+  const cat = catsFree.sort((a, b) => (asked[a] || 0) / share[a] - (asked[b] || 0) / share[b] || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
+  const want = lv[cat] || 2;
+  let h = (st.t0 | 0) ^ st.seq.length * 2654435761; const jitter = id => { let x = h; for (const ch of id) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return ((x >>> 0) % 1000) / 1e4; };
+  const pick = free.filter(u => u.cat === cat).sort((a, b) => Math.abs(a.diff - want) - Math.abs(b.diff - want) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  st.seq.push(...pick.ids);
+  return true;
 }
 
 let st = null; st = load() || fresh();
 if (!SUBJ[st.subject]) st.subject = 'math';
-function fresh(g, kid, subject){ return { kid: kid || null, subject: subject || (st && st.subject) || 'math', grade: g || '3', mode:'sample', started:false, i:0, ans:{}, done:false, t0:0, t1:0 }; }
+function fresh(g, kid, subject){ return { kid: kid || null, subject: subject || (st && st.subject) || 'math', grade: g || '3', mode:'sample', started:false, i:0, ans:{}, seq:[], done:false, t0:0, t1:0 }; }
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
 const gname = g => g === 'K' ? 'Kindergarten' : `Grade ${g}`;
@@ -126,6 +168,8 @@ const TIPS = {
   inf: 'Read short articles together and ask "What is this mostly about?" and "Which details prove it?"'
 };
 const tipFor = c => TIPS[c] || 'Review the explanations for the missed questions together, then try a few similar ones.';
+// Where the adaptive engine finished in each skill area.
+const LVL = { 1: 'working on basic questions', 2: 'working on on-grade questions', 3: 'ready for challenge questions' };
 const level = p => p >= 80 ? ['Strength', 'y'] : p >= 50 ? ['Growing', 'm'] : ['Focus', 'n'];
 
 // Compare the first and latest tests of the same grade: overall and per skill area.
@@ -290,7 +334,7 @@ function intro(){
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[bkey(k.grade)] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`).focus(); });
   document.getElementById('go').onclick = () => {
     st.mode = app.querySelector('input[name=mode]:checked').value;
-    st.started = true; st.t0 = Date.now(); save(); render();
+    st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); extend(); save(); render();
   };
 }
 const timed = () => st.mode === 'full' && !!bank.minutes;
@@ -299,7 +343,7 @@ function clock(){
   const el = document.getElementById('tmr'); if (!el) return;
   const ms = left(), m = Math.floor(ms/60000), s = Math.floor(ms/1000)%60;
   el.textContent = `${m}:${String(s).padStart(2,'0')} left`;
-  if (ms <= 0){ st.done = true; st.t1 = Date.now(); save(); render(); }
+  if (ms <= 0){ while (extend()); st.done = true; st.t1 = Date.now(); save(); render(); }
 }
 function speak(it){
   try {
@@ -340,7 +384,7 @@ function passage(ids){
       : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}</article>`; }).join('');
 }
 function question(){
-  const it = items[st.i], a = st.ans[it.id], n = items.length;
+  const it = items[st.i], a = st.ans[it.id], n = Math.max(items.length, (sets[st.mode] || sets.sample).length);
   const qa = `${bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px">Read to me</button>' : ''}
     <div class="stem">${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
@@ -350,7 +394,7 @@ function question(){
     ${it.psg ? `<div class="psg"><div class="psg-box" tabindex="0">${passage(it.psg)}</div><div>${qa}</div></div>` : qa}
     <div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i ? '' : 'disabled'}>Back</button>
-      <button class="sun" id="next" type="button">${st.i === n-1 ? 'Finish and see report' : 'Next question'}</button>
+      <button class="sun" id="next" type="button">${st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
     </div>`;
 
   app.querySelectorAll('input[name=q]').forEach(el => el.onchange = () => {
@@ -378,7 +422,7 @@ function question(){
 function go(d){
   try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch(e){}
   st.i += d;
-  if (st.i >= items.length){ st.i = items.length-1; st.done = true; st.t1 = Date.now(); }
+  if (st.i >= st.seq.length && !extend()){ st.i = st.seq.length-1; st.done = true; st.t1 = Date.now(); }
   save(); render();
   document.getElementById('practice').scrollIntoView({block:'start'});
 }
@@ -407,13 +451,14 @@ function report(){
     : pct >= 40 ? ['Getting there', 'Some skills are clicking. Short daily practice on the skills below will help most.']
     : ['Needs support', 'Start with the explanations below together, then try a few questions a day.'];
   const mins = Math.max(1, Math.round((st.t1 - st.t0) / 60000));
-  const byCat = Object.keys(cats).map(c => { const r = res.filter(x => x.it.cat === c); return { c, n: r.length, ok: r.filter(x => x.ok).length }; });
+  const lvNow = levels(st.seq, st.ans);
+  const byCat = Object.keys(cats).map(c => { const r = res.filter(x => x.it.cat === c); return { c, n: r.length, ok: r.filter(x => x.ok).length, lv: lvNow[c] || 2 }; }).filter(b => b.n);
   const miss = res.filter(r => !r.ok);
   const kid = kidById(st.kid);
   if (kid && st.saved !== st.t0){
     st.saved = st.t0; save();
     apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: st.mode, got, n: items.length,
-      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST']))].sort() })
+      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST']))].sort() })
       .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
   }
 
@@ -435,7 +480,7 @@ function report(){
       <div><div class="big">${got}/${items.length}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${pct}% correct · ${mins} minute${mins>1?'s':''}</p>
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
       <div><p>${band[1]}</p>
-        <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em></span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
+        <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em> <small class="wk">${LVL[b.lv]}</small></span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
       </div>
     </div>
     ${newBadges.length && family() ? `<div class="newstk"><h3>New sticker${newBadges.length > 1 ? 's' : ''} for ${esc(kid.nick)}!</h3><div class="stks">${newBadges.map(b => stickerChip(b, true)).join('')}</div></div>` : ''}
@@ -469,8 +514,10 @@ function reset(){ st = fresh(st.grade, st.kid); save(); render(); }
 function render(){
   if (!BANK[bkey(st.grade)]) st = fresh(gradesFor(st.subject)[0] || '3', st.kid);
   setup(st.grade);
-  items = sets[st.mode] || sets.sample;
-  if (st.i >= items.length) st.i = 0;
+  if (st.started && !Array.isArray(st.seq)){ st = fresh(st.grade, st.kid); save(); }
+  if (st.started && !st.seq.length) extend();
+  items = st.started ? st.seq.map(id => byId[id]).filter(Boolean) : (sets[st.mode] || sets.sample);
+  if (st.i >= items.length) st.i = Math.max(0, items.length - 1);
   clearInterval(tick); tick = null;
   if (!st.started) intro();
   else if (st.done) report();
@@ -478,6 +525,7 @@ function render(){
 }
 /* Family area: sign in, consent, add/edit/remove children, history, data controls. */
 const famEl = document.getElementById('famapp');
+let planPicked = (() => { try { return localStorage.getItem('owl.plan.picked') === '1'; } catch(e){ return false; } })();
 let famEdit = null, famDel = null, famView = null, famAsk = null, famMsg = '', famNote = '', paidNote = false;
 const busy = (btn, on, label) => { if (btn){ btn.disabled = on; if (label) btn.textContent = label; } };
 function signinForm(){
@@ -566,12 +614,19 @@ function renderFamily(){
   const pl = fam.plan || {}, renew = pl.renews ? fmtDate(pl.renews) : '', ended = pl.hasCustomer && pl.status && pl.status !== 'none';
   const planLine = !billing ? '' : pl.active
     ? `<div class="planbar"><span><b>Family plan</b> (${pl.interval === 'year' ? 'yearly' : 'monthly'})${pl.status === 'past_due' ? ' · <b>payment failed, please update your card</b>' : renew ? (pl.canceling ? ` · ends ${renew}` : ` · renews ${renew}`) : ''}</span><button class="ghost" type="button" data-a="portal">Manage billing</button></div>`
-    : `<div class="planbar"><span><b>Free plan</b>: quick samples and 1 child.${ended ? ' Your Family plan has ended.' : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Family, $9.99/month</button><button class="ghost" type="button" data-buy="year">$79/year</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
-  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${planLine}<div class="acct"><span>Signed in as <b></b></span>
+    : `<div class="planbar"><span>You're on the <b>Free plan</b>: quick sample tests and 1 child.${ended ? ' Your Family plan has ended.' : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Upgrade, $9.99/month</button><button class="ghost" type="button" data-buy="year">or $79/year</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
+  const choosing = billing && !pl.active && !fam.kids.length && !planPicked && !famEdit;
+  const steps = n => `<ol class="steps">${['Choose a plan', 'Add your child', 'Take a practice test'].map((t, i) => `<li class="${i < n ? 'ok' : i === n ? 'now' : ''}"><span>${i < n ? '✓' : i + 1}</span>${t}</li>`).join('')}</ol>`;
+  const chooser = `<div class="welcome"><h3>Welcome to Owlmark!</h3><p>Three quick steps and your child is practicing. Start with a plan. You can upgrade or cancel at any time.</p>${steps(0)}
+    <div class="plans pick">
+      <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>Quick sample tests, K to 5</li><li>Score report with answer explanations</li><li>1 child profile</li></ul><button class="sun" type="button" data-a="free">Start free</button></div>
+      <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Full-length tests with the test-day timer</li><li>Progress by skill and the sticker book</li><li>Up to 6 children</li></ul><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Yearly, $79</button></div></div>
+    </div></div>`;
+  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${choosing ? '' : planLine}<div class="acct"><span>Signed in as <b></b></span>
       <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button><button class="ghost" type="button" data-a="logout">Sign out</button></div></div>
     ${famAsk ? `<div class="confirm" style="margin-bottom:18px"><p><b>${asks[famAsk][0]}</b> ${asks[famAsk][1]}</p><p class="err" id="aerr" role="alert"></p><div class="row-b"><button class="sun" type="button" data-a="yes">${asks[famAsk][2]}</button><button class="ghost" type="button" data-a="no">Cancel</button></div></div>` : ''}
-    ${!fam.kids.length || famEdit ? `<div class="panel" style="max-width:600px"><h3>${editing ? 'Edit ' + esc(editing.nick) : fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${form(editing)}</div>`
-    : `<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 6 ? '' : family() ? '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>' : `<div style="margin-top:18px">${upsell('More children')}</div>`}`}`;
+    ${choosing ? chooser : !fam.kids.length || famEdit ? `${!fam.kids.length ? steps(1) : ''}<div class="panel" style="max-width:600px"><h3>${editing ? 'Edit ' + esc(editing.nick) : fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${form(editing)}</div>`
+    : `${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: press <b>Practice</b> on ${esc(fam.kids[0].nick)}'s card to start a test. Results are saved here automatically.</p>` : ''}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 6 ? '' : family() ? '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>' : fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? '' : `<div style="margin-top:18px">${upsell('More children')}</div>`}`}`;
   famEl.querySelector('.acct b').textContent = fam.email;
 
   const f = famEl.querySelector('.kform');
@@ -607,6 +662,7 @@ function renderFamily(){
     const a = b.dataset.a;
     if (a === 'revoke' || a === 'account'){ famAsk = a; renderFamily(); return; }
     if (a === 'no'){ famAsk = null; renderFamily(); return; }
+    if (a === 'free'){ planPicked = true; try { localStorage.setItem('owl.plan.picked', '1'); } catch(e){} renderFamily(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
     if (a === 'portal'){ busy(b, true); try { location.href = (await apiCall('/api/billing/portal', 'POST', {})).url; } catch(x){ famNote = x.message; renderFamily(); } return; }
     busy(b, true);
     try {

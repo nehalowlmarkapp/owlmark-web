@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Owlmark website preview</title>
+<link rel="icon" href="/owl-icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Owlmark: Florida FAST practice tests for families</title>
 <meta name="claude:search" content="A preview of the Owlmark parent website: a landing page for original Florida FAST practice tests, with a how-it-works section, working reading and math practice tests for kindergarten through grade 5 (10-question samples or full-length tests) with a parent score report, placeholder pricing and a parent-only sign-up form. Bright teal and sunny yellow with an owl illustration, like a kids' learning app homepage.">
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
@@ -162,6 +165,12 @@ nav .btn{min-height:42px}
 .planbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:14px}
 .opt.locked{opacity:.75}.opt.locked input{cursor:not-allowed}
 .plan .row-b .btn,.plan .row-b button{flex:1 1 auto}.plan.main .onteal{color:#fff;border-color:#fff}
+.welcome{border:2px solid var(--line);border-radius:18px;padding:20px}.welcome h3{margin:0 0 6px}.welcome>p{margin:0 0 12px}
+.plans.pick{margin-top:14px}.plans.pick .plan{padding:20px}.plans.pick .price{font-size:34px}
+.steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;padding:0;margin:0 0 14px}.steps li{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--soft)}
+.steps span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);font-size:14px}
+.steps li.now{color:var(--ink)}.steps li.now span{background:var(--sun);border-color:var(--sun);color:#10262d}.steps li.ok span{background:var(--ok);border-color:var(--ok);color:#fff}
+.cat .wk{display:block;font-size:13px;color:var(--soft);font-weight:400}
 .insights{padding-left:20px;margin:6px 0 14px}.insights li{margin:6px 0}
 .stks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
 .stk{display:grid;justify-items:center;text-align:center;gap:2px;border:2px solid var(--line);border-radius:16px;padding:10px 6px;background:var(--card)}
@@ -202,7 +211,7 @@ footer p{max-width:90ch;margin:0}
 <nav>
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Owlmark home">
-      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="23" rx="15" ry="15" fill="#ffc93c"/><path d="M6 12 L12 18 L9 6Z M34 12 L28 18 L31 6Z" fill="#ffc93c"/><circle cx="14" cy="20" r="6" fill="#fff"/><circle cx="26" cy="20" r="6" fill="#fff"/><circle cx="14" cy="20" r="3" fill="#10262d"/><circle cx="26" cy="20" r="3" fill="#10262d"/><path d="M18 26 L22 26 L20 30Z" fill="#e8492e"/></svg>
+      <img src="logo-owl.svg" width="38" height="38" alt="">
       Owlmark
     </a>
     <div class="links"><a href="#how">How it works</a><a href="#practice">Practice tests</a><a href="#family">My kids</a><a href="#pricing">Pricing</a></div>
@@ -343,7 +352,7 @@ footer p{max-width:90ch;margin:0}
 
 <footer class="band">
   <div class="wrap">
-    <a class="logo" href="#top">Owlmark</a>
+    <a class="logo" href="#top"><img src="logo-owl.svg" width="30" height="30" alt=""> Owlmark</a>
     <p>Owlmark is an independent practice resource. All practice questions are original and written by Owlmark. We are not affiliated with, sponsored by or endorsed by the Florida Department of Education, Renaissance Learning or Cambium Assessment. FAST, B.E.S.T. and Star are named only to describe what our practice is aligned to, and practice scores are not official test scores.</p>
     <p><a href="privacy.html">Privacy notice</a> · <a href="terms.html">Terms of use</a> · Contact: <a href="mailto:admin@owlmarkapp.com">admin@owlmarkapp.com</a></p>
     <p>© 2026 Big Data Analytics Consulting, LLC</p>
@@ -363,6 +372,7 @@ footer p{max-width:90ch;margin:0}
 <script src="items/r3.js"></script>
 <script src="items/r4.js"></script>
 <script src="items/r5.js"></script>
+<script src="items/_difficulty.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
