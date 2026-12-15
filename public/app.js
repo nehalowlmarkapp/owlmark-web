@@ -246,7 +246,7 @@ function skillLinks(codes, kid, max = 4){
   return out.map(k => k.id ? `<button type="button" class="linkish" data-do="topic" data-id="${esc(kid ? kid.id : '')}" data-s="${k.subject}" data-g="${k.g}" data-t="${k.id}">${esc(k.name)}${kid && k.g !== kid.grade ? ` <small>(${k.g === 'K' ? 'Kindergarten' : 'Grade ' + k.g})</small>` : ''}</button>` : esc(k.name)).join(', ');
 }
 function startTopic(id, day){
-  st.mode = 'topic'; st.topic = id; st.chk = {}; st.planDay = day || null;
+  st.mode = 'topic'; st.topic = id; st.chk = {}; st.try1 = {}; st.planDay = day || null;
   st.started = true; st.t0 = Date.now(); st.seq = topicSeq(topicOf()); save(); render();
   goPractice();
 }
@@ -681,21 +681,53 @@ function passage(ids){
       : p.poem ? `<p class="stz">${t.split('\n').map(esc).join('<br>')}</p>`
       : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}</article>`; }).join('');
 }
+/* Feedback that reacts to the child's own answer: on a first miss, a hint and one more try;
+   on a second miss, the answer, what probably went wrong, and the steps. Scores use the first answer. */
+const numOf = v => { const m = String(v ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : null; };
+function diagnose(it, a){
+  const pick = it.type === 'mc' ? it.choices[a] : it.type === 'entry' ? a : null, right = it.type === 'mc' ? it.choices[it.answer] : it.type === 'entry' ? it.answer : null;
+  const v = numOf(pick), c = numOf(right); if (v == null || c == null || v === c) return '';
+  const tid = st.topic || '', nums = (String(it.stem).replace(/,/g, '').match(/\d+(\.\d+)?/g) || []).map(Number).filter(n => n !== c).slice(0, 4);
+  const [x, y] = nums, two = nums.length >= 2, f = n => n.toLocaleString();
+  if (two){
+    if (/perim/.test(tid) && v === x + y && c === 2 * (x + y)) return `You added only two sides: ${f(x)} + ${f(y)} = ${f(v)}. A rectangle has four sides, so add all four.`;
+    if (/perim/.test(tid) && v === x * y) return `${f(x)} × ${f(y)} = ${f(v)} is the area, the space inside. Perimeter is the distance around the outside.`;
+    if (/area/.test(tid) && v === 2 * (x + y)) return `${f(v)} is the perimeter, the distance around. Area is the space inside: multiply length × width.`;
+    if (/area/.test(tid) && v === x + y) return `You added ${f(x)} + ${f(y)}. For area, multiply the length by the width.`;
+    if (v === x + y && c !== x + y) return `It looks like you added ${f(x)} + ${f(y)} = ${f(v)}. Read the question again: is adding what it asks for?`;
+    if (v === Math.abs(x - y) && c !== Math.abs(x - y)) return `It looks like you subtracted ${f(Math.max(x, y))} − ${f(Math.min(x, y))} = ${f(v)}. Read the question again to find the right step.`;
+    if (v === x * y && c !== x * y) return `It looks like you multiplied ${f(x)} × ${f(y)} = ${f(v)}. Check which operation the question needs.`;
+  }
+  const d = Math.abs(v - c);
+  if (c !== 0 && (v === c * 10 || v * 10 === c)) return `Your answer has ${v > c ? 'an extra zero' : 'a zero missing'}. Check the place value of each digit.`;
+  if ([10, 100, 1000].includes(d) && c >= 20) return `You're off by exactly ${f(d)}. That often means a regrouping slip. Check where you carried or borrowed.`;
+  if (String(Math.round(v)).length > 1 && String(Math.round(v)).split('').reverse().join('') === String(Math.round(c))) return 'You have the right digits in the wrong order. Check which digit goes in each place.';
+  if (d <= 2 || (c >= 20 && d / c <= 0.1)) return `So close! You're ${f(d)} away from the answer. Recheck your counting or adding one step at a time.`;
+  if (v === 2 * c) return 'Your answer is exactly double the right one. Did you count something twice?';
+  if (v * 2 === c) return 'Your answer is exactly half of the right one. Did you leave out part of the problem?';
+  return v > c ? 'Your answer is too big. Look again at what the question asks.' : 'Your answer is too small. Look again at what the question asks.';
+}
+const PRAISE = ['Correct! 🎉', 'You got it! ⭐', 'Nice work! 🙌', 'Great thinking! 🦉', 'Yes! That\'s right. 💪'];
 function question(){
   const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
-  const chk = tp && st.chk && st.chk[it.id], ok = chk && correct(it, a);
+  const chk = tp && st.chk && st.chk[it.id], ok = chk && correct(it, a), retry = tp && st.try1 && st.try1[it.id] !== undefined;
+  const canRetry = it.type === 'mc' || it.type === 'entry', hintOn = tp && !chk && retry, L = tp && st.topic && lessonOf(st.topic);
   const qa = `${bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px">Read to me</button>' : ''}
     ${it.stretch ? `<p class="stretch">⭐ Challenge question from ${gname(it.stretch)}. It does not count against the score.</p>` : ''}
     <div class="stem">${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
-    ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? 'Correct!' : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}<p>${esc(it.why || '')}</p></div>` : ''}`;
+    ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${L && L.tip ? `<p>💡 ${esc(L.tip)}</p>` : ''}</div>` : ''}
+    ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? (retry ? 'You got it on the second try! 👏' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
+      ${!ok && diagnose(it, a) ? `<p>🔍 ${esc(diagnose(it, a))}</p>` : ''}
+      ${it.why ? `<p>${ok ? '' : '<b>How to solve it:</b> '}${esc(it.why)}</p>` : ''}
+      ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
   app.innerHTML = `
     <div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : `<span class="note">${esc(tp && topicOf() ? topicOf().name : cats[it.cat])}</span>`}</div>
     ${it.psg ? `<div class="psg"><div class="psg-box" tabindex="0">${passage(it.psg)}</div><div>${qa}</div></div>` : qa}
     <div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i ? '' : 'disabled'}>Back</button>
-      <button class="sun" id="next" type="button">${tp && !chk ? 'Check answer' : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
+      <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
     </div>`;
 
   app.querySelectorAll('input[name=q]').forEach(el => el.onchange = () => {
@@ -714,9 +746,12 @@ function question(){
     const v = st.ans[it.id] || []; v[+s.dataset.m] = s.value; st.ans[it.id] = v; save();
   });
   if (chk) app.querySelectorAll('input, select, [data-p]').forEach(el => el.disabled = true);
+  if (hintOn && it.type === 'mc'){ const w = app.querySelector(`input[name=q][value="${st.try1[it.id]}"]`); if (w){ w.disabled = true; w.closest('.opt').classList.add('tried'); } }
+  const rl = document.getElementById('relesson'); if (rl) rl.onclick = () => showLesson(st.topic, () => { render(); goPractice(); });
   document.getElementById('back').onclick = () => go(-1);
   document.getElementById('next').onclick = () => {
     if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
+      if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = v; st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
       st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     go(1);
   };
@@ -750,7 +785,7 @@ function key(it){
 }
 
 function report(){
-  const all = items.map(it => ({ it, ok: correct(it, st.ans[it.id]) })), res = all.filter(r => !r.it.stretch), sres = all.filter(r => r.it.stretch);
+  const all = items.map(it => ({ it, ok: correct(it, st.try1 && st.try1[it.id] !== undefined ? st.try1[it.id] : st.ans[it.id]) })), res = all.filter(r => !r.it.stretch), sres = all.filter(r => r.it.stretch);
   const got = res.filter(r => r.ok).length, pct = Math.round(got / Math.max(1, res.length) * 100);
   const band = pct >= 80 ? ['Ready', 'Strong work across the board. Keep skills fresh with a full-length test.']
     : pct >= 60 ? ['On track', 'Solid in most areas. Focus practice on the skills listed below.']
