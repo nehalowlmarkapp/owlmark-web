@@ -519,4 +519,44 @@ const SYM = [['square', 4], ['rectangle', 2], ['circle', 'more than 6'], ['hexag
     return { s: `Estimate ${a} ${sub ? '−' : '+'} ${b2} by rounding each number to the nearest ${to === 10 ? 'ten' : 'hundred'}.`, a: e, d: [sub ? a - b2 : a + b2, e + to, e - to], noTop: true,
       w: `${a} rounds to ${r(a)} and ${b2} rounds to ${r(b2)}. ${r(a)} ${sub ? '−' : '+'} ${r(b2)} = ${e}.` }; }));
 }
+
+{ // Grade 4 and 5 gaps found against the full B.E.S.T. benchmark list (fact fluency, 3-digit by 2-digit, data displays, money)
+  const STEMS = [['Points scored in each game', 'points'], ['Minutes spent reading each day', 'minutes'], ['Heights of plants (cm)', 'centimeters'], ['Number of jumps in one minute', 'jumps']];
+  const median = a => { const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+  each([1, 2, 3], d => add('4', 'whole', 'MA.4.NSO.2.1', d, 'facts' + d, 10, d => { const a = ri(d === 1 ? 2 : 3, d === 1 ? 9 : 12), b2 = ri(2, d === 1 ? 9 : 12), p = a * b2, t = d === 1 ? 0 : d === 2 ? ri(0, 1) : ri(1, 2);
+    if (t === 0) return { entry: true, s: `Multiply: ${a} × ${b2} = ☐`, a: p, w: `${a} × ${b2} = ${p}.` };
+    if (t === 1) return { entry: true, s: `Find the missing factor: ${a} × ☐ = ${p}`, a: b2, w: `Think ${p} ÷ ${a} = ${b2}, so ${a} × ${b2} = ${p}.` };
+    return { entry: true, s: `Divide: ${p} ÷ ${a} = ☐`, a: b2, w: `${a} × ${b2} = ${p}, so ${p} ÷ ${a} = ${b2}.` }; }));
+  each([1, 2, 3], d => add('4', 'whole', 'MA.4.NSO.2.2', d, 'm32' + d, 10, d => { const a = ri(101, 989), b2 = d === 1 ? ri(3, 9) : d === 2 ? ri(2, 9) * 10 : ri(12, 89), p = a * b2;
+    if (d < 3) return { s: `What is ${a} × ${b2}?`, a: p, d: [p + b2, p - a, (a + 10) * b2, d === 2 ? a * (b2 / 10) : p + 100], noTop: true, f: N, w: d === 1 ? `${a} × ${b2}: ${Math.floor(a / 100) * 100} × ${b2} + ${a % 100} × ${b2} = ${N(Math.floor(a / 100) * 100 * b2)} + ${N(a % 100 * b2)} = ${N(p)}.` : `${a} × ${b2 / 10} = ${N(a * b2 / 10)}, then times 10: ${N(p)}.` };
+    const th = pick([['A school orders', 'boxes of pencils', 'pencils'], ['A farm packs', 'crates of apples', 'apples'], ['A theater has', 'rows of seats', 'seats'], ['A store gets', 'cases of water bottles', 'bottles']]);
+    return { entry: true, s: `${th[0]} ${b2} ${th[1]}. Each one has ${a} ${th[2]}. How many ${th[2]} is that in all?`, a: p, w: `${a} × ${b2} = ${a} × ${b2 - b2 % 10} + ${a} × ${b2 % 10} = ${N(a * (b2 - b2 % 10))} + ${N(a * (b2 % 10))} = ${N(p)}.` }; }));
+  each([1, 2, 3], d => add('4', 'geo', 'MA.4.DP.1.1', d, 'stem' + d, 10, d => { const [title, u] = pick(STEMS), s0 = ri(1, 6), n = ri(7, 11), data = Array.from({ length: n }, () => ri(s0 * 10, s0 * 10 + 29)).sort((x, y) => x - y), fig = { k: 'stem', data, title };
+    const mx = data[n - 1], mn = data[0], cut = data[ri(2, n - 3)];
+    if (d === 1) return R() < .5 ? { entry: true, s: `The stem-and-leaf plot shows ${title.toLowerCase()}. What is the greatest value?`, a: mx, fig, w: `Read the last stem and its largest leaf: ${Math.floor(mx / 10)} | ${mx % 10} means ${mx}.` }
+      : { entry: true, s: `The stem-and-leaf plot shows ${title.toLowerCase()}. How many values are in the plot?`, a: n, fig, w: `Count every leaf: there are ${n}.` };
+    if (d === 2){ const c = data.filter(x => x > cut).length; return { entry: true, s: `The stem-and-leaf plot shows ${title.toLowerCase()}. How many values are greater than ${cut}?`, a: c, fig, w: `Count the leaves that stand for numbers above ${cut}: ${c}.` }; }
+    return { entry: true, s: `The stem-and-leaf plot shows ${title.toLowerCase()}. What is the range of the data?`, a: mx - mn, fig, w: `Range = greatest − least = ${mx} − ${mn} = ${mx - mn}.` }; }));
+  const LPF = [['Lengths of ribbons', 'inch'], ['Lengths of worms', 'inch'], ['Rainfall each day', 'inch'], ['Weights of puppies', 'pound']];
+  const lpf = (g, code, key, d) => add(g, 'geo', code, d, key + d, 8, d => { const [title, u] = pick(LPF), den = d === 1 ? 2 : pick([4, 8]), st = ri(1, 3) * den, vals = [0, 1, 2, 3, 4].map(i => st + i), cnt = vals.map(() => ri(0, 5)), lab = v => fr(v, den), un = v => u === 'inch' ? (v === den ? 'inch' : 'inches') : (v === den ? 'pound' : 'pounds'), fig = { k: 'lplot', vals: vals.map(lab), cnt, label: `${title} (${u === 'inch' ? 'inches' : 'pounds'})` }, i = ri(0, 4);
+    if (d === 1){ if (!cnt[i]) return null; return { entry: true, s: `The line plot shows ${title.toLowerCase()}. How many measurements are ${lab(vals[i])} ${un(vals[i])}?`, a: cnt[i], fig, w: `Count the X marks above ${lab(vals[i])}: ${cnt[i]}.` }; }
+    const nz = vals.filter((_, k) => cnt[k]), lo = nz[0], hi = nz[nz.length - 1]; if (nz.length < 2) return null;
+    return { s: `The line plot shows ${title.toLowerCase()}. What is the difference between the greatest and least measurements?`, a: fr(hi - lo, den), d: [fr(hi - lo + 1, den), fr(hi + lo, den), fr(hi - lo + 2, den), hi - lo > 1 ? fr(hi - lo - 1, den) : fr(hi, den)], noTop: true, fig, w: `The greatest is ${lab(hi)} and the least is ${lab(lo)}. ${lab(hi)} − ${lab(lo)} = ${fr(hi - lo, den)} ${un(hi - lo)}.`.replace(/ 0 (inches|pounds)/, ' 0') }; });
+  each([1, 2], d => lpf('4', 'MA.4.DP.1.1', 'lpf', d));
+  each([1, 2], d => lpf('5', 'MA.5.DP.1.1', 'lpf', d));
+  const LG = [['Temperature at noon', '°F', 12, 18, 'day'], ['Height of a bean plant', 'cm', 1, 8, 'week'], ['Books checked out', 'books', 2, 12, 'day'], ['Visitors to the park', 'visitors', 4, 18, 'day']];
+  each([1, 2, 3], d => add('5', 'geo', 'MA.5.DP.1.1', d, 'lgraph' + d, 10, d => { const [title, u, lo, hi, per] = pick(LG), labels = per === 'day' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'] : ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'];
+    let v = labels.map(() => ri(lo, hi) * 5); if (title.includes('plant')) v = v.sort((x, y) => x - y); if (new Set(v).size < 5) return null;
+    const fig = { k: 'lgraph', labels, v, title: `${title} (${u})` }, i = ri(0, 3), unit = u === '°F' ? ' degrees' : ' ' + u;
+    if (d === 1){ const j = ri(0, 4); return { entry: true, s: `The line graph shows ${title.toLowerCase()}. What was the value on ${labels[j]}?`, a: v[j], fig, w: `Find ${labels[j]} on the bottom, go up to the point, and read across: ${v[j]}.` }; }
+    if (d === 2){ const mxI = v.indexOf(Math.max(...v)); return { s: `The line graph shows ${title.toLowerCase()}. On which ${per} was it greatest?`, a: labels[mxI], d: labels.filter((_, k) => k !== mxI), noTop: true, fig, w: `The highest point is above ${labels[mxI]} (${v[mxI]}).` }; }
+    return { entry: true, s: `The line graph shows ${title.toLowerCase()}. How much did it change from ${labels[i]} to ${labels[i + 1]}?`, a: Math.abs(v[i + 1] - v[i]), fig, w: `${Math.max(v[i], v[i + 1])} − ${Math.min(v[i], v[i + 1])} = ${Math.abs(v[i + 1] - v[i])}. It went ${v[i + 1] > v[i] ? 'up' : 'down'} by ${Math.abs(v[i + 1] - v[i])}${unit}.` }; }));
+  const ITEMS = [['notebook', 1.25, 3.75], ['sandwich', 3.5, 6.95], ['ticket', 4.25, 9.5], ['book', 5.99, 12.49], ['pack of markers', 2.39, 7.89], ['smoothie', 2.75, 5.25]];
+  each([1, 2, 3], d => add('5', 'geo', 'MA.5.M.2.1', d, 'money' + d, 10, d => { const nm = pick(NAMES), [it, lo, hi] = pick(ITEMS), c = Math.round((lo + R() * (hi - lo)) * 4) / 4, k = ri(2, d === 1 ? 3 : 6), pay = d === 3 ? pick([20, 50]) : 0;
+    const P2 = x => Math.round(x * 100) / 100, tot = P2(c * k), mny = x => $(x), plu = it === 'pack of markers' ? 'packs of markers' : it + 's';
+    if (d === 1) return { s: `${nm} buys ${k} ${plu} for ${mny(c)} each. How much does ${nm} spend?`, a: tot, d: [P2(c + k), P2(tot + c), P2(tot - c)], f: mny, noTop: true, w: `${k} × ${mny(c)} = ${mny(tot)}.` };
+    if (d === 2){ const x = P2(ri(1, 4) + ri(0, 3) * .25); const t2 = P2(tot + x); return { s: `${nm} buys ${k} ${plu} for ${mny(c)} each and a bookmark for ${mny(x)}. What is the total cost?`, a: t2, d: [P2(tot), P2(c + x), P2(t2 + c)], f: mny, noTop: true, w: `${k} × ${mny(c)} = ${mny(tot)}. ${mny(tot)} + ${mny(x)} = ${mny(t2)}.` }; }
+    if (tot >= pay) return null; const ch = P2(pay - tot);
+    return { s: `${nm} buys ${k} ${plu} for ${mny(c)} each and pays with a $${pay} bill. How much change should ${nm} get?`, a: ch, d: [P2(pay - c), P2(ch + c), P2(ch - 1)].filter(x => x > 0), f: mny, noTop: true, w: `Cost: ${k} × ${mny(c)} = ${mny(tot)}. Change: $${pay}.00 − ${mny(tot)} = ${mny(ch)}.` }; }));
+}
 }

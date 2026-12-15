@@ -86,16 +86,16 @@ P['3'] = P.build([
   ['Equal-area shapes', ['equal'], 1], ['Lines and symmetry', ['lines'], 1]
 ]);
 P['4'] = P.build([
-  ['Place value to 1,000,000', ['pv'], 1], ['Comparing and rounding', ['round'], 1], ['Multiplication', ['mult'], 2], ['Division', ['div'], 2], ['Estimating', ['est'], 1],
+  ['Multiplication and division facts', ['facts'], 1], ['Place value to 1,000,000', ['pv'], 1], ['Comparing and rounding', ['round'], 1], ['Multiplication', ['mult'], 2], ['Division', ['div'], 2], ['Estimating', ['est'], 1],
   ['Multi-step word problems', ['multi'], 2], ['Equations', ['eq'], 1], ['Factors and multiples', ['factors'], 2], ['Patterns', ['pat'], 1], ['Equivalent fractions', ['equiv'], 2],
   ['Comparing fractions', ['cmpf'], 1], ['Adding and subtracting fractions', ['addf'], 2], ['Multiplying fractions', ['multf'], 2], ['Decimals', ['dec'], 2],
-  ['Tenths and hundredths', ['dec'], 1], ['Angles', ['angles'], 2], ['Area and perimeter', ['area'], 2], ['Measurement conversions', ['conv'], 2], ['Time and money', ['timemoney'], 1], ['Data', ['data'], 1]
+  ['Angles', ['angles'], 2], ['Area and perimeter', ['area'], 2], ['Measurement conversions', ['conv'], 2], ['Time and money', ['timemoney'], 1], ['Data and stem-and-leaf plots', ['data'], 2]
 ]);
 P['5'] = P.build([
   ['Decimal place value', ['pv'], 2], ['Comparing and rounding decimals', ['round'], 2], ['Multiplication', ['mult'], 1], ['Division', ['div'], 2],
   ['Adding and subtracting decimals', ['decas'], 2], ['Multiplying and dividing decimals', ['decmd'], 2], ['Fractions as division', ['fdiv1'], 1],
   ['Adding and subtracting fractions', ['addf'], 2], ['Multiplying fractions', ['multf'], 2], ['Dividing fractions', ['divf'], 2], ['Multi-step word problems', ['multi'], 2],
-  ['Expressions', ['ooo'], 2], ['Equations', ['ooo'], 1], ['Patterns', ['pat'], 1], ['Volume', ['vol'], 2], ['Area and perimeter', ['area'], 1], ['Shapes and solids', ['shapes'], 1],
-  ['Coordinate plane', ['coord'], 2], ['Conversions', ['conv'], 1], ['Data', ['data'], 1]
+  ['Expressions and equations', ['ooo'], 3], ['Patterns', ['pat'], 1], ['Volume', ['vol'], 2], ['Area and perimeter', ['area'], 1], ['Shapes and solids', ['shapes'], 1],
+  ['Coordinate plane', ['coord'], 2], ['Conversions', ['conv'], 1], ['Money', ['money'], 1], ['Line graphs and data', ['data'], 2]
 ]);
 }
