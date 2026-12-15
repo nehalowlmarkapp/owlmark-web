@@ -290,7 +290,7 @@ function report(){
     ${bank.style==='star' ? '<p class="note">The real test is adaptive and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
     ${timed() && st.t1 - st.t0 >= bank.minutes*60000 ? '<p class="note">Time ran out. Unanswered questions count as not yet.</p>' : ''}
     <p class="note" style="margin-top:18px">Practice results are not official FAST scores and do not predict a FAST achievement level.</p>
-    <div class="nav2"><button class="ghost" id="again" type="button">Try again or pick another grade</button><a class="btn sun" href="#signup">Save results with a free account</a></div>`;
+    <div class="nav2"><button class="ghost" id="again" type="button">Try again or pick another grade</button><a class="btn sun" href="#signup">Get saved results: join the waitlist</a></div>`;
   document.getElementById('again').onclick = reset;
 }
 
@@ -309,24 +309,30 @@ window.OWL_DEBUG = () => ({ items, st, figs });
 document.getElementById('restart').onclick = reset;
 render();
 
-/* sign-up: COPPA-minded preview. Nothing leaves the page. */
-const sf = document.getElementById('sf'), err = document.getElementById('serr');
-sf.addEventListener('submit', e => {
+/* waitlist: parents only. Posts to the Worker at /api/waitlist; nothing about the child is sent. */
+const sf = document.getElementById('sf'), err = document.getElementById('serr'), sbtn = document.getElementById('sbtn');
+sf.addEventListener('submit', async e => {
   e.preventDefault();
   const email = document.getElementById('pemail').value.trim();
-  const pass = document.getElementById('ppass').value;
-  const grade = document.getElementById('kgrade').value;
-  const nick = document.getElementById('kname').value.trim();
+  const adult = document.getElementById('adult').checked, consent = document.getElementById('consent').checked;
   const msg = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Please enter a valid email address.'
-    : pass.length < 8 ? 'Your password needs at least 8 characters.'
-    : !grade ? "Please choose your child's grade."
-    : /@/.test(nick) ? "Please use a nickname, not an email, for your child."
-    : !document.getElementById('adult').checked ? 'Only a parent or guardian 18 or older can create an account.'
-    : !document.getElementById('consent').checked ? 'Please agree to the privacy notice to continue.' : '';
+    : !adult ? 'Only a parent or guardian 18 or older can join.'
+    : !consent ? 'Please agree to the privacy notice to continue.' : '';
   err.textContent = msg;
   if (msg) return;
-  const box = document.getElementById('signbox');
-  box.innerHTML = `<div class="done"><h2>Check your email</h2><p></p><p>In the live site, we would send a confirmation link to this address. Your child's profile is only created after you confirm, so we know a parent set it up.</p><p class="note">Preview only: nothing was sent or saved.</p></div>`;
-  box.querySelector('p').textContent = `Account preview created for ${email}, with a Grade ${grade} profile${nick ? ' for ' + nick : ''}.`;
+  const grades = [...sf.querySelectorAll('input[name=g]:checked')].map(x => x.value);
+  sbtn.disabled = true; sbtn.textContent = 'Joining...';
+  try {
+    const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, grades, adult, consent, website: document.getElementById('website').value }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong. Please try again later.');
+    const box = document.getElementById('signbox');
+    box.innerHTML = '<div class="done"><h2>You\'re on the list</h2><p></p><p>We\'ll email you when parent accounts open. No spam, and you can ask us to remove you at any time.</p></div>';
+    box.querySelector('p').textContent = `Thanks! We saved ${email}.`;
+  } catch (x) {
+    err.textContent = x.message && !/fetch|network|JSON/i.test(x.message) ? x.message : 'We could not reach the server. Please try again in a minute.';
+    sbtn.disabled = false; sbtn.textContent = 'Join the waitlist';
+  }
 });
 }

@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owlmark website preview</title>
 <meta name="claude:search" content="A preview of the Owlmark parent website: a landing page for original Florida FAST practice tests, with a how-it-works section, working math practice tests for kindergarten through grade 5 (10-question samples or full-length tests) with a parent score report, placeholder pricing and a parent-only sign-up form. Bright teal and sunny yellow with an owl illustration, like a kids' learning app homepage.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0d1d22);--ink:light-dark(#10262d,#eaf3f4);--soft:light-dark(#4c6168,#a9bfc3);
@@ -117,6 +116,12 @@ nav .btn{min-height:42px}
 .plan li{margin:6px 0}
 
 /* signup */
+.gr{border:0;padding:0;margin:0}.gr legend{font-weight:700;margin-bottom:6px;padding:0}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;margin:0;font-weight:700}.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:grid;place-items:center;min-width:48px;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
+.chip input:checked+span{background:var(--sun);border-color:var(--sun);color:#10262d}.chip input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer a{color:#fff}
 .sign .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px)}
 form{display:grid;gap:16px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
@@ -143,7 +148,7 @@ footer p{max-width:90ch;margin:0}
       Owlmark
     </a>
     <div class="links"><a href="#how">How it works</a><a href="#practice">Sample test</a><a href="#pricing">Pricing</a></div>
-    <a class="btn sun" href="#signup">Sign up free</a>
+    <a class="btn sun" href="#signup">Join the waitlist</a>
   </div>
 </nav>
 
@@ -156,7 +161,7 @@ footer p{max-width:90ch;margin:0}
         <a class="btn sun" href="#practice">Try a free math test</a>
         <a class="btn ghost" href="#how">See how it works</a>
       </div>
-      <small>No ads. No child email. Parents control everything.</small>
+      <small>Free practice. No ads. No child accounts or emails.</small>
       <div class="chips"><span>Grades K to 10</span><span>Reading and math</span><span>Score report for parents</span></div>
     </div>
     <svg viewBox="0 0 520 440" role="img" aria-label="A cartoon owl perched on a stack of books beside a practice question card">
@@ -228,12 +233,12 @@ footer p{max-width:90ch;margin:0}
 
 <section class="band" id="pricing">
   <div class="wrap">
-    <h2>Simple pricing for families</h2>
-    <p>Start free. Upgrade when your child is ready for full-length practice. <small>Prices below are placeholders while we test.</small></p>
+    <h2>Planned pricing for families</h2>
+    <p>Practice tests are free while we build. Paid plans with saved results and full reports are coming soon. <small>Planned prices may change before launch.</small></p>
     <div class="plans">
-      <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>One sample test per grade and subject</li><li>Answer explanations</li><li>Basic score summary</li></ul><a class="btn ghost" href="#signup">Create free account</a></div>
-      <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Unlimited full-length practice tests</li><li>Up to 4 children</li><li>Full parent report by standard</li><li>Practice plan for weak skills</li><li>Or $79 per year</li></ul><a class="btn sun" href="#signup">Start 7-day free trial</a></div>
-      <div class="plan"><h3>Schools and districts</h3><div class="price">Custom</div><ul><li>Class rosters and teacher reports</li><li>Student data agreement for schools</li><li>Volume pricing</li></ul><a class="btn ghost" href="#signup">Ask about licensing</a></div>
+      <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>One sample test per grade and subject</li><li>Answer explanations</li><li>Basic score summary</li></ul><a class="btn ghost" href="#practice">Try a free test</a></div>
+      <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Unlimited full-length practice tests</li><li>Up to 4 children</li><li>Full parent report by standard</li><li>Practice plan for weak skills</li><li>Or $79 per year</li></ul><a class="btn sun" href="#signup">Join the waitlist</a></div>
+      <div class="plan"><h3>Schools and districts</h3><div class="price">Custom</div><ul><li>Class rosters and teacher reports</li><li>Student data agreement for schools</li><li>Volume pricing</li></ul><a class="btn ghost" href="#signup">Join the waitlist</a></div>
     </div>
   </div>
 </section>
@@ -241,32 +246,30 @@ footer p{max-width:90ch;margin:0}
 <section class="band sign practice" id="signup">
   <div class="wrap">
     <div id="signbox">
-      <h2>Create a parent account</h2>
-      <p>Accounts are for parents and guardians only. Your child never signs up or types an email.</p>
+      <h2>Join the waitlist</h2>
+      <p>Parent accounts with saved results and full reports are coming soon. Leave your email and we'll let you know when they open. Only parents and guardians can join.</p>
       <form id="sf" novalidate>
-        <div><label for="pemail">Your email</label><input id="pemail" type="email" autocomplete="email" required></div>
-        <div><label for="ppass">Create a password</label><input id="ppass" type="password" autocomplete="new-password" minlength="8" required><small>At least 8 characters.</small></div>
-        <div class="row2">
-          <div><label for="kname">Child's nickname</label><input id="kname" maxlength="20" autocomplete="off" placeholder="Optional, e.g. Bee"><small>Not their full name.</small></div>
-          <div><label for="kgrade">Child's grade</label><select id="kgrade" required><option value="">Choose</option><option>K</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
-        </div>
-        <label class="check"><input type="checkbox" id="adult"> I am 18 or older and the parent or legal guardian of this child.</label>
-        <label class="check"><input type="checkbox" id="consent"> I have read the privacy notice and agree to Owlmark collecting the information listed for my child's practice.</label>
-        <p class="err" id="serr"></p>
-        <div><button class="sun" type="submit">Create account</button></div>
-        <small>Preview only: nothing you type here is sent or saved.</small>
+        <div><label for="pemail">Your email</label><input id="pemail" type="email" autocomplete="email" maxlength="254" required></div>
+        <fieldset class="gr"><legend>Grades you're interested in <small>(optional)</small></legend>
+          <div class="chips2"><label class="chip"><input type="checkbox" name="g" value="K"><span>K</span></label><label class="chip"><input type="checkbox" name="g" value="1"><span>1</span></label><label class="chip"><input type="checkbox" name="g" value="2"><span>2</span></label><label class="chip"><input type="checkbox" name="g" value="3"><span>3</span></label><label class="chip"><input type="checkbox" name="g" value="4"><span>4</span></label><label class="chip"><input type="checkbox" name="g" value="5"><span>5</span></label><label class="chip"><input type="checkbox" name="g" value="6"><span>6</span></label><label class="chip"><input type="checkbox" name="g" value="7"><span>7</span></label><label class="chip"><input type="checkbox" name="g" value="8"><span>8</span></label><label class="chip"><input type="checkbox" name="g" value="9"><span>9</span></label><label class="chip"><input type="checkbox" name="g" value="10"><span>10</span></label></div>
+        </fieldset>
+        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+        <label class="check"><input type="checkbox" id="adult"> I am 18 or older and a parent or legal guardian.</label>
+        <label class="check"><input type="checkbox" id="consent"> <span>I agree to get emails from Owlmark about our launch, as described in the <a href="privacy.html">privacy notice</a>. I can unsubscribe at any time.</span></label>
+        <p class="err" id="serr" role="alert"></p>
+        <div><button class="sun" type="submit" id="sbtn">Join the waitlist</button></div>
       </form>
     </div>
     <aside class="priv">
       <h3>What we collect, in plain words</h3>
       <ul>
-        <li><b>From you:</b> your email and password, to run your account and send receipts.</li>
-        <li><b>About your child:</b> an optional nickname, their grade and their practice answers. That's it.</li>
-        <li><b>Never:</b> your child's email, full name, birthday, photo, voice or location.</li>
-        <li>No ads, no ad tracking and no selling or sharing data for marketing.</li>
-        <li>No chat, no public profiles and no links that leave the practice screen.</li>
-        <li>You can see, download or delete your child's data at any time.</li>
+        <li><b>On the waitlist:</b> your email and, if you choose, the grades you care about. We use them only to tell you about Owlmark.</li>
+        <li><b>From your child:</b> nothing. Practice answers stay in this browser on your device and are never sent to us.</li>
+        <li>No ads, no tracking cookies, no analytics and no selling or sharing your data.</li>
+        <li>Fonts and pictures load from our own site, not from other companies.</li>
+        <li>Want off the list? Email us and we'll delete your address.</li>
       </ul>
+      <p style="margin:12px 0 0"><a href="privacy.html">Read the full privacy notice</a></p>
     </aside>
   </div>
 </section>
@@ -275,7 +278,8 @@ footer p{max-width:90ch;margin:0}
   <div class="wrap">
     <a class="logo" href="#top">Owlmark</a>
     <p>Owlmark is an independent practice resource. All practice questions are original and written by Owlmark. We are not affiliated with, sponsored by or endorsed by the Florida Department of Education, Renaissance Learning or Cambium Assessment. FAST, B.E.S.T. and Star are named only to describe what our practice is aligned to, and practice scores are not official test scores.</p>
-    <p>Privacy notice · Terms · Contact</p>
+    <p><a href="privacy.html">Privacy notice</a> · <a href="terms.html">Terms of use</a> · Contact: <a href="mailto:privacy@owlmarkapp.com">privacy@owlmarkapp.com</a></p>
+    <p>© 2026 Big Data Analytics Consulting, LLC</p>
   </div>
 </footer>
 
