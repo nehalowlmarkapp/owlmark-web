@@ -37,7 +37,11 @@ TP.R1 = [
 TP.R2 = [
   T('syn', 'Synonyms', ['ELA.2.V.1.3'], /same as/i),
   T('ant', 'Antonyms', ['ELA.2.V.1.3'], /opposite/i),
-  T('afx', 'Prefixes and suffixes', ['ELA.2.V.1.2'])
+  T('afx', 'Prefixes and suffixes', ['ELA.2.V.1.2']),
+  T('story', 'Characters, setting and lessons', ['ELA.2.R.1.1', 'ELA.2.R.1.2', 'ELA.2.R.1.3']),
+  T('poetry', 'Poems and describing words', ['ELA.2.R.1.4', 'ELA.2.R.3.1']),
+  T('info', 'Main idea and text features', ['ELA.2.R.2.1', 'ELA.2.R.2.2', 'ELA.2.R.3.3']),
+  T('author', "Author's purpose and opinions", ['ELA.2.R.2.3', 'ELA.2.R.2.4', 'ELA.2.R.3.2'])
 ];
 TP.R3 = g35(3, "Author's purpose, claims and evidence");
 TP.R4 = g35(4, "Author's perspective, claims and evidence");
@@ -57,7 +61,9 @@ P.R1 = P.build([
   ['Words that go together', ['group', 'endings'], 2], ['Long and short vowels', ['longv', 'vowels'], 3], ['Sight words', ['sight', 'opp'], 2], ['Endings and digraphs', ['endings', 'digraph'], 3], ['Words and meanings', ['group', 'longv'], 3]
 ]);
 P.R2 = P.build([
-  ['Synonyms', ['syn', 'afx'], 4], ['Antonyms', ['ant', 'afx'], 4], ['Prefixes and suffixes', ['afx', 'syn'], 4], ['Word meanings', ['syn', 'ant'], 4], ['Word parts review', ['afx', 'ant'], 4], ['Synonyms and antonyms review', ['ant', 'syn'], 4]
+  ['Stories and characters', ['story', 'syn'], 4], ['Main idea and text features', ['info', 'ant'], 4], ['Poems and describing words', ['poetry', 'afx'], 3],
+  ["Author's purpose and opinions", ['author', 'syn'], 4], ['Stories and lessons', ['story', 'afx'], 4], ['Reading to learn', ['info', 'author'], 4],
+  ['Prefixes and suffixes', ['afx', 'ant'], 4], ['Putting it all together', ['story', 'info'], 4]
 ]);
 const p35 = () => P.build([
   ['Characters and plot', ['story', 'vocab'], 4], ['Central idea and summarizing', ['main', 'vocab'], 4], ['Poetry and figurative language', ['poetry', 'vocab'], 3],

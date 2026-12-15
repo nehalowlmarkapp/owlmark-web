@@ -86,7 +86,8 @@ const VERB_UN = ['lock', 'pack', 'tie'];
 const means = (a, b) => a === 'un' && VERB_UN.includes(b) ? AFX.un.mv(b) : AFX[a].m(b);
 
 /* Keep each test's blueprint: generated questions add variety without changing the mix of areas. */
-const mixOf = k => { const b = BANK[k]; if (!b || b.mix) return; const m = {}; for (const it of b.items) m[it.cat] = (m[it.cat] || 0) + 1; b.mix = m; b.len = b.len || { full: b.items.length, sample: 10 }; };
+const MIX = { RK: { pa: 7, ph: 9, voc: 5, comp: 6 }, R1: { pa: 5, ph: 8, voc: 6, comp: 8 }, R2: { voc: 10, lit: 12, inf: 12 } }; // the hand-written test blueprints
+const mixOf = k => { const b = BANK[k]; if (!b) return; b.mix = b.mix || MIX[k]; b.len = b.len || { full: { RK: 27, R1: 27, R2: 34 }[k], sample: 10 }; };
 ['RK', 'R1', 'R2'].forEach(mixOf);
 
 /* Kindergarten */
