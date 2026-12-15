@@ -18,8 +18,8 @@ P.build = units => {
 
 /* School calendar. Plan weeks follow real calendar weeks (Monday to Sunday) from the day the plan starts.
    Break weeks (Thanksgiving week, winter break) pause the plan. Light weeks ask for one short set:
-   weeks with a Monday or Friday federal holiday (a three-day weekend), Halloween week, the week before
-   Thanksgiving and the last week before winter break. Spring break dates vary by district, so parents can skip a week. */
+   weeks with a Monday or Friday federal holiday (a three-day weekend), Halloween week and
+   the last week before winter break. The week before Thanksgiving is a full week. Spring break dates vary by district, so parents can skip a week. */
 const DAY = 864e5, ymd = d => d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
 const nthMon = (y, m, n) => { const d = new Date(y, m, 1); d.setDate(1 + ((8 - d.getDay()) % 7) + 7 * (n - 1)); return d; };
 const lastMon = (y, m) => { const d = new Date(y, m + 1, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
@@ -34,7 +34,6 @@ function weekKind(mon){
   }
   for (const yy of ys){
     const tg = new Date(yy, 10, 1); tg.setDate(1 + ((11 - tg.getDay()) % 7) + 21);
-    if (inW(addD(tg, -7))) return { kind: 'light', why: 'Week before Thanksgiving' };
     const xm = monday(new Date(yy, 11, 24)); if (ymd(addD(xm, -7)) === ymd(mon) || (new Date(yy, 11, 24).getDay() === 6 || new Date(yy, 11, 24).getDay() === 0) && ymd(xm) === ymd(mon)) return { kind: 'light', why: 'Last week before winter break' };
     const hw = new Date(yy, 9, 31), hwk = hw.getDay() === 0 || hw.getDay() === 6 ? addD(monday(hw), 0) : monday(hw); if (ymd(hwk) === ymd(mon)) return { kind: 'light', why: 'Halloween week' };
     const vet = new Date(yy, 10, 11);
