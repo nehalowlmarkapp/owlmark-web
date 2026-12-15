@@ -230,6 +230,7 @@ async function apiCall(path, method = 'GET', body){
   if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
   return d;
 }
+let firstLoad = true;
 async function loadFam(){
   try { billing = !!(await apiCall('/api/config')).billing; } catch(e){}
   try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; }
@@ -238,6 +239,8 @@ async function loadFam(){
   if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
   if (!family() && !st.started && st.mode === 'full'){ st.mode = 'sample'; save(); }
   syncPricing();
+  if (firstLoad && fam.state === 'in' && !fam.kidMode && (!location.hash || location.hash === '#')) history.replaceState(null, '', location.pathname + location.search + '#family');
+  firstLoad = false;
   route(); if (!st.started || (st.done && st.kid && st.saved !== st.t0)) render();
 }
 const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -463,7 +466,7 @@ function intro(){
   if (kstd && kstd !== STD){ STD = kstd; setup(st.grade); }
   const star = bank.style === 'star' && bank.tts !== false, timed = !!bank.minutes;
   app.innerHTML = `
-    ${fam.kidMode ? `<h3>Hi, ${esc(kid ? kid.nick : '')}! What do you want to practice?</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
+    ${fam.kidMode ? `<h3>Hi, ${esc(kid ? kid.nick : '')}! What do you want to practice?</h3>` : curView() === 'family' && kid ? `<h3>${esc(kid.nick)} is practicing</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
     <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
     ${kstd ? `<p class="note">Standards for ${esc(kid.nick)}: <b>${kstd === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}</b>.</p>` : ''}
     <h3>Choose a subject</h3>
@@ -706,7 +709,7 @@ let famEdit = null, famDel = null, famView = null, famAsk = null, famNote = '', 
 const busy = (btn, on, label) => { if (btn){ btn.disabled = on; if (label) btn.textContent = label; } };
 /* Pages. The homepage is marketing only. Sign in (#signin, #create, #forgot), My kids (#family)
    and Account (#account) are separate pages, shown by the hash so the practice engine stays on one page. */
-let famChild = null, famSubj = 'math', famDone = null, kidCred = null, signMode = 'in', signNext = '', signMsg = '', pwOpen = false, pwDone = false;
+let acctTab = 'signin', famChild = null, famSubj = 'math', famDone = null, kidCred = null, signMode = 'in', signNext = '', signMsg = '', pwOpen = false, pwDone = false;
 const VIEWS = { signin: 'signin', create: 'signin', forgot: 'signin', kid: 'signin', family: 'family', account: 'account', 'account-pw': 'account' };
 const curView = () => document.body.dataset.view || '';
 const practiceOn = on => { const p = document.getElementById('practice'); if (p) p.classList.toggle('on', on); };
@@ -847,7 +850,7 @@ const stateOpts = sel => '<option value="">Choose a state</option>' + STATES.map
 const stdOfState = c => c === 'FL' ? 'fl' : c ? 'cc' : null;
 const stdNote = c => c === 'FL' ? 'We\'ll use <b>Florida B.E.S.T.</b> standards, with practice tests that match the format of Florida\'s FAST.' : c === 'XX' ? 'We\'ll use <b>Common Core</b>, the standards most US schools follow. More countries are coming.' : c ? 'We\'ll use <b>Common Core State Standards</b> for math and reading.' : '';
 // Adding a child is one question per screen (name, grade, sticker, consent); editing shows everything at once.
-const stickerPick = k => `<div class="avpick">${AVATARS.map((a, j) => `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === (k ? (k.c || 0) % AVATARS.length : fam.kids.length % AVATARS.length) ? 'checked' : ''}><span class="av" style="background:${COLORS[j % COLORS.length]}" title="${a[1]}"><span aria-hidden="true">${a[0]}</span><span class="sr">${a[1]}</span></span></label>`).join('')}</div>`;
+const stickerPick = k => `<div class="avpick">${AVATARS.map((a, j) => `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === (k ? (k.c || 0) % AVATARS.length : fam.kids.length % AVATARS.length) ? 'checked' : ''}><span class="avtile"><span class="av" style="background:${COLORS[j % COLORS.length]}" aria-hidden="true">${a[0]}</span><span class="avname">${a[1]}</span></span></label>`).join('')}</div>`;
 const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
     <div><label for="kn">First name or nickname</label><input id="kn" maxlength="20" autocomplete="off" value="${esc(k.nick)}"><small>A first name or nickname is all we need. No last names.</small></div>
     <div><label for="kst">State</label><select id="kst">${stateOpts(k.state || '')}</select><small>Sets the standards: Florida B.E.S.T. or Common Core.</small></div>
@@ -882,7 +885,7 @@ function bindKidForm(rerender){
       const state = (document.getElementById('kst') || {}).value || undefined;
       const go = f.querySelector('input[name=kgo]:checked'), gsel = document.getElementById('kgoal'), goal = go ? Number(go.value) : gsel ? Number(gsel.value) : undefined;
       if (f.dataset.f) await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal });
-      else { const r = await apiCall('/api/kids', 'POST', { nick, grade, sticker, state, goal, consent: cons ? fam.consentVersion : undefined }); famDone = { id: r.id, nick, login: r.login, password: r.password, state, goal, step: 1 }; }
+      else { const r = await apiCall('/api/kids', 'POST', { nick, grade, sticker, state, goal, consent: cons ? fam.consentVersion : undefined }); try { localStorage.setItem('owl.child', r.id); } catch(e){} famDone = { id: r.id, nick, login: r.login, password: r.password, state, goal, step: 1 }; }
       famEdit = null; await loadFam();
     } catch(x){ kerr.textContent = x.message; busy(btn, false); }
   };
@@ -976,7 +979,7 @@ function childPage(k){
   const wk = weekStart(), week = all.filter(x => x.t0 >= wk), answered = week.reduce((s, x) => s + (x.n || 0), 0);
   const tname = x => { const key = (subjOfResult(x) === 'read' ? 'R' : '') + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'full' ? 'Full-length test' : 'Quick sample'; };
   const have = earned(all);
-  return `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${COLORS[(c.c || 0) % COLORS.length]}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}<a href="#family" class="cpill">All kids</a></div>
+  return `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${COLORS[(c.c || 0) % COLORS.length]}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>
     <div class="chead"><span class="av big" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><div><h2>${esc(k.nick)}'s page</h2><p class="note">${gname(k.grade)} · ${stdOfState(k.state) === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a></p></div>
       <button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}" data-s="${subj}">Practice ${SUBJ[subj].name.toLowerCase()}</button></div>
     <div class="tabs2" role="tablist" aria-label="Subject">${Object.keys(SUBJ).map(x => `<a href="#child/${esc(k.id)}" role="tab" data-subj="${x}" aria-selected="${x === subj}"${x === subj ? ' aria-current="page"' : ''}>${SUBJ[x].name}</a>`).join('')}</div>
@@ -1069,14 +1072,18 @@ function renderFamily(){
     const pr = document.getElementById('dprint'); if (pr) pr.onclick = () => printCard(d.nick, d.login, d.password);
     return;
   }
-  const ck = famChild && kidById(famChild);
-  if (ck && famEdit !== 'new'){
-    famEl.innerHTML = childPage(ck);
+  const pick = () => { let id = null; try { id = localStorage.getItem('owl.child'); } catch(e){} return kidById(id) ? id : st.kid && kidById(st.kid) ? st.kid : fam.kids[0] && fam.kids[0].id; };
+  const ck = famEdit !== 'new' && fam.kids.length && (!billing || fam.plan && fam.plan.active || planPicked || fam.kids.length) ? kidById(famChild || pick()) : null;
+  if (ck){ try { localStorage.setItem('owl.child', ck.id); } catch(e){} }
+  if (ck){
+    const top = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${!fam.hasPw ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}`;
+    famEl.innerHTML = top + childPage(ck);
     document.getElementById('famh').hidden = true;
     famEl.querySelectorAll('[data-subj]').forEach(a => a.onclick = e => { e.preventDefault(); famSubj = a.dataset.subj; renderFamily(); });
     famEl.querySelectorAll('[data-do]').forEach(b => b.onclick = e => {
       const id = b.dataset.id, k = kidById(id);
-      if (b.dataset.do === 'edit'){ e.preventDefault(); famEdit = id; location.hash = 'account'; return; }
+      if (b.dataset.do === 'edit'){ e.preventDefault(); famEdit = id; acctTab = 'kids'; location.hash = 'account'; return; }
+      if (b.dataset.do === 'addkid'){ famEdit = 'new'; renderFamily(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
       if (b.dataset.do === 'practice'){ st = fresh(BANK[SUBJ[b.dataset.s].pre + k.grade] ? k.grade : (gradesFor(b.dataset.s)[0] || '3'), k.id, b.dataset.s); save(); render(); goPractice(); return; }
       if (b.dataset.do === 'topic'){ st = fresh(b.dataset.g, id, b.dataset.s); if (!family()) { save(); render(); goPractice(); return; } setup(st.grade); practiceOn(true); startTopic(b.dataset.t); }
     });
@@ -1144,13 +1151,18 @@ function renderAccount(){
   const planSec = billing ? `<div class="asec"><h3>Plan and billing</h3>${planLine()}<p class="note">Plans renew automatically until you cancel. Cancel, change your card or see receipts with Manage billing.</p></div>` : '';
   const privSec = `<div class="asec"><h3>Privacy and data</h3><p class="note">See our <a href="privacy.html">privacy notice</a>. Questions: privacy@owlmarkapp.com.</p>
     <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button></div>${askBox()}</div>`;
-  el.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${pwSec}${kidsSec}${repSec}${planSec}${privSec}<p><button class="ghost" type="button" data-a="logout">Sign out</button></p>`;
-  el.querySelector('#acemail').textContent = fam.email;
+  if (famEdit || kidCred) acctTab = 'kids';
+  if (location.hash === '#account-pw') acctTab = 'signin';
+  const TABS = [['signin', 'Sign-in', pwSec], ['kids', 'Children', kidsSec], ['email', 'Weekly email', repSec], ...(billing ? [['plan', 'Plan and billing', planSec]] : []), ['privacy', 'Privacy and data', privSec + '<p><button class="ghost" type="button" data-a="logout">Sign out</button></p>']];
+  if (!TABS.some(t => t[0] === acctTab)) acctTab = 'signin';
+  el.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}<div class="tabs2" role="tablist" aria-label="Account sections">${TABS.map(t => `<a href="#account" role="tab" data-atab="${t[0]}" aria-selected="${t[0] === acctTab}"${t[0] === acctTab ? ' aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div>${TABS.find(t => t[0] === acctTab)[2]}`;
+  el.querySelectorAll('[data-atab]').forEach(a => a.onclick = e => { e.preventDefault(); acctTab = a.dataset.atab; famNote = ''; renderAccount(); });
+  const ace = el.querySelector('#acemail'); if (ace) ace.textContent = fam.email;
   bindShow(el); bindKidForm(renderAccount); bindActions(el, renderAccount);
   const repon = document.getElementById('repon'), repmsg = document.getElementById('repmsg');
-  repon.onchange = async () => { try { await apiCall('/api/account/report', 'POST', { on: repon.checked }); fam.report = { ...rp, on: repon.checked }; repmsg.textContent = repon.checked ? 'Weekly report on.' : 'Weekly report off. Invited people stop getting it too.'; } catch(x){ repon.checked = !repon.checked; repmsg.textContent = x.message; } };
+  if (repon) repon.onchange = async () => { try { await apiCall('/api/account/report', 'POST', { on: repon.checked }); fam.report = { ...rp, on: repon.checked }; repmsg.textContent = repon.checked ? 'Weekly report on.' : 'Weekly report off. Invited people stop getting it too.'; } catch(x){ repon.checked = !repon.checked; repmsg.textContent = x.message; } };
   const repnow = document.getElementById('repnow');
-  repnow.onclick = async () => { busy(repnow, true, 'Sending...'); try { await apiCall('/api/account/report/send', 'POST', {}); repmsg.textContent = `Sent to ${fam.email}. It can take a minute to arrive.`; busy(repnow, false, 'Send me this week\'s report now'); } catch(x){ repmsg.textContent = x.message; busy(repnow, false, 'Send me this week\'s report now'); } };
+  if (repnow) repnow.onclick = async () => { busy(repnow, true, 'Sending...'); try { await apiCall('/api/account/report/send', 'POST', {}); repmsg.textContent = `Sent to ${fam.email}. It can take a minute to arrive.`; busy(repnow, false, 'Send me this week\'s report now'); } catch(x){ repmsg.textContent = x.message; busy(repnow, false, 'Send me this week\'s report now'); } };
   el.querySelectorAll('[data-rr]').forEach(b => b.onclick = async () => { busy(b, true); try { await apiCall('/api/account/recipients/' + b.dataset.rr, 'DELETE'); await loadFam(); } catch(x){ busy(b, false); } });
   const rrf = document.getElementById('rrf');
   if (rrf) rrf.onsubmit = async e => {
