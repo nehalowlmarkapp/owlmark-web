@@ -1,4 +1,4 @@
-// Family plan billing with Stripe Checkout and the Stripe customer portal.
+// Family and one-subject plan billing with Stripe Checkout and the Stripe customer portal.
 //
 // Owlmark never sees or stores card numbers: Stripe hosts the payment page.
 // We keep only the parent's Stripe customer id, subscription id, status, interval and renewal date.
@@ -10,10 +10,18 @@
 //   STRIPE_WEBHOOK_SECRET  whsec_... from the webhook endpoint for /api/stripe/webhook
 // STRIPE_API_BASE is only for local tests against a mock server.
 
+// Family covers math and reading. One-subject plans cover math or reading only, monthly.
 export const PLANS = {
-  month: { lookup: 'owlmark_family_monthly', amount: 999, label: '$9.99 per month' },
-  year: { lookup: 'owlmark_family_yearly', amount: 7900, label: '$79 per year' }
+  month: { lookup: 'owlmark_family_monthly', amount: 999, label: '$9.99 per month', interval: 'month', subject: null, name: 'Family plan' },
+  year: { lookup: 'owlmark_family_yearly', amount: 7900, label: '$79 per year', interval: 'year', subject: null, name: 'Family plan' },
+  math: { lookup: 'owlmark_math_monthly', amount: 699, label: '$6.99 per month', interval: 'month', subject: 'math', name: 'Math plan' },
+  read: { lookup: 'owlmark_reading_monthly', amount: 699, label: '$6.99 per month', interval: 'month', subject: 'read', name: 'Reading plan' }
 };
+const PRODUCTS = {
+  family: { name: 'Owlmark Family', description: 'Weekly plans, full-length practice tests, topic sets, progress tracking and stickers in math and reading for up to 3 children.' },
+  subject: { name: 'Owlmark One Subject', description: 'Weekly plans, full-length practice tests, topic sets, progress tracking and stickers in one subject (math or reading) for up to 3 children.' }
+};
+const subjectOfLookup = k => { const e = Object.values(PLANS).find(p => p.lookup === k); return e ? e.subject : null; };
 const ACTIVE = new Set(['active', 'trialing', 'past_due']);
 
 export const billingOn = env => !!env.STRIPE_SECRET_KEY;
@@ -40,23 +48,28 @@ async function prices(env) {
   for (const p of Object.values(PLANS)) q.append('lookup_keys[]', p.lookup);
   const found = await stripe(env, 'GET', '/prices?' + q.toString());
   const by = Object.fromEntries((found.data || []).map(p => [p.lookup_key, p.id]));
-  if (Object.values(PLANS).some(p => !by[p.lookup])) {
-    const product = await stripe(env, 'POST', '/products', { name: 'Owlmark Family', description: 'Full-length practice tests, progress tracking and stickers for up to 3 children.' }, 'owlmark-family-product-v1');
-    for (const [interval, p] of Object.entries(PLANS)) if (!by[p.lookup]) {
-      const pr = await stripe(env, 'POST', '/prices', { product: product.id, currency: 'usd', unit_amount: String(p.amount),
-        'recurring[interval]': interval, lookup_key: p.lookup, nickname: 'Family ' + interval + 'ly' }, 'owlmark-price-' + p.lookup + '-v1');
-      by[p.lookup] = pr.id;
+  const products = {};
+  for (const [key, p] of Object.entries(PLANS)) if (!by[p.lookup]) {
+    const g = p.subject ? 'subject' : 'family';
+    if (!products[g]) {
+      // Reuse a product that already has one of our prices, so a new price joins its group.
+      const sib = Object.values(PLANS).find(o => !!o.subject === !!p.subject && by[o.lookup]);
+      products[g] = sib ? (await stripe(env, 'GET', '/prices/' + by[sib.lookup])).product
+        : (await stripe(env, 'POST', '/products', PRODUCTS[g], 'owlmark-' + g + '-product-v2')).id;
     }
+    const pr = await stripe(env, 'POST', '/prices', { product: products[g], currency: 'usd', unit_amount: String(p.amount),
+      'recurring[interval]': p.interval, lookup_key: p.lookup, nickname: p.name + ' ' + p.interval + 'ly' }, 'owlmark-price-' + p.lookup + '-v1');
+    by[p.lookup] = pr.id;
   }
-  priceCache = Object.fromEntries(Object.entries(PLANS).map(([i, p]) => [i, by[p.lookup]]));
+  priceCache = Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, by[p.lookup]]));
   return priceCache;
 }
 
 export async function planOf(p, env) {
   if (!billingOn(env)) return { billing: false, active: true };
-  const s = await env.DB.prepare('SELECT status, interval, period_end, cancel_at_period_end FROM subscriptions WHERE parent_id = ?').bind(p.id).first();
+  const s = await env.DB.prepare('SELECT status, interval, period_end, cancel_at_period_end, subject FROM subscriptions WHERE parent_id = ?').bind(p.id).first();
   const active = !!s && ACTIVE.has(s.status);
-  return { billing: true, active, status: s ? s.status : null, interval: s && s.interval, renews: s && s.period_end,
+  return { billing: true, active, status: s ? s.status : null, interval: s && s.interval, subject: (s && s.subject) || null, renews: s && s.period_end,
     canceling: !!(s && s.cancel_at_period_end), hasCustomer: !!s };
 }
 
@@ -72,16 +85,27 @@ async function customerFor(p, env) {
 export async function checkout(req, p, env, url, json, fail) {
   if (!billingOn(env)) return fail(400, 'Payments are not open yet.');
   const d = await req.json();
-  const interval = d.interval === 'year' ? 'year' : 'month';
+  const key = PLANS[d.plan] ? d.plan : d.interval === 'year' ? 'year' : 'month', want = PLANS[key];
   const plan = await planOf(p, env);
-  if (plan.active) return fail(400, 'You already have the Family plan. Use Manage billing to change it.');
+  if (plan.active) {
+    if (!plan.subject) return fail(400, 'You already have the Family plan. Use Manage billing to change it.');
+    if (plan.subject === want.subject) return fail(400, `You already have the ${want.name}. Use Manage billing to change it.`);
+    // Switching from a one-subject plan: change the price on the same subscription, charging the difference now.
+    const row = await env.DB.prepare('SELECT sub_id FROM subscriptions WHERE parent_id = ?').bind(p.id).first();
+    const sub = await stripe(env, 'GET', '/subscriptions/' + row.sub_id);
+    const pr = await prices(env);
+    const upd = await stripe(env, 'POST', '/subscriptions/' + sub.id, { 'items[0][id]': sub.items.data[0].id, 'items[0][price]': pr[key],
+      proration_behavior: 'always_invoice', cancel_at_period_end: 'false' });
+    await saveSub(env, upd);
+    return json({ ok: true, url: `${base(url)}/?billing=done#family` });
+  }
   const [pr, customer] = [await prices(env), await customerFor(p, env)];
   const s = await stripe(env, 'POST', '/checkout/sessions', {
     mode: 'subscription', customer, client_reference_id: p.id,
-    'line_items[0][price]': pr[interval], 'line_items[0][quantity]': '1',
+    'line_items[0][price]': pr[key], 'line_items[0][quantity]': '1',
     'subscription_data[metadata][parent_id]': p.id,
     allow_promotion_codes: 'true',
-    'custom_text[submit][message]': `Your Family plan renews automatically at ${PLANS[interval].label} until you cancel. You can cancel at any time from Manage billing on your Owlmark account page.`,
+    'custom_text[submit][message]': `Your ${want.name} renews automatically at ${want.label} until you cancel. You can cancel at any time from Manage billing on your Owlmark account page.`,
     success_url: `${base(url)}/?billing=done#family`,
     cancel_url: `${base(url)}/#pricing`
   });
@@ -123,13 +147,14 @@ async function saveSub(env, sub) {
   const customer = typeof sub.customer === 'string' ? sub.customer : sub.customer && sub.customer.id;
   const periodEnd = (sub.current_period_end || (item && item.current_period_end) || 0) * 1000;
   const interval = item && item.price && item.price.recurring ? item.price.recurring.interval : null;
+  const subject = item && item.price ? subjectOfLookup(item.price.lookup_key) : null;
   const where = parentId ? 'parent_id = ?' : 'customer_id = ?';
-  const r = await env.DB.prepare(`UPDATE subscriptions SET sub_id = ?, status = ?, interval = ?, period_end = ?, cancel_at_period_end = ?, updated_at = ?, customer_id = ? WHERE ${where}`)
-    .bind(sub.id, sub.status, interval, periodEnd, sub.cancel_at_period_end || sub.cancel_at ? 1 : 0, Date.now(), customer, parentId || customer).run();
+  const r = await env.DB.prepare(`UPDATE subscriptions SET sub_id = ?, status = ?, interval = ?, subject = ?, period_end = ?, cancel_at_period_end = ?, updated_at = ?, customer_id = ? WHERE ${where}`)
+    .bind(sub.id, sub.status, interval, subject, periodEnd, sub.cancel_at_period_end || sub.cancel_at ? 1 : 0, Date.now(), customer, parentId || customer).run();
   if (!r.meta.changes && parentId) {
     const exists = await env.DB.prepare('SELECT id FROM parents WHERE id = ?').bind(parentId).first();
-    if (exists) await env.DB.prepare('INSERT OR REPLACE INTO subscriptions (parent_id, customer_id, sub_id, status, interval, period_end, cancel_at_period_end, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(parentId, customer, sub.id, sub.status, interval, periodEnd, sub.cancel_at_period_end ? 1 : 0, Date.now()).run();
+    if (exists) await env.DB.prepare('INSERT OR REPLACE INTO subscriptions (parent_id, customer_id, sub_id, status, interval, subject, period_end, cancel_at_period_end, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(parentId, customer, sub.id, sub.status, interval, subject, periodEnd, sub.cancel_at_period_end ? 1 : 0, Date.now()).run();
   }
 }
 

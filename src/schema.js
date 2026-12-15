@@ -56,3 +56,5 @@ migrations.push(
 );
 migrations.push(`ALTER TABLE kids ADD COLUMN goal INTEGER NOT NULL DEFAULT 0`);
 migrations.push(`ALTER TABLE kids ADD COLUMN picked INTEGER NOT NULL DEFAULT 0`);
+// One-subject plan: 'math' or 'read'; NULL means the Family plan (both subjects).
+migrations.push(`ALTER TABLE subscriptions ADD COLUMN subject TEXT`);
