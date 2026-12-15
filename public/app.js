@@ -179,7 +179,19 @@ function startTopic(id, day){
   st.started = true; st.t0 = Date.now(); st.seq = topicSeq(topicOf()); save(); render();
   document.getElementById('practice').scrollIntoView({block:'start'});
 }
+// Free plan: 3 quick samples per child (or guest device) per subject per day. Family is unlimited.
+const SAMPLE_CAP = 3;
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const capKey = () => `owl.samples.${st.kid || 'guest'}.${st.subject}.${today()}`;
+function samplesToday(){
+  let n = 0; try { n = +localStorage.getItem(capKey()) || 0; } catch(e){}
+  if (st.kid){ const d0 = new Date(); d0.setHours(0, 0, 0, 0); const pre = SUBJ[st.subject].pre;
+    const h = (fam.hist[st.kid] || []).filter(x => x.mode === 'sample' && x.t0 >= +d0 && Object.keys(BANK).some(k => BANK[k].short === x.test && k === pre + x.grade)).length; n = Math.max(n, h); }
+  return n;
+}
+const sampleCapped = () => !family() && samplesToday() >= SAMPLE_CAP;
 function startTest(mode, day){
+  if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); } catch(e){} }
   st.mode = mode; st.planDay = day || null;
   st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); extend(); save(); render();
   document.getElementById('practice').scrollIntoView({block:'start'});
@@ -461,7 +473,8 @@ function intro(){
     ${family() ? '' : upsell('Full-length tests')}
     ${star ? `<p class="note">${esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.')}</p>` : ''}
     <p class="note">${ccMode() ? 'Practice scores show strengths and next steps. They are not official state test scores and do not predict a state test result.' : 'Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.'}</p>
-    <button class="sun" id="go" type="button">Start the test</button>
+    ${!family() && st.mode !== 'full' ? (sampleCapped() ? `<div class="upsell"><p><b>That's ${SAMPLE_CAP} quick samples today${st.kid && kidById(st.kid) ? ' for ' + esc(kidById(st.kid).nick) : ''}. Great work!</b> Free practice resets tomorrow. The Family plan has unlimited practice, full-length tests and topic sets.</p><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost" type="button" data-buy="year">Yearly, $79</button></div></div>` : `<p class="note">Free plan: ${SAMPLE_CAP - samplesToday()} of ${SAMPLE_CAP} quick samples left today in ${SUBJ[st.subject].name.toLowerCase()}.</p>`) : ''}
+    <button class="sun" id="go" type="button" ${!family() && st.mode !== 'full' && sampleCapped() ? 'disabled' : ''}>Start the test</button>
     ${planHtml()}
     ${topicsFor().length ? `<h3 style="margin-top:28px">Practice by topic${family() ? '' : ' <em class="lv m">Family plan</em>'}</h3>
     <p class="note">Short sets of ${['K', '1', '2'].includes(st.grade) ? 15 : 20} questions on one skill, from easy to hard. Your child sees the answer and an explanation after each question.</p>
@@ -788,7 +801,7 @@ function renderFamily(){
   const steps = n => `<ol class="steps">${['Choose a plan', 'Add your child', 'Take a practice test'].map((t, i) => `<li class="${i < n ? 'ok' : i === n ? 'now' : ''}"><span>${i < n ? '✓' : i + 1}</span>${t}</li>`).join('')}</ol>`;
   const chooser = `<div class="welcome"><h3>Welcome to Owlmark!</h3><p>Three quick steps and your child is practicing. Start with a plan. You can upgrade or cancel at any time.</p>${steps(0)}
     <div class="plans pick">
-      <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>Quick sample tests, K to 5</li><li>Score report with answer explanations</li><li>Up to 3 child profiles</li></ul><button class="sun" type="button" data-a="free">Start free</button></div>
+      <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>3 quick samples a day per child, K to 5</li><li>Score report with answer explanations</li><li>Up to 3 child profiles</li></ul><button class="sun" type="button" data-a="free">Start free</button></div>
       <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Full-length tests with the test-day timer</li><li>Topic practice sets for every skill</li><li>Progress by skill and the sticker book</li><li>Up to 3 children</li></ul><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Yearly, $79</button></div></div>
     </div></div>`;
   famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${choosing ? '' : planLine}<div class="acct"><span>Signed in as <b></b></span>
