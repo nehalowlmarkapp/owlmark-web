@@ -37,10 +37,124 @@ function setup(g){
 
 let st = null; st = load() || fresh();
 if (!SUBJ[st.subject]) st.subject = 'math';
-function fresh(g, subject){ return { subject: subject || (st && st.subject) || 'math', grade: g || '3', mode:'sample', started:false, i:0, ans:{}, done:false, t0:0, t1:0 }; }
+function fresh(g, kid, subject){ return { kid: kid || null, subject: subject || (st && st.subject) || 'math', grade: g || '3', mode:'sample', started:false, i:0, ans:{}, done:false, t0:0, t1:0 }; }
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
 const gname = g => g === 'K' ? 'Kindergarten' : `Grade ${g}`;
+
+/* Parent account and child profiles. Loaded from the server; children never sign in. */
+const COLORS = ['#ffc93c', '#7cc4cf', '#e8492e', '#9b7bd4', '#1d7a55', '#f28c38'];
+let fam = { state: 'loading', kids: [], hist: {} };
+const kidById = id => fam.kids.find(k => k.id === id);
+// Billing: off until the server has Stripe keys. When on, the Family plan unlocks full tests, progress, stickers and more children.
+let billing = false;
+const family = () => !billing || !!(fam.plan && fam.plan.active);
+const upsell = (what) => `<div class="upsell"><p><b>${what}</b> come with the Family plan: full-length tests, progress by skill, the sticker book and up to 6 children, for $9.99 a month or $79 a year.</p><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost" type="button" data-buy="year">Yearly, $79</button></div></div>`;
+async function buy(interval, btn){
+  if (fam.state !== 'in'){ famMsg = ''; famNote = 'Sign in or create your free parent account first, then choose the Family plan.'; renderFamily(); document.getElementById('family').scrollIntoView({ block: 'start' }); return; }
+  busy(btn, true, 'Opening checkout...');
+  try { const d = await apiCall('/api/billing/checkout', 'POST', { interval }); location.href = d.url; }
+  catch(x){ busy(btn, false, interval === 'year' ? 'Yearly, $79' : 'Monthly, $9.99'); famNote = x.message; renderFamily(); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-buy]'); if (b){ e.preventDefault(); buy(b.dataset.buy, b); } });
+async function apiCall(path, method = 'GET', body){
+  const r = await fetch(path, { method, credentials: 'same-origin', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({ ok: false, error: 'We could not reach the server. Please try again.' }));
+  if (r.status === 401) { fam = { state: 'out', kids: [], hist: {} }; }
+  if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
+  return d;
+}
+async function loadFam(){
+  try { billing = !!(await apiCall('/api/config')).billing; } catch(e){}
+  try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; }
+  catch(e){ if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
+  if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
+  if (!family() && !st.started && st.mode === 'full'){ st.mode = 'sample'; save(); }
+  syncPricing();
+  renderFamily(); if (!st.started || (st.done && st.kid && st.saved !== st.t0)) render();
+}
+const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+/* Profile stickers, earned stickers, and progress math. Everything here is computed in the browser
+   from results the parent already saves; no extra child data is collected. */
+const AVATARS = [['🦉','Owl'],['🐢','Turtle'],['🦊','Fox'],['🐼','Panda'],['🦁','Lion'],['🐸','Frog'],['🐙','Octopus'],['🦄','Unicorn'],['🐝','Bee'],['🐬','Dolphin'],['🦖','Dino'],['🐱','Cat']];
+const avatar = k => AVATARS[(k.c || 0) % AVATARS.length];
+const pctOf = x => Math.round(x.got / x.n * 100);
+const dayKey = t => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+function bestStreak(h){
+  const days = [...new Set(h.map(x => new Date(new Date(x.t1 || x.t0).toDateString()).getTime()))].sort((a, b) => a - b);
+  let best = 0, run = 0;
+  days.forEach((d, i) => { run = i && Math.round((d - days[i-1]) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); });
+  return best;
+}
+const sameTest = (a, b) => a.grade === b.grade && a.test === b.test && a.mode === b.mode;
+function leveledUp(h){ return h.some((x, i) => h.slice(0, i).some(y => sameTest(x, y) && pctOf(x) >= pctOf(y) + 10)); }
+function comeback(h){
+  return h.some((x, i) => Object.entries(x.cats || {}).some(([c, [o, n]]) => n >= 3 && o / n >= .8 &&
+    h.slice(0, i).some(y => y.grade === x.grade && y.cats && y.cats[c] && y.cats[c][1] >= 3 && y.cats[c][0] / y.cats[c][1] < .5)));
+}
+const BADGES = [
+  ['first', '🌱', 'First steps', 'Finish a first practice test', h => h.length >= 1],
+  ['full', '🏁', 'Finisher', 'Finish a full-length test', h => h.some(x => x.mode === 'full')],
+  ['star', '⭐', 'Star score', 'Score 80% or higher', h => h.some(x => pctOf(x) >= 80)],
+  ['up', '🚀', 'Level up', 'Beat an earlier score on the same test by 10 points', leveledUp],
+  ['master', '🎯', 'Skill master', 'Get every question in one skill area right on a full test', h => h.some(x => x.mode === 'full' && Object.values(x.cats || {}).some(([o, n]) => n >= 5 && o === n))],
+  ['streak', '🔥', '3-day streak', 'Practice 3 days in a row', h => bestStreak(h) >= 3],
+  ['comeback', '💪', 'Comeback', 'Lift a skill area from under 50% to 80% or more', comeback],
+  ['five', '🖐️', 'High five', 'Finish 5 tests', h => h.length >= 5],
+  ['perfect', '🏆', 'Perfect', 'Get every question right', h => h.some(x => x.got === x.n)],
+  ['ten', '🎓', 'Wise owl', 'Finish 10 tests', h => h.length >= 10]
+];
+const earned = h => new Set(BADGES.filter(b => b[4](h)).map(b => b[0]));
+const stickerChip = (b, on) => `<div class="stk${on ? '' : ' off'}" title="${esc(b[3])}"><span aria-hidden="true">${b[1]}</span><b>${esc(b[2])}</b><small>${on ? 'Earned' : esc(b[3])}</small></div>`;
+
+// Plain-language tips for home practice, by skill area key.
+const TIPS = {
+  num: 'Count real things together (steps, snacks, coins) and ask "how many more to make 10?"',
+  alg: 'Make up quick story problems at dinner, like "3 apples and 4 more", and act them out.',
+  geo: 'Measure things around the house, read a clock together, and sort shapes you spot outside.',
+  add: 'Practice adding and subtracting 3-digit numbers out loud, then check by estimating first.',
+  mult: 'Play quick times-table games and draw arrays (rows and columns) for each fact.',
+  frac: 'Cut food or paper into equal parts and name the fraction. Compare halves, thirds and fourths.',
+  whole: 'Round and estimate prices at the store, then work out the exact total together.',
+  fd: 'Use money and measuring cups to connect fractions and decimals (a quarter = 0.25).',
+  pa: 'Play rhyming and "I spy something that starts with /m/" games, and clap the parts of long words.',
+  ph: 'Read short books together and let your child sound out new words. Point to each letter as you go.',
+  voc: 'When you read together, stop at a new word and ask what clues around it tell you. Talk about word parts like un-, re- and -ful.',
+  comp: 'After a story, ask who it was about, what happened first, next and last, and how the character felt.',
+  lit: 'After reading a story or poem, ask what the character learned and what message the author wants us to take away.',
+  inf: 'Read short articles together and ask "What is this mostly about?" and "Which details prove it?"'
+};
+const tipFor = c => TIPS[c] || 'Review the explanations for the missed questions together, then try a few similar ones.';
+const level = p => p >= 80 ? ['Strength', 'y'] : p >= 50 ? ['Growing', 'm'] : ['Focus', 'n'];
+
+// Compare the first and latest tests of the same grade: overall and per skill area.
+function progressOf(h, grade, test){
+  const g = h.filter(x => x.grade === grade && x.test === test && x.cats);
+  if (g.length < 2) return null;
+  const half = Math.min(2, Math.floor(g.length / 2)), early = g.slice(0, half), late = g.slice(-half);
+  const avg = (arr, f) => { let o = 0, n = 0; arr.forEach(x => { const v = f(x); if (v){ o += v[0]; n += v[1]; } }); return n ? Math.round(o / n * 100) : null; };
+  // Find the bank for this subject (math and reading share grades), by test name and skill-area keys.
+  const ks = Object.keys(g[g.length-1].cats);
+  const catsOf = (Object.values(BANK).find(b => b.short === test && b.cats && ks.every(c => c in b.cats)) || BANK[grade] || {}).cats || {};
+  const cats = Object.keys(catsOf).map(c => ({ c, name: catsOf[c], a: avg(early, x => x.cats[c]), b: avg(late, x => x.cats[c]) })).filter(x => x.a != null && x.b != null);
+  const lastMissed = new Set(g[g.length-1].missed || []);
+  const fixed = [...new Set(g.slice(0, -1).flatMap(x => x.missed || []))].filter(c => !lastMissed.has(c)).sort();
+  const still = [...lastMissed].filter(c => g.slice(0, -1).some(x => (x.missed || []).includes(c))).sort();
+  return { n: g.length, a: avg(early, x => [x.got, x.n]), b: avg(late, x => [x.got, x.n]), cats, fixed, still, half };
+}
+const delta = d => d > 0 ? `<span class="up">▲ ${d}</span>` : d < 0 ? `<span class="down">▼ ${-d}</span>` : '<span class="flat">no change</span>';
+
+function trendChart(h){
+  const pts = h.slice(-12), W = 520, H = 170, L = 44, R = 10, Tp = 12, B = 26;
+  const x = i => pts.length === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (pts.length - 1), y = p => Tp + (100 - p) * (H - Tp - B) / 100;
+  const grid = [0, 50, 80, 100].map(p => `<line x1="${L}" x2="${W-R}" y1="${y(p)}" y2="${y(p)}" class="${p === 80 ? 'goal' : 'gl'}"/><text x="${L-6}" y="${y(p)+5}" text-anchor="end" class="ax">${p}%</text>`).join('');
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(pctOf(p)).toFixed(1)}`).join(' ');
+  const dots = pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(pctOf(p)).toFixed(1)}" r="5" class="${p.mode === 'full' ? 'df' : 'ds'}"><title>${fmtDate(p.t1 || p.t0)}: ${pctOf(p)}% (${gname(p.grade)} ${p.mode === 'full' ? 'full test' : 'sample'})</title></circle>`).join('');
+  const lab = pts.map((p, i) => (i === 0 || i === pts.length - 1) ? `<text x="${x(i)}" y="${H-6}" text-anchor="${pts.length === 1 ? 'middle' : i ? 'end' : 'start'}" class="ax">${new Date(p.t1 || p.t0).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</text>` : '').join('');
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores over the last ${pts.length} tests, from ${pctOf(pts[0])}% to ${pctOf(pts[pts.length-1])}%">${grid}<path d="${line}" class="ln"/>${dots}${lab}<text x="${L+6}" y="${y(80)-5}" class="ax">goal 80%</text></svg>
+    <p class="note legend"><i class="ds"></i> quick sample <i class="df"></i> full-length test</p>`;
+}
 
 const D = Math.PI/180;
 const star = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7L12 17.8 5.8 21.2l1.3-7L2 9.4l7-.9z" fill="#ffc93c" stroke="#b7860f" stroke-width="1"/></svg>';
@@ -152,7 +266,10 @@ function correct(it, a){
 
 function intro(){
   const star = bank.style === 'star' && bank.tts !== false, timed = !!bank.minutes;
+  const kid = kidById(st.kid);
   app.innerHTML = `
+    ${fam.kids.length ? `<h3>Who's practicing?</h3>
+    <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="#family">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
     <h3>Choose a subject</h3>
     <div class="grades" role="group" aria-label="Subject">${Object.keys(SUBJ).map(s => `<button type="button" class="${s===st.subject?'sun':'ghost'}" data-s="${s}" aria-pressed="${s===st.subject}">${SUBJ[s].name}</button>`).join('')}</div>
     <h3>Choose a grade</h3>
@@ -162,13 +279,15 @@ function intro(){
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <div class="opts" role="radiogroup" style="margin-bottom:18px">
       <label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>
-      <label class="opt"><input type="radio" name="mode" value="full" ${st.mode==='full'?'checked':''}> <span><b>Full-length practice</b>: ${sets.full.length} questions${timed ? `, ${bank.minutes}-minute timer like test day` : ', same length as test day'}</span></label>
+      <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${sets.full.length} questions${timed ? `, ${bank.minutes}-minute timer like test day` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Family plan</em>'}</span></label>
     </div>
+    ${family() ? '' : upsell('Full-length tests')}
     ${star ? `<p class="note">${esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.')}</p>` : ''}
     <p class="note">Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.</p>
     <button class="sun" id="go" type="button">Start the test</button>`;
-  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
-  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], s); save(); render(); app.querySelector(`[data-s="${s}"]`).focus(); });
+  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], st.kid, s); save(); render(); app.querySelector(`[data-s="${s}"]`).focus(); });
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[bkey(k.grade)] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`).focus(); });
   document.getElementById('go').onclick = () => {
     st.mode = app.querySelector('input[name=mode]:checked').value;
     st.started = true; st.t0 = Date.now(); save(); render();
@@ -290,16 +409,45 @@ function report(){
   const mins = Math.max(1, Math.round((st.t1 - st.t0) / 60000));
   const byCat = Object.keys(cats).map(c => { const r = res.filter(x => x.it.cat === c); return { c, n: r.length, ok: r.filter(x => x.ok).length }; });
   const miss = res.filter(r => !r.ok);
+  const kid = kidById(st.kid);
+  if (kid && st.saved !== st.t0){
+    st.saved = st.t0; save();
+    apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: st.mode, got, n: items.length,
+      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST']))].sort() })
+      .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
+  }
+
+  // Analysis: skill-area levels, benchmark breakdown, comparison with the last try, pacing, earned stickers.
+  const prevH = kid ? (fam.hist[kid.id] || []).filter(x => x.t0 !== st.t0) : [];
+  const prev = prevH.filter(x => x.grade === st.grade && x.test === bank.short && x.mode === st.mode).pop();
+  const ranked = byCat.filter(b => b.n).map(b => ({ ...b, p: Math.round(b.ok / b.n * 100) })).sort((a, b) => a.p - b.p);
+  const focus = ranked.filter(b => b.p < 80).slice(0, 2);
+  const bench = {};
+  res.forEach(r => { const c = r.it.align['FL-BEST'], x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null }); x.n++; if (r.ok) x.ok++; else if (!x.ex) x.ex = r.it.stem; });
+  const weakB = Object.values(bench).filter(b => b.ok < b.n).sort((a, b) => (a.ok / a.n) - (b.ok / b.n) || a.c.localeCompare(b.c));
+  const pace = st.mode === 'full' && bank.minutes ? { per: (st.t1 - st.t0) / 60000 / items.length, target: bank.minutes / items.length } : null;
+  const newBadges = kid ? (() => { const before = earned(prevH), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: st.mode, got, n: items.length, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur]); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
 
   app.innerHTML = `
+    ${kid ? `<p class="note" id="savenote" style="margin:0 0 6px">Saved to ${esc(kid.nick)}'s account. <a href="#family">See progress</a></p>` : ''}
     <h3>Parent score report · ${gname(st.grade)} ${esc(bank.short)} · ${st.mode==='full' ? 'Full-length practice' : 'Quick sample'}</h3>
     <div class="score">
-      <div><div class="big">${got}/${items.length}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${pct}% correct · ${mins} minute${mins>1?'s':''}</p></div>
+      <div><div class="big">${got}/${items.length}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${pct}% correct · ${mins} minute${mins>1?'s':''}</p>
+        ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
       <div><p>${band[1]}</p>
-        <div class="cats">${byCat.map(b => `<div class="cat"><span>${esc(cats[b.c])}</span><span>${b.ok} of ${b.n}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`).join('')}</div>
+        <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em></span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
       </div>
     </div>
-    ${miss.length ? `<h3>Practice next</h3><p>${[...new Set(miss.map(r => r.it.align['FL-BEST']))].sort().map(c => `<b>${esc(c)}</b>`).join(', ')}. These are the Florida B.E.S.T. benchmarks behind the missed questions.</p>` : '<p>No missed questions. Nice!</p>'}
+    ${newBadges.length && family() ? `<div class="newstk"><h3>New sticker${newBadges.length > 1 ? 's' : ''} for ${esc(kid.nick)}!</h3><div class="stks">${newBadges.map(b => stickerChip(b, true)).join('')}</div></div>` : ''}
+    <h3>What this means</h3>
+    <ul class="insights">
+      ${ranked.length && ranked[ranked.length-1].p >= 80 ? `<li><b>Strongest area:</b> ${esc(cats[ranked[ranked.length-1].c])} (${ranked[ranked.length-1].p}%).</li>` : ''}
+      ${focus.map(b => `<li><b>Focus on ${esc(cats[b.c])}</b> (${b.p}%). At home: ${esc(tipFor(b.c))}</li>`).join('')}
+      ${!focus.length ? '<li>Every skill area is at 80% or higher. Try a full-length test to build stamina for test day.</li>' : ''}
+      ${pace ? `<li><b>Pacing:</b> about ${pace.per.toFixed(1)} minutes per question. The real test allows about ${pace.target.toFixed(1)}. ${pace.per > pace.target ? 'Practice working a little faster on easier questions.' : pace.per < pace.target / 3 && pct < 80 ? 'Your child finished quickly. Encourage slowing down and checking work.' : 'That is a comfortable pace.'}</li>` : ''}
+      ${st.mode !== 'full' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
+    </ul>
+    ${weakB.length ? `<h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>Florida B.E.S.T. benchmark</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div>` : '<p>No missed questions. Nice!</p>'}
     <h3>Question review</h3>
     <div class="review">${res.map((r,j) => `
       <div class="rv"><h3><span>${j+1}.</span> <span class="tag ${r.ok?'y':'n'}">${r.ok?'Correct':'Not yet'}</span> <small>${esc(r.it.align['FL-BEST'])}</small></h3>
@@ -313,13 +461,13 @@ function report(){
     ${bank.style==='star' ? '<p class="note">The real test is adaptive and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
     ${timed() && st.t1 - st.t0 >= bank.minutes*60000 ? '<p class="note">Time ran out. Unanswered questions count as not yet.</p>' : ''}
     <p class="note" style="margin-top:18px">Practice results are not official FAST scores and do not predict a FAST achievement level.</p>
-    <div class="nav2"><button class="ghost" id="again" type="button">Try again or pick another grade</button><a class="btn sun" href="#signup">Get saved results: join the waitlist</a></div>`;
+    <div class="nav2"><button class="ghost" id="again" type="button">Try again or pick another grade</button>${kid ? `<a class="btn sun" href="#family">See ${esc(kid.nick)}'s progress</a>` : `<a class="btn sun" href="#family">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
   document.getElementById('again').onclick = reset;
 }
 
-function reset(){ st = fresh(st.grade); save(); render(); }
+function reset(){ st = fresh(st.grade, st.kid); save(); render(); }
 function render(){
-  if (!BANK[bkey(st.grade)]) st = fresh(gradesFor(st.subject)[0] || '3');
+  if (!BANK[bkey(st.grade)]) st = fresh(gradesFor(st.subject)[0] || '3', st.kid);
   setup(st.grade);
   items = sets[st.mode] || sets.sample;
   if (st.i >= items.length) st.i = 0;
@@ -328,7 +476,166 @@ function render(){
   else if (st.done) report();
   else { question(); if (timed()){ clock(); tick = setInterval(clock, 1000); } }
 }
-window.OWL_DEBUG = () => ({ items, st, figs });
+/* Family area: sign in, consent, add/edit/remove children, history, data controls. */
+const famEl = document.getElementById('famapp');
+let famEdit = null, famDel = null, famView = null, famAsk = null, famMsg = '', famNote = '', paidNote = false;
+const busy = (btn, on, label) => { if (btn){ btn.disabled = on; if (label) btn.textContent = label; } };
+function signinForm(){
+  return `<div class="panel" style="max-width:560px">
+    <h3>Create a free parent account or sign in</h3>
+    <p>Enter your email and we'll send you a sign-in link. No password needed. Accounts are for parents and guardians only.</p>
+    <form id="lf" novalidate>
+      <div><label for="lemail">Your email</label><input id="lemail" type="email" autocomplete="email" maxlength="254"></div>
+      <div class="hp" aria-hidden="true"><label for="lweb">Leave this empty</label><input id="lweb" tabindex="-1" autocomplete="off"></div>
+      <label class="check"><input type="checkbox" id="ladult"> <span>I am 18 or older and a parent or legal guardian.</span></label>
+      <label class="check"><input type="checkbox" id="lterms"> <span>I agree to the <a href="terms.html">terms of use</a> and <a href="privacy.html">privacy notice</a>.</span></label>
+      <p class="err" id="lerr" role="alert"></p>
+      <div><button class="sun" type="submit" id="lbtn">Email me a sign-in link</button></div>
+    </form></div>`;
+}
+function consentBox(){
+  return `<div class="consent">
+    <h4>Parental consent</h4>
+    <p>To save your child's progress, Owlmark will collect and keep:</p>
+    <ul><li>the <b>nickname</b> and <b>grade</b> you enter,</li><li>your child's <b>practice test results</b> (scores and which skills were missed).</li></ul>
+    <p>We use this only to show you your child's progress. We never sell it, show ads, or share it except with our hosting and email providers. You can see, download or delete it at any time, and you can withdraw consent, which deletes all child data. Details are in our <a href="privacy.html">privacy notice</a>. We'll email you a confirmation tomorrow.</p>
+    <label class="check"><input type="checkbox" id="kcons"> <span>I am this child's parent or legal guardian, and I consent to Owlmark collecting and using this information as described.</span></label>
+  </div>`;
+}
+function renderFamily(){
+  if (!famEl) return;
+  if (fam.state === 'loading'){ famEl.innerHTML = '<p class="note">Loading...</p>'; return; }
+  if (fam.state === 'offline'){ famEl.innerHTML = '<div class="panel" style="max-width:560px"><h3>Parent accounts</h3><p>Sign-in works on owlmarkapp.com. This copy of the page cannot reach our server.</p></div>'; return; }
+  if (fam.state === 'out'){ famEl.innerHTML = (famNote && !famMsg ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : '') + (famMsg ? `<div class="panel done" style="max-width:560px"><h3>Check your email</h3><p></p><p class="note">The link works once and expires in 20 minutes. Not there? Check spam, or <button class="linkbtn" type="button" id="lagain">try again</button>.</p></div>` : signinForm()); 
+    if (famMsg){ famEl.querySelector('.done p').textContent = famMsg; document.getElementById('lagain').onclick = () => { famMsg = ''; renderFamily(); }; return; }
+    const lf = document.getElementById('lf'), lerr = document.getElementById('lerr'), lbtn = document.getElementById('lbtn');
+    lf.onsubmit = async e => {
+      e.preventDefault();
+      const email = document.getElementById('lemail').value.trim();
+      const adult = document.getElementById('ladult').checked, terms = document.getElementById('lterms').checked;
+      lerr.textContent = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Please enter a valid email address.' : !adult ? 'Only a parent or guardian 18 or older can have an account.' : !terms ? 'Please agree to the terms and privacy notice to continue.' : '';
+      if (lerr.textContent) return;
+      busy(lbtn, true, 'Sending...');
+      try { await apiCall('/api/auth/start', 'POST', { email, adult, terms, website: document.getElementById('lweb').value }); famMsg = `We sent a sign-in link to ${email}.`; renderFamily(); }
+      catch(x){ lerr.textContent = x.message; busy(lbtn, false, 'Email me a sign-in link'); }
+    };
+    return;
+  }
+
+  const opts = sel => ['K','1','2','3','4','5','6','7','8','9','10'].map(g => `<option value="${g}" ${g===sel?'selected':''}>${g==='K'?'Kindergarten':'Grade '+g}</option>`).join('');
+  const form = k => `<form class="kform" data-f="${k ? esc(k.id) : ''}" novalidate>
+      <div><label for="kn">Nickname</label><input id="kn" maxlength="20" autocomplete="off" value="${k ? esc(k.nick) : ''}" placeholder="e.g. Bee"><small>Use a nickname, not your child's full name.</small></div>
+      <div><label for="kg">Grade</label><select id="kg">${opts(k ? k.grade : '3')}</select></div>
+      <fieldset class="gr"><legend>Profile sticker</legend><div class="avpick">${AVATARS.map((a, j) => `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === (k ? (k.c || 0) % AVATARS.length : fam.kids.length % AVATARS.length) ? 'checked' : ''}><span class="av" style="background:${COLORS[j % COLORS.length]}" title="${a[1]}"><span aria-hidden="true">${a[0]}</span><span class="sr">${a[1]}</span></span></label>`).join('')}</div></fieldset>
+      ${!k && !fam.consent ? consentBox() : ''}
+      <p class="err" id="kerr" role="alert"></p>
+      <div class="row-b"><button class="sun" type="submit" id="kbtn">${k ? 'Save' : 'Add child'}</button>${k || fam.kids.length ? '<button class="ghost" type="button" id="kcancel">Cancel</button>' : ''}</div>
+    </form>`;
+  const card = k => {
+    const h = fam.hist[k.id] || [], last = h[h.length-1], have = earned(h);
+    const weak = [...new Set(h.slice(-3).flatMap(x => x.missed))].slice(0, 8);
+    const open = famView === k.id, av = avatar(k);
+    const pr = open && last ? progressOf(h, last.grade, last.test) : null;
+    return `<div class="kid${open ? ' wide' : ''}">
+      <div class="khead"><span class="av" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span>
+        <div><h3>${esc(k.nick)}</h3><small>${gname(k.grade)} · ${h.length} test${h.length===1?'':'s'}${last ? ` · last score ${pctOf(last)}%` : ''} · ${have.size} sticker${have.size===1?'':'s'}</small></div></div>
+      ${h.length && !open ? `<div class="spark" aria-label="Last scores">${h.slice(-10).map(x => { const p = pctOf(x); return `<i style="height:${Math.max(6,p)}%" title="${p}%"></i>`; }).join('')}</div>` : h.length ? '' : '<p class="note">No tests yet. Finish a test to earn the first sticker!</p>'}
+      ${weak.length && !open ? `<p class="note"><b>Practice next:</b> ${weak.map(esc).join(', ')}</p>` : ''}
+      ${famDel === k.id ? `<div class="confirm"><p>Remove ${esc(k.nick)} and delete all of their results? This cannot be undone.</p><div class="row-b"><button class="sun" type="button" data-do="del" data-id="${esc(k.id)}">Yes, delete</button><button class="ghost" type="button" data-do="nodel">Keep</button></div></div>` :
+      `<div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}">Practice</button><button class="ghost" type="button" data-do="view" data-id="${esc(k.id)}" aria-expanded="${open}">${open ? 'Hide progress' : 'Progress and stickers'}</button><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${esc(k.id)}">Remove</button></div>`}
+      ${open && !family() ? `<div class="prog">${upsell('Progress and the sticker book')}</div>` : ''}
+      ${open && family() ? `<div class="prog">
+        ${h.length ? `<h4>Scores over time</h4>${trendChart(h)}` : ''}
+        ${pr ? `<h4>Improvement in ${gname(last.grade)} ${esc(last.test)}</h4>
+          <p>${pr.half > 1 ? `First ${pr.half} tests` : 'First test'}: <b>${pr.a}%</b> · ${pr.half > 1 ? `latest ${pr.half}` : 'latest'}: <b>${pr.b}%</b> · ${delta(pr.b - pr.a)}</p>
+          <div class="cats">${pr.cats.map(c => `<div class="cat"><span>${esc(c.name)}</span><span>${c.a}% → ${c.b}% ${delta(c.b - c.a)}</span><div class="track"><i style="width:${c.b}%"></i></div></div>`).join('')}</div>
+          ${pr.fixed.length ? `<p class="note"><b>Skills now right that were missed before:</b> ${pr.fixed.map(esc).join(', ')}</p>` : ''}
+          ${pr.still.length ? `<p class="note"><b>Still tricky (missed more than once):</b> ${pr.still.map(esc).join(', ')}</p>` : ''}`
+        : h.length ? '<p class="note">Finish one more test in the same grade to see improvement by skill area.</p>' : ''}
+        <h4>Sticker book · ${have.size} of ${BADGES.length}</h4>
+        <div class="stks">${BADGES.map(b => stickerChip(b, have.has(b[0]))).join('')}</div>
+        ${h.length ? `<h4>All tests</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Test</th><th>Score</th></tr></thead><tbody>${h.slice().reverse().map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(x.test)}, ${x.mode==='full'?'full':'sample'}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
+      </div>` : ''}
+    </div>`;
+  };
+  const asks = {
+    revoke: ['Withdraw consent?', 'This deletes all of your children\'s profiles and results. You can add them again later by giving consent again.', 'Withdraw and delete'],
+    account: ['Delete your account?', 'This deletes your account, all child profiles and all results. This cannot be undone.', 'Delete everything']
+  };
+  const editing = famEdit === 'new' ? null : kidById(famEdit);
+  const pl = fam.plan || {}, renew = pl.renews ? fmtDate(pl.renews) : '', ended = pl.hasCustomer && pl.status && pl.status !== 'none';
+  const planLine = !billing ? '' : pl.active
+    ? `<div class="planbar"><span><b>Family plan</b> (${pl.interval === 'year' ? 'yearly' : 'monthly'})${pl.status === 'past_due' ? ' · <b>payment failed, please update your card</b>' : renew ? (pl.canceling ? ` · ends ${renew}` : ` · renews ${renew}`) : ''}</span><button class="ghost" type="button" data-a="portal">Manage billing</button></div>`
+    : `<div class="planbar"><span><b>Free plan</b>: quick samples and 1 child.${ended ? ' Your Family plan has ended.' : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Family, $9.99/month</button><button class="ghost" type="button" data-buy="year">$79/year</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
+  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${planLine}<div class="acct"><span>Signed in as <b></b></span>
+      <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button><button class="ghost" type="button" data-a="logout">Sign out</button></div></div>
+    ${famAsk ? `<div class="confirm" style="margin-bottom:18px"><p><b>${asks[famAsk][0]}</b> ${asks[famAsk][1]}</p><p class="err" id="aerr" role="alert"></p><div class="row-b"><button class="sun" type="button" data-a="yes">${asks[famAsk][2]}</button><button class="ghost" type="button" data-a="no">Cancel</button></div></div>` : ''}
+    ${!fam.kids.length || famEdit ? `<div class="panel" style="max-width:600px"><h3>${editing ? 'Edit ' + esc(editing.nick) : fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${form(editing)}</div>`
+    : `<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 6 ? '' : family() ? '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>' : `<div style="margin-top:18px">${upsell('More children')}</div>`}`}`;
+  famEl.querySelector('.acct b').textContent = fam.email;
+
+  const f = famEl.querySelector('.kform');
+  if (f) f.onsubmit = async e => {
+    e.preventDefault();
+    const nick = document.getElementById('kn').value.trim().replace(/\s+/g, ' '), grade = document.getElementById('kg').value, kerr = document.getElementById('kerr');
+    const cons = document.getElementById('kcons');
+    kerr.textContent = !nick ? 'Please enter a nickname.' : /@|\d{3,}/.test(nick) ? 'Please use a short nickname, not an email or number.' : cons && !cons.checked ? 'Please check the consent box to save your child\'s progress.' : '';
+    if (kerr.textContent) return;
+    const btn = document.getElementById('kbtn'); busy(btn, true);
+    try {
+      const ks = f.querySelector('input[name=ks]:checked'), sticker = ks ? Number(ks.value) : undefined;
+      if (f.dataset.f) await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker });
+      else await apiCall('/api/kids', 'POST', { nick, grade, sticker, consent: cons ? fam.consentVersion : undefined });
+      famEdit = null; await loadFam();
+    } catch(x){ kerr.textContent = x.message; busy(btn, false); }
+  };
+  const cancel = document.getElementById('kcancel'); if (cancel) cancel.onclick = () => { famEdit = null; renderFamily(); };
+  const add = document.getElementById('kadd'); if (add) add.onclick = () => { famEdit = 'new'; renderFamily(); document.getElementById('kn').focus(); };
+  famEl.querySelectorAll('[data-do]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.id, k = kidById(id);
+    switch (b.dataset.do){
+      case 'practice': st = fresh(BANK[bkey(k.grade)] ? k.grade : (gradesFor(st.subject)[0] || '3'), k.id); save(); render(); document.getElementById('practice').scrollIntoView({block:'start'}); return;
+      case 'view': famView = famView === id ? null : id; break;
+      case 'edit': famEdit = id; break;
+      case 'askdel': famDel = id; break;
+      case 'nodel': famDel = null; break;
+      case 'del': busy(b, true); try { await apiCall('/api/kids/' + id, 'DELETE'); famDel = null; await loadFam(); } catch(x){ busy(b, false); } return;
+    }
+    renderFamily();
+  });
+  famEl.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+    const a = b.dataset.a;
+    if (a === 'revoke' || a === 'account'){ famAsk = a; renderFamily(); return; }
+    if (a === 'no'){ famAsk = null; renderFamily(); return; }
+    if (a === 'portal'){ busy(b, true); try { location.href = (await apiCall('/api/billing/portal', 'POST', {})).url; } catch(x){ famNote = x.message; renderFamily(); } return; }
+    busy(b, true);
+    try {
+      if (a === 'logout') await apiCall('/api/auth/logout', 'POST', {});
+      if (a === 'yes' && famAsk === 'revoke') await apiCall('/api/consent/revoke', 'POST', {});
+      if (a === 'yes' && famAsk === 'account') await apiCall('/api/account', 'DELETE', {});
+      if (a === 'logout' || famAsk === 'account'){ fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); }
+      famAsk = null; famMsg = '';
+      if (fam.state === 'in') await loadFam(); else { renderFamily(); render(); }
+    } catch(x){ const e = document.getElementById('aerr'); if (e) e.textContent = x.message; busy(b, false); }
+  });
+}
+function syncPricing(){
+  const box = document.getElementById('planbtns'); if (!box) return;
+  const pl = fam.plan || {};
+  box.innerHTML = !billing ? '<a class="btn sun" href="#signup">Get notified</a>'
+    : pl.active ? '<a class="btn sun" href="#family">You have the Family plan</a>'
+    : '<button class="sun" type="button" data-buy="month">Start monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Start yearly, $79</button>';
+  const h = document.getElementById('pricehead'); if (h && billing) h.textContent = 'Pricing for families';
+  const sub = document.getElementById('pricesub'); if (sub && billing) sub.textContent = 'Start free. Upgrade when you want full-length tests and progress tracking. Plans renew automatically until you cancel, and you can cancel at any time from your account page.';
+}
+if (/[?&]billing=done/.test(location.search)){
+  paidNote = true; history.replaceState(null, '', location.pathname + '#family');
+  // The payment confirmation can reach our server a few seconds after the redirect.
+  let tries = 0; const poll = async () => { await loadFam(); if (!family() && ++tries < 6) setTimeout(poll, 2500); }; setTimeout(poll, 2500);
+}
+renderFamily();
+loadFam();
+window.OWL_DEBUG = () => ({ items, st, figs, fam });
 document.getElementById('restart').onclick = reset;
 render();
 
@@ -355,7 +662,7 @@ sf.addEventListener('submit', async e => {
     box.querySelector('p').textContent = `Thanks! We saved ${email}.`;
   } catch (x) {
     err.textContent = x.message && !/fetch|network|JSON/i.test(x.message) ? x.message : 'We could not reach the server. Please try again in a minute.';
-    sbtn.disabled = false; sbtn.textContent = 'Join the waitlist';
+    sbtn.disabled = false; sbtn.textContent = 'Get updates';
   }
 });
 }
