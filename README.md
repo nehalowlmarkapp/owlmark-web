@@ -1,6 +1,8 @@
 # Owlmark website MVP (preview build)
 
-Static site: `index.html`, `app.js`, `items.js`. Open `index.html` in a browser; no build step.
+Static site in `public/` (`index.html`, `app.js`, `items.js`). Open `public/index.html` in a browser; no build step.
+
+Hosting: Cloudflare Workers static assets via `wrangler.jsonc`. Cloudflare build settings: build command empty, deploy command `npx wrangler deploy`.
 
 ## What's in it
 - Landing page, how it works, test lineup
