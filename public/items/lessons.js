@@ -123,3 +123,40 @@ window.OWL_LESSONS['3'] = {
     ex: { q: 'Is 36 even or odd?', a: 'Even', why: 'It ends in 6, so it can be split into pairs.' },
     tip: 'Even + even = even. Odd + odd = even. Even + odd = odd.' }
 };
+
+/* Page 2 of each lesson (Nick, 2026-12-15: at least two lesson pages before practice).
+   watch: a second worked example, shown step by step ("Watch me").
+   wrong: three wrong choices for the quick check (the page-1 "Try it" question, now answered by tapping).
+   The quick check must be answered before the practice questions start. */
+{
+const P2 = {
+  mult: { watch: { q: 'A garden has 2 rows of 6 carrots. How many carrots?', pic: ['🥕🥕🥕🥕🥕🥕', '🥕🥕🥕🥕🥕🥕'], steps: ['Groups (rows): 2.', 'In each row: 6.', '2 × 6: skip count by 6 two times: 6, 12.'], a: '12 carrots' }, wrong: ['4 + 5 = 9', '4 × 4 = 16', '5 × 5 = 25'] },
+  div: { watch: { q: '20 stickers go into 4 equal pages. How many on each page?', pic: ['⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐'], steps: ['Total: 20. Groups: 4.', 'Think: 4 × what = 20?', '4 × 5 = 20, so 20 ÷ 4 = 5.'], a: '5 stickers on each page' }, wrong: ['5', '10', '20'] },
+  facts: { watch: { q: '4 × 7 = ?', steps: ['Doubles help: 4 is 2 doubled.', '2 × 7 = 14.', 'Double 14: 14 + 14 = 28.'], a: '28' }, wrong: ['40', '42', '54'] },
+  props: { watch: { q: 'Find 7 × 6 by breaking 7 apart.', pic: ['🟦🟦🟦🟦🟦🟦', '🟦🟦🟦🟦🟦🟦', '🟦🟦🟦🟦🟦🟦', '🟦🟦🟦🟦🟦🟦', '🟦🟦🟦🟦🟦🟦', '🟨🟨🟨🟨🟨🟨', '🟨🟨🟨🟨🟨🟨'], steps: ['7 rows = 5 rows + 2 rows.', '5 × 6 = 30 (blue).', '2 × 6 = 12 (yellow).', '30 + 12 = 42.'], a: '7 × 6 = 42' }, wrong: ['8 + 4', '8 × 8', '4 × 4'] },
+  multi: { watch: { q: 'Leo has 20 marbles. He gives 4 friends 3 marbles each. How many are left?', steps: ['Step 1: marbles given: 4 × 3 = 12.', 'Step 2: marbles left: 20 − 12 = 8.', 'Check: 8 + 12 = 20. ✓'], a: '8 marbles' }, wrong: ['12', '17', '5'] },
+  pv: { watch: { q: 'Write 5 hundreds, 0 tens and 8 ones as a number.', fig: { k: 'blocks', h: 5, t: 0, o: 8 }, steps: ['Hundreds: 5 → 500.', 'Tens: 0 → 0. Keep the zero as a place holder!', 'Ones: 8 → 8. Together: 508.'], a: '508' }, wrong: ['7', '70', '7,000'] },
+  round: { watch: { q: 'Round 250 to the nearest hundred.', fig: { k: 'rline', from: 200, to: 300, pt: 250 }, steps: ['250 is between 200 and 300.', 'Look at the tens digit: 5.', '5 or more rounds up.'], a: '300' }, wrong: ['70', '63', '50'] },
+  x10: { watch: { q: '6 × 20 = ?', steps: ['Cover the zero: think 6 × 2.', '6 × 2 = 12.', 'Put the zero back: 120.'], a: '120' }, wrong: ['20', '45', '2,000'] },
+  addsub: { watch: { q: '402 − 157 = ?', pic: ['  4 0 2', '− 1 5 7', '———————', '  2 4 5'], mono: true, steps: ['Ones: 2 − 7? Not enough. No tens to trade, so trade 1 hundred for 10 tens first.', 'Now trade 1 ten for 10 ones: 12 − 7 = 5.', 'Tens: 9 − 5 = 4. Hundreds: 3 − 1 = 2.'], a: '245' }, wrong: ['513', '613', '523'] },
+  est: { watch: { q: 'Estimate 512 − 189.', pic: ['512 → 500', '189 → 200', '500 − 200 = 300'], mono: true, steps: ['Round 512 to 500.', 'Round 189 to 200.', 'Subtract: 500 − 200 = 300.'], a: 'About 300' }, wrong: ['About 600', 'About 800', 'About 100'] },
+  unit: { watch: { q: 'A ribbon is cut into 3 equal pieces. What fraction is one piece?', fig: { k: 'fbar', den: 3, shade: 1 }, steps: ['Count the equal parts: 3. That is the bottom number.', 'You have 1 piece. That is the top number.'], a: '1/3' }, wrong: ['1/4', '8/1', '1/2'] },
+  equiv: { watch: { q: 'Is 2/3 the same as 4/6?', fig: { k: 'fbar', den: 3, shade: 2, also: 6, alsoShade: 4 }, steps: ['Shade 2 of 3 parts on the top bar.', 'Shade 4 of 6 parts on the bottom bar.', 'The shaded parts line up, so they are equal.'], a: 'Yes, 2/3 = 4/6' }, wrong: ['3/4', 'Both', 'Neither'] },
+  cmpf: { watch: { q: 'Which is greater: 2/6 or 5/6?', fig: { k: 'fbar', den: 6, shade: 5, also: 6, alsoShade: 2 }, steps: ['Same denominator: both are sixths.', 'Compare the top numbers: 5 > 2.'], a: '5/6 > 2/6' }, wrong: ['1/8', 'They are equal', 'You cannot tell'] },
+  nline: { watch: { q: 'Where is 5/4 on a number line?', fig: { k: 'nline', den: 4, max: 2, pt: 5, lab: '5/4' }, steps: ['Each whole is split into 4 equal parts.', 'Count 5 jumps from 0.', 'You pass 1 (that is 4/4) and go one more jump.'], a: 'One jump past 1' }, wrong: ['3 jumps from 0', '1 jump from 0', '2 jumps past 1'] },
+  whole: { watch: { q: 'What whole number is 8/4?', pic: ['🍩🍩🍩🍩 = 1 whole', '🍩🍩🍩🍩 = 1 whole'], steps: ['4 fourths make 1 whole.', '8 fourths is 4 fourths + 4 fourths.', '1 whole + 1 whole = 2.'], a: '8/4 = 2' }, wrong: ['1/3', '3/1', '0/3'] },
+  area: { watch: { q: 'A tile floor is 4 squares long and 4 squares wide. What is its area?', fig: { k: 'lrect', w: 4, h: 4, unit: 'm', mode: 'area' }, steps: ['Squares in a row: 4.', 'Rows: 4.', '4 × 4 = 16 square meters.'], a: '16 square meters' }, wrong: ['8 square feet', '16 square feet', '14 square feet'] },
+  perim: { watch: { q: 'A square sandbox has sides of 3 m. What is its perimeter?', fig: { k: 'lrect', w: 3, h: 3, unit: 'm', mode: 'perim' }, steps: ['A square has 4 equal sides.', 'Add them: 3 + 3 + 3 + 3.', 'Or multiply: 4 × 3 = 12.'], a: '12 m' }, wrong: ['15 m', '8 m', '30 m'] },
+  time: { watch: { q: 'Lunch is from 11:40 to 12:15. How long is lunch?', fig: { k: 'clock', h: 11, m: 40 }, steps: ['11:40 → 12:00 is 20 minutes.', '12:00 → 12:15 is 15 minutes.', '20 + 15 = 35 minutes.'], a: '35 minutes' }, wrong: ['2:00', '2:40', '3:10'] },
+  liquid: { watch: { q: 'A pitcher has 2 liters of lemonade. You pour in 1 more liter. How much now?', pic: ['🍋🥤 2 L + 1 L'], steps: ['Start: 2 L.', 'Add: 1 L.', '2 + 1 = 3 liters.'], a: '3 liters' }, wrong: ['A teaspoon', 'Both the same', 'Neither'] },
+  mass: { watch: { q: 'Which unit fits a watermelon: grams or kilograms?', pic: ['🍉 ≈ 5 kg'], steps: ['A watermelon is heavy to carry.', 'Heavy things are measured in kilograms.'], a: 'Kilograms' }, wrong: ['A pencil', 'They are the same', 'You cannot tell'] },
+  graphs: { watch: { q: 'How many votes did all three pets get?', fig: { k: 'bars', title: 'Favorite pets', rows: [['Dogs', 8], ['Cats', 6], ['Fish', 2]], max: 10, step: 2 }, steps: ['Dogs: 8. Cats: 6. Fish: 2.', 'Add: 8 + 6 + 2 = 16.'], a: '16 votes' }, wrong: ['6', '4', '10'] },
+  lineplot: { watch: { q: 'Which pencil length is most common?', fig: { k: 'lplot', label: 'Pencil lengths (inches)', vals: [4, 5, 6, 7], cnt: [1, 3, 2, 1] }, steps: ['Find the tallest stack of X marks.', 'The tallest stack is above 5.'], a: '5 inches' }, wrong: ['1', '2', '7'] },
+  quad: { watch: { q: 'A shape has 4 equal sides but no right angles. What is it?', fig: { k: 'shapes', list: ['rhombus'], labels: ['?'] }, steps: ['4 sides: it is a quadrilateral.', 'All 4 sides equal: rhombus or square.', 'No right angles, so not a square.'], a: 'A rhombus' }, wrong: ['No', 'Only sometimes', 'Only if it is big'] },
+  equal: { watch: { q: 'A rectangle is cut into 3 parts with the same area. What fraction is each part?', fig: { k: 'fbar', den: 3, shade: 1 }, steps: ['Count the equal-area parts: 3.', 'Each part is 1 of 3.'], a: '1/3' }, wrong: ['1/2', '4/1', '1/8'] },
+  lines: { watch: { q: 'How many lines of symmetry does the letter A have?', pic: ['🅰️'], steps: ['Try folding it up and down the middle: the halves match.', 'Try folding it side to side: the halves do not match.'], a: '1 line of symmetry' }, wrong: ['2', '8', '0'] },
+  pat: { watch: { q: 'What comes next? 4, 8, 12, 16, ...', steps: ['Find the rule: each number is 4 more.', '16 + 4 = 20.', 'These are the multiples of 4.'], a: '20' }, wrong: ['Odd', 'Both', 'Neither'] }
+};
+const L3 = window.OWL_LESSONS['3'];
+for (const [id, p] of Object.entries(P2)) if (L3[id]) Object.assign(L3[id], p);
+}

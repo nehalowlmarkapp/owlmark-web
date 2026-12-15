@@ -172,20 +172,38 @@ function weeklySeq(N = WEEKLY_N){
    the first plan day of a topic, or any time from the Lesson button. */
 const LESSONS = window.OWL_LESSONS || {};
 const lessonOf = id => (LESSONS[bankKey()] || {})[id];
-function showLesson(id, start){
+function showLesson(id, start, page = 1){
   const L = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L || !t) return start && start();
-  app.innerHTML = `<div class="lesson">
-    <p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}</p>
-    <h3 class="wq">${esc(t.name)}</h3>
-    <div class="lhook"><span class="lem" aria-hidden="true">${L.emoji || '💡'}</span><p>${esc(L.hook)}</p></div>
-    ${L.pic ? `<div class="lpic${L.mono ? ' mono' : ''}" aria-hidden="true">${L.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${L.cap ? `<p class="lcap">${esc(L.cap)}</p>` : ''}
-    ${L.fig && figs[L.fig.k] ? `<div class="fig">${figs[L.fig.k](L.fig)}</div>` : ''}
-    <h4>How to do it</h4><ol class="lsteps">${L.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
-    ${L.ex ? `<div class="lex"><p><b>Try it:</b> ${esc(L.ex.q)}</p><details><summary>Show the answer</summary><p><b>${esc(L.ex.a)}</b>. ${esc(L.ex.why)}</p></details></div>` : ''}
-    ${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}
-    <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo">Start ${PLAN_DAY_N} practice questions</button>` : ''}<button class="ghost" type="button" id="lback">Back</button></div></div>`;
+  const pics = o => `${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
+  const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())} · page ${page} of 2</p><h3 class="wq">${esc(t.name)}</h3>`;
+  if (page === 1){
+    app.innerHTML = `<div class="lesson">${head}
+      <div class="lhook"><span class="lem" aria-hidden="true">${L.emoji || '💡'}</span><p>${esc(L.hook)}</p></div>
+      ${pics(L)}
+      <h4>How to do it</h4><ol class="lsteps">${L.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      ${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}
+      <div class="row-b" style="margin-top:18px"><button class="sun" type="button" id="lnext">Next: Watch me</button><button class="ghost" type="button" id="lback">Back</button></div></div>`;
+    document.getElementById('lnext').onclick = () => showLesson(id, start, 2);
+  } else {
+    const W = L.watch, ex = L.ex, ch = ex && L.wrong ? [ex.a, ...L.wrong] : null;
+    // Shuffle the check choices with a fixed seed so they stay put on re-render.
+    const order = ch ? ch.map((_, i) => i).sort((a, b) => ((a * 7 + id.length * 3) % ch.length) - ((b * 7 + id.length * 3) % ch.length)) : [];
+    app.innerHTML = `<div class="lesson">${head}
+      ${W ? `<h4>👀 Watch me</h4><p class="lq">${esc(W.q)}</p>${pics(W)}<ol class="lsteps">${W.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="lans">✅ ${esc(W.a)}</p>` : ''}
+      ${ch ? `<div class="lex"><h4 style="margin:0 0 6px">✏️ Your turn</h4><p>${esc(ex.q)}</p><div class="lchk" role="group" aria-label="Choices">${order.map((o, k) => `<button type="button" class="ghost" data-lc="${o}">${String.fromCharCode(65 + k)}. ${esc(ch[o])}</button>`).join('')}</div><p id="lfb" role="status"></p></div>` : ''}
+      <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Start ${PLAN_DAY_N} practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
+    let tries = 0;
+    app.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => {
+      const ok = b.dataset.lc === '0', fb = document.getElementById('lfb'); tries++;
+      b.classList.add(ok ? 'right' : 'wrong');
+      if (ok || tries >= 2){ fb.innerHTML = `${ok ? '🎉 <b>You got it!</b>' : `<b>The answer is ${esc(ex.a)}.</b>`} ${esc(ex.why)}`; app.querySelectorAll('[data-lc]').forEach(x => { x.disabled = true; if (x.dataset.lc === '0') x.classList.add('right'); });
+        const g = document.getElementById('lgo'); if (g){ g.hidden = false; g.focus(); } }
+      else fb.innerHTML = '<b>Not quite.</b> Look back at the steps and try again.';
+    });
+    document.getElementById('lprev').onclick = () => showLesson(id, start, 1);
+  }
   const g = document.getElementById('lgo'); if (g) g.onclick = start;
-  document.getElementById('lback').onclick = () => render();
+  const bk = document.getElementById('lback'); if (bk) bk.onclick = () => render();
   goPractice();
 }
 /* Weekly practice plan (Family plan): 36 weeks, three practice days a week. Progress is kept on this device per child. */
