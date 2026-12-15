@@ -8,6 +8,7 @@
 // - No IP addresses, analytics or third-party trackers. Data is used only to run Owlmark.
 // - Parents can download everything, delete a child, or delete the whole account.
 import { schema, migrations } from './schema.js';
+import { weekly, reportState, reportApi, reportPublic, reportCleanup } from './reports.js';
 import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './billing.js';
 
 const SITE = 'https://owlmarkapp.com';
@@ -93,7 +94,7 @@ function cookie(req, name) {
 const sessionCookie = (v, maxAge) => `owl_sid=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 async function parentFrom(req, env) {
   const sid = cookie(req, 'owl_sid'); if (!sid) return null;
-  const row = await env.DB.prepare(`SELECT p.id, p.email, p.consent_version, p.consent_at, p.pw IS NOT NULL AS has_pw, p.email_verified_at IS NOT NULL AS verified, s.via, s.created_at AS s_at, s.id_hash
+  const row = await env.DB.prepare(`SELECT p.id, p.email, p.consent_version, p.consent_at, p.pw IS NOT NULL AS has_pw, p.email_verified_at IS NOT NULL AS verified, p.weekly_report, s.via, s.created_at AS s_at, s.id_hash
     FROM sessions s JOIN parents p ON p.id = s.parent_id WHERE s.id_hash = ? AND s.expires_at > ?`)
     .bind(await sha(sid), now()).first();
   return row || null;
@@ -229,7 +230,7 @@ async function me(p, env) {
   const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {};
   for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]') });
-  return json({ ok: true, email: p.email, hasPw: !!p.has_pw, verified: !!p.verified, viaLink: p.via === 'link' && now() - p.s_at < 30 * 60000, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
+  return json({ ok: true, email: p.email, hasPw: !!p.has_pw, verified: !!p.verified, report: await reportState(p, env), viaLink: p.via === 'link' && now() - p.s_at < 30 * 60000, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
 }
 
 async function addKid(req, p, env) {
@@ -306,6 +307,7 @@ async function deleteAccount(p, env) {
     env.DB.prepare('DELETE FROM results WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM kids WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM sessions WHERE parent_id = ?').bind(p.id),
+    env.DB.prepare('DELETE FROM report_recipients WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM login_tokens WHERE email = ?').bind(p.email),
     env.DB.prepare('DELETE FROM parents WHERE id = ?').bind(p.id)
   ]);
@@ -373,9 +375,14 @@ async function daily(env) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM login_tokens WHERE expires_at < ?').bind(now() - DAY),
     env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now()),
-    env.DB.prepare('DELETE FROM contact_messages WHERE created_at < ?').bind(now() - 365 * DAY)
+    env.DB.prepare('DELETE FROM contact_messages WHERE created_at < ?').bind(now() - 365 * DAY),
+    reportCleanup(env)
   ]);
+  await weekly(env, H);
 }
+
+// Helpers handed to src/reports.js.
+const H = { json, fail, token, validEmail, sendEmail: (...a) => sendEmail(...a), mailWrap: (...a) => mailWrap(...a), button: (...a) => button(...a) };
 
 /* ---------- router ---------- */
 async function api(req, env, url) {
@@ -397,12 +404,14 @@ async function api(req, env, url) {
   if (path === '/api/auth/register' && m === 'POST') return register(req, env);
   if (path === '/api/auth/login' && m === 'POST') return login(req, env);
   if (path === '/api/auth/logout' && m === 'POST') return logout(req, env);
+  if ((path === '/api/report/confirm' || path === '/api/report/stop') && m === 'POST') return reportPublic(req, env, H, path);
 
   const p = await parentFrom(req, env);
   if (!p) return fail(401, 'Please sign in.');
   if (path === '/api/me' && m === 'GET') return me(p, env);
   if (path === '/api/export' && m === 'GET') return exportData(p, env);
   if (path === '/api/account/password' && m === 'POST') return setPassword(req, p, env);
+  if (path.startsWith('/api/account/re')) { const r = await reportApi(req, p, env, H, path, m); if (r) return r; }
   if (path === '/api/account/verify' && m === 'POST') {
     if (p.verified) return json({ ok: true });
     return (await mailLink(env, p.email, 'verify')) ? json({ ok: true }) : fail(429, 'We already sent a few emails. Please wait a bit and try again.');

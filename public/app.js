@@ -967,12 +967,37 @@ function renderAccount(){
   const kidsSec = `<div class="asec" id="kidsec"><h3>Children</h3>
     ${famEdit ? `<h4>${editing ? 'Edit ' + esc(editing.nick) : 'Add a child'}</h4>${kidForm(editing)}`
       : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Children never need an email or password.</p>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;
+  const rp = fam.report || { on: true, recipients: [] };
+  const repSec = `<div class="asec" id="repsec"><h3>Weekly progress email</h3>
+    <label class="check"><input type="checkbox" id="repon" ${rp.on ? 'checked' : ''}> <span>Email me a progress report every Sunday morning: practice time, scores and the skills to practice next for each child.</span></label>
+    <div class="row-b" style="margin:8px 0 4px"><button class="ghost" type="button" id="repnow">Send me this week's report now</button></div><p class="note" id="repmsg" role="status"></p>
+    <h4>Also send it to</h4>
+    ${rp.recipients.length ? rp.recipients.map(r => `<div class="kline"><span class="grow">${esc(r.email)}<br><small>${r.confirmed ? 'Gets the report' : 'Waiting for them to confirm by email'}</small></span><button class="ghost" type="button" data-rr="${esc(r.id)}">Remove</button></div>`).join('') : '<p class="note">Add your child\'s other parent, a guardian or another adult you trust. They confirm by email before they get anything.</p>'}
+    ${rp.recipients.length < 2 ? `<form id="rrf" novalidate style="max-width:420px"><div><label for="rre">Their email</label><input id="rre" type="email" autocomplete="off" maxlength="254"></div>
+      <label class="check"><input type="checkbox" id="rradult"> <span>This person is an adult, such as my child's other parent or guardian, and I want them to see my children's progress.</span></label>
+      <p class="err" id="rrerr" role="alert"></p><div><button class="ghost" type="submit" id="rrbtn">Send invitation</button></div></form>` : ''}
+  </div>`;
   const planSec = billing ? `<div class="asec"><h3>Plan and billing</h3>${planLine()}<p class="note">Plans renew automatically until you cancel. Cancel, change your card or see receipts with Manage billing.</p></div>` : '';
   const privSec = `<div class="asec"><h3>Privacy and data</h3><p class="note">See our <a href="privacy.html">privacy notice</a>. Questions: privacy@owlmarkapp.com.</p>
     <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button></div>${askBox()}</div>`;
-  el.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${pwSec}${kidsSec}${planSec}${privSec}<p><button class="ghost" type="button" data-a="logout">Sign out</button></p>`;
+  el.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${pwSec}${kidsSec}${repSec}${planSec}${privSec}<p><button class="ghost" type="button" data-a="logout">Sign out</button></p>`;
   el.querySelector('#acemail').textContent = fam.email;
   bindShow(el); bindKidForm(renderAccount); bindActions(el, renderAccount);
+  const repon = document.getElementById('repon'), repmsg = document.getElementById('repmsg');
+  repon.onchange = async () => { try { await apiCall('/api/account/report', 'POST', { on: repon.checked }); fam.report = { ...rp, on: repon.checked }; repmsg.textContent = repon.checked ? 'Weekly report on.' : 'Weekly report off. Invited people stop getting it too.'; } catch(x){ repon.checked = !repon.checked; repmsg.textContent = x.message; } };
+  const repnow = document.getElementById('repnow');
+  repnow.onclick = async () => { busy(repnow, true, 'Sending...'); try { await apiCall('/api/account/report/send', 'POST', {}); repmsg.textContent = `Sent to ${fam.email}. It can take a minute to arrive.`; busy(repnow, false, 'Send me this week\'s report now'); } catch(x){ repmsg.textContent = x.message; busy(repnow, false, 'Send me this week\'s report now'); } };
+  el.querySelectorAll('[data-rr]').forEach(b => b.onclick = async () => { busy(b, true); try { await apiCall('/api/account/recipients/' + b.dataset.rr, 'DELETE'); await loadFam(); } catch(x){ busy(b, false); } });
+  const rrf = document.getElementById('rrf');
+  if (rrf) rrf.onsubmit = async e => {
+    e.preventDefault();
+    const email = document.getElementById('rre').value.trim(), adult = document.getElementById('rradult').checked, er = document.getElementById('rrerr'), btn = document.getElementById('rrbtn');
+    er.textContent = !emailOk(email) ? 'Please enter a valid email address.' : !adult ? 'Please confirm this person is an adult you trust with your child\'s progress.' : '';
+    if (er.textContent) return;
+    busy(btn, true, 'Sending...');
+    try { await apiCall('/api/account/recipients', 'POST', { email, adult }); await loadFam(); const m = document.getElementById('repmsg'); if (m) m.textContent = `Invitation sent to ${email}. They'll get the report after they confirm.`; }
+    catch(x){ er.textContent = x.message; busy(btn, false, 'Send invitation'); }
+  };
   const pf = document.getElementById('pwf');
   if (pf){
     if (location.hash === '#account-pw') setTimeout(() => { const c = document.getElementById('pwnew'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus(); } }, 0);

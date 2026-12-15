@@ -34,3 +34,12 @@ migrations.push(
   // Accounts made before passwords existed signed in through an emailed link, so their email is confirmed.
   `UPDATE parents SET email_verified_at = COALESCE(last_login_at, created_at) WHERE email_verified_at IS NULL AND pw IS NULL`
 );
+// Weekly progress report email.
+schema.push(`CREATE TABLE IF NOT EXISTS report_recipients (id TEXT PRIMARY KEY, parent_id TEXT NOT NULL, email TEXT NOT NULL, token TEXT NOT NULL UNIQUE,
+  confirmed_at INTEGER, created_at INTEGER NOT NULL, UNIQUE (parent_id, email))`);
+migrations.push(
+  `ALTER TABLE parents ADD COLUMN weekly_report INTEGER NOT NULL DEFAULT 1`,
+  `ALTER TABLE parents ADD COLUMN report_sent_at INTEGER`,
+  `ALTER TABLE parents ADD COLUMN report_test_at INTEGER`,
+  `ALTER TABLE parents ADD COLUMN unsub_token TEXT`
+);

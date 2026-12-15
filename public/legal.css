@@ -15,3 +15,5 @@ a{color:inherit}
 footer{border-top:1px solid var(--teal2);padding:24px max(5vw,16px);text-align:center;color:var(--soft);font-size:15px}
 
 .brand{display:inline-flex;align-items:center;gap:8px}.brand img{display:block}
+main button{font:inherit;font-weight:700;background:#ffc93c;color:#10262d;border:0;border-radius:999px;padding:12px 22px;cursor:pointer}
+main button:disabled{opacity:.6}
