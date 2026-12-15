@@ -707,12 +707,13 @@ let famEdit = null, famDel = null, famView = null, famAsk = null, famNote = '', 
 const busy = (btn, on, label) => { if (btn){ btn.disabled = on; if (label) btn.textContent = label; } };
 /* Pages. The homepage is marketing only. Sign in (#signin, #create, #forgot), My kids (#family)
    and Account (#account) are separate pages, shown by the hash so the practice engine stays on one page. */
-let famDone = null, kidCred = null, signMode = 'in', signNext = '', signMsg = '', pwOpen = false, pwDone = false;
+let famChild = null, famSubj = 'math', famDone = null, kidCred = null, signMode = 'in', signNext = '', signMsg = '', pwOpen = false, pwDone = false;
 const VIEWS = { signin: 'signin', create: 'signin', forgot: 'signin', kid: 'signin', family: 'family', account: 'account', 'account-pw': 'account' };
 const curView = () => document.body.dataset.view || '';
 const practiceOn = on => { const p = document.getElementById('practice'); if (p) p.classList.toggle('on', on); };
 function route(){
-  const h = location.hash.slice(1), v = VIEWS[h] || '';
+  const h0 = location.hash.slice(1), cm = /^child\/(k_[A-Za-z0-9_-]+)$/.exec(h0), h = cm ? 'family' : h0, v = VIEWS[h] || '';
+  famChild = cm ? cm[1] : null;
   if (h === 'signin') signMode = 'in'; else if (h === 'create') signMode = 'create'; else if (h === 'forgot') signMode = 'forgot'; else if (h === 'kid') signMode = 'kid';
   // A kid sign-in only ever sees its own practice page.
   if (fam.state === 'in' && fam.kidMode){ document.body.dataset.view = 'kidhome'; practiceOn(true); navSync(); renderSign(); renderFamily(); renderAccount(); kidPick(); return; }
@@ -954,6 +955,51 @@ function printCard(nick, login, password){
   w.document.close();
 }
 
+/* A child's own page: switcher, Math / Reading tabs, skills by status, goal, recent activity, scores, stickers. */
+const subjOfResult = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k && k[0] === 'R' ? 'read' : 'math'; };
+function skillStatus(k, subj, all){
+  const key = SUBJ[subj].pre + k.grade, ts = TOPICS[key] || [];
+  const tests = all.filter(x => !String(x.mode).startsWith('topic') && x.grade === k.grade).slice(-3);
+  const misses = {}; tests.forEach(x => (x.missed || []).forEach(c => misses[c] = (misses[c] || 0) + 1));
+  return ts.map(t => {
+    const sets = all.filter(x => x.grade === k.grade && x.mode === 'topic:' + t.id), best = sets.length ? Math.max(...sets.map(pctOf)) : null;
+    const miss = t.codes.reduce((s, c) => s + (misses[c] || 0), 0);
+    const s = best == null && !miss ? 'n' : (best != null && best < 60) || miss >= 2 ? 'h' : best != null && best >= 80 && !miss ? 'm' : 'p';
+    return { t, s, best, miss, key };
+  });
+}
+function childPage(k){
+  const all = fam.hist[k.id] || [], subj = famSubj, mine = all.filter(x => subjOfResult(x) === subj);
+  const tests = mine.filter(x => !String(x.mode).startsWith('topic')), last = tests[tests.length - 1], av = avatar(k);
+  const rows = skillStatus(k, subj, mine), cnt = s => rows.filter(r => r.s === s);
+  const grp = (s, title, icon, note) => { const r = cnt(s); return `<details class="sgrp ${s}"${s === 'h' && r.length ? ' open' : ''}><summary><span class="sic" aria-hidden="true">${icon}</span><span><b>${r.length}</b> ${title}</span></summary>
+    ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.best != null ? ` <small>${x.best}%</small>` : ''}</button>`).join('')}</div>` : '<p class="note">None yet.</p>'}</details>`; };
+  const wk = weekStart(), week = all.filter(x => x.t0 >= wk), answered = week.reduce((s, x) => s + (x.n || 0), 0);
+  const tname = x => { const key = (subjOfResult(x) === 'read' ? 'R' : '') + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'full' ? 'Full-length test' : 'Quick sample'; };
+  const have = earned(all);
+  return `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${COLORS[(c.c || 0) % COLORS.length]}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}<a href="#family" class="cpill">All kids</a></div>
+    <div class="chead"><span class="av big" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><div><h2>${esc(k.nick)}'s page</h2><p class="note">${gname(k.grade)} · ${stdOfState(k.state) === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a></p></div>
+      <button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}" data-s="${subj}">Practice ${SUBJ[subj].name.toLowerCase()}</button></div>
+    <div class="tabs2" role="tablist" aria-label="Subject">${Object.keys(SUBJ).map(x => `<a href="#child/${esc(k.id)}" role="tab" data-subj="${x}" aria-selected="${x === subj}"${x === subj ? ' aria-current="page"' : ''}>${SUBJ[x].name}</a>`).join('')}</div>
+    ${!family() ? upsell('Skill reports, goals and progress over time') : ''}
+    <div class="cgrid">
+      <div class="ccol">
+        <div class="asec"><h3>Skills in ${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}</h3>
+          ${grp('h', 'may need help', '🚩', 'Missed in recent tests or under 60% in a topic set. Tap one to practice it.')}
+          ${grp('p', 'practicing', '📈', 'Started, not mastered yet.')}
+          ${grp('m', 'mastered', '🎓', '80% or better in a topic set, with no misses in recent tests.')}
+          <p class="note">${cnt('n').length} of ${rows.length} skills not started yet.</p></div>
+        <div class="asec"><h3>Scores over time</h3>${tests.length ? trendChart(tests) : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} tests yet.</p>`}</div>
+        <div class="asec"><h3>Recent activity</h3>${mine.length ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${mine.slice().reverse().slice(0, 10).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : `<p class="note">Nothing yet. Press Practice to start.</p>`}</div>
+      </div>
+      <div class="ccol">
+        <div class="asec"><h3>Goal</h3>${goalBar(k) || `<p class="note">No weekly goal. <a href="#account" data-do="edit" data-id="${esc(k.id)}">Set one</a></p>`}</div>
+        <div class="asec"><h3>This week</h3><p class="bignum">${answered}</p><p class="note">questions answered in math and reading since Monday${week.length ? `, in ${week.length} session${week.length === 1 ? '' : 's'}` : ''}.</p>${last ? `<p class="note">Last ${SUBJ[subj].name.toLowerCase()} test: <b>${pctOf(last)}%</b> on ${fmtDate(last.t1 || last.t0)}</p>` : ''}</div>
+        <div class="asec"><h3>Sticker book · ${have.size} of ${BADGES.length}</h3><div class="stks">${BADGES.map(b => stickerChip(b, have.has(b[0]))).join('')}</div></div>
+      </div>
+    </div>`;
+}
+
 /* My kids: one card per child with Practice and Progress. Adding the first child happens here; editing and removing are on Account. */
 function renderFamily(){
   if (!famEl) return;
@@ -980,11 +1026,11 @@ function renderFamily(){
     const pr = open && last ? progressOf(h, last.grade, last.test) : null;
     return `<div class="kid${open ? ' wide' : ''}">
       <div class="khead"><span class="av" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span>
-        <div><h3>${esc(k.nick)}</h3><small>${gname(k.grade)} · ${h.length} test${h.length===1?'':'s'}${last ? ` · last score ${pctOf(last)}%` : ''} · ${have.size} sticker${have.size===1?'':'s'}</small></div></div>
+        <div><h3><a href="#child/${esc(k.id)}">${esc(k.nick)}</a></h3><small>${gname(k.grade)} · ${h.length} test${h.length===1?'':'s'}${last ? ` · last score ${pctOf(last)}%` : ''} · ${have.size} sticker${have.size===1?'':'s'}</small></div></div>
       ${h.length && !open ? `<div class="spark" aria-label="Last scores">${h.slice(-10).map(x => { const p = pctOf(x); return `<i style="height:${Math.max(6,p)}%" title="${p}%"></i>`; }).join('')}</div>` : h.length ? '' : '<p class="note">No tests yet. Finish a test to earn the first sticker!</p>'}
       ${goalBar(k)}
       ${weak.length && !open ? `<p class="note"><b>Practice next:</b> ${skillLinks(weak, k)}</p>` : ''}
-      <div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}">Practice</button><button class="ghost" type="button" data-do="view" data-id="${esc(k.id)}" aria-expanded="${open}">${open ? 'Hide progress' : 'Progress and stickers'}</button><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button></div>
+      <div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}">Practice</button><a class="btn ghost small" href="#child/${esc(k.id)}">Open ${esc(k.nick)}'s page</a><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button></div>
       ${open && !family() ? `<div class="prog">${upsell('Progress and the sticker book')}</div>` : ''}
       ${open && family() ? `<div class="prog">
         ${h.length ? `<h4>Scores over time</h4>${trendChart(h)}` : ''}
@@ -1024,6 +1070,21 @@ function renderFamily(){
     const pr = document.getElementById('dprint'); if (pr) pr.onclick = () => printCard(d.nick, d.login, d.password);
     return;
   }
+  const ck = famChild && kidById(famChild);
+  if (ck && famEdit !== 'new'){
+    famEl.innerHTML = childPage(ck);
+    document.getElementById('famh').hidden = true;
+    famEl.querySelectorAll('[data-subj]').forEach(a => a.onclick = e => { e.preventDefault(); famSubj = a.dataset.subj; renderFamily(); });
+    famEl.querySelectorAll('[data-do]').forEach(b => b.onclick = e => {
+      const id = b.dataset.id, k = kidById(id);
+      if (b.dataset.do === 'edit'){ e.preventDefault(); famEdit = id; location.hash = 'account'; return; }
+      if (b.dataset.do === 'practice'){ st = fresh(BANK[SUBJ[b.dataset.s].pre + k.grade] ? k.grade : (gradesFor(b.dataset.s)[0] || '3'), k.id, b.dataset.s); save(); render(); goPractice(); return; }
+      if (b.dataset.do === 'topic'){ st = fresh(b.dataset.g, id, b.dataset.s); if (!family()) { save(); render(); goPractice(); return; } setup(st.grade); practiceOn(true); startTopic(b.dataset.t); }
+    });
+    bindActions(famEl, renderFamily);
+    return;
+  }
+  document.getElementById('famh').hidden = false;
   const adding = famEdit === 'new' || !fam.kids.length;
   famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${pwBanner}
     ${choosing ? chooser : adding && !fam.verified ? `${steps(1)}<div class="panel" style="max-width:600px"><h3>Confirm your email</h3><p>We sent a link to <b id="vmail"></b>. Open it on any device to confirm your email, then come back here to add your child. Not there? Check spam.</p><p class="err" id="verr" role="alert"></p><div class="row-b"><button class="ghost" type="button" id="vagain">Send the link again</button><button class="ghost" type="button" id="vdone">I confirmed it</button></div></div>`

@@ -36,7 +36,7 @@ function kidWeek(nm, kid, rows, t) {
   for (const r of week) for (const c of JSON.parse(r.missed || '[]')) { const name = nm.codes[c]; if (name) miss[name] = (miss[name] || 0) + 1; }
   const next = Object.entries(miss).sort((a, b) => b[1] - a[1]).map(x => x[0]).filter(x => !seen.has(x)).slice(0, 3);
   const full = week.filter(r => r.mode === 'full').map(r => `${r.test}: ${pct(r.got, r.n)}%`);
-  return { kid, sets: week.length, n, score: pct(got, n), prev: pn ? pct(pgot, pn) : null, mins, subjects, strong: strong.slice(0, 3), next, full };
+  return { kid, goalGot: got, sets: week.length, n, score: pct(got, n), prev: pn ? pct(pgot, pn) : null, mins, subjects, strong: strong.slice(0, 3), next, full };
 }
 
 function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
@@ -54,6 +54,7 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
       `${w.sets} practice session${w.sets === 1 ? '' : 's'}${w.subjects.length ? ' in ' + w.subjects.join(' and ').toLowerCase() : ''}, ${w.n} questions${w.mins ? `, about ${w.mins} minutes` : ''}`,
       `Correct answers: ${w.score}%${trend}`
     ];
+    if (w.kid.goal) lines.push(`Weekly goal: ${Math.min(w.goalGot, w.kid.goal)} of ${w.kid.goal} correct answers${w.goalGot >= w.kid.goal ? ' (goal reached!)' : ''}`);
     if (w.full.length) lines.push(`Full-length tests: ${w.full.join(', ')}`);
     if (w.strong.length) lines.push(`Doing well: ${w.strong.join(', ')}`);
     if (w.next.length) lines.push(`Practice next: ${w.next.join(', ')}`);
@@ -70,7 +71,7 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
 // Build and send one family's report to the parent (and confirmed recipients unless onlyParent).
 async function sendFamily(env, h, p, onlyParent) {
   const t = Date.now(), nm = await skillNames(env);
-  const kids = (await env.DB.prepare('SELECT id, nick, grade FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results;
+  const kids = (await env.DB.prepare('SELECT id, nick, grade, goal FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results;
   if (!kids.length) return 0;
   const rows = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, missed FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, t - 2 * WEEK).all()).results;
   const weeks = kids.map(k => kidWeek(nm, k, rows.filter(r => r.kid_id === k.id), t));
