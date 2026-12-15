@@ -16,7 +16,7 @@ const quiet = { sayChoices: false };
 // Adds up to `count` distinct items made by fn() to bank g. fn returns { s, a, d: [distractors], w, x? }.
 function add(g, cat, code, diff, key, count, fn){
   const b = BANK[g]; if (!b) return;
-  R = rng('owl-read-' + g + '-' + key); const nC = g === 'R2' ? 4 : 3, seen = new Set();
+  R = rng('owl-read-' + g + '-' + key); const nC = 4, seen = new Set();
   for (let i = 0, tries = 0; i < count && tries < count * 30; tries++){
     const q = fn(); if (!q) continue;
     const ds = [...new Set(q.d)].filter(x => x !== q.a).slice(0, nC - 1);
@@ -92,58 +92,58 @@ const mixOf = k => { const b = BANK[k]; if (!b) return; b.mix = b.mix || MIX[k];
 
 /* Kindergarten */
 add('RK', 'pa', 'ELA.K.F.1.2', 1, 'rhyme', 30, () => { const f = pick(Object.keys(FAM)), [w, a] = pickN(FAM[f], 2);
-  return { s: `Which word rhymes with ${w}?`, a, d: pickN(ALLRHYME.filter(x => famOf(x) !== f), 2), w: `${w[0].toUpperCase() + w.slice(1)} and ${a} rhyme because they end with the same sound, "${f}."` }; });
+  return { s: `Which word rhymes with ${w}?`, a, d: pickN(ALLRHYME.filter(x => famOf(x) !== f), 3), w: `${w[0].toUpperCase() + w.slice(1)} and ${a} rhyme because they end with the same sound, "${f}."` }; });
 add('RK', 'pa', 'ELA.K.F.1.2', 1, 'begin', 30, () => { const w = pick(CVC), a = pick(CVC.filter(x => x !== w && x[0] === w[0]));
-  if (!a) return null; return { s: `Which word begins with the same sound as ${w}?`, a, d: pickN(CVC.filter(x => x[0] !== w[0]), 2), w: `${w} and ${a} both begin with the /${w[0]}/ sound.` }; });
+  if (!a) return null; return { s: `Which word begins with the same sound as ${w}?`, a, d: pickN(CVC.filter(x => x[0] !== w[0]), 3), w: `${w} and ${a} both begin with the /${w[0]}/ sound.` }; });
 add('RK', 'pa', 'ELA.K.F.1.2', 2, 'end', 25, () => { const w = pick(CVC), a = pick(CVC.filter(x => x !== w && x[2] === w[2] && x[0] !== w[0]));
-  if (!a) return null; return { s: `Which word ends with the same sound as ${w}?`, a, d: pickN(CVC.filter(x => x[2] !== w[2]), 2), w: `${w} and ${a} both end with the /${w[2]}/ sound.` }; });
+  if (!a) return null; return { s: `Which word ends with the same sound as ${w}?`, a, d: pickN(CVC.filter(x => x[2] !== w[2]), 3), w: `${w} and ${a} both end with the /${w[2]}/ sound.` }; });
 add('RK', 'pa', 'ELA.K.F.1.2', 3, 'mid', 20, () => { const w = pick(CVC), a = pick(CVC.filter(x => x[1] === w[1] && x[0] !== w[0] && x[2] !== w[2]));
-  if (!a) return null; return { s: `Which word has the same middle sound as ${w}?`, a, d: pickN(CVC.filter(x => x[1] !== w[1]), 2), w: `${w} and ${a} both have the ${VOW[w[1]]} sound in the middle.` }; });
+  if (!a) return null; return { s: `Which word has the same middle sound as ${w}?`, a, d: pickN(CVC.filter(x => x[1] !== w[1]), 3), w: `${w} and ${a} both have the ${VOW[w[1]]} sound in the middle.` }; });
 add('RK', 'pa', 'ELA.K.F.1.2', 2, 'syl', 20, () => { const n = pick([1, 2, 3]), w = pick(SYL[n]);
   return { s: `Clap the parts in the word ${w}. How many parts do you hear?`, a: String(n), d: ['1', '2', '3', '4'].filter(x => x !== String(n)), w: `${w} has ${n} part${n > 1 ? 's' : ''} (syllable${n > 1 ? 's' : ''}). Clap once for each part.` }; });
-add('RK', 'pa', 'ELA.K.F.1.2', 1, 'blend', 15, () => { const [p, q] = pick(COMPOUND), o = pickN(COMPOUND.filter(c => c[0] !== p), 2);
-  return { s: `Put these word parts together: ${p} ... ${q}. What word do you hear?`, a: p + q, d: [p + o[0][1], o[1][0] + q], w: `${p} plus ${q} makes ${p + q}.` }; });
+add('RK', 'pa', 'ELA.K.F.1.2', 1, 'blend', 15, () => { const [p, q] = pick(COMPOUND), o = pickN(COMPOUND.filter(c => c[0] !== p && c[1] !== q), 3);
+  return { s: `Put these word parts together: ${p} ... ${q}. What word do you hear?`, a: p + q, d: [p + o[0][1], o[1][0] + q, o[2][0] + o[2][1]], w: `${p} plus ${q} makes ${p + q}.` }; });
 add('RK', 'ph', 'ELA.K.F.1.3', 1, 'first', 30, () => { const w = pick(CVC), sim = { b: 'dp', d: 'bp', p: 'bd', m: 'nw', n: 'mh', w: 'mv', h: 'nl', t: 'fl', f: 't', s: 'z', r: 'n', l: 't', g: 'j', j: 'g', v: 'w', z: 's', y: 'v' };
   const d = [...(sim[w[0]] || '') + 'bdfghjlmnprstvwz'].filter(x => x !== w[0]);
   return { s: `Which letter makes the first sound in ${w}?`, a: w[0], d: [...new Set(d)].slice(0, 6).sort(() => R() - .5), w: `${w} starts with the /${w[0]}/ sound. The letter ${w[0]} makes that sound.`, x: quiet }; });
 add('RK', 'ph', 'ELA.K.F.1.3', 2, 'last', 20, () => { const w = pick(CVC);
-  return { s: `Which letter makes the last sound in ${w}?`, a: w[2], d: pickN([...'bdgmnpt'].filter(x => x !== w[2]), 2), w: `${w} ends with the /${w[2]}/ sound, spelled with the letter ${w[2]}.`, x: quiet }; });
-add('RK', 'ph', 'ELA.K.F.1.3', 2, 'readcvc', 25, () => { const w = pick(CVC), d = pickN(CVC.filter(x => x !== w && (x[0] === w[0] || x[2] === w[2] || x[1] === w[1])), 2);
+  return { s: `Which letter makes the last sound in ${w}?`, a: w[2], d: pickN([...'bdgmnpt'].filter(x => x !== w[2]), 3), w: `${w} ends with the /${w[2]}/ sound, spelled with the letter ${w[2]}.`, x: quiet }; });
+add('RK', 'ph', 'ELA.K.F.1.3', 2, 'readcvc', 25, () => { const w = pick(CVC), d = pickN(CVC.filter(x => x !== w && (x[0] === w[0] || x[2] === w[2] || x[1] === w[1])), 3);
   return { s: `Find the word ${w}.`, a: w, d, w: `${w} is spelled ${w.split('').join('-')}. Say each sound, then blend them.`, x: quiet }; });
 add('RK', 'ph', 'ELA.K.F.1.4', 2, 'sight', 30, () => { const w = pick(SIGHT_K);
-  return { s: `Find the word ${w}.`, a: w, d: pickN(look(w, SIGHT_K), 2), w: `"${w}" is a word we see often in books. It is spelled ${w.split('').join('-')}.`, x: quiet }; });
+  return { s: `Find the word ${w}.`, a: w, d: pickN(look(w, SIGHT_K), 3), w: `"${w}" is a word we see often in books. It is spelled ${w.split('').join('-')}.`, x: quiet }; });
 add('RK', 'voc', 'ELA.K.V.1.3', 1, 'group', 25, () => { const g = pick(Object.keys(GROUPS)), a = pick(GROUPS[g]), o = Object.keys(GROUPS).filter(x => x !== g);
-  return { s: `Which one is a ${g}?`, a, d: pickN(o.map(x => pick(GROUPS[x])).filter(x => !GROUPS[g].includes(x)), 2), w: `A ${a} is a ${g}.` }; });
-add('RK', 'voc', 'ELA.K.V.1.3', 2, 'odd', 25, () => { const g = pick(Object.keys(GROUPS)), [p, q] = pickN(GROUPS[g], 2), og = pick(Object.keys(GROUPS).filter(x => x !== g)), a = pick(GROUPS[og].filter(x => !GROUPS[g].includes(x)));
-  return { s: `${p}, ${q}, ${a}. Which word does not belong with the others?`, a, d: [p, q], w: `${p} and ${q} are ${GROUP_PL[g]}. ${a} is not, so it does not belong.` }; });
+  return { s: `Which one is a ${g}?`, a, d: pickN(o.map(x => pick(GROUPS[x])).filter(x => !GROUPS[g].includes(x)), 3), w: `A ${a} is a ${g}.` }; });
+add('RK', 'voc', 'ELA.K.V.1.3', 2, 'odd', 25, () => { const g = pick(Object.keys(GROUPS)), [p, q, r] = pickN(GROUPS[g], 3), og = pick(Object.keys(GROUPS).filter(x => x !== g)), a = pick(GROUPS[og].filter(x => !GROUPS[g].includes(x)));
+  return { s: `${p}, ${q}, ${r}, ${a}. Which word does not belong with the others?`, a, d: [p, q, r], w: `${p}, ${q} and ${r} are ${GROUP_PL[g]}. ${a} is not, so it does not belong.` }; });
 
 /* Grade 1 */
 add('R1', 'pa', 'ELA.1.F.1.2', 1, 'rhyme', 20, () => { const f = pick(Object.keys(FAM)), [w, a] = pickN(FAM[f], 2);
-  return { s: `Which word rhymes with ${w}?`, a, d: pickN(ALLRHYME.filter(x => famOf(x) !== f && x[0] === a[0]).concat(ALLRHYME.filter(x => famOf(x) !== f)), 4).slice(0, 2), w: `${w} and ${a} end with the same sound, "${f}," so they rhyme.` }; });
+  return { s: `Which word rhymes with ${w}?`, a, d: pickN(ALLRHYME.filter(x => famOf(x) !== f && x[0] === a[0]).concat(ALLRHYME.filter(x => famOf(x) !== f)), 4).slice(0, 3), w: `${w} and ${a} end with the same sound, "${f}," so they rhyme.` }; });
 add('R1', 'pa', 'ELA.1.F.1.2', 2, 'mid', 25, () => { const w = pick(CVC), a = pick(CVC.filter(x => x[1] === w[1] && x[0] !== w[0] && x[2] !== w[2]));
-  if (!a) return null; return { s: `Which word has the same vowel sound as ${w}?`, a, d: pickN(CVC.filter(x => x[1] !== w[1] && (x[0] === a[0] || x[2] === a[2])), 2), w: `${w} and ${a} both have the ${VOW[w[1]]} sound.` }; });
+  if (!a) return null; return { s: `Which word has the same vowel sound as ${w}?`, a, d: pickN(CVC.filter(x => x[1] !== w[1] && (x[0] === a[0] || x[2] === a[2])).concat(pickN(CVC.filter(x => x[1] !== w[1]), 3)), 3), w: `${w} and ${a} both have the ${VOW[w[1]]} sound.` }; });
 add('R1', 'pa', 'ELA.1.F.1.2', 2, 'syl', 20, () => { const n = pick([1, 2, 3, 4]), w = pick(SYL[n]);
   return { s: `How many syllables (word parts) are in the word ${w}?`, a: String(n), d: ['1', '2', '3', '4'].filter(x => x !== String(n)), w: `${w} has ${n} syllable${n > 1 ? 's' : ''}. Clap once for each part.` }; });
-add('R1', 'pa', 'ELA.1.F.1.2', 1, 'blend', 15, () => { const [p, q] = pick(COMPOUND), o = pickN(COMPOUND.filter(c => c[0] !== p), 2);
-  return { s: `Say ${p}${q}. Now say it without ${q}. What word is left?`, a: p, d: [q, o[0][0]], w: `${p}${q} without ${q} leaves ${p}.` }; });
+add('R1', 'pa', 'ELA.1.F.1.2', 1, 'blend', 15, () => { const [p, q] = pick(COMPOUND), o = pickN(COMPOUND.filter(c => c[0] !== p && c[0] !== q), 2);
+  return { s: `Say ${p}${q}. Now say it without ${q}. What word is left?`, a: p, d: [q, o[0][0], p + q], w: `${p}${q} without ${q} leaves ${p}.` }; });
 add('R1', 'ph', 'ELA.1.F.1.3', 1, 'digraph', 25, () => { const dg = pick(Object.keys(DIGRAPH)), a = pick(DIGRAPH[dg]);
-  return { s: `Which word begins with the letters ${dg}?`, a, d: pickN(Object.keys(DIGRAPH).filter(x => x !== dg).map(x => pick(DIGRAPH[x])), 2), w: `${a} begins with ${dg}. The two letters ${dg} make one sound together.`, x: quiet }; });
+  return { s: `Which word begins with the letters ${dg}?`, a, d: pickN(Object.keys(DIGRAPH).filter(x => x !== dg).map(x => pick(DIGRAPH[x])), 3), w: `${a} begins with ${dg}. The two letters ${dg} make one sound together.`, x: quiet }; });
 add('R1', 'ph', 'ELA.1.F.1.3', 2, 'magic', 18, () => { const [s, l] = pick(MAGIC), o = pick(MAGIC.filter(m => m[1] !== l && m[1][1] === l[1]) || MAGIC);
-  return { s: `Add the letter e to the end of ${s}. What new word do you make?`, a: l, d: [s, (o || pick(MAGIC))[1]], w: `${s} + e = ${l}. The e at the end makes the vowel say its name.`, x: quiet }; });
+  return { s: `Add the letter e to the end of ${s}. What new word do you make?`, a: l, d: [s, (o || pick(MAGIC))[1], s + 's'], w: `${s} + e = ${l}. The e at the end makes the vowel say its name.`, x: quiet }; });
 add('R1', 'ph', 'ELA.1.F.1.3', 2, 'long', 25, () => { const v = pick(Object.keys(LONG)), a = pick(LONG[v]), ov = pick(Object.keys(LONG).filter(x => x !== v));
-  return { s: `Which word has the long ${v} sound, like ${LONG[v].find(x => x !== a)}?`, a, d: [pick(SHORT[v]), pick(LONG[ov])], w: `${a} has a long ${v}: the e at the end makes the ${v} say its name.`, x: quiet }; });
+  return { s: `Which word has the long ${v} sound, like ${LONG[v].find(x => x !== a)}?`, a, d: [pick(SHORT[v]), pick(LONG[ov]), pick(SHORT[pick(Object.keys(SHORT).filter(x => x !== v))])], w: `${a} has a long ${v}: the e at the end makes the ${v} say its name.`, x: quiet }; });
 add('R1', 'ph', 'ELA.1.F.1.4', 2, 'sight', 30, () => { const w = pick(SIGHT_1);
-  return { s: `Find the word ${w}.`, a: w, d: pickN(look(w, SIGHT_1), 2), w: `"${w}" is a word to know by sight. It is spelled ${w.split('').join('-')}.`, x: quiet }; });
+  return { s: `Find the word ${w}.`, a: w, d: pickN(look(w, SIGHT_1), 3), w: `"${w}" is a word to know by sight. It is spelled ${w.split('').join('-')}.`, x: quiet }; });
 add('R1', 'voc', 'ELA.1.V.1.2', 1, 'plural', 15, () => { const n = pick(NOUNS);
-  return { s: `Which word means more than one ${n}?`, a: n + 's', d: [n, n + 'ing'], w: `Adding -s to ${n} makes ${n}s, which means more than one.` }; });
+  return { s: `Which word means more than one ${n}?`, a: n + 's', d: [n, n + 'ing', n + 'es'], w: `Adding -s to ${n} makes ${n}s, which means more than one.` }; });
 add('R1', 'voc', 'ELA.1.V.1.2', 2, 'past', 20, () => { const v = pick(VERBS);
-  return { s: `Which word tells that someone already did it: ${v}, ${v}ed or ${v}ing?`, a: v + 'ed', d: [v, v + 'ing'], w: `The ending -ed tells that something already happened: ${v}ed.` }; });
+  return { s: `Which word tells that someone already did it?`, a: v + 'ed', d: [v, v + 'ing', v + 's'], w: `The ending -ed tells that something already happened: ${v}ed.` }; });
 add('R1', 'voc', 'ELA.1.V.1.2', 2, 'ing', 15, () => { const v = pick(VERBS);
-  return { s: `Finish the sentence: "Right now, Sam is ____."`, a: v + 'ing', d: [v + 'ed', v + 's'], w: `"Is ${v}ing" tells what Sam is doing right now.` }; });
-add('R1', 'voc', 'ELA.1.V.1.3', 1, 'opp', 25, () => { const [p, q] = pick(OPP1), o = pickN(OPP1.filter(x => x[0] !== p), 2).map(x => pick(x)); const flip = R() < .5;
+  return { s: `Finish the sentence: "Right now, Sam is ____."`, a: v + 'ing', d: [v + 'ed', v + 's', v], w: `"Is ${v}ing" tells what Sam is doing right now.` }; });
+add('R1', 'voc', 'ELA.1.V.1.3', 1, 'opp', 25, () => { const [p, q] = pick(OPP1), o = pickN(OPP1.filter(x => x[0] !== p), 3).map(x => pick(x)); const flip = R() < .5;
   const [w, a] = flip ? [q, p] : [p, q]; return { s: `Which word means the opposite of ${w}?`, a, d: o, w: `${w} and ${a} are opposites.` }; });
 add('R1', 'voc', 'ELA.1.V.1.3', 1, 'group', 15, () => { const g = pick(Object.keys(GROUPS)), [p, q, a] = pickN(GROUPS[g], 3), og = Object.keys(GROUPS).filter(x => x !== g);
-  return { s: `${p}, ${q} and ____ are all ${GROUP_PL[g]}. Which word fits?`, a, d: pickN(og.map(x => pick(GROUPS[x])).filter(x => !GROUPS[g].includes(x)), 2), w: `${a} is one of the ${GROUP_PL[g]}, like ${p} and ${q}.` }; });
+  return { s: `${p}, ${q} and ____ are all ${GROUP_PL[g]}. Which word fits?`, a, d: pickN(og.map(x => pick(GROUPS[x])).filter(x => !GROUPS[g].includes(x)), 3), w: `${a} is one of the ${GROUP_PL[g]}, like ${p} and ${q}.` }; });
 
 /* Grade 2 */
 add('R2', 'voc', 'ELA.2.V.1.3', 1, 'syn', 30, () => { const [p, q] = pick(SYN2), o = pickN(SYN2.filter(x => x[0] !== p), 3).map(x => pick(x)); const flip = R() < .5;
