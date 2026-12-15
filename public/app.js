@@ -23,11 +23,56 @@ function setup(g){
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
   const flagged = all.filter(i => i.sample);
-  sets = { sample: flagged.length ? flagged : full.slice(0, 10), full };
+  const lenS = (bank.len && bank.len.sample) || (flagged.length || 10), lenF = Math.min(all.length, (bank.len && bank.len.full) || all.length);
+  sets = { sample: full.slice(0, lenS), full: full.slice(0, lenF) };
+  byId = Object.fromEntries(all.map(i => [i.id, i]));
+  // Adaptive units: a standalone question, or all questions that share a reading passage (kept in order).
+  const seen = {}; units = [];
+  for (const it of all){
+    if (it.psg){ const key = [].concat(it.psg).join('+'), p0 = [].concat(it.psg)[0];
+      if (!seen[key]){ seen[key] = { ids: [], cat: it.cat, diff: (bank.passages && bank.passages[p0] && bank.passages[p0].diff) || it.diff || 2 }; units.push(seen[key]); }
+      seen[key].ids.push(it.id); }
+    else units.push({ ids: [it.id], cat: it.cat, diff: it.diff || 2 });
+  }
+  share = {}; for (const u of units) share[u.cat] = (share[u.cat] || 0) + u.ids.length;
+}
+
+/* Adaptive engine. Each skill area has a target level (1 easy, 2 medium, 3 hard) that starts at 2.
+   After each question (or passage) in an area, the level goes up if most answers were right and down if not.
+   The next question comes from the area least covered so far (keeping the test blueprint balance),
+   choosing the unused question whose difficulty is closest to that area's level. */
+let byId = {}, units = [], share = {};
+const unitOf = id => units.find(u => u.ids.includes(id));
+function levels(seq, ans){
+  const lv = {}, done = new Set();
+  for (const id of seq){
+    const u = unitOf(id); if (!u || done.has(u)) continue;
+    if (!u.ids.every(x => seq.includes(x))) continue;
+    done.add(u);
+    const ok = u.ids.filter(x => correct(byId[x], ans[x])).length / u.ids.length;
+    const cur = lv[u.cat] || 2;
+    lv[u.cat] = Math.max(1, Math.min(3, cur + (ok >= .5 ? 1 : -1)));
+  }
+  return lv;
+}
+function extend(){
+  const target = (sets[st.mode] || sets.sample).length;
+  if (st.seq.length >= target) return false;
+  const used = new Set(st.seq), lv = levels(st.seq, st.ans);
+  const free = units.filter(u => !u.ids.some(id => used.has(id)));
+  if (!free.length) return false;
+  const asked = {}; st.seq.forEach(id => { const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; });
+  const catsFree = [...new Set(free.map(u => u.cat))];
+  const cat = catsFree.sort((a, b) => (asked[a] || 0) / share[a] - (asked[b] || 0) / share[b] || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
+  const want = lv[cat] || 2;
+  let h = (st.t0 | 0) ^ st.seq.length * 2654435761; const jitter = id => { let x = h; for (const ch of id) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return ((x >>> 0) % 1000) / 1e4; };
+  const pick = free.filter(u => u.cat === cat).sort((a, b) => Math.abs(a.diff - want) - Math.abs(b.diff - want) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  st.seq.push(...pick.ids);
+  return true;
 }
 
 let st = load() || fresh();
-function fresh(g, kid){ return { kid: kid || null, grade: g || '3', mode:'sample', started:false, i:0, ans:{}, done:false, t0:0, t1:0 }; }
+function fresh(g, kid){ return { kid: kid || null, grade: g || '3', mode:'sample', started:false, i:0, ans:{}, seq:[], done:false, t0:0, t1:0 }; }
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
 const gname = g => g === 'K' ? 'Kindergarten' : `Grade ${g}`;
@@ -110,6 +155,8 @@ const TIPS = {
   fd: 'Use money and measuring cups to connect fractions and decimals (a quarter = 0.25).'
 };
 const tipFor = c => TIPS[c] || 'Review the explanations for the missed questions together, then try a few similar ones.';
+// Where the adaptive engine finished in each skill area.
+const LVL = { 1: 'working on basic questions', 2: 'working on on-grade questions', 3: 'ready for challenge questions' };
 const level = p => p >= 80 ? ['Strength', 'y'] : p >= 50 ? ['Growing', 'm'] : ['Focus', 'n'];
 
 // Compare the first and latest tests of the same grade: overall and per skill area.
@@ -271,7 +318,7 @@ function intro(){
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[k.grade] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`).focus(); });
   document.getElementById('go').onclick = () => {
     st.mode = app.querySelector('input[name=mode]:checked').value;
-    st.started = true; st.t0 = Date.now(); save(); render();
+    st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); extend(); save(); render();
   };
 }
 const timed = () => st.mode === 'full' && !!bank.minutes;
@@ -280,7 +327,7 @@ function clock(){
   const el = document.getElementById('tmr'); if (!el) return;
   const ms = left(), m = Math.floor(ms/60000), s = Math.floor(ms/1000)%60;
   el.textContent = `${m}:${String(s).padStart(2,'0')} left`;
-  if (ms <= 0){ st.done = true; st.t1 = Date.now(); save(); render(); }
+  if (ms <= 0){ while (extend()); st.done = true; st.t1 = Date.now(); save(); render(); }
 }
 function speak(it){
   try {
@@ -313,7 +360,7 @@ function body(it, a){
 }
 
 function question(){
-  const it = items[st.i], a = st.ans[it.id], n = items.length;
+  const it = items[st.i], a = st.ans[it.id], n = Math.max(items.length, (sets[st.mode] || sets.sample).length);
   app.innerHTML = `
     <div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
     ${bank.style==='star' ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px">Read to me</button>' : ''}
@@ -322,7 +369,7 @@ function question(){
     ${body(it, a)}
     <div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i ? '' : 'disabled'}>Back</button>
-      <button class="sun" id="next" type="button">${st.i === n-1 ? 'Finish and see report' : 'Next question'}</button>
+      <button class="sun" id="next" type="button">${st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
     </div>`;
 
   app.querySelectorAll('input[name=q]').forEach(el => el.onchange = () => {
@@ -350,7 +397,7 @@ function question(){
 function go(d){
   try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch(e){}
   st.i += d;
-  if (st.i >= items.length){ st.i = items.length-1; st.done = true; st.t1 = Date.now(); }
+  if (st.i >= st.seq.length && !extend()){ st.i = st.seq.length-1; st.done = true; st.t1 = Date.now(); }
   save(); render();
   document.getElementById('practice').scrollIntoView({block:'start'});
 }
@@ -379,13 +426,14 @@ function report(){
     : pct >= 40 ? ['Getting there', 'Some skills are clicking. Short daily practice on the skills below will help most.']
     : ['Needs support', 'Start with the explanations below together, then try a few questions a day.'];
   const mins = Math.max(1, Math.round((st.t1 - st.t0) / 60000));
-  const byCat = Object.keys(cats).map(c => { const r = res.filter(x => x.it.cat === c); return { c, n: r.length, ok: r.filter(x => x.ok).length }; });
+  const lvNow = levels(st.seq, st.ans);
+  const byCat = Object.keys(cats).map(c => { const r = res.filter(x => x.it.cat === c); return { c, n: r.length, ok: r.filter(x => x.ok).length, lv: lvNow[c] || 2 }; }).filter(b => b.n);
   const miss = res.filter(r => !r.ok);
   const kid = kidById(st.kid);
   if (kid && st.saved !== st.t0){
     st.saved = st.t0; save();
     apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: st.mode, got, n: items.length,
-      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST']))].sort() })
+      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST']))].sort() })
       .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
   }
 
@@ -407,7 +455,7 @@ function report(){
       <div><div class="big">${got}/${items.length}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${pct}% correct · ${mins} minute${mins>1?'s':''}</p>
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
       <div><p>${band[1]}</p>
-        <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em></span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
+        <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em> <small class="wk">${LVL[b.lv]}</small></span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
       </div>
     </div>
     ${newBadges.length && family() ? `<div class="newstk"><h3>New sticker${newBadges.length > 1 ? 's' : ''} for ${esc(kid.nick)}!</h3><div class="stks">${newBadges.map(b => stickerChip(b, true)).join('')}</div></div>` : ''}
@@ -440,8 +488,10 @@ function reset(){ st = fresh(st.grade, st.kid); save(); render(); }
 function render(){
   if (!BANK[st.grade]) st = fresh('3');
   setup(st.grade);
-  items = sets[st.mode] || sets.sample;
-  if (st.i >= items.length) st.i = 0;
+  if (st.started && !Array.isArray(st.seq)){ st = fresh(st.grade, st.kid); save(); }
+  if (st.started && !st.seq.length) extend();
+  items = st.started ? st.seq.map(id => byId[id]).filter(Boolean) : (sets[st.mode] || sets.sample);
+  if (st.i >= items.length) st.i = Math.max(0, items.length - 1);
   clearInterval(tick); tick = null;
   if (!st.started) intro();
   else if (st.done) report();

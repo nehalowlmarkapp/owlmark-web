@@ -174,7 +174,7 @@ async function addResult(req, p, env) {
   const n = int(d.n, 200), got = Math.min(int(d.got, 200), n);
   if (!n || !GRADES.has(String(d.grade))) return fail(400, 'Bad result.');
   const cats = {};
-  for (const [k, v] of Object.entries(d.cats || {}).slice(0, 8)) if (/^[a-z]{1,8}$/.test(k) && Array.isArray(v)) cats[k] = [int(v[0], 200), int(v[1], 200)];
+  for (const [k, v] of Object.entries(d.cats || {}).slice(0, 8)) if (/^[a-z]{1,8}$/.test(k) && Array.isArray(v)) cats[k] = v[2] == null ? [int(v[0], 200), int(v[1], 200)] : [int(v[0], 200), int(v[1], 200), Math.max(1, Math.min(3, int(v[2], 3)))];
   const missed = (Array.isArray(d.missed) ? d.missed : []).map(String).filter(c => /^(MA\.[K0-9]{1,2}\.[A-Z]{1,3}|ELA\.[K0-9]{1,2}\.[A-Z]{1,2})\.\d\.\d$/.test(c)).slice(0, 60);
   await env.DB.prepare(`INSERT OR IGNORE INTO results (id, kid_id, parent_id, t0, t1, grade, test, mode, got, n, cats, missed, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
