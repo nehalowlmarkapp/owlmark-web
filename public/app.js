@@ -126,6 +126,37 @@ function topicSeq(t){
   const pick = topicPool(t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)).slice(0, want);
   return pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
 }
+/* Weekly practice plan (Family plan): 32 weeks, three practice days a week. Progress is kept on this device per child. */
+const PLANS = window.OWL_PLANS || {};
+const bankKey = () => Object.keys(BANK).find(x => BANK[x] === bank);
+const planOf = () => PLANS[bankKey()];
+const plKey = () => `owl.plan.${st.kid || 'guest'}.${bankKey()}`;
+function plGet(){ try { return JSON.parse(localStorage.getItem(plKey())) || null; } catch(e){ return null; } }
+function plSet(v){ try { v ? localStorage.setItem(plKey(), JSON.stringify(v)) : localStorage.removeItem(plKey()); } catch(e){} }
+let planWeek = null;
+const dayLabel = d => d.test === 'full' ? 'Full-length practice test' : d.test === 'sample' ? 'Quick sample test (mixed review)' : (d.review ? 'Review: ' : '') + ((topicsFor().find(t => t.id === d.topic) || {}).name || d.topic);
+function planHtml(){
+  const pl = planOf(); if (!pl) return '';
+  const head = '<h3 style="margin-top:28px">Weekly practice plan';
+  if (!family()) return `${head} <em class="lv m">Family plan</em></h3><p class="note">32 weeks with one theme a week and three short practice days, including full-length tests before the fall, winter and spring FAST windows.</p>`;
+  const sv = plGet();
+  if (!sv) return `${head}</h3><p class="note">32 weeks, one theme a week, three short practice days (about 15 minutes each). Full-length practice tests come in weeks 6, 18 and 30, ahead of the fall, winter and spring FAST windows. Start any time; the plan begins at week 1.</p><button class="ghost" type="button" id="plstart">Start the weekly plan</button>`;
+  const cur = Math.max(1, Math.min(pl.weeks.length, Math.floor((Date.now() - sv.start) / 6048e5) + 1)), w = planWeek || cur, wk = pl.weeks[w - 1];
+  return `${head} · Week ${w} of ${pl.weeks.length}${w === cur ? ' (this week)' : ''}</h3>
+    <p style="margin:0 0 8px"><b>${esc(wk.title)}</b></p>
+    <ol class="pdays">${wk.days.map((d, i) => { const dn = sv.done[`${w}-${i}`]; return `<li class="${dn ? 'ok' : ''}"><span class="pd">${dn ? '✓ ' : ''}Day ${i + 1}</span><span class="pl">${esc(dayLabel(d))}${i === 1 && d.topic && d.topic === wk.days[0].topic ? ', second set' : ''}</span><button type="button" class="${dn ? 'ghost' : 'sun'}" data-pday="${i}">${dn ? 'Do again' : 'Start'}</button></li>`; }).join('')}</ol>
+    <div class="row-b"><button class="ghost" type="button" data-pw="-1" ${w > 1 ? '' : 'disabled'}>Previous week</button><button class="ghost" type="button" data-pw="1" ${w < pl.weeks.length ? '' : 'disabled'}>Next week</button>${w !== cur ? '<button class="ghost" type="button" data-pw="0">This week</button>' : ''}<button class="ghost" type="button" id="plreset">Restart plan</button></div>`;
+}
+function startTopic(id, day){
+  st.mode = 'topic'; st.topic = id; st.chk = {}; st.planDay = day || null;
+  st.started = true; st.t0 = Date.now(); st.seq = topicSeq(topicOf()); save(); render();
+  document.getElementById('practice').scrollIntoView({block:'start'});
+}
+function startTest(mode, day){
+  st.mode = mode; st.planDay = day || null;
+  st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); extend(); save(); render();
+  document.getElementById('practice').scrollIntoView({block:'start'});
+}
 let st = null; st = load() || fresh();
 if (!SUBJ[st.subject]) st.subject = 'math';
 function fresh(g, kid, subject){ return { kid: kid || null, subject: subject || (st && st.subject) || 'math', grade: g || '3', mode:'sample', started:false, i:0, ans:{}, seq:[], done:false, t0:0, t1:0 }; }
@@ -384,6 +415,7 @@ function intro(){
     ${star ? `<p class="note">${esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.')}</p>` : ''}
     <p class="note">Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.</p>
     <button class="sun" id="go" type="button">Start the test</button>
+    ${planHtml()}
     ${topicsFor().length ? `<h3 style="margin-top:28px">Practice by topic${family() ? '' : ' <em class="lv m">Family plan</em>'}</h3>
     <p class="note">Short sets of ${['K', '1', '2'].includes(st.grade) ? 15 : 20} questions on one skill, from easy to hard. Your child sees the answer and an explanation after each question.</p>
     <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" ${family() ? '' : 'disabled'}>${esc(t.name)}</button>`).join('')}</div>
@@ -391,16 +423,15 @@ function intro(){
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], st.kid, s); save(); render(); app.querySelector(`[data-s="${s}"]`).focus(); });
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[bkey(k.grade)] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`).focus(); });
-  app.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => {
-    if (!family()) return;
-    st.mode = 'topic'; st.topic = b.dataset.topic; st.chk = {};
-    st.started = true; st.t0 = Date.now(); st.seq = topicSeq(topicOf()); save(); render();
-    document.getElementById('practice').scrollIntoView({block:'start'});
-  });
-  document.getElementById('go').onclick = () => {
-    st.mode = app.querySelector('input[name=mode]:checked').value;
-    st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); extend(); save(); render();
-  };
+  app.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => { if (family()) startTopic(b.dataset.topic); });
+  const ps = document.getElementById('plstart'); if (ps) ps.onclick = () => { plSet({ start: Date.now(), done: {} }); planWeek = null; render(); };
+  const pr = document.getElementById('plreset'); if (pr) pr.onclick = () => { if (confirm('Restart the plan at week 1? Checkmarks will be cleared.')){ plSet({ start: Date.now(), done: {} }); planWeek = null; render(); } };
+  app.querySelectorAll('[data-pw]').forEach(b => b.onclick = () => { const sv = plGet(), pl = planOf(); if (!sv || !pl) return; const cur = Math.max(1, Math.min(pl.weeks.length, Math.floor((Date.now() - sv.start) / 6048e5) + 1));
+    planWeek = +b.dataset.pw === 0 ? null : Math.max(1, Math.min(pl.weeks.length, (planWeek || cur) + +b.dataset.pw)); render(); });
+  app.querySelectorAll('[data-pday]').forEach(b => b.onclick = () => { const sv = plGet(), pl = planOf(); if (!sv || !pl || !family()) return;
+    const cur = Math.max(1, Math.min(pl.weeks.length, Math.floor((Date.now() - sv.start) / 6048e5) + 1)), w = planWeek || cur, d = pl.weeks[w - 1].days[+b.dataset.pday], day = `${w}-${b.dataset.pday}`;
+    if (d.test) startTest(d.test, day); else startTopic(d.topic, day); });
+  document.getElementById('go').onclick = () => startTest(app.querySelector('input[name=mode]:checked').value);
 }
 const timed = () => st.mode === 'full' && !!bank.minutes;
 function left(){ return Math.max(0, st.t0 + bank.minutes*60000 - Date.now()); }
@@ -528,7 +559,7 @@ function report(){
   const byCat = Object.keys(cats).map(c => { const r = res.filter(x => x.it.cat === c); return { c, n: r.length, ok: r.filter(x => x.ok).length, lv: lvNow[c] || 2 }; }).filter(b => b.n);
   const miss = res.filter(r => !r.ok);
   const kid = kidById(st.kid);
-  if (st.seenAt !== st.t0){ st.seenAt = st.t0; seenAdd(st.seq); save(); }
+  if (st.seenAt !== st.t0){ st.seenAt = st.t0; seenAdd(st.seq); if (st.planDay){ const sv = plGet(); if (sv){ sv.done[st.planDay] = Date.now(); plSet(sv); } } save(); }
   if (kid && st.saved !== st.t0){
     st.saved = st.t0; save();
     apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: res.length,
