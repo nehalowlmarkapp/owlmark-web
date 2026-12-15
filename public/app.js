@@ -449,6 +449,7 @@ function render(){
 }
 /* Family area: sign in, consent, add/edit/remove children, history, data controls. */
 const famEl = document.getElementById('famapp');
+let planPicked = (() => { try { return localStorage.getItem('owl.plan.picked') === '1'; } catch(e){ return false; } })();
 let famEdit = null, famDel = null, famView = null, famAsk = null, famMsg = '', famNote = '', paidNote = false;
 const busy = (btn, on, label) => { if (btn){ btn.disabled = on; if (label) btn.textContent = label; } };
 function signinForm(){
@@ -537,12 +538,19 @@ function renderFamily(){
   const pl = fam.plan || {}, renew = pl.renews ? fmtDate(pl.renews) : '', ended = pl.hasCustomer && pl.status && pl.status !== 'none';
   const planLine = !billing ? '' : pl.active
     ? `<div class="planbar"><span><b>Family plan</b> (${pl.interval === 'year' ? 'yearly' : 'monthly'})${pl.status === 'past_due' ? ' · <b>payment failed, please update your card</b>' : renew ? (pl.canceling ? ` · ends ${renew}` : ` · renews ${renew}`) : ''}</span><button class="ghost" type="button" data-a="portal">Manage billing</button></div>`
-    : `<div class="planbar"><span><b>Free plan</b>: quick samples and 1 child.${ended ? ' Your Family plan has ended.' : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Family, $9.99/month</button><button class="ghost" type="button" data-buy="year">$79/year</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
-  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${planLine}<div class="acct"><span>Signed in as <b></b></span>
+    : `<div class="planbar"><span>You're on the <b>Free plan</b>: quick sample tests and 1 child.${ended ? ' Your Family plan has ended.' : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Upgrade, $9.99/month</button><button class="ghost" type="button" data-buy="year">or $79/year</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
+  const choosing = billing && !pl.active && !fam.kids.length && !planPicked && !famEdit;
+  const steps = n => `<ol class="steps">${['Choose a plan', 'Add your child', 'Take a practice test'].map((t, i) => `<li class="${i < n ? 'ok' : i === n ? 'now' : ''}"><span>${i < n ? '✓' : i + 1}</span>${t}</li>`).join('')}</ol>`;
+  const chooser = `<div class="welcome"><h3>Welcome to Owlmark!</h3><p>Three quick steps and your child is practicing. Start with a plan. You can upgrade or cancel at any time.</p>${steps(0)}
+    <div class="plans pick">
+      <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>Quick sample tests, K to 5</li><li>Score report with answer explanations</li><li>1 child profile</li></ul><button class="sun" type="button" data-a="free">Start free</button></div>
+      <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Full-length tests with the test-day timer</li><li>Progress by skill and the sticker book</li><li>Up to 6 children</li></ul><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Yearly, $79</button></div></div>
+    </div></div>`;
+  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${choosing ? '' : planLine}<div class="acct"><span>Signed in as <b></b></span>
       <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button><button class="ghost" type="button" data-a="logout">Sign out</button></div></div>
     ${famAsk ? `<div class="confirm" style="margin-bottom:18px"><p><b>${asks[famAsk][0]}</b> ${asks[famAsk][1]}</p><p class="err" id="aerr" role="alert"></p><div class="row-b"><button class="sun" type="button" data-a="yes">${asks[famAsk][2]}</button><button class="ghost" type="button" data-a="no">Cancel</button></div></div>` : ''}
-    ${!fam.kids.length || famEdit ? `<div class="panel" style="max-width:600px"><h3>${editing ? 'Edit ' + esc(editing.nick) : fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${form(editing)}</div>`
-    : `<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 6 ? '' : family() ? '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>' : `<div style="margin-top:18px">${upsell('More children')}</div>`}`}`;
+    ${choosing ? chooser : !fam.kids.length || famEdit ? `${!fam.kids.length ? steps(1) : ''}<div class="panel" style="max-width:600px"><h3>${editing ? 'Edit ' + esc(editing.nick) : fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${form(editing)}</div>`
+    : `${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: press <b>Practice</b> on ${esc(fam.kids[0].nick)}'s card to start a test. Results are saved here automatically.</p>` : ''}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 6 ? '' : family() ? '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>' : fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? '' : `<div style="margin-top:18px">${upsell('More children')}</div>`}`}`;
   famEl.querySelector('.acct b').textContent = fam.email;
 
   const f = famEl.querySelector('.kform');
@@ -578,6 +586,7 @@ function renderFamily(){
     const a = b.dataset.a;
     if (a === 'revoke' || a === 'account'){ famAsk = a; renderFamily(); return; }
     if (a === 'no'){ famAsk = null; renderFamily(); return; }
+    if (a === 'free'){ planPicked = true; try { localStorage.setItem('owl.plan.picked', '1'); } catch(e){} renderFamily(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
     if (a === 'portal'){ busy(b, true); try { location.href = (await apiCall('/api/billing/portal', 'POST', {})).url; } catch(x){ famNote = x.message; renderFamily(); } return; }
     busy(b, true);
     try {
