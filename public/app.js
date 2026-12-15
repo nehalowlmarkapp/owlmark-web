@@ -222,7 +222,9 @@ async function buy(interval, btn){
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-buy]'); if (b){ e.preventDefault(); buy(b.dataset.buy, b); } });
 async function apiCall(path, method = 'GET', body){
-  const r = await fetch(path, { method, credentials: 'same-origin', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  let r;
+  try { r = await fetch(path, { method, credentials: 'same-origin', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }); }
+  catch(e){ throw new Error('We could not reach Owlmark. Check your internet connection and try again.'); }
   const d = await r.json().catch(() => ({ ok: false, error: 'We could not reach the server. Please try again.' }));
   if (r.status === 401) { fam = { state: 'out', kids: [], hist: {} }; }
   if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong. Please try again.');

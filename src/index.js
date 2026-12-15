@@ -431,7 +431,9 @@ async function api(req, env, url) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.hostname === 'www.owlmarkapp.com') { url.hostname = 'owlmarkapp.com'; return Response.redirect(url.toString(), 301); }
+    // www pages are static and redirect themselves (see the <head> script); API calls from them are answered here
+    // directly, because a redirect would turn a POST into a cross-site GET and the browser reports "Failed to fetch".
+    if (url.hostname === 'www.owlmarkapp.com' && !url.pathname.startsWith('/api/')) { url.hostname = 'owlmarkapp.com'; return Response.redirect(url.toString(), 301); }
     if (url.pathname.startsWith('/api/')) {
       try { return await api(req, env, url); }
       catch (e) {
