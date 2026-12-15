@@ -21,7 +21,8 @@ TP.RK = [
   T('letters', 'Letters and their sounds', ['ELA.K.F.1.1', 'ELA.K.F.1.3'], /letter/i),
   T('words', 'Reading short words', ['ELA.K.F.1.3'], null, /letter/i),
   T('sight', 'Sight words', ['ELA.K.F.1.4']),
-  T('meaning', 'Sorting words by meaning', ['ELA.K.V.1.3'])
+  T('meaning', 'Sorting words by meaning', ['ELA.K.V.1.3']),
+  T('listen', 'Listening to stories and facts', ['ELA.K.R.1.1', 'ELA.K.R.2.2', 'ELA.K.R.2.4', 'ELA.K.R.3.1', 'ELA.K.R.3.2'])
 ];
 TP.R1 = [
   T('rhyme', 'Rhyming words', ['ELA.1.F.1.2'], /rhyme/i),
@@ -32,7 +33,9 @@ TP.R1 = [
   T('sight', 'Sight words', ['ELA.1.F.1.4']),
   T('endings', 'Word endings: -s, -ed, -ing', ['ELA.1.V.1.2']),
   T('opp', 'Opposites', ['ELA.1.V.1.3'], /opposite/i),
-  T('group', 'Words that go together', ['ELA.1.V.1.3'], null, /opposite/i)
+  T('group', 'Words that go together', ['ELA.1.V.1.3'], null, /opposite/i),
+  T('story', 'Stories and poems', ['ELA.1.R.1.1', 'ELA.1.R.1.2', 'ELA.1.R.1.3', 'ELA.1.R.1.4', 'ELA.1.R.3.1', 'ELA.1.R.3.2']),
+  T('info', 'Facts and text features', ['ELA.1.R.2.1', 'ELA.1.R.2.2', 'ELA.1.R.2.3'])
 ];
 TP.R2 = [
   T('syn', 'Synonyms', ['ELA.2.V.1.3'], /same as/i),
@@ -53,12 +56,12 @@ if (!P.build) return;
 P.RK = P.build([
   ['Rhyming words', ['rhyme', 'sight'], 3], ['Beginning sounds', ['sounds', 'letters'], 4], ['Letters and sounds', ['letters', 'sight'], 3],
   ['Clapping word parts', ['parts', 'sounds'], 2], ['Ending and middle sounds', ['sounds', 'words'], 3], ['Reading short words', ['words', 'sight'], 4],
-  ['Sorting words', ['meaning', 'rhyme'], 3], ['Reading short words', ['words', 'parts'], 3], ['Sight words and sounds', ['sight', 'sounds'], 3], ['Letters and words', ['letters', 'words'], 3]
+  ['Sorting words', ['meaning', 'rhyme'], 3], ['Reading short words', ['words', 'parts'], 3], ['Listening to stories', ['listen', 'sounds'], 3], ['Letters and words', ['letters', 'listen'], 3]
 ]);
 P.R1 = P.build([
   ['Rhyming and syllables', ['rhyme', 'parts'], 2], ['Short vowel sounds', ['vowels', 'sight'], 3], ['Digraphs: sh, ch, th, wh', ['digraph', 'sight'], 3],
   ['Word endings', ['endings', 'vowels'], 3], ['Silent e and long vowels', ['longv', 'sight'], 4], ['Opposites', ['opp', 'digraph'], 2],
-  ['Words that go together', ['group', 'endings'], 2], ['Long and short vowels', ['longv', 'vowels'], 3], ['Sight words', ['sight', 'opp'], 2], ['Endings and digraphs', ['endings', 'digraph'], 3], ['Words and meanings', ['group', 'longv'], 3]
+  ['Words that go together', ['group', 'endings'], 2], ['Long and short vowels', ['longv', 'vowels'], 3], ['Sight words', ['sight', 'opp'], 2], ['Reading stories', ['story', 'endings'], 3], ['Reading for facts', ['info', 'longv'], 3]
 ]);
 P.R2 = P.build([
   ['Stories and characters', ['story', 'syn'], 4], ['Main idea and text features', ['info', 'ant'], 4], ['Poems and describing words', ['poetry', 'afx'], 3],
