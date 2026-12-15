@@ -952,10 +952,14 @@ const goalNow = k => { const t = weekStart(); return (fam.hist[k.id] || []).filt
 const goalBar = k => { if (!k.goal) return ''; const n = goalNow(k), p = Math.min(100, Math.round(n / k.goal * 100));
   return `<div class="goal"><div class="ring" style="--p:${p}" role="img" aria-label="${p}% of weekly goal"><span>${p}%</span></div><div><b>Weekly goal</b><br>${Math.min(n, k.goal)} of ${k.goal} correct answers${n >= k.goal ? ' 🎉 Goal reached!' : ''}<br><small>Resets every Monday</small></div></div>`; };
 const loginCard = (nick, login, password) => `<div class="logincard"><p class="note" style="margin:0 0 6px">${esc(nick)}'s Owlmark login</p><p>Username: <b>${esc(login)}</b></p><p>Password: <b>${esc(password)}</b></p><p class="note" style="margin:6px 0 0">Sign in at owlmarkapp.com, then choose Kid sign in.</p></div>`;
+// Prints just the login card from this page (no pop-up window, which browsers often block).
 function printCard(nick, login, password){
-  const w = window.open('', '_blank', 'width=480,height=360'); if (!w) return;
-  w.document.write(`<!doctype html><title>${esc(nick)}'s Owlmark login</title><body style="font-family:Arial,sans-serif;padding:24px"><div style="border:3px dashed #0f4c5c;border-radius:16px;padding:20px;max-width:360px"><h2 style="margin:0 0 10px;color:#0f4c5c">🦉 ${esc(nick)}'s Owlmark login</h2><p style="font-size:20px;margin:6px 0">Username: <b>${esc(login)}</b></p><p style="font-size:20px;margin:6px 0">Password: <b>${esc(password)}</b></p><p>Go to owlmarkapp.com and choose <b>Kid sign in</b>.</p></div><script>print()<\/script></body>`);
-  w.document.close();
+  let el = document.getElementById('printcard'); if (!el){ el = document.createElement('div'); el.id = 'printcard'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="pcard"><h2>🦉 ${esc(nick)}'s Owlmark login</h2><p>Username: <b>${esc(login)}</b></p><p>Password: <b>${esc(password)}</b></p><p class="pnote">Go to owlmarkapp.com and choose <b>Kid sign in</b>.</p></div>`;
+  document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
 }
 
 /* A child's own page: switcher, Math / Reading tabs, skills by status, goal, recent activity, scores, stickers. */
