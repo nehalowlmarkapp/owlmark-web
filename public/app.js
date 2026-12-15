@@ -207,7 +207,8 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e)
 const gname = g => g === 'K' ? 'Kindergarten' : `Grade ${g}`;
 
 /* Parent account and child profiles. Loaded from the server; children never sign in. */
-const COLORS = ['#ffc93c', '#7cc4cf', '#e8492e', '#9b7bd4', '#1d7a55', '#f28c38'];
+// One light background per sticker, picked to contrast with that animal: owl, turtle, fox, panda, lion, frog, octopus, unicorn, bee, dolphin, dino, cat.
+const COLORS = ['#cfe8ff', '#ffd6e0', '#cdeeff', '#ffe2a8', '#d4e4ff', '#ffd9ec', '#c9f0e3', '#ffe6c2', '#d6e6ff', '#fff0b8', '#ffd8cc', '#d3ddff'];
 let fam = { state: 'loading', kids: [], hist: {} };
 const kidById = id => fam.kids.find(k => k.id === id);
 // Billing: off until the server has Stripe keys. When on, the Family plan unlocks full tests, progress, stickers and more children.
