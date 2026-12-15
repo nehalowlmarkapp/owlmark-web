@@ -83,7 +83,8 @@ window.OWL_TOPICS = {
   4: [
     T('pv', 'Place value to 1,000,000', ['MA.4.NSO.1.1', 'MA.4.NSO.1.2']),
     T('round', 'Comparing and rounding', ['MA.4.NSO.1.3', 'MA.4.NSO.1.4']),
-    T('mult', 'Multi-digit multiplication', ['MA.4.NSO.2.3']),
+    T('facts', 'Multiplication and division facts', ['MA.4.NSO.2.1']),
+    T('mult', 'Multi-digit multiplication', ['MA.4.NSO.2.2', 'MA.4.NSO.2.3']),
     T('div', 'Division', ['MA.4.NSO.2.4']),
     T('est', 'Estimating', ['MA.4.NSO.2.5']),
     T('multi', 'Multi-step word problems and remainders', ['MA.4.AR.1.1']),
@@ -99,7 +100,7 @@ window.OWL_TOPICS = {
     T('area', 'Area and perimeter', ['MA.4.GR.2.1', 'MA.4.GR.2.2']),
     T('conv', 'Measurement conversions', ['MA.4.M.1.1', 'MA.4.M.1.2']),
     T('timemoney', 'Time and money', ['MA.4.M.2.1', 'MA.4.M.2.2']),
-    T('data', 'Data and line plots', ['MA.4.DP.1.2', 'MA.4.DP.1.3'])
+    T('data', 'Line plots, stem-and-leaf plots and data', ['MA.4.DP.1.1', 'MA.4.DP.1.2', 'MA.4.DP.1.3'])
   ],
   5: [
     T('pv', 'Decimal place value', ['MA.5.NSO.1.1', 'MA.5.NSO.1.2', 'MA.5.NSO.1.3']),
@@ -120,7 +121,8 @@ window.OWL_TOPICS = {
     T('shapes', 'Shapes and solids', ['MA.5.GR.1.1', 'MA.5.GR.1.2']),
     T('coord', 'The coordinate plane', ['MA.5.GR.4.1', 'MA.5.GR.4.2']),
     T('conv', 'Measurement conversions', ['MA.5.M.1.1']),
-    T('data', 'Mean, median and data', ['MA.5.DP.1.2'])
+    T('money', 'Money problems', ['MA.5.M.2.1']),
+    T('data', 'Line graphs, line plots, mean and median', ['MA.5.DP.1.1', 'MA.5.DP.1.2'])
   ]
 };
 window.OWL_TOPICS.match = (t, it) => t.codes.includes(it.align && it.align['FL-BEST']) && (!t.re || t.re.test(it.stem)) && (!t.not || !t.not.test(it.stem));
