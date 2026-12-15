@@ -41,6 +41,7 @@ function setup(g){
     else units.push({ ids: [it.id], cat: it.cat, diff: it.diff || 2 });
   }
   share = {}; for (const u of units) share[u.cat] = (share[u.cat] || 0) + u.ids.length;
+  if (bank.mix) share = { ...bank.mix }; // banks with generated questions keep their test blueprint
   // Stretch: when a child aces hard questions in an area, offer easy or medium questions from the next grade.
   sunits = []; stretchGrade = null;
   const order = ['K', '1', '2', '3', '4', '5'], nx = order[order.indexOf(g) + 1], map = STRETCH[g];
