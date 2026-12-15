@@ -20,3 +20,17 @@ export const schema = [
   `CREATE INDEX IF NOT EXISTS subscriptions_customer ON subscriptions (customer_id)`,
   `CREATE TABLE IF NOT EXISTS contact_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, name TEXT, topic TEXT, message TEXT NOT NULL, created_at INTEGER NOT NULL)`
 ];
+
+// Column additions for tables that already exist. SQLite has no "ADD COLUMN IF NOT EXISTS",
+// so each runs on its own and a "duplicate column" error just means it already ran.
+export const migrations = [
+  `ALTER TABLE parents ADD COLUMN pw TEXT`,
+  `ALTER TABLE parents ADD COLUMN failed_logins INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE parents ADD COLUMN locked_until INTEGER`,
+  `ALTER TABLE sessions ADD COLUMN via TEXT`
+];
+migrations.push(
+  `ALTER TABLE parents ADD COLUMN email_verified_at INTEGER`,
+  // Accounts made before passwords existed signed in through an emailed link, so their email is confirmed.
+  `UPDATE parents SET email_verified_at = COALESCE(last_login_at, created_at) WHERE email_verified_at IS NULL AND pw IS NULL`
+);

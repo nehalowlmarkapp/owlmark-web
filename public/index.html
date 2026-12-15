@@ -55,6 +55,28 @@ nav .links{display:flex;gap:18px;flex-wrap:wrap}
 nav .links a{text-decoration:none;font-weight:700}
 nav .links a:hover{text-decoration:underline}
 nav .btn{min-height:42px}
+nav .wrap .navacct{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav .navlink{color:#fff;font-weight:700;text-decoration:none}
+nav .navlink:hover,nav .navlink[aria-current=page]{text-decoration:underline}
+body:not(.signed-in) .inonly{display:none}
+/* Pages: the homepage is marketing only; sign in, My kids and Account are their own pages. */
+.apponly{display:none}
+body[data-view=signin] .band:not(#signin):not(footer),body[data-view=family] .band:not(#family):not(#practice):not(footer),body[data-view=account] .band:not(#account):not(footer){display:none}
+body[data-view=signin] #signin,body[data-view=family] #family,body[data-view=account] #account{display:block;min-height:60vh}
+body[data-view=family] #practice:not(.on){display:none}
+.authbox{max-width:480px;margin:0 auto}
+.authbox h2{margin-top:0}
+.tabs2{display:flex;gap:6px;margin:0 0 18px;border-bottom:2px solid var(--line)}
+.tabs2 a{padding:10px 14px;font-weight:700;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs2 a[aria-current=page]{border-color:var(--sun)}
+.pwrow{position:relative}
+.pwrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 10px;font-size:14px}
+.asec{border:2px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 16px;max-width:720px}
+.asec h3{margin:0 0 8px}
+.asec .kline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.asec .kline:first-of-type{border-top:0}
+.asec .kline .grow{flex:1;min-width:140px}
+.banner{border:2px solid var(--sun);border-radius:14px;padding:10px 14px;margin:0 0 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 @media(max-width:700px){nav .links{display:none}}
 
 /* hero */
@@ -155,7 +177,7 @@ nav .btn{min-height:42px}
 .spark i{flex:1;max-width:22px;background:var(--teal);border-radius:4px 4px 0 0}
 :root[data-theme=dark] .spark i{background:var(--sun)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .spark i{background:var(--sun)}}
-.row-b{display:flex;gap:8px;flex-wrap:wrap}.row-b button{min-height:44px;padding:0 16px;font-size:16px}
+.row-b{align-items:center;display:flex;gap:8px;flex-wrap:wrap}.row-b button{min-height:44px;padding:0 16px;font-size:16px}
 .confirm{background:var(--teal2);border-radius:12px;padding:12px;display:grid;gap:10px}
 .kform{gap:14px}
 .hist{border-collapse:collapse;width:100%;font-size:15px}.hist th,.hist td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
@@ -243,8 +265,8 @@ footer p{max-width:90ch;margin:0}
       <img src="logo-owl.svg" width="38" height="38" alt="">
       Owlmark
     </a>
-    <div class="links"><a href="#why">Why Owlmark</a><a href="#practice">Practice tests</a><a href="#family">My kids</a><a href="#pricing">Pricing</a></div>
-    <a class="btn sun" href="#family">Parent sign in</a>
+    <div class="links"><a href="#why">Why Owlmark</a><a href="#practice">Practice tests</a><a href="#pricing">Pricing</a></div>
+    <span class="navacct" id="navacct"><a class="navlink" href="#signin">Sign in</a><a class="btn sun" href="#create">Create free account</a></span>
   </div>
 </nav>
 
@@ -255,7 +277,7 @@ footer p{max-width:90ch;margin:0}
       <p>Short, original practice for math and reading skills from kindergarten to grade 5. Built on Common Core for most US states and on B.E.S.T. for Florida, with practice tests that match Florida's FAST. Every answer comes with a kid-friendly explanation, and you get a clear report on what to practice next.</p>
       <div class="cta">
         <a class="btn sun" href="#practice">Start practicing free</a>
-        <a class="btn ghost" href="#family">Create a parent account</a>
+        <a class="btn ghost" href="#create">Create a parent account</a>
       </div>
       <small>Free practice. No ads. No child accounts or emails.</small>
       <div class="chips"><span>Grades K to 5</span><span>Math and reading</span><span>Common Core and Florida B.E.S.T.</span><span>Reports for parents</span></div>
@@ -361,11 +383,21 @@ footer p{max-width:90ch;margin:0}
   </div>
 </section>
 
-<section class="band" id="family">
+<section class="band apponly" id="signin">
+  <div class="wrap"><div id="signapp"></div></div>
+</section>
+
+<section class="band apponly" id="family">
   <div class="wrap">
-    <h2>Your kids</h2>
-    <p>Create a free parent account, add each child with a nickname and grade, and see their results and the skills to practice next, on any device. Children never need an email or password.</p>
+    <h2 id="famh">My kids</h2>
     <div id="famapp"></div>
+  </div>
+</section>
+
+<section class="band apponly" id="account">
+  <div class="wrap">
+    <h2>Account</h2>
+    <div id="acctapp"></div>
   </div>
 </section>
 

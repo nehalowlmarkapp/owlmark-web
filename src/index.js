@@ -7,7 +7,7 @@
 //   confirmation email is sent later ("email plus"), with a link to revoke.
 // - No IP addresses, analytics or third-party trackers. Data is used only to run Owlmark.
 // - Parents can download everything, delete a child, or delete the whole account.
-import { schema } from './schema.js';
+import { schema, migrations } from './schema.js';
 import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './billing.js';
 
 const SITE = 'https://owlmarkapp.com';
@@ -37,6 +37,7 @@ let ready = false;
 async function init(env) {
   if (ready) return;
   await env.DB.batch(schema.map(q => env.DB.prepare(q)));
+  for (const q of migrations) { try { await env.DB.prepare(q).run(); } catch (e) { /* column already exists */ } }
   ready = true;
 }
 
@@ -61,6 +62,29 @@ const mailWrap = (title, body) => `<!doctype html><html><body style="margin:0;ba
 <p style="font-size:12px;color:#4c6168;margin-top:16px">Owlmark, Big Data Analytics Consulting, LLC, 2811 Safe Harbor Dr, Tampa, FL 33618. Questions: privacy@owlmarkapp.com</p></div></body></html>`;
 const button = (href, label) => `<p><a href="${href}" style="display:inline-block;background:#ffc93c;color:#10262d;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">${label}</a></p>`;
 
+/* ---------- passwords (PBKDF2-SHA256, salted; only the hash is stored) ---------- */
+const PW_ITER = 100000, PW_MIN = 8, MAX_FAILS = 5, LOCK_MIN = 15;
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function pbkdf2(pw, salt, iter) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+}
+const b64 = u8 => btoa(String.fromCharCode(...u8));
+async function hashPw(pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `pbkdf2$${PW_ITER}$${b64(salt)}$${b64(await pbkdf2(pw, salt, PW_ITER))}`;
+}
+async function checkPw(pw, stored) {
+  const [kind, iter, salt, hash] = String(stored || '').split('$');
+  if (kind !== 'pbkdf2' || !hash) return false;
+  const a = await pbkdf2(pw, unb64(salt), Number(iter)), b = unb64(hash);
+  if (a.length !== b.length) return false;
+  let diff = 0; for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+const pwProblem = pw => typeof pw !== 'string' || pw.length < PW_MIN ? `Please use a password of at least ${PW_MIN} characters.`
+  : pw.length > 200 ? 'That password is too long.' : null;
+
 /* ---------- sessions ---------- */
 function cookie(req, name) {
   const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
@@ -69,31 +93,58 @@ function cookie(req, name) {
 const sessionCookie = (v, maxAge) => `owl_sid=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 async function parentFrom(req, env) {
   const sid = cookie(req, 'owl_sid'); if (!sid) return null;
-  const row = await env.DB.prepare('SELECT p.id, p.email, p.consent_version, p.consent_at FROM sessions s JOIN parents p ON p.id = s.parent_id WHERE s.id_hash = ? AND s.expires_at > ?')
+  const row = await env.DB.prepare(`SELECT p.id, p.email, p.consent_version, p.consent_at, p.pw IS NOT NULL AS has_pw, p.email_verified_at IS NOT NULL AS verified, s.via, s.created_at AS s_at, s.id_hash
+    FROM sessions s JOIN parents p ON p.id = s.parent_id WHERE s.id_hash = ? AND s.expires_at > ?`)
     .bind(await sha(sid), now()).first();
   return row || null;
 }
 
+async function startSession(env, parentId, via) {
+  await env.DB.prepare('UPDATE parents SET last_login_at = ?, failed_logins = 0, locked_until = NULL WHERE id = ?').bind(now(), parentId).run();
+  const sid = token();
+  await env.DB.prepare('INSERT INTO sessions (id_hash, parent_id, created_at, expires_at, via) VALUES (?, ?, ?, ?, ?)')
+    .bind(await sha(sid), parentId, now(), now() + SESSION_DAYS * DAY, via).run();
+  return json({ ok: true }, 200, { 'set-cookie': sessionCookie(sid, SESSION_DAYS * 86400) });
+}
+
 /* ---------- handlers ---------- */
+// Emails a one-time link: 'signin', 'reset' (choose a new password) or 'verify' (confirm the email address).
+// The token travels in the URL fragment, so it never reaches server logs, and email scanners that
+// prefetch links cannot use it: the page's script posts it to /api/auth/verify.
+async function mailLink(env, email, kind) {
+  // Rate limit: at most 5 emails per address per hour.
+  const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM login_tokens WHERE email = ? AND created_at > ?').bind(email, now() - 3600000).first();
+  if (recent && recent.n >= 5) return false;
+  const t = token(), mins = kind === 'verify' ? 24 * 60 : LINK_MINUTES;
+  await env.DB.prepare('INSERT INTO login_tokens (hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)')
+    .bind(await sha(t), email, now(), now() + mins * 60000).run();
+  const link = `${SITE}/signin.html#t=${t}${kind === 'signin' ? '' : '&' + kind + '=1'}`, ignore = '<p style="font-size:13px;color:#4c6168">If you did not ask for this, you can ignore this email.</p>';
+  if (kind === 'reset') await sendEmail(env, email, 'Set a new Owlmark password',
+    `Use this link to set a new password for Owlmark. It works once and expires in ${LINK_MINUTES} minutes:\n${link}\n\nIf you did not ask for this, you can ignore this email. Your password has not changed.`,
+    mailWrap('Set a new password', `<p>Tap the button to choose a new password. The link works once and expires in ${LINK_MINUTES} minutes.</p>${button(link, 'Set a new password')}<p style="font-size:13px;color:#4c6168">If you did not ask for this, you can ignore this email. Your password has not changed.</p>`));
+  else if (kind === 'verify') await sendEmail(env, email, 'Confirm your email for Owlmark',
+    `Welcome to Owlmark! Please confirm this is your email address. The link works once and expires in 24 hours:\n${link}\n\nIf you did not create an Owlmark account, you can ignore this email.`,
+    mailWrap('Confirm your email', `<p>Welcome to Owlmark! Please confirm this is your email address so you can add your children and get their progress reports. The link expires in 24 hours.</p>${button(link, 'Confirm my email')}${ignore}`));
+  else await sendEmail(env, email, 'Your Owlmark sign-in link',
+    `Use this link to sign in to Owlmark. It works once and expires in ${LINK_MINUTES} minutes:\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
+    mailWrap('Sign in to Owlmark', `<p>Tap the button to sign in. The link works once and expires in ${LINK_MINUTES} minutes.</p>${button(link, 'Sign in')}${ignore}`));
+  return true;
+}
+
 async function authStart(req, env) {
   const d = await req.json();
   if (d.website) return json({ ok: true });
   const email = String(d.email || '').trim().toLowerCase();
   if (!validEmail(email)) return fail(400, 'Please enter a valid email address.');
-  if (d.adult !== true) return fail(400, 'Only a parent or guardian 18 or older can have an account.');
-  if (d.terms !== true) return fail(400, 'Please agree to the terms and privacy notice to continue.');
-  // Rate limit: at most 5 sign-in emails per address per hour.
-  const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM login_tokens WHERE email = ? AND created_at > ?').bind(email, now() - 3600000).first();
-  if (recent && recent.n >= 5) return fail(429, 'Too many sign-in emails. Please wait a bit and try again.');
-  const t = token();
-  await env.DB.prepare('INSERT INTO login_tokens (hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)')
-    .bind(await sha(t), email, now(), now() + LINK_MINUTES * 60000).run();
-  // The token travels in the URL fragment, so it never reaches server logs, and email scanners that
-  // prefetch links cannot use it: the page's script posts it to /api/auth/verify.
-  const link = `${SITE}/signin.html#t=${t}`;
-  await sendEmail(env, email, 'Your Owlmark sign-in link',
-    `Use this link to sign in to Owlmark. It works once and expires in ${LINK_MINUTES} minutes:\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
-    mailWrap('Sign in to Owlmark', `<p>Tap the button to sign in. The link works once and expires in ${LINK_MINUTES} minutes.</p>${button(link, 'Sign in')}<p style="font-size:13px;color:#4c6168">If you did not ask for this, you can ignore this email.</p>`));
+  const reset = d.reset === true;
+  if (reset) {
+    // "Forgot password?": only for existing accounts. Answer the same either way, so the form does not reveal who has an account.
+    if (!(await env.DB.prepare('SELECT id FROM parents WHERE email = ?').bind(email).first())) return json({ ok: true });
+  } else {
+    if (d.adult !== true) return fail(400, 'Only a parent or guardian 18 or older can have an account.');
+    if (d.terms !== true) return fail(400, 'Please agree to the terms and privacy notice to continue.');
+  }
+  if (!(await mailLink(env, email, reset ? 'reset' : 'signin'))) return fail(429, 'Too many emails. Please wait a bit and try again.');
   return json({ ok: true });
 }
 
@@ -108,11 +159,63 @@ async function authVerify(req, env) {
     p = { id: newId('p_') };
     await env.DB.prepare('INSERT INTO parents (id, email, created_at, terms_version) VALUES (?, ?, ?, ?)').bind(p.id, row.email, now(), WAITLIST_VERSION).run();
   }
-  await env.DB.prepare('UPDATE parents SET last_login_at = ? WHERE id = ?').bind(now(), p.id).run();
-  const sid = token();
-  await env.DB.prepare('INSERT INTO sessions (id_hash, parent_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
-    .bind(await sha(sid), p.id, now(), now() + SESSION_DAYS * DAY).run();
-  return json({ ok: true }, 200, { 'set-cookie': sessionCookie(sid, SESSION_DAYS * 86400) });
+  await env.DB.prepare('UPDATE parents SET email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?').bind(now(), p.id).run();
+  return startSession(env, p.id, 'link');
+}
+
+// Create an account with email and password. The email is verified later, by the first sign-in link
+// or reset, only when needed; consent for child data is still collected before the first child profile.
+async function register(req, env) {
+  const d = await req.json();
+  if (d.website) return json({ ok: true });
+  const email = String(d.email || '').trim().toLowerCase();
+  if (!validEmail(email)) return fail(400, 'Please enter a valid email address.');
+  const bad = pwProblem(d.password); if (bad) return fail(400, bad);
+  if (d.adult !== true) return fail(400, 'Only a parent or guardian 18 or older can have an account.');
+  if (d.terms !== true) return fail(400, 'Please agree to the terms and privacy notice to continue.');
+  const ex = await env.DB.prepare('SELECT id FROM parents WHERE email = ?').bind(email).first();
+  if (ex) return fail(409, 'There is already an account for this email. Please sign in, or use "Forgot password?" to set a new one.');
+  const id = newId('p_');
+  await env.DB.prepare('INSERT INTO parents (id, email, created_at, terms_version, pw) VALUES (?, ?, ?, ?, ?)')
+    .bind(id, email, now(), WAITLIST_VERSION, await hashPw(d.password)).run();
+  try { await mailLink(env, email, 'verify'); } catch (e) { console.error('verify email failed'); }
+  return startSession(env, id, 'pw');
+}
+
+async function login(req, env) {
+  const d = await req.json();
+  const email = String(d.email || '').trim().toLowerCase(), pw = String(d.password || '');
+  const wrong = () => fail(400, 'That email and password do not match. Try again, or use "Forgot password?".');
+  if (!validEmail(email) || !pw) return wrong();
+  const p = await env.DB.prepare('SELECT id, pw, failed_logins, locked_until FROM parents WHERE email = ?').bind(email).first();
+  if (!p) { await pbkdf2(pw, new Uint8Array(16), PW_ITER); return wrong(); }
+  if (p.locked_until && p.locked_until > now()) return fail(429, `Too many tries. Please wait ${LOCK_MIN} minutes, or use "Forgot password?".`);
+  if (!p.pw) return fail(400, 'This account does not have a password yet. Use "Forgot password?" and we will email you a link to set one.');
+  if (!(await checkPw(pw, p.pw))) {
+    const n = (p.failed_logins || 0) + 1;
+    await env.DB.prepare('UPDATE parents SET failed_logins = ?, locked_until = ? WHERE id = ?')
+      .bind(n >= MAX_FAILS ? 0 : n, n >= MAX_FAILS ? now() + LOCK_MIN * 60000 : null, p.id).run();
+    return n >= MAX_FAILS ? fail(429, `Too many tries. Please wait ${LOCK_MIN} minutes, or use "Forgot password?".`) : wrong();
+  }
+  return startSession(env, p.id, 'pw');
+}
+
+// Set or change the password. The current password is needed, unless the parent has none yet
+// or just arrived from an email link (within 30 minutes), which is how "Forgot password?" works.
+async function setPassword(req, p, env) {
+  const d = await req.json();
+  const bad = pwProblem(d.password); if (bad) return fail(400, bad);
+  const fresh = p.via === 'link' && now() - p.s_at < 30 * 60000;
+  if (p.has_pw && !fresh) {
+    const row = await env.DB.prepare('SELECT pw FROM parents WHERE id = ?').bind(p.id).first();
+    if (!(await checkPw(String(d.current || ''), row.pw))) return fail(400, 'Your current password is not right.');
+  }
+  await env.DB.batch([
+    env.DB.prepare('UPDATE parents SET pw = ?, failed_logins = 0, locked_until = NULL WHERE id = ?').bind(await hashPw(d.password), p.id),
+    // Sign out every other device.
+    env.DB.prepare('DELETE FROM sessions WHERE parent_id = ? AND id_hash != ?').bind(p.id, p.id_hash)
+  ]);
+  return json({ ok: true });
 }
 
 async function logout(req, env) {
@@ -126,7 +229,7 @@ async function me(p, env) {
   const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {};
   for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]') });
-  return json({ ok: true, email: p.email, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
+  return json({ ok: true, email: p.email, hasPw: !!p.has_pw, verified: !!p.verified, viaLink: p.via === 'link' && now() - p.s_at < 30 * 60000, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
 }
 
 async function addKid(req, p, env) {
@@ -134,6 +237,8 @@ async function addKid(req, p, env) {
   const nick = cleanNick(d.nick), grade = String(d.grade || '');
   if (!nickOk(nick)) return fail(400, 'Please use a short nickname, not a full name, email or number.');
   if (!GRADES.has(grade)) return fail(400, 'Please choose a grade.');
+  // Consent is tied to a confirmed parent email, which also receives the next-day consent confirmation.
+  if (!p.verified) return fail(403, 'Please confirm your email address first. We sent you a link when you created your account.');
   if (p.consent_version !== CONSENT_VERSION) {
     if (d.consent !== CONSENT_VERSION) return fail(400, 'Please give parental consent first.');
     await env.DB.prepare('UPDATE parents SET consent_version = ?, consent_at = ?, consent_confirm_sent_at = NULL WHERE id = ?').bind(CONSENT_VERSION, now(), p.id).run();
@@ -289,12 +394,19 @@ async function api(req, env, url) {
   if (path === '/api/contact' && m === 'POST') return contact(req, env);
   if (path === '/api/auth/start' && m === 'POST') return authStart(req, env);
   if (path === '/api/auth/verify' && m === 'POST') return authVerify(req, env);
+  if (path === '/api/auth/register' && m === 'POST') return register(req, env);
+  if (path === '/api/auth/login' && m === 'POST') return login(req, env);
   if (path === '/api/auth/logout' && m === 'POST') return logout(req, env);
 
   const p = await parentFrom(req, env);
   if (!p) return fail(401, 'Please sign in.');
   if (path === '/api/me' && m === 'GET') return me(p, env);
   if (path === '/api/export' && m === 'GET') return exportData(p, env);
+  if (path === '/api/account/password' && m === 'POST') return setPassword(req, p, env);
+  if (path === '/api/account/verify' && m === 'POST') {
+    if (p.verified) return json({ ok: true });
+    return (await mailLink(env, p.email, 'verify')) ? json({ ok: true }) : fail(429, 'We already sent a few emails. Please wait a bit and try again.');
+  }
   if (path === '/api/kids' && m === 'POST') return addKid(req, p, env);
   const k = path.match(/^\/api\/kids\/(k_[A-Za-z0-9_-]+)$/);
   if (k && m === 'PUT') return editKid(req, p, env, k[1]);

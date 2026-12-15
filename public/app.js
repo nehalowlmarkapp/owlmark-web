@@ -180,7 +180,7 @@ function skillLinks(codes, kid, max = 4){
 function startTopic(id, day){
   st.mode = 'topic'; st.topic = id; st.chk = {}; st.planDay = day || null;
   st.started = true; st.t0 = Date.now(); st.seq = topicSeq(topicOf()); save(); render();
-  document.getElementById('practice').scrollIntoView({block:'start'});
+  goPractice();
 }
 // Free plan: 3 quick samples per child (or guest device) per subject per day. Family is unlimited.
 const SAMPLE_CAP = 3;
@@ -197,7 +197,7 @@ function startTest(mode, day){
   if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); } catch(e){} }
   st.mode = mode; st.planDay = day || null;
   st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); extend(); save(); render();
-  document.getElementById('practice').scrollIntoView({block:'start'});
+  goPractice();
 }
 let st = null; st = load() || fresh();
 if (!SUBJ[st.subject]) st.subject = 'math';
@@ -215,7 +215,7 @@ let billing = false;
 const family = () => !billing || !!(fam.plan && fam.plan.active);
 const upsell = (what) => `<div class="upsell"><p><b>${what}</b> come with the Family plan: full-length tests, topic practice sets, progress by skill, the sticker book and weekly plans, for $9.99 a month or $79 a year.</p><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost" type="button" data-buy="year">Yearly, $79</button></div></div>`;
 async function buy(interval, btn){
-  if (fam.state !== 'in'){ famMsg = ''; famNote = 'Sign in or create your free parent account first, then choose the Family plan.'; renderFamily(); document.getElementById('family').scrollIntoView({ block: 'start' }); return; }
+  if (fam.state !== 'in'){ famNote = 'Create your free parent account first (or sign in), then choose the Family plan.'; location.hash = 'create'; renderSign(); return; }
   busy(btn, true, 'Opening checkout...');
   try { const d = await apiCall('/api/billing/checkout', 'POST', { interval }); location.href = d.url; }
   catch(x){ busy(btn, false, interval === 'year' ? 'Yearly, $79' : 'Monthly, $9.99'); famNote = x.message; renderFamily(); }
@@ -235,7 +235,7 @@ async function loadFam(){
   if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
   if (!family() && !st.started && st.mode === 'full'){ st.mode = 'sample'; save(); }
   syncPricing();
-  renderFamily(); if (!st.started || (st.done && st.kid && st.saved !== st.t0)) render();
+  route(); if (!st.started || (st.done && st.kid && st.saved !== st.t0)) render();
 }
 const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -459,7 +459,7 @@ function intro(){
   const kid = kidById(st.kid);
   app.innerHTML = `
     ${fam.kids.length ? `<h3>Who's practicing?</h3>
-    <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="#family">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
+    <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
     <h3>Where does your child go to school?</h3>
     <div class="grades" role="group" aria-label="Standards"><button type="button" class="${STD==='fl'?'sun':'ghost'}" data-std="fl" aria-pressed="${STD==='fl'}">Florida</button><button type="button" class="${STD==='cc'?'sun':'ghost'}" data-std="cc" aria-pressed="${STD==='cc'}">Another US state (Common Core)</button></div>
     <h3>Choose a subject</h3>
@@ -593,7 +593,7 @@ function go(d){
   st.i += d;
   if (st.i >= st.seq.length && !extend()){ st.i = st.seq.length-1; st.done = true; st.t1 = Date.now(); }
   save(); render();
-  document.getElementById('practice').scrollIntoView({block:'start'});
+  goPractice();
 }
 
 function shown(it, a){
@@ -678,7 +678,7 @@ function report(){
     ${bank.style==='star' ? '<p class="note">The real test is adaptive and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
     ${timed() && st.t1 - st.t0 >= bank.minutes*60000 ? '<p class="note">Time ran out. Unanswered questions count as not yet.</p>' : ''}
     <p class="note" style="margin-top:18px">Practice results are not official FAST scores and do not predict a FAST achievement level.</p>
-    <div class="nav2"><button class="ghost" id="again" type="button">Try again or pick another grade</button>${kid ? `<a class="btn sun" href="#family">See ${esc(kid.nick)}'s progress</a>` : `<a class="btn sun" href="#family">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
+    <div class="nav2"><button class="ghost" id="again" type="button">Try again or pick another grade</button>${kid ? `<a class="btn sun" href="#family">See ${esc(kid.nick)}'s progress</a>` : `<a class="btn sun" href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
   document.getElementById('again').onclick = reset;
 }
 
@@ -698,21 +698,106 @@ function render(){
 /* Family area: sign in, consent, add/edit/remove children, history, data controls. */
 const famEl = document.getElementById('famapp');
 let planPicked = (() => { try { return localStorage.getItem('owl.plan.picked') === '1'; } catch(e){ return false; } })();
-let famEdit = null, famDel = null, famView = null, famAsk = null, famMsg = '', famNote = '', paidNote = false;
+let famEdit = null, famDel = null, famView = null, famAsk = null, famNote = '', paidNote = false;
 const busy = (btn, on, label) => { if (btn){ btn.disabled = on; if (label) btn.textContent = label; } };
-function signinForm(){
-  return `<div class="panel" style="max-width:560px">
-    <h3>Create a free parent account or sign in</h3>
-    <p>Enter your email and we'll send you a sign-in link. No password needed. Accounts are for parents and guardians only.</p>
-    <form id="lf" novalidate>
-      <div><label for="lemail">Your email</label><input id="lemail" type="email" autocomplete="email" maxlength="254"></div>
-      <div class="hp" aria-hidden="true"><label for="lweb">Leave this empty</label><input id="lweb" tabindex="-1" autocomplete="off"></div>
-      <label class="check"><input type="checkbox" id="ladult"> <span>I am 18 or older and a parent or legal guardian.</span></label>
-      <label class="check"><input type="checkbox" id="lterms"> <span>I agree to the <a href="terms.html">terms of use</a> and <a href="privacy.html">privacy notice</a>.</span></label>
-      <p class="err" id="lerr" role="alert"></p>
-      <div><button class="sun" type="submit" id="lbtn">Email me a sign-in link</button></div>
-    </form></div>`;
+/* Pages. The homepage is marketing only. Sign in (#signin, #create, #forgot), My kids (#family)
+   and Account (#account) are separate pages, shown by the hash so the practice engine stays on one page. */
+let signMode = 'in', signNext = '', signMsg = '', pwOpen = false, pwDone = false;
+const VIEWS = { signin: 'signin', create: 'signin', forgot: 'signin', family: 'family', account: 'account', 'account-pw': 'account' };
+const curView = () => document.body.dataset.view || '';
+const practiceOn = on => { const p = document.getElementById('practice'); if (p) p.classList.toggle('on', on); };
+function route(){
+  const h = location.hash.slice(1), v = VIEWS[h] || '';
+  if (h === 'signin') signMode = 'in'; else if (h === 'create') signMode = 'create'; else if (h === 'forgot') signMode = 'forgot';
+  if (fam.state === 'in' && v === 'signin'){ location.replace('#' + (signNext || 'family')); signNext = ''; return; }
+  if (fam.state === 'out' && (v === 'family' || v === 'account')){ signNext = h; signMode = 'in'; location.replace('#signin'); return; }
+  const prev = curView();
+  if (v) document.body.dataset.view = v; else delete document.body.dataset.view;
+  if (v !== prev){ famAsk = null; famDel = null; pwDone = false; practiceOn(v === 'family' && !!(st.started && !st.done && st.kid)); }
+  if (h === 'account-pw') pwOpen = true;
+  if (v && v !== prev) window.scrollTo(0, 0);
+  if (!v && prev && h){ const el = document.getElementById(h); if (el) el.scrollIntoView(); }
+  navSync(); renderSign(); renderFamily(); renderAccount();
 }
+window.addEventListener('hashchange', route);
+// A link to the page you are already on: go back to the top of it (e.g. "See progress" after a test).
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === location.hash && VIEWS[location.hash.slice(1)]){ practiceOn(false); window.scrollTo(0, 0); } });
+function goPractice(){ if (curView() === 'family') practiceOn(true); document.getElementById('practice').scrollIntoView({ block: 'start' }); }
+function navSync(){
+  document.body.classList.toggle('signed-in', fam.state === 'in');
+  const n = document.getElementById('navacct'); if (!n) return;
+  const v = curView(), cur = x => v === x ? ' aria-current="page"' : '';
+  n.innerHTML = fam.state === 'in'
+    ? `<a class="navlink" href="#family"${cur('family')}>My kids</a><a class="navlink" href="#account"${cur('account')}>Account</a><button class="linkbtn navlink" type="button" id="navout">Sign out</button>`
+    : `<a class="navlink" href="#signin"${cur('signin')}>Sign in</a><a class="btn sun" href="#create">Create free account</a>`;
+  const o = document.getElementById('navout'); if (o) o.onclick = signOut;
+}
+async function signOut(){
+  try { await apiCall('/api/auth/logout', 'POST', {}); } catch(e){}
+  fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); famAsk = null; famEdit = null;
+  history.replaceState(null, '', location.pathname); route(); render(); window.scrollTo(0, 0);
+}
+const offlinePanel = '<div class="panel" style="max-width:560px"><h3>Parent accounts</h3><p>Sign-in works on owlmarkapp.com. This copy of the page cannot reach our server.</p></div>';
+const pwIn = (id, ac) => `<div class="pwrow"><input id="${id}" type="password" autocomplete="${ac}" maxlength="200" spellcheck="false"><button type="button" class="ghost" data-show="${id}" aria-pressed="false">Show</button></div>`;
+const bindShow = root => root.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { const i = document.getElementById(b.dataset.show), on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', on); });
+const emailOk = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+
+function renderSign(){
+  const el = document.getElementById('signapp'); if (!el) return;
+  if (curView() !== 'signin'){ el.innerHTML = ''; return; }
+  if (fam.state === 'offline'){ el.innerHTML = offlinePanel; return; }
+  if (fam.state === 'loading'){ el.innerHTML = '<p class="note">Loading...</p>'; return; }
+  if (signMsg){
+    el.innerHTML = `<div class="authbox panel done"><h2>Check your email</h2><p id="aumsg"></p><p class="note">The link works once and expires in 20 minutes. Not there? Check spam, or <button class="linkbtn" type="button" id="auagain">try again</button>.</p><p><a href="#signin">Back to sign in</a></p></div>`;
+    el.querySelector('#aumsg').textContent = signMsg; document.getElementById('auagain').onclick = () => { signMsg = ''; renderSign(); }; return;
+  }
+  const m = signMode, tab = (h, t) => `<a href="#${h}"${(h === 'signin' ? 'in' : h) === m ? ' aria-current="page"' : ''}>${t}</a>`;
+  const tabs = `<div class="tabs2" role="navigation" aria-label="Sign in or create an account">${tab('signin', 'Sign in')}${tab('create', 'Create account')}</div>`;
+  const emailIn = `<div><label for="aue">${m === 'create' ? 'Your email' : 'Email'}</label><input id="aue" type="email" autocomplete="${m === 'create' ? 'email' : 'username'}" maxlength="254"></div>`;
+  const note = famNote ? `<p class="err" role="alert">${esc(famNote)}</p>` : '';
+  const body = m === 'forgot'
+    ? `<h2>Forgot your password?</h2><p>Enter the email for your parent account. We'll send you a link to choose a new password.</p>
+       <form id="auf" novalidate>${emailIn}<p class="err" id="auerr" role="alert"></p>
+       <div class="row-b"><button class="sun" type="submit" id="aubtn">Email me a link</button><a href="#signin">Back to sign in</a></div></form>`
+    : m === 'create'
+    ? `${tabs}<h2>Create a free parent account</h2>${note}<p>Accounts are for parents and guardians. Your kids practice on your account, so they never need an email or password of their own.</p>
+       <form id="auf" novalidate>${emailIn}
+         <div><label for="aup">Choose a password</label>${pwIn('aup', 'new-password')}<small>At least 8 characters.</small></div>
+         <div class="hp" aria-hidden="true"><label for="auweb">Leave this empty</label><input id="auweb" tabindex="-1" autocomplete="off"></div>
+         <label class="check"><input type="checkbox" id="auadult"> <span>I am 18 or older and a parent or legal guardian.</span></label>
+         <label class="check"><input type="checkbox" id="auterms"> <span>I agree to the <a href="terms.html">terms of use</a> and <a href="privacy.html">privacy notice</a>.</span></label>
+         <p class="err" id="auerr" role="alert"></p><div><button class="sun" type="submit" id="aubtn">Create account</button></div></form>
+       <p class="note">Already have an account? <a href="#signin">Sign in</a></p>`
+    : `${tabs}<h2>Sign in</h2>${note}
+       <form id="auf" novalidate>${emailIn}<div><label for="aup">Password</label>${pwIn('aup', 'current-password')}</div>
+         <p class="err" id="auerr" role="alert"></p>
+         <div class="row-b"><button class="sun" type="submit" id="aubtn">Sign in</button><a href="#forgot">Forgot password?</a></div></form>
+       <p class="note">New to Owlmark? <a href="#create">Create a free account</a>. On your child's tablet, sign in once with your email and password and it stays signed in for 30 days.</p>
+       <p class="note">Used an email sign-in link before? Choose <a href="#forgot">Forgot password?</a> to set a password for your account.</p>`;
+  el.innerHTML = `<div class="authbox panel">${body}</div>`;
+  bindShow(el);
+  const f = document.getElementById('auf'), er = document.getElementById('auerr'), btn = document.getElementById('aubtn'), label = btn.textContent;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const email = document.getElementById('aue').value.trim(), pwEl = document.getElementById('aup'), password = pwEl ? pwEl.value : '';
+    const adult = m === 'create' && document.getElementById('auadult').checked, terms = m === 'create' && document.getElementById('auterms').checked;
+    er.textContent = !emailOk(email) ? 'Please enter a valid email address.'
+      : m === 'in' && !password ? 'Please enter your password.'
+      : m === 'create' && password.length < 8 ? 'Please use a password of at least 8 characters.'
+      : m === 'create' && !adult ? 'Only a parent or guardian 18 or older can have an account.'
+      : m === 'create' && !terms ? 'Please agree to the terms and privacy notice to continue.' : '';
+    if (er.textContent) return;
+    busy(btn, true, m === 'forgot' ? 'Sending...' : m === 'create' ? 'Creating...' : 'Signing in...');
+    try {
+      if (m === 'forgot'){ await apiCall('/api/auth/start', 'POST', { email, reset: true }); signMsg = `If there is an Owlmark account for ${email}, we sent it a link to choose a new password.`; renderSign(); return; }
+      if (m === 'create') await apiCall('/api/auth/register', 'POST', { email, password, adult, terms, website: document.getElementById('auweb').value });
+      else await apiCall('/api/auth/login', 'POST', { email, password });
+      famNote = ''; await loadFam();
+      location.hash = signNext || 'family'; signNext = '';
+    } catch(x){ er.textContent = x.message; busy(btn, false, label); }
+  };
+}
+
 function consentBox(){
   return `<div class="consent">
     <h4>Parental consent</h4>
@@ -722,35 +807,70 @@ function consentBox(){
     <label class="check"><input type="checkbox" id="kcons"> <span>I am this child's parent or legal guardian, and I consent to Owlmark collecting and using this information as described.</span></label>
   </div>`;
 }
+const gradeOpts = sel => ['K','1','2','3','4','5','6','7','8','9','10'].map(g => `<option value="${g}" ${g===sel?'selected':''}>${g==='K'?'Kindergarten':'Grade '+g}</option>`).join('');
+const kidForm = k => `<form class="kform" data-f="${k ? esc(k.id) : ''}" novalidate>
+    <div><label for="kn">Nickname</label><input id="kn" maxlength="20" autocomplete="off" value="${k ? esc(k.nick) : ''}" placeholder="e.g. Bee"><small>Use a nickname, not your child's full name.</small></div>
+    <div><label for="kg">Grade</label><select id="kg">${gradeOpts(k ? k.grade : '3')}</select></div>
+    <fieldset class="gr"><legend>Profile sticker</legend><div class="avpick">${AVATARS.map((a, j) => `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === (k ? (k.c || 0) % AVATARS.length : fam.kids.length % AVATARS.length) ? 'checked' : ''}><span class="av" style="background:${COLORS[j % COLORS.length]}" title="${a[1]}"><span aria-hidden="true">${a[0]}</span><span class="sr">${a[1]}</span></span></label>`).join('')}</div></fieldset>
+    ${!k && !fam.consent ? consentBox() : ''}
+    <p class="err" id="kerr" role="alert"></p>
+    <div class="row-b"><button class="sun" type="submit" id="kbtn">${k ? 'Save' : 'Add child'}</button>${k || fam.kids.length ? '<button class="ghost" type="button" id="kcancel">Cancel</button>' : ''}</div>
+  </form>`;
+function bindKidForm(rerender){
+  const f = document.querySelector('.kform');
+  if (f) f.onsubmit = async e => {
+    e.preventDefault();
+    const nick = document.getElementById('kn').value.trim().replace(/\s+/g, ' '), grade = document.getElementById('kg').value, kerr = document.getElementById('kerr');
+    const cons = document.getElementById('kcons');
+    kerr.textContent = !nick ? 'Please enter a nickname.' : /@|\d{3,}/.test(nick) ? 'Please use a short nickname, not an email or number.' : cons && !cons.checked ? 'Please check the consent box to save your child\'s progress.' : '';
+    if (kerr.textContent) return;
+    const btn = document.getElementById('kbtn'); busy(btn, true);
+    try {
+      const ks = f.querySelector('input[name=ks]:checked'), sticker = ks ? Number(ks.value) : undefined;
+      if (f.dataset.f) await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker });
+      else await apiCall('/api/kids', 'POST', { nick, grade, sticker, consent: cons ? fam.consentVersion : undefined });
+      famEdit = null; await loadFam();
+    } catch(x){ kerr.textContent = x.message; busy(btn, false); }
+  };
+  const cancel = document.getElementById('kcancel'); if (cancel) cancel.onclick = () => { famEdit = null; rerender(); };
+}
+function planLine(){
+  const pl = fam.plan || {}, renew = pl.renews ? fmtDate(pl.renews) : '', ended = pl.hasCustomer && pl.status && pl.status !== 'none';
+  return !billing ? '' : pl.active
+    ? `<div class="planbar"><span><b>Family plan</b> (${pl.interval === 'year' ? 'yearly' : 'monthly'})${pl.status === 'past_due' ? ' · <b>payment failed, please update your card</b>' : renew ? (pl.canceling ? ` · ends ${renew}` : ` · renews ${renew}`) : ''}</span><button class="ghost" type="button" data-a="portal">Manage billing</button></div>`
+    : `<div class="planbar"><span>You're on the <b>Free plan</b>: 3 quick samples a day per child, up to 3 children.${ended ? ' Your Family plan has ended.' : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Upgrade, $9.99/month</button><button class="ghost" type="button" data-buy="year">or $79/year</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
+}
+const ASKS = {
+  revoke: ['Withdraw consent?', 'This deletes all of your children\'s profiles and results. You can add them again later by giving consent again.', 'Withdraw and delete'],
+  account: ['Delete your account?', 'This deletes your account, all child profiles and all results. This cannot be undone.', 'Delete everything']
+};
+const askBox = () => famAsk ? `<div class="confirm" style="margin:12px 0"><p><b>${ASKS[famAsk][0]}</b> ${ASKS[famAsk][1]}</p><p class="err" id="aerr" role="alert"></p><div class="row-b"><button class="sun" type="button" data-a="yes">${ASKS[famAsk][2]}</button><button class="ghost" type="button" data-a="no">Cancel</button></div></div>` : '';
+function bindActions(root, rerender){
+  root.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+    const a = b.dataset.a;
+    if (a === 'revoke' || a === 'account'){ famAsk = a; rerender(); return; }
+    if (a === 'no'){ famAsk = null; rerender(); return; }
+    if (a === 'logout') return signOut();
+    if (a === 'pwopen'){ pwOpen = true; pwDone = false; rerender(); const c = document.getElementById('pwcur') || document.getElementById('pwnew'); if (c) c.focus(); return; }
+    if (a === 'pwclose'){ pwOpen = false; rerender(); return; }
+    if (a === 'free'){ planPicked = true; try { localStorage.setItem('owl.plan.picked', '1'); } catch(e){} rerender(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
+    if (a === 'portal'){ busy(b, true); try { location.href = (await apiCall('/api/billing/portal', 'POST', {})).url; } catch(x){ famNote = x.message; rerender(); } return; }
+    busy(b, true);
+    try {
+      if (a === 'yes' && famAsk === 'revoke') await apiCall('/api/consent/revoke', 'POST', {});
+      if (a === 'yes' && famAsk === 'account'){ await apiCall('/api/account', 'DELETE', {}); famAsk = null; fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); history.replaceState(null, '', location.pathname); route(); render(); return; }
+      famAsk = null; await loadFam();
+    } catch(x){ const e = document.getElementById('aerr'); if (e) e.textContent = x.message; busy(b, false); }
+  });
+}
+
+/* My kids: one card per child with Practice and Progress. Adding the first child happens here; editing and removing are on Account. */
 function renderFamily(){
   if (!famEl) return;
+  if (curView() !== 'family'){ famEl.innerHTML = ''; return; }
   if (fam.state === 'loading'){ famEl.innerHTML = '<p class="note">Loading...</p>'; return; }
-  if (fam.state === 'offline'){ famEl.innerHTML = '<div class="panel" style="max-width:560px"><h3>Parent accounts</h3><p>Sign-in works on owlmarkapp.com. This copy of the page cannot reach our server.</p></div>'; return; }
-  if (fam.state === 'out'){ famEl.innerHTML = (famNote && !famMsg ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : '') + (famMsg ? `<div class="panel done" style="max-width:560px"><h3>Check your email</h3><p></p><p class="note">The link works once and expires in 20 minutes. Not there? Check spam, or <button class="linkbtn" type="button" id="lagain">try again</button>.</p></div>` : signinForm()); 
-    if (famMsg){ famEl.querySelector('.done p').textContent = famMsg; document.getElementById('lagain').onclick = () => { famMsg = ''; renderFamily(); }; return; }
-    const lf = document.getElementById('lf'), lerr = document.getElementById('lerr'), lbtn = document.getElementById('lbtn');
-    lf.onsubmit = async e => {
-      e.preventDefault();
-      const email = document.getElementById('lemail').value.trim();
-      const adult = document.getElementById('ladult').checked, terms = document.getElementById('lterms').checked;
-      lerr.textContent = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Please enter a valid email address.' : !adult ? 'Only a parent or guardian 18 or older can have an account.' : !terms ? 'Please agree to the terms and privacy notice to continue.' : '';
-      if (lerr.textContent) return;
-      busy(lbtn, true, 'Sending...');
-      try { await apiCall('/api/auth/start', 'POST', { email, adult, terms, website: document.getElementById('lweb').value }); famMsg = `We sent a sign-in link to ${email}.`; renderFamily(); }
-      catch(x){ lerr.textContent = x.message; busy(lbtn, false, 'Email me a sign-in link'); }
-    };
-    return;
-  }
-
-  const opts = sel => ['K','1','2','3','4','5','6','7','8','9','10'].map(g => `<option value="${g}" ${g===sel?'selected':''}>${g==='K'?'Kindergarten':'Grade '+g}</option>`).join('');
-  const form = k => `<form class="kform" data-f="${k ? esc(k.id) : ''}" novalidate>
-      <div><label for="kn">Nickname</label><input id="kn" maxlength="20" autocomplete="off" value="${k ? esc(k.nick) : ''}" placeholder="e.g. Bee"><small>Use a nickname, not your child's full name.</small></div>
-      <div><label for="kg">Grade</label><select id="kg">${opts(k ? k.grade : '3')}</select></div>
-      <fieldset class="gr"><legend>Profile sticker</legend><div class="avpick">${AVATARS.map((a, j) => `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === (k ? (k.c || 0) % AVATARS.length : fam.kids.length % AVATARS.length) ? 'checked' : ''}><span class="av" style="background:${COLORS[j % COLORS.length]}" title="${a[1]}"><span aria-hidden="true">${a[0]}</span><span class="sr">${a[1]}</span></span></label>`).join('')}</div></fieldset>
-      ${!k && !fam.consent ? consentBox() : ''}
-      <p class="err" id="kerr" role="alert"></p>
-      <div class="row-b"><button class="sun" type="submit" id="kbtn">${k ? 'Save' : 'Add child'}</button>${k || fam.kids.length ? '<button class="ghost" type="button" id="kcancel">Cancel</button>' : ''}</div>
-    </form>`;
+  if (fam.state === 'offline'){ famEl.innerHTML = offlinePanel; return; }
+  if (fam.state !== 'in'){ famEl.innerHTML = ''; return; }
   // Skill map: each topic in the child's grade, from topic-set scores and misses on recent tests.
   const skillMap = (k, all) => {
     const ts = TOPICS[k.grade] || []; if (!ts.length) return '';
@@ -773,8 +893,7 @@ function renderFamily(){
         <div><h3>${esc(k.nick)}</h3><small>${gname(k.grade)} · ${h.length} test${h.length===1?'':'s'}${last ? ` · last score ${pctOf(last)}%` : ''} · ${have.size} sticker${have.size===1?'':'s'}</small></div></div>
       ${h.length && !open ? `<div class="spark" aria-label="Last scores">${h.slice(-10).map(x => { const p = pctOf(x); return `<i style="height:${Math.max(6,p)}%" title="${p}%"></i>`; }).join('')}</div>` : h.length ? '' : '<p class="note">No tests yet. Finish a test to earn the first sticker!</p>'}
       ${weak.length && !open ? `<p class="note"><b>Practice next:</b> ${skillLinks(weak, k)}</p>` : ''}
-      ${famDel === k.id ? `<div class="confirm"><p>Remove ${esc(k.nick)} and delete all of their results? This cannot be undone.</p><div class="row-b"><button class="sun" type="button" data-do="del" data-id="${esc(k.id)}">Yes, delete</button><button class="ghost" type="button" data-do="nodel">Keep</button></div></div>` :
-      `<div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}">Practice</button><button class="ghost" type="button" data-do="view" data-id="${esc(k.id)}" aria-expanded="${open}">${open ? 'Hide progress' : 'Progress and stickers'}</button><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${esc(k.id)}">Remove</button></div>`}
+      <div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}">Practice</button><button class="ghost" type="button" data-do="view" data-id="${esc(k.id)}" aria-expanded="${open}">${open ? 'Hide progress' : 'Progress and stickers'}</button><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button></div>
       ${open && !family() ? `<div class="prog">${upsell('Progress and the sticker book')}</div>` : ''}
       ${open && family() ? `<div class="prog">
         ${h.length ? `<h4>Scores over time</h4>${trendChart(h)}` : ''}
@@ -792,15 +911,7 @@ function renderFamily(){
       </div>` : ''}
     </div>`;
   };
-  const asks = {
-    revoke: ['Withdraw consent?', 'This deletes all of your children\'s profiles and results. You can add them again later by giving consent again.', 'Withdraw and delete'],
-    account: ['Delete your account?', 'This deletes your account, all child profiles and all results. This cannot be undone.', 'Delete everything']
-  };
-  const editing = famEdit === 'new' ? null : kidById(famEdit);
-  const pl = fam.plan || {}, renew = pl.renews ? fmtDate(pl.renews) : '', ended = pl.hasCustomer && pl.status && pl.status !== 'none';
-  const planLine = !billing ? '' : pl.active
-    ? `<div class="planbar"><span><b>Family plan</b> (${pl.interval === 'year' ? 'yearly' : 'monthly'})${pl.status === 'past_due' ? ' · <b>payment failed, please update your card</b>' : renew ? (pl.canceling ? ` · ends ${renew}` : ` · renews ${renew}`) : ''}</span><button class="ghost" type="button" data-a="portal">Manage billing</button></div>`
-    : `<div class="planbar"><span>You're on the <b>Free plan</b>: quick sample tests for up to 3 children.${ended ? ' Your Family plan has ended.' : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Upgrade, $9.99/month</button><button class="ghost" type="button" data-buy="year">or $79/year</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
+  const pl = fam.plan || {};
   const choosing = billing && !pl.active && !fam.kids.length && !planPicked && !famEdit;
   const steps = n => `<ol class="steps">${['Choose a plan', 'Add your child', 'Take a practice test'].map((t, i) => `<li class="${i < n ? 'ok' : i === n ? 'now' : ''}"><span>${i < n ? '✓' : i + 1}</span>${t}</li>`).join('')}</ol>`;
   const chooser = `<div class="welcome"><h3>Welcome to Owlmark!</h3><p>Three quick steps and your child is practicing. Start with a plan. You can upgrade or cancel at any time.</p>${steps(0)}
@@ -808,66 +919,90 @@ function renderFamily(){
       <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>3 quick samples a day per child, K to 5</li><li>Score report with answer explanations</li><li>Up to 3 child profiles</li></ul><button class="sun" type="button" data-a="free">Start free</button></div>
       <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Full-length tests with the test-day timer</li><li>Topic practice sets for every skill</li><li>Progress by skill and the sticker book</li><li>Up to 3 children</li></ul><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Yearly, $79</button></div></div>
     </div></div>`;
-  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${choosing ? '' : planLine}<div class="acct"><span>Signed in as <b></b></span>
-      <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button><button class="ghost" type="button" data-a="logout">Sign out</button></div></div>
-    ${famAsk ? `<div class="confirm" style="margin-bottom:18px"><p><b>${asks[famAsk][0]}</b> ${asks[famAsk][1]}</p><p class="err" id="aerr" role="alert"></p><div class="row-b"><button class="sun" type="button" data-a="yes">${asks[famAsk][2]}</button><button class="ghost" type="button" data-a="no">Cancel</button></div></div>` : ''}
-    ${choosing ? chooser : !fam.kids.length || famEdit ? `${!fam.kids.length ? steps(1) : ''}<div class="panel" style="max-width:600px"><h3>${editing ? 'Edit ' + esc(editing.nick) : fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${form(editing)}</div>`
-    : `${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: press <b>Practice</b> on ${esc(fam.kids[0].nick)}'s card to start a test. Results are saved here automatically.</p>` : ''}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>'}`}`;
-  famEl.querySelector('.acct b').textContent = fam.email;
-
-  const f = famEl.querySelector('.kform');
-  if (f) f.onsubmit = async e => {
-    e.preventDefault();
-    const nick = document.getElementById('kn').value.trim().replace(/\s+/g, ' '), grade = document.getElementById('kg').value, kerr = document.getElementById('kerr');
-    const cons = document.getElementById('kcons');
-    kerr.textContent = !nick ? 'Please enter a nickname.' : /@|\d{3,}/.test(nick) ? 'Please use a short nickname, not an email or number.' : cons && !cons.checked ? 'Please check the consent box to save your child\'s progress.' : '';
-    if (kerr.textContent) return;
-    const btn = document.getElementById('kbtn'); busy(btn, true);
-    try {
-      const ks = f.querySelector('input[name=ks]:checked'), sticker = ks ? Number(ks.value) : undefined;
-      if (f.dataset.f) await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker });
-      else await apiCall('/api/kids', 'POST', { nick, grade, sticker, consent: cons ? fam.consentVersion : undefined });
-      famEdit = null; await loadFam();
-    } catch(x){ kerr.textContent = x.message; busy(btn, false); }
-  };
-  const cancel = document.getElementById('kcancel'); if (cancel) cancel.onclick = () => { famEdit = null; renderFamily(); };
+  const pwBanner = !fam.hasPw && !choosing ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device, like your child's tablet, without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : '';
+  const adding = famEdit === 'new' || !fam.kids.length;
+  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${pwBanner}
+    ${choosing ? chooser : adding && !fam.verified ? `${steps(1)}<div class="panel" style="max-width:600px"><h3>Confirm your email</h3><p>We sent a link to <b id="vmail"></b>. Open it on any device to confirm your email, then come back here to add your child. Not there? Check spam.</p><p class="err" id="verr" role="alert"></p><div class="row-b"><button class="ghost" type="button" id="vagain">Send the link again</button><button class="ghost" type="button" id="vdone">I confirmed it</button></div></div>`
+    : adding ? `${!fam.kids.length ? steps(1) : ''}<div class="panel" style="max-width:600px"><h3>${fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${kidForm(null)}</div>`
+    : `${!pl.active && billing ? planLine() : ''}${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: press <b>Practice</b> on ${esc(fam.kids[0].nick)}'s card to start a test. Results are saved here automatically.</p>` : ''}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>'}`}`;
+  bindKidForm(renderFamily);
+  const vm = document.getElementById('vmail'); if (vm) vm.textContent = fam.email;
+  const va = document.getElementById('vagain'); if (va) va.onclick = async () => { busy(va, true, 'Sending...'); try { await apiCall('/api/account/verify', 'POST', {}); va.textContent = 'Sent. Check your email'; } catch(x){ document.getElementById('verr').textContent = x.message; busy(va, false, 'Send the link again'); } };
+  const vd = document.getElementById('vdone'); if (vd) vd.onclick = async () => { busy(vd, true); await loadFam(); if (!fam.verified){ const e = document.getElementById('verr'); if (e) e.textContent = 'Not confirmed yet. Open the link in the email we sent, then try again.'; } };
   const add = document.getElementById('kadd'); if (add) add.onclick = () => { famEdit = 'new'; renderFamily(); document.getElementById('kn').focus(); };
   famEl.querySelectorAll('[data-do]').forEach(b => b.onclick = async () => {
     const id = b.dataset.id, k = kidById(id);
     switch (b.dataset.do){
-      case 'topic': { if (!family()) { st = fresh(b.dataset.g, id || null, b.dataset.s); save(); render(); document.getElementById('practice').scrollIntoView({block:'start'}); return; }
-        st = fresh(b.dataset.g, id || null, b.dataset.s); setup(st.grade); startTopic(b.dataset.t); return; }
-      case 'practice': st = fresh(BANK[bkey(k.grade)] ? k.grade : (gradesFor(st.subject)[0] || '3'), k.id); save(); render(); document.getElementById('practice').scrollIntoView({block:'start'}); return;
+      case 'topic': { if (!family()) { st = fresh(b.dataset.g, id || null, b.dataset.s); save(); render(); goPractice(); return; }
+        st = fresh(b.dataset.g, id || null, b.dataset.s); setup(st.grade); practiceOn(true); startTopic(b.dataset.t); return; }
+      case 'practice': st = fresh(BANK[bkey(k.grade)] ? k.grade : (gradesFor(st.subject)[0] || '3'), k.id); save(); render(); goPractice(); return;
       case 'view': famView = famView === id ? null : id; break;
+      case 'edit': famEdit = id; location.hash = 'account'; return;
+    }
+    renderFamily();
+  });
+  bindActions(famEl, renderFamily);
+}
+
+/* Account: sign-in details, plan and billing, children, privacy and data. */
+function renderAccount(){
+  const el = document.getElementById('acctapp'); if (!el) return;
+  if (curView() !== 'account'){ el.innerHTML = ''; return; }
+  if (fam.state === 'offline'){ el.innerHTML = offlinePanel; return; }
+  if (fam.state !== 'in'){ el.innerHTML = fam.state === 'loading' ? '<p class="note">Loading...</p>' : ''; return; }
+  const fresh = fam.viaLink, needCur = fam.hasPw && !fresh, showForm = !fam.hasPw || pwOpen;
+  const pwSec = `<div class="asec" id="pwsec"><h3>Sign-in</h3><p>Email: <b id="acemail"></b></p>
+    ${pwDone ? '<p class="note" role="status"><b>Password saved.</b> Use it with your email to sign in on any device.</p>' : ''}
+    ${!showForm ? `<p>Password: set. <button class="linkbtn" type="button" data-a="pwopen">Change password</button></p>`
+    : `${!fam.hasPw ? '<p>Add a password so you can sign in with your email and password on any device, without opening your email.</p>' : ''}
+      <form id="pwf" novalidate style="max-width:420px">${needCur ? `<div><label for="pwcur">Current password</label>${pwIn('pwcur', 'current-password')}<small><a href="#forgot">Forgot it?</a></small></div>` : ''}
+        <div><label for="pwnew">${fam.hasPw ? 'New password' : 'Password'}</label>${pwIn('pwnew', 'new-password')}<small>At least 8 characters.${fam.hasPw ? ' Saving it signs you out on your other devices.' : ''}</small></div>
+        <p class="err" id="pwerr" role="alert"></p>
+        <div class="row-b"><button class="sun" type="submit" id="pwbtn">${fam.hasPw ? 'Save new password' : 'Set password'}</button>${fam.hasPw ? '<button class="ghost" type="button" data-a="pwclose">Cancel</button>' : ''}</div></form>`}
+    </div>`;
+  const editing = famEdit && famEdit !== 'new' ? kidById(famEdit) : null;
+  const kline = k => { const av = avatar(k); return famDel === k.id
+    ? `<div class="kline"><div class="confirm grow"><p>Remove ${esc(k.nick)} and delete all of their results? This cannot be undone.</p><div class="row-b"><button class="sun" type="button" data-do="del" data-id="${esc(k.id)}">Yes, delete</button><button class="ghost" type="button" data-do="nodel">Keep</button></div></div></div>`
+    : `<div class="kline"><span class="av" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gname(k.grade)}</small></span><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${esc(k.id)}">Remove</button></div>`; };
+  const kidsSec = `<div class="asec" id="kidsec"><h3>Children</h3>
+    ${famEdit ? `<h4>${editing ? 'Edit ' + esc(editing.nick) : 'Add a child'}</h4>${kidForm(editing)}`
+      : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Children never need an email or password.</p>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;
+  const planSec = billing ? `<div class="asec"><h3>Plan and billing</h3>${planLine()}<p class="note">Plans renew automatically until you cancel. Cancel, change your card or see receipts with Manage billing.</p></div>` : '';
+  const privSec = `<div class="asec"><h3>Privacy and data</h3><p class="note">See our <a href="privacy.html">privacy notice</a>. Questions: privacy@owlmarkapp.com.</p>
+    <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button></div>${askBox()}</div>`;
+  el.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${pwSec}${kidsSec}${planSec}${privSec}<p><button class="ghost" type="button" data-a="logout">Sign out</button></p>`;
+  el.querySelector('#acemail').textContent = fam.email;
+  bindShow(el); bindKidForm(renderAccount); bindActions(el, renderAccount);
+  const pf = document.getElementById('pwf');
+  if (pf){
+    if (location.hash === '#account-pw') setTimeout(() => { const c = document.getElementById('pwnew'); if (c) { c.scrollIntoView({ block: 'center' }); c.focus(); } }, 0);
+    pf.onsubmit = async e => {
+      e.preventDefault();
+      const cur = document.getElementById('pwcur'), password = document.getElementById('pwnew').value, er = document.getElementById('pwerr'), btn = document.getElementById('pwbtn'), label = btn.textContent;
+      er.textContent = cur && !cur.value ? 'Please enter your current password.' : password.length < 8 ? 'Please use a password of at least 8 characters.' : '';
+      if (er.textContent) return;
+      busy(btn, true, 'Saving...');
+      try { await apiCall('/api/account/password', 'POST', { password, current: cur ? cur.value : undefined }); pwOpen = false; pwDone = true; if (location.hash === '#account-pw') history.replaceState(null, '', '#account'); await loadFam(); }
+      catch(x){ er.textContent = x.message; busy(btn, false, label); }
+    };
+  }
+  el.querySelectorAll('[data-do]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.id;
+    switch (b.dataset.do){
+      case 'add': famEdit = 'new'; break;
       case 'edit': famEdit = id; break;
       case 'askdel': famDel = id; break;
       case 'nodel': famDel = null; break;
       case 'del': busy(b, true); try { await apiCall('/api/kids/' + id, 'DELETE'); famDel = null; await loadFam(); } catch(x){ busy(b, false); } return;
     }
-    renderFamily();
-  });
-  famEl.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
-    const a = b.dataset.a;
-    if (a === 'revoke' || a === 'account'){ famAsk = a; renderFamily(); return; }
-    if (a === 'no'){ famAsk = null; renderFamily(); return; }
-    if (a === 'free'){ planPicked = true; try { localStorage.setItem('owl.plan.picked', '1'); } catch(e){} renderFamily(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
-    if (a === 'portal'){ busy(b, true); try { location.href = (await apiCall('/api/billing/portal', 'POST', {})).url; } catch(x){ famNote = x.message; renderFamily(); } return; }
-    busy(b, true);
-    try {
-      if (a === 'logout') await apiCall('/api/auth/logout', 'POST', {});
-      if (a === 'yes' && famAsk === 'revoke') await apiCall('/api/consent/revoke', 'POST', {});
-      if (a === 'yes' && famAsk === 'account') await apiCall('/api/account', 'DELETE', {});
-      if (a === 'logout' || famAsk === 'account'){ fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); }
-      famAsk = null; famMsg = '';
-      if (fam.state === 'in') await loadFam(); else { renderFamily(); render(); }
-    } catch(x){ const e = document.getElementById('aerr'); if (e) e.textContent = x.message; busy(b, false); }
+    renderAccount(); const kn = document.getElementById('kn'); if (kn) kn.focus();
   });
 }
 function syncPricing(){
   const box = document.getElementById('planbtns'); if (!box) return;
   const pl = fam.plan || {};
   box.innerHTML = !billing ? '<a class="btn sun" href="#signup">Get notified</a>'
-    : pl.active ? '<a class="btn sun" href="#family">You have the Family plan</a>'
+    : pl.active ? '<a class="btn sun" href="#account">You have the Family plan</a>'
     : '<button class="sun" type="button" data-buy="month">Start monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Start yearly, $79</button>';
   const h = document.getElementById('pricehead'); if (h && billing) h.textContent = 'Pricing for families';
   const sub = document.getElementById('pricesub'); if (sub && billing) sub.textContent = 'Start free. Upgrade when you want full-length tests and progress tracking. Plans renew automatically until you cancel, and you can cancel at any time from your account page.';
@@ -877,7 +1012,7 @@ if (/[?&]billing=done/.test(location.search)){
   // The payment confirmation can reach our server a few seconds after the redirect.
   let tries = 0; const poll = async () => { await loadFam(); if (!family() && ++tries < 6) setTimeout(poll, 2500); }; setTimeout(poll, 2500);
 }
-renderFamily();
+route();
 loadFam();
 window.OWL_DEBUG = () => ({ items, st, figs, fam });
 document.getElementById('restart').onclick = reset;
