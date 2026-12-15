@@ -476,7 +476,7 @@ function intro(){
   const star = bank.style === 'star' && bank.tts !== false, timed = !!bank.minutes;
   // On a child's page the weekly plan and topics come first, then tests; on the homepage tests come first.
   const atEnd = curView() === 'family';
-  const testSeg = `    <div id="testsec" class="testsec"><h3 ${atEnd ? 'style="margin-top:28px"' : ''}>Practice tests · ${gname(st.grade)}: ${ccMode() ? (st.subject === 'read' ? 'Reading' : 'Math') + ' practice for Common Core states' : esc(bank.test)}</h3>
+  const testSeg = `    <div id="testsec" class="testsec psec"><h3 ${atEnd ? 'style="margin-top:28px"' : ''}>Practice tests · ${gname(st.grade)}: ${ccMode() ? (st.subject === 'read' ? 'Reading' : 'Math') + ' practice for Common Core states' : esc(bank.test)}</h3>
     <p>${ccMode() ? `Practice built on the Common Core ${st.subject === 'read' ? 'reading and language' : 'math'} skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.` : esc(bank.about)}</p>
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <div class="opts" role="radiogroup" style="margin-bottom:18px">
@@ -497,11 +497,11 @@ function intro(){
     <h3>Choose a grade</h3>
     <div class="grades" role="group" aria-label="Grade">${gradesFor(st.subject).map(g => `<button type="button" class="${g===st.grade?'sun':'ghost'}" data-g="${g}" aria-pressed="${g===st.grade}">${g==='K'?'K':g}</button>`).join('')}</div>
     ${atEnd ? '' : testSeg}
-    ${planHtml()}
-    ${topicsFor().length ? `<h3 style="margin-top:28px">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>
+    ${planHtml() ? `<section class="psec" aria-label="Weekly practice plan">${planHtml()}</section>` : ''}
+    ${topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><h3 style="margin-top:28px">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>
     <p class="note">Short sets of ${['K', '1', '2'].includes(st.grade) ? 15 : 20} questions on one skill, from easy to hard. Your child sees the answer and an explanation after each question.</p>
     <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${ccMode() ? `<small>${esc(ccOf(t) || 'Extra practice')}</small>` : ''}</button>`).join('')}</div>
-    ${family() ? '' : upsell('Topic practice')}` : ''}
+    ${family() ? '' : upsell('Topic practice')}</section>` : ''}
     ${atEnd ? testSeg : ''}`;
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], st.kid, s); planWeek = null; save(); render(); app.querySelector(`[data-s="${s}"]`).focus(); });
