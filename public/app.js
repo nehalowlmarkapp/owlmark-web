@@ -421,7 +421,7 @@ function intro(){
     <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" ${family() ? '' : 'disabled'}>${esc(t.name)}</button>`).join('')}</div>
     ${family() ? '' : upsell('Topic practice')}` : ''}`;
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
-  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], st.kid, s); save(); render(); app.querySelector(`[data-s="${s}"]`).focus(); });
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], st.kid, s); planWeek = null; save(); render(); app.querySelector(`[data-s="${s}"]`).focus(); });
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[bkey(k.grade)] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`).focus(); });
   app.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => { if (family()) startTopic(b.dataset.topic); });
   const ps = document.getElementById('plstart'); if (ps) ps.onclick = () => { plSet({ start: Date.now(), done: {} }); planWeek = null; render(); };
