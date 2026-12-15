@@ -15,5 +15,10 @@
   // Daily at 14:00 UTC: send delayed parental-consent confirmation emails and clear expired sign-in links.
   "triggers": { "crons": ["0 14 * * *"] },
   // Secret (set in the dashboard, never in git): RESEND_API_KEY.
-  "vars": { "MAIL_FROM": "Owlmark <hello@owlmarkapp.com>" }
+  "vars": { "MAIL_FROM": "Owlmark <hello@owlmarkapp.com>" },
+  // Branch test builds (wrangler preview) use their own empty database, never the live parent data.
+  "previews": {
+    "vars": { "MAIL_FROM": "Owlmark <hello@owlmarkapp.com>" },
+    "d1_databases": [{ "binding": "DB", "database_name": "owlmark-preview", "database_id": "5d780237-7e7a-45cb-9ef7-736bd2e41368" }]
+  }
 }
