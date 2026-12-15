@@ -27,6 +27,9 @@ const sha = async s => b64url(await crypto.subtle.digest('SHA-256', new TextEnco
 const newId = p => p + b64url(crypto.getRandomValues(new Uint8Array(9)));
 const validEmail = e => e.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 const cleanNick = n => String(n || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+// Profile sticker: an index into the site's fixed set of animal stickers (stored in the kids.color column). No photos.
+const STICKERS = 12;
+const stickerOf = (v, dflt) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 && n < STICKERS ? n : dflt % STICKERS; };
 const nickOk = n => n && !/@|\d{3,}|https?:/i.test(n);
 
 let ready = false;
@@ -137,7 +140,8 @@ async function addKid(req, p, env) {
   const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM kids WHERE parent_id = ?').bind(p.id).first();
   if (n.n >= 6) return fail(400, 'You can add up to 6 children.');
   const id = newId('k_');
-  await env.DB.prepare('INSERT INTO kids (id, parent_id, nick, grade, color, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, p.id, nick, grade, n.n, now()).run();
+  const sticker = stickerOf(d.sticker, n.n);
+  await env.DB.prepare('INSERT INTO kids (id, parent_id, nick, grade, color, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, p.id, nick, grade, sticker, now()).run();
   return json({ ok: true, id });
 }
 
@@ -146,7 +150,9 @@ async function editKid(req, p, env, id) {
   const nick = cleanNick(d.nick), grade = String(d.grade || '');
   if (!nickOk(nick)) return fail(400, 'Please use a short nickname, not a full name, email or number.');
   if (!GRADES.has(grade)) return fail(400, 'Please choose a grade.');
-  const r = await env.DB.prepare('UPDATE kids SET nick = ?, grade = ? WHERE id = ? AND parent_id = ?').bind(nick, grade, id, p.id).run();
+  const r = d.sticker == null
+    ? await env.DB.prepare('UPDATE kids SET nick = ?, grade = ? WHERE id = ? AND parent_id = ?').bind(nick, grade, id, p.id).run()
+    : await env.DB.prepare('UPDATE kids SET nick = ?, grade = ?, color = ? WHERE id = ? AND parent_id = ?').bind(nick, grade, stickerOf(d.sticker, 0), id, p.id).run();
   return r.meta.changes ? json({ ok: true }) : fail(404, 'Not found.');
 }
 
