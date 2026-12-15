@@ -10,12 +10,14 @@
 //   STRIPE_WEBHOOK_SECRET  whsec_... from the webhook endpoint for /api/stripe/webhook
 // STRIPE_API_BASE is only for local tests against a mock server.
 
-// Family covers math and reading. One-subject plans cover math or reading only, monthly.
+// Family covers math and reading. One-subject plans cover math or reading only ($6.99/month or $49/year).
 export const PLANS = {
   month: { lookup: 'owlmark_family_monthly', amount: 999, label: '$9.99 per month', interval: 'month', subject: null, name: 'Family plan' },
   year: { lookup: 'owlmark_family_yearly', amount: 7900, label: '$79 per year', interval: 'year', subject: null, name: 'Family plan' },
   math: { lookup: 'owlmark_math_monthly', amount: 699, label: '$6.99 per month', interval: 'month', subject: 'math', name: 'Math plan' },
-  read: { lookup: 'owlmark_reading_monthly', amount: 699, label: '$6.99 per month', interval: 'month', subject: 'read', name: 'Reading plan' }
+  read: { lookup: 'owlmark_reading_monthly', amount: 699, label: '$6.99 per month', interval: 'month', subject: 'read', name: 'Reading plan' },
+  math_year: { lookup: 'owlmark_math_yearly', amount: 4900, label: '$49 per year', interval: 'year', subject: 'math', name: 'Math plan' },
+  read_year: { lookup: 'owlmark_reading_yearly', amount: 4900, label: '$49 per year', interval: 'year', subject: 'read', name: 'Reading plan' }
 };
 const PRODUCTS = {
   family: { name: 'Owlmark Family', description: 'Weekly plans, full-length practice tests, topic sets, progress tracking and stickers in math and reading for up to 3 children.' },

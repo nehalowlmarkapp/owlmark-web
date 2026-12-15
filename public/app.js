@@ -1190,7 +1190,7 @@ function renderFamily(){
   const chooser = `<div class="welcome"><h3>Welcome to Owlmark!</h3><p>Three quick steps and your child is practicing. Start with a plan. You can upgrade or cancel at any time.</p>${steps(0)}
     <div class="plans pick">
       <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>3 quick samples a day per child, K to 5</li><li>Score report with answer explanations</li><li>Up to 3 child profiles</li></ul><button class="sun" type="button" data-a="free">Start free</button></div>
-      <div class="plan"><h3>One subject</h3><div class="price">$6.99<small> / month</small></div><ul><li>Weekly plan that follows the school year</li><li>Full-length tests and topic sets</li><li>Progress and stickers, math or reading</li><li>Up to 3 children</li></ul><div class="row-b"><button class="sun" type="button" data-buy="math">Math</button><button class="ghost" type="button" data-buy="read">Reading</button></div></div>
+      <div class="plan"><h3>One subject</h3><div class="price">$6.99<small> / month</small></div><ul><li>Weekly plan that follows the school year</li><li>Full-length tests and topic sets</li><li>Progress and stickers, math or reading</li><li>Up to 3 children</li><li>Or $49 per year (save 42%)</li></ul><div class="row-b two"><button class="sun" type="button" data-buy="math">Math, $6.99/mo</button><button class="sun" type="button" data-buy="read">Reading, $6.99/mo</button><button class="ghost" type="button" data-buy="math_year">Math, $49/yr</button><button class="ghost" type="button" data-buy="read_year">Reading, $49/yr</button></div></div>
       <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Weekly plan that follows the school year</li><li>Full-length tests with the test-day timer</li><li>Topic practice sets for every skill</li><li>Progress by skill and the sticker book</li><li>Math and reading, up to 3 children</li></ul><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Yearly, $79</button></div></div>
     </div></div>`;
   const pwBanner = !fam.hasPw && !choosing ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device, like your child's tablet, without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : '';
@@ -1347,7 +1347,8 @@ function syncPricing(){
   const one = document.getElementById('planbtns1');
   if (one) one.innerHTML = !billing ? '<a class="btn ghost" href="#signup">Get notified</a>'
     : pl.active ? `<a class="btn ghost" href="#account">${pl.subject ? 'You have the ' + planName(pl) : 'Included in Family'}</a>`
-    : '<button class="sun" type="button" data-buy="math">Math, $6.99</button><button class="ghost" type="button" data-buy="read">Reading, $6.99</button>';
+    : '<button class="sun" type="button" data-buy="math">Math, $6.99/mo</button><button class="sun" type="button" data-buy="read">Reading, $6.99/mo</button><button class="ghost" type="button" data-buy="math_year">Math, $49/yr</button><button class="ghost" type="button" data-buy="read_year">Reading, $49/yr</button>';
+  if (one) one.classList.toggle('two', billing && !pl.active);
   const h = document.getElementById('pricehead'); if (h && billing) h.textContent = 'Pricing for families';
   const sub = document.getElementById('pricesub'); if (sub && billing) sub.textContent = 'Start free. Upgrade when you want full-length tests and progress tracking. Plans renew automatically until you cancel, and you can cancel at any time from your account page.';
 }
