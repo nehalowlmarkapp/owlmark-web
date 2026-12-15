@@ -13,3 +13,5 @@ h1{font-size:clamp(32px,5vw,44px);margin:0 0 8px}h2{font-size:24px;margin:36px 0
 li{margin:6px 0}
 a{color:inherit}
 footer{border-top:1px solid var(--teal2);padding:24px max(5vw,16px);text-align:center;color:var(--soft);font-size:15px}
+
+.brand{display:inline-flex;align-items:center;gap:8px}.brand img{display:block}
