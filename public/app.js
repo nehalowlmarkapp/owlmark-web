@@ -113,8 +113,8 @@ const tipFor = c => TIPS[c] || 'Review the explanations for the missed questions
 const level = p => p >= 80 ? ['Strength', 'y'] : p >= 50 ? ['Growing', 'm'] : ['Focus', 'n'];
 
 // Compare the first and latest tests of the same grade: overall and per skill area.
-function progressOf(h, grade){
-  const g = h.filter(x => x.grade === grade && x.cats);
+function progressOf(h, grade, test){
+  const g = h.filter(x => x.grade === grade && x.test === test && x.cats);
   if (g.length < 2) return null;
   const half = Math.min(2, Math.floor(g.length / 2)), early = g.slice(0, half), late = g.slice(-half);
   const avg = (arr, f) => { let o = 0, n = 0; arr.forEach(x => { const v = f(x); if (v){ o += v[0]; n += v[1]; } }); return n ? Math.round(o / n * 100) : null; };
@@ -504,7 +504,7 @@ function renderFamily(){
     const h = fam.hist[k.id] || [], last = h[h.length-1], have = earned(h);
     const weak = [...new Set(h.slice(-3).flatMap(x => x.missed))].slice(0, 8);
     const open = famView === k.id, av = avatar(k);
-    const pr = open ? progressOf(h, last ? last.grade : k.grade) : null;
+    const pr = open && last ? progressOf(h, last.grade, last.test) : null;
     return `<div class="kid${open ? ' wide' : ''}">
       <div class="khead"><span class="av" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span>
         <div><h3>${esc(k.nick)}</h3><small>${gname(k.grade)} · ${h.length} test${h.length===1?'':'s'}${last ? ` · last score ${pctOf(last)}%` : ''} · ${have.size} sticker${have.size===1?'':'s'}</small></div></div>
@@ -515,7 +515,7 @@ function renderFamily(){
       ${open && !family() ? `<div class="prog">${upsell('Progress and the sticker book')}</div>` : ''}
       ${open && family() ? `<div class="prog">
         ${h.length ? `<h4>Scores over time</h4>${trendChart(h)}` : ''}
-        ${pr ? `<h4>Improvement in ${gname(last.grade)}</h4>
+        ${pr ? `<h4>Improvement in ${gname(last.grade)} ${esc(last.test)}</h4>
           <p>${pr.half > 1 ? `First ${pr.half} tests` : 'First test'}: <b>${pr.a}%</b> · ${pr.half > 1 ? `latest ${pr.half}` : 'latest'}: <b>${pr.b}%</b> · ${delta(pr.b - pr.a)}</p>
           <div class="cats">${pr.cats.map(c => `<div class="cat"><span>${esc(c.name)}</span><span>${c.a}% → ${c.b}% ${delta(c.b - c.a)}</span><div class="track"><i style="width:${c.b}%"></i></div></div>`).join('')}</div>
           ${pr.fixed.length ? `<p class="note"><b>Skills now right that were missed before:</b> ${pr.fixed.map(esc).join(', ')}</p>` : ''}
