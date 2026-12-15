@@ -168,6 +168,26 @@ function weeklySeq(N = WEEKLY_N){
   const seq = []; for (let r = 0; seq.length < N && lists.some(l => l[r]); r++) lists.forEach(l => { if (l[r] && seq.length < N) seq.push(l[r].id); });
   return seq;
 }
+/* Mini-lessons (items/lessons.js): a short Learn it page with a real-life example and a picture, shown before
+   the first plan day of a topic, or any time from the Lesson button. */
+const LESSONS = window.OWL_LESSONS || {};
+const lessonOf = id => (LESSONS[bankKey()] || {})[id];
+function showLesson(id, start){
+  const L = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L || !t) return start && start();
+  app.innerHTML = `<div class="lesson">
+    <p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}</p>
+    <h3 class="wq">${esc(t.name)}</h3>
+    <div class="lhook"><span class="lem" aria-hidden="true">${L.emoji || '💡'}</span><p>${esc(L.hook)}</p></div>
+    ${L.pic ? `<div class="lpic" aria-hidden="true">${L.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}
+    ${L.fig && figs[L.fig.k] ? `<div class="fig">${figs[L.fig.k](L.fig)}</div>` : ''}
+    <h4>How to do it</h4><ol class="lsteps">${L.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+    ${L.ex ? `<div class="lex"><p><b>Try it:</b> ${esc(L.ex.q)}</p><details><summary>Show the answer</summary><p><b>${esc(L.ex.a)}</b>. ${esc(L.ex.why)}</p></details></div>` : ''}
+    ${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}
+    <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo">Start ${PLAN_DAY_N} practice questions</button>` : ''}<button class="ghost" type="button" id="lback">Back</button></div></div>`;
+  const g = document.getElementById('lgo'); if (g) g.onclick = start;
+  document.getElementById('lback').onclick = () => render();
+  goPractice();
+}
 /* Weekly practice plan (Family plan): 36 weeks, three practice days a week. Progress is kept on this device per child. */
 const PLANS = window.OWL_PLANS || {};
 const bankKey = () => Object.keys(BANK).find(x => BANK[x] === bank);
@@ -192,7 +212,7 @@ function planHtml(){
     ${now.brk && !planWeek ? `<p class="note"><b>${esc(now.brk)}:</b> no practice planned this week. Enjoy the break! Here is what comes next.</p>` : ''}
     <p style="margin:0 0 8px"><b>${esc(wk.title)}</b>${when ? ` <span class="note">· week of ${when}</span>` : ''}</p>
     ${light ? `<p class="note"><b>Light week (${esc(wk.why)}).</b> Day 1 is plenty this week; days 2 and 3 are optional.</p>` : ''}
-    <ol class="pdays">${wk.days.map((d, i) => { const dn = sv.done[`${w}-${i}`]; return `<li class="${dn ? 'ok' : ''}"><span class="pd">${dn ? '✓ ' : ''}Day ${i + 1}${light && i ? ' (optional)' : ''}</span><span class="pl">${esc(dayLabel(d))}${i === 1 && d.topic && d.topic === wk.days[0].topic ? ', second set' : ''}${d.test === 'full' ? '' : ` · ${PLAN_DAY_N} questions`}</span><button type="button" class="${dn ? 'ghost' : 'sun'}" data-pday="${i}">${dn ? 'Do again' : 'Start'}</button></li>`; }).join('')}</ol>
+    <ol class="pdays">${wk.days.map((d, i) => { const dn = sv.done[`${w}-${i}`]; return `<li class="${dn ? 'ok' : ''}"><span class="pd">${dn ? '✓ ' : ''}Day ${i + 1}${light && i ? ' (optional)' : ''}</span><span class="pl">${esc(dayLabel(d))}${i === 1 && d.topic && d.topic === wk.days[0].topic ? ', second set' : ''}${d.test === 'full' ? '' : ` · ${PLAN_DAY_N} questions`}</span><span class="row-b">${d.topic && !d.review && lessonOf(d.topic) && !(i && wk.days[0].topic === d.topic) ? `<button type="button" class="ghost" data-lesson="${esc(d.topic)}">📘 Lesson</button>` : ''}<button type="button" class="${dn ? 'ghost' : 'sun'}" data-pday="${i}">${dn ? 'Do again' : 'Start'}</button></span></li>`; }).join('')}</ol>
     <div class="row-b"><button class="ghost" type="button" data-pw="-1" ${w > 1 ? '' : 'disabled'}>Previous week</button><button class="ghost" type="button" data-pw="1" ${w < pl.weeks.length ? '' : 'disabled'}>Next week</button>${w !== cur ? '<button class="ghost" type="button" data-pw="0">Back to this week</button><button class="ghost" type="button" id="plhere">Make this our week</button>' : ''}<button class="ghost" type="button" id="plreset">Reset plan</button></div>`;
 }
 // A benchmark code (MA.3.FR.1.2, ELA.4.R.1.1) as a parent-friendly skill: the topic that practices it.
@@ -485,6 +505,19 @@ const figs = {
     c += `<line x1="${o}" y1="${10+n*g}" x2="${o+n*g}" y2="${10+n*g}" stroke="#10262d" stroke-width="2"/><line x1="${o}" y1="10" x2="${o}" y2="${10+n*g}" stroke="#10262d" stroke-width="2"/>`;
     (f.pts||[]).forEach(([x,y,l]) => { c += `<circle cx="${o+x*g}" cy="${10+(n-y)*g}" r="6" fill="#e8492e"/><text x="${o+x*g+10}" y="${10+(n-y)*g-8}" font-size="16" font-weight="700" fill="currentColor">${esc(l)}</text>`; });
     return svg(o+n*g+20, n*g+40, 'Coordinate grid with labeled points', c);
+  },
+  // Fraction bars for lessons: f.den equal parts with f.shade shaded; optional second bar (f.also parts, f.alsoShade shaded).
+  fbar(f){
+    const bar = (den, sh, y) => { let c = ''; const w = 360 / den; for (let i = 0; i < den; i++) c += `<rect x="${10 + i * w}" y="${y}" width="${w}" height="44" fill="${i < sh ? '#ffc93c' : '#e3f0f1'}" stroke="#0f4c5c" stroke-width="3"/>`; return c + T(392, y + 30, `${sh}/${den}`, 'font-weight="700" text-anchor="start"'); };
+    const two = !!f.also, H = two ? 120 : 60;
+    return svg(450, H, `Fraction bar with ${f.shade} of ${f.den} parts shaded` + (two ? ` above a bar with ${f.alsoShade || f.shade * f.also / f.den} of ${f.also} parts shaded` : ''), bar(f.den, f.shade, 8) + (two ? bar(f.also, f.alsoShade != null ? f.alsoShade : f.shade * f.also / f.den, 68) : ''));
+  },
+  // Rounding line for lessons: from f.from to f.to in ones, point f.pt.
+  rline(f){
+    const n = f.to - f.from, step = 400 / n, y = 44; let c = `<line x1="20" y1="${y}" x2="${40 + n * step}" y2="${y}" stroke="#10262d" stroke-width="2"/>`;
+    for (let i = 0; i <= n; i++){ const x = 30 + i * step, end = i === 0 || i === n; c += `<line x1="${x}" y1="${y - (end ? 12 : 6)}" x2="${x}" y2="${y + (end ? 12 : 6)}" stroke="#10262d" stroke-width="2"/>`; if (end || i === n / 2) c += T(x, y + 32, f.from + i, end ? 'font-weight="700"' : ''); }
+    const px = 30 + (f.pt - f.from) * step; c += `<circle cx="${px}" cy="${y}" r="8" fill="#e8492e"/>` + T(px, y - 18, f.pt, 'font-weight="700"');
+    return svg(80 + n * step, 90, `Number line from ${f.from} to ${f.to} with ${f.pt} marked`, c);
   }
 };
 
@@ -546,7 +579,11 @@ function intro(){
     planWeek = +b.dataset.pw === 0 ? null : Math.max(1, Math.min(pl.weeks.length, (planWeek || cur) + +b.dataset.pw)); render(); });
   app.querySelectorAll('[data-pday]').forEach(b => b.onclick = () => { const sv = plGet(), pl = planOf(); if (!sv || !pl || !family()) return;
     const cur = planNow(sv, pl).n, w = planWeek || cur, d = PLANS.schedule(pl, sv.start).weeks[w - 1].days[+b.dataset.pday], day = `${w}-${b.dataset.pday}`;
-    if (d.test) startTest(d.test === 'sample' && family() ? 'weekly' : d.test, day); else startTopic(d.topic, day); });
+    if (d.test) startTest(d.test === 'sample' && family() ? 'weekly' : d.test, day);
+    // First day of a new topic: show its lesson first (unless done already).
+    else if (!d.review && !sv.done[day] && lessonOf(d.topic) && (+b.dataset.pday === 0 || PLANS.schedule(pl, sv.start).weeks[w - 1].days[0].topic !== d.topic)) showLesson(d.topic, () => startTopic(d.topic, day));
+    else startTopic(d.topic, day); });
+  app.querySelectorAll('[data-lesson]').forEach(b => b.onclick = () => showLesson(b.dataset.lesson, family() ? () => startTopic(b.dataset.lesson) : null));
   document.getElementById('go').onclick = () => startTest(app.querySelector('input[name=mode]:checked').value);
 }
 const timed = () => testMinutes() > 0;
