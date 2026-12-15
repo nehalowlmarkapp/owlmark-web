@@ -48,6 +48,9 @@ function weekKind(mon){
 P.calendar = (start, weeks) => { const out = []; let mon = monday(start), n = 0;
   while (n < weeks && out.length < weeks + 20){ const k = weekKind(mon); if (k.kind !== 'break') n++; out.push({ mon: +mon, n: k.kind === 'break' ? null : n, ...k }); mon = addD(mon, 7); }
   return out; };
+// School year start: the Monday of the week with August 10 (Florida and most US districts start mid-August).
+// Plans are anchored here, so a family that starts in December lands on the current week of the school year.
+P.schoolStart = (now = Date.now()) => { const d = new Date(now), y = d.getFullYear(), s = y => monday(new Date(y, 7, 10)); return +(+d >= +s(y) ? s(y) : s(y - 1)); };
 P.today = (start, weeks, now = Date.now()) => { const c = P.calendar(start, weeks), m = +monday(now); return c.find(x => x.mon === m) || (m < c[0].mon ? c[0] : c[c.length - 1]); };
 // Plan weeks with their calendar dates. A full test that lands in a light week swaps with the next normal week's day 3.
 P.schedule = (pl, start) => {
