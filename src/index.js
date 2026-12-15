@@ -56,7 +56,7 @@ async function sendEmail(env, to, subject, text, html) {
   return true;
 }
 const mailWrap = (title, body) => `<!doctype html><html><body style="margin:0;background:#e3f0f1;font-family:Arial,sans-serif;color:#10262d">
-<div style="max-width:520px;margin:0 auto;padding:28px 20px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:14px"><tr><td style="padding-right:10px"><img src="${SITE}/logo-email.png" width="48" height="48" alt="" style="display:block"></td><td style="font-size:24px;font-weight:bold;color:#0f4c5c">Owlmark</td></tr></table>
+<div style="max-width:520px;margin:0 auto;padding:28px 20px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:14px"><tr><td style="padding-right:10px"><img src="${SITE}/logo-email.png" width="52" height="52" alt="" style="display:block"></td><td style="font-size:24px;font-weight:bold;color:#0f4c5c">Owlmark</td></tr></table>
 <div style="background:#fff;border-radius:14px;padding:24px"><h1 style="font-size:20px;margin:0 0 12px">${title}</h1>${body}</div>
 <p style="font-size:12px;color:#4c6168;margin-top:16px">Owlmark, Big Data Analytics Consulting, LLC, 2811 Safe Harbor Dr, Tampa, FL 33618. Questions: privacy@owlmarkapp.com</p></div></body></html>`;
 const button = (href, label) => `<p><a href="${href}" style="display:inline-block;background:#ffc93c;color:#10262d;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">${label}</a></p>`;
