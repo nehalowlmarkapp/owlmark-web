@@ -140,11 +140,14 @@ function planHtml(){
   const head = '<h3 style="margin-top:28px">Weekly practice plan';
   if (!family()) return `${head} <em class="lv m">Family plan</em></h3><p class="note">36 weeks (a full school year) with one theme a week and three short practice days, including full-length tests before the fall, winter and spring FAST windows.</p>`;
   const sv = plGet();
-  if (!sv) return `${head}</h3><p class="note">36 weeks (a full 180-day school year), one theme a week, three short practice days (about 15 minutes each). Full-length practice tests come in weeks 3, 15 and 32, ahead of the fall, winter and spring FAST windows. Start any time; the plan begins at week 1.</p><button class="ghost" type="button" id="plstart">Start the weekly plan</button>`;
-  const cur = Math.max(1, Math.min(pl.weeks.length, Math.floor((Date.now() - sv.start) / 6048e5) + 1)), w = planWeek || cur, wk = pl.weeks[w - 1];
-  return `${head} · Week ${w} of ${pl.weeks.length}${w === cur ? ' (this week)' : ''}</h3>
-    <p style="margin:0 0 8px"><b>${esc(wk.title)}</b></p>
-    <ol class="pdays">${wk.days.map((d, i) => { const dn = sv.done[`${w}-${i}`]; return `<li class="${dn ? 'ok' : ''}"><span class="pd">${dn ? '✓ ' : ''}Day ${i + 1}</span><span class="pl">${esc(dayLabel(d))}${i === 1 && d.topic && d.topic === wk.days[0].topic ? ', second set' : ''}</span><button type="button" class="${dn ? 'ghost' : 'sun'}" data-pday="${i}">${dn ? 'Do again' : 'Start'}</button></li>`; }).join('')}</ol>
+  if (!sv) return `${head}</h3><p class="note">36 weeks (a full 180-day school year), one theme a week, three short practice days (about 15 minutes each). Full-length practice tests come in weeks 3, 15 and 32, ahead of the fall, winter and spring FAST windows. The plan follows the school calendar: it pauses for Thanksgiving and winter break, and three-day-weekend weeks, Halloween week and the weeks before Thanksgiving and winter break are light, with one short set. Start any time; the plan begins at week 1.</p><button class="ghost" type="button" id="plstart">Start the weekly plan</button>`;
+  const now = PLANS.current(sv.start, pl.weeks.length), cur = now.n, w = planWeek || cur, wk = PLANS.schedule(pl, sv.start).weeks[w - 1], light = wk.kind === 'light';
+  const when = wk.mon ? new Date(wk.mon).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+  return `${head} · Week ${w} of ${pl.weeks.length}${w === cur ? (now.brk ? ' (next week)' : ' (this week)') : ''}</h3>
+    ${now.brk && !planWeek ? `<p class="note"><b>${esc(now.brk)}:</b> no practice planned this week. Enjoy the break! Here is what comes next.</p>` : ''}
+    <p style="margin:0 0 8px"><b>${esc(wk.title)}</b>${when ? ` <span class="note">· week of ${when}</span>` : ''}</p>
+    ${light ? `<p class="note"><b>Light week (${esc(wk.why)}).</b> Day 1 is plenty this week; days 2 and 3 are optional.</p>` : ''}
+    <ol class="pdays">${wk.days.map((d, i) => { const dn = sv.done[`${w}-${i}`]; return `<li class="${dn ? 'ok' : ''}"><span class="pd">${dn ? '✓ ' : ''}Day ${i + 1}${light && i ? ' (optional)' : ''}</span><span class="pl">${esc(dayLabel(d))}${i === 1 && d.topic && d.topic === wk.days[0].topic ? ', second set' : ''}</span><button type="button" class="${dn ? 'ghost' : 'sun'}" data-pday="${i}">${dn ? 'Do again' : 'Start'}</button></li>`; }).join('')}</ol>
     <div class="row-b"><button class="ghost" type="button" data-pw="-1" ${w > 1 ? '' : 'disabled'}>Previous week</button><button class="ghost" type="button" data-pw="1" ${w < pl.weeks.length ? '' : 'disabled'}>Next week</button>${w !== cur ? '<button class="ghost" type="button" data-pw="0">This week</button>' : ''}<button class="ghost" type="button" id="plreset">Restart plan</button></div>`;
 }
 function startTopic(id, day){
@@ -432,10 +435,10 @@ function intro(){
   app.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => { if (family()) startTopic(b.dataset.topic); });
   const ps = document.getElementById('plstart'); if (ps) ps.onclick = () => { plSet({ start: Date.now(), done: {} }); planWeek = null; render(); };
   const pr = document.getElementById('plreset'); if (pr) pr.onclick = () => { if (confirm('Restart the plan at week 1? Checkmarks will be cleared.')){ plSet({ start: Date.now(), done: {} }); planWeek = null; render(); } };
-  app.querySelectorAll('[data-pw]').forEach(b => b.onclick = () => { const sv = plGet(), pl = planOf(); if (!sv || !pl) return; const cur = Math.max(1, Math.min(pl.weeks.length, Math.floor((Date.now() - sv.start) / 6048e5) + 1));
+  app.querySelectorAll('[data-pw]').forEach(b => b.onclick = () => { const sv = plGet(), pl = planOf(); if (!sv || !pl) return; const cur = PLANS.current(sv.start, pl.weeks.length).n;
     planWeek = +b.dataset.pw === 0 ? null : Math.max(1, Math.min(pl.weeks.length, (planWeek || cur) + +b.dataset.pw)); render(); });
   app.querySelectorAll('[data-pday]').forEach(b => b.onclick = () => { const sv = plGet(), pl = planOf(); if (!sv || !pl || !family()) return;
-    const cur = Math.max(1, Math.min(pl.weeks.length, Math.floor((Date.now() - sv.start) / 6048e5) + 1)), w = planWeek || cur, d = pl.weeks[w - 1].days[+b.dataset.pday], day = `${w}-${b.dataset.pday}`;
+    const cur = PLANS.current(sv.start, pl.weeks.length).n, w = planWeek || cur, d = PLANS.schedule(pl, sv.start).weeks[w - 1].days[+b.dataset.pday], day = `${w}-${b.dataset.pday}`;
     if (d.test) startTest(d.test, day); else startTopic(d.topic, day); });
   document.getElementById('go').onclick = () => startTest(app.querySelector('input[name=mode]:checked').value);
 }
