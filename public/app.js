@@ -512,6 +512,25 @@ const figs = {
     const two = !!f.also, H = two ? 120 : 60;
     return svg(450, H, `Fraction bar with ${f.shade} of ${f.den} parts shaded` + (two ? ` above a bar with ${f.alsoShade || f.shade * f.also / f.den} of ${f.also} parts shaded` : ''), bar(f.den, f.shade, 8) + (two ? bar(f.also, f.alsoShade != null ? f.alsoShade : f.shade * f.also / f.den, 68) : ''));
   },
+  // Lesson rectangle with labeled sides. mode 'perim': a garden with the ant's path around the outside;
+  // mode 'area': unit squares filling the inside.
+  lrect(f){
+    const u = 56, X = 70, Y = 40, W = f.w * u, H = f.h * u, lab = n => `${n} ${f.unit}`;
+    let c = '';
+    if (f.mode === 'area'){
+      for (let r = 0; r < f.h; r++) for (let k = 0; k < f.w; k++) c += `<rect x="${X + k * u}" y="${Y + r * u}" width="${u}" height="${u}" fill="#c9f0e3" stroke="#0f4c5c" stroke-width="2"/>`;
+      c += T(X + W / 2, Y + H + 70, `${f.w} × ${f.h} = ${f.w * f.h} square ${f.unit}`, 'font-weight="700" font-size="18"');
+    } else {
+      c += `<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#c9f0e3" stroke="#1d7a55" stroke-width="3"/>`;
+      for (let k = 0; k < f.w; k++) for (let r = 0; r < f.h; r++) if ((k + r) % 2 === 0) c += `<text x="${X + k * u + u / 2}" y="${Y + r * u + u / 2 + 10}" text-anchor="middle" font-size="26">🌷</text>`;
+      c += `<rect x="${X - 12}" y="${Y - 12}" width="${W + 24}" height="${H + 24}" fill="none" stroke="#e8492e" stroke-width="4" stroke-dasharray="10 8" rx="6"/>`;
+      c += `<text x="${X - 14}" y="${Y - 6}" text-anchor="middle" font-size="30">🐜</text>`;
+      c += T(X + W / 2, Y + H + 70, `${f.w} + ${f.h} + ${f.w} + ${f.h} = ${2 * (f.w + f.h)} ${f.unit}`, 'font-weight="700" font-size="18" fill="#e8492e"');
+    }
+    c += T(X + W / 2, Y - 18, lab(f.w), 'font-weight="700" font-size="17"') + T(X + W / 2, Y + H + 34, lab(f.w), 'font-weight="700" font-size="17"');
+    c += T(X - 40, Y + H / 2 + 6, lab(f.h), 'font-weight="700" font-size="17"') + T(X + W + 40, Y + H / 2 + 6, lab(f.h), 'font-weight="700" font-size="17"');
+    return svg(X + W + 90, Y + H + 84, f.mode === 'area' ? `Rectangle ${lab(f.w)} by ${lab(f.h)} filled with ${f.w * f.h} unit squares` : `Garden ${lab(f.w)} long and ${lab(f.h)} wide with a dashed path all the way around`, c);
+  },
   // Rounding line for lessons: from f.from to f.to in ones, point f.pt.
   rline(f){
     const n = f.to - f.from, step = 400 / n, y = 44; let c = `<line x1="20" y1="${y}" x2="${40 + n * step}" y2="${y}" stroke="#10262d" stroke-width="2"/>`;
