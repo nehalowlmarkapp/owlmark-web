@@ -23,11 +23,11 @@ for (const k of ['RK', 'R1', 'R2', 'R3', 'R4', 'R5']) if (BANK[k]) BANK[k].cats.
 // Adds up to `count` distinct items from fn() to bank g. fn returns { s, a, d: [distractors], w, x? }.
 function add(g, cat, code, tag, diff, key, count, fn){
   const b = BANK[g]; if (!b) return;
-  R = rng('owl-lang-' + g + '-' + key); const nC = ['RK', 'R1'].includes(g) ? 3 : 4, seen = new Set();
+  R = rng('owl-lang-' + g + '-' + key); const nC = 4, seen = new Set(); // every question has four choices (Nick, 2026-12-15)
   for (let i = 0, tries = 0; i < count && tries < count * 40; tries++){
     const q = fn(); if (!q) continue;
-    const ds = [...new Set(q.d)].filter(x => x !== q.a).slice(0, (q.n || nC) - 1);
-    if (ds.length < Math.min(q.n || nC, 3) - 1) continue;
+    const ds = [...new Set(q.d)].filter(x => x !== q.a).slice(0, nC - 1);
+    if (ds.length < nC - 1) continue;
     const sig = q.s + '|' + q.a; if (seen.has(sig)) continue; seen.add(sig);
     i++;
     b.items.push(mc(`${g.toLowerCase()}lang-${key}-${String(i).padStart(2, '0')}`, cat, `ELA.${G(g)}.${code}`, q.s, [q.a, ...ds], q.w, { diff, gen: true, practice: true, tag, ...quiet, ...(q.x || {}) }));
@@ -59,16 +59,16 @@ const WITH_I = ['Mom and I made soup', 'Can I have a turn', 'Today I lost a toot
   const d1 = g === 'RK' ? 1 : 1, code = 'C.3.1';
   const t = deck(TELL.concat(ASK));
   add(g, 'lang', code, 'punct', d1, 'capfirst', 24, () => { const s = t(), end = ASK.includes(s) ? '?' : '.';
-    return { s: 'Which sentence begins the right way?', a: s + end, d: [lowerFirst(s) + end, s.split(' ').map((w, i) => i === 1 ? cap(w) : i === 0 ? w.toLowerCase() : w).join(' ') + end],
+    return { s: 'Which sentence begins the right way?', a: s + end, d: [lowerFirst(s) + end, s.split(' ').map((w, i) => i === 1 ? cap(w) : i === 0 ? w.toLowerCase() : w).join(' ') + end, s.split(' ').map(cap).join(' ') + end],
       w: 'A sentence begins with a capital letter. The first word, "' + s.split(' ')[0] + '," starts with a capital.' }; });
   const e = deck(TELL.concat(ASK).concat(g === 'R1' ? WOW : []));
   add(g, 'lang', code, 'punct', g === 'RK' ? 2 : 1, 'endmark', g === 'RK' ? 26 : 32, () => { const s = e();
-    if (ASK.includes(s)) return { s: `Which mark goes at the end? "${s} __"`, a: '?', d: ['.', ','], w: 'This sentence asks something, so it ends with a question mark (?).' };
-    if (WOW.includes(s)) return { s: `Which mark goes at the end? "${s} __"`, a: '!', d: ['?', ','], w: 'This sentence shows strong feeling, so it ends with an exclamation mark (!).' };
-    return { s: `Which mark goes at the end? "${s} __"`, a: '.', d: ['?', ','], w: 'This sentence tells something, so it ends with a period (.).' }; });
+    if (ASK.includes(s)) return { s: `Which mark goes at the end? "${s} __"`, a: '?', d: ['.', ',', '!'], w: 'This sentence asks something, so it ends with a question mark (?).' };
+    if (WOW.includes(s)) return { s: `Which mark goes at the end? "${s} __"`, a: '!', d: ['?', ',', ':'], w: 'This sentence shows strong feeling, so it ends with an exclamation mark (!).' };
+    return { s: `Which mark goes at the end? "${s} __"`, a: '.', d: ['?', ',', ':'], w: 'This sentence tells something, so it ends with a period (.).' }; });
   const iw = deck(WITH_I);
   add(g, 'lang', code, 'punct', 2, 'bigI', 8, () => { const s = iw(), end = /^(Can|May)/.test(s) ? '?' : '.';
-    return { s: 'Which sentence is written the right way?', a: s + end, d: [s.replace(/\bI\b/g, 'i') + end, lowerFirst(s).replace(/\bI\b/g, 'i') + end],
+    return { s: 'Which sentence is written the right way?', a: s + end, d: [s.replace(/\bI\b/g, 'i') + end, lowerFirst(s).replace(/\bI\b/g, 'i') + end, lowerFirst(s) + end],
       w: 'The word I is always a capital letter, and a sentence starts with a capital letter.' }; });
 });
 
@@ -78,38 +78,38 @@ const LIST3 = [['apples', 'grapes', 'pears'], ['a hat', 'a coat', 'boots'], ['pa
 const VERB_LIST = ['I packed', 'We bought', 'Dad got', 'Our class needs', 'Grandma brought', 'We saw'];
 add('R1', 'lang', 'C.3.1', 'punct', 2, 'names', 24, () => { const n = pick(NAMES), dday = pick(DAYS), place = pick(['the park', 'the library', 'the zoo', 'the beach', 'the farm']);
   const right = `${n} went to ${place} on ${dday}.`;
-  return { s: 'Which sentence is written the right way?', a: right, d: [`${n.toLowerCase()} went to ${place} on ${dday}.`, `${n} went to ${place} on ${dday.toLowerCase()}.`],
+  return { s: 'Which sentence is written the right way?', a: right, d: [`${n.toLowerCase()} went to ${place} on ${dday}.`, `${n} went to ${place} on ${dday.toLowerCase()}.`, `${n.toLowerCase()} went to ${place} on ${dday.toLowerCase()}.`],
     w: `Names of people (${n}) and days of the week (${dday}) begin with capital letters.` }; });
 add('R1', 'lang', 'C.3.1', 'punct', 2, 'months', 16, () => { const m = pick(MONTHS), day = 1 + Math.floor(R() * 28), y = 2020 + Math.floor(R() * 8);
-  return { s: 'Which date is written the right way?', a: `${m} ${day}, ${y}`, d: [`${m}, ${day} ${y}`, `${m.toLowerCase()} ${day}, ${y}`],
+  return { s: 'Which date is written the right way?', a: `${m} ${day}, ${y}`, d: [`${m}, ${day} ${y}`, `${m.toLowerCase()} ${day}, ${y}`, `${m} ${day} ${y}`],
     w: `A month begins with a capital letter, and a comma goes between the day and the year: ${m} ${day}, ${y}.` }; });
 add('R1', 'lang', 'C.3.1', 'punct', 3, 'series', 16, () => { const [a, b, c] = pick(LIST3), v = pick(VERB_LIST);
-  return { s: 'Which sentence uses commas the right way?', a: `${v} ${a}, ${b}, and ${c}.`, d: [`${v} ${a} ${b}, and, ${c}.`, `${v}, ${a} ${b} and ${c}.`],
+  return { s: 'Which sentence uses commas the right way?', a: `${v} ${a}, ${b}, and ${c}.`, d: [`${v} ${a} ${b}, and, ${c}.`, `${v}, ${a} ${b} and ${c}.`, `${v} ${a}, ${b}, and, ${c}.`],
     w: 'Use commas to separate three or more things in a list: ' + `${a}, ${b}, and ${c}.` }; });
 
 /* Grade 1 grammar: nouns, pronouns, verbs */
 const ES = ['box', 'fox', 'dish', 'bus', 'lunch', 'bench', 'glass', 'brush', 'peach', 'dress', 'wish', 'match'];
 const S1 = ['cat', 'book', 'tree', 'frog', 'cup', 'shoe', 'pig', 'kite', 'drum', 'nest'];
 add('R1', 'lang', 'C.3.1', 'gram', 1, 'plural', 22, () => { if (R() < .55){ const n = pick(ES);
-    return { s: `Which word means more than one ${n}?`, a: n + 'es', d: [n + 's', n], w: `Words that end in s, x, z, ch or sh add -es: ${n}es.` }; }
-  const n = pick(S1); return { s: `Which word means more than one ${n}?`, a: n + 's', d: [n + 'es', n], w: `Add -s to ${n} to name more than one: ${n}s.` }; });
+    return { s: `Which word means more than one ${n}?`, a: n + 'es', d: [n + 's', n, n + 'ies'], w: `Words that end in s, x, z, ch or sh add -es: ${n}es.` }; }
+  const n = pick(S1); return { s: `Which word means more than one ${n}?`, a: n + 's', d: [n + 'es', n, n + 'ies'], w: `Add -s to ${n} to name more than one: ${n}s.` }; });
 const PRON = [['My sister', 'She'], ['My brother', 'He'], ['Grandpa', 'He'], ['Aunt Rosa', 'She'], ['The kids', 'They'], ['The bird', 'It'], ['The ducks', 'They'],
   ['Dad and I', 'We'], ['Mom and I', 'We'], ['The puppy', 'It'], ['Uncle Joe', 'He'], ['Grandma', 'She']];
 const PRED = ['likes to sing.', 'is in the yard.', 'went to the store.', 'can swim.', 'is very funny.'];
 add('R1', 'lang', 'C.3.1', 'gram', 2, 'pronoun', 24, () => { const [n, p] = pick(PRON), pr = pick(PRED), plural = ['They', 'We'].includes(p);
   const pred = plural ? pr.replace(/^likes/, 'like').replace(/^is/, 'are').replace(/^can/, 'can') : pr;
-  return { s: `Which word can take the place of "${n}"? "${n} ${pred}"`, a: p, d: pickN(['He', 'She', 'They', 'We', 'It'].filter(x => x !== p && !(['He', 'She'].includes(x) && ['He', 'She'].includes(p))), 2),
+  return { s: `Which word can take the place of "${n}"? "${n} ${pred}"`, a: p, d: pickN(['He', 'She', 'They', 'We', 'It'].filter(x => x !== p && !(['He', 'She'].includes(x) && ['He', 'She'].includes(p))), 3),
     w: `"${p}" can stand for "${n}": ${p} ${pred}` }; });
 const VFR = [['play', 'in the yard'], ['walk', 'to school'], ['paint', 'a picture'], ['jump', 'over the puddle'], ['help', 'Dad cook'], ['clean', 'our room'],
   ['look', 'at the stars'], ['plant', 'seeds'], ['pick', 'apples'], ['kick', 'the ball'], ['wash', 'the car'], ['fill', 'the bird feeder']];
 add('R1', 'lang', 'C.3.1', 'gram', 2, 'tense', 30, () => { const [v, rest] = pick(VFR), k = pick(['Yesterday', 'Tomorrow', 'Right now']);
   const opts = { Yesterday: v + 'ed', Tomorrow: 'will ' + v, 'Right now': 'are ' + v + 'ing' };
-  return { s: `Which word or words finish the sentence? "${k}, we ____ ${rest}."`, a: opts[k], d: Object.values(opts).filter(x => x !== opts[k]),
+  return { s: `Which word or words finish the sentence? "${k}, we ____ ${rest}."`, a: opts[k], d: Object.values(opts).filter(x => x !== opts[k]).concat(['will ' + v + 'ed']),
     w: k === 'Yesterday' ? `"Yesterday" means it already happened, so use ${v}ed.` : k === 'Tomorrow' ? `"Tomorrow" means it has not happened yet, so use will ${v}.` : `"Right now" means it is happening at this moment, so use are ${v}ing.` }; });
 const ING = v => ({ run: 'running', swim: 'swimming', sit: 'sitting' })[v] || (v.endsWith('e') && v !== 'see' ? v.slice(0, -1) + 'ing' : v + 'ing');
 const SV = [['bird', 'sing'], ['dog', 'bark'], ['frog', 'jump'], ['horse', 'run'], ['duck', 'swim'], ['cat', 'sleep'], ['bee', 'buzz'], ['baby', 'laugh']];
 add('R1', 'lang', 'C.3.1', 'gram', 3, 'agree', 16, () => { const [n, v] = pick(SV), one = R() < .5, vs = v === 'buzz' ? 'buzzes' : v + 's';
-  return { s: `Which word finishes the sentence? "The ${one ? n : n === 'baby' ? 'babies' : n + 's'} ____ every day."`, a: one ? vs : v, d: [one ? v : vs, ING(v)],
+  return { s: `Which word finishes the sentence? "The ${one ? n : n === 'baby' ? 'babies' : n + 's'} ____ every day."`, a: one ? vs : v, d: [one ? v : vs, ING(v), (one ? 'are ' : 'is ') + ING(v)],
     w: one ? `One ${n} ${vs}. When the naming word is one thing, the action word ends in -s.` : `Many ${n === 'baby' ? 'babies' : n + 's'} ${v}. When the naming word is more than one, the action word has no -s.` }; });
 
 /* ---------- Kindergarten and Grade 1: facts and opinions ---------- */
@@ -124,8 +124,8 @@ const OPIN = ['Frogs are the cutest animals.', 'Milk tastes better than juice.',
   const b = BANK[g]; if (!b) return; R = rng('owl-lang-fo-' + g); let n = 0;
   const push = (s, a, d, w, diff) => b.items.push(mc(`${g.toLowerCase()}lang-fo-${String(++n).padStart(2, '0')}`, cat, codeFull, s, [a, ...d], w, { diff, gen: true, practice: true, tag: 'fo' }));
   const fo = deck(OPIN), fa = deck(FACT);
-  for (let i = 0; i < 16; i++){ const o = fo(); push('Which sentence tells an opinion (what someone thinks or feels)?', o, pickN(FACT, 2), `"${o}" is an opinion. Some people may agree and some may not. The others are facts that can be checked.`, 1); }
-  for (let i = 0; i < 16; i++){ const f = fa(); push('Which sentence tells a fact (something that can be checked and proved true)?', f, pickN(OPIN, 2), `"${f}" is a fact. You can check it in a book or by looking. The others are opinions.`, 2); }
+  for (let i = 0; i < 16; i++){ const o = fo(); push('Which sentence tells an opinion (what someone thinks or feels)?', o, pickN(FACT, 3), `"${o}" is an opinion. Some people may agree and some may not. The others are facts that can be checked.`, 1); }
+  for (let i = 0; i < 16; i++){ const f = fa(); push('Which sentence tells a fact (something that can be checked and proved true)?', f, pickN(OPIN, 3), `"${f}" is a fact. You can check it in a book or by looking. The others are opinions.`, 2); }
 });
 
 /* ---------- Grade 2: capitals, apostrophes and commas ---------- */
@@ -134,13 +134,13 @@ const CONTR = [['do not', "don't"], ['is not', "isn't"], ['are not', "aren't"], 
   ['would not', "wouldn't"], ['can not', "can't"], ['you are', "you're"], ['could not', "couldn't"]];
 const wrongC = c => { const j = c.indexOf("'"), s = c.replace("'", ''); return [s, s.slice(0, Math.max(1, j - 1)) + "'" + s.slice(Math.max(1, j - 1))]; };
 add('R2', 'lang', 'C.3.1', 'punct', 1, 'contr', 18, () => { const [l, c] = pick(CONTR);
-  return { s: `Which is the contraction for "${l}"?`, a: c, d: [...wrongC(c), c.replace("'", "''")].filter(x => x !== c), n: 3,
+  return { s: `Which is the contraction for "${l}"?`, a: c, d: [...wrongC(c), l === 'can not' ? "cann't" : l.replace(' ', '')].filter(x => x !== c),
     w: `In ${c}, the apostrophe (') takes the place of the missing letter${l === 'can not' ? 's' : ''}: ${l} becomes ${c}.` }; });
 const OWNER = [['my sister', 'bike'], ['the dog', 'bowl'], ['our teacher', 'desk'], ['the baby', 'blanket'], ['my uncle', 'truck'], ['the bird', 'nest'],
   ['Grandma', 'garden'], ['the farmer', 'barn'], ['my friend', 'jacket'], ['the cat', 'toy']];
 add('R2', 'lang', 'C.3.1', 'punct', 2, 'poss', 10, () => { const [o, t] = pick(OWNER), last = o.split(' ').pop(), pre = o.split(' ').slice(0, -1).join(' ');
   const f = x => (pre ? pre + ' ' : '') + x + ' ' + t;
-  return { s: `Which shows that the ${t} belongs to ${o}?`, a: f(last + "'s"), d: [f(last + 's'), f(last) + "'s"], n: 3,
+  return { s: `Which shows that the ${t} belongs to ${o}?`, a: f(last + "'s"), d: [f(last + 's'), f(last) + "'s", f(last + "s'")],
     w: `Add 's to show that something belongs to one person or animal: ${f(last + "'s")}.` }; });
 add('R2', 'lang', 'C.3.1', 'punct', 2, 'caps2', 18, () => { const h = pick(HOLIDAYS), [c, st] = pick(CITIES);
   const right = `We visit ${c}, ${st}, every ${h}.`;
@@ -154,7 +154,7 @@ add('R2', 'lang', 'C.3.1', 'punct', 3, 'letter', 10, () => { const who = pick(['
 const IRRPL = [['child', 'children', 'childs'], ['mouse', 'mice', 'mouses'], ['foot', 'feet', 'foots'], ['tooth', 'teeth', 'tooths'], ['man', 'men', 'mans'],
   ['woman', 'women', 'womans'], ['goose', 'geese', 'gooses'], ['person', 'people', 'persons'], ['sheep', 'sheep', 'sheeps'], ['deer', 'deer', 'deers']];
 add('R2', 'lang', 'C.3.1', 'gram', 2, 'irrpl', 10, () => { const [s, p, w] = pick(IRRPL);
-  return { s: `Which word means more than one ${s}?`, a: p, d: [w, p === s ? s + 'es' : p + 's', s + 'es'],
+  return { s: `Which word means more than one ${s}?`, a: p, d: [w, p === s ? s + 'es' : p + 's', s + 'es', s + 'ren', s + 'ies'],
     w: p === s ? `${cap(s)} is the same for one or more than one: one ${s}, two ${p}.` : `${cap(s)} does not just add -s. One ${s}, two ${p}.` }; });
 const IRRV = [['go', 'went', 'goed'], ['see', 'saw', 'seed'], ['eat', 'ate', 'eated'], ['run', 'ran', 'runned'], ['sit', 'sat', 'sitted'], ['make', 'made', 'maked'],
   ['give', 'gave', 'gived'], ['come', 'came', 'comed'], ['write', 'wrote', 'writed'], ['sing', 'sang', 'singed'], ['swim', 'swam', 'swimmed'], ['take', 'took', 'taked'],
@@ -190,7 +190,7 @@ const SPELL = [['rain', 'rane', 'rayn'], ['play', 'plai', 'plae'], ['paint', 'pa
   ['cloud', 'clowd', 'cloude'], ['house', 'howse', 'hous'], ['farm', 'farem', 'farme'], ['storm', 'stourm', 'stomr'], ['bird', 'burd', 'berd'], ['turn', 'turne', 'tirn'],
   ['shirt', 'shurt', 'shert'], ['nurse', 'nirse', 'nerse'], ['green', 'grean', 'grene'], ['toast', 'tost', 'toste'], ['spoon', 'spune', 'spoone'], ['porch', 'poarch', 'portch']];
 add('R2', 'voc', 'F.1.3', 'vt', 2, 'spell', 24, () => { const [a, ...d] = pick(SPELL);
-  return { s: 'Which word is spelled correctly?', a, d: [...d, a.length > 3 ? a.slice(0, -2) + a.slice(-1) + a.slice(-2, -1) : a + 'e'], n: 3, w: `${cap(a)} is spelled ${a.split('').join('-')}${groupOf(a) ? `. It has the ${groupOf(a).split(' (')[0]} sound` : ''}.` }; });
+  return { s: 'Which word is spelled correctly?', a, d: [...d, a.slice(0, -2) + a.slice(-1) + a.slice(-2, -1)], w: `${cap(a)} is spelled ${a.split('').join('-')}${groupOf(a) ? `. It has the ${groupOf(a).split(' (')[0]} sound` : ''}.` }; });
 
 /* Grade 2 context clues */
 const CTX2 = [
@@ -379,7 +379,7 @@ const TITLES = ['The Fox and the Lost Kite', 'A Day at the Bay', 'The Secret of 
   'A Garden in the City', 'The Boy Who Loved Storms', 'Ten Tiny Turtles', 'The Mystery of the Missing Map', 'Up in the Tree House'];
 const small = new Set(['a', 'an', 'the', 'and', 'of', 'in', 'at', 'for', 'to', 'on', 'up']);
 add('R3', 'lang', 'C.3.1', 'punct', 2, 'title', 10, () => { const t = pick(TITLES), ws = t.split(' ');
-  return { s: 'Which book title uses capital letters correctly?', a: t, d: [cap(t.toLowerCase()), ws.map(cap).join(' '), ws.map((w, i) => i === 0 ? w.toLowerCase() : w).join(' ')].filter(x => x !== t),
+  return { s: 'Which book title uses capital letters correctly?', a: t, d: [cap(t.toLowerCase()), ws.map(cap).join(' '), ws.map((w, i) => i === 0 ? w.toLowerCase() : w).join(' '), t.toLowerCase()].filter(x => x !== t),
     w: 'In a title, capitalize the first word, the last word and the important words. Short words like a, the, and, of and in stay lowercase unless they come first.' }; });
 add('R3', 'lang', 'C.3.1', 'punct', 1, 'addr', 12, () => { const [c, st] = pick(CITIES), n = pick(NAMES);
   return { s: 'Which sentence is written correctly?', a: `${n}'s cousins live in ${c}, ${st}.`, d: [`${n}'s cousins live in ${c} ${st}.`, `${n}'s cousins live in ${c.toLowerCase()}, ${st.toLowerCase()}.`, `${n}'s cousins live in, ${c} ${st}.`],
@@ -402,23 +402,24 @@ add('R3', 'lang', 'C.3.1', 'gram', 2, 'comp', 24, () => { const [b, c, s] = pick
     w: two ? `When you compare two things, use ${c}.` : `When you compare three or more things, use ${s}.` }; });
 const CONJ = [['I wanted to swim', 'the pool was closed', 'but'], ['We can read a book', 'we can play a board game. You choose!', 'or'], ['It started to rain', 'we grabbed our umbrellas', 'so'],
   ['Leo brought apples', 'Ana brought grapes too', 'and'], ['The movie was long', 'it was exciting the whole time', 'but'], ['Nora missed the bus', 'her dad drove her to school', 'so'],
-  ['Do you want soup', 'would you rather have a sandwich?', 'or'], ['The puppy barked', 'the kitten hissed, and the room was noisy', 'and'], ['The test was hard', 'Omar studied, so he did well', 'but'],
+  ['Do you want soup', 'would you rather have a sandwich?', 'or'], ['The test was hard', 'Omar studied, so he did well', 'but'],
   ['Our team practiced every day', 'we won the championship', 'so'], ['You can walk to the park', 'you can ride your bike there', 'or'], ['Grace swept the floor', 'Eli washed the dishes, and soon the kitchen was clean', 'and']];
 add('R3', 'lang', 'C.3.1', 'gram', 2, 'conj', 12, () => { const [x, y, c] = pick(CONJ), end = /[.?!]$/.test(y) ? '' : '.';
-  return { s: `Which word best finishes the sentence? "${x}, ____ ${y}${end}"`, a: c, d: ['and', 'but', 'or', 'so'].filter(z => z !== c && !(c === 'and' && z === 'so') && !(c === 'so' && z === 'and')),
+  return { s: `Which word best finishes the sentence? "${x}, ____ ${y}${end}"`, a: c, d: ['and', 'but', 'or', 'so', 'because'].filter(z => z !== c && !(c === 'and' && z === 'so') && !(c === 'so' && z === 'and')),
     w: { and: '"And" adds one idea to another.', but: '"But" shows that the second idea is different from what you might expect.', or: '"Or" gives a choice.', so: '"So" tells what happened because of the first part.' }[c] }; });
+const ABS3 = ['showed', 'felt', 'began', 'smile', 'saw', 'clever', 'kept', 'important', 'waited', 'open', 'thanked', 'big'];
 const ABS = [['Ava showed great courage on the high diving board.', 'courage', ['Ava', 'board']], ['The team felt pride after the long game.', 'pride', ['team', 'game']],
   ['Our friendship began in kindergarten.', 'friendship', ['kindergarten', 'Our']], ['Grandma\'s kindness made the new neighbors smile.', 'kindness', ['neighbors', 'Grandma']],
   ['Diego felt joy when he saw the puppy.', 'joy', ['puppy', 'Diego']], ['The scientist had a clever idea about the rocks.', 'idea', ['scientist', 'rocks']],
   ['Fear kept the kitten under the bed.', 'Fear', ['kitten', 'bed']], ['Honesty is important on any team.', 'Honesty', ['team', 'any']],
   ['The crowd waited in silence for the music to begin.', 'silence', ['crowd', 'music']], ['Hana\'s curiosity led her to open the old box.', 'curiosity', ['box', 'Hana']],
   ['The firefighters were thanked for their bravery.', 'bravery', ['firefighters', 'their']], ['Freedom is a big part of the story of our country.', 'Freedom', ['story', 'country']]];
-add('R3', 'lang', 'C.3.1', 'gram', 3, 'abs', 12, () => { const [s, a, d] = pick(ABS);
-  return { s: `Which word in the sentence is an abstract noun (it names a feeling, quality or idea)? "${s}"`, a, d, n: 3, w: `"${a}" names something you cannot see, hear or touch, so it is an abstract noun.` }; });
+add('R3', 'lang', 'C.3.1', 'gram', 3, 'abs', 12, () => { const i = Math.floor(R() * ABS.length), [s, a, d] = ABS[i];
+  return { s: `Which word in the sentence is an abstract noun (it names a feeling, quality or idea)? "${s}"`, a, d: [...d, ABS3[i]], w: `"${a}" names something you cannot see, hear or touch, so it is an abstract noun.` }; });
 const SUBJ = [['Ben and Ana', true], ['The dog', false], ['My cousins', true], ['Our teacher', false], ['The players', true], ['Each student', false], ['The box of crayons', false], ['The birds in the tree', true]];
 const VB = [['walk', 'walks', 'to school'], ['eat', 'eats', 'lunch at noon'], ['need', 'needs', 'a new pencil'], ['sit', 'sits', 'by the window'], ['want', 'wants', 'to help']];
 add('R3', 'lang', 'C.3.1', 'gram', 2, 'agree', 20, () => { const [sb, pl] = pick(SUBJ), [v, vs, rest] = pick(VB);
-  return { s: `Which word finishes the sentence? "${sb} ____ ${rest}."`, a: pl ? v : vs, d: [pl ? vs : v, ING(v)], n: 3,
+  return { s: `Which word finishes the sentence? "${sb} ____ ${rest}."`, a: pl ? v : vs, d: [pl ? vs : v, ING(v), (pl ? 'is ' : 'are ') + ING(v)],
     w: pl ? `"${sb}" means more than one, so the verb has no -s: ${v}.` : `"${sb}" is one ${sb === 'The box of crayons' ? 'box' : 'person or thing'}, so the verb ends in -s: ${vs}.` }; });
 
 /* ---------- Grade 4: compound sentences, dialogue, confused words, progressive tense, relative pronouns, fragments ---------- */
@@ -442,8 +443,8 @@ const CONF = [['The kids left ____ shoes by the door.', 'their', ['there', "they
   ['The bird hurt ____ wing.', 'its', ["it's"]], ['____ raining again.', "It's", ['Its']], ['Can I come ____?', 'too', ['to', 'two']], ['Look over ____ at the deer!', 'there', ['their', "they're"]],
   ['The dog wagged ____ tail.', 'its', ["it's"]], ['Did you remember ____ lunch?', 'your', ["you're"]], ['Our neighbors painted ____ fence blue.', 'their', ['there', "they're"]],
   ["____ the first one in line.", "You're", ['Your']]];
-add('R4', 'lang', 'C.3.1', 'gram', 2, 'conf', 16, () => { const [s, a, d] = pick(CONF), lc = d.map(x => /^____/.test(s) ? x : x);
-  return { s: `Which word finishes the sentence correctly? "${s}"`, a, d: lc, n: d.length + 1,
+add('R4', 'lang', 'C.3.1', 'gram', 2, 'conf', 16, () => { const [s, a, d] = pick(CONF), up = /^____/.test(s), fix = x => up ? cap(x) : x, more = { their: ['there\'s'], there: ['there\'s'], "they're": ['there\'s'], two: ['tow'], too: ['tow'], to: ['tow'], your: ['yours', 'you'], "you're": ['yours', 'you'], its: ["its'", 'itself'], "it's": ["its'", 'itself'] }[a.toLowerCase()];
+  return { s: `Which word finishes the sentence correctly? "${s}"`, a, d: d.concat(more.map(fix)),
     w: { their: '"Their" shows that something belongs to them.', there: '"There" tells about a place.', "they're": '"They\'re" is short for "they are."', two: '"Two" is the number 2.', too: '"Too" means "also" or "more than enough."', to: '"To" shows direction, as in "to the store."', your: '"Your" shows that something belongs to you.', "you're": '"You\'re" is short for "you are."', its: '"Its" shows that something belongs to it (no apostrophe).', "it's": '"It\'s" is short for "it is."' }[a.toLowerCase()] }; });
 const PROG = [['build', 'building', 'a sandcastle'], ['paint', 'painting', 'the fence'], ['read', 'reading', 'comic books'], ['play', 'playing', 'soccer'], ['bake', 'baking', 'bread'],
   ['plant', 'planting', 'sunflowers'], ['clean', 'cleaning', 'the garage'], ['practice', 'practicing', 'their song'], ['write', 'writing', 'letters'], ['watch', 'watching', 'the parade']];
@@ -476,22 +477,22 @@ add('R5', 'lang', 'C.3.1', 'punct', 2, 'addr5', 20, () => { const n = pick(NAMES
   if (kind === 'name') return { s: 'Which sentence uses commas correctly?', a: `${n}, ${t}${end}`, d: [`${n} ${t}${end}`, `${n} ${t.split(' ')[0]}, ${t.split(' ').slice(1).join(' ')}${end}`, `${n}, ${t.split(' ')[0]}, ${t.split(' ').slice(1).join(' ')}${end}`],
     w: `When you speak directly to someone by name, set the name off with a comma: ${n}, ...` };
   if (kind === 'yes') { const ans = pick(['Yes, I finished my book report', 'No, the store is closed today', 'Yes, we can meet at the library', 'No, I have not seen the cat']); const [w0, ...rest] = ans.split(', ');
-    return { s: 'Which sentence uses a comma correctly?', a: ans + '.', d: [w0 + ' ' + rest.join(' ') + '.', w0 + ' ' + rest.join(' ').split(' ')[0] + ', ' + rest.join(' ').split(' ').slice(1).join(' ') + '.'], n: 3, w: `Put a comma after yes or no at the start of a sentence.` }; }
+    return { s: 'Which sentence uses a comma correctly?', a: ans + '.', d: [w0 + ' ' + rest.join(' ') + '.', w0 + ' ' + rest.join(' ').split(' ')[0] + ', ' + rest.join(' ').split(' ').slice(1).join(' ') + '.', (w0 + ', ' + rest.join(' ')).replace(/^(\S+, \S+ \S+)/, '$1,') + '.'], w: `Put a comma after yes or no at the start of a sentence.` }; }
   const tg = pick([['You like pizza', "don't you"], ['The game starts at six', "doesn't it"], ['We can bring a friend', "can't we"], ['That movie was funny', "wasn't it"]]);
-  return { s: 'Which sentence uses a comma correctly?', a: `${tg[0]}, ${tg[1]}?`, d: [`${tg[0]} ${tg[1]}?`, `${tg[0]} ${tg[1]},?`], n: 3, w: 'Use a comma before a tag question at the end of a sentence.' }; });
-const PERF = [['By the time the bus came, we ____ breakfast.', 'had eaten', ['have eaten', 'will have eaten']], ['Since Monday, Rosa ____ three books.', 'has read', ['had read', 'will have read']],
-  ['By next June, I ____ fifth grade.', 'will have finished', ['had finished', 'have finished']], ['Before the movie started, Ben ____ all his popcorn.', 'had eaten', ['has eaten', 'will have eaten']],
-  ['So far this year, our class ____ two field trips.', 'has taken', ['had taken', 'will have taken']], ['By the end of the week, the workers ____ the bridge.', 'will have built', ['had built', 'have built']],
-  ['When we arrived, the show ____ already started.', 'had', ['has', 'will have']], ['Grandma ____ in Tampa for forty years and still lives there.', 'has lived', ['had lived', 'will have lived']],
-  ['By the time you read this, I ____ for camp.', 'will have left', ['had left', 'have left']], ['The snow ____ before we woke up.', 'had melted', ['has melted', 'will have melted']]];
+  return { s: 'Which sentence uses a comma correctly?', a: `${tg[0]}, ${tg[1]}?`, d: [`${tg[0]} ${tg[1]}?`, `${tg[0]} ${tg[1]},?`, `${tg[0]}, ${tg[1]}.`], w: 'Use a comma before a tag question at the end of a sentence.' }; });
+const PERF = [['By the time the bus came, we ____ breakfast.', 'had eaten', ['have eaten', 'will have eaten', 'will eat']], ['Since Monday, Rosa ____ three books.', 'has read', ['had read', 'will have read', 'will read']],
+  ['By next June, I ____ fifth grade.', 'will have finished', ['had finished', 'have finished', 'has finished']], ['Before the movie started, Ben ____ all his popcorn.', 'had eaten', ['has eaten', 'will have eaten']],
+  ['So far this year, our class ____ two field trips.', 'has taken', ['had taken', 'will have taken', 'will take']], ['By the end of the week, the workers ____ the bridge.', 'will have built', ['had built', 'have built', 'has built']],
+  ['When we arrived, the show ____ already started.', 'had', ['has', 'will have', 'have']], ['Grandma ____ in Tampa for forty years and still lives there.', 'has lived', ['had lived', 'will have lived', 'will live']],
+  ['By the time you read this, I ____ for camp.', 'will have left', ['had left', 'have left', 'has left']], ['The snow ____ before we woke up.', 'had melted', ['has melted', 'will have melted', 'will melt']]];
 add('R5', 'lang', 'C.3.1', 'gram', 3, 'perf', 10, () => { const [s, a, d] = pick(PERF);
-  return { s: `Which verb finishes the sentence correctly? "${s}"`, a, d, n: 3, w: a.startsWith('had') ? 'The past perfect (had + verb) shows an action finished before another past time.' : a.startsWith('will') ? 'The future perfect (will have + verb) shows an action that will be finished by a time in the future.' : 'The present perfect (has or have + verb) shows an action that started in the past and connects to now.' }; });
-const CORR = [['____ the cat nor the dog wanted to go outside.', 'Neither', ['Either', 'Both']], ['You can have ____ juice or milk with lunch.', 'either', ['neither', 'both']],
-  ['____ my sister and my brother play chess.', 'Both', ['Either', 'Neither']], ['Kai is not only a fast runner ____ a strong swimmer.', 'but also', ['or', 'nor']],
-  ['We will ____ walk nor drive; we will ride our bikes.', 'neither', ['either', 'both']], ['____ Ana or Omar will lead the group today.', 'Either', ['Neither', 'Both']],
-  ['The trip was ____ fun and educational.', 'both', ['either', 'neither']], ['Not only did it snow, ____ it also hailed.', 'but', ['or', 'nor']]];
+  return { s: `Which verb finishes the sentence correctly? "${s}"`, a, d, w: a.startsWith('had') ? 'The past perfect (had + verb) shows an action finished before another past time.' : a.startsWith('will') ? 'The future perfect (will have + verb) shows an action that will be finished by a time in the future.' : 'The present perfect (has or have + verb) shows an action that started in the past and connects to now.' }; });
+const CORR = [['____ the cat nor the dog wanted to go outside.', 'Neither', ['Either', 'Both', 'Or']], ['You can have ____ juice or milk with lunch.', 'either', ['neither', 'both', 'nor']],
+  ['____ my sister and my brother play chess.', 'Both', ['Either', 'Neither', 'Not']], ['Kai is not only a fast runner ____ a strong swimmer.', 'but also', ['or', 'nor', 'so']],
+  ['We will ____ walk nor drive; we will ride our bikes.', 'neither', ['either', 'both', 'or']], ['____ Ana or Omar will lead the group today.', 'Either', ['Neither', 'Both', 'Nor']],
+  ['The trip was ____ fun and educational.', 'both', ['either', 'neither', 'nor']], ['Not only did it snow, ____ it also hailed.', 'but', ['or', 'nor', 'so']]];
 add('R5', 'lang', 'C.3.1', 'gram', 2, 'corr', 8, () => { const [s, a, d] = pick(CORR);
-  return { s: `Which word or words finish the sentence? "${s}"`, a, d, n: 3, w: 'Correlative conjunctions work in pairs: either/or, neither/nor, both/and, not only/but also.' }; });
+  return { s: `Which word or words finish the sentence? "${s}"`, a, d, w: 'Correlative conjunctions work in pairs: either/or, neither/nor, both/and, not only/but also.' }; });
 const SHIFT = [['Yesterday, I walked to the store and bought milk.', 'Yesterday, I walked to the store and buy milk.'], ['Every morning, Nora feeds the cat and waters the plants.', 'Every morning, Nora feeds the cat and watered the plants.'],
   ['Last night, we watched a movie and ate popcorn.', 'Last night, we watch a movie and ate popcorn.'], ['Tomorrow, the class will visit the zoo and will see the lions.', 'Tomorrow, the class will visit the zoo and saw the lions.'],
   ['When the whistle blew, the swimmers jumped into the pool.', 'When the whistle blew, the swimmers jump into the pool.'], ['Theo opens the box and finds a note.', 'Theo opens the box and found a note.'],

@@ -26,7 +26,10 @@ const HOMO = [['The wind ____ the kite away.', 'blew', 'blue'], ['A ____ ran int
   ['I ate a juicy ____ for a snack.', 'pear', 'pair'], ['Our team ____ the game!', 'won', 'one'], ['The dog wagged its ____.', 'tail', 'tale'],
   ['Grandma told us a ____ about a dragon.', 'tale', 'tail'], ['I ____ the ball to my brother.', 'threw', 'through'], ['Do you ____ the way to the library?', 'know', 'no'],
   ['The ____ of the boat cut through the water.', 'bow', 'bough'], ['A ____ of glass broke in the storm.', 'pane', 'pain']];
-const homoQ = ([s, a, d]) => ({ s: `Which word correctly finishes the sentence? "${s}"`, a, d: [d], w: `${a[0].toUpperCase() + a.slice(1)} and ${d} sound the same but have different spellings and meanings. They are homophones. "${s.replace('____', a)}"` });
+// Two more wrong choices come from other homophone pairs whose part of speech cannot fit the blank.
+const POS = { blew: 'v', deer: 'n', eight: 'num', heal: 'v', through: 'p', flour: 'n', sea: 'n', hear: 'v', here: 'adv', right: 'x', write: 'v', hour: 'n', wait: 'v',
+  fur: 'n', pair: 'n', pear: 'n', won: 'v', tail: 'n', tale: 'n', threw: 'v', know: 'v', bow: 'n', pane: 'n' };
+const homoQ = ([s, a, d]) => ({ s: `Which word correctly finishes the sentence? "${s}"`, a, d: [d, ...pickN(HOMO.map(h => h[1]).filter(x => x !== a && x !== d && POS[x] !== 'x' && POS[x] !== POS[a]), 2)], w: `${a[0].toUpperCase() + a.slice(1)} and ${d} sound the same but have different spellings and meanings. They are homophones. "${s.replace('____', a)}"` });
 
 /* Words with more than one meaning: word, sentence, meaning here, other meaning */
 const MULTI = [['bat', 'The bat flew out of the cave at dusk.', 'a flying animal', 'a stick for hitting a ball'], ['bat', 'Jamal swung the bat and hit a home run.', 'a stick for hitting a ball', 'a flying animal'],
@@ -42,15 +45,15 @@ const MULTI = [['bat', 'The bat flew out of the cave at dusk.', 'a flying animal
   ['train', 'The coach will train us for the race.', 'teach and help practice', 'a vehicle that runs on tracks'], ['train', 'We rode the train into the city.', 'a vehicle that runs on tracks', 'teach and help practice'],
   ['scale', 'Put the apples on the scale to weigh them.', 'a tool for weighing', "a thin plate on a fish's skin"], ['scale', 'A fish scale glittered on the dock.', "a thin plate on a fish's skin", 'a tool for weighing']];
 const EXTRA = ['a kind of music', 'to run very fast', 'a bright color'];
-const multiQ = ([w, s, a, d]) => ({ s: `Read the sentence. "${s}" What does ${w} mean in this sentence?`, a, d: [d, EXTRA[Math.floor(R() * EXTRA.length)]], w: `${w[0].toUpperCase() + w.slice(1)} has more than one meaning. Here, the rest of the sentence shows it means "${a}."` });
+const multiQ = ([w, s, a, d]) => ({ s: `Read the sentence. "${s}" What does ${w} mean in this sentence?`, a, d: [d, ...pickN(EXTRA, 2)], w: `${w[0].toUpperCase() + w.slice(1)} has more than one meaning. Here, the rest of the sentence shows it means "${a}."` });
 
 /* Shades of meaning: weakest to strongest */
 const SHADES = [['cool', 'cold', 'freezing'], ['warm', 'hot', 'scorching'], ['like', 'love', 'adore'], ['walk', 'jog', 'sprint'], ['whisper', 'talk', 'shout'],
   ['nibble', 'eat', 'devour'], ['glad', 'happy', 'overjoyed'], ['sleepy', 'tired', 'exhausted'], ['damp', 'wet', 'soaked'], ['small', 'tiny', 'microscopic'],
   ['big', 'huge', 'gigantic'], ['upset', 'angry', 'furious'], ['good', 'great', 'excellent'], ['sip', 'drink', 'gulp'], ['drizzle', 'rain', 'downpour'], ['nervous', 'scared', 'terrified']];
 const shadeQ = (strong) => (set) => { const order = pickN(set, 3);
-  return strong ? { s: `Which word is the strongest: ${order.join(', ')}?`, a: set[2], d: [set[0], set[1]], w: `From weakest to strongest: ${set.join(', ')}. ${set[2][0].toUpperCase() + set[2].slice(1)} is the strongest.` }
-    : { s: `Which word is the weakest (least strong): ${order.join(', ')}?`, a: set[0], d: [set[1], set[2]], w: `From weakest to strongest: ${set.join(', ')}. ${set[0][0].toUpperCase() + set[0].slice(1)} is the weakest.` }; };
+  return strong ? { s: `Which word is the strongest: ${order.join(', ')}?`, a: set[2], d: [set[0], set[1], 'They are all the same.'], w: `From weakest to strongest: ${set.join(', ')}. ${set[2][0].toUpperCase() + set[2].slice(1)} is the strongest.` }
+    : { s: `Which word is the weakest (least strong): ${order.join(', ')}?`, a: set[0], d: [set[1], set[2], 'They are all the same.'], w: `From weakest to strongest: ${set.join(', ')}. ${set[0][0].toUpperCase() + set[0].slice(1)} is the weakest.` }; };
 
 ['R3', 'R4', 'R5'].forEach(g => {
   const d = g === 'R3' ? 1 : g === 'R4' ? 2 : 2;
@@ -81,14 +84,16 @@ const PREP = [['The cat hid under the porch.', 'under', ['cat', 'hid']], ['We wa
   ['The ball rolled behind the couch.', 'behind', ['ball', 'rolled']], ['Kai waited outside the store.', 'outside', ['waited', 'store']], ['The plane flew above the clouds.', 'above', ['plane', 'flew']],
   ['We ate lunch after the game.', 'after', ['ate', 'lunch']], ['Diego sat between his two friends.', 'between', ['sat', 'friends']], ['The bird flew into the barn.', 'into', ['bird', 'flew']],
   ['A frog jumped over the log.', 'over', ['frog', 'jumped']], ['The keys are inside my backpack.', 'inside', ['keys', 'backpack']], ['We hiked toward the waterfall.', 'toward', ['hiked', 'waterfall']]];
-const prepQ = ([s, a, d]) => ({ s: `Which word is a preposition in this sentence? "${s}"`, a, d, w: `A preposition shows how a noun is related to another word, such as where or when. "${a}" tells where or when.` });
+// A third wrong choice is another word from the same sentence.
+const more = (s, a, d) => d.concat(s.replace(/[.,!?]/g, '').split(' ').filter(x => x !== a && !d.includes(x) && !/^(the|a|an|The|A|An)$/.test(x)).slice(0, 1));
+const prepQ = ([s, a, d]) => ({ s: `Which word is a preposition in this sentence? "${s}"`, a, d: more(s, a, d), w: `A preposition shows how a noun is related to another word, such as where or when. "${a}" tells where or when.` });
 
 /* Helping verbs */
 const HELP = [['Ana is painting a mural.', 'is', ['painting', 'mural']], ['We have finished our chores.', 'have', ['finished', 'chores']], ['The kids were laughing at the clown.', 'were', ['laughing', 'kids']],
   ['Theo will bring the snacks.', 'will', ['bring', 'snacks']], ['I can ride a bike with no hands.', 'can', ['ride', 'bike']], ['They had eaten dinner already.', 'had', ['eaten', 'dinner']],
   ['The dog was barking loudly.', 'was', ['barking', 'dog']], ['You should wear a coat today.', 'should', ['wear', 'coat']], ['Our team has won three games.', 'has', ['won', 'games']],
   ['The bus might arrive late.', 'might', ['arrive', 'bus']]];
-const helpQ = ([s, a, d]) => ({ s: `Which word is the helping verb in this sentence? "${s}"`, a, d, w: `"${a}" helps the main verb (${d[0]}) tell when or how the action happens.` });
+const helpQ = ([s, a, d]) => ({ s: `Which word is the helping verb in this sentence? "${s}"`, a, d: more(s, a, d), w: `"${a}" helps the main verb (${d[0]}) tell when or how the action happens.` });
 
 each('R3', 'lang', 'C.3.1', 'gram', 1, 'kind', KIND_LIST, kindQ);
 each('R4', 'lang', 'C.3.1', 'gram', 1, 'kind', KIND_LIST.filter((_, i) => i % 2 === 0), kindQ);
