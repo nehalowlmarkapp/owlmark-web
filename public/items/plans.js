@@ -1,6 +1,7 @@
 /* Owlmark weekly practice plans: 36 weeks per grade (a 180-day school year), one theme a week, three short practice days.
    Day 1 and day 2 are topic sets; day 3 is a spiral review of an earlier topic, a quick sample test,
    or (weeks 3, 15 and 32, ahead of the fall, winter and spring FAST windows) a full-length practice test.
+   P.schedule moves a full test out of a light (holiday) week to the next normal week.
    Units: [theme shown to parents, topic ids from OWL_TOPICS, number of weeks]. Owlmark's own sequence. */
 {
 const P = window.OWL_PLANS = window.OWL_PLANS || {};
@@ -14,6 +15,52 @@ P.build = units => {
     wk.days[2] = FULL.includes(n) ? { test: 'full' } : n % 4 === 0 ? { test: 'sample' } : { topic: i >= 3 ? weeks[i - 3].days[i % 2].topic : wk.days[0].topic, review: true }; });
   return { weeks };
 };
+
+/* School calendar. Plan weeks follow real calendar weeks (Monday to Sunday) from the day the plan starts.
+   Break weeks (Thanksgiving week, winter break) pause the plan. Light weeks ask for one short set:
+   weeks with a Monday or Friday federal holiday (a three-day weekend), Halloween week, the week before
+   Thanksgiving and the last week before winter break. Spring break dates vary by district, so parents can skip a week. */
+const DAY = 864e5, ymd = d => d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
+const nthMon = (y, m, n) => { const d = new Date(y, m, 1); d.setDate(1 + ((8 - d.getDay()) % 7) + 7 * (n - 1)); return d; };
+const lastMon = (y, m) => { const d = new Date(y, m + 1, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+const monday = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+function weekKind(mon){
+  const sun = addD(mon, 6), y = mon.getFullYear(), ys = [y - 1, y, y + 1], inW = d => ymd(d) >= ymd(mon) && ymd(d) <= ymd(sun);
+  for (const yy of ys){
+    const tg = new Date(yy, 10, 1); tg.setDate(1 + ((11 - tg.getDay()) % 7) + 21); // 4th Thursday of November
+    if (inW(tg)) return { kind: 'break', why: 'Thanksgiving break' };
+    for (let d = new Date(yy, 11, 24); ymd(d) <= ymd(new Date(yy + 1, 0, 1)); d = addD(d, 1)) if (inW(d)) return { kind: 'break', why: 'Winter break' };
+  }
+  for (const yy of ys){
+    const tg = new Date(yy, 10, 1); tg.setDate(1 + ((11 - tg.getDay()) % 7) + 21);
+    if (inW(addD(tg, -7))) return { kind: 'light', why: 'Week before Thanksgiving' };
+    const xm = monday(new Date(yy, 11, 24)); if (ymd(addD(xm, -7)) === ymd(mon) || (new Date(yy, 11, 24).getDay() === 6 || new Date(yy, 11, 24).getDay() === 0) && ymd(xm) === ymd(mon)) return { kind: 'light', why: 'Last week before winter break' };
+    const hw = new Date(yy, 9, 31), hwk = hw.getDay() === 0 || hw.getDay() === 6 ? addD(monday(hw), 0) : monday(hw); if (ymd(hwk) === ymd(mon)) return { kind: 'light', why: 'Halloween week' };
+    const vet = new Date(yy, 10, 11);
+    const hol = [[nthMon(yy, 8, 1), 'Labor Day'], [nthMon(yy, 0, 3), 'Martin Luther King Jr. Day'], [nthMon(yy, 1, 3), "Presidents' Day"], [lastMon(yy, 4), 'Memorial Day']];
+    if (vet.getDay() === 1 || vet.getDay() === 5) hol.push([vet, 'Veterans Day']);
+    for (const [d, n] of hol) if (inW(d)) return { kind: 'light', why: `${n} weekend` };
+  }
+  return { kind: 'normal' };
+}
+// Calendar weeks from the plan start: [{ mon, n (plan week, null on breaks), kind, why }]
+P.calendar = (start, weeks) => { const out = []; let mon = monday(start), n = 0;
+  while (n < weeks && out.length < weeks + 20){ const k = weekKind(mon); if (k.kind !== 'break') n++; out.push({ mon: +mon, n: k.kind === 'break' ? null : n, ...k }); mon = addD(mon, 7); }
+  return out; };
+P.today = (start, weeks, now = Date.now()) => { const c = P.calendar(start, weeks), m = +monday(now); return c.find(x => x.mon === m) || (m < c[0].mon ? c[0] : c[c.length - 1]); };
+// Plan weeks with their calendar dates. A full test that lands in a light week swaps with the next normal week's day 3.
+P.schedule = (pl, start) => {
+  const cal = P.calendar(start, pl.weeks.length), weeks = pl.weeks.map(w => ({ ...w, days: w.days.slice(), kind: 'normal' }));
+  cal.forEach(c => { if (c.n) Object.assign(weeks[c.n - 1], { mon: c.mon, kind: c.kind, why: c.why }); });
+  weeks.forEach((w, i) => { if (w.kind === 'light' && w.days[2].test === 'full'){
+    const j = weeks.findIndex((x, k) => k > i && x.kind === 'normal' && !x.days[2].test);
+    if (j >= 0) [w.days[2], weeks[j].days[2]] = [weeks[j].days[2], w.days[2]]; } });
+  return { weeks, cal };
+};
+// This week's plan week. On a break week, brk names the break and n is the next plan week.
+P.current = (start, weeks, now = Date.now()) => { const c = P.calendar(start, weeks), t = P.today(start, weeks, now);
+  return t.n ? { n: t.n } : { n: (c.find(x => x.mon > t.mon && x.n) || { n: weeks }).n, brk: t.why }; };
 P.K = P.build([
   ['Counting to 20', ['count', 'seq'], 4], ['Comparing numbers', ['cmp'], 3], ['Teen numbers', ['teen'], 2], ['Shapes', ['shapes'], 3],
   ['Adding and subtracting within 10', ['facts'], 4], ['Story problems', ['word', 'facts'], 3], ['Making 10', ['ten'], 3], ['Measuring', ['meas'], 2],
