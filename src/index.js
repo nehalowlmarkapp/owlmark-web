@@ -230,8 +230,12 @@ async function logout(req, env) {
   return json({ ok: true }, 200, { 'set-cookie': sessionCookie('', 0) });
 }
 
+// A parent can change a child's grade up to 3 times in any 12 months (e.g. to move up to next-grade content).
+const GRADE_MAX = 3, GRADE_WIN = 365 * 86400000;
+const gradeLog = s => { try { return (JSON.parse(s || '[]') || []).filter(t => now() - t < GRADE_WIN); } catch (e) { return []; } };
 async function me(p, env) {
-  const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results;
+  const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal, grade_log FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
+    .map(({ grade_log, ...k }) => { const l = gradeLog(grade_log); return { ...k, gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
   const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {};
   for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]') });
@@ -316,6 +320,14 @@ async function editKid(req, p, env, id) {
   if (!nickOk(nick)) return fail(400, 'Please use a short nickname, not a full name, email or number.');
   if (!GRADES.has(grade)) return fail(400, 'Please choose a grade.');
   if (d.goal !== undefined) await env.DB.prepare('UPDATE kids SET goal = ? WHERE id = ? AND parent_id = ?').bind(goalOf(d.goal), id, p.id).run();
+  const cur = await env.DB.prepare('SELECT grade, grade_log FROM kids WHERE id = ? AND parent_id = ?').bind(id, p.id).first();
+  if (!cur) return fail(404, 'Not found.');
+  if (cur.grade !== grade) {
+    const log = gradeLog(cur.grade_log);
+    if (log.length >= GRADE_MAX) return fail(400, `You can change a child's grade up to ${GRADE_MAX} times a year. The next change opens on ${new Date(Math.min(...log) + GRADE_WIN).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.`);
+    log.push(now());
+    await env.DB.prepare('UPDATE kids SET grade_log = ? WHERE id = ? AND parent_id = ?').bind(JSON.stringify(log), id, p.id).run();
+  }
   if (d.state !== undefined) await env.DB.prepare('UPDATE kids SET state = ? WHERE id = ? AND parent_id = ?').bind(stateOf(d.state), id, p.id).run();
   const r = d.sticker == null
     ? await env.DB.prepare('UPDATE kids SET nick = ?, grade = ? WHERE id = ? AND parent_id = ?').bind(nick, grade, id, p.id).run()
