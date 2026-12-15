@@ -692,6 +692,17 @@ function renderFamily(){
       <p class="err" id="kerr" role="alert"></p>
       <div class="row-b"><button class="sun" type="submit" id="kbtn">${k ? 'Save' : 'Add child'}</button>${k || fam.kids.length ? '<button class="ghost" type="button" id="kcancel">Cancel</button>' : ''}</div>
     </form>`;
+  // Skill map: each topic in the child's grade, from topic-set scores and misses on recent tests.
+  const skillMap = (k, all) => {
+    const ts = TOPICS[k.grade] || []; if (!ts.length) return '';
+    const tests = all.filter(x => !String(x.mode).startsWith('topic') && x.grade === k.grade).slice(-3), recentMiss = new Set(tests.flatMap(x => x.missed || []));
+    const rows = ts.map(t => { const sets = all.filter(x => x.grade === k.grade && x.mode === 'topic:' + t.id), best = sets.length ? Math.max(...sets.map(pctOf)) : null, missed = t.codes.some(c => recentMiss.has(c));
+      const s = best == null ? (missed ? 'p' : 'n') : best >= 80 && !missed ? 'm' : 'p'; return { t, s, best, missed }; });
+    const n = s => rows.filter(r => r.s === s).length, lab = { m: 'Mastered', p: 'Practicing', n: 'Not started' };
+    return `<h4>${gname(k.grade)} skill map · ${n('m')} of ${rows.length} mastered</h4>
+      <p class="note">Mastered means 80% or better on a topic set and no misses on that skill in recent tests. ${n('p') ? `${n('p')} practicing, ` : ''}${n('n')} not started yet.</p>
+      <div class="smap">${rows.map(r => `<span class="sk ${r.s}" title="${lab[r.s]}${r.best != null ? `, best set ${r.best}%` : ''}${r.missed ? ', missed in a recent test' : ''}"><i aria-hidden="true">${r.s === 'm' ? '✓' : r.s === 'p' ? '◐' : '○'}</i>${esc(r.t.name)}<span class="sr"> (${lab[r.s]})</span></span>`).join('')}</div>`;
+  };
   const card = k => {
     const all = fam.hist[k.id] || [], h = all.filter(x => !String(x.mode).startsWith('topic')), tps = all.filter(x => String(x.mode).startsWith('topic')), last = h[h.length-1], have = earned(all);
     const tname = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k.endsWith(x.grade)) && TOPICS[k]); const t = k && TOPICS[k].find(t => 'topic:' + t.id === x.mode); return t ? t.name : 'Topic practice'; };
@@ -714,6 +725,7 @@ function renderFamily(){
           ${pr.fixed.length ? `<p class="note"><b>Skills now right that were missed before:</b> ${pr.fixed.map(esc).join(', ')}</p>` : ''}
           ${pr.still.length ? `<p class="note"><b>Still tricky (missed more than once):</b> ${pr.still.map(esc).join(', ')}</p>` : ''}`
         : h.length ? '<p class="note">Finish one more test in the same grade to see improvement by skill area.</p>' : ''}
+        ${skillMap(k, all)}
         <h4>Sticker book · ${have.size} of ${BADGES.length}</h4>
         <div class="stks">${BADGES.map(b => stickerChip(b, have.has(b[0]))).join('')}</div>
         ${h.length ? `<h4>All tests</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Test</th><th>Score</th></tr></thead><tbody>${h.slice().reverse().map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(x.test)}, ${x.mode==='full'?'full':'sample'}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
