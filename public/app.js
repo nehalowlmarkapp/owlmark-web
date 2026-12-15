@@ -12,7 +12,7 @@ let bank, cats, sets, items, tick = null;
 const WEEKLY_N = 20;
 // Minutes for a timed test: full tests use the test-day time; weekly practice gets the same pace per question
 // (K-2 Star-style tests have no official timer, so about a minute a question).
-const testMinutes = (mode = st.mode) => mode === 'full' ? bank.minutes || 0 : mode === 'weekly' ? (bank.minutes ? Math.round(bank.minutes * WEEKLY_N / Math.max(1, sets.full.length) / 5) * 5 : WEEKLY_N) : 0;
+const testMinutes = (mode = st.mode) => mode === 'full' ? bank.minutes || 0 : mode === 'weekly' ? (n => bank.minutes ? Math.max(10, Math.round(bank.minutes * n / Math.max(1, sets.full.length) / 5) * 5) : n)((st && st.started && st.wn) || WEEKLY_N) : 0;
 
 // Authors write the correct choice first; shuffled banks reorder choices with a fixed seed per item,
 // so positions vary but stay the same on every visit (saved answers still line up).
@@ -95,7 +95,7 @@ function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setI
 const prefer = (list, seen) => { const n = list.filter(u => !u.ids.some(id => seen.has(id))); return n.length ? n : list; };
 function extend(){
   if (st.mode === 'topic') return false;
-  const target = (sets[st.mode] || sets.sample).length;
+  const target = st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length;
   const extra = st.seq.filter(id => byId[id] && byId[id].stretch).length; // challenge questions are extra, not part of the scored length
   if (st.seq.length - extra >= target) return false;
   const used = new Set(st.seq), lv = levels(st.seq, st.ans);
@@ -137,8 +137,10 @@ const ccNote = t => ccMode() && ccEntry(t) && ccEntry(t).note ? ` title="${esc(c
 const topicOf = () => topicsFor().find(t => t.id === st.topic);
 const modeKey = () => st.mode === 'topic' ? `topic:${st.topic}` : st.mode;
 const topicPool = t => Object.values(byId).filter(it => !it.stretch && TOPICS.match(t, it));
+// Weekly plan days are short: at most 10 questions a day (Nick, 2026-12-15). Full-test days stay full length.
+const PLAN_DAY_N = 10;
 function topicSeq(t){
-  const want = ['K', '1', '2'].includes(st.grade) ? 15 : 20, seen = seenGet(), h = st.t0 | 0;
+  const want = st.planDay ? PLAN_DAY_N : ['K', '1', '2'].includes(st.grade) ? 15 : 20, seen = seenGet(), h = st.t0 | 0;
   const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
   const pick = topicPool(t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)).slice(0, want);
   return pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
@@ -152,18 +154,18 @@ function weeklyTopics(){
   for (let w = n; w >= Math.max(1, n - 3); w--) for (const d of (pl.weeks[w - 1] || {}).days || []) if (d.topic && !d.review && !out.some(o => o.id === d.topic)) out.push({ id: d.topic, cur: w === n });
   return out;
 }
-function weeklySeq(){
+function weeklySeq(N = WEEKLY_N){
   const ts = weeklyTopics().map(o => ({ ...o, t: topicsFor().find(t => t.id === o.id) })).filter(o => o.t);
   if (!ts.length) return [];
   const seen = seenGet(), h = st.t0 | 0, j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
   const pools = ts.map(o => topicPool(o.t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)));
   // Share out the 20: the current week's topics count double.
-  const wt = ts.map(o => o.cur ? 2 : 1), tot = wt.reduce((a, b) => a + b, 0), want = ts.map((_, i) => Math.floor(WEEKLY_N * wt[i] / tot));
-  for (let i = 0; want.reduce((a, b) => a + b, 0) < WEEKLY_N; i = (i + 1) % ts.length) want[i]++;
+  const wt = ts.map(o => o.cur ? 2 : 1), tot = wt.reduce((a, b) => a + b, 0), want = ts.map((_, i) => Math.floor(N * wt[i] / tot));
+  for (let i = 0; want.reduce((a, b) => a + b, 0) < N; i = (i + 1) % ts.length) want[i]++;
   const used = new Set(), lists = pools.map((p, i) => { const o = []; for (const it of p){ if (o.length >= want[i]) break; if (!used.has(it.id)){ used.add(it.id); o.push(it); } } return o; });
   // Top up from any topic with questions left, then interleave so topics are mixed.
-  for (let i = 0, k = 0; lists.reduce((a, l) => a + l.length, 0) < WEEKLY_N && k < ts.length * WEEKLY_N; k++, i = (i + 1) % ts.length){ const it = pools[i].find(x => !used.has(x.id)); if (it){ used.add(it.id); lists[i].push(it); } }
-  const seq = []; for (let r = 0; seq.length < WEEKLY_N && lists.some(l => l[r]); r++) lists.forEach(l => { if (l[r] && seq.length < WEEKLY_N) seq.push(l[r].id); });
+  for (let i = 0, k = 0; lists.reduce((a, l) => a + l.length, 0) < N && k < ts.length * N; k++, i = (i + 1) % ts.length){ const it = pools[i].find(x => !used.has(x.id)); if (it){ used.add(it.id); lists[i].push(it); } }
+  const seq = []; for (let r = 0; seq.length < N && lists.some(l => l[r]); r++) lists.forEach(l => { if (l[r] && seq.length < N) seq.push(l[r].id); });
   return seq;
 }
 /* Weekly practice plan (Family plan): 36 weeks, three practice days a week. Progress is kept on this device per child. */
@@ -177,7 +179,7 @@ let planWeek = null;
 // This week of the plan: the school-year week for today, plus any shift the parent chose ("Make this our week").
 function planNow(sv, pl){ const c = PLANS.current(sv.start, pl.weeks.length), sh = sv.shift || 0; return sh ? { n: Math.max(1, Math.min(pl.weeks.length, c.n + sh)) } : c; }
 const newPlan = () => ({ start: PLANS.schoolStart(), done: {}, shift: 0, v: 2 });
-const dayLabel = d => d.test === 'full' ? 'Full-length practice test' : d.test === 'sample' ? 'Weekly practice test (mixed review)' : (d.review ? 'Review: ' : '') + ((topicsFor().find(t => t.id === d.topic) || {}).name || d.topic);
+const dayLabel = d => d.test === 'full' ? 'Full-length practice test' : (d.test === 'sample' ? 'Mixed review of the last 4 weeks' : (d.review ? 'Review: ' : '') + ((topicsFor().find(t => t.id === d.topic) || {}).name || d.topic));
 function planHtml(){
   const pl = planOf(); if (!pl) return '';
   const head = '<h3 style="margin-top:28px">Weekly practice plan';
@@ -190,7 +192,7 @@ function planHtml(){
     ${now.brk && !planWeek ? `<p class="note"><b>${esc(now.brk)}:</b> no practice planned this week. Enjoy the break! Here is what comes next.</p>` : ''}
     <p style="margin:0 0 8px"><b>${esc(wk.title)}</b>${when ? ` <span class="note">· week of ${when}</span>` : ''}</p>
     ${light ? `<p class="note"><b>Light week (${esc(wk.why)}).</b> Day 1 is plenty this week; days 2 and 3 are optional.</p>` : ''}
-    <ol class="pdays">${wk.days.map((d, i) => { const dn = sv.done[`${w}-${i}`]; return `<li class="${dn ? 'ok' : ''}"><span class="pd">${dn ? '✓ ' : ''}Day ${i + 1}${light && i ? ' (optional)' : ''}</span><span class="pl">${esc(dayLabel(d))}${i === 1 && d.topic && d.topic === wk.days[0].topic ? ', second set' : ''}</span><button type="button" class="${dn ? 'ghost' : 'sun'}" data-pday="${i}">${dn ? 'Do again' : 'Start'}</button></li>`; }).join('')}</ol>
+    <ol class="pdays">${wk.days.map((d, i) => { const dn = sv.done[`${w}-${i}`]; return `<li class="${dn ? 'ok' : ''}"><span class="pd">${dn ? '✓ ' : ''}Day ${i + 1}${light && i ? ' (optional)' : ''}</span><span class="pl">${esc(dayLabel(d))}${i === 1 && d.topic && d.topic === wk.days[0].topic ? ', second set' : ''}${d.test === 'full' ? '' : ` · ${PLAN_DAY_N} questions`}</span><button type="button" class="${dn ? 'ghost' : 'sun'}" data-pday="${i}">${dn ? 'Do again' : 'Start'}</button></li>`; }).join('')}</ol>
     <div class="row-b"><button class="ghost" type="button" data-pw="-1" ${w > 1 ? '' : 'disabled'}>Previous week</button><button class="ghost" type="button" data-pw="1" ${w < pl.weeks.length ? '' : 'disabled'}>Next week</button>${w !== cur ? '<button class="ghost" type="button" data-pw="0">Back to this week</button><button class="ghost" type="button" id="plhere">Make this our week</button>' : ''}<button class="ghost" type="button" id="plreset">Reset plan</button></div>`;
 }
 // A benchmark code (MA.3.FR.1.2, ELA.4.R.1.1) as a parent-friendly skill: the topic that practices it.
@@ -223,8 +225,8 @@ function samplesToday(){
 const sampleCapped = () => !family() && samplesToday() >= SAMPLE_CAP;
 function startTest(mode, day){
   if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); } catch(e){} }
-  st.mode = mode; st.planDay = day || null;
-  st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); if (mode === 'weekly') st.seq = weeklySeq(); if (!st.seq.length) extend(); save(); render();
+  st.mode = mode; st.planDay = day || null; st.wn = mode === 'weekly' && day ? PLAN_DAY_N : null;
+  st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); if (mode === 'weekly') st.seq = weeklySeq(st.wn || WEEKLY_N); if (!st.seq.length) extend(); save(); render();
   goPractice();
 }
 let st = null; st = load() || fresh();
@@ -594,7 +596,7 @@ function passage(ids){
       : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}</article>`; }).join('');
 }
 function question(){
-  const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (sets[st.mode] || sets.sample).length + items.filter(x => x.stretch).length);
+  const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
   const chk = tp && st.chk && st.chk[it.id], ok = chk && correct(it, a);
   const qa = `${bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px">Read to me</button>' : ''}
     ${it.stretch ? `<p class="stretch">⭐ Challenge question from ${gname(it.stretch)}. It does not count against the score.</p>` : ''}
