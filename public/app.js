@@ -349,6 +349,12 @@ const figs = {
     }
     return svg(ox + f.l*s + f.w*dx + 12, oy + 12, `Rectangular prism made of unit cubes, ${f.l} long, ${f.w} wide, ${f.h} high`, c);
   },
+  nline(f){
+    const n = f.den * f.max, step = Math.min(110, 440 / n), W = 60 + n * step, y = 50; let c = `<line x1="20" y1="${y}" x2="${W-20}" y2="${y}" stroke="#10262d" stroke-width="2"/>`;
+    for (let i = 0; i <= n; i++){ const x = 30 + i * step, whole = i % f.den === 0; c += `<line x1="${x}" y1="${y - (whole ? 10 : 6)}" x2="${x}" y2="${y + (whole ? 10 : 6)}" stroke="#10262d" stroke-width="2"/>`; if (whole) c += T(x, y + 30, i / f.den); }
+    const px = 30 + f.pt * step; c += `<circle cx="${px}" cy="${y}" r="7" fill="#e8492e"/>` + T(px, y - 16, f.lab || 'P', 'font-weight="700"');
+    return svg(W, 90, `Number line from 0 to ${f.max} with each whole split into ${f.den} equal parts and a point ${f.lab || 'P'}`, c);
+  },
   lplot(f){
     const W = 60 + f.vals.length * 60, H = 60 + Math.max(...f.cnt, 1) * 20; let c = `<line x1="20" y1="${H-40}" x2="${W-20}" y2="${H-40}" stroke="#10262d" stroke-width="2"/>`;
     f.vals.forEach((v, i) => { const x = 50 + i * 60; c += `<line x1="${x}" y1="${H-46}" x2="${x}" y2="${H-34}" stroke="#10262d" stroke-width="2"/>` + T(x, H - 14, v);

@@ -503,4 +503,20 @@ const SYM = [['square', 4], ['rectangle', 2], ['circle', 'more than 6'], ['hexag
     const ang = d === 2 ? (q[1] === 'right' ? [90, ri(20, 70)] : q[1] === 'obtuse' ? [ri(100, 140), ri(15, 35)] : [ri(50, 70), ri(50, 70)]) : null;
     return { s: ang ? `A triangle has angles of ${ang[0]}°, ${ang[1]}° and ${180 - ang[0] - ang[1]}°. What kind of triangle is it?` : `A triangle has ${q[0]}. What kind of triangle is it?`, a: q[1], d: q[2], noTop: true, w: `A triangle with ${q[0]} is ${q[1]}.` }; }));
 }
+
+{ // Grade 3: fractions on a number line, ordering fractions, estimating sums and differences
+  const g = '3';
+  each([1, 2, 3], d => add(g, 'frac', 'MA.3.FR.1.2', d, 'nline' + d, 8, d => { const den = pick(d === 1 ? [2, 3, 4] : [3, 4, 6, 8]), max = d === 3 ? 2 : 1, pt = ri(1, den * max - 1); if (pt % den === 0) return null;
+    return { s: 'What fraction does point P show on the number line?', a: frRaw(pt, den), d: [frRaw(pt, den + 1), frRaw(pt + 1, den), frRaw(den, pt), frRaw(pt - 1 || pt + 2, den)], fig: { k: 'nline', den, max, pt }, noTop: true,
+      w: `Each whole is split into ${den} equal parts, so each part is 1/${den}. Point P is ${pt} ${pt === 1 ? 'part' : 'parts'} from 0: ${pt}/${den}.` }; }));
+  each([1, 2, 3], d => add(g, 'frac', 'MA.3.FR.2.1', d, 'order' + d, 8, d => { const same = d === 1 ? 'den' : d === 2 ? 'num' : pick(['den', 'num']), big = R() < .5;
+    let fs; if (same === 'den'){ const den = pick([4, 6, 8]); fs = pickN([1, 2, 3, 4, 5, 6, 7].filter(x => x < den), 3).map(n => [n, den]); } else { const n = ri(1, 3); fs = pickN([2, 3, 4, 6, 8].filter(x => x > n), 3).map(dd => [n, dd]); }
+    if (fs.length < 3) return null; const v = f => f[0] / f[1], ord = fs.slice().sort((a, b2) => big ? v(b2) - v(a) : v(a) - v(b2)), L = a => a.map(f => frRaw(...f)).join(', ');
+    return { s: `Which list is in order from ${big ? 'greatest to least' : 'least to greatest'}?`, a: L(ord), d: [L(ord.slice().reverse()), L([ord[1], ord[0], ord[2]]), L([ord[0], ord[2], ord[1]])], noTop: true,
+      w: same === 'den' ? 'The parts are the same size, so compare the numerators.' : 'The numerators are the same. More equal parts means smaller parts, so a bigger denominator means a smaller fraction.' }; }));
+  each([1, 2, 3], d => add(g, 'add', 'MA.3.NSO.2.1', d, 'estim' + d, 8, d => { const sub = d === 3 || R() < .4, to = d === 1 ? 10 : 100, a = d === 1 ? ri(21, 89) : ri(210, 890), b2 = d === 1 ? ri(11, a - 5) : ri(110, a - 50);
+    const r = x => Math.round(x / to) * to; if (a % to === to / 2 || b2 % to === to / 2) return null; const e = sub ? r(a) - r(b2) : r(a) + r(b2);
+    return { s: `Estimate ${a} ${sub ? '−' : '+'} ${b2} by rounding each number to the nearest ${to === 10 ? 'ten' : 'hundred'}.`, a: e, d: [sub ? a - b2 : a + b2, e + to, e - to], noTop: true,
+      w: `${a} rounds to ${r(a)} and ${b2} rounds to ${r(b2)}. ${r(a)} ${sub ? '−' : '+'} ${r(b2)} = ${e}.` }; }));
+}
 }
