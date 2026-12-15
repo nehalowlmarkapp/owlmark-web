@@ -82,6 +82,11 @@ function levels(seq, ans){
   }
   return lv;
 }
+// Questions a child (or this device's guest) already answered in a finished test. New tests prefer unseen ones.
+const seenKey = () => `owl.seen.${st.kid || 'guest'}.${bank.short}.${st.grade}`;
+function seenGet(){ try { return new Set(JSON.parse(localStorage.getItem(seenKey()) || '[]')); } catch(e){ return new Set(); } }
+function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setItem(seenKey(), JSON.stringify([...new Set(s)].slice(-3000))); } catch(e){} }
+const prefer = (list, seen) => { const n = list.filter(u => !u.ids.some(id => seen.has(id))); return n.length ? n : list; };
 function extend(){
   const target = (sets[st.mode] || sets.sample).length;
   const extra = st.seq.filter(id => byId[id] && byId[id].stretch).length; // challenge questions are extra, not part of the scored length
@@ -95,11 +100,11 @@ function extend(){
   const want = lv[cat] || 2;
   const last = byId[st.seq[st.seq.length - 1]];
   if (want === 4 && extra < Math.ceil(target / 6) && !(last && last.stretch)){
-    const s = sunits.filter(u => u.cat === cat && !used.has(u.ids[0]));
+    const s = prefer(sunits.filter(u => u.cat === cat && !used.has(u.ids[0])), seenGet());
     if (s.length){ let h2 = (st.t0 | 0) ^ st.seq.length; const pk = s[Math.abs(h2) % s.length]; st.seq.push(...pk.ids); return true; }
   }
   let h = (st.t0 | 0) ^ st.seq.length * 2654435761; const jitter = id => { let x = h; for (const ch of id) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return ((x >>> 0) % 1000) / 1e4; };
-  const pick = free.filter(u => u.cat === cat).sort((a, b) => Math.abs(a.diff - want) - Math.abs(b.diff - want) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  const pick = prefer(free.filter(u => u.cat === cat), seenGet()).sort((a, b) => Math.abs(a.diff - want) - Math.abs(b.diff - want) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   st.seq.push(...pick.ids);
   return true;
 }
@@ -483,6 +488,7 @@ function report(){
   const byCat = Object.keys(cats).map(c => { const r = res.filter(x => x.it.cat === c); return { c, n: r.length, ok: r.filter(x => x.ok).length, lv: lvNow[c] || 2 }; }).filter(b => b.n);
   const miss = res.filter(r => !r.ok);
   const kid = kidById(st.kid);
+  if (st.seenAt !== st.t0){ st.seenAt = st.t0; seenAdd(st.seq); save(); }
   if (kid && st.saved !== st.t0){
     st.saved = st.t0; save();
     apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: st.mode, got, n: res.length,
