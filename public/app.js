@@ -106,7 +106,19 @@ function extend(){
 
 /* Topic practice (Family plan): a short set of questions on one skill, easy to hard, with feedback after each answer. */
 const TOPICS = window.OWL_TOPICS || {};
+// Standards: Florida B.E.S.T. (default) or Common Core for families in other states. Common Core codes come from the topic a question belongs to.
+const CCSS = window.OWL_CCSS || {};
+let STD = (() => { try { return localStorage.getItem('owl.std') === 'cc' ? 'cc' : 'fl'; } catch(e){ return 'fl'; } })();
+const CCID = {}, CCBANK = new Set();
+for (const k of Object.keys(BANK)) for (const it of BANK[k].items){
+  if (it.align && it.align.CCSS){ CCID[it.id] = it.align.CCSS; CCBANK.add(k); continue; }   // item-level tag (reading)
+  const t = CCSS[k] && TOPICS[k] && TOPICS[k].find(t => TOPICS.match(t, it)); if (t && CCSS[k][t.id]){ CCID[it.id] = CCSS[k][t.id].cc.join(', ') || 'Extra practice'; CCBANK.add(k); } }
+const ccMode = () => STD === 'cc' && CCBANK.has(Object.keys(BANK).find(x => BANK[x] === bank));
+const stdCode = it => ccMode() ? (CCID[it.id] || 'Extra practice') : it.align['FL-BEST'];
 const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return (k && TOPICS[k]) || []; };
+const ccEntry = t => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return CCSS[k] && CCSS[k][t.id]; };
+const ccOf = t => (ccEntry(t) || { cc: [] }).cc.join(', ');
+const ccNote = t => ccMode() && ccEntry(t) && ccEntry(t).note ? ` title="${esc(ccEntry(t).note)}"` : '';
 const topicOf = () => topicsFor().find(t => t.id === st.topic);
 const modeKey = () => st.mode === 'topic' ? `topic:${st.topic}` : st.mode;
 const topicPool = t => Object.values(byId).filter(it => !it.stretch && TOPICS.match(t, it));
@@ -128,9 +140,9 @@ const dayLabel = d => d.test === 'full' ? 'Full-length practice test' : d.test =
 function planHtml(){
   const pl = planOf(); if (!pl) return '';
   const head = '<h3 style="margin-top:28px">Weekly practice plan';
-  if (!family()) return `${head} <em class="lv m">Family plan</em></h3><p class="note">36 weeks (a full school year) with one theme a week and three short practice days, including full-length tests before the fall, winter and spring FAST windows.</p>`;
+  if (!family()) return `${head} <em class="lv m">Family plan</em></h3><p class="note">36 weeks (a full school year) with one theme a week and three short practice days, including full-length tests before the fall, winter and spring ${ccMode() ? 'testing seasons' : 'FAST windows'}.</p>`;
   const sv = plGet();
-  if (!sv) return `${head}</h3><p class="note">36 weeks (a full 180-day school year), one theme a week, three short practice days (about 15 minutes each). Full-length practice tests come in weeks 3, 15 and 32, ahead of the fall, winter and spring FAST windows. The plan follows the school calendar: it pauses for Thanksgiving and winter break, and three-day-weekend weeks, Halloween week and the weeks before Thanksgiving and winter break are light, with one short set. Start any time; the plan begins at week 1.</p><button class="ghost" type="button" id="plstart">Start the weekly plan</button>`;
+  if (!sv) return `${head}</h3><p class="note">36 weeks (a full 180-day school year), one theme a week, three short practice days (about 15 minutes each). Full-length practice tests come in weeks 3, 15 and 32, ahead of the fall, winter and spring ${ccMode() ? 'testing seasons' : 'FAST windows'}. The plan follows the school calendar: it pauses for Thanksgiving and winter break, and three-day-weekend weeks, Halloween week and the weeks before Thanksgiving and winter break are light, with one short set. Start any time; the plan begins at week 1.</p><button class="ghost" type="button" id="plstart">Start the weekly plan</button>`;
   const now = PLANS.current(sv.start, pl.weeks.length), cur = now.n, w = planWeek || cur, wk = PLANS.schedule(pl, sv.start).weeks[w - 1], light = wk.kind === 'light';
   const when = wk.mon ? new Date(wk.mon).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
   return `${head} · Week ${w} of ${pl.weeks.length}${w === cur ? (now.brk ? ' (next week)' : ' (this week)') : ''}</h3>
@@ -404,26 +416,29 @@ function intro(){
   app.innerHTML = `
     ${fam.kids.length ? `<h3>Who's practicing?</h3>
     <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="#family">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
+    <h3>Where does your child go to school?</h3>
+    <div class="grades" role="group" aria-label="Standards"><button type="button" class="${STD==='fl'?'sun':'ghost'}" data-std="fl" aria-pressed="${STD==='fl'}">Florida</button><button type="button" class="${STD==='cc'?'sun':'ghost'}" data-std="cc" aria-pressed="${STD==='cc'}">Another US state (Common Core)</button></div>
     <h3>Choose a grade</h3>
     <div class="grades" role="group" aria-label="Grade">${GRADES.map(g => `<button type="button" class="${g===st.grade?'sun':'ghost'}" data-g="${g}" aria-pressed="${g===st.grade}">${g==='K'?'K':g}</button>`).join('')}</div>
-    <h3>${gname(st.grade)}: ${esc(bank.test)}</h3>
-    <p>${esc(bank.about)}</p>
+    <h3>${gname(st.grade)}: ${ccMode() ? 'Math practice for Common Core states' : esc(bank.test)}</h3>
+    <p>${ccMode() ? 'Practice built on the Common Core math skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.' : esc(bank.about)}</p>
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <div class="opts" role="radiogroup" style="margin-bottom:18px">
       <label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>
-      <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${sets.full.length} questions${timed ? `, ${bank.minutes}-minute timer like test day` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Family plan</em>'}</span></label>
+      <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${sets.full.length} questions${timed ? `, ${bank.minutes}-minute timer${ccMode() ? '' : ' like test day'}` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Family plan</em>'}</span></label>
     </div>
     ${family() ? '' : upsell('Full-length tests')}
     ${star ? '<p class="note">Every question has a Read to me button, so early readers can listen.</p>' : ''}
-    <p class="note">Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.</p>
+    <p class="note">${ccMode() ? 'Practice scores show strengths and next steps. They are not official state test scores and do not predict a state test result.' : 'Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.'}</p>
     <button class="sun" id="go" type="button">Start the test</button>
     ${planHtml()}
     ${topicsFor().length ? `<h3 style="margin-top:28px">Practice by topic${family() ? '' : ' <em class="lv m">Family plan</em>'}</h3>
     <p class="note">Short sets of ${['K', '1', '2'].includes(st.grade) ? 15 : 20} questions on one skill, from easy to hard. Your child sees the answer and an explanation after each question.</p>
-    <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" ${family() ? '' : 'disabled'}>${esc(t.name)}</button>`).join('')}</div>
+    <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${ccMode() ? `<small>${esc(ccOf(t) || 'Extra practice')}</small>` : ''}</button>`).join('')}</div>
     ${family() ? '' : upsell('Topic practice')}` : ''}`;
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[k.grade] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`).focus(); });
+  app.querySelectorAll('[data-std]').forEach(b => b.onclick = () => { STD = b.dataset.std; try { localStorage.setItem('owl.std', STD); } catch(e){} render(); app.querySelector(`[data-std="${STD}"]`).focus(); });
   app.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => { if (family()) startTopic(b.dataset.topic); });
   const ps = document.getElementById('plstart'); if (ps) ps.onclick = () => { plSet({ start: Date.now(), done: {} }); planWeek = null; render(); };
   const pr = document.getElementById('plreset'); if (pr) pr.onclick = () => { if (confirm('Restart the plan at week 1? Checkmarks will be cleared.')){ plSet({ start: Date.now(), done: {} }); planWeek = null; render(); } };
@@ -565,7 +580,7 @@ function report(){
   const ranked = byCat.filter(b => b.n).map(b => ({ ...b, p: Math.round(b.ok / b.n * 100) })).sort((a, b) => a.p - b.p);
   const focus = ranked.filter(b => b.p < 80).slice(0, 2);
   const bench = {};
-  res.forEach(r => { const c = r.it.align['FL-BEST'], x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null }); x.n++; if (r.ok) x.ok++; else if (!x.ex) x.ex = r.it.stem; });
+  res.forEach(r => { const c = stdCode(r.it), x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null }); x.n++; if (r.ok) x.ok++; else if (!x.ex) x.ex = r.it.stem; });
   const weakB = Object.values(bench).filter(b => b.ok < b.n).sort((a, b) => (a.ok / a.n) - (b.ok / b.n) || a.c.localeCompare(b.c));
   const pace = st.mode === 'full' && bank.minutes ? { per: (st.t1 - st.t0) / 60000 / items.length, target: bank.minutes / items.length } : null;
   const newBadges = kid ? (() => { const before = earned(prevH), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: res.length, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur]); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
@@ -591,10 +606,10 @@ function report(){
       ${st.mode === 'topic' ? `<li>${pct >= 80 ? 'This topic looks strong. Try another topic or a full-length test.' : 'Try another set on this topic in a day or two. Each set has new questions.'}</li>` : ''}
       ${st.mode === 'sample' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
     </ul>
-    ${weakB.length ? `<h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>Florida B.E.S.T. benchmark</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div>` : '<p>No missed questions. Nice!</p>'}
+    ${weakB.length ? `<h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>${ccMode() ? 'Common Core standard' : 'Florida B.E.S.T. benchmark'}</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div>` : '<p>No missed questions. Nice!</p>'}
     <h3>Question review</h3>
     <div class="review">${all.map((r,j) => `
-      <div class="rv"><h3><span>${j+1}.</span> <span class="tag ${r.ok?'y':'n'}">${r.ok?'Correct':'Not yet'}</span>${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(r.it.align['FL-BEST'])}</small></h3>
+      <div class="rv"><h3><span>${j+1}.</span> <span class="tag ${r.ok?'y':'n'}">${r.ok?'Correct':'Not yet'}</span>${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(stdCode(r.it))}</small></h3>
       <p><b>Question:</b> ${esc(r.it.stem)}</p>
       <p><b>Your child's answer:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>
       ${r.ok ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
