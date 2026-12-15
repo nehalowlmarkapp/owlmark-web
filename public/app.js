@@ -922,7 +922,7 @@ function navSync(){
     ? `<button class="linkbtn navlink" type="button" id="navme">${avatar(fam.kids[0])[0]} My page</button><button class="linkbtn navlink" type="button" id="navout">Sign out</button>`
     : fam.state === 'in'
     ? `<a class="navlink" href="#family"${cur('family')}>My kids</a><a class="navlink" href="#account"${cur('account')}>Account</a><button class="linkbtn navlink" type="button" id="navout">Sign out</button>`
-    : `<a class="navlink" href="#signin"${cur('signin')}>Sign in</a><a class="btn sun" href="#create">Create free account</a>`;
+    : `<a class="navlink" href="#signin"${cur('signin')}>Sign in</a><a class="btn sun" href="#create"><span class="wide">Create free account</span><span class="narrow">Join free</span></a>`;
   const o = document.getElementById('navout'); if (o) o.onclick = signOut;
   const me = document.getElementById('navme'); if (me) me.onclick = () => { practiceOn(false); renderFamily(); window.scrollTo(0, 0); };
 }

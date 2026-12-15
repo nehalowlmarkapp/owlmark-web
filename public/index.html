@@ -55,7 +55,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 nav .links{display:flex;gap:18px;flex-wrap:wrap}
 nav .links a{text-decoration:none;font-weight:700}
 nav .links a:hover{text-decoration:underline}
-nav .btn{min-height:42px}
+nav .btn{min-height:42px}nav .narrow{display:none}@media(max-width:600px){nav .wrap{flex-wrap:nowrap}nav .wrap .navacct{flex-wrap:nowrap;gap:12px}nav .wide{display:none}nav .narrow{display:inline}nav .btn{padding:8px 16px}nav .logo{font-size:1.25rem}.hero p{font-size:16px;line-height:1.55}.hero h1{font-size:2rem}}
 nav .wrap .navacct{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 nav .navlink{color:#fff;font-weight:700;text-decoration:none}
 nav .navlink:hover,nav .navlink[aria-current=page]{text-decoration:underline}
@@ -301,7 +301,7 @@ footer p{max-width:90ch;margin:0}
       Owlmark
     </a>
     <div class="links"><a href="#why">Why Owlmark</a><a href="#pricing">Pricing</a><a href="#practice">Practice tests</a></div>
-    <span class="navacct" id="navacct"><a class="navlink" href="#signin">Sign in</a><a class="btn sun" href="#create">Create free account</a></span>
+    <span class="navacct" id="navacct"><a class="navlink" href="#signin">Sign in</a><a class="btn sun" href="#create"><span class="wide">Create free account</span><span class="narrow">Join free</span></a></span>
   </div>
 </nav>
 
