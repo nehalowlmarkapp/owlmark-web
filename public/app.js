@@ -1,5 +1,9 @@
 {
-const BANK = window.OWL_BANK, GRADES = ['K','1','2','3','4','5'].filter(g => BANK[g]);
+const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5'];
+// Subjects share one player. Math banks are keyed by grade ('3'); reading banks by 'R' + grade ('R3').
+const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' } };
+const bkey = g => (SUBJ[st.subject] ? SUBJ[st.subject].pre : '') + g;
+const gradesFor = s => ALLG.filter(g => BANK[SUBJ[s].pre + g]);
 const app = document.getElementById('app');
 const KEY = 'owl.test.math.v3';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,17 +21,23 @@ function mix(it){
   return { ...it, choices: order.map(o => it.choices[o]), answer: order.indexOf(it.answer), traps };
 }
 function setup(g){
-  bank = BANK[g] || BANK['3']; cats = bank.cats;
+  bank = BANK[bkey(g)] || BANK['3']; cats = bank.cats;
   const all = bank.items.map(i => mix({ type: 'mc', ...i }));
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
-  const flagged = all.filter(i => i.sample);
+  // passage-based banks keep authored order so questions stay with their passage
+  if (bank.ordered){
+    const pk = Object.keys(bank.passages || {}), at = i => i.psg ? pk.indexOf([].concat(i.psg)[0]) : -1;
+    full.length = 0; full.push(...all.map((i, n) => [i, n]).sort((x, y) => at(x[0]) - at(y[0]) || x[1] - y[1]).map(x => x[0]));
+  }
+  const flagged = (bank.ordered ? full : all).filter(i => i.sample);
   sets = { sample: flagged.length ? flagged : full.slice(0, 10), full };
 }
 
-let st = load() || fresh();
-function fresh(g){ return { grade: g || '3', mode:'sample', started:false, i:0, ans:{}, done:false, t0:0, t1:0 }; }
+let st = null; st = load() || fresh();
+if (!SUBJ[st.subject]) st.subject = 'math';
+function fresh(g, subject){ return { subject: subject || (st && st.subject) || 'math', grade: g || '3', mode:'sample', started:false, i:0, ans:{}, done:false, t0:0, t1:0 }; }
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
 const gname = g => g === 'K' ? 'Kindergarten' : `Grade ${g}`;
@@ -141,10 +151,12 @@ function correct(it, a){
 }
 
 function intro(){
-  const star = bank.style === 'star', timed = !!bank.minutes;
+  const star = bank.style === 'star' && bank.tts !== false, timed = !!bank.minutes;
   app.innerHTML = `
+    <h3>Choose a subject</h3>
+    <div class="grades" role="group" aria-label="Subject">${Object.keys(SUBJ).map(s => `<button type="button" class="${s===st.subject?'sun':'ghost'}" data-s="${s}" aria-pressed="${s===st.subject}">${SUBJ[s].name}</button>`).join('')}</div>
     <h3>Choose a grade</h3>
-    <div class="grades" role="group" aria-label="Grade">${GRADES.map(g => `<button type="button" class="${g===st.grade?'sun':'ghost'}" data-g="${g}" aria-pressed="${g===st.grade}">${g==='K'?'K':g}</button>`).join('')}</div>
+    <div class="grades" role="group" aria-label="Grade">${gradesFor(st.subject).map(g => `<button type="button" class="${g===st.grade?'sun':'ghost'}" data-g="${g}" aria-pressed="${g===st.grade}">${g==='K'?'K':g}</button>`).join('')}</div>
     <h3>${gname(st.grade)}: ${esc(bank.test)}</h3>
     <p>${esc(bank.about)}</p>
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
@@ -152,10 +164,11 @@ function intro(){
       <label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>
       <label class="opt"><input type="radio" name="mode" value="full" ${st.mode==='full'?'checked':''}> <span><b>Full-length practice</b>: ${sets.full.length} questions${timed ? `, ${bank.minutes}-minute timer like test day` : ', same length as test day'}</span></label>
     </div>
-    ${star ? '<p class="note">Every question has a Read to me button, so early readers can listen.</p>' : ''}
+    ${star ? `<p class="note">${esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.')}</p>` : ''}
     <p class="note">Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.</p>
     <button class="sun" id="go" type="button">Start the test</button>`;
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], s); save(); render(); app.querySelector(`[data-s="${s}"]`).focus(); });
   document.getElementById('go').onclick = () => {
     st.mode = app.querySelector('input[name=mode]:checked').value;
     st.started = true; st.t0 = Date.now(); save(); render();
@@ -175,7 +188,8 @@ function speak(it){
     sy.cancel();
     const say = t => { const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; sy.speak(u); };
     say(it.say || it.stem);
-    (it.choices || []).forEach((c, j) => say(`${String.fromCharCode(65+j)}. ${c}`));
+    // sayChoices: false keeps the child decoding the printed words on their own (phonics, word reading)
+    if (it.sayChoices !== false) (it.choices || []).forEach((c, j) => say(`${String.fromCharCode(65+j)}. ${c}`));
     return true;
   } catch(e){ return false; }
 }
@@ -195,18 +209,26 @@ function body(it, a){
   }
   if (it.type === 'match'){
     const s = a || [];
+    if (it.opts) return `<div class="match tbl">${it.rows.map((r,j) => `<div><span>${esc(r[0])}</span><select data-m="${j}" aria-label="${esc(r[0])}"><option value="">Choose</option>${it.opts.map(o => `<option ${s[j]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')}</div>`;
     return `<div class="match">${it.rows.map((r,j) => `<div><span>${r[0]}</span><select data-m="${j}" aria-label="Compare ${r[0]} and ${r[1]}"><option value="">?</option>${['<','>','='].map(o => `<option ${s[j]===o?'selected':''}>${o}</option>`).join('')}</select><span>${r[1]}</span></div>`).join('')}</div>`;
   }
 }
 
+function passage(ids){
+  return [].concat(ids).map(id => { const p = bank.passages[id]; let n = 0;
+    return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>${esc(p.title)}</h4>${p.by ? `<p class="by">${esc(p.by)}</p>` : ''}${p.intro ? `<p class="note">${esc(p.intro)}</p>` : ''}${p.paras.map(t => t.startsWith('## ') ? `<h5>${esc(t.slice(3))}</h5>`
+      : p.poem ? `<p class="stz">${t.split('\n').map(esc).join('<br>')}</p>`
+      : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}</article>`; }).join('');
+}
 function question(){
   const it = items[st.i], a = st.ans[it.id], n = items.length;
-  app.innerHTML = `
-    <div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
-    ${bank.style==='star' ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px">Read to me</button>' : ''}
+  const qa = `${bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px">Read to me</button>' : ''}
     <div class="stem">${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
-    ${body(it, a)}
+    ${body(it, a)}`;
+  app.innerHTML = `
+    <div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
+    ${it.psg ? `<div class="psg"><div class="psg-box" tabindex="0">${passage(it.psg)}</div><div>${qa}</div></div>` : qa}
     <div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i ? '' : 'disabled'}>Back</button>
       <button class="sun" id="next" type="button">${st.i === n-1 ? 'Finish and see report' : 'Next question'}</button>
@@ -248,14 +270,14 @@ function shown(it, a){
   if (it.type === 'multi') return a.map(j => it.choices[j]).join('; ');
   if (it.type === 'entry') return `${a} ${it.unit}`;
   if (it.type === 'shade') return `${a.filter(Boolean).length} of ${it.parts} parts shaded`;
-  if (it.type === 'match') return it.rows.map((r,j) => `${r[0]} ${a[j]||'?'} ${r[1]}`).join(', ');
+  if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${a[j]||'?'}` : `${r[0]} ${a[j]||'?'} ${r[1]}`).join(it.opts ? '; ' : ', ');
 }
 function key(it){
   if (it.type === 'mc') return it.choices[it.answer];
   if (it.type === 'multi') return it.answer.map(j => it.choices[j]).join('; ');
   if (it.type === 'entry') return `${it.answer.toLocaleString()} ${it.unit}`;
   if (it.type === 'shade') return `${it.answer} of ${it.parts} parts shaded`;
-  if (it.type === 'match') return it.rows.map((r,j) => `${r[0]} ${it.answer[j]} ${r[1]}`).join(', ');
+  if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${it.answer[j]}` : `${r[0]} ${it.answer[j]} ${r[1]}`).join(it.opts ? '; ' : ', ');
 }
 
 function report(){
@@ -281,6 +303,7 @@ function report(){
     <h3>Question review</h3>
     <div class="review">${res.map((r,j) => `
       <div class="rv"><h3><span>${j+1}.</span> <span class="tag ${r.ok?'y':'n'}">${r.ok?'Correct':'Not yet'}</span> <small>${esc(r.it.align['FL-BEST'])}</small></h3>
+      ${r.it.psg ? `<p><b>Passage:</b> ${[].concat(r.it.psg).map(id => esc(bank.passages[id].title)).join(' and ')}</p>` : ''}
       <p><b>Question:</b> ${esc(r.it.stem)}</p>
       <p><b>Your child's answer:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>
       ${r.ok ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
@@ -296,7 +319,7 @@ function report(){
 
 function reset(){ st = fresh(st.grade); save(); render(); }
 function render(){
-  if (!BANK[st.grade]) st = fresh('3');
+  if (!BANK[bkey(st.grade)]) st = fresh(gradesFor(st.subject)[0] || '3');
   setup(st.grade);
   items = sets[st.mode] || sets.sample;
   if (st.i >= items.length) st.i = 0;
