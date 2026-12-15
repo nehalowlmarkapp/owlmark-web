@@ -22,14 +22,14 @@ function mix(it, sh = bank.shuffle){
 }
 function setup(g){
   bank = BANK[bkey(g)] || BANK['3']; cats = bank.cats;
-  const all = bank.items.map(i => mix({ type: 'mc', ...i }));
+  const every = bank.items.map(i => mix({ type: 'mc', ...i })), all = every.filter(i => !i.practice); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
   const flagged = all.filter(i => i.sample);
   const lenS = (bank.len && bank.len.sample) || (flagged.length || 10), lenF = Math.min(all.length, (bank.len && bank.len.full) || all.length);
   sets = { sample: full.slice(0, lenS), full: full.slice(0, lenF) };
-  byId = Object.fromEntries(all.map(i => [i.id, i]));
+  byId = Object.fromEntries(every.map(i => [i.id, i]));
   // Adaptive units: a standalone question, or all questions that share a reading passage (kept in order).
   const seen = {}; units = [];
   // Passage banks: the quick sample adapts over the sample-flagged questions only, so it stays about 10 long.

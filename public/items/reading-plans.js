@@ -3,16 +3,21 @@
    benchmark to the questions that fit. Topic names and the week-by-week sequence are Owlmark's own.
    Loaded after topics.js and plans.js (same shapes as math). */
 (() => {
-const T = (id, name, codes, re, not) => ({ id, name, codes, re, not });
+const T = (id, name, codes, re, not, tags) => ({ id, name, codes, re, not, tags });
+const TG = (id, name, codes, tags) => T(id, name, codes, null, null, tags); // practice-only questions carry a tag naming their topic
 const TP = window.OWL_TOPICS = window.OWL_TOPICS || {};
-const g35 = (g, author) => [
+const g35 = (g, author, roots, punct) => [
   T('story', 'Characters, plot and point of view', [`ELA.${g}.R.1.1`, `ELA.${g}.R.1.3`]),
   T('theme', 'Theme and comparing texts', [`ELA.${g}.R.1.2`, `ELA.${g}.R.3.3`]),
   T('poetry', 'Poetry and figurative language', [`ELA.${g}.R.1.4`, `ELA.${g}.R.3.1`]),
+  TG('fig', g === 3 ? 'Similes, metaphors, personification and hyperbole' : 'Figurative language, idioms and adages', [`ELA.${g}.R.3.1`], ['fig']),
   T('main', 'Central idea and summarizing', [`ELA.${g}.R.2.2`, `ELA.${g}.R.3.2`]),
   T('struct', 'Text structure and features', [`ELA.${g}.R.2.1`]),
   T('author', author, [`ELA.${g}.R.2.3`, `ELA.${g}.R.2.4`]),
-  T('vocab', 'Context clues and word parts', [`ELA.${g}.V.1.2`, `ELA.${g}.V.1.3`])
+  TG('ctx', 'Context clues', [`ELA.${g}.V.1.3`], ['ctx']),
+  TG('roots', roots, [`ELA.${g}.V.1.2`], ['root']),
+  TG('punct', punct, [`ELA.${g}.C.3.1`], ['punct']),
+  TG('gram', 'Grammar and usage', [`ELA.${g}.C.3.1`], ['gram'])
 ];
 TP.RK = [
   T('rhyme', 'Rhyming words', ['ELA.K.F.1.2'], /rhyme/i),
@@ -22,7 +27,9 @@ TP.RK = [
   T('words', 'Reading short words', ['ELA.K.F.1.3'], null, /letter/i),
   T('sight', 'Sight words', ['ELA.K.F.1.4']),
   T('meaning', 'Sorting words by meaning', ['ELA.K.V.1.3']),
-  T('listen', 'Listening to stories and facts', ['ELA.K.R.1.1', 'ELA.K.R.2.2', 'ELA.K.R.2.4', 'ELA.K.R.3.1', 'ELA.K.R.3.2'])
+  T('listen', 'Listening to stories and facts', ['ELA.K.R.1.1', 'ELA.K.R.2.2', 'ELA.K.R.2.4', 'ELA.K.R.3.1', 'ELA.K.R.3.2']),
+  TG('fo', 'Facts and opinions', ['ELA.K.R.2.4'], ['fo']),
+  TG('caps', 'Capital letters, periods and question marks', ['ELA.K.C.3.1'], ['punct'])
 ];
 TP.R1 = [
   T('rhyme', 'Rhyming words', ['ELA.1.F.1.2'], /rhyme/i),
@@ -35,43 +42,57 @@ TP.R1 = [
   T('opp', 'Opposites', ['ELA.1.V.1.3'], /opposite/i),
   T('group', 'Words that go together', ['ELA.1.V.1.3'], null, /opposite/i),
   T('story', 'Stories and poems', ['ELA.1.R.1.1', 'ELA.1.R.1.2', 'ELA.1.R.1.3', 'ELA.1.R.1.4', 'ELA.1.R.3.1', 'ELA.1.R.3.2']),
-  T('info', 'Facts and text features', ['ELA.1.R.2.1', 'ELA.1.R.2.2', 'ELA.1.R.2.3'])
+  T('info', 'Facts and text features', ['ELA.1.R.2.1', 'ELA.1.R.2.2', 'ELA.1.R.2.3']),
+  TG('fo', 'Facts and opinions', ['ELA.1.R.2.4'], ['fo']),
+  TG('caps', 'Capitals, end marks and commas', ['ELA.1.C.3.1'], ['punct']),
+  TG('gram', 'Nouns, pronouns and verbs', ['ELA.1.C.3.1'], ['gram'])
 ];
 TP.R2 = [
   T('syn', 'Synonyms', ['ELA.2.V.1.3'], /same as/i),
   T('ant', 'Antonyms', ['ELA.2.V.1.3'], /opposite/i),
+  T('ctx', 'Context clues', ['ELA.2.V.1.3'], null, /same as|opposite/i, ['ctx']),
   T('afx', 'Prefixes and suffixes', ['ELA.2.V.1.2']),
+  TG('vt', 'Vowel teams, r-controlled vowels and spelling', ['ELA.2.F.1.3'], ['vt']),
   T('story', 'Characters, setting and lessons', ['ELA.2.R.1.1', 'ELA.2.R.1.2', 'ELA.2.R.1.3']),
   T('poetry', 'Poems and describing words', ['ELA.2.R.1.4', 'ELA.2.R.3.1']),
+  TG('fig', 'Similes and idioms', ['ELA.2.R.3.1'], ['fig']),
   T('info', 'Main idea and text features', ['ELA.2.R.2.1', 'ELA.2.R.2.2', 'ELA.2.R.3.3']),
-  T('author', "Author's purpose and opinions", ['ELA.2.R.2.3', 'ELA.2.R.2.4', 'ELA.2.R.3.2'])
+  T('author', "Author's purpose and opinions", ['ELA.2.R.2.3', 'ELA.2.R.2.4', 'ELA.2.R.3.2']),
+  TG('caps', 'Capitals, apostrophes and commas', ['ELA.2.C.3.1'], ['punct']),
+  TG('gram', 'Irregular words, group nouns and pronouns', ['ELA.2.C.3.1'], ['gram'])
 ];
-TP.R3 = g35(3, "Author's purpose, claims and evidence");
-TP.R4 = g35(4, "Author's perspective, claims and evidence");
-TP.R5 = g35(5, "Author's purpose, perspective and claims");
+TP.R3 = g35(3, "Author's purpose, claims and evidence", 'Prefixes and suffixes', 'Capitals, commas and quotation marks');
+TP.R4 = g35(4, "Author's perspective, claims and evidence", 'Prefixes, suffixes and Greek and Latin roots', 'Commas and quotation marks');
+TP.R5 = g35(5, "Author's purpose, perspective and claims", 'Prefixes, suffixes and Greek and Latin roots', 'Commas and punctuation');
 if (!TP.match) TP.match = (t, it) => t.codes.includes(it.align && it.align['FL-BEST']) && (!t.re || t.re.test(it.stem)) && (!t.not || !t.not.test(it.stem));
+// A tagged (practice-only) question belongs only to the topics that list its tag; untagged questions match by benchmark as before.
+if (!TP.match.tagged){ const base = TP.match; TP.match = (t, it) => (it.tag ? !!(t.tags && t.tags.includes(it.tag)) : true) && base(t, it); TP.match.tagged = true; }
 
 const P = window.OWL_PLANS = window.OWL_PLANS || {};
 if (!P.build) return;
 P.RK = P.build([
-  ['Rhyming words', ['rhyme', 'sight'], 3], ['Beginning sounds', ['sounds', 'letters'], 4], ['Letters and sounds', ['letters', 'sight'], 3],
-  ['Clapping word parts', ['parts', 'sounds'], 2], ['Ending and middle sounds', ['sounds', 'words'], 3], ['Reading short words', ['words', 'sight'], 4],
-  ['Sorting words', ['meaning', 'rhyme'], 3], ['Reading short words', ['words', 'parts'], 3], ['Listening to stories', ['listen', 'sounds'], 3], ['Letters and words', ['letters', 'listen'], 3]
+  ['Rhyming words', ['rhyme', 'sight'], 3], ['Beginning sounds', ['sounds', 'letters'], 3], ['Letters and sounds', ['letters', 'sight'], 3],
+  ['Clapping word parts', ['parts', 'sounds'], 2], ['Ending and middle sounds', ['sounds', 'words'], 3], ['Reading short words', ['words', 'sight'], 3],
+  ['Writing sentences', ['caps', 'words'], 3], ['Sorting words', ['meaning', 'rhyme'], 2], ['Facts and opinions', ['fo', 'listen'], 2],
+  ['Reading short words', ['words', 'parts'], 2], ['Listening to stories', ['listen', 'caps'], 3], ['Letters and words', ['letters', 'fo'], 2]
 ]);
 P.R1 = P.build([
-  ['Rhyming and syllables', ['rhyme', 'parts'], 2], ['Short vowel sounds', ['vowels', 'sight'], 3], ['Digraphs: sh, ch, th, wh', ['digraph', 'sight'], 3],
-  ['Word endings', ['endings', 'vowels'], 3], ['Silent e and long vowels', ['longv', 'sight'], 4], ['Opposites', ['opp', 'digraph'], 2],
-  ['Words that go together', ['group', 'endings'], 2], ['Long and short vowels', ['longv', 'vowels'], 3], ['Sight words', ['sight', 'opp'], 2], ['Reading stories', ['story', 'endings'], 3], ['Reading for facts', ['info', 'longv'], 3]
+  ['Rhyming and syllables', ['rhyme', 'parts'], 2], ['Short vowel sounds', ['vowels', 'sight'], 3], ['Capitals and end marks', ['caps', 'vowels'], 2],
+  ['Digraphs: sh, ch, th, wh', ['digraph', 'sight'], 3], ['Nouns, pronouns and verbs', ['gram', 'endings'], 3], ['Word endings', ['endings', 'vowels'], 2],
+  ['Silent e and long vowels', ['longv', 'sight'], 3], ['Opposites and word groups', ['opp', 'group'], 2], ['Facts and opinions', ['fo', 'info'], 2],
+  ['Long and short vowels', ['longv', 'caps'], 2], ['Reading stories', ['story', 'gram'], 3], ['Reading for facts', ['info', 'longv'], 2]
 ]);
 P.R2 = P.build([
-  ['Stories and characters', ['story', 'syn'], 4], ['Main idea and text features', ['info', 'ant'], 4], ['Poems and describing words', ['poetry', 'afx'], 3],
-  ["Author's purpose and opinions", ['author', 'syn'], 4], ['Stories and lessons', ['story', 'afx'], 4], ['Reading to learn', ['info', 'author'], 4],
-  ['Prefixes and suffixes', ['afx', 'ant'], 4], ['Putting it all together', ['story', 'info'], 4]
+  ['Stories and characters', ['story', 'syn'], 3], ['Vowel teams and spelling', ['vt', 'ant'], 3], ['Main idea and text features', ['info', 'ctx'], 3],
+  ['Capitals and apostrophes', ['caps', 'vt'], 2], ['Poems, similes and idioms', ['poetry', 'fig'], 3], ["Author's purpose and opinions", ['author', 'syn'], 3],
+  ['Irregular words and pronouns', ['gram', 'afx'], 3], ['Stories and lessons', ['story', 'ctx'], 3], ['Prefixes and suffixes', ['afx', 'gram'], 2],
+  ['Reading to learn', ['info', 'author'], 3], ['Putting it all together', ['story', 'caps'], 2]
 ]);
 const p35 = () => P.build([
-  ['Characters and plot', ['story', 'vocab'], 4], ['Central idea and summarizing', ['main', 'vocab'], 4], ['Poetry and figurative language', ['poetry', 'vocab'], 3],
-  ['Text structure and features', ['struct', 'story'], 4], ['Theme and comparing texts', ['theme', 'main'], 4], ["The author's choices", ['author', 'struct'], 4],
-  ['Putting it all together', ['story', 'author'], 3], ['Poetry and theme', ['poetry', 'theme'], 2], ['Informational reading review', ['main', 'struct'], 3]
+  ['Characters and plot', ['story', 'ctx'], 3], ['Central idea and summarizing', ['main', 'roots'], 3], ['Grammar and usage', ['gram', 'ctx'], 2],
+  ['Poetry and figurative language', ['poetry', 'fig'], 3], ['Text structure and features', ['struct', 'punct'], 3], ['Theme and comparing texts', ['theme', 'roots'], 3],
+  ["The author's choices", ['author', 'gram'], 3], ['Figurative language', ['fig', 'story'], 2], ['Commas and punctuation', ['punct', 'main'], 2],
+  ['Putting it all together', ['author', 'theme'], 3], ['Informational reading review', ['main', 'struct'], 2]
 ]);
 P.R3 = p35(); P.R4 = p35(); P.R5 = p35();
 })();
