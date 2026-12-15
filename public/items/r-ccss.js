@@ -25,7 +25,8 @@ function ccss(g, code, it){
     case 'R.3.3': return lit ? `RL.${g}.9` : `RI.${g}.9`;
     case 'V.1.1': return `L.${g}.6`;
     case 'V.1.2': return { K: 'L.K.4b', 1: 'L.1.4c' }[g] || `L.${g}.4b`;
-    case 'V.1.3': return g === 'K' ? 'L.K.5a' : g === '1' ? 'L.1.5a' : g === '2' && it.tag !== 'ctx' ? 'L.2.5' : `L.${g}.4a`;
+    case 'V.1.3': if (it.tag === 'wrd') return `L.${g}.4a, L.${g}.5c`;
+      return g === 'K' ? 'L.K.5a' : g === '1' ? 'L.1.5a' : g === '2' && it.tag !== 'ctx' ? 'L.2.5' : `L.${g}.4a`;
     case 'C.3.1': return it.tag === 'punct' ? `L.${g}.2` : `L.${g}.1`;
   }
   return null;
