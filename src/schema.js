@@ -43,3 +43,16 @@ migrations.push(
   `ALTER TABLE parents ADD COLUMN report_test_at INTEGER`,
   `ALTER TABLE parents ADD COLUMN unsub_token TEXT`
 );
+// The child's US state (2 letters, or 'XX' outside the US), used only to pick the standards: Florida B.E.S.T. or Common Core.
+migrations.push(`ALTER TABLE kids ADD COLUMN state TEXT`);
+// Kid logins: a generated username and a simple password (hashed) per child. A kid session can only practice.
+migrations.push(
+  `ALTER TABLE kids ADD COLUMN login TEXT`,
+  `ALTER TABLE kids ADD COLUMN kpw TEXT`,
+  `ALTER TABLE kids ADD COLUMN kfail INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE kids ADD COLUMN klocked INTEGER`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS kids_login ON kids (login)`,
+  `ALTER TABLE sessions ADD COLUMN kid_id TEXT`
+);
+migrations.push(`ALTER TABLE kids ADD COLUMN goal INTEGER NOT NULL DEFAULT 0`);
+migrations.push(`ALTER TABLE kids ADD COLUMN picked INTEGER NOT NULL DEFAULT 0`);

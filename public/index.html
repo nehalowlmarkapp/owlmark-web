@@ -181,6 +181,21 @@ body[data-view=family] #practice:not(.on){display:none}
 .row-b{align-items:center;display:flex;gap:8px;flex-wrap:wrap}.row-b button{min-height:44px;padding:0 16px;font-size:16px}
 .confirm{background:var(--teal2);border-radius:12px;padding:12px;display:grid;gap:10px}
 .kform{gap:14px}
+.goal{display:flex;gap:14px;align-items:center;margin:10px 0}.ring{--p:0;width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--sun) calc(var(--p)*1%),var(--line) 0)}
+.ring span{width:48px;height:48px;border-radius:50%;background:var(--card,var(--bg));display:grid;place-items:center;font-weight:800;font-size:14px}
+.logincard{border:3px dashed var(--teal);border-radius:14px;padding:12px 16px;margin:10px 0;max-width:340px}.logincard p{margin:2px 0;font-size:18px}
+.perks{padding-left:22px}.perks li{margin:8px 0}.perks li::marker{content:'⭐ '}
+.goals.gtiles span{font-size:22px}.goals small{text-align:center;padding:0 4px}
+body[data-view=kidhome] .band:not(#practice):not(footer){display:none}
+body[data-view=kidhome] nav .links{visibility:hidden}
+[hidden]{display:none!important}
+.kidpick{text-align:center;max-width:560px;margin:0 auto}.kidpick .avpick{justify-content:center}.kidpick .av{width:72px;height:72px;font-size:40px}
+body[data-view=kidhome] #practice .ph p,body[data-view=kidhome] #restart{display:none}
+.wiz{max-width:520px}.wbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.wbar i{display:block;height:100%;background:var(--sun);transition:width .25s}
+.wcount{margin:-6px 0 0}.wq{font-size:24px;margin:0 0 12px}.wq label{font:inherit}
+.gtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px}
+.gtile{position:relative}.gtile input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.gtile span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:72px;border:2px solid var(--line);border-radius:14px;font-size:24px;font-weight:800;cursor:pointer}
+.gtile small{font-size:12px;font-weight:600;opacity:.75}.gtile input:checked+span{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 22%,transparent)}.gtile input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}
 .hist{border-collapse:collapse;width:100%;font-size:15px}.hist th,.hist td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
 .consent{background:var(--teal2);border-radius:14px;padding:16px 18px}.consent h4{margin:0 0 6px;font-size:18px}.consent p,.consent ul{margin:0 0 10px}.consent ul{padding-left:20px}
 .acct{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
@@ -419,7 +434,7 @@ footer p{max-width:90ch;margin:0}
     <h2>Questions parents ask</h2>
     <div class="faq">
       <details><summary>What curriculum does Owlmark follow?</summary><p>Every question is tagged to a standard. Families outside Florida see the Common Core State Standards used in most US states, and Florida families see Florida's B.E.S.T. standards plus practice tests shaped like FAST. Pick your state in the practice section.</p></details>
-      <details><summary>How does Owlmark keep my child safe and private?</summary><p>Children never make accounts, give an email or chat with anyone. A parent adds each child with a nickname and grade, after giving consent. There are no ads, no tracking cookies and no analytics, and you can download or delete your data at any time. See the <a href="privacy.html">privacy notice</a>.</p></details>
+      <details><summary>How does Owlmark keep my child safe and private?</summary><p>Children never give an email or chat with anyone. A parent adds each child with a first name or nickname, after giving consent, and gets a simple kid sign-in that can only practice. There are no ads, no tracking cookies and no analytics, and you can download or delete your data at any time. See the <a href="privacy.html">privacy notice</a>.</p></details>
       <details><summary>How does the difficulty change?</summary><p>Tests adjust by skill area: a right answer brings a harder question in that area, a miss brings an easier one. Children who are doing very well may see a few unscored challenge questions from the next grade. Topic sets go from easy to hard.</p></details>
       <details><summary>Will my child see the same questions again?</summary><p>Owlmark remembers what your child has answered and picks new questions first, so a child can take several full-length practice tests per grade without repeats.</p></details>
       <details><summary>What's free, and what's in the Family plan?</summary><p>Up to 3 child profiles and 3 quick samples a day per child in each subject are free. The Family plan ($9.99 a month or $79 a year) adds full-length tests, topic practice for every skill, weekly plans, progress tracking and the sticker book for each child. Cancel any time.</p></details>

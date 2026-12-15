@@ -32,6 +32,11 @@ const cleanNick = n => String(n || '').trim().replace(/\s+/g, ' ').slice(0, 20);
 // Profile sticker: an index into the site's fixed set of animal stickers (stored in the kids.color column). No photos.
 const STICKERS = 12;
 const stickerOf = (v, dflt) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 && n < STICKERS ? n : dflt % STICKERS; };
+const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY XX'.split(' '));
+// Weekly goal: questions answered correctly per week (0 = no goal).
+const goalOf = v => { const n = Math.round(Number(v)); return [0, 10, 25, 50, 100].includes(n) ? n : 0; };
+const stateOf = v => US_STATES.has(String(v || '').toUpperCase()) ? String(v).toUpperCase() : null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nickOk = n => n && !/@|\d{3,}|https?:/i.test(n);
 
 let ready = false;
@@ -94,17 +99,17 @@ function cookie(req, name) {
 const sessionCookie = (v, maxAge) => `owl_sid=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 async function parentFrom(req, env) {
   const sid = cookie(req, 'owl_sid'); if (!sid) return null;
-  const row = await env.DB.prepare(`SELECT p.id, p.email, p.consent_version, p.consent_at, p.pw IS NOT NULL AS has_pw, p.email_verified_at IS NOT NULL AS verified, p.weekly_report, s.via, s.created_at AS s_at, s.id_hash
+  const row = await env.DB.prepare(`SELECT p.id, p.email, p.consent_version, p.consent_at, p.pw IS NOT NULL AS has_pw, p.email_verified_at IS NOT NULL AS verified, p.weekly_report, s.via, s.created_at AS s_at, s.id_hash, s.kid_id
     FROM sessions s JOIN parents p ON p.id = s.parent_id WHERE s.id_hash = ? AND s.expires_at > ?`)
     .bind(await sha(sid), now()).first();
   return row || null;
 }
 
-async function startSession(env, parentId, via) {
-  await env.DB.prepare('UPDATE parents SET last_login_at = ?, failed_logins = 0, locked_until = NULL WHERE id = ?').bind(now(), parentId).run();
+async function startSession(env, parentId, via, kidId) {
+  if (!kidId) await env.DB.prepare('UPDATE parents SET last_login_at = ?, failed_logins = 0, locked_until = NULL WHERE id = ?').bind(now(), parentId).run();
   const sid = token();
-  await env.DB.prepare('INSERT INTO sessions (id_hash, parent_id, created_at, expires_at, via) VALUES (?, ?, ?, ?, ?)')
-    .bind(await sha(sid), parentId, now(), now() + SESSION_DAYS * DAY, via).run();
+  await env.DB.prepare('INSERT INTO sessions (id_hash, parent_id, created_at, expires_at, via, kid_id) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(await sha(sid), parentId, now(), now() + SESSION_DAYS * DAY, via, kidId || null).run();
   return json({ ok: true }, 200, { 'set-cookie': sessionCookie(sid, SESSION_DAYS * 86400) });
 }
 
@@ -226,11 +231,58 @@ async function logout(req, env) {
 }
 
 async function me(p, env) {
-  const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results;
+  const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results;
   const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {};
   for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]') });
   return json({ ok: true, email: p.email, hasPw: !!p.has_pw, verified: !!p.verified, report: await reportState(p, env), viaLink: p.via === 'link' && now() - p.s_at < 30 * 60000, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
+}
+
+/* ---------- kid logins ---------- */
+const KID_WORDS = ('apple bear berry bird boat bubble bunny cake candy cloud comet cookie corn daisy dino dolphin dragon drum duck eagle earth feather fern fish flower fox frog galaxy gecko ghost giraffe grape hippo honey horse igloo jelly kite koala lemon lion llama mango maple melon moon moose mouse noodle ocean octopus orange otter owl panda parrot peach pear penguin pepper pickle pirate pizza planet plum pony puppy rabbit rainbow robot rocket ruby seal shark sky snow sparkle star sun taco tiger toast tulip turtle unicorn violet waffle whale wizard yoyo zebra').split(' ');
+const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const kidPassword = () => KID_WORDS[rnd(KID_WORDS.length)] + (10 + rnd(90));
+async function newKidLogin(env, nick) {
+  const base = (nick.normalize('NFD').replace(/[^A-Za-z]/g, '') || 'Owl').slice(0, 10);
+  const stem = base[0].toUpperCase() + base.slice(1).toLowerCase();
+  for (let i = 0; i < 20; i++) {
+    const login = stem + (100 + rnd(900));
+    if (!(await env.DB.prepare('SELECT 1 FROM kids WHERE login = ?').bind(login.toLowerCase()).first())) return login;
+  }
+  return stem + Date.now().toString().slice(-6);
+}
+// Makes (or remakes) a child's login. The password is shown to the parent once; only its hash is stored.
+async function setKidLogin(env, kidId, nick, keepLogin) {
+  const login = keepLogin || await newKidLogin(env, nick), password = kidPassword();
+  await env.DB.prepare('UPDATE kids SET login = ?, kpw = ?, kfail = 0, klocked = NULL WHERE id = ?').bind(login.toLowerCase(), await hashPw(password), kidId).run();
+  await env.DB.prepare('DELETE FROM sessions WHERE kid_id = ?').bind(kidId).run(); // old kid sign-ins end
+  return { login, password };
+}
+const showLogin = l => l ? l.replace(/^[a-z]/, c => c.toUpperCase()) : null;
+
+async function kidSignIn(req, env) {
+  const d = await req.json();
+  const login = String(d.login || '').trim().toLowerCase(), pw = String(d.password || '').trim().toLowerCase();
+  const wrong = () => fail(400, 'That username and password do not match. Ask your grown-up to check them.');
+  if (!login || !pw) return wrong();
+  const k = await env.DB.prepare('SELECT id, parent_id, kpw, kfail, klocked FROM kids WHERE login = ?').bind(login).first();
+  if (!k || !k.kpw) { await pbkdf2(pw, new Uint8Array(16), PW_ITER); return wrong(); }
+  if (k.klocked && k.klocked > now()) return fail(429, 'Too many tries. Please wait 15 minutes or ask your grown-up.');
+  if (!(await checkPw(pw, k.kpw))) {
+    const n = (k.kfail || 0) + 1;
+    await env.DB.prepare('UPDATE kids SET kfail = ?, klocked = ? WHERE id = ?').bind(n >= MAX_FAILS ? 0 : n, n >= MAX_FAILS ? now() + LOCK_MIN * 60000 : null, k.id).run();
+    return wrong();
+  }
+  await env.DB.prepare('UPDATE kids SET kfail = 0, klocked = NULL WHERE id = ?').bind(k.id).run();
+  return startSession(env, k.parent_id, 'kid', k.id);
+}
+
+async function kidMe(p, env) {
+  const k = await env.DB.prepare('SELECT id, nick, grade, color AS c, state, goal, picked FROM kids WHERE id = ? AND parent_id = ?').bind(p.kid_id, p.id).first();
+  if (!k) return fail(401, 'Please sign in.');
+  const res = (await env.DB.prepare('SELECT t0, t1, grade, test, mode, got, n, cats, missed FROM results WHERE kid_id = ? ORDER BY t0').bind(k.id).all()).results
+    .map(r => ({ ...r, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]') }));
+  return json({ ok: true, kidMode: true, consent: true, kids: [k], hist: { [k.id]: res }, plan: await planOf(p, env) });
 }
 
 async function addKid(req, p, env) {
@@ -248,8 +300,14 @@ async function addKid(req, p, env) {
   if (n.n >= 3) return fail(400, 'You can add up to 3 children.');
   const id = newId('k_');
   const sticker = stickerOf(d.sticker, n.n);
-  await env.DB.prepare('INSERT INTO kids (id, parent_id, nick, grade, color, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, p.id, nick, grade, sticker, now()).run();
-  return json({ ok: true, id });
+  await env.DB.prepare('INSERT INTO kids (id, parent_id, nick, grade, color, created_at, state, goal) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, p.id, nick, grade, sticker, now(), stateOf(d.state), goalOf(d.goal)).run();
+  const cred = await setKidLogin(env, id, nick);
+  try {
+    await sendEmail(env, p.email, `${nick}'s Owlmark login`,
+      `${nick} can now sign in to Owlmark on any device.\n\nGo to ${SITE}/#kid and enter:\nUsername: ${cred.login}\nPassword: ${cred.password}\n\nYou can make a new password any time on your Account page.`,
+      mailWrap(`${esc(nick)}'s login is ready`, `<p>${esc(nick)} can now sign in to Owlmark on any device. Go to <b>owlmarkapp.com</b>, choose <b>Kid sign in</b>, and enter:</p><p style="font-size:18px">Username: <b>${cred.login}</b><br>Password: <b>${cred.password}</b></p><p style="font-size:13px;color:#4c6168">Kids can only practice when they sign in this way. They can't see your account or billing. You can make a new password any time on your Account page.</p>${button(SITE + '/#kid', 'Open kid sign in')}`));
+  } catch (e) { console.error('kid login email failed'); }
+  return json({ ok: true, id, ...cred });
 }
 
 async function editKid(req, p, env, id) {
@@ -257,6 +315,8 @@ async function editKid(req, p, env, id) {
   const nick = cleanNick(d.nick), grade = String(d.grade || '');
   if (!nickOk(nick)) return fail(400, 'Please use a short nickname, not a full name, email or number.');
   if (!GRADES.has(grade)) return fail(400, 'Please choose a grade.');
+  if (d.goal !== undefined) await env.DB.prepare('UPDATE kids SET goal = ? WHERE id = ? AND parent_id = ?').bind(goalOf(d.goal), id, p.id).run();
+  if (d.state !== undefined) await env.DB.prepare('UPDATE kids SET state = ? WHERE id = ? AND parent_id = ?').bind(stateOf(d.state), id, p.id).run();
   const r = d.sticker == null
     ? await env.DB.prepare('UPDATE kids SET nick = ?, grade = ? WHERE id = ? AND parent_id = ?').bind(nick, grade, id, p.id).run()
     : await env.DB.prepare('UPDATE kids SET nick = ?, grade = ?, color = ? WHERE id = ? AND parent_id = ?').bind(nick, grade, stickerOf(d.sticker, 0), id, p.id).run();
@@ -273,6 +333,7 @@ async function delKid(p, env, id) {
 
 async function addResult(req, p, env) {
   const d = await req.json();
+  if (p.kid_id && String(d.kid) !== p.kid_id) return fail(403, 'Not allowed.');
   const kid = await env.DB.prepare('SELECT id FROM kids WHERE id = ? AND parent_id = ?').bind(String(d.kid || ''), p.id).first();
   if (!kid) return fail(404, 'Child not found.');
   const int = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
@@ -293,7 +354,7 @@ async function exportData(p, env) {
   const data = {
     exported_at: new Date().toISOString(),
     parent: await env.DB.prepare('SELECT email, created_at, consent_version, consent_at FROM parents WHERE id = ?').bind(p.id).first(),
-    children: await q('SELECT id, nick, grade, created_at FROM kids WHERE parent_id = ?'),
+    children: await q('SELECT id, nick, grade, state, created_at FROM kids WHERE parent_id = ?'),
     results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed FROM results WHERE parent_id = ?'),
     subscription: await env.DB.prepare('SELECT status, interval, period_end, cancel_at_period_end FROM subscriptions WHERE parent_id = ?').bind(p.id).first()
   };
@@ -403,12 +464,30 @@ async function api(req, env, url) {
   if (path === '/api/auth/verify' && m === 'POST') return authVerify(req, env);
   if (path === '/api/auth/register' && m === 'POST') return register(req, env);
   if (path === '/api/auth/login' && m === 'POST') return login(req, env);
+  if (path === '/api/auth/kid' && m === 'POST') return kidSignIn(req, env);
   if (path === '/api/auth/logout' && m === 'POST') return logout(req, env);
   if ((path === '/api/report/confirm' || path === '/api/report/stop') && m === 'POST') return reportPublic(req, env, H, path);
 
   const p = await parentFrom(req, env);
   if (!p) return fail(401, 'Please sign in.');
+  if (p.kid_id) {
+    // A kid sign-in can only see its own practice and save its own results.
+    if (path === '/api/me' && m === 'GET') return kidMe(p, env);
+    if (path === '/api/results' && m === 'POST') return addResult(req, p, env);
+    if (path === '/api/kid/sticker' && m === 'POST') {
+      const d = await req.json();
+      await env.DB.prepare('UPDATE kids SET color = ?, picked = 1 WHERE id = ? AND parent_id = ?').bind(stickerOf(d.sticker, 0), p.kid_id, p.id).run();
+      return json({ ok: true });
+    }
+    return fail(403, 'Ask your grown-up to sign in for this.');
+  }
   if (path === '/api/me' && m === 'GET') return me(p, env);
+  const kl = path.match(/^\/api\/kids\/(k_[A-Za-z0-9_-]+)\/login$/);
+  if (kl && m === 'POST') {
+    const k = await env.DB.prepare('SELECT id, nick, login FROM kids WHERE id = ? AND parent_id = ?').bind(kl[1], p.id).first();
+    if (!k) return fail(404, 'Not found.');
+    return json({ ok: true, ...(await setKidLogin(env, k.id, k.nick, showLogin(k.login))) });
+  }
   if (path === '/api/export' && m === 'GET') return exportData(p, env);
   if (path === '/api/account/password' && m === 'POST') return setPassword(req, p, env);
   if (path.startsWith('/api/account/re')) { const r = await reportApi(req, p, env, H, path, m); if (r) return r; }

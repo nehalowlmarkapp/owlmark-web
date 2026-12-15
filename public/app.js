@@ -234,6 +234,7 @@ async function loadFam(){
   try { billing = !!(await apiCall('/api/config')).billing; } catch(e){}
   try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; }
   catch(e){ if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
+  if (fam.kidMode && fam.kids[0] && st.kid !== fam.kids[0].id){ const k = fam.kids[0]; st = fresh(BANK[bkey(k.grade)] ? k.grade : st.grade, k.id); save(); }
   if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
   if (!family() && !st.started && st.mode === 'full'){ st.mode = 'sample'; save(); }
   syncPricing();
@@ -457,13 +458,15 @@ function correct(it, a){
 }
 
 function intro(){
+  if (fam.kidMode && fam.kids[0] && !fam.kids[0].picked) return kidPick();
+  const kid = kidById(st.kid), kstd = kid && stdOfState(kid.state);
+  if (kstd && kstd !== STD){ STD = kstd; setup(st.grade); }
   const star = bank.style === 'star' && bank.tts !== false, timed = !!bank.minutes;
-  const kid = kidById(st.kid);
   app.innerHTML = `
-    ${fam.kids.length ? `<h3>Who's practicing?</h3>
+    ${fam.kidMode ? `<h3>Hi, ${esc(kid ? kid.nick : '')}! What do you want to practice?</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
     <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
-    <h3>Where does your child go to school?</h3>
-    <div class="grades" role="group" aria-label="Standards"><button type="button" class="${STD==='fl'?'sun':'ghost'}" data-std="fl" aria-pressed="${STD==='fl'}">Florida</button><button type="button" class="${STD==='cc'?'sun':'ghost'}" data-std="cc" aria-pressed="${STD==='cc'}">Another US state (Common Core)</button></div>
+    ${kstd ? `<p class="note">Standards for ${esc(kid.nick)}: <b>${kstd === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}</b>.${fam.kidMode ? '' : ' <a href="#account">Change in Account</a>'}</p>` : `<h3>Where does your child go to school?</h3>
+    <div class="grades" role="group" aria-label="Standards"><button type="button" class="${STD==='fl'?'sun':'ghost'}" data-std="fl" aria-pressed="${STD==='fl'}">Florida</button><button type="button" class="${STD==='cc'?'sun':'ghost'}" data-std="cc" aria-pressed="${STD==='cc'}">Another US state (Common Core)</button></div>`}
     <h3>Choose a subject</h3>
     <div class="grades" role="group" aria-label="Subject">${Object.keys(SUBJ).map(s => `<button type="button" class="${s===st.subject?'sun':'ghost'}" data-s="${s}" aria-pressed="${s===st.subject}">${SUBJ[s].name}</button>`).join('')}</div>
     <h3>Choose a grade</h3>
@@ -704,13 +707,15 @@ let famEdit = null, famDel = null, famView = null, famAsk = null, famNote = '', 
 const busy = (btn, on, label) => { if (btn){ btn.disabled = on; if (label) btn.textContent = label; } };
 /* Pages. The homepage is marketing only. Sign in (#signin, #create, #forgot), My kids (#family)
    and Account (#account) are separate pages, shown by the hash so the practice engine stays on one page. */
-let signMode = 'in', signNext = '', signMsg = '', pwOpen = false, pwDone = false;
-const VIEWS = { signin: 'signin', create: 'signin', forgot: 'signin', family: 'family', account: 'account', 'account-pw': 'account' };
+let famDone = null, kidCred = null, signMode = 'in', signNext = '', signMsg = '', pwOpen = false, pwDone = false;
+const VIEWS = { signin: 'signin', create: 'signin', forgot: 'signin', kid: 'signin', family: 'family', account: 'account', 'account-pw': 'account' };
 const curView = () => document.body.dataset.view || '';
 const practiceOn = on => { const p = document.getElementById('practice'); if (p) p.classList.toggle('on', on); };
 function route(){
   const h = location.hash.slice(1), v = VIEWS[h] || '';
-  if (h === 'signin') signMode = 'in'; else if (h === 'create') signMode = 'create'; else if (h === 'forgot') signMode = 'forgot';
+  if (h === 'signin') signMode = 'in'; else if (h === 'create') signMode = 'create'; else if (h === 'forgot') signMode = 'forgot'; else if (h === 'kid') signMode = 'kid';
+  // A kid sign-in only ever sees its own practice page.
+  if (fam.state === 'in' && fam.kidMode){ document.body.dataset.view = 'kidhome'; practiceOn(true); navSync(); renderSign(); renderFamily(); renderAccount(); kidPick(); return; }
   if (fam.state === 'in' && v === 'signin'){ location.replace('#' + (signNext || 'family')); signNext = ''; return; }
   if (fam.state === 'out' && (v === 'family' || v === 'account')){ signNext = h; signMode = 'in'; location.replace('#signin'); return; }
   const prev = curView();
@@ -725,11 +730,23 @@ window.addEventListener('hashchange', route);
 // A link to the page you are already on: go back to the top of it (e.g. "See progress" after a test).
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === location.hash && VIEWS[location.hash.slice(1)]){ practiceOn(false); window.scrollTo(0, 0); } });
 function goPractice(){ if (curView() === 'family') practiceOn(true); document.getElementById('practice').scrollIntoView({ block: 'start' }); }
+// A kid's first sign-in: pick their own sticker, then practice.
+function kidPick(){
+  const k = fam.kids[0], app = document.getElementById('app'); if (!k || k.picked || !app || st.started) return;
+  app.innerHTML = `<div class="kidpick"><h3 class="wq">Hi, ${esc(k.nick)}! Pick your look.</h3><p>This sticker shows up next to your name. You can change it later.</p>${stickerPick(k)}<div class="row-b" style="margin-top:16px"><button class="sun" type="button" id="kpgo">Continue</button></div></div>`;
+  document.getElementById('kpgo').onclick = async () => {
+    const r = app.querySelector('input[name=ks]:checked'), v = r ? Number(r.value) : (k.c || 0);
+    try { await apiCall('/api/kid/sticker', 'POST', { sticker: v }); } catch(e){}
+    k.c = v; k.picked = 1; navSync(); render();
+  };
+}
 function navSync(){
   document.body.classList.toggle('signed-in', fam.state === 'in');
   const n = document.getElementById('navacct'); if (!n) return;
   const v = curView(), cur = x => v === x ? ' aria-current="page"' : '';
-  n.innerHTML = fam.state === 'in'
+  n.innerHTML = fam.state === 'in' && fam.kidMode && fam.kids[0]
+    ? `<span class="navlink">Hi, ${esc(fam.kids[0].nick)} ${avatar(fam.kids[0])[0]}</span><button class="linkbtn navlink" type="button" id="navout">Sign out</button>`
+    : fam.state === 'in'
     ? `<a class="navlink" href="#family"${cur('family')}>My kids</a><a class="navlink" href="#account"${cur('account')}>Account</a><button class="linkbtn navlink" type="button" id="navout">Sign out</button>`
     : `<a class="navlink" href="#signin"${cur('signin')}>Sign in</a><a class="btn sun" href="#create">Create free account</a>`;
   const o = document.getElementById('navout'); if (o) o.onclick = signOut;
@@ -754,15 +771,21 @@ function renderSign(){
     el.querySelector('#aumsg').textContent = signMsg; document.getElementById('auagain').onclick = () => { signMsg = ''; renderSign(); }; return;
   }
   const m = signMode, tab = (h, t) => `<a href="#${h}"${(h === 'signin' ? 'in' : h) === m ? ' aria-current="page"' : ''}>${t}</a>`;
-  const tabs = `<div class="tabs2" role="navigation" aria-label="Sign in or create an account">${tab('signin', 'Sign in')}${tab('create', 'Create account')}</div>`;
+  const tabs = `<div class="tabs2" role="navigation" aria-label="Sign in or create an account">${tab('signin', 'Parent sign in')}${tab('kid', 'Kid sign in')}${tab('create', 'Create account')}</div>`;
   const emailIn = `<div><label for="aue">${m === 'create' ? 'Your email' : 'Email'}</label><input id="aue" type="email" autocomplete="${m === 'create' ? 'email' : 'username'}" maxlength="254"></div>`;
   const note = famNote ? `<p class="err" role="alert">${esc(famNote)}</p>` : '';
-  const body = m === 'forgot'
+  const body = m === 'kid'
+    ? `${tabs}<h2>Hi! Ready to practice?</h2><p>Type the username and password your grown-up gave you.</p>
+       <form id="auf" novalidate><div><label for="auk">Username</label><input id="auk" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30"></div>
+         <div><label for="aup">Password</label>${pwIn('aup', 'current-password')}</div>
+         <p class="err" id="auerr" role="alert"></p><div><button class="sun" type="submit" id="aubtn">Let's go!</button></div></form>
+       <p class="note">Grown-ups: find your child's username and password on your Account page, under Children.</p>`
+    : m === 'forgot'
     ? `<h2>Forgot your password?</h2><p>Enter the email for your parent account. We'll send you a link to choose a new password.</p>
        <form id="auf" novalidate>${emailIn}<p class="err" id="auerr" role="alert"></p>
        <div class="row-b"><button class="sun" type="submit" id="aubtn">Email me a link</button><a href="#signin">Back to sign in</a></div></form>`
     : m === 'create'
-    ? `${tabs}<h2>Create a free parent account</h2>${note}<p>Accounts are for parents and guardians. Your kids practice on your account, so they never need an email or password of their own.</p>
+    ? `${tabs}<h2>Create a free parent account</h2>${note}<p>Accounts are for parents and guardians. After you add a child, they get a simple kid sign-in that can only practice. Kids never need an email.</p>
        <form id="auf" novalidate>${emailIn}
          <div><label for="aup">Choose a password</label>${pwIn('aup', 'new-password')}<small>At least 8 characters.</small></div>
          <div class="hp" aria-hidden="true"><label for="auweb">Leave this empty</label><input id="auweb" tabindex="-1" autocomplete="off"></div>
@@ -781,6 +804,14 @@ function renderSign(){
   const f = document.getElementById('auf'), er = document.getElementById('auerr'), btn = document.getElementById('aubtn'), label = btn.textContent;
   f.onsubmit = async e => {
     e.preventDefault();
+    if (m === 'kid'){
+      const login = document.getElementById('auk').value.trim(), password = document.getElementById('aup').value.trim();
+      er.textContent = !login ? 'Please type your username.' : !password ? 'Please type your password.' : ''; if (er.textContent) return;
+      busy(btn, true, 'Signing in...');
+      try { await apiCall('/api/auth/kid', 'POST', { login, password }); await loadFam(); history.replaceState(null, '', location.pathname + '#kid'); route(); render(); window.scrollTo(0, 0); }
+      catch(x){ er.textContent = x.message; busy(btn, false, label); }
+      return;
+    }
     const email = document.getElementById('aue').value.trim(), pwEl = document.getElementById('aup'), password = pwEl ? pwEl.value : '';
     const adult = m === 'create' && document.getElementById('auadult').checked, terms = m === 'create' && document.getElementById('auterms').checked;
     er.textContent = !emailOk(email) ? 'Please enter a valid email address.'
@@ -810,31 +841,76 @@ function consentBox(){
   </div>`;
 }
 const gradeOpts = sel => ['K','1','2','3','4','5','6','7','8','9','10'].map(g => `<option value="${g}" ${g===sel?'selected':''}>${g==='K'?'Kindergarten':'Grade '+g}</option>`).join('');
-const kidForm = k => `<form class="kform" data-f="${k ? esc(k.id) : ''}" novalidate>
-    <div><label for="kn">Nickname</label><input id="kn" maxlength="20" autocomplete="off" value="${k ? esc(k.nick) : ''}" placeholder="e.g. Bee"><small>Use a nickname, not your child's full name.</small></div>
-    <div><label for="kg">Grade</label><select id="kg">${gradeOpts(k ? k.grade : '3')}</select></div>
-    <fieldset class="gr"><legend>Profile sticker</legend><div class="avpick">${AVATARS.map((a, j) => `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === (k ? (k.c || 0) % AVATARS.length : fam.kids.length % AVATARS.length) ? 'checked' : ''}><span class="av" style="background:${COLORS[j % COLORS.length]}" title="${a[1]}"><span aria-hidden="true">${a[0]}</span><span class="sr">${a[1]}</span></span></label>`).join('')}</div></fieldset>
-    ${!k && !fam.consent ? consentBox() : ''}
+// A child's state picks the standards: Florida uses B.E.S.T. (with FAST-style tests), everywhere else Common Core.
+const STATES = 'AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware|DC District of Columbia|FL Florida|GA Georgia|HI Hawaii|ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|KY Kentucky|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MS Mississippi|MO Missouri|MT Montana|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|ND North Dakota|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|RI Rhode Island|SC South Carolina|SD South Dakota|TN Tennessee|TX Texas|UT Utah|VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming|XX Outside the United States'.split('|').map(x => [x.slice(0, 2), x.slice(3)]);
+const stateOpts = sel => '<option value="">Choose a state</option>' + STATES.map(([c, n]) => `<option value="${c}" ${c === sel ? 'selected' : ''}>${n}</option>`).join('');
+const stdOfState = c => c === 'FL' ? 'fl' : c ? 'cc' : null;
+const stdNote = c => c === 'FL' ? 'We\'ll use <b>Florida B.E.S.T.</b> standards, with practice tests that match the format of Florida\'s FAST.' : c === 'XX' ? 'We\'ll use <b>Common Core</b>, the standards most US schools follow. More countries are coming.' : c ? 'We\'ll use <b>Common Core State Standards</b> for math and reading.' : '';
+// Adding a child is one question per screen (name, grade, sticker, consent); editing shows everything at once.
+const stickerPick = k => `<div class="avpick">${AVATARS.map((a, j) => `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === (k ? (k.c || 0) % AVATARS.length : fam.kids.length % AVATARS.length) ? 'checked' : ''}><span class="av" style="background:${COLORS[j % COLORS.length]}" title="${a[1]}"><span aria-hidden="true">${a[0]}</span><span class="sr">${a[1]}</span></span></label>`).join('')}</div>`;
+const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
+    <div><label for="kn">First name or nickname</label><input id="kn" maxlength="20" autocomplete="off" value="${esc(k.nick)}"><small>A first name or nickname is all we need. No last names.</small></div>
+    <div><label for="kst">State</label><select id="kst">${stateOpts(k.state || '')}</select><small>Sets the standards: Florida B.E.S.T. or Common Core.</small></div>
+    <div><label for="kg">Grade</label><select id="kg">${gradeOpts(k.grade)}</select></div>
+    <div><label for="kgoal">Weekly goal</label><select id="kgoal">${[[0,'No goal'],[10,'10 correct answers a week'],[25,'25 correct answers a week'],[50,'50 correct answers a week'],[100,'100 correct answers a week']].map(([v, t]) => `<option value="${v}" ${v === (k.goal || 0) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <fieldset class="gr"><legend>Profile sticker</legend>${stickerPick(k)}</fieldset>
     <p class="err" id="kerr" role="alert"></p>
-    <div class="row-b"><button class="sun" type="submit" id="kbtn">${k ? 'Save' : 'Add child'}</button>${k || fam.kids.length ? '<button class="ghost" type="button" id="kcancel">Cancel</button>' : ''}</div>
+    <div class="row-b"><button class="sun" type="submit" id="kbtn">Save</button><button class="ghost" type="button" id="kcancel">Cancel</button></div>
+  </form>`
+  : `<form class="kform wiz" data-f="" novalidate>
+    <div class="wbar" aria-hidden="true"><i></i></div><p class="note wcount" aria-live="polite"></p>
+    <div class="wstep" data-st="1"><h3 class="wq"><label for="kn">What's your child's first name or nickname?</label></h3><input id="kn" maxlength="20" autocomplete="off" placeholder="e.g. Rey or Bee"><small>That's all we need: no last name, no email, no password for your child.</small></div>
+    <div class="wstep" data-st="2" hidden><h3 class="wq"><label for="kst">Let's match <span class="wn"></span> with what their school teaches. Which state?</label></h3><select id="kst">${stateOpts('')}</select><p class="note" id="kstn" aria-live="polite"></p><small>We only use the state to choose the standards. We don't ask for the school or city.</small></div>
+    <div class="wstep" data-st="3" hidden><h3 class="wq" id="kgq">What grade is <span class="wn"></span> in?</h3><div class="gtiles" role="radiogroup" aria-labelledby="kgq">${['K','1','2','3','4','5','6','7','8'].map(g => `<label class="gtile"><input type="radio" name="kgr" value="${g}" ${g === '3' ? 'checked' : ''}><span>${g === 'K' ? 'K' : g}<small>${g === 'K' ? 'Kinder' : 'Grade'}</small></span></label>`).join('')}</div><small>Choose the grade <span class="wn"></span> is in now. You can change it any time.</small></div>
+    <div class="wstep" data-st="4" hidden><h3 class="wq">Pick a sticker for <span class="wn"></span></h3><fieldset class="gr"><legend class="sr">Profile sticker</legend>${stickerPick(null)}</fieldset></div>
+    <div class="wstep" data-st="5" hidden><h3 class="wq" id="kgoq">Set a weekly goal for <span class="wn"></span></h3><div class="gtiles goals" role="radiogroup" aria-labelledby="kgoq">${[[10,'Starter'],[25,'Steady'],[50,'Super'],[0,'No goal']].map(([v, t]) => `<label class="gtile"><input type="radio" name="kgo" value="${v}" ${v === 25 ? 'checked' : ''}><span>${v || '–'}<small>${v ? t + ': correct answers a week' : 'Maybe later'}</small></span></label>`).join('')}</div><small>You'll see progress toward the goal on <span class="wn"></span>'s page and in your weekly email. 25 a week is about 10 minutes a day.</small></div>
+    ${!fam.consent ? `<div class="wstep" data-st="6" hidden><h3 class="wq">One last thing: your consent</h3>${consentBox()}</div>` : ''}
+    <p class="err" id="kerr" role="alert"></p>
+    <div class="row-b"><button class="sun" type="button" id="knext">Next</button><button class="sun" type="submit" id="kbtn" hidden>Add child</button><button class="ghost" type="button" id="kback" hidden>Back</button>${fam.kids.length ? '<button class="ghost" type="button" id="kcancel">Cancel</button>' : ''}</div>
   </form>`;
 function bindKidForm(rerender){
   const f = document.querySelector('.kform');
   if (f) f.onsubmit = async e => {
     e.preventDefault();
-    const nick = document.getElementById('kn').value.trim().replace(/\s+/g, ' '), grade = document.getElementById('kg').value, kerr = document.getElementById('kerr');
+    const nick = document.getElementById('kn').value.trim().replace(/\s+/g, ' '), gr = f.querySelector('input[name=kgr]:checked'), grade = gr ? gr.value : document.getElementById('kg').value, kerr = document.getElementById('kerr');
     const cons = document.getElementById('kcons');
     kerr.textContent = !nick ? 'Please enter a nickname.' : /@|\d{3,}/.test(nick) ? 'Please use a short nickname, not an email or number.' : cons && !cons.checked ? 'Please check the consent box to save your child\'s progress.' : '';
     if (kerr.textContent) return;
     const btn = document.getElementById('kbtn'); busy(btn, true);
     try {
       const ks = f.querySelector('input[name=ks]:checked'), sticker = ks ? Number(ks.value) : undefined;
-      if (f.dataset.f) await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker });
-      else await apiCall('/api/kids', 'POST', { nick, grade, sticker, consent: cons ? fam.consentVersion : undefined });
+      const state = (document.getElementById('kst') || {}).value || undefined;
+      const go = f.querySelector('input[name=kgo]:checked'), gsel = document.getElementById('kgoal'), goal = go ? Number(go.value) : gsel ? Number(gsel.value) : undefined;
+      if (f.dataset.f) await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal });
+      else { const r = await apiCall('/api/kids', 'POST', { nick, grade, sticker, state, goal, consent: cons ? fam.consentVersion : undefined }); famDone = { id: r.id, nick, login: r.login, password: r.password, state, goal, step: 1 }; }
       famEdit = null; await loadFam();
     } catch(x){ kerr.textContent = x.message; busy(btn, false); }
   };
   const cancel = document.getElementById('kcancel'); if (cancel) cancel.onclick = () => { famEdit = null; rerender(); };
+  // Step-by-step add-child flow.
+  if (f && f.classList.contains('wiz')){
+    const steps = [...f.querySelectorAll('.wstep')], n = steps.length, nx = document.getElementById('knext'), bk = document.getElementById('kback'), sb = document.getElementById('kbtn'), kerr = document.getElementById('kerr');
+    let at = 0;
+    const show = () => {
+      steps.forEach((s, i) => s.hidden = i !== at);
+      f.querySelector('.wbar i').style.width = Math.round((at + 1) / (n + 1) * 100) + '%';
+      f.querySelector('.wcount').textContent = `Step ${at + 1} of ${n}`;
+      const nm = document.getElementById('kn').value.trim() || 'your child';
+      f.querySelectorAll('.wn').forEach(x => x.textContent = nm);
+      nx.hidden = at === n - 1; sb.hidden = at !== n - 1; bk.hidden = at === 0; sb.textContent = `Add ${nm === 'your child' ? 'child' : nm}`;
+      const first = steps[at].querySelector('input:checked, input:not([type=radio]):not([type=checkbox])') || steps[at].querySelector('input'); if (first) first.focus();
+    };
+    const next = () => {
+      kerr.textContent = '';
+      if (at === 0){ const v = document.getElementById('kn').value.trim(); kerr.textContent = !v ? 'Please enter a first name or nickname.' : /@|\d{3,}|https?:/i.test(v) ? 'Please use a first name or nickname, not an email or number.' : ''; if (kerr.textContent) return; }
+      if (at === 1 && !document.getElementById('kst').value){ kerr.textContent = 'Please choose a state.'; return; }
+      if (at < n - 1){ at++; show(); }
+    };
+    const kst = document.getElementById('kst'); kst.onchange = () => { kerr.textContent = ''; document.getElementById('kstn').innerHTML = stdNote(kst.value); };
+    nx.onclick = next; bk.onclick = () => { kerr.textContent = ''; at = Math.max(0, at - 1); show(); };
+    f.addEventListener('keydown', e => { if (e.key === 'Enter' && at < n - 1 && e.target.tagName === 'INPUT'){ e.preventDefault(); next(); } });
+    show();
+  }
 }
 function planLine(){
   const pl = fam.plan || {}, renew = pl.renews ? fmtDate(pl.renews) : '', ended = pl.hasCustomer && pl.status && pl.status !== 'none';
@@ -866,6 +942,18 @@ function bindActions(root, rerender){
   });
 }
 
+// Weekly goal: correct answers since Monday this week.
+const weekStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return +d; };
+const goalNow = k => { const t = weekStart(); return (fam.hist[k.id] || []).filter(x => x.t0 >= t).reduce((s, x) => s + (x.got || 0), 0); };
+const goalBar = k => { if (!k.goal) return ''; const n = goalNow(k), p = Math.min(100, Math.round(n / k.goal * 100));
+  return `<div class="goal"><div class="ring" style="--p:${p}" role="img" aria-label="${p}% of weekly goal"><span>${p}%</span></div><div><b>Weekly goal</b><br>${Math.min(n, k.goal)} of ${k.goal} correct answers${n >= k.goal ? ' 🎉 Goal reached!' : ''}<br><small>Resets every Monday</small></div></div>`; };
+const loginCard = (nick, login, password) => `<div class="logincard"><p class="note" style="margin:0 0 6px">${esc(nick)}'s Owlmark login</p><p>Username: <b>${esc(login)}</b></p><p>Password: <b>${esc(password)}</b></p><p class="note" style="margin:6px 0 0">Sign in at owlmarkapp.com, then choose Kid sign in.</p></div>`;
+function printCard(nick, login, password){
+  const w = window.open('', '_blank', 'width=480,height=360'); if (!w) return;
+  w.document.write(`<!doctype html><title>${esc(nick)}'s Owlmark login</title><body style="font-family:Arial,sans-serif;padding:24px"><div style="border:3px dashed #0f4c5c;border-radius:16px;padding:20px;max-width:360px"><h2 style="margin:0 0 10px;color:#0f4c5c">🦉 ${esc(nick)}'s Owlmark login</h2><p style="font-size:20px;margin:6px 0">Username: <b>${esc(login)}</b></p><p style="font-size:20px;margin:6px 0">Password: <b>${esc(password)}</b></p><p>Go to owlmarkapp.com and choose <b>Kid sign in</b>.</p></div><script>print()<\/script></body>`);
+  w.document.close();
+}
+
 /* My kids: one card per child with Practice and Progress. Adding the first child happens here; editing and removing are on Account. */
 function renderFamily(){
   if (!famEl) return;
@@ -894,6 +982,7 @@ function renderFamily(){
       <div class="khead"><span class="av" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span>
         <div><h3>${esc(k.nick)}</h3><small>${gname(k.grade)} · ${h.length} test${h.length===1?'':'s'}${last ? ` · last score ${pctOf(last)}%` : ''} · ${have.size} sticker${have.size===1?'':'s'}</small></div></div>
       ${h.length && !open ? `<div class="spark" aria-label="Last scores">${h.slice(-10).map(x => { const p = pctOf(x); return `<i style="height:${Math.max(6,p)}%" title="${p}%"></i>`; }).join('')}</div>` : h.length ? '' : '<p class="note">No tests yet. Finish a test to earn the first sticker!</p>'}
+      ${goalBar(k)}
       ${weak.length && !open ? `<p class="note"><b>Practice next:</b> ${skillLinks(weak, k)}</p>` : ''}
       <div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}">Practice</button><button class="ghost" type="button" data-do="view" data-id="${esc(k.id)}" aria-expanded="${open}">${open ? 'Hide progress' : 'Progress and stickers'}</button><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button></div>
       ${open && !family() ? `<div class="prog">${upsell('Progress and the sticker book')}</div>` : ''}
@@ -922,6 +1011,19 @@ function renderFamily(){
       <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Full-length tests with the test-day timer</li><li>Topic practice sets for every skill</li><li>Progress by skill and the sticker book</li><li>Up to 3 children</li></ul><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Yearly, $79</button></div></div>
     </div></div>`;
   const pwBanner = !fam.hasPw && !choosing ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device, like your child's tablet, without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : '';
+  if (famDone){
+    const d = famDone, std = d.state === 'FL' ? 'Florida B.E.S.T.' : 'Common Core';
+    famEl.innerHTML = d.step === 1
+      ? `<div class="panel wiz" style="max-width:560px"><div class="wbar" aria-hidden="true"><i style="width:85%"></i></div><h3 class="wq" style="margin-top:14px">${esc(d.nick)}'s login is ready!</h3>
+        <p>${esc(d.nick)} can sign in on any device with this username and password. We also emailed it to you.</p>${loginCard(d.nick, d.login, d.password)}
+        <div class="row-b" style="margin-top:14px"><button class="sun" type="button" id="dnext">Continue</button><button class="ghost" type="button" id="dprint">Print login card</button></div></div>`
+      : `<div class="panel wiz" style="max-width:560px"><div class="wbar" aria-hidden="true"><i style="width:100%"></i></div><h3 class="wq" style="margin-top:14px">As ${esc(d.nick)} practices, you'll see what's working</h3>
+        <ul class="perks"><li>${esc(d.nick)} practices math and reading skills built on ${std}, and questions adjust to ${esc(d.nick)}'s level.</li><li>Every answer comes with a kid-friendly explanation, and ${esc(d.nick)} earns stickers along the way.</li><li>You get a clear picture of the skills ${esc(d.nick)} has mastered and what to practice next, plus a weekly email${d.goal ? ` with progress toward the goal of ${d.goal} correct answers` : ''}.</li></ul>
+        <div class="row-b"><button class="sun" type="button" id="dnext">Go to ${esc(d.nick)}'s page</button></div></div>`;
+    document.getElementById('dnext').onclick = () => { if (d.step === 1){ d.step = 2; } else { famDone = null; } renderFamily(); window.scrollTo(0, 0); };
+    const pr = document.getElementById('dprint'); if (pr) pr.onclick = () => printCard(d.nick, d.login, d.password);
+    return;
+  }
   const adding = famEdit === 'new' || !fam.kids.length;
   famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${pwBanner}
     ${choosing ? chooser : adding && !fam.verified ? `${steps(1)}<div class="panel" style="max-width:600px"><h3>Confirm your email</h3><p>We sent a link to <b id="vmail"></b>. Open it on any device to confirm your email, then come back here to add your child. Not there? Check spam.</p><p class="err" id="verr" role="alert"></p><div class="row-b"><button class="ghost" type="button" id="vagain">Send the link again</button><button class="ghost" type="button" id="vdone">I confirmed it</button></div></div>`
@@ -965,10 +1067,10 @@ function renderAccount(){
   const editing = famEdit && famEdit !== 'new' ? kidById(famEdit) : null;
   const kline = k => { const av = avatar(k); return famDel === k.id
     ? `<div class="kline"><div class="confirm grow"><p>Remove ${esc(k.nick)} and delete all of their results? This cannot be undone.</p><div class="row-b"><button class="sun" type="button" data-do="del" data-id="${esc(k.id)}">Yes, delete</button><button class="ghost" type="button" data-do="nodel">Keep</button></div></div></div>`
-    : `<div class="kline"><span class="av" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gname(k.grade)}</small></span><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${esc(k.id)}">Remove</button></div>`; };
+    : `<div class="kline"><span class="av" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gname(k.grade)}${k.state ? ' · ' + (k.state === 'FL' ? 'Florida B.E.S.T.' : 'Common Core') : ''}${k.goal ? ` · goal ${k.goal} a week` : ''}<br>${k.login ? `Kid username: <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : 'No kid login yet'}</small>${kidCred && kidCred.id === k.id ? loginCard(k.nick, kidCred.login, kidCred.password) + `<button class="linkbtn" type="button" data-do="kprint" data-id="${esc(k.id)}">Print login card</button>` : ''}</span><button class="ghost" type="button" data-do="klogin" data-id="${esc(k.id)}">${k.login ? 'New kid password' : 'Make kid login'}</button><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${esc(k.id)}">Remove</button></div>`; };
   const kidsSec = `<div class="asec" id="kidsec"><h3>Children</h3>
     ${famEdit ? `<h4>${editing ? 'Edit ' + esc(editing.nick) : 'Add a child'}</h4>${kidForm(editing)}`
-      : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Children never need an email or password.</p>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;
+      : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Each child gets their own username and a simple password for Kid sign in, which can only practice: kids can't see this Account page or billing. Kids never need an email.</p>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;
   const rp = fam.report || { on: true, recipients: [] };
   const repSec = `<div class="asec" id="repsec"><h3>Weekly progress email</h3>
     <label class="check"><input type="checkbox" id="repon" ${rp.on ? 'checked' : ''}> <span>Email me a progress report every Sunday morning: practice time, scores and the skills to practice next for each child.</span></label>
@@ -1019,6 +1121,8 @@ function renderAccount(){
       case 'add': famEdit = 'new'; break;
       case 'edit': famEdit = id; break;
       case 'askdel': famDel = id; break;
+      case 'klogin': busy(b, true); try { const r = await apiCall('/api/kids/' + id + '/login', 'POST', {}); kidCred = { id, login: r.login, password: r.password }; await loadFam(); } catch(x){ busy(b, false); famNote = x.message; renderAccount(); } return;
+      case 'kprint': { const k = kidById(id); if (k && kidCred) printCard(k.nick, kidCred.login, kidCred.password); return; }
       case 'nodel': famDel = null; break;
       case 'del': busy(b, true); try { await apiCall('/api/kids/' + id, 'DELETE'); famDel = null; await loadFam(); } catch(x){ busy(b, false); } return;
     }
