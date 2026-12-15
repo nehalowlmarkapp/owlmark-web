@@ -3,6 +3,8 @@
   "name": "owlmark-web",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
+  // Keep the custom domain in config: a git deploy without it detaches domains added in the dashboard.
+  "routes": [{ "pattern": "owlmarkapp.com", "custom_domain": true }],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
