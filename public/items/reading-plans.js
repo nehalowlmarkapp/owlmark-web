@@ -15,6 +15,7 @@ const g35 = (g, author, roots, punct) => [
   T('struct', 'Text structure and features', [`ELA.${g}.R.2.1`]),
   T('author', author, [`ELA.${g}.R.2.3`, `ELA.${g}.R.2.4`]),
   TG('ctx', 'Context clues', [`ELA.${g}.V.1.3`], ['ctx']),
+  { ...TG('words', 'Homophones, multiple meanings and shades of meaning', [`ELA.${g}.V.1.3`], ['wrd']), only: true },
   TG('roots', roots, [`ELA.${g}.V.1.2`], ['root']),
   TG('punct', punct, [`ELA.${g}.C.3.1`], ['punct']),
   TG('gram', 'Grammar and usage', [`ELA.${g}.C.3.1`], ['gram'])
@@ -65,8 +66,9 @@ TP.R3 = g35(3, "Author's purpose, claims and evidence", 'Prefixes and suffixes',
 TP.R4 = g35(4, "Author's perspective, claims and evidence", 'Prefixes, suffixes and Greek and Latin roots', 'Commas and quotation marks');
 TP.R5 = g35(5, "Author's purpose, perspective and claims", 'Prefixes, suffixes and Greek and Latin roots', 'Commas and punctuation');
 if (!TP.match) TP.match = (t, it) => t.codes.includes(it.align && it.align['FL-BEST']) && (!t.re || t.re.test(it.stem)) && (!t.not || !t.not.test(it.stem));
-// A tagged (practice-only) question belongs only to the topics that list its tag; untagged questions match by benchmark as before.
-if (!TP.match.tagged){ const base = TP.match; TP.match = (t, it) => (it.tag ? !!(t.tags && t.tags.includes(it.tag)) : true) && base(t, it); TP.match.tagged = true; }
+// A tagged (practice-only) question belongs only to the topics that list its tag; untagged questions match by benchmark as before,
+// except in topics marked only, which take tagged questions alone.
+if (!TP.match.tagged){ const base = TP.match; TP.match = (t, it) => (it.tag ? !!(t.tags && t.tags.includes(it.tag)) : !t.only) && base(t, it); TP.match.tagged = true; }
 
 const P = window.OWL_PLANS = window.OWL_PLANS || {};
 if (!P.build) return;
@@ -89,9 +91,9 @@ P.R2 = P.build([
   ['Reading to learn', ['info', 'author'], 3], ['Putting it all together', ['story', 'caps'], 2]
 ]);
 const p35 = () => P.build([
-  ['Characters and plot', ['story', 'ctx'], 3], ['Central idea and summarizing', ['main', 'roots'], 3], ['Grammar and usage', ['gram', 'ctx'], 2],
+  ['Characters and plot', ['story', 'ctx'], 3], ['Word relationships', ['words', 'gram'], 2], ['Central idea and summarizing', ['main', 'roots'], 3], ['Grammar and usage', ['gram', 'ctx'], 2],
   ['Poetry and figurative language', ['poetry', 'fig'], 3], ['Text structure and features', ['struct', 'punct'], 3], ['Theme and comparing texts', ['theme', 'roots'], 3],
-  ["The author's choices", ['author', 'gram'], 3], ['Figurative language', ['fig', 'story'], 2], ['Commas and punctuation', ['punct', 'main'], 2],
+  ["The author's choices", ['author', 'gram'], 3], ['Figurative language', ['fig', 'words'], 2], ['Commas and punctuation', ['punct', 'words'], 2],
   ['Putting it all together', ['author', 'theme'], 3], ['Informational reading review', ['main', 'struct'], 2]
 ]);
 P.R3 = p35(); P.R4 = p35(); P.R5 = p35();
