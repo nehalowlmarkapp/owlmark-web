@@ -91,7 +91,7 @@ body[data-view=family] #practice:not(.on){display:none}
 @media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 
 /* how */
-.hsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;margin-top:28px}
+.hsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;margin-top:28px}@media(min-width:1000px){.hsteps{grid-template-columns:repeat(5,1fr)}}
 .step{background:var(--teal2);border-radius:18px;padding:22px}
 .step b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--sun);color:#10262d;font:600 21px Fredoka,sans-serif;margin-bottom:12px}
 .step p{margin:0;color:var(--soft)}
@@ -387,9 +387,10 @@ footer p{max-width:90ch;margin:0}
     <p>Practice that looks and feels like test day, so the real thing is no surprise.</p>
     <div class="hsteps">
       <div class="step"><b>1</b><h3>Pick your state and grade</h3><p>Choose Florida or another US state, then your child's grade. Florida practice tests follow the same mix of topics as the FAST blueprint.</p></div>
-      <div class="step"><b>2</b><h3>Your child practices</h3><p>Reading passages, multiple choice, select-all, type-in answers, matching and fraction models, on a timer that matches test day pacing.</p></div>
-      <div class="step"><b>3</b><h3>Learn from every miss</h3><p>Each question explains the right answer and why the wrong choices are tempting, in words a kid can follow.</p></div>
-      <div class="step"><b>4</b><h3>You get the report</h3><p>See results by skill area, the exact standards to work on, and what to practice next.</p></div>
+      <div class="step"><b>2</b><h3>Follow the weekly plan</h3><p>A weekly plan follows the school year, giving your child extra practice at home to keep up with the school curriculum. Three short days a week, lighter in holiday weeks.</p></div>
+      <div class="step"><b>3</b><h3>Your child practices</h3><p>Reading passages, multiple choice, select-all, type-in answers, matching and fraction models, on a timer that matches test day pacing.</p></div>
+      <div class="step"><b>4</b><h3>Learn from every miss</h3><p>Each question explains the right answer and why the wrong choices are tempting, in words a kid can follow.</p></div>
+      <div class="step"><b>5</b><h3>You get the report</h3><p>See results by skill area, the exact standards to work on, and what to practice next.</p></div>
     </div>
     <div class="tests" aria-label="What you can practice">
       <div class="test"><div><h3>Math skills, K to 5</h3><small>Common Core and Florida B.E.S.T.</small></div><span class="now">Ready now</span></div>
