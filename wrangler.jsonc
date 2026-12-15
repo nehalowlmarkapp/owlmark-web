@@ -11,5 +11,9 @@
     "run_worker_first": ["/api/*"]
   },
   // Wrangler 4.45+ creates this D1 database on the first deploy if it does not exist yet.
-  "d1_databases": [{ "binding": "DB", "database_name": "owlmark-waitlist", "database_id": "e5583932-9efb-40eb-a018-807e78ccd709" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "owlmark-waitlist", "database_id": "e5583932-9efb-40eb-a018-807e78ccd709" }],
+  // Branch test builds (wrangler preview) use their own empty database, never the live parent data.
+  "previews": {
+    "d1_databases": [{ "binding": "DB", "database_name": "owlmark-preview", "database_id": "5d780237-7e7a-45cb-9ef7-736bd2e41368" }]
+  }
 }
