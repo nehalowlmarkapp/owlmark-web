@@ -82,6 +82,7 @@ function seenGet(){ try { return new Set(JSON.parse(localStorage.getItem(seenKey
 function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setItem(seenKey(), JSON.stringify([...new Set(s)].slice(-3000))); } catch(e){} }
 const prefer = (list, seen) => { const n = list.filter(u => !u.ids.some(id => seen.has(id))); return n.length ? n : list; };
 function extend(){
+  if (st.mode === 'topic') return false;
   const target = (sets[st.mode] || sets.sample).length;
   const extra = st.seq.filter(id => byId[id] && byId[id].stretch).length; // challenge questions are extra, not part of the scored length
   if (st.seq.length - extra >= target) return false;
@@ -103,6 +104,18 @@ function extend(){
   return true;
 }
 
+/* Topic practice (Family plan): a short set of questions on one skill, easy to hard, with feedback after each answer. */
+const TOPICS = window.OWL_TOPICS || {};
+const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return (k && TOPICS[k]) || []; };
+const topicOf = () => topicsFor().find(t => t.id === st.topic);
+const modeKey = () => st.mode === 'topic' ? `topic:${st.topic}` : st.mode;
+const topicPool = t => Object.values(byId).filter(it => !it.stretch && TOPICS.match(t, it));
+function topicSeq(t){
+  const want = ['K', '1', '2'].includes(st.grade) ? 15 : 20, seen = seenGet(), h = st.t0 | 0;
+  const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
+  const pick = topicPool(t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)).slice(0, want);
+  return pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
+}
 let st = load() || fresh();
 function fresh(g, kid){ return { kid: kid || null, grade: g || '3', mode:'sample', started:false, i:0, ans:{}, seq:[], done:false, t0:0, t1:0 }; }
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
@@ -116,7 +129,7 @@ const kidById = id => fam.kids.find(k => k.id === id);
 // Billing: off until the server has Stripe keys. When on, the Family plan unlocks full tests, progress, stickers and more children.
 let billing = false;
 const family = () => !billing || !!(fam.plan && fam.plan.active);
-const upsell = (what) => `<div class="upsell"><p><b>${what}</b> come with the Family plan: full-length tests, progress by skill, the sticker book and up to 6 children, for $9.99 a month or $79 a year.</p><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost" type="button" data-buy="year">Yearly, $79</button></div></div>`;
+const upsell = (what) => `<div class="upsell"><p><b>${what}</b> come with the Family plan: full-length tests, topic practice sets, progress by skill, the sticker book and up to 6 children, for $9.99 a month or $79 a year.</p><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost" type="button" data-buy="year">Yearly, $79</button></div></div>`;
 async function buy(interval, btn){
   if (fam.state !== 'in'){ famMsg = ''; famNote = 'Sign in or create your free parent account first, then choose the Family plan.'; renderFamily(); document.getElementById('family').scrollIntoView({ block: 'start' }); return; }
   busy(btn, true, 'Opening checkout...');
@@ -305,6 +318,12 @@ const figs = {
     }
     return svg(ox + f.l*s + f.w*dx + 12, oy + 12, `Rectangular prism made of unit cubes, ${f.l} long, ${f.w} wide, ${f.h} high`, c);
   },
+  lplot(f){
+    const W = 60 + f.vals.length * 60, H = 60 + Math.max(...f.cnt, 1) * 20; let c = `<line x1="20" y1="${H-40}" x2="${W-20}" y2="${H-40}" stroke="#10262d" stroke-width="2"/>`;
+    f.vals.forEach((v, i) => { const x = 50 + i * 60; c += `<line x1="${x}" y1="${H-46}" x2="${x}" y2="${H-34}" stroke="#10262d" stroke-width="2"/>` + T(x, H - 14, v);
+      for (let k = 0; k < f.cnt[i]; k++) c += `<text x="${x}" y="${H - 52 - k * 20}" text-anchor="middle" font-size="18" font-weight="700" fill="#0f4c5c">X</text>`; });
+    return `<p style="margin:0 0 4px;font-weight:700">${esc(f.label)}</p>` + svg(W, H, `Line plot. ${f.vals.map((v, i) => `${v}: ${f.cnt[i]}`).join(', ')}`, c);
+  },
   coord(f){
     const n = f.max || 8, g = 30, o = 34; let c = '';
     for (let i=0;i<=n;i++){ c += `<line x1="${o+i*g}" y1="${10}" x2="${o+i*g}" y2="${10+n*g}" stroke="#c6d6d9"/><line x1="${o}" y1="${10+i*g}" x2="${o+n*g}" y2="${10+i*g}" stroke="#c6d6d9"/>`;
@@ -345,9 +364,19 @@ function intro(){
     ${family() ? '' : upsell('Full-length tests')}
     ${star ? '<p class="note">Every question has a Read to me button, so early readers can listen.</p>' : ''}
     <p class="note">Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.</p>
-    <button class="sun" id="go" type="button">Start the test</button>`;
+    <button class="sun" id="go" type="button">Start the test</button>
+    ${topicsFor().length ? `<h3 style="margin-top:28px">Practice by topic${family() ? '' : ' <em class="lv m">Family plan</em>'}</h3>
+    <p class="note">Short sets of ${['K', '1', '2'].includes(st.grade) ? 15 : 20} questions on one skill, from easy to hard. Your child sees the answer and an explanation after each question.</p>
+    <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" ${family() ? '' : 'disabled'}>${esc(t.name)}</button>`).join('')}</div>
+    ${family() ? '' : upsell('Topic practice')}` : ''}`;
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[k.grade] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`).focus(); });
+  app.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => {
+    if (!family()) return;
+    st.mode = 'topic'; st.topic = b.dataset.topic; st.chk = {};
+    st.started = true; st.t0 = Date.now(); st.seq = topicSeq(topicOf()); save(); render();
+    document.getElementById('practice').scrollIntoView({block:'start'});
+  });
   document.getElementById('go').onclick = () => {
     st.mode = app.querySelector('input[name=mode]:checked').value;
     st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); extend(); save(); render();
@@ -392,17 +421,19 @@ function body(it, a){
 }
 
 function question(){
-  const it = items[st.i], a = st.ans[it.id], n = Math.max(items.length, (sets[st.mode] || sets.sample).length + items.filter(x => x.stretch).length);
+  const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (sets[st.mode] || sets.sample).length + items.filter(x => x.stretch).length);
+  const chk = tp && st.chk && st.chk[it.id], ok = chk && correct(it, a);
   app.innerHTML = `
-    <div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
+    <div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : `<span class="note">${esc(tp && topicOf() ? topicOf().name : cats[it.cat])}</span>`}</div>
     ${bank.style==='star' ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px">Read to me</button>' : ''}
     ${it.stretch ? `<p class="stretch">⭐ Challenge question from ${gname(it.stretch)}. It does not count against the score.</p>` : ''}
     <div class="stem">${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
+    ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? 'Correct!' : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}<p>${esc(it.why || '')}</p></div>` : ''}
     <div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i ? '' : 'disabled'}>Back</button>
-      <button class="sun" id="next" type="button">${st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
+      <button class="sun" id="next" type="button">${tp && !chk ? 'Check answer' : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
     </div>`;
 
   app.querySelectorAll('input[name=q]').forEach(el => el.onchange = () => {
@@ -420,8 +451,13 @@ function question(){
   app.querySelectorAll('[data-m]').forEach(s => s.onchange = () => {
     const v = st.ans[it.id] || []; v[+s.dataset.m] = s.value; st.ans[it.id] = v; save();
   });
+  if (chk) app.querySelectorAll('input, select, [data-p]').forEach(el => el.disabled = true);
   document.getElementById('back').onclick = () => go(-1);
-  document.getElementById('next').onclick = () => go(1);
+  document.getElementById('next').onclick = () => {
+    if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
+      st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
+    go(1);
+  };
   const sb = document.getElementById('say');
   if (sb) sb.onclick = () => { if (!speak(it)) sb.textContent = 'Read-aloud is not available in this browser'; };
   if (timed()) clock();
@@ -466,30 +502,30 @@ function report(){
   if (st.seenAt !== st.t0){ st.seenAt = st.t0; seenAdd(st.seq); save(); }
   if (kid && st.saved !== st.t0){
     st.saved = st.t0; save();
-    apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: st.mode, got, n: res.length,
+    apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: res.length,
       cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST']))].sort() })
       .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
   }
 
   // Analysis: skill-area levels, benchmark breakdown, comparison with the last try, pacing, earned stickers.
   const prevH = kid ? (fam.hist[kid.id] || []).filter(x => x.t0 !== st.t0) : [];
-  const prev = prevH.filter(x => x.grade === st.grade && x.test === bank.short && x.mode === st.mode).pop();
+  const prev = prevH.filter(x => x.grade === st.grade && x.test === bank.short && x.mode === modeKey()).pop();
   const ranked = byCat.filter(b => b.n).map(b => ({ ...b, p: Math.round(b.ok / b.n * 100) })).sort((a, b) => a.p - b.p);
   const focus = ranked.filter(b => b.p < 80).slice(0, 2);
   const bench = {};
   res.forEach(r => { const c = r.it.align['FL-BEST'], x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null }); x.n++; if (r.ok) x.ok++; else if (!x.ex) x.ex = r.it.stem; });
   const weakB = Object.values(bench).filter(b => b.ok < b.n).sort((a, b) => (a.ok / a.n) - (b.ok / b.n) || a.c.localeCompare(b.c));
   const pace = st.mode === 'full' && bank.minutes ? { per: (st.t1 - st.t0) / 60000 / items.length, target: bank.minutes / items.length } : null;
-  const newBadges = kid ? (() => { const before = earned(prevH), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: st.mode, got, n: res.length, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur]); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
+  const newBadges = kid ? (() => { const before = earned(prevH), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: res.length, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur]); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
 
   app.innerHTML = `
     ${kid ? `<p class="note" id="savenote" style="margin:0 0 6px">Saved to ${esc(kid.nick)}'s account. <a href="#family">See progress</a></p>` : ''}
-    <h3>Parent score report · ${gname(st.grade)} ${esc(bank.short)} · ${st.mode==='full' ? 'Full-length practice' : 'Quick sample'}</h3>
+    <h3>Parent score report · ${gname(st.grade)} ${esc(bank.short)} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'topic' ? 'Topic practice: ' + esc(topicOf() ? topicOf().name : '') : 'Quick sample'}</h3>
     <div class="score">
       <div><div class="big">${got}/${res.length}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${pct}% correct · ${mins} minute${mins>1?'s':''}</p>
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
       <div><p>${band[1]}</p>
-        <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em> <small class="wk">${LVL[b.lv]}</small></span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
+        <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em> ${st.mode === 'topic' ? '' : `<small class="wk">${LVL[b.lv]}</small>`}</span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
       </div>
     </div>
     ${newBadges.length && family() ? `<div class="newstk"><h3>New sticker${newBadges.length > 1 ? 's' : ''} for ${esc(kid.nick)}!</h3><div class="stks">${newBadges.map(b => stickerChip(b, true)).join('')}</div></div>` : ''}
@@ -500,7 +536,8 @@ function report(){
       ${!focus.length ? '<li>Every skill area is at 80% or higher. Try a full-length test to build stamina for test day.</li>' : ''}
       ${pace ? `<li><b>Pacing:</b> about ${pace.per.toFixed(1)} minutes per question. The real test allows about ${pace.target.toFixed(1)}. ${pace.per > pace.target ? 'Practice working a little faster on easier questions.' : pace.per < pace.target / 3 && pct < 80 ? 'Your child finished quickly. Encourage slowing down and checking work.' : 'That is a comfortable pace.'}</li>` : ''}
       ${sres.length ? `<li><b>Challenge questions:</b> ${esc(kid ? kid.nick : 'Your child')} did so well that the test added ${sres.length} question${sres.length>1?'s':''} from ${gname(sres[0].it.stretch)} and got ${sres.filter(r => r.ok).length} right. These are not part of the score.</li>` : ''}
-      ${st.mode !== 'full' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
+      ${st.mode === 'topic' ? `<li>${pct >= 80 ? 'This topic looks strong. Try another topic or a full-length test.' : 'Try another set on this topic in a day or two. Each set has new questions.'}</li>` : ''}
+      ${st.mode === 'sample' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
     </ul>
     ${weakB.length ? `<h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>Florida B.E.S.T. benchmark</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div>` : '<p>No missed questions. Nice!</p>'}
     <h3>Question review</h3>
@@ -589,7 +626,8 @@ function renderFamily(){
       <div class="row-b"><button class="sun" type="submit" id="kbtn">${k ? 'Save' : 'Add child'}</button>${k || fam.kids.length ? '<button class="ghost" type="button" id="kcancel">Cancel</button>' : ''}</div>
     </form>`;
   const card = k => {
-    const h = fam.hist[k.id] || [], last = h[h.length-1], have = earned(h);
+    const all = fam.hist[k.id] || [], h = all.filter(x => !String(x.mode).startsWith('topic')), tps = all.filter(x => String(x.mode).startsWith('topic')), last = h[h.length-1], have = earned(all);
+    const tname = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k.endsWith(x.grade)) && TOPICS[k]); const t = k && TOPICS[k].find(t => 'topic:' + t.id === x.mode); return t ? t.name : 'Topic practice'; };
     const weak = [...new Set(h.slice(-3).flatMap(x => x.missed))].slice(0, 8);
     const open = famView === k.id, av = avatar(k);
     const pr = open && last ? progressOf(h, last.grade, last.test) : null;
@@ -612,6 +650,7 @@ function renderFamily(){
         <h4>Sticker book · ${have.size} of ${BADGES.length}</h4>
         <div class="stks">${BADGES.map(b => stickerChip(b, have.has(b[0]))).join('')}</div>
         ${h.length ? `<h4>All tests</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Test</th><th>Score</th></tr></thead><tbody>${h.slice().reverse().map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(x.test)}, ${x.mode==='full'?'full':'sample'}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
+        ${tps.length ? `<h4>Topic practice</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Topic</th><th>Score</th></tr></thead><tbody>${tps.slice().reverse().slice(0, 30).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
       </div>` : ''}
     </div>`;
   };
@@ -629,7 +668,7 @@ function renderFamily(){
   const chooser = `<div class="welcome"><h3>Welcome to Owlmark!</h3><p>Three quick steps and your child is practicing. Start with a plan. You can upgrade or cancel at any time.</p>${steps(0)}
     <div class="plans pick">
       <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>Quick sample tests, K to 5</li><li>Score report with answer explanations</li><li>1 child profile</li></ul><button class="sun" type="button" data-a="free">Start free</button></div>
-      <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Full-length tests with the test-day timer</li><li>Progress by skill and the sticker book</li><li>Up to 6 children</li></ul><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Yearly, $79</button></div></div>
+      <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Full-length tests with the test-day timer</li><li>Topic practice sets for every skill</li><li>Progress by skill and the sticker book</li><li>Up to 6 children</li></ul><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Yearly, $79</button></div></div>
     </div></div>`;
   famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${choosing ? '' : planLine}<div class="acct"><span>Signed in as <b></b></span>
       <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button><button class="ghost" type="button" data-a="logout">Sign out</button></div></div>
