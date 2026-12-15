@@ -465,8 +465,7 @@ function intro(){
   app.innerHTML = `
     ${fam.kidMode ? `<h3>Hi, ${esc(kid ? kid.nick : '')}! What do you want to practice?</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
     <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
-    ${kstd ? `<p class="note">Standards for ${esc(kid.nick)}: <b>${kstd === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}</b>.${fam.kidMode ? '' : ' <a href="#account">Change in Account</a>'}</p>` : `<h3>Where does your child go to school?</h3>
-    <div class="grades" role="group" aria-label="Standards"><button type="button" class="${STD==='fl'?'sun':'ghost'}" data-std="fl" aria-pressed="${STD==='fl'}">Florida</button><button type="button" class="${STD==='cc'?'sun':'ghost'}" data-std="cc" aria-pressed="${STD==='cc'}">Another US state (Common Core)</button></div>`}
+    ${kstd ? `<p class="note">Standards for ${esc(kid.nick)}: <b>${kstd === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}</b>.</p>` : ''}
     <h3>Choose a subject</h3>
     <div class="grades" role="group" aria-label="Subject">${Object.keys(SUBJ).map(s => `<button type="button" class="${s===st.subject?'sun':'ghost'}" data-s="${s}" aria-pressed="${s===st.subject}">${SUBJ[s].name}</button>`).join('')}</div>
     <h3>Choose a grade</h3>
