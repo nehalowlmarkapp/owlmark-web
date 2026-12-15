@@ -906,3 +906,27 @@ sf.addEventListener('submit', async e => {
   }
 });
 }
+
+/* Contact form */
+{
+document.addEventListener('click', e => { const a = e.target.closest('[data-topic-pick]'); if (a){ const sel = document.getElementById('ctopic'); if (sel) sel.value = a.dataset.topicPick; setTimeout(() => { const m = document.getElementById('cmsg'); if (m) m.focus({ preventScroll: true }); }, 300); } });
+const cf = document.getElementById('cf'), cerr = document.getElementById('cerr'), cbtn = document.getElementById('cbtn');
+if (cf) cf.addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = document.getElementById('cemail').value.trim(), message = document.getElementById('cmsg').value.trim(), adult = document.getElementById('cadult').checked;
+  const msg = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Please enter a valid email address.' : message.length < 5 ? 'Please write a short message.' : !adult ? 'This form is for adults 18 or older. Kids, please ask a grown-up to write to us.' : '';
+  cerr.textContent = msg; if (msg) return;
+  cbtn.disabled = true; cbtn.textContent = 'Sending...';
+  try {
+    const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, message, adult, name: document.getElementById('cname').value, topic: document.getElementById('ctopic').value, website: document.getElementById('cweb').value }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong. Please try again later.');
+    cf.innerHTML = '<div class="done"><h3>Thanks, your message is on its way</h3><p></p></div>';
+    cf.querySelector('p').textContent = `We'll reply to ${email}, usually within two business days.`;
+  } catch (x) {
+    cerr.textContent = x.message && !/fetch|network|JSON/i.test(x.message) ? x.message : 'We could not reach the server. Please email admin@owlmarkapp.com instead.';
+    cbtn.disabled = false; cbtn.textContent = 'Send message';
+  }
+});
+}

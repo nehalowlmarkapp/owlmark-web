@@ -41,7 +41,7 @@ async function init(env) {
 }
 
 /* ---------- email (Resend) ---------- */
-async function sendEmail(env, to, subject, text, html) {
+async function sendEmail(env, to, subject, text, html, replyTo) {
   if (!env.RESEND_API_KEY) {
     if (env.DEV_MAIL === '1') { console.log(`DEV MAIL to ${to}: ${subject}\n${text}`); return true; }
     throw new Error('Email is not set up yet.');
@@ -50,7 +50,7 @@ async function sendEmail(env, to, subject, text, html) {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
     body: JSON.stringify({ from: env.MAIL_FROM || 'Owlmark <hello@owlmarkapp.com>', to: [to], subject, text, html,
-      reply_to: 'admin@owlmarkapp.com' })
+      reply_to: replyTo || 'admin@owlmarkapp.com' })
   });
   if (!r.ok) { console.error('email failed', r.status); throw new Error('We could not send the email. Please try again later.'); }
   return true;
@@ -230,6 +230,24 @@ async function waitlist(req, env) {
   return json({ ok: true });
 }
 
+/* ---------- contact form (adults only): saved for up to 1 year and emailed to admin@ ---------- */
+const TOPICS_C = ['Question', 'Billing', 'Technical problem', 'Schools and districts', 'Privacy request', 'Other'];
+async function contact(req, env) {
+  const d = await req.json();
+  if (d.website) return json({ ok: true });
+  const email = String(d.email || '').trim().toLowerCase(), name = String(d.name || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+  const topic = TOPICS_C.includes(d.topic) ? d.topic : 'Other', message = String(d.message || '').trim().slice(0, 2000);
+  if (!validEmail(email)) return fail(400, 'Please enter a valid email address.');
+  if (message.length < 5) return fail(400, 'Please write a short message.');
+  if (d.adult !== true) return fail(400, 'This form is for parents, guardians and other adults 18 or older.');
+  const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM contact_messages WHERE email = ? AND created_at > ?').bind(email, now() - 3600000).first();
+  if (recent.n >= 3) return fail(429, 'Thanks! We already have your messages. Please wait a little before sending another.');
+  await env.DB.prepare('INSERT INTO contact_messages (email, name, topic, message, created_at) VALUES (?, ?, ?, ?, ?)').bind(email, name, topic, message, now()).run();
+  try { await sendEmail(env, 'admin@owlmarkapp.com', `Owlmark contact: ${topic}${name ? ' from ' + name : ''}`, `From: ${name || '(no name)'} <${email}>\nTopic: ${topic}\n\n${message}`, undefined, email); }
+  catch (e) { console.error('contact email failed'); }
+  return json({ ok: true });
+}
+
 /* ---------- delayed consent confirmation ("email plus") and cleanup, run by a daily cron ---------- */
 async function daily(env) {
   await init(env);
@@ -249,7 +267,8 @@ async function daily(env) {
   for (const p of stale) await deleteAccount(p, env);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM login_tokens WHERE expires_at < ?').bind(now() - DAY),
-    env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now())
+    env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now()),
+    env.DB.prepare('DELETE FROM contact_messages WHERE created_at < ?').bind(now() - 365 * DAY)
   ]);
 }
 
@@ -267,6 +286,7 @@ async function api(req, env, url) {
     if (!(req.headers.get('content-type') || '').includes('application/json')) return fail(415, 'Expected JSON');
   }
   if (path === '/api/waitlist' && m === 'POST') return waitlist(req, env);
+  if (path === '/api/contact' && m === 'POST') return contact(req, env);
   if (path === '/api/auth/start' && m === 'POST') return authStart(req, env);
   if (path === '/api/auth/verify' && m === 'POST') return authVerify(req, env);
   if (path === '/api/auth/logout' && m === 'POST') return logout(req, env);

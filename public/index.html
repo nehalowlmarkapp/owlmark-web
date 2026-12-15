@@ -220,6 +220,7 @@ footer p{max-width:90ch;margin:0}
 .topics{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 6px}.topic{font:700 15px "Nunito Sans",sans-serif;border:2px solid var(--teal,#0f4c5c);background:light-dark(#fff,#14323a);color:light-dark(#0f4c5c,#e3f0f1);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left}.topic:hover:not(:disabled){background:var(--teal2)}.topic:disabled{opacity:.55;cursor:not-allowed}
 .topic small{display:block;font-size:12px;font-weight:600;opacity:.75;margin-top:2px}
 .linkish{background:none;border:0;padding:0;min-height:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer}
+.cform{max-width:720px;display:grid;gap:14px;margin-top:18px}.cform .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}.cform label{display:block;font-weight:700;margin-bottom:4px}.cform label.check{font-weight:400}textarea{font:16px "Nunito Sans",sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box;resize:vertical}
 .smap{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}.sk{display:inline-flex;gap:6px;align-items:center;padding:5px 10px;border-radius:999px;font-size:14px;font-weight:600;border:1.5px solid #c6d6d9}.sk i{font-style:normal}.sk.m{background:#e3f4ea;border-color:#1d7a55;color:#14593e}.sk.p{background:#fff4d6;border-color:#e0a92a;color:#6b4f0b}.sk.n{opacity:.75}
 .stats{background:var(--teal2);padding-block:28px}.stats .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:18px}
 .stats b{display:block;font:600 clamp(30px,4vw,42px)/1.1 Fredoka,sans-serif;color:var(--teal)}.stats span{color:var(--soft);font-size:15px}
@@ -375,7 +376,7 @@ footer p{max-width:90ch;margin:0}
     <div class="plans">
       <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>3 quick sample tests a day per child in math and reading, K to 5</li><li>Answer explanations and score reports</li><li>Free parent account with up to 3 child profiles</li></ul><a class="btn ghost" href="#practice">Try a free test</a></div>
       <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Unlimited full-length practice tests with the test-day timer</li><li>Topic practice sets for every skill, with explanations</li><li>Up to 3 children</li><li>Progress by skill area over time</li><li>Sticker book to keep kids motivated</li><li>Or $79 per year (save 34%)</li></ul><div class="row-b" id="planbtns"><a class="btn sun" href="#signup">Get notified</a></div></div>
-      <div class="plan"><h3>Schools and districts</h3><div class="price">Custom</div><ul><li>Class rosters and teacher reports</li><li>Student data agreement for schools</li><li>Volume pricing</li></ul><a class="btn ghost" href="mailto:admin@owlmarkapp.com">Contact us</a></div>
+      <div class="plan"><h3>Schools and districts</h3><div class="price">Custom</div><ul><li>Class rosters and teacher reports</li><li>Student data agreement for schools</li><li>Volume pricing</li></ul><a class="btn ghost" href="#contact" data-topic-pick="Schools and districts">Contact us</a></div>
     </div>
   </div>
 </section>
@@ -399,6 +400,24 @@ footer p{max-width:90ch;margin:0}
     <h2>Ready to start your child's practice?</h2>
     <p>Try a free set now. No sign-up needed.</p>
     <div class="cta"><a class="btn sun" href="#practice">Start practicing free</a><a class="btn ghost onteal" href="#pricing">See plans</a></div>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="wrap">
+    <h2>Contact us</h2>
+    <p>Questions, feedback or a problem? Send us a note and we'll reply by email, usually within two business days.</p>
+    <form id="cf" class="cform" novalidate>
+      <div class="two"><div><label for="cname">Your name <small>(optional)</small></label><input id="cname" maxlength="80" autocomplete="name"></div>
+      <div><label for="cemail">Your email</label><input id="cemail" type="email" maxlength="254" autocomplete="email" required></div></div>
+      <div><label for="ctopic">Topic</label><select id="ctopic"><option>Question</option><option>Billing</option><option>Technical problem</option><option>Schools and districts</option><option>Privacy request</option><option>Other</option></select></div>
+      <div><label for="cmsg">Message</label><textarea id="cmsg" rows="5" maxlength="2000" required></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="cweb">Leave this empty</label><input id="cweb" tabindex="-1" autocomplete="off"></div>
+      <label class="check"><input type="checkbox" id="cadult"> I am 18 or older. (Kids: please ask a grown-up to write to us.)</label>
+      <p class="note" style="margin:0">We use your email only to answer you. See the <a href="privacy.html">privacy notice</a>.</p>
+      <p class="err" id="cerr" role="alert"></p>
+      <div><button class="sun" type="submit" id="cbtn">Send message</button></div>
+    </form>
   </div>
 </section>
 
@@ -438,7 +457,7 @@ footer p{max-width:90ch;margin:0}
   <div class="wrap">
     <a class="logo" href="#top"><img src="logo-owl.svg" width="30" height="30" alt=""> Owlmark</a>
     <p>Owlmark is an independent practice resource. All practice questions are original and written by Owlmark. We are not affiliated with, sponsored by or endorsed by the Florida Department of Education, Renaissance Learning or Cambium Assessment. FAST, B.E.S.T. and Star are named only to describe what our practice is aligned to, and practice scores are not official test scores.</p>
-    <p><a href="privacy.html">Privacy notice</a> · <a href="terms.html">Terms of use</a> · Contact: <a href="mailto:admin@owlmarkapp.com">admin@owlmarkapp.com</a></p>
+    <p><a href="privacy.html">Privacy notice</a> · <a href="terms.html">Terms of use</a> · <a href="#contact">Contact us</a> · <a href="mailto:admin@owlmarkapp.com">admin@owlmarkapp.com</a></p>
     <p>© 2026 Big Data Analytics Consulting, LLC</p>
   </div>
 </footer>

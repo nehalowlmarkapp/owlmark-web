@@ -17,5 +17,6 @@ export const schema = [
   `CREATE INDEX IF NOT EXISTS results_parent ON results (parent_id)`,
   `CREATE TABLE IF NOT EXISTS subscriptions (parent_id TEXT PRIMARY KEY, customer_id TEXT, sub_id TEXT, status TEXT,
      interval TEXT, period_end INTEGER, cancel_at_period_end INTEGER, updated_at INTEGER)`,
-  `CREATE INDEX IF NOT EXISTS subscriptions_customer ON subscriptions (customer_id)`
+  `CREATE INDEX IF NOT EXISTS subscriptions_customer ON subscriptions (customer_id)`,
+  `CREATE TABLE IF NOT EXISTS contact_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, name TEXT, topic TEXT, message TEXT NOT NULL, created_at INTEGER NOT NULL)`
 ];
