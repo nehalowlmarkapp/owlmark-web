@@ -95,7 +95,10 @@ function extend(){
   const free = units.filter(u => !u.ids.some(id => used.has(id)));
   if (!free.length) return false;
   const asked = {}; st.seq.forEach(id => { const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; });
-  const catsFree = [...new Set(free.map(u => u.cat))];
+  // Near the end, prefer a passage short enough to keep the test within 4 questions of its length (FAST: 36-40).
+  const room = target - (st.seq.length - extra) + 4, over = u => Math.max(0, u.ids.length - room);
+  const fits = free.filter(u => !over(u));
+  const catsFree = [...new Set((fits.length ? fits : free).map(u => u.cat))];
   const cat = catsFree.sort((a, b) => (asked[a] || 0) / share[a] - (asked[b] || 0) / share[b] || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
   const want = lv[cat] || 2;
   const last = byId[st.seq[st.seq.length - 1]];
@@ -104,7 +107,7 @@ function extend(){
     if (s.length){ let h2 = (st.t0 | 0) ^ st.seq.length; const pk = s[Math.abs(h2) % s.length]; st.seq.push(...pk.ids); return true; }
   }
   let h = (st.t0 | 0) ^ st.seq.length * 2654435761; const jitter = id => { let x = h; for (const ch of id) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return ((x >>> 0) % 1000) / 1e4; };
-  const pick = prefer(free.filter(u => u.cat === cat), seenGet()).sort((a, b) => Math.abs(a.diff - want) - Math.abs(b.diff - want) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  const pick = prefer(free.filter(u => u.cat === cat), seenGet()).sort((a, b) => over(a) - over(b) || Math.abs(a.diff - want) - Math.abs(b.diff - want) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   st.seq.push(...pick.ids);
   return true;
 }
