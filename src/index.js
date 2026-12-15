@@ -8,6 +8,7 @@
 // - No IP addresses, analytics or third-party trackers. Data is used only to run Owlmark.
 // - Parents can download everything, delete a child, or delete the whole account.
 import { schema } from './schema.js';
+import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './billing.js';
 
 const SITE = 'https://owlmarkapp.com';
 const CONSENT_VERSION = 'coppa-2026-12-15';
@@ -125,7 +126,7 @@ async function me(p, env) {
   const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {};
   for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]') });
-  return json({ ok: true, email: p.email, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist });
+  return json({ ok: true, email: p.email, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
 }
 
 async function addKid(req, p, env) {
@@ -139,6 +140,7 @@ async function addKid(req, p, env) {
   }
   const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM kids WHERE parent_id = ?').bind(p.id).first();
   if (n.n >= 6) return fail(400, 'You can add up to 6 children.');
+  if (n.n >= 1 && !(await planOf(p, env)).active) return fail(402, 'The free plan includes 1 child. Upgrade to the Family plan to add up to 6.');
   const id = newId('k_');
   const sticker = stickerOf(d.sticker, n.n);
   await env.DB.prepare('INSERT INTO kids (id, parent_id, nick, grade, color, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, p.id, nick, grade, sticker, now()).run();
@@ -187,13 +189,15 @@ async function exportData(p, env) {
     exported_at: new Date().toISOString(),
     parent: await env.DB.prepare('SELECT email, created_at, consent_version, consent_at FROM parents WHERE id = ?').bind(p.id).first(),
     children: await q('SELECT id, nick, grade, created_at FROM kids WHERE parent_id = ?'),
-    results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed FROM results WHERE parent_id = ?')
+    results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed FROM results WHERE parent_id = ?'),
+    subscription: await env.DB.prepare('SELECT status, interval, period_end, cancel_at_period_end FROM subscriptions WHERE parent_id = ?').bind(p.id).first()
   };
   return new Response(JSON.stringify(data, null, 2), { headers: {
     'content-type': 'application/json', 'cache-control': 'no-store', 'content-disposition': 'attachment; filename="owlmark-data.json"' } });
 }
 
 async function deleteAccount(p, env) {
+  await closeBilling(p, env);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM results WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM kids WHERE parent_id = ?').bind(p.id),
@@ -241,7 +245,8 @@ async function daily(env) {
     } catch (e) { console.error('confirm email failed'); }
   }
   // Retention: accounts with no sign-in for 24 months are deleted with all child data.
-  const stale = (await env.DB.prepare('SELECT id, email FROM parents WHERE COALESCE(last_login_at, created_at) < ? LIMIT 50').bind(now() - 730 * DAY).all()).results;
+  const stale = (await env.DB.prepare(`SELECT id, email FROM parents WHERE COALESCE(last_login_at, created_at) < ?
+    AND id NOT IN (SELECT parent_id FROM subscriptions WHERE status IN ('active', 'trialing', 'past_due')) LIMIT 50`).bind(now() - 730 * DAY).all()).results;
   for (const p of stale) await deleteAccount(p, env);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM login_tokens WHERE expires_at < ?').bind(now() - DAY),
@@ -253,6 +258,9 @@ async function daily(env) {
 async function api(req, env, url) {
   await init(env);
   const path = url.pathname, m = req.method;
+  // Stripe calls this server to server; it is authenticated by its signature, not a cookie.
+  if (path === '/api/stripe/webhook' && m === 'POST') return webhook(req, env, json, fail);
+  if (path === '/api/config' && m === 'GET') return json({ ok: true, billing: billingOn(env) });
   if (m !== 'GET') {
     // CSRF guard: state-changing calls must come from our own pages as JSON.
     const origin = req.headers.get('origin');
@@ -275,6 +283,8 @@ async function api(req, env, url) {
   if (path === '/api/results' && m === 'POST') return addResult(req, p, env);
   if (path === '/api/consent/revoke' && m === 'POST') return revokeConsent(req, p, env);
   if (path === '/api/account' && m === 'DELETE') return deleteAccount(p, env);
+  if (path === '/api/billing/checkout' && m === 'POST') return checkout(req, p, env, url, json, fail);
+  if (path === '/api/billing/portal' && m === 'POST') return portal(p, env, url, json, fail);
   return fail(404, 'Not found');
 }
 
@@ -286,7 +296,7 @@ export default {
       try { return await api(req, env, url); }
       catch (e) {
         console.error('api error', url.pathname, e && e.message);
-        return fail(500, e && /Email|email/.test(e.message) ? e.message : 'Something went wrong. Please try again later.');
+        return fail(500, e && /Email|email|Payments/.test(e.message) ? e.message : 'Something went wrong. Please try again later.');
       }
     }
     return env.ASSETS.fetch(req);

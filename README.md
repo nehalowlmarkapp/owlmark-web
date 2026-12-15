@@ -37,3 +37,20 @@ Parent is the account holder; child profile created only after parent email conf
 - COPPA: consent (versioned `coppa-YYYY-MM-DD`) is required before the first child profile; a daily cron (`0 14 * * *`) sends the delayed confirmation email ("email plus"), deletes accounts inactive for 24 months, and clears expired links/sessions. Parents can export (`/api/export`), delete a child, withdraw consent (deletes all child data) or delete the account.
 - Email goes through Resend. Set the Worker secret `RESEND_API_KEY` in Cloudflare (never commit it). Local testing: `npx wrangler dev --var DEV_MAIL:1 --test-scheduled` prints emails to the console.
 - Before going live: fill `{{PHONE}}` and `{{DATE}}` in `public/privacy.html` and `public/terms.html`.
+
+## Family plan billing (Stripe)
+
+Billing stays off (everything free) until the `STRIPE_SECRET_KEY` secret is set on the Worker.
+When on, the Family plan ($9.99/month or $79/year) unlocks full-length tests, progress, the sticker
+book and up to 6 children; the free plan keeps quick samples and 1 child.
+
+1. Stripe dashboard (test mode first): Developers > API keys, copy the secret key.
+2. Developers > Webhooks > Add endpoint: `https://owlmarkapp.com/api/stripe/webhook`, events
+   `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`,
+   `customer.subscription.deleted`. Copy its signing secret.
+3. Settings > Billing > Customer portal: save the settings once (cancel, update card, invoices).
+4. Cloudflare > Worker owlmark-web > Settings > Variables and Secrets: add secrets
+   `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`.
+
+The Worker creates the "Owlmark Family" product and both prices itself (lookup keys
+`owlmark_family_monthly`, `owlmark_family_yearly`). Card numbers never touch our server.

@@ -143,6 +143,10 @@ nav .btn{min-height:42px}
 .up{color:var(--ok);font-weight:700;white-space:nowrap}.down{color:var(--coral);font-weight:700;white-space:nowrap}.flat{color:var(--soft);white-space:nowrap}
 .lv{font:700 12px "Nunito Sans",sans-serif;font-style:normal;border-radius:99px;padding:1px 8px;margin-left:4px;color:#fff;white-space:nowrap}.lv.y{background:var(--ok)}.lv.m{background:#b7860f}.lv.n{background:var(--coral)}
 .hist .nw{white-space:nowrap}
+.upsell{background:var(--teal2);border-radius:14px;padding:14px 16px;display:grid;gap:10px;margin:0 0 14px}.upsell p{margin:0}
+.planbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+.opt.locked{opacity:.75}.opt.locked input{cursor:not-allowed}
+.plan .row-b .btn,.plan .row-b button{flex:1 1 auto}.plan.main .onteal{color:#fff;border-color:#fff}
 .insights{padding-left:20px;margin:6px 0 14px}.insights li{margin:6px 0}
 .stks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
 .stk{display:grid;justify-items:center;text-align:center;gap:2px;border:2px solid var(--line);border-radius:16px;padding:10px 6px;background:var(--card)}
@@ -280,11 +284,11 @@ footer p{max-width:90ch;margin:0}
 
 <section class="band" id="pricing">
   <div class="wrap">
-    <h2>Planned pricing for families</h2>
-    <p>Practice tests are free while we build. Paid plans with saved results and full reports are coming soon. <small>Planned prices may change before launch.</small></p>
+    <h2 id="pricehead">Planned pricing for families</h2>
+    <p id="pricesub">Practice tests are free while we build. Paid plans with saved results and full reports are coming soon. <small>Planned prices may change before launch.</small></p>
     <div class="plans">
-      <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>Math practice tests, K to 5</li><li>Answer explanations and score reports</li><li>Free parent account with child profiles and progress</li></ul><a class="btn ghost" href="#practice">Try a free test</a></div>
-      <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Unlimited full-length practice tests</li><li>Up to 4 children</li><li>Full parent report by standard</li><li>Practice plan for weak skills</li><li>Or $79 per year</li></ul><a class="btn sun" href="#signup">Get notified</a></div>
+      <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>Quick sample tests in math, K to 5</li><li>Answer explanations and score reports</li><li>Free parent account with 1 child profile</li></ul><a class="btn ghost" href="#practice">Try a free test</a></div>
+      <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Unlimited full-length practice tests with the test-day timer</li><li>Up to 6 children</li><li>Progress by skill area over time</li><li>Sticker book to keep kids motivated</li><li>Or $79 per year (save 34%)</li></ul><div class="row-b" id="planbtns"><a class="btn sun" href="#signup">Get notified</a></div></div>
       <div class="plan"><h3>Schools and districts</h3><div class="price">Custom</div><ul><li>Class rosters and teacher reports</li><li>Student data agreement for schools</li><li>Volume pricing</li></ul><a class="btn ghost" href="mailto:admin@owlmarkapp.com">Contact us</a></div>
     </div>
   </div>
