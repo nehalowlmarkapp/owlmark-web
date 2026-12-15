@@ -400,10 +400,10 @@ function trendChart(h){
   const x = i => pts.length === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (pts.length - 1), y = p => Tp + (100 - p) * (H - Tp - B) / 100;
   const grid = [0, 50, 80, 100].map(p => `<line x1="${L}" x2="${W-R}" y1="${y(p)}" y2="${y(p)}" class="${p === 80 ? 'goal' : 'gl'}"/><text x="${L-6}" y="${y(p)+5}" text-anchor="end" class="ax">${p}%</text>`).join('');
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(pctOf(p)).toFixed(1)}`).join(' ');
-  const dots = pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(pctOf(p)).toFixed(1)}" r="5" class="${p.mode === 'full' ? 'df' : 'ds'}"><title>${fmtDate(p.t1 || p.t0)}: ${pctOf(p)}% (${gname(p.grade)} ${p.mode === 'full' ? 'full test' : p.mode === 'weekly' ? 'weekly practice' : 'sample'})</title></circle>`).join('');
+  const dots = pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(pctOf(p)).toFixed(1)}" r="${p.mode === 'full' ? 6 : 5}" class="${p.mode === 'full' ? 'df' : p.mode === 'weekly' ? 'dw' : 'ds'}"><title>${fmtDate(p.t1 || p.t0)}: ${pctOf(p)}% (${gname(p.grade)} ${p.mode === 'full' ? 'full test' : p.mode === 'weekly' ? 'weekly practice' : 'sample'})</title></circle>`).join('');
   const lab = pts.map((p, i) => (i === 0 || i === pts.length - 1) ? `<text x="${x(i)}" y="${H-6}" text-anchor="${pts.length === 1 ? 'middle' : i ? 'end' : 'start'}" class="ax">${new Date(p.t1 || p.t0).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</text>` : '').join('');
-  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores over the last ${pts.length} tests, from ${pctOf(pts[0])}% to ${pctOf(pts[pts.length-1])}%">${grid}<path d="${line}" class="ln"/>${dots}${lab}<text x="${L+6}" y="${y(80)-5}" class="ax">goal 80%</text></svg>
-    <p class="note legend"><i class="ds"></i> quick sample <i class="df"></i> full-length test</p>`;
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores over the last ${pts.length} tests, from ${pctOf(pts[0])}% to ${pctOf(pts[pts.length-1])}%">${grid}<path d="${line}" class="ln"/>${dots}${lab}<text x="${W-R}" y="${y(80)+15}" text-anchor="end" class="ax">goal 80%</text></svg>
+    <p class="note legend">${pts.some(p => p.mode === 'weekly') ? '<i class="dw"></i> weekly practice test ' : ''}${pts.some(p => p.mode === 'full') ? '<i class="df"></i> full-length test ' : ''}${pts.some(p => p.mode !== 'full' && p.mode !== 'weekly') ? '<i class="ds"></i> quick sample' : ''}</p>`;
 }
 
 const D = Math.PI/180;
