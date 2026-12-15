@@ -11,8 +11,8 @@ let bank, cats, sets, items, tick = null;
 
 // Authors write the correct choice first; shuffled banks reorder choices with a fixed seed per item,
 // so positions vary but stay the same on every visit (saved answers still line up).
-function mix(it){
-  if (!bank.shuffle || it.type !== 'mc' || it.fixed) return it;
+function mix(it, sh = bank.shuffle){
+  if (!sh || it.type !== 'mc' || it.fixed) return it;
   let h = 2166136261; for (const ch of it.id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
   const order = it.choices.map((_, j) => j);
@@ -41,14 +41,34 @@ function setup(g){
     else units.push({ ids: [it.id], cat: it.cat, diff: it.diff || 2 });
   }
   share = {}; for (const u of units) share[u.cat] = (share[u.cat] || 0) + u.ids.length;
+  // Stretch: when a child aces hard questions in an area, offer easy or medium questions from the next grade.
+  sunits = []; stretchGrade = null;
+  const order = ['K', '1', '2', '3', '4', '5'], nx = order[order.indexOf(g) + 1], map = STRETCH[g];
+  if (st.subject === 'math' && nx && BANK[nx] && map && !bank.items.some(i => i.psg)){
+    stretchGrade = nx;
+    for (const it of BANK[nx].items){
+      const to = Object.keys(map).filter(c => map[c] === it.cat);
+      if (!to.length || it.psg || (it.diff || 2) > 2 || byId[it.id]) continue;
+      const c = to[sunits.filter(u => to.includes(u.cat)).length % to.length]; // share one next-grade area between two areas
+      byId[it.id] = { ...mix({ type: 'mc', ...it }, BANK[nx].shuffle), cat: c, stretch: nx };
+      sunits.push({ ids: [it.id], cat: c, diff: 4, stretch: true });
+    }
+  }
 }
+// Which next-grade area feeds each area's stretch questions.
+const STRETCH = {
+  K: { num: 'num', alg: 'alg', geo: 'geo' }, 1: { num: 'num', alg: 'alg', geo: 'geo' },
+  2: { num: 'add', alg: 'mult', geo: 'geo' }, 3: { add: 'whole', mult: 'whole', frac: 'fd', geo: 'geo' },
+  4: { whole: 'whole', fd: 'fd', geo: 'geo' }
+};
+let sunits = [], stretchGrade = null;
 
 /* Adaptive engine. Each skill area has a target level (1 easy, 2 medium, 3 hard) that starts at 2.
    After each question (or passage) in an area, the level goes up if most answers were right and down if not.
    The next question comes from the area least covered so far (keeping the test blueprint balance),
    choosing the unused question whose difficulty is closest to that area's level. */
 let byId = {}, units = [], share = {};
-const unitOf = id => units.find(u => u.ids.includes(id));
+const unitOf = id => units.find(u => u.ids.includes(id)) || sunits.find(u => u.ids.includes(id));
 function levels(seq, ans){
   const lv = {}, done = new Set();
   for (const id of seq){
@@ -57,13 +77,15 @@ function levels(seq, ans){
     done.add(u);
     const ok = u.ids.filter(x => correct(byId[x], ans[x])).length / u.ids.length;
     const cur = lv[u.cat] || 2;
-    lv[u.cat] = Math.max(1, Math.min(3, cur + (ok >= .5 ? 1 : -1)));
+    const top = sunits.some(x => x.cat === u.cat) ? 4 : 3;
+    lv[u.cat] = Math.max(1, Math.min(top, cur + (ok >= .5 ? 1 : -1)));
   }
   return lv;
 }
 function extend(){
   const target = (sets[st.mode] || sets.sample).length;
-  if (st.seq.length >= target) return false;
+  const extra = st.seq.filter(id => byId[id] && byId[id].stretch).length; // challenge questions are extra, not part of the scored length
+  if (st.seq.length - extra >= target) return false;
   const used = new Set(st.seq), lv = levels(st.seq, st.ans);
   const free = units.filter(u => !u.ids.some(id => used.has(id)));
   if (!free.length) return false;
@@ -71,6 +93,11 @@ function extend(){
   const catsFree = [...new Set(free.map(u => u.cat))];
   const cat = catsFree.sort((a, b) => (asked[a] || 0) / share[a] - (asked[b] || 0) / share[b] || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
   const want = lv[cat] || 2;
+  const last = byId[st.seq[st.seq.length - 1]];
+  if (want === 4 && extra < Math.ceil(target / 6) && !(last && last.stretch)){
+    const s = sunits.filter(u => u.cat === cat && !used.has(u.ids[0]));
+    if (s.length){ let h2 = (st.t0 | 0) ^ st.seq.length; const pk = s[Math.abs(h2) % s.length]; st.seq.push(...pk.ids); return true; }
+  }
   let h = (st.t0 | 0) ^ st.seq.length * 2654435761; const jitter = id => { let x = h; for (const ch of id) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return ((x >>> 0) % 1000) / 1e4; };
   const pick = free.filter(u => u.cat === cat).sort((a, b) => Math.abs(a.diff - want) - Math.abs(b.diff - want) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   st.seq.push(...pick.ids);
@@ -169,7 +196,7 @@ const TIPS = {
 };
 const tipFor = c => TIPS[c] || 'Review the explanations for the missed questions together, then try a few similar ones.';
 // Where the adaptive engine finished in each skill area.
-const LVL = { 1: 'working on basic questions', 2: 'working on on-grade questions', 3: 'ready for challenge questions' };
+const LVL = { 1: 'working on basic questions', 2: 'working on on-grade questions', 3: 'ready for challenge questions', 4: 'ready for next-grade questions' };
 const level = p => p >= 80 ? ['Strength', 'y'] : p >= 50 ? ['Growing', 'm'] : ['Focus', 'n'];
 
 // Compare the first and latest tests of the same grade: overall and per skill area.
@@ -384,8 +411,9 @@ function passage(ids){
       : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}</article>`; }).join('');
 }
 function question(){
-  const it = items[st.i], a = st.ans[it.id], n = Math.max(items.length, (sets[st.mode] || sets.sample).length);
+  const it = items[st.i], a = st.ans[it.id], n = Math.max(items.length, (sets[st.mode] || sets.sample).length + items.filter(x => x.stretch).length);
   const qa = `${bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px">Read to me</button>' : ''}
+    ${it.stretch ? `<p class="stretch">⭐ Challenge question from ${gname(it.stretch)}. It does not count against the score.</p>` : ''}
     <div class="stem">${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}`;
@@ -444,8 +472,8 @@ function key(it){
 }
 
 function report(){
-  const res = items.map(it => ({ it, ok: correct(it, st.ans[it.id]) }));
-  const got = res.filter(r => r.ok).length, pct = Math.round(got / items.length * 100);
+  const all = items.map(it => ({ it, ok: correct(it, st.ans[it.id]) })), res = all.filter(r => !r.it.stretch), sres = all.filter(r => r.it.stretch);
+  const got = res.filter(r => r.ok).length, pct = Math.round(got / Math.max(1, res.length) * 100);
   const band = pct >= 80 ? ['Ready', 'Strong work across the board. Keep skills fresh with a full-length test.']
     : pct >= 60 ? ['On track', 'Solid in most areas. Focus practice on the skills listed below.']
     : pct >= 40 ? ['Getting there', 'Some skills are clicking. Short daily practice on the skills below will help most.']
@@ -457,7 +485,7 @@ function report(){
   const kid = kidById(st.kid);
   if (kid && st.saved !== st.t0){
     st.saved = st.t0; save();
-    apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: st.mode, got, n: items.length,
+    apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: st.mode, got, n: res.length,
       cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST']))].sort() })
       .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
   }
@@ -471,13 +499,13 @@ function report(){
   res.forEach(r => { const c = r.it.align['FL-BEST'], x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null }); x.n++; if (r.ok) x.ok++; else if (!x.ex) x.ex = r.it.stem; });
   const weakB = Object.values(bench).filter(b => b.ok < b.n).sort((a, b) => (a.ok / a.n) - (b.ok / b.n) || a.c.localeCompare(b.c));
   const pace = st.mode === 'full' && bank.minutes ? { per: (st.t1 - st.t0) / 60000 / items.length, target: bank.minutes / items.length } : null;
-  const newBadges = kid ? (() => { const before = earned(prevH), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: st.mode, got, n: items.length, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur]); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
+  const newBadges = kid ? (() => { const before = earned(prevH), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: st.mode, got, n: res.length, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur]); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
 
   app.innerHTML = `
     ${kid ? `<p class="note" id="savenote" style="margin:0 0 6px">Saved to ${esc(kid.nick)}'s account. <a href="#family">See progress</a></p>` : ''}
     <h3>Parent score report · ${gname(st.grade)} ${esc(bank.short)} · ${st.mode==='full' ? 'Full-length practice' : 'Quick sample'}</h3>
     <div class="score">
-      <div><div class="big">${got}/${items.length}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${pct}% correct · ${mins} minute${mins>1?'s':''}</p>
+      <div><div class="big">${got}/${res.length}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${pct}% correct · ${mins} minute${mins>1?'s':''}</p>
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
       <div><p>${band[1]}</p>
         <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em> <small class="wk">${LVL[b.lv]}</small></span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
@@ -490,13 +518,14 @@ function report(){
       ${focus.map(b => `<li><b>Focus on ${esc(cats[b.c])}</b> (${b.p}%). At home: ${esc(tipFor(b.c))}</li>`).join('')}
       ${!focus.length ? '<li>Every skill area is at 80% or higher. Try a full-length test to build stamina for test day.</li>' : ''}
       ${pace ? `<li><b>Pacing:</b> about ${pace.per.toFixed(1)} minutes per question. The real test allows about ${pace.target.toFixed(1)}. ${pace.per > pace.target ? 'Practice working a little faster on easier questions.' : pace.per < pace.target / 3 && pct < 80 ? 'Your child finished quickly. Encourage slowing down and checking work.' : 'That is a comfortable pace.'}</li>` : ''}
+      ${sres.length ? `<li><b>Challenge questions:</b> ${esc(kid ? kid.nick : 'Your child')} did so well that the test added ${sres.length} question${sres.length>1?'s':''} from ${gname(sres[0].it.stretch)} and got ${sres.filter(r => r.ok).length} right. These are not part of the score.</li>` : ''}
       ${st.mode !== 'full' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
     </ul>
     ${weakB.length ? `<h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>Florida B.E.S.T. benchmark</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div>` : '<p>No missed questions. Nice!</p>'}
     <h3>Question review</h3>
-    <div class="review">${res.map((r,j) => `
-      <div class="rv"><h3><span>${j+1}.</span> <span class="tag ${r.ok?'y':'n'}">${r.ok?'Correct':'Not yet'}</span> <small>${esc(r.it.align['FL-BEST'])}</small></h3>
-      ${r.it.psg ? `<p><b>Passage:</b> ${[].concat(r.it.psg).map(id => esc(bank.passages[id].title)).join(' and ')}</p>` : ''}
+    <div class="review">${all.map((r,j) => `
+      <div class="rv"><h3><span>${j+1}.</span> <span class="tag ${r.ok?'y':'n'}">${r.ok?'Correct':'Not yet'}</span>${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(r.it.align['FL-BEST'])}</small></h3>
+      ${r.it.psg && bank.passages && bank.passages[[].concat(r.it.psg)[0]] ? `<p><b>Passage:</b> ${[].concat(r.it.psg).map(id => esc(bank.passages[id].title)).join(' and ')}</p>` : ''}
       <p><b>Question:</b> ${esc(r.it.stem)}</p>
       <p><b>Your child's answer:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>
       ${r.ok ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
