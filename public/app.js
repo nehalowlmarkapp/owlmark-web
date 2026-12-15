@@ -27,10 +27,29 @@ function setup(g){
 }
 
 let st = load() || fresh();
-function fresh(g){ return { grade: g || '3', mode:'sample', started:false, i:0, ans:{}, done:false, t0:0, t1:0 }; }
+function fresh(g, kid){ return { kid: kid || null, grade: g || '3', mode:'sample', started:false, i:0, ans:{}, done:false, t0:0, t1:0 }; }
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
 const gname = g => g === 'K' ? 'Kindergarten' : `Grade ${g}`;
+
+/* Parent account and child profiles. Loaded from the server; children never sign in. */
+const COLORS = ['#ffc93c', '#7cc4cf', '#e8492e', '#9b7bd4', '#1d7a55', '#f28c38'];
+let fam = { state: 'loading', kids: [], hist: {} };
+const kidById = id => fam.kids.find(k => k.id === id);
+async function apiCall(path, method = 'GET', body){
+  const r = await fetch(path, { method, credentials: 'same-origin', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({ ok: false, error: 'We could not reach the server. Please try again.' }));
+  if (r.status === 401) { fam = { state: 'out', kids: [], hist: {} }; }
+  if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
+  return d;
+}
+async function loadFam(){
+  try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; }
+  catch(e){ if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
+  if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
+  renderFamily(); if (!st.started) render();
+}
+const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
 const D = Math.PI/180;
 const star = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7L12 17.8 5.8 21.2l1.3-7L2 9.4l7-.9z" fill="#ffc93c" stroke="#b7860f" stroke-width="1"/></svg>';
@@ -142,7 +161,10 @@ function correct(it, a){
 
 function intro(){
   const star = bank.style === 'star', timed = !!bank.minutes;
+  const kid = kidById(st.kid);
   app.innerHTML = `
+    ${fam.kids.length ? `<h3>Who's practicing?</h3>
+    <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="#family">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
     <h3>Choose a grade</h3>
     <div class="grades" role="group" aria-label="Grade">${GRADES.map(g => `<button type="button" class="${g===st.grade?'sun':'ghost'}" data-g="${g}" aria-pressed="${g===st.grade}">${g==='K'?'K':g}</button>`).join('')}</div>
     <h3>${gname(st.grade)}: ${esc(bank.test)}</h3>
@@ -155,7 +177,8 @@ function intro(){
     ${star ? '<p class="note">Every question has a Read to me button, so early readers can listen.</p>' : ''}
     <p class="note">Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.</p>
     <button class="sun" id="go" type="button">Start the test</button>`;
-  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
+  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[k.grade] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`).focus(); });
   document.getElementById('go').onclick = () => {
     st.mode = app.querySelector('input[name=mode]:checked').value;
     st.started = true; st.t0 = Date.now(); save(); render();
@@ -268,8 +291,16 @@ function report(){
   const mins = Math.max(1, Math.round((st.t1 - st.t0) / 60000));
   const byCat = Object.keys(cats).map(c => { const r = res.filter(x => x.it.cat === c); return { c, n: r.length, ok: r.filter(x => x.ok).length }; });
   const miss = res.filter(r => !r.ok);
+  const kid = kidById(st.kid);
+  if (kid && st.saved !== st.t0){
+    st.saved = st.t0; save();
+    apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: st.mode, got, n: items.length,
+      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST']))].sort() })
+      .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
+  }
 
   app.innerHTML = `
+    ${kid ? `<p class="note" id="savenote" style="margin:0 0 6px">Saved to ${esc(kid.nick)}'s account. <a href="#family">See progress</a></p>` : ''}
     <h3>Parent score report · ${gname(st.grade)} ${esc(bank.short)} · ${st.mode==='full' ? 'Full-length practice' : 'Quick sample'}</h3>
     <div class="score">
       <div><div class="big">${got}/${items.length}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${pct}% correct · ${mins} minute${mins>1?'s':''}</p></div>
@@ -290,11 +321,11 @@ function report(){
     ${bank.style==='star' ? '<p class="note">The real test is adaptive and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
     ${timed() && st.t1 - st.t0 >= bank.minutes*60000 ? '<p class="note">Time ran out. Unanswered questions count as not yet.</p>' : ''}
     <p class="note" style="margin-top:18px">Practice results are not official FAST scores and do not predict a FAST achievement level.</p>
-    <div class="nav2"><button class="ghost" id="again" type="button">Try again or pick another grade</button><a class="btn sun" href="#signup">Get saved results: join the waitlist</a></div>`;
+    <div class="nav2"><button class="ghost" id="again" type="button">Try again or pick another grade</button>${kid ? `<a class="btn sun" href="#family">See ${esc(kid.nick)}'s progress</a>` : `<a class="btn sun" href="#family">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
   document.getElementById('again').onclick = reset;
 }
 
-function reset(){ st = fresh(st.grade); save(); render(); }
+function reset(){ st = fresh(st.grade, st.kid); save(); render(); }
 function render(){
   if (!BANK[st.grade]) st = fresh('3');
   setup(st.grade);
@@ -305,7 +336,132 @@ function render(){
   else if (st.done) report();
   else { question(); if (timed()){ clock(); tick = setInterval(clock, 1000); } }
 }
-window.OWL_DEBUG = () => ({ items, st, figs });
+/* Family area: sign in, consent, add/edit/remove children, history, data controls. */
+const famEl = document.getElementById('famapp');
+let famEdit = null, famDel = null, famView = null, famAsk = null, famMsg = '';
+const busy = (btn, on, label) => { if (btn){ btn.disabled = on; if (label) btn.textContent = label; } };
+function signinForm(){
+  return `<div class="panel" style="max-width:560px">
+    <h3>Create a free parent account or sign in</h3>
+    <p>Enter your email and we'll send you a sign-in link. No password needed. Accounts are for parents and guardians only.</p>
+    <form id="lf" novalidate>
+      <div><label for="lemail">Your email</label><input id="lemail" type="email" autocomplete="email" maxlength="254"></div>
+      <div class="hp" aria-hidden="true"><label for="lweb">Leave this empty</label><input id="lweb" tabindex="-1" autocomplete="off"></div>
+      <label class="check"><input type="checkbox" id="ladult"> <span>I am 18 or older and a parent or legal guardian.</span></label>
+      <label class="check"><input type="checkbox" id="lterms"> <span>I agree to the <a href="terms.html">terms of use</a> and <a href="privacy.html">privacy notice</a>.</span></label>
+      <p class="err" id="lerr" role="alert"></p>
+      <div><button class="sun" type="submit" id="lbtn">Email me a sign-in link</button></div>
+    </form></div>`;
+}
+function consentBox(){
+  return `<div class="consent">
+    <h4>Parental consent</h4>
+    <p>To save your child's progress, Owlmark will collect and keep:</p>
+    <ul><li>the <b>nickname</b> and <b>grade</b> you enter,</li><li>your child's <b>practice test results</b> (scores and which skills were missed).</li></ul>
+    <p>We use this only to show you your child's progress. We never sell it, show ads, or share it except with our hosting and email providers. You can see, download or delete it at any time, and you can withdraw consent, which deletes all child data. Details are in our <a href="privacy.html">privacy notice</a>. We'll email you a confirmation tomorrow.</p>
+    <label class="check"><input type="checkbox" id="kcons"> <span>I am this child's parent or legal guardian, and I consent to Owlmark collecting and using this information as described.</span></label>
+  </div>`;
+}
+function renderFamily(){
+  if (!famEl) return;
+  if (fam.state === 'loading'){ famEl.innerHTML = '<p class="note">Loading...</p>'; return; }
+  if (fam.state === 'offline'){ famEl.innerHTML = '<div class="panel" style="max-width:560px"><h3>Parent accounts</h3><p>Sign-in works on owlmarkapp.com. This copy of the page cannot reach our server.</p></div>'; return; }
+  if (fam.state === 'out'){ famEl.innerHTML = famMsg ? `<div class="panel done" style="max-width:560px"><h3>Check your email</h3><p></p><p class="note">The link works once and expires in 20 minutes. Not there? Check spam, or <button class="linkbtn" type="button" id="lagain">try again</button>.</p></div>` : signinForm(); 
+    if (famMsg){ famEl.querySelector('.done p').textContent = famMsg; document.getElementById('lagain').onclick = () => { famMsg = ''; renderFamily(); }; return; }
+    const lf = document.getElementById('lf'), lerr = document.getElementById('lerr'), lbtn = document.getElementById('lbtn');
+    lf.onsubmit = async e => {
+      e.preventDefault();
+      const email = document.getElementById('lemail').value.trim();
+      const adult = document.getElementById('ladult').checked, terms = document.getElementById('lterms').checked;
+      lerr.textContent = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Please enter a valid email address.' : !adult ? 'Only a parent or guardian 18 or older can have an account.' : !terms ? 'Please agree to the terms and privacy notice to continue.' : '';
+      if (lerr.textContent) return;
+      busy(lbtn, true, 'Sending...');
+      try { await apiCall('/api/auth/start', 'POST', { email, adult, terms, website: document.getElementById('lweb').value }); famMsg = `We sent a sign-in link to ${email}.`; renderFamily(); }
+      catch(x){ lerr.textContent = x.message; busy(lbtn, false, 'Email me a sign-in link'); }
+    };
+    return;
+  }
+
+  const opts = sel => ['K','1','2','3','4','5','6','7','8','9','10'].map(g => `<option value="${g}" ${g===sel?'selected':''}>${g==='K'?'Kindergarten':'Grade '+g}</option>`).join('');
+  const form = k => `<form class="kform" data-f="${k ? esc(k.id) : ''}" novalidate>
+      <div><label for="kn">Nickname</label><input id="kn" maxlength="20" autocomplete="off" value="${k ? esc(k.nick) : ''}" placeholder="e.g. Bee"><small>Use a nickname, not your child's full name.</small></div>
+      <div><label for="kg">Grade</label><select id="kg">${opts(k ? k.grade : '3')}</select></div>
+      ${!k && !fam.consent ? consentBox() : ''}
+      <p class="err" id="kerr" role="alert"></p>
+      <div class="row-b"><button class="sun" type="submit" id="kbtn">${k ? 'Save' : 'Add child'}</button>${k || fam.kids.length ? '<button class="ghost" type="button" id="kcancel">Cancel</button>' : ''}</div>
+    </form>`;
+  const card = k => {
+    const h = fam.hist[k.id] || [], last = h[h.length-1];
+    const weak = [...new Set(h.slice(-3).flatMap(x => x.missed))].slice(0, 8);
+    const open = famView === k.id;
+    return `<div class="kid">
+      <div class="khead"><span class="av" style="background:${COLORS[k.c % COLORS.length]}">${esc(k.nick.slice(0,1).toUpperCase())}</span>
+        <div><h3>${esc(k.nick)}</h3><small>${gname(k.grade)} · ${h.length} test${h.length===1?'':'s'}${last ? ` · last score ${Math.round(last.got/last.n*100)}%` : ''}</small></div></div>
+      ${h.length ? `<div class="spark" aria-label="Last scores">${h.slice(-10).map(x => { const p = Math.round(x.got/x.n*100); return `<i style="height:${Math.max(6,p)}%" title="${p}%"></i>`; }).join('')}</div>` : '<p class="note">No tests yet.</p>'}
+      ${weak.length ? `<p class="note"><b>Practice next:</b> ${weak.map(esc).join(', ')}</p>` : ''}
+      ${famDel === k.id ? `<div class="confirm"><p>Remove ${esc(k.nick)} and delete all of their results? This cannot be undone.</p><div class="row-b"><button class="sun" type="button" data-do="del" data-id="${esc(k.id)}">Yes, delete</button><button class="ghost" type="button" data-do="nodel">Keep</button></div></div>` :
+      `<div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}">Practice</button>${h.length ? `<button class="ghost" type="button" data-do="view" data-id="${esc(k.id)}" aria-expanded="${open}">${open ? 'Hide history' : 'History'}</button>` : ''}<button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${esc(k.id)}">Remove</button></div>`}
+      ${open ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Test</th><th>Score</th></tr></thead><tbody>${h.slice().reverse().map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(x.test)}, ${x.mode==='full'?'full':'sample'}</td><td>${x.got}/${x.n} (${Math.round(x.got/x.n*100)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
+    </div>`;
+  };
+  const asks = {
+    revoke: ['Withdraw consent?', 'This deletes all of your children\'s profiles and results. You can add them again later by giving consent again.', 'Withdraw and delete'],
+    account: ['Delete your account?', 'This deletes your account, all child profiles and all results. This cannot be undone.', 'Delete everything']
+  };
+  const editing = famEdit === 'new' ? null : kidById(famEdit);
+  famEl.innerHTML = `<div class="acct"><span>Signed in as <b></b></span>
+      <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button><button class="ghost" type="button" data-a="logout">Sign out</button></div></div>
+    ${famAsk ? `<div class="confirm" style="margin-bottom:18px"><p><b>${asks[famAsk][0]}</b> ${asks[famAsk][1]}</p><p class="err" id="aerr" role="alert"></p><div class="row-b"><button class="sun" type="button" data-a="yes">${asks[famAsk][2]}</button><button class="ghost" type="button" data-a="no">Cancel</button></div></div>` : ''}
+    ${!fam.kids.length || famEdit ? `<div class="panel" style="max-width:600px"><h3>${editing ? 'Edit ' + esc(editing.nick) : fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${form(editing)}</div>`
+    : `<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length < 6 ? '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>' : ''}`}`;
+  famEl.querySelector('.acct b').textContent = fam.email;
+
+  const f = famEl.querySelector('.kform');
+  if (f) f.onsubmit = async e => {
+    e.preventDefault();
+    const nick = document.getElementById('kn').value.trim().replace(/\s+/g, ' '), grade = document.getElementById('kg').value, kerr = document.getElementById('kerr');
+    const cons = document.getElementById('kcons');
+    kerr.textContent = !nick ? 'Please enter a nickname.' : /@|\d{3,}/.test(nick) ? 'Please use a short nickname, not an email or number.' : cons && !cons.checked ? 'Please check the consent box to save your child\'s progress.' : '';
+    if (kerr.textContent) return;
+    const btn = document.getElementById('kbtn'); busy(btn, true);
+    try {
+      if (f.dataset.f) await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade });
+      else await apiCall('/api/kids', 'POST', { nick, grade, consent: cons ? fam.consentVersion : undefined });
+      famEdit = null; await loadFam();
+    } catch(x){ kerr.textContent = x.message; busy(btn, false); }
+  };
+  const cancel = document.getElementById('kcancel'); if (cancel) cancel.onclick = () => { famEdit = null; renderFamily(); };
+  const add = document.getElementById('kadd'); if (add) add.onclick = () => { famEdit = 'new'; renderFamily(); document.getElementById('kn').focus(); };
+  famEl.querySelectorAll('[data-do]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.id, k = kidById(id);
+    switch (b.dataset.do){
+      case 'practice': st = fresh(BANK[k.grade] ? k.grade : '3', k.id); save(); render(); document.getElementById('practice').scrollIntoView({block:'start'}); return;
+      case 'view': famView = famView === id ? null : id; break;
+      case 'edit': famEdit = id; break;
+      case 'askdel': famDel = id; break;
+      case 'nodel': famDel = null; break;
+      case 'del': busy(b, true); try { await apiCall('/api/kids/' + id, 'DELETE'); famDel = null; await loadFam(); } catch(x){ busy(b, false); } return;
+    }
+    renderFamily();
+  });
+  famEl.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+    const a = b.dataset.a;
+    if (a === 'revoke' || a === 'account'){ famAsk = a; renderFamily(); return; }
+    if (a === 'no'){ famAsk = null; renderFamily(); return; }
+    busy(b, true);
+    try {
+      if (a === 'logout') await apiCall('/api/auth/logout', 'POST', {});
+      if (a === 'yes' && famAsk === 'revoke') await apiCall('/api/consent/revoke', 'POST', {});
+      if (a === 'yes' && famAsk === 'account') await apiCall('/api/account', 'DELETE', {});
+      if (a === 'logout' || famAsk === 'account'){ fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); }
+      famAsk = null; famMsg = '';
+      if (fam.state === 'in') await loadFam(); else { renderFamily(); render(); }
+    } catch(x){ const e = document.getElementById('aerr'); if (e) e.textContent = x.message; busy(b, false); }
+  });
+}
+renderFamily();
+loadFam();
+window.OWL_DEBUG = () => ({ items, st, figs, fam });
 document.getElementById('restart').onclick = reset;
 render();
 
@@ -332,7 +488,7 @@ sf.addEventListener('submit', async e => {
     box.querySelector('p').textContent = `Thanks! We saved ${email}.`;
   } catch (x) {
     err.textContent = x.message && !/fetch|network|JSON/i.test(x.message) ? x.message : 'We could not reach the server. Please try again in a minute.';
-    sbtn.disabled = false; sbtn.textContent = 'Join the waitlist';
+    sbtn.disabled = false; sbtn.textContent = 'Get updates';
   }
 });
 }

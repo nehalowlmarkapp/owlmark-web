@@ -30,3 +30,10 @@ Parent is the account holder; child profile created only after parent email conf
 ## Authoring notes
 - `items/_helpers.js` has `mc`, `entry`, `multi`, `match`. Write the correct choice first; banks with `shuffle: true` reorder choices with a fixed per-item seed. Use `fixed: true` where order matters (A/B/C figure labels, True/False).
 - Codes and reporting categories for every grade were checked 2026-12-15 against FLDOE's B.E.S.T. benchmark lists and FAST Mathematics Reporting Category Statements. K-2 groupings are Owlmark's own (Star reports a scale score, not FAST categories).
+
+## Parent accounts (branch `accounts`)
+- Passwordless sign-in: `POST /api/auth/start` emails a one-time link (`/signin.html#t=...`, 20 min). The page posts the token to `/api/auth/verify`, which sets an HttpOnly `owl_sid` cookie (30 days). Tokens and session ids are stored only as SHA-256 hashes.
+- Child profiles (nickname, grade) and result summaries live in D1 (`src/schema.js`). Individual answers are never stored server-side.
+- COPPA: consent (versioned `coppa-YYYY-MM-DD`) is required before the first child profile; a daily cron (`0 14 * * *`) sends the delayed confirmation email ("email plus"), deletes accounts inactive for 24 months, and clears expired links/sessions. Parents can export (`/api/export`), delete a child, withdraw consent (deletes all child data) or delete the account.
+- Email goes through Resend. Set the Worker secret `RESEND_API_KEY` in Cloudflare (never commit it). Local testing: `npx wrangler dev --var DEV_MAIL:1 --test-scheduled` prints emails to the console.
+- Before going live: fill `{{PHONE}}` and `{{DATE}}` in `public/privacy.html` and `public/terms.html`.
