@@ -110,10 +110,10 @@ body[data-view=family] #practice:not(.on){display:none}
 :root[data-theme=dark] .track i{background:var(--sun)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .track i{background:var(--sun)}}
 .stem{font-size:20px;font-weight:700;max-width:60ch;margin-bottom:18px}
-.opts{display:grid;gap:10px;max-width:640px}
-.opt{display:flex;gap:12px;align-items:center;min-height:52px;padding:10px 16px;border:2px solid var(--line);border-radius:12px;cursor:pointer;font-size:18px;background:var(--card)}
+.opts{display:grid;gap:16px;max-width:640px;margin-top:18px}
+.opt{display:flex;gap:14px;align-items:center;min-height:58px;padding:14px 18px;line-height:1.4;border:2px solid var(--line);border-radius:12px;cursor:pointer;font-size:18px;background:var(--card)}
 .opt:has(input:checked){border-color:var(--teal);background:var(--teal2)}
-.opt input{width:22px;height:22px;min-height:0;accent-color:var(--teal)}
+.opt input{width:22px;height:22px;min-height:0;accent-color:var(--teal);flex:none}.opt .ltr{flex:none;min-width:1.6em}
 .entry{display:flex;gap:10px;align-items:center;max-width:340px}
 .entry input{font-size:20px}
 .shade{display:grid;grid-template-columns:repeat(4,1fr);gap:0;max-width:420px;height:120px;border:3px solid var(--ink);border-radius:6px;overflow:hidden}
@@ -556,6 +556,7 @@ footer p{max-width:90ch;margin:0}
 <script src="items/r-ccss.js"></script>
 <script src="items/_difficulty.js"></script>
 <script src="items/gen.js"></script>
+<script src="items/four.js"></script>
 <script src="items/topics.js"></script>
 <script src="items/ccss.js"></script>
 <script src="items/plans.js"></script>

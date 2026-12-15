@@ -28,7 +28,7 @@ const plural = (n, w) => n === 1 ? w : w + 's';
 
 function add(g, cat, code, diff, key, count, fn){
   const b = BANK[g]; if (!b) return;
-  R = rng('owl-' + g + '-' + key); count = Math.round(count * 3); const nC = g === 'K' || g === '1' ? 3 : 4, seen = new Set();
+  R = rng('owl-' + g + '-' + key); count = Math.round(count * 3); const nC = 4, seen = new Set();
   for (let i = 0, tries = 0; i < count && tries < count * 25; tries++){
     const q = fn(diff); if (!q) continue;
     const sig = q.s + '|' + JSON.stringify(q.fig || '') + '|' + q.a; if (seen.has(sig)) continue;
@@ -57,9 +57,9 @@ const each = (ds, f) => ds.forEach(f);
   each([1, 2, 3], d => add(g, U, 'MA.K.NSO.1.1', d, 'count' + d, 6, d => { const n = d === 1 ? ri(3, 7) : d === 2 ? ri(8, 13) : ri(14, 20), k = pick(KIND);
     return { s: `How many ${k === 'fish' ? 'fish' : k + 's'}?`, a: n, d: [n + 1, n - 1, n + 2], fig: { k: 'objs', n, kind: k }, w: `Touch and count each one: there are ${n}.` }; }));
   each([1, 2], d => add(g, U, 'MA.K.NSO.1.3', d, 'ord' + d, 4, d => { const k = d === 1 ? ri(0, 3) : ri(3, 8), nm = pickN(NAMES, 1)[0];
-    return R() < .5 ? { s: `Which word tells the place right after ${ORD[k]}?`, a: ORD[k + 1], d: [ORD[k + 2] || ORD[k - 1], ORD[k], ORD[Math.max(0, k - 1)]], w: `After ${ORD[k]} comes ${ORD[k + 1]}.` }
-      : { s: `${nm} is number ${k + 1} in line. Which word tells ${nm}'s place?`, a: ORD[k], d: [ORD[k + 1], ORD[Math.max(0, k - 1)] === ORD[k] ? ORD[k + 2] : ORD[k - 1]], w: `Place number ${k + 1} is called ${ORD[k]}.` }; }));
-  each([1, 2, 3], d => add(g, U, 'MA.K.NSO.1.4', d, 'cmp' + d, 6, d => { const top = d === 1 ? 10 : 20, lo3 = ri(10, 17), ns = []; while (ns.length < 3){ const x = d === 3 ? ri(lo3, lo3 + 3) : ri(1, top); if (!ns.includes(x)) ns.push(x); }
+    return R() < .5 ? { s: `Which word tells the place right after ${ORD[k]}?`, a: ORD[k + 1], d: [ORD[k + 2] || ORD[k - 1], ORD[k], ORD[Math.max(0, k - 1)], ORD[k + 3] || ORD[k - 2], ORD[k - 1] || ORD[k + 4]].filter(Boolean), w: `After ${ORD[k]} comes ${ORD[k + 1]}.` }
+      : { s: `${nm} is number ${k + 1} in line. Which word tells ${nm}'s place?`, a: ORD[k], d: [ORD[k + 1], ORD[k - 1], ORD[k + 2], ORD[k - 2], ORD[k + 3]].filter(Boolean), w: `Place number ${k + 1} is called ${ORD[k]}.` }; }));
+  each([1, 2, 3], d => add(g, U, 'MA.K.NSO.1.4', d, 'cmp' + d, 6, d => { const top = d === 1 ? 10 : 20, lo3 = ri(10, 17), ns = []; while (ns.length < 4){ const x = d === 3 ? ri(lo3, lo3 + 3) : ri(1, top); if (!ns.includes(x)) ns.push(x); }
     const big = R() < .5, a = big ? Math.max(...ns) : Math.min(...ns);
     return { s: `Which number is ${big ? 'greatest' : 'least'}?`, a, d: ns.filter(x => x !== a), noTop: true, w: `${a} is ${big ? 'more' : 'less'} than the other numbers. ${big ? 'It comes later' : 'It comes earlier'} when you count.` }; }));
   each([1, 2, 3], d => add(g, U, 'MA.K.NSO.2.1', d, 'seq' + d, 6, d => {
@@ -85,10 +85,10 @@ const each = (ds, f) => ds.forEach(f);
     if (d === 3 || (d === 2 && R() < .5)){ const a = ri(5, 10), b2 = ri(1, a - 1); return { s: `${nm} has ${a} ${th}. ${nm} gives ${b2} away. How many ${th} are left?`, a: a - b2, d: [a + b2, a - b2 + 1], w: `${a} take away ${b2} is ${a - b2}.` }; }
     const a = ri(1, 5), b2 = ri(1, (d === 1 ? 6 : 10) - a); return { s: `${nm} has ${a} ${th}. ${nm} gets ${b2} more. How many ${th} does ${nm} have now?`, a: a + b2, d: [a + b2 + 1, Math.abs(a - b2), a + b2 - 1], w: `${a} and ${b2} more is ${a + b2}.` }; }));
   each([2, 3], d => add(g, A, 'MA.K.AR.2.1', d, 'true' + d, 4, d => { const a = ri(1, 5), b2 = ri(1, 5), s = a + b2;
-    return d === 2 ? { s: 'Which one is true?', a: `${a} + ${b2} = ${s}`, d: [`${a} + ${b2} = ${s + 1}`, `${a} + ${b2} = ${s - 1}`], w: `${a} and ${b2} more is ${s}, so ${a} + ${b2} = ${s} is true.` }
-      : { s: 'Which one is true?', a: `${s} − ${b2} = ${a}`, d: [`${s} − ${b2} = ${a + 1}`, `${s} − ${b2} = ${s}`], w: `${s} take away ${b2} leaves ${a}.` }; }));
+    return d === 2 ? { s: 'Which one is true?', a: `${a} + ${b2} = ${s}`, d: [`${a} + ${b2} = ${s + 1}`, `${a} + ${b2} = ${s - 1}`, `${a} + ${b2} = ${s + 2}`], w: `${a} and ${b2} more is ${s}, so ${a} + ${b2} = ${s} is true.` }
+      : { s: 'Which one is true?', a: `${s} − ${b2} = ${a}`, d: [`${s} − ${b2} = ${a + 1}`, `${s} − ${b2} = ${s}`, `${s} − ${b2} = ${a + 2}`], w: `${s} take away ${b2} leaves ${a}.` }; }));
   const SH = { triangle: [3, 3], square: [4, 4], rectangle: [4, 4], hexagon: [6, 6], circle: [0, 0] };
-  each([1, 2], d => add(g, G, 'MA.K.GR.1.1', d, 'shape' + d, 5, d => { const list = pickN(d === 1 ? ['triangle','square','circle','rectangle'] : ['triangle','square','circle','rectangle','hexagon'], 3), t = pick(list);
+  each([1, 2], d => add(g, G, 'MA.K.GR.1.1', d, 'shape' + d, 5, d => { const list = pickN(d === 1 ? ['triangle','square','circle','rectangle'] : ['triangle','square','circle','rectangle','hexagon'], 4), t = pick(list);
     return { s: `Which shape is a ${t}?`, a: 'Shape ' + String.fromCharCode(65 + list.indexOf(t)), d: list.filter(x => x !== t).map(x => 'Shape ' + String.fromCharCode(65 + list.indexOf(x))), fig: { k: 'shapes', list }, noTop: true,
       w: { triangle: 'A triangle has 3 straight sides and 3 corners.', square: 'A square has 4 equal sides and 4 square corners.', circle: 'A circle is round with no corners.', rectangle: 'A rectangle has 4 sides and 4 square corners.', hexagon: 'A hexagon has 6 sides.' }[t] }; }));
   each([1, 2], d => add(g, G, 'MA.K.GR.1.2', d, 'sides' + d, 4, d => { const t = pick(d === 1 ? ['triangle','square'] : ['rectangle','hexagon','triangle']), part = pick(['sides','corners']), n = SH[t][0];
@@ -96,11 +96,11 @@ const each = (ds, f) => ds.forEach(f);
   const LEN = ['crayon','pencil','marker','spoon','ribbon','stick','straw','rope'];
   each([1, 2], d => add(g, G, 'MA.K.M.1.2', d, 'len' + d, 5, d => { const [x, y] = pickN(LEN, 2), a = ri(2, 9); let b2 = ri(2, 9); if (b2 === a) b2 = a + 1; const long = R() < .5;
     const ans = (long ? a > b2 : a < b2) ? x : y;
-    return { s: `A ${x} is ${a} inches long. A ${y} is ${b2} inches long. Which is ${long ? 'longer' : 'shorter'}?`, a: `the ${ans}`, d: [`the ${ans === x ? y : x}`, 'They are the same'], w: `${a} inches and ${b2} inches: the ${ans} is ${long ? 'longer' : 'shorter'} because ${long ? Math.max(a, b2) : Math.min(a, b2)} is ${long ? 'more' : 'less'}.` }; }));
-  const FRU = [['Apples','Grapes','Pears'],['Dogs','Cats','Fish'],['Red','Blue','Green'],['Rain','Sun','Snow']];
-  each([1, 2], d => add(g, G, 'MA.K.DP.1.1', d, 'data' + d, 5, d => { const names = pick(FRU), v = pickN([1,2,3,4,5,6,7], 3), rows = names.map((n, i) => [n, v[i]]);
+    return { s: `A ${x} is ${a} inches long. A ${y} is ${b2} inches long. Which is ${long ? 'longer' : 'shorter'}?`, a: `the ${ans}`, d: [`the ${ans === x ? y : x}`, 'They are the same', 'You cannot tell'], w: `${a} inches and ${b2} inches: the ${ans} is ${long ? 'longer' : 'shorter'} because ${long ? Math.max(a, b2) : Math.min(a, b2)} is ${long ? 'more' : 'less'}.` }; }));
+  const FRU = [['Apples','Grapes','Pears','Plums'],['Dogs','Cats','Fish','Birds'],['Red','Blue','Green','Yellow'],['Rain','Sun','Snow','Wind']];
+  each([1, 2], d => add(g, G, 'MA.K.DP.1.1', d, 'data' + d, 5, d => { const names = pick(FRU), v = pickN([1,2,3,4,5,6,7], 4), rows = names.map((n, i) => [n, v[i]]);
     if (d === 1){ const i = v.indexOf(Math.max(...v)); return { s: 'Kids voted for their favorite. Which one got the most votes?', a: names[i], d: names.filter((_, j) => j !== i), fig: { k: 'picto', rows, per: 1, unit: 'votes', title: 'Our votes' }, noTop: true, w: `${names[i]} has the most stars: ${v[i]}.` }; }
-    const [i, j] = v[0] > v[1] ? [0, 1] : [1, 0]; return { s: `How many more votes did ${names[i]} get than ${names[j]}?`, a: v[i] - v[j], d: [v[i] + v[j], v[i]], fig: { k: 'picto', rows, per: 1, unit: 'votes', title: 'Our votes' }, w: `${names[i]} has ${v[i]} and ${names[j]} has ${v[j]}. ${v[i]} − ${v[j]} = ${v[i] - v[j]}.` }; }));
+    const [i, j] = v[0] > v[1] ? [0, 1] : [1, 0]; return { s: `How many more votes did ${names[i]} get than ${names[j]}?`, a: v[i] - v[j], d: [v[i] + v[j], v[i], v[j]], fig: { k: 'picto', rows, per: 1, unit: 'votes', title: 'Our votes' }, w: `${names[i]} has ${v[i]} and ${names[j]} has ${v[j]}. ${v[i]} − ${v[j]} = ${v[i] - v[j]}.` }; }));
 }
 
 /* ================= Grade 1 ================= */
@@ -112,8 +112,8 @@ const each = (ds, f) => ds.forEach(f);
   each([1, 2], d => add(g, U, 'MA.1.NSO.1.3', d, 'blocks' + d, 5, d => { const t = ri(1, d === 1 ? 5 : 9), o = ri(0, 9), n = t * 10 + o;
     return { s: 'Each long block is a ten. Each small block is a one. What number do the blocks show?', a: n, d: [o * 10 + t, n + 10, n + 1], fig: { k: 'blocks', t, o }, w: `${t} tens and ${o} ones is ${n}.` }; }));
   each([1, 2, 3], d => add(g, U, 'MA.1.NSO.1.4', d, 'cmp' + d, 6, d => { let a = ri(10, 99), b2 = d === 3 ? Number(String(a).split('').reverse().join('')) : ri(10, 99); if (b2 === a || b2 < 10) b2 = a + ri(1, 9); if (b2 > 120) b2 = a - 3;
-    if (d === 1){ const big = R() < .5; return { s: `Which number is ${big ? 'greater' : 'less'}?`, a: big ? Math.max(a, b2) : Math.min(a, b2), d: [big ? Math.min(a, b2) : Math.max(a, b2)], w: `Compare the tens first. ${Math.min(a, b2)} < ${Math.max(a, b2)}.` }; }
-    const sym = a > b2 ? '>' : '<'; return { s: `Which symbol makes this true? ${a} ☐ ${b2}`, say: `Which symbol makes this true? ${a}, box, ${b2}`, a: sym, d: [sym === '>' ? '<' : '>', '='], w: `${a} is ${a > b2 ? 'greater' : 'less'} than ${b2}, so use ${sym}.` }; }));
+    if (d === 1){ const big = R() < .5, ns = [a, b2]; while (ns.length < 4){ const x = ri(10, 99); if (!ns.includes(x)) ns.push(x); } const ans = big ? Math.max(...ns) : Math.min(...ns); return { s: `Which number is ${big ? 'greatest' : 'least'}?`, a: ans, d: ns.filter(x => x !== ans), noTop: true, w: `Compare the tens first, then the ones. ${ans} is the ${big ? 'greatest' : 'least'}.` }; }
+    const sym = a > b2 ? '>' : '<', opp = sym === '>' ? '<' : '>'; return { s: 'Which one is true?', a: `${a} ${sym} ${b2}`, d: [`${a} ${opp} ${b2}`, `${a} = ${b2}`, `${b2} ${sym} ${a}`], w: `${a} is ${a > b2 ? 'greater' : 'less'} than ${b2}, so use ${sym}.` }; }));
   each([1, 2], d => add(g, U, 'MA.1.NSO.2.1', d, 'f10' + d, 5, d => { const a = ri(1, 9), b2 = ri(1, 10 - a);
     return d === 1 ? { s: `${a} + ${b2} = ?`, say: `${a} plus ${b2} equals what?`, a: a + b2, d: [a + b2 + 1, a + b2 - 1], w: `${a} + ${b2} = ${a + b2}.` } : { s: `${a + b2} − ${b2} = ?`, say: `${a + b2} minus ${b2} equals what?`, a, d: [a + 1, a + b2 + b2 > 20 ? a - 1 : a + b2 + b2], w: `${a} + ${b2} = ${a + b2}, so ${a + b2} − ${b2} = ${a}.` }; }));
   each([2, 3], d => add(g, U, 'MA.1.NSO.2.2', d, 'f20' + d, 6, d => { const a = ri(5, 9), b2 = ri(10 - a + 1, 9), s = a + b2;
@@ -125,7 +125,7 @@ const each = (ds, f) => ds.forEach(f);
   each([2, 3], d => add(g, U, 'MA.1.NSO.2.5', d, 'sub2' + d, 5, d => { if (d === 2){ const a = ri(3, 9) * 10, b2 = ri(1, a / 10 - 1) * 10; return { s: `${a} − ${b2} = ?`, say: `${a} minus ${b2} equals what?`, a: a - b2, d: [a + b2, a - b2 + 10], w: `${a / 10} tens − ${b2 / 10} ${plural(b2 / 10, 'ten')} = ${(a - b2) / 10} ${plural((a - b2) / 10, 'ten')} = ${a - b2}.` }; }
     const t = ri(2, 9), o = ri(3, 9), b2 = ri(1, o), a = t * 10 + o; return { s: `${a} − ${b2} = ?`, say: `${a} minus ${b2} equals what?`, a: a - b2, d: [a - b2 - 10, a - b2 + 1, a + b2], w: `${o} − ${b2} = ${o - b2}, so ${a} − ${b2} = ${a - b2}.` }; }));
   each([1, 2], d => add(g, U, 'MA.1.FR.1.1', d, 'part' + d, 4, d => { const p = pick([2, 4]), th = pick(['sandwich', 'pizza', 'cracker', 'paper', 'pancake', 'brownie']);
-    return { s: `A ${th} is cut into ${p} equal parts. What is each part called?`, a: p === 2 ? 'a half' : 'a fourth', d: [p === 2 ? 'a fourth' : 'a half', 'a whole'], w: `${p} equal parts are ${p === 2 ? 'halves' : 'fourths'}. Each part is ${p === 2 ? 'a half' : 'a fourth'}.` }; }));
+    return { s: `A ${th} is cut into ${p} equal parts. What is each part called?`, a: p === 2 ? 'a half' : 'a fourth', d: [p === 2 ? 'a fourth' : 'a half', 'a whole', 'a third'], w: `${p} equal parts are ${p === 2 ? 'halves' : 'fourths'}. Each part is ${p === 2 ? 'a half' : 'a fourth'}.` }; }));
   each([1, 2, 3], d => add(g, A, 'MA.1.AR.1.1', d, 'three' + d, 5, d => { const a = ri(1, 9), b2 = ri(1, 9), c = d === 1 ? 10 - a : ri(1, 9), s = a + b2 + c; if (s > 20) return null;
     return { s: `${a} + ${b2} + ${c} = ?`, say: `${a} plus ${b2} plus ${c} equals what?`, a: s, d: [s + 1, s - 1, a + b2], w: `Add two numbers first, then the third: ${a} + ${b2} + ${c} = ${s}.` }; }));
   const T1 = [['stickers', 'gets'], ['marbles', 'finds'], ['cards', 'gets'], ['beads', 'buys']];
@@ -134,16 +134,16 @@ const each = (ds, f) => ds.forEach(f);
     if (d === 2){ const a = ri(11, 20), b2 = ri(2, a - 3); return { s: `There were ${a} ${th}. ${nm} gave away ${b2}. How many ${th} are left?`, a: a - b2, d: [a + b2 > 20 ? a - b2 + 1 : a + b2, a - b2 - 1], w: `${a} − ${b2} = ${a - b2}.` }; }
     const a = ri(4, 9), c = ri(11, 18); if (c - a < 2) return null; return { s: `${nm} had ${a} ${th}. ${nm} got some more. Now ${nm} has ${c}. How many did ${nm} get?`, a: c - a, d: [c + a > 20 ? c - a + 1 : c + a, c - a - 1], w: `Count up from ${a} to ${c}: ${c - a}. Check: ${a} + ${c - a} = ${c}.` }; }));
   each([2, 3], d => add(g, A, 'MA.1.AR.2.2', d, 'true' + d, 5, d => { const a = ri(2, 9), b2 = ri(2, 9), s = a + b2, c = ri(1, s - 1);
-    return d === 2 ? { s: 'Which one is true?', a: `${s} = ${a} + ${b2}`, d: [`${s + 1} = ${a} + ${b2}`, `${s} = ${a} + ${b2 + 2}`], w: `${a} + ${b2} is ${s}, so both sides are equal.` }
-      : { s: 'Which one is true?', a: `${a} + ${b2} = ${c} + ${s - c}`, d: [`${a} + ${b2} = ${c} + ${s - c + 1}`, `${a} + ${b2} = ${s + c}`], w: `Both sides equal ${s}.` }; }));
+    return d === 2 ? { s: 'Which one is true?', a: `${s} = ${a} + ${b2}`, d: [`${s + 1} = ${a} + ${b2}`, `${s} = ${a} + ${b2 + 2}`, `${s - 1} = ${a} + ${b2}`], w: `${a} + ${b2} is ${s}, so both sides are equal.` }
+      : { s: 'Which one is true?', a: `${a} + ${b2} = ${c} + ${s - c}`, d: [`${a} + ${b2} = ${c} + ${s - c + 1}`, `${a} + ${b2} = ${s + c}`, `${a} + ${b2} = ${c + 1} + ${s - c + 1}`], w: `Both sides equal ${s}.` }; }));
   each([2, 3], d => add(g, A, 'MA.1.AR.2.3', d, 'unk' + d, 6, d => { const a = ri(2, 9), b2 = ri(2, 9), s = a + b2; const t = d === 2 ? 0 : ri(1, 2);
     const st = t === 0 ? `? + ${b2} = ${s}` : t === 1 ? `${s} − ? = ${a}` : `${a} + ? = ${s}`, ans = t === 0 ? a : t === 1 ? b2 : b2;
     return { s: st, say: st.replace('?', 'what number').replace('+', 'plus').replace('−', 'minus').replace('=', 'equals'), a: ans, d: [s, ans + 1, ans - 1], w: `${a} + ${b2} = ${s}, so the missing number is ${ans}.` }; }));
   each([1, 2], d => add(g, G, 'MA.1.M.2.1', d, 'clock' + d, 6, d => { const h = ri(1, 12), m = d === 1 ? 0 : 30;
-    return { s: 'What time does the clock show?', a: `${h}:${m ? '30' : '00'}`, d: [`${h % 12 + 1}:${m ? '30' : '00'}`, `${h}:${m ? '00' : '30'}`, `12:${String(h * 5 % 60).padStart(2, '0')}`], fig: { k: 'clock', h, m }, w: m ? `The hour hand is halfway past ${h}, and the minute hand points to 6: ${h}:30.` : `The minute hand points to 12 and the hour hand points to ${h}: ${h}:00.` }; }));
+    return { s: 'What time does the clock show?', a: `${h}:${m ? '30' : '00'}`, d: [`${h % 12 + 1}:${m ? '30' : '00'}`, `${h}:${m ? '00' : '30'}`, `12:${String(h * 5 % 60).padStart(2, '0')}`, `${(h + 10) % 12 + 1}:${m ? '30' : '00'}`, `6:${String(h * 5 % 60).padStart(2, '0')}`], fig: { k: 'clock', h, m }, w: m ? `The hour hand is halfway past ${h}, and the minute hand points to 6: ${h}:30.` : `The minute hand points to 12 and the hour hand points to ${h}: ${h}:00.` }; }));
   const CN = { p: ['penny', 1], n: ['nickel', 5], d: ['dime', 10], q: ['quarter', 25] };
   each([1], d => add(g, G, 'MA.1.M.2.2', d, 'coin' + d, 4, () => { const k = pick(['p', 'n', 'd']);
-    return { s: `Which coin is worth ${CN[k][1]} ${plural(CN[k][1], 'cent')}?`, a: CN[k][0], d: ['p', 'n', 'd'].filter(x => x !== k).map(x => CN[x][0]), w: `A ${CN[k][0]} is worth ${CN[k][1]}¢.` }; }));
+    return { s: `Which coin is worth ${CN[k][1]} ${plural(CN[k][1], 'cent')}?`, a: CN[k][0], d: ['p', 'n', 'd', 'q'].filter(x => x !== k).map(x => CN[x][0]), w: `A ${CN[k][0]} is worth ${CN[k][1]}¢.` }; }));
   each([2, 3], d => add(g, G, 'MA.1.M.2.3', d, 'money' + d, 6, d => { const list = []; const nd = ri(0, d === 2 ? 2 : 4), nn = ri(0, 3), np = ri(1, 4); for (let i = 0; i < nd; i++) list.push('d'); for (let i = 0; i < nn; i++) list.push('n'); for (let i = 0; i < np; i++) list.push('p');
     const v = nd * 10 + nn * 5 + np; return { s: 'How much money is shown?', a: v, f: x => x + '¢', d: [nd + nn + np, v + 5, v - 1], fig: { k: 'coins', list }, w: `Count dimes by 10s, nickels by 5s, then pennies by 1s: ${v}¢.` }; }));
   each([1, 2], d => add(g, G, 'MA.1.GR.1.1', d, 'shape' + d, 4, d => { const t = pick(d === 1 ? [['triangle', 3], ['square', 4], ['rectangle', 4]] : [['hexagon', 6], ['pentagon', 5], ['trapezoid', 4], ['rhombus', 4]]);
@@ -422,15 +422,15 @@ const SYM = [['square', 4], ['rectangle', 2], ['circle', 'more than 6'], ['hexag
 { // Grade 1 length and shapes
   const things = ['pencil', 'marker', 'crayon', 'ribbon', 'straw', 'spoon', 'key', 'leaf'];
   each([1, 2], d => add('1', 'geo', 'MA.1.M.1.1', d, 'clips' + d, 8, d => { const [x, y] = pickN(things, 2), a = ri(3, 12); let b2 = ri(2, 11); if (a === b2) return null;
-    return d === 1 ? { s: `A ${x} is ${a} paper clips long. A ${y} is ${b2} paper clips long. Which is longer?`, a: `the ${a > b2 ? x : y}`, d: [`the ${a > b2 ? y : x}`, 'They are the same'], w: `${Math.max(a, b2)} paper clips is more than ${Math.min(a, b2)}.` }
+    return d === 1 ? { s: `A ${x} is ${a} paper clips long. A ${y} is ${b2} paper clips long. Which is longer?`, a: `the ${a > b2 ? x : y}`, d: [`the ${a > b2 ? y : x}`, 'They are the same', 'You cannot tell'], w: `${Math.max(a, b2)} paper clips is more than ${Math.min(a, b2)}.` }
       : { s: `A ${x} is ${a} paper clips long. A ${y} is ${b2} paper clips long. How many paper clips longer is the ${a > b2 ? x : y}?`, a: Math.abs(a - b2), d: [a + b2, Math.max(a, b2)], w: `${Math.max(a, b2)} − ${Math.min(a, b2)} = ${Math.abs(a - b2)}.` }; }));
   each([2, 3], d => add('1', 'geo', 'MA.1.M.1.2', d, 'order' + d, 8, d => { const [x, y, z] = pickN(['rope', 'ribbon', 'string', 'scarf', 'belt', 'hose', 'leash'], 3), long = d === 2;
-    return { s: `A ${x} is ${long ? 'longer' : 'shorter'} than a ${y}. The ${y} is ${long ? 'longer' : 'shorter'} than a ${z}. Which is ${long ? 'longest' : 'shortest'}?`, a: `the ${x}`, d: [`the ${y}`, `the ${z}`], w: `The ${x} is ${long ? 'longer' : 'shorter'} than the ${y}, and the ${y} is ${long ? 'longer' : 'shorter'} than the ${z}, so the ${x} is ${long ? 'longest' : 'shortest'}.` }; }));
-  add('1', 'geo', 'MA.1.GR.1.1', 1, 'which', 12, () => { const list = pickN(['triangle', 'square', 'rectangle', 'hexagon', 'circle', 'trapezoid'], 3), t = pick(list);
-    return { s: `Which shape is a ${t}?`, a: 'Shape ' + 'ABC'[list.indexOf(t)], d: list.filter(x => x !== t).map(x => 'Shape ' + 'ABC'[list.indexOf(x)]), fig: { k: 'shapes', list }, noTop: true, w: `Look at the sides and corners. Shape ${'ABC'[list.indexOf(t)]} is the ${t}.` }; });
+    return { s: `A ${x} is ${long ? 'longer' : 'shorter'} than a ${y}. The ${y} is ${long ? 'longer' : 'shorter'} than a ${z}. Which is ${long ? 'longest' : 'shortest'}?`, a: `the ${x}`, d: [`the ${y}`, `the ${z}`, 'They are all the same length'], w: `The ${x} is ${long ? 'longer' : 'shorter'} than the ${y}, and the ${y} is ${long ? 'longer' : 'shorter'} than the ${z}, so the ${x} is ${long ? 'longest' : 'shortest'}.` }; }));
+  add('1', 'geo', 'MA.1.GR.1.1', 1, 'which', 12, () => { const list = pickN(['triangle', 'square', 'rectangle', 'hexagon', 'circle', 'trapezoid'], 4), t = pick(list);
+    return { s: `Which shape is a ${t}?`, a: 'Shape ' + 'ABCD'[list.indexOf(t)], d: list.filter(x => x !== t).map(x => 'Shape ' + 'ABCD'[list.indexOf(x)]), fig: { k: 'shapes', list }, noTop: true, w: `Look at the sides and corners. Shape ${'ABCD'[list.indexOf(t)]} is the ${t}.` }; });
   add('1', 'num', 'MA.1.FR.1.1', 2, 'eqparts', 10, () => { const p = pick([2, 4]), th = pick(['sandwich', 'pizza', 'pancake', 'cake', 'cookie', 'paper']), nm = pick(NAMES);
     return R() < .5 ? { s: `${nm} cuts a ${th} into ${p === 2 ? 'halves' : 'fourths'}. How many equal parts are there?`, a: p, d: [p === 2 ? 4 : 2, p + 1], w: `${p === 2 ? 'Halves' : 'Fourths'} means ${p} equal parts.` }
-      : { s: `${nm} shares a ${th} equally with ${p - 1} ${p === 2 ? 'friend' : 'friends'}. What is each person's share called?`, a: p === 2 ? 'a half' : 'a fourth', d: [p === 2 ? 'a fourth' : 'a half', 'a whole'], w: `${p} people share equally, so each gets ${p === 2 ? 'a half' : 'a fourth'}.` }; });
+      : { s: `${nm} shares a ${th} equally with ${p - 1} ${p === 2 ? 'friend' : 'friends'}. What is each person's share called?`, a: p === 2 ? 'a half' : 'a fourth', d: [p === 2 ? 'a fourth' : 'a half', 'a whole', 'a third'], w: `${p} people share equally, so each gets ${p === 2 ? 'a half' : 'a fourth'}.` }; });
 }
 { // Grade 2 symmetry
   add('2', 'geo', 'MA.2.GR.1.3', 2, 'sym', 10, () => { const L = ['A', 'H', 'M', 'T', 'O', 'X', 'W', 'U', 'V', 'Y', 'B', 'C', 'D', 'E'], N0 = ['F', 'G', 'J', 'L', 'N', 'P', 'R', 'S', 'Z', 'Q'], a = pick(L);

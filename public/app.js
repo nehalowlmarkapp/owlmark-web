@@ -543,7 +543,7 @@ function body(it, a){
     const multi = it.type === 'multi';
     return `${multi ? '<p class="note">Select all that apply.</p>' : ''}<div class="opts" role="${multi?'group':'radiogroup'}">${it.choices.map((c,j) => {
       const on = multi ? (a||[]).includes(j) : a === j;
-      return `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="q" value="${j}" ${on?'checked':''}> ${bank.style==='star' ? `<b>${String.fromCharCode(65+j)}</b> ` : ''}${esc(c)}</label>`;
+      return `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="q" value="${j}" ${on?'checked':''}> <b class="ltr">${String.fromCharCode(65+j)}.</b><span>${esc(c)}</span></label>`;
     }).join('')}</div>`;
   }
   if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="numeric" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>`;
