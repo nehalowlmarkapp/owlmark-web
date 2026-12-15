@@ -178,7 +178,7 @@ function showLesson(id, start){
     <p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}</p>
     <h3 class="wq">${esc(t.name)}</h3>
     <div class="lhook"><span class="lem" aria-hidden="true">${L.emoji || '💡'}</span><p>${esc(L.hook)}</p></div>
-    ${L.pic ? `<div class="lpic" aria-hidden="true">${L.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}
+    ${L.pic ? `<div class="lpic${L.mono ? ' mono' : ''}" aria-hidden="true">${L.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${L.cap ? `<p class="lcap">${esc(L.cap)}</p>` : ''}
     ${L.fig && figs[L.fig.k] ? `<div class="fig">${figs[L.fig.k](L.fig)}</div>` : ''}
     <h4>How to do it</h4><ol class="lsteps">${L.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
     ${L.ex ? `<div class="lex"><p><b>Try it:</b> ${esc(L.ex.q)}</p><details><summary>Show the answer</summary><p><b>${esc(L.ex.a)}</b>. ${esc(L.ex.why)}</p></details></div>` : ''}
@@ -530,6 +530,18 @@ const figs = {
     c += T(X + W / 2, Y - 18, lab(f.w), 'font-weight="700" font-size="17"') + T(X + W / 2, Y + H + 34, lab(f.w), 'font-weight="700" font-size="17"');
     c += T(X - 40, Y + H / 2 + 6, lab(f.h), 'font-weight="700" font-size="17"') + T(X + W + 40, Y + H / 2 + 6, lab(f.h), 'font-weight="700" font-size="17"');
     return svg(X + W + 90, Y + H + 84, f.mode === 'area' ? `Rectangle ${lab(f.w)} by ${lab(f.h)} filled with ${f.w * f.h} unit squares` : `Garden ${lab(f.w)} long and ${lab(f.h)} wide with a dashed path all the way around`, c);
+  },
+  // Lines lesson: a shape with a dashed line of symmetry, parallel lines, perpendicular lines.
+  linesym(){
+    let c = '<path d="M90 30 C40 -10 0 50 90 110 C180 50 140 -10 90 30Z" fill="#ffd6e0" stroke="#e8492e" stroke-width="3"/><line x1="90" y1="10" x2="90" y2="125" stroke="#0f4c5c" stroke-width="3" stroke-dasharray="8 6"/>' + T(90, 150, 'line of symmetry', 'font-size="15" font-weight="700"');
+    c += '<line x1="220" y1="40" x2="350" y2="40" stroke="#2a9bb0" stroke-width="5"/><line x1="220" y1="90" x2="350" y2="90" stroke="#2a9bb0" stroke-width="5"/>' + T(285, 150, 'parallel', 'font-size="15" font-weight="700"');
+    c += '<line x1="400" y1="65" x2="520" y2="65" stroke="#2a9bb0" stroke-width="5"/><line x1="460" y1="10" x2="460" y2="120" stroke="#2a9bb0" stroke-width="5"/><rect x="460" y="49" width="16" height="16" fill="none" stroke="#e8492e" stroke-width="3"/>' + T(460, 150, 'perpendicular', 'font-size="15" font-weight="700"');
+    return svg(540, 160, 'A heart with a dashed line of symmetry down the middle, two parallel lines, and two perpendicular lines meeting at a square corner', c);
+  },
+  // Equal-area lesson: the same square cut into halves two different ways (both halves have the same area).
+  eqarea(){
+    const sq = (x, d, two) => `<rect x="${x}" y="10" width="120" height="120" fill="#e3f0f1" stroke="#0f4c5c" stroke-width="3"/><path d="${d}" fill="#ffc93c" stroke="#0f4c5c" stroke-width="3"/>` + T(x + 60, 155, two, 'font-size="15" font-weight="700"');
+    return svg(330, 165, 'Two equal squares, one cut into two rectangles and one cut into two triangles; each half has the same area', sq(20, 'M20 10 H80 V130 H20Z', 'two rectangles') + sq(190, 'M190 10 L310 130 H190Z', 'two triangles'));
   },
   // Rounding line for lessons: from f.from to f.to in ones, point f.pt.
   rline(f){
