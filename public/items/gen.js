@@ -559,4 +559,23 @@ const SYM = [['square', 4], ['rectangle', 2], ['circle', 'more than 6'], ['hexag
     if (tot >= pay) return null; const ch = P2(pay - tot);
     return { s: `${nm} buys ${k} ${plu} for ${mny(c)} each and pays with a $${pay} bill. How much change should ${nm} get?`, a: ch, d: [P2(pay - c), P2(ch + c), P2(ch - 1)].filter(x => x > 0), f: mny, noTop: true, w: `Cost: ${k} × ${mny(c)} = ${mny(tot)}. Change: $${pay}.00 − ${mny(tot)} = ${mny(ch)}.` }; }));
 }
+{ // Grade 5: classifying quadrilaterals in a hierarchy (MA.5.GR.1.1)
+  const Q5 = [['a quadrilateral with exactly one pair of parallel sides', 'trapezoid', ['parallelogram', 'rhombus', 'rectangle']],
+    ['a quadrilateral with two pairs of parallel sides', 'parallelogram', ['trapezoid', 'kite', 'triangle']],
+    ['a parallelogram with four right angles', 'rectangle', ['rhombus', 'trapezoid', 'kite']],
+    ['a parallelogram with four equal sides', 'rhombus', ['rectangle', 'trapezoid', 'kite']],
+    ['a rectangle with four equal sides', 'square', ['rhombus that is not a square', 'trapezoid', 'kite']],
+    ['a quadrilateral with two pairs of equal adjacent sides and no parallel sides', 'kite', ['rhombus', 'parallelogram', 'trapezoid']]];
+  const TF = [['Every square is a rectangle.', 'true', 'A square has four right angles, so it is a special rectangle.'], ['Every rectangle is a square.', 'false', 'A rectangle does not need four equal sides.'],
+    ['Every rhombus is a parallelogram.', 'true', 'A rhombus has two pairs of parallel sides.'], ['Every parallelogram is a rhombus.', 'false', 'A parallelogram does not need four equal sides.'],
+    ['Every square is a rhombus.', 'true', 'A square has four equal sides.'], ['Every rectangle is a parallelogram.', 'true', 'A rectangle has two pairs of parallel sides.'],
+    ['Every trapezoid is a parallelogram.', 'false', 'A trapezoid (as defined here) has exactly one pair of parallel sides.'], ['Every parallelogram is a quadrilateral.', 'true', 'A parallelogram has four sides.']];
+  const ALL = [['square', 'quadrilateral, parallelogram, rectangle, rhombus', ['quadrilateral, trapezoid', 'parallelogram, kite', 'rectangle only']],
+    ['rectangle', 'quadrilateral, parallelogram', ['quadrilateral, rhombus', 'square, rhombus', 'trapezoid only']],
+    ['rhombus', 'quadrilateral, parallelogram', ['quadrilateral, rectangle', 'square only', 'trapezoid, kite']]];
+  each([1, 2, 3], d => add('5', 'geo', 'MA.5.GR.1.1', d, 'quad5' + d, 8, d => {
+    if (d === 1){ const q = pick(Q5); return { s: `What is the most specific name for ${q[0]}?`, a: q[1], d: q[2], noTop: true, w: `${q[0][0].toUpperCase() + q[0].slice(1)} is a ${q[1]}.` }; }
+    if (d === 2){ const t = pick(TF); return { s: `True or false? ${t[0]}`, a: t[1], d: [t[1] === 'true' ? 'false' : 'true', 'Only if it is large', 'Only if it is drawn on a grid'], noTop: true, w: t[2] }; }
+    const q = pick(ALL); return { s: `Which list names every category a ${q[0]} always belongs to?`, a: q[1], d: q[2], noTop: true, w: `A ${q[0]} always belongs to: ${q[1]}.` }; }));
+}
 }
