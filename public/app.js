@@ -162,6 +162,18 @@ function planHtml(){
     <ol class="pdays">${wk.days.map((d, i) => { const dn = sv.done[`${w}-${i}`]; return `<li class="${dn ? 'ok' : ''}"><span class="pd">${dn ? '✓ ' : ''}Day ${i + 1}${light && i ? ' (optional)' : ''}</span><span class="pl">${esc(dayLabel(d))}${i === 1 && d.topic && d.topic === wk.days[0].topic ? ', second set' : ''}</span><button type="button" class="${dn ? 'ghost' : 'sun'}" data-pday="${i}">${dn ? 'Do again' : 'Start'}</button></li>`; }).join('')}</ol>
     <div class="row-b"><button class="ghost" type="button" data-pw="-1" ${w > 1 ? '' : 'disabled'}>Previous week</button><button class="ghost" type="button" data-pw="1" ${w < pl.weeks.length ? '' : 'disabled'}>Next week</button>${w !== cur ? '<button class="ghost" type="button" data-pw="0">This week</button>' : ''}<button class="ghost" type="button" id="plreset">Restart plan</button></div>`;
 }
+// A benchmark code (MA.3.FR.1.2, ELA.4.R.1.1) as a parent-friendly skill: the topic that practices it.
+function skillOf(code){
+  const m = /^(MA|ELA)\.(K|\d)\./.exec(code || ''); if (!m) return { name: code };
+  const subject = m[1] === 'MA' ? 'math' : 'read', g = m[2], key = SUBJ[subject].pre + g, t = (TOPICS[key] || []).find(t => t.codes.includes(code));
+  return t ? { name: t.name, subject, g, id: t.id } : { name: code };
+}
+// Missed codes as a short list of skill names (one per topic), each a button that starts that topic set.
+function skillLinks(codes, kid, max = 4){
+  const seen = new Set(), out = [];
+  for (const c of codes){ const k = skillOf(c), key = k.id ? k.subject + k.g + k.id : k.name; if (seen.has(key)) continue; seen.add(key); out.push(k); if (out.length >= max) break; }
+  return out.map(k => k.id ? `<button type="button" class="linkish" data-do="topic" data-id="${esc(kid ? kid.id : '')}" data-s="${k.subject}" data-g="${k.g}" data-t="${k.id}">${esc(k.name)}${kid && k.g !== kid.grade ? ` <small>(${k.g === 'K' ? 'Kindergarten' : 'Grade ' + k.g})</small>` : ''}</button>` : esc(k.name)).join(', ');
+}
 function startTopic(id, day){
   st.mode = 'topic'; st.topic = id; st.chk = {}; st.planDay = day || null;
   st.started = true; st.t0 = Date.now(); st.seq = topicSeq(topicOf()); save(); render();
@@ -186,7 +198,7 @@ const kidById = id => fam.kids.find(k => k.id === id);
 // Billing: off until the server has Stripe keys. When on, the Family plan unlocks full tests, progress, stickers and more children.
 let billing = false;
 const family = () => !billing || !!(fam.plan && fam.plan.active);
-const upsell = (what) => `<div class="upsell"><p><b>${what}</b> come with the Family plan: full-length tests, topic practice sets, progress by skill, the sticker book and up to 6 children, for $9.99 a month or $79 a year.</p><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost" type="button" data-buy="year">Yearly, $79</button></div></div>`;
+const upsell = (what) => `<div class="upsell"><p><b>${what}</b> come with the Family plan: full-length tests, topic practice sets, progress by skill, the sticker book and weekly plans, for $9.99 a month or $79 a year.</p><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost" type="button" data-buy="year">Yearly, $79</button></div></div>`;
 async function buy(interval, btn){
   if (fam.state !== 'in'){ famMsg = ''; famNote = 'Sign in or create your free parent account first, then choose the Family plan.'; renderFamily(); document.getElementById('family').scrollIntoView({ block: 'start' }); return; }
   busy(btn, true, 'Opening checkout...');
@@ -743,7 +755,7 @@ function renderFamily(){
       <div class="khead"><span class="av" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span>
         <div><h3>${esc(k.nick)}</h3><small>${gname(k.grade)} · ${h.length} test${h.length===1?'':'s'}${last ? ` · last score ${pctOf(last)}%` : ''} · ${have.size} sticker${have.size===1?'':'s'}</small></div></div>
       ${h.length && !open ? `<div class="spark" aria-label="Last scores">${h.slice(-10).map(x => { const p = pctOf(x); return `<i style="height:${Math.max(6,p)}%" title="${p}%"></i>`; }).join('')}</div>` : h.length ? '' : '<p class="note">No tests yet. Finish a test to earn the first sticker!</p>'}
-      ${weak.length && !open ? `<p class="note"><b>Practice next:</b> ${weak.map(esc).join(', ')}</p>` : ''}
+      ${weak.length && !open ? `<p class="note"><b>Practice next:</b> ${skillLinks(weak, k)}</p>` : ''}
       ${famDel === k.id ? `<div class="confirm"><p>Remove ${esc(k.nick)} and delete all of their results? This cannot be undone.</p><div class="row-b"><button class="sun" type="button" data-do="del" data-id="${esc(k.id)}">Yes, delete</button><button class="ghost" type="button" data-do="nodel">Keep</button></div></div>` :
       `<div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}">Practice</button><button class="ghost" type="button" data-do="view" data-id="${esc(k.id)}" aria-expanded="${open}">${open ? 'Hide progress' : 'Progress and stickers'}</button><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${esc(k.id)}">Remove</button></div>`}
       ${open && !family() ? `<div class="prog">${upsell('Progress and the sticker book')}</div>` : ''}
@@ -752,8 +764,8 @@ function renderFamily(){
         ${pr ? `<h4>Improvement in ${gname(last.grade)} ${esc(last.test)}</h4>
           <p>${pr.half > 1 ? `First ${pr.half} tests` : 'First test'}: <b>${pr.a}%</b> · ${pr.half > 1 ? `latest ${pr.half}` : 'latest'}: <b>${pr.b}%</b> · ${delta(pr.b - pr.a)}</p>
           <div class="cats">${pr.cats.map(c => `<div class="cat"><span>${esc(c.name)}</span><span>${c.a}% → ${c.b}% ${delta(c.b - c.a)}</span><div class="track"><i style="width:${c.b}%"></i></div></div>`).join('')}</div>
-          ${pr.fixed.length ? `<p class="note"><b>Skills now right that were missed before:</b> ${pr.fixed.map(esc).join(', ')}</p>` : ''}
-          ${pr.still.length ? `<p class="note"><b>Still tricky (missed more than once):</b> ${pr.still.map(esc).join(', ')}</p>` : ''}`
+          ${pr.fixed.length ? `<p class="note"><b>Skills now right that were missed before:</b> ${[...new Set(pr.fixed.map(c => skillOf(c).name))].map(esc).join(', ')}</p>` : ''}
+          ${pr.still.length ? `<p class="note"><b>Still tricky (missed more than once):</b> ${skillLinks(pr.still, k, 6)}</p>` : ''}`
         : h.length ? '<p class="note">Finish one more test in the same grade to see improvement by skill area.</p>' : ''}
         ${skillMap(k, all)}
         <h4>Sticker book · ${have.size} of ${BADGES.length}</h4>
@@ -771,19 +783,19 @@ function renderFamily(){
   const pl = fam.plan || {}, renew = pl.renews ? fmtDate(pl.renews) : '', ended = pl.hasCustomer && pl.status && pl.status !== 'none';
   const planLine = !billing ? '' : pl.active
     ? `<div class="planbar"><span><b>Family plan</b> (${pl.interval === 'year' ? 'yearly' : 'monthly'})${pl.status === 'past_due' ? ' · <b>payment failed, please update your card</b>' : renew ? (pl.canceling ? ` · ends ${renew}` : ` · renews ${renew}`) : ''}</span><button class="ghost" type="button" data-a="portal">Manage billing</button></div>`
-    : `<div class="planbar"><span>You're on the <b>Free plan</b>: quick sample tests and 1 child.${ended ? ' Your Family plan has ended.' : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Upgrade, $9.99/month</button><button class="ghost" type="button" data-buy="year">or $79/year</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
+    : `<div class="planbar"><span>You're on the <b>Free plan</b>: quick sample tests for up to 3 children.${ended ? ' Your Family plan has ended.' : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Upgrade, $9.99/month</button><button class="ghost" type="button" data-buy="year">or $79/year</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
   const choosing = billing && !pl.active && !fam.kids.length && !planPicked && !famEdit;
   const steps = n => `<ol class="steps">${['Choose a plan', 'Add your child', 'Take a practice test'].map((t, i) => `<li class="${i < n ? 'ok' : i === n ? 'now' : ''}"><span>${i < n ? '✓' : i + 1}</span>${t}</li>`).join('')}</ol>`;
   const chooser = `<div class="welcome"><h3>Welcome to Owlmark!</h3><p>Three quick steps and your child is practicing. Start with a plan. You can upgrade or cancel at any time.</p>${steps(0)}
     <div class="plans pick">
-      <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>Quick sample tests, K to 5</li><li>Score report with answer explanations</li><li>1 child profile</li></ul><button class="sun" type="button" data-a="free">Start free</button></div>
-      <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Full-length tests with the test-day timer</li><li>Topic practice sets for every skill</li><li>Progress by skill and the sticker book</li><li>Up to 6 children</li></ul><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Yearly, $79</button></div></div>
+      <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>Quick sample tests, K to 5</li><li>Score report with answer explanations</li><li>Up to 3 child profiles</li></ul><button class="sun" type="button" data-a="free">Start free</button></div>
+      <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Full-length tests with the test-day timer</li><li>Topic practice sets for every skill</li><li>Progress by skill and the sticker book</li><li>Up to 3 children</li></ul><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Yearly, $79</button></div></div>
     </div></div>`;
   famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? '<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your Family plan is active. Full-length tests, progress and the sticker book are unlocked.</p></div>' : ''}${choosing ? '' : planLine}<div class="acct"><span>Signed in as <b></b></span>
       <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button><button class="ghost" type="button" data-a="logout">Sign out</button></div></div>
     ${famAsk ? `<div class="confirm" style="margin-bottom:18px"><p><b>${asks[famAsk][0]}</b> ${asks[famAsk][1]}</p><p class="err" id="aerr" role="alert"></p><div class="row-b"><button class="sun" type="button" data-a="yes">${asks[famAsk][2]}</button><button class="ghost" type="button" data-a="no">Cancel</button></div></div>` : ''}
     ${choosing ? chooser : !fam.kids.length || famEdit ? `${!fam.kids.length ? steps(1) : ''}<div class="panel" style="max-width:600px"><h3>${editing ? 'Edit ' + esc(editing.nick) : fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${form(editing)}</div>`
-    : `${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: press <b>Practice</b> on ${esc(fam.kids[0].nick)}'s card to start a test. Results are saved here automatically.</p>` : ''}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 6 ? '' : family() ? '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>' : fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? '' : `<div style="margin-top:18px">${upsell('More children')}</div>`}`}`;
+    : `${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: press <b>Practice</b> on ${esc(fam.kids[0].nick)}'s card to start a test. Results are saved here automatically.</p>` : ''}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>'}`}`;
   famEl.querySelector('.acct b').textContent = fam.email;
 
   const f = famEl.querySelector('.kform');
@@ -806,6 +818,8 @@ function renderFamily(){
   famEl.querySelectorAll('[data-do]').forEach(b => b.onclick = async () => {
     const id = b.dataset.id, k = kidById(id);
     switch (b.dataset.do){
+      case 'topic': { if (!family()) { st = fresh(b.dataset.g, id || null, b.dataset.s); save(); render(); document.getElementById('practice').scrollIntoView({block:'start'}); return; }
+        st = fresh(b.dataset.g, id || null, b.dataset.s); setup(st.grade); startTopic(b.dataset.t); return; }
       case 'practice': st = fresh(BANK[bkey(k.grade)] ? k.grade : (gradesFor(st.subject)[0] || '3'), k.id); save(); render(); document.getElementById('practice').scrollIntoView({block:'start'}); return;
       case 'view': famView = famView === id ? null : id; break;
       case 'edit': famEdit = id; break;

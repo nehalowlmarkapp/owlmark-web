@@ -41,7 +41,7 @@ async function prices(env) {
   const found = await stripe(env, 'GET', '/prices?' + q.toString());
   const by = Object.fromEntries((found.data || []).map(p => [p.lookup_key, p.id]));
   if (Object.values(PLANS).some(p => !by[p.lookup])) {
-    const product = await stripe(env, 'POST', '/products', { name: 'Owlmark Family', description: 'Full-length practice tests, progress tracking and stickers for up to 6 children.' }, 'owlmark-family-product-v1');
+    const product = await stripe(env, 'POST', '/products', { name: 'Owlmark Family', description: 'Full-length practice tests, progress tracking and stickers for up to 3 children.' }, 'owlmark-family-product-v1');
     for (const [interval, p] of Object.entries(PLANS)) if (!by[p.lookup]) {
       const pr = await stripe(env, 'POST', '/prices', { product: product.id, currency: 'usd', unit_amount: String(p.amount),
         'recurring[interval]': interval, lookup_key: p.lookup, nickname: 'Family ' + interval + 'ly' }, 'owlmark-price-' + p.lookup + '-v1');
