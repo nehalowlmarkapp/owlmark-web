@@ -118,7 +118,9 @@ function progressOf(h, grade, test){
   if (g.length < 2) return null;
   const half = Math.min(2, Math.floor(g.length / 2)), early = g.slice(0, half), late = g.slice(-half);
   const avg = (arr, f) => { let o = 0, n = 0; arr.forEach(x => { const v = f(x); if (v){ o += v[0]; n += v[1]; } }); return n ? Math.round(o / n * 100) : null; };
-  const catsOf = (BANK[grade] || {}).cats || {};
+  // Find the bank for this subject (math and reading share grades), by test name and skill-area keys.
+  const ks = Object.keys(g[g.length-1].cats);
+  const catsOf = (Object.values(BANK).find(b => b.short === test && b.cats && ks.every(c => c in b.cats)) || BANK[grade] || {}).cats || {};
   const cats = Object.keys(catsOf).map(c => ({ c, name: catsOf[c], a: avg(early, x => x.cats[c]), b: avg(late, x => x.cats[c]) })).filter(x => x.a != null && x.b != null);
   const lastMissed = new Set(g[g.length-1].missed || []);
   const fixed = [...new Set(g.slice(0, -1).flatMap(x => x.missed || []))].filter(c => !lastMissed.has(c)).sort();
