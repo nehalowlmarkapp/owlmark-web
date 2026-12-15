@@ -1,18 +1,20 @@
 # Owlmark website MVP (preview build)
 
-Static site in `public/` (`index.html`, `app.js`, `items.js`). Open `public/index.html` in a browser; no build step.
+Static site in `public/` (`index.html`, `app.js`, `items/`). Open `public/index.html` in a browser; no build step.
 
 Hosting: Cloudflare Workers static assets via `wrangler.jsonc`. Cloudflare build settings: build command empty, deploy command `npx wrangler deploy`.
 
 ## What's in it
 - Landing page, how it works, test lineup
-- Grade 3 FAST Math practice: 36 original items, 9 per FAST reporting category (each category is 23-29% of the real test). Two modes: a 10-item quick sample, and a full-length 36-item test with an 80-minute timer (PM1/PM2 limit). Item styles: multiple choice, multiselect, type-in, matching, fraction model, plus grid, pictograph and clock figures.
+- Math practice, Kindergarten to Grade 5 (grade picker, quick 10-question sample or full-length test):
+  - K, 1, 2: 34 multiple-choice items each, in the style of FAST Star Math (34 items on test day), with a Read to me button (browser speech).
+  - Grade 3: 36 items, 9 per FAST category. Grade 4: 36 items, 12 per category (3 categories). Grade 5: 36 items, 9 per category. 80-minute timer in full mode (PM1/PM2 limit). Item styles: multiple choice, multiselect, type-in, matching, fraction model, plus figures (grid, pictograph, clock, base-ten blocks, coins, shapes, angle, bar graph, unit-cube prism, coordinate grid).
 - Parent score report: total, practice band, per-category bars, B.E.S.T. benchmarks to practice, per-item explanations and distractor feedback
 - Placeholder pricing (Free / Family $9.99 mo or $79 yr / Schools custom). Numbers are guesses.
 - Parent-only sign-up: 18+ guardian attestation, consent checkbox, child nickname + grade only. Preview sends nothing.
 
 ## Item bank shape (re-mappable)
-Each item carries an Owlmark `skill` id plus an `align` map keyed by framework (`"FL-BEST": "MA.3.NSO.1.4"`). Adding Texas later means adding `"TX-TEKS": ...` keys, not rewriting items. B.E.S.T. codes and reporting categories were checked on 2026-12-15 against FLDOE's Grade 3 benchmark list and the FAST Mathematics Reporting Category Statements. Difficulty (`diff`) is an author estimate until real student data exists.
+One file per grade in `public/items/`. Each item carries an `align` map keyed by framework (`"FL-BEST": "MA.3.NSO.1.4"`). Adding Texas later means adding `"TX-TEKS": ...` keys, not rewriting items. B.E.S.T. codes and reporting categories were checked on 2026-12-15 against FLDOE's Grade 3 benchmark list and the FAST Mathematics Reporting Category Statements. Difficulty (`diff`) is an author estimate until real student data exists.
 
 ## Proposed production stack (low cost, guesses marked)
 - Site: Astro or Next.js, hosted on Cloudflare Pages or Vercel free tier
@@ -24,3 +26,7 @@ Each item carries an Owlmark `skill` id plus an `align` map keyed by framework (
 
 ## COPPA notes
 Parent is the account holder; child profile created only after parent email confirmation (email-plus style consent for internal-use-only data). No child email, name, birthday, photo, voice, location; no ads, third-party trackers, chat or outbound links on child screens. Have a lawyer review the privacy notice before launch.
+
+## Authoring notes
+- `items/_helpers.js` has `mc`, `entry`, `multi`, `match`. Write the correct choice first; banks with `shuffle: true` reorder choices with a fixed per-item seed. Use `fixed: true` where order matters (A/B/C figure labels, True/False).
+- Codes and reporting categories for every grade were checked 2026-12-15 against FLDOE's B.E.S.T. benchmark lists and FAST Mathematics Reporting Category Statements. K-2 groupings are Owlmark's own (Star reports a scale score, not FAST categories).

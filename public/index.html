@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owlmark website preview</title>
-<meta name="claude:search" content="A preview of the Owlmark parent website: a landing page for original Florida FAST practice tests, with a how-it-works section, a working Grade 3 math practice test (10-question sample or 36-question timed full test) with a parent score report, placeholder pricing and a parent-only sign-up form. Bright teal and sunny yellow with an owl illustration, like a kids' learning app homepage.">
+<meta name="claude:search" content="A preview of the Owlmark parent website: a landing page for original Florida FAST practice tests, with a how-it-works section, working math practice tests for kindergarten through grade 5 (10-question samples or full-length tests) with a parent score report, placeholder pricing and a parent-only sign-up form. Bright teal and sunny yellow with an owl illustration, like a kids' learning app homepage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -83,6 +83,7 @@ nav .btn{min-height:42px}
 .shade button{border-radius:0;border:0;border-right:3px solid var(--ink);background:var(--card);height:100%;padding:0;min-height:0}
 .shade button:last-child{border-right:0}
 .shade button[aria-pressed=true]{background:var(--sun)}
+.grades{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}.grades button{min-width:52px;justify-content:center}
 .match{display:grid;gap:10px;max-width:420px}
 .match div{display:grid;grid-template-columns:1fr 100px 1fr;gap:12px;align-items:center;font:600 24px Fredoka,sans-serif;text-align:center}
 .match select{font-size:20px;text-align:center}
@@ -152,7 +153,7 @@ footer p{max-width:90ch;margin:0}
       <h1>Florida FAST practice your child can actually finish</h1>
       <p>Short, original practice tests built to Florida's B.E.S.T. standards, with the same kinds of questions and timing your child will see. Every answer comes with a kid-friendly explanation, and you get a clear report on what to practice next.</p>
       <div class="cta">
-        <a class="btn sun" href="#practice">Try a Grade 3 math test</a>
+        <a class="btn sun" href="#practice">Try a free math test</a>
         <a class="btn ghost" href="#how">See how it works</a>
       </div>
       <small>No ads. No child email. Parents control everything.</small>
@@ -204,9 +205,10 @@ footer p{max-width:90ch;margin:0}
       <div class="step"><b>4</b><h3>You get the report</h3><p>See results by skill area, the exact standards to work on, and what to practice next.</p></div>
     </div>
     <div class="tests" aria-label="Tests covered">
-      <div class="test"><div><h3>FAST Math</h3><small>Grades 3 to 8</small></div><span class="now">Ready to try</span></div>
+      <div class="test"><div><h3>FAST Math</h3><small>Grades 3 to 8</small></div><span class="now">Grades 3 to 5 ready</span></div>
       <div class="test"><div><h3>FAST ELA Reading</h3><small>Grades 3 to 10</small></div><span>Coming soon</span></div>
-      <div class="test"><div><h3>Early literacy, reading and math</h3><small>Grades K to 2, Star-style practice</small></div><span>Coming soon</span></div>
+      <div class="test"><div><h3>Star Math</h3><small>Grades K to 2</small></div><span class="now">Ready to try</span></div>
+      <div class="test"><div><h3>Star Early Literacy and Star Reading</h3><small>Grades K to 2</small></div><span>Coming soon</span></div>
     </div>
   </div>
 </section>
@@ -215,8 +217,8 @@ footer p{max-width:90ch;margin:0}
   <div class="wrap">
     <div class="ph">
       <div>
-        <h2>Grade 3 math practice test</h2>
-        <p style="margin:0">Original questions across all four FAST Grade 3 math areas. Try the 10-question sample or the full 36-question timed test.</p>
+        <h2>Math practice tests, Kindergarten to Grade 5</h2>
+        <p style="margin:0">Pick a grade, then try a 10-question sample or a full-length test. Grades K to 2 practice for FAST Star Math, and grades 3 to 5 practice for FAST Mathematics.</p>
       </div>
       <button class="ghost" id="restart" type="button">Start over</button>
     </div>
@@ -277,7 +279,13 @@ footer p{max-width:90ch;margin:0}
   </div>
 </footer>
 
-<script src="items.js"></script>
+<script src="items/_helpers.js"></script>
+<script src="items/gK.js"></script>
+<script src="items/g1.js"></script>
+<script src="items/g2.js"></script>
+<script src="items/g3.js"></script>
+<script src="items/g4.js"></script>
+<script src="items/g5.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

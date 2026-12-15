@@ -293,3 +293,10 @@ window.OWL_ITEMS = [
     traps: { 0: "Two endpoints describes a line segment.", 2: "No endpoints describes a line.", 3: "Lines that never cross are parallel lines." }
   }
 ];
+
+window.OWL_BANK = window.OWL_BANK || {};
+window.OWL_BANK['3'] = {
+  short: 'FAST Math', test: 'FAST Mathematics practice', style: 'fast', minutes: 80,
+  about: 'Covers all four FAST Grade 3 math areas, with the same kinds of questions as test day. Have scratch paper ready. Calculators are not used in Grade 3.',
+  cats: window.OWL_CATS, items: window.OWL_ITEMS
+};
