@@ -126,7 +126,7 @@ function topicSeq(t){
   const pick = topicPool(t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)).slice(0, want);
   return pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
 }
-/* Weekly practice plan (Family plan): 32 weeks, three practice days a week. Progress is kept on this device per child. */
+/* Weekly practice plan (Family plan): 36 weeks, three practice days a week. Progress is kept on this device per child. */
 const PLANS = window.OWL_PLANS || {};
 const bankKey = () => Object.keys(BANK).find(x => BANK[x] === bank);
 const planOf = () => PLANS[bankKey()];
@@ -138,9 +138,9 @@ const dayLabel = d => d.test === 'full' ? 'Full-length practice test' : d.test =
 function planHtml(){
   const pl = planOf(); if (!pl) return '';
   const head = '<h3 style="margin-top:28px">Weekly practice plan';
-  if (!family()) return `${head} <em class="lv m">Family plan</em></h3><p class="note">32 weeks with one theme a week and three short practice days, including full-length tests before the fall, winter and spring FAST windows.</p>`;
+  if (!family()) return `${head} <em class="lv m">Family plan</em></h3><p class="note">36 weeks (a full school year) with one theme a week and three short practice days, including full-length tests before the fall, winter and spring FAST windows.</p>`;
   const sv = plGet();
-  if (!sv) return `${head}</h3><p class="note">32 weeks, one theme a week, three short practice days (about 15 minutes each). Full-length practice tests come in weeks 6, 18 and 30, ahead of the fall, winter and spring FAST windows. Start any time; the plan begins at week 1.</p><button class="ghost" type="button" id="plstart">Start the weekly plan</button>`;
+  if (!sv) return `${head}</h3><p class="note">36 weeks (a full 180-day school year), one theme a week, three short practice days (about 15 minutes each). Full-length practice tests come in weeks 3, 15 and 32, ahead of the fall, winter and spring FAST windows. Start any time; the plan begins at week 1.</p><button class="ghost" type="button" id="plstart">Start the weekly plan</button>`;
   const cur = Math.max(1, Math.min(pl.weeks.length, Math.floor((Date.now() - sv.start) / 6048e5) + 1)), w = planWeek || cur, wk = pl.weeks[w - 1];
   return `${head} · Week ${w} of ${pl.weeks.length}${w === cur ? ' (this week)' : ''}</h3>
     <p style="margin:0 0 8px"><b>${esc(wk.title)}</b></p>
@@ -365,6 +365,12 @@ const figs = {
       c += `<rect x="${X}" y="${Y-s}" width="${s}" height="${s}" fill="#ffc93c" stroke="#0f4c5c" stroke-width="1.5"/>`;
     }
     return svg(ox + f.l*s + f.w*dx + 12, oy + 12, `Rectangular prism made of unit cubes, ${f.l} long, ${f.w} wide, ${f.h} high`, c);
+  },
+  nline(f){
+    const n = f.den * f.max, step = Math.min(110, 440 / n), W = 60 + n * step, y = 50; let c = `<line x1="20" y1="${y}" x2="${W-20}" y2="${y}" stroke="#10262d" stroke-width="2"/>`;
+    for (let i = 0; i <= n; i++){ const x = 30 + i * step, whole = i % f.den === 0; c += `<line x1="${x}" y1="${y - (whole ? 10 : 6)}" x2="${x}" y2="${y + (whole ? 10 : 6)}" stroke="#10262d" stroke-width="2"/>`; if (whole) c += T(x, y + 30, i / f.den); }
+    const px = 30 + f.pt * step; c += `<circle cx="${px}" cy="${y}" r="7" fill="#e8492e"/>` + T(px, y - 16, f.lab || 'P', 'font-weight="700"');
+    return svg(W, 90, `Number line from 0 to ${f.max} with each whole split into ${f.den} equal parts and a point ${f.lab || 'P'}`, c);
   },
   lplot(f){
     const W = 60 + f.vals.length * 60, H = 60 + Math.max(...f.cnt, 1) * 20; let c = `<line x1="20" y1="${H-40}" x2="${W-20}" y2="${H-40}" stroke="#10262d" stroke-width="2"/>`;

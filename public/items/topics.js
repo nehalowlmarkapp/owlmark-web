@@ -3,18 +3,11 @@
    only liquid-volume questions from MA.3.M.1.2). Topic names are Owlmark's own. */
 {
 const T = (id, name, codes, re, not) => ({ id, name, codes, re, not });
-// True when the stem has a + or − problem that needs regrouping in some place.
-const regroups = s => { const m = s.replace(/,/g, '').match(/(\d+)\s*([+−])\s*(\d+)/); if (!m) return false;
-  let a = +m[1], b = +m[3]; if (m[2] === '−' && a < b) [a, b] = [b, a];
-  for (let carry = 0; a || b; a = Math.floor(a / 10), b = Math.floor(b / 10)){ const x = a % 10, y = b % 10;
-    if (m[2] === '+'){ if (x + y + carry >= 10) return true; } else if (x - carry < y) return true; }
-  return false; };
 window.OWL_TOPICS = {
   K: [
     T('count', 'Counting objects', ['MA.K.NSO.1.1']),
     T('seq', 'Counting by 1s and 10s', ['MA.K.NSO.2.1']),
-    T('cmp', 'Comparing numbers', ['MA.K.NSO.1.4']),
-    T('ord', 'First, second, third', ['MA.K.NSO.1.3']),
+    T('cmp', 'Comparing and ordering numbers', ['MA.K.NSO.1.4', 'MA.K.NSO.1.3']),
     T('teen', 'Teen numbers: tens and ones', ['MA.K.NSO.2.2', 'MA.K.NSO.2.3']),
     T('facts', 'Adding and subtracting within 10', ['MA.K.NSO.3.1', 'MA.K.NSO.3.2']),
     T('word', 'Story problems', ['MA.K.AR.1.3']),
@@ -27,11 +20,9 @@ window.OWL_TOPICS = {
     T('count', 'Counting to 120 and skip counting', ['MA.1.NSO.1.1']),
     T('pv', 'Place value: tens and ones', ['MA.1.NSO.1.2', 'MA.1.NSO.1.3']),
     T('cmp', 'Comparing numbers', ['MA.1.NSO.1.4']),
-    T('f10', 'Facts within 10', ['MA.1.NSO.2.1']),
-    T('f20', 'Facts within 20', ['MA.1.NSO.2.2']),
+    T('facts', 'Addition and subtraction facts', ['MA.1.NSO.2.1', 'MA.1.NSO.2.2']),
     T('more', '10 more, 10 less', ['MA.1.NSO.2.3']),
-    T('add2', 'Adding two-digit numbers', ['MA.1.NSO.2.4']),
-    T('sub2', 'Subtracting tens and ones', ['MA.1.NSO.2.5']),
+    T('addsub2', 'Adding and subtracting two-digit numbers', ['MA.1.NSO.2.4', 'MA.1.NSO.2.5']),
     T('three', 'Adding three numbers', ['MA.1.AR.1.1']),
     T('word', 'Word problems', ['MA.1.AR.1.2']),
     T('eq', 'Equations and missing numbers', ['MA.1.AR.2.1', 'MA.1.AR.2.2', 'MA.1.AR.2.3']),
@@ -44,8 +35,7 @@ window.OWL_TOPICS = {
   ],
   2: [
     T('pv', 'Place value to 1,000', ['MA.2.NSO.1.1', 'MA.2.NSO.1.2']),
-    T('cmp', 'Comparing and ordering numbers', ['MA.2.NSO.1.3']),
-    T('round', 'Rounding to the nearest 10', ['MA.2.NSO.1.4']),
+    T('cmp', 'Comparing, ordering and rounding', ['MA.2.NSO.1.3', 'MA.2.NSO.1.4']),
     T('facts', 'Fact fluency within 20', ['MA.2.NSO.2.1']),
     T('more', '10 and 100 more or less', ['MA.2.NSO.2.2']),
     T('add100', 'Adding and subtracting within 100', ['MA.2.NSO.2.3']),
@@ -71,16 +61,16 @@ window.OWL_TOPICS = {
     T('pv', 'Place value', ['MA.3.NSO.1.1', 'MA.3.NSO.1.2', 'MA.3.NSO.1.3']),
     T('round', 'Rounding to 10 and 100', ['MA.3.NSO.1.4']),
     T('x10', 'Multiplying by multiples of 10', ['MA.3.NSO.2.3']),
-    T('add1000', 'Adding and subtracting within 1,000', ['MA.3.NSO.2.1'], /\b\d{3}\b|hundred/, /\d,\d{3}/),
-    T('regroup', 'Regrouping', ['MA.3.NSO.2.1', 'MA.3.NSO.2.2'], { test: regroups }),
-    T('unit', 'Unit fractions', ['MA.3.FR.1.1', 'MA.3.FR.1.2', 'MA.3.FR.1.3'], null, /area/),
+    T('addsub', 'Adding and subtracting with regrouping', ['MA.3.NSO.2.1', 'MA.3.NSO.2.2'], null, /Estimate/),
+    T('est', 'Estimating sums and differences', ['MA.3.NSO.2.1'], /Estimate/),
+    T('unit', 'Unit fractions', ['MA.3.FR.1.1', 'MA.3.FR.1.2', 'MA.3.FR.1.3'], null, /area|number line/),
     T('equiv', 'Equivalent fractions', ['MA.3.FR.2.2'], null, /whole number/),
-    T('cmpf', 'Comparing fractions', ['MA.3.FR.2.1']),
+    T('cmpf', 'Comparing and ordering fractions', ['MA.3.FR.2.1']),
+    T('nline', 'Fractions on a number line', ['MA.3.FR.1.2'], /number line/),
     T('whole', 'Whole numbers as fractions', ['MA.3.FR.2.2', 'MA.3.FR.1.2'], /whole/),
     T('area', 'Area', ['MA.3.GR.2.1', 'MA.3.GR.2.2', 'MA.3.GR.2.4'], /area|square units?\b|each small square/i, /perimeter/),
     T('perim', 'Perimeter', ['MA.3.GR.2.3', 'MA.3.GR.2.4'], /perimeter/i),
-    T('elapsed', 'Elapsed time', ['MA.3.M.2.2']),
-    T('time', 'Telling time', ['MA.3.M.2.1']),
+    T('time', 'Telling time and elapsed time', ['MA.3.M.2.1', 'MA.3.M.2.2']),
     T('liquid', 'Liquid volume', ['MA.3.M.1.1', 'MA.3.M.1.2'], /liter|milliliter|cup|jug|tank|pitcher/i, /gram|mass/i),
     T('mass', 'Mass', ['MA.3.M.1.1', 'MA.3.M.1.2'], /gram|mass/i),
     T('graphs', 'Scaled bar graphs and picture graphs', ['MA.3.DP.1.1', 'MA.3.DP.1.2'], null, /line plot/),
@@ -102,9 +92,8 @@ window.OWL_TOPICS = {
     T('pat', 'Patterns', ['MA.4.AR.3.2']),
     T('equiv', 'Equivalent fractions', ['MA.4.FR.1.3']),
     T('cmpf', 'Comparing fractions', ['MA.4.FR.1.4']),
-    T('dec', 'Decimals and fractions', ['MA.4.FR.1.1', 'MA.4.FR.1.2', 'MA.4.NSO.1.5', 'MA.4.NSO.2.6']),
+    T('dec', 'Decimals, tenths and hundredths', ['MA.4.FR.1.1', 'MA.4.FR.1.2', 'MA.4.NSO.1.5', 'MA.4.NSO.2.6', 'MA.4.FR.2.3']),
     T('addf', 'Adding and subtracting fractions', ['MA.4.FR.2.1', 'MA.4.FR.2.2', 'MA.4.AR.1.2']),
-    T('tenhund', 'Adding tenths and hundredths', ['MA.4.FR.2.3']),
     T('multf', 'Multiplying fractions by whole numbers', ['MA.4.FR.2.4', 'MA.4.AR.1.3']),
     T('angles', 'Angles', ['MA.4.GR.1.1', 'MA.4.GR.1.2', 'MA.4.GR.1.3']),
     T('area', 'Area and perimeter', ['MA.4.GR.2.1', 'MA.4.GR.2.2']),
@@ -124,8 +113,7 @@ window.OWL_TOPICS = {
     T('multf', 'Multiplying fractions', ['MA.5.FR.2.2', 'MA.5.FR.2.3']),
     T('divf', 'Dividing fractions', ['MA.5.FR.2.4']),
     T('multi', 'Multi-step word problems', ['MA.5.AR.1.1']),
-    T('ooo', 'Expressions and order of operations', ['MA.5.AR.2.1', 'MA.5.AR.2.2', 'MA.5.AR.2.3']),
-    T('eq', 'Equations', ['MA.5.AR.2.4']),
+    T('ooo', 'Expressions and equations', ['MA.5.AR.2.1', 'MA.5.AR.2.2', 'MA.5.AR.2.3', 'MA.5.AR.2.4']),
     T('pat', 'Patterns and rules', ['MA.5.AR.3.1', 'MA.5.AR.3.2']),
     T('vol', 'Volume', ['MA.5.GR.3.1', 'MA.5.GR.3.2', 'MA.5.GR.3.3']),
     T('area', 'Area and perimeter', ['MA.5.GR.2.1']),
