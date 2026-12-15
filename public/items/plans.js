@@ -1,10 +1,10 @@
-/* Owlmark weekly practice plans: 32 weeks per grade, one theme a week, three short practice days.
+/* Owlmark weekly practice plans: 36 weeks per grade (a 180-day school year), one theme a week, three short practice days.
    Day 1 and day 2 are topic sets; day 3 is a spiral review of an earlier topic, a quick sample test,
-   or (weeks 6, 18 and 30, before the fall, winter and spring FAST windows) a full-length practice test.
+   or (weeks 3, 15 and 32, ahead of the fall, winter and spring FAST windows) a full-length practice test.
    Units: [theme shown to parents, topic ids from OWL_TOPICS, number of weeks]. Owlmark's own sequence. */
 {
 const P = window.OWL_PLANS = window.OWL_PLANS || {};
-const FULL = [6, 18, 30], WEEKS = 32;
+const FULL = [3, 15, 32], WEEKS = 36;
 P.build = units => {
   const weeks = [], all = [...new Set(units.flatMap(u => u[1]))];
   for (const [title, ids, n] of units) for (let w = 0; w < n; w++) weeks.push({ title, days: [{ topic: ids[(2 * w) % ids.length] }, { topic: ids[(2 * w + 1) % ids.length] }] });
