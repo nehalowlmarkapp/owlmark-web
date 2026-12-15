@@ -312,7 +312,7 @@ async function loadFam(){
   try { billing = !!(await apiCall('/api/config')).billing; } catch(e){}
   try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; }
   catch(e){ if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
-  if (fam.kidMode && fam.kids[0] && st.kid !== fam.kids[0].id){ const k = fam.kids[0]; st = fresh(BANK[bkey(k.grade)] ? k.grade : st.grade, k.id); save(); }
+  if (fam.kidMode && fam.kids[0] && (st.kid !== fam.kids[0].id || (!st.started && st.grade !== fam.kids[0].grade && BANK[bkey(fam.kids[0].grade)]))){ const k = fam.kids[0]; st = fresh(BANK[bkey(k.grade)] ? k.grade : st.grade, k.id); save(); }
   if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
   if (!family() && !st.started && (st.mode === 'full' || st.mode === 'weekly')){ st.mode = 'sample'; save(); }
   if (family() && !st.started && st.mode === 'sample'){ st.mode = 'weekly'; save(); }
@@ -588,7 +588,7 @@ function intro(){
   if (kstd && kstd !== STD){ STD = kstd; setup(st.grade); }
   const star = bank.style === 'star' && bank.tts !== false, timed = !!bank.minutes;
   // On a child's page the weekly plan and topics come first, then tests; on the homepage tests come first.
-  const atEnd = curView() === 'family';
+  const atEnd = curView() === 'family', pn = atEnd ? pane : null; // child page: 'plan' = weekly plan + topics, 'test' = tests only
   const testSeg = `    <div id="testsec" class="testsec psec"><h3 ${atEnd ? 'style="margin-top:28px"' : ''}>Practice tests · ${gname(st.grade)}: ${ccMode() ? (st.subject === 'read' ? 'Reading' : 'Math') + ' practice for Common Core states' : esc(bank.test)}</h3>
     <p>${ccMode() ? `Practice built on the Common Core ${st.subject === 'read' ? 'reading and language' : 'math'} skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.` : esc(bank.about)}</p>
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
@@ -602,20 +602,20 @@ function intro(){
     ${!family() && st.mode !== 'full' ? (sampleCapped() ? `<div class="upsell"><p><b>That's ${SAMPLE_CAP} quick samples today${st.kid && kidById(st.kid) ? ' for ' + esc(kidById(st.kid).nick) : ''}. Great work!</b> Free practice resets tomorrow. A paid plan adds a weekly plan for the school year, unlimited practice, full-length tests and topic sets.</p><div class="row-b">${buyBtns()}</div></div>` : `<p class="note">Free plan: ${SAMPLE_CAP - samplesToday()} of ${SAMPLE_CAP} quick samples left today in ${SUBJ[st.subject].name.toLowerCase()}.</p>`) : ''}
     <button class="sun" id="go" type="button" ${!family() && st.mode !== 'full' && sampleCapped() ? 'disabled' : ''}>Start the test</button></div>`;
   app.innerHTML = `
-    ${fam.kidMode ? `<h3>What do you want to practice?</h3>` : curView() === 'family' && kid ? `<h3>${esc(kid.nick)} is practicing</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
+    ${atEnd && kid ? `<h2 class="pane-h">${pn === 'test' ? '📝 Practice tests' : '📅 Weekly plan'}${fam.kidMode ? '' : ` · ${esc(kid.nick)}`}</h2>` : fam.kidMode ? `<h3>What do you want to practice?</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
     <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
     ${kstd ? `<p class="note">Standards for ${esc(kid.nick)}: <b>${kstd === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}</b>.</p>` : ''}
     <h3>Choose a subject</h3>
     <div class="grades" role="group" aria-label="Subject">${Object.keys(SUBJ).map(s => `<button type="button" class="${s===st.subject?'sun':'ghost'}" data-s="${s}" aria-pressed="${s===st.subject}">${SUBJ[s].name}</button>`).join('')}</div>
-    <h3>Choose a grade</h3>
-    <div class="grades" role="group" aria-label="Grade">${gradesFor(st.subject).map(g => `<button type="button" class="${g===st.grade?'sun':'ghost'}" data-g="${g}" aria-pressed="${g===st.grade}">${g==='K'?'K':g}</button>`).join('')}</div>
+    ${fam.kidMode ? '' : `<h3>Choose a grade</h3>
+    <div class="grades" role="group" aria-label="Grade">${gradesFor(st.subject).map(g => `<button type="button" class="${g===st.grade?'sun':'ghost'}" data-g="${g}" aria-pressed="${g===st.grade}">${g==='K'?'K':g}</button>`).join('')}</div>`}
     ${atEnd ? '' : testSeg}
-    ${planHtml() ? `<section class="psec" aria-label="Weekly practice plan">${planHtml()}</section>` : ''}
-    ${topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><h3 style="margin-top:28px">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>
+    ${pn !== 'test' && planHtml() ? `<section class="psec" aria-label="Weekly practice plan">${planHtml()}</section>` : ''}
+    ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><h3 style="margin-top:28px">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>
     <p class="note">Short sets of ${['K', '1', '2'].includes(st.grade) ? 15 : 20} questions on one skill, from easy to hard. Your child sees the answer and an explanation after each question.</p>
     <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${ccMode() ? `<small>${esc(ccOf(t) || 'Extra practice')}</small>` : ''}</button>`).join('')}</div>
     ${family() ? '' : upsell('Topic practice')}</section>` : ''}
-    ${atEnd ? testSeg : ''}`;
+    ${atEnd && pn !== 'plan' ? testSeg : ''}`;
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], st.kid, s); planWeek = null; save(); render(); app.querySelector(`[data-s="${s}"]`).focus(); });
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[bkey(k.grade)] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`).focus(); });
@@ -633,7 +633,7 @@ function intro(){
     else if (!d.review && !sv.done[day] && lessonOf(d.topic) && (+b.dataset.pday === 0 || PLANS.schedule(pl, sv.start).weeks[w - 1].days[0].topic !== d.topic)) showLesson(d.topic, () => startTopic(d.topic, day));
     else startTopic(d.topic, day); });
   app.querySelectorAll('[data-lesson]').forEach(b => b.onclick = () => showLesson(b.dataset.lesson, family() ? () => startTopic(b.dataset.lesson) : null));
-  document.getElementById('go').onclick = () => startTest(app.querySelector('input[name=mode]:checked').value);
+  const go = document.getElementById('go'); if (go) go.onclick = () => startTest(app.querySelector('input[name=mode]:checked').value);
 }
 const timed = () => testMinutes() > 0;
 function left(){ return Math.max(0, st.t0 + testMinutes()*60000 - Date.now()); }
@@ -839,7 +839,7 @@ let famEdit = null, famDel = null, famView = null, famAsk = null, famNote = '', 
 const busy = (btn, on, label) => { if (btn){ btn.disabled = on; if (label) btn.textContent = label; } };
 /* Pages. The homepage is marketing only. Sign in (#signin, #create, #forgot), My kids (#family)
    and Account (#account) are separate pages, shown by the hash so the practice engine stays on one page. */
-let acctTab = 'signin', famChild = null, famSubj = 'math', famDone = null, kidCred = null, signMode = 'in', signNext = '', signMsg = '', pwOpen = false, pwDone = false;
+let pane = 'plan', acctTab = 'signin', famChild = null, famSubj = 'math', famDone = null, kidCred = null, signMode = 'in', signNext = '', signMsg = '', pwOpen = false, pwDone = false;
 const VIEWS = { signin: 'signin', create: 'signin', forgot: 'signin', kid: 'signin', family: 'family', account: 'account', 'account-pw': 'account' };
 const curView = () => document.body.dataset.view || '';
 const practiceOn = on => { const p = document.getElementById('practice'); if (p) p.classList.toggle('on', on); };
@@ -1122,7 +1122,7 @@ function childPage(k){
   const have = earned(all), kidV = !!fam.kidMode;
   return `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${COLORS[(c.c || 0) % COLORS.length]}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>`}
     <div class="chead"><span class="av big" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)} · ${stdOfState(k.state) === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}${kidV ? ' · Pick math or reading, then press Practice.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
-      <span class="row-b">${st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on') ? `<button class="sun" type="button" data-do="resume">Keep going: question ${Math.min((st.i || 0) + 1, (st.seq || []).length || 1)}</button>` : ''}<button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}" data-s="${subj}">Practice ${SUBJ[subj].name.toLowerCase()}</button><button class="ghost" type="button" data-do="test" data-id="${esc(k.id)}" data-s="${subj}">Take a practice test</button></span></div>
+      <span class="row-b">${st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on') ? `<button class="sun" type="button" data-do="resume">Keep going: question ${Math.min((st.i || 0) + 1, (st.seq || []).length || 1)}</button>` : ''}<button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}" data-s="${subj}">📅 Weekly plan</button><button class="ghost" type="button" data-do="test" data-id="${esc(k.id)}" data-s="${subj}">📝 Take a practice test</button></span></div>
     <div class="tabs2" role="tablist" aria-label="Subject">${Object.keys(SUBJ).map(x => `<a href="#child/${esc(k.id)}" role="tab" data-subj="${x}" aria-selected="${x === subj}"${x === subj ? ' aria-current="page"' : ''}>${SUBJ[x].name}</a>`).join('')}</div>
     ${!family(subj) && !kidV ? upsell('Skill reports, goals and progress over time', subj) : ''}
     <div class="cgrid">
@@ -1227,9 +1227,10 @@ function renderFamily(){
       if (b.dataset.do === 'edit'){ e.preventDefault(); famEdit = id; acctTab = 'kids'; location.hash = 'account'; return; }
       if (b.dataset.do === 'addkid'){ famEdit = 'new'; renderFamily(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
       if (b.dataset.do === 'resume'){ practiceOn(true); renderFamily(); goPractice(); return; }
+      if (b.dataset.do === 'practice' || b.dataset.do === 'test') pane = b.dataset.do === 'test' ? 'test' : 'plan';
       if (b.dataset.do === 'practice'){ st = fresh(BANK[SUBJ[b.dataset.s].pre + k.grade] ? k.grade : (gradesFor(b.dataset.s)[0] || '3'), k.id, b.dataset.s); save(); render(); goPractice(); return; }
       if (b.dataset.do === 'test'){ st = fresh(BANK[SUBJ[b.dataset.s].pre + k.grade] ? k.grade : (gradesFor(b.dataset.s)[0] || '3'), k.id, b.dataset.s); if (family(b.dataset.s)) st.mode = 'full'; save(); render(); goPractice('testsec'); return; }
-      if (b.dataset.do === 'topic'){ st = fresh(b.dataset.g, id, b.dataset.s); if (!family(b.dataset.s)) { save(); render(); goPractice(); return; } setup(st.grade); practiceOn(true); startTopic(b.dataset.t); }
+      if (b.dataset.do === 'topic'){ pane = 'plan'; st = fresh(b.dataset.g, id, b.dataset.s); if (!family(b.dataset.s)) { save(); render(); goPractice(); return; } setup(st.grade); practiceOn(true); startTopic(b.dataset.t); }
     });
     bindActions(famEl, renderFamily);
     return;
