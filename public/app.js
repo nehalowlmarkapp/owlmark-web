@@ -143,6 +143,29 @@ function topicSeq(t){
   const pick = topicPool(t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)).slice(0, want);
   return pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
 }
+// Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included.
+// The current week gets the biggest share; unseen questions come first. Empty if the bank has no plan.
+function weeklyTopics(){
+  const pl = planOf(); if (!pl || !pl.weeks) return [];
+  const sv = plGet(), n = sv ? planNow(sv, pl).n : PLANS.current(PLANS.schoolStart(), pl.weeks.length).n;
+  const out = [];
+  for (let w = n; w >= Math.max(1, n - 3); w--) for (const d of (pl.weeks[w - 1] || {}).days || []) if (d.topic && !d.review && !out.some(o => o.id === d.topic)) out.push({ id: d.topic, cur: w === n });
+  return out;
+}
+function weeklySeq(){
+  const ts = weeklyTopics().map(o => ({ ...o, t: topicsFor().find(t => t.id === o.id) })).filter(o => o.t);
+  if (!ts.length) return [];
+  const seen = seenGet(), h = st.t0 | 0, j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
+  const pools = ts.map(o => topicPool(o.t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)));
+  // Share out the 20: the current week's topics count double.
+  const wt = ts.map(o => o.cur ? 2 : 1), tot = wt.reduce((a, b) => a + b, 0), want = ts.map((_, i) => Math.floor(WEEKLY_N * wt[i] / tot));
+  for (let i = 0; want.reduce((a, b) => a + b, 0) < WEEKLY_N; i = (i + 1) % ts.length) want[i]++;
+  const used = new Set(), lists = pools.map((p, i) => { const o = []; for (const it of p){ if (o.length >= want[i]) break; if (!used.has(it.id)){ used.add(it.id); o.push(it); } } return o; });
+  // Top up from any topic with questions left, then interleave so topics are mixed.
+  for (let i = 0, k = 0; lists.reduce((a, l) => a + l.length, 0) < WEEKLY_N && k < ts.length * WEEKLY_N; k++, i = (i + 1) % ts.length){ const it = pools[i].find(x => !used.has(x.id)); if (it){ used.add(it.id); lists[i].push(it); } }
+  const seq = []; for (let r = 0; seq.length < WEEKLY_N && lists.some(l => l[r]); r++) lists.forEach(l => { if (l[r] && seq.length < WEEKLY_N) seq.push(l[r].id); });
+  return seq;
+}
 /* Weekly practice plan (Family plan): 36 weeks, three practice days a week. Progress is kept on this device per child. */
 const PLANS = window.OWL_PLANS || {};
 const bankKey = () => Object.keys(BANK).find(x => BANK[x] === bank);
@@ -201,7 +224,7 @@ const sampleCapped = () => !family() && samplesToday() >= SAMPLE_CAP;
 function startTest(mode, day){
   if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); } catch(e){} }
   st.mode = mode; st.planDay = day || null;
-  st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); extend(); save(); render();
+  st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); if (mode === 'weekly') st.seq = weeklySeq(); if (!st.seq.length) extend(); save(); render();
   goPractice();
 }
 let st = null; st = load() || fresh();
@@ -486,7 +509,7 @@ function intro(){
     <p>${ccMode() ? `Practice built on the Common Core ${st.subject === 'read' ? 'reading and language' : 'math'} skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.` : esc(bank.about)}</p>
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <div class="opts" role="radiogroup" style="margin-bottom:18px">
-      ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly')}-minute timer</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
+      ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly')}-minute timer${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
       <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${sets.full.length} questions${timed ? `, ${bank.minutes}-minute timer${ccMode() ? '' : ' like test day'}` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Paid plan</em>'}</span></label>
     </div>
     ${family() ? '' : upsell('Full-length tests')}
