@@ -205,6 +205,8 @@ form{display:grid;gap:16px}
 footer{background:#0a333d;color:#cfe3e6;font-size:15px}
 footer .wrap{display:grid;gap:14px}
 footer p{max-width:90ch;margin:0}
+.topics{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 6px}.topic{font:700 15px "Nunito Sans",sans-serif;border:2px solid var(--teal,#0f4c5c);background:light-dark(#fff,#14323a);color:light-dark(#0f4c5c,#e3f0f1);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left}.topic:hover:not(:disabled){background:var(--teal2)}.topic:disabled{opacity:.55;cursor:not-allowed}
+.fb{border-radius:12px;padding:12px 16px;margin:14px 0 4px;border:2px solid}.fb.y{border-color:var(--ok);background:light-dark(#eaf6ee,#123a2a)}.fb.n{border-color:var(--coral);background:light-dark(#fdeeea,#3a1a14)}.fb p{margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -313,7 +315,7 @@ footer p{max-width:90ch;margin:0}
     <p id="pricesub">Practice tests are free while we build. Paid plans with saved results and full reports are coming soon. <small>Planned prices may change before launch.</small></p>
     <div class="plans">
       <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>Quick sample tests in math, K to 5</li><li>Answer explanations and score reports</li><li>Free parent account with 1 child profile</li></ul><a class="btn ghost" href="#practice">Try a free test</a></div>
-      <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Unlimited full-length practice tests with the test-day timer</li><li>Up to 6 children</li><li>Progress by skill area over time</li><li>Sticker book to keep kids motivated</li><li>Or $79 per year (save 34%)</li></ul><div class="row-b" id="planbtns"><a class="btn sun" href="#signup">Get notified</a></div></div>
+      <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Unlimited full-length practice tests with the test-day timer</li><li>Topic practice sets for every skill, with explanations</li><li>Up to 6 children</li><li>Progress by skill area over time</li><li>Sticker book to keep kids motivated</li><li>Or $79 per year (save 34%)</li></ul><div class="row-b" id="planbtns"><a class="btn sun" href="#signup">Get notified</a></div></div>
       <div class="plan"><h3>Schools and districts</h3><div class="price">Custom</div><ul><li>Class rosters and teacher reports</li><li>Student data agreement for schools</li><li>Volume pricing</li></ul><a class="btn ghost" href="mailto:admin@owlmarkapp.com">Contact us</a></div>
     </div>
   </div>
@@ -385,6 +387,7 @@ footer p{max-width:90ch;margin:0}
 <script src="items/rgen.js"></script>
 <script src="items/_difficulty.js"></script>
 <script src="items/gen.js"></script>
+<script src="items/topics.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

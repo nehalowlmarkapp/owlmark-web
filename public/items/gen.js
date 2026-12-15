@@ -28,7 +28,7 @@ const plural = (n, w) => n === 1 ? w : w + 's';
 
 function add(g, cat, code, diff, key, count, fn){
   const b = BANK[g]; if (!b) return;
-  R = rng('owl-' + g + '-' + key); count = Math.round(count * 1.5); const nC = g === 'K' || g === '1' ? 3 : 4, seen = new Set();
+  R = rng('owl-' + g + '-' + key); count = Math.round(count * 3); const nC = g === 'K' || g === '1' ? 3 : 4, seen = new Set();
   for (let i = 0, tries = 0; i < count && tries < count * 25; tries++){
     const q = fn(diff); if (!q) continue;
     const sig = q.s + '|' + JSON.stringify(q.fig || '') + '|' + q.a; if (seen.has(sig)) continue;
@@ -310,8 +310,10 @@ const each = (ds, f) => ds.forEach(f);
     return { s: `Which decimal is equal to ${w ? w + ' ' : ''}${k}/${den}?`, a: D(val), d: [D(w + k / (den * 10)), D(w + k / (den / 10) % 10), D(w * 10 + k / den), String(k)].filter(x => x !== D(val)), w: `${k}/${den} is ${k} ${den === 10 ? 'tenths' : 'hundredths'}, written as ${D(val)}.` }; }));
   each([2, 3], d => add(g, F, 'MA.4.FR.1.3', d, 'equiv' + d, 5, d => { const [n, dn] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [5, 6], [3, 8]]), m = d === 2 ? pick([2, 3]) : pick([4, 5, 6]);
     return { s: `Which fraction is equivalent to ${n}/${dn}?`, a: frRaw(n * m, dn * m), d: [frRaw(n + m, dn + m), frRaw(n * m, dn + m), frRaw(dn * m, n * m)], w: `Multiply the numerator and denominator by ${m}: ${n * m}/${dn * m}.` }; }));
-  each([2, 3], d => add(g, F, 'MA.4.FR.1.4', d, 'cmp' + d, 6, d => { const [a, b2] = pickN([[1, 2], [2, 3], [3, 4], [3, 5], [2, 5], [5, 8], [3, 8], [5, 6], [1, 3], [7, 10], [4, 5]], 2); const v1 = a[0] / a[1], v2 = b2[0] / b2[1]; if (v1 === v2) return null;
-    const big = v1 > v2 ? a : b2; return { s: `Which fraction is greater: ${frRaw(...a)} or ${frRaw(...b2)}?`, a: frRaw(...big), d: [frRaw(...(big === a ? b2 : a)), 'They are equal'], noTop: true, w: `Compare using a common denominator or benchmark 1/2: ${frRaw(...big)} is greater.` }; }));
+  each([1, 2, 3], d => add(g, F, 'MA.4.FR.1.4', d, 'fcmp' + d, 6, d => { const P = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6], [1, 8], [3, 8], [5, 8], [7, 8], [3, 10], [7, 10], [9, 10], [5, 12], [7, 12]];
+    const t = d === 1 ? [1, 2] : pick([[1, 2], [2, 3], [3, 4], [3, 5]]), tv = t[0] / t[1], big = R() < .5;
+    const yes = P.filter(f => big ? f[0] / f[1] > tv : f[0] / f[1] < tv), no = P.filter(f => big ? f[0] / f[1] <= tv : f[0] / f[1] >= tv), ans = pick(yes), ds = pickN(no.filter(f => f[0] / f[1] !== tv || R() < .3), 3);
+    return { s: `Which fraction is ${big ? 'greater' : 'less'} than ${frRaw(...t)}?`, a: frRaw(...ans), d: ds.map(f => frRaw(...f)), noTop: true, w: `Rename with a common denominator or compare to ${frRaw(...t)}: ${frRaw(...ans)} is ${big ? 'greater' : 'less'}. The others are ${big ? 'less than or equal to' : 'greater than or equal to'} ${frRaw(...t)}.` }; }));
   each([1, 2, 3], d => add(g, F, 'MA.4.FR.2.2', d, 'addsub' + d, 6, d => { const den = pick([5, 6, 8, 10, 12]), a = ri(1, den - 1), b2 = ri(1, den - 1);
     if (d === 3){ const w1 = ri(2, 5), w2 = ri(1, w1 - 1), x = Math.max(a, b2), y = Math.min(a, b2); if (x === y) return null; return { s: `What is ${w1} ${x}/${den} − ${w2} ${y}/${den}?`, a: `${w1 - w2} ${x - y}/${den}`, d: [`${w1 + w2} ${x - y}/${den}`, `${w1 - w2} ${x + y}/${den}`, `${w1 - w2} ${x - y}/${den * 2}`], w: `Subtract wholes: ${w1} − ${w2} = ${w1 - w2}. Subtract fractions: ${x}/${den} − ${y}/${den} = ${x - y}/${den}.` }; }
     if (a + b2 >= den) return null; return { s: `What is ${a}/${den} + ${b2}/${den}?`, a: frRaw(a + b2, den), d: [frRaw(a + b2, den * 2), frRaw(a * b2, den), frRaw(a + b2 + 1, den)], w: `Same denominator, so add the numerators: ${a} + ${b2} = ${a + b2}. Answer: ${a + b2}/${den}.` }; }));
@@ -409,5 +411,96 @@ const each = (ds, f) => ds.forEach(f);
     const n = ri(2, 12), x = d === 1 ? 0 : ri(1, k - 1); return { entry: true, s: x ? `How many ${small} are in ${n} ${big} ${x} ${small}?` : `How many ${small} are in ${n} ${big}?`, a: n * k + x, u: small, w: `${n} × ${k} = ${n * k}${x ? `, plus ${x} = ${n * k + x}` : ''}.` }; }));
   each([2, 3], d => add(g, G, 'MA.5.DP.1.2', d, 'mean' + d, 5, d => { const n = d === 2 ? 4 : 5, m = ri(5, 20), xs = Array.from({ length: n - 1 }, () => ri(m - 4, m + 4)); const last = m * n - xs.reduce((a, b) => a + b, 0); if (last < 0) return null; xs.push(last);
     return { entry: true, s: `Scores: ${pickN(xs, n).join(', ')}. What is the mean (average)?`, a: m, w: `Add them: ${m * n}. Divide by ${n}: ${m}.` }; }));
+}
+
+/* ---- Extra templates so every topic practice set has enough questions ---- */
+const SOLIDS = { cylinder: ['a can of soup', 'a drum', 'a candle', 'a paper towel roll'], sphere: ['a ball', 'a globe', 'an orange', 'a marble'], cube: ['a number cube', 'an ice cube', 'a toy block'], cone: ['a party hat', 'an ice cream cone', 'a traffic cone'], 'rectangular prism': ['a cereal box', 'a brick', 'a shoe box'] };
+const solid = (g, code, cat, d, key, n) => add(g, cat, code, d, key, n, () => { const k = pick(Object.keys(SOLIDS)), o = pick(SOLIDS[k]);
+  return { s: `${o[0].toUpperCase() + o.slice(1)} is shaped like a...`, a: k, d: pickN(Object.keys(SOLIDS).filter(x => x !== k), 3), noTop: true, w: `${o[0].toUpperCase() + o.slice(1)} has the shape of a ${k}.` }; });
+solid('K', 'MA.K.GR.1.4', 'geo', 2, 'solid', 6); solid('1', 'MA.1.GR.1.4', 'geo', 1, 'solid', 6);
+const SYM = [['square', 4], ['rectangle', 2], ['circle', 'more than 6'], ['hexagon', 6], ['triangle', 3]];
+{ // Grade 1 length and shapes
+  const things = ['pencil', 'marker', 'crayon', 'ribbon', 'straw', 'spoon', 'key', 'leaf'];
+  each([1, 2], d => add('1', 'geo', 'MA.1.M.1.1', d, 'clips' + d, 8, d => { const [x, y] = pickN(things, 2), a = ri(3, 12); let b2 = ri(2, 11); if (a === b2) return null;
+    return d === 1 ? { s: `A ${x} is ${a} paper clips long. A ${y} is ${b2} paper clips long. Which is longer?`, a: `the ${a > b2 ? x : y}`, d: [`the ${a > b2 ? y : x}`, 'They are the same'], w: `${Math.max(a, b2)} paper clips is more than ${Math.min(a, b2)}.` }
+      : { s: `A ${x} is ${a} paper clips long. A ${y} is ${b2} paper clips long. How many paper clips longer is the ${a > b2 ? x : y}?`, a: Math.abs(a - b2), d: [a + b2, Math.max(a, b2)], w: `${Math.max(a, b2)} − ${Math.min(a, b2)} = ${Math.abs(a - b2)}.` }; }));
+  each([2, 3], d => add('1', 'geo', 'MA.1.M.1.2', d, 'order' + d, 8, d => { const [x, y, z] = pickN(['rope', 'ribbon', 'string', 'scarf', 'belt', 'hose', 'leash'], 3), long = d === 2;
+    return { s: `A ${x} is ${long ? 'longer' : 'shorter'} than a ${y}. The ${y} is ${long ? 'longer' : 'shorter'} than a ${z}. Which is ${long ? 'longest' : 'shortest'}?`, a: `the ${x}`, d: [`the ${y}`, `the ${z}`], w: `The ${x} is ${long ? 'longer' : 'shorter'} than the ${y}, and the ${y} is ${long ? 'longer' : 'shorter'} than the ${z}, so the ${x} is ${long ? 'longest' : 'shortest'}.` }; }));
+  add('1', 'geo', 'MA.1.GR.1.1', 1, 'which', 12, () => { const list = pickN(['triangle', 'square', 'rectangle', 'hexagon', 'circle', 'trapezoid'], 3), t = pick(list);
+    return { s: `Which shape is a ${t}?`, a: 'Shape ' + 'ABC'[list.indexOf(t)], d: list.filter(x => x !== t).map(x => 'Shape ' + 'ABC'[list.indexOf(x)]), fig: { k: 'shapes', list }, noTop: true, w: `Look at the sides and corners. Shape ${'ABC'[list.indexOf(t)]} is the ${t}.` }; });
+  add('1', 'num', 'MA.1.FR.1.1', 2, 'eqparts', 10, () => { const p = pick([2, 4]), th = pick(['sandwich', 'pizza', 'pancake', 'cake', 'cookie', 'paper']), nm = pick(NAMES);
+    return R() < .5 ? { s: `${nm} cuts a ${th} into ${p === 2 ? 'halves' : 'fourths'}. How many equal parts are there?`, a: p, d: [p === 2 ? 4 : 2, p + 1], w: `${p === 2 ? 'Halves' : 'Fourths'} means ${p} equal parts.` }
+      : { s: `${nm} shares a ${th} equally with ${p - 1} ${p === 2 ? 'friend' : 'friends'}. What is each person's share called?`, a: p === 2 ? 'a half' : 'a fourth', d: [p === 2 ? 'a fourth' : 'a half', 'a whole'], w: `${p} people share equally, so each gets ${p === 2 ? 'a half' : 'a fourth'}.` }; });
+}
+{ // Grade 2 symmetry
+  add('2', 'geo', 'MA.2.GR.1.3', 2, 'sym', 10, () => { const L = ['A', 'H', 'M', 'T', 'O', 'X', 'W', 'U', 'V', 'Y', 'B', 'C', 'D', 'E'], N0 = ['F', 'G', 'J', 'L', 'N', 'P', 'R', 'S', 'Z', 'Q'], a = pick(L);
+    return { s: 'Which capital letter has a line of symmetry?', a, d: pickN(N0, 3), noTop: true, w: `${a} can be folded so both halves match. The others cannot.` }; });
+  add('2', 'geo', 'MA.2.GR.1.3', 3, 'symn', 6, () => { const [sh, n] = pick(SYM.slice(0, 2).concat([SYM[4]])), sides = sh === 'triangle' ? 'A triangle with 3 equal sides' : `A ${sh}${sh === 'rectangle' ? ' that is not a square' : ''}`;
+    return { s: `${sides}. How many lines of symmetry does it have?`, a: n, d: [n + 1, n === 2 ? 4 : n - 1, 1], w: `${sides} can be folded to match in ${n} ways.` }; });
+  add('2', 'geo', 'MA.2.GR.1.1', 2, 'names', 10, () => { const list = pickN(['triangle', 'square', 'pentagon', 'hexagon', 'trapezoid', 'rhombus', 'rectangle'], 3), t = pick(list);
+    return { s: `Which shape is a ${t}?`, a: 'Shape ' + 'ABC'[list.indexOf(t)], d: list.filter(x => x !== t).map(x => 'Shape ' + 'ABC'[list.indexOf(x)]), fig: { k: 'shapes', list }, noTop: true, w: `Count the sides and look at the corners. Shape ${'ABC'[list.indexOf(t)]} is the ${t}.` }; });
+}
+{ // Grade 3 extra topics
+  const g = '3';
+  each([1, 2, 3], d => add(g, 'frac', 'MA.3.FR.2.2', d, 'wholefr' + d, 6, d => { const w = ri(1, 6), dn = pick([1, 2, 3, 4, 6, 8]);
+    if (d === 1){ const n = ri(2, 8); return { s: `Which fraction is equal to 1 whole?`, a: frRaw(n, n), d: [frRaw(1, n), frRaw(n, 1), frRaw(n - 1, n)], w: `When the numerator and denominator are the same, the fraction names 1 whole: ${n}/${n} = 1.` }; }
+    if (d === 2) return { s: `Which fraction is equal to the whole number ${w}?`, a: frRaw(w, 1), d: [frRaw(1, w), frRaw(w, w), frRaw(w + 1, 1)], w: `${w}/1 means ${w} wholes, each in 1 part, so ${w}/1 = ${w}.` };
+    const k = pick([2, 3, 4, 6, 8]); return { s: `The fraction ${w * k}/${k} is equal to which whole number?`, a: w, d: [w * k, k, w + 1], w: `${k}/${k} is 1 whole, so ${w * k}/${k} is ${w} wholes: ${w}.` }; }));
+  each([2, 3], d => add(g, 'geo', 'MA.3.DP.1.2', d, 'lplot' + d, 10, d => { const th = pick([['shells', 'inches long'], ['plants', 'inches tall'], ['ribbons', 'feet long'], ['leaves', 'inches long']]), min = ri(1, 4), vals = [0, 1, 2, 3, 4].map(i => min + i), cnt = vals.map(() => ri(0, 6));
+    const fig = { k: 'lplot', vals, cnt, label: `Length of ${th[0]} (${th[1].split(' ')[0]})` }, i = ri(0, 4), j = (i + ri(1, 4)) % 5;
+    if (d === 2) return { entry: true, s: `The line plot shows ${th[0]} the class measured. How many ${th[0]} are ${vals[i]} ${th[1]}?`, a: cnt[i], fig, w: `Count the X marks above ${vals[i]}: ${cnt[i]}.` };
+    const t = R() < .5; if (t) return { entry: true, s: `The line plot shows ${th[0]} the class measured. How many ${th[0]} are ${vals[3]} ${th[1].split(' ')[0]} or longer?`.replace(' or longer', th[1].includes('tall') ? ' or taller' : ' or longer'), a: cnt[3] + cnt[4], fig, w: `${vals[3]}: ${cnt[3]}, ${vals[4]}: ${cnt[4]}. ${cnt[3]} + ${cnt[4]} = ${cnt[3] + cnt[4]}.` };
+    if (cnt[i] === cnt[j]) return null; const [hi, lo] = cnt[i] > cnt[j] ? [i, j] : [j, i];
+    return { entry: true, s: `The line plot shows ${th[0]} the class measured. How many more ${th[0]} are ${vals[hi]} ${th[1]} than ${vals[lo]} ${th[1]}?`, a: cnt[hi] - cnt[lo], fig, w: `${cnt[hi]} − ${cnt[lo]} = ${cnt[hi] - cnt[lo]}.` }; }));
+  each([1, 2], d => add(g, 'geo', 'MA.3.DP.1.2', d, 'spicto' + d, 8, d => { const per = d === 1 ? 2 : pick([5, 10]), names = pickN(NAMES, 3), v = [ri(1, 6), ri(1, 6), ri(1, 6)], rows = names.map((n, i) => [n, v[i]]), i = ri(0, 2), fig = { k: 'picto', rows, per, unit: 'books', title: 'Books read this month' };
+    return R() < .5 ? { entry: true, s: `The picture graph shows books read this month. How many books did ${names[i]} read?`, a: v[i] * per, fig, w: `${v[i]} stars × ${per} books each = ${v[i] * per}.` }
+      : { entry: true, s: `The picture graph shows books read this month. How many books did the three children read in all?`, a: (v[0] + v[1] + v[2]) * per, fig, w: `${v[0] + v[1] + v[2]} stars × ${per} = ${(v[0] + v[1] + v[2]) * per} books.` }; }));
+  const QP = { square: '4 equal sides and 4 right angles', rectangle: '4 right angles, with opposite sides equal', rhombus: '4 equal sides', trapezoid: 'exactly one pair of parallel sides', parallelogram: 'two pairs of parallel sides' };
+  each([1, 2, 3], d => add(g, 'geo', 'MA.3.GR.1.2', d, 'quad' + d, 8, d => {
+    if (d === 1){ const list = pickN(['triangle', 'pentagon', 'hexagon', 'circle', 'square', 'rectangle', 'trapezoid', 'rhombus'], 3); const q = list.filter(x => ['square', 'rectangle', 'trapezoid', 'rhombus'].includes(x)); if (q.length !== 1) return null;
+      return { s: 'Which shape is a quadrilateral?', a: 'Shape ' + 'ABC'[list.indexOf(q[0])], d: list.filter(x => x !== q[0]).map(x => 'Shape ' + 'ABC'[list.indexOf(x)]).concat(['None of them']), fig: { k: 'shapes', list }, noTop: true, w: `A quadrilateral has 4 sides. Shape ${'ABC'[list.indexOf(q[0])]} has 4 sides.` }; }
+    const k = pick(Object.keys(QP)); if (d === 2) return { s: `Which quadrilateral always has ${QP[k]}?`, a: k === 'rhombus' ? 'rhombus' : k, d: Object.keys(QP).filter(x => x !== k && !(k === 'rhombus' && x === 'square') && !(k === 'parallelogram' && ['square', 'rectangle', 'rhombus'].includes(x)) && !(k === 'rectangle' && x === 'square')).slice(0, 3), noTop: true, w: `A ${k} always has ${QP[k]}.` };
+    const st = pick([['A square is always a rectangle.', 'true', 'A square has 4 right angles, so it is a special rectangle.'], ['A rectangle is always a square.', 'false', 'A rectangle does not always have 4 equal sides.'], ['A square is always a rhombus.', 'true', 'A square has 4 equal sides, so it is a special rhombus.'], ['A rhombus is always a square.', 'false', 'A rhombus does not always have right angles.'], ['A trapezoid is always a parallelogram.', 'false', 'A trapezoid has only one pair of parallel sides.'], ['Every rectangle is a quadrilateral.', 'true', 'A rectangle has 4 sides.'], ['Every quadrilateral has 4 right angles.', 'false', 'A trapezoid or rhombus can have no right angles.']]);
+    return { s: `True or false? ${st[0]}`, a: st[1], d: [st[1] === 'true' ? 'false' : 'true', 'It depends on the size', 'Only sometimes for small shapes'], noTop: true, w: st[2] }; }));
+  each([1, 2, 3], d => add(g, 'frac', 'MA.3.FR.1.1', d, 'earea' + d, 8, d => { const n = pick([2, 3, 4, 6, 8]), th = pick(['rectangle', 'square garden', 'poster', 'flag', 'tile']);
+    if (d === 1) return { s: `A ${th} is split into ${n} parts with equal area. What fraction of the whole area is one part?`, a: frRaw(1, n), d: [frRaw(n, 1), frRaw(1, n + 1), frRaw(n - 1, n)], w: `${n} equal-area parts: each part is 1/${n} of the whole.` };
+    const A = n * ri(2, 6); if (d === 2) return { entry: true, s: `A ${th} has an area of ${A} square feet. It is split into ${n} parts with equal area. What is the area of each part in square feet?`, a: A / n, u: 'square feet', w: `${A} ÷ ${n} = ${A / n} square feet. Each part is 1/${n} of the area.` };
+    const k = ri(2, n - 1 || 1); if (k >= n) return null; return { s: `A ${th} is split into ${n} parts with equal area. ${k} parts are painted. What fraction of the area is painted?`, a: frRaw(k, n), d: [frRaw(1, n), frRaw(n - k, n), frRaw(k, n - k)], w: `${k} of the ${n} equal-area parts: ${k}/${n}.` }; }));
+  add(g, 'geo', 'MA.3.GR.1.3', 2, 'sym', 10, () => { const L = ['A', 'H', 'M', 'T', 'O', 'X', 'W', 'U', 'V', 'Y', 'B', 'C', 'D', 'E', 'I'], N0 = ['F', 'G', 'J', 'L', 'N', 'P', 'R', 'S', 'Z', 'Q'], a = pick(L);
+    return { s: 'Which capital letter has a line of symmetry?', a, d: pickN(N0, 3), noTop: true, w: `${a} can be folded along a line so both halves match.` }; });
+  add(g, 'geo', 'MA.3.GR.1.3', 3, 'symn', 6, () => { const [sh, n] = pick(SYM.filter(x => typeof x[1] === 'number')), name = sh === 'triangle' ? 'a triangle with 3 equal sides' : sh === 'hexagon' ? 'a hexagon with all sides equal' : sh === 'rectangle' ? 'a rectangle that is not a square' : 'a square';
+    return { entry: true, s: `How many lines of symmetry does ${name} have?`, a: n, w: `${name[0].toUpperCase() + name.slice(1)} has ${n} lines of symmetry.` }; });
+  add(g, 'geo', 'MA.3.GR.1.1', 2, 'lines', 8, () => { const q = pick([['two lines that never cross and stay the same distance apart', 'parallel lines', ['perpendicular lines', 'intersecting rays', 'line segments']], ['two lines that cross to make square corners', 'perpendicular lines', ['parallel lines', 'line segments', 'rays']], ['part of a line with two endpoints', 'a line segment', ['a ray', 'a line', 'a point']], ['part of a line with one endpoint that goes on forever in one direction', 'a ray', ['a line segment', 'a line', 'an angle']], ['two rays that share an endpoint', 'an angle', ['parallel lines', 'a line segment', 'a point']]]);
+    return { s: `What do you call ${q[0]}?`, a: q[1], d: q[2], noTop: true, w: `That is the meaning of ${q[1]}.` }; });
+  const LQ = ['juice', 'water', 'lemonade', 'milk', 'soup'];
+  each([1, 2, 3], d => add(g, 'geo', 'MA.3.M.1.2', d, 'liq' + d + 'x', 10, d => { const nm = pick(NAMES), l = pick(LQ), u = d === 1 ? 'liters' : pick(['liters', 'milliliters']), m = u === 'milliliters' ? 50 : 1;
+    if (d === 1){ const a = ri(2, 9), b2 = ri(1, 9); return { entry: true, s: `A pitcher has ${a} liters of ${l}. ${nm} adds ${b2} more liters. How many liters are in the pitcher now?`, a: a + b2, u: 'liters', w: `${a} + ${b2} = ${a + b2} liters.` }; }
+    if (d === 2){ const c = ri(2, 6), e = ri(2, 9) * m; return { entry: true, s: `Each bottle holds ${e} ${u} of ${l}. How many ${u} are in ${c} bottles?`, a: c * e, u, w: `${c} × ${e} = ${c * e} ${u}.` }; }
+    const c = ri(2, 6), e = ri(2, 9) * m; return { entry: true, s: `${nm} pours ${c * e} ${u} of ${l} equally into ${c} cups. How many ${u} are in each cup?`, a: e, u, w: `${c * e} ÷ ${c} = ${e} ${u}.` }; }));
+  each([1, 2, 3], d => add(g, 'geo', 'MA.3.M.1.2', d, 'mass' + d + 'x', 10, d => { const nm = pick(NAMES), th = pick(['apples', 'books', 'rocks', 'potatoes', 'bags of rice']), u = d === 3 ? 'grams' : pick(['kilograms', 'grams']), m = u === 'grams' ? 100 : 1;
+    if (d === 1){ const a = ri(2, 9) * m, b2 = ri(1, 9) * m; return { entry: true, s: `A box of ${th} has a mass of ${a} ${u}. Another box has a mass of ${b2} ${u}. What is the total mass in ${u}?`, a: a + b2, u, w: `${a} + ${b2} = ${a + b2} ${u}.` }; }
+    if (d === 2){ const a = ri(5, 15) * m, b2 = ri(1, 4) * m; return { entry: true, s: `A bag of ${th} has a mass of ${a} ${u}. ${nm} takes out ${b2} ${u}. What is the mass of the bag now?`, a: a - b2, u, w: `${a} − ${b2} = ${a - b2} ${u}.` }; }
+    const c = ri(2, 9), e = ri(2, 9) * 10; return { entry: true, s: `Each of ${c} ${th} has a mass of ${e} grams. What is their total mass in grams?`, a: c * e, u: 'grams', w: `${c} × ${e} = ${c * e} grams.` }; }));
+  add(g, 'geo', 'MA.3.M.1.1', 1, 'unitlm', 10, () => { const q = pick([['the water in a bathtub', 'liters', ['grams', 'kilograms', 'milliliters']], ['the juice in a small cup', 'milliliters', ['kilograms', 'liters', 'grams']], ['the mass of a paper clip', 'grams', ['kilograms', 'liters', 'milliliters']], ['the mass of a dog', 'kilograms', ['grams', 'liters', 'milliliters']], ['the mass of a pencil', 'grams', ['kilograms', 'liters', 'meters']], ['the water in a fish tank', 'liters', ['milliliters', 'grams', 'kilograms']], ['the medicine in a spoon', 'milliliters', ['liters', 'kilograms', 'grams']], ['the mass of a watermelon', 'kilograms', ['grams', 'liters', 'milliliters']]]);
+    return { s: `Which unit is best for measuring ${q[0]}?`, a: q[1], d: q[2], noTop: true, w: `${q[1][0].toUpperCase() + q[1].slice(1)} fit the size of ${q[0]}.` }; });
+  each([1, 2], d => add(g, 'frac', 'MA.3.FR.2.2', d, 'equivx' + d, 10, d => { const dn = pick([2, 3, 4]), n = ri(1, dn - 1), m = pick(d === 1 ? [2] : [2, 3, 4]); if (dn * m > 8 && d === 1) return null; if (dn * m > 12) return null;
+    return R() < .5 ? { s: `Complete: ${n}/${dn} = ☐/${dn * m}`, a: n * m, d: [n + m, n * m + 1, dn * m - n], w: `The denominator was multiplied by ${m}, so multiply the numerator by ${m}: ${n * m}.` }
+      : { s: `Which fraction is equivalent to ${n * m}/${dn * m}?`, a: frRaw(n, dn), d: [frRaw(n * m, dn), frRaw(n, dn * m), frRaw(n + 1, dn + 1)], w: `Divide the numerator and denominator by ${m}: ${n}/${dn}.` }; }));
+}
+{ // Grade 4 extras
+  each([1, 2, 3], d => add('4', 'whole', 'MA.4.NSO.2.5', d, 'est' + d, 8, d => { const r1 = n => { const p = 10 ** (String(n).length - 1); return Math.round(n / p) * p; };
+    if (d === 1){ const a = ri(110, 899), b2 = ri(110, 899); return { s: `Which is the best estimate of ${a} + ${b2}?`, a: r1(a) + r1(b2), d: [r1(a) + r1(b2) + 200, r1(a) + r1(b2) - 200, a + b2 + 1000], noTop: true, f: N, w: `Round to the nearest hundred: ${r1(a)} + ${r1(b2)} = ${N(r1(a) + r1(b2))}.` }; }
+    const a = d === 2 ? ri(21, 98) : ri(110, 980), b2 = ri(12, 89), e = r1(a) * r1(b2);
+    return { s: `Estimate ${a} × ${b2} by rounding each number to its greatest place.`, a: e, d: [e * 10, e / 10, r1(a) * b2 === e ? e + r1(a) * 10 : r1(a) * b2], noTop: true, w: `${a} rounds to ${r1(a)} and ${b2} rounds to ${r1(b2)}. ${r1(a)} × ${r1(b2)} = ${N(e)}.` }; }));
+  each([2, 3], d => add('4', 'whole', 'MA.4.AR.3.2', d, 'patx' + d, 8, d => { const s0 = ri(60, 200), k = ri(3, 12);
+    return d === 2 ? { entry: true, s: `A pattern starts at ${s0} and follows the rule "subtract ${k}." What is the 5th number?`, a: s0 - 4 * k, w: `Subtract ${k} four times: ${s0 - k}, ${s0 - 2 * k}, ${s0 - 3 * k}, ${s0 - 4 * k}.` }
+      : { entry: true, s: `A pattern starts at ${k} and follows the rule "add ${k}, then add ${k} again." Which number is the 6th number in the pattern?`.replace(`"add ${k}, then add ${k} again."`, `"add ${k}."`), a: 6 * k, w: `${k}, ${2 * k}, ${3 * k}, ${4 * k}, ${5 * k}, ${6 * k}. The numbers are multiples of ${k}.` }; }));
+}
+{ // Grade 5 shapes and solids
+  each([1, 2, 3], d => add('5', 'geo', 'MA.5.GR.1.2', d, 'solids' + d, 6, d => { const S = { 'rectangular prism': [6, 12, 8], cube: [6, 12, 8], 'triangular prism': [5, 9, 6], 'square pyramid': [5, 8, 5], 'triangular pyramid': [4, 6, 4] }, k = pick(Object.keys(S)), part = d === 1 ? 0 : d === 2 ? 2 : 1, nm = ['faces', 'edges', 'vertices'][part];
+    return { entry: true, s: `How many ${nm} does a ${k} have?`, a: S[k][part], w: `A ${k} has ${S[k][0]} faces, ${S[k][1]} edges and ${S[k][2]} vertices.` }; }));
+  each([1, 2], d => add('5', 'geo', 'MA.5.GR.1.1', d, 'tri' + d, 8, d => { const q = d === 1 ? pick([['all three sides equal', 'equilateral', ['isosceles', 'scalene', 'right']], ['no sides equal', 'scalene', ['isosceles', 'equilateral', 'acute']], ['exactly two sides equal', 'isosceles', ['scalene', 'equilateral', 'obtuse']]]) : pick([['one right angle', 'right', ['acute', 'obtuse', 'equilateral']], ['one angle greater than 90°', 'obtuse', ['acute', 'right', 'equilateral']], ['three angles less than 90°', 'acute', ['obtuse', 'right', 'scalene']]]);
+    const ang = d === 2 ? (q[1] === 'right' ? [90, ri(20, 70)] : q[1] === 'obtuse' ? [ri(100, 140), ri(15, 35)] : [ri(50, 70), ri(50, 70)]) : null;
+    return { s: ang ? `A triangle has angles of ${ang[0]}°, ${ang[1]}° and ${180 - ang[0] - ang[1]}°. What kind of triangle is it?` : `A triangle has ${q[0]}. What kind of triangle is it?`, a: q[1], d: q[2], noTop: true, w: `A triangle with ${q[0]} is ${q[1]}.` }; }));
 }
 }
