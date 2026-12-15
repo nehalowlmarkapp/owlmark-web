@@ -1,4 +1,4 @@
-/* Owlmark reading topic practice sets and 32-week reading plans (K-5).
+/* Owlmark reading topic practice sets and 36-week reading plans (K-5): themed units first, mixed review in the last weeks.
    Topics group Florida B.E.S.T. ELA benchmarks into skills a parent recognizes; an optional pattern narrows a
    benchmark to the questions that fit. Topic names and the week-by-week sequence are Owlmark's own.
    Loaded after topics.js and plans.js (same shapes as math). */
@@ -49,20 +49,20 @@ if (!P.build) return;
 P.RK = P.build([
   ['Rhyming words', ['rhyme', 'sight'], 3], ['Beginning sounds', ['sounds', 'letters'], 4], ['Letters and sounds', ['letters', 'sight'], 3],
   ['Clapping word parts', ['parts', 'sounds'], 2], ['Ending and middle sounds', ['sounds', 'words'], 3], ['Reading short words', ['words', 'sight'], 4],
-  ['Sorting words', ['meaning', 'rhyme'], 3], ['Reading short words', ['words', 'parts'], 3]
+  ['Sorting words', ['meaning', 'rhyme'], 3], ['Reading short words', ['words', 'parts'], 3], ['Sight words and sounds', ['sight', 'sounds'], 3], ['Letters and words', ['letters', 'words'], 3]
 ]);
 P.R1 = P.build([
   ['Rhyming and syllables', ['rhyme', 'parts'], 2], ['Short vowel sounds', ['vowels', 'sight'], 3], ['Digraphs: sh, ch, th, wh', ['digraph', 'sight'], 3],
   ['Word endings', ['endings', 'vowels'], 3], ['Silent e and long vowels', ['longv', 'sight'], 4], ['Opposites', ['opp', 'digraph'], 2],
-  ['Words that go together', ['group', 'endings'], 2], ['Long and short vowels', ['longv', 'vowels'], 3], ['Sight words', ['sight', 'opp'], 2]
+  ['Words that go together', ['group', 'endings'], 2], ['Long and short vowels', ['longv', 'vowels'], 3], ['Sight words', ['sight', 'opp'], 2], ['Endings and digraphs', ['endings', 'digraph'], 3], ['Words and meanings', ['group', 'longv'], 3]
 ]);
 P.R2 = P.build([
-  ['Synonyms', ['syn', 'afx'], 4], ['Antonyms', ['ant', 'afx'], 4], ['Prefixes and suffixes', ['afx', 'syn'], 4], ['Word meanings', ['syn', 'ant'], 4]
+  ['Synonyms', ['syn', 'afx'], 4], ['Antonyms', ['ant', 'afx'], 4], ['Prefixes and suffixes', ['afx', 'syn'], 4], ['Word meanings', ['syn', 'ant'], 4], ['Word parts review', ['afx', 'ant'], 4], ['Synonyms and antonyms review', ['ant', 'syn'], 4]
 ]);
 const p35 = () => P.build([
   ['Characters and plot', ['story', 'vocab'], 4], ['Central idea and summarizing', ['main', 'vocab'], 4], ['Poetry and figurative language', ['poetry', 'vocab'], 3],
   ['Text structure and features', ['struct', 'story'], 4], ['Theme and comparing texts', ['theme', 'main'], 4], ["The author's choices", ['author', 'struct'], 4],
-  ['Putting it all together', ['story', 'author'], 3]
+  ['Putting it all together', ['story', 'author'], 3], ['Poetry and theme', ['poetry', 'theme'], 2], ['Informational reading review', ['main', 'struct'], 3]
 ]);
 P.R3 = p35(); P.R4 = p35(); P.R5 = p35();
 })();
