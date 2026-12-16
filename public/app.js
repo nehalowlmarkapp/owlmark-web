@@ -275,7 +275,7 @@ function showLesson(id, start, page = 1){
     app.innerHTML = `<div class="lesson">${head}
       ${W ? [].concat(W).map((w, i) => `<h4>${i ? '👀 Another example' : '👀 Watch me'}${w.title ? `: ${esc(w.title)}` : ''}</h4><p class="lq">${esc(w.q)}</p>${w.board ? boardHtml(w.board) : `${pics(w)}<ol class="lsteps">${w.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`}${w.careful ? `<p class="lcare"><span class="bem" aria-hidden="true">⚠️</span> <b>Be careful:</b> ${esc(w.careful)}</p>` : ''}<p class="lans">✅ ${esc(w.a)}</p>`).join('') : ''}
       ${ch ? `<div class="lex lturn"><h4 style="margin:0 0 6px">✏️ Your turn</h4><p>${esc(ex.q)}</p><div class="lchk" role="group" aria-label="Choices">${order.map((o, k) => `<button type="button" class="ghost" data-lc="${o}">${String.fromCharCode(65 + k)}. ${esc(ch[o])}</button>`).join('')}</div><p id="lfb" role="status"></p></div>` : ''}
-      <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Learn through practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
+      <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Learn from practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
     let tries = 0;
     app.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => {
       const ok = b.dataset.lc === '0', fb = document.getElementById('lfb'); tries++;
@@ -1175,7 +1175,7 @@ function hintTip(it, L){
 // Header above every practice window: what kind of practice this is, for which grade and subject.
 function practiceHead(tp){
   const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
-  const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn through practice questions']
+  const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn from practice questions']
     : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly')}-minute timer${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}`]
     : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${(sets.full || items).length} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
     : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
