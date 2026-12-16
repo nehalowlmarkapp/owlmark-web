@@ -31,6 +31,9 @@ const REFUND_TERMS = 'norefund-2026-12-16';
 const ACTIVE = new Set(['active', 'trialing', 'past_due']);
 
 export const billingOn = env => !!env.STRIPE_SECRET_KEY;
+// Test-mode and live-mode Stripe ids don't mix: rows saved under the other mode are ignored.
+const liveKey = env => /^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY || '') ? 1 : 0;
+const MODE = env => liveKey(env) ? 'live = 1' : '(live IS NULL OR live = 0)';
 // Stripe redirects back here. Local dev keeps its own origin; everything else goes to the real site.
 const base = url => /^(localhost|127\.0\.0\.1)$/.test(url.hostname) ? url.origin : 'https://owlmarkapp.com';
 
@@ -73,18 +76,22 @@ async function prices(env) {
 
 export async function planOf(p, env) {
   if (!billingOn(env)) return { billing: false, active: true };
-  const s = await env.DB.prepare('SELECT status, interval, period_end, cancel_at_period_end, subject FROM subscriptions WHERE parent_id = ?').bind(p.id).first();
+  const s = await env.DB.prepare(`SELECT status, interval, period_end, cancel_at_period_end, subject FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first();
   const active = !!s && ACTIVE.has(s.status);
   return { billing: true, active, status: s ? s.status : null, interval: s && s.interval, subject: (s && s.subject) || null, renews: s && s.period_end,
     canceling: !!(s && s.cancel_at_period_end), hasCustomer: !!s };
 }
 
 async function customerFor(p, env) {
-  const row = await env.DB.prepare('SELECT customer_id FROM subscriptions WHERE parent_id = ?').bind(p.id).first();
+  const row = await env.DB.prepare(`SELECT customer_id FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first();
   if (row && row.customer_id) return row.customer_id;
-  const c = await stripe(env, 'POST', '/customers', { email: p.email, 'metadata[parent_id]': p.id }, 'owlmark-customer-' + p.id);
-  await env.DB.prepare('INSERT INTO subscriptions (parent_id, customer_id, status, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(parent_id) DO UPDATE SET customer_id = excluded.customer_id')
-    .bind(p.id, c.id, 'none', Date.now()).run();
+  const live = liveKey(env);
+  const c = await stripe(env, 'POST', '/customers', { email: p.email, 'metadata[parent_id]': p.id }, 'owlmark-customer-' + (live ? 'live-' : '') + p.id);
+  // A test-mode row is replaced whole when the first live customer is made.
+  await env.DB.prepare(`INSERT INTO subscriptions (parent_id, customer_id, status, updated_at, live) VALUES (?, ?, ?, ?, ?) ON CONFLICT(parent_id) DO UPDATE SET
+    customer_id = excluded.customer_id, live = excluded.live, sub_id = CASE WHEN subscriptions.live IS excluded.live THEN subscriptions.sub_id END,
+    status = CASE WHEN subscriptions.live IS excluded.live THEN subscriptions.status ELSE 'none' END`)
+    .bind(p.id, c.id, 'none', Date.now(), live).run();
   return c.id;
 }
 
@@ -135,7 +142,7 @@ export async function checkout(req, p, env, url, json, fail) {
 
 export async function portal(p, env, url, json, fail) {
   if (!billingOn(env)) return fail(400, 'Payments are not open yet.');
-  const row = await env.DB.prepare('SELECT customer_id FROM subscriptions WHERE parent_id = ?').bind(p.id).first();
+  const row = await env.DB.prepare(`SELECT customer_id FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first();
   if (!row || !row.customer_id) return fail(400, 'No billing account yet.');
   const s = await stripe(env, 'POST', '/billing_portal/sessions', { customer: row.customer_id, return_url: `${base(url)}/#family` });
   return json({ ok: true, url: s.url });
@@ -144,7 +151,7 @@ export async function portal(p, env, url, json, fail) {
 // Called when a parent deletes their account: deleting the Stripe customer cancels any subscription at once.
 export async function closeBilling(p, env) {
   if (!billingOn(env)) return;
-  const row = await env.DB.prepare('SELECT customer_id FROM subscriptions WHERE parent_id = ?').bind(p.id).first();
+  const row = await env.DB.prepare(`SELECT customer_id FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first();
   if (row && row.customer_id) await stripe(env, 'DELETE', '/customers/' + row.customer_id).catch(() => {});
   await env.DB.prepare('DELETE FROM subscriptions WHERE parent_id = ?').bind(p.id).run();
 }
@@ -170,12 +177,13 @@ async function saveSub(env, sub) {
   const interval = item && item.price && item.price.recurring ? item.price.recurring.interval : null;
   const subject = item && item.price ? subjectOfLookup(item.price.lookup_key) : null;
   const where = parentId ? 'parent_id = ?' : 'customer_id = ?';
-  const r = await env.DB.prepare(`UPDATE subscriptions SET sub_id = ?, status = ?, interval = ?, subject = ?, period_end = ?, cancel_at_period_end = ?, updated_at = ?, customer_id = ? WHERE ${where}`)
-    .bind(sub.id, sub.status, interval, subject, periodEnd, sub.cancel_at_period_end || sub.cancel_at ? 1 : 0, Date.now(), customer, parentId || customer).run();
+  const live = sub.livemode ? 1 : 0;
+  const r = await env.DB.prepare(`UPDATE subscriptions SET sub_id = ?, status = ?, interval = ?, subject = ?, period_end = ?, cancel_at_period_end = ?, updated_at = ?, customer_id = ?, live = ? WHERE ${where}`)
+    .bind(sub.id, sub.status, interval, subject, periodEnd, sub.cancel_at_period_end || sub.cancel_at ? 1 : 0, Date.now(), customer, live, parentId || customer).run();
   if (!r.meta.changes && parentId) {
     const exists = await env.DB.prepare('SELECT id FROM parents WHERE id = ?').bind(parentId).first();
-    if (exists) await env.DB.prepare('INSERT OR REPLACE INTO subscriptions (parent_id, customer_id, sub_id, status, interval, subject, period_end, cancel_at_period_end, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(parentId, customer, sub.id, sub.status, interval, subject, periodEnd, sub.cancel_at_period_end ? 1 : 0, Date.now()).run();
+    if (exists) await env.DB.prepare('INSERT OR REPLACE INTO subscriptions (parent_id, customer_id, sub_id, status, interval, subject, period_end, cancel_at_period_end, updated_at, live) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(parentId, customer, sub.id, sub.status, interval, subject, periodEnd, sub.cancel_at_period_end ? 1 : 0, Date.now(), live).run();
   }
 }
 

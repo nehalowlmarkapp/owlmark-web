@@ -68,3 +68,5 @@ schema.push(`CREATE TABLE IF NOT EXISTS receipts (invoice_id TEXT PRIMARY KEY, p
 // k is 'seen.<test>.<grade>', 'plan.<bank>' or 'samples.<subject>.<day>'; v is the JSON the app keeps on the device.
 schema.push(`CREATE TABLE IF NOT EXISTS kid_state (kid_id TEXT NOT NULL, parent_id TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (kid_id, k))`);
 schema.push(`CREATE INDEX IF NOT EXISTS kid_state_parent ON kid_state (parent_id)`);
+// 1 = live-mode Stripe data, 0/NULL = test mode. Test-mode rows are ignored once live keys are set (and vice versa).
+migrations.push(`ALTER TABLE subscriptions ADD COLUMN live INTEGER`);
