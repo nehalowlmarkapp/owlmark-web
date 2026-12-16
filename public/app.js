@@ -134,6 +134,15 @@ const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank
 const ccEntry = t => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return CCSS[k] && CCSS[k][t.id]; };
 const ccOf = t => ccEntry(t) ? ccEntry(t).cc.join(', ') : [...new Set(topicPool(t).flatMap(it => String((it.align && it.align.CCSS) || '').split(', ')).filter(Boolean))].sort().slice(0, 4).join(', '); // reading topics: codes from their questions
 const ccNote = t => ccMode() && ccEntry(t) && ccEntry(t).note ? ` title="${esc(ccEntry(t).note)}"` : '';
+// Extra search words for topics, so parents and kids can type everyday words ("times", "clock", "money").
+const TOPIC_WORDS = [
+  [/multipl|fact|x10|times/i, 'times multiply multiplication facts groups arrays'], [/divi/i, 'divide division share sharing groups'],
+  [/fraction|unit|equiv|whole/i, 'fraction fractions half halves thirds fourths pizza'], [/time|clock/i, 'clock time hours minutes elapsed'],
+  [/money/i, 'money coins dollars cents'], [/area|perim/i, 'shapes rectangle measure length'], [/graph|plot|data/i, 'graph chart data tally'],
+  [/add|sub|regroup|estimat/i, 'add plus subtract minus sum difference carry borrow'], [/round/i, 'round rounding nearest estimate'],
+  [/place|value|digit/i, 'place value digits hundreds tens ones'], [/pattern|even|odd/i, 'pattern patterns even odd multiples skip count'],
+  [/quad|shape|line|symm|angle/i, 'shapes geometry sides corners angles'], [/volume|mass|liquid|length|measure/i, 'measure measurement liters grams kilograms'] ];
+const topicWords = t => TOPIC_WORDS.filter(([re]) => re.test(t.id + ' ' + t.name)).map(x => x[1]).join(' ') + (ccMode() ? ' ' + (ccOf(t) || '') : '');
 const topicOf = () => topicsFor().find(t => t.id === st.topic);
 const modeKey = () => st.mode === 'topic' ? `topic:${st.topic}` : st.mode;
 const topicPool = t => Object.values(byId).filter(it => !it.stretch && TOPICS.match(t, it));
@@ -667,15 +676,20 @@ function intro(){
     <div class="grades" role="group" aria-label="Grade">${gradesFor(st.subject).map(g => `<button type="button" class="${g===st.grade?'sun':'ghost'}" data-g="${g}" aria-pressed="${g===st.grade}">${g==='K'?'K':g}</button>`).join('')}</div>`}
     ${atEnd ? '' : testSeg}
     ${pn !== 'test' && planHtml() ? `<section class="psec" aria-label="Weekly practice plan">${planHtml()}</section>` : ''}
-    ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><h3 style="margin-top:28px">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>
+    ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><div class="tsh" style="margin-top:28px"><h3 style="margin:0">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3><input type="search" id="tsearch" placeholder="🔍 Search topics (e.g. fractions, clock)" aria-label="Search topics" autocomplete="off"></div>
     <p class="note">Short sets of ${['K', '1', '2'].includes(st.grade) ? 15 : 20} questions on one skill, from easy to hard. Your child sees the answer and an explanation after each question.</p>
-    <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${ccMode() ? `<small>${esc(ccOf(t) || 'Extra practice')}</small>` : ''}</button>`).join('')}</div>
+    <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t)).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${ccMode() ? `<small>${esc(ccOf(t) || 'Extra practice')}</small>` : ''}</button>`).join('')}</div>
+    <p class="note" id="tnone" hidden>No topic matches that search. Try a shorter word.</p>
     ${family() ? '' : upsell('Topic practice')}</section>` : ''}
     ${atEnd && pn !== 'plan' ? testSeg : ''}`;
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], st.kid, s); planWeek = null; save(); render(); app.querySelector(`[data-s="${s}"]`).focus(); });
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[bkey(k.grade)] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`).focus(); });
   app.querySelectorAll('[data-std]').forEach(b => b.onclick = () => { STD = b.dataset.std; try { localStorage.setItem('owl.std', STD); } catch(e){} render(); app.querySelector(`[data-std="${STD}"]`).focus(); });
+  const ts = document.getElementById('tsearch');
+  if (ts) ts.oninput = () => { const q = ts.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let any = false;
+    app.querySelectorAll('[data-topic]').forEach(b => { const on = q.every(w => b.dataset.q.includes(w)); b.hidden = !on; any = any || on; });
+    document.getElementById('tnone').hidden = any; };
   app.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => { if (family()) startTopic(b.dataset.topic); });
   const ps = document.getElementById('plstart'); if (ps) ps.onclick = () => { plSet(newPlan()); planWeek = null; render(); };
   const ph = document.getElementById('plhere'); if (ph) ph.onclick = () => { const sv = plGet(), pl = planOf(); if (!sv || !pl || !planWeek) return; sv.shift = (sv.shift || 0) + planWeek - planNow(sv, pl).n; plSet(sv); planWeek = null; render(); };
