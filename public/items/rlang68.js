@@ -1,0 +1,183 @@
+/* Owlmark reading practice-only questions, Grades 6-8: rhetorical appeals and devices, connotation, Greek and Latin
+   roots, and Grade 6-8 grammar and punctuation (pronoun case, intensive pronouns, sentence structure, misplaced
+   modifiers, verbals, active and passive voice, verb mood, nonrestrictive commas, coordinate adjectives, dashes).
+   Grades 6-8 also review the Grade 5 practice sets (context clues, figurative language, word parts, homophones and
+   shades of meaning, commas, confusing words, fragments, tense), re-coded to the grade.
+   All sentences and word lists are Owlmark's own; not copied or adapted from any released or secure test item or
+   any other publisher's skill lists. Same shape as rlang.js (practice: true, tag). Loaded after rlang2.js. */
+{
+const BANK = window.OWL_BANK, { mc } = window.OWL_Q;
+const rng = seed => { let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
+let R;
+const pickN = (a, n) => { const c = a.slice(), o = []; while (o.length < n && c.length) o.push(c.splice(Math.floor(R() * c.length), 1)[0]); return o; };
+const quiet = { sayChoices: false };
+const G68 = ['R6', 'R7', 'R8'];
+for (const k of G68) if (BANK[k]) BANK[k].cats.lang = BANK[k].cats.lang || 'Language and conventions';
+
+// One question per entry of `list` for bank g. fn(entry, i) returns { s, a, d, w } or null.
+function each(g, cat, code, tag, diff, key, list, fn){
+  const b = BANK[g]; if (!b) return; R = rng('owl-lang68-' + g + '-' + key); let n = 0;
+  list.forEach((e, i) => { const q = fn(e, i); if (!q) return; const ds = [...new Set(q.d)].filter(x => x !== q.a).slice(0, 3); if (ds.length < 3) return;
+    b.items.push(mc(`${g.toLowerCase()}lang-${key}-${String(++n).padStart(2, '0')}`, cat, `ELA.${g.slice(1)}.${code}`, q.s, [q.a, ...ds], q.w, { diff, gen: true, practice: true, tag, ...quiet })); });
+}
+
+/* Review: Grade 5 practice sets, re-coded to each middle school grade. */
+const REVIEW = ['ctx', 'afxm', 'rootm', 'rootw', 'fig', 'intro', 'addr5', 'cmpd', 'dq', 'perf', 'corr', 'shift', 'conf', 'frag', 'homo', 'multi', 'shadeS', 'shadeW'];
+const r5 = BANK.R5 ? BANK.R5.items.filter(it => it.practice && REVIEW.some(k => it.id.startsWith(`r5lang-${k}-`))) : [];
+for (const g of G68){ const b = BANK[g]; if (!b) continue; const n = g.slice(1);
+  for (const it of r5) b.items.push({ ...it, id: it.id.replace('r5lang', g.toLowerCase() + 'lang'), align: { 'FL-BEST': it.align['FL-BEST'].replace('ELA.5.', `ELA.${n}.`) }, diff: Math.max(1, (it.diff || 2) - (n === '6' ? 0 : 1)) }); }
+
+/* Rhetorical appeals (R.3.4): sentence, appeal */
+const AP = { e: 'ethos: it builds trust in the speaker or source', p: 'pathos: it appeals to feelings', l: 'logos: it uses facts and logic', c: 'a counterclaim: it gives the other side\'s view' };
+const APPEALS = [
+  ['As a nurse for twenty years, I have seen what happens when kids ride without helmets.', 'e'],
+  ['Imagine a puppy shivering alone in an empty cage on a cold night.', 'p'],
+  ['Students who sleep nine hours score higher, on average, than students who sleep six.', 'l'],
+  ['The American Red Cross, which has trained swimmers for over a century, recommends lessons by age four.', 'e'],
+  ['If the park closes, where will our little brothers and sisters play?', 'p'],
+  ['The new bus route would save each family about 40 minutes a week.', 'l'],
+  ['Our town has a proud history of helping neighbors in hard times; let\'s live up to it.', 'p'],
+  ['Dr. Lena Park, a scientist who has studied coral reefs for thirty years, agrees.', 'e'],
+  ['Since every class that tried the program improved, the program likely helps students.', 'l'],
+  ['Think of the joy on a child\'s face when she opens her very first library card.', 'p'],
+  ['A recycling bin costs $25, while sending the same waste to the landfill costs $90 a year.', 'l'],
+  ['I have coached this team for eight seasons, and I know what these players can do.', 'e'],
+  ['Every dollar spent on trees returns more than two dollars in lower energy bills, a city study found.', 'l'],
+  ['Don\'t let your grandchildren grow up in a world without monarch butterflies.', 'p'],
+  ['As your class president, I have kept every promise I made last year.', 'e'],
+  ['Three of the last four floods happened after the wetlands were paved, so the wetlands were holding back the water.', 'l'],
+  ['Some people say a later start time would make practice end too late.', 'c'],
+  ['Critics argue that a school garden costs too much to keep up.', 'c'],
+  ['You deserve to feel safe walking home from school.', 'p'],
+  ['The state\'s own transportation department lists this crossing as one of the most dangerous in the county.', 'e']
+];
+const apQ = ([s, k]) => ({ s: `Read the sentence from an argument. "${s}" Which rhetorical appeal does it mainly use?`, a: AP[k], d: Object.keys(AP).filter(x => x !== k).map(x => AP[x]),
+  w: 'Ask what the sentence is using to win you over: trust in a person, your feelings, or facts and reasons.\nEthos = trust, pathos = feelings, logos = logic. A counterclaim only reports the other side.\nWhy this answer? ' + { e: 'It points to the speaker\'s experience or a trusted source, so readers believe the message. That is ethos.', p: 'It tries to make the reader feel something (worry, joy, pride, sadness). That is pathos.', l: 'It uses numbers, facts or a cause-and-effect reason. That is logos.', c: 'It states what people on the other side believe. That is a counterclaim, not an appeal.' }[k] });
+for (const g of G68) each(g, 'voc', 'R.3.4', 'rhet', g === 'R6' ? 2 : 1, 'appeal', APPEALS, apQ);
+
+/* Rhetorical devices (R.3.4, Grades 7-8): sentence, device */
+const DV = { rq: 'rhetorical question', rep: 'repetition', par: 'parallelism', hyp: 'hyperbole', ant: 'antithesis (contrast)', all: 'allusion' };
+const DVW = { rq: 'It asks a question that is not meant to be answered, to make the listener think the answer is obvious.', rep: 'It repeats the same word or phrase to stress an idea.', par: 'It uses the same grammar pattern in a row (like three phrases built the same way) to create rhythm.', hyp: 'It exaggerates on purpose to make a point.', ant: 'It puts two opposite ideas side by side to show a contrast.', all: 'It refers to a well-known story, person or event that the reader is expected to know.' };
+const DEVICES = [
+  ['Who among us has never needed a second chance?', 'rq'], ['We will not give up. We will not give in. We will not go home.', 'rep'],
+  ['I have told you a million times to close the door.', 'hyp'], ['It is not the size of the dog in the fight; it is the size of the fight in the dog.', 'ant'],
+  ['We came to learn, to build and to lead.', 'par'], ['Taking that test felt like facing Goliath with a slingshot.', 'all'],
+  ['Is a few dollars really worth a child\'s safety?', 'rq'], ['Clean water, clean air, clean streets: that is all we ask.', 'rep'],
+  ['This backpack weighs a ton.', 'hyp'], ['Ask not what your team can do for you, but what you can do for your team.', 'ant'],
+  ['She ran faster, jumped higher and worked harder than anyone.', 'par'], ['He was a real Romeo, writing poems to everyone in class.', 'all'],
+  ['How many more storms must we wait through before we act?', 'rq'], ['Every child, every family, every street deserves a park.', 'rep'],
+  ['The line at the cafeteria stretched to the moon.', 'hyp'], ['Easy to start, hard to finish.', 'ant'],
+  ['Our plan is simple to explain, cheap to build and quick to finish.', 'par'], ['Our science fair project turned out to be our Achilles\' heel.', 'all']
+];
+for (const g of ['R7', 'R8']) each(g, 'voc', 'R.3.4', 'rhet', 2, 'device', DEVICES, ([s, k]) => ({ s: `Read the sentence. "${s}" Which rhetorical device does it use?`, a: DV[k], d: pickN(Object.keys(DV).filter(x => x !== k), 3).map(x => DV[x]), w: 'Read the sentence out loud and listen for a pattern: a question, a repeated word, a repeated structure, an exaggeration, a contrast or a reference to a famous story.\nMatch the pattern to the device.\nWhy this answer? ' + DVW[k] }));
+
+/* Connotation (V.1.3): words from most positive to most negative, with a neutral sentence frame */
+const CONN = [
+  ['slender', 'thin', 'skinny', 'scrawny', 'The ____ dancer moved across the stage.'], ['confident', 'sure of herself', 'cocky', 'arrogant', 'The ____ player stepped up to the plate.'],
+  ['curious', 'questioning', 'nosy', 'snooping', 'My ____ neighbor asked about our trip.'], ['thrifty', 'careful with money', 'cheap', 'stingy', 'Grandpa is very ____ when he shops.'],
+  ['determined', 'firm', 'stubborn', 'pigheaded', 'The ____ girl would not give up on the puzzle.'], ['aroma', 'smell', 'odor', 'stench', 'A strong ____ came from the kitchen.'],
+  ['youthful', 'young', 'childish', 'immature', 'His ____ voice surprised the audience.'], ['relaxed', 'calm', 'lazy', 'idle', 'The ____ cat lay in the sun all day.'],
+  ['chatty', 'talkative', 'mouthy', 'gabby', 'The ____ student had a lot to say.'], ['inexpensive', 'low-priced', 'cheap', 'shoddy', 'We bought an ____ tent for the trip.'],
+  ['unique', 'unusual', 'odd', 'weird', 'She wore an ____ hat to the party.'], ['cozy', 'small', 'cramped', 'squashed', 'Our ____ apartment has one bedroom.'],
+  ['bold', 'daring', 'reckless', 'foolhardy', 'The ____ hiker climbed the steep cliff.'], ['assertive', 'direct', 'pushy', 'bossy', 'The ____ captain told everyone where to stand.']
+];
+for (const g of G68) each(g, 'voc', 'V.1.3', 'wrd', g === 'R6' ? 2 : 3, 'conn', CONN, ([p, n, m, x, f], i) => i % 2 === 0
+  ? { s: `Read the sentence: "${f}" Which word in the blank gives the most positive connotation (feeling)?`, a: p, d: [n, m, x], w: `All four words have a similar dictionary meaning (denotation), but they carry different feelings (connotations).\n"${p}" sounds approving, "${n}" is neutral, and "${m}" and "${x}" sound negative.` }
+  : { s: `Read the sentence: "${f}" Which word in the blank gives the most negative connotation (feeling)?`, a: x, d: [p, n, m], w: `All four words have a similar dictionary meaning (denotation), but they carry different feelings (connotations).\n"${x}" sounds the most critical; "${p}" sounds approving and "${n}" is neutral.` });
+
+/* Greek and Latin roots (V.1.2): root, origin, meaning, word, word meaning */
+const ROOTS = [
+  ['bio', 'Greek', 'life', 'biography', 'the written story of a person\'s life'], ['geo', 'Greek', 'earth', 'geology', 'the study of the earth and its rocks'],
+  ['chron', 'Greek', 'time', 'chronological', 'arranged in the order of time'], ['therm', 'Greek', 'heat', 'thermostat', 'a device that controls heat'],
+  ['phon', 'Greek', 'sound', 'symphony', 'sounds played together by an orchestra'], ['tele', 'Greek', 'far', 'telescope', 'a tool for seeing things far away'],
+  ['photo', 'Greek', 'light', 'photosynthesis', 'how plants use light to make food'], ['auto', 'Greek', 'self', 'autonomous', 'able to act by itself'],
+  ['port', 'Latin', 'carry', 'portable', 'able to be carried'], ['rupt', 'Latin', 'break', 'erupt', 'to break out suddenly'],
+  ['dict', 'Latin', 'say', 'contradict', 'to say the opposite'], ['spect', 'Latin', 'look', 'spectator', 'a person who watches an event'],
+  ['struct', 'Latin', 'build', 'infrastructure', 'the basic built systems of a city, like roads and pipes'], ['aud', 'Latin', 'hear', 'audible', 'loud enough to be heard'],
+  ['vis', 'Latin', 'see', 'visible', 'able to be seen'], ['scrib', 'Latin', 'write', 'inscribe', 'to write or carve words on something'],
+  ['cred', 'Latin', 'believe', 'credible', 'able to be believed'], ['ject', 'Latin', 'throw', 'projectile', 'an object thrown or shot forward'],
+  ['tract', 'Latin', 'pull or drag', 'traction', 'the grip that keeps a wheel from slipping'], ['mot', 'Latin', 'move', 'motivate', 'to give someone a reason to move or act'],
+  ['bene', 'Latin', 'good', 'beneficial', 'helpful; doing good'], ['mal', 'Latin', 'bad', 'malfunction', 'a failure to work correctly'],
+  ['cycl', 'Greek', 'circle', 'cyclone', 'a storm with winds that spin in a circle'], ['hydr', 'Greek', 'water', 'dehydrated', 'having lost too much water']
+];
+for (const g of G68) each(g, 'voc', 'V.1.2', 'root', g === 'R6' ? 3 : 2, 'root68', ROOTS, ([r, o, m, w, wm], i) => {
+  const others = pickN(ROOTS.filter((_, j) => j !== i), 3).map(x => x[4]);
+  return { s: `The ${o} root ${r} means "${m}." What does ${w} most likely mean?`, a: wm, d: others,
+    w: `Find the root inside the word: ${w} contains ${r}.\nThe root ${r} means "${m}."\nLook for the answer that includes the idea of "${m}" and fits a real use of the word: ${wm}.\nWhy? Knowing one root can unlock many words, like the other words that share ${r}.` }; });
+
+/* Grade 6 grammar: pronoun case and intensive pronouns (C.3.1) */
+const CASE = [['Maya and ____ went to the library.', 'I', ['me', 'myself', 'mine'], 'It is part of the subject (who went), so use the subject pronoun I. Test it alone: "I went."'],
+  ['Coach gave the ball to Theo and ____.', 'me', ['I', 'myself', 'mine'], 'It is the object (who got the ball), so use the object pronoun me. Test it alone: "gave the ball to me."'],
+  ['Between you and ____, the test was easy.', 'me', ['I', 'myself', 'my'], '"Between" is a preposition, so it takes the object pronoun me.'],
+  ['____ and her brother planted the garden.', 'She', ['Her', 'Herself', 'Hers'], 'It is part of the subject, so use the subject pronoun she. Test it alone: "She planted."'],
+  ['The teacher asked Leo and ____ to help.', 'her', ['she', 'herself', 'hers'], 'It is the object of "asked," so use her. Test it alone: "asked her."'],
+  ['Our neighbors invited ____ to the cookout.', 'us', ['we', 'ourselves', 'ours'], 'It receives the action (who was invited), so use the object pronoun us.'],
+  ['____ students cleaned the beach on Saturday.', 'We', ['Us', 'Ourselves', 'Ours'], 'Drop "students": "We cleaned the beach." The subject needs we.'],
+  ['The prize went to ____ girls on the relay team.', 'us', ['we', 'ourselves', 'our'], 'Drop "girls": "The prize went to us." After "to," use the object pronoun us.'],
+  ['Dad and ____ fixed the bike chain.', 'he', ['him', 'himself', 'his'], 'It is part of the subject. Test it alone: "He fixed the chain."'],
+  ['Please send the photos to Ana or ____.', 'him', ['he', 'himself', 'his'], 'After "to," use the object pronoun him. Test it alone: "send the photos to him."']];
+const INTENS = [['The principal ____ handed out the awards.', 'himself', ['hisself', 'him', 'theirselves']], ['I ____ painted the whole fence.', 'myself', ['me', 'mine', 'meself']],
+  ['The twins built the treehouse ____.', 'themselves', ['theirselves', 'them', 'themself']], ['You ____ said the movie was too long.', 'yourself', ['you', 'yours', 'yourselfs']],
+  ['We ____ cooked dinner for the whole family.', 'ourselves', ['ourself', 'us', 'ourselfs']], ['The author ____ signed my copy of the book.', 'herself', ['her', 'hers', 'sheself']],
+  ['The cat opened the door ____.', 'itself', ['its', 'it', 'itsself']], ['My brothers ____ admitted they broke the lamp.', 'themselves', ['theirselves', 'theirself', 'them']]];
+for (const g of G68){ const n = g.slice(1);
+  each(g, 'lang', 'C.3.1', 'gram', n === '6' ? 2 : 1, 'case', CASE, ([s, a, d, w]) => ({ s: `Which pronoun correctly completes the sentence? ${s}`, a, d, w: `Decide whether the pronoun is doing the action (subject) or receiving it (object).\n${w}\nWhy? Subject pronouns are I, he, she, we, they. Object pronouns are me, him, her, us, them.` }));
+  each(g, 'lang', 'C.3.1', 'gram', 1, 'intens', INTENS, ([s, a, d]) => ({ s: `Which intensive pronoun correctly completes the sentence? ${s}`, a, d, w: `An intensive pronoun ends in -self or -selves and adds emphasis to the noun or pronoun before it.\nMatch it to who did the action: ${a}.\nWhy? Words like "hisself" and "theirselves" are not standard English.` })); }
+
+/* Grade 7 grammar: sentence structure and misplaced modifiers */
+const STRUCT = [['The storm knocked down three trees.', 'simple'], ['The storm knocked down three trees, and the power went out.', 'compound'], ['When the storm hit, the power went out.', 'complex'],
+  ['When the storm hit, the power went out, and we lit candles.', 'compound-complex'], ['My sister plays violin, but I play drums.', 'compound'], ['Because the bus was late, we missed the first bell.', 'complex'],
+  ['The dog barked at the mail carrier.', 'simple'], ['Although it rained all day, the game went on, and we won.', 'compound-complex'], ['I finished my essay before dinner.', 'simple'],
+  ['We can walk to the park, or we can ride our bikes.', 'compound'], ['The book that I borrowed is overdue.', 'complex'], ['After the movie ended, we walked home, but Sam took the bus.', 'compound-complex']];
+const STW = { simple: 'It has one independent clause (one subject-verb pair that can stand alone) and no dependent clause.', compound: 'It has two independent clauses joined by a comma and a joining word (and, but, or, so).', complex: 'It has one independent clause and one dependent clause (a clause starting with a word like when, because, although, that).', 'compound-complex': 'It has two independent clauses and at least one dependent clause.' };
+const MOD = [['Running to catch the bus, my backpack fell open.', 'Running to catch the bus, I felt my backpack fall open.'], ['We saw a deer driving to school.', 'Driving to school, we saw a deer.'],
+  ['She served pancakes to the kids on paper plates.', 'She served the kids pancakes on paper plates.'], ['Covered in mud, Mom washed the dog.', 'Mom washed the dog, which was covered in mud.'],
+  ['I found a wallet walking home.', 'Walking home, I found a wallet.'], ['The man was walking a dog in a raincoat.', 'The man in a raincoat was walking a dog.'],
+  ['After finishing the test, the bell rang.', 'After I finished the test, the bell rang.'], ['Hanging in the closet, Jen found her old jacket.', 'Jen found her old jacket hanging in the closet.']];
+for (const g of ['R7', 'R8']){
+  each(g, 'lang', 'C.3.1', 'gram', g === 'R7' ? 2 : 1, 'struct', STRUCT, ([s, k]) => ({ s: `What kind of sentence is this? "${s}"`, a: k, d: Object.keys(STW).filter(x => x !== k), w: `Find each clause: a group of words with its own subject and verb.\nAsk which clauses can stand alone (independent) and which cannot (dependent).\n${STW[k]}` }));
+  each(g, 'lang', 'C.3.1', 'gram', 2, 'mod', MOD, ([bad, ok], i) => { const others = pickN(MOD.filter((_, j) => j !== i).map(x => x[0]), 2);
+    return { s: 'Which sentence places the describing phrase correctly, so it is clear who or what it describes?', a: ok, d: [bad, ...others], w: `A describing phrase should sit right next to the word it describes.\nIn "${bad}" the phrase seems to describe the wrong thing.\nThe correct sentence puts the phrase next to the right word.` }; }); }
+
+/* Grade 8 grammar: verbals, active and passive voice, verb mood */
+const VERB = [['Swimming is my favorite sport.', 'Swimming', 'gerund'], ['The barking dog woke the baby.', 'barking', 'participle'], ['I want to learn Spanish.', 'to learn', 'infinitive'],
+  ['Reading before bed helps me relax.', 'Reading', 'gerund'], ['The broken window let in the cold.', 'broken', 'participle'], ['To win the game, we need one more goal.', 'To win', 'infinitive'],
+  ['She enjoys painting landscapes.', 'painting', 'gerund'], ['Exhausted, the runners sat in the shade.', 'Exhausted', 'participle'], ['His plan is to save money all summer.', 'to save', 'infinitive'],
+  ['The smiling judge handed me the ribbon.', 'smiling', 'participle'], ['Cooking takes patience.', 'Cooking', 'gerund'], ['We stopped to watch the sunset.', 'to watch', 'infinitive']];
+const VBW = { gerund: 'A gerund is a verb form ending in -ing that acts as a noun (a thing someone does).', participle: 'A participle is a verb form (often -ing or -ed) that acts as an adjective, describing a noun.', infinitive: 'An infinitive is "to" plus a verb, used as a noun, adjective or adverb.' };
+const VOICE = [['The coach announced the team.', 'The team was announced by the coach.'], ['A storm damaged the roof.', 'The roof was damaged by a storm.'], ['Our class planted ten trees.', 'Ten trees were planted by our class.'],
+  ['The chef prepared the meal.', 'The meal was prepared by the chef.'], ['Lightning struck the old oak.', 'The old oak was struck by lightning.'], ['The students wrote the play.', 'The play was written by the students.'],
+  ['My dog chewed the remote.', 'The remote was chewed by my dog.'], ['Engineers designed the bridge.', 'The bridge was designed by engineers.']];
+const MOOD = [['Close the door, please.', 'imperative'], ['If I were taller, I could reach the shelf.', 'subjunctive'], ['Did you finish the book?', 'interrogative'], ['The museum opens at nine.', 'indicative'],
+  ['If it rained, we would stay inside.', 'conditional'], ['I wish I were at the beach.', 'subjunctive'], ['Turn left at the light.', 'imperative'], ['Where did you put my keys?', 'interrogative'],
+  ['Sharks have no bones.', 'indicative'], ['If you studied, you would pass.', 'conditional']];
+const MW = { indicative: 'The indicative mood states a fact or opinion.', imperative: 'The imperative mood gives a command or request.', interrogative: 'The interrogative mood asks a question.', conditional: 'The conditional mood says what would happen under a condition (often with would, could or might).', subjunctive: 'The subjunctive mood expresses a wish or something not true, often with "were" (If I were...).' };
+if (BANK.R8){
+  each('R8', 'lang', 'C.3.1', 'gram', 2, 'verbal', VERB, ([s, v, k]) => ({ s: `In the sentence "${s}" what kind of verbal is "${v}"?`, a: k, d: ['gerund', 'participle', 'infinitive', 'helping verb'].filter(x => x !== k), w: `A verbal is a verb form used as another part of speech.\nAsk what job "${v}" does in this sentence.\n${VBW[k]}` }));
+  each('R8', 'lang', 'C.3.1', 'gram', 2, 'voice', VOICE, ([act, pas], i) => { const p = i % 2 === 0, others = pickN(VOICE.filter((_, j) => j !== i), 2);
+    return p ? { s: 'Which sentence is written in the active voice?', a: act, d: [pas, ...others.map(x => x[1])], w: 'In the active voice, the subject does the action ("The coach announced...").\nIn the passive voice, the subject receives the action, often with "was ... by."\nPick the sentence where the doer comes first.' }
+      : { s: 'Which sentence is written in the passive voice?', a: pas, d: [act, ...others.map(x => x[0])], w: 'In the passive voice, the subject receives the action, usually with a form of "be" plus a past participle ("was damaged").\nThe doer, if named, comes after "by."\nPick the sentence where the thing acted on comes first.' }; });
+  each('R8', 'lang', 'C.3.1', 'gram', 3, 'mood', MOOD, ([s, k]) => ({ s: `Which verb mood does this sentence use? "${s}"`, a: k, d: pickN(Object.keys(MW).filter(x => x !== k), 3), w: `Ask what the sentence is doing: stating, commanding, asking, imagining a condition or wishing.\n${MW[k]}` })); }
+
+/* Punctuation 6-8 (C.3.1): commas around extra information, coordinate adjectives, dashes and parentheses */
+const NONR = [['My oldest cousin, who lives in Ocala, raises horses.', 'My oldest cousin who lives in Ocala, raises horses.', 'My oldest cousin, who lives in Ocala raises horses.', 'My oldest, cousin who lives in Ocala raises horses.'],
+  ['Mr. Chen, our science teacher, loves fossils.', 'Mr. Chen our science teacher, loves fossils.', 'Mr. Chen, our science teacher loves fossils.', 'Mr. Chen our, science teacher loves fossils.'],
+  ['The Everglades, a huge wetland, covers much of South Florida.', 'The Everglades a huge wetland, covers much of South Florida.', 'The Everglades, a huge wetland covers much of South Florida.', 'The Everglades a huge, wetland covers much of South Florida.'],
+  ['Our dog, which is afraid of thunder, hides under the bed.', 'Our dog which is afraid of thunder, hides under the bed.', 'Our dog, which is afraid of thunder hides under the bed.', 'Our dog which, is afraid of thunder hides under the bed.'],
+  ['My best friend, Priya, won the spelling bee.', 'My best friend Priya, won the spelling bee.', 'My best friend, Priya won the spelling bee.', 'My, best friend Priya won the spelling bee.'],
+  ['The museum, which opened in 1990, is free on Sundays.', 'The museum which opened in 1990, is free on Sundays.', 'The museum, which opened in 1990 is free on Sundays.', 'The museum which opened, in 1990 is free on Sundays.']];
+const COORD = [['It was a long, hot summer.', 'It was a long hot, summer.', 'It was, a long hot summer.', 'It was a, long hot summer.'],
+  ['She wore a bright, cheerful scarf.', 'She wore a bright cheerful, scarf.', 'She wore, a bright cheerful scarf.', 'She, wore a bright cheerful scarf.'],
+  ['The quiet, patient teacher waited.', 'The quiet patient, teacher waited.', 'The, quiet patient teacher waited.', 'The quiet patient teacher, waited.'],
+  ['We hiked up a steep, rocky trail.', 'We hiked up a steep rocky, trail.', 'We hiked, up a steep rocky trail.', 'We hiked up a, steep rocky trail.'],
+  ['He told a funny, surprising story.', 'He told a funny surprising, story.', 'He told, a funny surprising story.', 'He, told a funny surprising story.']];
+const DASH = [['Three things filled the bag—snacks, maps and sunscreen.', 'Three things filled the bag snacks—maps and sunscreen.', 'Three things—filled the bag snacks, maps and sunscreen.', 'Three things filled—the bag snacks, maps and sunscreen.'],
+  ['The answer was simple—practice every day.', 'The answer—was simple practice every day.', 'The answer was—simple practice every day.', 'The—answer was simple practice every day.'],
+  ['The trip (all four hours of it) went by fast.', 'The trip all four (hours of it) went by fast.', 'The (trip all four hours of it) went by fast.', 'The trip all four hours of it went (by fast).'],
+  ['My uncle (a pilot) flies to Brazil often.', 'My (uncle a pilot) flies to Brazil often.', 'My uncle a (pilot flies) to Brazil often.', 'My uncle a pilot flies (to Brazil) often.']];
+for (const g of G68){
+  each(g, 'lang', 'C.3.1', 'punct', 2, 'nonr', NONR, ([a, ...d]) => ({ s: 'Which sentence uses commas correctly?', a, d, w: 'Find the extra information: words you could remove and still have a complete sentence.\nPut a comma before AND after that extra information.\nWhy? The pair of commas works like a pair of brackets around the extra part.' }));
+  each(g, 'lang', 'C.3.1', 'punct', g === 'R6' ? 2 : 1, 'coord', COORD, ([a, ...d]) => ({ s: 'Which sentence uses a comma correctly between describing words?', a, d, w: 'When two adjectives each describe the noun on their own, put a comma between them.\nTest: if you can say "and" between them ("long and hot"), use a comma.\nNever put a comma between the last adjective and the noun.' }));
+  if (g !== 'R6') each(g, 'lang', 'C.3.1', 'punct', 2, 'dash', DASH, ([a, ...d]) => ({ s: 'Which sentence uses the dash or parentheses correctly?', a, d, w: 'A dash sets off a list or explanation that adds to the main idea, usually after a complete thought.\nParentheses go around extra information that could be removed.\nCheck that the sentence still makes sense with the marked part removed.' })); }
+}

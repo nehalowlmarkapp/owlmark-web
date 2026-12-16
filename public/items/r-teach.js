@@ -74,16 +74,33 @@ const RULES = [
   S(code('F.1.2', 'F.1.3', 'F.1.4', 'F.1.1'), ['Say the word slowly and listen to each sound.', 'Look at the letters and think about the sounds they make.', 'Check each choice the same way.']),
   S(code('C.3.1'), ['Read each choice slowly.', 'Check the grammar and punctuation rules you know.', 'Pick the choice with no mistakes.'])
 ];
+
+// Grades 6-8 passage questions: the same idea, taught at middle school depth (checked first for R6-R8).
+const RULES68 = [
+  S(code('R.1.1'), ['Find the part of the story the question names and reread it.', 'Ask: What does the setting (time, place, conditions) force the characters to do? How do the characters\' choices push the plot forward?', 'Trace cause and effect: this happened, so the character did that, which led to the next event.', 'Pick the answer the text\'s own words prove.']),
+  S(code('R.1.2'), ['Track the main character: the problem at the start, the turning point and what they understand at the end.', 'Write the theme as a full sentence about life, like "Courage can come from anyone." One word (courage) is a topic, not a theme.', 'When a question asks for two themes, look for a second lesson from another character or conflict.', 'Check each choice against details from the beginning, middle and end.']),
+  S(code('R.1.3'), ['Name who is telling the story: a character (I, we) or an outside narrator (he, she, they). Note any change in narrator.', 'Ask what this narrator knows, feels and wants. Compare their words with their actions; when they do not match, the narrator may be unreliable.', 'For different characters, notice how each one talks and acts. That is how the author makes each perspective different.', 'Pick the answer that explains what the point of view lets the reader know, or not know.']),
+  S(code('R.1.4'), ['Name the form or structure: haiku, ballad, sonnet, ode, elegy, free verse, a list, numbered steps, stanzas or one-line stanzas.', 'Notice sound and pictures: rhyme, repetition, line breaks, sound words (crack, drip) and imagery.', 'Ask: What does this choice add to the meaning or the mood of the poem?', 'Pick the answer that connects the poet\'s choice to the meaning, not just one that names it.']),
+  S(code('R.2.1'), ['Find the section, heading, opening or feature the question names.', 'Ask: What is this part\'s job? Does it set up a problem, explain a process, give background, show cause and effect or call the reader to act?', 'Connect it to the whole text: how does this part help the author\'s purpose?', 'Pick the answer that explains the job, not just what the part says.']),
+  S(code('R.2.2'), ['Read the headings and the first and last paragraphs.', 'A central idea is a point the whole text keeps building. Many texts at this level have two, like a discovery and the struggle behind it.', 'Check: do several paragraphs support this idea, or only one sentence?', 'Skip answers that are one detail, too narrow or not in the text.']),
+  S(code('R.2.3'), ['Decide the purpose: to inform, to persuade, to honor or to entertain.', 'Look at how the author gets there: word choice (diction), sentence length and shape (syntax), appeals to trust, feelings or logic, and figurative language.', 'Ask: Why this word or this sentence here? What does it make the reader think or feel?', 'Pick the answer that links the author\'s choice to the purpose.']),
+  S(code('R.2.4'), ['Find the claim: the one thing the author wants you to believe or do.', 'List the reasons and the evidence for each. Name the type of reasoning: facts and data, expert sources, examples, cause and effect, comparison or personal story.', 'Judge it: Is the evidence specific and trustworthy? Is a reason only an opinion ("everyone knows")? Does the author answer the other side?', 'Strong evidence is specific, from a named source and connected to the claim.']),
+  S(code('R.3.1'), ['Find the words and reread the sentences around them.', 'Name the device: simile, metaphor, personification, hyperbole, idiom, allusion (a reference to a known story) or symbol (an object that stands for a bigger idea).', 'Ask: What does it really mean here, and what feeling (tone) does it create?', 'Pick the answer that explains both the meaning and its effect.']),
+  S(code('R.3.3'), ['Read both texts. Write one sentence about what each says about the topic.', 'Ask how they are alike and how they differ: the author\'s time period, perspective, purpose, or the character types (archetypes) they use.', 'Look for the same detail used in both texts and how each author uses it.', 'Pick the answer that is true for both texts as the question asks.']),
+  S(code('R.3.4'), ['Find the words the question names.', 'Ethos builds trust (experience, experts). Pathos stirs feelings. Logos uses facts and logic.', 'Devices include rhetorical questions, repetition, parallel structure, hyperbole and contrast.', 'Ask: How does this help the speaker persuade the audience?']),
+  S(code('V.1.2'), ['Find the root, prefix or suffix inside the word.', 'Recall what that part means (micro = small, graph = write, -ist = one who).', 'Put the meanings together, then check that your meaning fits the sentence in the text.']),
+  S(code('V.1.3'), ['Find the word and reread the whole sentence and the ones around it.', 'Look for clues: a definition, an example, a contrast word (but, instead) or the tone of the passage.', 'Decide whether the word has a positive, negative or neutral feeling (connotation).', 'Try each answer in place of the word. The right one keeps the meaning.'])
+];
 const firstStep = it => { const p = /paragraphs? (\d+)(?: and (\d+))?/i.exec(it.stem); if (p) return `Go back to paragraph${p[2] ? 's ' + p[1] + ' and ' + p[2] : ' ' + p[1]} and reread it carefully.`;
   if (it.psg && /stanza (\d+)/i.test(it.stem)) return `Go back to stanza ${/stanza (\d+)/i.exec(it.stem)[1]} and reread it.`;
   return null; };
 let n = 0;
-for (const key of ['RK', 'R1', 'R2', 'R3', 'R4', 'R5']){ const b = BANK[key]; if (!b) continue;
+for (const key of ['RK', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']){ const b = BANK[key]; if (!b) continue; const ms = /^R[678]$/.test(key);
   for (const it of b.items){
     if (!it.why || /\n/.test(it.why)) continue;
     const c = String(it.align && it.align['FL-BEST'] || '').split('.').slice(2).join('.');
     // Question patterns (word skills, grammar) apply to questions without a passage; passage questions go by skill code.
-    const rule = RULES.find(([t]) => typeof t === 'function' ? t(it, c) : !it.psg && t.test(it.stem)); if (!rule) continue;
+    const rule = (ms && it.psg && RULES68.find(([t]) => t(it, c))) || RULES.find(([t]) => typeof t === 'function' ? t(it, c) : !it.psg && t.test(it.stem)); if (!rule) continue;
     const pre = firstStep(it), steps = pre ? [pre, ...rule[1].filter((s, i) => i > 0 || !/reread|find the part/i.test(s))] : rule[1];
     it.why = steps.join('\n') + '\nWhy this answer? ' + it.why; n++;
   }
