@@ -349,7 +349,7 @@ const sampleCapped = () => !family() && samplesToday() >= SAMPLE_CAP;
 function startTest(mode, day){
   if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); syncMark(capKey()); } catch(e){} }
   st.mode = mode; st.daily = 0; st.planDay = day || null; st.wn = mode === 'weekly' && day ? PLAN_DAY_N : null;
-  st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); if (mode === 'weekly') st.seq = weeklySeq(st.wn || WEEKLY_N); if (!st.seq.length) extend(); save(); render();
+  st.started = true; st.t0 = Date.now(); st.seq = []; st.tl = null; tlReset(); save(); setup(st.grade); if (mode === 'weekly') st.seq = weeklySeq(st.wn || WEEKLY_N); if (!st.seq.length) extend(); save(); render();
   goPractice();
 }
 let st = null; st = load() || fresh();
@@ -1362,13 +1362,262 @@ function jumpsBoard({ start, jumps, time, unit, why, end }){
 const BOARDS = { col: colBoard, area: areaBoard, ldiv: ldivBoard, jumps: jumpsBoard };
 const boardHtml = bd => { const F = (BOARDS[bd.k] || (() => []))(bd); return `<ol class="lsteps lboard">${F.map(f => `<li><p>${esc(f.t)}</p>${f.h ? `<div class="bpic">${f.h}</div>` : ''}</li>`).join('')}</ol>`; };
 const PRAISE = ['Correct! <span class="bem">🎉</span>', 'You got it! <span class="bem">⭐</span>', 'Nice work! <span class="bem">🙌</span>', 'Great thinking! <span class="bem">🦉</span>', 'Yes! That\'s right. <span class="bem">💪</span>'];
+/* Test-day tools for practice tests (sample, weekly and full tests; topic sets keep their own hints):
+   cross out choices, highlight, line reader, mark for review, question list, zoom, notes,
+   a calculator (math grades 6-8) and a reference sheet (math grades 4-8), like the tools on computer-based state tests.
+   Per-test state lives in st.tl (cleared with each new test); zoom is a device setting. */
+const TL = { panel: null, x: false, lr: false, lrY: 0, calc: '', calcOut: '', sel: null, review: false };
+const tlOn = () => st && st.started && !st.done && st.mode !== 'topic';
+const tl = () => (st.tl = st.tl || { mk: {}, x: {}, hl: {}, nt: {}, gn: '' });
+const TZ = [1, 1.15, 1.3, 1.5, 1.75];
+// Display settings (device): colors for the test area and an easier-to-read text style with more spacing.
+const TDC = [['', 'Normal'], ['cream', 'Black on cream'], ['blue', 'Black on light blue'], ['rose', 'Black on rose'], ['night', 'Yellow on black'], ['gray', 'White on gray']];
+const tdGet = () => { try { return JSON.parse(localStorage.getItem('owl.tdisp')) || {}; } catch(e){ return {}; } };
+const tdSet = v => { try { localStorage.setItem('owl.tdisp', JSON.stringify(v)); } catch(e){} };
+const tzGet = () => { try { return Math.min(TZ.length - 1, Math.max(0, +localStorage.getItem('owl.tz') || 0)); } catch(e){ return 0; } };
+const tzSet = v => { try { localStorage.setItem('owl.tz', String(v)); } catch(e){} };
+const gnum = () => ALLG.indexOf(st.grade); // K = 0
+// Calculator: FAST pattern (four-function in grade 6, scientific in 7-8); a state test's calc setting wins (Texas: grade 8 only).
+function calcKind(){
+  if (st.subject !== 'math') return null;
+  if (prof && prof.calc !== undefined){ const c = prof.calc && prof.calc[st.grade]; return c ? (c === 'basic' ? 'basic' : 'sci') : null; }
+  return st.grade === '6' ? 'basic' : st.grade === '7' || st.grade === '8' ? 'sci' : null;
+}
+const refOn = () => st.subject === 'math' && (prof && prof.ref !== undefined ? !!prof.ref : gnum() >= 4);
+const notesKind = () => st.subject === 'read' ? (gnum() >= 3 ? 'test' : null) : gnum() >= 3 ? 'question' : null;
+const hasAns = (it, a) => !(a == null || a === '' || (Array.isArray(a) && !a.some(x => x !== undefined && x !== null && x !== '' && x !== false)));
+
+// Original reference sheet, grown by grade.
+function refSheet(){
+  const g = gnum(), L = [];
+  const sec = (h, rows) => L.push(`<h5>${h}</h5><table class="rtab">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`);
+  if (g >= 6) sec('Area', [['Rectangle', 'A = l × w'], ['Parallelogram', 'A = b × h'], ['Triangle', 'A = ½ × b × h'], ['Trapezoid', 'A = ½ × h × (b₁ + b₂)']].concat(g >= 7 ? [['Circle', 'A = π × r²']] : []));
+  else sec('Rectangles', [['Perimeter', 'P = l + w + l + w = 2l + 2w'], ['Area', 'A = l × w']]);
+  if (g >= 7) sec('Circles', [['Circumference', 'C = π × d = 2 × π × r'], ['Pi', 'π ≈ 3.14 or 22/7']]);
+  if (g >= 5) sec('Volume', [['Rectangular prism', 'V = l × w × h'], ['Any prism (B = area of the base)', 'V = B × h']].concat(g >= 8 ? [['Cylinder', 'V = π × r² × h'], ['Cone', 'V = ⅓ × π × r² × h'], ['Sphere', 'V = 4/3 × π × r³']] : []));
+  if (g >= 7) sec('Surface area', [['Prism', 'SA = add the areas of all the faces'], ['Cube', 'SA = 6 × s²']]);
+  if (g >= 7) sec('Money', [['Simple interest', 'I = p × r × t']]);
+  if (g >= 8) sec('Lines and triangles', [['Pythagorean theorem', 'a² + b² = c²'], ['Slope', 'm = (y₂ − y₁) ÷ (x₂ − x₁)'], ['Slope-intercept form', 'y = mx + b']]);
+  sec('Length', [['1 foot', '12 inches'], ['1 yard', '3 feet = 36 inches'], ['1 mile', '5,280 feet = 1,760 yards'], ['1 centimeter', '10 millimeters'], ['1 meter', '100 centimeters = 1,000 millimeters'], ['1 kilometer', '1,000 meters']]);
+  sec('Liquid volume (capacity)', [['1 cup', '8 fluid ounces'], ['1 pint', '2 cups'], ['1 quart', '2 pints'], ['1 gallon', '4 quarts'], ['1 liter', '1,000 milliliters']]);
+  sec('Weight and mass', [['1 pound', '16 ounces'], ['1 ton', '2,000 pounds'], ['1 kilogram', '1,000 grams'], ['1 gram', '1,000 milligrams']]);
+  sec('Time', [['1 minute', '60 seconds'], ['1 hour', '60 minutes'], ['1 day', '24 hours'], ['1 week', '7 days'], ['1 year', '12 months = 52 weeks = 365 days']]);
+  return `<p class="note">Owlmark's reference sheet for Grade ${esc(gname(st.grade).replace(/^Grade /, ''))} practice. Use it the way you would use the reference sheet on test day.</p>${L.join('')}`;
+}
+
+// Calculator: a small expression parser (no eval). Supports + − × ÷ ^ ( ) √ π % and unary minus.
+function calcEval(s){
+  const t = String(s).replace(/\s+/g, '').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '');
+  let i = 0;
+  const peek = () => t[i], eat = c => t[i] === c ? (i++, true) : false;
+  function num(){ const m = t.slice(i).match(/^(\d+\.?\d*|\.\d+)/); if (!m) throw 0; i += m[0].length; return parseFloat(m[0]); }
+  function atom(){
+    if (eat('-')) return -pow();
+    if (eat('+')) return pow();
+    if (eat('(')){ const v = add(); eat(')'); return v; }
+    if (eat('√')){ const v = atom(); if (v < 0) throw 0; return Math.sqrt(v); }
+    if (eat('π')) return Math.PI;
+    return num();
+  }
+  function post(){ let v = atom(); for (;;){ if (eat('%')) v /= 100; else if (eat('²')) v *= v; else if (peek() === '(' || peek() === 'π' || peek() === '√') v *= atom(); else return v; } }
+  function pow(){ const b = post(); return eat('^') ? Math.pow(b, pow()) : b; }
+  function mul(){ let v = pow(); for (;;){ if (eat('*')) v *= pow(); else if (eat('/')){ const d = pow(); if (d === 0) throw 0; v /= d; } else return v; } }
+  function add(){ let v = mul(); for (;;){ if (eat('+')) v += mul(); else if (eat('-')) v -= mul(); else return v; } }
+  const v = add(); if (i < t.length || !Number.isFinite(v)) throw 0;
+  return Math.round(v * 1e10) / 1e10;
+}
+const calcFmt = v => Math.abs(v) >= 1e12 ? v.toExponential(6) : String(+v.toPrecision(12)).replace(/^-/, '−');
+function calcHtml(){
+  const sci = calcKind() === 'sci';
+  const K = sci
+    ? [['C', 'clr'], ['⌫', 'del'], ['(', '('], [')', ')'], ['x²', '²'], ['xʸ', '^'], ['√', '√'], ['π', 'π'],
+       ['7'], ['8'], ['9'], ['÷', '÷'], ['4'], ['5'], ['6'], ['×', '×'], ['1'], ['2'], ['3'], ['−', '−'], ['0'], ['.'], ['=', 'eq'], ['+', '+']]
+    : [['C', 'clr'], ['⌫', 'del'], ['(', '('], [')', ')'], ['7'], ['8'], ['9'], ['÷', '÷'], ['4'], ['5'], ['6'], ['×', '×'], ['1'], ['2'], ['3'], ['−', '−'], ['0'], ['.'], ['=', 'eq'], ['+', '+'], ['√', '√'], ['%', '%']];
+  return `<div class="calc"><div class="cdisp" aria-live="polite"><div class="cexp">${esc(TL.calc || ' ')}</div><div class="cout">${esc(TL.calcOut || '0')}</div></div>
+    <div class="ckeys">${K.map(([l, v]) => `<button type="button" data-ck="${esc(v || l)}" class="${v === 'eq' ? 'sun' : /^[\d.]$/.test(l) ? 'cnum' : ''}" aria-label="${esc({ '−': 'minus', '×': 'times', '÷': 'divided by', '⌫': 'delete', 'C': 'clear', '√': 'square root', 'x²': 'squared', 'xʸ': 'to the power', '%': 'percent', 'π': 'pi' }[l] || l)}">${esc(l)}</button>`).join('')}</div>
+    ${items[st.i] && items[st.i].type === 'entry' ? '<button type="button" class="ghost small" data-ck="use" style="margin-top:8px">Put the answer in the answer box</button>' : ''}
+    <p class="note" style="margin:8px 0 0">${sci ? 'Scientific' : 'Four-function'} calculator. You can also type on the keyboard. Check that the answer makes sense.</p></div>`;
+}
+function calcKey(v){
+  if (v === 'clr'){ TL.calc = ''; TL.calcOut = ''; }
+  else if (v === 'del') TL.calc = TL.calc.slice(0, -1);
+  else if (v === 'eq'){ try { const r = calcEval(TL.calc); TL.calcOut = calcFmt(r); TL.calc = TL.calcOut; TL.done = true; } catch(e){ TL.calcOut = 'Check the problem'; } return; }
+  else if (v === 'use'){ const it = items[st.i], ent = document.getElementById('ent'), out = String(TL.calcOut).replace('−', '-');
+    if (ent && /^-?[\d.e+]+$/.test(out)){ ent.value = out; st.ans[it.id] = out; save(); } return; }
+  else { if (TL.done && /^[\d.π√(]$/.test(v)) TL.calc = ''; TL.calc += v; }
+  TL.done = false;
+  try { TL.calcOut = TL.calc ? calcFmt(calcEval(TL.calc)) : ''; } catch(e){ /* keep the last answer while typing */ }
+}
+
+// Highlights: saved as character ranges [start, end, color] of a container's text, so they survive re-rendering.
+const HLC = ['y', 'o', 'g', 'p'], HLN = { y: 'yellow', o: 'orange', g: 'green', p: 'purple' };
+function hlText(el){ const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), out = []; let n, pos = 0; while ((n = w.nextNode())){ out.push([n, pos]); pos += n.data.length; } return out; }
+function hlOffsets(el, r){ const a = document.createRange(); a.setStart(el, 0); a.setEnd(r.startContainer, r.startOffset); const s = a.toString().length; return [s, s + r.toString().length]; }
+function hlPaint(el, list){
+  el.querySelectorAll('mark.hl').forEach(m => m.replaceWith(...m.childNodes)); el.normalize();
+  for (const [s, e, c] of list){
+    for (const [n, p] of hlText(el)){
+      const a = Math.max(s, p), b = Math.min(e, p + n.data.length); if (a >= b || !n.data.slice(a - p, b - p).trim()) continue;
+      let node = n; if (a > p) node = node.splitText(a - p); if (b - a < node.data.length) node.splitText(b - a);
+      const m = document.createElement('mark'); m.className = 'hl hl-' + c; node.replaceWith(m); m.appendChild(node);
+    }
+  }
+}
+function hlCut(list, s, e){ const out = []; for (const [a, b, c] of list){ if (b <= s || a >= e) out.push([a, b, c]); else { if (a < s) out.push([a, s, c]); if (b > e) out.push([e, b, c]); } } return out; }
+function hlApply(c){
+  const sel = TL.sel; if (!sel) return;
+  const el = app.querySelector(`[data-hl="${sel.key}"]`); if (!el) return;
+  const T = tl(); let list = T.hl[sel.key] || [];
+  list = c === 'clear' ? [] : hlCut(list, sel.s, sel.e);
+  if (HLC.includes(c)) list.push([sel.s, sel.e, c]);
+  T.hl[sel.key] = list; save(); hlPaint(el, list);
+  try { window.getSelection().removeAllRanges(); } catch(e){}
+  hlPop(null);
+}
+function hlPop(rect){
+  let p = document.getElementById('hlpop');
+  if (!rect){ if (p) p.remove(); return; }
+  if (!p){ p = document.createElement('div'); p.id = 'hlpop'; p.setAttribute('role', 'toolbar'); p.setAttribute('aria-label', 'Highlight');
+    p.innerHTML = `<span>Highlight</span>${HLC.map(c => `<button type="button" class="hlb hl-${c}" data-hc="${c}" aria-label="Highlight ${HLN[c]}" title="${HLN[c]}"></button>`).join('')}<button type="button" data-hc="off">Remove</button><button type="button" data-hc="clear" title="Remove every highlight here">Clear all</button>`;
+    p.addEventListener('pointerdown', e => e.preventDefault()); // keep the selection
+    p.querySelectorAll('[data-hc]').forEach(b => b.onclick = () => hlApply(b.dataset.hc));
+    app.appendChild(p); }
+  const w = Math.min(330, innerWidth - 16), x = Math.max(8, Math.min(innerWidth - w - 8, rect.left + rect.width / 2 - w / 2));
+  // Below the selection on touch screens (the phone's own copy menu sits above it), above it with a mouse.
+  const below = matchMedia('(pointer:coarse)').matches || rect.top < 140;
+  p.style.left = x + 'px'; p.style.top = (below ? rect.bottom + 12 : rect.top - 56) + 'px';
+}
+let hlT = null;
+document.addEventListener('selectionchange', () => { clearTimeout(hlT); hlT = setTimeout(() => {
+  if (!tlOn() || TL.lr) return;
+  const s = window.getSelection(); if (!s || !s.rangeCount || s.isCollapsed){ if (document.getElementById('hlpop') && !document.getElementById('hlpop').matches(':hover')) hlPop(null); return; }
+  const r = s.getRangeAt(0), el = (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement).closest('[data-hl]');
+  if (!el || !app.contains(el) || !r.toString().trim()) return hlPop(null);
+  const [a, b] = hlOffsets(el, r); TL.sel = { key: el.dataset.hl, s: a, e: b };
+  hlPop(r.getBoundingClientRect());
+}, 180); });
+
+// Line reader: a clear band over one line of text, the rest of the page dimmed. Follows the mouse or finger; ▲ ▼ move it a line.
+function lrPlace(){ const b = document.getElementById('lr'); if (!b) return; const h = b.offsetHeight; TL.lrY = Math.max(0, Math.min(innerHeight - h, TL.lrY)); b.style.top = TL.lrY + 'px'; }
+document.addEventListener('pointermove', e => { if (!TL.lr || e.pointerType !== 'mouse' || !document.getElementById('lr')) return; const b = document.getElementById('lr'); TL.lrY = e.clientY - b.offsetHeight / 2; lrPlace(); });
+document.addEventListener('pointerdown', e => { if (!TL.lr || e.pointerType === 'mouse' || !document.getElementById('lr') || e.target.closest('.tbar,.lrbtn,#tpanel')) return; const b = document.getElementById('lr'); TL.lrY = e.clientY - b.offsetHeight / 2; lrPlace(); });
+document.addEventListener('keydown', e => { if (!TL.lr || !document.getElementById('lr') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); TL.lrY += (e.key === 'ArrowDown' ? 1 : -1) * document.getElementById('lr').offsetHeight * .8; lrPlace(); } });
+
+// Calculator keyboard typing while the calculator is open.
+document.addEventListener('keydown', e => { if (TL.panel !== 'calc' || !tlOn() || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const m = { Enter: 'eq', '=': 'eq', Backspace: 'del', Escape: 'clr', '*': '×', x: '×', '/': '÷', '-': '−', '+': '+', '^': '^', '(': '(', ')': ')', '.': '.', '%': '%', p: 'π' }, v = /^\d$/.test(e.key) ? e.key : m[e.key];
+  if (!v || (v === '%' && calcKind() === 'sci') || (/[\^π]/.test(v) && calcKind() !== 'sci')) return; e.preventDefault(); calcKey(v); tlPanel(); });
+
+function tlItemsHtml(){
+  const T = tl(), n = items.length;
+  return `<p class="note" style="margin:0 0 8px">Tap a number to go to that question.</p><div class="qgrid">${items.map((it, j) => { const a = hasAns(it, st.ans[it.id]), mk = T.mk[it.id], nt = (T.nt[it.id] || '').trim();
+    return `<button type="button" data-qj="${j}" class="${a ? 'ans' : 'skip'}${j === st.i ? ' cur' : ''}${mk ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? ', answered' : ', not answered'}${mk ? ', marked for review' : ''}${nt ? ', has a note' : ''}">${j + 1}${mk ? '<i class="qf">🚩</i>' : ''}${nt ? '<i class="qn">✎</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
+    <p class="note qkey"><span class="ans">1</span> answered <span class="skip">1<i class="qs">!</i></span> not answered <span>🚩</span> marked <span>✎</span> note</p>
+    ${n < st.seq.length || (st.mode !== 'topic' && n < (sets[st.mode] || sets.sample).length) ? '<p class="note">More questions appear as you go. This test picks the next question from your answers.</p>' : ''}`;
+}
+function tlReviewHtml(){
+  const T = tl(), mk = [], un = [];
+  items.forEach((it, j) => { if (T.mk[it.id]) mk.push(j); if (!hasAns(it, st.ans[it.id]) && it.type !== 'write') un.push(j); });
+  const btns = js => js.map(j => `<button type="button" class="ghost small" data-qj="${j}">Question ${j + 1}</button>`).join(' ');
+  return `<p>Before you finish, look back at these.</p>${un.length ? `<p><b>Not answered (${un.length}):</b></p><p class="row-b">${btns(un)}</p>` : ''}${mk.length ? `<p><b>Marked for review 🚩 (${mk.length}):</b></p><p class="row-b">${btns(mk)}</p>` : ''}
+    <p class="row-b" style="margin-top:14px"><button type="button" class="sun" id="tlfin">Finish the test</button><button type="button" class="ghost" data-tp="close">Keep working</button></p>`;
+}
+const TLP = { disp: 'Display', items: 'Questions', calc: 'Calculator', ref: 'Reference sheet', notes: 'Notes', help: 'Test tools', review: 'Ready to finish?' };
+function tlPanel(){
+  let p = document.getElementById('tpanel');
+  document.body.classList.toggle('tpopen', !!(TL.panel && tlOn()));
+  if (!TL.panel || !tlOn()){ if (p) p.remove(); return; }
+  const it = items[st.i], T = tl(), nk = notesKind();
+  const inner = TL.panel === 'disp' ? (d => `<p><b>Colors</b></p><div class="tdc">${TDC.map(([v, l]) => `<button type="button" data-td="${v}" class="tdc-${v || 'none'}" aria-pressed="${(d.c || '') === v}">${l}</button>`).join('')}</div><p style="margin-top:14px"><b>Text</b></p><label class="tdf"><input type="checkbox" id="tdfont" ${d.f ? 'checked' : ''}> Easy-to-read text: a plainer font with more space between letters, words and lines</label><p class="note">These settings stay on this device.</p>`)(tdGet()) : TL.panel === 'items' ? tlItemsHtml() : TL.panel === 'calc' ? calcHtml() : TL.panel === 'ref' ? refSheet() : TL.panel === 'review' ? tlReviewHtml()
+    : TL.panel === 'notes' ? (nk === 'test' ? `<label for="tlnote" class="note">Notes for the whole test. They stay here as you move between questions.</label><textarea id="tlnote" rows="9">${esc(T.gn || '')}</textarea>`
+      : `<label for="tlnote" class="note">Scratch notes for question ${st.i + 1}. They stay with this question.</label><textarea id="tlnote" rows="7">${esc(T.nt[it.id] || '')}</textarea>`)
+    : `<ul class="thelp">
+        <li><b>Questions:</b> see every question, jump to one, and find the ones you skipped (!) or marked (🚩).</li>
+        <li><b>Mark:</b> flag a question you want to check again before you finish.</li>
+        <li><b>Cross out:</b> turn it on, then tap answer choices you know are wrong. Tap again to bring one back. With a mouse you can also right-click a choice.</li>
+        <li><b>Highlight:</b> select words in the passage or question, then pick a color. Select highlighted words and press Remove to take it off.</li>
+        <li><b>Line reader:</b> shows one line at a time. Move it with the mouse, tap where you are reading, or use the ▲ ▼ buttons or arrow keys.</li>
+        <li><b>Zoom:</b> make the words and pictures bigger or smaller.</li><li><b>Display:</b> change the colors or use easier-to-read text with more spacing.</li>
+        ${nk ? `<li><b>Notes:</b> ${nk === 'test' ? 'a notepad for the whole test.' : 'scratch notes for each question.'}</li>` : ''}
+        ${calcKind() ? `<li><b>Calculator:</b> a ${calcKind() === 'sci' ? 'scientific' : 'four-function'} calculator, like the one on test day for this grade.</li>` : ''}
+        ${refOn() ? '<li><b>Reference sheet:</b> formulas and measurement facts you can look at any time.</li>' : ''}
+        <li>Your answers save on their own as you go.</li></ul><p class="note">These work like the tools on computer-based state tests, so test day feels familiar. Owlmark is not connected to any state or testing company.</p>`;
+  if (!p){ p = document.createElement('aside'); p.id = 'tpanel'; app.appendChild(p); }
+  p.className = 'tp-' + TL.panel; p.setAttribute('aria-label', TLP[TL.panel]);
+  p.innerHTML = `<div class="tph"><b>${TLP[TL.panel]}</b><button type="button" class="tpx" data-tp="close" aria-label="Close">✕</button></div><div class="tpb">${inner}</div>`;
+  // Drag the panel by its title bar (wide screens); the place is kept while the test is open.
+  if (TL.pos && innerWidth > 640 && TL.panel !== 'review'){ p.style.left = TL.pos[0] + 'px'; p.style.top = TL.pos[1] + 'px'; p.style.right = 'auto'; p.style.bottom = 'auto'; }
+  const hd = p.querySelector('.tph');
+  hd.onpointerdown = e => { if (innerWidth <= 640 || TL.panel === 'review' || e.target.closest('button')) return; const r = p.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; hd.setPointerCapture(e.pointerId);
+    hd.onpointermove = m => { TL.pos = [Math.max(0, Math.min(innerWidth - r.width, m.clientX - dx)), Math.max(0, Math.min(innerHeight - 60, m.clientY - dy))]; p.style.left = TL.pos[0] + 'px'; p.style.top = TL.pos[1] + 'px'; p.style.right = 'auto'; p.style.bottom = 'auto'; };
+    hd.onpointerup = () => { hd.onpointermove = null; }; };
+  p.querySelectorAll('[data-tp=close]').forEach(b => b.onclick = () => { TL.panel = null; tlPanel(); tlBarSync(); });
+  p.querySelectorAll('[data-qj]').forEach(b => b.onclick = () => { st.i = +b.dataset.qj; if (TL.panel === 'review') TL.panel = null; save(); render(); goPractice(); });
+  p.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { calcKey(b.dataset.ck); tlPanel(); const f = document.querySelector(`#tpanel [data-ck="${CSS.escape(b.dataset.ck)}"]`); if (f) f.focus({ preventScroll: true }); });
+  p.querySelectorAll('[data-td]').forEach(b => b.onclick = () => { const d = tdGet(); d.c = b.dataset.td; tdSet(d); question(); });
+  const tf = p.querySelector('#tdfont'); if (tf) tf.onchange = () => { const d = tdGet(); d.f = tf.checked; tdSet(d); question(); };
+  const fin = p.querySelector('#tlfin'); if (fin) fin.onclick = () => { TL.panel = null; TL.review = true; tlPanel(); go(1); };
+  const ta = p.querySelector('#tlnote'); if (ta) ta.oninput = () => { if (nk === 'test') T.gn = ta.value; else T.nt[it.id] = ta.value; save(); };
+}
+function tlBarSync(){ document.querySelectorAll('.tbar [data-tt]').forEach(b => { const t = b.dataset.tt; b.setAttribute('aria-pressed', String(t === 'x' ? TL.x : t === 'lr' ? TL.lr : t === 'mk' ? !!tl().mk[items[st.i].id] : TL.panel === t)); }); }
+function tlBar(it){
+  const tz = tzGet(), mk = !!tl().mk[it.id], nk = notesKind(), ck = calcKind(), canX = it.type === 'mc' || it.type === 'multi';
+  const B = (t, ic, lab, extra = '') => `<button type="button" class="tb" data-tt="${t}" aria-pressed="false" ${extra}><span aria-hidden="true">${ic}</span><small>${lab}</small></button>`;
+  return `<div class="tbar" role="toolbar" aria-label="Test tools">
+    <div class="tg">${B('items', '☰', 'Questions')}${B('mk', mk ? '🚩' : '⚐', mk ? 'Marked' : 'Mark')}${canX ? B('x', '<s>ab</s>', 'Cross out') : ''}</div>
+    <div class="tg">${B('lr', '▭', 'Line reader')}${nk ? B('notes', '✎', 'Notes') : ''}${ck ? B('calc', '🧮', 'Calculator') : ''}${refOn() ? B('ref', '📐', 'Reference') : ''}
+      ${B('disp', 'Aa', 'Display')}${B('zo', '−', 'Zoom out', tz ? '' : 'disabled')}${B('zi', '+', 'Zoom in', tz < TZ.length - 1 ? '' : 'disabled')}${B('help', '?', 'Help')}</div></div>
+    ${TL.x && canX ? '<p class="xnote" role="status">Cross out is on: tap a choice to cross it out or bring it back. Tap <b>Cross out</b> again to choose answers.</p>' : ''}`;
+}
+// Called from question() after it draws the page.
+function tlBind(it, finish){
+  const T = tl();
+  { const nv = document.querySelector('nav'); document.documentElement.style.setProperty('--navh', (nv && getComputedStyle(nv).position === 'sticky' ? nv.offsetHeight : 0) + 'px'); }
+  app.querySelectorAll('[data-hl]').forEach(el => { const L = T.hl[el.dataset.hl]; if (L && L.length) hlPaint(el, L); });
+  // Crossed-out choices
+  const xs = T.x[it.id] || [];
+  app.querySelectorAll('.opt').forEach((o, j) => { if (xs.includes(j)){ o.classList.add('xd'); o.insertAdjacentHTML('beforeend', '<span class="sr"> (crossed out)</span>'); } });
+  const toggleX = j => { const cur = T.x[it.id] || [], on = !cur.includes(j); T.x[it.id] = on ? cur.concat(j) : cur.filter(x => x !== j);
+    if (on){ const a = st.ans[it.id]; if (it.type === 'mc' && a === j) delete st.ans[it.id]; else if (Array.isArray(a)) st.ans[it.id] = a.filter(x => x !== j); }
+    save(); question(); };
+  app.querySelectorAll('.opt').forEach((o, j) => {
+    o.addEventListener('click', e => { if (TL.x){ e.preventDefault(); toggleX(j); } }, true);
+    o.addEventListener('contextmenu', e => { if (window.getSelection().toString()) return; e.preventDefault(); toggleX(j); });
+    o.querySelector('input').addEventListener('change', () => { if ((T.x[it.id] || []).includes(j)){ T.x[it.id] = T.x[it.id].filter(x => x !== j); save(); o.classList.remove('xd'); } });
+  });
+  app.querySelectorAll('.tbar [data-tt]').forEach(b => b.onclick = () => { const t = b.dataset.tt;
+    if (t === 'mk'){ T.mk[it.id] = !T.mk[it.id]; if (!T.mk[it.id]) delete T.mk[it.id]; save(); question(); return; }
+    if (t === 'x'){ TL.x = !TL.x; question(); return; }
+    if (t === 'lr'){ TL.lr = !TL.lr; if (TL.lr) hlPop(null); question(); return; }
+    if (t === 'zi' || t === 'zo'){ tzSet(tzGet() + (t === 'zi' ? 1 : -1)); question(); return; }
+    TL.panel = TL.panel === t ? null : t; tlPanel(); tlBarSync(); });
+  tlBarSync();
+  // Line reader
+  if (TL.lr){ const b = document.createElement('div'); b.id = 'lr'; b.setAttribute('aria-hidden', 'true'); b.style.height = (2.3 * TZ[tzGet()]) + 'em';
+    const ctl = document.createElement('div'); ctl.className = 'lrbtn'; ctl.innerHTML = '<button type="button" data-lr="-1" aria-label="Line reader up">▲</button><button type="button" data-lr="1" aria-label="Line reader down">▼</button><button type="button" data-lr="0" aria-label="Turn off the line reader">✕</button>';
+    app.appendChild(b); app.appendChild(ctl);
+    if (!TL.lrY){ const s = app.querySelector('.psg-text p, .stem'); TL.lrY = s ? s.getBoundingClientRect().top - 6 : innerHeight / 3; }
+    lrPlace();
+    ctl.querySelectorAll('[data-lr]').forEach(x => x.onclick = () => { const d = +x.dataset.lr; if (!d){ TL.lr = false; question(); return; } TL.lrY += d * b.offsetHeight * .8; lrPlace(); }); }
+  tlPanel();
+  // Questions that share a passage: number tabs to move between them.
+  if (it.psg){ const key = [].concat(it.psg).join('+'), js = items.map((x, j) => x.psg && [].concat(x.psg).join('+') === key ? j : -1).filter(j => j >= 0);
+    const tabs = app.querySelector('.qtabs'); if (tabs && js.length > 1) tabs.innerHTML = `<span class="note">Questions for this passage:</span>${js.map(j => `<button type="button" data-qj="${j}" class="${j === st.i ? 'cur' : ''}${hasAns(items[j], st.ans[items[j].id]) ? ' ans' : ''}" ${j === st.i ? 'aria-current="true"' : ''}>${j + 1}${T.mk[items[j].id] ? '🚩' : ''}</button>`).join('')}`;
+    if (tabs) tabs.querySelectorAll('[data-qj]').forEach(b => b.onclick = () => { st.i = +b.dataset.qj; save(); render(); }); }
+  // Finishing with skipped or marked questions: show them first, once.
+  return () => { if (!finish || TL.review) return false;
+    const left = items.some(x => T.mk[x.id] || (!hasAns(x, st.ans[x.id]) && x.type !== 'write'));
+    if (!left) return false; TL.panel = 'review'; tlPanel(); tlBarSync(); const p = document.getElementById('tpanel'); if (p) p.querySelector('button:not(.tpx)')?.focus(); return true; };
+}
+function tlReset(){ TL.panel = null; TL.x = false; TL.lr = false; TL.lrY = 0; TL.review = false; hlPop(null); document.body.classList.remove('tpopen'); }
 function question(){
   const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
   const chk = tp && st.chk && st.chk[it.id], ok = chk && correct(it, a), retry = tp && st.try1 && st.try1[it.id] !== undefined;
   const canRetry = it.type === 'mc' || it.type === 'entry', hintOn = tp && !chk && retry, ltid = st.daily ? (st.dtop || {})[it.id] : st.topic, L = tp && ltid && lessonOf(ltid);
   const qa = `${bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px">Read to me</button>' : ''}
     ${it.stretch ? `<p class="stretch">⭐ Challenge question from ${gname(it.stretch)}. It does not count against the score.</p>` : ''}
-    <div class="stem">${esc(it.stem)}</div>
+    ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"` : ''}>${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
     ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}</div>` : ''}
@@ -1377,9 +1626,10 @@ function question(){
       ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
       ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
   app.innerHTML = `
-    ${practiceHead(tp)}<div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
-    ${it.psg ? `<div class="psg"><div class="psg-box" tabindex="0">${passage(it.psg)}</div><div>${qa}</div></div>` : qa}
-    <div class="nav2">
+    ${practiceHead(tp)}<div class="bar"><span>Question ${st.i+1} of ${n}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
+    ${tlOn() ? tlBar(it) : ''}<div class="tq${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzGet() ? ` style="zoom:${TZ[tzGet()]}"` : ''}>
+    ${it.psg ? `<div class="psg"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"` : ''}>${passage(it.psg)}</div><div>${qa}</div></div>` : qa}
+    </div><div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i ? '' : 'disabled'}>Back</button>
       <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
     </div>`;
@@ -1406,12 +1656,15 @@ function question(){
   });
   if (chk) app.querySelectorAll('input, select, [data-p]').forEach(el => el.disabled = true);
   if (hintOn && it.type === 'mc'){ const w = app.querySelector(`input[name=q][value="${st.try1[it.id]}"]`); if (w){ w.disabled = true; w.closest('.opt').classList.add('tried'); } }
+  const fin = !tp && (st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))));
+  const tlFinish = tlOn() ? tlBind(it, fin) : () => false;
   const rl = document.getElementById('relesson'); if (rl) rl.onclick = () => showLesson(ltid, () => { render(); goPractice(); });
   document.getElementById('back').onclick = () => go(-1);
   document.getElementById('next').onclick = () => {
     if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
       if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = v; st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
       st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
+    if (tlFinish()) return;
     go(1);
   };
   app.querySelectorAll('[data-listen]').forEach(b => b.onclick = () => { const p = psgOf(b.dataset.listen), sy = window.speechSynthesis;
@@ -1545,6 +1798,7 @@ function render(){
   items = st.started ? st.seq.map(id => byId[id]).filter(Boolean) : (sets[st.mode] || sets.sample);
   if (st.i >= items.length) st.i = Math.max(0, items.length - 1);
   clearInterval(tick); tick = null;
+  if (!tlOn()) tlReset();
   if (!st.started) intro();
   else if (st.done) report();
   else { question(); if (timed()){ clock(); tick = setInterval(clock, 1000); } }
