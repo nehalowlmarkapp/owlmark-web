@@ -1054,9 +1054,11 @@ function stepHint(it){
     const calc = (l.replace(/,/g, '').match(/[\d.]+\s*[+−×÷-]\s*[\d.]+/) || [''])[0];
     if (calc && it.type === 'mc' && String(it.choices[it.answer]).replace(/,/g, '').includes(calc)) continue;
     if (calc && stem.includes(calc) && stem.replace(/<[^>]+>/g, '').split(/\s+/).length <= 6) continue;
-    const m = l.replace(/(=\s*)\$?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?/g, '$1?').replace(/\?\.$/, '?').replace(/^(\d+\.\s*|so,?\s+)/i, '');
+    // Hide only results: a number after "=" that is not the start of more working ("x = 20 − 16 = 4" hides just the 4).
+    const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, '$1?').replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+)/i, '');
+    if (!/\?/.test(m)) continue;
     if (ans && /\d/.test(ans) && has(m.replace(/,/g, ''), ans) && !has(stem, ans)) continue;
-    return m.charAt(0).toUpperCase() + m.slice(1);
+    return /^[a-z]\b/.test(m) ? m : m.charAt(0).toUpperCase() + m.slice(1);
   }
   return '';
 }
