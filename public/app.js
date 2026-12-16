@@ -118,7 +118,8 @@ function extend(){
   const extra = st.seq.filter(id => byId[id] && byId[id].stretch).length; // challenge questions are extra, not part of the scored length
   if (st.seq.length - extra >= target) return false;
   const used = new Set(st.seq), lv = levels(st.seq, st.ans);
-  const free = units.filter(u => !u.ids.some(id => used.has(id)));
+  const capped = prof && prof.cap && st.mode === 'full' ? prof.cap.filter(x => st.seq.filter(id => byId[id] && x.test(byId[id])).length >= x.n) : []; // state tests: no more essays than test day has
+  const free = units.filter(u => !u.ids.some(id => used.has(id)) && !capped.some(x => x.test(byId[u.ids[0]])));
   if (!free.length) return false;
   const asked = {}; st.seq.forEach(id => { const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; });
   // Near the end, prefer a passage short enough to keep the test within 4 questions of its length (FAST: 36-40).
