@@ -1400,28 +1400,32 @@ function calcKind(){
   if (prof && prof.calc !== undefined){ const c = prof.calc && prof.calc[st.grade]; return c ? (c === 'basic' ? 'basic' : 'sci') : null; }
   return st.grade === '6' ? 'basic' : st.grade === '7' || st.grade === '8' ? 'sci' : null;
 }
-const refOn = () => st.subject === 'math' && (prof && prof.ref !== undefined ? !!prof.ref : gnum() >= 4);
+const refOn = () => st.subject === 'math' && gnum() <= 8 && (prof && prof.ref !== undefined ? !!prof.ref : gnum() >= 4);
 const notesKind = () => st.subject === 'read' ? (gnum() >= 3 ? 'test' : null) : gnum() >= 3 ? 'question' : null;
 const hasAns = (it, a) => it && it.type === 'ebsr' ? Array.isArray(a) && it.parts.every((p, k) => hasAns(p, a[k])) : !(a == null || a === '' || (Array.isArray(a) && !a.some(x => x !== undefined && x !== null && x !== '' && x !== false)));
 
-// Original reference sheet, grown by grade.
+// Reference sheet by grade (facts from FLDOE's 2026-27 FAST math reference sheets; our own layout). None in Grade 3.
 function refSheet(){
   const g = gnum(), L = [];
-  const sec = (h, rows) => L.push(`<h5>${h}</h5><table class="rtab">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`);
-  if (g >= 6) sec('Area', [['Rectangle', 'A = l × w'], ['Parallelogram', 'A = b × h'], ['Triangle', 'A = ½ × b × h'], ['Trapezoid', 'A = ½ × h × (b₁ + b₂)']].concat(g >= 7 ? [['Circle', 'A = π × r²']] : []));
-  else sec('Rectangles', [['Perimeter', 'P = l + w + l + w = 2l + 2w'], ['Area', 'A = l × w']]);
-  if (g >= 7) sec('Circles', [['Circumference', 'C = π × d = 2 × π × r'], ['Pi', 'π ≈ 3.14 or 22/7']]);
-  if (g >= 5) sec('Volume', [['Rectangular prism', 'V = l × w × h'], ['Any prism (B = area of the base)', 'V = B × h']].concat(g >= 8 ? [['Cylinder', 'V = π × r² × h'], ['Cone', 'V = ⅓ × π × r² × h'], ['Sphere', 'V = 4/3 × π × r³']] : []));
-  if (g >= 7) sec('Surface area', [['Prism', 'SA = add the areas of all the faces'], ['Cube', 'SA = 6 × s²']]);
-  if (g >= 7) sec('Money', [['Simple interest', 'I = p × r × t']]);
-  if (g >= 8) sec('Lines and triangles', [['Pythagorean theorem', 'a² + b² = c²'], ['Slope', 'm = (y₂ − y₁) ÷ (x₂ − x₁)'], ['Slope-intercept form', 'y = mx + b']]);
-  sec('Length', [['1 foot', '12 inches'], ['1 yard', '3 feet = 36 inches'], ['1 mile', '5,280 feet = 1,760 yards'], ['1 centimeter', '10 millimeters'], ['1 meter', '100 centimeters = 1,000 millimeters'], ['1 kilometer', '1,000 meters']]);
-  sec('Liquid volume (capacity)', [['1 cup', '8 fluid ounces'], ['1 pint', '2 cups'], ['1 quart', '2 pints'], ['1 gallon', '4 quarts'], ['1 liter', '1,000 milliliters']]);
-  sec('Weight and mass', [['1 pound', '16 ounces'], ['1 ton', '2,000 pounds'], ['1 kilogram', '1,000 grams'], ['1 gram', '1,000 milligrams']]);
-  sec('Time', [['1 minute', '60 seconds'], ['1 hour', '60 minutes'], ['1 day', '24 hours'], ['1 week', '7 days'], ['1 year', '12 months = 52 weeks = 365 days']]);
-  return `<p class="note">Owlmark's reference sheet for Grade ${esc(gname(st.grade).replace(/^Grade /, ''))} practice. Use it the way you would use the reference sheet on test day.</p>${L.join('')}`;
+  const sec = (h, rows) => rows.length && L.push(`<h5>${h}</h5><table class="rtab">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`);
+  const F = [];
+  if (g === 4) F.push(['Perimeter of a rectangle', 'P = l + l + w + w'], ['Area of a rectangle', 'A = l × w']);
+  if (g === 5) F.push(['Perimeter of a rectangle', 'P = l + l + w + w or P = 2l + 2w'], ['Area of a rectangle', 'A = l × w'], ['Volume of a rectangular prism', 'V = l × w × h or V = B × h']);
+  if (g === 6) F.push(['Volume of a rectangular prism', 'V = l × w × h or V = B × h']);
+  if (g === 7) F.push(['Area of a rectangle', 'A = l × w'], ['Area of a parallelogram', 'A = b × h'], ['Area of a trapezoid', 'A = ½ × h × (b₁ + b₂)'], ['Circumference of a circle', 'C = 2 × π × r or C = π × d'], ['Area of a circle', 'A = π × r²'], ['Volume of a cylinder', 'V = B × h or V = π × r² × h'], ['Simple interest', 'I = p × r × t'], ['Percent error', '|estimate − actual| ÷ actual × 100'], ['Percent of change', '(final − initial) ÷ initial × 100']);
+  if (g === 8) F.push(['Slope of a line', 'm = (y₂ − y₁) ÷ (x₂ − x₁)']);
+  sec('Formulas', F);
+  sec('Length', [['1 foot', '12 inches'], ['1 yard', '3 feet']].concat(g >= 5 ? [['1 mile', '5,280 feet'], ['1 mile', '1,760 yards']] : [], g === 5 ? [['1 centimeter', '10 millimeters']] : [], [['1 meter', '100 centimeters'], ['1 meter', '1,000 millimeters'], ['1 kilometer', '1,000 meters']]));
+  sec('Capacity (liquid volume)', (g >= 5 ? [['1 cup', '8 fluid ounces']] : []).concat([['1 pint', '2 cups'], ['1 quart', '2 pints'], ['1 gallon', '4 quarts'], ['1 liter', '1,000 milliliters']]));
+  sec('Weight and mass', [['1 pound', '16 ounces']].concat(g >= 5 ? [['1 ton', '2,000 pounds']] : [], [['1 gram', '1,000 milligrams'], ['1 kilogram', '1,000 grams']]));
+  sec('Time', [['1 minute', '60 seconds'], ['1 hour', '60 minutes']].concat(g >= 5 ? [['1 day', '24 hours'], ['1 week', '7 days']] : [], g >= 6 ? [['1 year', '365 days'], ['1 year', '52 weeks']] : []));
+  if (g >= 7){
+    sec('Customary to metric (about)', [['1 inch', '2.54 centimeters'], ['1 foot', '0.305 meter'], ['1 mile', '1.61 kilometers'], ['1 cup', '0.24 liter'], ['1 gallon', '3.785 liters'], ['1 ounce', '28.35 grams'], ['1 pound', '0.454 kilogram']]);
+    sec('Metric to customary (about)', [['1 centimeter', '0.39 inch'], ['1 meter', '3.28 feet'], ['1 kilometer', '0.62 mile'], ['1 liter', '4.23 cups'], ['1 liter', '0.264 gallon'], ['1 gram', '0.0352 ounce'], ['1 kilogram', '2.204 pounds']]);
+  }
+  return `<p class="note">Owlmark's reference sheet for Grade ${esc(st.grade)}. It has the same facts as the sheet for this grade on test day, so practice using it.</p>${L.join('')}`;
 }
-
+// FAST gives math reference sheets in Grades 4-8 only.
 // Calculator: a small expression parser (no eval). Supports + − × ÷ ^ ( ) √ π % and unary minus.
 function calcEval(s){
   const t = String(s).replace(/\s+/g, '').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '');
@@ -1535,14 +1539,18 @@ function tlItemsHtml(){
     <p class="note qkey"><span class="ans">1</span> answered <span class="skip">1<i class="qs">!</i></span> not answered <span>🚩</span> marked <span>✎</span> note</p>
     ${n < st.seq.length || (st.mode !== 'topic' && n < (sets[st.mode] || sets.sample).length) ? '<p class="note">More questions appear as you go. This test picks the next question from your answers.</p>' : ''}`;
 }
+// End of test, like the real flow: a review screen with every question number (flags on marked ones), then End test, then a yes/no check.
 function tlReviewHtml(){
-  const T = tl(), mk = [], un = [];
-  items.forEach((it, j) => { if (T.mk[it.id]) mk.push(j); if (!hasAns(it, st.ans[it.id]) && it.type !== 'write') un.push(j); });
-  const btns = js => js.map(j => `<button type="button" class="ghost small" data-qj="${j}">Question ${j + 1}</button>`).join(' ');
-  return `<p>Before you finish, look back at these.</p>${un.length ? `<p><b>Not answered (${un.length}):</b></p><p class="row-b">${btns(un)}</p>` : ''}${mk.length ? `<p><b>Marked for review 🚩 (${mk.length}):</b></p><p class="row-b">${btns(mk)}</p>` : ''}
-    <p class="row-b" style="margin-top:14px"><button type="button" class="sun" id="tlfin">Finish the test</button><button type="button" class="ghost" data-tp="close">Keep working</button></p>`;
+  const T = tl(), noBack = tlFlow().noBack;
+  if (TL.confirm) return `<p><b>End the test now?</b></p><p>After you end it, you can't change your answers.</p><p class="row-b" style="margin-top:14px"><button type="button" class="sun" id="tlfin">Yes, end the test</button><button type="button" class="ghost" id="tlno">No, go back</button></p>`;
+  const un = items.filter(it => !hasAns(it, st.ans[it.id]) && it.type !== 'write').length, mk = items.filter(it => T.mk[it.id]).length;
+  return `<p>You reached the end. ${noBack ? '' : 'Tap a number to look at a question again.'}</p>
+    <div class="qgrid">${items.map((it, j) => { const a = hasAns(it, st.ans[it.id]) || it.type === 'write', m = T.mk[it.id];
+      return `<button type="button" data-qj="${j}" ${noBack ? 'disabled' : ''} class="${a ? 'ans' : 'skip'}${m ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? '' : ', not answered'}${m ? ', marked for review' : ''}">${j + 1}${m ? '<i class="qf">🚩</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
+    ${un ? `<p class="note" style="margin-top:10px">${un} not answered (!).</p>` : ''}${mk ? `<p class="note">${mk} marked for review (🚩).</p>` : ''}
+    <p class="row-b" style="margin-top:14px"><button type="button" class="sun" id="tlend">End test</button>${noBack ? '' : '<button type="button" class="ghost" data-tp="close">Keep working</button>'}</p>`;
 }
-const TLP = { disp: 'Display', items: 'Questions', calc: 'Calculator', ref: 'Reference sheet', notes: 'Notes', help: 'Test tools', review: 'Ready to finish?' };
+const TLP = { disp: 'Display', items: 'Questions', calc: 'Calculator', ref: 'Reference sheet', notes: 'Notes', help: 'Test tools', review: 'Review' };
 function tlPanel(){
   let p = document.getElementById('tpanel');
   document.body.classList.toggle('tpopen', !!(TL.panel && tlOn()));
@@ -1576,7 +1584,9 @@ function tlPanel(){
   p.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { calcKey(b.dataset.ck); tlPanel(); const f = document.querySelector(`#tpanel [data-ck="${CSS.escape(b.dataset.ck)}"]`); if (f) f.focus({ preventScroll: true }); });
   p.querySelectorAll('[data-td]').forEach(b => b.onclick = () => { const d = tdGet(); d.c = b.dataset.td; tdSet(d); question(); });
   const tf = p.querySelector('#tdfont'); if (tf) tf.onchange = () => { const d = tdGet(); d.f = tf.checked; tdSet(d); question(); };
-  const fin = p.querySelector('#tlfin'); if (fin) fin.onclick = () => { TL.panel = null; TL.review = true; tlPanel(); go(1); };
+  const fin = p.querySelector('#tlfin'); if (fin) fin.onclick = () => { TL.panel = null; TL.review = true; TL.confirm = false; tlPanel(); go(1); };
+  const end = p.querySelector('#tlend'); if (end) end.onclick = () => { TL.confirm = true; tlPanel(); p.querySelector('#tlfin').focus(); };
+  const no = p.querySelector('#tlno'); if (no) no.onclick = () => { TL.confirm = false; tlPanel(); };
   const ta = p.querySelector('#tlnote'); if (ta) ta.oninput = () => { if (nk === 'test') T.gn = ta.value; else T.nt[it.id] = ta.value; save(); };
 }
 function tlBarSync(){ document.querySelectorAll('.tbar [data-tt]').forEach(b => { const t = b.dataset.tt; b.setAttribute('aria-pressed', String(t === 'x' ? TL.x : t === 'lr' ? TL.lr : t === 'mk' ? !!tl().mk[items[st.i].id] : TL.panel === t)); }); }
@@ -1629,8 +1639,7 @@ function tlBind(it, finish){
     if (tabs) tabs.querySelectorAll('[data-qj]').forEach(b => b.onclick = () => { st.i = +b.dataset.qj; save(); render(); }); }
   // Finishing with skipped or marked questions: show them first, once.
   return () => { if (!finish || TL.review) return false;
-    const left = items.some(x => T.mk[x.id] || (!hasAns(x, st.ans[x.id]) && x.type !== 'write'));
-    if (!left) return false; TL.panel = 'review'; tlPanel(); tlBarSync(); const p = document.getElementById('tpanel'); if (p) p.querySelector('button:not(.tpx)')?.focus(); return true; };
+    TL.confirm = false; TL.panel = 'review'; tlPanel(); tlBarSync(); const p = document.getElementById('tpanel'); if (p) p.querySelector('button:not(.tpx)')?.focus(); return true; };
 }
 /* Test-day flow on full-length Florida tests (Nick's card): Grades 3-8 math must answer before Next;
    Grades 3+ reading may move around inside a passage set but must answer the whole set before the next passage;
