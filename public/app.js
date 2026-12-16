@@ -915,6 +915,13 @@ function diagnose(it, a){
   const clk = clockHint(it, a); if (clk) return clk;
   const tid = st.topic || '', nums = (String(it.stem).replace(/,/g, '').match(/\d+(\.\d+)?/g) || []).map(Number).filter(n => n !== c).slice(0, 4);
   const [x, y] = nums, two = nums.length >= 2, f = n => n.toLocaleString();
+  // Story problems with three numbers: name the step that was skipped or added.
+  if (nums.length >= 3){
+    const z = nums[2];
+    if (v === x + y && c === x + y - z) return `Good start: ${f(x)} + ${f(y)} = ${f(v)} is step 1. Now do step 2: take away ${f(z)}.`;
+    if (v === x + y + z && c !== v) return `It looks like you added all three numbers. Read the story again: one of the numbers is taken away, not added.`;
+    if ((v === x - z || v === y - z || v === x + z || v === y + z) && c === x + y - z) return `You left out one of the numbers. This story has two steps: first ${f(x)} + ${f(y)}, then take away ${f(z)}.`;
+  }
   if (two){
     if (/perim/.test(tid) && v === x + y && c === 2 * (x + y)) return `You added only two sides: ${f(x)} + ${f(y)} = ${f(v)}. A rectangle has four sides, so add all four.`;
     if (/perim/.test(tid) && v === x * y) return `${f(x)} × ${f(y)} = ${f(v)} is the area, the space inside. Perimeter is the distance around the outside.`;
@@ -949,6 +956,9 @@ function diagnose(it, a){
   const chain = why.match(/(\d+(?:\.\d+)?(?:\s*\+\s*\d+(?:\.\d+)?){2,})\s*=\s*(\d+(?:\.\d+)?)/);
   if (chain && Number(chain[2]) === c && d <= Math.max(10, c * 0.25)) return `So close! Add the numbers again one at a time: ${chain[1].replace(/\s+/g, ' ')}. Keep a running total as you go.`;
   if (d <= 2 || (c >= 20 && d / c <= 0.1)) return `So close! You're ${f(d)} away from the answer. Go back over each step carefully.`;
+  // Two-step problems: point to the first step (its numbers, not its answer).
+  const s1 = twoStep(it);
+  if (s1) return `This problem has two steps. Start with step 1: ${s1} = ?  Then use that answer for step 2.`;
   return v > c ? 'Your answer is too big. Look again at what the question asks.' : 'Your answer is too small. Look again at what the question asks.';
 }
 // Grades 6-8 hints. Answers can be negative or decimal, so compare signed values.
@@ -999,9 +1009,23 @@ const PATTERN_TIP = 'To find a pattern rule, subtract one number from the next o
 // The 💡 tip under a hint must fit this question: the lesson tip only when it shares a key word
 // with the question or its explanation, otherwise a tip for the operation the question uses.
 const TIP_STOP = new Set('when what that this then than with your have each from into same number numbers more less just make makes them they there count'.split(' '));
+// First worked step of a two-step problem ("272 + 81"), from an explanation with two calculation lines.
+function twoStep(it){
+  // Story problems only (three or more numbers in words), not bare sums like "8 + 7 = ?" or "Multiply: 64 × 6".
+  const stem = String(it.stem || '').replace(/<[^>]+>/g, '');
+  if (/=|pattern|smart way|^\s*(add|subtract|multiply|divide|what is \d)/i.test(stem) || (stem.replace(/,/g, '').match(/\d+(\.\d+)?/g) || []).length < 3 || stem.split(/\s+/).length < 12) return '';
+  const why = String(it.why || '').replace(/,/g, '').split('\n').filter(l => !/^\s*(ones|tens|hundreds|thousands|ten thousands|check)\b/i.test(l)).join('\n');
+  const eqs = [...why.matchAll(/(\d+(?:\.\d+)?)\s*([+−×÷-])\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)/g)];
+  // Real two-step: the second calculation starts from the first one's answer.
+  if (eqs.length < 2 || !eqs.slice(1).some(e => e[1] === eqs[0][4] || e[3] === eqs[0][4])) return '';
+  const e = eqs[0], n = x => Number(x).toLocaleString();
+  return `${n(e[1])} ${e[2] === '-' ? '−' : e[2]} ${n(e[3])}`;
+}
+const TWO_STEP_TIP = 'Two-step problems: do the first thing the story tells you (like finding the total), write that answer down, then use it for the next step.';
 function hintTip(it, L){
   if (bank && bank.ms) return L && L.tip ? L.tip : '';
   if (patternSeq(it)) return PATTERN_TIP;
+  if (twoStep(it) && !/fraction|\d\/\d|clock|\d:\d\d/.test(String(it.stem))) return TWO_STEP_TIP;
   const txt = (String(it.stem) + ' ' + String(it.why || '')).toLowerCase();
   if (L && L.tip){
     const words = (L.tip.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !TIP_STOP.has(w));
