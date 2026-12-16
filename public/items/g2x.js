@@ -21,7 +21,7 @@ b.items.push(
   M('g2m-0111', N, 'MA.2.NSO.2.2', 1, 'What number is 10 less than 254?', ['244', '154', '253', '264'], '10 less changes the tens: 5 tens become 4 tens. 244.'),
   M('g2m-0112', N, 'MA.2.NSO.2.2', 3, 'What number is 100 more than 915?', ['1,015', '925', '815', '1,915'], '915 + 100 = 1,015.'),
   M('g2m-0113', N, 'MA.2.NSO.2.3', 2, '57 + 36 = ?', ['93', '83', '813', '21'], 'Ones: 7 + 6 = 13, write 3 and carry 1 ten. Tens: 5 + 3 + 1 = 9. 93.'),
-  M('g2m-0114', N, 'MA.2.NSO.2.3', 3, '91 − 47 = ?', ['44', '56', '54', '138'], 'Regroup: 91 is 8 tens and 11 ones. 11 − 7 = 4 and 8 − 4 = 4. The answer is 44.'),
+  M('g2m-0114', N, 'MA.2.NSO.2.3', 3, '91 − 47 = ?', ['44', '56', '54', '138'], 'Line up the places: 91 on top, 47 below.\nOnes: 1 − 7? You can\'t take 7 from 1, so you need more ones.\nTrade 1 ten for 10 ones: 9 tens becomes 8 tens, and 1 one becomes 11 ones.\nOnes: 11 − 7 = 4.\nTens: 8 − 4 = 4.\nThe answer is 44. Check by adding back: 44 + 47 = 91.\nWhy trade? 1 ten is the same as 10 ones, so the number does not change.'),
   M('g2m-0115', N, 'MA.2.NSO.2.4', 2, '520 + 300 = ?', ['820', '550', '523', '850'], 'Add hundreds: 5 hundreds + 3 hundreds = 8 hundreds. 820.'),
   M('g2m-0116', N, 'MA.2.NSO.2.4', 3, '640 − 250 = ?', ['390', '410', '490', '890'], '640 − 200 = 440, then 440 − 50 = 390.'),
   M('g2m-0117', N, 'MA.2.FR.1.1', 1, 'A sandwich is cut into 2 equal parts. What is each part called?', ['a half', 'a third', 'a fourth', 'a whole'], 'Two equal parts are halves.'),

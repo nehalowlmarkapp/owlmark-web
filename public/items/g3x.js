@@ -32,7 +32,7 @@ b.items.push(
   E('g3m-0108', A, 'MA.3.NSO.2.1', 1, 'Add: 345 + 232', 577, '',
     'Hundreds 3 + 2 = 5, tens 4 + 3 = 7, ones 5 + 2 = 7. The sum is 577.'),
   E('g3m-0109', A, 'MA.3.NSO.2.1', 2, 'Subtract: 602 − 275', 327, '',
-    'Regroup: 602 is 5 hundreds, 9 tens and 12 ones. 12 − 5 = 7, 9 − 7 = 2, 5 − 2 = 3. The answer is 327. Check: 327 + 275 = 602.'),
+    'Line up the places: 602 on top, 275 below.\nOnes: 2 − 5? You can\'t take 5 from 2, so you need more ones.\nThe tens place has 0, so first trade 1 hundred for 10 tens: 6 hundreds becomes 5 hundreds and 10 tens.\nNow trade 1 ten for 10 ones: 10 tens becomes 9 tens, and 2 ones becomes 12 ones.\nOnes: 12 − 5 = 7.\nTens: 9 − 7 = 2.\nHundreds: 5 − 2 = 3.\nThe answer is 327. Check by adding back: 327 + 275 = 602.\nWhy trade? When a place is too small to subtract, you break 1 from the next place into 10 smaller ones.'),
   E('g3m-0110', A, 'MA.3.NSO.2.1', 3, 'A farm had 2,315 chickens. It sold 1,486 of them. How many chickens are left?', 829, 'chickens',
     '2,315 − 1,486: regroup to get 15 − 6 = 9, 10 − 8 = 2 (after regrouping tens), 12 − 4 = 8, and 1 − 1 = 0. The answer is 829. Check: 829 + 1,486 = 2,315.'),
   M('g3m-0111', A, 'MA.3.AR.1.2', 2, 'Ben has 48 marbles. He gets 25 more, then gives 30 to a friend. How many marbles does Ben have now?', ['43', '73', '53', '103'],

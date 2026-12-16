@@ -863,7 +863,13 @@ function hintTip(it, L){
   return '';
 }
 // Explanations: one line, or several lines (steps, then an optional "Why ..." line) separated by \n.
-const whyHtml = t => { const L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length < 2) return esc(L[0] || '');
+// One-line explanations (older hand-written items) are shown as steps too: one sentence per step,
+// and a run of equations ("12 − 5 = 7, 9 − 7 = 2") becomes one step per equation.
+function splitSteps(t){
+  const sents = t.split(/(?<=[.!?])\s+(?=[A-Z"($0-9])/).map(x => x.trim()).filter(Boolean);
+  return sents.flatMap(x => { const parts = x.replace(/\.$/, '').split(/,\s+|\s+and\s+(?=[^,]*=)/); return parts.length > 1 && parts.every(q => /=/.test(q)) ? parts.map(q => { q = q.trim().replace(/^and\s+/, ''); return q[0].toUpperCase() + q.slice(1) + '.'; }) : [x]; });
+}
+const whyHtml = t => { let L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length === 1) L = splitSteps(L[0]); if (L.length < 2) return esc(L[0] || '');
   const isWhy = x => /^Why\b/.test(x); return `<ol class="wsteps">${L.filter(x => !isWhy(x)).map(x => `<li>${esc(x)}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy"><span class="wem" aria-hidden="true">🤔</span> ${esc(x)}</p>`).join('')}`; };
 const PRAISE = ['Correct! <span class="bem">🎉</span>', 'You got it! <span class="bem">⭐</span>', 'Nice work! <span class="bem">🙌</span>', 'Great thinking! <span class="bem">🦉</span>', 'Yes! That\'s right. <span class="bem">💪</span>'];
 function question(){
