@@ -1402,7 +1402,7 @@ function calcKind(){
 }
 const refOn = () => st.subject === 'math' && (prof && prof.ref !== undefined ? !!prof.ref : gnum() >= 4);
 const notesKind = () => st.subject === 'read' ? (gnum() >= 3 ? 'test' : null) : gnum() >= 3 ? 'question' : null;
-const hasAns = (it, a) => !(a == null || a === '' || (Array.isArray(a) && !a.some(x => x !== undefined && x !== null && x !== '' && x !== false)));
+const hasAns = (it, a) => it && it.type === 'ebsr' ? Array.isArray(a) && it.parts.every((p, k) => hasAns(p, a[k])) : !(a == null || a === '' || (Array.isArray(a) && !a.some(x => x !== undefined && x !== null && x !== '' && x !== false)));
 
 // Original reference sheet, grown by grade.
 function refSheet(){
@@ -1581,7 +1581,7 @@ function tlPanel(){
 }
 function tlBarSync(){ document.querySelectorAll('.tbar [data-tt]').forEach(b => { const t = b.dataset.tt; b.setAttribute('aria-pressed', String(t === 'x' ? TL.x : t === 'lr' ? TL.lr : t === 'mk' ? !!tl().mk[items[st.i].id] : TL.panel === t)); }); }
 function tlBar(it){
-  const tz = tzGet(), mk = !!tl().mk[it.id], nk = notesKind(), ck = calcKind(), canX = it.type === 'mc' || it.type === 'multi';
+  const tz = tzGet(), mk = !!tl().mk[it.id], nk = notesKind(), ck = calcKind(), canX = it.type === 'mc' || it.type === 'multi' || it.type === 'ebsr';
   const B = (t, ic, lab, extra = '') => `<button type="button" class="tb" data-tt="${t}" aria-pressed="false" ${extra}><span aria-hidden="true">${ic}</span><small>${lab}</small></button>`;
   return `<div class="tbar" role="toolbar" aria-label="Test tools">
     <div class="tg">${B('items', '☰', 'Questions')}${B('mk', mk ? '🚩' : '⚐', mk ? 'Marked' : 'Mark')}${canX ? B('x', '<s>ab</s>', 'Cross out') : ''}</div>
@@ -1598,7 +1598,10 @@ function tlBind(it, finish){
   const xs = T.x[it.id] || [];
   app.querySelectorAll('.opt').forEach((o, j) => { if (xs.includes(j)){ o.classList.add('xd'); o.insertAdjacentHTML('beforeend', '<span class="sr"> (crossed out)</span>'); } });
   const toggleX = j => { const cur = T.x[it.id] || [], on = !cur.includes(j); T.x[it.id] = on ? cur.concat(j) : cur.filter(x => x !== j);
-    if (on){ const a = st.ans[it.id]; if (it.type === 'mc' && a === j) delete st.ans[it.id]; else if (Array.isArray(a)) st.ans[it.id] = a.filter(x => x !== j); }
+    // Crossing out a picked choice un-picks it. Two-part questions: the choice belongs to Part A (q0) or Part B (q1).
+    if (on){ const a = st.ans[it.id], inp = app.querySelectorAll('.opt')[j].querySelector('input'), v = +inp.value, k = it.type === 'ebsr' ? +inp.name.slice(1) : -1;
+      if (k >= 0 && Array.isArray(a)){ const b = a.slice(); b[k] = Array.isArray(b[k]) ? b[k].filter(x => x !== v) : b[k] === v ? undefined : b[k]; st.ans[it.id] = b; }
+      else if (it.type === 'mc' && a === v) delete st.ans[it.id]; else if (it.type === 'multi' && Array.isArray(a)) st.ans[it.id] = a.filter(x => x !== v); }
     save(); question(); };
   app.querySelectorAll('.opt').forEach((o, j) => {
     o.addEventListener('click', e => { if (TL.x){ e.preventDefault(); toggleX(j); } }, true);
