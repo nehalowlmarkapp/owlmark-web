@@ -280,7 +280,7 @@ function showLesson(id, start, page = 1){
     app.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => {
       const ok = b.dataset.lc === '0', fb = document.getElementById('lfb'); tries++;
       b.classList.add(ok ? 'right' : 'wrong');
-      if (ok || tries >= 2){ fb.innerHTML = `${ok ? '🎉 <b>You got it!</b>' : `<b>The answer is ${esc(ex.a)}.</b>`} ${whyHtml(ex.why)}`; app.querySelectorAll('[data-lc]').forEach(x => { x.disabled = true; if (x.dataset.lc === '0') x.classList.add('right'); });
+      if (ok || tries >= 2){ fb.innerHTML = `${ok ? (tries > 1 ? '👏 <b>You got it on the second try!</b>' : '🎉 <b>You got it!</b>') : `<b>The answer is ${esc(ex.a)}.</b>`} ${whyHtml(ex.why)}`; app.querySelectorAll('[data-lc]').forEach(x => { x.disabled = true; if (x.dataset.lc === '0') x.classList.add('right'); if (x.classList.contains('wrong')) x.classList.add('was'); });
         const g = document.getElementById('lgo'); if (g){ g.hidden = false; g.focus(); } }
       else fb.innerHTML = '<b>Not quite.</b> Look back at the steps and try again.';
     });
@@ -314,7 +314,7 @@ function planHtml(){
     ${now.brk && !planWeek ? `<p class="note"><b>${esc(now.brk)}:</b> no practice planned this week. Enjoy the break! Here is what comes next.</p>` : ''}
     <p style="margin:0 0 8px"><b>${esc(wk.title)}</b>${when ? ` <span class="note">· week of ${when}</span>` : ''}</p>
     ${light ? `<p class="note"><b>Light week (${esc(wk.why)}).</b> Day 1 is plenty this week; days 2 and 3 are optional.</p>` : ''}
-    <ol class="pdays">${wk.days.map((d, i) => { const dn = sv.done[`${w}-${i}`]; return `<li class="${dn ? 'ok' : ''}"><span class="pd">${dn ? '✓ ' : ''}Day ${i + 1}${light && i ? ' (optional)' : ''}</span><span class="pl">${esc(dayLabel(d))}${i === 1 && d.topic && d.topic === wk.days[0].topic ? ', second set' : ''}${d.test === 'full' ? '' : ` · ${PLAN_DAY_N} questions`}</span><span class="row-b">${d.topic && !d.review && lessonOf(d.topic) && !(i && wk.days[0].topic === d.topic) ? `<button type="button" class="ghost" data-lesson="${esc(d.topic)}">📘 Lesson</button>` : ''}<button type="button" class="${dn ? 'ghost' : 'sun'}" data-pday="${i}">${dn ? 'Do again' : 'Start'}</button></span></li>`; }).join('')}</ol>
+    <ol class="pdays">${wk.days.map((d, i) => { const dn = sv.done[`${w}-${i}`]; return `<li class="${dn ? 'ok' : ''}"><span class="pd">${dn ? '✓ ' : ''}Day ${i + 1}${light && i ? ' (optional)' : ''}</span><span class="pl">${esc(dayLabel(d))}${i === 1 && d.topic && d.topic === wk.days[0].topic ? ', second set' : ''}${d.test === 'full' ? '' : ` · ${PLAN_DAY_N} questions`}</span>${dn ? doneOn(dn) : ''}<span class="row-b">${d.topic && !d.review && lessonOf(d.topic) && !(i && wk.days[0].topic === d.topic) ? `<button type="button" class="ghost" data-lesson="${esc(d.topic)}">📘 Lesson</button>` : ''}<button type="button" class="${dn ? 'ghost' : 'sun'}" data-pday="${i}">${dn ? 'Do again' : 'Start'}</button></span></li>`; }).join('')}</ol>
     <div class="row-b"><button class="ghost" type="button" data-pw="-1" ${w > 1 ? '' : 'disabled'}>Previous week</button><button class="ghost" type="button" data-pw="1" ${w < pl.weeks.length ? '' : 'disabled'}>Next week</button>${w !== cur ? '<button class="ghost" type="button" data-pw="0">Back to this week</button><button class="ghost" type="button" id="plhere">Make this our week</button>' : ''}<button class="ghost" type="button" id="plreset">Reset plan</button></div>`;
 }
 // A benchmark code (MA.3.FR.1.2, ELA.4.R.1.1) as a parent-friendly skill: the topic that practices it.
@@ -507,6 +507,7 @@ const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short',
 const AVATARS = [['🦉','Owl'],['🐢','Turtle'],['🦊','Fox'],['🐼','Panda'],['🦁','Lion'],['🐸','Frog'],['🐙','Octopus'],['🦄','Unicorn'],['🐝','Bee'],['🐬','Dolphin'],['🦖','Dino'],['🐱','Cat']];
 const avatar = k => AVATARS[(k.c || 0) % AVATARS.length];
 const pctOf = x => Math.round(x.got / x.n * 100);
+const doneOn = t => { const d = new Date(t); return typeof t === 'number' && t > 1e12 ? `<span class="pdate">Done ${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>` : ''; };
 const dayKey = t => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 function bestStreak(h){
   const days = [...new Set(h.map(x => new Date(new Date(x.t1 || x.t0).toDateString()).getTime()))].sort((a, b) => a - b);
@@ -1981,7 +1982,7 @@ function planCard(k, subj){
   const next = wk.days.findIndex((_, i) => !isDone(i)), today = Object.entries(sv.done).some(([key, t]) => key.startsWith(now.n + '-') && dayKey(t) === dToday());
   const allDone = wk.days.every((_, i) => isDone(i) || (light && i)), hot = !allDone && !today && (dailyDone(k, subj) || !dailyParts(k, subj));
   return `<div class="asec pcard${hot ? ' hot' : ''}">${head}<p class="note" style="margin:0 0 10px">Week ${now.n}: <b>${esc(wk.title)}</b>${light ? ' · light week, Day 1 is enough' : ''}</p>
-    <ol class="pdays">${wk.days.map((d, i) => `<li class="${isDone(i) ? 'ok' : ''}"><span class="pd">${isDone(i) ? '✓ ' : ''}Day ${i + 1}</span><span class="pl">${esc(label(d))}${light && i ? ' (optional)' : ''}</span>${!isDone(i) && i === next ? `<span class="row-b"><button class="${hot ? 'sun' : 'ghost'}" type="button" data-do="pday" data-id="${esc(k.id)}" data-s="${subj}" data-day="${i}">Start Day ${i + 1}</button></span>` : ''}</li>`).join('')}</ol>
+    <ol class="pdays">${wk.days.map((d, i) => `<li class="${isDone(i) ? 'ok' : ''}"><span class="pd">${isDone(i) ? '✓ ' : ''}Day ${i + 1}</span><span class="pl">${esc(label(d))}${light && i ? ' (optional)' : ''}</span>${isDone(i) ? doneOn(sv.done[`${now.n}-${i}`]) : ''}${!isDone(i) && i === next ? `<span class="row-b"><button class="${hot ? 'sun' : 'ghost'}" type="button" data-do="pday" data-id="${esc(k.id)}" data-s="${subj}" data-day="${i}">Start Day ${i + 1}</button></span>` : ''}</li>`).join('')}</ol>
     <p class="note" style="margin:0">${allDone ? (kidV ? 'All done for this week. Great work!' : 'This week’s plan is done.') : today ? (kidV ? 'You did a plan day today. Come back tomorrow for the next one!' : 'A plan day was done today. One a day works best.') : `${Math.min(wk.days.filter((_, i) => isDone(i)).length, req)} of ${req} day${req > 1 ? 's' : ''} done. Each day starts with a short lesson, then ${PLAN_DAY_N} questions.`}</p></div>`;
 }
 function startDaily(kid, subj){
