@@ -148,8 +148,9 @@ const modeKey = () => st.mode === 'topic' ? `topic:${st.topic}` : st.mode;
 const topicPool = t => Object.values(byId).filter(it => !it.stretch && TOPICS.match(t, it));
 // Weekly plan days are short: at most 10 questions a day (Nick, 2026-12-15). Full-test days stay full length.
 const PLAN_DAY_N = 10;
+const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try again for more.
 function topicSeq(t){
-  const want = st.planDay ? PLAN_DAY_N : ['K', '1', '2'].includes(st.grade) ? 15 : 20, seen = seenGet(), h = st.t0 | 0;
+  const want = st.planDay ? PLAN_DAY_N : TOPIC_N, seen = seenGet(), h = st.t0 | 0;
   const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
   const pick = topicPool(t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)).slice(0, want);
   return pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
@@ -394,8 +395,8 @@ const HOME_TIPS = [
   [/\$|¢|cents|dollar|coin|money/i, 'Money', 'Count real coins and bills together and make change when you shop.'],
   [/round|nearest/i, 'Rounding', 'Pick numbers off signs or receipts and round them to the nearest 10 or 100. Ask which ten it is closer to.'],
   [/place value|digit|hundreds|tens|ones|expanded/i, 'Place value (what each digit is worth)', 'Write a number and ask what each digit is worth: in 352 the 5 means 5 tens, or 50.'],
-  [/÷|divid|share|equal groups|each/i, 'Dividing', 'Share snacks into equal groups and say the division fact out loud, like "12 shared by 3 is 4 each."'],
-  [/×|times|rows of|groups of|multipl/i, 'Multiplying', 'Play quick times-table games and draw arrays (rows and columns) for each fact.'],
+  [/÷|divid|share|split|equal groups|how many [a-z ]*in each|how many each/i, 'Dividing', 'Share snacks into equal groups and say the division fact out loud, like "12 shared by 3 is 4 each."'],
+  [/×|times|rows of|\brows\b|groups of|multipl/i, 'Multiplying', 'Play quick times-table games and draw arrays (rows and columns) for each fact.'],
   [/graph|chart|line plot|tally|table/i, 'Graphs and charts', 'Make a quick tally chart at home (favorite fruits, car colors) and ask how many more one has than another.'],
   [/inch|feet|foot|centimeter|meter|yard|liter|gram|kilogram|pound|ounce|cup|measure/i, 'Measuring', 'Measure things around the house with a ruler or measuring cup and say the unit every time.'],
   [/shape|triangle|square|rectangle|circle|angle|sides|quadrilateral/i, 'Shapes', 'Go on a shape hunt at home and count sides and corners of what you find.'],
@@ -677,7 +678,7 @@ function intro(){
     ${atEnd ? '' : testSeg}
     ${pn !== 'test' && planHtml() ? `<section class="psec" aria-label="Weekly practice plan">${planHtml()}</section>` : ''}
     ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><div class="tsh" style="margin-top:28px"><h3 class="sech" style="margin:0">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3><input type="search" id="tsearch" placeholder="🔍 Search topics (e.g. fractions, clock)" aria-label="Search topics" autocomplete="off"></div>
-    <p class="note">Short sets of ${['K', '1', '2'].includes(st.grade) ? 15 : 20} questions on one skill, from easy to hard. Your child sees the answer and an explanation after each question.</p>
+    <p class="note">Short sets of ${TOPIC_N} questions on one skill, from easy to hard. Your child sees the answer and an explanation after each question.</p>
     <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t)).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${ccMode() ? `<small>${esc(ccOf(t) || 'Extra practice')}</small>` : ''}</button>`).join('')}</div>
     <p class="note" id="tnone" hidden>No topic matches that search. Try a shorter word.</p>
     ${family() ? '' : upsell('Topic practice')}</section>` : ''}
@@ -692,7 +693,7 @@ function intro(){
     document.getElementById('tnone').hidden = any; };
   app.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => { if (!family()) return; const id = b.dataset.topic;
     // Every topic set starts with its lesson (2 pages) when one exists.
-    if (lessonOf(id)){ const go = () => startTopic(id); go.n = ['K', '1', '2'].includes(st.grade) ? 15 : 20; showLesson(id, go); goPractice(); } else startTopic(id); });
+    if (lessonOf(id)){ const go = () => startTopic(id); go.n = TOPIC_N; showLesson(id, go); goPractice(); } else startTopic(id); });
   const ps = document.getElementById('plstart'); if (ps) ps.onclick = () => { plSet(newPlan()); planWeek = null; render(); };
   const ph = document.getElementById('plhere'); if (ph) ph.onclick = () => { const sv = plGet(), pl = planOf(); if (!sv || !pl || !planWeek) return; sv.shift = (sv.shift || 0) + planWeek - planNow(sv, pl).n; plSet(sv); planWeek = null; render(); };
   const pr = document.getElementById('plreset'); if (pr) pr.onclick = () => { if (confirm('Reset the plan to this week of the school year? Checkmarks will be cleared.')){ plSet(newPlan()); planWeek = null; render(); } };
