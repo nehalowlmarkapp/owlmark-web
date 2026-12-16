@@ -202,7 +202,7 @@ function showLesson(id, start, page = 1){
     app.innerHTML = `<div class="lesson">${head}
       ${W ? `<h4>👀 Watch me</h4><p class="lq">${esc(W.q)}</p>${pics(W)}<ol class="lsteps">${W.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="lans">✅ ${esc(W.a)}</p>` : ''}
       ${ch ? `<div class="lex lturn"><h4 style="margin:0 0 6px">✏️ Your turn</h4><p>${esc(ex.q)}</p><div class="lchk" role="group" aria-label="Choices">${order.map((o, k) => `<button type="button" class="ghost" data-lc="${o}">${String.fromCharCode(65 + k)}. ${esc(ch[o])}</button>`).join('')}</div><p id="lfb" role="status"></p></div>` : ''}
-      <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Learn through ${start.n || PLAN_DAY_N} practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
+      <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Learn through practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
     let tries = 0;
     app.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => {
       const ok = b.dataset.lc === '0', fb = document.getElementById('lfb'); tries++;
@@ -866,11 +866,12 @@ function hintTip(it, L){
 // Header above every practice window: what kind of practice this is, for which grade and subject.
 function practiceHead(tp){
   const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
-  const [kind, title, sub] = tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, `Learn through ${items.length} practice questions`]
+  const [kind, title, sub] = tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn through practice questions']
     : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly')}-minute timer${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}`]
     : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${(sets.full || items).length} questions${bank.minutes ? `, ${bank.minutes}-minute timer${ccMode() ? '' : ' like test day'}` : ', same length as test day'}`]
     : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
-  return `<p class="note" style="margin:0">${kind} · ${where}</p><h3 class="wq qtopic" style="margin-bottom:2px">${esc(title)}</h3><p class="note" style="margin:0 0 16px">${esc(sub)}</p>`;
+  const topic = tp && topicOf();
+  return `<h2 class="phead">${esc(topic ? sub : title)}</h2>${topic ? '' : `<p class="psub">${esc(sub)}</p>`}<p class="note" style="margin:0 0 ${topic ? 0 : 16}px">${kind} · ${where}</p>${topic ? `<h3 class="wq qtopic">${esc(title)}</h3>` : ''}`;
 }
 // One-line explanations (older hand-written items) are shown as steps too: one sentence per step,
 // and a run of equations ("12 − 5 = 7, 9 − 7 = 2") becomes one step per equation.
