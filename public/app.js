@@ -213,6 +213,8 @@ const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try
 // Question "families": the same stem with only numbers or names changed (e.g. five picture graphs about books read).
 // spread() picks unseen questions first but keeps any one family to as few repeats as the pool allows.
 const stemFam = it => String(it.q || it.stem || '').replace(/<[^>]+>/g, '').replace(/[\d.,/]+/g, '#').replace(/\b[A-Z][a-z]+\b/g, 'N').slice(0, 40);
+// A "rich" question tells a story in several sentences or uses a table/graph with a question about it.
+const isRich = it => { const t = String(it.stem || '').replace(/<[^>]+>/g, ''); return (t.match(/[.?!](\s|$)/g) || []).length >= 3 || t.split(/\s+/).length >= 28 || /^g3(r|ops)-/.test(it.id); };
 function spread(sorted, n, seen, cnt = {}){
   const out = [], pass = list => { for (let cap = 1; out.length < n && cap <= n; cap++) for (const it of list){ if (out.length >= n) break; const f = stemFam(it); if (!out.includes(it) && (cnt[f] || 0) < cap){ cnt[f] = (cnt[f] || 0) + 1; out.push(it); } } };
   pass(sorted.filter(it => !seen.has(it.id))); pass(sorted.filter(it => seen.has(it.id)));
@@ -221,7 +223,9 @@ function spread(sorted, n, seen, cnt = {}){
 function topicSeq(t){
   const want = st.planDay ? PLAN_DAY_N : TOPIC_N, seen = seenGet(), h = st.t0 | 0;
   const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
-  const pick = spread(topicPool(t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)), want, seen);
+  // About 6 of every 10 are story or multi-step questions when the topic has them (Nick, 2026-12-16: "too simplistic").
+  const pool = topicPool(t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)), rich = pool.filter(isRich), cnt = {};
+  const r1 = spread(rich, Math.min(rich.length, Math.ceil(want * 0.6)), seen, cnt), pick = r1.concat(spread(pool.filter(x => !r1.includes(x)), want - r1.length, seen, cnt));
   return pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
 }
 // Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included.
@@ -260,7 +264,7 @@ function showLesson(id, start, page = 1){
     app.innerHTML = `<div class="lesson">${head}
       <div class="lhook"><span class="lem" aria-hidden="true">${L.emoji || '💡'}</span><p>${esc(L.hook)}</p></div>
       ${pics(L)}
-      <h4>How to do it</h4><ol class="lsteps">${L.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      <h4>How to do it</h4><ol class="lsteps">${L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join('')}</ol>
       ${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}
       <div class="row-b" style="margin-top:18px"><button class="sun" type="button" id="lnext">Next: Watch me</button><button class="ghost" type="button" id="lback">Back</button></div></div>`;
     document.getElementById('lnext').onclick = () => showLesson(id, start, 2);
@@ -1944,7 +1948,7 @@ function startDaily(kid, subj){
     for (let i = 0; out.length < n && ts.length && i < n * 3; i++){
       const t = ts[i % ts.length], lv = part === 'now' ? 1 : 2;
       const fc = x => fams[stemFam(x)] || 0;
-      const it = topicPool(t).filter(x => !used.has(x.id)).sort((a, b) => seen.has(a.id) - seen.has(b.id) || fc(a) - fc(b) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || j(a.id) - j(b.id))[0];
+      const it = topicPool(t).filter(x => !used.has(x.id)).sort((a, b) => seen.has(a.id) - seen.has(b.id) || isRich(b) - isRich(a) || fc(a) - fc(b) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || j(a.id) - j(b.id))[0];
       if (it){ used.add(it.id); fams[stemFam(it)] = fc(it) + 1; out.push(it); st.dpart[it.id] = part; st.dtop[it.id] = t.id; }
     }
     return out.sort((a, b) => (a.diff || 2) - (b.diff || 2)).map(x => x.id);
