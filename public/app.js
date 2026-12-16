@@ -329,11 +329,48 @@ const planName = pl => PLAN_NAME[pl.subject] || 'Family plan';
 // Buy buttons for subject s: Family monthly/yearly, plus that subject alone unless a paid plan is already on.
 const buyBtns = (s = st.subject) => `<button class="sun" type="button" data-buy="month">Family, $9.99/month</button><button class="ghost" type="button" data-buy="year">Family, $79/year</button>${family('any') || !PLAN_NAME[s] ? '' : `<button class="ghost" type="button" data-buy="${s}">${SUBJ[s].name} only, $6.99/month</button>`}`;
 const upsell = (what, s = st.subject) => `<div class="upsell"><p><b>${what}</b> come with a paid plan: a weekly plan that follows the school year, full-length tests, topic practice sets, progress by skill and the sticker book. Family covers math and reading for $9.99 a month or $79 a year${family('any') ? '' : `, or get ${SUBJ[s] ? SUBJ[s].name.toLowerCase() : 'one subject'} only for $6.99 a month`}.</p><div class="row-b">${buyBtns(s)}</div></div>`;
+// Parents must agree to the no-refund policy before every checkout or plan switch. The server checks the version too.
+const REFUND_TERMS = 'norefund-2026-12-16';
+const PLAN_LABEL = { month: 'Family plan, $9.99 per month', year: 'Family plan, $79 per year', math: 'Math plan, $6.99 per month', read: 'Reading plan, $6.99 per month',
+  math_year: 'Math plan, $59 per year', read_year: 'Reading plan, $59 per year' };
+// Upgrades a paying parent can pick (mirrors canUpgrade in src/billing.js): same or longer period, same subject or Family.
+const PLAN_KEYS = { month: [null, 'month'], year: [null, 'year'], math: ['math', 'month'], read: ['read', 'month'], math_year: ['math', 'year'], read_year: ['read', 'year'] };
+function upgrades(pl){
+  const cur = Object.keys(PLAN_KEYS).find(k => PLAN_KEYS[k][0] === (pl.subject || null) && PLAN_KEYS[k][1] === (pl.interval || 'month'));
+  if (!cur) return [];
+  const [cs, ci] = PLAN_KEYS[cur];
+  return Object.keys(PLAN_KEYS).filter(k => { const [s, i] = PLAN_KEYS[k];
+    return k !== cur && (i === 'year' || ci === 'month') && (cs ? (!s || s === cs) : !s); });
+}
+const UP_BTN = { year: 'Family yearly, $79/year', month: 'Family monthly, $9.99/month', math_year: 'Math yearly, $59/year', read_year: 'Reading yearly, $59/year' };
+function agreeRefund(plan){
+  return new Promise(done => {
+    const sw = family('any');
+    const box = document.createElement('div');
+    box.className = 'rfback';
+    box.innerHTML = `<div class="rfbox" role="dialog" aria-modal="true" aria-labelledby="rfh"><h3 id="rfh">${sw ? 'Before you switch plans' : 'Before you pay'}</h3>
+<p><b>${esc(PLAN_LABEL[plan] || 'Paid plan')}</b>${sw ? '. You pay the difference today: the unused part of your current plan is taken off the new price. Your billing date may change.' : ''}</p>
+<ul><li>Your plan renews automatically until you cancel.</li><li>You can cancel any time from Manage billing. You keep access until the end of the period you paid for.</li><li><b>All payments are final. We do not give refunds</b>, including for unused time or partial months, except where the law requires it or you were charged by mistake.</li></ul>
+<label class="rfchk"><input type="checkbox" id="rfok"><span>I agree to the no-refund policy and the <a href="terms.html#refunds" target="_blank" rel="noopener">Terms of use</a>.</span></label>
+<div class="row-b"><button class="sun" type="button" id="rfgo" disabled>${sw ? 'Agree and switch' : 'Agree and continue'}</button><button class="ghost" type="button" id="rfno">Cancel</button></div></div>`;
+    document.body.appendChild(box);
+    const ok = box.querySelector('#rfok'), go = box.querySelector('#rfgo');
+    const end = v => { box.remove(); document.removeEventListener('keydown', key); done(v); };
+    const key = e => { if (e.key === 'Escape') end(false); };
+    document.addEventListener('keydown', key);
+    ok.addEventListener('change', () => { go.disabled = !ok.checked; });
+    go.addEventListener('click', () => end(ok.checked));
+    box.querySelector('#rfno').addEventListener('click', () => end(false));
+    box.addEventListener('click', e => { if (e.target === box) end(false); });
+    ok.focus();
+  });
+}
 async function buy(plan, btn){
   if (fam.state !== 'in'){ famNote = 'Create your free parent account first (or sign in), then choose a plan.'; location.hash = 'create'; renderSign(); return; }
+  if (!(await agreeRefund(plan))) return;
   const label = btn.textContent;
   busy(btn, true, family('any') ? 'Switching plan...' : 'Opening checkout...');
-  try { const d = await apiCall('/api/billing/checkout', 'POST', { plan }); location.href = d.url; }
+  try { const d = await apiCall('/api/billing/checkout', 'POST', { plan, agree: REFUND_TERMS }); location.href = d.url; }
   catch(x){ busy(btn, false, label); famNote = x.message; renderFamily(); }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-buy]'); if (b){ e.preventDefault(); buy(b.dataset.buy, b); } });
@@ -1512,7 +1549,7 @@ function bindKidForm(rerender){
 function planLine(){
   const pl = fam.plan || {}, renew = pl.renews ? fmtDate(pl.renews) : '', ended = pl.hasCustomer && pl.status && pl.status !== 'none';
   return !billing ? '' : pl.active
-    ? `<div class="planbar"><span><b>${planName(pl)}</b> (${pl.interval === 'year' ? 'yearly' : 'monthly'})${pl.subject ? ` · ${SUBJ[pl.subject === 'math' ? 'read' : 'math'].name.toLowerCase()} is on the free plan` : ''}${pl.status === 'past_due' ? ' · <b>payment failed, please update your card</b>' : renew ? (pl.canceling ? ` · ends ${renew}` : ` · renews ${renew}`) : ''}</span><span class="row-b">${pl.subject ? '<button class="sun" type="button" data-buy="month">Add both subjects: Family, $9.99/month</button>' : ''}<button class="ghost" type="button" data-a="portal">Manage billing</button></span></div>`
+    ? `<div class="planbar"><span><b>${planName(pl)}</b> (${pl.interval === 'year' ? 'yearly' : 'monthly'})${pl.subject ? ` · ${SUBJ[pl.subject === 'math' ? 'read' : 'math'].name.toLowerCase()} is on the free plan` : ''}${pl.status === 'past_due' ? ' · <b>payment failed, please update your card</b>' : renew ? (pl.canceling ? ` · ends ${renew}` : ` · renews ${renew}`) : ''}</span><span class="row-b">${pl.canceling ? '' : upgrades(pl).map((k, i) => `<button class="${i ? 'ghost' : 'sun'}" type="button" data-buy="${k}">${i ? '' : 'Upgrade: '}${UP_BTN[k]}</button>`).join('')}<button class="ghost" type="button" data-a="portal">Manage billing</button></span></div>${pl.canceling || !upgrades(pl).length ? '' : `<p class="note">Upgrading charges the difference today: the unused part of your current plan is taken off the new price.${pl.interval === 'year' ? '' : ' A yearly plan saves about a third.'}</p>`}`
     : `<div class="planbar"><span>You're on the <b>Free plan</b>: 3 quick samples a day per child, up to 3 children.${ended ? ' Your paid plan has ended.' : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Family, $9.99/month</button><button class="ghost" type="button" data-buy="year">or $79/year</button><button class="ghost" type="button" data-buy="math">Math only, $6.99/month</button><button class="ghost" type="button" data-buy="read">Reading only, $6.99/month</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
 }
 const ASKS = {

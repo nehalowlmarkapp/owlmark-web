@@ -26,6 +26,8 @@ const PRODUCTS = {
 // Earlier $49/year test-mode prices keep their subject.
 const LEGACY_SUBJECT = { owlmark_math_yearly: 'math', owlmark_reading_yearly: 'read' };
 const subjectOfLookup = k => { if (LEGACY_SUBJECT[k]) return LEGACY_SUBJECT[k]; const e = Object.values(PLANS).find(p => p.lookup === k); return e ? e.subject : null; };
+// Version of the no-refund policy the parent ticks before paying (must match REFUND_TERMS in public/app.js).
+const REFUND_TERMS = 'norefund-2026-12-16';
 const ACTIVE = new Set(['active', 'trialing', 'past_due']);
 
 export const billingOn = env => !!env.STRIPE_SECRET_KEY;
@@ -86,20 +88,33 @@ async function customerFor(p, env) {
   return c.id;
 }
 
+// Upgrade paths: same or longer billing period, and the same subject or Family. Exported for the tests and the client mirror.
+export function canUpgrade(cur, next) {
+  const a = PLANS[cur], b = PLANS[next];
+  if (!a || !b || cur === next) return false;
+  const longer = (b.interval === 'year') >= (a.interval === 'year');
+  const wider = a.subject ? (!b.subject || b.subject === a.subject) : !b.subject;
+  return longer && wider;
+}
+
 export async function checkout(req, p, env, url, json, fail) {
   if (!billingOn(env)) return fail(400, 'Payments are not open yet.');
   const d = await req.json();
   const key = PLANS[d.plan] ? d.plan : d.interval === 'year' ? 'year' : 'month', want = PLANS[key];
+  if (d.agree !== REFUND_TERMS) return fail(400, 'Please agree to the no-refund policy first.');
+  const agreed = { 'metadata[refund_terms]': REFUND_TERMS, 'metadata[refund_terms_agreed_at]': new Date().toISOString() };
   const plan = await planOf(p, env);
   if (plan.active) {
-    if (!plan.subject) return fail(400, 'You already have the Family plan. Use Manage billing to change it.');
-    if (plan.subject === want.subject) return fail(400, `You already have the ${want.name}. Use Manage billing to change it.`);
-    // Switching from a one-subject plan: change the price on the same subscription, charging the difference now.
+    // Upgrades only: monthly to yearly, and one subject to Family. Stripe charges the difference now
+    // (unused time on the old plan is credited against the new price). Smaller plans: cancel, then pick one later.
+    const cur = Object.keys(PLANS).find(k => PLANS[k].interval === (plan.interval || 'month') && PLANS[k].subject === (plan.subject || null));
+    if (!canUpgrade(cur, key)) return fail(400, key === cur ? `You already have the ${want.name}${want.interval === 'year' ? ' (yearly)' : ''}.`
+      : 'That would be a smaller plan. To move to it, cancel with Manage billing and choose it when your current plan ends.');
     const row = await env.DB.prepare('SELECT sub_id FROM subscriptions WHERE parent_id = ?').bind(p.id).first();
     const sub = await stripe(env, 'GET', '/subscriptions/' + row.sub_id);
     const pr = await prices(env);
     const upd = await stripe(env, 'POST', '/subscriptions/' + sub.id, { 'items[0][id]': sub.items.data[0].id, 'items[0][price]': pr[key],
-      proration_behavior: 'always_invoice', cancel_at_period_end: 'false' });
+      proration_behavior: 'always_invoice', cancel_at_period_end: 'false', ...agreed });
     await saveSub(env, upd);
     return json({ ok: true, url: `${base(url)}/?billing=done#family` });
   }
@@ -108,8 +123,10 @@ export async function checkout(req, p, env, url, json, fail) {
     mode: 'subscription', customer, client_reference_id: p.id,
     'line_items[0][price]': pr[key], 'line_items[0][quantity]': '1',
     'subscription_data[metadata][parent_id]': p.id,
+    'subscription_data[metadata][refund_terms]': REFUND_TERMS,
+    'subscription_data[metadata][refund_terms_agreed_at]': agreed['metadata[refund_terms_agreed_at]'],
     allow_promotion_codes: 'true',
-    'custom_text[submit][message]': `Your ${want.name} renews automatically at ${want.label} until you cancel. You can cancel at any time from Manage billing on your Owlmark account page.`,
+    'custom_text[submit][message]': `Your ${want.name} renews automatically at ${want.label} until you cancel. You can cancel at any time from Manage billing on your Owlmark account page. All payments are final and non-refundable, as you agreed.`,
     success_url: `${base(url)}/?billing=done#family`,
     cancel_url: `${base(url)}/#pricing`
   });
@@ -204,8 +221,8 @@ async function sendReceipt(env, inv, mail) {
     const why = WHY[inv.billing_reason] || 'Your payment';
     const subject = `Your Owlmark receipt: ${money(inv.amount_paid, inv.currency)} for the ${name}`;
     const renewNote = sub && !(sub.cancel_at_period_end || sub.cancel_at)
-      ? `Your plan renews automatically until you cancel. You can cancel any time from Manage billing on your Account page, and you keep access until the end of the period you paid for.`
-      : `You keep access until the end of the period you paid for.`;
+      ? `Your plan renews automatically until you cancel. You can cancel any time from Manage billing on your Account page, and you keep access until the end of the period you paid for. All payments are final and non-refundable.`
+      : `You keep access until the end of the period you paid for. All payments are final and non-refundable.`;
     const text = `Thank you! ${why} is paid.\n\n` + rows.map(r => `${r[0]}: ${r[1]}`).join('\n')
       + (detail.length ? '\n\nDetails:\n' + detail.map(r => `- ${r[0]}: ${r[1]}`).join('\n') : '')
       + (inv.hosted_invoice_url ? `\n\nView or download your invoice: ${inv.hosted_invoice_url}` : '')
@@ -226,6 +243,29 @@ async function sendReceipt(env, inv, mail) {
   }
 }
 
+async function sendPlanNotice(env, evId, sub, kind, mail) {
+  const customer = typeof sub.customer === 'string' ? sub.customer : sub.customer && sub.customer.id;
+  const row = await env.DB.prepare('SELECT p.id, p.email FROM subscriptions s JOIN parents p ON p.id = s.parent_id WHERE s.customer_id = ?').bind(customer).first();
+  if (!row) return;
+  const claim = await env.DB.prepare('INSERT OR IGNORE INTO receipts (invoice_id, parent_id, sent_at) VALUES (?, ?, ?)').bind('evt:' + evId, row.id, Date.now()).run();
+  if (!claim.meta.changes) return;
+  try {
+    const item = sub.items && sub.items.data && sub.items.data[0], price = item && item.price;
+    const plan = price ? planFor(price.lookup_key) : null, name = plan ? plan.name : 'Owlmark plan';
+    const end = sub.cancel_at || sub.current_period_end || (item && item.current_period_end);
+    const T = {
+      canceled: [`Your ${name} is canceled`, `Your ${name} is canceled. You will not be charged again. You keep everything in the plan until ${end ? day(end) : 'the end of the period you paid for'}, and then your account moves to the free plan. Your children's profiles and results stay. Changed your mind? Choose Manage billing on your Account page to keep the plan going.`],
+      resumed: [`Your ${name} will keep going`, `Your ${name} is no longer canceled. It renews automatically${end ? ' on ' + day(end) : ''}${price ? ' at ' + money(price.unit_amount, price.currency) + (price.recurring && price.recurring.interval === 'year' ? ' per year' : ' per month') : ''}. All payments are final and non-refundable. You can cancel any time from Manage billing.`],
+      ended: [`Your ${name} has ended`, `Your ${name} has ended, and your account is now on the free plan. Your children's profiles and results are still there. You can choose a plan again any time from your Account page.`]
+    }[kind];
+    await mail.send(env, row.email, T[0], T[1] + `\n\nAccount page: ${mail.SITE}/#account`,
+      mail.wrap(mail.esc(T[0]), `<p>${mail.esc(T[1])}</p>` + mail.button(mail.SITE + '/#account', 'Open my account')));
+  } catch (e) {
+    await env.DB.prepare('DELETE FROM receipts WHERE invoice_id = ?').bind('evt:' + evId).run();
+    throw e;
+  }
+}
+
 export async function webhook(req, env, json, fail, mail) {
   const body = await req.text();
   if (!(await verifySig(env, body, req.headers.get('stripe-signature')))) return fail(400, 'Bad signature');
@@ -236,6 +276,14 @@ export async function webhook(req, env, json, fail, mail) {
     // Re-read the subscription so out-of-order events still leave the latest state.
     const sub = ev.type.endsWith('deleted') ? o : await stripe(env, 'GET', '/subscriptions/' + o.id).catch(() => o);
     await saveSub(env, sub);
+    // Cancel / un-cancel / ended: tell the parent. (Paid upgrades get the receipt email instead.)
+    const prev = (ev.data && ev.data.previous_attributes) || {};
+    const kind = ev.type.endsWith('deleted') ? 'ended'
+      : ev.type.endsWith('updated') && ('cancel_at_period_end' in prev || 'cancel_at' in prev) ? (o.cancel_at_period_end || o.cancel_at ? 'canceled' : 'resumed') : null;
+    if (kind && mail) {
+      try { await sendPlanNotice(env, ev.id, o, kind, mail); }
+      catch (e) { console.error('plan email failed', e.message); return fail(500, 'Email not sent'); }
+    }
   } else if (ev.type === 'invoice.paid' && mail) {
     try { await sendReceipt(env, o, mail); }
     catch (e) { console.error('receipt failed', e.message); return fail(500, 'Receipt not sent'); }
