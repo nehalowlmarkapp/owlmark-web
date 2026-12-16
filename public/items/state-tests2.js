@@ -58,7 +58,8 @@ function readCC(o){
       if (it.type === 'write') return it.solo && !it.essay ? !!(o.sr && (o.sr === true || o.sr(g))) : !!(o.essay && (o.essay === true || o.essay(g)));
       if (editLang(it)) return !!o.lang;
       if (it.cat === 'write') return !!o.drafts;                       // revising and editing drafts
-      if (it.cat === 'listen' || it.cat === 'research') return !!o.listen;
+      if (it.cat === 'listen') return o.listen === true;
+      if (it.cat === 'research') return !!o.listen;                    // listen: 'research' = research sets only
       return !it.practice;
     },
     cat(it, g){
@@ -270,4 +271,208 @@ ST.tests.MI = { name: 'M-STEP', state: 'Michigan',
     cats: ['lit', 'inf', 'write', 'listen', 'research'], names: { lit: 'Reading: literature', inf: 'Reading: informational text', write: 'Writing' }, drafts: true, lang: true, listen: true,
     grades: Object.fromEntries([3, 4, 5].map(g => [g, { len: 44, mix: { lit: 6, inf: 5, write: 15, listen: 9, research: 9 }, quota: [draftQ('write', 5)] }])),
     about: (g, p) => `Built like the Michigan M-STEP Grade ${g} English language arts test: ${p.len} questions in the four areas it reports: reading, writing (fixing and improving drafts), listening (your child presses Play to hear a short talk, then answers) and research. This practice is untimed.` }) };
+/* ===== Arizona: AASA (Arizona's Academic Standards Assessment) =====
+   Checked 2026-12-16 against the ADE AASA 2025 technical report and the 2025-26 AASA test information. Math: 45
+   operational items in grades 3-5 and 47 in grades 6-8, 1 point each, two untimed units; calculators only in part of
+   grades 7-8. Blueprint ranges: G3 OA 38-42%, NBT 9-13, NF 18-22, MD 26-28, G 1-4. G4 OA 22-26, NBT 24-28, NF 29-33,
+   MD 9-13, G 4-7. G5 OA 4-8, NBT 31-35, NF 31-35, MD 18-20, G 7-11. G6 RP 19-23, NS 28-32, EE 29-33, G+SP 15-19.
+   G7 RP 19-23, NS 19-23, EE 23-27, G+SP 27-35. G8 F 21-25, EE 29-33, G 17-21, SP+NS 19-27.
+   ELA: 44 operational items in grade 3 and 42 in grades 4-8 (8 passages), plus one 10-point writing prompt
+   (informative/explanatory or opinion/argument). Grades 3-5: Literature 26-35%, Informational 26-35%, Listening up to
+   13%, Writing and Language 26-38%. Untimed. */
+const AZC = { OANBT: 'Operations and Algebraic Thinking; Number and Operations in Base Ten', NF: 'Number and Operations: Fractions', MDG: 'Measurement and Data; Geometry',
+  RP: 'Ratios and Proportional Relationships', NS: 'The Number System', EE: 'Expressions and Equations', GSP: 'Geometry; Statistics and Probability', F: 'Functions', G: 'Geometry', SPNS: 'Statistics and Probability; The Number System' };
+const azC = keys => Object.fromEntries(keys.map(k => [k, AZC[k]]));
+const az35 = { OA: 'OANBT', NBT: 'OANBT', NF: 'NF', MD: 'MDG', G: 'MDG' };
+ST.tests.AZ = { name: 'AASA', state: 'Arizona',
+  math: mathCC({ nm: 'AASA', agency: 'the Arizona Department of Education', short: 'AASA Math', test: "Arizona's Academic Standards Assessment (AASA) Mathematics practice", nonMC: .2,
+    timeNote: 'no time limit, like test day',
+    grades: {
+      3: { len: 45, cats: azC(['OANBT', 'NF', 'MDG']), of: az35, mix: { OANBT: 23, NF: 9, MDG: 13 } },
+      4: { len: 45, cats: azC(['OANBT', 'NF', 'MDG']), of: az35, mix: { OANBT: 23, NF: 14, MDG: 8 } },
+      5: { len: 45, cats: azC(['OANBT', 'NF', 'MDG']), of: az35, mix: { OANBT: 18, NF: 15, MDG: 12 } },
+      6: { len: 47, cats: azC(['RP', 'NS', 'EE', 'GSP']), of: { RP: 'RP', NS: 'NS', EE: 'EE', G: 'GSP', SP: 'GSP' }, mix: { RP: 10, NS: 14, EE: 15, GSP: 8 } },
+      7: { len: 47, cats: azC(['RP', 'NS', 'EE', 'GSP']), of: { RP: 'RP', NS: 'NS', EE: 'EE', G: 'GSP', SP: 'GSP' }, mix: { RP: 10, NS: 10, EE: 12, GSP: 15 } },
+      8: { len: 47, cats: azC(['F', 'EE', 'G', 'SPNS']), of: { F: 'F', EE: 'EE', G: 'G', SP: 'SPNS', NS: 'SPNS' }, mix: { F: 11, EE: 15, G: 9, SPNS: 12 } }
+    },
+    about: (g, p) => `Built like the Arizona AASA Grade ${g} math test: ${p.len} questions across the AASA reporting categories, in the same balance as the state blueprint. Some questions need a typed answer, like the AASA equation and graphing items. ${+g <= 6 ? 'Calculators are not allowed in this grade.' : 'A calculator is allowed only in one part of the grade ' + g + ' test.'} The real test is untimed, so this practice is too.` }),
+  read: readCC({ nm: 'AASA', agency: 'the Arizona Department of Education', short: 'AASA ELA', test: "Arizona's Academic Standards Assessment (AASA) English Language Arts practice",
+    cats: ['lit', 'inf', 'listen', 'lang', 'resp'], names: { lang: 'Writing and Language', resp: 'Writing prompt' }, drafts: true, lang: true, listen: true, essay: true,
+    timeNote: 'no time limit, like test day',
+    grades: { 3: { len: 45, mix: { lit: 14, inf: 13, listen: 4, lang: 13, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [6])] },
+      4: { len: 43, mix: { lit: 13, inf: 13, listen: 4, lang: 12, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [6])] },
+      5: { len: 43, mix: { lit: 13, inf: 13, listen: 4, lang: 12, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [6])] } },
+    about: (g, p) => `Built like the Arizona AASA Grade ${g} English language arts test: ${p.len} questions. It starts with a writing prompt (an essay using a text, like the AASA writing unit), then reading questions about stories and articles, a few listening questions (your child presses Play), and writing and language questions about student drafts. The essay is not scored by the app; you will see it on the report with a checklist. The real test is untimed.`,
+    writeNote: 'On AASA, the writing prompt is scored with a state rubric for statement of purpose, organization, evidence and elaboration, and conventions. Read it together and check each line.' }) };
+
+/* ===== Maryland: MSTAR (replaces MCAP from 2026-27) =====
+   Checked 2026-12-16 against MSDE MSTAR blueprints (September 2026) and the MSTAR transition summary (about 25%
+   shorter than MCAP; multi-stage adaptive). Math share of test: Content 56% / Reasoning 22% / Modeling 22% in grades
+   3-5 and 52 / 24 / 24 in grades 6-8. Content domains (% of whole test): G3 Numbers and Operation Sense 28-34,
+   Algebraic Thinking 9-13, Geometric Reasoning and Measurement 3-9, Data and Statistics 3-9; G4 28-31 / 9-16 / 6-9 /
+   3-9; G5 31-38 / 9-13 / 6-9 / 3-9; G6 9-15 / 24-29 / 3-9 / 6-12; G7 3-9 / 24-29 / 6-12 / 9-12; G8 3-6 / 29-35 / 6-9 /
+   6-12. Math item counts are not published, so this practice uses 40 questions in that balance.
+   ELA grades 3-5: 41 points (34 reading, 7 writing), about 35-51 items in grade 3 and 34-48 in grades 4-5, 210
+   minutes; reading split evenly between literature and informational text; 75-90% single-answer multiple choice. */
+const MDC = { NOS: 'Numbers and Operation Sense', AT: 'Algebraic Thinking', GR: 'Geometric Reasoning and Measurement', DAS: 'Reasoning with Data and Statistics', R: 'Reasoning', M: 'Modeling' };
+const mdOf = g => +g <= 5 ? { NBT: 'NOS', NF: 'NOS', OA: 'AT', G: 'GR', MD: 'GR' } : { NS: 'NOS', RP: 'AT', EE: 'AT', F: 'AT', G: 'GR', SP: 'DAS' };
+const mdMix = { 3: [12, 4, 3, 3, 9, 9], 4: [12, 5, 3, 2, 9, 9], 5: [14, 4, 3, 2, 9, 8], 6: [5, 11, 2, 3, 10, 9], 7: [2, 11, 4, 4, 10, 9], 8: [2, 13, 3, 3, 10, 9] };
+ST.tests.MD = { name: 'MSTAR', state: 'Maryland',
+  math: mathCC({ nm: 'MSTAR', agency: 'the Maryland State Department of Education', short: 'MSTAR Math', test: 'Maryland MSTAR Mathematics practice', nonMC: .2, pools: ['MR'],
+    quota: [{ cat: 'R', n: 5, test: it => !!it.reason }],
+    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, { len: 40, cats: MDC, of: mdOf(g), mix: Object.fromEntries(Object.keys(MDC).map((k, i) => [k, mdMix[g][i]])) }])),
+    catFn(it, g){ if (it.reason) return 'R'; const s = it.stem || ''; if (s.length > 100 && C24.test(s)) return 'M';
+      const p = parts(it); return p && cc(it, g) === 'MD' && p.d === 'DP' ? 'DAS' : null; },
+    tips: { R: 'Make a mistake on purpose and ask your child to prove whether you are right.', M: 'Turn shopping, cooking and sports into multi-step word problems.' },
+    about: (g, p) => `Built like the Maryland MSTAR Grade ${g} math test: ${p.len} questions in the same balance as the state blueprint: content skills (number sense, algebraic thinking, geometry and measurement, data), reasoning (deciding whether an answer is right and why) and modeling (multi-step real-world problems). The real test adapts in stages to your child; this practice is untimed.` }),
+  read: readCC({ nm: 'MSTAR', agency: 'the Maryland State Department of Education', short: 'MSTAR ELA', test: 'Maryland MSTAR English Language Arts practice',
+    cats: ['lit', 'inf', 'lang', 'resp'], names: { lang: 'Writing: conventions', resp: 'Writing: written expression' }, lang: true, essay: true,
+    grades: { 3: { len: 37, minutes: 210, mix: { lit: 16, inf: 16, lang: 4, resp: 1 }, quota: essayQ(1, [24]) },
+      4: { len: 39, minutes: 210, mix: { lit: 17, inf: 17, lang: 4, resp: 1 }, quota: essayQ(1, [26]) },
+      5: { len: 39, minutes: 210, mix: { lit: 17, inf: 17, lang: 4, resp: 1 }, quota: essayQ(1, [26]) } },
+    about: (g, p) => `Built like the Maryland MSTAR Grade ${g} English language arts test: ${p.len} questions, mostly reading (stories and articles in equal measure), plus grammar and punctuation questions and one written response from a text. The written response is not scored by the app; you will see it on the report with a checklist. The timer matches test day: 210 minutes.` }) };
+/* ===== South Carolina: SC READY =====
+   Checked 2026-12-16 against SCDE SC READY test blueprints for 2026-27 and the SC READY overview. Not timed (about
+   105 minutes for grades 3-5 math, 80 for grades 6-8 with a no-calculator part first). Math: 50 operational items in
+   every grade. Items by reporting category, grades 3/4/5/6/7/8: Data, Probability and Statistical Reasoning 7-10 /
+   7-9 / 8-10 / 9-11 / 11-14 / 8-10; Measurement, Geometry and Spatial Reasoning 15-18 / 12-15 / 11-14 / 11-14 / 13-17 /
+   15-19; Numerical Reasoning 15-18 / 12-15 / 9-11 / 7-9 / 6-8 / 7-9; Patterns, Algebra and Functional Reasoning 9-13 /
+   15-19 / 17-21 / 18-21 / 14-18 / 14-18. ELA grades 3-5: 50 operational items: Reading Literary Text 8-12, Reading
+   Informational Text 8-12, Reading Across Genres (vocabulary) 7-10, Writing 14-16 plus one 4-point text-dependent
+   writing (TDW) essay, Research and Evaluating Ideas 6-8. */
+const SCC = { DPSR: 'Data, Probability and Statistical Reasoning', MGSR: 'Measurement, Geometry and Spatial Reasoning', NR: 'Numerical Reasoning', PAFR: 'Patterns, Algebra and Functional Reasoning' };
+const scMix = { 3: [8, 16, 16, 10], 4: [8, 13, 13, 16], 5: [9, 12, 10, 19], 6: [10, 12, 8, 20], 7: [12, 15, 7, 16], 8: [9, 17, 8, 16] };
+ST.tests.SC = { name: 'SC READY', state: 'South Carolina',
+  math: mathCC({ nm: 'SC READY', agency: 'the South Carolina Department of Education', short: 'SC READY Math', test: 'SC READY Mathematics practice', nonMC: .15,
+    timeNote: 'no time limit, like test day',
+    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, { len: 50, cats: SCC,
+      of: { NBT: 'NR', NF: 'NR', NS: 'NR', OA: 'PAFR', EE: 'PAFR', F: 'PAFR', RP: 'PAFR', MD: 'MGSR', G: 'MGSR', SP: 'DPSR' },
+      mix: Object.fromEntries(Object.keys(SCC).map((k, i) => [k, scMix[g][i]])) }])),
+    catFn(it, g){ const p = parts(it); return p && cc(it, g) === 'MD' && p.d === 'DP' ? 'DPSR' : null; },
+    tips: { DPSR: 'Read graphs and tables in the news or on a cereal box, and ask questions about them.', MGSR: 'Measure things at home and find shapes, angles and areas together.',
+      NR: 'Compare prices and fractions of food; talk about place value in big numbers.', PAFR: 'Look for patterns and write "missing number" equations together.' },
+    about: (g, p) => `Built like the SC READY Grade ${g} math test: ${p.len} questions across the four SC READY reporting categories, in the same balance as the state blueprint. Some questions need a typed answer. ${+g >= 6 ? 'The test starts with a part that does not allow a calculator.' : ''} SC READY is not timed, so this practice is untimed too.` }),
+  read: readCC({ nm: 'SC READY', agency: 'the South Carolina Department of Education', short: 'SC READY ELA', test: 'SC READY English Language Arts practice',
+    cats: ['lit', 'inf', 'voc', 'write', 'research', 'resp'], names: { voc: 'Reading Across Genres (vocabulary)', write: 'Writing', research: 'Research and Evaluating Ideas', resp: 'Text-dependent writing (TDW)' },
+    drafts: true, lang: true, listen: 'research', essay: true, timeNote: 'no time limit, like test day',
+    grades: Object.fromEntries([3, 4, 5].map(g => [g, { len: 50, mix: { lit: 10, inf: 10, voc: 8, write: 14, research: 7, resp: 1 }, quota: [draftQ('write', 10), ...essayQ(1, [6])] }])),
+    about: (g, p) => `Built like the SC READY Grade ${g} English language arts test: ${p.len} questions. A writing part (one text-dependent essay, questions that fix and improve drafts, and research questions about choosing good sources) and a reading part (stories, poems and articles, plus word-meaning questions). The essay is not scored by the app; you will see it on the report with a checklist. SC READY is not timed.`,
+    writeNote: 'On SC READY, the text-dependent writing (TDW) essay is scored on a 1-4 rubric. Read it together and check each line.' }) };
+/* ===== Minnesota: MCA =====
+   Checked 2026-12-16 against MDE test specifications. Math MCA-III (2007 standards), online form: 42 operational
+   items per grade (32-40 multiple choice, 2-10 technology-enhanced). Items by strand, grades 3/4/5/6/7/8:
+   Number and Operation 18-20 / 16-20 / 15-21 / 11-19 / 12-16 / 6-8; Algebra 6-8 / 7-8 / 9-13 / 10-13 / 13-18 / 18-29;
+   Geometry and Measurement 10-13 / 10-14 / 8-10 / 8-11 / 7-9 / 6-8; Data Analysis (and Probability) 6-7 / 6-7 / 6-7 /
+   6-8 / 7-9 / 6-7. Part of the test is a no-calculator segment. Reading MCA-IV (specifications December 2025): 42
+   items in every grade, 6-9 passages; Themes, Central Ideas, Details and Vocabulary 15-19 items; Structure, Author's
+   Perspective, Arguments, Relevancy and Credibility 23-27 items. */
+const MNC = { NO: 'Number and Operation', AL: 'Algebra', GM: 'Geometry and Measurement', DA: 'Data Analysis and Probability' };
+const mnMix = { 3: [19, 7, 10, 6], 4: [18, 7, 11, 6], 5: [18, 10, 8, 6], 6: [15, 12, 9, 6], 7: [14, 14, 7, 7], 8: [7, 22, 7, 6] };
+const ccNum = it => { const m = /^(RL|RI)\.\w+\.(\d+)/.exec((it.align && it.align.CCSS) || ''); return m ? +m[2] : /^L\./.test((it.align && it.align.CCSS) || '') ? 4 : 0; };
+ST.tests.MN = { name: 'MCA', state: 'Minnesota',
+  math: mathCC({ nm: 'MCA', agency: 'the Minnesota Department of Education', short: 'MCA Math', test: 'Minnesota Comprehensive Assessments (MCA) Mathematics practice', nonMC: .12,
+    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, { len: 42, cats: MNC,
+      of: { NBT: 'NO', NF: 'NO', NS: 'NO', RP: g === 6 ? 'NO' : 'AL', OA: 'AL', EE: 'AL', F: 'AL', MD: 'GM', G: 'GM', SP: 'DA' },
+      mix: Object.fromEntries(Object.keys(MNC).map((k, i) => [k, mnMix[g][i]])) }])),
+    catFn(it, g){ const p = parts(it), d = cc(it, g); if (!p) return null;
+      if (d === 'OA' && p.d === 'NSO') return 'NO';                    // multiplication and division facts are Number and Operation in Minnesota
+      if (d === 'MD' && p.d === 'DP') return 'DA'; return null; },
+    about: (g, p) => `Built like the Minnesota MCA Grade ${g} math test: ${p.len} questions across the four MCA strands, in the same balance as the state test specifications. Most are multiple choice, with a few typed answers. Part of the test does not allow a calculator, so practice without one. This practice is untimed.` }),
+  read: readCC({ nm: 'MCA', agency: 'the Minnesota Department of Education', short: 'MCA Reading', test: 'Minnesota Comprehensive Assessments (MCA) Reading practice',
+    cats: ['tcd', 'sap'], names: { tcd: 'Themes, Central Ideas, Details and Vocabulary', sap: "Structure, Author's Perspective, Arguments, Relevancy and Credibility" },
+    grades: Object.fromEntries([3, 4, 5].map(g => [g, { len: 42, mix: { tcd: 17, sap: 25 } }])),
+    about: (g, p) => `Built like the Minnesota Reading MCA Grade ${g} test: ${p.len} questions about stories, poems and articles, in the two MCA reporting areas: themes, central ideas, details and vocabulary; and structure, author's perspective and arguments. This practice is untimed.`,
+    tips: { tcd: 'After reading, ask "What is this mostly about? Which details show it?" and talk about one new word.', sap: 'Ask "Why did the author write this? How is it organized? Which reason is strongest?"' } }) };
+ST.tests.MN.read.cat = it => ccNum(it) >= 5 ? 'sap' : 'tcd';           // Common Core reading standards 1-4 and vocabulary vs 5-9
+/* ===== Alabama: ACAP Summative =====
+   Checked 2026-12-16 against the Alabama Achieves 2024 ACAP Summative test blueprints (possible points). Math: 42
+   points in grades 3-5 and 46 in grades 6-8. G3 Operations and Algebraic Thinking 13, Base Ten 6, Fractions 7, Data
+   Analysis, Measurement and Geometry 16; G4 8 / 8 / 12 / 14; G5 6 / 9 / 16 / 11. G6 Proportional Reasoning 6, Number
+   Systems and Operations 15, Algebra and Functions 13, Data Analysis, Statistics and Probability 6, Geometry and
+   Measurement 6; G7 6 / 10 / 6 / 15 / 9; G8 Numbers, Algebra and Functions 29, Data 6, Geometry and Measurement 11.
+   ELA 58 points: G4 Phonics 6, Vocabulary 6, Comprehension 30, Writing 6, Text-Dependent Writing 10 (listening 6 of the
+   reading points); G5 similar (Vocabulary 6-8, Comprehension 28-30). Grade 3 also tests phonological awareness and
+   oral reading fluency, which this practice cannot give, so grade 3 reading is not offered for Alabama. */
+const ALC = { OA: 'Operations and Algebraic Thinking', NBT: 'Operations with Numbers: Base Ten', NF: 'Operations with Numbers: Fractions', DMG: 'Data Analysis, Measurement and Geometry',
+  PR: 'Proportional Reasoning', NSO: 'Number Systems and Operations', AF: 'Algebra and Functions', DSP: 'Data Analysis, Statistics and Probability', GM: 'Geometry and Measurement', NAF: 'Numbers, Algebra and Functions' };
+const alC = keys => Object.fromEntries(keys.map(k => [k, ALC[k]]));
+const al35 = { OA: 'OA', NBT: 'NBT', NF: 'NF', MD: 'DMG', G: 'DMG' }, al67 = { RP: 'PR', NS: 'NSO', EE: 'AF', SP: 'DSP', G: 'GM' };
+ST.tests.AL = { name: 'ACAP', state: 'Alabama',
+  math: mathCC({ nm: 'ACAP', agency: 'the Alabama State Department of Education', short: 'ACAP Math', test: 'Alabama ACAP Summative Mathematics practice', nonMC: .2,
+    grades: {
+      3: { len: 42, cats: alC(['OA', 'NBT', 'NF', 'DMG']), of: al35, mix: { OA: 13, NBT: 6, NF: 7, DMG: 16 } },
+      4: { len: 42, cats: alC(['OA', 'NBT', 'NF', 'DMG']), of: al35, mix: { OA: 8, NBT: 8, NF: 12, DMG: 14 } },
+      5: { len: 42, cats: alC(['OA', 'NBT', 'NF', 'DMG']), of: al35, mix: { OA: 6, NBT: 9, NF: 16, DMG: 11 } },
+      6: { len: 46, cats: alC(['PR', 'NSO', 'AF', 'DSP', 'GM']), of: al67, mix: { PR: 6, NSO: 15, AF: 13, DSP: 6, GM: 6 } },
+      7: { len: 46, cats: alC(['PR', 'NSO', 'AF', 'DSP', 'GM']), of: al67, mix: { PR: 6, NSO: 10, AF: 6, DSP: 15, GM: 9 } },
+      8: { len: 46, cats: alC(['NAF', 'DSP', 'GM']), of: { NS: 'NAF', EE: 'NAF', F: 'NAF', SP: 'DSP', G: 'GM' }, mix: { NAF: 29, DSP: 6, GM: 11 } }
+    },
+    about: (g, p) => `Built like the Alabama ACAP Summative Grade ${g} math test: ${p.len} questions across the ACAP reporting categories, in the same balance as the ${p.len}-point state blueprint. Some questions need a typed answer. This practice is untimed.` }),
+  read: readCC({ nm: 'ACAP', agency: 'the Alabama State Department of Education', short: 'ACAP ELA', test: 'Alabama ACAP Summative English Language Arts practice',
+    cats: ['lit', 'inf', 'voc', 'listen', 'lang', 'resp'], names: { lit: 'Comprehension: literature', inf: 'Comprehension: informational text', lang: 'Writing', resp: 'Text-dependent writing' },
+    drafts: true, lang: true, listen: true, essay: true,
+    grades: { 4: { len: 45, mix: { lit: 13, inf: 13, voc: 8, listen: 4, lang: 6, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [30])] },
+      5: { len: 45, mix: { lit: 13, inf: 13, voc: 8, listen: 4, lang: 6, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [30])] } },
+    about: (g, p) => `Built like the Alabama ACAP Summative Grade ${g} English language arts test: ${p.len} questions. Reading comprehension about stories and articles, word meanings, a few listening questions (your child presses Play), writing questions about a student draft, and one text-dependent essay. The essay is not scored by the app; you will see it on the report with a checklist. This practice is untimed.` }) };
+
+/* ===== Kentucky: KSA (Kentucky Summative Assessment) =====
+   Checked 2026-12-16 against KDE's 2025-26 KSA Testing Items and Times chart, the KSA mathematics blueprint and the
+   reading blueprint (June 2026). Math: 42 questions in grade 3, 40 in grade 4, 39 in grade 5, 40 in grades 6-8, 120
+   minutes; Part A has no calculator. Domains: G3 OA 30-35%, NBT 15-20, NF 20-25, MD 15-20, G 10-15; G4-5 OA 15-20,
+   NBT 25-30, NF 25-30, MD 10-15, G 10-15; G6 RP 10-15, NS 30-35, EE 25-30, G 15-20, SP 15-20; G7 RP 20-25, NS 15-20,
+   EE 20-25, G 20-25, SP 20-25; G8 EE 25-30, F 25-30, NS 10-15, G 25-30, SP 10-15. Reading: 40 questions in grade 3,
+   41-42 in grade 4, 38 in grade 5 (120-140 minutes); Key Ideas and Details, Craft and Structure, Integration of
+   Knowledge and Ideas each 30-35%, half literary and half informational; grades 4-5 include an extended response. */
+const KYD = { OA: 'Operations and Algebraic Thinking', NBT: 'Number and Operations in Base Ten', NF: 'Number and Operations: Fractions', MD: 'Measurement and Data', G: 'Geometry',
+  RP: 'Ratios and Proportional Relationships', NS: 'The Number System', EE: 'Expressions and Equations', SP: 'Statistics and Probability', F: 'Functions' };
+const kyMath = (len, mix) => ({ len, minutes: 120, cats: Object.fromEntries(Object.keys(mix).map(k => [k, KYD[k]])), of: Object.fromEntries(Object.keys(mix).map(k => [k, k])), mix });
+ST.tests.KY = { name: 'KSA', state: 'Kentucky',
+  math: mathCC({ nm: 'KSA', agency: 'the Kentucky Department of Education', short: 'KSA Math', test: 'Kentucky Summative Assessment (KSA) Mathematics practice', nonMC: .15,
+    grades: { 3: kyMath(42, { OA: 14, NBT: 7, NF: 9, MD: 7, G: 5 }), 4: kyMath(40, { OA: 7, NBT: 11, NF: 11, MD: 5, G: 6 }), 5: kyMath(39, { OA: 7, NBT: 11, NF: 11, MD: 5, G: 5 }),
+      6: kyMath(40, { RP: 5, NS: 12, EE: 11, G: 6, SP: 6 }), 7: kyMath(40, { RP: 9, NS: 7, EE: 8, G: 8, SP: 8 }), 8: kyMath(40, { EE: 11, F: 10, NS: 5, G: 10, SP: 4 }) },
+    about: (g, p) => `Built like the Kentucky KSA Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state blueprint. Part A of the real test does not allow a calculator, so practice without one. The timer matches test day: 120 minutes.` }),
+  read: readCC({ nm: 'KSA', agency: 'the Kentucky Department of Education', short: 'KSA Reading', test: 'Kentucky Summative Assessment (KSA) Reading practice',
+    cats: ['kid', 'cs', 'iki', 'resp'], names: { kid: 'Key Ideas and Details', cs: 'Craft and Structure', iki: 'Integration of Knowledge and Ideas', resp: 'Extended response' }, essay: g => +g >= 4,
+    timeNote: 'untimed practice (test day: about 2 hours)',
+    grades: { 3: { len: 40, mix: { kid: 14, cs: 13, iki: 13 } }, 4: { len: 42, mix: { kid: 14, cs: 14, iki: 13, resp: 1 }, quota: essayQ(1, [28]) }, 5: { len: 38, mix: { kid: 13, cs: 12, iki: 12, resp: 1 }, quota: essayQ(1, [26]) } },
+    about: (g, p) => `Built like the Kentucky KSA Grade ${g} reading test: ${p.len} questions about stories and articles (half each) in the three KSA reporting areas: key ideas and details, craft and structure, and integration of knowledge and ideas${+g >= 4 ? ', plus one extended written response' : ''}. ${+g >= 4 ? 'The written response is not scored by the app; you will see it on the report with a checklist. ' : ''}Most students finish the real test in about 2 hours; this practice is untimed.`,
+    tips: { kid: 'Ask "What happened, and why? Which sentence proves it?"', cs: 'Talk about why the author chose a word, a heading or a point of view.', iki: 'Compare two texts or a text and a picture on the same topic: what does each add?' } }) };
+ST.tests.KY.read.cat = it => it.type === 'write' ? 'resp' : (n => n >= 7 ? 'iki' : n >= 4 ? 'cs' : 'kid')(ccNum(it));
+/* ===== Kansas: KAP (Kansas Assessment Program) =====
+   Checked 2026-12-16 against the KAP summative blueprints (effective spring 2025, updated November-December 2025),
+   which give domain shares but not item counts, so this practice uses 40 questions in that balance.
+   Math: G3 OA 20-35%, NBT 13-18, NF 13-18, MD 35-50, G 3-8; G4 18-28 / 20-30 / 35-50 / 8-18 / 3-13; G5 3-8 / 25-35 /
+   38-48 / 15-25 / 5-15; G6 RP 13-18, NS 30-45, EE 28-38, G 5-10, SP 12-22; G7 13-18 / 18-23 / 15-25 / 18-28 / 22-37;
+   G8 NS 3-8, EE 25-38, F 22-32, G 25-35, SP 12-17. ELA grades 3-4: Writing 20-30%, Reading Literary 35-45%, Reading
+   Informational 30-40%; grade 5: 20-30 / 35-45 / 35-45. */
+const ksMath = mix => ({ len: 40, cats: Object.fromEntries(Object.keys(mix).map(k => [k, KYD[k]])), of: Object.fromEntries(Object.keys(mix).map(k => [k, k])), mix });
+ST.tests.KS = { name: 'KAP', state: 'Kansas',
+  math: mathCC({ nm: 'KAP', agency: 'the Kansas State Department of Education', short: 'KAP Math', test: 'Kansas Assessment Program (KAP) Mathematics practice', nonMC: .15,
+    grades: { 3: ksMath({ OA: 10, NBT: 6, NF: 6, MD: 16, G: 2 }), 4: ksMath({ OA: 8, NBT: 9, NF: 15, MD: 5, G: 3 }), 5: ksMath({ OA: 2, NBT: 11, NF: 16, MD: 7, G: 4 }),
+      6: ksMath({ RP: 6, NS: 13, EE: 12, G: 3, SP: 6 }), 7: ksMath({ RP: 6, NS: 7, EE: 7, G: 9, SP: 11 }), 8: ksMath({ NS: 2, EE: 12, F: 10, G: 11, SP: 5 }) },
+    about: (g, p) => `Built like the Kansas KAP Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state blueprint. The real test adapts to your child, so its length varies; this practice is untimed.` }),
+  read: readCC({ nm: 'KAP', agency: 'the Kansas State Department of Education', short: 'KAP ELA', test: 'Kansas Assessment Program (KAP) English Language Arts practice',
+    cats: ['lit', 'inf', 'write'], names: { lit: 'Reading: Literary', inf: 'Reading: Informational', write: 'Writing (text types and language)' }, drafts: true, lang: true,
+    grades: { 3: { len: 40, mix: { lit: 16, inf: 14, write: 10 }, quota: [draftQ('write', 5)] }, 4: { len: 40, mix: { lit: 16, inf: 14, write: 10 }, quota: [draftQ('write', 5)] }, 5: { len: 40, mix: { lit: 15, inf: 15, write: 10 }, quota: [draftQ('write', 5)] } },
+    about: (g, p) => `Built like the Kansas KAP Grade ${g} English language arts test: ${p.len} questions in the same balance as the state blueprint: reading literature, reading informational text, and writing (improving and editing student drafts). This practice is untimed.` }) };
+/* ===== Virginia: SOL tests =====
+   Checked 2026-12-16 against VDOE test blueprints for the 2023 Mathematics and 2024 English Standards of Learning
+   (effective spring 2025). Only grades whose blueprints were checked are offered. The online test is adaptive; this
+   practice follows the fixed (paper) form. Grade 3 math: 40 operational items: Number and Number Sense 14,
+   Computation and Estimation 11, Measurement and Geometry 8, Probability, Statistics, Patterns, Functions and
+   Algebra 7 (no calculator in grade 3). Grade 5 math: 45 items: 8 / 14 / 9 / 14 (some items no calculator).
+   Grade 4 reading: 40 items in 5 passage sets: literary texts and vocabulary 22, informational texts and vocabulary 18. */
+const VAC = { NNS: 'Number and Number Sense', CE: 'Computation and Estimation', MG: 'Measurement and Geometry', PSPFA: 'Probability, Statistics, Patterns, Functions and Algebra' };
+ST.tests.VA = { name: 'SOL', state: 'Virginia',
+  math: mathCC({ nm: 'Virginia SOL', agency: 'the Virginia Department of Education', short: 'Virginia SOL Math', test: 'Virginia Standards of Learning (SOL) Mathematics practice', nonMC: .15,
+    grades: { 3: { len: 40, cats: VAC, of: {}, mix: { NNS: 14, CE: 11, MG: 8, PSPFA: 7 } }, 5: { len: 45, cats: VAC, of: {}, mix: { NNS: 8, CE: 14, MG: 9, PSPFA: 14 } } },
+    catFn(it){ const p = parts(it); if (!p) return 'CE';
+      if (p.d === 'NSO' || p.d === 'FR') return p.c === 1 ? 'NNS' : 'CE';
+      return p.d === 'AR' || p.d === 'DP' ? 'PSPFA' : 'MG'; },
+    tips: { NNS: 'Read and compare big numbers, decimals and fractions out loud.', CE: 'Estimate the total at the store, then check it together.', MG: 'Measure things at home and find perimeter and area.', PSPFA: 'Read graphs together and look for number patterns.' },
+    about: (g, p) => `Built like the Virginia SOL Grade ${g} mathematics test: ${p.len} questions across the four SOL reporting categories, in the same balance as the state blueprint. ${+g === 3 ? 'Calculators are not allowed in grade 3.' : 'Some questions on test day must be done without a calculator.'} This practice is untimed.` }),
+  read: readCC({ nm: 'Virginia SOL', agency: 'the Virginia Department of Education', short: 'Virginia SOL Reading', test: 'Virginia Standards of Learning (SOL) Reading practice',
+    cats: ['lit', 'inf'], names: { lit: 'Literary texts and vocabulary', inf: 'Informational texts and vocabulary' },
+    grades: { 4: { len: 40, mix: { lit: 22, inf: 18 } } },
+    about: (g, p) => `Built like the Virginia SOL Grade ${g} reading test: ${p.len} questions about stories, poems and articles, with word-meaning questions, in the same balance as the state blueprint. This practice is untimed.` }) };
 }
