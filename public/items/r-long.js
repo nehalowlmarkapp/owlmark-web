@@ -69,6 +69,38 @@ R8: {
     [2, `You also asked me, every single week, when the vending machine by the gym would be fixed. (I am still working on it.)`],
     [4, `Middle school is also where you find out who you are when things get hard. I saw it when our robotics team lost its first six matches and kept showing up to practice. I saw it when the whole seventh grade collected food for families after the hurricane. I saw it every time one of you sat down next to someone who was eating alone.`],
     [5, `None of those three things is a grade on a report card. Nobody will test you on them in June. But they will matter more than any test you ever take.`]
+  ]  ,
+  bags: [
+    [1, `Last month, our class spent a Saturday morning cleaning a quarter mile of the canal bank. In three hours we filled eleven trash bags, and more than half of what we picked up was plastic bags or pieces of them. One snapping turtle we saw had a strip of plastic wrapped around its front leg.`],
+    [2, `Plastic bags cause problems on land too. They are hard to recycle with other plastics because they tangle around the machines at sorting centers, so workers have to stop the machines and cut them free by hand. That is why most home recycling programs ask people not to put plastic bags in their bins at all.`],
+    [3, `Paper bags are not perfect either. They take more energy to make and are heavier to ship. That is why the goal is not to trade every plastic bag for a paper one, but to get most people using bags they bring from home.`],
+    [4, `Forgetting a bag now and then would not be the end of the world, either. Most of us have carried groceries to the car in our arms or in a cardboard box at least once. Forgetting a few times is usually all it takes to start keeping bags by the front door or in the car.`]
+  ],
+  later: [
+    [1, `I am not talking about staying up too late playing video games. I am talking about a real problem that affects thousands of students in our district every school day.`],
+    [2, `Scientists have studied this shift. Around the start of the teen years, the brain begins releasing melatonin, the hormone that makes people feel sleepy, later at night than it did in childhood. A thirteen-year-old who goes to bed at 9:30 may lie awake until after 11:00. If the alarm rings at 6:00, that student gets only about seven hours of sleep. The American Academy of Pediatrics says teenagers need 8 to 10 hours.`],
+    [3, `Being tired is not only a first-period problem. Students who do not get enough sleep may have a harder time controlling their moods, and they may be more likely to get hurt at practice or doze off in the afternoon.`],
+    [4, `Others say students should simply go to bed earlier. But as the research on melatonin shows, many teenagers' bodies are not ready to sleep early, so "just go to bed" does not solve the problem.`]
+  ],
+  garden: [
+    [1, `Our school has an empty, sunny strip of grass between the gym and the parking lot. Right now, the only things growing there are weeds and a few lost tennis balls. Picture it instead with rows of green beans climbing up strings, a scarecrow wearing an old school T-shirt and a sign painted by the art club.`],
+    [2, `Gardens connect to math, too. Students can find the area of each bed, measure how much water the plants need each week and graph how tall the sunflowers grow. A garden turns numbers into something real. Science fair projects could grow straight out of the garden beds, from testing different kinds of soil to timing how fast seeds sprout in sun and in shade.`],
+    [5, `A garden can also bring people together. Families could volunteer on weekends, local garden stores might donate seeds and tools, and older students could teach younger ones how to plant. The garden would belong to the whole school community, not just one class. Even on weekends and over the summer, someone would always be checking on the plants, which means someone would always be learning.`]
+  ],
+  attic: [
+    [2, `The attic smelled like old paper and rain. Thunder rolled so close that the window rattled in its frame. Nadia told herself she was only looking for candles, but her flashlight kept drifting back to the corner, to the box.`],
+    [3, `Some of the drawings had notes beside them in small, neat handwriting. One note said the herons came to the lake at 6:15 in the morning. Another said, "Wing too stiff, try again." On one page, the same osprey had been drawn eight times, each one a little better than the last, until the final one looked ready to fly off the paper.`],
+    [4, `Nadia had never seen her mother draw anything except grocery lists. She tried to picture her at the lake at 6:15 in the morning, waiting for herons, and found she couldn't. She stayed in the attic until the flashlight began to dim, turning the pages one at a time.`]
+  ],
+  libthings: [
+    [2, `Libraries of Things already exist in many towns and cities in the United States and Canada. Some lend cake pans and camping tents; others lend fishing rods, sewing machines or even snowshoes. A borrower checks out the item at the desk and brings it back by the due date, the same way they would return a novel.`],
+    [3, `Think about a family that wants to try camping for the first time. A tent, sleeping bags and a lantern could cost hundreds of dollars, and the family might discover they do not even like camping. Borrowing the gear lets them find out for free.`],
+    [4, `Sharing also saves space. Not every family has a garage or a big closet, and many people in Harbor City live in small apartments. One library shelf can hold what a hundred homes do not have room for.`]
+  ],
+  tape: [
+    [1, `The audition piece was only four minutes long. Elias had been practicing it since August, every day after school, until his fingertips had hard ridges on them and his mother started wearing headphones while she cooked dinner.`],
+    [5, `Jiddo had played cello in a symphony orchestra for thirty-one years. When Elias was little, his grandfather used to sit him on a kitchen chair and play for him while dinner cooked, swaying, his eyes half closed. He never once looked at the music.`],
+    [6, `Now he wondered why no one in the family ever told it that way. They told it the way you tell a story about something wonderful: smiling, a little proud, as if the missed note were part of the gift.`]
   ]
 }
 };
@@ -90,7 +122,16 @@ R8: [
     'Look for a reason word like "because."\nWhy this sentence? A written copy could be captured, so the code had to live only in the Code Talkers\' memories.'),
   T.S('r8t-0028', 'panther', 'ELA.8.R.2.2', 'Which TWO details explain why biologists brought cougars from Texas to Florida?',
     ['Many of the remaining panthers were closely related.', 'Kittens were often born with health problems such as heart defects.', 'Cars are the biggest known cause of panther deaths.', 'Males need much more space than females.', 'Engineers built wildlife underpasses along Interstate 75.'],
-    'Read the section "Help from Texas."\nWhy these two? Too few panthers meant close relatives had kittens with health problems. New cougars from Texas brought healthier kittens.')
+    'Read the section "Help from Texas."\nWhy these two? Too few panthers meant close relatives had kittens with health problems. New cougars from Texas brought healthier kittens.'),
+  T.H('r8t-0029', 'attic', 'ELA.8.R.1.1', 'Click the sentence that best shows how hard Nadia\'s mother once worked at her drawing.', 'From paragraph 5:',
+    ['Some of the drawings had notes beside them in small, neat handwriting.', 'One note said the herons came to the lake at 6:15 in the morning.', 'Another said, "Wing too stiff, try again."', 'On one page, the same osprey had been drawn eight times, each one a little better than the last, until the final one looked ready to fly off the paper.'], [3],
+    'All four sentences tell about the notebooks. Look for the one that shows effort over time.\nWhy this sentence? Drawing the same bird eight times, improving each time, shows patient, serious work, which makes it sadder that she gave it up.', 3),
+  T.G('r8t-0030', 'libthings', 'ELA.8.R.2.4', 'Which reason does each example support? Click one box in each row.', ['Saves money', 'Cuts down on waste', 'Fits the library\'s real job'],
+    [['A family borrows camping gear to try camping for free.', 'Saves money'], ['Ten families share one drill instead of buying ten.', 'Cuts down on waste'], ['A borrowed telescope could start a future astronomer.', 'Fits the library\'s real job'], ['Fewer items end up unused in garages or thrown away.', 'Cuts down on waste']],
+    'Match each example to the reason in the same part of the argument.\nWhy? Free camping gear saves a family hundreds of dollars. Sharing a drill means fewer unused tools. A telescope that sparks learning answers the "libraries are for books" counterclaim.', 3),
+  T.S('r8t-0031', 'tape', 'ELA.8.R.1.1', 'Which TWO details show how hard Elias has worked to prepare for the audition?',
+    ['He has practiced the piece every day after school since August.', 'He has recorded the audition nineteen times.', 'His sister leans in the doorway to talk to him.', 'His grandfather played in a symphony orchestra for thirty-one years.', 'He uploads take twenty at 11:52 p.m.'],
+    'The question is about Elias\'s own effort.\nWhy these two? Months of daily practice and nineteen recordings show how much he cares. The others are about other people or the timing of the upload.')
 ]
 } : {};
 
