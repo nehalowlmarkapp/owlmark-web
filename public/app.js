@@ -907,7 +907,25 @@ function passage(ids){
 /* Feedback that reacts to the child's own answer: on a first miss, a hint and one more try;
    on a second miss, the answer, what probably went wrong, and the steps. Scores use the first answer. */
 const numOf = v => { const m = String(v ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : null; };
+// Answer choices that are expressions ("(6 + 5) × (6 + 2)"): work them out so hints can talk about values.
+const isExpr = x => /^[\d\s().,+−×÷-]+$/.test(String(x)) && /[+−×÷]|\d\s*-\s*\d/.test(String(x)) && /\d/.test(String(x));
+const exprVal = x => { if (!isExpr(x)) return null; try { const v = Function('"use strict";return (' + String(x).replace(/,/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-') + ')')(); return Number.isFinite(v) ? Math.round(v * 1e6) / 1e6 : null; } catch(e){ return null; } };
+function exprSteps(x){
+  // "(6 + 5) × (6 + 2)" -> "(6 + 5) × (6 + 2) = 11 × 8 = 88"
+  const out = [String(x)]; let t = String(x);
+  for (let i = 0; i < 4 && /\(/.test(t); i++){ t = t.replace(/\(([^()]+)\)/g, (m, e) => String(exprVal(e)).replace('-', '−')); out.push(t); }
+  const v = exprVal(x); if (String(v) !== out[out.length - 1]) out.push(String(v).replace('-', '−'));
+  return out.join(' = ');
+}
+function exprHint(it, a){
+  if (it.type !== 'mc' || !isExpr(it.choices[a]) || !isExpr(it.choices[it.answer])) return '';
+  const v = exprVal(it.choices[a]), c = exprVal(it.choices[it.answer]), tgt = (String(it.stem).match(/[\d(][\d\s().+−×÷-]*[\d)]/g) || []).filter(isExpr).pop();
+  if (v == null || c == null) return '';
+  if (v === c) return `Your choice does make ${c.toLocaleString()}, but look at how the question wants the numbers used. Read it again.`;
+  return `Work out your choice: ${exprSteps(it.choices[a])}. That is not the same value${tgt ? ` as ${tgt.trim()}` : ''}. Look for the choice that makes the same number.`;
+}
 function diagnose(it, a){
+  const ex = exprHint(it, a); if (ex) return ex;
   const pick = it.type === 'mc' ? it.choices[a] : it.type === 'entry' ? a : null, right = it.type === 'mc' ? it.choices[it.answer] : it.type === 'entry' ? it.answer : null;
   const v = numOf(pick), c = numOf(right); if (v == null || c == null || v === c) return '';
   if (bank && bank.ms) return msDiagnose(pick, right); // Grades 6-8: negatives and decimals need sign-aware hints
@@ -1028,6 +1046,8 @@ function stepHint(it){
   const has = (t, x) => new RegExp('(^|[^\\d./])' + x.replace(/[.$/()+?]/g, '\\$&') + '([^\\d/]|$)').test(t);
   const lines = String(it.why || '').split('\n').map(l => l.trim()).filter(l => l && !/^(why|check|so the answer|be careful|ones|tens|hundreds|thousands|ten thousands|tenths|hundredths)\b/i.test(l));
   const stem = String(it.stem || '').replace(/,/g, '');
+  // Expression choices: the explanation's first move ("Break the 7 into 5 + 2.") is the best nudge.
+  if (it.type === 'mc' && it.choices.filter(isExpr).length >= 3 && lines[0] && !/=/.test(lines[0]) && !lines[0].includes(String(it.choices[it.answer]))) return lines[0];
   for (const l of lines){
     if (!/\d\s*[+−×÷-]\s*\d[^=]*=\s*\d/.test(l.replace(/,/g, ''))) continue;
     // A bare sum like "16 − 7 = ?" gains nothing from repeating itself.
@@ -1044,6 +1064,7 @@ const TWO_STEP_TIP = 'Two-step problems: do the first thing the story tells you 
 function hintTip(it, L){
   if (bank && bank.ms) return L && L.tip ? L.tip : '';
   if (patternSeq(it)) return PATTERN_TIP;
+  if (/same value|equal to|same as/i.test(String(it.stem)) && it.type === 'mc' && it.choices.some(c => /\(.*[×].*\)|\(.*\)\s*[×]/.test(String(c)))) return 'Split one number into two easier parts, like 8 × 4 = (8 × 2) + (8 × 2). Multiply each part, then add the answers. Work out each choice and compare.';
   if (twoStep(it) && !/fraction|\d\/\d|clock|\d:\d\d/.test(String(it.stem))) return TWO_STEP_TIP;
   const txt = (String(it.stem) + ' ' + String(it.why || '')).toLowerCase();
   if (L && L.tip){
