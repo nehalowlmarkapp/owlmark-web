@@ -863,6 +863,10 @@ function plotSvg(it, P){
   P.forEach(([x, y]) => { c += `<circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="#e8492e" stroke="#fff" stroke-width="2"/>`; });
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="Coordinate grid from x = ${negS(x0)} to ${negS(x1)} and y = ${negS(y0)} to ${negS(y1)}. Your points: ${P.length ? P.map(ptS).join(', ') : 'none'}" data-g="${x0},${x1},${y0},${y1},${L},${Tp},${u},${dx},${dy}">${c}</svg>`;
 }
+// Points (FAST: some two-part math questions are worth 2 points, 1 per part). Returns [earned, possible].
+function credit(it, a){ const mx = it.points || 1; if (mx === 1) return [correct(it, a) ? 1 : 0, 1];
+  if (it.type === 'ebsr') return [Array.isArray(a) ? Math.min(mx, it.parts.filter((p, k) => correct(p, a[k])).length) : 0, mx];
+  return [correct(it, a) ? mx : 0, mx]; }
 function correct(it, a){
   if (a == null) return false;
   switch (it.type){
@@ -1865,8 +1869,8 @@ function key(it){
 }
 
 function report(){
-  const all = items.map(it => ({ it, ok: correct(it, st.try1 && st.try1[it.id] !== undefined ? st.try1[it.id] : st.ans[it.id]) })), res = all.filter(r => !r.it.stretch && r.it.type !== 'write'), wres = all.filter(r => r.it.type === 'write'), sres = all.filter(r => r.it.stretch);
-  const got = res.filter(r => r.ok).length, pct = Math.round(got / Math.max(1, res.length) * 100);
+  const all = items.map(it => { const a = st.try1 && st.try1[it.id] !== undefined ? st.try1[it.id] : st.ans[it.id], [pt, mx] = credit(it, a); return { it, ok: pt === mx, pt, mx }; }), res = all.filter(r => !r.it.stretch && r.it.type !== 'write'), wres = all.filter(r => r.it.type === 'write'), sres = all.filter(r => r.it.stretch);
+  const got = res.reduce((s, r) => s + r.pt, 0), tot = res.reduce((s, r) => s + r.mx, 0), pct = Math.round(got / Math.max(1, tot) * 100), ptsNote = tot !== res.length;
   const band = pct >= 80 ? ['Ready', 'Strong work across the board. Keep skills fresh with a full-length test.']
     : pct >= 60 ? ['On track', 'Solid in most areas. Focus practice on the skills listed below.']
     : pct >= 40 ? ['Getting there', 'Some skills are clicking. Short daily practice on the skills below will help most.']
@@ -1886,15 +1890,15 @@ function report(){
   }
   const mins = Math.max(1, Math.round((st.t1 - st.t0) / 60000));
   const lvNow = levels(st.seq, st.ans);
-  const byCat = Object.keys(cats).map(c => { const r = res.filter(x => x.it.cat === c); return { c, n: r.length, ok: r.filter(x => x.ok).length, lv: lvNow[c] || 2 }; }).filter(b => b.n);
+  const byCat = Object.keys(cats).map(c => { const r = res.filter(x => x.it.cat === c); return { c, n: r.reduce((s, x) => s + x.mx, 0), ok: r.reduce((s, x) => s + x.pt, 0), lv: lvNow[c] || 2 }; }).filter(b => b.n);
   const miss = res.filter(r => !r.ok);
   const kid = kidById(st.kid);
   if (st.seenAt !== st.t0){ st.seenAt = st.t0; seenAdd(st.seq); if (st.planDay){ const sv = plGet(); if (sv){ sv.done[st.planDay] = Date.now(); plSet(sv); } } save(); }
   if (kid && st.saved !== st.t0){
     st.saved = st.t0; save();
-    apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: res.length,
+    apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot,
       cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort(),
-      skills: res.reduce((o, r) => { const c = (r.it.align || {})['FL-BEST'] || Object.values(r.it.align || {})[0]; if (c) { const v = o[c] = o[c] || [0, 0]; v[1]++; if (r.ok) v[0]++; } return o; }, {}) })
+      skills: res.reduce((o, r) => { const c = (r.it.align || {})['FL-BEST'] || Object.values(r.it.align || {})[0]; if (c) { const v = o[c] = o[c] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}) })
       .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
   }
 
@@ -1907,13 +1911,13 @@ function report(){
   res.forEach(r => { const c = itemSkill(r.it), x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null, ms: [] }); x.n++; if (r.ok) x.ok++; else { if (!x.ex) x.ex = r.it.stem; x.ms.push(r.it.stem); } });
   const weakB = Object.values(bench).filter(b => b.ok < b.n).sort((a, b) => (a.ok / a.n) - (b.ok / b.n) || a.c.localeCompare(b.c));
   const pace = timed() ? { per: (st.t1 - st.t0) / 60000 / items.length, target: testMinutes() / items.length } : null;
-  const newBadges = kid ? (() => { const before = earned(prevH), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: res.length, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur]); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
+  const newBadges = kid ? (() => { const before = earned(prevH), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur]); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
 
   app.innerHTML = `
     ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">Saved to ${esc(kid.nick)}'s account.</p><a class="btn sun" href="#family">See ${esc(kid.nick)}'s progress</a></div>` : ''}
     <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(tinfo('short'))} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : 'Topic practice: ' + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
-      <div><div class="big">${got}/${res.length}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${pct}% correct · ${mins} minute${mins>1?'s':''}</p>
+      <div><div class="big">${got}/${tot}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points (${res.length} question${res.length > 1 ? 's' : ''}; some are worth 2 points) · ${pct}%` : `${pct}% correct`} · ${mins} minute${mins>1?'s':''}</p>
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
       <div><p>${band[1]}</p>
         <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(tpName && byCat.length === 1 ? tpName : cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em> ${st.mode === 'topic' ? '' : `<small class="wk">${LVL[b.lv]}</small>`}</span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
@@ -1934,9 +1938,9 @@ function report(){
     ${weakB.length ? `<section class="rbox"><h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>Skill</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div></section>` : '<section class="rbox"><p>No missed questions. Nice!</p></section>'}
     <section class="rbox"><h3>Question review</h3><p class="note" style="margin-top:-4px">Tap a question to open it. Questions to look at again are open.</p>
     <div class="review">${all.map((r,j) => `
-      <details class="rv"${r.ok ? '' : ' open'}><summary><h3><span>${j+1}.</span> ${(() => { const t1 = st.try1 && st.try1[r.it.id] !== undefined, fixed = !r.ok && t1 && correct(r.it, st.ans[r.it.id]); return `<span class="tag ${r.ok ? 'y' : fixed ? 's' : 'n'}">${r.ok ? 'Correct' : fixed ? 'Right on 2nd try' : 'Not yet'}</span>`; })()}${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(itemSkill(r.it))}</small></h3></summary>
+      <details class="rv"${r.ok ? '' : ' open'}><summary><h3><span>${j+1}.</span> ${(() => { const t1 = st.try1 && st.try1[r.it.id] !== undefined, fixed = !r.ok && t1 && correct(r.it, st.ans[r.it.id]); return `<span class="tag ${r.ok ? 'y' : fixed || r.pt ? 's' : 'n'}">${r.ok ? (r.mx > 1 ? `Correct (${r.mx} points)` : 'Correct') : fixed ? 'Right on 2nd try' : r.pt ? `Partly right (${r.pt} of ${r.mx} points)` : 'Not yet'}</span>`; })()}${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(itemSkill(r.it))}</small></h3></summary>
       ${r.it.psg && psgOf([].concat(r.it.psg)[0]) ? `<p><b>Passage:</b> ${[].concat(r.it.psg).map(id => esc(psgOf(id).title)).join(' and ')}</p>` : ''}
-      <p><b>Question:</b> ${esc(r.it.type === 'ebsr' ? r.it.parts.map((p, k) => `Part ${'AB'[k]}: ${p.stem}`).join(' ') : r.it.stem)}</p>
+      <p><b>Question:</b> ${esc(r.it.type === 'ebsr' ? (r.it.stem.replace(/\s*This question has two parts\..*$/, '') + ' ' + r.it.parts.map((p, k) => `Part ${'AB'[k]}: ${p.stem}`).join(' ')).trim() : r.it.stem)}</p>
       ${st.try1 && st.try1[r.it.id] !== undefined ? `<p><b>${fam.kidMode ? 'Your first answer' : 'First answer'}:</b> ${esc(shown(r.it, st.try1[r.it.id]))} · <b>Second try:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>` : `<p><b>${fam.kidMode ? 'Your answer' : "Your child's answer"}:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>`}
       ${r.ok || correct(r.it, st.ans[r.it.id]) ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
       <div class="wbox"><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}</div>
