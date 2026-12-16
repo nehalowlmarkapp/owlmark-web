@@ -1370,12 +1370,20 @@ function renderFamily(){
     const top = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? `<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your ${planName(fam.plan || {})} is active. The weekly plan, full-length tests, progress and the sticker book are unlocked${(fam.plan || {}).subject ? ' in ' + SUBJ[fam.plan.subject].name.toLowerCase() : ''}.</p></div>` : ''}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}`;
     famEl.innerHTML = top + childPage(ck);
     document.getElementById('famh').hidden = true;
-    famEl.querySelectorAll('[data-subj]').forEach(a => a.onclick = e => { e.preventDefault(); famSubj = a.dataset.subj; renderFamily(); });
+    famEl.querySelectorAll('[data-subj]').forEach(a => a.onclick = e => { e.preventDefault(); famSubj = a.dataset.subj;
+      // Keep the open practice in step with the tab: start the same section in the new subject,
+      // or, if a test is in progress, close it (the "Keep going" button brings it back).
+      const open = document.getElementById('practice') && document.getElementById('practice').classList.contains('on'), k = kidById(st.kid);
+      if (open && st.subject !== famSubj){
+        if (st.started && !st.done) practiceOn(false);
+        else if (k){ const g = BANK[SUBJ[famSubj].pre + k.grade] ? k.grade : (gradesFor(famSubj)[0] || '3'); st = fresh(g, k.id, famSubj); if (pane === 'test' && family(famSubj)) st.mode = 'full'; save(); render(); }
+      }
+      renderFamily(); });
     famEl.querySelectorAll('[data-do]').forEach(b => b.onclick = e => {
       const id = b.dataset.id, k = kidById(id);
       if (b.dataset.do === 'edit'){ e.preventDefault(); famEdit = id; acctTab = 'kids'; location.hash = 'account'; return; }
       if (b.dataset.do === 'addkid'){ famEdit = 'new'; renderFamily(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
-      if (b.dataset.do === 'resume'){ practiceOn(true); renderFamily(); goPractice(); return; }
+      if (b.dataset.do === 'resume'){ famSubj = st.subject || famSubj; practiceOn(true); renderFamily(); goPractice(); return; }
       if (b.dataset.do === 'practice' || b.dataset.do === 'test'){ pane = b.dataset.do === 'test' ? 'test' : 'plan';   // yellow follows the open section
         b.parentElement.querySelectorAll('[data-do=practice],[data-do=test]').forEach(x => { const on = (x.dataset.do === 'test') === (pane === 'test'); x.classList.toggle('sun', on); x.classList.toggle('ghost', !on); }); }
       if (b.dataset.do === 'practice'){ st = fresh(BANK[SUBJ[b.dataset.s].pre + k.grade] ? k.grade : (gradesFor(b.dataset.s)[0] || '3'), k.id, b.dataset.s); save(); render(); goPractice(); return; }
