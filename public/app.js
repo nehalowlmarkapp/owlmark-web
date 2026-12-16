@@ -18,6 +18,38 @@ const testMinutes = (mode = st.mode) => mode === 'full' ? tinfo('minutes') || 0 
 
 // Authors write the correct choice first; shuffled banks reorder choices with a fixed seed per item,
 // so positions vary but stay the same on every visit (saved answers still line up).
+// Formula questions (perimeter, area, volume, circles): the explanation starts with the formula in words,
+// then puts in the numbers (Nick, 2026-12-16). Skipped when the explanation already states it.
+const FORMULAS = [
+  [/perimeter/i, /square(?! (units?|feet|foot|inch(es)?|meters?|centimeters?|kilometers?|yards?|miles?|cm|m|ft|in)\b)/i, 'Perimeter of a square = side + side + side + side = 4 × side'],
+  [/perimeter/i, /rectang|garden|yard|room|field|fence|frame|rug|poster|pool|park|playground|table|board/i, 'Perimeter of a rectangle = length + width + length + width = (2 × length) + (2 × width)'],
+  [/perimeter/i, /triangle/i, 'Perimeter of a triangle = side + side + side'],
+  [/perimeter/i, /./, 'Perimeter = add the lengths of all the sides'],
+  [/circumference/i, /./, 'Circumference = π × diameter (or 2 × π × radius)'],
+  [/\barea\b/i, /circle/i, 'Area of a circle = π × radius × radius'],
+  [/\barea\b/i, /triangle/i, 'Area of a triangle = 1/2 × base × height'],
+  [/\barea\b/i, /parallelogram/i, 'Area of a parallelogram = base × height'],
+  [/\barea\b/i, /trapezoid/i, 'Area of a trapezoid = 1/2 × (base 1 + base 2) × height'],
+  [/\barea\b/i, /rectang|garden|yard|room|floor|rug|wall|field|poster|board|patio|park|table/i, 'Area of a rectangle = length × width'],
+  [/\barea\b/i, /square(?! (units?|feet|foot|inch(es)?|meters?|centimeters?|kilometers?|yards?|miles?|cm|m|ft|in)\b)/i, 'Area of a square = side × side'],
+  [/volume/i, /cube(?!s)/i, 'Volume of a cube = side × side × side'],
+  [/volume/i, /cylinder/i, 'Volume of a cylinder = π × radius × radius × height'],
+  [/volume/i, /cone/i, 'Volume of a cone = 1/3 × π × radius × radius × height'],
+  [/volume/i, /sphere|ball/i, 'Volume of a sphere = 4/3 × π × radius × radius × radius'],
+  [/volume/i, /box|prism|tank|container|aquarium|crate/i, 'Volume of a box = length × width × height'],
+];
+function formulaOf(it){
+  if (st.subject === 'read' || it.psg) return '';
+  const stem = String(it.stem || '').replace(/<[^>]+>/g, ''), why = String(it.why || '');
+  if (/small square|unit squares?|count the squares|tiles?\b|which (shape|figure)|true|estimate/i.test(stem)) return '';
+  if ((stem.match(/rectang|triangle|circle|semicircle|square(?! (units?|feet|foot|inch(es)?|meters?|centimeters?|yards?|cm|m|ft|in)\b)|trapezoid|parallelogram/gi) || []).map(w => w.toLowerCase().slice(0, 5)).filter((w, i, a) => a.indexOf(w) === i).length > 1) return ''; // composite shapes: no single formula
+  const f = FORMULAS.find(([a, b]) => a.test(stem) && b.test(stem)); if (!f) return '';
+  // Already there? ("Area = length × width", "C = π × d", "P = 2 × (l + w)")
+  // Already stated near the top ("Area = 1/2 × base × height"): keep the explanation, still lead the hint with the formula.
+  const has = /(perimeter|area|volume|circumference|\b[PAVC])\s*=\s*(\(?\s*)?(1\/2|1\/3|4\/3|π|pi|2\s*×|side|length|base|l\b|s\b|b\b)/i.test(why.split('\n').slice(0, 3).join(' '));
+  return has ? { f: f[2], has } : f[2];
+}
+function withFormula(it){ const f = formulaOf(it); return !f ? it : f.has ? { ...it, formula: f.f } : { ...it, formula: f, why: `Start with the formula: ${f}.\n` + String(it.why || '') }; }
 function mix(it, sh = bank.shuffle){
   if (!sh || it.type !== 'mc' || it.fixed) return it;
   let h = 2166136261; for (const ch of it.id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -43,7 +75,7 @@ const tinfo = k => prof && prof[k] !== undefined ? prof[k] : bank[k]; // test na
 function setup(g){
   bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries(prof ? prof.cats : bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
   // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
-  const every = (prof ? bank.items.concat(prof.extra || []) : bank.items).map(i => mix({ type: 'mc', ...i, ...(prof ? { cat: prof.cat(i, g), onT: prof.onTest ? !!prof.onTest(i, g) : !i.practice } : {}) })),
+  const every = (prof ? bank.items.concat(prof.extra || []) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { cat: prof.cat(i, g), onT: prof.onTest ? !!prof.onTest(i, g) : !i.practice } : {}) }))),
     all = every.filter(i => prof ? i.onT : !i.practice); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
@@ -1042,6 +1074,10 @@ function twoStep(it){
 // "Here's how to start": the first worked step of this question's own explanation, with its result hidden.
 // Only calculation lines ("a + b = c"); a line that would still show the answer is skipped.
 function stepHint(it){
+  if (it.formula){ const n = stepCalc(it).replace(/\.+$/, ''), f = it.formula.split(/ = \(| \(or/)[0]; return `Start with the formula: ${f}. Then put in the numbers${n ? ': ' + n : ''}.`.replace(/\?\.$/, '?'); }
+  return stepCalc(it);
+}
+function stepCalc(it){
   const ans = String(it.type === 'mc' ? it.choices[it.answer] : it.answer ?? '').replace(/,/g, '').trim().split(/\s+(?=[a-z°])/i)[0];
   const has = (t, x) => new RegExp('(^|[^\\d./])' + x.replace(/[.$/()+?]/g, '\\$&') + '([^\\d/]|$)').test(t);
   const lines = String(it.why || '').split('\n').map(l => l.trim()).filter(l => l && !/^(why|check|so the answer|be careful|ones|tens|hundreds|thousands|ten thousands|tenths|hundredths)\b/i.test(l));
@@ -1055,7 +1091,7 @@ function stepHint(it){
     if (calc && it.type === 'mc' && String(it.choices[it.answer]).replace(/,/g, '').includes(calc)) continue;
     if (calc && stem.includes(calc) && stem.replace(/<[^>]+>/g, '').split(/\s+/).length <= 6) continue;
     // Hide only results: a number after "=" that is not the start of more working ("x = 20 − 16 = 4" hides just the 4).
-    const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, '$1?').replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+)/i, '');
+    const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, (m0, eq, ...r) => { const off = r[r.length - 2], before = l.slice(0, off).split(/[=:;]|,\s|\.\s/).pop(); return /[+×÷²³]|\d\s*[−-]\s*\d/.test(before) ? eq + '?' : m0; }).replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+)/i, '');
     if (!/\?/.test(m)) continue;
     if (ans && /\d/.test(ans) && has(m.replace(/,/g, ''), ans) && !has(stem, ans)) continue;
     return /^[a-z]\b/.test(m) ? m : m.charAt(0).toUpperCase() + m.slice(1);
