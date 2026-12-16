@@ -213,7 +213,7 @@ const lessonOf = id => (LESSONS[bankKey()] || {})[id];
 function showLesson(id, start, page = 1){
   const L = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L || !t) return start && start();
   focusMode(true);
-  const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
+  const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
   const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())} · page ${page} of 2</p><h3 class="wq">${esc(t.name)}</h3>`;
   if (page === 1){
     app.innerHTML = `<div class="lesson">${head}

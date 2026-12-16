@@ -1,4 +1,4 @@
-/* Common Core ELA tags for Owlmark reading questions (K-5), placed next to the Florida B.E.S.T. code in each
+/* Common Core ELA tags for Owlmark reading questions (K-8), placed next to the Florida B.E.S.T. code in each
    question's align map as align.CCSS (short codes, comma-joined when two fit). Each tag is the closest Common Core
    standard for the B.E.S.T. benchmark the question was written to; B.E.S.T. and Common Core do not line up one to one.
    Loaded after every reading bank file. */
@@ -23,6 +23,7 @@ function ccss(g, code, it){
     case 'R.3.1': return it.tag === 'fig' || 'K12'.includes(g) ? fig(g) : `RL.${g}.4, ${fig(g)}`;
     case 'R.3.2': return lit ? `RL.${g}.2` : `RI.${g}.2`;
     case 'R.3.3': return lit ? `RL.${g}.9` : `RI.${g}.9`;
+    case 'R.3.4': return `RI.${g}.6`; // Grades 6-8 rhetoric: closest CCSS is author's point of view and purpose
     case 'V.1.1': return `L.${g}.6`;
     case 'V.1.2': return { K: 'L.K.4b', 1: 'L.1.4c' }[g] || `L.${g}.4b`;
     case 'V.1.3': if (it.tag === 'wrd') return `L.${g}.4a, L.${g}.5c`;
@@ -31,7 +32,7 @@ function ccss(g, code, it){
   }
   return null;
 }
-for (const key of ['RK', 'R1', 'R2', 'R3', 'R4', 'R5']){
+for (const key of ['RK', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']){
   const b = BANK[key]; if (!b) continue;
   const g = key.slice(1);
   for (const it of b.items){
