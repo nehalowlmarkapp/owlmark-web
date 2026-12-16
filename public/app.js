@@ -200,7 +200,7 @@ function showLesson(id, start, page = 1){
     app.innerHTML = `<div class="lesson">${head}
       ${W ? `<h4>👀 Watch me</h4><p class="lq">${esc(W.q)}</p>${pics(W)}<ol class="lsteps">${W.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="lans">✅ ${esc(W.a)}</p>` : ''}
       ${ch ? `<div class="lex"><h4 style="margin:0 0 6px">✏️ Your turn</h4><p>${esc(ex.q)}</p><div class="lchk" role="group" aria-label="Choices">${order.map((o, k) => `<button type="button" class="ghost" data-lc="${o}">${String.fromCharCode(65 + k)}. ${esc(ch[o])}</button>`).join('')}</div><p id="lfb" role="status"></p></div>` : ''}
-      <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Start ${PLAN_DAY_N} practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
+      <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Start ${start.n || PLAN_DAY_N} practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
     let tries = 0;
     app.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => {
       const ok = b.dataset.lc === '0', fb = document.getElementById('lfb'); tries++;
@@ -690,7 +690,9 @@ function intro(){
   if (ts) ts.oninput = () => { const q = ts.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let any = false;
     app.querySelectorAll('[data-topic]').forEach(b => { const on = q.every(w => b.dataset.q.includes(w)); b.hidden = !on; any = any || on; });
     document.getElementById('tnone').hidden = any; };
-  app.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => { if (family()) startTopic(b.dataset.topic); });
+  app.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => { if (!family()) return; const id = b.dataset.topic;
+    // Every topic set starts with its lesson (2 pages) when one exists.
+    if (lessonOf(id)){ const go = () => startTopic(id); go.n = ['K', '1', '2'].includes(st.grade) ? 15 : 20; showLesson(id, go); goPractice(); } else startTopic(id); });
   const ps = document.getElementById('plstart'); if (ps) ps.onclick = () => { plSet(newPlan()); planWeek = null; render(); };
   const ph = document.getElementById('plhere'); if (ph) ph.onclick = () => { const sv = plGet(), pl = planOf(); if (!sv || !pl || !planWeek) return; sv.shift = (sv.shift || 0) + planWeek - planNow(sv, pl).n; plSet(sv); planWeek = null; render(); };
   const pr = document.getElementById('plreset'); if (pr) pr.onclick = () => { if (confirm('Reset the plan to this week of the school year? Checkmarks will be cleared.')){ plSet(newPlan()); planWeek = null; render(); } };
