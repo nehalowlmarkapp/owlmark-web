@@ -760,6 +760,7 @@ function diagnose(it, a){
   const pick = it.type === 'mc' ? it.choices[a] : it.type === 'entry' ? a : null, right = it.type === 'mc' ? it.choices[it.answer] : it.type === 'entry' ? it.answer : null;
   const v = numOf(pick), c = numOf(right); if (v == null || c == null || v === c) return '';
   const pat = patternHint(it); if (pat) return pat;
+  const clk = clockHint(it, a); if (clk) return clk;
   const tid = st.topic || '', nums = (String(it.stem).replace(/,/g, '').match(/\d+(\.\d+)?/g) || []).map(Number).filter(n => n !== c).slice(0, 4);
   const [x, y] = nums, two = nums.length >= 2, f = n => n.toLocaleString();
   if (two){
@@ -815,6 +816,17 @@ function patternHint(it){
     return `Find the rule first. ${f(a)} × ${f(r)} = ${f(b)} and ${f(b)} × ${f(r)} = ${f(c)}, so the rule is multiply by ${f(r)}. Now use the rule on the last number: ${f(last)} × ${f(r)} = ?`;
   return 'Find the rule first: look at how each number changes to get the next one. Then do the same thing to the last number.';
 }
+// Clock answers ("12:40"): say which hand was misread.
+function clockHint(it, a){
+  if (it.type !== 'mc') return '';
+  const P = x => { const m = /^\s*(\d{1,2}):(\d{2})/.exec(String(x)); return m ? [+m[1], +m[2]] : null; }, v = P(it.choices[a]), c = P(it.choices[it.answer]);
+  if (!v || !c || (v[0] === c[0] && v[1] === c[1])) return '';
+  const clock = /clock/i.test(it.stem) || it.fig;
+  if (v[0] === c[0]) return clock ? `The hour is right. Now check the minutes: start at the 12 and count by 5s, one number at a time, until you reach the long hand.${Math.abs(v[1] - c[1]) === 5 ? ' You are one number off.' : ''}` : `The hour is right. Check the minutes again: count the minutes one jump at a time.`;
+  if (v[1] === c[1]) return clock ? 'The minutes are right. Now check the hour: look at the short hand. The hour is the number it has just passed, not the one it is moving toward.' : 'The minutes are right. Check the hour: did you pass a new hour (like going past 12:00)?';
+  return clock ? 'Check each hand on its own. The short hand tells the hour. The long hand tells the minutes: count by 5s from the 12.' : 'Count the time in jumps: first to the next whole hour, then the minutes that are left.';
+}
+const CLOCK_TIP = 'Short hand = hour (the number it just passed). Long hand = minutes: each number on the clock is 5 more minutes.';
 const PATTERN_TIP = 'To find a pattern rule, subtract one number from the next one. Check that every jump is the same, then use that jump on the last number.';
 // The 💡 tip under a hint must fit this question: the lesson tip only when it shares a key word
 // with the question or its explanation, otherwise a tip for the operation the question uses.
@@ -826,6 +838,9 @@ function hintTip(it, L){
     const words = (L.tip.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !TIP_STOP.has(w));
     if (words.some(w => txt.includes(w.replace(/s$/, '')))) return L.tip;
   }
+  if (/clock|o'clock|a\.m\.|p\.m\.|\d:\d\d|minutes|hours?\b/.test(txt)) return CLOCK_TIP;
+  if (/\$|¢|cents|dollar|coin|quarter|dime|nickel|penn/.test(txt)) return 'Count money from the biggest coin or bill down: dollars, then quarters by 25s, dimes by 10s, nickels by 5s, pennies by 1s.';
+  if (/fraction|\d\/\d/.test(txt)) return 'The bottom number tells how many equal parts make the whole. The top number tells how many parts you have.';
   if (/perimeter/.test(txt)) return 'Perimeter is the distance all the way around. Add every side, and count each side only once.';
   if (/\barea\b/.test(txt)) return 'Area is the space inside. Multiply length × width, and write the answer in square units.';
   if (/÷|divid|share|split|equal groups/.test(txt)) return 'Dividing is sharing into equal groups. Check it by multiplying back: groups × size should give the total.';
