@@ -200,7 +200,7 @@ function showLesson(id, start, page = 1){
     // Shuffle the check choices with a fixed seed so they stay put on re-render.
     const order = ch ? ch.map((_, i) => i).sort((a, b) => ((a * 7 + id.length * 3) % ch.length) - ((b * 7 + id.length * 3) % ch.length)) : [];
     app.innerHTML = `<div class="lesson">${head}
-      ${W ? `<h4>👀 Watch me</h4><p class="lq">${esc(W.q)}</p>${pics(W)}<ol class="lsteps">${W.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="lans">✅ ${esc(W.a)}</p>` : ''}
+      ${W ? [].concat(W).map((w, i) => `<h4>${i ? '👀 Another example' : '👀 Watch me'}${w.title ? `: ${esc(w.title)}` : ''}</h4><p class="lq">${esc(w.q)}</p>${w.board ? boardHtml(w.board) : `${pics(w)}<ol class="lsteps">${w.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`}${w.careful ? `<p class="lcare"><span class="bem" aria-hidden="true">⚠️</span> <b>Be careful:</b> ${esc(w.careful)}</p>` : ''}<p class="lans">✅ ${esc(w.a)}</p>`).join('') : ''}
       ${ch ? `<div class="lex lturn"><h4 style="margin:0 0 6px">✏️ Your turn</h4><p>${esc(ex.q)}</p><div class="lchk" role="group" aria-label="Choices">${order.map((o, k) => `<button type="button" class="ghost" data-lc="${o}">${String.fromCharCode(65 + k)}. ${esc(ch[o])}</button>`).join('')}</div><p id="lfb" role="status"></p></div>` : ''}
       <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Learn through practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
     let tries = 0;
@@ -940,6 +940,114 @@ function colWork(it){
   const pic = `<div class="colw" style="--w:${w + 1}" aria-label="${fmt(a)} ${add ? 'plus' : 'minus'} ${fmt(b)} equals ${fmt(r)}, written in columns">${head}${mark.some(x => x != null) ? markRow : ''}${topRow}${botRow}<span class="cl"></span>${ansRow}</div>`;
   return pic + whyHtml(steps.join('\n'));
 }
+/* Lesson boards: a worked example drawn again at every step, with the part being worked on
+   highlighted, like a teacher at the board. board = { k: 'col'|'area'|'ldiv'|'jumps', ... }.
+   Returns [{ t: step text, h: picture html }]. */
+const fmtN = n => Number(n).toLocaleString('en-US');
+const sing = p => PLACE[p].replace(/s$/, '');
+function colGrid(w, A, B, add, mark, ans, hi, top){
+  const cell = (d, p, cls = '') => `<span class="cc c${p}${cls}${p === hi ? ' chi' : ''}">${d == null ? '' : d}</span>`;
+  const row = f => Array.from({ length: w }, (_, i) => f(w - 1 - i)).join('');
+  return `<div class="colw" style="--w:${w + 1}"><span class="cs"></span>${row(p => `<span class="cc ch c${p}${p === hi ? ' chi' : ''}">${['O', 'T', 'H', 'Th', 'TTh'][p]}</span>`)}`
+    + (mark.some(x => x != null) ? `<span class="cs"></span>${row(p => cell(mark[p], p, ' cm'))}` : '')
+    + `<span class="cs"></span>${row(p => cell(A[p], p, !add && mark[p] != null && A[p] != null ? ' cx' : ''))}`
+    + `<span class="cs">${add ? '+' : '−'}</span>${row(p => cell(B[p], p))}<span class="cl"></span>`
+    + `<span class="cs"></span>${row(p => cell(ans[p], p, ' ca'))}</div>`;
+}
+function colBoard({ a, b, op }){
+  const add = op !== '-', r = add ? a + b : a - b, w = String(Math.max(a, b, r)).length;
+  const dg = n => String(n).padStart(w, ' ').split('').reverse().map(x => x === ' ' ? null : +x);
+  const A = dg(a), B = dg(b), R = dg(r), top = A.slice(), mark = Array(w).fill(null), ans = Array(w).fill(null), F = [];
+  const snap = (t, hi) => F.push({ t, h: colGrid(w, A, B, add, mark.slice(), ans.slice(), hi) });
+  snap(`Write ${fmtN(a)} on top and ${fmtN(b)} under it. Line up the places: ones under ones, tens under tens${w > 2 ? ', hundreds under hundreds' : ''}.`, -1);
+  if (add){
+    let carry = 0;
+    for (let p = 0; p < w; p++){
+      if (A[p] == null && B[p] == null){ if (carry){ ans[p] = 1; snap(`Nothing else to add in the ${PLACE[p]}, so bring down the carried 1.`, p); } break; }
+      const x = A[p] || 0, y = B[p] || 0, s = x + y + carry, eq = [carry ? 1 : null, A[p] != null ? x : null, B[p] != null ? y : null].filter(v => v != null).join(' + ');
+      ans[p] = s % 10;
+      if (s >= 10){ mark[p + 1] = 1; snap(`Add the ${PLACE[p]}${carry ? ', with the carried 1' : ''}: ${eq} = ${s}. That is ${pl(s, p)} = 1 ${sing(p + 1)} and ${pl(s - 10, p)}. Write ${s - 10}, and carry the 1 to the top of the ${PLACE[p + 1]}.`, p); carry = 1; }
+      else { snap(`Add the ${PLACE[p]}${carry ? ', with the carried 1' : ''}: ${eq} = ${s}. Write ${s}.`, p); carry = 0; }
+    }
+    F.push({ t: `So ${fmtN(a)} + ${fmtN(b)} = ${fmtN(r)}.`, h: '' });
+  } else {
+    for (let p = 0; p < w; p++){
+      if (top[p] == null) break; const y = B[p] || 0;
+      if (top[p] < y){
+        let q = p + 1; while (q < w && top[q] === 0) q++;
+        const have = top[p];
+        snap(`Look at the ${PLACE[p]}: ${have} − ${y}? You can't take ${y} from ${have}. You need more ${PLACE[p]}.`, p);
+        for (let k = q; k > p; k--){ const was = top[k]; top[k] -= 1; top[k - 1] += 10; mark[k] = top[k]; if (k - 1 === p) mark[p] = top[p]; else mark[k - 1] = top[k - 1];
+          snap(`Trade 1 ${sing(k)} for 10 ${PLACE[k - 1]}: the ${PLACE[k]} go from ${was} to ${top[k]}, and the ${PLACE[k - 1]} go from ${k - 1 === p ? have : 0} to ${top[k - 1]}.`, k); }
+      }
+      ans[p] = top[p] - y;
+      snap(B[p] == null ? `Nothing to take away in the ${PLACE[p]}: bring down ${ans[p]}.` : `Subtract the ${PLACE[p]}: ${top[p]} − ${y} = ${ans[p]}. Write ${ans[p]}.`, p);
+    }
+    F.push({ t: `So ${fmtN(a)} − ${fmtN(b)} = ${fmtN(r)}. Check by adding back: ${fmtN(r)} + ${fmtN(b)} = ${fmtN(a)}. ✓`, h: '' });
+  }
+  return F;
+}
+const expand = n => String(n).split('').map((d, i, s) => +d * 10 ** (s.length - 1 - i)).filter(Boolean);
+function areaGrid(cols, rows, fill, hi, whole){
+  const wts = cols.map(c => Math.max(2.2, String(fmtN(c)).length * 0.9 + 1.2));
+  return `<div class="abox" style="grid-template-columns:auto ${wts.map(x => x + 'fr').join(' ')}"><span></span>${cols.map((c, j) => `<span class="atop">${whole ? '' : fmtN(c)}</span>`).join('')}${rows.map((r, i) => `<span class="aside">${whole ? '' : fmtN(r)}</span>${cols.map((c, j) => { const k = i * cols.length + j; return `<span class="acell${k === hi ? ' ahi' : ''}${whole ? ' awhole' : ''}">${fill[k] != null ? (typeof fill[k] === 'number' ? fmtN(fill[k]) : fill[k]) : ''}</span>`; }).join('')}`).join('')}</div>`;
+}
+function areaBoard({ a, b }){
+  const cols = expand(a), rows = b >= 10 ? expand(b) : [b], F = [], fill = [];
+  F.push({ t: `Think of ${fmtN(a)} × ${fmtN(b)} as the area of a rectangle that is ${fmtN(a)} long and ${fmtN(b)} wide.`, h: areaGrid([a], [b], ['?'], -1) });
+  F.push({ t: `Break ${b >= 10 ? 'both numbers' : fmtN(a)} into place-value parts: ${fmtN(a)} = ${cols.map(fmtN).join(' + ')}${b >= 10 ? ` and ${fmtN(b)} = ${rows.map(fmtN).join(' + ')}` : ''}. Split the rectangle the same way.`, h: areaGrid(cols, rows, [], -1) });
+  rows.forEach((r, i) => cols.forEach((c, j) => { const k = i * cols.length + j; fill[k] = r * c;
+    F.push({ t: `Multiply ${fmtN(c)} × ${fmtN(r)} = ${fmtN(r * c)}.${c >= 10 && r < 10 && c % 10 === 0 ? ` (Think ${c / 10 ** (String(c).length - 1)} × ${r} = ${c / 10 ** (String(c).length - 1) * r}, then add the ${String(c).length - 1 === 1 ? 'zero' : (String(c).length - 1) + ' zeros'}.)` : ''}`, h: areaGrid(cols, rows, fill.slice(), k) }); }));
+  F.push({ t: `Add all the parts: ${fill.map(fmtN).join(' + ')} = ${fmtN(a * b)}. So ${fmtN(a)} × ${fmtN(b)} = ${fmtN(a * b)}.`, h: '' });
+  return F;
+}
+function ldivGrid(D, d, q, rows, hi){
+  const n = D.length, cells = [];
+  const put = (r, c, v, cls = '') => cells.push(`<span class="lc${cls}" style="grid-row:${r};grid-column:${c}">${v}</span>`);
+  q.forEach((v, i) => v != null && put(1, i + 3, v, ' lq' + (i === hi ? ' chi' : '')));
+  put(2, 2, d, ' ld'); D.forEach((v, i) => put(2, i + 3, v, ' lt'));
+  rows.forEach((r, k) => { String(r.v).split('').forEach((ch, j, s) => put(3 + k, r.end - s.length + j + 4, ch, (r.minus ? ' lm' : '') + (r.under ? ' lu' : ''))); if (r.minus) put(3 + k, r.end - String(r.v).length + 3, '−', ' lm'); });
+  return `<div class="ldiv" style="--n:${n + 2}">${cells.join('')}</div>`;
+}
+function ldivBoard({ a, b }){
+  const D = String(a).split('').map(Number), q = D.map(() => null), rows = [], F = [];
+  F.push({ t: `Write ${fmtN(a)} inside the division bracket and ${b} outside. Work from the left, one place at a time.`, h: ldivGrid(D, b, q, rows, -1) });
+  let cur = 0, started = false;
+  for (let i = 0; i < D.length; i++){
+    cur = cur * 10 + D[i];
+    if (!started && cur < b && i < D.length - 1){ F.push({ t: `${b} does not fit into ${cur}, so look at the next digit too: ${cur * 10 + D[i + 1]}.`, h: ldivGrid(D, b, q, rows, -1) }); continue; }
+    started = true; const k = Math.floor(cur / b), prod = k * b, rem = cur - prod; q[i] = k;
+    rows.push({ v: prod, end: i, minus: true, under: true }); rows.push({ v: rem, end: i });
+    const next = i < D.length - 1 ? `Bring down the next digit, ${D[i + 1]}, to make ${rem * 10 + D[i + 1]}.` : rem ? `No digits are left, so ${rem} is the remainder.` : 'No digits are left and nothing is left over.';
+    F.push({ t: k === 0 ? `How many ${b}s fit in ${cur}? None, because ${b} is bigger than ${cur}. Write 0 on top so the places stay lined up. ${next}` : `How many ${b}s fit in ${cur}? ${k} (${b} × ${k} = ${prod}${k < 9 ? `, and ${b} × ${k + 1} = ${(k + 1) * b} is too much` : ''}). Write ${k} on top. Subtract: ${cur} − ${prod} = ${rem}. ${next}`, h: ldivGrid(D, b, q, rows, i) });
+    if (i < D.length - 1){ rows[rows.length - 1] = { v: rem * 10 + D[i + 1], end: i + 1 }; }
+    cur = rem;
+  }
+  const Q = Math.floor(a / b), R = a % b;
+  F.push({ t: `So ${fmtN(a)} ÷ ${b} = ${fmtN(Q)}${R ? ` R${R}` : ''}. Check: ${b} × ${fmtN(Q)} = ${fmtN(b * Q)}${R ? ` and ${fmtN(b * Q)} + ${R} = ${fmtN(a)}` : ''}. ✓`, h: '' });
+  return F;
+}
+const tfmt = m => `${((Math.floor(m / 60) + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')}`;
+function jumpsSvg(start, js, upto, time, unit){
+  const tot = js.reduce((s, x) => s + x, 0), W = 560, x0 = 30, x1 = W - 30, X = v => x0 + (x1 - x0) * (v - start) / tot;
+  let s = `<svg viewBox="0 ${upto < 0 ? 70 : 0} ${W} ${upto < 0 ? 50 : 120}" class="jsvg" role="img"><line x1="${x0 - 10}" y1="90" x2="${x1 + 10}" y2="90" stroke="currentColor" stroke-width="3"/>`, v = start;
+  const lab = n => time ? tfmt(n) : fmtN(n);
+  s += `<line x1="${X(start)}" y1="82" x2="${X(start)}" y2="98" stroke="currentColor" stroke-width="3"/><text x="${X(start)}" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${lab(start)}</text>`;
+  js.forEach((j, i) => { if (i > upto) return; const a = X(v), b2 = X(v + j), mid = (a + b2) / 2, hi = i === upto;
+    s += `<path d="M${a} 88 Q${mid} ${88 - Math.max(30, (b2 - a) * .45)} ${b2} 88" fill="none" stroke="${hi ? '#e8492e' : '#2b6cc4'}" stroke-width="3"/><text x="${mid}" y="${Math.max(16, 80 - Math.max(30, (b2 - a) * .45) / 2 - 8)}" text-anchor="middle" font-size="15" font-weight="800" fill="${hi ? '#e8492e' : '#2b6cc4'}">+${j}${unit ? ' ' + unit : ''}</text>`;
+    v += j; s += `<line x1="${X(v)}" y1="82" x2="${X(v)}" y2="98" stroke="currentColor" stroke-width="3"/><text x="${X(v)}" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${lab(v)}</text>`; });
+  return s + '</svg>';
+}
+function jumpsBoard({ start, jumps, time, unit, why }){
+  const F = [], u = unit || (time ? 'min' : ''), word = time ? ' minutes' : '';
+  F.push({ t: `Start at ${time ? tfmt(start) : fmtN(start)} on the number line.`, h: jumpsSvg(start, jumps, -1, time, u) });
+  let v = start;
+  jumps.forEach((j, i) => { v += j; F.push({ t: `Jump ${j}${word} to ${time ? tfmt(v) : fmtN(v)}.${why && why[i] ? ' ' + why[i] : ''}`, h: jumpsSvg(start, jumps, i, time, u) }); });
+  F.push({ t: jumps.length > 1 ? `Add the jumps: ${jumps.join(' + ')} = ${jumps.reduce((s, x) => s + x, 0)}${word}.` : `That is ${jumps[0]}${word}.`, h: '' });
+  return F;
+}
+const BOARDS = { col: colBoard, area: areaBoard, ldiv: ldivBoard, jumps: jumpsBoard };
+const boardHtml = bd => { const F = (BOARDS[bd.k] || (() => []))(bd); return `<ol class="lsteps lboard">${F.map(f => `<li><p>${esc(f.t)}</p>${f.h ? `<div class="bpic">${f.h}</div>` : ''}</li>`).join('')}</ol>`; };
 const PRAISE = ['Correct! <span class="bem">🎉</span>', 'You got it! <span class="bem">⭐</span>', 'Nice work! <span class="bem">🙌</span>', 'Great thinking! <span class="bem">🦉</span>', 'Yes! That\'s right. <span class="bem">💪</span>'];
 function question(){
   const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
@@ -1665,7 +1773,7 @@ if (/[?&]billing=done/.test(location.search)){
 }
 route();
 loadFam();
-window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, diagnose, colWork });
+window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, diagnose, colWork, boardHtml });
 document.getElementById('restart').onclick = reset;
 render();
 
