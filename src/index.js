@@ -344,6 +344,7 @@ async function editKid(req, p, env, id) {
 async function delKid(p, env, id) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM results WHERE kid_id = ? AND parent_id = ?').bind(id, p.id),
+    env.DB.prepare('DELETE FROM kid_state WHERE kid_id = ? AND parent_id = ?').bind(id, p.id),
     env.DB.prepare('DELETE FROM kids WHERE id = ? AND parent_id = ?').bind(id, p.id)
   ]);
   return json({ ok: true });
@@ -367,6 +368,34 @@ async function addResult(req, p, env) {
   return json({ ok: true });
 }
 
+/* ---------- cross-device progress (seen questions, plan checkmarks, free samples) ---------- */
+const SYNC_KEY = /^(seen\.[A-Za-z0-9 _-]{1,30}\.[K0-9]{1,2}|plan\.[A-Za-z0-9_-]{1,12}|samples\.[a-z]{1,8}\.\d{4}-\d{1,2}-\d{1,2})$/;
+const SYNC_MAX = 120000;  // bytes per value (about 3,000 question ids)
+async function syncGet(p, env, url) {
+  const since = Math.max(0, Number(url.searchParams.get('since')) || 0);
+  const rows = p.kid_id
+    ? (await env.DB.prepare('SELECT kid_id AS kid, k, v, t FROM kid_state WHERE kid_id = ? AND parent_id = ? AND t > ?').bind(p.kid_id, p.id, since).all()).results
+    : (await env.DB.prepare('SELECT kid_id AS kid, k, v, t FROM kid_state WHERE parent_id = ? AND t > ?').bind(p.id, since).all()).results;
+  return json({ ok: true, items: rows, now: now() });
+}
+async function syncPut(req, p, env) {
+  const d = await req.json().catch(() => ({}));
+  const items = (Array.isArray(d.items) ? d.items : []).slice(0, 60);
+  const kids = new Set((await env.DB.prepare('SELECT id FROM kids WHERE parent_id = ?').bind(p.id).all()).results.map(r => r.id));
+  const ok = [], t = now();
+  for (const it of items) {
+    const kid = String(it.kid || ''), k = String(it.k || ''), v = typeof it.v === 'string' ? it.v : '';
+    if (!kids.has(kid) || (p.kid_id && kid !== p.kid_id) || !SYNC_KEY.test(k) || !v || v.length > SYNC_MAX) continue;
+    try { JSON.parse(v); } catch (e) { continue; }
+    ok.push(env.DB.prepare(`INSERT INTO kid_state (kid_id, parent_id, k, v, t) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(kid_id, k) DO UPDATE SET v = excluded.v, t = excluded.t`).bind(kid, p.id, k, v, t));
+  }
+  if (ok.length) await env.DB.batch(ok);
+  // Old daily sample counters are useless after a few days.
+  await env.DB.prepare(`DELETE FROM kid_state WHERE parent_id = ? AND k LIKE 'samples.%' AND t < ?`).bind(p.id, t - 3 * DAY).run();
+  return json({ ok: true, saved: ok.length, now: t });
+}
+
 async function exportData(p, env) {
   const q = (s) => env.DB.prepare(s).bind(p.id).all().then(r => r.results);
   const data = {
@@ -374,6 +403,7 @@ async function exportData(p, env) {
     parent: await env.DB.prepare('SELECT email, created_at, consent_version, consent_at FROM parents WHERE id = ?').bind(p.id).first(),
     children: await q('SELECT id, nick, grade, state, created_at FROM kids WHERE parent_id = ?'),
     results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed FROM results WHERE parent_id = ?'),
+    progress: await q('SELECT kid_id, k, v, t FROM kid_state WHERE parent_id = ?'),
     subscription: await env.DB.prepare('SELECT status, interval, period_end, cancel_at_period_end FROM subscriptions WHERE parent_id = ?').bind(p.id).first()
   };
   return new Response(JSON.stringify(data, null, 2), { headers: {
@@ -384,6 +414,7 @@ async function deleteAccount(p, env) {
   await closeBilling(p, env);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM results WHERE parent_id = ?').bind(p.id),
+    env.DB.prepare('DELETE FROM kid_state WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM kids WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM sessions WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM report_recipients WHERE parent_id = ?').bind(p.id),
@@ -398,6 +429,7 @@ async function deleteAccount(p, env) {
 async function revokeConsent(req, p, env) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM results WHERE parent_id = ?').bind(p.id),
+    env.DB.prepare('DELETE FROM kid_state WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM kids WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('UPDATE parents SET consent_version = NULL, consent_at = NULL WHERE id = ?').bind(p.id)
   ]);
@@ -493,6 +525,8 @@ async function api(req, env, url) {
     // A kid sign-in can only see its own practice and save its own results.
     if (path === '/api/me' && m === 'GET') return kidMe(p, env);
     if (path === '/api/results' && m === 'POST') return addResult(req, p, env);
+    if (path === '/api/sync' && m === 'GET') return syncGet(p, env, url);
+    if (path === '/api/sync' && m === 'POST') return syncPut(req, p, env);
     if (path === '/api/kid/sticker' && m === 'POST') {
       const d = await req.json();
       await env.DB.prepare('UPDATE kids SET color = ?, picked = 1 WHERE id = ? AND parent_id = ?').bind(stickerOf(d.sticker, 0), p.kid_id, p.id).run();
@@ -521,6 +555,8 @@ async function api(req, env, url) {
   if (k && m === 'PUT') return editKid(req, p, env, k[1]);
   if (k && m === 'DELETE') return delKid(p, env, k[1]);
   if (path === '/api/results' && m === 'POST') return addResult(req, p, env);
+  if (path === '/api/sync' && m === 'GET') return syncGet(p, env, url);
+  if (path === '/api/sync' && m === 'POST') return syncPut(req, p, env);
   if (path === '/api/consent/revoke' && m === 'POST') return revokeConsent(req, p, env);
   if (path === '/api/account' && m === 'DELETE') return deleteAccount(p, env);
   if (path === '/api/billing/checkout' && m === 'POST') return checkout(req, p, env, url, json, fail);

@@ -110,7 +110,7 @@ function levels(seq, ans){
 // Questions a child (or this device's guest) already answered in a finished test. New tests prefer unseen ones.
 const seenKey = () => `owl.seen.${st.kid || 'guest'}.${bank.short}.${st.grade}`;
 function seenGet(){ try { return new Set(JSON.parse(localStorage.getItem(seenKey()) || '[]')); } catch(e){ return new Set(); } }
-function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setItem(seenKey(), JSON.stringify([...new Set(s)].slice(-3000))); } catch(e){} }
+function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setItem(seenKey(), JSON.stringify([...new Set(s)].slice(-3000))); syncMark(seenKey()); } catch(e){} }
 const prefer = (list, seen) => { const n = list.filter(u => !u.ids.some(id => seen.has(id))); return n.length ? n : list; };
 function extend(){
   if (st.mode === 'topic') return false;
@@ -252,7 +252,7 @@ const bankKey = () => Object.keys(BANK).find(x => BANK[x] === bank);
 const planOf = () => PLANS[bankKey()];
 const plKey = () => `owl.plan.${st.kid || 'guest'}.${bankKey()}`;
 function plGet(){ let v = null; try { v = JSON.parse(localStorage.getItem(plKey())) || null; } catch(e){} if (v && v.v !== 2 && PLANS.schoolStart){ v = { ...v, start: PLANS.schoolStart(), shift: 0, v: 2 }; plSet(v); } return v; }  // older plans started at week 1 on the start day
-function plSet(v){ try { v ? localStorage.setItem(plKey(), JSON.stringify(v)) : localStorage.removeItem(plKey()); } catch(e){} }
+function plSet(v){ try { v ? localStorage.setItem(plKey(), JSON.stringify({ ...v, at: Date.now() })) : localStorage.removeItem(plKey()); syncMark(plKey()); } catch(e){} }
 let planWeek = null;
 // This week of the plan: the school-year week for today, plus any shift the parent chose ("Make this our week").
 function planNow(sv, pl){ const c = PLANS.current(sv.start, pl.weeks.length), sh = sv.shift || 0; return sh ? { n: Math.max(1, Math.min(pl.weeks.length, c.n + sh)) } : c; }
@@ -302,7 +302,7 @@ function samplesToday(){
 }
 const sampleCapped = () => !family() && samplesToday() >= SAMPLE_CAP;
 function startTest(mode, day){
-  if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); } catch(e){} }
+  if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); syncMark(capKey()); } catch(e){} }
   st.mode = mode; st.planDay = day || null; st.wn = mode === 'weekly' && day ? PLAN_DAY_N : null;
   st.started = true; st.t0 = Date.now(); st.seq = []; save(); setup(st.grade); if (mode === 'weekly') st.seq = weeklySeq(st.wn || WEEKLY_N); if (!st.seq.length) extend(); save(); render();
   goPractice();
@@ -384,6 +384,62 @@ async function apiCall(path, method = 'GET', body){
   if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
   return d;
 }
+/* Cross-device progress: per-child seen questions, weekly plan checkmarks and today's free samples live in
+   localStorage for speed and are copied to the parent's account, so a child can switch tablet, phone and laptop.
+   Merges never lose work: seen lists are joined, plan checkmarks are joined (newest start/shift wins), sample counts take the max. */
+const SYNC_RE = /^owl\.(seen|plan|samples)\.(k_[A-Za-z0-9_-]+)\.(.+)$/;
+const syncDirty = new Set(); let syncTimer = null, syncBusy = false, syncPulled = 0;
+const syncOn = () => fam.state === 'in' && location.protocol !== 'file:';
+function syncMark(key){
+  const m = SYNC_RE.exec(key); if (!m || !kidById(m[2])) return;
+  syncDirty.add(key); clearTimeout(syncTimer); syncTimer = setTimeout(syncPush, 1500);
+}
+function syncMerge(kind, local, remote){
+  try {
+    if (local == null) return remote;
+    if (kind === 'samples') return String(Math.max(+local || 0, +remote || 0));
+    if (kind === 'seen') { const r = JSON.parse(remote) || [], l = JSON.parse(local) || []; return JSON.stringify([...new Set([...r, ...l])].slice(-3000)); }
+    const a = JSON.parse(local), b = JSON.parse(remote); if (!a) return remote; if (!b) return local;
+    const top = (b.at || 0) > (a.at || 0) ? b : a;
+    return JSON.stringify({ ...top, done: { ...(b.done || {}), ...(a.done || {}) }, at: Math.max(a.at || 0, b.at || 0) });
+  } catch(e){ return local == null ? remote : local; }
+}
+async function syncPush(leaving){
+  if (!syncOn() || !syncDirty.size || syncBusy) return;
+  const keys = [...syncDirty]; syncDirty.clear(); syncBusy = true;
+  const items = keys.map(k => { const m = SYNC_RE.exec(k); let v = null; try { v = localStorage.getItem(k); } catch(e){} return v ? { kid: m[2], k: m[1] + '.' + m[3], v } : null; }).filter(Boolean);
+  try {
+    for (let i = 0; i < items.length; i += 40) {
+      const r = await fetch('/api/sync', { method: 'POST', credentials: 'same-origin', keepalive: !!leaving, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: items.slice(i, i + 40) }) });
+      if (!r.ok) throw new Error('sync');
+    }
+  } catch(e){ keys.forEach(k => syncDirty.add(k)); }
+  syncBusy = false;
+}
+async function syncPull(){
+  if (!syncOn()) return;
+  syncPulled = Date.now();
+  let d; try { const r = await fetch('/api/sync', { credentials: 'same-origin' }); if (!r.ok) return; d = await r.json(); } catch(e){ return; }
+  const remote = new Map(), mine = new Set(fam.kids.map(k => k.id));
+  for (const it of d.items || []) remote.set(`owl.${it.k.split('.')[0]}.${it.kid}.${it.k.slice(it.k.indexOf('.') + 1)}`, it.v);
+  let changed = false;
+  try {
+    for (const [key, v] of remote) {
+      const m = SYNC_RE.exec(key); if (!m) continue;
+      const local = localStorage.getItem(key), merged = syncMerge(m[1], local, v);
+      if (merged !== local) { localStorage.setItem(key, merged); changed = true; }
+      if (merged !== v) syncDirty.add(key);
+    }
+    // Progress made on this device before syncing (or while offline) goes up too.
+    for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i), m = SYNC_RE.exec(key || ''); if (m && mine.has(m[2]) && !remote.has(key)) syncDirty.add(key); }
+  } catch(e){}
+  if (syncDirty.size) syncPush();
+  if (changed && !st.started) { route(); render(); }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') syncPush(true);
+  else if (Date.now() - syncPulled > 60000) syncPull();
+});
 let firstLoad = true;
 async function loadFam(){
   try { billing = !!(await apiCall('/api/config')).billing; } catch(e){}
@@ -397,6 +453,7 @@ async function loadFam(){
   if (firstLoad && fam.state === 'in' && !fam.kidMode && (!location.hash || location.hash === '#')) history.replaceState(null, '', location.pathname + location.search + '#family');
   firstLoad = false;
   route(); if (!st.started || (st.done && st.kid && st.saved !== st.t0)) render();
+  syncPull();
 }
 const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 

@@ -64,3 +64,7 @@ migrations.push(`ALTER TABLE kids ADD COLUMN grade_log TEXT`);
 
 // Payment receipt emails already sent, one row per Stripe invoice (stops duplicates when Stripe resends an event).
 schema.push(`CREATE TABLE IF NOT EXISTS receipts (invoice_id TEXT PRIMARY KEY, parent_id TEXT NOT NULL, sent_at INTEGER NOT NULL)`);
+// Cross-device practice progress per child: seen questions, weekly plan checkmarks, today's free samples.
+// k is 'seen.<test>.<grade>', 'plan.<bank>' or 'samples.<subject>.<day>'; v is the JSON the app keeps on the device.
+schema.push(`CREATE TABLE IF NOT EXISTS kid_state (kid_id TEXT NOT NULL, parent_id TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (kid_id, k))`);
+schema.push(`CREATE INDEX IF NOT EXISTS kid_state_parent ON kid_state (parent_id)`);
