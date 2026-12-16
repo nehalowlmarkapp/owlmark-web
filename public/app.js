@@ -1420,7 +1420,9 @@ function calcKind(){
 }
 const refOn = () => st.subject === 'math' && gnum() <= 8 && (prof && prof.ref !== undefined ? !!prof.ref : gnum() >= 4);
 const notesKind = () => st.subject === 'read' ? (gnum() >= 3 ? 'test' : null) : gnum() >= 3 ? 'question' : null;
-const hasAns = (it, a) => it && it.type === 'ebsr' ? Array.isArray(a) && it.parts.every((p, k) => hasAns(p, a[k])) : !(a == null || a === '' || (Array.isArray(a) && !a.some(x => x !== undefined && x !== null && x !== '' && x !== false)));
+const hasAns = (it, a) => it && it.type === 'ebsr' ? Array.isArray(a) && it.parts.every((p, k) => hasAns(p, a[k]))
+  : it && (it.type === 'drop' || it.type === 'match') ? Array.isArray(a) && Array.from({ length: (it.type === 'drop' ? it.opts : it.rows).length }, (_, k) => a[k]).every(x => x != null && x !== '') // every blank or row
+  : !(a == null || a === '' || (Array.isArray(a) && !a.some(x => x !== undefined && x !== null && x !== '' && x !== false)));
 
 // Reference sheet by grade (facts from FLDOE's 2026-27 FAST math reference sheets; our own layout). None in Grade 3.
 function refSheet(){
