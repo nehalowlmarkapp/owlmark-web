@@ -1462,7 +1462,8 @@ function renderFamily(){
     const id = b.dataset.id, k = kidById(id);
     switch (b.dataset.do){
       case 'topic': { if (!family(b.dataset.s)) { st = fresh(b.dataset.g, id || null, b.dataset.s); save(); render(); goPractice(); return; }
-        st = fresh(b.dataset.g, id || null, b.dataset.s); setup(st.grade); practiceOn(true); startTopic(b.dataset.t); return; }
+        st = fresh(b.dataset.g, id || null, b.dataset.s); setup(st.grade); practiceOn(true); const tid = b.dataset.t;
+        if (lessonOf(tid)){ const go = () => startTopic(tid); go.n = TOPIC_N; showLesson(tid, go); goPractice(); } else startTopic(tid); return; }
       case 'practice': st = fresh(BANK[bkey(k.grade)] ? k.grade : (gradesFor(st.subject)[0] || '3'), k.id); save(); render(); goPractice(); return;
       case 'view': famView = famView === id ? null : id; break;
       case 'edit': famEdit = id; location.hash = 'account'; return;
