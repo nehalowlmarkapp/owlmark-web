@@ -88,6 +88,29 @@ ST.lazy.MR = gk => {
   }
   return out;
 };
+/* Pool 'SR' (short written response): one 2-point written-response prompt for each single reading passage in
+   the bank, shown with the passage (New York 2-credit questions, PSSA Grade 3 short answers). Not scored by the
+   app; the parent report shows the answer and a checklist. solo: it is its own test unit, apart from the
+   passage's multiple-choice questions. */
+ST.lazy.SR = gk => {
+  const b = window.OWL_BANK[gk]; if (!b || !b.passages) return [];
+  const uses = {};
+  for (const it of b.items) if (!it.practice && typeof it.psg === 'string'){ const u = uses[it.psg] = uses[it.psg] || {}; u[it.cat] = (u[it.cat] || 0) + 1; }
+  const out = [];
+  for (const [pid, u] of Object.entries(uses)){
+    const p = b.passages[pid]; if (!p) continue;
+    R = rng('owl-sr-' + gk + pid);
+    const kind = p.poem ? 'poem' : (u.inf || 0) > (u.lit || 0) ? 'inf' : 'lit', T = `"${p.title}"`;
+    const asks = { lit: [`What lesson does the main character learn in ${T}?`, `How does the main character change from the beginning to the end of ${T}?`, `What is a theme of ${T}?`],
+      inf: [`What is the central idea of ${T}?`, `Why did the author write ${T}?`, `How does the author support the main idea of ${T}?`],
+      poem: [`What message does the speaker share in ${T}?`, `How does the poet help the reader picture the topic of ${T}?`] }[kind];
+    out.push({ id: `sr-${gk.toLowerCase()}-${pid}`, cat: 'resp', type: 'write', solo: true, diff: (p.diff || 2), psg: pid, align: { CCSS: `${kind === 'inf' ? 'RI' : 'RL'}.${gk.slice(1)}.${kind === 'inf' ? 2 : 2}, W.${gk.slice(1)}.9` },
+      stem: `${pick(asks)} Use two details from the ${kind === 'inf' ? 'article' : kind === 'poem' ? 'poem' : 'story'} to support your answer.`,
+      plan: ['Answer the question in your first sentence.', 'Give two details from the text.', 'Explain how each detail supports your answer.'], len: 'Write 3 to 5 sentences.',
+      rubric: ['Answers the question clearly in a complete sentence', 'Uses two details from the text that fit the answer', 'Explains how the details support the answer', 'Uses correct capitals, punctuation and spelling'] });
+  }
+  return out;
+};
 ST.lib = { add, put, rng, ri, pick, pickN, fix, N, $, $2, NAMES, rand: () => R() };
 
 /* profile(state, subject, grade): the named practice test for this child, or null (no state test for this

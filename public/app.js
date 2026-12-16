@@ -42,8 +42,9 @@ const psgOf = id => (bank && bank.passages && bank.passages[id]) || (STATE && ST
 const tinfo = k => prof && prof[k] !== undefined ? prof[k] : bank[k]; // test name, length and timing: the state's test if there is one
 function setup(g){
   bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries(prof ? prof.cats : bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
-  const every = (prof ? bank.items.concat(prof.extra || []) : bank.items).map(i => mix({ type: 'mc', ...i, ...(prof ? { cat: prof.cat(i, g) } : {}) })),
-    all = every.filter(i => prof && prof.onTest ? prof.onTest(i, g) : !i.practice); // practice-only questions appear in topic sets, not tests
+  // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
+  const every = (prof ? bank.items.concat(prof.extra || []) : bank.items).map(i => mix({ type: 'mc', ...i, ...(prof ? { cat: prof.cat(i, g), onT: prof.onTest ? !!prof.onTest(i, g) : !i.practice } : {}) })),
+    all = every.filter(i => prof ? i.onT : !i.practice); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
@@ -56,7 +57,7 @@ function setup(g){
   // Passage banks: the quick sample adapts over the sample-flagged questions only, so it stays about 10 long.
   const pool = bank.ordered && st.mode === 'sample' && flagged.length ? flagged : all;
   for (const it of pool){
-    if (it.psg){ const key = [].concat(it.psg).join('+'), p0 = [].concat(it.psg)[0];
+    if (it.psg){ const key = [].concat(it.psg).join('+') + (it.solo ? '#' + it.id : ''), p0 = [].concat(it.psg)[0];
       if (!seen[key]){ seen[key] = { ids: [], cat: it.cat, diff: (psgOf(p0) && psgOf(p0).diff) || it.diff || 2 }; units.push(seen[key]); }
       seen[key].ids.push(it.id); }
     else units.push({ ids: [it.id], cat: it.cat, diff: it.diff || 2 });
@@ -709,7 +710,7 @@ function intro(){
   app.innerHTML = `
     ${atEnd && kid ? `<div class="pane-top"><h2 class="pane-h">${PANES[pn][0]}${fam.kidMode ? '' : ` · ${esc(kid.nick)}`}</h2><span class="row-b">${Object.keys(PANES).filter(x => x !== pn).map(x => `<button class="ghost" type="button" data-pane="${x}">${PANES[x][1]}</button>`).join('')}<button class="ghost" type="button" id="panehome">${fam.kidMode ? '🏠 My page' : `🏠 ${esc(kid.nick)}'s page`}</button></span></div>` : fam.kidMode ? `<h3>What do you want to practice?</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
     <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
-    ${kstd && !fam.kidMode ? `<p class="note">Standards for ${esc(kid.nick)}: <b>${kstd === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}</b>${kstd === 'fl' ? '' : '.'}</p>` : ''}
+    ${kstd && !fam.kidMode ? `<p class="note">Standards for ${esc(kid.nick)}: <b>${kstd === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}</b>${kstd === 'fl' ? '' : STATE && STATE.tests[kid.state] ? `, with full-length tests built like ${esc(STATE.tests[kid.state].state)}'s ${esc(STATE.tests[kid.state].name)}.` : '.'}</p>` : ''}
     <h3>Choose a subject</h3>
     <div class="grades" role="group" aria-label="Subject">${Object.keys(SUBJ).map(s => `<button type="button" class="${s===st.subject?'sun':'ghost'}" data-s="${s}" aria-pressed="${s===st.subject}">${SUBJ[s].name}</button>`).join('')}</div>
     ${fam.kidMode || (atEnd && kid) ? '' : `<h3>Choose a grade</h3>
@@ -1441,7 +1442,7 @@ const gradeOpts = sel => ['K','1','2','3','4','5','6','7','8','9','10'].map(g =>
 const STATES = 'AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware|DC District of Columbia|FL Florida|GA Georgia|HI Hawaii|ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|KY Kentucky|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MS Mississippi|MO Missouri|MT Montana|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|ND North Dakota|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|RI Rhode Island|SC South Carolina|SD South Dakota|TN Tennessee|TX Texas|UT Utah|VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming|XX Outside the United States'.split('|').map(x => [x.slice(0, 2), x.slice(3)]);
 const stateOpts = sel => '<option value="">Choose a state</option>' + STATES.map(([c, n]) => `<option value="${c}" ${c === sel ? 'selected' : ''}>${n}</option>`).join('');
 const stdOfState = c => c === 'FL' ? 'fl' : c ? 'cc' : null;
-const stdNote = c => c === 'FL' ? 'We\'ll use <b>Florida B.E.S.T.</b> standards, with practice tests that match the format of Florida\'s FAST.' : c === 'XX' ? 'We\'ll use <b>Common Core</b>, the standards most US schools follow. More countries are coming.' : c ? 'We\'ll use <b>Common Core State Standards</b> for math and reading.' : '';
+const stdNote = c => c === 'FL' ? 'We\'ll use <b>Florida B.E.S.T.</b> standards, with practice tests that match the format of Florida\'s FAST.' : c === 'XX' ? 'We\'ll use <b>Common Core</b>, the standards most US schools follow. More countries are coming.' : c && STATE && STATE.tests[c] ? `We'll use <b>Common Core State Standards</b> for math and reading, with full-length practice tests built like ${esc(STATE.tests[c].state)}'s <b>${esc(STATE.tests[c].name)}</b> tests.` : c ? 'We\'ll use <b>Common Core State Standards</b> for math and reading.' : '';
 // Adding a child is one question per screen (name, grade, sticker, consent); editing shows everything at once.
 const stickerPick = k => `<div class="avpick">${AVATARS.map((a, j) => `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === (k ? (k.c || 0) % AVATARS.length : fam.kids.length % AVATARS.length) ? 'checked' : ''}><span class="avtile"><span class="av" style="background:${COLORS[j % COLORS.length]}" aria-hidden="true">${a[0]}</span><span class="avname">${a[1]}</span></span></label>`).join('')}</div>`;
 const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>

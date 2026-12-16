@@ -82,7 +82,7 @@ const readTX = {
   cat: it => it.cat === 'write' || editLang(it) ? 'write' : 'read',
   quota: [
     { cat: 'write', n: 1, from: 30, test: it => it.type === 'write' },               // the essay comes near the end
-    { cat: 'write', n: 10, test: it => it.cat === 'write' && it.type !== 'write' }    // revising and editing drafts before one-sentence items
+    { cat: 'write', n: 10, test: it => it.type !== 'write' && /^w\d-/.test(it.id) } // revising and editing drafts before one-sentence items (test sees re-sorted categories, so match by id)
   ],
   about(g){ return `Built like the Texas STAAR Grade ${g} reading language arts test: ${this.len} questions. About 25 are reading questions about stories, poems and articles. About 16 are writing questions: fixing and improving student drafts (revising and editing), plus one essay about a short article. The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. STAAR has no strict time limit, so this practice is untimed too.`; },
   writeNote: 'On STAAR, this essay is scored by trained readers for how well it is organized and developed and for conventions. Read it together and check each line.',
@@ -132,7 +132,7 @@ const readSB = {
   grades: { 3: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } }, 4: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } }, 5: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } } },
   onTest: it => !it.practice || editLang(it),
   cat: it => it.cat === 'write' || editLang(it) ? 'write' : it.cat === 'listen' || it.cat === 'research' ? it.cat : 'read',
-  quota: [{ cat: 'write', n: 1, from: 30, test: it => it.type === 'write' }, { cat: 'write', n: 4, test: it => it.cat === 'write' && it.type !== 'write' }],
+  quota: [{ cat: 'write', n: 1, from: 30, test: it => it.type === 'write' }, { cat: 'write', n: 4, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }],
   writeNote: 'On the real test, this essay is the performance task. Trained readers score it for organization and purpose, evidence and elaboration, and conventions. Read it together and check each line.',
   tips: {
     read: 'Read together every day and ask "What is the main idea?" and "Which sentence proves it?"',
@@ -150,4 +150,157 @@ for (const [code, [state, nm]] of Object.entries(SB_NAME)){
     about(g){ return `Built like the ${state} ${full} Grade ${g} English language arts test: ${this.len} questions in the four areas the test reports. Reading: stories and articles. Writing: fixing and improving drafts, plus an essay about a short article. Listening: your child presses Play to hear a short talk or story, then answers. Research: choosing good sources and details. The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. It is not timed.`; },
     note: `Practice scores show strengths and next steps. They are not official ${nm} scores and do not predict a ${nm} result. Owlmark is not affiliated with Smarter Balanced or the ${state} education department.` } };
 }
+}
+
+/* ===== Shared: Common Core math domain of a Florida-coded question (New York, Pennsylvania and others report
+   by these domains). Grades 3-5: OA, NBT, NF, MD, G. Grades 6-7: RP, NS, EE, G, SP. Grade 8: NS, EE, F, G, SP. */
+{
+const ST = window.OWL_STATE;
+const parts = it => { const m = /^MA\.\w+\.([A-Z]+)\.(\d+)\.(\d+)/.exec((it.align && it.align['FL-BEST']) || ''); return m ? { d: m[1], c: +m[2], b: +m[3] } : null; };
+const ccDomain = (it, g) => {
+  const p = parts(it); if (!p) return null; g = +g;
+  if (g <= 5){
+    if (p.d === 'FR') return 'NF';
+    if (p.d === 'AR') return g === 4 && it.cat === 'fd' ? 'NF' : 'OA';
+    if (p.d === 'NSO') return g === 3 && p.c === 2 && p.b === 4 ? 'OA' : g === 4 && (it.cat === 'fd') ? 'NF' : 'NBT';
+    if (p.d === 'GR') return (g === 3 || g === 4) && p.c === 2 ? 'MD' : g === 5 && p.c === 3 ? 'MD' : 'G';
+    return 'MD';                                                       // M and DP
+  }
+  if (p.d === 'NSO') return g === 8 && p.b > 2 ? 'EE' : 'NS';
+  if (p.d === 'AR') return g < 8 && (p.c === 3 || (g === 7 && p.c === 4)) ? 'RP' : 'EE';
+  if (p.d === 'F') return 'F';
+  if (p.d === 'GR') return 'G';
+  return 'SP';
+};
+ST.ccDomain = ccDomain;
+const editLang = it => it.cat === 'lang' && (it.tag === 'punct' || it.tag === 'gram');
+const disclaim = (nm, agency) => `Practice scores show strengths and next steps. They are not official ${nm} scores and do not predict a ${nm} result. Owlmark is not affiliated with ${agency}.`;
+
+/* ===== New York: NYSTP Grades 3-8 =====
+   Checked 2026-12-16 against the NYSED Educator Guides to the Grades 3-8 Mathematics and ELA tests (updated 2025).
+   Math: 2 sessions, no time limit. Questions: G3 38 (30 MC + 8 constructed response), G4-5 44, G6 46, G7-8 48.
+   Domain ranges: G3 OA 31-43%, NBT 7-14, NF 18-29, MD 21-32, G 2-8. G4 OA 15-25, NBT 20-30, NF 20-30, MD 9-14, G 13-23.
+   G5 NBT 25-35, NF 34-44, MD 22-32, G 2-7 (OA is post-test). G6 RP 21-30, NS 17-26, EE 25-43, G 14-24 (SP post-test).
+   G7 RP 24-33, NS 16-25, EE 26-39, G 2-7, SP 12-21. G8 NS 2-9, EE 28-41, F 16-25, G 28-41, SP 4-11.
+   Calculators: none in grades 3-5; grade 6 session 2 only; grades 7-8 scientific calculator.
+   ELA: 2 sessions, no time limit. G3: 29 MC + 5 short responses (6 passages). G4: 29 MC + 5 short + 1 extended.
+   G5-6: 33 MC + 5 short + 1 extended. G7-8: 40 MC + 5 short + 1 extended. Reading and language by multiple choice;
+   2-credit short responses; 4-credit "writing from sources" essay from grade 4. */
+const NYD = { OA: 'Operations and Algebraic Thinking', NBT: 'Number and Operations in Base Ten', NF: 'Number and Operations: Fractions', MD: 'Measurement and Data', G: 'Geometry',
+  RP: 'Ratios and Proportional Relationships', NS: 'The Number System', EE: 'Expressions, Equations and Inequalities', F: 'Functions', SP: 'Statistics and Probability' };
+const pickCats = keys => Object.fromEntries(keys.map(k => [k, NYD[k]]));
+const nyMath = {
+  short: 'NY State Math', test: 'New York State Mathematics Test practice', minutes: 0, nonMC: .2, timeNote: 'no time limit, like test day',
+  grades: {
+    3: { len: 38, cats: pickCats(['OA', 'NBT', 'NF', 'MD', 'G']), mix: { OA: 13, NBT: 4, NF: 9, MD: 10, G: 2 } },
+    4: { len: 44, cats: pickCats(['OA', 'NBT', 'NF', 'MD', 'G']), mix: { OA: 9, NBT: 11, NF: 11, MD: 5, G: 8 } },
+    5: { len: 44, cats: pickCats(['NBT', 'NF', 'MD', 'G']), mix: { NBT: 13, NF: 17, MD: 12, G: 2 }, skip: ['OA'] },
+    6: { len: 46, cats: pickCats(['RP', 'NS', 'EE', 'G']), mix: { RP: 12, NS: 10, EE: 16, G: 8 }, skip: ['SP'] },
+    7: { len: 48, cats: pickCats(['RP', 'NS', 'EE', 'G', 'SP']), mix: { RP: 14, NS: 10, EE: 14, G: 2, SP: 8 } },
+    8: { len: 48, cats: pickCats(['NS', 'EE', 'F', 'G', 'SP']), mix: { NS: 3, EE: 16, F: 10, G: 16, SP: 3 } }
+  },
+  onTest(it, g){ return !it.practice && !(this.skip || []).includes(ccDomain(it, g)); },
+  cat: (it, g) => ccDomain(it, g) || 'EE',
+  about(g){ return `Built like the New York State Grade ${g} Mathematics Test: ${this.len} questions across the same math domains, in the same balance. Most are multiple choice; typed-answer questions stand in for the short constructed-response questions where students show their work. ${+g <= 5 ? 'Calculators are not allowed in this grade.' : +g === 6 ? 'A calculator is allowed only in Session 2 in grade 6.' : 'A scientific calculator is allowed in grade ' + g + '.'} The real test has no time limit, so this practice is untimed too.`; },
+  tips: { OA: 'Practice times tables and "missing number" puzzles (3 × ? = 24).', NBT: 'Round prices at the store and add them in your head.', NF: 'Cut food into equal parts and name the fractions.',
+    MD: 'Measure things at home and read graphs together.', G: 'Find shapes, angles and lines of symmetry around the house.', RP: 'Compare unit prices at the store.', NS: 'Use a thermometer or a bank balance to talk about negative numbers.',
+    EE: 'Turn a sentence into an equation ("5 more than a number is 12") and solve it.', F: 'Make a table for a weekly allowance and graph it.', SP: 'Collect data (like heights or game scores) and find the mean and median.' },
+  note: disclaim('New York State test', 'the New York State Education Department')
+};
+const nyRead = {
+  short: 'NY State ELA', test: 'New York State English Language Arts Test practice', minutes: 0, pools: ['SR', 'W'], timeNote: 'no time limit, like test day',
+  cats: { read: 'Reading and language', resp: 'Written responses' },
+  grades: { 3: { len: 34, mix: { read: 29, resp: 5 } }, 4: { len: 35, mix: { read: 29, resp: 6 } }, 5: { len: 39, mix: { read: 33, resp: 6 } } },
+  // NY tests language through reading questions, not editing drafts; the essay starts in grade 4.
+  onTest: (it, g) => it.type === 'write' ? (it.solo || +g >= 4) : !it.practice && it.cat !== 'write',
+  cat: it => it.type === 'write' ? 'resp' : 'read',
+  quota: [{ cat: 'resp', n: 1, from: 28, test: it => it.type === 'write' && !it.solo }],
+  about(g){ return `Built like the New York State Grade ${g} English Language Arts Test: ${this.len} questions. Multiple-choice questions about stories, poems and articles, plus short written responses (2-credit questions) where your child answers in a few sentences using details from the text${+g >= 4 ? ', and one longer essay that uses information from a text (like the 4-credit "writing from sources" question)' : ''}. Written answers are not scored by the app; you will see them on the report with a checklist. The real test has no time limit.`; },
+  writeNote: 'On the New York test, teachers score written answers with a rubric. Read each answer together and check each line.',
+  tips: { read: 'After reading together, ask "What is the central idea? Which two details prove it?"', resp: 'Practice short answers: answer the question in the first sentence, then give two details from the text.' },
+  note: disclaim('New York State test', 'the New York State Education Department')
+};
+// Profiles are spread per grade, so grade-level cats win over the subject-level ones.
+ST.tests.NY = { name: 'New York State Tests', state: 'New York', math: nyMath, read: nyRead };
+
+/* ===== Pennsylvania: PSSA =====
+   Checked 2026-12-16 against the PDE PSSA Mathematics Test Design (2025) and PSSA ELA Test Design (updated Feb 2025).
+   Math, grades 3-8: 40 multiple-choice/technology-enhanced + 3 open-ended (4 points each) core items, 2 sections of about
+   78 minutes each. Reporting categories (percent of core): G3 A-T 14-17, A-F 14-17, B-O 26-32, C-G 14-17, D-M 26-32.
+   G4 A-T 18-22, A-F 20-25, B-O 24-28, C-G 14-17, D-M 17-21. G5 A-T 24-28, A-F 26-30, B-O 14-17, C-G 14-17, D-M 17-21.
+   G6 A-N 18-22, A-R 17-21, B-E 26-30, C-G 14-17, D-S 18-22. G7 A-N 14-17, A-R 24-28, B-E 24-28, C-G 18-22, D-S 14-17.
+   G8 A-N 14-17, B-E 30-35, B-F 20-25, C-G 17-21, D-S 14-17. No calculator in grade 3; part of grades 4-8 is non-calculator.
+   ELA: G3 33-35 core items: passage-based questions on 4 passages (literature and informational), 9 stand-alone
+   conventions questions, 2 short answers; G4-8 38-42 items: passages, 9 conventions questions and 1 text-dependent
+   analysis essay (TDA). Three sections. */
+const PAC = { 'A-T': 'Numbers and Operations in Base Ten', 'A-F': 'Fractions', 'B-O': 'Operations and Algebraic Thinking', 'C-G': 'Geometry', 'D-M': 'Measurement and Data',
+  'A-N': 'The Number System', 'A-R': 'Ratios and Proportional Relationships', 'B-E': 'Expressions and Equations', 'B-F': 'Functions', 'D-S': 'Statistics and Probability' };
+const PA_OF = { NBT: 'A-T', NF: 'A-F', OA: 'B-O', MD: 'D-M', NS: 'A-N', RP: 'A-R', EE: 'B-E', F: 'B-F', SP: 'D-S', G: 'C-G' };
+const paCats = keys => Object.fromEntries(keys.map(k => [k, PAC[k]]));
+const paMath = {
+  short: 'PSSA Math', test: 'PSSA Mathematics practice', minutes: 0, nonMC: .12, timeNote: 'about 2 sections of 78 minutes, untimed here',
+  grades: {
+    3: { len: 43, cats: paCats(['A-T', 'A-F', 'B-O', 'C-G', 'D-M']), mix: { 'A-T': 7, 'A-F': 7, 'B-O': 12, 'C-G': 6, 'D-M': 11 } },
+    4: { len: 43, cats: paCats(['A-T', 'A-F', 'B-O', 'C-G', 'D-M']), mix: { 'A-T': 8, 'A-F': 10, 'B-O': 11, 'C-G': 6, 'D-M': 8 } },
+    5: { len: 43, cats: paCats(['A-T', 'A-F', 'B-O', 'C-G', 'D-M']), mix: { 'A-T': 11, 'A-F': 12, 'B-O': 6, 'C-G': 6, 'D-M': 8 } },
+    6: { len: 43, cats: paCats(['A-N', 'A-R', 'B-E', 'C-G', 'D-S']), mix: { 'A-N': 8, 'A-R': 8, 'B-E': 12, 'C-G': 7, 'D-S': 8 } },
+    7: { len: 43, cats: paCats(['A-N', 'A-R', 'B-E', 'C-G', 'D-S']), mix: { 'A-N': 7, 'A-R': 11, 'B-E': 11, 'C-G': 7, 'D-S': 7 } },
+    8: { len: 43, cats: paCats(['A-N', 'B-E', 'B-F', 'C-G', 'D-S']), mix: { 'A-N': 7, 'B-E': 13, 'B-F': 10, 'C-G': 7, 'D-S': 6 } }
+  },
+  cat: (it, g) => { const d = ccDomain(it, g); let k = PA_OF[d] || (+g <= 5 ? 'B-O' : 'B-E'); if (+g <= 5 && k === 'A-N') k = 'A-T'; if (+g >= 6 && k === 'D-M') k = 'D-S'; if (+g < 8 && k === 'B-F') k = 'B-E'; if (+g === 8 && k === 'A-R') k = 'B-E'; return k; },
+  about(g){ return `Built like the Pennsylvania PSSA Grade ${g} math test: ${this.len} questions (40 multiple-choice and 3 that need a worked answer on test day) across the five PSSA reporting categories, in the same balance. ${+g === 3 ? 'Calculators are not allowed in grade 3.' : 'Part of the grade ' + g + ' test does not allow a calculator, so practice without one.'} The real test has two sections of about 78 minutes; this practice is untimed.`; },
+  tips: { 'A-T': 'Practice place value with prices and big numbers.', 'A-F': 'Share food in equal parts and compare fractions.', 'B-O': 'Practice facts and solve "missing number" puzzles.', 'C-G': 'Find shapes and angles around you.',
+    'D-M': 'Measure, tell time and read graphs together.', 'A-N': 'Use money and temperature to talk about decimals and negatives.', 'A-R': 'Compare unit prices and use recipes to practice ratios.', 'B-E': 'Write and solve equations from everyday sentences.',
+    'B-F': 'Graph how money grows each week and describe the pattern.', 'D-S': 'Collect data and find the mean, median and range.' },
+  note: disclaim('PSSA', 'the Pennsylvania Department of Education')
+};
+const paRead = {
+  short: 'PSSA ELA', test: 'PSSA English Language Arts practice', minutes: 0, pools: ['SR', 'W'], timeNote: 'about 3 sections, untimed here',
+  cats: { read: 'Literature and informational text', conv: 'Conventions of Standard English', resp: 'Written responses' },
+  grades: { 3: { len: 34, mix: { read: 23, conv: 9, resp: 2 } }, 4: { len: 40, mix: { read: 30, conv: 9, resp: 1 } }, 5: { len: 40, mix: { read: 30, conv: 9, resp: 1 } } },
+  onTest: (it, g) => editLang(it) ? true : it.type === 'write' ? (+g === 3 ? !!it.solo : !it.solo) : !it.practice && it.cat !== 'write', // grade 3: short answers; grades 4+: one essay
+  cat: it => editLang(it) ? 'conv' : it.type === 'write' ? 'resp' : 'read',
+  quota: [{ cat: 'resp', n: 1, from: 20, test: it => it.type === 'write' }],
+  about(g){ return `Built like the Pennsylvania PSSA Grade ${g} English language arts test: ${this.len} questions. Questions about stories and articles, 9 stand-alone grammar, capitalization and punctuation questions, and ${+g === 3 ? 'two short written answers about a passage' : 'one essay that analyzes a text (like the PSSA text-dependent analysis)'}. Written answers are not scored by the app; you will see them on the report with a checklist. This practice is untimed.`; },
+  writeNote: 'On the PSSA, written answers are scored by trained readers with a rubric. Read the answer together and check each line.',
+  tips: { read: 'Ask "What is this mostly about? What does the author want you to learn?" after reading together.', conv: 'Proofread a short note together: capitals, end marks, commas in lists, and verbs that match.', resp: 'Practice writing an answer that states an idea, gives evidence from the text, and explains it.' },
+  note: disclaim('PSSA', 'the Pennsylvania Department of Education')
+};
+ST.tests.PA = { name: 'PSSA', state: 'Pennsylvania', math: paMath, read: paRead };
+
+/* ===== Georgia: Milestones End-of-Grade (math) =====
+   Checked 2026-12-16 against the GaDOE Georgia Milestones Mathematics Blueprints (May 2023, effective 2023-24, for the
+   Georgia K-12 Mathematics Standards): grades 3-8 each have 50 scored items (42 one-point selected-response or
+   technology-enhanced + 8 two-point technology-enhanced; 58 points) plus 5 field-test items. Approximate points by
+   reporting category: G3 Numerical 14, Patterning & Algebraic 20, Measurement & Data 10, Geometric & Spatial 14.
+   G4 30/7/8/13. G5 38/6/7/7. G6 Numerical 29, Patterning & Algebraic 22, Geometric & Spatial 7. G7 Numerical 12,
+   Patterning & Algebraic 28, Geometric & Spatial 9, Probability 9. G8 Numerical 11, Patterning & Algebraic 16,
+   Functional & Graphical 23, Geometric & Spatial 8. ELA is not built yet: the current ELA blueprint (new Georgia ELA
+   standards, 2025-26) could not be checked from here. */
+const GAC = { NR: 'Numerical Reasoning', PAR: 'Patterning and Algebraic Reasoning', MDR: 'Measurement and Data Reasoning', GSR: 'Geometric and Spatial Reasoning', PR: 'Probability Reasoning', FGR: 'Functional and Graphical Reasoning' };
+const gaCats = keys => Object.fromEntries(keys.map(k => [k, GAC[k]]));
+const gaMath = {
+  short: 'Georgia Milestones Math', test: 'Georgia Milestones Mathematics practice', minutes: 0, nonMC: .16, timeNote: 'untimed practice',
+  grades: {
+    3: { len: 50, cats: gaCats(['NR', 'PAR', 'MDR', 'GSR']), mix: { NR: 12, PAR: 17, MDR: 9, GSR: 12 } },
+    4: { len: 50, cats: gaCats(['NR', 'PAR', 'MDR', 'GSR']), mix: { NR: 26, PAR: 6, MDR: 7, GSR: 11 } },
+    5: { len: 50, cats: gaCats(['NR', 'PAR', 'MDR', 'GSR']), mix: { NR: 33, PAR: 5, MDR: 6, GSR: 6 } },
+    6: { len: 50, cats: gaCats(['NR', 'PAR', 'GSR']), mix: { NR: 25, PAR: 19, GSR: 6 } },
+    7: { len: 50, cats: gaCats(['NR', 'PAR', 'GSR', 'PR']), mix: { NR: 10, PAR: 24, GSR: 8, PR: 8 } },
+    8: { len: 50, cats: gaCats(['NR', 'PAR', 'FGR', 'GSR']), mix: { NR: 9, PAR: 14, FGR: 20, GSR: 7 } }
+  },
+  cat(it, g){ const p = parts(it); g = +g; if (!p) return 'NR';
+    if (g === 3 && p.d === 'NSO' && p.c === 2 && p.b >= 3) return 'PAR'; // grade 3 multiplication and division
+    if (p.d === 'NSO' || p.d === 'FR') return 'NR';
+    if (p.d === 'AR') return g === 8 && p.c >= 3 ? 'FGR' : g === 4 && it.cat === 'fd' ? 'NR' : 'PAR';
+    if (p.d === 'F') return 'FGR';
+    if (p.d === 'GR') return 'GSR';
+    if (p.d === 'DP') return g === 7 && p.c === 2 ? 'PR' : g === 8 ? (p.c === 1 ? 'FGR' : 'NR') : g === 6 ? 'NR' : g === 7 ? 'PAR' : 'MDR';
+    return g >= 6 ? 'GSR' : 'MDR'; },
+  about(g){ return `Built like the Georgia Milestones Grade ${g} math test: ${this.len} questions across the Georgia reporting categories, in the same balance as the state blueprint. About 1 in 6 questions are the kind that take a typed or multi-part answer. This practice is untimed.`; },
+  tips: { NR: 'Practice place value, fractions and operations with money and recipes.', PAR: 'Look for patterns and write "missing number" equations together.', MDR: 'Measure, tell time and read graphs together.',
+    GSR: 'Find shapes, angles and areas around the house.', PR: 'Flip coins or roll dice and talk about how likely each result is.', FGR: 'Graph a weekly savings plan and describe the slope.' },
+  note: disclaim('Georgia Milestones', 'the Georgia Department of Education')
+};
+ST.tests.GA = { name: 'Georgia Milestones', state: 'Georgia', math: gaMath };
 }
