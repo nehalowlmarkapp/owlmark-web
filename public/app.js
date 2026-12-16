@@ -14,7 +14,7 @@ let bank, cats, sets, items, tick = null;
 const WEEKLY_N = 20;
 // Minutes for a timed test: full tests use the test-day time; weekly practice gets the same pace per question
 // (K-2 Star-style tests have no official timer, so about a minute a question).
-const testMinutes = (mode = st.mode) => mode === 'full' ? bank.minutes || 0 : mode === 'weekly' ? (n => st && st.subject === 'math' ? Math.max(10, Math.round(35 * n / WEEKLY_N / 5) * 5) /* math weekly practice: 35 minutes for 20 questions (Nick) */ : bank.minutes ? Math.max(10, Math.round(bank.minutes * n / Math.max(1, sets.full.length) / 5) * 5) : n)((st && st.started && st.wn) || WEEKLY_N) : 0;
+const testMinutes = (mode = st.mode) => mode === 'full' ? tinfo('minutes') || 0 : mode === 'weekly' ? (n => st && st.subject === 'math' ? Math.max(10, Math.round(35 * n / WEEKLY_N / 5) * 5) /* math weekly practice: 35 minutes for 20 questions (Nick) */ : tinfo('minutes') ? Math.max(10, Math.round(tinfo('minutes') * n / Math.max(1, sets.full.length) / 5) * 5) : n)((st && st.started && st.wn) || WEEKLY_N) : 0;
 
 // Authors write the correct choice first; shuffled banks reorder choices with a fixed seed per item,
 // so positions vary but stay the same on every visit (saved answers still line up).
@@ -27,14 +27,29 @@ function mix(it, sh = bank.shuffle){
   const traps = it.traps ? Object.fromEntries(order.map((o, j) => [j, it.traps[o]]).filter(x => x[1])) : undefined;
   return { ...it, choices: order.map(o => it.choices[o]), answer: order.indexOf(it.answer), traps };
 }
+/* State tests (items/state-core.js, state-tests.js): when a child's state has a named test (Texas STAAR, ...),
+   the full-length test is built like it: length, reporting categories, question types, timing and wording.
+   prof is that state's profile for the current subject and grade, or null (Florida FAST or Common Core). */
+const STATE = window.OWL_STATE || null;
+let prof = null;
+function stateProf(g){
+  if (!STATE || !STATE.profile || typeof fam === 'undefined' || !fam || !st || !st.kid) return null;
+  const k = (fam.kids || []).find(x => x.id === st.kid), p = k && k.state && k.state !== 'FL' ? STATE.profile(k.state, st.subject, g) : null;
+  if (p && typeof p.about === 'function') p.about = p.about(g);
+  return p;
+}
+const psgOf = id => (bank && bank.passages && bank.passages[id]) || (STATE && STATE.passages && STATE.passages[id]); // state-only passages live in OWL_STATE
+const tinfo = k => prof && prof[k] !== undefined ? prof[k] : bank[k]; // test name, length and timing: the state's test if there is one
 function setup(g){
-  bank = BANK[bkey(g)] || BANK['3']; cats = Object.fromEntries(Object.entries(bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
-  const every = bank.items.map(i => mix({ type: 'mc', ...i })), all = every.filter(i => !i.practice); // practice-only questions appear in topic sets, not tests
+  bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries(prof ? prof.cats : bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
+  // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
+  const every = (prof ? bank.items.concat(prof.extra || []) : bank.items).map(i => mix({ type: 'mc', ...i, ...(prof ? { cat: prof.cat(i, g), onT: prof.onTest ? !!prof.onTest(i, g) : !i.practice } : {}) })),
+    all = every.filter(i => prof ? i.onT : !i.practice); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
   const flagged = all.filter(i => i.sample);
-  const lenS = (bank.len && bank.len.sample) || (flagged.length || 10), lenF = Math.min(all.length, (bank.len && bank.len.full) || all.length);
+  const lenS = (bank.len && bank.len.sample) || (flagged.length || 10), lenF = Math.min(all.length, (prof && prof.len) || (bank.len && bank.len.full) || all.length);
   sets = { sample: full.slice(0, lenS), weekly: full.slice(0, Math.min(WEEKLY_N, lenF)), full: full.slice(0, lenF) };
   byId = Object.fromEntries(every.map(i => [i.id, i]));
   // Adaptive units: a standalone question, or all questions that share a reading passage (kept in order).
@@ -42,17 +57,18 @@ function setup(g){
   // Passage banks: the quick sample adapts over the sample-flagged questions only, so it stays about 10 long.
   const pool = bank.ordered && st.mode === 'sample' && flagged.length ? flagged : all;
   for (const it of pool){
-    if (it.psg){ const key = [].concat(it.psg).join('+'), p0 = [].concat(it.psg)[0];
-      if (!seen[key]){ seen[key] = { ids: [], cat: it.cat, diff: (bank.passages && bank.passages[p0] && bank.passages[p0].diff) || it.diff || 2 }; units.push(seen[key]); }
+    if (it.psg){ const key = [].concat(it.psg).join('+') + (it.solo ? '#' + it.id : ''), p0 = [].concat(it.psg)[0];
+      if (!seen[key]){ seen[key] = { ids: [], cat: it.cat, diff: (psgOf(p0) && psgOf(p0).diff) || it.diff || 2 }; units.push(seen[key]); }
       seen[key].ids.push(it.id); }
     else units.push({ ids: [it.id], cat: it.cat, diff: it.diff || 2 });
   }
   share = {}; for (const u of units) share[u.cat] = (share[u.cat] || 0) + u.ids.length;
   if (bank.mix) share = { ...bank.mix }; // banks with generated questions keep their test blueprint
+  if (prof && prof.mix) share = { ...prof.mix }; // state test blueprint
   // Stretch: when a child aces hard questions in an area, offer easy or medium questions from the next grade.
   sunits = []; stretchGrade = null;
   const order = ALLG, nx = order[order.indexOf(g) + 1], map = STRETCH[g];
-  if (st.subject === 'math' && nx && BANK[nx] && map && !bank.items.some(i => i.psg)){
+  if (!prof && st.subject === 'math' && nx && BANK[nx] && map && !bank.items.some(i => i.psg)){
     stretchGrade = nx;
     for (const it of BANK[nx].items){
       const to = Object.keys(map).filter(c => map[c] === it.cat);
@@ -117,7 +133,15 @@ function extend(){
     if (s.length){ let h2 = (st.t0 | 0) ^ st.seq.length; const pk = s[Math.abs(h2) % s.length]; st.seq.push(...pk.ids); return true; }
   }
   let h = (st.t0 | 0) ^ st.seq.length * 2654435761; const jitter = id => { let x = h; for (const ch of id) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return ((x >>> 0) % 1000) / 1e4; };
-  const pick = prefer(free.filter(u => u.cat === cat), seenGet()).sort((a, b) => over(a) - over(b) || Math.abs(a.diff - want) - Math.abs(b.diff - want) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  // State tests with a set share of non-multiple-choice questions (STAAR: about 1 in 4): prefer those while below the share.
+  // Above the share by more than 15 points, prefer multiple choice instead (some banks are mostly typed answers).
+  const nmN = st.seq.filter(id => byId[id] && byId[id].type !== 'mc').length, nmT = prof && prof.nonMC && st.mode === 'full' ? prof.nonMC : 0;
+  const nmc = !nmT ? () => 0 : nmN < nmT * (st.seq.length + 1) ? (u => byId[u.ids[0]].type === 'mc' ? 1 : 0) : nmN > (nmT + .15) * (st.seq.length + 1) ? (u => byId[u.ids[0]].type === 'mc' ? 0 : 1) : () => 0;
+  // State quotas inside a category (STAAR: some category-4 questions are personal financial literacy).
+  const q = prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.cat === cat && (!x.from || st.seq.length >= x.from) && st.seq.filter(id => byId[id] && x.test(byId[id])).length < x.n);
+  const held = prof && prof.quota && st.mode === 'full' ? prof.quota.filter(x => x.from && st.seq.length < x.from) : []; // e.g. the essay waits for the end of the test
+  const inCat0 = free.filter(u => u.cat === cat), inCat1 = inCat0.filter(u => !held.some(x => x.test(byId[u.ids[0]]))), inCat = inCat1.length ? inCat1 : inCat0, qs = q ? inCat.filter(u => q.test(byId[u.ids[0]])) : [];
+  const pick = prefer(qs.length ? qs : inCat, seenGet()).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || Math.abs(a.diff - want) - Math.abs(b.diff - want) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   st.seq.push(...pick.ids);
   return true;
 }
@@ -131,6 +155,7 @@ const CCID = {}, CCBANK = new Set();
 for (const k of Object.keys(BANK)) for (const it of BANK[k].items){
   if (it.align && it.align.CCSS){ CCID[it.id] = it.align.CCSS; CCBANK.add(k); continue; }   // item-level tag (reading)
   const t = CCSS[k] && TOPICS[k] && TOPICS[k].find(t => TOPICS.match(t, it)); if (t && CCSS[k][t.id]){ CCID[it.id] = CCSS[k][t.id].cc.join(', ') || 'Extra practice'; CCBANK.add(k); } }
+if (STATE) for (const L of Object.values(STATE.items)) for (const it of L) if (it.align && it.align.CCSS) CCID[it.id] = it.align.CCSS; // state-only questions carry their own Common Core codes
 const ccMode = () => STD === 'cc' && CCBANK.has(Object.keys(BANK).find(x => BANK[x] === bank));
 const stdCode = it => ccMode() ? (CCID[it.id] || 'Extra practice') : it.align['FL-BEST'];
 const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return (k && TOPICS[k]) || []; };
@@ -148,7 +173,7 @@ const TOPIC_WORDS = [
 const topicWords = t => TOPIC_WORDS.filter(([re]) => re.test(t.id + ' ' + t.name)).map(x => x[1]).join(' ') + (ccMode() ? ' ' + (ccOf(t) || '') : '');
 const topicOf = () => topicsFor().find(t => t.id === st.topic);
 const modeKey = () => st.mode === 'topic' ? `topic:${st.topic}` : st.mode;
-const topicPool = t => Object.values(byId).filter(it => !it.stretch && TOPICS.match(t, it));
+const topicPool = t => Object.values(byId).filter(it => !it.stretch && !it.reason && TOPICS.match(t, it)); // reasoning questions built for state tests stay on tests
 // Weekly plan days are short: at most 10 questions a day (Nick, 2026-12-15). Full-test days stay full length.
 const PLAN_DAY_N = 10;
 const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try again for more.
@@ -429,7 +454,7 @@ const PLAIN_CAT = {
   'Reading Prose and Poetry': 'Reading stories and poems',
   'Reading Informational Text': 'Reading nonfiction (true facts)',
   'Reading Across Genres and Vocabulary': 'Comparing texts and word meanings' };
-const tipFor = c => (bank && bank.tips && bank.tips[c]) || TIPS[c] || 'Review the explanations for the missed questions together, then try a few similar ones.';
+const tipFor = c => (prof && prof.tips && prof.tips[c]) || (bank && bank.tips && bank.tips[c]) || TIPS[c] || 'Review the explanations for the missed questions together, then try a few similar ones.';
 // Where the adaptive engine finished in each skill area.
 const LVL = { 1: 'working on basic questions', 2: 'working on on-grade questions', 3: 'ready for challenge questions', 4: 'ready for next-grade questions' };
 const level = p => p >= 80 ? ['Strength', 'y'] : p >= 50 ? ['Growing', 'm'] : ['Focus', 'n'];
@@ -667,25 +692,25 @@ function intro(){
   if (fam.kidMode && fam.kids[0] && !fam.kids[0].picked) return kidPick();
   const kid = kidById(st.kid), kstd = kid && stdOfState(kid.state);
   if (kstd && kstd !== STD){ STD = kstd; setup(st.grade); }
-  const star = bank.style === 'star' && bank.tts !== false, timed = !!bank.minutes;
+  const star = bank.style === 'star' && bank.tts !== false, timed = !!tinfo('minutes');
   // On a child's page the weekly plan and topics come first, then tests; on the homepage tests come first.
   const atEnd = curView() === 'family', pn = atEnd ? pane : null; // child page: 'plan' = weekly plan + topics, 'test' = tests only
-  const testSeg = `    <div id="testsec" class="testsec psec"><h3 class="sech" ${atEnd ? 'style="margin-top:28px"' : ''}>Practice tests · ${gname(st.grade)}: ${ccMode() ? (st.subject === 'read' ? 'Reading' : 'Math') + ' practice for Common Core states' : esc(bank.test)}</h3>
-    <p>${ccMode() ? `Practice built on the Common Core ${st.subject === 'read' ? 'reading and language' : 'math'} skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.` : esc(bank.about)}</p>
+  const testSeg = `    <div id="testsec" class="testsec psec"><h3 class="sech" ${atEnd ? 'style="margin-top:28px"' : ''}>Practice tests · ${gname(st.grade)}: ${prof ? esc(prof.test) : ccMode() ? (st.subject === 'read' ? 'Reading' : 'Math') + ' practice for Common Core states' : esc(bank.test)}</h3>
+    <p>${prof ? esc(prof.about) : ccMode() ? `Practice built on the Common Core ${st.subject === 'read' ? 'reading and language' : 'math'} skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.` : esc(bank.about)}</p>
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <div class="opts" role="radiogroup" style="margin-bottom:18px">
       ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly')}-minute timer${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
-      <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${sets.full.length} questions${timed ? `, ${bank.minutes}-minute timer${ccMode() ? '' : ' like test day'}` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Paid plan</em>'}</span></label>
+      <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${sets.full.length} questions${timed ? `, ${tinfo('minutes')}-minute timer${prof ? ' like test day' : ccMode() ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${esc(prof.timeNote)}` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Paid plan</em>'}</span></label>
     </div>
     ${family() ? '' : upsell('Full-length tests')}
     ${star ? `<p class="note">${esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.')}</p>` : ''}
-    <p class="note">${ccMode() ? 'Practice scores show strengths and next steps. They are not official state test scores and do not predict a state test result.' : 'Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.'}</p>
+    <p class="note">${prof && prof.note ? esc(prof.note) : ccMode() ? 'Practice scores show strengths and next steps. They are not official state test scores and do not predict a state test result.' : 'Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.'}</p>
     ${!family() && st.mode !== 'full' ? (sampleCapped() ? `<div class="upsell"><p><b>That's ${SAMPLE_CAP} quick samples today${st.kid && kidById(st.kid) ? ' for ' + esc(kidById(st.kid).nick) : ''}. Great work!</b> Free practice resets tomorrow. A paid plan adds a weekly plan for the school year, unlimited practice, full-length tests and topic sets.</p><div class="row-b">${buyBtns()}</div></div>` : `<p class="note">Free plan: ${SAMPLE_CAP - samplesToday()} of ${SAMPLE_CAP} quick samples left today in ${SUBJ[st.subject].name.toLowerCase()}.</p>`) : ''}
     <button class="sun" id="go" type="button" ${!family() && st.mode !== 'full' && sampleCapped() ? 'disabled' : ''}>Start the test</button></div>`;
   app.innerHTML = `
     ${atEnd && kid ? `<div class="pane-top"><h2 class="pane-h">${PANES[pn][0]}${fam.kidMode ? '' : ` · ${esc(kid.nick)}`}</h2><span class="row-b">${Object.keys(PANES).filter(x => x !== pn).map(x => `<button class="ghost" type="button" data-pane="${x}">${PANES[x][1]}</button>`).join('')}<button class="ghost" type="button" id="panehome">${fam.kidMode ? '🏠 My page' : `🏠 ${esc(kid.nick)}'s page`}</button></span></div>` : fam.kidMode ? `<h3>What do you want to practice?</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
     <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
-    ${kstd && !fam.kidMode ? `<p class="note">Standards for ${esc(kid.nick)}: <b>${kstd === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}</b>${kstd === 'fl' ? '' : '.'}</p>` : ''}
+    ${kstd && !fam.kidMode ? `<p class="note">Standards for ${esc(kid.nick)}: <b>${kstd === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}</b>${kstd === 'fl' ? '' : STATE && STATE.tests[kid.state] ? `, with full-length tests built like ${esc(STATE.tests[kid.state].state)}'s ${esc(STATE.tests[kid.state].name)}.` : '.'}</p>` : ''}
     <h3>Choose a subject</h3>
     <div class="grades" role="group" aria-label="Subject">${Object.keys(SUBJ).map(s => `<button type="button" class="${s===st.subject?'sun':'ghost'}" data-s="${s}" aria-pressed="${s===st.subject}">${SUBJ[s].name}</button>`).join('')}</div>
     ${fam.kidMode || (atEnd && kid) ? '' : `<h3>Choose a grade</h3>
@@ -753,6 +778,8 @@ function body(it, a){
       return `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="q" value="${j}" ${on?'checked':''}> <b class="ltr">${String.fromCharCode(65+j)}.</b><span>${esc(c)}</span></label>`;
     }).join('')}</div>`;
   }
+ // Written response (state tests such as STAAR's extended constructed response): not scored here; the parent report shows it with a checklist.
+  if (it.type === 'write') return `${it.plan ? `<ul class="wplan">${it.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<label for="wr" class="note">Type your answer below. ${esc(it.len || '')}</label><textarea id="wr" rows="12" style="width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid #cfe0e3;margin-top:6px">${esc(a ?? '')}</textarea><p class="note" id="wrn">${String(a || '').trim().split(/\s+/).filter(Boolean).length} words</p>`;
   if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms ? 'text' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>`;
   if (it.type === 'shade'){
     const s = a || Array(it.parts).fill(false);
@@ -766,7 +793,9 @@ function body(it, a){
 }
 
 function passage(ids){
-  return [].concat(ids).map(id => { const p = bank.passages[id]; let n = 0;
+  return [].concat(ids).map(id => { const p = psgOf(id); let n = 0;
+    // Listening passages (Smarter Balanced Claim 3): the child listens first; the words stay hidden unless needed.
+    if (p.listen) return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>🎧 Listen: ${esc(p.title)}</h4>${p.intro ? `<p class="note">${esc(p.intro)}</p>` : ''}<p class="note">Press Play to hear it. You can play it again as many times as you need.</p><div class="row-b"><button class="sun" type="button" data-listen="${esc(id)}">▶ Play</button><button class="ghost" type="button" data-showtxt="${esc(id)}">Show the words</button></div><div data-txt="${esc(id)}" hidden>${p.paras.map(t => `<p>${esc(t)}</p>`).join('')}</div></article>`;
     return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>${esc(p.title)}</h4>${p.by ? `<p class="by">${esc(p.by)}</p>` : ''}${p.intro ? `<p class="note">${esc(p.intro)}</p>` : ''}${p.paras.map(t => t.startsWith('## ') ? `<h5>${esc(t.slice(3))}</h5>`
       : p.poem ? `<p class="stz">${t.split('\n').map(esc).join('<br>')}</p>`
       : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}</article>`; }).join('');
@@ -892,7 +921,7 @@ function practiceHead(tp){
   const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
   const [, title, sub] = tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn through practice questions']
     : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly')}-minute timer${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}`]
-    : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${(sets.full || items).length} questions${bank.minutes ? `, ${bank.minutes}-minute timer${ccMode() ? '' : ' like test day'}` : ', same length as test day'}`]
+    : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${(sets.full || items).length} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
     : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
   const topic = tp && topicOf();
   return `<div class="phwrap"><h2 class="phead">${esc(title)}</h2><p class="psub">${esc(sub)} · ${where}</p></div>`;
@@ -1101,6 +1130,8 @@ function question(){
     else st.ans[it.id] = [...app.querySelectorAll('input[name=q]:checked')].map(x => +x.value);
     save();
   });
+  const wr = document.getElementById('wr');
+  if (wr) wr.oninput = () => { st.ans[it.id] = wr.value; save(); const c = document.getElementById('wrn'); if (c) c.textContent = wr.value.trim().split(/\s+/).filter(Boolean).length + ' words'; };
   const ent = document.getElementById('ent');
   if (ent){ ent.oninput = () => { st.ans[it.id] = ent.value; save(); }; ent.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); document.getElementById('next').click(); } }; }
   // After Check answer, Enter moves on to the next question.
@@ -1124,6 +1155,10 @@ function question(){
       st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     go(1);
   };
+  app.querySelectorAll('[data-listen]').forEach(b => b.onclick = () => { const p = psgOf(b.dataset.listen), sy = window.speechSynthesis;
+    if (!sy){ b.textContent = 'Audio is not available in this browser'; const t = app.querySelector(`[data-txt="${b.dataset.listen}"]`); if (t) t.hidden = false; return; }
+    sy.cancel(); p.paras.forEach(t => { const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; sy.speak(u); }); });
+  app.querySelectorAll('[data-showtxt]').forEach(b => b.onclick = () => { const t = app.querySelector(`[data-txt="${b.dataset.showtxt}"]`); if (t){ t.hidden = !t.hidden; b.textContent = t.hidden ? 'Show the words' : 'Hide the words'; } });
   const sb = document.getElementById('say');
   if (sb) sb.onclick = () => { if (!speak(it)) sb.textContent = 'Read-aloud is not available in this browser'; };
   if (timed()) clock();
@@ -1142,6 +1177,7 @@ function shown(it, a){
   if (it.type === 'mc') return it.choices[a];
   if (it.type === 'multi') return a.map(j => it.choices[j]).join('; ');
   if (it.type === 'entry') return `${a} ${it.unit}`;
+  if (it.type === 'write') return String(a);
   if (it.type === 'shade') return `${a.filter(Boolean).length} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${a[j]||'?'}` : `${r[0]} ${a[j]||'?'} ${r[1]}`).join(it.opts ? '; ' : ', ');
 }
@@ -1154,7 +1190,7 @@ function key(it){
 }
 
 function report(){
-  const all = items.map(it => ({ it, ok: correct(it, st.try1 && st.try1[it.id] !== undefined ? st.try1[it.id] : st.ans[it.id]) })), res = all.filter(r => !r.it.stretch), sres = all.filter(r => r.it.stretch);
+  const all = items.map(it => ({ it, ok: correct(it, st.try1 && st.try1[it.id] !== undefined ? st.try1[it.id] : st.ans[it.id]) })), res = all.filter(r => !r.it.stretch && r.it.type !== 'write'), wres = all.filter(r => r.it.type === 'write'), sres = all.filter(r => r.it.stretch);
   const got = res.filter(r => r.ok).length, pct = Math.round(got / Math.max(1, res.length) * 100);
   const band = pct >= 80 ? ['Ready', 'Strong work across the board. Keep skills fresh with a full-length test.']
     : pct >= 60 ? ['On track', 'Solid in most areas. Focus practice on the skills listed below.']
@@ -1178,7 +1214,7 @@ function report(){
   if (kid && st.saved !== st.t0){
     st.saved = st.t0; save();
     apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: res.length,
-      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST']))].sort() })
+      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort() })
       .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
   }
 
@@ -1195,7 +1231,7 @@ function report(){
 
   app.innerHTML = `
     ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">Saved to ${esc(kid.nick)}'s account.</p><a class="btn sun" href="#family">See ${esc(kid.nick)}'s progress</a></div>` : ''}
-    <h3>Parent score report · ${gname(st.grade)} ${esc(bank.short)} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? 'Topic practice: ' + esc(topicOf() ? topicOf().name : '') : 'Quick sample'}</h3>
+    <h3>Parent score report · ${gname(st.grade)} ${esc(tinfo('short'))} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? 'Topic practice: ' + esc(topicOf() ? topicOf().name : '') : 'Quick sample'}</h3>
     <div class="score">
       <div><div class="big">${got}/${res.length}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${pct}% correct · ${mins} minute${mins>1?'s':''}</p>
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
@@ -1214,11 +1250,12 @@ function report(){
       ${st.mode === 'topic' ? `<li>${pct >= 80 ? 'This topic looks strong. Try another topic or a full-length test.' : 'Try another set on this topic in a day or two. Each set has new questions.'}</li>` : ''}
       ${st.mode === 'sample' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
     </ul></section>
+    ${wres.map(r => `<section class="rbox"><h3>Written response (not in the score)</h3><p class="note">${esc(prof && prof.writeNote || 'Read the answer together and check each line of the checklist. On test day, trained readers score this kind of answer.')}</p><p><b>Prompt:</b> ${esc(r.it.stem)}</p><div style="white-space:pre-wrap;background:#f6fafb;border-radius:12px;padding:12px 14px">${esc(String(st.ans[r.it.id] || '').trim() || 'No answer was written.')}</div><p class="note">${String(st.ans[r.it.id] || '').trim().split(/\s+/).filter(Boolean).length} words</p>${r.it.rubric ? `<h4>Checklist for a strong answer</h4><ul style="list-style:none;padding-left:4px">${r.it.rubric.map(x => `<li>☐ ${esc(x)}</li>`).join('')}</ul>` : ''}${r.it.model ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(r.it.model)}</p></details>` : ''}</section>`).join('')}
     ${weakB.length ? `<section class="rbox"><h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>Skill</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div></section>` : '<section class="rbox"><p>No missed questions. Nice!</p></section>'}
     <section class="rbox"><h3>Question review</h3>
     <div class="review">${all.map((r,j) => `
       <div class="rv"><h3><span>${j+1}.</span> <span class="tag ${r.ok?'y':'n'}">${r.ok?'Correct':'Not yet'}</span>${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(itemSkill(r.it))}</small></h3>
-      ${r.it.psg && bank.passages && bank.passages[[].concat(r.it.psg)[0]] ? `<p><b>Passage:</b> ${[].concat(r.it.psg).map(id => esc(bank.passages[id].title)).join(' and ')}</p>` : ''}
+      ${r.it.psg && psgOf([].concat(r.it.psg)[0]) ? `<p><b>Passage:</b> ${[].concat(r.it.psg).map(id => esc(psgOf(id).title)).join(' and ')}</p>` : ''}
       <p><b>Question:</b> ${esc(r.it.stem)}</p>
       <p><b>Your child's answer:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>
       ${r.ok ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
@@ -1227,7 +1264,7 @@ function report(){
       </div>`).join('')}</div></section>
     ${bank.style==='star' ? '<p class="note">The real test is adaptive and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
     ${timed() && st.t1 - st.t0 >= testMinutes()*60000 ? '<p class="note">Time ran out. Unanswered questions count as not yet.</p>' : ''}
-    <p class="note" style="margin-top:18px">Practice results are not official FAST scores and do not predict a FAST achievement level.</p>
+    <p class="note" style="margin-top:18px">${prof && prof.note ? esc(prof.note) : ccMode() ? 'Practice results are not official state test scores and do not predict a state test result.' : 'Practice results are not official FAST scores and do not predict a FAST achievement level.'}</p>
     <div class="nav2">${st.mode === 'topic' && !st.planDay ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another topic</button></span>` : !st.planDay && (st.mode === 'weekly' || st.mode === 'full') ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another test</button></span>` : `<button class="ghost" id="again" type="button">Try again or pick another ${kid ? 'test' : 'grade'}</button>`}${kid ? `<a class="btn sun" href="#family">See ${esc(kid.nick)}'s progress</a>` : `<a class="btn sun" href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
   const tagain = document.getElementById('tagain');
   if (tagain && st.mode !== 'topic'){ const m = st.mode; tagain.onclick = () => { st = fresh(st.grade, st.kid, st.subject); startTest(m); }; document.getElementById('again').onclick = () => { pane = 'test'; reset(); goPractice(); }; }
@@ -1405,7 +1442,7 @@ const gradeOpts = sel => ['K','1','2','3','4','5','6','7','8','9','10'].map(g =>
 const STATES = 'AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware|DC District of Columbia|FL Florida|GA Georgia|HI Hawaii|ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|KY Kentucky|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MS Mississippi|MO Missouri|MT Montana|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|ND North Dakota|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|RI Rhode Island|SC South Carolina|SD South Dakota|TN Tennessee|TX Texas|UT Utah|VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming|XX Outside the United States'.split('|').map(x => [x.slice(0, 2), x.slice(3)]);
 const stateOpts = sel => '<option value="">Choose a state</option>' + STATES.map(([c, n]) => `<option value="${c}" ${c === sel ? 'selected' : ''}>${n}</option>`).join('');
 const stdOfState = c => c === 'FL' ? 'fl' : c ? 'cc' : null;
-const stdNote = c => c === 'FL' ? 'We\'ll use <b>Florida B.E.S.T.</b> standards, with practice tests that match the format of Florida\'s FAST.' : c === 'XX' ? 'We\'ll use <b>Common Core</b>, the standards most US schools follow. More countries are coming.' : c ? 'We\'ll use <b>Common Core State Standards</b> for math and reading.' : '';
+const stdNote = c => c === 'FL' ? 'We\'ll use <b>Florida B.E.S.T.</b> standards, with practice tests that match the format of Florida\'s FAST.' : c === 'XX' ? 'We\'ll use <b>Common Core</b>, the standards most US schools follow. More countries are coming.' : c && STATE && STATE.tests[c] ? `We'll use <b>Common Core State Standards</b> for math and reading, with full-length practice tests built like ${esc(STATE.tests[c].state)}'s <b>${esc(STATE.tests[c].name)}</b> tests.` : c ? 'We\'ll use <b>Common Core State Standards</b> for math and reading.' : '';
 // Adding a child is one question per screen (name, grade, sticker, consent); editing shows everything at once.
 const stickerPick = k => `<div class="avpick">${AVATARS.map((a, j) => `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === (k ? (k.c || 0) % AVATARS.length : fam.kids.length % AVATARS.length) ? 'checked' : ''}><span class="avtile"><span class="av" style="background:${COLORS[j % COLORS.length]}" aria-hidden="true">${a[0]}</span><span class="avname">${a[1]}</span></span></label>`).join('')}</div>`;
 const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
