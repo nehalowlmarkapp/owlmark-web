@@ -75,10 +75,11 @@ const mathTX = {
 const TXR = { read: 'Reading', write: 'Writing' };
 const editLang = it => it.cat === 'lang' && (it.tag === 'punct' || it.tag === 'gram'); // capitals, punctuation and grammar items work as one-sentence editing questions
 const readTX = {
-  short: 'STAAR Reading', test: 'STAAR Reading Language Arts practice', minutes: 0, pools: ['W'],
+  short: 'STAAR Reading', test: 'STAAR Reading Language Arts practice', minutes: 0, pools: ['W', 'EW'],
   timeNote: 'no time limit, like test day', cats: TXR,
   grades: { 3: { len: 41, mix: { read: 25, write: 16 } }, 4: { len: 41, mix: { read: 25, write: 16 } }, 5: { len: 41, mix: { read: 25, write: 16 } } },
   onTest: it => !it.practice || editLang(it),
+  cap: [{ n: 1, test: it => it.type === 'write' }], // one essay
   cat: it => it.cat === 'write' || editLang(it) ? 'write' : 'read',
   quota: [
     { cat: 'write', n: 1, from: 30, test: it => it.type === 'write' },               // the essay comes near the end
@@ -128,9 +129,10 @@ const SB_NAME = { CA: ['California', 'CAASPP'], CT: ['Connecticut', 'Smarter Bal
   NV: ['Nevada', 'SBAC'], SD: ['South Dakota', 'Smarter Balanced'], WA: ['Washington', 'Smarter Balanced'], DC: ['District of Columbia', 'DC CAPE'] };
 const SBR = { read: 'Reading', write: 'Writing', listen: 'Listening', research: 'Research' };
 const readSB = {
-  minutes: 0, pools: ['W', 'LR'], timeNote: 'no time limit, like test day', cats: SBR,
+  minutes: 0, pools: ['W', 'EW', 'LR'], timeNote: 'no time limit, like test day', cats: SBR,
   grades: { 3: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } }, 4: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } }, 5: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } } },
   onTest: it => !it.practice || editLang(it),
+  cap: [{ n: 1, test: it => it.type === 'write' }], // one essay (the performance task)
   cat: it => it.cat === 'write' || editLang(it) ? 'write' : it.cat === 'listen' || it.cat === 'research' ? it.cat : 'read',
   quota: [{ cat: 'write', n: 1, from: 30, test: it => it.type === 'write' }, { cat: 'write', n: 4, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }],
   writeNote: 'On the real test, this essay is the performance task. Trained readers score it for organization and purpose, evidence and elaboration, and conventions. Read it together and check each line.',
