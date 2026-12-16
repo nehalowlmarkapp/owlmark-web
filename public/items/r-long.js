@@ -101,6 +101,30 @@ R8: {
     [1, `The audition piece was only four minutes long. Elias had been practicing it since August, every day after school, until his fingertips had hard ridges on them and his mother started wearing headphones while she cooked dinner.`],
     [5, `Jiddo had played cello in a symphony orchestra for thirty-one years. When Elias was little, his grandfather used to sit him on a kitchen chair and play for him while dinner cooked, swaying, his eyes half closed. He never once looked at the music.`],
     [6, `Now he wondered why no one in the family ever told it that way. They told it the way you tell a story about something wonderful: smiling, a little proud, as if the missed note were part of the gift.`]
+  ]  ,
+  wall: [
+    [2, `Some evenings we didn't talk at all. We just watched the sun drop behind the mangroves on the far shore and listened to the mullet jumping, each one landing with a slap like a dropped book. Grandpa said those were the best conversations, the quiet ones.`],
+    [3, `He forgot things now, too: where he had put his glasses, whether he had already fed the cat. Once he called me by my mother's name and then laughed it off, but I saw his hand tighten on the cane.`],
+    [7, `He sat in a lawn chair and gave directions while I did the shoveling and stirring. "Not so much water," he said. "It should be like oatmeal, not soup." My arms ached by the end of the first hour, but he kept nodding, and each nod felt like a small prize.`]
+  ],
+  library: [
+    [2, `Last year, the Eastside Library had more than 40,000 visits. Most of them came after school and in the evening. On a weeknight, every computer is usually taken, and there is often a line.`],
+    [3, `My little brother goes to story time on Tuesday nights now, because my mother works until six. He is four. He already knows how to find the picture books by himself, and he walks to that shelf like he owns it.`],
+    [5, `And it is not only students. The library's evening job-help classes are full every week, because the people who need them most are the ones who work during the day.`]
+  ],
+  group: [
+    [1, `Nora had never gotten anything lower than an A-minus. Dev was famous for once turning in a book report written entirely as a rap. Camille had transferred in January, and most people in the class could not have told you what her voice sounded like.`]
+  ],
+  monarch: [
+    [2, `Each of these short-lived generations carries the population a little farther north, into the northern United States and southern Canada, where milkweed grows thick in summer fields.`],
+    [4, `Scientists also study the migration with help from volunteers. Some people catch monarchs in soft nets and place a tiny round sticker with a code on one wing before letting them go. When a tagged butterfly is found in Mexico, the code shows where its journey started.`]
+  ],
+  sibs: [
+    [1, `Rosa had lived in the house her whole life. Her height was penciled on the inside of the pantry door, a ladder of lines with dates beside them, the lowest one barely above the floor.`]
+  ],
+  solo: [
+    [3, `The clarinets weren't being mean, exactly. It was just funny, the way a hiccup in a quiet room is funny. But each giggle made my face hotter, and by the end of the week I was dreading measure eleven before we even reached measure one.`],
+    [6, `My sister started timing me with the kitchen timer, partly to help and partly, I think, so she'd know exactly when the noise would stop. On the twelfth day, I hit the G five times in a row. On the thirteenth day, I missed it every time.`]
   ]
 }
 };
@@ -131,7 +155,13 @@ R8: [
     'Match each example to the reason in the same part of the argument.\nWhy? Free camping gear saves a family hundreds of dollars. Sharing a drill means fewer unused tools. A telescope that sparks learning answers the "libraries are for books" counterclaim.', 3),
   T.S('r8t-0031', 'tape', 'ELA.8.R.1.1', 'Which TWO details show how hard Elias has worked to prepare for the audition?',
     ['He has practiced the piece every day after school since August.', 'He has recorded the audition nineteen times.', 'His sister leans in the doorway to talk to him.', 'His grandfather played in a symphony orchestra for thirty-one years.', 'He uploads take twenty at 11:52 p.m.'],
-    'The question is about Elias\'s own effort.\nWhy these two? Months of daily practice and nineteen recordings show how much he cares. The others are about other people or the timing of the upload.')
+    'The question is about Elias\'s own effort.\nWhy these two? Months of daily practice and nineteen recordings show how much he cares. The others are about other people or the timing of the upload.'),
+  T.G('r8t-0032', 'monarch', 'ELA.8.R.2.1', 'Does each detail describe the spring and summer generations or the special late-summer generation? Click one box in each row.', ['Spring and summer generations', 'Late-summer generation'],
+    [['Lives only two to six weeks as an adult', 'Spring and summer generations'], ['Lays eggs on milkweed and then dies', 'Spring and summer generations'], ['Can live up to eight or nine months', 'Late-summer generation'], ['Flies all the way to Mexico for the winter', 'Late-summer generation']],
+    'The section "A Relay Race Across a Continent" compares two kinds of generations.\nWhy? The short-lived spring and summer butterflies pass the "baton" north. Only the long-lived late-summer generation makes the whole trip to Mexico.'),
+  T.S('r8t-0033', 'library', 'ELA.8.R.2.3', 'Which TWO sentences from Aaliyah\'s speech mostly appeal to logic (logos)?',
+    ['Last year, the Eastside Library had more than 40,000 visits.', 'On a weeknight, every computer is usually taken, and there is often a line.', 'A library is not a building full of books.', 'He already knows how to find the picture books by himself, and he walks to that shelf like he owns it.', 'But please do not turn off the light.'],
+    'Logos uses facts, numbers and reasons. Pathos stirs feelings.\nWhy these two? The visit count and the line for computers are facts about how much the library is used. The others use metaphor, a touching story or an emotional plea.', 3)
 ]
 } : {};
 
