@@ -947,6 +947,15 @@ function report(){
     : pct >= 60 ? ['On track', 'Solid in most areas. Focus practice on the skills listed below.']
     : pct >= 40 ? ['Getting there', 'Some skills are clicking. Short daily practice on the skills below will help most.']
     : ['Needs support', 'Start with the explanations below together, then try a few questions a day.'];
+  // Topic sets: talk about this one skill, not the whole test.
+  const tpName = st.mode === 'topic' && topicOf() ? topicOf().name : '';
+  if (tpName){
+    const who = kidById(st.kid) ? kidById(st.kid).nick : 'Your child';
+    band.splice(0, 2, ...(pct >= 90 ? ['Mastered', `${who} has ${tpName.toLowerCase()} down. Pick a new topic or keep going with this week's plan.`]
+      : pct >= 80 ? ['Almost mastered', `${who} knows most of ${tpName.toLowerCase()}. Look at the missed questions below together, then pick a new topic.`]
+      : pct >= 60 ? ['Practicing', `${who} is learning ${tpName.toLowerCase()}. Review the lesson and try this set again in a day or two.`]
+      : ['Needs help', `${tpName} is still new for ${who === 'Your child' ? 'your child' : who}. Read the lesson together, then try the set again.`]));
+  }
   const mins = Math.max(1, Math.round((st.t1 - st.t0) / 60000));
   const lvNow = levels(st.seq, st.ans);
   const byCat = Object.keys(cats).map(c => { const r = res.filter(x => x.it.cat === c); return { c, n: r.length, ok: r.filter(x => x.ok).length, lv: lvNow[c] || 2 }; }).filter(b => b.n);
@@ -972,13 +981,13 @@ function report(){
   const newBadges = kid ? (() => { const before = earned(prevH), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: res.length, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur]); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
 
   app.innerHTML = `
-    ${kid ? `<p class="note" id="savenote" style="margin:0 0 6px">Saved to ${esc(kid.nick)}'s account. <a href="#family">See progress</a></p>` : ''}
+    ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">Saved to ${esc(kid.nick)}'s account.</p><a class="btn ghost" href="#family">See progress</a></div>` : ''}
     <h3>Parent score report · ${gname(st.grade)} ${esc(bank.short)} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? 'Topic practice: ' + esc(topicOf() ? topicOf().name : '') : 'Quick sample'}</h3>
     <div class="score">
       <div><div class="big">${got}/${res.length}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${pct}% correct · ${mins} minute${mins>1?'s':''}</p>
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
       <div><p>${band[1]}</p>
-        <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em> ${st.mode === 'topic' ? '' : `<small class="wk">${LVL[b.lv]}</small>`}</span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
+        <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(tpName && byCat.length === 1 ? tpName : cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em> ${st.mode === 'topic' ? '' : `<small class="wk">${LVL[b.lv]}</small>`}</span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
       </div>
     </div>
     ${newBadges.length && family() ? `<div class="newstk"><h3>New sticker${newBadges.length > 1 ? 's' : ''} for ${esc(kid.nick)}!</h3><div class="stks">${newBadges.map(b => stickerChip(b, true)).join('')}</div></div>` : ''}
