@@ -1823,12 +1823,12 @@ function bindActions(root, rerender){
 
 // Weekly goal: correct answers since Monday this week.
 const weekStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return +d; };
-const goalNow = k => { const t = weekStart(); return (fam.hist[k.id] || []).filter(x => x.t0 >= t).reduce((s, x) => s + (x.got || 0), 0); };
+const goalNow = (k, subj) => { const t = weekStart(); return (fam.hist[k.id] || []).filter(x => x.t0 >= t && (!subj || subjOfResult(x) === subj)).reduce((s, x) => s + (x.got || 0), 0); };
 // Plan goals (paid plans; k.pg bits: 1 = finish this week's plan days, 2 = take the weekly practice).
 // This week's required plan days across the child's subjects that have a started plan (light weeks need day 1 only).
-function planGoal(k){
+function planGoal(k, only){
   let done = 0, need = 0, brk = null;
-  for (const s of ['math', 'read']) {
+  for (const s of only ? [only] : ['math', 'read']) {
     const bk = SUBJ[s].pre + k.grade, pl = PLANS[bk]; if (!family(s) || !pl || !PLANS.schedule) continue;
     let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){} if (!sv || !sv.done) continue;
     const now = planNow(sv, pl); if (now.brk) { brk = now.brk; continue; }
@@ -1838,22 +1838,23 @@ function planGoal(k){
   }
   return { done, need, brk };
 }
-const weeklyDone = k => (fam.hist[k.id] || []).some(x => x.mode === 'weekly' && x.t0 >= weekStart());
+const weeklyDone = (k, subj) => (fam.hist[k.id] || []).some(x => x.mode === 'weekly' && x.t0 >= weekStart() && (!subj || subjOfResult(x) === subj));
 const pgOf = k => k.pg == null ? 3 : k.pg;
-function goalBar(k){
+// With subj (a child page tab), every goal counts that subject only (Nick 2026-12-16); without it, both together.
+function goalBar(k, subj){
   const paid = family('any'), pg = paid ? pgOf(k) : 0, rows = [], parts = [];
   if (pg & 1) {
-    const g = planGoal(k);
+    const g = planGoal(k, subj), sg = subj ? planGoal(k) : g;
     // Saved to the account so the weekly email can show it too.
-    if (fam.state === 'in') { const key = `owl.goal.${k.id}.wk`, v = JSON.stringify({ wk: weekStart(), done: g.done, need: g.need }); try { if (localStorage.getItem(key) !== v) { localStorage.setItem(key, v); syncMark(key); } } catch(e){} }
+    if (fam.state === 'in') { const key = `owl.goal.${k.id}.wk`, v = JSON.stringify({ wk: weekStart(), done: sg.done, need: sg.need }); try { if (localStorage.getItem(key) !== v) { localStorage.setItem(key, v); syncMark(key); } } catch(e){} }
     if (g.need) { parts.push(Math.min(1, g.done / g.need)); rows.push([g.done >= g.need, `Weekly plan: ${Math.min(g.done, g.need)} of ${g.need} days done`]); }
     else rows.push([false, g.brk ? `Weekly plan: ${g.brk}, no plan days this week` : 'Weekly plan: start it with the 📅 Weekly plan button']);
   }
-  if (pg & 2) { const d = weeklyDone(k); parts.push(d ? 1 : 0); rows.push([d, d ? 'Weekly practice: done' : 'Weekly practice: not taken yet']); }
-  if (k.goal) { const n = goalNow(k); parts.push(Math.min(1, n / k.goal)); rows.push([n >= k.goal, `${Math.min(n, k.goal)} of ${k.goal} correct answers`]); }
+  if (pg & 2) { const d = weeklyDone(k, subj); parts.push(d ? 1 : 0); rows.push([d, d ? 'Weekly practice: done' : 'Weekly practice: not taken yet']); }
+  if (k.goal) { const n = goalNow(k, subj); parts.push(Math.min(1, n / k.goal)); rows.push([n >= k.goal, `${Math.min(n, k.goal)} of ${k.goal} correct ${subj ? SUBJ[subj].name.toLowerCase() + ' ' : ''}answers`]); }
   if (!rows.length) return '';
   const p = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length * 100) : 0, all = rows.every(r => r[0]);
-  return `<div class="goal"><div class="ring" style="--p:${p}" role="img" aria-label="${p}% of weekly goals"><span>${p}%</span></div><div><b>Weekly goals</b>${all ? ' 🎉 All done!' : ''}<ul class="glist">${rows.map(([ok, t]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${esc(t)}</li>`).join('')}</ul><small>Resets every Monday</small></div></div>`;
+  return `<div class="goal"><div class="ring" style="--p:${p}" role="img" aria-label="${p}% of weekly goals"><span>${p}%</span></div><div><b>${subj ? SUBJ[subj].name + ' goals this week' : 'Weekly goals'}</b>${all ? ' 🎉 All done!' : ''}<ul class="glist">${rows.map(([ok, t]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${esc(t)}</li>`).join('')}</ul><small>Resets every Monday</small></div></div>`;
 }
 const loginCard = (nick, login, password) => `<div class="logincard"><p class="note" style="margin:0 0 6px">${esc(nick)}'s Owlmark login</p><p>Username: <b>${esc(login)}</b></p><p>Password: <b>${esc(password)}</b></p><p class="note" style="margin:6px 0 0">Sign in at owlmarkapp.com, then choose Kid sign in.</p></div>`;
 // Prints just the login card from this page (no pop-up window, which browsers often block).
@@ -1923,8 +1924,8 @@ function readyCard(k, subj, mine){
 const DAILY_N = 10, DPART = { fresh: '🔁 Warm-up review', fix: '🛠️ Fix a mistake', now: '✨ New this week' };
 const dToday = () => dayKey(Date.now());
 const dailyDone = (k, subj) => (fam.hist[k.id] || []).some(x => x.mode === 'daily' && dayKey(x.t1 || x.t0) === dToday() && (!subj || subjOfResult(x) === subj));
-function dailyStreak(k){
-  const days = new Set((fam.hist[k.id] || []).filter(x => x.mode === 'daily').map(x => dayKey(x.t1 || x.t0)));
+function dailyStreak(k, subj){
+  const days = new Set((fam.hist[k.id] || []).filter(x => x.mode === 'daily' && (!subj || subjOfResult(x) === subj)).map(x => dayKey(x.t1 || x.t0)));
   const d = new Date(); d.setHours(12, 0, 0, 0); if (!days.has(dayKey(+d))) d.setDate(d.getDate() - 1); // today isn't over yet
   const brk = t => { try { const s = PLANS.schoolStart(t), c = PLANS.today(s, 36, t); return !c.n; } catch(e){ return false; } };
   let n = 0;
@@ -1958,13 +1959,13 @@ function dailyParts(k, subj){
 }
 function dailyCard(k, subj){
   const p = dailyParts(k, subj); if (!p) return '';
-  const done = dailyDone(k, subj), s = dailyStreak(k), kidV = !!fam.kidMode;
+  const done = dailyDone(k, subj), s = dailyStreak(k, subj), kidV = !!fam.kidMode;
   const ws = weekStart(), days = new Set((fam.hist[k.id] || []).filter(x => x.mode === 'daily' && subjOfResult(x) === subj).map(x => dayKey(x.t1 || x.t0)));
   // Dots are for this subject only, so a math day never shows a ✓ on the reading card (Nick 2026-12-16). The streak counts either subject.
   const other = Object.keys(SUBJ).find(x => x !== subj && dailyDone(k, x));
   const dots = ['M', 'T', 'W', 'T', 'F'].map((l, i) => { const t = ws + i * 864e5 + 432e5, on = days.has(dayKey(t)), td = dayKey(t) === dToday(); return `<span class="dd${on ? ' on' : ''}${td ? ' td' : ''}" title="${on ? 'Done' : 'Not done'}">${on ? '✓' : l}</span>`; }).join('');
   const parts = ['fresh', 'fix', 'now'].filter(x => p[x].length).map(x => `<li><b>${DPART[x]}</b><span>${p[x].map(t => esc(t.name)).join(', ')}</span></li>`).join('');
-  return `<div class="asec daily${done ? ' dailydone' : ''}"><div class="dhead"><h3>${kidV ? 'Your' : 'Today’s'} 10 minutes</h3>${s ? `<span class="streak" title="Days in a row with a daily 10 minutes in math or reading (weekends and school breaks don't break it)">🔥 ${s}-day streak</span>` : ''}</div>
+  return `<div class="asec daily${done ? ' dailydone' : ''}"><div class="dhead"><h3>${kidV ? 'Your' : 'Today’s'} 10 minutes</h3>${s ? `<span class="streak" title="Days in a row with a daily ${SUBJ[subj].name.toLowerCase()} 10 minutes (weekends and school breaks don't break it)">🔥 ${s}-day streak</span>` : ''}</div>
     <div class="dweek" aria-label="This week">${dots}</div>
     ${!done && other ? `<p class="note" style="margin:0 0 8px">✓ ${esc(SUBJ[other].name)} 10 minutes done today. ${esc(SUBJ[subj].name)} is next${kidV ? '!' : '.'}</p>` : ''}
     ${done ? `<p class="ddone">✓ Done for today${kidV ? '! Great job.' : '.'} Come back tomorrow to keep the streak going.</p>` : `<ol class="dparts">${parts}</ol>`}
@@ -2018,7 +2019,7 @@ function childPage(k){
   const rows = skillStatus(k, subj, mine), cnt = s => rows.filter(r => r.s === s);
   const grp = (s, title, icon, note) => { const r = cnt(s); return `<details class="sgrp ${s}"${s === 'h' && r.length ? ' open' : ''}><summary><span class="sic" aria-hidden="true">${icon}</span><span><b>${r.length}</b> ${title}</span></summary>
     ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.best != null ? ` <small title="Best topic set score">${x.best}%</small>` : ''}${x.miss ? ` <small title="Missed in recent practice tests">📝 ${x.miss} test miss${x.miss > 1 ? 'es' : ''}</small>` : ''}</button>`).join('')}</div>` : '<p class="note">None yet.</p>'}</details>`; };
-  const wk = weekStart(), week = all.filter(x => x.t0 >= wk), answered = week.reduce((s, x) => s + (x.n || 0), 0);
+  const wk = weekStart(), week = all.filter(x => x.t0 >= wk && subjOfResult(x) === subj), answered = week.reduce((s, x) => s + (x.n || 0), 0);
   const tname = x => { const key = (subjOfResult(x) === 'read' ? 'R' : '') + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
   const have = earned(all), kidV = !!fam.kidMode;
   return `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${COLORS[(c.c || 0) % COLORS.length]}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>`}
@@ -2038,9 +2039,9 @@ function childPage(k){
         <div class="asec"><h3>Recent activity</h3>${mine.length ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${mine.slice().reverse().slice(0, 10).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : `<p class="note">Nothing yet. Tap Weekly plan to start.</p>`}</div>
       </div>
       <div class="ccol">
-        <div class="asec"><h3>Goals</h3>${goalBar(k) || (kidV ? '<p class="note">No weekly goal yet. Ask your grown-up to set one.</p>' : `<p class="note">No weekly goal. <a href="#account" data-do="edit" data-id="${esc(k.id)}">Set one</a></p>`)}</div>
+        <div class="asec"><h3>Goals</h3>${goalBar(k, subj) || (kidV ? '<p class="note">No weekly goal yet. Ask your grown-up to set one.</p>' : `<p class="note">No weekly goal. <a href="#account" data-do="edit" data-id="${esc(k.id)}">Set one</a></p>`)}</div>
         ${family(subj) ? readyCard(k, subj, mine) : ''}
-        <div class="asec"><h3>This week</h3><p class="bignum">${answered}</p><p style="margin:0 0 2px;font-weight:700">practice questions answered</p><p class="note">Math and reading since Monday${week.length ? ` · ${week.length} session${week.length === 1 ? '' : 's'}` : ''}</p>${last ? `<p class="note">Last ${SUBJ[subj].name.toLowerCase()} test: <b>${pctOf(last)}%</b> on ${fmtDate(last.t1 || last.t0)}</p>` : ''}</div>
+        <div class="asec"><h3>This week</h3><p class="bignum">${answered}</p><p style="margin:0 0 2px;font-weight:700">practice questions answered</p><p class="note">${SUBJ[subj].name} since Monday${week.length ? ` · ${week.length} session${week.length === 1 ? '' : 's'}` : ''}</p>${last ? `<p class="note">Last ${SUBJ[subj].name.toLowerCase()} test: <b>${pctOf(last)}%</b> on ${fmtDate(last.t1 || last.t0)}</p>` : ''}</div>
         <div class="asec"><h3>Sticker book · ${have.size} of ${BADGES.length}</h3><div class="stks">${BADGES.map(b => stickerChip(b, have.has(b[0]))).join('')}</div></div>
       </div>
     </div>`;
