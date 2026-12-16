@@ -125,6 +125,56 @@ R8: {
   solo: [
     [3, `The clarinets weren't being mean, exactly. It was just funny, the way a hiccup in a quiet room is funny. But each giggle made my face hotter, and by the end of the week I was dreading measure eleven before we even reached measure one.`],
     [6, `My sister started timing me with the kitchen timer, partly to help and partly, I think, so she'd know exactly when the noise would stop. On the twelfth day, I hit the G five times in a row. On the thirteenth day, I missed it every time.`]
+  ]  ,
+},
+R7: {
+  grandma: [
+    [1, `She did not want a smartphone. She wanted her old flip phone, which had lasted eleven years and survived being run over by a lawn mower. But the phone company had stopped supporting it, so my mother bought her a new one and then, very quickly, left for work.`],
+    [3, `She also discovered emojis. Every message she sent ended with at least six of them, chosen more or less at random. "Happy birthday" came with a pumpkin, a police car and a crying face. When I asked about the police car, she said she liked the colors.`],
+    [4, `I said it louder than I meant to. My grandmother set the phone down on the table, very gently, the way you set down something that might break.`],
+    [6, `We started over, slowly this time. I wrote each step on an index card in big letters, one step per card. She kept the cards in a rubber band in her purse, next to her reading glasses and a roll of mints. Every afternoon, she practiced one card until she could do it without looking.`]
+  ],
+  phones: [
+    [1, `Ms. Ortiz noticed, too. She stopped in the middle of her sentence and waited, and the whole class waited with her, and the kid didn't even look up. By the time he did, we had lost five minutes of the lesson, and I had lost the part about cells for good.`],
+    [2, `I know many students will not like this idea. I did not like it at first either. But for the past month I have left my own phone in my locker during class, and I no longer miss the parts of lessons that end up on the test.`],
+    [4, `Others say phones are useful learning tools, for looking things up or using a calculator. That is true sometimes. But teachers could allow phones on the days a lesson needs them, and the school already has laptops for research.`]
+  ],
+  dust: [
+    [1, `Black Sunday was the worst storm, but it was not the only one. In some years, dozens of dust storms swept across the southern Plains, and the region became known as the Dust Bowl.`],
+    [3, `Dust got into people's lungs, too. Doctors called the sickness "dust pneumonia," and it was especially dangerous for babies and older people. Some families hung wet sheets over doorways and had children wear masks, but the fine dust slipped through.`,
+        `Many of the families who left Oklahoma, Texas, Kansas and nearby states headed for California. They were often called "Okies," no matter which state they came from, and many found only low-paying work picking crops.`,
+        `## Washington Takes Notice`,
+        `In the spring of 1935, a soil scientist named Hugh Hammond Bennett was speaking to members of Congress about the need to protect farmland. As he spoke, a dust storm from the Plains darkened the sky over Washington, D.C. Lawmakers could see the problem with their own eyes. A few weeks later, Congress passed a law to fight soil erosion.`]
+  ],
+  bleach: [
+    [1, `Healthy reefs matter far beyond the fish that live there. Reefs protect coastlines by breaking up waves during storms, and they support fishing and tourism jobs in places like Florida.`],
+    [2, `Corals build reefs slowly. Each tiny coral animal, called a polyp, makes a hard cup of limestone around itself. Over hundreds and thousands of years, these skeletons pile up into reefs so large that some, like Australia's Great Barrier Reef, can be seen from space.`],
+    [3, `Bleaching has become more common as ocean temperatures have risen. In the summer of 2023, water off the Florida Keys grew far warmer than normal, and scientists reported bleaching across much of the reef there. Heat is not the only stress, either. Pollution and disease can weaken corals, making it harder for them to survive a hot summer.`]
+  ],
+  pass: [
+    [1, `The crowd was on its feet, counting down with the clock.`],
+    [2, `Earlier that night, Marcus had airballed a free throw so badly that someone in the bleachers yelled, "Hey, the hoop's over here!" He had laughed along, but I saw him stare at the floor all the way back down the court.`],
+    [4, `I thought about the week before, when I had forced a shot over two players and it got swatted into the third row. Coach hadn't yelled. He had just pointed at the sign.`],
+    [6, `For a second, nobody moved. Then the buzzer went off, so loud I felt it in my teeth.`]
+  ],
+  dogs: [
+    [2, `Cypress Field already has the space. The grassy area behind the tennis courts is about two acres, and it is almost never used except by people walking their dogs.`],
+    [4, `Without enough exercise, dogs can become bored and destructive. Several owners in my apartment building say their dogs bark for hours or chew furniture when they cannot run. A dog that gets to play hard is usually a calmer, happier neighbor.`],
+    [7, `Building a dog park is also simpler than it sounds. It needs a sturdy fence with a double gate, a water fountain, a few benches and some trash cans with bags. There are no swings to inspect and no fields to mow every week.`]
+  ],
+  station: [
+    [2, `Astronauts usually stay on the station for about six months at a time. Crews arrive and leave on spacecraft that dock with the station, and supply ships bring food, water, equipment and even letters from home.`],
+    [3, `Because the sun rises and sets so often, astronauts cannot use daylight to tell time. Lights on the station help them keep a regular day and night, and the crew follows Coordinated Universal Time, the same clock time as London, England, in winter.`]
+  ],
+  chef: [
+    [2, `The second time, it was pancakes. My mother still says the smoke alarm has never sounded happier.`],
+    [5, `My father helped himself to a large glass of water, and then another. He said the spaghetti had "a lot going on," which I took as the highest compliment a dish can receive. Complex flavors are, after all, the sign of a master.`]
+  ],
+  wolves: [
+    [2, `Each wolf wore a radio collar so that biologists could follow its movements. Within a few years, wolves had spread across the northern part of the park, and some packs had grown to more than a dozen animals.`]
+  ],
+  barton: [
+    [2, `At first, officials told her a battlefield was no place for a woman. Barton did not waste time arguing. She kept collecting bandages, food and medicine from friends and neighbors until her storeroom was full, and she kept asking until the army let her bring them forward.`]
   ]
 }
 };
@@ -162,6 +212,14 @@ R8: [
   T.S('r8t-0033', 'library', 'ELA.8.R.2.3', 'Which TWO sentences from Aaliyah\'s speech mostly appeal to logic (logos)?',
     ['Last year, the Eastside Library had more than 40,000 visits.', 'On a weeknight, every computer is usually taken, and there is often a line.', 'A library is not a building full of books.', 'He already knows how to find the picture books by himself, and he walks to that shelf like he owns it.', 'But please do not turn off the light.'],
     'Logos uses facts, numbers and reasons. Pathos stirs feelings.\nWhy these two? The visit count and the line for computers are facts about how much the library is used. The others use metaphor, a touching story or an emotional plea.', 3)
+],
+R7: [
+  T.H('r7t-0023', 'grandma', 'ELA.7.R.1.3', 'Click the sentence that first shows the narrator changing the way they teach Grandma.', 'From paragraph 10:',
+    ['We started over, slowly this time.', 'I wrote each step on an index card in big letters, one step per card.', 'She kept the cards in a rubber band in her purse, next to her reading glasses and a roll of mints.', 'Every afternoon, she practiced one card until she could do it without looking.'], [0],
+    'Before this, the narrator was impatient: "Grandma, you just press the button!" Then Grandma tells the shoelace story.\nWhy this sentence? "Slowly this time" is the first sign the narrator has become patient. The index cards come after that change, and the last two sentences are about Grandma.'),
+  T.G('r7t-0024', 'dust', 'ELA.7.R.2.1', 'Is each detail a cause of the Dust Bowl or an effect of it? Click one box in each row.', ['Cause', 'Effect'],
+    [['Farmers plowed up millions of acres of prairie grass.', 'Cause'], ['A long drought killed the crops.', 'Cause'], ['People got sick with "dust pneumonia."', 'Effect'], ['Thousands of families moved west to look for work.', 'Effect'], ['Congress passed a law to fight soil erosion.', 'Effect']],
+    'The section "How It Happened" gives causes. The sections after it give effects.\nWhy? Plowing removed the grass roots and the drought dried the soil, so the wind could lift it. Sickness, moving west and the new law all came after the storms.', 3)
 ]
 } : {};
 
