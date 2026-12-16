@@ -703,7 +703,7 @@ function diagnose(it, a){
   if ([10, 100, 1000].includes(d) && c >= 20) return `You're off by exactly ${f(d)}. That often means a regrouping slip. Check where you carried or borrowed.`;
   if (String(Math.round(v)).length > 1 && String(Math.round(v)).split('').reverse().join('') === String(Math.round(c))) return 'You have the right digits in the wrong order. Check which digit goes in each place.';
   const why = String(it.why || '').replace(/,/g, '');
-  const mids = [...why.matchAll(/=\s*(\d+(?:\.\d+)?)/g)].map(m => Number(m[1])).filter(n => n !== c);
+  const mids = [...why.matchAll(/=\s*(\d+(?:\.\d+)?)/g)].map(m => Number(m[1])).filter(n => n !== c && !String(it.stem).replace(/,/g, '').match(new RegExp('(^|[^\\d.])' + n + '([^\\d]|$)')));
   if (mids.includes(v)) return `You found ${f(v)}, which is a middle step. Keep going: there is one more step to finish the problem.`;
   if (v === 2 * c) return 'Your answer is exactly double the right one. Did you count something twice?';
   if (v * 2 === c) return 'Your answer is exactly half of the right one. Did you leave out part of the problem?';
@@ -724,6 +724,9 @@ function diagnose(it, a){
   if (d <= 2 || (c >= 20 && d / c <= 0.1)) return `So close! You're ${f(d)} away from the answer. Go back over each step carefully.`;
   return v > c ? 'Your answer is too big. Look again at what the question asks.' : 'Your answer is too small. Look again at what the question asks.';
 }
+// Explanations: one line, or several lines (steps, then an optional "Why ..." line) separated by \n.
+const whyHtml = t => { const L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length < 2) return esc(L[0] || '');
+  const isWhy = x => /^Why\b/.test(x); return `<ol class="wsteps">${L.filter(x => !isWhy(x)).map(x => `<li>${esc(x)}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy">🤔 ${esc(x)}</p>`).join('')}`; };
 const PRAISE = ['Correct! 🎉', 'You got it! ⭐', 'Nice work! 🙌', 'Great thinking! 🦉', 'Yes! That\'s right. 💪'];
 function question(){
   const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
@@ -737,7 +740,7 @@ function question(){
     ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${L && L.tip ? `<p>💡 ${esc(L.tip)}</p>` : ''}</div>` : ''}
     ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? (retry ? 'You got it on the second try! 👏' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
       ${!ok && diagnose(it, a) ? `<p>🔍 ${esc(diagnose(it, a))}</p>` : ''}
-      ${it.why ? `<p>${ok ? '' : '<b>How to solve it:</b> '}${esc(it.why)}</p>` : ''}
+      ${it.why ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${whyHtml(it.why)}</div>` : ''}
       ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
   app.innerHTML = `
     <div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : `<span class="note">${esc(tp && topicOf() ? topicOf().name : cats[it.cat])}</span>`}</div>
@@ -861,7 +864,7 @@ function report(){
       <p><b>Question:</b> ${esc(r.it.stem)}</p>
       <p><b>Your child's answer:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>
       ${r.ok ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
-      <p><b>Why:</b> ${esc(r.it.why)}</p>
+      <div class="wbox"><b>How to solve it:</b> ${whyHtml(r.it.why)}</div>
       ${!r.ok && r.it.traps && st.ans[r.it.id] != null && r.it.traps[st.ans[r.it.id]] ? `<p><b>About that choice:</b> ${esc(r.it.traps[st.ans[r.it.id]])}</p>` : ''}
       </div>`).join('')}</div>
     ${bank.style==='star' ? '<p class="note">The real test is adaptive and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
