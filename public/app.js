@@ -199,7 +199,7 @@ function showLesson(id, start, page = 1){
     const order = ch ? ch.map((_, i) => i).sort((a, b) => ((a * 7 + id.length * 3) % ch.length) - ((b * 7 + id.length * 3) % ch.length)) : [];
     app.innerHTML = `<div class="lesson">${head}
       ${W ? `<h4>👀 Watch me</h4><p class="lq">${esc(W.q)}</p>${pics(W)}<ol class="lsteps">${W.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="lans">✅ ${esc(W.a)}</p>` : ''}
-      ${ch ? `<div class="lex"><h4 style="margin:0 0 6px">✏️ Your turn</h4><p>${esc(ex.q)}</p><div class="lchk" role="group" aria-label="Choices">${order.map((o, k) => `<button type="button" class="ghost" data-lc="${o}">${String.fromCharCode(65 + k)}. ${esc(ch[o])}</button>`).join('')}</div><p id="lfb" role="status"></p></div>` : ''}
+      ${ch ? `<div class="lex lturn"><h4 style="margin:0 0 6px">✏️ Your turn</h4><p>${esc(ex.q)}</p><div class="lchk" role="group" aria-label="Choices">${order.map((o, k) => `<button type="button" class="ghost" data-lc="${o}">${String.fromCharCode(65 + k)}. ${esc(ch[o])}</button>`).join('')}</div><p id="lfb" role="status"></p></div>` : ''}
       <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Learn through ${start.n || PLAN_DAY_N} practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
     let tries = 0;
     app.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => {
