@@ -467,6 +467,19 @@ for (const k in MORE) NEW[k] = (NEW[k] || []).concat(MORE[k]);
 
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 let joined = 0, grids = 0, added = 0, bad = [];
+// Add one new question to a bank: passage check, hot-text check, category and Common Core tag from a question on the same skill.
+function addNew(key, q){
+  const b = BANK[key]; if (!b) return;
+  const psg = q.psg.includes('+') ? q.psg.split('+') : q.psg;
+  for (const pk of [].concat(psg)) if (!b.passages || !b.passages[pk]) bad.push(q.id + ': no passage ' + pk);
+  // Hot-text sentences must come word for word from the passage.
+  const txt = norm([].concat(psg).map(pk => (b.passages[pk] || { paras: [] }).paras.join(' ')).join(' '));
+  for (const p of q.type === 'ebsr' ? q.parts : [q]) if (p.type === 'hot') for (const o of p.opts) if (!txt.includes(norm(o))) bad.push(q.id + ': not in passage: ' + o.slice(0, 40));
+  const cc = b.items.find(it => it.align && it.align.CCSS && it.align['FL-BEST'] === q.code);
+  const { code, ...rest } = q;
+  b.items.push({ ...rest, psg, cat: catOf(code), align: { 'FL-BEST': code, ...(cc ? { CCSS: cc.align.CCSS } : {}) } });
+  added++;
+}
 for (const key of ['R3', 'R4', 'R5', 'R6', 'R7', 'R8']){
   const b = BANK[key]; if (!b) continue;
   const its = b.items, drop = new Set();
@@ -483,19 +496,12 @@ for (const key of ['R3', 'R4', 'R5', 'R6', 'R7', 'R8']){
     if (it.type === 'match' && it.opts && it.psg && !it.grid){ it.grid = true; grids++; }
     if (it.type === 'multi' && Array.isArray(it.answer) && it.answer.length === 2 && /\btwo\b/i.test(it.stem)) it.n = 2;
   }
-  // 3. New questions. They copy the Common Core tag of a question on the same skill.
-  const byCode = {}; for (const it of b.items) if (it.align && it.align.CCSS) byCode[it.align['FL-BEST']] = byCode[it.align['FL-BEST']] || it.align.CCSS;
-  for (const q of NEW[key] || []){
-    const psg = q.psg.includes('+') ? q.psg.split('+') : q.psg;
-    for (const pk of [].concat(psg)) if (!b.passages || !b.passages[pk]) bad.push(q.id + ': no passage ' + pk);
-    // Hot-text sentences must come word for word from the passage.
-    const txt = norm([].concat(psg).map(pk => (b.passages[pk] || { paras: [] }).paras.join(' ')).join(' '));
-    for (const p of q.type === 'ebsr' ? q.parts : [q]) if (p.type === 'hot') for (const o of p.opts) if (!txt.includes(norm(o))) bad.push(q.id + ': not in passage: ' + o.slice(0, 40));
-    const { code, ...rest } = q;
-    b.items.push({ ...rest, psg, cat: catOf(code), align: { 'FL-BEST': code, ...(byCode[code] ? { CCSS: byCode[code] } : {}) } });
-    added++;
-  }
+  // 3. New questions (see addNew below).
+  for (const q of NEW[key] || []) addNew(key, q);
 }
 if (bad.length) console.warn('r-types.js:', bad);
-Object.defineProperty(BANK, '_readingTypes', { value: { joined, grids, added, bad }, enumerable: false }); // not a bank: keep it out of Object.keys(BANK)
+const info = { joined, grids, get added(){ return added; }, bad };
+Object.defineProperty(BANK, '_readingTypes', { value: info, enumerable: false }); // not a bank: keep it out of Object.keys(BANK)
+// Builders for later files (r-long.js adds questions about the paragraphs it adds).
+Object.defineProperty(BANK, '_typeQ', { value: { ...Q, add: addNew }, enumerable: false });
 }

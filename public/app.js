@@ -175,12 +175,19 @@ function extend(){
   // State tests with a set share of non-multiple-choice questions (STAAR: about 1 in 4): prefer those while below the share.
   // Above the share by more than 15 points, prefer multiple choice instead (some banks are mostly typed answers).
   const nmN = st.seq.filter(id => byId[id] && byId[id].type !== 'mc').length, nmT = prof && prof.nonMC && st.mode === 'full' ? prof.nonMC : 0;
+  // FAST math (2025 released tests): about half multiple choice, a quarter typed answers, a fifth multiselect / table / drop-down.
+  // Prefer the kind of question furthest below its share, when one is within a level of the wanted difficulty.
+  const kindOf = u => { const t = byId[u.ids[0]].type; return t === 'mc' ? 'mc' : t === 'entry' ? 'entry' : 'tei'; };
+  const MIX = !nmT && st.mode === 'full' && st.subject === 'math' && bank.style === 'fast' ? { mc: .5, entry: .28, tei: .22 } : null;
+  const kN = {}; if (MIX) st.seq.forEach(id => { const k = kindOf({ ids: [id] }); kN[k] = (kN[k] || 0) + 1; });
+  const need = MIX ? Object.keys(MIX).sort((a, b) => ((kN[a] || 0) - MIX[a] * (st.seq.length + 1)) - ((kN[b] || 0) - MIX[b] * (st.seq.length + 1)))[0] : null;
+  const kpen = u => MIX && kindOf(u) !== need ? 1.1 : 0; // a needed kind one level off beats another kind at the exact level
   const nmc = !nmT ? () => 0 : nmN < nmT * (st.seq.length + 1) ? (u => byId[u.ids[0]].type === 'mc' ? 1 : 0) : nmN > (nmT + .15) * (st.seq.length + 1) ? (u => byId[u.ids[0]].type === 'mc' ? 0 : 1) : () => 0;
   // State quotas inside a category (STAAR: some category-4 questions are personal financial literacy).
   const q = prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.cat === cat && (!x.from || st.seq.length >= x.from) && st.seq.filter(id => byId[id] && x.test(byId[id])).length < x.n);
   const held = prof && prof.quota && st.mode === 'full' ? prof.quota.filter(x => x.from && st.seq.length < x.from) : []; // e.g. the essay waits for the end of the test
   const inCat0 = free.filter(u => u.cat === cat), inCat1 = inCat0.filter(u => !held.some(x => x.test(byId[u.ids[0]]))), inCat = inCat1.length ? inCat1 : inCat0, qs = q ? inCat.filter(u => q.test(byId[u.ids[0]])) : [];
-  const pick = prefer(qs.length ? qs : inCat, seenGet()).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || Math.abs(a.diff - want) - Math.abs(b.diff - want) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  const pick = prefer(qs.length ? qs : inCat, seenGet()).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a)) - (Math.abs(b.diff - want) + kpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   st.seq.push(...pick.ids);
   return true;
 }
@@ -824,6 +831,14 @@ const figs = {
 // Grade 6-8 figures (items/figs68.js) join the same table.
 for (const [k, fn] of Object.entries(window.OWL_FIGS || {})) if (!figs[k]) figs[k] = f => fn(f, { svg, T, esc });
 
+// Typed answers: whole numbers, decimals, negatives, fractions (3/4) and mixed numbers (1 3/4), like FAST's equation editor.
+function typedNum(a){
+  const t = String(a ?? '').trim().replace(/,/g, '').replace(/[−–]/g, '-').replace(/\s+/g, ' ');
+  if (!t) return null;
+  let m = /^(-?)(\d+) (\d+)\/(\d+)$/.exec(t); if (m) return +m[4] ? (m[1] ? -1 : 1) * (+m[2] + m[3] / m[4]) : null;
+  m = /^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/.exec(t.replace(/ /g, '')); if (m) return +m[2] ? m[1] / m[2] : null;
+  const n = Number(t.replace(/ /g, '')); return isFinite(n) ? n : null;
+}
 function correct(it, a){
   if (a == null) return false;
   switch (it.type){
@@ -831,9 +846,9 @@ function correct(it, a){
     case 'multi': case 'hot': return Array.isArray(a) && a.length === it.answer.length && it.answer.every(x => a.includes(x));
     // Two-part (Part A / Part B, like FAST's evidence-based questions): both parts must be right.
     case 'ebsr': return Array.isArray(a) && it.parts.every((p, k) => correct(p, a[k]));
-    case 'entry': return Number(String(a).replace(/[, ]/g,'').replace(/[−–]/g,'-')) === it.answer && String(a).trim() !== '';
+    case 'entry': { const v = typedNum(a); return v !== null && Math.abs(v - it.answer) < 1e-9; }
     case 'shade': return Array.isArray(a) && a.filter(Boolean).length === it.answer;
-    case 'match': return Array.isArray(a) && it.answer.every((x,j) => a[j] === x);
+    case 'drop': case 'match': return Array.isArray(a) && it.answer.every((x,j) => a[j] === x);
   }
   return false;
 }
@@ -937,11 +952,14 @@ function body(it, a, nm = 'q'){
   if (it.type === 'ebsr') return it.parts.map((p, k) => `<section class="ebsr"><h4>Part ${'AB'[k]}</h4><div class="stem">${esc(p.stem)}</div>${body(p, (a || [])[k], 'q' + k)}</section>`).join('');
  // Written response (state tests such as STAAR's extended constructed response): not scored here; the parent report shows it with a checklist.
   if (it.type === 'write') return `${it.plan ? `<ul class="wplan">${it.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<label for="wr" class="note">Type your answer below. ${esc(it.len || '')}</label><textarea id="wr" rows="12" style="width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid #cfe0e3;margin-top:6px">${esc(a ?? '')}</textarea><p class="note" id="wrn">${String(a || '').trim().split(/\s+/).filter(Boolean).length} words</p>`;
-  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms ? 'text' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>`;
+  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac ? 'text' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>${it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : ''}`;
   if (it.type === 'shade'){
     const s = a || Array(it.parts).fill(false);
     return `<div class="shade" style="grid-template-columns:repeat(${it.parts},1fr)">${s.map((on,j) => `<button type="button" data-p="${j}" aria-pressed="${on}" aria-label="Part ${j+1}"></button>`).join('')}</div><p class="note">Shaded: ${s.filter(Boolean).length} of ${it.parts} parts. Tap again to unshade.</p>`;
   }
+  // Drop-down (like FAST's editing task choice): pick a word or number for each blank in the sentence.
+  if (it.type === 'drop'){ const s = a || [];
+    return `<p class="note">Choose from each drop-down menu.</p><p class="dropt">${it.text.split(/\{(\d)\}/).map((x, j) => j % 2 ? `<select data-m="${x}" aria-label="Blank ${+x + 1}"><option value="">Choose</option>${it.opts[x].map(o => `<option ${s[x]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>` : esc(x)).join('')}</p>`; }
   if (it.type === 'match'){
     const s = a || [];
     // Table match (like FAST): one row per statement, one column per choice; click one box in each row.
@@ -1776,15 +1794,17 @@ function shown(it, a){
   if (it.type === 'write') return String(a);
   if (it.type === 'shade') return `${a.filter(Boolean).length} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${a[j]||'?'}` : `${r[0]} ${a[j]||'?'} ${r[1]}`).join(it.opts ? '; ' : ', ');
+  if (it.type === 'drop') return it.text.replace(/\{(\d)\}/g, (m, k) => `[${a[k] || '?'}]`);
 }
 function key(it){
   if (it.type === 'mc') return it.choices[it.answer];
   if (it.type === 'multi') return it.answer.map(j => it.choices[j]).join('; ');
   if (it.type === 'hot') return it.answer.map(j => it.opts[j]).join(' / ');
   if (it.type === 'ebsr') return it.parts.map((p, k) => `Part ${'AB'[k]}: ${key(p)}`).join(' · ');
-  if (it.type === 'entry') return `${it.answer.toLocaleString()} ${it.unit}`;
+  if (it.type === 'entry') return `${it.frac || it.shownAns ? (it.shownAns || it.answer) : it.answer.toLocaleString()} ${it.unit}`;
   if (it.type === 'shade') return `${it.answer} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${it.answer[j]}` : `${r[0]} ${it.answer[j]} ${r[1]}`).join(it.opts ? '; ' : ', ');
+  if (it.type === 'drop') return it.text.replace(/\{(\d)\}/g, (m, k) => `[${it.answer[k]}]`);
 }
 
 function report(){
