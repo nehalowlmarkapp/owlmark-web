@@ -754,6 +754,8 @@ function hintTip(it, L){
     const words = (L.tip.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !TIP_STOP.has(w));
     if (words.some(w => txt.includes(w.replace(/s$/, '')))) return L.tip;
   }
+  if (/perimeter/.test(txt)) return 'Perimeter is the distance all the way around. Add every side, and count each side only once.';
+  if (/\barea\b/.test(txt)) return 'Area is the space inside. Multiply length × width, and write the answer in square units.';
   if (/÷|divid|share|split|equal groups/.test(txt)) return 'Dividing is sharing into equal groups. Check it by multiplying back: groups × size should give the total.';
   if (/×|times|multipl|rows of|groups of/.test(txt)) return 'Multiplying means equal groups. 3 × 4 means 3 groups of 4, so skip-count by 4 three times: 4, 8, 12.';
   if (/−|subtract|left|fewer|difference|how many more/.test(txt)) return 'Subtracting takes away. Check it by adding back: your answer + the part taken away should give the start number.';
