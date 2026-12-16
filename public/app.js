@@ -881,6 +881,65 @@ function splitSteps(t){
 }
 const whyHtml = t => { let L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length === 1) L = splitSteps(L[0]); if (L.length < 2) return esc(L[0] || '');
   const isWhy = x => /^Why\b/.test(x); return `<ol class="wsteps">${L.filter(x => !isWhy(x)).map(x => `<li>${esc(x)}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy"><span class="wem" aria-hidden="true">🤔</span> ${esc(x)}</p>`).join('')}`; };
+// Column addition and subtraction, worked place by place like a teacher at the board:
+// a stacked picture with the regrouped digits, then one step per place value.
+const PLACE = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands'], pl = (n, p) => `${n} ${n === 1 ? PLACE[p].replace(/s$/, '') : PLACE[p]}`;
+function colMatch(it){
+  const m = String(it && it.stem || '').match(/^(?:(?:Add|Subtract):\s*)?(\d[\d,]*)\s*([+−])\s*(\d[\d,]*)\s*(?:=\s*\?)?\s*$/);
+  if (!m) return null; const a = +m[1].replace(/,/g, ''), b = +m[3].replace(/,/g, ''), add = m[2] === '+';
+  if (a < 10 || b < 10 || a > 99999 || (!add && b > a)) return null; return { a, b, add };
+}
+function colWork(it){
+  const c = colMatch(it); if (!c) return '';
+  const { a, b, add } = c, r = add ? a + b : a - b, w = String(Math.max(a, b, r)).length;
+  const dg = n => String(n).padStart(w, ' ').split('').reverse().map(x => x === ' ' ? null : +x); // ones first
+  const A = dg(a), B = dg(b), Rr = dg(r), fmt = n => n.toLocaleString('en-US');
+  const wi = String(Math.max(a, b)).length, top = A.slice(), steps = [`Line up the numbers by place: ones under ones, tens under tens${wi > 2 ? ', hundreds under hundreds' : ''}${wi > 3 ? ', thousands under thousands' : ''}.`];
+  const mark = Array(w).fill(null); // carried 1 (add) or new top digit (subtract), shown above the column
+  let used = false;
+  if (add){
+    let carry = 0;
+    for (let p = 0; p < w; p++){
+      const x = A[p] || 0, y = B[p] || 0; if (A[p] == null && B[p] == null && !carry) break;
+      if (A[p] == null && B[p] == null){ steps.push(`There is nothing else to add in the ${PLACE[p]} place, so bring down the carried 1.`); break; }
+      const s = x + y + carry, parts = [carry ? '1' : '', A[p] != null ? x : '', B[p] != null ? y : ''].filter(v => v !== '');
+      const eq = parts.length > 1 ? `${parts.join(' + ')} = ${s}` : `${s}`;
+      if (s >= 10){ steps.push(`Add the ${PLACE[p]}${carry ? ' (don\'t forget the carried 1)' : ''}: ${eq}. That is 10 or more, so regroup: ${s} ${PLACE[p]} = 1 ${PLACE[p + 1].replace(/s$/, '')} and ${pl(s - 10, p)}. Write ${s - 10} and carry 1 to the ${PLACE[p + 1]}.`); mark[p + 1] = 1; used = true; carry = 1; }
+      else { steps.push(`Add the ${PLACE[p]}${carry ? ' (don\'t forget the carried 1)' : ''}: ${eq}. Write ${s}.`); carry = 0; }
+    }
+    steps.push(`So ${fmt(a)} + ${fmt(b)} = ${fmt(r)}.`);
+    if (used) steps.push('Why carry? 10 ones make 1 ten, and 10 tens make 1 hundred, so the extra moves to the next place.');
+  } else {
+    for (let p = 0; p < w; p++){
+      if (top[p] == null) break; const y = B[p] || 0;
+      if (top[p] < y){
+        let q = p + 1; while (q < w && top[q] === 0) q++;
+        const orig = top.slice(), have = top[p];
+        for (let k = q; k > p; k--){ top[k] -= 1; top[k - 1] += 10; mark[k] = top[k]; }
+        mark[p] = top[p]; used = true;
+        if (q === p + 1) steps.push(`Look at the ${PLACE[p]}: you can't take ${y} from ${have}, so regroup. Trade 1 ${PLACE[p + 1].replace(/s$/, '')} for 10 ${PLACE[p]}: ${PLACE[p + 1]} ${orig[p + 1]} → ${top[p + 1]}, ${PLACE[p]} ${have} → ${top[p]}.`);
+        else {
+          steps.push(`Look at the ${PLACE[p]}: you can't take ${y} from ${have}, so regroup. The ${PLACE.slice(p + 1, q).join(' and ')} ${q - p > 2 ? 'places are' : 'place is'} 0, so start at the ${PLACE[q]}.`);
+          for (let k = q; k > p; k--) steps.push(`Trade 1 ${PLACE[k].replace(/s$/, '')} for 10 ${PLACE[k - 1]}: ${PLACE[k]} ${k === q ? orig[k] : 10} → ${top[k]}, ${PLACE[k - 1]} ${k - 1 === p ? have : 0} → ${k - 1 === p ? top[p] : 10}.`);
+        }
+      }
+      const s = top[p] - y;
+      if (B[p] == null) steps.push(`Nothing to take away in the ${PLACE[p]}: bring down ${s}.`);
+      else steps.push(`Subtract the ${PLACE[p]}: ${top[p]} − ${y} = ${s}. Write ${s}.`);
+    }
+    steps.push(`So ${fmt(a)} − ${fmt(b)} = ${fmt(r)}.`, `Check by adding back: ${fmt(r)} + ${fmt(b)} = ${fmt(a)}. ✓`);
+    if (used) steps.push('Why regroup? You can\'t take a bigger number from a smaller one in the same place, so you trade 1 from the next place for 10 of this place.');
+  }
+  const cell = (d, p, cls = '') => `<span class="cc c${p}${cls}">${d == null ? '' : d}</span>`;
+  const row = (arr, f) => Array.from({ length: w }, (_, i) => f(arr[w - 1 - i], w - 1 - i)).join('');
+  const markRow = `<span class="cs"></span>${row(mark, (d, p) => cell(d, p, ' cm'))}`;
+  const topRow = `<span class="cs"></span>${row(A, (d, p) => cell(d, p, !add && mark[p] != null && d != null ? ' cx' : ''))}`;
+  const botRow = `<span class="cs">${add ? '+' : '−'}</span>${row(B, (d, p) => cell(d, p))}`;
+  const ansRow = `<span class="cs"></span>${row(Rr, (d, p) => cell(d, p, ' ca'))}`;
+  const head = `<span class="cs"></span>${row(Array(w).fill(0), (d, p) => `<span class="cc ch c${p}">${['O', 'T', 'H', 'Th', 'TTh'][p]}</span>`)}`;
+  const pic = `<div class="colw" style="--w:${w + 1}" aria-label="${fmt(a)} ${add ? 'plus' : 'minus'} ${fmt(b)} equals ${fmt(r)}, written in columns">${head}${mark.some(x => x != null) ? markRow : ''}${topRow}${botRow}<span class="cl"></span>${ansRow}</div>`;
+  return pic + whyHtml(steps.join('\n'));
+}
 const PRAISE = ['Correct! <span class="bem">🎉</span>', 'You got it! <span class="bem">⭐</span>', 'Nice work! <span class="bem">🙌</span>', 'Great thinking! <span class="bem">🦉</span>', 'Yes! That\'s right. <span class="bem">💪</span>'];
 function question(){
   const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
@@ -894,7 +953,7 @@ function question(){
     ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${hintTip(it, L) ? `<p><span class="bem">💡</span> ${esc(hintTip(it, L))}</p>` : ''}</div>` : ''}
     ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
       ${!ok && diagnose(it, a) ? `<p><span class="bem">🔍</span> ${esc(diagnose(it, a))}</p>` : ''}
-      ${it.why ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${whyHtml(it.why)}</div>` : ''}
+      ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
       ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
   app.innerHTML = `
     ${practiceHead(tp)}<div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
@@ -1030,7 +1089,7 @@ function report(){
       <p><b>Question:</b> ${esc(r.it.stem)}</p>
       <p><b>Your child's answer:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>
       ${r.ok ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
-      <div class="wbox"><b>How to solve it:</b> ${whyHtml(r.it.why)}</div>
+      <div class="wbox"><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}</div>
       ${!r.ok && r.it.traps && st.ans[r.it.id] != null && r.it.traps[st.ans[r.it.id]] ? `<p><b>About that choice:</b> ${esc(r.it.traps[st.ans[r.it.id]])}</p>` : ''}
       </div>`).join('')}</div></section>
     ${bank.style==='star' ? '<p class="note">The real test is adaptive and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
@@ -1606,7 +1665,7 @@ if (/[?&]billing=done/.test(location.search)){
 }
 route();
 loadFam();
-window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, diagnose });
+window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, diagnose, colWork });
 document.getElementById('restart').onclick = reset;
 render();
 
