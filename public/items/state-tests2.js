@@ -602,4 +602,58 @@ ST.tests.AK = { name: 'AK STAR', state: 'Alaska',
       4: { len: 39, mix: { lit: 8, inf: 9, voc: 5, lang: 8, write: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [28])] },
       5: { len: 41, mix: { lit: 8, inf: 11, voc: 5, lang: 8, write: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [30])] } },
     about: (g, p) => `Built like the Alaska AK STAR Grade ${g} English language arts test: ${p.len} questions in the same balance as the state blueprint: literature, informational text, vocabulary, language, and writing (improving a student draft plus one written response). The written response is not scored by the app; you will see it on the report with a checklist. This practice is untimed.` }) };
+
+/* ===== Wisconsin: Forward Exam =====
+   Checked 2026-12-16 against DPI's Spring 2026 Forward Exam User's Guide to Interpreting Reports (points per
+   reporting category; item counts are not published). Math (CCSS domains) G3 44 points: OA 14, NBT 5, NF 9, MD 11,
+   G 5; G4 48: 11/11/14/7/5; G5 48: 5/14/14/10/5; G6 48: RP 11, NS 12, EE 14, G 6, SP 5; G7 48: 11/11/11/7/8;
+   G8 48: NS 5, EE 14, F 11, G 11, SP 7. Two math sessions in grades 3-5, three in 6-8 (calculator in two).
+   ELA 52 points, three sessions: Reading Key Ideas and Details G3-5 11/12/9, Craft and Structure/Integration
+   7/7/10, Vocabulary 6/5/5; Writing/Language Text Types and Purposes 17/15/16, Inquiry 5/7/6, Conventions 6/6/6.
+   Item types: multiple choice, multiselect, two-part evidence-based, technology-enhanced and short-write tasks.
+   We use one question per point, except Text Types, where one written response stands in for several points. */
+const WIW = { kid: 'Reading: Key Ideas and Details', cs: 'Reading: Craft and Structure / Integration of Knowledge', voc: 'Reading: Vocabulary Use',
+  write: 'Writing: Text Types and Purposes', research: 'Writing: Inquiry to Build and Present Knowledge', lang: 'Language Conventions' };
+const wiQ = n => [{ cat: 'write', n: 1, from: 20, test: it => it.type === 'write' }, { cat: 'write', n, test: it => it.type !== 'write' && isDraft(it) }];
+ST.tests.WI = { name: 'Forward Exam', state: 'Wisconsin',
+  math: mathCC({ nm: 'Forward Exam', agency: 'the Wisconsin Department of Public Instruction', short: 'Forward Math', test: 'Wisconsin Forward Exam Mathematics practice', nonMC: .2,
+    grades: { 3: kyMath(44, { OA: 14, NBT: 5, NF: 9, MD: 11, G: 5 }), 4: kyMath(48, { OA: 11, NBT: 11, NF: 14, MD: 7, G: 5 }), 5: kyMath(48, { OA: 5, NBT: 14, NF: 14, MD: 10, G: 5 }),
+      6: kyMath(48, { RP: 11, NS: 12, EE: 14, G: 6, SP: 5 }), 7: kyMath(48, { RP: 11, NS: 11, EE: 11, G: 7, SP: 8 }), 8: kyMath(48, { NS: 5, EE: 14, F: 11, G: 11, SP: 7 }) },
+    about: (g, p) => `Built like the Wisconsin Forward Exam Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state's ${p.len}-point design. Some questions need a typed answer or more than one choice. ${+g >= 6 ? 'On test day a calculator is built into two of the three sessions. ' : 'Calculators are not used in this grade. '}This practice is untimed, like test day.` }),
+  read: readCC({ nm: 'Forward Exam', agency: 'the Wisconsin Department of Public Instruction', short: 'Forward ELA', test: 'Wisconsin Forward Exam English Language Arts practice',
+    cats: ['kid', 'cs', 'voc', 'write', 'research', 'lang'], names: WIW, essay: true, drafts: true, lang: true, listen: 'research', timeNote: 'untimed practice, like test day',
+    grades: { 3: { len: 47, resp: 1, mix: { kid: 11, cs: 7, voc: 6, write: 12, research: 5, lang: 6 }, quota: wiQ(6) },
+      4: { len: 46, resp: 1, mix: { kid: 12, cs: 7, voc: 5, write: 10, research: 6, lang: 6 }, quota: wiQ(5) },
+      5: { len: 46, resp: 1, mix: { kid: 9, cs: 10, voc: 5, write: 11, research: 5, lang: 6 }, quota: wiQ(5) } },
+    about: (g, p) => `Built like the Wisconsin Forward Exam Grade ${g} English language arts test: ${p.len} questions in the six areas the test reports. Reading: key ideas, craft and structure, and word meanings. Writing and language: improving a student draft, one written response, choosing and using sources, and grammar and punctuation. The written response is not scored by the app; you will see it on the report with a checklist. This practice is untimed, like test day.`,
+    tips: { kid: 'Ask "What happened, and why? Which sentence proves it?"', cs: 'Talk about why the author chose a word, a heading or a point of view, and compare two texts on one topic.', write: 'Have your child write a few sentences about a book, then reread them aloud and make one part clearer.' } }) };
+ST.tests.WI.read.cat = function(it, g){
+  if (it.type === 'write' || (it.cat === 'write' && isDraft(it))) return 'write';
+  if (editLang(it)) return 'lang';
+  if (it.cat === 'research' || it.cat === 'listen') return 'research';
+  if (it.cat === 'voc') return 'voc';
+  return ccNum(it) >= 4 ? 'cs' : 'kid';
+};
+
+/* ===== Maine: Maine Through Year Assessment (spring summative) =====
+   Checked 2026-12-16 against Maine DOE's Spring 2026 Summative Computer-Adaptive Assessment Blueprint (4.9.2026):
+   27 items (about 30-31 points) in reading and in math, grades 3-8; reading items are all passage-based, 4-8 per
+   passage or pair. Reading: G3 literary 12-14, informational 8-9, vocabulary 5-7; G4 11-12 / 9-11 / 5-7; G5 9-11 /
+   9-11 / 5-7; G6 9-11 / 9-12 / 5-7; G7-8 8-9 / 12-14 / 5-7. Math: G3 OA 6, Numbers and Operations (NBT + NF) 9,
+   MD 8, G 4; G4 5/13/5/4; G5 4/14/5/4; G6 Operations and Algebraic Thinking (EE) 7, Ratios and Number Systems 12,
+   G 4, SP 4; G7 5/11/6/5; G8 Operations and Algebraic Thinking (EE + F) 13, Number Systems 4, G 6, SP 4.
+   The real test adapts and may include adjacent-grade items; this practice stays on grade. */
+const MEN = { OA: 'Operations and Algebraic Thinking', NO: 'Numbers and Operations', MD: 'Measurement and Data', G: 'Geometry', RN: 'Ratios and Number Systems', NS: 'Number Systems', SP: 'Statistics and Probability' };
+const meM = (of, mix) => ({ len: 27, cats: Object.fromEntries(Object.keys(mix).map(k => [k, MEN[k]])), of, mix });
+const me35 = { OA: 'OA', NBT: 'NO', NF: 'NO', MD: 'MD', G: 'G' }, me67 = { EE: 'OA', RP: 'RN', NS: 'RN', G: 'G', SP: 'SP' };
+ST.tests.ME = { name: 'Maine Through Year', state: 'Maine',
+  math: mathCC({ nm: 'Maine Through Year Assessment', agency: 'the Maine Department of Education', short: 'Maine Math', test: 'Maine Through Year Assessment Mathematics practice (spring)',
+    grades: { 3: meM(me35, { OA: 6, NO: 9, MD: 8, G: 4 }), 4: meM(me35, { OA: 5, NO: 13, MD: 5, G: 4 }), 5: meM(me35, { OA: 4, NO: 14, MD: 5, G: 4 }),
+      6: meM(me67, { OA: 7, RN: 12, G: 4, SP: 4 }), 7: meM(me67, { OA: 5, RN: 11, G: 6, SP: 5 }), 8: meM({ EE: 'OA', F: 'OA', NS: 'NS', G: 'G', SP: 'SP' }, { OA: 13, NS: 4, G: 6, SP: 4 }) },
+    about: (g, p) => `Built like the spring Maine Through Year Assessment for Grade ${g} math: ${p.len} questions in the same reporting categories and balance as the state blueprint. The real test adapts to your child; this practice mixes easier and harder questions. It is untimed.` }),
+  read: readCC({ nm: 'Maine Through Year Assessment', agency: 'the Maine Department of Education', short: 'Maine Reading', test: 'Maine Through Year Assessment Reading practice (spring)',
+    cats: ['lit', 'inf', 'voc'], names: { lit: 'Literary text', inf: 'Informational text', voc: 'Vocabulary' },
+    grades: { 3: { len: 27, mix: { lit: 13, inf: 8, voc: 6 } }, 4: { len: 27, mix: { lit: 12, inf: 10, voc: 5 } }, 5: { len: 27, mix: { lit: 10, inf: 11, voc: 6 } },
+      6: { len: 27, mix: { lit: 10, inf: 11, voc: 6 } }, 7: { len: 27, mix: { lit: 8, inf: 13, voc: 6 } }, 8: { len: 27, mix: { lit: 8, inf: 13, voc: 6 } } },
+    about: (g, p) => `Built like the spring Maine Through Year Assessment for Grade ${g} reading: ${p.len} questions, all about reading passages (4 to 8 questions per passage), in the state's balance of literary text, informational text and vocabulary. The real test adapts to your child. This practice is untimed.` }) };
 }
