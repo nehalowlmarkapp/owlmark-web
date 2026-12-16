@@ -889,7 +889,10 @@ function question(){
     save();
   });
   const ent = document.getElementById('ent');
-  if (ent){ ent.oninput = () => { st.ans[it.id] = ent.value; save(); }; ent.onkeydown = e => { if (e.key === 'Enter') go(1); }; }
+  if (ent){ ent.oninput = () => { st.ans[it.id] = ent.value; save(); }; ent.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); document.getElementById('next').click(); } }; }
+  // After Check answer, Enter moves on to the next question.
+  if (tp && chk) document.getElementById('next').focus({ preventScroll: true });
+  else if (hintOn && ent) ent.focus({ preventScroll: true });
   app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
     const s = st.ans[it.id] || Array(it.parts).fill(false);
     s[+b.dataset.p] = !s[+b.dataset.p]; st.ans[it.id] = s; save(); question();
