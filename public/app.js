@@ -461,11 +461,11 @@ const shapePath = {
 };
 const figs = {
   grid(f){
-    let c = '';
-    for (let r=0;r<f.h;r++) for (let k=0;k<f.w;k++) c += `<rect x="${40+k*40}" y="${20+r*40}" width="40" height="40" fill="#e3f0f1" stroke="#0f4c5c" stroke-width="2"/>`;
-    const W = 80+f.w*40, H = 60+f.h*40;
+    const S = 48; let c = '';
+    for (let r=0;r<f.h;r++) for (let k=0;k<f.w;k++) c += `<rect x="${40+k*S}" y="${20+r*S}" width="${S}" height="${S}" fill="#e3f0f1" stroke="#0f4c5c" stroke-width="2"/>`;
+    const W = 80+f.w*S, H = (f.lw ? 60 : 30)+f.h*S;
     return svg(W, H, `Rectangle ${f.w} units long and ${f.h} units wide drawn on a grid`, c +
-      (f.lw ? T(40+f.w*20, H-12, f.lw) : '') + (f.lh ? T(22, 20+f.h*20, f.lh, `transform="rotate(-90 22 ${20+f.h*20})"`) : ''));
+      (f.lw ? T(40+f.w*S/2, H-12, f.lw) : '') + (f.lh ? T(22, 20+f.h*S/2, f.lh, `transform="rotate(-90 22 ${20+f.h*S/2})"`) : ''));
   },
   clock(f){
     const hand = (d, len, w) => `<line x1="110" y1="110" x2="${(110+len*Math.sin(d*D)).toFixed(1)}" y2="${(110-len*Math.cos(d*D)).toFixed(1)}" stroke="#10262d" stroke-width="${w}" stroke-linecap="round"/>`;
