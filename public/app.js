@@ -654,11 +654,11 @@ const figs = {
     return svg(220, 220, 'Analog clock', `<circle cx="110" cy="110" r="102" fill="#fff" stroke="#0f4c5c" stroke-width="6"/>${ticks}${nums}${hand((f.h%12)*30 + f.m*0.5, 38, 8)}${hand(f.m*6, 58, 4)}<circle cx="110" cy="110" r="6" fill="#e8492e"/>`);
   },
   picto(f){
-    const rows = f.rows || [['Ana',5],['Ben',3],['Cam',4]], per = f.per || 2, unit = f.unit || 'books';
+    const rows = f.rows || [['Ana',5],['Ben',3],['Cam',4]], per = f.per || 2, unit = f.unit || 'books', sym = f.icon ? `<span class="pic">${esc(f.icon)}</span>` : star;
     return `<table style="border-collapse:collapse;font-size:18px">
       <caption style="text-align:left;font-weight:700;padding-bottom:6px">${esc(f.title || 'Books read this month')}</caption>
-      ${rows.map(([n,k]) => `<tr><th style="text-align:left;padding:6px 14px 6px 0">${esc(n)}</th><td>${star.repeat(k)}</td></tr>`).join('')}
-      </table><p class="note" style="margin-top:8px">Key: each ${star} stands for ${per} ${esc(per === 1 ? unit.replace(/s$/,'') : unit)}.</p>`;
+      ${rows.map(([n,k]) => `<tr><th style="text-align:left;padding:6px 14px 6px 0">${esc(n)}</th><td class="psym">${sym.repeat(Math.floor(k))}${k % 1 ? `<span class="phalf">${sym}</span>` : ''}</td></tr>`).join('')}
+      </table><p class="note" style="margin-top:8px">Key: each ${sym} stands for ${per} ${esc(per === 1 ? unit.replace(/s$/,'') : unit)}.${rows.some(r => r[1] % 1) ? ` Half a symbol stands for ${per / 2}.` : ''}</p>`;
   },
   objs(f){
     const per = f.row || 5, rows = Math.ceil(f.n / per), W = per*56+8, H = rows*56+8;

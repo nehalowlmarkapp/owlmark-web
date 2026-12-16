@@ -273,10 +273,6 @@ const each = (ds, f) => ds.forEach(f);
   each([2, 3], d => add(g, G, 'MA.3.M.1.2', d, 'liq' + d, 5, d => { const u = pick(['liters', 'kilograms']), a = ri(5, 20), b2 = ri(1, a - 2), c = ri(1, 9), nm = pick(NAMES);
     return u === 'liters' ? { entry: true, s: `A tank has ${a} liters of water. ${nm} drains ${b2} liters, then adds ${c} liters. How many liters are in the tank now?`, a: a - b2 + c, u, w: `Start with what is in the tank: ${a} liters.\nDraining takes water out, so subtract: ${a} − ${b2} = ${a - b2} liters.\nAdding puts water in, so add: ${a - b2} + ${c} = ${a - b2 + c} liters.\nWhy this order? Follow the story one step at a time: first drain, then add.` }
       : { entry: true, s: `A bag of rice has a mass of ${a} kilograms. Another bag has a mass of ${c} kilograms. ${nm} uses ${b2} kilograms from the first bag. What is the total mass of rice now?`, a: a + c - b2, u, w: `Find all the rice first: ${a} + ${c} = ${a + c} kilograms.\n${nm} uses ${b2} kilograms, so subtract: ${a + c} − ${b2} = ${a + c - b2} kilograms.\nWhy subtract? Rice that is used up is no longer in the bags.` }; }));
-  const BG = ['Dogs', 'Cats', 'Birds', 'Fish', 'Frogs'];
-  each([2, 3], d => add(g, G, 'MA.3.DP.1.2', d, 'bars' + d, 5, d => { const nm = pickN(BG, 4), v = nm.map(() => ri(2, 12) * 2), rows = nm.map((n, i) => [n, v[i]]), [i, j] = pickN([0, 1, 2, 3], 2); if (v[i] === v[j]) return null;
-    const fig = { k: 'bars', title: 'Pets owned by students', rows, max: 24, step: 4 }, hi = v[i] > v[j] ? i : j, lo = hi === i ? j : i;
-    return d === 2 ? { entry: true, s: `How many students own ${nm[i]} or ${nm[j]}?`, a: v[i] + v[j], fig, w: `Read each bar: follow the top of the bar across to the number on the side.\n${nm[i]}: ${v[i]} students. ${nm[j]}: ${v[j]} students.\n"Or" means put both groups together, so add: ${v[i]} + ${v[j]} = ${v[i] + v[j]} students.\nWhy check the scale? The side counts by ${4}, so a bar between two lines is in the middle.` } : { entry: true, s: `How many more students own ${nm[hi]} than ${nm[lo]}?`, a: v[hi] - v[lo], fig, w: `Read each bar: follow the top of the bar across to the number on the side.\n${nm[hi]}: ${v[hi]} students. ${nm[lo]}: ${v[lo]} students.\n"How many more" means find the difference, so subtract: ${v[hi]} − ${v[lo]} = ${v[hi] - v[lo]} students.\nWhy subtract? You are finding how far apart the two bars are.` }; }));
 }
 
 /* ================= Grade 4 ================= */
@@ -452,9 +448,105 @@ const SYM = [['square', 4], ['rectangle', 2], ['circle', 'more than 6'], ['hexag
     const t = R() < .5; if (t) return { entry: true, s: `The line plot shows ${th[0]} the class measured. How many ${th[0]} are ${vals[3]} ${th[1].split(' ')[0]} or longer?`.replace(' or longer', th[1].includes('tall') ? ' or taller' : ' or longer'), a: cnt[3] + cnt[4], fig, w: `"${vals[3]} or more" means ${vals[3]} and every number bigger than it on the plot: ${vals[3]} and ${vals[4]}.\nCount the X marks: above ${vals[3]} there are ${cnt[3]}, and above ${vals[4]} there are ${cnt[4]}.\nAdd them: ${cnt[3]} + ${cnt[4]} = ${cnt[3] + cnt[4]}.\nWhy include ${vals[3]}? "Or more" counts the number itself too.` };
     if (cnt[i] === cnt[j]) return null; const [hi, lo] = cnt[i] > cnt[j] ? [i, j] : [j, i];
     return { entry: true, s: `The line plot shows ${th[0]} the class measured. How many more ${th[0]} are ${vals[hi]} ${th[1]} than ${vals[lo]} ${th[1]}?`, a: cnt[hi] - cnt[lo], fig, w: `Count the X marks above each number. Above ${vals[hi]}: ${cnt[hi]}. Above ${vals[lo]}: ${cnt[lo]}.\n"How many more" means find the difference, so subtract: ${cnt[hi]} − ${cnt[lo]} = ${cnt[hi] - cnt[lo]}.\nWhy subtract? You are finding how much taller one stack of X marks is than the other.` }; }));
-  each([1, 2], d => add(g, 'geo', 'MA.3.DP.1.2', d, 'spicto' + d, 8, d => { const per = d === 1 ? 2 : pick([5, 10]), names = pickN(NAMES, 3), v = [ri(1, 6), ri(1, 6), ri(1, 6)], rows = names.map((n, i) => [n, v[i]]), i = ri(0, 2), fig = { k: 'picto', rows, per, unit: 'books', title: 'Books read this month' };
-    return R() < .5 ? { entry: true, s: `The picture graph shows books read this month. How many books did ${names[i]} read?`, a: v[i] * per, fig, w: `Look at the key first: each star means ${per} books.\n${names[i]} has ${v[i]} star${v[i] > 1 ? 's' : ''}.\nEach star is ${per} books, so multiply: ${v[i]} × ${per} = ${v[i] * per} books.\nWhy not ${v[i]}? That counts the stars, not the books. Always check the key.` }
-      : { entry: true, s: `The picture graph shows books read this month. How many books did the three children read in all?`, a: (v[0] + v[1] + v[2]) * per, fig, w: `Look at the key first: each star means ${per} books.\nCount all the stars: ${v[0]} + ${v[1]} + ${v[2]} = ${v[0] + v[1] + v[2]} stars.\nEach star is ${per} books, so multiply: ${v[0] + v[1] + v[2]} × ${per} = ${(v[0] + v[1] + v[2]) * per} books.\nWhy multiply? Every star stands for the same number of books.` }; }));
+  // Grade 3 graphs (Nick 2026-12-16: one "books read" picture graph was most of the topic). Many real-life
+  // contexts, keys of 2, 3, 4, 5 and 10, half symbols, scaled bar graphs, one- and two-step questions.
+  const GX = [
+    { t: 'Books read this month', who: 'kid', u: 'books', ic: '📚', verb: 'read' },
+    { t: 'Apples picked at the farm', who: 'kid', u: 'apples', ic: '🍎', verb: 'pick' },
+    { t: 'Cans collected for the food drive', who: 'room', u: 'cans', ic: '🥫', verb: 'collect' },
+    { t: 'Votes for the class snack', who: ['Grapes', 'Pretzels', 'Carrots', 'Popcorn', 'Yogurt'], u: 'votes', ic: '✋', verb: 'get' },
+    { t: 'Laps swum this week', who: 'kid', u: 'laps', ic: '🏊', verb: 'swim' },
+    { t: 'Rainy days each month', who: ['Jan', 'Feb', 'Mar', 'Apr', 'May'], u: 'days', ic: '☔', verb: 'have', cap: 20 },
+    { t: 'Tickets sold for the school play', who: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], u: 'tickets', ic: '🎟️', verb: 'sell' },
+    { t: 'Shells found at the beach', who: 'kid', u: 'shells', ic: '🐚', verb: 'find' },
+    { t: 'Birds seen at the feeder', who: ['Robins', 'Blue jays', 'Cardinals', 'Sparrows', 'Wrens'], u: 'birds', ic: '🐦', verb: 'see' },
+    { t: 'Plants sold at the garden fair', who: ['Tomato', 'Basil', 'Pepper', 'Mint', 'Bean'], u: 'plants', ic: '🌱', verb: 'sell' },
+    { t: 'Goals scored this season', who: ['Sharks', 'Comets', 'Tigers', 'Owls', 'Rockets'], u: 'goals', ic: '⚽', verb: 'score', cap: 40 },
+    { t: 'Stickers earned for reading', who: 'kid', u: 'stickers', ic: '⭐', verb: 'earn' },
+  ];
+  const ROOMS = ['Room 101', 'Room 102', 'Room 103', 'Room 104', 'Room 105'];
+  const gWho = (c, n) => c.who === 'kid' ? pickN(NAMES, n) : c.who === 'room' ? pickN(ROOMS, n) : pickN(c.who, n);
+  // "How many books did Ava read?" / "How many votes did Grapes get?" / "How many rainy days did Jan have?"
+  const gQ = (c, x) => c.who === 'kid' || c.who === 'room' ? `did ${x} ${c.verb}` : c.u === 'days' ? `were in ${x}` : c.u === 'birds' ? `were ${x}` : c.u === 'goals' ? `did the ${x} score` : c.u === 'plants' ? `were ${x} plants` : c.u === 'tickets' ? `were sold on ${x}` : `did ${x} get`;
+  const gHow = (c, x) => c.u === 'birds' ? `How many ${x.toLowerCase()} were seen?` : c.u === 'plants' ? `How many ${x.toLowerCase()} plants were sold?` : `How many ${c.u === 'days' ? 'rainy days' : c.u} ${gQ(c, x)}?`;
+  // Comparison questions in natural words: "How many more books did Ava read than Leo?"
+  const gCmp = (c, w, A, B, tog) => { const T = tog ? ' together' : '', lo = x => x.toLowerCase();
+    if (c.who === 'kid' || c.who === 'room') return `How many ${w} ${c.u} did ${A} ${c.verb}${T} than ${B}?`;
+    if (c.u === 'birds') return `How many ${w} ${lo(A)}${T} than ${lo(B)} were seen?`;
+    if (c.u === 'days') return `How many ${w} rainy days were in ${A}${T} than in ${B}?`;
+    if (c.u === 'tickets') return `How many ${w} tickets were sold on ${A}${T} than on ${B}?`;
+    if (c.u === 'plants') return `How many ${w} ${lo(A)} plants${T} than ${lo(B)} plants were sold?`;
+    if (c.u === 'goals') return `How many ${w} goals did the ${A} score${T} than the ${B}?`;
+    return `How many ${w} ${c.u} did ${A} get${T} than ${B}?`; };
+  const gWhich = c => c.who === 'kid' ? 'Who' : c.who === 'room' ? 'Which class' : 'Which ' + ({ votes: 'snack', days: 'month', tickets: 'day', birds: 'kind of bird', plants: 'kind of plant', goals: 'team' }[c.u]);
+  const gTooBig = (c, v) => c.cap && v.some(x => x > c.cap);
+  const gF = f => d => { const q = f(d); if (q) q.w = q.w.replace(/= 1 (\w+)s\b/g, '= 1 $1'); return q; };
+  const half = (k) => k % 1 ? `${Math.floor(k)} and a half` : String(k);
+  const keyLine = (c, per) => `Look at the key first: each ${c.ic} stands for ${per} ${c.u}.`;
+
+  // Picture graphs
+  each([1, 2, 3], d => add(g, 'geo', 'MA.3.DP.1.2', d, 'pgraph' + d, 12, gF(d => {
+    const c = pick(GX), per = d === 1 ? pick([2, 5, 10]) : pick([2, 3, 4, 5, 10]), n = ri(3, 4), who = gWho(c, n);
+    const halves = d === 3 && per % 2 === 0, v = who.map(() => ri(1, 7) + (halves && R() < .5 ? .5 : 0)), rows = who.map((x, i) => [x, v[i]]);
+    if (gTooBig(c, v.map(x => x * per))) return null; const fig = { k: 'picto', rows, per, unit: c.u, title: c.t, icon: c.ic }, tot = v.reduce((s, x) => s + x, 0);
+    const [i, j, k] = pickN(who.map((_, q) => q), 3), lead = `The picture graph shows ${c.t.toLowerCase()}.`;
+    const kind = d === 1 ? pick(['read', 'read', 'which']) : d === 2 ? pick(['more', 'fewer', 'total', 'need']) : pick(['two', 'half', 'more', 'need']);
+    if (kind === 'read' || (kind === 'half' && v[i] % 1 === 0)) return { entry: true, s: `${lead} ${gHow(c, who[i])}`, a: v[i] * per, fig,
+      w: `${keyLine(c, per)}\nCount the symbols in the row for ${who[i]}: ${half(v[i])}.${v[i] % 1 ? `\nHalf a symbol is half of ${per}, which is ${per / 2}.` : ''}\nMultiply: ${half(v[i])} × ${per} = ${v[i] * per} ${c.u}.\nWhy not ${v[i]}? That counts the symbols, not the ${c.u}. Always check the key.` };
+    if (kind === 'half') return { entry: true, s: `${lead} Some rows end with half a ${c.ic}. ${gHow(c, who[i])}`, a: v[i] * per, fig,
+      w: `${keyLine(c, per)}\nHalf a ${c.ic} stands for half of ${per}: ${per} ÷ 2 = ${per / 2} ${c.u}.\n${who[i]} has ${Math.floor(v[i])} whole symbols and a half: ${Math.floor(v[i])} × ${per} = ${Math.floor(v[i]) * per}, plus ${per / 2}.\n${Math.floor(v[i]) * per} + ${per / 2} = ${v[i] * per} ${c.u}.` };
+    if (kind === 'which'){ if (new Set(v).size !== v.length) return null; const want = v[i] * per;
+      return { s: `${lead} Which row shows ${want} ${c.u}?`, a: who[i], d: who.filter(x => x !== who[i]), noTop: true, fig,
+        w: `${keyLine(c, per)}\nTo show ${want} ${c.u}, the row needs ${want} ÷ ${per} = ${v[i]} symbols.\nThe row for ${who[i]} has ${v[i]} symbols, so it shows ${want} ${c.u}.` }; }
+    if (kind === 'more' || kind === 'fewer'){ if (v[i] === v[j]) return null; const [h, l] = v[i] > v[j] ? [i, j] : [j, i], diff = (v[h] - v[l]) * per;
+      return { entry: true, s: kind === 'more' ? `${lead} ${gCmp(c, 'more', who[h], who[l])}` : `${lead} ${gCmp(c, 'fewer', who[l], who[h])}`, a: diff, fig,
+        w: `${keyLine(c, per)}\n${who[h]}: ${half(v[h])} × ${per} = ${v[h] * per} ${c.u}. ${who[l]}: ${half(v[l])} × ${per} = ${v[l] * per} ${c.u}.\nCompare by subtracting: ${v[h] * per} − ${v[l] * per} = ${diff} ${c.u}.\nShortcut: ${who[h]} has ${half(v[h] - v[l])} more symbols, and ${half(v[h] - v[l])} × ${per} = ${diff}.` }; }
+    if (kind === 'total') return { entry: true, s: `${lead} How many ${c.u} are shown in all?`, a: tot * per, fig,
+      w: `${keyLine(c, per)}\nCount all the symbols: ${v.map(half).join(' + ')} = ${half(tot)} symbols.\nMultiply by the key: ${half(tot)} × ${per} = ${tot * per} ${c.u}.\nWhy multiply? Every symbol stands for the same number of ${c.u}.` };
+    if (kind === 'two'){ const s2 = (v[i] + v[j]) * per, s3 = v[k] * per; if (s2 === s3) return null;
+      const more = s2 > s3; return { entry: true, s: `${lead} ${gCmp(c, more ? 'more' : 'fewer', who[i] + ' and ' + who[j], who[k], 1)}`, a: Math.abs(s2 - s3), fig,
+        w: `${keyLine(c, per)}\n${who[i]} and ${who[j]} together: (${half(v[i])} + ${half(v[j])}) × ${per} = ${s2} ${c.u}.\n${who[k]}: ${half(v[k])} × ${per} = ${s3} ${c.u}.\nSubtract to compare: ${Math.max(s2, s3)} − ${Math.min(s2, s3)} = ${Math.abs(s2 - s3)} ${c.u}.\nWhy two steps? First put the two rows together, then compare with the third row.` }; }
+    // need: how many symbols to draw for a new amount
+    const nv = (ri(2, 8) + (per % 2 === 0 && R() < .4 ? .5 : 0)), amt = nv * per, sym = x => x % 1 ? `${Math.floor(x)} and a half ${c.ic}` : `${x} ${c.ic}`;
+    return { s: `${lead} A new row needs to show ${amt} ${c.u}. How many ${c.ic} should it have?`, a: sym(nv), d: [sym(amt), sym(nv + 1), sym(Math.max(.5, nv - 1)), sym(nv * 2)], noTop: true, fig,
+      w: `${keyLine(c, per)}\nFind how many groups of ${per} make ${amt}: ${amt} ÷ ${per} = ${half(nv)}.${nv % 1 ? `\nThe extra ${per / 2} is half of ${per}, so draw half a symbol.` : ''}\nSo the row needs ${sym(nv)}.\nWhy not ${amt} symbols? Each symbol already stands for ${per} ${c.u}.` };
+  })));
+
+  // Scaled bar graphs (scale of 2, 5 or 10; some bars end halfway between grid lines)
+  each([1, 2, 3], d => add(g, 'geo', 'MA.3.DP.1.2', d, 'sbar' + d, 12, gF(d => {
+    const c = pick(GX), step = pick([2, 5, 10]), lines = pick([6, 8, 10]), max = step * lines, n = 4, who = gWho(c, n);
+    const midOK = d >= 2 && step !== 5, v = who.map(() => (ri(1, lines - 1) + (midOK && R() < .35 ? .5 : 0)) * step), rows = who.map((x, i) => [x, v[i]]);
+    if (gTooBig(c, v)) return null; const fig = { k: 'bars', title: c.t, rows, max, step }, [i, j, k] = pickN([0, 1, 2, 3], 3), lead = `The bar graph shows ${c.t.toLowerCase()}.`;
+    const scale = `Check the scale first: the numbers on the side count by ${step}s.`, rd = q => `${who[q]}: the bar ends at ${v[q]}${v[q] % step ? `, halfway between ${v[q] - step / 2} and ${v[q] + step / 2}` : ''}.`;
+    const kind = d === 1 ? pick(['read', 'most']) : d === 2 ? pick(['more', 'sum', 'read', 'catch']) : pick(['two', 'total', 'catch', 'missing']);
+    if (kind === 'read') return { entry: true, s: `${lead} ${gHow(c, who[i])}`, a: v[i], fig, w: `${scale}\nFollow the top of the bar for ${who[i]} straight across to the numbers.\n${rd(i)}${v[i] % step ? `\nHalfway between two lines is half of ${step} more: ${v[i] - step / 2} + ${step / 2} = ${v[i]}.` : ''}\nSo the answer is ${v[i]} ${c.u}.` };
+    if (kind === 'most'){ const m = Math.max(...v); if (v.filter(x => x === m).length > 1) return null; const q = v.indexOf(m);
+      return { s: `${lead} ${gWhich(c)} ${c.who === 'kid' || c.who === 'room' ? { read: 'read', pick: 'picked', collect: 'collected', swim: 'swam', find: 'found', earn: 'earned' }[c.verb] : 'had'} the most ${c.u === 'days' ? 'rainy days' : c.u}?`, a: who[q], d: who.filter(x => x !== who[q]), noTop: true, fig, w: `The tallest bar shows the most.\nCompare the tops of the bars. The bar for ${who[q]} is the tallest, at ${m}.\nSo ${who[q]} has the most ${c.u}.` }; }
+    if (kind === 'more'){ if (v[i] === v[j]) return null; const [h, l] = v[i] > v[j] ? [i, j] : [j, i];
+      return { entry: true, s: `${lead} ${gCmp(c, 'more', who[h], who[l])}`, a: v[h] - v[l], fig, w: `${scale}\n${rd(h)} ${rd(l)}\n"How many more" means subtract: ${v[h]} − ${v[l]} = ${v[h] - v[l]} ${c.u}.` }; }
+    if (kind === 'sum') return { entry: true, s: `${lead} ${gHow(c, who[i] + ' and ' + who[j]).replace(/\?$/, ' in all?')}`, a: v[i] + v[j], fig, w: `${scale}\n${rd(i)} ${rd(j)}\n"Together" means add: ${v[i]} + ${v[j]} = ${v[i] + v[j]} ${c.u}.` };
+    if (kind === 'catch'){ if (v[i] === v[j] || !(c.who === 'kid' || c.who === 'room')) return null; const [h, l] = v[i] > v[j] ? [i, j] : [j, i];
+      return { entry: true, s: `${lead} How many more ${c.u} would ${who[l]} need to ${c.verb} to match ${who[h]}?`, a: v[h] - v[l], fig, w: `${scale}\n${rd(l)} ${rd(h)}\nThe missing amount is the difference: ${v[h]} − ${v[l]} = ${v[h] - v[l]} ${c.u}.\nCheck: ${v[l]} + ${v[h] - v[l]} = ${v[h]}.` }; }
+    if (kind === 'two'){ const s2 = v[i] + v[j]; if (s2 === v[k]) return null;
+      return { entry: true, s: `${lead} ${gCmp(c, s2 > v[k] ? 'more' : 'fewer', who[i] + ' and ' + who[j], who[k], 1)}`, a: Math.abs(s2 - v[k]), fig,
+        w: `${scale}\n${rd(i)} ${rd(j)} Together: ${v[i]} + ${v[j]} = ${s2}.\n${rd(k)}\nSubtract to compare: ${Math.max(s2, v[k])} − ${Math.min(s2, v[k])} = ${Math.abs(s2 - v[k])} ${c.u}.` }; }
+    const tot = v.reduce((s, x) => s + x, 0);
+    if (kind === 'total') return { entry: true, s: `${lead} How many ${c.u} are shown in all?`, a: tot, fig, w: `${scale}\nRead every bar: ${who.map((x, q) => `${x} ${v[q]}`).join(', ')}.\nAdd them: ${v.join(' + ')} = ${tot} ${c.u}.` };
+    // missing: one bar is hidden, total is given
+    const hid = k, shown = { ...fig, rows: rows.map((r, q) => q === hid ? [r[0], 0] : r) };
+    return { entry: true, s: `${lead} The bar for ${who[hid]} was left off. There are ${tot} ${c.u} in all. ${gHow(c, who[hid])}`, a: v[hid], fig: shown,
+      w: `${scale}\nRead the bars you can see: ${who.filter((_, q) => q !== hid).map(x => `${x} ${v[who.indexOf(x)]}`).join(', ')}.\nAdd them: ${v.filter((_, q) => q !== hid).join(' + ')} = ${tot - v[hid]}.\nThe missing part is the total minus what you can see: ${tot} − ${tot - v[hid]} = ${v[hid]} ${c.u}.` };
+  })));
+
+  // Make a picture graph from a table (MA.3.DP.1.1: represent data)
+  each([2, 3], d => add(g, 'geo', 'MA.3.DP.1.1', d, 'mkpic' + d, 8, gF(d => {
+    const c = pick(GX), per = d === 2 ? pick([2, 5, 10]) : pick([4, 10]), who = gWho(c, 4), v = who.map(() => (ri(1, 8) + (d === 3 && R() < .5 ? .5 : 0)) * per); if (gTooBig(c, v)) return null;
+    const q = ri(0, 3), nv = v[q] / per, sym = x => x % 1 ? `${Math.floor(x)} and a half ${c.ic}` : `${x} ${c.ic}`;
+    return { s: `The table shows ${c.t.toLowerCase()}. Ms. Diaz's class is making a picture graph where each ${c.ic} stands for ${per} ${c.u}. How many ${c.ic} should they draw for ${who[q]}?`,
+      a: sym(nv), d: [sym(v[q]), sym(nv + 1), sym(Math.max(.5, nv - 1)), sym(nv + .5)], noTop: true,
+      fig: { k: 'tbl', h: [c.who === 'kid' ? 'Name' : c.who === 'room' ? 'Class' : c.u === 'days' || c.u === 'tickets' ? (c.u === 'days' ? 'Month' : 'Day') : 'Choice', c.u[0].toUpperCase() + c.u.slice(1)], rows: who.map((x, i) => [x, N(v[i])]) },
+      w: `Each ${c.ic} stands for ${per} ${c.u}, so find how many groups of ${per} are in ${v[q]}.\n${v[q]} ÷ ${per} = ${half(nv)}.${nv % 1 ? `\nThe leftover ${per / 2} is half of ${per}, so it is half a symbol.` : ''}\nSo the class draws ${sym(nv)} for ${who[q]}.\nWhy not ${v[q]} symbols? That would be one symbol for each ${c.u.replace(/s$/, '')}, but the key says one symbol is ${per}.` };
+  })));
   const QP = { square: '4 equal sides and 4 right angles', rectangle: '4 right angles, with opposite sides equal', rhombus: '4 equal sides', trapezoid: 'exactly one pair of parallel sides', parallelogram: 'two pairs of parallel sides' };
   each([1, 2, 3], d => add(g, 'geo', 'MA.3.GR.1.2', d, 'quad' + d, 8, d => {
     if (d === 1){ const list = pickN(['triangle', 'pentagon', 'hexagon', 'circle', 'square', 'rectangle', 'trapezoid', 'rhombus'], 3); const q = list.filter(x => ['square', 'rectangle', 'trapezoid', 'rhombus'].includes(x)); if (q.length !== 1) return null;
