@@ -154,6 +154,7 @@ const CCID = {}, CCBANK = new Set();
 for (const k of Object.keys(BANK)) for (const it of BANK[k].items){
   if (it.align && it.align.CCSS){ CCID[it.id] = it.align.CCSS; CCBANK.add(k); continue; }   // item-level tag (reading)
   const t = CCSS[k] && TOPICS[k] && TOPICS[k].find(t => TOPICS.match(t, it)); if (t && CCSS[k][t.id]){ CCID[it.id] = CCSS[k][t.id].cc.join(', ') || 'Extra practice'; CCBANK.add(k); } }
+if (STATE) for (const L of Object.values(STATE.items)) for (const it of L) if (it.align && it.align.CCSS) CCID[it.id] = it.align.CCSS; // state-only questions carry their own Common Core codes
 const ccMode = () => STD === 'cc' && CCBANK.has(Object.keys(BANK).find(x => BANK[x] === bank));
 const stdCode = it => ccMode() ? (CCID[it.id] || 'Extra practice') : it.align['FL-BEST'];
 const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return (k && TOPICS[k]) || []; };
