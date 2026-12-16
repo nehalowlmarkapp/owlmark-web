@@ -175,6 +175,43 @@ R7: {
   ],
   barton: [
     [2, `At first, officials told her a battlefield was no place for a woman. Barton did not waste time arguing. She kept collecting bandages, food and medicine from friends and neighbors until her storeroom was full, and she kept asking until the army let her bring them forward.`]
+  ]  ,
+  hw: [
+    [1, `I am a seventh grader, and last Tuesday alone I spent more than three hours on homework: a math worksheet, a science lab write-up and a chapter of reading with twelve questions.`],
+    [2, `Sleep matters more than most people think. Doctors say students our age need about nine hours of sleep a night, but many middle schoolers get far less. Tired students have a harder time paying attention in class the next day, which is exactly when the real learning happens.`],
+    [3, `When I asked classmates how they get help with homework, the answers were very different. One friend has a tutor twice a week. Another said her parents work evenings, so she usually just guesses on the hard problems.`]
+  ],
+  fresnel: [
+    [1, `Shipwrecks along rocky coasts were common, and each one could cost lives and valuable cargo. A lighthouse that could be seen from farther away would give a captain more time to steer clear of danger.`],
+    [2, `Fresnel's lenses came in different sizes, called orders. The largest, a first-order lens, stood taller than a grown man and was used on dangerous seacoasts. Smaller lenses lit harbors, rivers and lakes.`],
+    [4, `Lighthouse keepers cared for the lenses carefully. They polished the glass prisms every day, trimmed the lamp wicks and often hung curtains around the lens in the daytime, because sunlight passing through it could start a fire.`]
+  ],
+  ghost: [
+    [2, `The library was built in 1931. It has creaky stairs, a clock that runs four minutes slow and a basement that nobody goes into. These facts are not evidence of anything. I am simply recording them.`],
+    [4, `Marco suggested that we leave. I reminded him that scientists do not leave in the middle of an experiment. Then I suggested that we sit closer to the door, for better lighting.`],
+    [6, `Ms. Pruitt said she had heard us talking and assumed we were studying. When she asked why we had left in such a hurry, Marco said we had remembered an appointment. I nodded. It was a very important appointment, with my front porch.`]
+  ],
+  sub: [
+    [2, `Mr. Grady did not seem to notice. He set the thermos on the desk, wrote his name on the board in big, loopy letters and drew a small musical note beside it.`],
+    [4, `Darius started staying after the bell to ask questions. Could a story be told backward? Could the villain be the narrator? Mr. Grady answered every question with another question, which was annoying, but Darius kept coming back.`],
+    [5, `Darius waited until everyone else had left the room before he unfolded it.`]
+  ],
+  tambora: [
+    [1, `In some places, the summer was not only cold but also gloomy. People noticed that the sun looked dim and reddish, as if they were seeing it through a dusty window.`],
+    [2, `The sound of the explosion was heard more than a thousand miles away. Nearby, ash fell so thickly that it buried villages and ruined farmland, and many more people died from the hunger and illness that followed.`],
+    [4, `Food shortages in Europe pushed people toward new ideas, too. Some historians connect the high price of oats, which made horses expensive to feed, with a German inventor's two-wheeled "running machine," an early ancestor of the bicycle.`]
+  ],
+  clock1: [
+    [1, `Changing the clocks is hard on people. Studies have found that in the days after the spring change, when everyone loses an hour of sleep, there are more car crashes and more people feeling worn out at work and school.`]
+  ],
+  clock2: [
+    [1, `Standard time is also the natural choice for most places, because it keeps noon close to the time when the sun is highest in the sky.`]
+  ],
+  pay1: [
+    [2, `Some cities have already tried paying students, for example a small amount for every book they read, and in some of those programs students did read more.`]
+  ],
+  pay2: [
+    [2, `I once had a student who read only the shortest books on our class list, because our reading contest gave a prize for the number of books, not for what you learned from them.`]
   ]
 }
 };
@@ -219,13 +256,20 @@ R7: [
     'Before this, the narrator was impatient: "Grandma, you just press the button!" Then Grandma tells the shoelace story.\nWhy this sentence? "Slowly this time" is the first sign the narrator has become patient. The index cards come after that change, and the last two sentences are about Grandma.'),
   T.G('r7t-0024', 'dust', 'ELA.7.R.2.1', 'Is each detail a cause of the Dust Bowl or an effect of it? Click one box in each row.', ['Cause', 'Effect'],
     [['Farmers plowed up millions of acres of prairie grass.', 'Cause'], ['A long drought killed the crops.', 'Cause'], ['People got sick with "dust pneumonia."', 'Effect'], ['Thousands of families moved west to look for work.', 'Effect'], ['Congress passed a law to fight soil erosion.', 'Effect']],
-    'The section "How It Happened" gives causes. The sections after it give effects.\nWhy? Plowing removed the grass roots and the drought dried the soil, so the wind could lift it. Sickness, moving west and the new law all came after the storms.', 3)
+    'The section "How It Happened" gives causes. The sections after it give effects.\nWhy? Plowing removed the grass roots and the drought dried the soil, so the wind could lift it. Sickness, moving west and the new law all came after the storms.', 3),
+  T.S('r7t-0025', 'fresnel', 'ELA.7.R.2.2', 'Which TWO details explain why the Fresnel lens worked better than older lighthouse lamps?',
+    ['It gathered most of the lamp\'s light into one strong beam.', 'It used far less fuel than older systems.', 'It was made from one huge, heavy piece of curved glass.', 'Keepers had to polish its prisms every day.', 'The same idea is now used in traffic signals.'],
+    'Read "A New Way to Bend Light." Older lamps let light escape in the wrong directions.\nWhy these two? One strong beam could be seen many miles away, and it saved fuel. The lens used rings of prisms, not one heavy piece of glass. Polishing and traffic signals do not explain why it worked better.'),
+  T.S('r7t-0026', 'ghost', 'ELA.7.R.1.3', 'Which TWO sentences show that the narrator is more frightened than the narrator admits?',
+    ['My handwriting was a little shaky, but that was because the notebook was old.', 'Then I suggested that we sit closer to the door, for better lighting.', 'The library was built in 1931.', 'At 6:03 p.m., the lights went off.', 'She had been groaning because the boxes were heavy.'],
+    'An unreliable narrator gives excuses that the reader can see through.\nWhy these two? Shaky handwriting is blamed on an "old notebook," and moving near the door is blamed on "lighting," but both are really signs of fear. The others are plain facts.', 3)
 ]
 } : {};
 
 // Answer choices that named paragraphs by order ("the third") would be wrong after new paragraphs; name them by content.
-const FIX = { 'r8r-0111': { choices: ['the paragraph that calls plastic "terrible," because it uses extreme opinions and insults instead of evidence', 'the paragraph about the Green Club\'s count, because it uses a five-day count', 'the paragraph that answers a counterclaim, because it responds to the other side', 'the first paragraph, because it states the claim'] } };
-for (const key in BANK) for (const it of BANK[key].items || []) if (FIX[it.id]){ const c0 = it.choices[it.answer]; const f = FIX[it.id]; const old = ['the third', 'the second', 'the fifth', 'the first'];
+const FIX = { 'r7r-0164': { stem: 'Paragraph 3 says the result was "remarkable." Which word could replace remarkable without changing the meaning?', why: [/paragraph 4 \(it starts "[^)]*\)/, 'paragraph 3 (it starts "The result was remarkable....")'] }, 'r8r-0111': { choices: ['the paragraph that calls plastic "terrible," because it uses extreme opinions and insults instead of evidence', 'the paragraph about the Green Club\'s count, because it uses a five-day count', 'the paragraph that answers a counterclaim, because it responds to the other side', 'the first paragraph, because it states the claim'] } };
+for (const key in BANK) for (const it of BANK[key].items || []) if (FIX[it.id] && FIX[it.id].stem){ it.stem = FIX[it.id].stem; if (FIX[it.id].why) it.why = String(it.why).replace(...FIX[it.id].why); }
+for (const key in BANK) for (const it of BANK[key].items || []) if (FIX[it.id] && FIX[it.id].choices){ const c0 = it.choices[it.answer]; const f = FIX[it.id]; const old = ['the third', 'the second', 'the fifth', 'the first'];
   it.choices = it.choices.map(c => f.choices[old.findIndex(o => c.startsWith(o))] || c); if (!it.choices[it.answer].startsWith('the paragraph that calls')) report0.push(it.id + ' fix'); }
 const RX = /\b(paragraphs?)(\s+)(\d+)((?:\s*(?:,|and|to|through|or|-|–)\s*\d+)*)/gi;
 const report = { grown: [], bad: report0 };
@@ -241,6 +285,9 @@ for (const key in LONG){
     const fix = s => typeof s !== 'string' ? s : s.replace(RX, (m, w, sp, a, rest) => w + sp + (map[a] || a) + rest.replace(/\d+/g, d => map[d] || d));
     const fixQ = q => { for (const f of ['stem', 'why', 'lead']) if (q[f]) q[f] = fix(q[f]); if (Array.isArray(q.choices)) q.choices = q.choices.map(fix); if (q.parts) q.parts.forEach(fixQ); };
     for (const it of B.items) if (it.psg === pk) fixQ(it);
+      else if (Array.isArray(it.psg) && it.psg.includes(pk)){ // paired texts are not renumbered: any paragraph they name must come before the first added one
+        const first = Math.min(...Object.keys(add).map(Number)), refs = JSON.stringify([it.stem, it.why, it.choices, it.lead, it.parts]).match(RX) || [];
+        if (refs.some(r => (r.match(/\d+/g) || []).some(d => +d > first))) report.bad.push(it.id + ': paired text names a later paragraph'); }
     report.grown.push(key + ' ' + pk + ' ' + out.filter(t => !t.startsWith('## ')).join(' ').split(/\s+/).length);
   }
 }
