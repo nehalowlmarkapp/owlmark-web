@@ -178,10 +178,18 @@ const topicPool = t => Object.values(byId).filter(it => !it.stretch && !it.reaso
 // Weekly plan days are short: at most 10 questions a day (Nick, 2026-12-15). Full-test days stay full length.
 const PLAN_DAY_N = 10;
 const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try again for more.
+// Question "families": the same stem with only numbers or names changed (e.g. five picture graphs about books read).
+// spread() picks unseen questions first but keeps any one family to as few repeats as the pool allows.
+const stemFam = it => String(it.q || it.stem || '').replace(/<[^>]+>/g, '').replace(/[\d.,/]+/g, '#').replace(/\b[A-Z][a-z]+\b/g, 'N').slice(0, 40);
+function spread(sorted, n, seen, cnt = {}){
+  const out = [], pass = list => { for (let cap = 1; out.length < n && cap <= n; cap++) for (const it of list){ if (out.length >= n) break; const f = stemFam(it); if (!out.includes(it) && (cnt[f] || 0) < cap){ cnt[f] = (cnt[f] || 0) + 1; out.push(it); } } };
+  pass(sorted.filter(it => !seen.has(it.id))); pass(sorted.filter(it => seen.has(it.id)));
+  return out;
+}
 function topicSeq(t){
   const want = st.planDay ? PLAN_DAY_N : TOPIC_N, seen = seenGet(), h = st.t0 | 0;
   const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
-  const pick = topicPool(t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)).slice(0, want);
+  const pick = spread(topicPool(t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)), want, seen);
   return pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
 }
 // Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included.
@@ -1747,7 +1755,7 @@ function readyCard(k, subj, mine){
   const r = readiness(k, subj, mine); if (!r) return '';
   const what = r.test ? `the ${esc(r.test)} test` : `${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}`;
   const head = `<h3>Ready for ${what}?</h3>`;
-  if (!r.open) return `<div class="asec rdy">${head}<p class="note">Answer ${READY_MIN} or more ${SUBJ[subj].name.toLowerCase()} questions across the test's skill areas (a weekly practice or full-length test is the fastest way) and we'll show how ready ${fam.kidMode ? 'you look' : esc(k.nick) + ' looks'}. So far: ${Math.min(r.total, READY_MIN)} of ${READY_MIN}.</p><div class="rbar"><i style="width:${Math.min(100, Math.round(r.total / READY_MIN * 100))}%"></i></div></div>`;
+  if (!r.open) return `<div class="asec rdy">${head}<p class="note">Answer ${READY_MIN} or more ${SUBJ[subj].name.toLowerCase()} questions across the test's skill areas (a weekly practice or full-length test is the fastest way) and we'll show how ready ${fam.kidMode ? 'you look' : esc(k.nick) + ' looks'}.</p><p class="rcount">No estimate yet · <b>${Math.min(r.total, READY_MIN)} of ${READY_MIN} answers</b> collected</p></div>`;
   const help = skillLinks(r.codes, k, 3);
   return `<div class="asec rdy">${head}<p class="rlv ${r.lv[2]}"><b>${r.lv[1]}</b> <span>${r.p}% correct lately</span></p>
     <div class="rcats">${r.cats.map(c => `<div class="rc"><span>${esc(c.name)}</span>${c.raw >= READY_CAT_MIN && c.p != null ? `<div class="rbar ${READY_LV.find(l => c.p >= l[0])[2]}"><i style="width:${c.p}%"></i></div><b>${c.p}%</b>` : '<small class="note">not enough practice yet</small>'}</div>`).join('')}</div>
@@ -1791,7 +1799,8 @@ function dailyParts(k, subj){
   const old = rows.filter(x => (x.s === 'm' || x.s === 'p') && !used.has(x.t.id) && Date.now() - last(x.t) > 4 * 864e5).sort((a, b) => last(a.t) - last(b.t)).map(x => x.t);
   const before = ts.slice(0, Math.max(0, ts.indexOf(now))).filter(t => !used.has(t.id));
   const rot = a => a.length ? a.slice(day % a.length).concat(a.slice(0, day % a.length)) : a;
-  const fresh = uniq(old.length ? old : rot(before)).slice(0, 1);
+  // With nothing to fix yet (a new child), review two earlier skills so the 10 questions cover three skills, not two.
+  const fresh = uniq(old.length ? old : rot(before)).slice(0, fix.length ? 1 : 2);
   return { g, key, fresh, fix, now: now ? [now] : [] };
 }
 function dailyCard(k, subj){
@@ -1810,7 +1819,7 @@ function startDaily(kid, subj){
   const k = kidById(kid), p = k && dailyParts(k, subj); if (!p) return;
   pane = 'plan'; st = fresh(p.g, k.id, subj); setup(st.grade); practiceOn(true);
   Object.assign(st, { mode: 'topic', topic: null, daily: 1, chk: {}, try1: {}, planDay: null, started: true, t0: Date.now(), dpart: {}, dtop: {} });
-  const seen = seenGet(), used = new Set(), h = st.t0 | 0;
+  const seen = seenGet(), used = new Set(), fams = {}, h = st.t0 | 0;
   const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
   // Share the 10 out over the parts this child has (3 review, 4 fix, 3 new when all three are there).
   const W = { fresh: 3, fix: 4, now: 3 }, have = Object.keys(W).filter(x => p[x].length), tot = have.reduce((a, x) => a + W[x], 0), want = {};
@@ -1820,8 +1829,9 @@ function startDaily(kid, subj){
     const out = [];
     for (let i = 0; out.length < n && ts.length && i < n * 3; i++){
       const t = ts[i % ts.length], lv = part === 'now' ? 1 : 2;
-      const it = topicPool(t).filter(x => !used.has(x.id)).sort((a, b) => seen.has(a.id) - seen.has(b.id) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || j(a.id) - j(b.id))[0];
-      if (it){ used.add(it.id); out.push(it); st.dpart[it.id] = part; st.dtop[it.id] = t.id; }
+      const fc = x => fams[stemFam(x)] || 0;
+      const it = topicPool(t).filter(x => !used.has(x.id)).sort((a, b) => seen.has(a.id) - seen.has(b.id) || fc(a) - fc(b) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || j(a.id) - j(b.id))[0];
+      if (it){ used.add(it.id); fams[stemFam(it)] = fc(it) + 1; out.push(it); st.dpart[it.id] = part; st.dtop[it.id] = t.id; }
     }
     return out.sort((a, b) => (a.diff || 2) - (b.diff || 2)).map(x => x.id);
   };
