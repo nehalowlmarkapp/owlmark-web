@@ -958,7 +958,7 @@ function diagnose(it, a){
   if (d <= 2 || (c >= 20 && d / c <= 0.1)) return `So close! You're ${f(d)} away from the answer. Go back over each step carefully.`;
   // Two-step problems: point to the first step (its numbers, not its answer).
   const s1 = twoStep(it);
-  if (s1) return `This problem has two steps. Start with step 1: ${s1} = ?  Then use that answer for step 2.`;
+  if (s1) return stepHint(it) ? 'This problem has two steps. Finish step 1 first, then use its answer in step 2.' : `This problem has two steps. Start with step 1: ${s1} = ?  Then use that answer for step 2.`;
   return v > c ? 'Your answer is too big. Look again at what the question asks.' : 'Your answer is too small. Look again at what the question asks.';
 }
 // Grades 6-8 hints. Answers can be negative or decimal, so compare signed values.
@@ -1020,6 +1020,25 @@ function twoStep(it){
   if (eqs.length < 2 || !eqs.slice(1).some(e => e[1] === eqs[0][4] || e[3] === eqs[0][4])) return '';
   const e = eqs[0], n = x => Number(x).toLocaleString();
   return `${n(e[1])} ${e[2] === '-' ? '−' : e[2]} ${n(e[3])}`;
+}
+// "Here's how to start": the first worked step of this question's own explanation, with its result hidden.
+// Only calculation lines ("a + b = c"); a line that would still show the answer is skipped.
+function stepHint(it){
+  const ans = String(it.type === 'mc' ? it.choices[it.answer] : it.answer ?? '').replace(/,/g, '').trim().split(/\s+(?=[a-z°])/i)[0];
+  const has = (t, x) => new RegExp('(^|[^\\d./])' + x.replace(/[.$/()+?]/g, '\\$&') + '([^\\d/]|$)').test(t);
+  const lines = String(it.why || '').split('\n').map(l => l.trim()).filter(l => l && !/^(why|check|so the answer|be careful|ones|tens|hundreds|thousands|ten thousands|tenths|hundredths)\b/i.test(l));
+  const stem = String(it.stem || '').replace(/,/g, '');
+  for (const l of lines){
+    if (!/\d\s*[+−×÷-]\s*\d[^=]*=\s*\d/.test(l.replace(/,/g, ''))) continue;
+    // A bare sum like "16 − 7 = ?" gains nothing from repeating itself.
+    const calc = (l.replace(/,/g, '').match(/[\d.]+\s*[+−×÷-]\s*[\d.]+/) || [''])[0];
+    if (calc && it.type === 'mc' && String(it.choices[it.answer]).replace(/,/g, '').includes(calc)) continue;
+    if (calc && stem.includes(calc) && stem.replace(/<[^>]+>/g, '').split(/\s+/).length <= 6) continue;
+    const m = l.replace(/(=\s*)\$?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?/g, '$1?').replace(/\?\.$/, '?').replace(/^(\d+\.\s*|so,?\s+)/i, '');
+    if (ans && /\d/.test(ans) && has(m.replace(/,/g, ''), ans) && !has(stem, ans)) continue;
+    return m.charAt(0).toUpperCase() + m.slice(1);
+  }
+  return '';
 }
 const TWO_STEP_TIP = 'Two-step problems: do the first thing the story tells you (like finding the total), write that answer down, then use it for the next step.';
 function hintTip(it, L){
@@ -1241,7 +1260,7 @@ function question(){
     <div class="stem">${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
-    ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${hintTip(it, L) ? `<p><span class="bem">💡</span> ${esc(hintTip(it, L))}</p>` : ''}</div>` : ''}
+    ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? 'Here’s how to start: ' + stepHint(it) : hintTip(it, L))}</div>` : ''}
     ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
       ${!ok && diagnose(it, a) ? `<p><span class="bem">🔍</span> ${esc(diagnose(it, a))}</p>` : ''}
       ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
