@@ -877,7 +877,7 @@ function question(){
       ${it.why ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${whyHtml(it.why)}</div>` : ''}
       ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
   app.innerHTML = `
-    ${tp && topicOf() ? `<h3 class="qtopic">${esc(topicOf().name)}</h3>` : ''}<div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
+    ${tp && topicOf() ? `<p class="note" style="margin:0">${st.planDay ? 'Weekly plan' : 'Practice'} · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}</p><h3 class="wq qtopic">${esc(topicOf().name)}</h3>` : ''}<div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
     ${it.psg ? `<div class="psg"><div class="psg-box" tabindex="0">${passage(it.psg)}</div><div>${qa}</div></div>` : qa}
     <div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i ? '' : 'disabled'}>Back</button>
