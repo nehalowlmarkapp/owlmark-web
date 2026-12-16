@@ -31,29 +31,44 @@ const POS = { blew: 'v', deer: 'n', eight: 'num', heal: 'v', through: 'p', flour
   fur: 'n', pair: 'n', pear: 'n', won: 'v', tail: 'n', tale: 'n', threw: 'v', know: 'v', bow: 'n', pane: 'n' };
 const homoQ = ([s, a, d]) => ({ s: `Which word correctly finishes the sentence? "${s}"`, a, d: [d, ...pickN(HOMO.map(h => h[1]).filter(x => x !== a && x !== d && POS[x] !== 'x' && POS[x] !== POS[a]), 2)], w: `${a[0].toUpperCase() + a.slice(1)} and ${d} sound the same but have different spellings and meanings. They are homophones. "${s.replace('____', a)}"` });
 
-/* Words with more than one meaning: word, sentence, meaning here, other meaning */
-const MULTI = [['bat', 'The bat flew out of the cave at dusk.', 'a flying animal', 'a stick for hitting a ball'], ['bat', 'Jamal swung the bat and hit a home run.', 'a stick for hitting a ball', 'a flying animal'],
-  ['bark', 'The bark on the old oak was rough.', 'the outer covering of a tree', 'the sound a dog makes'], ['bark', 'Our puppy will bark at the mail carrier.', 'make the sound a dog makes', 'the outer covering of a tree'],
-  ['fall', 'The leaves turn orange in the fall.', 'autumn', 'to drop down'], ['fall', "Hold the rail so you don't fall.", 'drop down', 'autumn'],
-  ['light', 'The box was light enough to carry with one hand.', 'not heavy', 'something that makes it bright'], ['light', 'Turn on the light so we can read.', 'something that makes it bright', 'not heavy'],
-  ['ring', "The ring on Grandma's finger was gold.", 'a band worn as jewelry', 'to make a bell sound'], ['ring', 'Did you hear the phone ring?', 'make a bell sound', 'a band worn as jewelry'],
-  ['watch', "Let's watch the fireworks from the porch.", 'look at', 'a small clock worn on the wrist'], ['watch', 'Theo checked his watch; it was noon.', 'a small clock worn on the wrist', 'look at'],
-  ['park', 'Dad will park the car near the store.', 'stop and leave a vehicle', 'an outdoor place with grass and trees'], ['park', 'We had a picnic at the park.', 'an outdoor place with grass and trees', 'stop and leave a vehicle'],
-  ['duck', "Duck so the ball doesn't hit you!", 'lower your head quickly', 'a water bird'], ['duck', 'A duck paddled across the pond.', 'a water bird', 'lower your head quickly'],
-  ['rock', 'Grandma likes to rock in her chair.', 'move back and forth', 'a stone'], ['rock', 'Kai skipped a flat rock across the lake.', 'a stone', 'move back and forth'],
-  ['trunk', "We packed our coats in the car's trunk.", 'a storage space in the back of a car', "an elephant's long nose"], ['trunk', 'An elephant uses its trunk to drink.', "an elephant's long nose", 'a storage space in the back of a car'],
-  ['train', 'The coach will train us for the race.', 'teach and help practice', 'a vehicle that runs on tracks'], ['train', 'We rode the train into the city.', 'a vehicle that runs on tracks', 'teach and help practice'],
-  ['scale', 'Put the apples on the scale to weigh them.', 'a tool for weighing', "a thin plate on a fish's skin"], ['scale', 'A fish scale glittered on the dock.', "a thin plate on a fish's skin", 'a tool for weighing']];
-const EXTRA = ['a kind of music', 'to run very fast', 'a bright color'];
-const multiQ = ([w, s, a, d]) => ({ s: `Read the sentence. "${s}" What does ${w} mean in this sentence?`, a, d: [d, ...pickN(EXTRA, 2)], w: `${w[0].toUpperCase() + w.slice(1)} has more than one meaning. Here, the rest of the sentence shows it means "${a}."` });
+/* Words with more than one meaning: word, sentence, meaning here, other meaning, a third real meaning,
+   and a wrong meaning that seems to fit the sentence. All four choices are believable. */
+const MULTI = [['bat', 'The bat flew out of the cave at dusk.', 'a flying animal', 'a stick for hitting a ball', 'to blink your eyes quickly', 'a deep hole in a hill'],
+  ['bat', 'Jamal swung the bat and hit a home run.', 'a stick for hitting a ball', 'a flying animal', 'to blink your eyes quickly', 'a fast, hard throw'],
+  ['bark', 'The bark on the old oak was rough.', 'the outer covering of a tree', 'the sound a dog makes', 'a short, sharp shout', 'the leaves at the top of a tree'],
+  ['bark', 'Our puppy will bark at the mail carrier.', 'make the sound a dog makes', 'the outer covering of a tree', 'scrape the skin by bumping into something', 'run after something'],
+  ['fall', 'The leaves turn orange in the fall.', 'autumn', 'drop down', 'a waterfall', 'a cold, windy day'],
+  ['fall', "Hold the rail so you don't fall.", 'drop down', 'autumn', 'a waterfall', 'get lost'],
+  ['light', 'The box was light enough to carry with one hand.', 'not heavy', 'something that makes it bright', 'pale in color', 'small in size'],
+  ['light', 'Turn on the light so we can read.', 'something that makes it bright', 'not heavy', 'pale in color', 'a window'],
+  ['ring', "The ring on Grandma's finger was gold.", 'a band worn as jewelry', 'make a bell sound', 'a circle-shaped space where a show happens', 'a bracelet'],
+  ['ring', 'Did you hear the phone ring?', 'make a bell sound', 'a band worn as jewelry', 'make a circle around something', 'break down'],
+  ['watch', "Let's watch the fireworks from the porch.", 'look at', 'a small clock worn on the wrist', 'a time to stay awake and guard', 'listen to'],
+  ['watch', 'Theo checked his watch; it was noon.', 'a small clock worn on the wrist', 'look at', 'a time to stay awake and guard', 'a calendar'],
+  ['park', 'Dad will park the car near the store.', 'stop and leave a vehicle', 'an outdoor place with grass and trees', 'a stadium where ball teams play', 'wash'],
+  ['park', 'We had a picnic at the park.', 'an outdoor place with grass and trees', 'stop and leave a vehicle', 'a stadium where ball teams play', 'a backyard'],
+  ['duck', "Duck so the ball doesn't hit you!", 'lower your head quickly', 'a water bird', 'avoid answering a question', 'run away'],
+  ['duck', 'A duck paddled across the pond.', 'a water bird', 'lower your head quickly', 'avoid answering a question', 'a small boat'],
+  ['rock', 'Grandma likes to rock in her chair.', 'move back and forth', 'a stone', 'a loud kind of music', 'sit still'],
+  ['rock', 'Kai skipped a flat rock across the lake.', 'a stone', 'move back and forth', 'a loud kind of music', 'a shell'],
+  ['trunk', "We packed our coats in the car's trunk.", 'a storage space in the back of a car', "an elephant's long nose", 'the main stem of a tree', 'a backpack'],
+  ['trunk', 'An elephant uses its trunk to drink.', "an elephant's long nose", 'a storage space in the back of a car', 'the main stem of a tree', 'a mouth'],
+  ['train', 'The coach will train us for the race.', 'teach and help practice', 'a vehicle that runs on tracks', 'the long back part of a dress', 'race against'],
+  ['train', 'We rode the train into the city.', 'a vehicle that runs on tracks', 'teach and help practice', 'the long back part of a dress', 'a city bus'],
+  ['scale', 'Put the apples on the scale to weigh them.', 'a tool for weighing', "a thin plate on a fish's skin", 'climb up something', 'a basket'],
+  ['scale', 'A fish scale glittered on the dock.', "a thin plate on a fish's skin", 'a tool for weighing', 'climb up something', 'a fin']];
+const multiQ = ([w, s, a, d, t, x]) => ({ s: `Read the sentence. "${s}" What does ${w} mean in this sentence?`, a, d: [d, t, x],
+  w: `${w[0].toUpperCase() + w.slice(1)} has more than one meaning, such as "${a}," "${d}" and "${t}." The other words in this sentence show it means "${a}."\n"${x}" may seem to fit the sentence, but it is not a meaning of ${w}.` });
 
-/* Shades of meaning: weakest to strongest */
-const SHADES = [['cool', 'cold', 'freezing'], ['warm', 'hot', 'scorching'], ['like', 'love', 'adore'], ['walk', 'jog', 'sprint'], ['whisper', 'talk', 'shout'],
-  ['nibble', 'eat', 'devour'], ['glad', 'happy', 'overjoyed'], ['sleepy', 'tired', 'exhausted'], ['damp', 'wet', 'soaked'], ['small', 'tiny', 'microscopic'],
-  ['big', 'huge', 'gigantic'], ['upset', 'angry', 'furious'], ['good', 'great', 'excellent'], ['sip', 'drink', 'gulp'], ['drizzle', 'rain', 'downpour'], ['nervous', 'scared', 'terrified']];
-const shadeQ = (strong) => (set) => { const order = pickN(set, 3);
-  return strong ? { s: `Which word is the strongest: ${order.join(', ')}?`, a: set[2], d: [set[0], set[1], 'They are all the same.'], w: `From weakest to strongest: ${set.join(', ')}. ${set[2][0].toUpperCase() + set[2].slice(1)} is the strongest.` }
-    : { s: `Which word is the weakest (least strong): ${order.join(', ')}?`, a: set[0], d: [set[1], set[2], 'They are all the same.'], w: `From weakest to strongest: ${set.join(', ')}. ${set[0][0].toUpperCase() + set[0].slice(1)} is the weakest.` }; };
+/* Shades of meaning: four real words on one scale, weakest to strongest. The ends are clearly the weakest
+   and strongest; the two middle words are there to tempt a quick guess. */
+const SHADES = [['cool', 'cold', 'frosty', 'freezing'], ['lukewarm', 'warm', 'hot', 'scorching'], ['stroll', 'walk', 'jog', 'sprint'], ['whisper', 'talk', 'shout', 'scream'],
+  ['nibble', 'bite', 'eat', 'devour'], ['pleased', 'happy', 'delighted', 'overjoyed'], ['sleepy', 'tired', 'weary', 'exhausted'], ['damp', 'wet', 'soggy', 'soaked'],
+  ['small', 'tiny', 'teeny', 'microscopic'], ['annoyed', 'upset', 'angry', 'furious'], ['okay', 'good', 'great', 'excellent'], ['sip', 'swallow', 'drink', 'gulp'],
+  ['drizzle', 'shower', 'rain', 'downpour'], ['uneasy', 'nervous', 'scared', 'terrified'], ['breeze', 'wind', 'gust', 'gale']];
+const shadeQ = (strong) => (set) => { const order = pickN(set, 4), [lo, , , hi] = set, C = x => x[0].toUpperCase() + x.slice(1);
+  return strong ? { s: `Which word is the strongest: ${order.join(', ')}?`, a: hi, d: set.slice(0, 3), w: `From weakest to strongest: ${set.join(', ')}. ${C(hi)} is the strongest. ${C(set[2])} is strong too, but ${hi} goes further.` }
+    : { s: `Which word is the weakest (least strong): ${order.join(', ')}?`, a: lo, d: set.slice(1), w: `From weakest to strongest: ${set.join(', ')}. ${C(lo)} is the weakest. ${C(set[1])} is close, but ${lo} is gentler.` }; };
 
 ['R3', 'R4', 'R5'].forEach(g => {
   const d = g === 'R3' ? 1 : g === 'R4' ? 2 : 2;
@@ -63,13 +78,43 @@ const shadeQ = (strong) => (set) => { const order = pickN(set, 3);
   each(g, 'voc', 'V.1.3', 'wrd', 2, 'shadeW', SHADES, shadeQ(false));
 });
 
-/* Kinds of sentences */
-const KINDS = { 'statement (it tells something)': ['The library closes at five.', 'Owls hunt at night.', 'Our class planted beans.', 'The river flows into the bay.', 'My cousin plays the drums.'],
-  'question (it asks something)': ['Where did you put the map?', 'Is it time for lunch?', 'How many eggs do we need?', 'Who left the gate open?', 'Can you hear the rain?'],
-  'command (it tells someone to do something)': ['Please close the window.', 'Put your shoes by the door.', 'Wash your hands before dinner.', 'Turn left at the corner.', 'Hand me the scissors, please.'],
-  'exclamation (it shows strong feeling)': ['What a beautiful sunset!', 'Wow, we won the championship!', "I can't believe it's snowing!", 'That roller coaster was amazing!', 'Hooray, the puppy is home!'] };
-const KK = Object.keys(KINDS), KIND_LIST = KK.flatMap(k => KINDS[k].map(s => [s, k]));
-const kindQ = ([s, k]) => ({ s: `What kind of sentence is this? "${s}"`, a: k, d: KK.filter(x => x !== k), w: `"${s}" is a ${k}.` });
+/* Kinds of sentences. Choices are the bare names only (no definitions), and many sentences are built to test
+   real understanding: "what/how" exclamations, statements that contain question words, commands with no
+   "please", questions that sound like commands. [sentence, kind, note for tricky ones] */
+const KIND_LIST = [
+  ['The library closes at five.', 'statement'], ['Owls hunt at night.', 'statement'], ['Our class planted beans in paper cups.', 'statement'],
+  ['I wonder where the map is.', 'statement', 'It has the word "where," but it does not ask anything. It tells what someone wonders, and it ends with a period.'],
+  ['Dad asked if we were hungry.', 'statement', 'It tells about a question Dad asked, but the sentence itself does not ask anything. It ends with a period.'],
+  ['You can sit next to me at lunch.', 'statement', 'It has "you," but it does not order anyone to do something. It tells what someone is allowed to do.'],
+  ['Nobody knows who left the gate open.', 'statement', 'It has the word "who," but it tells a fact and ends with a period.'],
+  ['We should leave before the storm comes.', 'statement', 'It gives an idea about what to do, but it is not an order to someone. It tells what "we" should do.'],
+  ['Where did you put the map?', 'question'], ['How many eggs do we need for the cake?', 'question'], ['Why do leaves change color in the fall?', 'question'],
+  ['Will you help me carry this box?', 'question', 'It asks someone to help, but it is asked as a question and ends with a question mark.'],
+  ['Can you believe how big that pumpkin is?', 'question', 'It shows surprise, but it ends with a question mark and asks something.'],
+  ['Should we bring an umbrella to the game?', 'question'], ['Did the bus already leave?', 'question'], ['What time does the show start?', 'question', 'It starts with "What," like some exclamations, but it asks for information and ends with a question mark.'],
+  ['Turn left at the corner.', 'command'], ['Please close the window.', 'command'], ['Wash your hands before dinner.', 'command'],
+  ['Tell me where you found that shell.', 'command', 'It has the word "where," but it does not ask. It begins with the action word "Tell" and tells someone what to do.'],
+  ['Ask your sister if she wants to come.', 'command', 'It begins with the action word "Ask." It is telling someone to ask, so it is a command, not a question.'],
+  ['Be careful on the icy steps.', 'command', 'It begins with the action word "Be" and tells someone how to act. The word "you" is understood.'],
+  ["Don't forget your lunch.", 'command', 'It tells someone what not to do. The word "you" is understood: (You) don\'t forget your lunch.'],
+  ['Wait here until the bell rings.', 'command', 'It begins with the action word "Wait" and tells someone what to do.'],
+  ['What a beautiful sunset!', 'exclamation', 'It starts with "What," but it does not ask anything. It shows strong feeling and ends with an exclamation mark.'],
+  ['How tall that tree has grown!', 'exclamation', 'It starts with "How," but it does not ask anything. It shows surprise and ends with an exclamation mark.'],
+  ["I can't believe it's snowing!", 'exclamation'], ['That roller coaster was amazing!', 'exclamation'], ['Hooray, the puppy is home!', 'exclamation'],
+  ['What a mess this room is!', 'exclamation', 'It starts with "What," but it does not ask a question. It shows strong feeling.'],
+  ['Wow, you finished the whole puzzle!', 'exclamation'], ['We won the championship!', 'exclamation']];
+const KK = ['statement', 'question', 'command', 'exclamation'];
+const KDEF = { statement: 'A statement tells a fact or an idea and ends with a period.', question: 'A question asks something and ends with a question mark.',
+  command: 'A command tells someone to do something. It often begins with an action word, and "you" is understood. It usually ends with a period.',
+  exclamation: 'An exclamation shows strong feeling, like surprise or joy, and ends with an exclamation mark.' };
+const an = k => (/^[aeiou]/.test(k) ? 'an ' : 'a ') + k;
+const kindQ = ([s, k, note]) => ({ s: `What kind of sentence is this? "${s}"`, a: k, d: KK.filter(x => x !== k),
+  w: `Look at the end mark: it ends with ${{ '.': 'a period', '?': 'a question mark', '!': 'an exclamation mark' }[s.slice(-1)]}.\n${note || KDEF[k]}\nSo "${s}" is ${an(k)}.` });
+/* Pick the sentence: four sentences, one of each kind, using tricky ones as wrong choices when possible. */
+const KIND_PICK = KK.flatMap(k => [0, 1, 2, 3].map(i => [k, i]));
+const kindPickQ = ([k, i]) => { const mine = KIND_LIST.filter(e => e[1] === k), a = mine[(i * 3 + 1) % mine.length];
+  const d = KK.filter(x => x !== k).map(x => { const pool = KIND_LIST.filter(e => e[1] === x), hard = pool.filter(e => e[2]); return pickN(hard.length ? hard : pool, 1)[0][0]; });
+  return { s: `Which sentence is ${an(k)}? Think about what kind of sentence each one is.`, a: a[0], d, w: `${KDEF[k]}\n"${a[0]}" is ${an(k)}.${a[2] ? ' ' + a[2] : ''}` }; };
 
 /* Complete subject and complete predicate */
 const SP = [['The tall giraffe', 'ate leaves from the treetop.'], ['My little brother', 'built a fort out of pillows.'], ['Three noisy crows', 'landed on the fence.'],
@@ -96,7 +141,9 @@ const HELP = [['Ana is painting a mural.', 'is', ['painting', 'mural']], ['We ha
 const helpQ = ([s, a, d]) => ({ s: `Which word is the helping verb in this sentence? "${s}"`, a, d: more(s, a, d), w: `"${a}" helps the main verb (${d[0]}) tell when or how the action happens.` });
 
 each('R3', 'lang', 'C.3.1', 'gram', 1, 'kind', KIND_LIST, kindQ);
-each('R4', 'lang', 'C.3.1', 'gram', 1, 'kind', KIND_LIST.filter((_, i) => i % 2 === 0), kindQ);
+each('R3', 'lang', 'C.3.1', 'gram', 2, 'kindW', KIND_PICK, kindPickQ);
+each('R4', 'lang', 'C.3.1', 'gram', 2, 'kind', KIND_LIST.filter(e => e[2]), kindQ);
+each('R4', 'lang', 'C.3.1', 'gram', 2, 'kindW', KIND_PICK, kindPickQ);
 each('R3', 'lang', 'C.3.1', 'gram', 2, 'subj', SP, spQ(true));
 each('R3', 'lang', 'C.3.1', 'gram', 2, 'pred', SP, spQ(false));
 each('R4', 'lang', 'C.3.1', 'gram', 2, 'subj', SP, spQ(true));

@@ -962,7 +962,22 @@ function exprHint(it, a){
 }
 // Reading: say why the picked choice is wrong, from the passage itself (Nick, 2026-12-16).
 const RSTOP = new Set('the and that this with from have has had they their them there was were are for but not you your its it his her she him who what which when where why how about into than then also only more most very some many much can will would could should been being one two all any each other just like over after before because while said says'.split(' '));
+// Practice-only language questions with label choices: explain why the picked label does not fit.
+const APPEAL_DEF = { ethos: 'building trust in the speaker or a source', pathos: 'stirring up feelings', logos: 'facts, numbers and reasons', counterclaim: 'telling the other side\'s view' };
+function langDiag(it, a){
+  const s = String(it.stem), pick = String(it.choices[a]), right = String(it.choices[it.answer]);
+  if (/kind of sentence/i.test(s)){
+    const q = (s.match(/"([^"]+)"/) || [])[1] || '', end = q.trim().slice(-1), mark = { '.': 'a period', '?': 'a question mark', '!': 'an exclamation mark' }[end] || 'its end mark';
+    if (pick === 'question') return end === '?' ? '' : `Look at the end mark: it ends with ${mark}. ${/\b(who|what|where|when|why|how|if)\b/i.test(q) ? 'It has a question word, but it does not ask anything.' : 'It does not ask anything.'}`;
+    if (pick === 'exclamation') return `An exclamation ends with an exclamation mark and shows strong feeling. This sentence ends with ${mark}.`;
+    if (pick === 'statement') return right === 'command' ? 'Look at the first word. Is the sentence telling someone to do something? Then it is a command, even without "please."' : `Look at the end mark: it ends with ${mark}. A statement ends with a period.`;
+    if (pick === 'command') return right === 'question' ? 'It asks someone to do something, but it is asked as a question and ends with a question mark.' : right === 'exclamation' ? 'It does not tell anyone to do something. It shows strong feeling and ends with an exclamation mark.' : 'Does the sentence tell someone to do something? This one only tells a fact or an idea.';
+  }
+  if (APPEAL_DEF[pick] && APPEAL_DEF[right]) return `${pick[0].toUpperCase() + pick.slice(1)} means ${APPEAL_DEF[pick]}. Does this sentence mainly do that? Look at what it uses to win you over.`;
+  return '';
+}
 function readDiag(it, a){
+  if (!it.psg && it.practice && it.type === 'mc' && a != null && a !== it.answer) return langDiag(it, a);
   if (!it.psg || it.type !== 'mc' || a == null || a === it.answer || !bank || !bank.passages) return '';
   const ps = (Array.isArray(it.psg) ? it.psg : [it.psg]).map(k => bank.passages[k]).filter(Boolean); if (!ps.length) return '';
   const stem = w => w.replace(/(ies)$/, 'y').replace(/(ing|ed|es|s)$/, '');

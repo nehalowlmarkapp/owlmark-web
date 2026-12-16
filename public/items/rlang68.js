@@ -29,7 +29,7 @@ for (const g of G68){ const b = BANK[g]; if (!b) continue; const n = g.slice(1);
   for (const it of r5) b.items.push({ ...it, id: it.id.replace('r5lang', g.toLowerCase() + 'lang'), align: { 'FL-BEST': it.align['FL-BEST'].replace('ELA.5.', `ELA.${n}.`) }, diff: Math.max(1, (it.diff || 2) - (n === '6' ? 0 : 1)) }); }
 
 /* Rhetorical appeals (R.3.4): sentence, appeal */
-const AP = { e: 'ethos: it builds trust in the speaker or source', p: 'pathos: it appeals to feelings', l: 'logos: it uses facts and logic', c: 'a counterclaim: it gives the other side\'s view' };
+const AP = { e: 'ethos', p: 'pathos', l: 'logos', c: 'counterclaim' };
 const APPEALS = [
   ['As a nurse for twenty years, I have seen what happens when kids ride without helmets.', 'e'],
   ['Imagine a puppy shivering alone in an empty cage on a cold night.', 'p'],
@@ -57,7 +57,7 @@ const apQ = ([s, k]) => ({ s: `Read the sentence from an argument. "${s}" Which 
 for (const g of G68) each(g, 'voc', 'R.3.4', 'rhet', g === 'R6' ? 2 : 1, 'appeal', APPEALS, apQ);
 
 /* Rhetorical devices (R.3.4, Grades 7-8): sentence, device */
-const DV = { rq: 'rhetorical question', rep: 'repetition', par: 'parallelism', hyp: 'hyperbole', ant: 'antithesis (contrast)', all: 'allusion' };
+const DV = { rq: 'rhetorical question', rep: 'repetition', par: 'parallelism', hyp: 'hyperbole', ant: 'antithesis', all: 'allusion' };
 const DVW = { rq: 'It asks a question that is not meant to be answered, to make the listener think the answer is obvious.', rep: 'It repeats the same word or phrase to stress an idea.', par: 'It uses the same grammar pattern in a row (like three phrases built the same way) to create rhythm.', hyp: 'It exaggerates on purpose to make a point.', ant: 'It puts two opposite ideas side by side to show a contrast.', all: 'It refers to a well-known story, person or event that the reader is expected to know.' };
 const DEVICES = [
   ['Who among us has never needed a second chance?', 'rq'], ['We will not give up. We will not give in. We will not go home.', 'rep'],
