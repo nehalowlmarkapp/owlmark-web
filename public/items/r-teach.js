@@ -88,5 +88,5 @@ for (const key of ['RK', 'R1', 'R2', 'R3', 'R4', 'R5']){ const b = BANK[key]; if
     it.why = steps.join('\n') + '\nWhy this answer? ' + it.why; n++;
   }
 }
-BANK._readingTaught = n;
+Object.defineProperty(BANK, "_readingTaught", { value: n, enumerable: false }); // not a bank: keep it out of Object.keys(BANK)
 }
