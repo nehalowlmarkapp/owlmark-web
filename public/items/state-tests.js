@@ -126,10 +126,28 @@ const mathSB = {
    8-9 items about 3-4 audio clips; Claim 4 Research 8 CAT items + performance task. */
 const SB_NAME = { CA: ['California', 'CAASPP'], CT: ['Connecticut', 'Smarter Balanced'], DE: ['Delaware', 'DeSSA'], HI: ['Hawaii', 'Smarter Balanced'], ID: ['Idaho', 'ISAT'],
   NV: ['Nevada', 'SBAC'], SD: ['South Dakota', 'Smarter Balanced'], WA: ['Washington', 'Smarter Balanced'], DC: ['District of Columbia', 'DC CAPE'] };
+const SBR = { read: 'Reading', write: 'Writing', listen: 'Listening', research: 'Research' };
+const readSB = {
+  minutes: 0, pools: ['W', 'LR'], timeNote: 'no time limit, like test day', cats: SBR,
+  grades: { 3: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } }, 4: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } }, 5: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } } },
+  onTest: it => !it.practice || editLang(it),
+  cat: it => it.cat === 'write' || editLang(it) ? 'write' : it.cat === 'listen' || it.cat === 'research' ? it.cat : 'read',
+  quota: [{ cat: 'write', n: 1, from: 30, test: it => it.type === 'write' }, { cat: 'write', n: 4, test: it => it.cat === 'write' && it.type !== 'write' }],
+  writeNote: 'On the real test, this essay is the performance task. Trained readers score it for organization and purpose, evidence and elaboration, and conventions. Read it together and check each line.',
+  tips: {
+    read: 'Read together every day and ask "What is the main idea?" and "Which sentence proves it?"',
+    write: 'Have your child reread their writing out loud and fix one thing: a missing capital, a run-on, or a better word.',
+    listen: 'Listen to a short podcast, audiobook or news story together, then ask two questions about it without replaying.',
+    research: 'When your child looks something up, ask "Who wrote this? Is it a fact or an opinion? Which part answers your question?"'
+  }
+};
 for (const [code, [state, nm]] of Object.entries(SB_NAME)){
   const full = nm === 'Smarter Balanced' || nm === 'SBAC' ? nm : `${nm} (Smarter Balanced)`;
   ST.tests[code] = { name: nm, state, math: { ...mathSB, short: `${nm} Math`, test: `${full} Mathematics practice`,
     about(g){ return `Built like the ${state} ${full} Grade ${g} math test: ${this.len} questions in the three areas the test reports: concepts and procedures, problem solving and modeling, and communicating reasoning (deciding whether an answer is right and why). The real test adapts to your child and ends with a performance task; this practice mixes the same kinds of questions. ${+g >= 6 ? 'A calculator is allowed on some grade ' + g + ' questions.' : 'Calculators are not used in this grade.'} It is not timed.`; },
+    note: `Practice scores show strengths and next steps. They are not official ${nm} scores and do not predict a ${nm} result. Owlmark is not affiliated with Smarter Balanced or the ${state} education department.` },
+    read: { ...readSB, short: `${nm} ELA`, test: `${full} English Language Arts practice`,
+    about(g){ return `Built like the ${state} ${full} Grade ${g} English language arts test: ${this.len} questions in the four areas the test reports. Reading: stories and articles. Writing: fixing and improving drafts, plus an essay about a short article. Listening: your child presses Play to hear a short talk or story, then answers. Research: choosing good sources and details. The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. It is not timed.`; },
     note: `Practice scores show strengths and next steps. They are not official ${nm} scores and do not predict a ${nm} result. Owlmark is not affiliated with Smarter Balanced or the ${state} education department.` } };
 }
 }

@@ -43,7 +43,7 @@ const tinfo = k => prof && prof[k] !== undefined ? prof[k] : bank[k]; // test na
 function setup(g){
   bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries(prof ? prof.cats : bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
   const every = (prof ? bank.items.concat(prof.extra || []) : bank.items).map(i => mix({ type: 'mc', ...i, ...(prof ? { cat: prof.cat(i, g) } : {}) })),
-    all = every.filter(i => prof && prof.onTest ? prof.onTest(i) : !i.practice); // practice-only questions appear in topic sets, not tests
+    all = every.filter(i => prof && prof.onTest ? prof.onTest(i, g) : !i.practice); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
@@ -793,6 +793,8 @@ function body(it, a){
 
 function passage(ids){
   return [].concat(ids).map(id => { const p = psgOf(id); let n = 0;
+    // Listening passages (Smarter Balanced Claim 3): the child listens first; the words stay hidden unless needed.
+    if (p.listen) return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>🎧 Listen: ${esc(p.title)}</h4>${p.intro ? `<p class="note">${esc(p.intro)}</p>` : ''}<p class="note">Press Play to hear it. You can play it again as many times as you need.</p><div class="row-b"><button class="sun" type="button" data-listen="${esc(id)}">▶ Play</button><button class="ghost" type="button" data-showtxt="${esc(id)}">Show the words</button></div><div data-txt="${esc(id)}" hidden>${p.paras.map(t => `<p>${esc(t)}</p>`).join('')}</div></article>`;
     return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>${esc(p.title)}</h4>${p.by ? `<p class="by">${esc(p.by)}</p>` : ''}${p.intro ? `<p class="note">${esc(p.intro)}</p>` : ''}${p.paras.map(t => t.startsWith('## ') ? `<h5>${esc(t.slice(3))}</h5>`
       : p.poem ? `<p class="stz">${t.split('\n').map(esc).join('<br>')}</p>`
       : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}</article>`; }).join('');
@@ -1152,6 +1154,10 @@ function question(){
       st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     go(1);
   };
+  app.querySelectorAll('[data-listen]').forEach(b => b.onclick = () => { const p = psgOf(b.dataset.listen), sy = window.speechSynthesis;
+    if (!sy){ b.textContent = 'Audio is not available in this browser'; const t = app.querySelector(`[data-txt="${b.dataset.listen}"]`); if (t) t.hidden = false; return; }
+    sy.cancel(); p.paras.forEach(t => { const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; sy.speak(u); }); });
+  app.querySelectorAll('[data-showtxt]').forEach(b => b.onclick = () => { const t = app.querySelector(`[data-txt="${b.dataset.showtxt}"]`); if (t){ t.hidden = !t.hidden; b.textContent = t.hidden ? 'Show the words' : 'Hide the words'; } });
   const sb = document.getElementById('say');
   if (sb) sb.onclick = () => { if (!speak(it)) sb.textContent = 'Read-aloud is not available in this browser'; };
   if (timed()) clock();
