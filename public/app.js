@@ -1912,7 +1912,9 @@ function readyCard(k, subj, mine){
   if (!r.open) return `<div class="asec rdy">${head}<p class="bignum">${Math.min(r.total, READY_MIN)} <small style="font-size:.45em;font-weight:700">of ${READY_MIN}</small></p><p style="margin:0 0 2px;font-weight:700">answers collected</p><p class="note">At ${READY_MIN}, we'll show how ready ${fam.kidMode ? 'you look' : esc(k.nick) + ' looks'}. A weekly practice gets there fastest.</p></div>`;
   const help = skillLinks(r.codes, k, 3);
   return `<div class="asec rdy">${head}<p class="rlv ${r.lv[2]}"><b>${r.lv[1]}</b> <span>${r.p}% correct lately</span></p>
-    <div class="rcats">${r.cats.map(c => `<div class="rc"><span>${esc(c.name)}</span>${c.raw >= READY_CAT_MIN && c.p != null ? `<div class="rbar ${READY_LV.find(l => c.p >= l[0])[2]}"><i style="width:${c.p}%"></i></div><b>${c.p}%</b>` : '<small class="note">not enough practice yet</small>'}</div>`).join('')}</div>
+    <div class="rcats">${r.cats.map(c => { const has = c.raw >= READY_CAT_MIN && c.p != null, lv = has && READY_LV.find(l => c.p >= l[0]);
+      return `<div class="rc"><div class="rtop"><span>${esc(c.name)}</span>${has ? `<b class="${lv[2]}">${c.p}% · ${lv[1]}</b>` : '<small class="note">not enough practice yet</small>'}</div>${has ? `<div class="rbar ${lv[2]}" title="The line marks ${READY_LV[0][0]}%, on track"><i style="width:${c.p}%"></i><u style="left:${READY_LV[0][0]}%"></u></div>` : ''}</div>`; }).join('')}</div>
+    <p class="note rkey"><span class="ok">●</span> ${READY_LV[0][0]}% or more: on track <span class="mid">●</span> ${READY_LV[1][0]}–${READY_LV[0][0] - 1}%: close <span class="low">●</span> under ${READY_LV[1][0]}%: needs work</p>
     ${help ? `<p class="note"><b>Most helpful to practice next:</b> ${help}</p>` : ''}
     <p class="note"><small>An Owlmark estimate from the last 8 weeks of practice, with recent work counting more. It is not an official score and doesn't predict a test result.</small></p></div>`;
 }
