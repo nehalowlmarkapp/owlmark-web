@@ -1982,6 +1982,48 @@ function dailyCard(k, subj){
 }
 // This week's plan on the child page, right under the daily 10 (Nick 2026-12-16): the kid sees the next plan day
 // and can start it in one tap. The yellow "do this next" border moves here once today's 10 minutes are done.
+// Progress charts on the child page, per subject (Nick 2026-12-16: the weekly email's charts, in the app).
+const pctN = (g, n) => n ? Math.round(g / n * 100) : 0;
+const lvCls = p => p >= 75 ? 'ok' : p >= 60 ? 'mid' : 'low';
+const starsHtml = p => { const n = p >= 90 ? 5 : p >= 80 ? 4 : p >= 70 ? 3 : p >= 60 ? 2 : 1; return `<span class="stars" title="${p}% correct" aria-label="${n} of 5 stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`; };
+function skillsOfRes(k, subj, list){
+  const names = {}; for (const [key, ts] of Object.entries(TOPICS)) if (Array.isArray(ts) && (subj === 'read') === key.startsWith('R')) for (const t of ts) for (const c of t.codes || []) if (!names[c]) names[c] = t.name;
+  const sk = {}, add = (nm, g, n) => { if (!nm || !n) return; const a = sk[nm] = sk[nm] || { g: 0, n: 0 }; a.g += g; a.n += n; };
+  for (const r of list) {
+    if (r.skills && Object.keys(r.skills).length) for (const [c, v] of Object.entries(r.skills)) add(names[c], v[0], v[1]);
+    else if (String(r.mode).startsWith('topic:')) { const t = (TOPICS[SUBJ[subj].pre + r.grade] || []).find(t => 'topic:' + t.id === r.mode); add(t && t.name, r.got, r.n); }
+  }
+  return sk;
+}
+function progCards(k, subj, mine, last){
+  const ws = weekStart(), D = 864e5, W = 7 * D, sum = (a, f) => a.reduce((s, x) => s + f(x), 0), kidV = !!fam.kidMode;
+  const week = mine.filter(x => x.t0 >= ws), prev = mine.filter(x => x.t0 >= ws - W && x.t0 < ws);
+  const n = sum(week, x => x.n || 0), g = sum(week, x => x.got || 0), pn = sum(prev, x => x.n || 0), pg = sum(prev, x => x.got || 0);
+  const mins = Math.round(sum(week, x => x.t1 > x.t0 ? Math.min(x.t1 - x.t0, 90 * 6e4) : 0) / 6e4);
+  const byDay = Array.from({ length: 7 }, (_, i) => { const r = week.filter(x => x.t0 >= ws + i * D && x.t0 < ws + (i + 1) * D); return { n: sum(r, x => x.n || 0), g: sum(r, x => x.got || 0) }; });
+  const days = byDay.filter(d => d.n).length, p = pctN(g, n), dlt = pn ? p - pctN(pg, pn) : null;
+  const mx = Math.max(10, ...byDay.map(d => d.n));
+  const tile = (big, small, cls = '') => `<div class="ptile"><b class="${cls}">${big}</b><small>${small}</small></div>`;
+  const bars = byDay.map((d, i) => `<div class="pbar"><em>${d.n || ''}</em><span class="${d.n ? lvCls(pctN(d.g, d.n)) : ''}" style="height:${d.n ? Math.max(6, Math.round(d.n / mx * 100)) : 0}%"></span><small>${'MTWTFSS'[i]}</small></div>`).join('');
+  const sk = skillsOfRes(k, subj, week), skP = skillsOfRes(k, subj, prev);
+  const skills = Object.entries(sk).map(([nm, a]) => ({ nm, ...a, p: pctN(a.g, a.n), was: skP[nm] && skP[nm].n >= 3 ? pctN(skP[nm].g, skP[nm].n) : null })).sort((a, b) => b.n - a.n).slice(0, 6);
+  const card1 = `<div class="asec prog"><h3>This week</h3>
+    <div class="ptiles">${tile(n, 'questions')}${tile(n ? p + '%' : '–', dlt == null ? 'correct' : `correct · last wk ${p - dlt}%`, n ? lvCls(p) : '')}${tile(days + '<small>/7</small>', 'days')}${tile(mins, 'minutes')}</div>
+    ${n ? `<p class="plab">Questions by day</p><div class="pbars">${bars}</div>
+    ${skills.length ? `<p class="plab">Skills this week</p><ul class="pskills">${skills.map(s => { const d = s.was == null || s.n < 3 ? null : s.p - s.was; return `<li><span><b>${esc(s.nm)}</b><small>${s.g} of ${s.n} right${s.was != null ? ` · last week ${s.was}%` : ''}</small></span><span class="pr">${s.n >= 3 ? starsHtml(s.p) : '<small>too few to rate</small>'}<b class="${lvCls(s.p)}">${s.p}%${d ? ` <i class="${d > 0 ? 'ok' : 'low'}">${d > 0 ? '+' : ''}${d}</i>` : ''}</b></span></li>`; }).join('')}</ul>` : ''}`
+    : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} practice yet this week.</p>`}
+    ${last ? `<p class="note">Last ${SUBJ[subj].name.toLowerCase()} test: <b>${pctOf(last)}%</b> on ${fmtDate(last.t1 || last.t0)}</p>` : ''}</div>`;
+  // Last 6 weeks: share correct per week, and a 4-week practice calendar.
+  const trend = Array.from({ length: 6 }, (_, i) => { const a = ws - (5 - i) * W, r = mine.filter(x => x.t0 >= a && x.t0 < a + W), q = sum(r, x => x.n || 0); return { a, p: q ? pctN(sum(r, x => x.got || 0), q) : null }; });
+  if (!trend.some(t => t.p != null)) return card1;
+  const md = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const heat = Array.from({ length: 28 }, (_, i) => { const a = ws - 3 * W + i * D, q = sum(mine.filter(x => x.t0 >= a && x.t0 < a + D), x => x.n || 0); return { a, q }; });
+  const card2 = `<div class="asec prog"><h3>Last 6 weeks</h3><p class="plab">Correct answers by week <small>(goal: 75%)</small></p>
+    <div class="pbars wk"><i class="gline" style="bottom:calc(18px + (100% - 18px) * .6)"></i>${trend.map((t, i) => `<div class="pbar"><em>${t.p == null ? '–' : t.p + '%'}</em><span class="${t.p == null ? '' : lvCls(t.p)}${i < 5 ? ' old' : ''}" style="height:${t.p == null ? 0 : Math.max(4, t.p * .8)}%"></span><small>${i === 5 ? 'This wk' : md(t.a)}</small></div>`).join('')}</div>
+    <p class="plab">Days practiced, last 4 weeks</p><div class="pheat">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<small>${d}</small>`).join('')}${heat.map(h => `<span class="h${!h.q ? 0 : h.q < 10 ? 1 : h.q < 25 ? 2 : 3}${h.a > Date.now() ? ' fut' : ''}" title="${md(h.a)}: ${h.q} question${h.q === 1 ? '' : 's'}">${h.a > Date.now() ? '' : new Date(h.a).getDate()}</span>`).join('')}</div>
+    <p class="note"><small>Darker = more questions that day.</small></p></div>`;
+  return card1 + card2;
+}
 function planCard(k, subj){
   const g = nearG(subj, k.grade), bk = SUBJ[subj].pre + g, pl = PLANS[bk], kidV = !!fam.kidMode; if (!pl || !PLANS.schedule || !family(subj)) return '';
   let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){}
@@ -2049,7 +2091,7 @@ function childPage(k){
       <div class="ccol">
         <div class="asec"><h3>Goals</h3>${goalBar(k, subj) || (kidV ? '<p class="note">No weekly goal yet. Ask your grown-up to set one.</p>' : `<p class="note">No weekly goal. <a href="#account" data-do="edit" data-id="${esc(k.id)}">Set one</a></p>`)}</div>
         ${family(subj) ? readyCard(k, subj, mine) : ''}
-        <div class="asec"><h3>This week</h3><p class="bignum">${answered}</p><p style="margin:0 0 2px;font-weight:700">practice questions answered</p><p class="note">${SUBJ[subj].name} since Monday${week.length ? ` · ${week.length} session${week.length === 1 ? '' : 's'}` : ''}</p>${last ? `<p class="note">Last ${SUBJ[subj].name.toLowerCase()} test: <b>${pctOf(last)}%</b> on ${fmtDate(last.t1 || last.t0)}</p>` : ''}</div>
+        ${progCards(k, subj, mine, last)}
         <div class="asec"><h3>Sticker book · ${have.size} of ${BADGES.length}</h3><div class="stks">${BADGES.map(b => stickerChip(b, have.has(b[0]))).join('')}</div></div>
       </div>
     </div>`;
