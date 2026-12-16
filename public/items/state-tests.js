@@ -304,5 +304,41 @@ const gaMath = {
     GSR: 'Find shapes, angles and areas around the house.', PR: 'Flip coins or roll dice and talk about how likely each result is.', FGR: 'Graph a weekly savings plan and describe the slope.' },
   note: disclaim('Georgia Milestones', 'the Georgia Department of Education')
 };
-ST.tests.GA = { name: 'Georgia Milestones', state: 'Georgia', math: gaMath };
+/* ELA (redesigned from 2025-26; from the GaDOE EOG Assessment Guide on DRC INSIGHT, shared by Nick 2026-12-16;
+   peer revision in grades 4, 6, 7 also confirmed by publisher summaries). Three sections: Section 1 is an integrated
+   task on 2-3 sources (grades 3-4) or 3-4 (grade 5+): 3 items plus an 8-point extended writing task (opinion) in
+   grades 3, 5, 8, or a selected-response peer revision task in grades 4, 6, 7; 90 min max (50 in grades 4, 6, 7).
+   Sections 2 and 3: 23-24 reading and language items each on 3-4 single or paired passages, 75 min max each.
+   Grades 3/5/8 points: Interpreting Texts 34 (20 one-point + 7 two-point items), Constructing Texts 26 (8 one-point
+   + 5 two-point + writing task). About 50-52 items in all with unscored field-test items; we give the 41 scored ones. */
+const gaRead = {
+  short: 'Georgia Milestones ELA', test: 'Georgia Milestones End-of-Grade English Language Arts practice', pools: ['W', 'EW', 'LR'],
+  cats: { it: 'Interpreting Texts', ct: 'Constructing Texts' },
+  grades: {
+    3: { len: 41, minutes: 240, mix: { it: 27, ct: 14 }, cap: [{ n: 1, test: it => it.type === 'write' }],
+      quota: [{ cat: 'ct', n: 1, from: 3, test: it => it.type === 'write' }, { cat: 'ct', n: 4, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }] },
+    4: { len: 41, minutes: 200, mix: { it: 27, ct: 14 }, cap: [{ n: 0, test: it => it.type === 'write' }],
+      quota: [{ cat: 'ct', n: 6, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }] },
+    5: { len: 41, minutes: 240, mix: { it: 27, ct: 14 }, cap: [{ n: 1, test: it => it.type === 'write' }],
+      quota: [{ cat: 'ct', n: 1, from: 3, test: it => it.type === 'write' }, { cat: 'ct', n: 4, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }] },
+    // Grades 6-8: no draft pool yet, so Constructing Texts is one-sentence revising and editing (grades 6-7 peer revision) plus the grade 8 essay
+    6: { len: 41, minutes: 200, mix: { it: 27, ct: 14 }, cap: [{ n: 0, test: it => it.type === 'write' }] },
+    7: { len: 41, minutes: 200, mix: { it: 27, ct: 14 }, cap: [{ n: 0, test: it => it.type === 'write' }] },
+    8: { len: 41, minutes: 240, mix: { it: 27, ct: 14 }, cap: [{ n: 1, test: it => it.type === 'write' }], quota: [{ cat: 'ct', n: 1, from: 3, test: it => it.type === 'write' }] }
+  },
+  onTest(it, g){
+    if (it.type === 'write') return [3, 5, 8].includes(+g) && (!!it.essay || /^w\d-/.test(it.id)); // essays only; grades 4, 6, 7 do peer revision instead
+    if (it.cat === 'listen') return +g === 5;                                                     // grade 5 sources can include a short audio clip
+    return !it.practice || editLang(it);
+  },
+  cat: it => it.type === 'write' || it.cat === 'write' || editLang(it) || it.cat === 'research' || it.cat === 'listen' ? 'ct' : 'it',
+  about(g){ return [4, 6, 7].includes(+g)
+    ? `Built like the Georgia Milestones Grade ${g} English language arts test: ${this.len} questions in the two areas the test reports. Interpreting Texts: stories, poems and articles, some in pairs. Constructing Texts: using sources and a peer revision task, where your child improves a classmate's draft by fixing sentences, word choice and grammar. The real test has three sections over two days and up to 200 minutes; take breaks between parts if needed.`
+    : `Built like the Georgia Milestones Grade ${g} English language arts test: ${this.len} questions in the two areas the test reports. Interpreting Texts: stories, poems and articles, some in pairs. Constructing Texts: using sources, fixing drafts and grammar, and ${+g === 8 ? 'an argument essay' : 'an opinion essay'} based on what your child read (8 of the 60 points on test day). The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. The real test has three sections over two days and up to 240 minutes; take breaks between parts if needed.`; },
+  writeNote: 'On test day, the essay is scored for purpose and organization (3 points), evidence and elaboration (3) and language usage and conventions (2): a clear opinion or claim, reasons backed by details from the texts, linking words, a conclusion, and complete sentences. Read it together and check each line.',
+  tips: { it: 'After reading together, ask "What is this mostly about?" and "Which sentence proves it?" Try two short texts on the same topic and compare them.',
+    ct: 'Have your child write a short opinion with two reasons from something you read together, then reread it aloud and fix one thing.' },
+  note: disclaim('Georgia Milestones', 'the Georgia Department of Education')
+};
+ST.tests.GA = { name: 'Georgia Milestones', state: 'Georgia', math: gaMath, read: gaRead };
 }
