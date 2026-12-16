@@ -1084,16 +1084,20 @@ function stepCalc(it){
   const stem = String(it.stem || '').replace(/,/g, '');
   // Expression choices: the explanation's first move ("Break the 7 into 5 + 2.") is the best nudge.
   if (it.type === 'mc' && it.choices.filter(isExpr).length >= 3 && lines[0] && !/=/.test(lines[0]) && !lines[0].includes(String(it.choices[it.answer]))) return lines[0];
-  for (const l of lines){
-    if (!/\d\s*[+−×÷-]\s*\d[^=]*=\s*\d/.test(l.replace(/,/g, ''))) continue;
-    // A bare sum like "16 − 7 = ?" gains nothing from repeating itself.
+  // Step 1 only (Nick, 2026-12-16): the first line of the worked solution, results hidden.
+  // A line is passed over when it would give the answer away or only repeats the question.
+  const ansTxt = it.type === 'mc' ? String(it.choices[it.answer]).replace(/<[^>]+>/g, '').trim().toLowerCase() : '';
+  for (const l of lines.slice(0, 4)){
     const calc = (l.replace(/,/g, '').match(/[\d.]+\s*[+−×÷-]\s*[\d.]+/) || [''])[0];
     if (calc && it.type === 'mc' && String(it.choices[it.answer]).replace(/,/g, '').includes(calc)) continue;
     if (calc && stem.includes(calc) && stem.replace(/<[^>]+>/g, '').split(/\s+/).length <= 6) continue;
     // Hide only results: a number after "=" that is not the start of more working ("x = 20 − 16 = 4" hides just the 4).
-    const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, (m0, eq, ...r) => { const off = r[r.length - 2], before = l.slice(0, off).split(/[=:;]|,\s|\.\s/).pop(); return /[+×÷²³]|\d\s*[−-]\s*\d/.test(before) ? eq + '?' : m0; }).replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+)/i, '');
-    if (!/\?/.test(m)) continue;
+    const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, (m0, eq, ...r) => { const off = r[r.length - 2], before = l.slice(0, off).split(/[=:;]|,\s|\.\s/).pop(); return /[+×÷²³]|\d\s*[−-]\s*\d/.test(before) ? eq + '?' : m0; }).replace(/\?+/g, '?').replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+|step 1:\s*)/i, '');
+    if (/=\s*\d/.test(m.replace(/,/g, '')) && !/\?/.test(m) && /[+−×÷]/.test(m)) continue; // a worked line whose result could not be hidden
     if (ans && /\d/.test(ans) && has(m.replace(/,/g, ''), ans) && !has(stem, ans)) continue;
+    if (ans && /^\d/.test(ans) && (m.replace(/,/g, '').match(/=\s*[^=?]+/g) || []).some(x => x.includes(ans))) continue; // "1/4 = 2/8" when the answer is 2
+    if (ansTxt.length >= 3 && !/^\d/.test(ansTxt) && m.toLowerCase().includes(ansTxt) && !stem.toLowerCase().includes(ansTxt)) continue;
+    if (m.length < 8) continue;
     return /^[a-z]\b/.test(m) ? m : m.charAt(0).toUpperCase() + m.slice(1);
   }
   return '';
@@ -1319,7 +1323,7 @@ function question(){
     <div class="stem">${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
-    ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? 'Here’s how to start: ' + stepHint(it) : hintTip(it, L))}</div>` : ''}
+    ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}</div>` : ''}
     ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
       ${!ok && diagnose(it, a) ? `<p><span class="bem">🔍</span> ${esc(diagnose(it, a))}</p>` : ''}
       ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
