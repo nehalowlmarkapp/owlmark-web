@@ -1907,7 +1907,7 @@ function readyCard(k, subj, mine){
   const r = readiness(k, subj, mine); if (!r) return '';
   const what = r.test ? `the ${esc(r.test)} test` : `${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}`;
   const head = `<h3>Ready for ${what}?</h3>`;
-  if (!r.open) return `<div class="asec rdy">${head}<p class="note">Answer ${READY_MIN} or more ${SUBJ[subj].name.toLowerCase()} questions across the test's skill areas (a weekly practice or full-length test is the fastest way) and we'll show how ready ${fam.kidMode ? 'you look' : esc(k.nick) + ' looks'}.</p><p class="rcount">No estimate yet · <b>${Math.min(r.total, READY_MIN)} of ${READY_MIN} answers</b> collected</p></div>`;
+  if (!r.open) return `<div class="asec rdy">${head}<p class="bignum">${Math.min(r.total, READY_MIN)} <small style="font-size:.45em;font-weight:700">of ${READY_MIN}</small></p><p style="margin:0 0 2px;font-weight:700">answers collected</p><p class="note">At ${READY_MIN}, we'll show how ready ${fam.kidMode ? 'you look' : esc(k.nick) + ' looks'}. A weekly practice gets there fastest.</p></div>`;
   const help = skillLinks(r.codes, k, 3);
   return `<div class="asec rdy">${head}<p class="rlv ${r.lv[2]}"><b>${r.lv[1]}</b> <span>${r.p}% correct lately</span></p>
     <div class="rcats">${r.cats.map(c => `<div class="rc"><span>${esc(c.name)}</span>${c.raw >= READY_CAT_MIN && c.p != null ? `<div class="rbar ${READY_LV.find(l => c.p >= l[0])[2]}"><i style="width:${c.p}%"></i></div><b>${c.p}%</b>` : '<small class="note">not enough practice yet</small>'}</div>`).join('')}</div>
