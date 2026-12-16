@@ -214,7 +214,7 @@ const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try
 // spread() picks unseen questions first but keeps any one family to as few repeats as the pool allows.
 const stemFam = it => String(it.q || it.stem || '').replace(/<[^>]+>/g, '').replace(/[\d.,/]+/g, '#').replace(/\b[A-Z][a-z]+\b/g, 'N').slice(0, 40);
 // A "rich" question tells a story in several sentences or uses a table/graph with a question about it.
-const isRich = it => { const t = String(it.stem || '').replace(/<[^>]+>/g, ''); return (t.match(/[.?!](\s|$)/g) || []).length >= 3 || t.split(/\s+/).length >= 28 || /^g[345](r|ops)-/.test(it.id); };
+const isRich = it => { const t = String(it.stem || '').replace(/<[^>]+>/g, ''); return (t.match(/[.?!](\s|$)/g) || []).length >= 3 || t.split(/\s+/).length >= 28 || /^g[K1-8](r|ops)-/.test(it.id); };
 function spread(sorted, n, seen, cnt = {}){
   const out = [], pass = list => { for (let cap = 1; out.length < n && cap <= n; cap++) for (const it of list){ if (out.length >= n) break; const f = stemFam(it); if (!out.includes(it) && (cnt[f] || 0) < cap){ cnt[f] = (cnt[f] || 0) + 1; out.push(it); } } };
   pass(sorted.filter(it => !seen.has(it.id))); pass(sorted.filter(it => seen.has(it.id)));
