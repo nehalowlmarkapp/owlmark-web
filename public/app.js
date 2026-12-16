@@ -1494,7 +1494,7 @@ function report(){
 
   app.innerHTML = `
     ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">Saved to ${esc(kid.nick)}'s account.</p><a class="btn sun" href="#family">See ${esc(kid.nick)}'s progress</a></div>` : ''}
-    <h3>Parent score report · ${gname(st.grade)} ${esc(tinfo('short'))} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : 'Topic practice: ' + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
+    <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(tinfo('short'))} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : 'Topic practice: ' + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
       <div><div class="big">${got}/${res.length}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${pct}% correct · ${mins} minute${mins>1?'s':''}</p>
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
@@ -1506,25 +1506,25 @@ function report(){
     <section class="rbox"><h3>What this means</h3>
     <ul class="insights">
       ${ranked.length && ranked[ranked.length-1].p >= 80 ? `<li><b>Strongest area:</b> ${esc(cats[ranked[ranked.length-1].c])} (${ranked[ranked.length-1].p}%).</li>` : ''}
-      ${weakB.length ? weakB.slice(0, 2).map(b => `<li><b>Focus on ${esc(b.c)}</b> (${b.ok} of ${b.n} right, for example: "${esc(b.ex.length > 70 ? b.ex.slice(0, 67) + '...' : b.ex)}"). At home: ${esc(homeTip(b.ms, b.cat))}</li>`).join('') : focus.map(b => `<li><b>Focus on ${esc(cats[b.c])}</b> (${b.p}%). At home: ${esc(tipFor(b.c))}</li>`).join('')}
+      ${weakB.length ? weakB.slice(0, 2).map(b => `<li><b>Focus on ${esc(b.c)}</b> (${b.ok} of ${b.n} right, for example: "${esc(b.ex.length > 70 ? b.ex.slice(0, 67) + '...' : b.ex)}")${fam.kidMode ? '' : `. At home: ${esc(homeTip(b.ms, b.cat))}`}</li>`).join('') : focus.map(b => `<li><b>Focus on ${esc(cats[b.c])}</b> (${b.p}%)${fam.kidMode ? '' : `. At home: ${esc(tipFor(b.c))}`}</li>`).join('')}
       ${!focus.length ? '<li>Every skill area is at 80% or higher. Try a full-length test to build stamina for test day.</li>' : ''}
-      ${pace ? `<li><b>Pacing:</b> about ${pace.per.toFixed(1)} minutes per question. The real test allows about ${pace.target.toFixed(1)}. ${pace.per > pace.target ? 'Practice working a little faster on easier questions.' : pace.per < pace.target / 3 && pct < 80 ? 'Your child finished quickly. Encourage slowing down and checking work.' : 'That is a comfortable pace.'}</li>` : ''}
+      ${pace ? `<li><b>Pacing:</b> about ${pace.per.toFixed(1)} minutes per question. The real test allows about ${pace.target.toFixed(1)}. ${pace.per > pace.target ? 'Practice working a little faster on easier questions.' : pace.per < pace.target / 3 && pct < 80 ? (fam.kidMode ? 'You finished quickly. Slow down and check each answer.' : 'Your child finished quickly. Encourage slowing down and checking work.') : 'That is a comfortable pace.'}</li>` : ''}
       ${sres.length ? `<li><b>Challenge questions:</b> ${esc(kid ? kid.nick : 'Your child')} did so well that the test added ${sres.length} question${sres.length>1?'s':''} from ${gname(sres[0].it.stretch)} and got ${sres.filter(r => r.ok).length} right. These are not part of the score.</li>` : ''}
       ${st.mode === 'topic' && !st.daily ? `<li>${pct >= 80 ? 'This topic looks strong. Try another topic or a full-length test.' : 'Try another set on this topic in a day or two. Each set has new questions.'}</li>` : ''}
       ${st.mode === 'sample' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
     </ul></section>
     ${wres.map(r => `<section class="rbox"><h3>Written response (not in the score)</h3><p class="note">${esc(prof && prof.writeNote || 'Read the answer together and check each line of the checklist. On test day, trained readers score this kind of answer.')}</p><p><b>Prompt:</b> ${esc(r.it.stem)}</p><div style="white-space:pre-wrap;background:#f6fafb;border-radius:12px;padding:12px 14px">${esc(String(st.ans[r.it.id] || '').trim() || 'No answer was written.')}</div><p class="note">${String(st.ans[r.it.id] || '').trim().split(/\s+/).filter(Boolean).length} words</p>${r.it.rubric ? `<h4>Checklist for a strong answer</h4><ul style="list-style:none;padding-left:4px">${r.it.rubric.map(x => `<li>☐ ${esc(x)}</li>`).join('')}</ul>` : ''}${r.it.model ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(r.it.model)}</p></details>` : ''}</section>`).join('')}
     ${weakB.length ? `<section class="rbox"><h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>Skill</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div></section>` : '<section class="rbox"><p>No missed questions. Nice!</p></section>'}
-    <section class="rbox"><h3>Question review</h3>
+    <section class="rbox"><h3>Question review</h3><p class="note" style="margin-top:-4px">Tap a question to open it. Questions to look at again are open.</p>
     <div class="review">${all.map((r,j) => `
-      <div class="rv"><h3><span>${j+1}.</span> <span class="tag ${r.ok?'y':'n'}">${r.ok?'Correct':'Not yet'}</span>${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(itemSkill(r.it))}</small></h3>
+      <details class="rv"${r.ok ? '' : ' open'}><summary><h3><span>${j+1}.</span> ${(() => { const t1 = st.try1 && st.try1[r.it.id] !== undefined, fixed = !r.ok && t1 && correct(r.it, st.ans[r.it.id]); return `<span class="tag ${r.ok ? 'y' : fixed ? 's' : 'n'}">${r.ok ? 'Correct' : fixed ? 'Right on 2nd try' : 'Not yet'}</span>`; })()}${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(itemSkill(r.it))}</small></h3></summary>
       ${r.it.psg && psgOf([].concat(r.it.psg)[0]) ? `<p><b>Passage:</b> ${[].concat(r.it.psg).map(id => esc(psgOf(id).title)).join(' and ')}</p>` : ''}
       <p><b>Question:</b> ${esc(r.it.stem)}</p>
-      <p><b>Your child's answer:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>
-      ${r.ok ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
+      ${st.try1 && st.try1[r.it.id] !== undefined ? `<p><b>${fam.kidMode ? 'Your first answer' : 'First answer'}:</b> ${esc(shown(r.it, st.try1[r.it.id]))} · <b>Second try:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>` : `<p><b>${fam.kidMode ? 'Your answer' : "Your child's answer"}:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>`}
+      ${r.ok || correct(r.it, st.ans[r.it.id]) ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
       <div class="wbox"><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}</div>
       ${!r.ok && r.it.traps && st.ans[r.it.id] != null && r.it.traps[st.ans[r.it.id]] ? `<p><b>About that choice:</b> ${esc(r.it.traps[st.ans[r.it.id]])}</p>` : ''}
-      </div>`).join('')}</div></section>
+      </details>`).join('')}</div></section>
     ${bank.style==='star' ? '<p class="note">The real test is adaptive and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
     ${timed() && st.t1 - st.t0 >= testMinutes()*60000 ? '<p class="note">Time ran out. Unanswered questions count as not yet.</p>' : ''}
     <p class="note" style="margin-top:18px">${prof && prof.note ? esc(prof.note) : ccMode() ? 'Practice results are not official state test scores and do not predict a state test result.' : 'Practice results are not official FAST scores and do not predict a FAST achievement level.'}</p>
