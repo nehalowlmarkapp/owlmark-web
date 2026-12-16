@@ -851,7 +851,7 @@ function hintTip(it, L){
 }
 // Explanations: one line, or several lines (steps, then an optional "Why ..." line) separated by \n.
 const whyHtml = t => { const L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length < 2) return esc(L[0] || '');
-  const isWhy = x => /^Why\b/.test(x); return `<ol class="wsteps">${L.filter(x => !isWhy(x)).map(x => `<li>${esc(x)}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy">🤔 ${esc(x)}</p>`).join('')}`; };
+  const isWhy = x => /^Why\b/.test(x); return `<ol class="wsteps">${L.filter(x => !isWhy(x)).map(x => `<li>${esc(x)}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy"><span class="wem" aria-hidden="true">🤔</span> ${esc(x)}</p>`).join('')}`; };
 const PRAISE = ['Correct! 🎉', 'You got it! ⭐', 'Nice work! 🙌', 'Great thinking! 🦉', 'Yes! That\'s right. 💪'];
 function question(){
   const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
