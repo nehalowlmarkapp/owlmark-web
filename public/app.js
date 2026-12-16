@@ -185,7 +185,7 @@ const lessonOf = id => (LESSONS[bankKey()] || {})[id];
 function showLesson(id, start, page = 1){
   const L = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L || !t) return start && start();
   focusMode(true);
-  const pics = o => `${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
+  const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
   const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())} · page ${page} of 2</p><h3 class="wq">${esc(t.name)}</h3>`;
   if (page === 1){
     app.innerHTML = `<div class="lesson">${head}
@@ -1038,12 +1038,13 @@ function jumpsSvg(start, js, upto, time, unit){
     v += j; s += `<line x1="${X(v)}" y1="82" x2="${X(v)}" y2="98" stroke="currentColor" stroke-width="3"/><text x="${X(v)}" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${lab(v)}</text>`; });
   return s + '</svg>';
 }
-function jumpsBoard({ start, jumps, time, unit, why }){
+function jumpsBoard({ start, jumps, time, unit, why, end }){
   const F = [], u = unit || (time ? 'min' : ''), word = time ? ' minutes' : '';
   F.push({ t: `Start at ${time ? tfmt(start) : fmtN(start)} on the number line.`, h: jumpsSvg(start, jumps, -1, time, u) });
   let v = start;
   jumps.forEach((j, i) => { v += j; F.push({ t: `Jump ${j}${word} to ${time ? tfmt(v) : fmtN(v)}.${why && why[i] ? ' ' + why[i] : ''}`, h: jumpsSvg(start, jumps, i, time, u) }); });
-  F.push({ t: jumps.length > 1 ? `Add the jumps: ${jumps.join(' + ')} = ${jumps.reduce((s, x) => s + x, 0)}${word}.` : `That is ${jumps[0]}${word}.`, h: '' });
+  const tot = jumps.reduce((s, x) => s + x, 0), hm = time && tot >= 60 ? ` = ${Math.floor(tot / 60)} hour${tot >= 120 ? 's' : ''}${tot % 60 ? ` ${tot % 60} minutes` : ''}` : '';
+  F.push({ t: end ? `You landed on ${time ? tfmt(v) : fmtN(v)}, so that is the answer. Check: ${jumps.join(' + ')} = ${tot}${word}${hm}. ✓` : jumps.length > 1 ? `Add the jumps: ${jumps.join(' + ')} = ${tot}${word}${hm}.` : `That is ${jumps[0]}${word}.`, h: '' });
   return F;
 }
 const BOARDS = { col: colBoard, area: areaBoard, ldiv: ldivBoard, jumps: jumpsBoard };
