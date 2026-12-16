@@ -702,9 +702,23 @@ function diagnose(it, a){
   if (c !== 0 && (v === c * 10 || v * 10 === c)) return `Your answer has ${v > c ? 'an extra zero' : 'a zero missing'}. Check the place value of each digit.`;
   if ([10, 100, 1000].includes(d) && c >= 20) return `You're off by exactly ${f(d)}. That often means a regrouping slip. Check where you carried or borrowed.`;
   if (String(Math.round(v)).length > 1 && String(Math.round(v)).split('').reverse().join('') === String(Math.round(c))) return 'You have the right digits in the wrong order. Check which digit goes in each place.';
-  if (d <= 2 || (c >= 20 && d / c <= 0.1)) return `So close! You're ${f(d)} away from the answer. Recheck your counting or adding one step at a time.`;
   if (v === 2 * c) return 'Your answer is exactly double the right one. Did you count something twice?';
   if (v * 2 === c) return 'Your answer is exactly half of the right one. Did you leave out part of the problem?';
+  // Check-back hints built from the worked step in the explanation (e.g. "32 ÷ 4 = 8").
+  const why = String(it.why || '').replace(/,/g, ''), op = why.match(/(\d+(?:\.\d+)?)\s*([÷×x+−-])\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)/);
+  if (op && Number(op[4]) === c){
+    const p1 = Number(op[1]), p2 = Number(op[3]), o = op[2];
+    const fits = o === '÷' ? p1 / p2 === c : o === '×' || o === 'x' ? p1 * p2 === c : o === '+' ? p1 + p2 === c : p1 - p2 === c;
+    if (fits){
+    if (o === '÷') return `Check it by multiplying: ${f(v)} × ${f(p2)} = ${f(v * p2)}, not ${f(p1)}. Which number times ${f(p2)} makes ${f(p1)}?`;
+    if (o === '×' || o === 'x') return `Check your multiplying: ${f(p1)} × ${f(p2)}. Try skip-counting by ${f(Math.min(p1, p2))}, ${f(Math.max(p1, p2))} times.`;
+    if (o === '+') return d <= 2 || d === 10 || d === 100 ? `Check your adding: ${f(p1)} + ${f(p2)}. Line up the ones, tens and hundreds and watch for carrying.` : `Look again: this problem needs ${f(p1)} + ${f(p2)}.`;
+    if (o === '−' || o === '-') return `Check it by adding back: ${f(v)} + ${f(p2)} = ${f(v + p2)}, not ${f(p1)}.`;
+    }
+  }
+  const chain = why.match(/(\d+(?:\.\d+)?(?:\s*\+\s*\d+(?:\.\d+)?){2,})\s*=\s*(\d+(?:\.\d+)?)/);
+  if (chain && Number(chain[2]) === c && d <= Math.max(10, c * 0.25)) return `So close! Add the numbers again one at a time: ${chain[1].replace(/\s+/g, ' ')}. Keep a running total as you go.`;
+  if (d <= 2 || (c >= 20 && d / c <= 0.1)) return `So close! You're ${f(d)} away from the answer. Go back over each step carefully.`;
   return v > c ? 'Your answer is too big. Look again at what the question asks.' : 'Your answer is too small. Look again at what the question asks.';
 }
 const PRAISE = ['Correct! 🎉', 'You got it! ⭐', 'Nice work! 🙌', 'Great thinking! 🦉', 'Yes! That\'s right. 💪'];
