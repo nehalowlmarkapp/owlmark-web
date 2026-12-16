@@ -275,7 +275,7 @@ function showLesson(id, start, page = 1){
     app.innerHTML = `<div class="lesson">${head}
       ${W ? [].concat(W).map((w, i) => `<h4>${i ? '👀 Another example' : '👀 Watch me'}${w.title ? `: ${esc(w.title)}` : ''}</h4><p class="lq">${esc(w.q)}</p>${w.board ? boardHtml(w.board) : `${pics(w)}<ol class="lsteps">${w.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`}${w.careful ? `<p class="lcare"><span class="bem" aria-hidden="true">⚠️</span> <b>Be careful:</b> ${esc(w.careful)}</p>` : ''}<p class="lans">✅ ${esc(w.a)}</p>`).join('') : ''}
       ${ch ? `<div class="lex lturn"><h4 style="margin:0 0 6px">✏️ Your turn</h4><p>${esc(ex.q)}</p><div class="lchk" role="group" aria-label="Choices">${order.map((o, k) => `<button type="button" class="ghost" data-lc="${o}">${String.fromCharCode(65 + k)}. ${esc(ch[o])}</button>`).join('')}</div><p id="lfb" role="status"></p></div>` : ''}
-      <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Learn from practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
+      <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Start practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
     let tries = 0;
     app.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => {
       const ok = b.dataset.lc === '0', fb = document.getElementById('lfb'); tries++;
