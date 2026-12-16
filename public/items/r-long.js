@@ -102,6 +102,11 @@ R8: {
     [5, `Jiddo had played cello in a symphony orchestra for thirty-one years. When Elias was little, his grandfather used to sit him on a kitchen chair and play for him while dinner cooked, swaying, his eyes half closed. He never once looked at the music.`],
     [6, `Now he wondered why no one in the family ever told it that way. They told it the way you tell a story about something wonderful: smiling, a little proud, as if the missed note were part of the gift.`]
   ]  ,
+  plastic: [
+    [2, `A single load of laundry can release thousands of these fibers, and many are too small for water treatment plants to catch.`],
+    [3, `Some of those places are far from any city. Scientists have found microplastics in snow high in the mountains and in water from the deepest parts of the ocean, carried there by wind and currents.`],
+    [4, `To learn more, scientists collect animals and look carefully at what is inside them. In some studies, researchers have found microplastic fibers in shellfish, such as mussels and oysters, that people buy at the store.`]
+  ],
   wall: [
     [2, `Some evenings we didn't talk at all. We just watched the sun drop behind the mangroves on the far shore and listened to the mullet jumping, each one landing with a slap like a dropped book. Grandpa said those were the best conversations, the quiet ones.`],
     [3, `He forgot things now, too: where he had put his glasses, whether he had already fed the cat. Once he called me by my mother's name and then laughed it off, but I saw his hand tighten on the cane.`],
@@ -212,6 +217,32 @@ R7: {
   ],
   pay2: [
     [2, `I once had a student who read only the shortest books on our class list, because our reading contest gave a prize for the number of books, not for what you learned from them.`]
+  ]  ,
+},
+R6: {
+  bessie: [
+    [2, `The training was hard. Coleman learned to fly in a plane made of wood and fabric, with an open seat exposed to the wind. During her lessons, she saw another student die in a crash, but she kept going and finished the course in seven months.`],
+    [3, `Coleman also spoke at schools and churches, urging young Black men and women to learn to fly. She told audiences that the air was the one place free from prejudice.`]
+  ],
+  volcano: [
+    [2, `Priya groaned. She had seen four baking soda volcanoes at last year's science fair, and three of them had leaked all over the table.`],
+    [4, `Priya noticed his face and, for once, did not argue. "What if the volcano is the thing we test," she said slowly, "instead of the thing we show?"`],
+    [5, `On the last trial, the foam shot so high that it splattered the poster board behind the table, and Sam cheered so loudly that Mr. Patel came over to see what had happened.`]
+  ],
+  bats: [
+    [1, `Bats are the only mammals that can truly fly, and there are more than 1,400 kinds of them around the world.`],
+    [2, `Not every bat hunts this way. Many large fruit bats find their food mostly by sight and smell instead.`],
+    [3, `Some insects fight back. Certain moths can hear bat calls and dive or zigzag out of the way, and a few even make clicking sounds of their own that seem to confuse the bats.`]
+  ],
+  leaves: [
+    [2, `Chlorophyll does not last forever. Sunlight slowly breaks it down, so all summer long the leaf keeps making more to replace it.`],
+    [3, `Brown comes last. When the other colors break down, chemicals called tannins are left behind, giving many dead leaves, such as oak leaves, their brown color.`],
+    [4, `Weather can change the show. A warm, dry fall or an early hard freeze can make the colors dull or cut the season short.`]
+  ],
+  glades: [
+    [1, `By the middle of the 1900s, the Everglades had shrunk to about half its original size.`],
+    [2, `Douglas warned that the river depended on this slow "sheet flow" of water. If people kept draining it away, the whole system would dry out.`],
+    [3, `The Everglades is also the only place in the world where alligators and crocodiles live side by side.`]
   ]
 }
 };
@@ -263,6 +294,11 @@ R7: [
   T.S('r7t-0026', 'ghost', 'ELA.7.R.1.3', 'Which TWO sentences show that the narrator is more frightened than the narrator admits?',
     ['My handwriting was a little shaky, but that was because the notebook was old.', 'Then I suggested that we sit closer to the door, for better lighting.', 'The library was built in 1931.', 'At 6:03 p.m., the lights went off.', 'She had been groaning because the boxes were heavy.'],
     'An unreliable narrator gives excuses that the reader can see through.\nWhy these two? Shaky handwriting is blamed on an "old notebook," and moving near the door is blamed on "lighting," but both are really signs of fear. The others are plain facts.', 3)
+],
+R6: [
+  T.G('r6t-0027', 'bats', 'ELA.6.R.2.2', 'Is each detail about how bats hunt or about how some insects escape? Click one box in each row.', ['How bats hunt', 'How insects escape'],
+    [['Bats make high-pitched calls and listen to the echoes.', 'How bats hunt'], ['Bats call faster and faster as they close in.', 'How bats hunt'], ['Some moths dive or zigzag when they hear a bat.', 'How insects escape'], ['A few moths make clicking sounds that seem to confuse bats.', 'How insects escape']],
+    'The article mostly explains echolocation, then adds how some prey fight back.\nWhy? Calls, echoes and faster calls are the bat\'s tools. Diving, zigzagging and clicking are the moths\' defenses.')
 ]
 } : {};
 
