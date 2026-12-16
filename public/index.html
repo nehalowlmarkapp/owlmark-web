@@ -126,6 +126,18 @@ body[data-view=family] #practice:not(.on){display:none}
 .shade button:last-child{border-right:0}
 .shade button[aria-pressed=true]{background:var(--sun)}
 .grades{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}.grades button{min-width:52px;justify-content:center}
+.hot{max-width:680px;margin-top:12px;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);line-height:2;font-size:18px}
+.hlead{font-weight:700;margin:12px 0 0}
+.hs{padding:2px 3px;border-radius:6px;cursor:pointer;border-bottom:2px dotted #8fb3ba;-webkit-box-decoration-break:clone;box-decoration-break:clone}.hs:focus-visible{outline:3px solid var(--sun)}
+.hs:hover{background:light-dark(#fff4c9,#3a3420)}.hs[aria-pressed="true"]{background:var(--teal2);outline:2px solid var(--teal);border-bottom-color:transparent}
+
+.ebsr{margin-top:18px;padding-top:12px;border-top:2px solid var(--line)}.ebsr:first-of-type{border-top:0;padding-top:0}
+.ebsr h4{margin:0 0 6px;color:var(--teal);font:600 20px Fredoka,sans-serif}
+.gridw{overflow-x:auto;max-width:100%;margin-top:14px}
+.gridm{border-collapse:collapse;min-width:420px;font-size:16px}
+.gridm th,.gridm td{border:1px solid var(--line);padding:10px 12px;background:var(--card)}
+.gridm thead th{font-weight:700;text-align:center;background:var(--teal2)}.gridm tbody th{text-align:left;font-weight:400;max-width:360px}
+.gridm td{text-align:center}.gridm input{width:22px;height:22px;min-height:0;accent-color:var(--teal)}
 .match{display:grid;gap:10px;max-width:420px}
 .match div{display:grid;grid-template-columns:1fr 100px 1fr;gap:12px;align-items:center;font:600 24px Fredoka,sans-serif;text-align:center}
 .match select{font-size:20px;text-align:center}
@@ -608,6 +620,7 @@ footer p{max-width:90ch;margin:0}
 <script src="items/r-distract.js"></script>
 <script src="items/r-distract2.js"></script>
 <script src="items/r-teach.js"></script>
+<script src="items/r-types.js"></script>
 <script src="items/_difficulty.js"></script>
 <script src="items/gen.js"></script>
 <script src="items/four.js"></script>

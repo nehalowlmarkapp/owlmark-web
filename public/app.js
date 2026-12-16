@@ -120,14 +120,19 @@ const STRETCH = {
 };
 let sunits = [], stretchGrade = null;
 
-/* Adaptive engine. Each skill area has a target level (1 easy, 2 medium, 3 hard) that starts at 2.
-   After each question (or passage) in an area, the level goes up if most answers were right and down if not.
-   The next question comes from the area least covered so far (keeping the test blueprint balance),
-   choosing the unused question whose difficulty is closest to that area's level. */
+/* Adaptive engine, modeled on how FLDOE describes FAST (CAT FAQs): the blueprint picks the area, and one overall
+   level (1 easy, 2 medium, 3 hard, 4 challenge) picks the difficulty. The level follows the child's results on the
+   whole test, not on each area. It starts at 2 (medium) in Grades 3-8 and at 1 (easy) in K-2 (Star tests start easy).
+   After each question (or passage set) the level goes up if most answers were right and down if not.
+   Per-area levels are still kept for the parent report. */
 let byId = {}, units = [], share = {};
 const unitOf = id => units.find(u => u.ids.includes(id)) || sunits.find(u => u.ids.includes(id));
+// FAST Grades 3-8 never go above grade level (CAT FAQ #5), so full tests there have no challenge questions.
+// K-2 Star tests do reach above grade, and weekly practice keeps them too.
+const stretchOk = () => st.mode !== 'full' || bank.style === 'star';
 function levels(seq, ans){
-  const lv = {}, done = new Set();
+  const lv = {}, done = new Set(), topAll = sunits.length && stretchOk() ? 4 : 3;
+  lv._all = bank.style === 'star' ? 1 : 2;
   for (const id of seq){
     const u = unitOf(id); if (!u || done.has(u)) continue;
     if (!u.ids.every(x => seq.includes(x))) continue;
@@ -136,6 +141,7 @@ function levels(seq, ans){
     const cur = lv[u.cat] || 2;
     const top = sunits.some(x => x.cat === u.cat) ? 4 : 3;
     lv[u.cat] = Math.max(1, Math.min(top, cur + (ok >= .5 ? 1 : -1)));
+    lv._all = Math.max(1, Math.min(topAll, lv._all + (ok >= .5 ? 1 : -1)));
   }
   return lv;
 }
@@ -159,9 +165,9 @@ function extend(){
   const fits = free.filter(u => !over(u));
   const catsFree = [...new Set((fits.length ? fits : free).map(u => u.cat))];
   const cat = catsFree.sort((a, b) => (asked[a] || 0) / share[a] - (asked[b] || 0) / share[b] || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
-  const want = lv[cat] || 2;
+  const want = lv._all;
   const last = byId[st.seq[st.seq.length - 1]];
-  if (want === 4 && extra < Math.ceil(target / 6) && !(last && last.stretch)){
+  if (want === 4 && stretchOk() && extra < Math.ceil(target / 6) && !(last && last.stretch)){
     const s = prefer(sunits.filter(u => u.cat === cat && !used.has(u.ids[0])), seenGet());
     if (s.length){ let h2 = (st.t0 | 0) ^ st.seq.length; const pk = s[Math.abs(h2) % s.length]; st.seq.push(...pk.ids); return true; }
   }
@@ -822,7 +828,9 @@ function correct(it, a){
   if (a == null) return false;
   switch (it.type){
     case 'mc': return a === it.answer;
-    case 'multi': return Array.isArray(a) && a.length === it.answer.length && it.answer.every(x => a.includes(x));
+    case 'multi': case 'hot': return Array.isArray(a) && a.length === it.answer.length && it.answer.every(x => a.includes(x));
+    // Two-part (Part A / Part B, like FAST's evidence-based questions): both parts must be right.
+    case 'ebsr': return Array.isArray(a) && it.parts.every((p, k) => correct(p, a[k]));
     case 'entry': return Number(String(a).replace(/[, ]/g,'').replace(/[−–]/g,'-')) === it.answer && String(a).trim() !== '';
     case 'shade': return Array.isArray(a) && a.filter(Boolean).length === it.answer;
     case 'match': return Array.isArray(a) && it.answer.every((x,j) => a[j] === x);
@@ -912,14 +920,21 @@ function speak(it){
   } catch(e){ return false; }
 }
 
-function body(it, a){
+const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five'];
+function body(it, a, nm = 'q'){
   if (it.type === 'mc' || it.type === 'multi'){
     const multi = it.type === 'multi';
-    return `${multi ? '<p class="note">Select all that apply.</p>' : ''}<div class="opts" role="${multi?'group':'radiogroup'}">${it.choices.map((c,j) => {
+    return `${multi ? `<p class="note">${it.n ? `Choose ${NUMW[it.n] || it.n} answers.` : 'Select all that apply.'}</p>` : ''}<div class="opts" role="${multi?'group':'radiogroup'}">${it.choices.map((c,j) => {
       const on = multi ? (a||[]).includes(j) : a === j;
-      return `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="q" value="${j}" ${on?'checked':''}> <b class="ltr">${String.fromCharCode(65+j)}.</b><span>${esc(c)}</span></label>`;
+      return `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="${nm}" value="${j}" ${on?'checked':''}> <b class="ltr">${String.fromCharCode(65+j)}.</b><span>${esc(c)}</span></label>`;
     }).join('')}</div>`;
   }
+  // Click-the-sentence (like FAST's selectable hot text): sentences from the passage; the child clicks the one(s) asked for.
+  if (it.type === 'hot'){
+    const n = it.answer.length;
+    return `<p class="note">Click ${n > 1 ? `${NUMW[n] || n} sentences` : 'the sentence'}. Click again to unselect.</p>${it.lead ? `<p class="hlead">${esc(it.lead)}</p>` : ''}<div class="hot" role="group">${it.opts.map((o,j) => `<span role="button" tabindex="0" class="hs" data-h="${j}" data-nm="${nm}" aria-pressed="${(a||[]).includes(j)}">${esc(o)}</span>`).join(' ')}</div>`;
+  }
+  if (it.type === 'ebsr') return it.parts.map((p, k) => `<section class="ebsr"><h4>Part ${'AB'[k]}</h4><div class="stem">${esc(p.stem)}</div>${body(p, (a || [])[k], 'q' + k)}</section>`).join('');
  // Written response (state tests such as STAAR's extended constructed response): not scored here; the parent report shows it with a checklist.
   if (it.type === 'write') return `${it.plan ? `<ul class="wplan">${it.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<label for="wr" class="note">Type your answer below. ${esc(it.len || '')}</label><textarea id="wr" rows="12" style="width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid #cfe0e3;margin-top:6px">${esc(a ?? '')}</textarea><p class="note" id="wrn">${String(a || '').trim().split(/\s+/).filter(Boolean).length} words</p>`;
   if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms ? 'text' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>`;
@@ -929,6 +944,8 @@ function body(it, a){
   }
   if (it.type === 'match'){
     const s = a || [];
+    // Table match (like FAST): one row per statement, one column per choice; click one box in each row.
+    if (it.grid) return `<div class="gridw"><table class="gridm"><thead><tr><th></th>${it.opts.map(o => `<th scope="col">${esc(o)}</th>`).join('')}</tr></thead><tbody>${it.rows.map((r,j) => `<tr><th scope="row">${esc(r[0])}</th>${it.opts.map(o => `<td><input type="radio" name="g${j}" data-gm="${j}" value="${esc(o)}" aria-label="${esc(r[0])}: ${esc(o)}" ${s[j]===o?'checked':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     if (it.opts) return `<div class="match tbl">${it.rows.map((r,j) => `<div><span>${esc(r[0])}</span><select data-m="${j}" aria-label="${esc(r[0])}"><option value="">Choose</option>${it.opts.map(o => `<option ${s[j]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')}</div>`;
     return `<div class="match">${it.rows.map((r,j) => `<div><span>${r[0]}</span><select data-m="${j}" aria-label="Compare ${r[0]} and ${r[1]}"><option value="">?</option>${['<','>','='].map(o => `<option ${s[j]===o?'selected':''}>${o}</option>`).join('')}</select><span>${r[1]}</span></div>`).join('')}</div>`;
   }
@@ -1386,9 +1403,26 @@ function question(){
 
   app.querySelectorAll('input[name=q]').forEach(el => el.onchange = () => {
     if (it.type === 'mc') st.ans[it.id] = +el.value;
-    else st.ans[it.id] = [...app.querySelectorAll('input[name=q]:checked')].map(x => +x.value);
+    else { if (it.n && app.querySelectorAll('input[name=q]:checked').length > it.n) el.checked = false; // "Choose two": no more than two
+      st.ans[it.id] = [...app.querySelectorAll('input[name=q]:checked')].map(x => +x.value); }
     save();
   });
+  // Two-part questions: Part A and Part B answers are kept together as [a, b].
+  if (it.type === 'ebsr') app.querySelectorAll('input[name^=q]').forEach(el => { const k = +el.name.slice(1); if (!(k >= 0)) return; el.onchange = () => {
+    const p = it.parts[k], v = (st.ans[it.id] || []).slice();
+    if (p.type === 'mc') v[k] = +el.value;
+    else { if (p.n && app.querySelectorAll(`input[name=q${k}]:checked`).length > p.n) el.checked = false; v[k] = [...app.querySelectorAll(`input[name=q${k}]:checked`)].map(x => +x.value); }
+    st.ans[it.id] = v; save(); }; });
+  app.querySelectorAll('[data-h]').forEach(b => b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); b.click(); } });
+  app.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
+    if (chk) return;
+    const k = b.dataset.nm === 'q' ? -1 : +b.dataset.nm.slice(1), p = k < 0 ? it : it.parts[k], max = p.answer.length, j = +b.dataset.h;
+    let cur = (k < 0 ? st.ans[it.id] : (st.ans[it.id] || [])[k]) || [];
+    cur = cur.includes(j) ? cur.filter(x => x !== j) : [...cur, j].slice(-max); // a new pick past the limit replaces the oldest one
+    if (k < 0) st.ans[it.id] = cur; else { const v = (st.ans[it.id] || []).slice(); v[k] = cur; st.ans[it.id] = v; }
+    save(); app.querySelectorAll(`[data-h][data-nm="${b.dataset.nm}"]`).forEach(x => x.setAttribute('aria-pressed', cur.includes(+x.dataset.h)));
+  });
+  app.querySelectorAll('[data-gm]').forEach(r => r.onchange = () => { const v = (st.ans[it.id] || []).slice(); v[+r.dataset.gm] = r.value; st.ans[it.id] = v; save(); });
   const wr = document.getElementById('wr');
   if (wr) wr.oninput = () => { st.ans[it.id] = wr.value; save(); const c = document.getElementById('wrn'); if (c) c.textContent = wr.value.trim().split(/\s+/).filter(Boolean).length + ' words'; };
   const ent = document.getElementById('ent');
@@ -1404,7 +1438,7 @@ function question(){
   app.querySelectorAll('[data-m]').forEach(s => s.onchange = () => {
     const v = st.ans[it.id] || []; v[+s.dataset.m] = s.value; st.ans[it.id] = v; save();
   });
-  if (chk) app.querySelectorAll('input, select, [data-p]').forEach(el => el.disabled = true);
+  if (chk) app.querySelectorAll('input, select, [data-p], [data-h]').forEach(el => el.disabled = true);
   if (hintOn && it.type === 'mc'){ const w = app.querySelector(`input[name=q][value="${st.try1[it.id]}"]`); if (w){ w.disabled = true; w.closest('.opt').classList.add('tried'); } }
   const rl = document.getElementById('relesson'); if (rl) rl.onclick = () => showLesson(ltid, () => { render(); goPractice(); });
   document.getElementById('back').onclick = () => go(-1);
@@ -1435,6 +1469,8 @@ function shown(it, a){
   if (a == null || (Array.isArray(a) && !a.length)) return 'No answer';
   if (it.type === 'mc') return it.choices[a];
   if (it.type === 'multi') return a.map(j => it.choices[j]).join('; ');
+  if (it.type === 'hot') return a.map(j => it.opts[j]).join(' / ');
+  if (it.type === 'ebsr') return it.parts.map((p, k) => `Part ${'AB'[k]}: ${shown(p, a[k])}`).join(' · ');
   if (it.type === 'entry') return `${a} ${it.unit}`;
   if (it.type === 'write') return String(a);
   if (it.type === 'shade') return `${a.filter(Boolean).length} of ${it.parts} parts shaded`;
@@ -1443,6 +1479,8 @@ function shown(it, a){
 function key(it){
   if (it.type === 'mc') return it.choices[it.answer];
   if (it.type === 'multi') return it.answer.map(j => it.choices[j]).join('; ');
+  if (it.type === 'hot') return it.answer.map(j => it.opts[j]).join(' / ');
+  if (it.type === 'ebsr') return it.parts.map((p, k) => `Part ${'AB'[k]}: ${key(p)}`).join(' · ');
   if (it.type === 'entry') return `${it.answer.toLocaleString()} ${it.unit}`;
   if (it.type === 'shade') return `${it.answer} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${it.answer[j]}` : `${r[0]} ${it.answer[j]} ${r[1]}`).join(it.opts ? '; ' : ', ');
@@ -1520,7 +1558,7 @@ function report(){
     <div class="review">${all.map((r,j) => `
       <details class="rv"${r.ok ? '' : ' open'}><summary><h3><span>${j+1}.</span> ${(() => { const t1 = st.try1 && st.try1[r.it.id] !== undefined, fixed = !r.ok && t1 && correct(r.it, st.ans[r.it.id]); return `<span class="tag ${r.ok ? 'y' : fixed ? 's' : 'n'}">${r.ok ? 'Correct' : fixed ? 'Right on 2nd try' : 'Not yet'}</span>`; })()}${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(itemSkill(r.it))}</small></h3></summary>
       ${r.it.psg && psgOf([].concat(r.it.psg)[0]) ? `<p><b>Passage:</b> ${[].concat(r.it.psg).map(id => esc(psgOf(id).title)).join(' and ')}</p>` : ''}
-      <p><b>Question:</b> ${esc(r.it.stem)}</p>
+      <p><b>Question:</b> ${esc(r.it.type === 'ebsr' ? r.it.parts.map((p, k) => `Part ${'AB'[k]}: ${p.stem}`).join(' ') : r.it.stem)}</p>
       ${st.try1 && st.try1[r.it.id] !== undefined ? `<p><b>${fam.kidMode ? 'Your first answer' : 'First answer'}:</b> ${esc(shown(r.it, st.try1[r.it.id]))} · <b>Second try:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>` : `<p><b>${fam.kidMode ? 'Your answer' : "Your child's answer"}:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>`}
       ${r.ok || correct(r.it, st.ans[r.it.id]) ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
       <div class="wbox"><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}</div>
