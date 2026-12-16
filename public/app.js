@@ -12,7 +12,7 @@ let bank, cats, sets, items, tick = null;
 const WEEKLY_N = 20;
 // Minutes for a timed test: full tests use the test-day time; weekly practice gets the same pace per question
 // (K-2 Star-style tests have no official timer, so about a minute a question).
-const testMinutes = (mode = st.mode) => mode === 'full' ? bank.minutes || 0 : mode === 'weekly' ? (n => bank.minutes ? Math.max(10, Math.round(bank.minutes * n / Math.max(1, sets.full.length) / 5) * 5) : n)((st && st.started && st.wn) || WEEKLY_N) : 0;
+const testMinutes = (mode = st.mode) => mode === 'full' ? bank.minutes || 0 : mode === 'weekly' ? (n => st && st.subject === 'math' ? Math.max(10, Math.round(35 * n / WEEKLY_N / 5) * 5) /* math weekly practice: 35 minutes for 20 questions (Nick) */ : bank.minutes ? Math.max(10, Math.round(bank.minutes * n / Math.max(1, sets.full.length) / 5) * 5) : n)((st && st.started && st.wn) || WEEKLY_N) : 0;
 
 // Authors write the correct choice first; shuffled banks reorder choices with a fixed seed per item,
 // so positions vary but stay the same on every visit (saved answers still line up).
