@@ -1015,7 +1015,7 @@ function hintTip(it, L){
 // Header above every practice window: what kind of practice this is, for which grade and subject.
 function practiceHead(tp){
   const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
-  const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', 'Warm-up review, a skill to fix, then something new'] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn through practice questions']
+  const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn through practice questions']
     : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly')}-minute timer${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}`]
     : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${(sets.full || items).length} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
     : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
@@ -1433,7 +1433,7 @@ function kidPick(){
   document.getElementById('kpgo').onclick = async () => {
     const r = app.querySelector('input[name=ks]:checked'), v = r ? Number(r.value) : (k.c || 0);
     try { await apiCall('/api/kid/sticker', 'POST', { sticker: v }); } catch(e){}
-    k.c = v; k.picked = 1; navSync(); render();
+    k.c = v; k.picked = 1; navSync(); render(); practiceOn(false); renderFamily(); window.scrollTo(0, 0); // land on their own page (daily 10 minutes first)
   };
 }
 function navSync(){
@@ -1532,7 +1532,7 @@ function consentBox(){
   return `<div class="consent">
     <h4>Parental consent</h4>
     <p>To save your child's progress, Owlmark will collect and keep:</p>
-    <ul><li>the <b>nickname</b> and <b>grade</b> you enter,</li><li>your child's <b>practice test results</b> (scores and which skills were missed).</li></ul>
+    <ul><li>the <b>nickname</b>, <b>grade</b>, <b>state</b>, <b>sticker</b> and <b>weekly goals</b> you choose,</li><li>a <b>kid username</b> and a <b>kid password</b> we make (the password is stored scrambled), so your child can sign in to practice,</li><li>your child's <b>practice results and progress</b>: scores, which skills were missed, which questions they've already seen and which plan days are done.</li></ul>
     <p>We use this only to show you your child's progress. We never sell it, show ads, or share it except with our hosting and email providers. You can see, download or delete it at any time, and you can withdraw consent, which deletes all child data. Details are in our <a href="privacy.html">privacy notice</a>. We'll email you a confirmation tomorrow.</p>
     <label class="check"><input type="checkbox" id="kcons"> <span>I am this child's parent or legal guardian, and I consent to Owlmark collecting and using this information as described.</span></label>
   </div>`;
@@ -1575,7 +1575,7 @@ const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
   </form>`
   : `<form class="kform wiz" data-f="" novalidate>
     <div class="wbar" aria-hidden="true"><i></i></div><p class="note wcount" aria-live="polite"></p>
-    <div class="wstep" data-st="1"><h3 class="wq"><label for="kn">What's your child's first name or nickname?</label></h3><input id="kn" maxlength="20" autocomplete="off" placeholder="e.g. Rey or Bee"><small>That's all we need: no last name, no email, no password for your child.</small></div>
+    <div class="wstep" data-st="1"><h3 class="wq"><label for="kn">What's your child's first name or nickname?</label></h3><input id="kn" maxlength="20" autocomplete="off" placeholder="e.g. Rey or Bee"><small>That's all we need: no last name and no email. We'll make a simple kid login for them at the end.</small></div>
     <div class="wstep" data-st="2" hidden><h3 class="wq"><label for="kst">Let's match <span class="wn"></span> with what their school teaches. Which state?</label></h3><select id="kst">${stateOpts('')}</select><p class="note" id="kstn" aria-live="polite"></p><small>We only use the state to choose the standards. We don't ask for the school or city.</small></div>
     <div class="wstep" data-st="3" hidden><h3 class="wq" id="kgq">What grade is <span class="wn"></span> in?</h3><div class="gtiles" role="radiogroup" aria-labelledby="kgq">${['K','1','2','3','4','5','6','7','8'].map(g => `<label class="gtile"><input type="radio" name="kgr" value="${g}" ${g === '3' ? 'checked' : ''}><span>${g === 'K' ? 'K' : g}<small>${g === 'K' ? 'Kinder' : 'Grade'}</small></span></label>`).join('')}</div><small>Choose the grade <span class="wn"></span> is in now. You can change it up to 3 times a year.</small></div>
     <div class="wstep" data-st="4" hidden><h3 class="wq">Pick a sticker for <span class="wn"></span></h3><fieldset class="gr"><legend class="sr">Profile sticker</legend>${stickerPick(null)}</fieldset></div>
@@ -1746,7 +1746,7 @@ function readyCard(k, subj, mine){
   const r = readiness(k, subj, mine); if (!r) return '';
   const what = r.test ? `the ${esc(r.test)} test` : `${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}`;
   const head = `<h3>Ready for ${what}?</h3>`;
-  if (!r.open) return `<div class="asec rdy">${head}<p class="note">Answer ${READY_MIN} or more ${SUBJ[subj].name.toLowerCase()} questions across the test's skill areas (a weekly practice or full-length test is the fastest way) and we'll show how ready ${esc(k.nick)} looks. So far: ${Math.min(r.total, READY_MIN)} of ${READY_MIN}.</p><div class="rbar"><i style="width:${Math.min(100, Math.round(r.total / READY_MIN * 100))}%"></i></div></div>`;
+  if (!r.open) return `<div class="asec rdy">${head}<p class="note">Answer ${READY_MIN} or more ${SUBJ[subj].name.toLowerCase()} questions across the test's skill areas (a weekly practice or full-length test is the fastest way) and we'll show how ready ${fam.kidMode ? 'you look' : esc(k.nick) + ' looks'}. So far: ${Math.min(r.total, READY_MIN)} of ${READY_MIN}.</p><div class="rbar"><i style="width:${Math.min(100, Math.round(r.total / READY_MIN * 100))}%"></i></div></div>`;
   const help = skillLinks(r.codes, k, 3);
   return `<div class="asec rdy">${head}<p class="rlv ${r.lv[2]}"><b>${r.lv[1]}</b> <span>${r.p}% correct lately</span></p>
     <div class="rcats">${r.cats.map(c => `<div class="rc"><span>${esc(c.name)}</span>${c.raw >= READY_CAT_MIN && c.p != null ? `<div class="rbar ${READY_LV.find(l => c.p >= l[0])[2]}"><i style="width:${c.p}%"></i></div><b>${c.p}%</b>` : '<small class="note">not enough practice yet</small>'}</div>`).join('')}</div>
@@ -1838,7 +1838,7 @@ function childPage(k){
   const tname = x => { const key = (subjOfResult(x) === 'read' ? 'R' : '') + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
   const have = earned(all), kidV = !!fam.kidMode;
   return `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${COLORS[(c.c || 0) % COLORS.length]}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>`}
-    <div class="chead"><span class="av big" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${stdShort(k.state)}`}${kidV ? '<br>Pick Math or Reading, then tap a button to start.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
+    <div class="chead"><span class="av big" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${stdShort(k.state)}`}${kidV ? '<br>Start with your 10 minutes, or pick Math or Reading and tap a button.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
       <span class="row-b">${st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on') ? `<button class="sun" type="button" data-do="resume">Keep going: question ${Math.min((st.i || 0) + 1, (st.seq || []).length || 1)}</button>` : ''}${[['practice', 'plan'], ['topics', 'topic'], ['test', 'test']].map(([d, pn]) => `<button class="${pane === pn ? 'sun' : 'ghost'}" type="button" data-do="${d}" data-id="${esc(k.id)}" data-s="${subj}">${PANES[pn][1]}</button>`).join('')}</span></div>
     <div class="tabs2" role="tablist" aria-label="Subject">${Object.keys(SUBJ).map(x => `<a href="#child/${esc(k.id)}" role="tab" data-subj="${x}" aria-selected="${x === subj}"${x === subj ? ' aria-current="page"' : ''}>${SUBJ[x].name}</a>`).join('')}</div>
     ${!family(subj) && !kidV ? upsell('Skill reports, goals and progress over time', subj) : ''}
@@ -1926,7 +1926,7 @@ function renderFamily(){
         <p>${esc(d.nick)} can sign in on any device with this username and password. We also emailed it to you.</p>${loginCard(d.nick, d.login, d.password)}
         <div class="row-b" style="margin-top:14px"><button class="sun" type="button" id="dnext">Continue</button><button class="ghost" type="button" id="dprint">Print login card</button></div></div>`
       : `<div class="panel wiz" style="max-width:560px"><div class="wbar" aria-hidden="true"><i style="width:100%"></i></div><h3 class="wq" style="margin-top:14px">As ${esc(d.nick)} practices, you'll see what's working</h3>
-        <ul class="perks"><li>${esc(d.nick)} practices math and reading skills built on ${std}, and questions adjust to ${esc(d.nick)}'s level.</li><li>Every answer comes with a kid-friendly explanation, and ${esc(d.nick)} earns stickers along the way.</li><li>You get a clear picture of the skills ${esc(d.nick)} has mastered and what to practice next, plus a weekly email with progress toward ${esc(d.nick)}'s weekly goals.</li></ul>
+        <ul class="perks"><li>${esc(d.nick)} practices math and reading skills built on ${std}, and questions adjust to ${esc(d.nick)}'s level.</li><li>A daily 10 minutes mixes a quick review, a skill to fix and something new, with a streak to keep going.</li><li>Every answer comes with a kid-friendly explanation, and ${esc(d.nick)} earns stickers along the way.</li><li>You get a clear picture of the skills ${esc(d.nick)} has mastered and what to practice next, plus a weekly email with progress toward ${esc(d.nick)}'s weekly goals.</li></ul>
         <div class="row-b"><button class="sun" type="button" id="dnext">Go to ${esc(d.nick)}'s page</button></div></div>`;
     document.getElementById('dnext').onclick = () => { if (d.step === 1){ d.step = 2; } else { famDone = null; } renderFamily(); window.scrollTo(0, 0); };
     const pr = document.getElementById('dprint'); if (pr) pr.onclick = () => printCard(d.nick, d.login, d.password);
