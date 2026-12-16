@@ -2024,7 +2024,7 @@ function childPage(k){
     ${!family(subj) && !kidV ? upsell('Skill reports, goals and progress over time', subj) : ''}
     <div class="cgrid">
       <div class="ccol">
-        ${family(subj) ? dailyCard(k, subj) + planCard(k, subj) + readyCard(k, subj, mine) : ''}
+        ${family(subj) ? dailyCard(k, subj) + planCard(k, subj) : ''}
         <div class="asec"><h3>Skills in ${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}</h3>
           ${grp('h', 'may need help', '🚩', 'Missed in recent tests or under 60% in a topic set. Tap one to practice it.')}
           ${grp('p', 'practicing', '📈', 'Started, not mastered yet.')}
@@ -2035,6 +2035,7 @@ function childPage(k){
       </div>
       <div class="ccol">
         <div class="asec"><h3>Goals</h3>${goalBar(k) || (kidV ? '<p class="note">No weekly goal yet. Ask your grown-up to set one.</p>' : `<p class="note">No weekly goal. <a href="#account" data-do="edit" data-id="${esc(k.id)}">Set one</a></p>`)}</div>
+        ${family(subj) ? readyCard(k, subj, mine) : ''}
         <div class="asec"><h3>This week</h3><p class="bignum">${answered}</p><p class="note">questions answered in math and reading since Monday${week.length ? `, in ${week.length} session${week.length === 1 ? '' : 's'}` : ''}.</p>${last ? `<p class="note">Last ${SUBJ[subj].name.toLowerCase()} test: <b>${pctOf(last)}%</b> on ${fmtDate(last.t1 || last.t0)}</p>` : ''}</div>
         <div class="asec"><h3>Sticker book · ${have.size} of ${BADGES.length}</h3><div class="stks">${BADGES.map(b => stickerChip(b, have.has(b[0]))).join('')}</div></div>
       </div>
