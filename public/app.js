@@ -669,7 +669,7 @@ function intro(){
     ${!family() && st.mode !== 'full' ? (sampleCapped() ? `<div class="upsell"><p><b>That's ${SAMPLE_CAP} quick samples today${st.kid && kidById(st.kid) ? ' for ' + esc(kidById(st.kid).nick) : ''}. Great work!</b> Free practice resets tomorrow. A paid plan adds a weekly plan for the school year, unlimited practice, full-length tests and topic sets.</p><div class="row-b">${buyBtns()}</div></div>` : `<p class="note">Free plan: ${SAMPLE_CAP - samplesToday()} of ${SAMPLE_CAP} quick samples left today in ${SUBJ[st.subject].name.toLowerCase()}.</p>`) : ''}
     <button class="sun" id="go" type="button" ${!family() && st.mode !== 'full' && sampleCapped() ? 'disabled' : ''}>Start the test</button></div>`;
   app.innerHTML = `
-    ${atEnd && kid ? `<h2 class="pane-h">${pn === 'test' ? '📝 Practice tests' : '📅 Weekly plan'}${fam.kidMode ? '' : ` · ${esc(kid.nick)}`}</h2>` : fam.kidMode ? `<h3>What do you want to practice?</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
+    ${atEnd && kid ? `<div class="pane-top"><h2 class="pane-h">${pn === 'test' ? '📝 Practice tests' : '📅 Weekly plan'}${fam.kidMode ? '' : ` · ${esc(kid.nick)}`}</h2><span class="row-b"><button class="ghost" type="button" id="paneswap">${pn === 'test' ? '📅 Weekly plan' : '📝 Take a practice test'}</button><button class="ghost" type="button" id="panehome">${fam.kidMode ? '🏠 My page' : `🏠 ${esc(kid.nick)}'s page`}</button></span></div>` : fam.kidMode ? `<h3>What do you want to practice?</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
     <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
     ${kstd ? `<p class="note">Standards for ${esc(kid.nick)}: <b>${kstd === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}</b>.</p>` : ''}
     <h3>Choose a subject</h3>
@@ -707,6 +707,8 @@ function intro(){
     else if (!d.review && !sv.done[day] && lessonOf(d.topic) && (+b.dataset.pday === 0 || PLANS.schedule(pl, sv.start).weeks[w - 1].days[0].topic !== d.topic)) showLesson(d.topic, () => startTopic(d.topic, day));
     else startTopic(d.topic, day); });
   app.querySelectorAll('[data-lesson]').forEach(b => b.onclick = () => showLesson(b.dataset.lesson, family() ? () => startTopic(b.dataset.lesson) : null));
+  const psw = document.getElementById('paneswap'); if (psw) psw.onclick = () => { pane = pane === 'test' ? 'plan' : 'test'; render(); goPractice(); };
+  const phm = document.getElementById('panehome'); if (phm) phm.onclick = () => { practiceOn(false); renderFamily(); window.scrollTo(0, 0); };
   const go = document.getElementById('go'); if (go) go.onclick = () => startTest(app.querySelector('input[name=mode]:checked').value);
 }
 const timed = () => testMinutes() > 0;
