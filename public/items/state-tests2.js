@@ -656,4 +656,30 @@ ST.tests.ME = { name: 'Maine Through Year', state: 'Maine',
     grades: { 3: { len: 27, mix: { lit: 13, inf: 8, voc: 6 } }, 4: { len: 27, mix: { lit: 12, inf: 10, voc: 5 } }, 5: { len: 27, mix: { lit: 10, inf: 11, voc: 6 } },
       6: { len: 27, mix: { lit: 10, inf: 11, voc: 6 } }, 7: { len: 27, mix: { lit: 8, inf: 13, voc: 6 } }, 8: { len: 27, mix: { lit: 8, inf: 13, voc: 6 } } },
     about: (g, p) => `Built like the spring Maine Through Year Assessment for Grade ${g} reading: ${p.len} questions, all about reading passages (4 to 8 questions per passage), in the state's balance of literary text, informational text and vocabulary. The real test adapts to your child. This practice is untimed.` }) };
+
+/* ===== Vermont: VTCAP (Cognia) =====
+   Checked 2026-12-16 against the public VTCAP 2025-26 test specifications. Math: 37 operational items in grades 3-5
+   (33 one-point + 2 three-point + 2 six-point constructed responses, 51 points), 40 in grades 6-7 (54 points), 41 in
+   grade 8 (55 points); two sessions, about 110-130 minutes. Point targets: G3 OA 12-18, NBT/NF 13-17, MD/G 14-19;
+   G4 10-16 / 18-26 / 9-14; G5 7-11 / 18-28 / 14-22; G6 RP 8-12, NS/EE 16-24, G/SP 12-20; G7 8-12 / 14-22 / 16-22;
+   G8 Functions 10-16, NS/EE 15-21, G/SP 20-28. ELA grades 3-8: 8 passage sets (incl. listening), 38-43 items plus one
+   8-point writing prompt, 51 points: grades 3-5 Literary 15, Informational 8, Listening 6, Writing Analysis 9-11,
+   Conventions 3-5, writing prompt 8; three sessions, about 160-170 minutes. Item counts below share points in
+   proportion to the category midpoints. */
+const VTN = { OA: 'Operations and Algebraic Thinking', NO: 'Number and Operations in Base Ten / Fractions', MG: 'Measurement and Data / Geometry',
+  RP: 'Ratios and Proportional Relationships', NE: 'Number System and Expressions/Equations', GS: 'Geometry and Statistics/Probability', F: 'Functions' };
+const vtM = (len, of, mix) => ({ len, minutes: 120, cats: Object.fromEntries(Object.keys(mix).map(k => [k, VTN[k]])), of, mix });
+const vt35 = { OA: 'OA', NBT: 'NO', NF: 'NO', MD: 'MG', G: 'MG' }, vt67 = { RP: 'RP', NS: 'NE', EE: 'NE', G: 'GS', SP: 'GS' };
+ST.tests.VT = { name: 'VTCAP', state: 'Vermont',
+  math: mathCC({ nm: 'VTCAP', agency: 'the Vermont Agency of Education', short: 'VTCAP Math', test: 'Vermont Comprehensive Assessment Program (VTCAP) Mathematics practice', nonMC: .15,
+    grades: { 3: vtM(37, vt35, { OA: 12, NO: 12, MG: 13 }), 4: vtM(37, vt35, { OA: 10, NO: 18, MG: 9 }), 5: vtM(37, vt35, { OA: 7, NO: 17, MG: 13 }),
+      6: vtM(40, vt67, { RP: 9, NE: 17, GS: 14 }), 7: vtM(40, vt67, { RP: 9, NE: 15, GS: 16 }), 8: vtM(41, { F: 'F', NS: 'NE', EE: 'NE', G: 'GS', SP: 'GS' }, { F: 10, NE: 13, GS: 18 }) },
+    about: (g, p) => `Built like the Vermont VTCAP Grade ${g} math test: ${p.len} questions in the three areas the test reports, in the same balance as the state test design. On test day four questions ask your child to show work and explain; here, typed-answer questions stand in for those. The timer is set to 120 minutes, about the length of the two test sessions.` }),
+  read: readCC({ nm: 'VTCAP', agency: 'the Vermont Agency of Education', short: 'VTCAP ELA', test: 'Vermont Comprehensive Assessment Program (VTCAP) English Language Arts practice',
+    cats: ['lit', 'inf', 'listen', 'write', 'lang', 'resp'], names: { lit: 'Literary text', inf: 'Informational text', listen: 'Listening', write: 'Writing analysis', lang: 'English language conventions', resp: 'Writing prompt' },
+    essay: true, drafts: true, lang: true, listen: true,
+    grades: { 3: { len: 41, minutes: 170, mix: { lit: 13, inf: 7, listen: 5, write: 10, lang: 5, resp: 1 }, quota: [draftQ('write', 6), ...essayQ(1, [30])] },
+      4: { len: 41, minutes: 170, mix: { lit: 13, inf: 7, listen: 5, write: 10, lang: 5, resp: 1 }, quota: [draftQ('write', 6), ...essayQ(1, [30])] },
+      5: { len: 41, minutes: 170, mix: { lit: 13, inf: 7, listen: 5, write: 10, lang: 5, resp: 1 }, quota: [draftQ('write', 6), ...essayQ(1, [30])] } },
+    about: (g, p) => `Built like the Vermont VTCAP Grade ${g} English language arts test: ${p.len} questions. Reading stories and articles (more stories than articles in this grade), listening (your child presses Play), improving a student draft, grammar and punctuation, and one written response worth 8 points on test day. The written response is not scored by the app; you will see it on the report with a checklist. The timer is set to 170 minutes, about the length of the three test sessions.` }) };
 }
