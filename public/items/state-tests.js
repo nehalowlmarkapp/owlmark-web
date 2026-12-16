@@ -1,0 +1,70 @@
+/* Named state tests. Each entry: how a full-length practice test for that state is built.
+   Category rules sort existing Owlmark questions (tagged with Florida B.E.S.T. codes, which line up with the
+   Common Core skills taught in most states) into the state's reporting categories. Practice only: not
+   affiliated with or endorsed by any state education agency or test vendor; never copies released items. */
+{
+const ST = window.OWL_STATE;
+// Code helpers: 'MA.4.NSO.2.3' -> domain 'NSO', cluster 2, benchmark 3.
+const parts = it => { const m = /^MA\.\w+\.([A-Z]+)\.(\d+)\.(\d+)/.exec((it.align && it.align['FL-BEST']) || ''); return m ? { d: m[1], c: +m[2], b: +m[3] } : null; };
+const own = (it, cats) => it.align && !it.align['FL-BEST'] && cats[it.cat] ? it.cat : null; // state-only questions already carry the state's category
+
+/* ===== Texas: STAAR =====
+   Checked 2026-12-16 against TEA STAAR blueprints (effective 2022-23; spring 2027 is the last STAAR before the
+   HB 8 through-year tests start in 2027-28) and the TEA calculator policy and assessment FAQ.
+   Math, 4 reporting categories (questions per category, midpoint of TEA's range):
+     G3 30 Qs: 7-9 / 11-13 / 5-7 / 3-5   G4 32: 7-9 / 10-12 / 8-10 / 3-5   G5 34: 5-7 / 15-17 / 7-9 / 3-5
+     G6 36: 8-10 / 13-15 / 5-7 / 6-8     G7 38: 4-6 / 14-16 / 11-13 / 5-7  G8 40: 2-4 / 15-17 / 14-16 / 5-7
+   About 1 in 4 questions are 2-point non-multiple-choice (typed answers, select-all, etc.).
+   No strict time limit: most students finish in about 3 hours; sessions run 3-4 hours, extra time to end of day.
+   Calculators: not allowed in grades 3-7; graphing calculator required in grade 8. */
+const TXM = { num: 'Numerical Representations and Relationships', comp: 'Computations and Algebraic Relationships',
+  geo: 'Geometry and Measurement', data: 'Data Analysis and Personal Financial Literacy' };
+// Which TEKS reporting category a Florida-coded question belongs to, by grade. Notes say which TEKS strand it matches.
+const TX_CAT = {
+  3: p => p.d === 'NSO' && p.c === 1 || p.d === 'FR' ? 'num'            // 3.2 place value, 3.3 fractions
+    : p.d === 'NSO' || p.d === 'AR' ? 'comp'                            // 3.4 computation, 3.5 algebraic reasoning
+    : p.d === 'DP' ? 'data' : 'geo',                                    // 3.8 data; 3.6-3.7 geometry and measurement (area too)
+  4: p => p.d === 'NSO' && p.c === 1 || p.d === 'FR' && p.c === 1 ? 'num' // 4.2 place value and decimals, 4.3A-D fractions
+    : p.d === 'NSO' || p.d === 'FR' || p.d === 'AR' ? 'comp'            // 4.3E, 4.4, 4.5
+    : p.d === 'GR' && p.c === 2 ? 'comp'                                // 4.5D perimeter and area formulas sit in category 2
+    : p.d === 'DP' ? 'data' : 'geo',
+  5: p => p.d === 'NSO' && p.c === 1 ? 'num'                            // 5.2 decimal place value, compare, round
+    : p.d === 'NSO' || p.d === 'FR' || p.d === 'AR' ? 'comp'            // 5.3 computation, 5.4 algebraic reasoning
+    : p.d === 'DP' ? 'data' : 'geo',                                    // 5.5-5.8 geometry, volume, conversions, coordinate plane
+  6: p => p.d === 'NSO' && p.c === 1 || p.d === 'AR' && p.c === 3 ? 'num' // 6.2 number sets, 6.4-6.5 ratios, rates, percents
+    : p.d === 'NSO' || p.d === 'AR' ? 'comp'                            // 6.3 operations, 6.6-6.10 expressions and equations
+    : p.d === 'DP' ? 'data' : 'geo',                                    // 6.8 area/volume, 6.11 coordinate plane
+  7: p => p.d === 'NSO' && p.c === 1 || p.d === 'DP' && p.c === 2 ? 'num' // 7.2 number sets, 7.6 probability (category 1 in grade 7)
+    : p.d === 'NSO' || p.d === 'AR' ? 'comp'                            // 7.3 operations, 7.4 proportionality, 7.7-7.11
+    : p.d === 'DP' ? 'data' : 'geo',                                    // 7.12 data; 7.5, 7.8-7.9 geometry
+  8: p => p.d === 'NSO' && p.b <= 2 ? 'num'                             // 8.2 real numbers, approximating irrationals
+    : p.d === 'NSO' && p.b >= 6 ? 'num'                                 // 8.2C-D scientific notation, ordering real numbers
+    : p.d === 'NSO' || p.d === 'AR' || p.d === 'F' ? 'comp'             // 8.4-8.5 slope and functions, 8.8 equations
+    : p.d === 'DP' ? 'data' : 'geo'                                     // 8.11 data; 8.3, 8.6-8.10 geometry
+};
+const mathTX = {
+  short: 'STAAR Math', test: 'STAAR Mathematics practice', minutes: 0, nonMC: .23,
+  timeNote: 'no time limit, like test day', calc: { 8: 'graphing' },
+  quota: [{ cat: 'data', n: 2, test: it => !!(it.align && it.align.TEKS) }], // about half of category 4 is personal financial literacy
+  cats: TXM,
+  grades: {
+    3: { len: 30, mix: { num: 8, comp: 12, geo: 6, data: 4 } },
+    4: { len: 32, mix: { num: 8, comp: 11, geo: 9, data: 4 } },
+    5: { len: 34, mix: { num: 6, comp: 16, geo: 8, data: 4 } },
+    6: { len: 36, mix: { num: 9, comp: 14, geo: 6, data: 7 } },
+    7: { len: 38, mix: { num: 5, comp: 15, geo: 12, data: 6 } },
+    8: { len: 40, mix: { num: 3, comp: 16, geo: 15, data: 6 } }
+  },
+  cat(it, g){ const o = own(it, TXM); if (o) return o; const p = parts(it); return p ? TX_CAT[g](p) : 'comp'; },
+  about(g){ return `Built like the Texas STAAR Grade ${g} math test: ${this.len} questions across the four STAAR reporting categories, including money and personal financial literacy, with typed-answer questions mixed in like the STAAR non-multiple-choice items. ${g === '8' ? 'Grade 8 students may use a graphing calculator on STAAR, so keep one handy.' : 'Calculators are not allowed on STAAR in this grade, so use scratch paper.'} STAAR has no strict time limit (most students finish in about 3 hours), so this practice is untimed too.`; },
+  tips: {
+    num: 'Read big numbers, decimals and fractions out loud together, and compare prices at the store ("Which is more, 0.6 or 0.58?").',
+    comp: 'Turn chores and recipes into problems: "3 bags of 12 apples, how many?" Ask your child to explain each step out loud.',
+    geo: 'Measure things at home (a table, a box, a room) and find perimeter, area or volume together.',
+    data: 'Make a simple budget together: income, saving, spending and sharing. Read a graph in the news or a sports page and ask questions about it.'
+  },
+  note: 'Practice scores show strengths and next steps. They are not official STAAR scores and do not predict a STAAR result. Owlmark is not affiliated with the Texas Education Agency.'
+};
+
+ST.tests.TX = { name: 'STAAR', state: 'Texas', math: mathTX };
+}
