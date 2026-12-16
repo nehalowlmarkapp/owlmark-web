@@ -823,10 +823,10 @@ function clockHint(it, a){
   if (!v || !c || (v[0] === c[0] && v[1] === c[1])) return '';
   const clock = /clock/i.test(it.stem) || it.fig;
   // Elapsed time: "starts at 5:35 ... lasts 20 minutes" -> count on in 10s / 5s from the start.
-  const st0 = /(\d{1,2}):(\d{2})/.exec(it.stem), dur = /(\d+)\s*minutes?/i.exec(it.stem);
+  const st0 = /(\d{1,2}):(\d{2})/.exec(it.stem), hr = /(\d+)\s*hours?/i.exec(it.stem), mn = /(\d+)\s*minutes?/i.exec(it.stem), dur = (hr || mn) && [0, (hr ? +hr[1] * 60 : 0) + (mn ? +mn[1] : 0)];
   if (!clock && st0 && dur && /start|begin|leave|lasts|later|after/i.test(it.stem)){
     const m0 = +st0[2], d = +dur[1], toHour = 60 - m0;
-    return d > toHour ? `Start at ${st0[0]}. First jump to the next hour: that is ${toHour} minutes. Then add the ${d - toHour} minutes that are left. Remember: after :59 comes a new hour.`
+    return d > toHour ? `Start at ${st0[0]}. First jump to the next hour: that is ${toHour} minutes. Then add the ${d - toHour >= 60 ? `${Math.floor((d - toHour) / 60)} hour${d - toHour >= 120 ? 's' : ''}${(d - toHour) % 60 ? ` ${(d - toHour) % 60} minutes` : ''}` : `${d - toHour} minutes`} that are left. Remember: after :59 comes a new hour.`
       : `Start at ${st0[0]} and count on in jumps of 10 minutes. The first jump: ${st0[1]}:${st0[2]} → ${st0[1]}:${m0 + 10}. Keep jumping until you have added ${d} minutes in all${d % 10 ? ' (finish with a jump of 5)' : ''}.`;
   }
   if (v[0] === c[0]) return clock ? `The hour is right. Now check the minutes: start at the 12 and count by 5s, one number at a time, until you reach the long hand.${Math.abs(v[1] - c[1]) === 5 ? ' You are one number off.' : ''}` : `The hour is right. Check the minutes again: count the minutes one jump at a time.`;
@@ -860,7 +860,7 @@ function hintTip(it, L){
 // Explanations: one line, or several lines (steps, then an optional "Why ..." line) separated by \n.
 const whyHtml = t => { const L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length < 2) return esc(L[0] || '');
   const isWhy = x => /^Why\b/.test(x); return `<ol class="wsteps">${L.filter(x => !isWhy(x)).map(x => `<li>${esc(x)}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy"><span class="wem" aria-hidden="true">🤔</span> ${esc(x)}</p>`).join('')}`; };
-const PRAISE = ['Correct! 🎉', 'You got it! ⭐', 'Nice work! 🙌', 'Great thinking! 🦉', 'Yes! That\'s right. 💪'];
+const PRAISE = ['Correct! <span class="bem">🎉</span>', 'You got it! <span class="bem">⭐</span>', 'Nice work! <span class="bem">🙌</span>', 'Great thinking! <span class="bem">🦉</span>', 'Yes! That\'s right. <span class="bem">💪</span>'];
 function question(){
   const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
   const chk = tp && st.chk && st.chk[it.id], ok = chk && correct(it, a), retry = tp && st.try1 && st.try1[it.id] !== undefined;
@@ -870,9 +870,9 @@ function question(){
     <div class="stem">${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
-    ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${hintTip(it, L) ? `<p>💡 ${esc(hintTip(it, L))}</p>` : ''}</div>` : ''}
-    ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? (retry ? 'You got it on the second try! 👏' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
-      ${!ok && diagnose(it, a) ? `<p>🔍 ${esc(diagnose(it, a))}</p>` : ''}
+    ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${hintTip(it, L) ? `<p><span class="bem">💡</span> ${esc(hintTip(it, L))}</p>` : ''}</div>` : ''}
+    ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
+      ${!ok && diagnose(it, a) ? `<p><span class="bem">🔍</span> ${esc(diagnose(it, a))}</p>` : ''}
       ${it.why ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${whyHtml(it.why)}</div>` : ''}
       ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
   app.innerHTML = `
