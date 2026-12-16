@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
+<script>try{if(localStorage.getItem("owl.theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <meta charset="utf-8">
 <script>if(location.hostname==="www.owlmarkapp.com")location.replace("https://owlmarkapp.com"+location.pathname+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -311,6 +312,7 @@ footer p{max-width:90ch;margin:0}
 .rfbox{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:460px;width:100%;padding:22px 22px 18px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .rfbox h3{margin:0 0 10px}.rfbox ul{margin:8px 0 14px;padding-left:20px}.rfbox li{margin:6px 0}
 .rfchk{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:0 0 16px;cursor:pointer}.rfchk input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--teal)}
+.themebtn{background:none;border:0;font-size:20px;line-height:1;padding:6px;cursor:pointer;border-radius:8px;margin-left:auto}.themebtn:hover{background:rgba(255,255,255,.12)}
 </style>
 </head>
 <body>
@@ -322,9 +324,11 @@ footer p{max-width:90ch;margin:0}
       Owlmark
     </a>
     <div class="links"><a href="#why">Why Owlmark</a><a href="#pricing">Pricing</a><a href="#practice">Practice tests</a></div>
+    <button class="themebtn" id="themebtn" type="button" aria-label="Switch to dark mode" title="Dark mode">🌙</button>
     <span class="navacct" id="navacct"><a class="navlink" href="#signin">Sign in</a><a class="btn sun" href="#create"><span class="wide">Create free account</span><span class="narrow">Join free</span></a></span>
   </div>
 </nav>
+<script>(function(){var b=document.getElementById("themebtn"),r=document.documentElement;function sync(){var d=r.dataset.theme==="dark";b.textContent=d?"☀️":"🌙";b.setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode");b.title=d?"Light mode":"Dark mode"}sync();b.onclick=function(){r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("owl.theme",r.dataset.theme)}catch(e){}sync()}})()</script>
 
 <header class="hero band" id="top">
   <div class="wrap">
