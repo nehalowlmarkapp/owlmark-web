@@ -60,6 +60,7 @@ function put(key, passages, items){
   const list = ST.items[key] = ST.items[key] || [];
   for (const it of items){
     if ((it.type || 'mc') === 'mc' && !it.fixed){ R = rng('owl-' + it.id); const order = pickN(it.choices.map((_, j) => j), it.choices.length);
+      const last = it.choices.findIndex(c => /^Make no change/.test(c)); if (last >= 0){ order.splice(order.indexOf(last), 1); order.push(last); } // like test day, "Make no change" is always the last choice
       it.answer = order.indexOf(it.answer); it.choices = order.map(j => it.choices[j]); it.fixed = true; }
     list.push(it);
   }

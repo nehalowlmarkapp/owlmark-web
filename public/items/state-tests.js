@@ -66,5 +66,32 @@ const mathTX = {
   note: 'Practice scores show strengths and next steps. They are not official STAAR scores and do not predict a STAAR result. Owlmark is not affiliated with the Texas Education Agency.'
 };
 
-ST.tests.TX = { name: 'STAAR', state: 'Texas', math: mathTX };
+/* STAAR Reading Language Arts, grades 3-5 (TEA blueprint effective 2022-23, checked 2026-12-16):
+   41 questions: Reading 24-26 questions (2 single passages + 1 paired set), Writing 15-17 (2 revising passages,
+   2 editing passages, 1 extended constructed response essay based on a source text). 38 one-point items,
+   2 two-point items, 1 essay worth 10 points. Genres: fiction, poetry, drama, literary nonfiction, informational,
+   argumentative, correspondence, persuasive. No strict time limit. Grades 6-8 RLA: 45 questions (reading banks
+   for 6-8 are not built yet, so older children practice with grade 5 until they are). */
+const TXR = { read: 'Reading', write: 'Writing' };
+const editLang = it => it.cat === 'lang' && (it.tag === 'punct' || it.tag === 'gram'); // capitals, punctuation and grammar items work as one-sentence editing questions
+const readTX = {
+  short: 'STAAR Reading', test: 'STAAR Reading Language Arts practice', minutes: 0, pools: ['W'],
+  timeNote: 'no time limit, like test day', cats: TXR,
+  grades: { 3: { len: 41, mix: { read: 25, write: 16 } }, 4: { len: 41, mix: { read: 25, write: 16 } }, 5: { len: 41, mix: { read: 25, write: 16 } } },
+  onTest: it => !it.practice || editLang(it),
+  cat: it => it.cat === 'write' || editLang(it) ? 'write' : 'read',
+  quota: [
+    { cat: 'write', n: 1, from: 30, test: it => it.type === 'write' },               // the essay comes near the end
+    { cat: 'write', n: 10, test: it => it.cat === 'write' && it.type !== 'write' }    // revising and editing drafts before one-sentence items
+  ],
+  about(g){ return `Built like the Texas STAAR Grade ${g} reading language arts test: ${this.len} questions. About 25 are reading questions about stories, poems and articles. About 16 are writing questions: fixing and improving student drafts (revising and editing), plus one essay about a short article. The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. STAAR has no strict time limit, so this practice is untimed too.`; },
+  writeNote: 'On STAAR, this essay is scored by trained readers for how well it is organized and developed and for conventions. Read it together and check each line.',
+  tips: {
+    read: 'Read together every day and ask "What is this mostly about?" and "How do you know?" Point to the sentence in the text that proves the answer.',
+    write: 'When your child writes, read it aloud together. Ask: Does every sentence fit? Can two short sentences be joined? Are capitals and end marks right?'
+  },
+  note: 'Practice scores show strengths and next steps. They are not official STAAR scores and do not predict a STAAR result. Owlmark is not affiliated with the Texas Education Agency.'
+};
+
+ST.tests.TX = { name: 'STAAR', state: 'Texas', math: mathTX, read: readTX };
 }
