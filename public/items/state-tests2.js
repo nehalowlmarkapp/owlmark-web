@@ -682,4 +682,60 @@ ST.tests.VT = { name: 'VTCAP', state: 'Vermont',
       4: { len: 41, minutes: 170, mix: { lit: 13, inf: 7, listen: 5, write: 10, lang: 5, resp: 1 }, quota: [draftQ('write', 6), ...essayQ(1, [30])] },
       5: { len: 41, minutes: 170, mix: { lit: 13, inf: 7, listen: 5, write: 10, lang: 5, resp: 1 }, quota: [draftQ('write', 6), ...essayQ(1, [30])] } },
     about: (g, p) => `Built like the Vermont VTCAP Grade ${g} English language arts test: ${p.len} questions. Reading stories and articles (more stories than articles in this grade), listening (your child presses Play), improving a student draft, grammar and punctuation, and one written response worth 8 points on test day. The written response is not scored by the app; you will see it on the report with a checklist. The timer is set to 170 minutes, about the length of the three test sessions.` }) };
+
+/* ===== States without a public item-level blueprint (Nick shared a summary of public state information, 2026-12-16) =====
+   IN ILEARN, CO CMAS, UT RISE, IA ISASP, AR ATLAS, MO MAP, MS MAAP, NE NSCAS, ND A+, NH SAS, MT MAST. Lengths, timing
+   and parts (writing prompt, listening) follow that summary; we take the middle of each range. Mississippi math uses
+   the MDE grades 3-8 math blueprint (domain item counts, 2016) scaled to 49/61 operational items. Elsewhere the topic
+   balance follows a typical Common Core weighting (the Wisconsin Forward points per domain), and the about text says
+   the length is approximate. Replace with the state blueprint when one is published. */
+const CCW = { 3: { OA: 14, NBT: 5, NF: 9, MD: 11, G: 5 }, 4: { OA: 11, NBT: 11, NF: 14, MD: 7, G: 5 }, 5: { OA: 5, NBT: 14, NF: 14, MD: 10, G: 5 },
+  6: { RP: 11, NS: 12, EE: 14, G: 6, SP: 5 }, 7: { RP: 11, NS: 11, EE: 11, G: 7, SP: 8 }, 8: { NS: 5, EE: 14, F: 11, G: 11, SP: 7 } };
+const scaleMix = (w, len) => { const t = Object.values(w).reduce((a, b) => a + b, 0), m = {}, ks = Object.keys(w); let left = len;
+  for (const k of ks){ m[k] = Math.floor(w[k] * len / t); left -= m[k]; }
+  for (const k of [...ks].sort((a, b) => (w[b] * len / t % 1) - (w[a] * len / t % 1))) if (left > 0){ m[k]++; left--; }
+  return m; };
+const per = v => typeof v === 'function' ? g => v(+g) : () => v; // grades can arrive as strings
+function estMath(o){ // o: nm, state, agency, short, test, len(g), minutes(g)?, weights(g)?, est
+  const grades = {};
+  for (const g of [3, 4, 5, 6, 7, 8]){ const len = per(o.len)(g), min = o.minutes && per(o.minutes)(g); grades[g] = kyMath(len, scaleMix((o.weights && o.weights[g]) || CCW[g], len), min); }
+  return mathCC({ nm: o.nm, agency: o.agency, short: o.short, test: o.test, nonMC: o.nonMC, grades,
+    about: (g, p) => `Built to match the ${o.state} ${o.nm} Grade ${g} math test as closely as public information allows: ${o.est === false ? '' : 'about '}${p.len} questions across the Common Core math domains${o.est === false ? ', in the same balance as the state blueprint' : ' in a typical balance (the state does not publish an item-level blueprint)'}. Some questions need a typed answer. ${p.minutes ? `The timer is set to ${p.minutes} minutes, like test day.` : 'The real test has no time limit, so this practice is untimed.'}` });
+}
+function estRead(o){ // o: nm, state, agency, short, test, len(g), essay(g) = number of essays, listen, lang (share), minutes(g)?, extra
+  const grades = {};
+  for (const g of [3, 4, 5, 6, 7, 8]){
+    const len = per(o.len)(g), es = per(o.essay || 0)(g), li = o.listen && g <= 5 ? 6 : 0, la = o.lang ? Math.round(len * per(o.lang)(g)) : 0, rest = len - es - li - la;
+    const lit = Math.round(rest * (g <= 5 ? .5 : .4)), mix = { lit, inf: rest - lit };
+    if (la) mix.lang = la; if (li) mix.listen = li; if (es) mix.resp = es;
+    grades[g] = { len, mix, ...(o.minutes ? { minutes: per(o.minutes)(g) } : {}), ...(es ? { quota: essayQ(es, [Math.round(len * .35), Math.round(len * .7)]) } : {}) };
+  }
+  const parts = g => [per(o.essay || 0)(g) ? (per(o.essay)(g) > 1 ? `${per(o.essay)(g)} written responses` : 'one written response') : '', o.listen && g <= 5 ? 'listening (your child presses Play)' : '', o.lang ? 'grammar and punctuation' : ''].filter(Boolean);
+  return readCC({ nm: o.nm, agency: o.agency, short: o.short, test: o.test, cats: ['lit', 'inf', 'lang', 'listen', 'resp'], names: { lang: 'Language and editing', resp: 'Writing' },
+    essay: g => per(o.essay || 0)(g) > 0, lang: !!o.lang, listen: !!o.listen, grades,
+    about: (g, p) => `Built to match the ${o.state} ${o.nm} Grade ${g} English language arts test as closely as public information allows: about ${p.len} questions about stories and articles${parts(g).length ? ', plus ' + parts(g).join(', ') : ''}. The state does not publish an item-level blueprint, so the balance is typical rather than exact. ${per(o.essay || 0)(g) ? 'Written responses are not scored by the app; you will see them on the report with a checklist. ' : ''}${p.minutes ? `The timer is set to ${p.minutes} minutes, like test day.` : 'The real test has no time limit, so this practice is untimed.'}` });
+}
+const msW = { 3: { OA: 19, NBT: 5, NF: 8, MD: 13, G: 4 }, 4: { OA: 10, NBT: 12, NF: 13, MD: 10, G: 4 }, 5: { OA: 7, NBT: 14, NF: 14, MD: 8, G: 6 },
+  6: { RP: 10, NS: 18, EE: 20, G: 6, SP: 7 }, 7: { RP: 9, NS: 10, EE: 13, G: 14, SP: 15 }, 8: { NS: 6, EE: 18, F: 13, G: 18, SP: 6 } }; // MDE blueprint counts, performance task added to its domain
+const ESTS = [
+  ['IN', 'ILEARN', 'Indiana', 'the Indiana Department of Education', { len: 44 }, { len: 45, essay: 1 }],
+  ['CO', 'CMAS', 'Colorado', 'the Colorado Department of Education', { len: 44, minutes: 195 }, { len: 34, essay: 2, minutes: g => g <= 5 ? 270 : 330 }],
+  ['UT', 'RISE', 'Utah', 'the Utah State Board of Education', { len: 42 }, { len: 44, essay: g => g === 5 || g === 8 ? 1 : 0 }],
+  ['IA', 'ISASP', 'Iowa', 'the Iowa Department of Education', { len: 40 }, { len: 38 }],
+  ['AR', 'ATLAS', 'Arkansas', 'the Arkansas Department of Education', { len: 41, minutes: 130 }, { len: 41, essay: 1, lang: .2, minutes: 105 }],
+  ['MO', 'MAP', 'Missouri', 'the Missouri Department of Elementary and Secondary Education', { len: 45 }, { len: 50, essay: g => g === 4 || g === 8 ? 1 : 0, listen: true }],
+  ['MS', 'MAAP', 'Mississippi', 'the Mississippi Department of Education', { len: g => g <= 5 ? 49 : 61, minutes: g => g <= 5 ? 127 : 157, weights: msW, est: false }, { len: g => g <= 5 ? 41 : 51, essay: 1, minutes: g => g <= 5 ? 263 : 288 }],
+  ['NE', 'NSCAS', 'Nebraska', 'the Nebraska Department of Education', { len: 42 }, { len: 42 }],
+  ['ND', 'ND A+', 'North Dakota', 'the North Dakota Department of Public Instruction', { len: g => g <= 5 ? 39 : 38 }, { len: g => g <= 5 ? 26 : 47, lang: g => g <= 5 ? 0 : .23 }],
+  ['NH', 'NH SAS', 'New Hampshire', 'the New Hampshire Department of Education', { len: 40 }, { len: 45, essay: 1, listen: true, lang: .15 }],
+  ['MT', 'MAST', 'Montana', 'the Montana Office of Public Instruction', { len: 40 }, { len: 36, lang: .22 }]
+];
+for (const [code, nm, state, agency, m, r] of ESTS){
+  const long = { MT: 'MAST (spring window)', MO: 'MAP Grade-Level' }[code] || nm;
+  ST.tests[code] = { name: nm, state,
+    math: estMath({ ...m, nm, state, agency, short: `${nm} Math`, test: `${state} ${long} Mathematics practice` }),
+    read: estRead({ ...r, nm, state, agency, short: `${nm} ELA`, test: `${state} ${long} English Language Arts practice` }) };
+}
+if (ST.tests.MS) ST.tests.MS.math.about = function(g){ return `Built like the Mississippi MAAP Grade ${g} math test: ${this.len} questions across the same domains, in the balance of the state blueprint. Some questions need a typed answer. The timer is set to ${this.minutes} minutes, like test day.`; };
+if (ST.tests.MT) for (const k of ['math', 'read']){ const a = ST.tests.MT[k].about; ST.tests.MT[k].about = function(g){ return a.call(this, g) + ' Montana tests in short testlets across the year; this practice is like the spring window in one sitting.'; }; }
 }
