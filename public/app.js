@@ -26,7 +26,7 @@ function mix(it, sh = bank.shuffle){
   return { ...it, choices: order.map(o => it.choices[o]), answer: order.indexOf(it.answer), traps };
 }
 function setup(g){
-  bank = BANK[bkey(g)] || BANK['3']; cats = bank.cats;
+  bank = BANK[bkey(g)] || BANK['3']; cats = Object.fromEntries(Object.entries(bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
   const every = bank.items.map(i => mix({ type: 'mc', ...i })), all = every.filter(i => !i.practice); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
@@ -373,6 +373,39 @@ const TIPS = {
   lit: 'After reading a story or poem, ask what the character learned and what message the author wants us to take away.',
   inf: 'Read short articles together and ask "What is this mostly about?" and "Which details prove it?"'
 };
+// At-home ideas matched to what the missed questions were about (checked in order, first match wins).
+const HOME_TIPS = [
+  [/pattern|what comes next|next number|rule/i, 'Number patterns', 'Make number patterns together, like 3, 6, 9, ... or 50, 45, 40, ... Ask "what is the jump?" and have your child say the rule, then the next two numbers.'],
+  [/multiple of|multiples/i, 'Multiples (skip-counting)', 'Skip-count out loud by 2s, 5s and 10s (then 3s and 4s) while clapping. A multiple of 5 is any number you say when counting by 5s.'],
+  [/even|odd/i, 'Even and odd numbers', 'Pair up small objects (socks, coins). If every one has a partner the number is even; if one is left over it is odd.'],
+  [/perimeter/i, 'Perimeter (distance around)', 'Walk around a table or rug and measure each side. Perimeter means adding every side, all the way around.'],
+  [/area|square (units|feet|inches|meters|centimeters)/i, 'Area (space inside)', 'Cover a book or tray with sticky notes or crackers in rows. Count one row, count the rows, then multiply.'],
+  [/fraction|\d\/\d|half|third|fourth|quarter/i, 'Fractions', 'Cut a sandwich or fold paper into equal parts and name each part: 1/2, 1/3, 1/4. Ask which piece is bigger.'],
+  [/o'clock|clock|minutes|time|a\.m\.|p\.m\./i, 'Telling time', 'Read an analog clock together a few times a day and ask "what time will it be in 20 minutes?"'],
+  [/\$|¢|cents|dollar|coin|money/i, 'Money', 'Count real coins and bills together and make change when you shop.'],
+  [/round|nearest/i, 'Rounding', 'Pick numbers off signs or receipts and round them to the nearest 10 or 100. Ask which ten it is closer to.'],
+  [/place value|digit|hundreds|tens|ones|expanded/i, 'Place value (what each digit is worth)', 'Write a number and ask what each digit is worth: in 352 the 5 means 5 tens, or 50.'],
+  [/÷|divid|share|equal groups|each/i, 'Dividing', 'Share snacks into equal groups and say the division fact out loud, like "12 shared by 3 is 4 each."'],
+  [/×|times|rows of|groups of|multipl/i, 'Multiplying', 'Play quick times-table games and draw arrays (rows and columns) for each fact.'],
+  [/graph|chart|line plot|tally|table/i, 'Graphs and charts', 'Make a quick tally chart at home (favorite fruits, car colors) and ask how many more one has than another.'],
+  [/inch|feet|foot|centimeter|meter|yard|liter|gram|kilogram|pound|ounce|cup|measure/i, 'Measuring', 'Measure things around the house with a ruler or measuring cup and say the unit every time.'],
+  [/shape|triangle|square|rectangle|circle|angle|sides|quadrilateral/i, 'Shapes', 'Go on a shape hunt at home and count sides and corners of what you find.'],
+];
+const homeTip = (stems, c) => { const t = stems.join(' '); const m = st.subject !== 'read' && HOME_TIPS.find(([re]) => re.test(t)); return m ? m[2] : tipFor(c); };
+// Plain-English skill name for a question (shown to parents instead of benchmark codes).
+const itemSkill = it => { const m = st.subject !== 'read' && HOME_TIPS.find(([re]) => re.test(it.stem)); if (m) return m[1];
+  const code = it.align && it.align['FL-BEST'], t = topicsFor().find(t => t.codes && t.codes.includes(code)); return t ? t.name : cats[it.cat] || 'Other skills'; };
+// Official reporting-category names, said simply for parents (including parents learning English).
+const PLAIN_CAT = {
+  'Number sense and additive reasoning': 'Numbers, adding and subtracting',
+  'Number sense and multiplicative reasoning': 'Multiplying and dividing',
+  'Fractional reasoning': 'Fractions',
+  'Geometry, measurement and data': 'Shapes, measuring and graphs',
+  'Whole number sense and operations': 'Whole numbers: add, subtract, multiply, divide',
+  'Algebraic reasoning': 'Patterns and equations',
+  'Reading Prose and Poetry': 'Reading stories and poems',
+  'Reading Informational Text': 'Reading nonfiction (true facts)',
+  'Reading Across Genres and Vocabulary': 'Comparing texts and word meanings' };
 const tipFor = c => TIPS[c] || 'Review the explanations for the missed questions together, then try a few similar ones.';
 // Where the adaptive engine finished in each skill area.
 const LVL = { 1: 'working on basic questions', 2: 'working on on-grade questions', 3: 'ready for challenge questions', 4: 'ready for next-grade questions' };
@@ -868,7 +901,7 @@ function report(){
   const ranked = byCat.filter(b => b.n).map(b => ({ ...b, p: Math.round(b.ok / b.n * 100) })).sort((a, b) => a.p - b.p);
   const focus = ranked.filter(b => b.p < 80).slice(0, 2);
   const bench = {};
-  res.forEach(r => { const c = stdCode(r.it), x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null }); x.n++; if (r.ok) x.ok++; else if (!x.ex) x.ex = r.it.stem; });
+  res.forEach(r => { const c = itemSkill(r.it), x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null, ms: [] }); x.n++; if (r.ok) x.ok++; else { if (!x.ex) x.ex = r.it.stem; x.ms.push(r.it.stem); } });
   const weakB = Object.values(bench).filter(b => b.ok < b.n).sort((a, b) => (a.ok / a.n) - (b.ok / b.n) || a.c.localeCompare(b.c));
   const pace = timed() ? { per: (st.t1 - st.t0) / 60000 / items.length, target: testMinutes() / items.length } : null;
   const newBadges = kid ? (() => { const before = earned(prevH), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: res.length, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur]); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
@@ -884,27 +917,27 @@ function report(){
       </div>
     </div>
     ${newBadges.length && family() ? `<div class="newstk"><h3>New sticker${newBadges.length > 1 ? 's' : ''} for ${esc(kid.nick)}!</h3><div class="stks">${newBadges.map(b => stickerChip(b, true)).join('')}</div></div>` : ''}
-    <h3>What this means</h3>
+    <section class="rbox"><h3>What this means</h3>
     <ul class="insights">
       ${ranked.length && ranked[ranked.length-1].p >= 80 ? `<li><b>Strongest area:</b> ${esc(cats[ranked[ranked.length-1].c])} (${ranked[ranked.length-1].p}%).</li>` : ''}
-      ${focus.map(b => `<li><b>Focus on ${esc(cats[b.c])}</b> (${b.p}%). At home: ${esc(tipFor(b.c))}</li>`).join('')}
+      ${weakB.length ? weakB.slice(0, 2).map(b => `<li><b>Focus on ${esc(b.c)}</b> (${b.ok} of ${b.n} right, for example: "${esc(b.ex.length > 70 ? b.ex.slice(0, 67) + '...' : b.ex)}"). At home: ${esc(homeTip(b.ms, b.cat))}</li>`).join('') : focus.map(b => `<li><b>Focus on ${esc(cats[b.c])}</b> (${b.p}%). At home: ${esc(tipFor(b.c))}</li>`).join('')}
       ${!focus.length ? '<li>Every skill area is at 80% or higher. Try a full-length test to build stamina for test day.</li>' : ''}
       ${pace ? `<li><b>Pacing:</b> about ${pace.per.toFixed(1)} minutes per question. The real test allows about ${pace.target.toFixed(1)}. ${pace.per > pace.target ? 'Practice working a little faster on easier questions.' : pace.per < pace.target / 3 && pct < 80 ? 'Your child finished quickly. Encourage slowing down and checking work.' : 'That is a comfortable pace.'}</li>` : ''}
       ${sres.length ? `<li><b>Challenge questions:</b> ${esc(kid ? kid.nick : 'Your child')} did so well that the test added ${sres.length} question${sres.length>1?'s':''} from ${gname(sres[0].it.stretch)} and got ${sres.filter(r => r.ok).length} right. These are not part of the score.</li>` : ''}
       ${st.mode === 'topic' ? `<li>${pct >= 80 ? 'This topic looks strong. Try another topic or a full-length test.' : 'Try another set on this topic in a day or two. Each set has new questions.'}</li>` : ''}
       ${st.mode === 'sample' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
-    </ul>
-    ${weakB.length ? `<h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>${ccMode() ? 'Common Core standard' : 'Florida B.E.S.T. benchmark'}</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div>` : '<p>No missed questions. Nice!</p>'}
-    <h3>Question review</h3>
+    </ul></section>
+    ${weakB.length ? `<section class="rbox"><h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>Skill</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div></section>` : '<section class="rbox"><p>No missed questions. Nice!</p></section>'}
+    <section class="rbox"><h3>Question review</h3>
     <div class="review">${all.map((r,j) => `
-      <div class="rv"><h3><span>${j+1}.</span> <span class="tag ${r.ok?'y':'n'}">${r.ok?'Correct':'Not yet'}</span>${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(stdCode(r.it))}</small></h3>
+      <div class="rv"><h3><span>${j+1}.</span> <span class="tag ${r.ok?'y':'n'}">${r.ok?'Correct':'Not yet'}</span>${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(itemSkill(r.it))}</small></h3>
       ${r.it.psg && bank.passages && bank.passages[[].concat(r.it.psg)[0]] ? `<p><b>Passage:</b> ${[].concat(r.it.psg).map(id => esc(bank.passages[id].title)).join(' and ')}</p>` : ''}
       <p><b>Question:</b> ${esc(r.it.stem)}</p>
       <p><b>Your child's answer:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>
       ${r.ok ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
       <div class="wbox"><b>How to solve it:</b> ${whyHtml(r.it.why)}</div>
       ${!r.ok && r.it.traps && st.ans[r.it.id] != null && r.it.traps[st.ans[r.it.id]] ? `<p><b>About that choice:</b> ${esc(r.it.traps[st.ans[r.it.id]])}</p>` : ''}
-      </div>`).join('')}</div>
+      </div>`).join('')}</div></section>
     ${bank.style==='star' ? '<p class="note">The real test is adaptive and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
     ${timed() && st.t1 - st.t0 >= testMinutes()*60000 ? '<p class="note">Time ran out. Unanswered questions count as not yet.</p>' : ''}
     <p class="note" style="margin-top:18px">Practice results are not official FAST scores and do not predict a FAST achievement level.</p>
