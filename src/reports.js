@@ -35,7 +35,7 @@ function kidWeek(nm, kid, rows, t) {
   const ws = mondayOf(t), week = rows.filter(r => r.t0 >= ws), prev = rows.filter(r => r.t0 >= ws - WEEK && r.t0 < ws);
   const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
   const n = sum(week, r => r.n), got = sum(week, r => r.got), pn = sum(prev, r => r.n), pgot = sum(prev, r => r.got);
-  const mins = Math.round(sum(week, r => r.t1 && r.t1 > r.t0 ? Math.min(r.t1 - r.t0, 90 * 60000) : 0) / 60000);
+  const mins = Math.round(sum(week, r => r.t1 && r.t1 > r.t0 ? Math.min(r.t1 - r.t0, Math.max(1, r.n || 0) * 3 * 60000) : 0) / 60000);
   const J = (v, d) => { try { return JSON.parse(v || '') || d; } catch (e) { return d; } };
   // By day, Monday to Sunday (New York time).
   const byDay = Array.from({ length: 7 }, () => ({ n: 0, got: 0 }));

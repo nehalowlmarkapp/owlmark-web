@@ -1999,7 +1999,7 @@ function progCards(k, subj, mine, last){
   const ws = weekStart(), D = 864e5, W = 7 * D, sum = (a, f) => a.reduce((s, x) => s + f(x), 0), kidV = !!fam.kidMode;
   const week = mine.filter(x => x.t0 >= ws), prev = mine.filter(x => x.t0 >= ws - W && x.t0 < ws);
   const n = sum(week, x => x.n || 0), g = sum(week, x => x.got || 0), pn = sum(prev, x => x.n || 0), pg = sum(prev, x => x.got || 0);
-  const mins = Math.round(sum(week, x => x.t1 > x.t0 ? Math.min(x.t1 - x.t0, 90 * 6e4) : 0) / 6e4);
+  const mins = Math.round(sum(week, x => x.t1 > x.t0 ? Math.min(x.t1 - x.t0, Math.max(1, x.n || 0) * 3 * 6e4) : 0) / 6e4);
   const byDay = Array.from({ length: 7 }, (_, i) => { const r = week.filter(x => x.t0 >= ws + i * D && x.t0 < ws + (i + 1) * D); return { n: sum(r, x => x.n || 0), g: sum(r, x => x.got || 0) }; });
   const days = byDay.filter(d => d.n).length, p = pctN(g, n), dlt = pn ? p - pctN(pg, pn) : null;
   const mx = Math.max(10, ...byDay.map(d => d.n));
