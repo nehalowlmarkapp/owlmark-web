@@ -442,7 +442,7 @@ function trendChart(h){
 const D = Math.PI/180;
 const star = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7L12 17.8 5.8 21.2l1.3-7L2 9.4l7-.9z" fill="#ffc93c" stroke="#b7860f" stroke-width="1"/></svg>';
 const svg = (w, h, label, inner) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${esc(label)}">${inner}</svg>`;
-const T = (x, y, t, o='') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="16" fill="currentColor" ${o}>${esc(t)}</text>`;
+const T = (x, y, t, o='') => `<text x="${x}" y="${y}"${/text-anchor/.test(o) ? '' : ' text-anchor="middle"'}${/font-size/.test(o) ? '' : ' font-size="16"'}${/fill=/.test(o) ? '' : ' fill="currentColor"'} ${o}>${esc(t)}</text>`;
 const shapePath = {
   triangle: 'M40 8 L72 68 L8 68Z', square: 'M10 10 H70 V70 H10Z', rectangle: 'M2 22 H78 V62 H2Z', circle: '',
   hexagon: 'M22 6 H58 L76 40 L58 74 H22 L4 40Z', pentagon: 'M40 4 L76 30 L62 74 H18 L4 30Z',
@@ -562,6 +562,29 @@ const figs = {
     const bar = (den, sh, y) => { let c = ''; const w = 360 / den; for (let i = 0; i < den; i++) c += `<rect x="${10 + i * w}" y="${y}" width="${w}" height="44" fill="${i < sh ? '#ffc93c' : '#e3f0f1'}" stroke="#0f4c5c" stroke-width="3"/>`; return c + T(392, y + 30, `${sh}/${den}`, 'font-weight="700" text-anchor="start"'); };
     const two = !!f.also, H = two ? 120 : 60;
     return svg(450, H, `Fraction bar with ${f.shade} of ${f.den} parts shaded` + (two ? ` above a bar with ${f.alsoShade || f.shade * f.also / f.den} of ${f.also} parts shaded` : ''), bar(f.den, f.shade, 8) + (two ? bar(f.also, f.alsoShade != null ? f.alsoShade : f.shade * f.also / f.den, 68) : ''));
+  },
+  // Fact-strategy lesson: an f.r × f.c array split after f.k1 rows, each part labeled with its fact, then the sum.
+  split(f){
+    const u = 34, X = 20, Y = 34, k = f.k1, a = k * f.c, b = (f.r - k) * f.c; let c = T(X + f.c * u / 2, Y - 12, `${f.c} in each row`, 'font-weight="700"');
+    for (let r = 0; r < f.r; r++) for (let j = 0; j < f.c; j++) c += `<rect x="${X + j * u + 2}" y="${Y + r * u + 2}" width="${u - 4}" height="${u - 4}" rx="5" fill="${r < k ? '#2a7de1' : '#ffb13c'}" stroke="#0f4c5c" stroke-width="1.5"/>`;
+    const bx = X + f.c * u + 10, br = (y1, y2, t, col) => `<path d="M${bx} ${y1} q10 0 10 10 V${(y1 + y2) / 2 - 6} l8 6 l-8 6 V${y2 - 10} q0 10 -10 10" fill="none" stroke="${col}" stroke-width="3"/>` + T(bx + 30, (y1 + y2) / 2 + 6, t, `font-weight="700" font-size="17" text-anchor="start" fill="${col}"`);
+    c += br(Y + 2, Y + k * u - 2, `${k} rows of ${f.c}: ${k} × ${f.c} = ${a}`, '#2a7de1') + br(Y + k * u + 2, Y + f.r * u - 2, `${f.r - k} more row: ${f.r - k} × ${f.c} = ${b}`, '#e8492e');
+    c += T(X + f.c * u / 2, Y + f.r * u + 34, `${a} + ${b} = ${a + b}, so ${f.r} × ${f.c} = ${a + b}`, 'font-weight="700" font-size="18"');
+    return svg(bx + 300, Y + f.r * u + 50, `${f.r} rows of ${f.c} squares: ${k} blue rows make ${a}, ${f.r - k} orange row makes ${b}, total ${a + b}`, c);
+  },
+  // Even/odd lesson: each row of f.rows socks grouped into boxed pairs; a lone sock is marked "left over".
+  pairs(f){
+    const rows = f.rows || [8, 7], R = 16, gap = 92, rowH = 92; let c = '';
+    const sock = (x, y, col) => `<path d="M${x - 8} ${y - 22} h16 v22 l10 8 a7 7 0 0 1 -6 12 l-18 -12 a6 6 0 0 1 -2 -4 z" fill="${col}" stroke="#0f4c5c" stroke-width="2"/>`;
+    rows.forEach((n, r) => {
+      const y = 30 + r * rowH, p = Math.floor(n / 2);
+      c += T(36, y + 12, String(n), 'font-weight="700" font-size="22"');
+      for (let i = 0; i < p; i++){ const x = 80 + i * gap; c += `<rect x="${x - 8}" y="${y - 28}" width="76" height="58" rx="12" fill="#e3f0f1" stroke="#2a9bb0" stroke-width="2"/>` + sock(x + 16, y + 6, '#ffc93c') + sock(x + 46, y + 6, '#ffc93c'); }
+      const end = 80 + p * gap;
+      if (n % 2){ c += sock(end + 16, y + 6, '#e8492e') + T(end + 70, y + 6, 'left over', 'font-size="15" font-weight="700" fill="#e8492e" text-anchor="start"'); }
+      c += T(end + (n % 2 ? 170 : 20), y + 6, n % 2 ? `→ ${n} is odd` : `→ ${n} is even`, 'font-size="17" font-weight="700" text-anchor="start"');
+    });
+    return svg(80 + 4 * gap + 280, 20 + rows.length * rowH, rows.map(n => `${n} socks: ${Math.floor(n / 2)} pairs${n % 2 ? ' and 1 left over, odd' : ', none left over, even'}`).join('; '), c);
   },
   // Lesson rectangle with labeled sides. mode 'perim': a garden with the ant's path around the outside;
   // mode 'area': unit squares filling the inside.
@@ -1494,7 +1517,7 @@ if (/[?&]billing=done/.test(location.search)){
 }
 route();
 loadFam();
-window.OWL_DEBUG = () => ({ items, st, figs, fam });
+window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson });
 document.getElementById('restart').onclick = reset;
 render();
 

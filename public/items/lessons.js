@@ -21,11 +21,11 @@ window.OWL_LESSONS['3'] = {
     steps: ['Start with the total: 12.', 'Make equal groups, one for each friend: 3 groups.', 'Count how many are in one group.'],
     ex: { q: '15 crayons shared equally by 5 kids. How many each? (15 ÷ 5)', a: '3', why: 'Think: 5 × what = 15? 5 × 3 = 15, so 15 ÷ 5 = 3.' },
     tip: 'Every division fact has a multiplication fact hiding inside it.' },
-  facts: { emoji: '⚡', hook: 'Knowing your facts by heart is like having a superpower: harder problems get quick and easy.',
-    pic: ['🟦🟦🟦🟦🟦🟦🟦', '🟦🟦🟦🟦🟦🟦🟦', '🟦🟦🟦🟦🟦🟦🟦', '🟦🟦🟦🟦🟦🟦🟦', '🟦🟦🟦🟦🟦🟦🟦', '🟨🟨🟨🟨🟨🟨🟨'], cap: '6 × 7: five rows of 7 (35) plus one more row of 7 = 42',
-    steps: ['Use facts you know to find ones you don\'t: 6 × 7 is 5 × 7 plus one more 7.', 'Doubles help: 4 × 8 is double 2 × 8.', 'Practice a few facts every day, out loud.'],
-    ex: { q: '6 × 8 = ?', a: '48', why: '5 × 8 = 40, plus one more 8 is 48.' },
-    tip: 'Any number times 10 just gets a 0 on the end: 7 × 10 = 70.' },
+  facts: { emoji: '⚡', hook: 'Knowing your facts by heart is like having a superpower: harder problems get quick and easy. When you forget a fact, build it from a fact you know.',
+    fig: { k: 'split', r: 6, c: 7, k1: 5 }, cap: '6 × 7 is 6 rows of 7. Five rows of 7 make 35. One more row of 7 makes 35 + 7 = 42.',
+    steps: ['6 × 7 means 6 rows with 7 in each row.', 'Start with a fact you know: 5 × 7 = 35 (count by 5s seven times: 5, 10, 15, 20, 25, 30, 35).', 'That is 5 rows. Add the 1 row that is missing: 35 + 7 = 42. So 6 × 7 = 42.', 'Doubles help too: 2 × 8 = 16, so 4 × 8 is double that: 16 + 16 = 32.'],
+    ex: { q: '6 × 8 = ?', a: '48', why: '6 × 8 means 6 rows of 8.\nStart with a fact you know: 5 × 8 = 40.\nAdd one more row of 8: 40 + 8 = 48.\nWhy add 8? 5 rows plus 1 more row makes 6 rows.' },
+    tip: 'Stuck on a fact? Break it into a fact you know plus a little more.' },
   props: { emoji: '🔄', hook: '3 bags of 5 apples is the same number of apples as 5 bags of 3 apples. Order does not change the answer.',
     pic: ['🍎🍎🍎🍎🍎', '🍎🍎🍎🍎🍎', '🍎🍎🍎🍎🍎'],
     steps: ['Commutative: you can swap the order. 3 × 5 = 5 × 3.', 'Associative: you can group factors any way. (2 × 3) × 4 = 2 × (3 × 4).', 'Distributive: break a number apart. 7 × 6 = 5 × 6 + 2 × 6.'],
@@ -117,10 +117,10 @@ window.OWL_LESSONS['3'] = {
     fig: { k: 'linesym' },
     steps: ['A line of symmetry splits a shape into two matching halves.', 'Parallel lines never meet, like train tracks.', 'Perpendicular lines meet in a square corner, like a plus sign.'],
     ex: { q: 'How many lines of symmetry does a square have?', a: '4', why: 'Up-down, side to side, and both diagonals.' } },
-  pat: { emoji: '🧦', hook: 'Socks come in pairs. Numbers you can pair up with none left over are even: 2, 4, 6, 8...',
-    pic: ['🧦🧦  🧦🧦  🧦🧦  🧦'], cap: '7 socks: 3 pairs and 1 left over, so 7 is odd.',
-    steps: ['Even numbers end in 0, 2, 4, 6 or 8.', 'Odd numbers end in 1, 3, 5, 7 or 9.', 'Multiples of 4: 4, 8, 12, 16... Skip count to find them.'],
-    ex: { q: 'Is 36 even or odd?', a: 'Even', why: 'It ends in 6, so it can be split into pairs.' },
+  pat: { emoji: '🧦', hook: 'Socks come in pairs. If every sock has a partner, the number is even. If one sock is left alone, the number is odd.',
+    fig: { k: 'pairs', rows: [8, 7] }, cap: '8 socks make 4 pairs with none left over, so 8 is even. 7 socks make 3 pairs and 1 is left over, so 7 is odd.',
+    steps: ['Even numbers split into pairs with none left over. They end in 0, 2, 4, 6 or 8.', 'Odd numbers always have 1 left over. They end in 1, 3, 5, 7 or 9.', 'A multiple of 4 is a number you say when you skip-count by 4: 4, 8, 12, 16, 20.', 'In a number pattern, find the jump: 4, 8, 12, 16 goes up by 4 each time, so the next number is 16 + 4 = 20.'],
+    ex: { q: 'Is 36 even or odd?', a: 'Even', why: 'Look at the ones digit: 36 ends in 6.\nNumbers that end in 6 split into pairs with none left over.\nSo 36 is even.' },
     tip: 'Even + even = even. Odd + odd = even. Even + odd = odd.' }
 };
 
@@ -155,7 +155,7 @@ const P2 = {
   quad: { watch: { q: 'A shape has 4 equal sides but no right angles. What is it?', fig: { k: 'shapes', list: ['rhombus'], labels: ['?'] }, steps: ['4 sides: it is a quadrilateral.', 'All 4 sides equal: rhombus or square.', 'No right angles, so not a square.'], a: 'A rhombus' }, wrong: ['No', 'Only sometimes', 'Only if it is big'] },
   equal: { watch: { q: 'A rectangle is cut into 3 parts with the same area. What fraction is each part?', fig: { k: 'fbar', den: 3, shade: 1 }, steps: ['Count the equal-area parts: 3.', 'Each part is 1 of 3.'], a: '1/3' }, wrong: ['1/2', '4/1', '1/8'] },
   lines: { watch: { q: 'How many lines of symmetry does the letter A have?', pic: ['🅰️'], steps: ['Try folding it up and down the middle: the halves match.', 'Try folding it side to side: the halves do not match.'], a: '1 line of symmetry' }, wrong: ['2', '8', '0'] },
-  pat: { watch: { q: 'What comes next? 4, 8, 12, 16, ...', steps: ['Find the rule: each number is 4 more.', '16 + 4 = 20.', 'These are the multiples of 4.'], a: '20' }, wrong: ['Odd', 'Both', 'Neither'] }
+  pat: { watch: { q: 'What comes next? 4, 8, 12, 16, ...', steps: ['Find the jump: 8 − 4 = 4 and 12 − 8 = 4. Each number is 4 more than the one before.', 'The rule is add 4. Use it on the last number: 16 + 4 = 20.', 'These numbers are the multiples of 4: the numbers you say when you skip-count by 4.'], a: '20' }, wrong: ['Odd', 'Both', 'Neither'] }
 };
 const L3 = window.OWL_LESSONS['3'];
 for (const [id, p] of Object.entries(P2)) if (L3[id]) Object.assign(L3[id], p);
