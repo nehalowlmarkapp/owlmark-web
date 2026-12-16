@@ -57,7 +57,7 @@ function readCC(o){
     onTest(it, g){
       if (it.type === 'write') return it.solo && !it.essay ? !!(o.sr && (o.sr === true || o.sr(g))) : !!(o.essay && (o.essay === true || o.essay(g)));
       if (editLang(it)) return !!o.lang;
-      if (it.cat === 'write') return !!o.drafts;                       // revising and editing drafts
+      if (it.cat === 'write') return !!(o.drafts && (o.drafts === true || o.drafts(g))); // revising and editing drafts
       if (it.cat === 'listen') return o.listen === true;
       if (it.cat === 'research') return !!o.listen;                    // listen: 'research' = research sets only
       return !it.practice;
@@ -425,11 +425,11 @@ ST.tests.AL = { name: 'ACAP', state: 'Alabama',
    Knowledge and Ideas each 30-35%, half literary and half informational; grades 4-5 include an extended response. */
 const KYD = { OA: 'Operations and Algebraic Thinking', NBT: 'Number and Operations in Base Ten', NF: 'Number and Operations: Fractions', MD: 'Measurement and Data', G: 'Geometry',
   RP: 'Ratios and Proportional Relationships', NS: 'The Number System', EE: 'Expressions and Equations', SP: 'Statistics and Probability', F: 'Functions' };
-const kyMath = (len, mix) => ({ len, minutes: 120, cats: Object.fromEntries(Object.keys(mix).map(k => [k, KYD[k]])), of: Object.fromEntries(Object.keys(mix).map(k => [k, k])), mix });
+const kyMath = (len, mix, minutes) => ({ len, ...(minutes ? { minutes } : {}), cats: Object.fromEntries(Object.keys(mix).map(k => [k, KYD[k]])), of: Object.fromEntries(Object.keys(mix).map(k => [k, k])), mix });
 ST.tests.KY = { name: 'KSA', state: 'Kentucky',
   math: mathCC({ nm: 'KSA', agency: 'the Kentucky Department of Education', short: 'KSA Math', test: 'Kentucky Summative Assessment (KSA) Mathematics practice', nonMC: .15,
-    grades: { 3: kyMath(42, { OA: 14, NBT: 7, NF: 9, MD: 7, G: 5 }), 4: kyMath(40, { OA: 7, NBT: 11, NF: 11, MD: 5, G: 6 }), 5: kyMath(39, { OA: 7, NBT: 11, NF: 11, MD: 5, G: 5 }),
-      6: kyMath(40, { RP: 5, NS: 12, EE: 11, G: 6, SP: 6 }), 7: kyMath(40, { RP: 9, NS: 7, EE: 8, G: 8, SP: 8 }), 8: kyMath(40, { EE: 11, F: 10, NS: 5, G: 10, SP: 4 }) },
+    grades: { 3: kyMath(42, { OA: 14, NBT: 7, NF: 9, MD: 7, G: 5 }, 120), 4: kyMath(40, { OA: 7, NBT: 11, NF: 11, MD: 5, G: 6 }, 120), 5: kyMath(39, { OA: 7, NBT: 11, NF: 11, MD: 5, G: 5 }, 120),
+      6: kyMath(40, { RP: 5, NS: 12, EE: 11, G: 6, SP: 6 }, 120), 7: kyMath(40, { RP: 9, NS: 7, EE: 8, G: 8, SP: 8 }, 120), 8: kyMath(40, { EE: 11, F: 10, NS: 5, G: 10, SP: 4 }, 120) },
     about: (g, p) => `Built like the Kentucky KSA Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state blueprint. Part A of the real test does not allow a calculator, so practice without one. The timer matches test day: 120 minutes.` }),
   read: readCC({ nm: 'KSA', agency: 'the Kentucky Department of Education', short: 'KSA Reading', test: 'Kentucky Summative Assessment (KSA) Reading practice',
     cats: ['kid', 'cs', 'iki', 'resp'], names: { kid: 'Key Ideas and Details', cs: 'Craft and Structure', iki: 'Integration of Knowledge and Ideas', resp: 'Extended response' }, essay: g => +g >= 4,
@@ -475,4 +475,88 @@ ST.tests.VA = { name: 'SOL', state: 'Virginia',
     cats: ['lit', 'inf'], names: { lit: 'Literary texts and vocabulary', inf: 'Informational texts and vocabulary' },
     grades: { 4: { len: 40, mix: { lit: 22, inf: 18 } } },
     about: (g, p) => `Built like the Virginia SOL Grade ${g} reading test: ${p.len} questions about stories, poems and articles, with word-meaning questions, in the same balance as the state blueprint. This practice is untimed.` }) };
+/* ===== Oregon: OSAS (Smarter Balanced items, shortened) =====
+   Checked 2026-12-16 against ODE's OSAS math summative blueprint (2026-27, format unchanged) and the OSAS ELA
+   blueprint. Math: computer-adaptive part with 17 scored items (Concepts and Procedures 10, Communicating Reasoning 4,
+   Modeling and Data Analysis 3) plus a performance task of 4-6 items (problem solving, reasoning, modeling).
+   Calculators from grade 6. ELA (2025-26): Reading about 11-12 items (about 4 literary, 7-8 informational), Writing 6
+   items plus a full essay in the performance task, Listening 4, Research 4 (3 + 1 in the performance task). */
+ST.tests.OR = { name: 'OSAS', state: 'Oregon',
+  math: mathCC({ nm: 'OSAS', agency: 'the Oregon Department of Education', short: 'OSAS Math', test: 'Oregon Statewide Assessment System (OSAS) Mathematics practice', nonMC: .3, pools: ['MR'],
+    quota: [{ cat: 'c3', n: 3, test: it => !!it.reason }],
+    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, { len: 22, cats: MIM, of: {}, mix: { c1: 10, c24: 7, c3: 5 } }])),
+    catFn: it => it.reason || C3.test(it.stem || '') ? 'c3' : C24.test(it.stem || '') || it.fig ? 'c24' : 'c1',
+    tips: { c1: 'Practice the basic skills a few minutes a day and ask your child to show the steps.', c24: 'Turn everyday moments into word problems and ask which operation to use and why.', c3: 'Make a mistake on purpose and ask your child to prove whether you are right.' },
+    about: (g, p) => `Built like the Oregon OSAS Grade ${g} math test: ${p.len} questions in the areas OSAS reports: concepts and procedures, problem solving and modeling, and communicating reasoning (deciding whether an answer is right and why). The real test adapts to your child and ends with a performance task. ${+g >= 6 ? 'A calculator is allowed on some questions.' : 'Calculators are not used in this grade.'} This practice is untimed.` }),
+  read: readCC({ nm: 'OSAS', agency: 'the Oregon Department of Education', short: 'OSAS ELA', test: 'Oregon Statewide Assessment System (OSAS) English Language Arts practice',
+    cats: ['lit', 'inf', 'write', 'resp', 'listen', 'research'], names: { write: 'Writing', resp: 'Writing: full essay' }, drafts: true, lang: true, listen: true, essay: true,
+    grades: Object.fromEntries([3, 4, 5].map(g => [g, { len: 27, mix: { lit: 4, inf: 8, write: 6, resp: 1, listen: 4, research: 4 }, quota: [draftQ('write', 5), ...essayQ(1, [20])] }])),
+    about: (g, p) => `Built like the Oregon OSAS Grade ${g} English language arts test: ${p.len} questions in the four areas it reports: reading, writing (improving drafts plus one full essay, like the performance task), listening (your child presses Play) and research. The essay is not scored by the app; you will see it on the report with a checklist. This practice is untimed.` }) };
+
+/* ===== Massachusetts MCAS and Rhode Island RICAS (Rhode Island gives the MCAS tests as RICAS) =====
+   Checked 2026-12-16 against RIDE's RICAS grades 3-8 math test design (2019) and ELA test design update (2020), which
+   follow the MCAS next-generation designs. Two untimed sessions. Math: grade 3 has 36 one-point items + 4 constructed
+   responses (3 points each); grades 4-8 have 34 one-point + 2 two-point + 4 constructed responses (4 points each).
+   Reporting categories (+/-5%): G3 OA 30%, NBT 15, NF 20, MD 25, G 10; G4 20 / 20 / 30 / 20 / 10; G5 15 / 30 / 25 / 20 /
+   10; G6 RP 20, NS 20, EE 30, G 15, SP 15; G7 20 / 20 / 25 / 15 / 20; G8 NS+EE 40, F 20, G 30, SP 10. No calculator in
+   grades 3-6; grades 7-8 allow one in session 2. ELA: 3 scored passage sets with 24-28 one-point and 3-5 two-point
+   items; grades 3-4 also have 1 short response and 1 text-based essay, grade 5 has 2 essays. Reporting categories:
+   grades 3-4 Reading 65%, Language 25%, Writing 10%; grade 5 55 / 25 / 20. Massachusetts plans a new grades 3-8 ELA
+   design from 2027. */
+const mcMath = (st, nm, agency) => mathCC({ nm, agency, short: `${nm} Math`, test: `${nm} Mathematics practice`, nonMC: .2,
+  grades: { 3: kyMath(40, { OA: 12, NBT: 6, NF: 8, MD: 10, G: 4 }), 4: kyMath(40, { OA: 8, NBT: 8, NF: 12, MD: 8, G: 4 }), 5: kyMath(40, { OA: 6, NBT: 12, NF: 10, MD: 8, G: 4 }),
+    6: kyMath(40, { RP: 8, NS: 8, EE: 12, G: 6, SP: 6 }), 7: kyMath(40, { RP: 8, NS: 8, EE: 10, G: 6, SP: 8 }),
+    8: { len: 40, cats: { NSEE: 'The Number System; Expressions and Equations', F: 'Functions', G: 'Geometry', SP: 'Statistics and Probability' }, of: { NS: 'NSEE', EE: 'NSEE', F: 'F', G: 'G', SP: 'SP' }, mix: { NSEE: 16, F: 8, G: 12, SP: 4 } } },
+  about: (g, p) => `Built like the ${st} ${nm} Grade ${g} mathematics test: ${p.len} questions across the same domains, in the same balance as the test design. Some questions need a typed answer, like the ${nm} short-answer items. ${+g <= 6 ? 'Calculators are not allowed in this grade.' : 'Session 1 does not allow a calculator.'} ${nm} is untimed, so this practice is too.` });
+const mcRead = (st, nm, agency) => { const r = readCC({ nm, agency, short: `${nm} ELA`, test: `${nm} English Language Arts practice`,
+    cats: ['read', 'lang', 'resp'], names: { read: 'Reading', lang: 'Language (vocabulary and conventions)', resp: 'Writing (essays and short responses)' }, lang: true, essay: true, sr: g => +g <= 4,
+    grades: { 3: { len: 32, mix: { read: 22, lang: 8, resp: 2 }, quota: essayQ(2, [10, 24]) }, 4: { len: 32, mix: { read: 22, lang: 8, resp: 2 }, quota: essayQ(2, [10, 24]) }, 5: { len: 32, mix: { read: 22, lang: 8, resp: 2 }, quota: essayQ(2, [10, 24]) } },
+    about: (g, p) => `Built like the ${st} ${nm} Grade ${g} English language arts test: ${p.len} questions. Reading questions about stories, poems and articles, language questions (word meanings, grammar and punctuation), and ${+g <= 4 ? 'one short written response and one text-based essay' : 'two text-based essays'}. Written answers are not scored by the app; you will see them on the report with a checklist. ${nm} is untimed, so this practice is too.`,
+    writeNote: `On ${nm}, essays are scored for idea development and for conventions. Read the answer together and check each line.` });
+  r.cat = it => it.type === 'write' ? 'resp' : editLang(it) || it.cat === 'voc' ? 'lang' : 'read'; return r; };
+ST.tests.MA = { name: 'MCAS', state: 'Massachusetts', math: mcMath('Massachusetts', 'MCAS', 'the Massachusetts Department of Elementary and Secondary Education'), read: mcRead('Massachusetts', 'MCAS', 'the Massachusetts Department of Elementary and Secondary Education') };
+ST.tests.RI = { name: 'RICAS', state: 'Rhode Island', math: mcMath('Rhode Island', 'RICAS', 'the Rhode Island Department of Education'), read: mcRead('Rhode Island', 'RICAS', 'the Rhode Island Department of Education') };
+
+/* ===== New Mexico: NM-MSSA (grades 3-5 math) =====
+   Checked 2026-12-16 against the PED NM-MSSA math blueprint: 37 operational items (51 points) in grades 3-5. Core points:
+   G3 OA 12-18, NBT 5-7, NF 8-10, MD 11-15, G 3-5; G4 10-16 / 8-10 / 10-16 / 6-10 / 3-5; G5 7-11 / 7-13 / 11-15 / 10-14 /
+   4-8. Untimed. Grades 6-8 columns could not be read reliably, so they are not offered yet. */
+ST.tests.NM = { name: 'NM-MSSA', state: 'New Mexico',
+  math: mathCC({ nm: 'NM-MSSA', agency: 'the New Mexico Public Education Department', short: 'NM-MSSA Math', test: 'New Mexico Measures of Student Success and Achievement (NM-MSSA) Mathematics practice', nonMC: .2,
+    timeNote: 'no time limit, like test day',
+    grades: { 3: kyMath(37, { OA: 11, NBT: 5, NF: 7, MD: 10, G: 4 }), 4: kyMath(37, { OA: 10, NBT: 7, NF: 10, MD: 6, G: 4 }), 5: kyMath(37, { OA: 6, NBT: 8, NF: 10, MD: 8, G: 5 }) },
+    about: (g, p) => `Built like the New Mexico NM-MSSA Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state blueprint. Some questions need a typed answer. NM-MSSA is untimed, so this practice is too.` }) };
+/* ===== Wyoming: WY-TOPP =====
+   Checked 2026-12-16 against the WDE 2026 math summative blueprint and the ELA blueprint (grade 3 changes from 2024-25),
+   which give domain shares but not item counts (the test adapts), so this practice uses 40 questions in that balance.
+   Math: G3 OA 21-29%, NBT 7-14, NF 25-32, MD 21-25, G 10-14; G4 6-13 / 26-30 / 26-33 / 16-23 / 10-13; G5 13-20 / 26-33 /
+   26-33 / 10-13 / 10-13; G6 RP 6-10, NS 26-30, EE 30-37, G 10-17, SP 10-17; G7 RP 13-17, NS 6-13, EE 16-20, G 23-30,
+   SP 26-33; G8 NS 10-13, EE 23-30, F 13-20, G 26-33, SP 13-17. ELA: G3 Literature 40-45%, Informational 31-36%,
+   Language/Vocabulary 22-27%, Listening 0-6%; G4 38-42 / 36-40 / 22-27 / 0-6; G5 27-31 / 29-33 / 20-24 / 0-6, Writing 20%. */
+ST.tests.WY = { name: 'WY-TOPP', state: 'Wyoming',
+  math: mathCC({ nm: 'WY-TOPP', agency: 'the Wyoming Department of Education', short: 'WY-TOPP Math', test: 'WY-TOPP Mathematics practice', nonMC: .15,
+    grades: { 3: ksMath({ OA: 10, NBT: 4, NF: 11, MD: 10, G: 5 }), 4: ksMath({ OA: 4, NBT: 11, NF: 12, MD: 8, G: 5 }), 5: ksMath({ OA: 7, NBT: 12, NF: 12, MD: 5, G: 4 }),
+      6: ksMath({ RP: 3, NS: 12, EE: 14, G: 5, SP: 6 }), 7: ksMath({ RP: 6, NS: 4, EE: 7, G: 11, SP: 12 }), 8: ksMath({ NS: 5, EE: 11, F: 6, G: 12, SP: 6 }) },
+    about: (g, p) => `Built like the Wyoming WY-TOPP Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state blueprint. The real test adapts to your child, so its length varies; this practice is untimed.` }),
+  read: readCC({ nm: 'WY-TOPP', agency: 'the Wyoming Department of Education', short: 'WY-TOPP ELA', test: 'WY-TOPP English Language Arts practice',
+    cats: ['lit', 'inf', 'voc', 'listen', 'write', 'resp'], names: { voc: 'Language and vocabulary', write: 'Writing', resp: 'Writing: essay' }, listen: true, drafts: g => +g === 5, essay: g => +g === 5, lang: false,
+    grades: { 3: { len: 40, mix: { lit: 17, inf: 13, voc: 9, listen: 1 } }, 4: { len: 40, mix: { lit: 15, inf: 15, voc: 9, listen: 1 } },
+      5: { len: 40, mix: { lit: 11, inf: 12, voc: 9, listen: 1, write: 6, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [30])] } },
+    about: (g, p) => `Built like the Wyoming WY-TOPP Grade ${g} English language arts test: ${p.len} questions in the same balance as the state blueprint: reading literature, reading informational text, word meanings, and a listening question (your child presses Play)${+g === 5 ? ', plus writing questions about a student draft and one essay (not scored by the app; you will see it on the report with a checklist)' : ''}. This practice is untimed.` }) };
+
+/* ===== Louisiana: LEAP 2025 (math grades 4, 6 and 7) =====
+   Checked 2026-12-16 against LDOE LEAP 2025 assessment guides dated July 2026 (spring 2027 window). Grade 4: 3 sessions
+   of 65 minutes (195), 37 operational tasks, 52 points: Major Content 27 points, Additional and Supporting Content 9,
+   Mathematical Reasoning and Modeling 16; no calculator in grades 3-5. Grades 6 and 7: sessions of 60, 75 and 75 minutes
+   (210), 37 tasks, 55 points: Major Content 27 points (23-27 tasks), Additional and Supporting 9 points (5-9 tasks),
+   Reasoning and Modeling 19 points (5 tasks); four-function calculator in sessions 2-3. Other grades' guides were not
+   checked, so they are not offered yet. */
+const LAC = { A: 'Major Content', B: 'Additional and Supporting Content', C: 'Mathematical Reasoning and Modeling' };
+ST.tests.LA = { name: 'LEAP 2025', state: 'Louisiana',
+  math: mathCC({ nm: 'LEAP 2025', agency: 'the Louisiana Department of Education', short: 'LEAP Math', test: 'LEAP 2025 Mathematics practice', nonMC: .2, pools: ['MR'],
+    quota: [{ cat: 'C', n: 3, test: it => !!it.reason }],
+    grades: { 4: { len: 37, minutes: 195, cats: LAC, of: ofMajor(4), mix: { A: 24, B: 8, C: 5 } }, 6: { len: 37, minutes: 210, cats: LAC, of: ofMajor(6), mix: { A: 25, B: 7, C: 5 } }, 7: { len: 37, minutes: 210, cats: LAC, of: ofMajor(7), mix: { A: 25, B: 7, C: 5 } } },
+    catFn: it => it.reason || ((it.stem || '').length > 90 && C24.test(it.stem || '') && /\b(and|then)\b/.test(it.stem || '')) ? 'C' : null,
+    tips: { C: 'Ask your child to explain each step of a word problem out loud, and to check whether an answer makes sense.' },
+    about: (g, p) => `Built like the Louisiana LEAP 2025 Grade ${g} math test: ${p.len} questions in the three LEAP reporting categories: major content, additional and supporting content, and reasoning and modeling (explaining answers and solving multi-step real-world problems). ${+g <= 5 ? 'Calculators are not allowed in grades 3-5.' : 'Session 1 does not allow a calculator.'} The timer matches test day: ${p.minutes} minutes over three sessions.` }) };
 }
