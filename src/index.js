@@ -366,7 +366,7 @@ async function addResult(req, p, env) {
   await env.DB.prepare(`INSERT OR IGNORE INTO results (id, kid_id, parent_id, t0, t1, grade, test, mode, got, n, cats, missed, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(newId('r_'), kid.id, p.id, int(d.t0, 9e15), int(d.t1, 9e15), String(d.grade), String(d.test || '').slice(0, 30),
-      d.mode === 'full' ? 'full' : d.mode === 'weekly' ? 'weekly' : /^topic:[a-z0-9]{1,12}$/.test(String(d.mode)) ? String(d.mode) : 'sample', got, n, JSON.stringify(cats), JSON.stringify(missed), now()).run();
+      d.mode === 'full' ? 'full' : d.mode === 'weekly' ? 'weekly' : d.mode === 'daily' ? 'daily' : /^topic:[a-z0-9]{1,12}$/.test(String(d.mode)) ? String(d.mode) : 'sample', got, n, JSON.stringify(cats), JSON.stringify(missed), now()).run();
   return json({ ok: true });
 }
 

@@ -38,7 +38,13 @@ function kidWeek(nm, kid, rows, t) {
   const next = Object.entries(miss).sort((a, b) => b[1] - a[1]).map(x => x[0]).filter(x => !seen.has(x)).slice(0, 3);
   const full = week.filter(r => r.mode === 'full').map(r => `${r.test}: ${pct(r.got, r.n)}%`);
   const weeklyDone = week.some(r => r.mode === 'weekly');
-  return { kid, goalGot: got, weeklyDone, sets: week.length, n, score: pct(got, n), prev: pn ? pct(pgot, pn) : null, mins, subjects, strong: strong.slice(0, 3), next, full };
+  // Daily 10 minutes: days done this week, and the streak (weekends don't break it), from saved results.
+  const dk = x => new Date(x).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const dset = new Set(rows.filter(r => r.mode === 'daily').map(r => dk(r.t1 || r.t0)));
+  const dailyDays = new Set(week.filter(r => r.mode === 'daily').map(r => dk(r.t1 || r.t0))).size;
+  let streak = 0; { const d = new Date(t); if (!dset.has(dk(+d))) d.setTime(+d - DAY);
+    for (let i = 0; i < 60; i++, d.setTime(+d - DAY)) { const wd = new Date(dk(+d) + 'T12:00:00Z').getUTCDay(); if (dset.has(dk(+d))) streak++; else if (wd !== 0 && wd !== 6) break; } }
+  return { kid, goalGot: got, weeklyDone, dailyDays, streak, sets: week.length, n, score: pct(got, n), prev: pn ? pct(pgot, pn) : null, mins, subjects, strong: strong.slice(0, 3), next, full };
 }
 
 // Readiness estimate per subject, same rule as the child page (last 8 weeks, recent work counts more, full tests 1.5x).
@@ -77,6 +83,7 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
     ];
     if (w.paid && (w.kid.pgoal & 1) && w.plan && w.plan.need) lines.push(`Weekly plan: ${Math.min(w.plan.done, w.plan.need)} of ${w.plan.need} plan days done${w.plan.done >= w.plan.need ? ' (goal reached!)' : ''}`);
     if (w.paid && (w.kid.pgoal & 2)) lines.push(`Weekly practice: ${w.weeklyDone ? 'done (goal reached!)' : 'not taken yet'}`);
+    if (w.dailyDays) lines.push(`Daily 10 minutes: done on ${w.dailyDays} day${w.dailyDays === 1 ? '' : 's'} this week${w.streak > 1 ? `, ${w.streak}-day streak` : ''}`);
     if (w.kid.goal) lines.push(`Correct answers goal: ${Math.min(w.goalGot, w.kid.goal)} of ${w.kid.goal} correct answers${w.goalGot >= w.kid.goal ? ' (goal reached!)' : ''}`);
     for (const [subj, r] of Object.entries(w.ready || {})) lines.push(`Test readiness (${subj.toLowerCase()}): ${r.lv}, ${r.p}% correct lately (an Owlmark estimate from practice, not an official score)`);
     if (w.full.length) lines.push(`Full-length tests: ${w.full.join(', ')}`);
