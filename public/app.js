@@ -184,6 +184,7 @@ const LESSONS = window.OWL_LESSONS || {};
 const lessonOf = id => (LESSONS[bankKey()] || {})[id];
 function showLesson(id, start, page = 1){
   const L = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L || !t) return start && start();
+  focusMode(true);
   const pics = o => `${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
   const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())} · page ${page} of 2</p><h3 class="wq">${esc(t.name)}</h3>`;
   if (page === 1){
@@ -1034,7 +1035,10 @@ function render(){
   if (!st.started) intro();
   else if (st.done) report();
   else { question(); if (timed()){ clock(); tick = setInterval(clock, 1000); } }
+  focusMode(!!st.started);
 }
+// While a child works on a lesson, questions or a report, the practice is the whole page: the dashboard is hidden.
+function focusMode(on){ const p = document.getElementById('practice'); if (p) p.classList.toggle('busy', on); }
 /* Family area: sign in, consent, add/edit/remove children, history, data controls. */
 const famEl = document.getElementById('famapp');
 let planPicked = (() => { try { return localStorage.getItem('owl.plan.picked') === '1'; } catch(e){ return false; } })();
