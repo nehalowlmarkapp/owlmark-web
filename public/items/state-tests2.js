@@ -64,7 +64,8 @@ function readCC(o){
     },
     cat(it, g){
       if (it.type === 'write') return 'resp';
-      if (editLang(it) || it.cat === 'write') return this.cats.lang ? 'lang' : this.cats.write ? 'write' : 'resp';
+      if (it.cat === 'write') return this.cats.write ? 'write' : this.cats.lang ? 'lang' : 'resp'; // draft questions
+      if (editLang(it)) return this.cats.lang ? 'lang' : this.cats.write ? 'write' : 'resp';         // one-sentence grammar and punctuation
       if (it.cat === 'listen' || it.cat === 'research') return this.cats[it.cat] ? it.cat : 'inf';
       if (it.cat === 'voc' && this.cats.voc) return 'voc';
       return genre(it, g);
@@ -559,4 +560,46 @@ ST.tests.LA = { name: 'LEAP 2025', state: 'Louisiana',
     catFn: it => it.reason || ((it.stem || '').length > 90 && C24.test(it.stem || '') && /\b(and|then)\b/.test(it.stem || '')) ? 'C' : null,
     tips: { C: 'Ask your child to explain each step of a word problem out loud, and to check whether an answer makes sense.' },
     about: (g, p) => `Built like the Louisiana LEAP 2025 Grade ${g} math test: ${p.len} questions in the three LEAP reporting categories: major content, additional and supporting content, and reasoning and modeling (explaining answers and solving multi-step real-world problems). ${+g <= 5 ? 'Calculators are not allowed in grades 3-5.' : 'Session 1 does not allow a calculator.'} The timer matches test day: ${p.minutes} minutes over three sessions.` }) };
+/* ===== West Virginia: WVGSA (West Virginia General Summative Assessment) =====
+   Checked 2026-12-16 against the WVDE WVGSA test blueprints (items per reporting category; totals are the sums).
+   Math: G3 OA 10-13, NBT and NF 13-16, MD and G 8-10; G4 8-11 / 15-18 / 8-10; G5 8-11 / 14-17 / 9-11; G6 RP and NS 13-16,
+   EE 10-13 (no-calculator section), G and SP 8 (calculator section); G7 RP and NS, EE, G, SP 8-10 each; G8 EE and NS 11-13,
+   F 8-10, G and SP 13-15. ELA grades 3-5: Reading Literary 15-17, Reading Informational 12-14, Listening 0-3,
+   Language 8-10, one written response. */
+const WVC = { OA: 'Operations and Algebraic Thinking', NN: 'Number and Operations in Base Ten and Fractions', MDG: 'Measurement, Data and Geometry', RPNS: 'Ratios and Proportional Relationships; The Number System',
+  EE: 'Expressions and Equations', GSP: 'Geometry; Statistics and Probability', G: 'Geometry', SP: 'Statistics and Probability', EENS: 'Expressions and Equations; The Number System', F: 'Functions' };
+const wv = (keys, of, mix) => ({ len: Object.values(mix).reduce((a, b) => a + b), cats: Object.fromEntries(keys.map(k => [k, WVC[k]])), of, mix });
+const wv35 = { OA: 'OA', NBT: 'NN', NF: 'NN', MD: 'MDG', G: 'MDG' };
+ST.tests.WV = { name: 'WVGSA', state: 'West Virginia',
+  math: mathCC({ nm: 'WVGSA', agency: 'the West Virginia Department of Education', short: 'WVGSA Math', test: 'West Virginia General Summative Assessment (WVGSA) Mathematics practice', nonMC: .2,
+    grades: { 3: wv(['OA', 'NN', 'MDG'], wv35, { OA: 12, NN: 14, MDG: 9 }), 4: wv(['OA', 'NN', 'MDG'], wv35, { OA: 9, NN: 17, MDG: 9 }), 5: wv(['OA', 'NN', 'MDG'], wv35, { OA: 9, NN: 16, MDG: 10 }),
+      6: wv(['RPNS', 'EE', 'GSP'], { RP: 'RPNS', NS: 'RPNS', EE: 'EE', G: 'GSP', SP: 'GSP' }, { RPNS: 15, EE: 12, GSP: 8 }),
+      7: wv(['RPNS', 'EE', 'G', 'SP'], { RP: 'RPNS', NS: 'RPNS', EE: 'EE', G: 'G', SP: 'SP' }, { RPNS: 9, EE: 9, G: 9, SP: 9 }),
+      8: wv(['EENS', 'F', 'GSP'], { EE: 'EENS', NS: 'EENS', F: 'F', G: 'GSP', SP: 'GSP' }, { EENS: 12, F: 9, GSP: 14 }) },
+    about: (g, p) => `Built like the West Virginia WVGSA Grade ${g} math test: ${p.len} questions across the WVGSA reporting categories, in the same balance as the state blueprint. Some questions need a typed answer. ${+g === 6 ? 'The first section does not allow a calculator.' : ''} This practice is untimed.` }),
+  read: readCC({ nm: 'WVGSA', agency: 'the West Virginia Department of Education', short: 'WVGSA ELA', test: 'West Virginia General Summative Assessment (WVGSA) English Language Arts practice',
+    cats: ['lit', 'inf', 'listen', 'lang', 'resp'], names: { lang: 'Language', resp: 'Writing: written response' }, lang: true, listen: true, essay: true,
+    grades: Object.fromEntries([3, 4, 5].map(g => [g, { len: 41, mix: { lit: 16, inf: 13, listen: 2, lang: 9, resp: 1 }, quota: essayQ(1, [30]) }])),
+    about: (g, p) => `Built like the West Virginia WVGSA Grade ${g} English language arts test: ${p.len} questions. Reading questions about stories, poems and articles (including paired texts), a couple of listening questions (your child presses Play), language questions, and one written response. The written response is not scored by the app; you will see it on the report with a checklist. This practice is untimed.` }) };
+/* ===== Alaska: AK STAR =====
+   Checked 2026-12-16 against the DEED AK STAR test blueprint (target item counts; the test adapts). Math: G3 Operations
+   and Algebraic Thinking 11, Number and Operations 8, Measurement and Data 10, Geometry 3; G4 5 / 14 / 6 / 6; G5 3 / 16 /
+   8 / 5; G6 Ratio and Proportion 8, Number System 8, Expressions and Equations 9, Geometry 6, Statistics and Probability
+   6; G7 7 / 6 / 9 / 7 / 7; G8 Number System 1, Expressions and Equations 10, Functions 11, Geometry 9, Statistics and
+   Probability 5. Two constructed-response items (argumentation, modeling) sit inside these counts. ELA: G3 Literature 8,
+   Informational 8, Vocabulary 5, Language 8, Writing 9 (including 1 constructed response); G4 8 / 9 / 5 / 8 / 9; G5 8 /
+   11 / 5 / 8 / 9. */
+const AKD = { ...KYD, NO: 'Number and Operations' };
+const akM = mix => ({ len: Object.values(mix).reduce((a, b) => a + b), cats: Object.fromEntries(Object.keys(mix).map(k => [k, AKD[k]])), of: { OA: 'OA', NBT: 'NO', NF: 'NO', MD: 'MD', G: 'G', RP: 'RP', NS: 'NS', EE: 'EE', F: 'F', SP: 'SP' }, mix });
+ST.tests.AK = { name: 'AK STAR', state: 'Alaska',
+  math: mathCC({ nm: 'AK STAR', agency: 'the Alaska Department of Education and Early Development', short: 'AK STAR Math', test: 'AK STAR Mathematics practice', nonMC: .2,
+    grades: { 3: akM({ OA: 11, NO: 8, MD: 10, G: 3 }), 4: akM({ OA: 5, NO: 14, MD: 6, G: 6 }), 5: akM({ OA: 3, NO: 16, MD: 8, G: 5 }),
+      6: akM({ RP: 8, NS: 8, EE: 9, G: 6, SP: 6 }), 7: akM({ RP: 7, NS: 6, EE: 9, G: 7, SP: 7 }), 8: akM({ NS: 1, EE: 10, F: 11, G: 9, SP: 5 }) },
+    about: (g, p) => `Built like the Alaska AK STAR Grade ${g} math test: ${p.len} questions across the same strands, in the same balance as the state blueprint. Some questions need a typed answer. The real test adapts to your child; this practice is untimed.` }),
+  read: readCC({ nm: 'AK STAR', agency: 'the Alaska Department of Education and Early Development', short: 'AK STAR ELA', test: 'AK STAR English Language Arts practice',
+    cats: ['lit', 'inf', 'voc', 'lang', 'write', 'resp'], names: { lang: 'Language', write: 'Writing', resp: 'Writing: constructed response' }, lang: true, drafts: true, essay: true,
+    grades: { 3: { len: 38, mix: { lit: 8, inf: 8, voc: 5, lang: 8, write: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [28])] },
+      4: { len: 39, mix: { lit: 8, inf: 9, voc: 5, lang: 8, write: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [28])] },
+      5: { len: 41, mix: { lit: 8, inf: 11, voc: 5, lang: 8, write: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [30])] } },
+    about: (g, p) => `Built like the Alaska AK STAR Grade ${g} English language arts test: ${p.len} questions in the same balance as the state blueprint: literature, informational text, vocabulary, language, and writing (improving a student draft plus one written response). The written response is not scored by the app; you will see it on the report with a checklist. This practice is untimed.` }) };
 }
