@@ -196,7 +196,7 @@ function showLesson(id, start, page = 1){
     app.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => {
       const ok = b.dataset.lc === '0', fb = document.getElementById('lfb'); tries++;
       b.classList.add(ok ? 'right' : 'wrong');
-      if (ok || tries >= 2){ fb.innerHTML = `${ok ? '🎉 <b>You got it!</b>' : `<b>The answer is ${esc(ex.a)}.</b>`} ${esc(ex.why)}`; app.querySelectorAll('[data-lc]').forEach(x => { x.disabled = true; if (x.dataset.lc === '0') x.classList.add('right'); });
+      if (ok || tries >= 2){ fb.innerHTML = `${ok ? '🎉 <b>You got it!</b>' : `<b>The answer is ${esc(ex.a)}.</b>`} ${whyHtml(ex.why)}`; app.querySelectorAll('[data-lc]').forEach(x => { x.disabled = true; if (x.dataset.lc === '0') x.classList.add('right'); });
         const g = document.getElementById('lgo'); if (g){ g.hidden = false; g.focus(); } }
       else fb.innerHTML = '<b>Not quite.</b> Look back at the steps and try again.';
     });
