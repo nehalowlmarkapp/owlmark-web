@@ -945,7 +945,7 @@ function body(it, a, nm = 'q'){
   if (it.type === 'match'){
     const s = a || [];
     // Table match (like FAST): one row per statement, one column per choice; click one box in each row.
-    if (it.grid) return `<div class="gridw"><table class="gridm"><thead><tr><th></th>${it.opts.map(o => `<th scope="col">${esc(o)}</th>`).join('')}</tr></thead><tbody>${it.rows.map((r,j) => `<tr><th scope="row">${esc(r[0])}</th>${it.opts.map(o => `<td><input type="radio" name="g${j}" data-gm="${j}" value="${esc(o)}" aria-label="${esc(r[0])}: ${esc(o)}" ${s[j]===o?'checked':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    if (it.grid) return `<div class="gridw"><table class="gridm"><thead><tr><th></th>${it.opts.map(o => `<th scope="col">${esc(o)}</th>`).join('')}</tr></thead><tbody>${it.rows.map((r,j) => `<tr><th scope="row">${esc(r[0])}</th>${it.opts.map(o => `<td><label><input type="radio" name="g${j}" data-gm="${j}" value="${esc(o)}" aria-label="${esc(r[0])}: ${esc(o)}" ${s[j]===o?'checked':''}><span class="gml">${esc(o)}</span></label></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     if (it.opts) return `<div class="match tbl">${it.rows.map((r,j) => `<div><span>${esc(r[0])}</span><select data-m="${j}" aria-label="${esc(r[0])}"><option value="">Choose</option>${it.opts.map(o => `<option ${s[j]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')}</div>`;
     return `<div class="match">${it.rows.map((r,j) => `<div><span>${r[0]}</span><select data-m="${j}" aria-label="Compare ${r[0]} and ${r[1]}"><option value="">?</option>${['<','>','='].map(o => `<option ${s[j]===o?'selected':''}>${o}</option>`).join('')}</select><span>${r[1]}</span></div>`).join('')}</div>`;
   }
