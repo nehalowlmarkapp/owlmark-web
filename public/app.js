@@ -702,10 +702,13 @@ function diagnose(it, a){
   if (c !== 0 && (v === c * 10 || v * 10 === c)) return `Your answer has ${v > c ? 'an extra zero' : 'a zero missing'}. Check the place value of each digit.`;
   if ([10, 100, 1000].includes(d) && c >= 20) return `You're off by exactly ${f(d)}. That often means a regrouping slip. Check where you carried or borrowed.`;
   if (String(Math.round(v)).length > 1 && String(Math.round(v)).split('').reverse().join('') === String(Math.round(c))) return 'You have the right digits in the wrong order. Check which digit goes in each place.';
+  const why = String(it.why || '').replace(/,/g, '');
+  const mids = [...why.matchAll(/=\s*(\d+(?:\.\d+)?)/g)].map(m => Number(m[1])).filter(n => n !== c);
+  if (mids.includes(v)) return `You found ${f(v)}, which is a middle step. Keep going: there is one more step to finish the problem.`;
   if (v === 2 * c) return 'Your answer is exactly double the right one. Did you count something twice?';
   if (v * 2 === c) return 'Your answer is exactly half of the right one. Did you leave out part of the problem?';
   // Check-back hints built from the worked step in the explanation (e.g. "32 ÷ 4 = 8").
-  const why = String(it.why || '').replace(/,/g, ''), op = why.match(/(\d+(?:\.\d+)?)\s*([÷×x+−-])\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)/);
+  const op = why.match(/(\d+(?:\.\d+)?)\s*([÷×x+−-])\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)/);
   if (op && Number(op[4]) === c){
     const p1 = Number(op[1]), p2 = Number(op[3]), o = op[2];
     const fits = o === '÷' ? p1 / p2 === c : o === '×' || o === 'x' ? p1 * p2 === c : o === '+' ? p1 + p2 === c : p1 - p2 === c;
