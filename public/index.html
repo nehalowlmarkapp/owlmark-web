@@ -70,6 +70,10 @@ body[data-view=family] #practice:not(.on){display:none}
 .tabs2{display:flex;gap:6px;margin:0 0 18px;border-bottom:2px solid var(--line)}
 .tabs2 a{padding:10px 14px;font-weight:700;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
 .tabs2 a[aria-current=page]{border-color:var(--sun)}
+.subjtabs{gap:12px;border-bottom:0;margin:4px 0 22px}
+.subjtabs a{font-size:22px;padding:12px 30px;border:2px solid var(--line);border-radius:999px;margin:0;transition:background .15s,border-color .15s}
+.subjtabs a:hover{border-color:var(--coral)}
+.subjtabs a[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 4px 14px rgba(232,73,46,.35)}
 .pwrow{position:relative}
 .pwrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 10px;font-size:14px}
 .asec{border:2px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 16px;max-width:720px}
