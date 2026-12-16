@@ -387,7 +387,7 @@ async function apiCall(path, method = 'GET', body){
 /* Cross-device progress: per-child seen questions, weekly plan checkmarks and today's free samples live in
    localStorage for speed and are copied to the parent's account, so a child can switch tablet, phone and laptop.
    Merges never lose work: seen lists are joined, plan checkmarks are joined (newest start/shift wins), sample counts take the max. */
-const SYNC_RE = /^owl\.(seen|plan|samples)\.(k_[A-Za-z0-9_-]+)\.(.+)$/;
+const SYNC_RE = /^owl\.(seen|plan|samples|goal)\.(k_[A-Za-z0-9_-]+)\.(.+)$/;
 const syncDirty = new Set(); let syncTimer = null, syncBusy = false, syncPulled = 0;
 const syncOn = () => fam.state === 'in' && location.protocol !== 'file:';
 function syncMark(key){
@@ -398,6 +398,7 @@ function syncMerge(kind, local, remote){
   try {
     if (local == null) return remote;
     if (kind === 'samples') return String(Math.max(+local || 0, +remote || 0));
+    if (kind === 'goal') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}; return (b.wk || 0) > (a.wk || 0) || ((b.wk || 0) === (a.wk || 0) && (b.done || 0) > (a.done || 0)) ? remote : local; }
     if (kind === 'seen') { const r = JSON.parse(remote) || [], l = JSON.parse(local) || []; return JSON.stringify([...new Set([...r, ...l])].slice(-3000)); }
     const a = JSON.parse(local), b = JSON.parse(remote); if (!a) return remote; if (!b) return local;
     const top = (b.at || 0) > (a.at || 0) ? b : a;
@@ -1544,7 +1545,8 @@ const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
     <div><label for="kn">First name or nickname</label><input id="kn" maxlength="20" autocomplete="off" value="${esc(k.nick)}"><small>A first name or nickname is all we need. No last names.</small></div>
     <div><label for="kst">State</label><select id="kst">${stateOpts(k.state || '')}</select><small>Sets the standards: Florida B.E.S.T. or Common Core.</small></div>
     <div><label for="kg">Grade</label><select id="kg" ${k.gradeLeft === 0 ? 'disabled' : ''}>${gradeOpts(k.grade)}</select><small>${k.gradeLeft === 0 ? `Grade changes are used up for this year. The next one opens on ${fmtDate(k.gradeNext)}.` : `Move up to next-grade content when your child is ready. You can change the grade ${k.gradeLeft == null ? 3 : k.gradeLeft} more time${k.gradeLeft === 1 ? '' : 's'} this year (3 a year).`}</small></div>
-    <div><label for="kgoal">Weekly goal</label><select id="kgoal">${[[0,'No goal'],[10,'10 correct answers a week'],[25,'25 correct answers a week'],[50,'50 correct answers a week'],[100,'100 correct answers a week']].map(([v, t]) => `<option value="${v}" ${v === (k.goal || 0) ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <fieldset class="gr pgoals"><legend>Plan goals (paid plans)</legend><label><input type="checkbox" name="kpg" value="1" ${pgOf(k) & 1 ? 'checked' : ''}> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" ${pgOf(k) & 2 ? 'checked' : ''}> Take the weekly practice</label></fieldset>
+    <div><label for="kgoal">Correct answers goal</label><select id="kgoal">${[[0,'No goal'],[10,'10 correct answers a week'],[25,'25 correct answers a week'],[50,'50 correct answers a week'],[100,'100 correct answers a week']].map(([v, t]) => `<option value="${v}" ${v === (k.goal || 0) ? 'selected' : ''}>${t}</option>`).join('')}</select><small>Optional, on top of the plan goals.</small></div>
     <fieldset class="gr"><legend>Profile sticker</legend>${stickerPick(k)}</fieldset>
     <p class="err" id="kerr" role="alert"></p>
     <div class="row-b"><button class="sun" type="submit" id="kbtn">Save</button><button class="ghost" type="button" id="kcancel">Cancel</button></div>
@@ -1555,7 +1557,7 @@ const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
     <div class="wstep" data-st="2" hidden><h3 class="wq"><label for="kst">Let's match <span class="wn"></span> with what their school teaches. Which state?</label></h3><select id="kst">${stateOpts('')}</select><p class="note" id="kstn" aria-live="polite"></p><small>We only use the state to choose the standards. We don't ask for the school or city.</small></div>
     <div class="wstep" data-st="3" hidden><h3 class="wq" id="kgq">What grade is <span class="wn"></span> in?</h3><div class="gtiles" role="radiogroup" aria-labelledby="kgq">${['K','1','2','3','4','5','6','7','8'].map(g => `<label class="gtile"><input type="radio" name="kgr" value="${g}" ${g === '3' ? 'checked' : ''}><span>${g === 'K' ? 'K' : g}<small>${g === 'K' ? 'Kinder' : 'Grade'}</small></span></label>`).join('')}</div><small>Choose the grade <span class="wn"></span> is in now. You can change it up to 3 times a year.</small></div>
     <div class="wstep" data-st="4" hidden><h3 class="wq">Pick a sticker for <span class="wn"></span></h3><fieldset class="gr"><legend class="sr">Profile sticker</legend>${stickerPick(null)}</fieldset></div>
-    <div class="wstep" data-st="5" hidden><h3 class="wq" id="kgoq">Set a weekly goal for <span class="wn"></span></h3><div class="gtiles goals" role="radiogroup" aria-labelledby="kgoq">${[[10,'Starter'],[25,'Steady'],[50,'Super'],[0,'No goal']].map(([v, t]) => `<label class="gtile"><input type="radio" name="kgo" value="${v}" ${v === 25 ? 'checked' : ''}><span>${v || '–'}<small>${v ? t + ': correct answers a week' : 'Maybe later'}</small></span></label>`).join('')}</div><small>You'll see progress toward the goal on <span class="wn"></span>'s page and in your weekly email. 25 a week is about 10 minutes a day.</small></div>
+    <div class="wstep" data-st="5" hidden><h3 class="wq" id="kgoq">Set weekly goals for <span class="wn"></span></h3><fieldset class="gr pgoals"><legend>Plan goals (with a paid plan)</legend><label><input type="checkbox" name="kpg" value="1" checked> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" checked> Take the weekly practice</label></fieldset><p class="note" style="margin:14px 0 8px"><b>Optional:</b> correct answers a week</p><div class="gtiles goals" role="radiogroup" aria-labelledby="kgoq">${[[10,'Starter'],[25,'Steady'],[50,'Super'],[0,'No goal']].map(([v, t]) => `<label class="gtile"><input type="radio" name="kgo" value="${v}" ${v === 25 ? 'checked' : ''}><span>${v || '–'}<small>${v ? t + ': correct answers a week' : 'Maybe later'}</small></span></label>`).join('')}</div><small>You'll see progress toward the goals on <span class="wn"></span>'s page and in your weekly email. 25 correct answers a week is about 10 minutes a day.</small></div>
     ${!fam.consent ? `<div class="wstep" data-st="6" hidden><h3 class="wq">One last thing: your consent</h3>${consentBox()}</div>` : ''}
     <p class="err" id="kerr" role="alert"></p>
     <div class="row-b"><button class="sun" type="button" id="knext">Next</button><button class="sun" type="submit" id="kbtn" hidden>Add child</button><button class="ghost" type="button" id="kback" hidden>Back</button>${fam.kids.length ? '<button class="ghost" type="button" id="kcancel">Cancel</button>' : ''}</div>
@@ -1573,8 +1575,9 @@ function bindKidForm(rerender){
       const ks = f.querySelector('input[name=ks]:checked'), sticker = ks ? Number(ks.value) : undefined;
       const state = (document.getElementById('kst') || {}).value || undefined;
       const go = f.querySelector('input[name=kgo]:checked'), gsel = document.getElementById('kgoal'), goal = go ? Number(go.value) : gsel ? Number(gsel.value) : undefined;
-      if (f.dataset.f) await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal });
-      else { const r = await apiCall('/api/kids', 'POST', { nick, grade, sticker, state, goal, consent: cons ? fam.consentVersion : undefined }); try { localStorage.setItem('owl.child', r.id); } catch(e){} famDone = { id: r.id, nick, login: r.login, password: r.password, state, goal, step: 1 }; }
+      const pgb = [...f.querySelectorAll('input[name=kpg]')], pgoal = pgb.length ? pgb.reduce((a, b) => a + (b.checked ? Number(b.value) : 0), 0) : undefined;
+      if (f.dataset.f) await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal, pgoal });
+      else { const r = await apiCall('/api/kids', 'POST', { nick, grade, sticker, state, goal, pgoal, consent: cons ? fam.consentVersion : undefined }); try { localStorage.setItem('owl.child', r.id); } catch(e){} famDone = { id: r.id, nick, login: r.login, password: r.password, state, goal, step: 1 }; }
       famEdit = null; await loadFam();
     } catch(x){ kerr.textContent = x.message; busy(btn, false); }
   };
@@ -1637,8 +1640,37 @@ function bindActions(root, rerender){
 // Weekly goal: correct answers since Monday this week.
 const weekStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return +d; };
 const goalNow = k => { const t = weekStart(); return (fam.hist[k.id] || []).filter(x => x.t0 >= t).reduce((s, x) => s + (x.got || 0), 0); };
-const goalBar = k => { if (!k.goal) return ''; const n = goalNow(k), p = Math.min(100, Math.round(n / k.goal * 100));
-  return `<div class="goal"><div class="ring" style="--p:${p}" role="img" aria-label="${p}% of weekly goal"><span>${p}%</span></div><div><b>Weekly goal</b><br>${Math.min(n, k.goal)} of ${k.goal} correct answers${n >= k.goal ? ' 🎉 Goal reached!' : ''}<br><small>Resets every Monday</small></div></div>`; };
+// Plan goals (paid plans; k.pg bits: 1 = finish this week's plan days, 2 = take the weekly practice).
+// This week's required plan days across the child's subjects that have a started plan (light weeks need day 1 only).
+function planGoal(k){
+  let done = 0, need = 0, brk = null;
+  for (const s of ['math', 'read']) {
+    const bk = SUBJ[s].pre + k.grade, pl = PLANS[bk]; if (!family(s) || !pl || !PLANS.schedule) continue;
+    let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){} if (!sv || !sv.done) continue;
+    const now = planNow(sv, pl); if (now.brk) { brk = now.brk; continue; }
+    const wk = PLANS.schedule(pl, sv.start).weeks[now.n - 1]; if (!wk) continue;
+    const req = wk.kind === 'light' ? 1 : wk.days.length;
+    need += req; for (let i = 0; i < req; i++) if (sv.done[`${now.n}-${i}`]) done++;
+  }
+  return { done, need, brk };
+}
+const weeklyDone = k => (fam.hist[k.id] || []).some(x => x.mode === 'weekly' && x.t0 >= weekStart());
+const pgOf = k => k.pg == null ? 3 : k.pg;
+function goalBar(k){
+  const paid = family('any'), pg = paid ? pgOf(k) : 0, rows = [], parts = [];
+  if (pg & 1) {
+    const g = planGoal(k);
+    // Saved to the account so the weekly email can show it too.
+    if (fam.state === 'in') { const key = `owl.goal.${k.id}.wk`, v = JSON.stringify({ wk: weekStart(), done: g.done, need: g.need }); try { if (localStorage.getItem(key) !== v) { localStorage.setItem(key, v); syncMark(key); } } catch(e){} }
+    if (g.need) { parts.push(Math.min(1, g.done / g.need)); rows.push([g.done >= g.need, `Weekly plan: ${Math.min(g.done, g.need)} of ${g.need} days done`]); }
+    else rows.push([false, g.brk ? `Weekly plan: ${g.brk}, no plan days this week` : 'Weekly plan: start it with the 📅 Weekly plan button']);
+  }
+  if (pg & 2) { const d = weeklyDone(k); parts.push(d ? 1 : 0); rows.push([d, d ? 'Weekly practice: done' : 'Weekly practice: not taken yet']); }
+  if (k.goal) { const n = goalNow(k); parts.push(Math.min(1, n / k.goal)); rows.push([n >= k.goal, `${Math.min(n, k.goal)} of ${k.goal} correct answers`]); }
+  if (!rows.length) return '';
+  const p = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length * 100) : 0, all = rows.every(r => r[0]);
+  return `<div class="goal"><div class="ring" style="--p:${p}" role="img" aria-label="${p}% of weekly goals"><span>${p}%</span></div><div><b>Weekly goals</b>${all ? ' 🎉 All done!' : ''}<ul class="glist">${rows.map(([ok, t]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${esc(t)}</li>`).join('')}</ul><small>Resets every Monday</small></div></div>`;
+}
 const loginCard = (nick, login, password) => `<div class="logincard"><p class="note" style="margin:0 0 6px">${esc(nick)}'s Owlmark login</p><p>Username: <b>${esc(login)}</b></p><p>Password: <b>${esc(password)}</b></p><p class="note" style="margin:6px 0 0">Sign in at owlmarkapp.com, then choose Kid sign in.</p></div>`;
 // Prints just the login card from this page (no pop-up window, which browsers often block).
 function printCard(nick, login, password){
@@ -1688,7 +1720,7 @@ function childPage(k){
         <div class="asec"><h3>Recent activity</h3>${mine.length ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${mine.slice().reverse().slice(0, 10).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : `<p class="note">Nothing yet. Tap Weekly plan to start.</p>`}</div>
       </div>
       <div class="ccol">
-        <div class="asec"><h3>Goal</h3>${goalBar(k) || (kidV ? '<p class="note">No weekly goal yet. Ask your grown-up to set one.</p>' : `<p class="note">No weekly goal. <a href="#account" data-do="edit" data-id="${esc(k.id)}">Set one</a></p>`)}</div>
+        <div class="asec"><h3>Goals</h3>${goalBar(k) || (kidV ? '<p class="note">No weekly goal yet. Ask your grown-up to set one.</p>' : `<p class="note">No weekly goal. <a href="#account" data-do="edit" data-id="${esc(k.id)}">Set one</a></p>`)}</div>
         <div class="asec"><h3>This week</h3><p class="bignum">${answered}</p><p class="note">questions answered in math and reading since Monday${week.length ? `, in ${week.length} session${week.length === 1 ? '' : 's'}` : ''}.</p>${last ? `<p class="note">Last ${SUBJ[subj].name.toLowerCase()} test: <b>${pctOf(last)}%</b> on ${fmtDate(last.t1 || last.t0)}</p>` : ''}</div>
         <div class="asec"><h3>Sticker book · ${have.size} of ${BADGES.length}</h3><div class="stks">${BADGES.map(b => stickerChip(b, have.has(b[0]))).join('')}</div></div>
       </div>
