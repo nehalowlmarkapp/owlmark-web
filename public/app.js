@@ -866,12 +866,12 @@ function hintTip(it, L){
 // Header above every practice window: what kind of practice this is, for which grade and subject.
 function practiceHead(tp){
   const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
-  const [kind, title, sub] = tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn through practice questions']
+  const [, title, sub] = tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn through practice questions']
     : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly')}-minute timer${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}`]
     : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${(sets.full || items).length} questions${bank.minutes ? `, ${bank.minutes}-minute timer${ccMode() ? '' : ' like test day'}` : ', same length as test day'}`]
     : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
   const topic = tp && topicOf();
-  return `<h2 class="phead">${esc(topic ? sub : title)}</h2>${topic ? '' : `<p class="psub">${esc(sub)}</p>`}<p class="note" style="margin:0 0 ${topic ? 0 : 16}px">${kind} · ${where}</p>${topic ? `<h3 class="wq qtopic">${esc(title)}</h3>` : ''}`;
+  return `<div class="phwrap"><h2 class="phead">${esc(title)}</h2><p class="psub">${esc(sub)} · ${where}</p></div>`;
 }
 // One-line explanations (older hand-written items) are shown as steps too: one sentence per step,
 // and a run of equations ("12 − 5 = 7, 9 − 7 = 2") becomes one step per equation.
