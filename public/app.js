@@ -671,7 +671,7 @@ function intro(){
   app.innerHTML = `
     ${atEnd && kid ? `<div class="pane-top"><h2 class="pane-h">${pn === 'test' ? '📝 Practice tests' : '📅 Weekly plan'}${fam.kidMode ? '' : ` · ${esc(kid.nick)}`}</h2><span class="row-b"><button class="ghost" type="button" id="paneswap">${pn === 'test' ? '📅 Weekly plan' : '📝 Take a practice test'}</button><button class="ghost" type="button" id="panehome">${fam.kidMode ? '🏠 My page' : `🏠 ${esc(kid.nick)}'s page`}</button></span></div>` : fam.kidMode ? `<h3>What do you want to practice?</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
     <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
-    ${kstd ? `<p class="note">Standards for ${esc(kid.nick)}: <b>${kstd === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}</b>.</p>` : ''}
+    ${kstd ? `<p class="note">Standards for ${esc(kid.nick)}: <b>${kstd === 'fl' ? 'Florida B.E.S.T.' : 'Common Core'}</b>${kstd === 'fl' ? '' : '.'}</p>` : ''}
     <h3>Choose a subject</h3>
     <div class="grades" role="group" aria-label="Subject">${Object.keys(SUBJ).map(s => `<button type="button" class="${s===st.subject?'sun':'ghost'}" data-s="${s}" aria-pressed="${s===st.subject}">${SUBJ[s].name}</button>`).join('')}</div>
     ${fam.kidMode || (atEnd && kid) ? '' : `<h3>Choose a grade</h3>
@@ -781,7 +781,8 @@ function diagnose(it, a){
   if ([10, 100, 1000].includes(d) && c >= 20) return `You're off by exactly ${f(d)}. That often means a regrouping slip. Check where you carried or borrowed.`;
   if (String(Math.round(v)).length > 1 && String(Math.round(v)).split('').reverse().join('') === String(Math.round(c))) return 'You have the right digits in the wrong order. Check which digit goes in each place.';
   const why = String(it.why || '').replace(/,/g, '');
-  const mids = [...why.matchAll(/=\s*(\d+(?:\.\d+)?)/g)].map(m => Number(m[1])).filter(n => n !== c && !String(it.stem).replace(/,/g, '').match(new RegExp('(^|[^\\d.])' + n + '([^\\d]|$)')));
+  // Middle steps: whole-problem steps only, not one column of a written sum ("Hundreds: 2 + 9 + 1 = 12").
+  const mids = [...why.split('\n').filter(l => !/^\s*(ones|tens|hundreds|thousands|ten thousands)\b/i.test(l)).join('\n').matchAll(/=\s*(\d+(?:\.\d+)?)/g)].map(m => Number(m[1])).filter(n => n !== c && !(c >= 100 && n < c / 10) && !String(it.stem).replace(/,/g, '').match(new RegExp('(^|[^\\d.])' + n + '([^\\d]|$)')));
   if (mids.includes(v)) return `You found ${f(v)}, which is a middle step. Keep going: there is one more step to finish the problem.`;
   if (v === 2 * c) return 'Your answer is exactly double the right one. Did you count something twice?';
   if (v * 2 === c) return 'Your answer is exactly half of the right one. Did you leave out part of the problem?';
@@ -1587,7 +1588,7 @@ if (/[?&]billing=done/.test(location.search)){
 }
 route();
 loadFam();
-window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson });
+window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, diagnose });
 document.getElementById('restart').onclick = reset;
 render();
 
