@@ -468,9 +468,9 @@ const figs = {
   clock(f){
     const hand = (d, len, w) => `<line x1="110" y1="110" x2="${(110+len*Math.sin(d*D)).toFixed(1)}" y2="${(110-len*Math.cos(d*D)).toFixed(1)}" stroke="#10262d" stroke-width="${w}" stroke-linecap="round"/>`;
     let nums = '', ticks = '';
-    for (let n=1;n<=12;n++){ const d=n*30; nums += `<text x="${(110+70*Math.sin(d*D)).toFixed(1)}" y="${(116-70*Math.cos(d*D)).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="700" fill="#10262d">${n}</text>`; }
+    for (let n=1;n<=12;n++){ const d=n*30; nums += `<text x="${(110+74*Math.sin(d*D)).toFixed(1)}" y="${(116-74*Math.cos(d*D)).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="700" fill="#10262d">${n}</text>`; }
     for (let t=0;t<60;t++){ const d=t*6, r1 = t%5 ? 92 : 88; ticks += `<line x1="${(110+r1*Math.sin(d*D)).toFixed(1)}" y1="${(110-r1*Math.cos(d*D)).toFixed(1)}" x2="${(110+97*Math.sin(d*D)).toFixed(1)}" y2="${(110-97*Math.cos(d*D)).toFixed(1)}" stroke="#10262d" stroke-width="${t%5?1:3}"/>`; }
-    return svg(220, 220, 'Analog clock', `<circle cx="110" cy="110" r="102" fill="#fff" stroke="#0f4c5c" stroke-width="6"/>${ticks}${nums}${hand((f.h%12)*30 + f.m*0.5, 48, 7)}${hand(f.m*6, 78, 4)}<circle cx="110" cy="110" r="6" fill="#e8492e"/>`);
+    return svg(220, 220, 'Analog clock', `<circle cx="110" cy="110" r="102" fill="#fff" stroke="#0f4c5c" stroke-width="6"/>${ticks}${nums}${hand((f.h%12)*30 + f.m*0.5, 38, 8)}${hand(f.m*6, 58, 4)}<circle cx="110" cy="110" r="6" fill="#e8492e"/>`);
   },
   picto(f){
     const rows = f.rows || [['Ana',5],['Ben',3],['Cam',4]], per = f.per || 2, unit = f.unit || 'books';
