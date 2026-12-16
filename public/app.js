@@ -1416,10 +1416,11 @@ function calcEval(s){
     if (eat('+')) return pow();
     if (eat('(')){ const v = add(); eat(')'); return v; }
     if (eat('√')){ const v = atom(); if (v < 0) throw 0; return Math.sqrt(v); }
+    if (eat('∛')) return Math.cbrt(atom());
     if (eat('π')) return Math.PI;
     return num();
   }
-  function post(){ let v = atom(); for (;;){ if (eat('%')) v /= 100; else if (eat('²')) v *= v; else if (peek() === '(' || peek() === 'π' || peek() === '√') v *= atom(); else return v; } }
+  function post(){ let v = atom(); for (;;){ if (eat('%')) v /= 100; else if (eat('²')) v *= v; else if (peek() === '(' || peek() === 'π' || peek() === '√' || peek() === '∛') v *= atom(); else return v; } }
   function pow(){ const b = post(); return eat('^') ? Math.pow(b, pow()) : b; }
   function mul(){ let v = pow(); for (;;){ if (eat('*')) v *= pow(); else if (eat('/')){ const d = pow(); if (d === 0) throw 0; v /= d; } else return v; } }
   function add(){ let v = mul(); for (;;){ if (eat('+')) v += mul(); else if (eat('-')) v -= mul(); else return v; } }
@@ -1431,16 +1432,17 @@ function calcHtml(){
   const sci = calcKind() === 'sci';
   const K = sci
     ? [['C', 'clr'], ['⌫', 'del'], ['(', '('], [')', ')'], ['x²', '²'], ['xʸ', '^'], ['√', '√'], ['π', 'π'],
-       ['7'], ['8'], ['9'], ['÷', '÷'], ['4'], ['5'], ['6'], ['×', '×'], ['1'], ['2'], ['3'], ['−', '−'], ['0'], ['.'], ['=', 'eq'], ['+', '+']]
+       ...(st.grade === '8' ? [['∛', '∛'], ['±', '±'], ['1/x', 'inv'], ['%', '%']] : []), ['7'], ['8'], ['9'], ['÷', '÷'], ['4'], ['5'], ['6'], ['×', '×'], ['1'], ['2'], ['3'], ['−', '−'], ['0'], ['.'], ['=', 'eq'], ['+', '+']]
     : [['C', 'clr'], ['⌫', 'del'], ['(', '('], [')', ')'], ['7'], ['8'], ['9'], ['÷', '÷'], ['4'], ['5'], ['6'], ['×', '×'], ['1'], ['2'], ['3'], ['−', '−'], ['0'], ['.'], ['=', 'eq'], ['+', '+'], ['√', '√'], ['%', '%']];
   return `<div class="calc"><div class="cdisp" aria-live="polite"><div class="cexp">${esc(TL.calc || ' ')}</div><div class="cout">${esc(TL.calcOut || '0')}</div></div>
-    <div class="ckeys">${K.map(([l, v]) => `<button type="button" data-ck="${esc(v || l)}" class="${v === 'eq' ? 'sun' : /^[\d.]$/.test(l) ? 'cnum' : ''}" aria-label="${esc({ '−': 'minus', '×': 'times', '÷': 'divided by', '⌫': 'delete', 'C': 'clear', '√': 'square root', 'x²': 'squared', 'xʸ': 'to the power', '%': 'percent', 'π': 'pi' }[l] || l)}">${esc(l)}</button>`).join('')}</div>
+    <div class="ckeys">${K.map(([l, v]) => `<button type="button" data-ck="${esc(v || l)}" class="${v === 'eq' ? 'sun' : /^[\d.]$/.test(l) ? 'cnum' : ''}" aria-label="${esc({ '−': 'minus', '×': 'times', '÷': 'divided by', '⌫': 'delete', 'C': 'clear', '√': 'square root', 'x²': 'squared', 'xʸ': 'to the power', '%': 'percent', 'π': 'pi', '∛': 'cube root', '±': 'change sign', '1/x': 'one over' }[l] || l)}">${esc(l)}</button>`).join('')}</div>
     ${items[st.i] && items[st.i].type === 'entry' ? '<button type="button" class="ghost small" data-ck="use" style="margin-top:8px">Put the answer in the answer box</button>' : ''}
     <p class="note" style="margin:8px 0 0">${sci ? 'Scientific' : 'Four-function'} calculator. You can also type on the keyboard. Check that the answer makes sense.</p></div>`;
 }
 function calcKey(v){
   if (v === 'clr'){ TL.calc = ''; TL.calcOut = ''; }
   else if (v === 'del') TL.calc = TL.calc.slice(0, -1);
+  else if (v === 'inv' || v === '±'){ if (!TL.calc) return; TL.calc = v === 'inv' ? `1÷(${TL.calc})` : `−(${TL.calc})`; }
   else if (v === 'eq'){ try { const r = calcEval(TL.calc); TL.calcOut = calcFmt(r); TL.calc = TL.calcOut; TL.done = true; } catch(e){ TL.calcOut = 'Check the problem'; } return; }
   else if (v === 'use'){ const it = items[st.i], ent = document.getElementById('ent'), out = String(TL.calcOut).replace('−', '-');
     if (ent && /^-?[\d.e+]+$/.test(out)){ ent.value = out; st.ans[it.id] = out; save(); } return; }
@@ -1511,8 +1513,8 @@ document.addEventListener('keydown', e => { if (TL.panel !== 'calc' || !tlOn() |
 
 function tlItemsHtml(){
   const T = tl(), n = items.length;
-  return `<p class="note" style="margin:0 0 8px">Tap a number to go to that question.</p><div class="qgrid">${items.map((it, j) => { const a = hasAns(it, st.ans[it.id]), mk = T.mk[it.id], nt = (T.nt[it.id] || '').trim();
-    return `<button type="button" data-qj="${j}" class="${a ? 'ans' : 'skip'}${j === st.i ? ' cur' : ''}${mk ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? ', answered' : ', not answered'}${mk ? ', marked for review' : ''}${nt ? ', has a note' : ''}">${j + 1}${mk ? '<i class="qf">🚩</i>' : ''}${nt ? '<i class="qn">✎</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
+  return `<p class="note" style="margin:0 0 8px">${tlFlow().noBack ? 'On this test you answer each question once and keep going, like test day.' : 'Tap a number to go to that question.'}</p><div class="qgrid">${items.map((it, j) => { const a = hasAns(it, st.ans[it.id]), mk = T.mk[it.id], nt = (T.nt[it.id] || '').trim();
+    return `<button type="button" data-qj="${j}" ${tlFlow().noBack && j !== st.i ? 'disabled' : ''} class="${a ? 'ans' : 'skip'}${j === st.i ? ' cur' : ''}${mk ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? ', answered' : ', not answered'}${mk ? ', marked for review' : ''}${nt ? ', has a note' : ''}">${j + 1}${mk ? '<i class="qf">🚩</i>' : ''}${nt ? '<i class="qn">✎</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
     <p class="note qkey"><span class="ans">1</span> answered <span class="skip">1<i class="qs">!</i></span> not answered <span>🚩</span> marked <span>✎</span> note</p>
     ${n < st.seq.length || (st.mode !== 'topic' && n < (sets[st.mode] || sets.sample).length) ? '<p class="note">More questions appear as you go. This test picks the next question from your answers.</p>' : ''}`;
 }
@@ -1600,7 +1602,7 @@ function tlBind(it, finish){
     if (!TL.lrY){ const s = app.querySelector('.psg-text p, .stem'); TL.lrY = s ? s.getBoundingClientRect().top - 6 : innerHeight / 3; }
     lrPlace();
     ctl.querySelectorAll('[data-lr]').forEach(x => x.onclick = () => { const d = +x.dataset.lr; if (!d){ TL.lr = false; question(); return; } TL.lrY += d * b.offsetHeight * .8; lrPlace(); }); }
-  tlPanel();
+  tlPanel(); tlQTimer(it);
   // Questions that share a passage: number tabs to move between them.
   if (it.psg){ const key = [].concat(it.psg).join('+'), js = items.map((x, j) => x.psg && [].concat(x.psg).join('+') === key ? j : -1).filter(j => j >= 0);
     const tabs = app.querySelector('.qtabs'); if (tabs && js.length > 1) tabs.innerHTML = `<span class="note">Questions for this passage:</span>${js.map(j => `<button type="button" data-qj="${j}" class="${j === st.i ? 'cur' : ''}${hasAns(items[j], st.ans[items[j].id]) ? ' ans' : ''}" ${j === st.i ? 'aria-current="true"' : ''}>${j + 1}${T.mk[items[j].id] ? '🚩' : ''}</button>`).join('')}`;
@@ -1610,7 +1612,39 @@ function tlBind(it, finish){
     const left = items.some(x => T.mk[x.id] || (!hasAns(x, st.ans[x.id]) && x.type !== 'write'));
     if (!left) return false; TL.panel = 'review'; tlPanel(); tlBarSync(); const p = document.getElementById('tpanel'); if (p) p.querySelector('button:not(.tpx)')?.focus(); return true; };
 }
-function tlReset(){ TL.panel = null; TL.x = false; TL.lr = false; TL.lrY = 0; TL.review = false; hlPop(null); document.body.classList.remove('tpopen'); }
+/* Test-day flow on full-length Florida tests (Nick's card): Grades 3-8 math must answer before Next;
+   Grades 3+ reading may move around inside a passage set but must answer the whole set before the next passage;
+   K-2 Star tests: answer before Next, no going back, and a time limit per question (a timeout counts as wrong and moves on).
+   Samples, weekly practice and other states' tests stay flexible. */
+let qtick = null;
+const psgKey = x => x && x.psg ? [].concat(x.psg).join('+') : null;
+function tlFlow(){
+  if (!tlOn() || st.mode !== 'full' || prof) return {};
+  if (bank.style === 'star') return { must: true, noBack: true, qsec: bank.short === 'Star Math' ? 240 : bank.short === 'Star Reading' ? (st.i < 10 ? 120 : 180) : 150 };
+  if (gnum() >= 3) return st.subject === 'math' ? { must: true } : { set: true };
+  return {};
+}
+// Returns a message when the rules say the child can't move on yet.
+function tlBlock(it){
+  const f = tlFlow(), T = tl();
+  if (f.must && !hasAns(it, st.ans[it.id])) return 'Answer this question first';
+  if (f.set && it.psg){ const k = psgKey(it), nx = items[st.i + 1];
+    if (!nx || psgKey(nx) !== k){ const miss = items.findIndex(x => psgKey(x) === k && x.type !== 'write' && !hasAns(x, st.ans[x.id]));
+      if (miss >= 0) return `Answer question ${miss + 1} first. Finish every question about this passage before the next one.`; } }
+  return '';
+}
+function tlQTimer(it){
+  clearInterval(qtick); qtick = null;
+  const f = tlFlow(); if (!f.qsec) return;
+  if (!st.qd || st.qd.id !== it.id){ st.qd = { id: it.id, end: Date.now() + f.qsec * 1000 }; save(); }
+  const run = () => { const el = document.getElementById('qtmr'); if (!el){ clearInterval(qtick); return; }
+    const ms = Math.max(0, st.qd.end - Date.now());
+    el.textContent = `⏱ ${Math.floor(Math.ceil(ms / 1000) / 60)}:${String(Math.ceil(ms / 1000) % 60).padStart(2, '0')} for this question`;
+    el.classList.toggle('qlow', ms <= 15000);
+    if (ms <= 0){ clearInterval(qtick); qtick = null; go(1); } };
+  run(); qtick = setInterval(run, 250);
+}
+function tlReset(){ clearInterval(qtick); qtick = null; TL.panel = null; TL.x = false; TL.lr = false; TL.lrY = 0; TL.review = false; hlPop(null); document.body.classList.remove('tpopen'); }
 function question(){
   const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
   const chk = tp && st.chk && st.chk[it.id], ok = chk && correct(it, a), retry = tp && st.try1 && st.try1[it.id] !== undefined;
@@ -1626,11 +1660,11 @@ function question(){
       ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
       ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
   app.innerHTML = `
-    ${practiceHead(tp)}<div class="bar"><span>Question ${st.i+1} of ${n}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
+    ${practiceHead(tp)}<div class="bar"><span>Question ${st.i+1} of ${n}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
     ${tlOn() ? tlBar(it) : ''}<div class="tq${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzGet() ? ` style="zoom:${TZ[tzGet()]}"` : ''}>
     ${it.psg ? `<div class="psg"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"` : ''}>${passage(it.psg)}</div><div>${qa}</div></div>` : qa}
     </div><div class="nav2">
-      <button class="ghost" id="back" type="button" ${st.i ? '' : 'disabled'}>Back</button>
+      <button class="ghost" id="back" type="button" ${st.i && !tlFlow().noBack ? '' : 'disabled'}>Back</button>
       <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
     </div>`;
 
@@ -1664,6 +1698,8 @@ function question(){
     if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
       if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = v; st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
       st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
+    const why = tlOn() && tlBlock(it);
+    if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); nb.parentNode.after(m); } m.textContent = why; setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
     if (tlFinish()) return;
     go(1);
   };
