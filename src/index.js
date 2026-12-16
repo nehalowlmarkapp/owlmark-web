@@ -51,7 +51,7 @@ async function init(env) {
 /* ---------- email (Resend) ---------- */
 async function sendEmail(env, to, subject, text, html, replyTo) {
   if (!env.RESEND_API_KEY) {
-    if (env.DEV_MAIL === '1') { console.log(`DEV MAIL to ${to}: ${subject}\n${text}`); return true; }
+    if (env.DEV_MAIL === '1') { console.log(`DEV MAIL to ${to}: ${subject}\n${text}`); if (env.DEV_MAIL_HTML === '1' && html) console.log(`DEV HTML START\n${html}\nDEV HTML END`); return true; }
     throw new Error('Email is not set up yet.');
   }
   const r = await fetch('https://api.resend.com/emails', {
@@ -63,8 +63,8 @@ async function sendEmail(env, to, subject, text, html, replyTo) {
   if (!r.ok) { console.error('email failed', r.status); throw new Error('We could not send the email. Please try again later.'); }
   return true;
 }
-const mailWrap = (title, body) => `<!doctype html><html><body style="margin:0;background:#e3f0f1;font-family:Arial,sans-serif;color:#10262d">
-<div style="max-width:520px;margin:0 auto;padding:28px 20px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:14px"><tr><td style="padding-right:10px"><img src="${SITE}/logo-email.png" width="52" height="52" alt="" style="display:block"></td><td style="font-size:24px;font-weight:bold;color:#0f4c5c">Owlmark</td></tr></table>
+const mailWrap = (title, body, width = 520) => `<!doctype html><html><body style="margin:0;background:#e3f0f1;font-family:Arial,sans-serif;color:#10262d">
+<div style="max-width:${width}px;margin:0 auto;padding:28px 20px"><table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:14px"><tr><td style="padding-right:10px"><img src="${SITE}/logo-email.png" width="52" height="52" alt="" style="display:block"></td><td style="font-size:24px;font-weight:bold;color:#0f4c5c">Owlmark</td></tr></table>
 <div style="background:#fff;border-radius:14px;padding:24px"><h1 style="font-size:20px;margin:0 0 12px">${title}</h1>${body}</div>
 <p style="font-size:12px;color:#4c6168;margin-top:16px">Owlmark, Big Data Analytics Consulting, LLC, 2811 Safe Harbor Dr, Tampa, FL 33618. Questions: privacy@owlmarkapp.com</p></div></body></html>`;
 const button = (href, label) => `<p><a href="${href}" style="display:inline-block;background:#ffc93c;color:#10262d;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">${label}</a></p>`;
@@ -363,10 +363,12 @@ async function addResult(req, p, env) {
   const cats = {};
   for (const [k, v] of Object.entries(d.cats || {}).slice(0, 8)) if (/^[a-z]{1,8}$/.test(k) && Array.isArray(v)) cats[k] = v[2] == null ? [int(v[0], 200), int(v[1], 200)] : [int(v[0], 200), int(v[1], 200), Math.max(1, Math.min(4, int(v[2], 4)))];
   const missed = (Array.isArray(d.missed) ? d.missed : []).map(String).filter(c => /^(MA\.[K0-9]{1,2}\.[A-Z]{1,3}|ELA\.[K0-9]{1,2}\.[A-Z]{1,2})\.\d\.\d$/.test(c)).slice(0, 60);
-  await env.DB.prepare(`INSERT OR IGNORE INTO results (id, kid_id, parent_id, t0, t1, grade, test, mode, got, n, cats, missed, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+  const codeOk = c => /^(MA\.[K0-9]{1,2}\.[A-Z]{1,3}|ELA\.[K0-9]{1,2}\.[A-Z]{1,2})\.\d\.\d$/.test(c), skills = {};
+  for (const [c, v] of Object.entries(d.skills && typeof d.skills === 'object' ? d.skills : {}).slice(0, 40)) if (codeOk(c) && Array.isArray(v)) { const sn = int(v[1], 200); if (sn) skills[c] = [Math.min(int(v[0], 200), sn), sn]; }
+  await env.DB.prepare(`INSERT OR IGNORE INTO results (id, kid_id, parent_id, t0, t1, grade, test, mode, got, n, cats, missed, created_at, skills)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(newId('r_'), kid.id, p.id, int(d.t0, 9e15), int(d.t1, 9e15), String(d.grade), String(d.test || '').slice(0, 30),
-      d.mode === 'full' ? 'full' : d.mode === 'weekly' ? 'weekly' : d.mode === 'daily' ? 'daily' : /^topic:[a-z0-9]{1,12}$/.test(String(d.mode)) ? String(d.mode) : 'sample', got, n, JSON.stringify(cats), JSON.stringify(missed), now()).run();
+      d.mode === 'full' ? 'full' : d.mode === 'weekly' ? 'weekly' : d.mode === 'daily' ? 'daily' : /^topic:[a-z0-9]{1,12}$/.test(String(d.mode)) ? String(d.mode) : 'sample', got, n, JSON.stringify(cats), JSON.stringify(missed), now(), JSON.stringify(skills)).run();
   return json({ ok: true });
 }
 
@@ -404,7 +406,7 @@ async function exportData(p, env) {
     exported_at: new Date().toISOString(),
     parent: await env.DB.prepare('SELECT email, created_at, consent_version, consent_at FROM parents WHERE id = ?').bind(p.id).first(),
     children: await q('SELECT id, nick, grade, state, created_at FROM kids WHERE parent_id = ?'),
-    results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed FROM results WHERE parent_id = ?'),
+    results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills FROM results WHERE parent_id = ?'),
     progress: await q('SELECT kid_id, k, v, t FROM kid_state WHERE parent_id = ?'),
     subscription: await env.DB.prepare('SELECT status, interval, period_end, cancel_at_period_end FROM subscriptions WHERE parent_id = ?').bind(p.id).first()
   };

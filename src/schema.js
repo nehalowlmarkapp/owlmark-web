@@ -72,3 +72,6 @@ schema.push(`CREATE INDEX IF NOT EXISTS kid_state_parent ON kid_state (parent_id
 migrations.push(`ALTER TABLE subscriptions ADD COLUMN live INTEGER`);
 // Plan goals (bits): 1 = finish this week's plan days, 2 = take the weekly practice. Shown with a paid plan.
 migrations.push(`ALTER TABLE kids ADD COLUMN pgoal INTEGER NOT NULL DEFAULT 3`);
+
+// Per-skill right/total for each result ({code: [got, n]}), for the weekly email's skill charts.
+migrations.push(`ALTER TABLE results ADD COLUMN skills TEXT`);

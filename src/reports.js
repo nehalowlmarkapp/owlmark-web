@@ -19,32 +19,60 @@ async function skillNames(env) {
 function bankOf(nm, r) {
   return Object.keys(nm.shorts).find(k => nm.shorts[k] === r.test && (k === r.grade || k === 'R' + r.grade));
 }
-const subjectOf = (nm, r) => { const k = bankOf(nm, r); return k && k[0] === 'R' ? 'Reading' : 'Math'; };
+// skills.json shorts can miss grades or state-named tests (STAAR Reading, CAASPP ELA...): fall back to the test name.
+const subjectOf = (nm, r) => { const k = bankOf(nm, r); return k ? (k[0] === 'R' ? 'Reading' : 'Math') : /Reading|ELA|Literacy|English/i.test(r.test || '') ? 'Reading' : 'Math'; };
 
 // One child's week, from the results table.
+// Monday 00:00 New York time of the week holding t: the week the app's goals use (they reset every Monday).
+function mondayOf(t) {
+  const ymd = new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), wd = new Date(ymd + 'T12:00:00Z').getUTCDay();
+  const mon = new Date(Date.parse(ymd + 'T12:00:00Z') - ((wd + 6) % 7) * DAY).toISOString().slice(0, 10);
+  const guess = Date.parse(mon + 'T05:00:00Z'), hr = +new Date(guess).toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }) % 24;
+  return guess - hr * 3600000; // 05:00Z is midnight in winter (EST), 1 AM in summer (EDT)
+}
+// One child's week in one subject. rows = that subject's results from the last 8 weeks.
 function kidWeek(nm, kid, rows, t) {
-  const week = rows.filter(r => r.t0 >= t - WEEK), prev = rows.filter(r => r.t0 >= t - 2 * WEEK && r.t0 < t - WEEK);
+  const ws = mondayOf(t), week = rows.filter(r => r.t0 >= ws), prev = rows.filter(r => r.t0 >= ws - WEEK && r.t0 < ws);
   const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
   const n = sum(week, r => r.n), got = sum(week, r => r.got), pn = sum(prev, r => r.n), pgot = sum(prev, r => r.got);
   const mins = Math.round(sum(week, r => r.t1 && r.t1 > r.t0 ? Math.min(r.t1 - r.t0, 90 * 60000) : 0) / 60000);
-  const subjects = [...new Set(week.map(r => subjectOf(nm, r)))];
-  const strong = [], seen = new Set();
-  for (const r of week) if (String(r.mode).startsWith('topic:') && pct(r.got, r.n) >= 80) {
-    const k = bankOf(nm, r), name = k && nm.topics[k] && nm.topics[k][r.mode.slice(6)];
-    if (name && !seen.has(name)) { seen.add(name); strong.push(`${name} (${pct(r.got, r.n)}%)`); }
-  }
-  const miss = {};
-  for (const r of week) for (const c of JSON.parse(r.missed || '[]')) { const name = nm.codes[c]; if (name) miss[name] = (miss[name] || 0) + 1; }
-  const next = Object.entries(miss).sort((a, b) => b[1] - a[1]).map(x => x[0]).filter(x => !seen.has(x)).slice(0, 3);
+  const J = (v, d) => { try { return JSON.parse(v || '') || d; } catch (e) { return d; } };
+  // By day, Monday to Sunday (New York time).
+  const byDay = Array.from({ length: 7 }, () => ({ n: 0, got: 0 }));
+  for (const r of week) { const i = Math.min(6, Math.floor((r.t0 - ws) / DAY)); byDay[i].n += r.n; byDay[i].got += r.got; }
+  // Skills: per-skill right/total saved with each result; older results fall back to the topic set's own score.
+  const skillsOf = list => { const sk = {};
+  const addSk = (name, g, m) => { if (!name || !m) return; const a = sk[name] = sk[name] || { g: 0, n: 0, miss: 0 }; a.g += g; a.n += m; };
+  for (const r of list) {
+    const s = J(r.skills, {});
+    if (Object.keys(s).length) for (const [c, v] of Object.entries(s)) addSk(nm.codes[c], v[0], v[1]);
+    else if (String(r.mode).startsWith('topic:')) { const k = bankOf(nm, r); addSk(k && nm.topics[k] && nm.topics[k][r.mode.slice(6)], r.got, r.n); }
+    for (const c of J(r.missed, [])) { const name = nm.codes[c]; if (name) { (sk[name] = sk[name] || { g: 0, n: 0, miss: 0 }).miss++; } }
+  } return sk; };
+  const sk = skillsOf(week), skPrev = skillsOf(prev);
+  const skills = Object.entries(sk).filter(([, a]) => a.n).map(([name, a]) => ({ name, g: a.g, n: a.n, p: pct(a.g, a.n), was: skPrev[name] && skPrev[name].n >= 3 ? pct(skPrev[name].g, skPrev[name].n) : null })).sort((a, b) => b.n - a.n || b.p - a.p);
+  const next = Object.entries(sk).map(([name, a]) => ({ name, miss: a.n ? a.n - a.g : a.miss, p: a.n ? pct(a.g, a.n) : 0 }))
+    .filter(x => x.miss > 0 && x.p < 80).sort((a, b) => b.miss - a.miss || a.p - b.p).slice(0, 3).map(x => x.name);
+  // Test areas (reporting categories) this week.
+  const ca = {};
+  for (const r of week) { const k = bankOf(nm, r), names = (nm.cats || {})[k] || {}; for (const [c, v] of Object.entries(J(r.cats, {}))) { if (!names[c] || !v || !v[1]) continue; const a = ca[names[c]] = ca[names[c]] || { g: 0, n: 0 }; a.g += v[0]; a.n += v[1]; } }
+  const cats = Object.entries(ca).map(([name, a]) => ({ name, g: a.g, n: a.n, p: pct(a.g, a.n) }));
+  // Days practiced over the last 4 weeks (Monday rows), questions per day.
+  const heat = Array.from({ length: 4 }, (_, w) => Array.from({ length: 7 }, (_, d) => { const a = ws - (3 - w) * WEEK + d * DAY; return { t: a, n: sum(rows.filter(r => r.t0 >= a && r.t0 < a + DAY), r => r.n) }; }));
+  // Last 6 weeks, oldest first.
+  const trend = Array.from({ length: 6 }, (_, i) => { const a = ws - (5 - i) * WEEK, b = a + WEEK, w = rows.filter(r => r.t0 >= a && r.t0 < b); const q = sum(w, r => r.n); return q ? pct(sum(w, r => r.got), q) : null; });
+  const what = r => { const m = String(r.mode); if (m.startsWith('topic:')) { const k = bankOf(nm, r); return 'Topic set: ' + ((k && nm.topics[k] && nm.topics[k][m.slice(6)]) || 'practice'); }
+    return { daily: 'Daily 10 minutes', weekly: 'Weekly practice', full: `Full-length ${r.test} practice test`, sample: 'Quick sample' }[m] || 'Practice'; };
+  const log = week.slice().sort((a, b) => a.t0 - b.t0).slice(-10).map(r => ({ day: new Date(r.t0).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' }), what: what(r), g: r.got, n: r.n, p: pct(r.got, r.n) }));
   const full = week.filter(r => r.mode === 'full').map(r => `${r.test}: ${pct(r.got, r.n)}%`);
   const weeklyDone = week.some(r => r.mode === 'weekly');
-  // Daily 10 minutes: days done this week, and the streak (weekends don't break it), from saved results.
   const dk = x => new Date(x).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const dset = new Set(rows.filter(r => r.mode === 'daily').map(r => dk(r.t1 || r.t0)));
   const dailyDays = new Set(week.filter(r => r.mode === 'daily').map(r => dk(r.t1 || r.t0))).size;
   let streak = 0; { const d = new Date(t); if (!dset.has(dk(+d))) d.setTime(+d - DAY);
     for (let i = 0; i < 60; i++, d.setTime(+d - DAY)) { const wd = new Date(dk(+d) + 'T12:00:00Z').getUTCDay(); if (dset.has(dk(+d))) streak++; else if (wd !== 0 && wd !== 6) break; } }
-  return { kid, goalGot: got, weeklyDone, dailyDays, streak, sets: week.length, n, score: pct(got, n), prev: pn ? pct(pgot, pn) : null, mins, subjects, strong: strong.slice(0, 3), next, full };
+  return { kid, goalGot: got, weeklyDone, dailyDays, streak, sets: week.length, n, score: pct(got, n), prev: pn ? pct(pgot, pn) : null, mins,
+    days: byDay.filter(d => d.n).length, byDay, heat, ws, log, skills, next, cats, trend, full };
 }
 
 // Readiness estimate per subject, same rule as the child page (last 8 weeks, recent work counts more, full tests 1.5x).
@@ -66,37 +94,149 @@ function readiness(nm, rows, t) {
   return out;
 }
 
+// Email-safe charts: tables and inline styles only (Gmail and Outlook drop SVG, CSS classes and scripts).
+const C = { teal: '#0f4c5c', ink: '#10262d', soft: '#4c6168', line: '#d6e3e5', pale: '#f1f7f8', ok: '#1f7a55', mid: '#e0a100', low: '#e8492e', sun: '#ffc93c', blue: '#2f6fd6' };
+const lvColor = p => p >= 75 ? C.ok : p >= 60 ? C.mid : C.low;
+const lvWord = p => p >= 75 ? 'On track' : p >= 60 ? 'Close' : 'Needs work';
+const stars = p => { const n = p >= 90 ? 5 : p >= 80 ? 4 : p >= 70 ? 3 : p >= 60 ? 2 : 1; return `<span style="color:${C.sun};font-size:15px;letter-spacing:1px">${'★'.repeat(n)}</span><span style="color:${C.line};font-size:15px;letter-spacing:1px">${'★'.repeat(5 - n)}</span>`; };
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const T = (inner, extra = '', fixed = false) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;${fixed ? 'table-layout:fixed;' : ''}${extra}">${inner}</table>`;
+const hbar = (p, color, w = 100) => T(`<tr><td style="background:${color};height:10px;width:${Math.max(2, Math.round(p * w / 100))}%;font-size:0;line-height:0;border-radius:5px 0 0 5px">&nbsp;</td><td style="background:${C.line};height:10px;font-size:0;line-height:0;border-radius:0 5px 5px 0">&nbsp;</td></tr>`);
+const secHead = (txt, color) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 8px"><tr><td style="background:${color};width:5px;border-radius:3px">&nbsp;</td><td style="padding-left:9px;font-size:12px;font-weight:bold;letter-spacing:1.5px;color:${C.teal};text-transform:uppercase">${txt}</td></tr></table>`;
+// Vertical bars: values 0-100 (or null), labels under, the last one highlighted.
+function vbars(vals, labels, { hiLast = false, max = 100, fmt = v => v + '%', color } = {}) {
+  const H = 70, cells = vals.map((v, i) => { const h = v == null ? 0 : Math.max(3, Math.round(v / max * H)), c = color ? color(v, i) : (hiLast && i === vals.length - 1 ? C.ok : '#c9dadd');
+    return `<td valign="bottom" align="center" style="padding:0 3px;height:${H + 18}px;vertical-align:bottom"><div style="font-size:11px;font-weight:bold;color:${C.ink};margin-bottom:2px">${v == null ? '–' : fmt(v)}</div>${h ? `<div style="background:${c};height:${h}px;border-radius:5px 5px 0 0;font-size:0;line-height:0">&nbsp;</div>` : ''}</td>`; }).join('');
+  return T(`<tr>${cells}</tr><tr>${labels.map(l => `<td align="center" style="font-size:11px;color:${C.soft};padding-top:4px;border-top:1px solid ${C.line}">${l}</td>`).join('')}</tr>`, '', true);
+}
+const tile = (big, small, color = C.ink) => `<td align="center" style="background:${C.pale};border-radius:10px;padding:10px 4px;width:25%"><div style="font-size:22px;font-weight:bold;color:${color}">${big}</div><div style="font-size:11px;color:${C.soft};margin-top:2px">${small}</div></td>`;
+const shortDate = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+
+function subjectHtml(subj, x, w) {
+  const color = subj === 'Math' ? C.low : C.blue, out = [];
+  out.push(`<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0 6px;border-collapse:collapse"><tr><td style="background:${color};color:#fff;font-size:16px;font-weight:bold;padding:8px 14px;border-radius:10px">${subj === 'Math' ? '🔢' : '📚'} ${subj}</td></tr></table>`);
+  if (!x.sets) { out.push(`<p style="margin:6px 0;color:${C.soft}">No ${subj.toLowerCase()} practice this week. The daily 10 minutes is the easiest way back in.</p>`); }
+  else {
+    const delta = x.prev == null ? '' : x.score - x.prev, dTxt = delta === '' ? 'correct' : delta > 0 ? `correct · ▲ ${delta}` : delta < 0 ? `correct · ▼ ${-delta}` : 'correct · same';
+    const spq = x.n ? Math.round(x.mins * 60 / x.n) : 0;
+    out.push(T(`<tr>${tile(x.n, 'questions')}<td style="width:6px"></td>${tile(x.score + '%', dTxt, lvColor(x.score))}<td style="width:6px"></td>${tile(x.days + '<span style="font-size:13px;color:#4c6168">/7</span>', 'days practiced')}<td style="width:6px"></td>${tile(x.mins, `minutes${spq ? ` · ${spq}s each` : ''}`)}</tr>`));
+    // By day
+    out.push(secHead('Questions by day', color));
+    const mx = Math.max(10, ...x.byDay.map(d => d.n));
+    out.push(vbars(x.byDay.map(d => d.n || null), DAYS, { max: mx, fmt: v => v, color: (v, i) => { const d = x.byDay[i]; return lvColor(pct(d.got, d.n)); } }));
+    out.push(`<p style="font-size:11px;color:${C.soft};margin:4px 0 0">Bar color = share correct that day: <span style="color:${C.ok}">■</span> 75%+ <span style="color:${C.mid}">■</span> 60–74% <span style="color:${C.low}">■</span> under 60%</p>`);
+  }
+  // Practice log: every session this week.
+  if (x.log.length) {
+    out.push(secHead('Practice log', color));
+    out.push(T(`<tr>${['Day', 'Activity', 'Score', ''].map((h, i) => `<td style="font-size:11px;font-weight:bold;color:#fff;background:${C.teal};padding:5px 6px;${i === 3 ? 'width:28%' : ''}">${h}</td>`).join('')}</tr>` + x.log.map((l, i) => `<tr style="background:${i % 2 ? C.pale : '#fff'}"><td style="font-size:12px;padding:5px 6px;white-space:nowrap">${l.day}</td><td style="font-size:12px;padding:5px 6px">${escH(l.what)}</td><td style="font-size:12px;padding:5px 6px;font-weight:bold;color:${lvColor(l.p)};white-space:nowrap">${l.g}/${l.n}</td><td style="padding:5px 6px">${hbar(l.p, lvColor(l.p))}</td></tr>`).join('')));
+  }
+  // Skills with stars and growth
+  if (x.skills.length) {
+    out.push(secHead('Skills this week', color));
+    out.push(T(x.skills.slice(0, 7).map(s => { const g = s.was == null || s.n < 3 ? '' : s.p - s.was;
+      return `<tr><td style="padding:6px 0;border-bottom:1px solid ${C.line};font-size:14px">${escH(s.name)}<div style="font-size:11px;color:${C.soft}">${s.g} of ${s.n} right${s.was == null ? '' : ` · last week ${s.was}%`}</div></td>
+        <td align="right" style="padding:6px 0;border-bottom:1px solid ${C.line};white-space:nowrap">${s.n >= 3 ? stars(s.p) : `<span style="font-size:11px;color:${C.soft}">too few to rate</span>`}<div style="font-size:12px;font-weight:bold;color:${lvColor(s.p)}">${s.p}%${g === '' || g === 0 ? '' : ` <span style="color:${g > 0 ? C.ok : C.low}">${g > 0 ? '+' : ''}${g}</span>`}</div></td></tr>`; }).join('')));
+    out.push(`<p style="font-size:11px;color:${C.soft};margin:4px 0 0">★★★★★ 90%+ · ★★★★ 80%+ · ★★★ 70%+ · ★★ 60%+</p>`);
+  }
+  // Test areas (reporting categories)
+  if (x.cats.length) {
+    out.push(secHead('Test areas this week', color));
+    out.push(T(x.cats.map(c => `<tr><td style="padding:5px 8px 5px 0;font-size:13px;width:46%">${escH(c.name)}</td><td style="padding:5px 0">${c.n >= 3 ? hbar(c.p, lvColor(c.p)) : `<span style="font-size:11px;color:${C.soft}">only ${c.n} question${c.n === 1 ? '' : 's'}</span>`}</td>
+      <td align="right" style="padding:5px 0 5px 8px;font-size:12px;font-weight:bold;white-space:nowrap;color:${c.n >= 3 ? lvColor(c.p) : C.soft}">${c.n >= 3 ? `${c.p}% · ${lvWord(c.p)}` : ''}</td></tr>`).join('')));
+  }
+  const r = (w.ready || {})[subj];
+  if (r) out.push(`<p style="margin:10px 0 0;font-size:13px"><b>Test readiness:</b> <b style="color:${lvColor(r.p)}">${r.lv}</b>, ${r.p}% correct over the last 8 weeks <span style="color:${C.soft}">(an Owlmark estimate, not an official score)</span></p>`);
+  // 6-week trend + 4-week heatmap side by side (stack on narrow screens is fine: tables shrink)
+  if (x.trend.some(v => v != null)) {
+    out.push(secHead('Correct answers by week', color));
+    out.push(vbars(x.trend, x.trend.map((_, i) => i === 5 ? '<b>This week</b>' : shortDate(x.ws - (5 - i) * WEEK)), { color: (v, i) => i === 5 ? lvColor(v) : v >= 75 ? '#9fd3b9' : v >= 60 ? '#f3d58a' : '#f4b1a4' }));
+    out.push(`<p style="font-size:11px;color:${C.soft};margin:4px 0 0">Goal: 75% or more correct (on track). Earlier weeks are lighter.</p>`);
+  }
+  if (x.heat.some(row => row.some(d => d.n))) {
+    out.push(secHead('Days practiced, last 4 weeks', color));
+    const shade = n => !n ? C.pale : n < 10 ? '#bfe3d2' : n < 25 ? '#6cc39c' : C.ok;
+    out.push(T(`<tr>${DAYS.map(d => `<td align="center" style="font-size:11px;color:${C.soft};padding:0 2px 4px">${d}</td>`).join('')}</tr>` + x.heat.map(row => `<tr>${row.map(d => `<td style="padding:2px"><div style="background:${shade(d.n)};border-radius:6px;height:26px;line-height:26px;text-align:center;font-size:11px;color:${d.n >= 25 ? '#fff' : C.ink}">${d.t > Date.now() ? '' : new Date(d.t + 12 * 3600e3).toLocaleDateString('en-US', { day: 'numeric', timeZone: 'America/New_York' })}</div></td>`).join('')}</tr>`).join(''), '', true));
+    out.push(`<p style="font-size:11px;color:${C.soft};margin:4px 0 0">Darker = more questions that day.</p>`);
+  }
+  return out.join('');
+}
+
+// Highlights and next week's goals, worked out from the numbers (no fixed praise).
+function insights(w) {
+  const hi = [], next = [], subs = Object.entries(w.subj);
+  for (const [subj, x] of subs) {
+    if (!x.sets) { if (subs.some(([, y]) => y.sets)) next.push(`Do a few ${subj.toLowerCase()} days too: the daily 10 minutes takes about 10 minutes.`); continue; }
+    const best = x.skills.filter(s => s.n >= 5).sort((a, b) => b.p - a.p)[0];
+    if (best && best.p >= 80) hi.push(`Strong in ${best.name} (${best.g} of ${best.n} right).`);
+    const grow = x.skills.filter(s => s.was != null && s.n >= 3 && s.p - s.was >= 10).sort((a, b) => (b.p - b.was) - (a.p - a.was))[0];
+    if (grow) hi.push(`${grow.name} went from ${grow.was}% to ${grow.p}%.`);
+    if (x.prev != null && x.score - x.prev >= 5) hi.push(`${subj} accuracy is up ${x.score - x.prev} points from last week.`);
+    if (x.streak >= 3) hi.push(`${x.streak}-day ${subj.toLowerCase()} streak of daily 10 minutes.`);
+    if (w.kid.goal && x.goalGot >= w.kid.goal) hi.push(`Reached the ${subj.toLowerCase()} goal of ${w.kid.goal} correct answers.`);
+    if (x.next.length) next.push(`${subj}: practice ${x.next.slice(0, 2).join(' and ')} (most missed this week).`);
+    if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need && x.plan.done < x.plan.need) next.push(`${subj}: finish all ${x.plan.need} plan days (${x.plan.done} done this week).`);
+    if (w.paid && (w.kid.pgoal & 2) && !x.weeklyDone) next.push(`${subj}: take the weekly practice.`);
+    const spq = x.n ? x.mins * 60 / x.n : 0;
+    if (x.n >= 10 && spq && spq < 15 && x.score < 70) next.push(`${subj}: slow down a little. About ${Math.round(spq)} seconds a question with ${x.score}% right; reading each question twice helps.`);
+    if (x.days && x.days < 3) next.push(`${subj}: aim for 3 or more short days. Practiced ${x.days} day${x.days === 1 ? '' : 's'} this week.`);
+  }
+  if (!hi.length) hi.push('Got started this week. Every question helps.');
+  return { hi: hi.slice(0, 4), next: next.slice(0, 4) };
+}
+
 function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
-  const range = (() => { const t = Date.now(), f = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }); return `${f(t - 6 * DAY)} to ${f(t)}`; })();
+  const t = Date.now(), f = d => new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }), range = `${f(mondayOf(t))} to ${f(t)}`;
   const txt = [], html = [];
+  const box = (title, items, color) => `<td valign="top" style="border:1px solid ${C.line};border-radius:12px;padding:0;overflow:hidden"><div style="background:${color};color:#fff;font-size:12px;font-weight:bold;letter-spacing:1px;padding:7px 12px;border-radius:11px 11px 0 0">${title}</div><ul style="margin:8px 0;padding:0 12px 0 26px;font-size:13px">${items.map(i => `<li style="margin:4px 0">${escH(i)}</li>`).join('')}</ul></td>`;
   for (const w of kids) {
-    const name = w.kid.nick, head = `${name}, ${gname(w.kid.grade)}`;
-    if (!w.sets && !(w.plan && w.plan.done)) {
-      txt.push(`${head}\nNo practice this week. Even 10 minutes helps: a quick sample is a great way to start.`);
-      html.push(`<h2 style="font-size:18px;margin:22px 0 6px">${escH(head)}</h2><p>No practice this week. Even 10 minutes helps: a quick sample is a great way to start.</p>`);
+    const name = w.kid.nick, head = `${name}, ${gname(w.kid.grade)}`, subs = Object.entries(w.subj);
+    const any = subs.some(([, x]) => x.sets || (w.paid && x.plan && x.plan.done));
+    // Key facts strip
+    const q = subs.reduce((s, [, x]) => s + x.n, 0), g = subs.reduce((s, [, x]) => s + x.goalGot, 0), days = new Set(subs.flatMap(([, x]) => x.byDay.map((d, i) => d.n ? i : -1)).filter(i => i >= 0)).size;
+    html.push(`<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0 4px;border-collapse:collapse;background:${C.teal};border-radius:12px"><tr><td style="padding:14px 16px;color:#fff"><div style="font-size:20px;font-weight:bold">${escH(name)}</div><div style="font-size:12px;opacity:.85">${gname(w.kid.grade)} · ${range}</div></td>
+      <td align="right" style="padding:14px 16px;color:#fff;font-size:12px;line-height:1.5"><b style="font-size:18px;color:${C.sun}">${days}</b> days practiced<br><b>${q}</b> questions · <b>${pct(g, q)}%</b> right</td></tr></table>`);
+    if (!any) {
+      txt.push(`${head}\nNo practice this week. Even 10 minutes helps: the daily 10 minutes is a great way to start.`);
+      html.push(`<p>No practice this week. Even 10 minutes helps: the daily 10 minutes is a great way to start.</p>`);
       continue;
     }
-    const trend = w.prev == null ? '' : w.score > w.prev ? ` (up from ${w.prev}%)` : w.score < w.prev ? ` (was ${w.prev}%)` : ' (same as last week)';
-    const lines = [
-      `${w.sets} practice session${w.sets === 1 ? '' : 's'}${w.subjects.length ? ' in ' + w.subjects.join(' and ').toLowerCase() : ''}, ${w.n} questions${w.mins ? `, about ${w.mins} minutes` : ''}`,
-      `Correct answers: ${w.score}%${trend}`
-    ];
-    if (w.paid && (w.kid.pgoal & 1) && w.plan && w.plan.need) lines.push(`Weekly plan: ${Math.min(w.plan.done, w.plan.need)} of ${w.plan.need} plan days done${w.plan.done >= w.plan.need ? ' (goal reached!)' : ''}`);
-    if (w.paid && (w.kid.pgoal & 2)) lines.push(`Weekly practice: ${w.weeklyDone ? 'done (goal reached!)' : 'not taken yet'}`);
-    if (w.dailyDays) lines.push(`Daily 10 minutes: done on ${w.dailyDays} day${w.dailyDays === 1 ? '' : 's'} this week${w.streak > 1 ? `, ${w.streak}-day streak` : ''}`);
-    if (w.kid.goal) lines.push(`Correct answers goal: ${Math.min(w.goalGot, w.kid.goal)} of ${w.kid.goal} correct answers${w.goalGot >= w.kid.goal ? ' (goal reached!)' : ''}`);
-    for (const [subj, r] of Object.entries(w.ready || {})) lines.push(`Test readiness (${subj.toLowerCase()}): ${r.lv}, ${r.p}% correct lately (an Owlmark estimate from practice, not an official score)`);
-    if (w.full.length) lines.push(`Full-length tests: ${w.full.join(', ')}`);
-    if (w.strong.length) lines.push(`Doing well: ${w.strong.join(', ')}`);
-    if (w.next.length) lines.push(`Practice next: ${w.next.join(', ')}`);
-    txt.push(`${head}\n- ${lines.join('\n- ')}`);
-    html.push(`<h2 style="font-size:18px;margin:22px 0 6px">${escH(head)}</h2><ul style="padding-left:20px;margin:0">${lines.map(l => {
-      const [a, b] = l.includes(': ') ? [l.slice(0, l.indexOf(': ') + 1), l.slice(l.indexOf(': ') + 2)] : ['', l];
-      return `<li style="margin:4px 0">${a ? `<b>${escH(a)}</b> ` : ''}${escH(b)}</li>`; }).join('')}</ul>`);
+    // This week at a glance: subject x day grid
+    html.push(T(`<tr><td></td>${DAYS.map(d => `<td align="center" style="font-size:11px;color:${C.soft};padding:6px 0 4px">${d}</td>`).join('')}</tr>` + subs.map(([subj, x]) => `<tr><td style="font-size:12px;font-weight:bold;padding:3px 6px 3px 0">${subj}</td>${x.byDay.map(d => `<td align="center" style="padding:2px"><div style="background:${d.n ? (subj === 'Math' ? '#fde3dd' : '#dfe9fb') : C.pale};border-radius:6px;height:24px;line-height:24px;font-size:12px;font-weight:bold;color:${d.n ? (subj === 'Math' ? C.low : C.blue) : C.line}">${d.n ? '✓' : '·'}</div></td>`).join('')}</tr>`).join(''), 'margin:6px 0 4px'));
+    // Parent summary: a few plain sentences from the numbers.
+    { const bits = [], act = subs.filter(([, x]) => x.sets);
+      bits.push(`${name} practiced on ${days} day${days === 1 ? '' : 's'} this week and answered ${q} question${q === 1 ? '' : 's'}, ${pct(g, q)}% correct.`);
+      for (const [subj, x] of act) { const b = x.skills.filter(s => s.n >= 3).sort((a, b) => b.p - a.p); const top = b[0], low = b[b.length - 1];
+        bits.push(`In ${subj.toLowerCase()}, ${x.prev == null ? `${x.score}% correct` : x.score > x.prev ? `up to ${x.score}% from ${x.prev}%` : x.score < x.prev ? `${x.score}%, down from ${x.prev}%` : `steady at ${x.score}%`}${top && top.p >= 80 ? `, strongest in ${top.name}` : ''}${low && low !== top && low.p < 70 ? `, and ${low.name} needs more practice` : ''}.`); }
+      const none = subs.filter(([, x]) => !x.sets).map(([s]) => s.toLowerCase()); if (none.length && act.length) bits.push(`No ${none.join(' or ')} this week.`);
+      html.push(`<p style="font-size:14px;line-height:1.55;background:#fff8e1;border-left:4px solid ${C.sun};padding:10px 12px;margin:10px 0;border-radius:0 8px 8px 0"><b>At a glance:</b> ${escH(bits.join(' '))}</p>`); w.sum = bits.join(' '); }
+    // Goals checklist
+    const goals = [];
+    for (const [subj, x] of subs) {
+      if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need) goals.push([x.plan.done >= x.plan.need, `${subj} plan: ${Math.min(x.plan.done, x.plan.need)} of ${x.plan.need} days`]);
+      if (w.paid && (w.kid.pgoal & 2)) goals.push([x.weeklyDone, `${subj} weekly practice: ${x.weeklyDone ? 'done' : 'not taken yet'}`]);
+      if (w.kid.goal) goals.push([x.goalGot >= w.kid.goal, `${subj}: ${Math.min(x.goalGot, w.kid.goal)} of ${w.kid.goal} correct answers`]);
+    }
+    if (goals.length) html.push(secHead('This week\'s goals', C.teal) + `<ul style="list-style:none;padding:0;margin:0;font-size:13px">${goals.map(([ok, l]) => `<li style="margin:4px 0"><b style="color:${ok ? C.ok : C.soft}">${ok ? '✓' : '○'}</b> ${escH(l)}</li>`).join('')}</ul>`);
+    const ins = insights(w);
+    html.push(T(`<tr>${box('HIGHLIGHTS THIS WEEK', ins.hi, '#f39c12')}</tr><tr><td style="height:8px"></td></tr><tr>${box('GOALS FOR NEXT WEEK', ins.next.length ? ins.next : ['Keep the same rhythm: a few short days in each subject.'], C.blue)}</tr>`, 'margin:12px 0 4px'));
+    const parts = [];
+    for (const [subj, x] of subs) {
+      html.push(subjectHtml(subj, x, w));
+      const lines = x.sets ? [`${x.n} questions, ${x.score}% right${x.prev == null ? '' : ` (last week ${x.prev}%)`}, ${x.days} days, about ${x.mins} minutes`] : ['No practice this week'];
+      if (x.skills.length) lines.push('Skills: ' + x.skills.slice(0, 5).map(s => `${s.name} ${s.p}%`).join(', '));
+      if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need) lines.push(`Weekly plan: ${Math.min(x.plan.done, x.plan.need)} of ${x.plan.need} days`);
+      if (w.paid && (w.kid.pgoal & 2)) lines.push(`Weekly practice: ${x.weeklyDone ? 'done' : 'not taken yet'}`);
+      if (x.dailyDays) lines.push(`Daily 10 minutes: ${x.dailyDays} day${x.dailyDays === 1 ? '' : 's'}${x.streak > 1 ? `, ${x.streak}-day streak` : ''}`);
+      if (w.kid.goal) lines.push(`Correct answers goal: ${Math.min(x.goalGot, w.kid.goal)} of ${w.kid.goal}`);
+      const r = (w.ready || {})[subj]; if (r) lines.push(`Test readiness: ${r.lv}, ${r.p}% (Owlmark estimate, not an official score)`);
+      parts.push(`${subj}\n- ${lines.join('\n- ')}`);
+    }
+    txt.push(`${head}\n${w.sum}\n${parts.join('\n')}\nHighlights: ${ins.hi.join(' ')}\nNext week: ${ins.next.join(' ')}`);
   }
   const text = `Your Owlmark weekly report, ${range}\n\n${txt.join('\n\n')}\n\nOpen Owlmark: ${SITE}/#family\n\n${footerText}`;
-  const body = `<p style="margin:0 0 4px;color:#4c6168">${range}</p>${html.join('')}${button(SITE + '/#family', 'See progress and practice')}<p style="font-size:13px;color:#4c6168">Tip: topic sets and the weekly plan pick up the skills listed under "Practice next".</p><p style="font-size:12px;color:#4c6168;border-top:1px solid #e3f0f1;padding-top:10px">${footerHtml}</p>`;
-  return { subject: `Owlmark weekly report: ${kids.map(k => k.kid.nick).join(', ')}`, text, html: mailWrap('Your weekly practice report', body) };
+  const body = `${html.join('')}${button(SITE + '/#family', 'See progress and practice')}<p style="font-size:12px;color:${C.soft}">Weeks run Monday to Sunday, the same as the goals on each child's page. Scores are from Owlmark practice and are not official test scores.</p><p style="font-size:12px;color:${C.soft};border-top:1px solid #e3eaec;padding-top:12px;margin-top:18px">${footerHtml}</p>`;
+  return { subject: `Owlmark weekly report: ${kids.map(k => k.kid.nick).join(', ')}`, text, html: mailWrap('Your weekly practice report', body, 600) };
 }
 
 // Build and send one family's report to the parent (and confirmed recipients unless onlyParent).
@@ -110,10 +250,12 @@ async function sendFamily(env, h, p, onlyParent) {
     try { const v = JSON.parse(r.v); if (v && v.wk > t - 8 * DAY) sums[r.kid_id] = v; } catch (e) {}
   }
   if (!kids.length) return 0;
-  const all = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, missed, cats FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, t - 8 * WEEK).all()).results;
-  const rows = all.filter(r => r.t0 >= t - 2 * WEEK);
-  const weeks = kids.map(k => ({ ...kidWeek(nm, k, rows.filter(r => r.kid_id === k.id), t), paid, plan: sums[k.id],
-    ready: paid ? readiness(nm, all.filter(r => r.kid_id === k.id && r.grade === k.grade), t) : null }));
+  const all = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, missed, cats, skills FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, t - 8 * WEEK).all()).results;
+  const rows = all.filter(r => r.t0 >= mondayOf(t) - WEEK);
+  const weeks = kids.map(k => { const mine = all.filter(r => r.kid_id === k.id), by = (sums[k.id] || {}).by || {};
+    const subj = Object.fromEntries([['Math', 'math'], ['Reading', 'read']].map(([S, s]) => [S, { ...kidWeek(nm, k, mine.filter(r => subjectOf(nm, r) === S), t), plan: by[s] }]));
+    return { kid: k, subj, paid,
+    ready: paid ? readiness(nm, all.filter(r => r.kid_id === k.id && r.grade === k.grade), t) : null }; });
   let tok = p.unsub_token;
   if (!tok) { tok = h.token(); await env.DB.prepare('UPDATE parents SET unsub_token = ? WHERE id = ?').bind(tok, p.id).run(); }
   const stop = SITE + '/report.html#u=' + tok;

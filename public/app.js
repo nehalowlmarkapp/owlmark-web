@@ -1476,7 +1476,8 @@ function report(){
   if (kid && st.saved !== st.t0){
     st.saved = st.t0; save();
     apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: res.length,
-      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort() })
+      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort(),
+      skills: res.reduce((o, r) => { const c = (r.it.align || {})['FL-BEST'] || Object.values(r.it.align || {})[0]; if (c) { const v = o[c] = o[c] || [0, 0]; v[1]++; if (r.ok) v[0]++; } return o; }, {}) })
       .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
   }
 
@@ -1762,7 +1763,7 @@ function bindKidForm(rerender){
       const pgb = [...f.querySelectorAll('input[name=kpg]')], pgoal = pgb.length ? pgb.reduce((a, b) => a + (b.checked ? Number(b.value) : 0), 0) : undefined;
       if (f.dataset.f) await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal, pgoal });
       else { const r = await apiCall('/api/kids', 'POST', { nick, grade, sticker, state, goal, pgoal, consent: cons ? fam.consentVersion : undefined }); try { localStorage.setItem('owl.child', r.id); } catch(e){} famDone = { id: r.id, nick, login: r.login, password: r.password, state, goal, step: 1 }; }
-      famEdit = null; await loadFam();
+      famEdit = null; await loadFam(); window.scrollTo(0, 0); // the new login card must be on screen
     } catch(x){ kerr.textContent = x.message; busy(btn, false); }
   };
   const cancel = document.getElementById('kcancel'); if (cancel) cancel.onclick = () => { famEdit = null; rerender(); };
@@ -1777,7 +1778,9 @@ function bindKidForm(rerender){
       const nm = document.getElementById('kn').value.trim() || 'your child';
       f.querySelectorAll('.wn').forEach(x => x.textContent = nm);
       nx.hidden = at === n - 1; sb.hidden = at !== n - 1; bk.hidden = at === 0; sb.textContent = `Add ${nm === 'your child' ? 'child' : nm}`;
-      const first = steps[at].querySelector('input:checked, input:not([type=radio]):not([type=checkbox])') || steps[at].querySelector('input'); if (first) first.focus();
+      const first = steps[at].querySelector('input:checked, input:not([type=radio]):not([type=checkbox])') || steps[at].querySelector('input'); if (first) first.focus({ preventScroll: true });
+      // On phones the next step would open where the last one was scrolled; bring the card's top into view.
+      const hd = document.querySelector('header'), hh = hd && getComputedStyle(hd).position === 'sticky' ? hd.offsetHeight : 0, top = f.getBoundingClientRect().top; if (top < hh || top > innerHeight * .6) window.scrollBy(0, top - hh - 12);
     };
     const next = () => {
       kerr.textContent = '';
@@ -1846,7 +1849,7 @@ function goalBar(k, subj){
   if (pg & 1) {
     const g = planGoal(k, subj), sg = subj ? planGoal(k) : g;
     // Saved to the account so the weekly email can show it too.
-    if (fam.state === 'in') { const key = `owl.goal.${k.id}.wk`, v = JSON.stringify({ wk: weekStart(), done: sg.done, need: sg.need }); try { if (localStorage.getItem(key) !== v) { localStorage.setItem(key, v); syncMark(key); } } catch(e){} }
+    if (fam.state === 'in') { const key = `owl.goal.${k.id}.wk`, v = JSON.stringify({ wk: weekStart(), done: sg.done, need: sg.need, by: Object.fromEntries(Object.keys(SUBJ).map(x => { const q = planGoal(k, x); return [x, { done: q.done, need: q.need }]; })) }); try { if (localStorage.getItem(key) !== v) { localStorage.setItem(key, v); syncMark(key); } } catch(e){} }
     if (g.need) { parts.push(Math.min(1, g.done / g.need)); rows.push([g.done >= g.need, `Weekly plan: ${Math.min(g.done, g.need)} of ${g.need} days done`]); }
     else rows.push([false, g.brk ? `Weekly plan: ${g.brk}, no plan days this week` : 'Weekly plan: start it with the 📅 Weekly plan button']);
   }
@@ -1868,7 +1871,9 @@ function printCard(nick, login, password){
 }
 
 /* A child's own page: switcher, Math / Reading tabs, skills by status, goal, recent activity, scores, stickers. */
-const subjOfResult = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k && k[0] === 'R' ? 'read' : 'math'; };
+// Bank short names miss grades or state-named tests (STAAR Reading, CAASPP ELA...), so fall back to the test name.
+const READ_TEST = /Reading|ELA|Literacy|English/i;
+const subjOfResult = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
 function skillStatus(k, subj, all){
   const key = SUBJ[subj].pre + k.grade, ts = TOPICS[key] || [];
   const tests = all.filter(x => !/^(topic|daily)/.test(String(x.mode)) && x.grade === k.grade).slice(-3);
