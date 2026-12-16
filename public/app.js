@@ -594,7 +594,7 @@ const figs = {
       if (n % 2){ c += sock(end + 16, y + 6, '#e8492e') + T(end + 70, y + 6, 'left over', 'font-size="15" font-weight="700" fill="#e8492e" text-anchor="start"'); }
       c += T(end + (n % 2 ? 170 : 20), y + 6, n % 2 ? `→ ${n} is odd` : `→ ${n} is even`, 'font-size="17" font-weight="700" text-anchor="start"');
     });
-    return svg(80 + 4 * gap + 280, 20 + rows.length * rowH, rows.map(n => `${n} socks: ${Math.floor(n / 2)} pairs${n % 2 ? ' and 1 left over, odd' : ', none left over, even'}`).join('; '), c);
+    return svg(80 + 4 * gap + 280, rows.length * rowH - 10, rows.map(n => `${n} socks: ${Math.floor(n / 2)} pairs${n % 2 ? ' and 1 left over, odd' : ', none left over, even'}`).join('; '), c);
   },
   // Lesson rectangle with labeled sides. mode 'perim': a garden with the ant's path around the outside;
   // mode 'area': unit squares filling the inside.
