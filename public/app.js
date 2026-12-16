@@ -931,7 +931,7 @@ function diagnose(it, a){
   if (bank && bank.ms) return msDiagnose(pick, right); // Grades 6-8: negatives and decimals need sign-aware hints
   const pat = patternHint(it); if (pat) return pat;
   const clk = clockHint(it, a); if (clk) return clk;
-  const tid = st.topic || '', nums = (String(it.stem).replace(/,/g, '').match(/\d+(\.\d+)?/g) || []).map(Number).filter(n => n !== c).slice(0, 4);
+  const tid = [st.topic, st.dtop && st.dtop[it.id], /perimeter/i.test(it.stem) && 'perim', /\barea\b/i.test(it.stem) && 'area'].filter(Boolean).join(' '), nums = (String(it.stem).replace(/,/g, '').match(/\d+(\.\d+)?/g) || []).map(Number).filter(n => n !== c).slice(0, 4);
   const [x, y] = nums, two = nums.length >= 2, f = n => n.toLocaleString();
   // Story problems with three numbers: name the step that was skipped or added.
   if (nums.length >= 3){
