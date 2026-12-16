@@ -307,6 +307,7 @@ function planHtml(){
   const head = '<h3 class="sech" style="margin-top:28px">Weekly practice plan';
   if (!family()) return `${head} <em class="lv m">Paid plan</em></h3><p class="note">36 weeks (a full school year) with one theme a week and three short practice days, including full-length tests before the fall, winter and spring ${ccMode() ? 'testing seasons' : 'FAST windows'}.</p>`;
   const sv = plGet();
+  if (!sv && fam.kidMode) return `${head}</h3><p class="note">Your plan has one theme a week and 3 short practice days. Each day starts with a quick lesson, then ${PLAN_DAY_N} questions. You'll start at week ${PLANS.current(PLANS.schoolStart(), pl.weeks.length).n}, right where your class is this year.</p><button class="sun" type="button" id="plstart">Start my plan</button>`;
   if (!sv) return `${head}</h3><p class="note">36 weeks (a full 180-day school year), one theme a week, three short practice days (about 15 minutes each). Full-length practice tests come in weeks 3, 15 and 32, ahead of the fall, winter and spring ${ccMode() ? 'testing seasons' : 'FAST windows'}. The plan follows the school calendar: it pauses for Thanksgiving and winter break, and three-day-weekend weeks and Halloween week are light, with one short set. The plan follows the school year, so starting today puts your child at week ${PLANS.current(PLANS.schoolStart(), pl.weeks.length).n}. You can move to an earlier or later week any time.</p><button class="ghost" type="button" id="plstart">Start the weekly plan</button>`;
   const now = planNow(sv, pl), cur = now.n, w = planWeek || cur, wk = PLANS.schedule(pl, sv.start).weeks[w - 1], light = wk.kind === 'light';
   const when = wk.mon ? new Date(wk.mon).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
@@ -859,7 +860,7 @@ function intro(){
     ${atEnd ? '' : testSeg}
     ${pn !== 'test' && pn !== 'topic' && planHtml() ? `<section class="psec" aria-label="Weekly practice plan">${planHtml()}</section>` : ''}
     ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><div class="tsh" style="margin-top:28px">${pn === 'topic' && atEnd ? '<span></span>' : `<h3 class="sech" style="margin:0">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>`}<input type="search" id="tsearch" placeholder="🔍 Search topics (e.g. fractions, clock)" aria-label="Search topics" autocomplete="off"></div>
-    <p class="note">Short sets of ${TOPIC_N} questions on one skill, from easy to hard. Your child sees the answer and an explanation after each question.</p>
+    <p class="note">Short sets of ${TOPIC_N} questions on one skill, from easy to hard. ${fam.kidMode ? 'You see' : 'Your child sees'} the answer and an explanation after each question.</p>
     <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t)).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${ccMode() ? `<small>${esc(ccOf(t) || 'Extra practice')}</small>` : ''}</button>`).join('')}</div>
     <p class="note" id="tnone" hidden>No topic matches that search. Try a shorter word.</p>
     ${family() ? '' : upsell('Topic practice')}</section>` : ''}
@@ -1985,7 +1986,7 @@ function planCard(k, subj){
   const g = nearG(subj, k.grade), bk = SUBJ[subj].pre + g, pl = PLANS[bk], kidV = !!fam.kidMode; if (!pl || !PLANS.schedule || !family(subj)) return '';
   let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){}
   const head = `<h3>${kidV ? 'My' : 'This week’s'} plan</h3>`;
-  if (!sv || !sv.done) return `<div class="asec pcard">${head}<p class="note">${kidV ? 'Your grown-up can start a weekly plan for you: three short practice days a week.' : 'A plan for the school year: one theme a week and three short practice days, each with a quick lesson first.'}</p><div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}" data-s="${subj}">📅 ${kidV ? 'See my plan' : 'Start the weekly plan'}</button></div></div>`;
+  if (!sv || !sv.done) return `<div class="asec pcard">${head}<p class="note">${kidV ? 'Three short practice days a week, each with a quick lesson first.' : 'A plan for the school year: one theme a week and three short practice days, each with a quick lesson first.'}</p><div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}" data-s="${subj}">📅 ${kidV ? 'Start my plan' : 'Start the weekly plan'}</button></div></div>`;
   const now = planNow(sv, pl), wk = PLANS.schedule(pl, sv.start).weeks[now.n - 1]; if (!wk) return '';
   if (now.brk) return `<div class="asec pcard">${head}<p class="note"><b>${esc(now.brk)}:</b> no plan days this week. Enjoy the break!</p></div>`;
   const light = wk.kind === 'light', req = light ? 1 : wk.days.length, isDone = i => !!sv.done[`${now.n}-${i}`];
@@ -2209,7 +2210,7 @@ function renderAccount(){
       : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Each child gets their own username and a simple password for Kid sign in, which can only practice: kids can't see this Account page or billing. Kids never need an email.</p>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;
   const rp = fam.report || { on: true, recipients: [] };
   const repSec = `<div class="asec" id="repsec"><h3>Weekly progress email</h3>
-    <label class="check"><input type="checkbox" id="repon" ${rp.on ? 'checked' : ''}> <span>Email me a progress report every Sunday morning: practice time, scores and the skills to practice next for each child.</span></label>
+    <label class="check"><input type="checkbox" id="repon" ${rp.on ? 'checked' : ''}> <span>Email me a progress report every Sunday morning, one email per child: days practiced, math and reading scores with charts, skills going well, and what to practice next.</span></label>
     <div class="row-b" style="margin:8px 0 4px"><button class="ghost" type="button" id="repnow">Send me this week's report now</button></div><p class="note" id="repmsg" role="status"></p>
     <h4>Also send it to</h4>
     ${rp.recipients.length ? rp.recipients.map(r => `<div class="kline"><span class="grow">${esc(r.email)}<br><small>${r.confirmed ? 'Gets the report' : 'Waiting for them to confirm by email'}</small></span><button class="ghost" type="button" data-rr="${esc(r.id)}">Remove</button></div>`).join('') : '<p class="note">Add your child\'s other parent, a guardian or another adult you trust. They confirm by email before they get anything.</p>'}
