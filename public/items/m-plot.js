@@ -11,6 +11,7 @@ let seed = 20261217;
 const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
 const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
 const pick = a => a[Math.floor(rnd() * a.length)];
+const more = (k, f) => Array.from({ length: k }, f), dedupe = l => l.filter((x, i) => l.findIndex(y => JSON.stringify(y) === JSON.stringify(x)) === i);
 const N = n => n < 0 ? '−' + (-n) : String(n);
 const P = (x, y) => `(${N(x)}, ${N(y)})`;
 const PIECE = { 2: 'halves', 3: 'thirds', 4: 'fourths', 5: 'fifths', 6: 'sixths', 8: 'eighths', 10: 'tenths', 12: 'twelfths', 100: 'hundredths' };
@@ -56,23 +57,23 @@ const PL = (key, id, code, diff, stem, grid, answer, why, o = {}) => put(key, { 
 
 /* ---------------- Grade 5: first-quadrant graphing ---------------- */
 { const K = '5'; let n = 0; const id = () => idf(5, ++n); const G = { x: [0, 10], y: [0, 10] };
-  [[3, 7], [6, 2], [0, 5]].forEach(([x, y]) => {
+  dedupe([[3, 7], [6, 2], [0, 5], ...more(6, () => [ri(1, 9), ri(1, 9)])]).forEach(([x, y]) => {
     PL(K, id(), 'MA.5.GR.4.1', 1, `Plot the point ${P(x, y)} on the coordinate plane.`, G, { pts: [[x, y]] },
       `Step 1: Start at the origin, (0, 0). The first number tells how far to go across (right). The second number tells how far to go up.\nStep 2: Go right ${x} unit${x === 1 ? '' : 's'}${x === 0 ? ' (stay on the y-axis)' : ''}.\nStep 3: Then go up ${y} units and plot the point ${P(x, y)}.\nWhy across first? An ordered pair is always (x, y): across, then up. ${P(y, x)} is a different point.`, { n: 1 }); });
   [['fountain', 'slide', 2, 3, 4, 3], ['library', 'bakery', 1, 6, 5, 2], ['bus stop', 'school', 4, 1, 3, 6]].forEach(([a, b, x, y, dx, dy]) => {
     PL(K, id(), 'MA.5.GR.4.2', 2, `On a town map, the ${a} is at ${P(x, y)}. The ${b} is ${dx} units to the right and ${dy} units up from the ${a}. Plot the ${b}.`, G, { pts: [[x + dx, y + dy]] },
       `Step 1: Moving right changes the x-coordinate (first number). Moving up changes the y-coordinate (second number).\nStep 2: x: ${x} + ${dx} = ${x + dx}. y: ${y} + ${dy} = ${y + dy}.\nStep 3: Plot the ${b} at ${P(x + dx, y + dy)}.\nWhy add? Right and up both make the numbers bigger on this grid.`, { n: 1, show: { pts: [[x, y, a[0].toUpperCase() + a.slice(1)]] } }); });
-  [[1, 2, 6, 7], [2, 1, 8, 4], [3, 3, 7, 9]].forEach(([x1, y1, x2, y2]) => {
+  dedupe([[1, 2, 6, 7], [2, 1, 8, 4], [3, 3, 7, 9], ...more(4, () => { const x1 = ri(0, 4), y1 = ri(0, 4); return [x1, y1, x1 + ri(2, 5), y1 + ri(2, 5)]; })]).forEach(([x1, y1, x2, y2]) => {
     PL(K, id(), 'MA.5.GR.4.1', 3, `Points A, B and C are three corners of a rectangle. Plot point D, the fourth corner.`, G, { pts: [[x1, y2]] },
       `Step 1: In a rectangle on the grid, corners line up: the corners on the same side share an x-coordinate or a y-coordinate.\nStep 2: A is ${P(x1, y1)} and B is ${P(x2, y1)}, so the bottom side is at y = ${y1}. C is ${P(x2, y2)}, so the top is at y = ${y2}.\nStep 3: D is above A (same x, ${x1}) and level with C (same y, ${y2}): D = ${P(x1, y2)}.\nWhy must it line up? Rectangle sides meet at square corners, so the sides run straight across and straight up.`, { n: 1, show: { pts: [[x1, y1, 'A'], [x2, y1, 'B'], [x2, y2, 'C']] } }); });
 }
 
 /* ---------------- Grade 6: four quadrants ---------------- */
 { const K = '6'; let n = 0; const id = () => idf(6, ++n); const G = { x: [-6, 6], y: [-6, 6] };
-  [[-4, 3], [5, -2], [-3, -5]].forEach(([x, y]) => {
+  dedupe([[-4, 3], [5, -2], [-3, -5], ...more(5, () => [pick([-1, 1]) * ri(1, 6), pick([-1, 1]) * ri(1, 6)])]).forEach(([x, y]) => {
     PL(K, id(), 'MA.6.GR.1.1', 1, `Plot the point ${P(x, y)}.`, G, { pts: [[x, y]] },
       `Step 1: Start at the origin. A negative x means go LEFT; a negative y means go DOWN.\nStep 2: x = ${N(x)}: go ${x < 0 ? 'left' : 'right'} ${Math.abs(x)}. y = ${N(y)}: go ${y < 0 ? 'down' : 'up'} ${Math.abs(y)}.\nStep 3: Plot ${P(x, y)}. It is in Quadrant ${x > 0 ? (y > 0 ? 'I' : 'IV') : (y > 0 ? 'II' : 'III')}.\nWhy watch the signs? ${P(x, y)} and ${P(-x, -y)} are on opposite sides of the origin.`, { n: 1 }); });
-  [[3, -2, 'x'], [-4, 5, 'y'], [2, 4, 'x']].forEach(([x, y, ax]) => { const rx = ax === 'x' ? x : -x, ry = ax === 'x' ? -y : y;
+  dedupe([[3, -2, 'x'], [-4, 5, 'y'], [2, 4, 'x'], ...more(5, () => [pick([-1, 1]) * ri(1, 6), pick([-1, 1]) * ri(1, 6), pick(['x', 'y'])])]).forEach(([x, y, ax]) => { const rx = ax === 'x' ? x : -x, ry = ax === 'x' ? -y : y;
     PL(K, id(), 'MA.6.GR.1.1', 2, `Point A is at ${P(x, y)}. Plot point B, the reflection of A across the ${ax}-axis.`, G, { pts: [[rx, ry]] },
       `Step 1: Reflecting across the ${ax}-axis flips the point to the other side of that axis, the same distance away.\nStep 2: Across the ${ax}-axis, the ${ax === 'x' ? 'x-coordinate stays the same and the y-coordinate changes sign' : 'y-coordinate stays the same and the x-coordinate changes sign'}.\nStep 3: B = ${P(rx, ry)}.\nWhy does only one number change? A mirror on the ${ax}-axis moves the point ${ax === 'x' ? 'up or down' : 'left or right'} only.`, { n: 1, show: { pts: [[x, y, 'A']] } }); });
   [[-3, 2, 4, -3], [-5, 4, 2, -1], [-2, -1, 5, -4]].forEach(([x1, y1, x2, y2]) => {
@@ -96,11 +97,11 @@ const PL = (key, id, code, diff, stem, grid, answer, why, o = {}) => put(key, { 
 /* ---------------- Grade 8: lines and transformations ---------------- */
 { const K = '8'; let n = 0; const id = () => idf(8, ++n); const G = { x: [-6, 6], y: [-6, 6] };
   const eq = (m, b) => `y = ${m === 1 ? '' : m === -1 ? '−' : m === 0.5 ? '(1/2)' : m === -0.5 ? '−(1/2)' : N(m)}x${b ? (b < 0 ? ' − ' + -b : ' + ' + b) : ''}`;
-  [[2, -3], [-1, 4], [0.5, 1], [3, 2], [-2, -1], [-0.5, -2]].forEach(([m, b]) => { const x2 = Number.isInteger(m) ? 1 : 2, y2 = m * x2 + b;
+  dedupe([[2, -3], [-1, 4], [0.5, 1], [3, 2], [-2, -1], [-0.5, -2], [1, -2], [-3, 3], [0.5, -3], [2, 1], [-1, -3], [-0.5, 2]]).forEach(([m, b]) => { const x2 = Number.isInteger(m) ? 1 : 2, y2 = m * x2 + b;
     PL(K, id(), 'MA.8.AR.3.4', Number.isInteger(m) ? 2 : 3, `Graph the line ${eq(m, b)} by plotting two points on it.`, G, { line: [m, b], ex: [[0, b], [x2, y2]] },
       `Step 1: Start with the y-intercept: when x = 0, y = ${N(b)}, so the line crosses the y-axis at ${P(0, b)}.\nStep 2: The slope is ${Number.isInteger(m) ? N(m) : (m > 0 ? '1/2' : '−1/2')}: from ${P(0, b)} go ${x2} unit${x2 > 1 ? 's' : ''} right and ${Math.abs(y2 - b)} ${y2 - b > 0 ? 'up' : 'down'}.\nStep 3: That lands on ${P(x2, y2)}. Plot ${P(0, b)} and ${P(x2, y2)}.\nWhy rise over run? Slope tells how much y changes for each step in x.`, { line: true }); });
-  [[-2, 3, 5, -4], [4, -1, -6, 3], [-5, -5, 3, 6]].forEach(([x, y, dx, dy]) => {
-    PL(K, id(), 'MA.8.GR.2.3', 2, `Point A ${P(x, y)} is translated ${Math.abs(dx)} units ${dx > 0 ? 'right' : 'left'} and ${Math.abs(dy)} units ${dy > 0 ? 'up' : 'down'}. Plot its image, A′.`, G, { pts: [[x + dx, y + dy]] },
+  dedupe([[-2, 3, 5, -4], [4, -1, -6, 3], [-5, -5, 3, 6], ...more(5, () => { const x = ri(-4, 4), y = ri(-4, 4); let dx, dy; do { dx = ri(-6, 6); dy = ri(-6, 6); } while (!dx || !dy || Math.abs(x + dx) > 6 || Math.abs(y + dy) > 6); return [x, y, dx, dy]; })]).forEach(([x, y, dx, dy]) => {
+    PL(K, id(), 'MA.8.GR.2.3', 2, `Point A ${P(x, y)} is translated ${Math.abs(dx)} unit${Math.abs(dx) > 1 ? "s" : ""} ${dx > 0 ? 'right' : 'left'} and ${Math.abs(dy)} unit${Math.abs(dy) > 1 ? "s" : ""} ${dy > 0 ? 'up' : 'down'}. Plot its image, A′.`, G, { pts: [[x + dx, y + dy]] },
       `Step 1: A translation slides the point. Right and left change x; up and down change y.\nStep 2: x: ${N(x)} ${dx > 0 ? '+' : '−'} ${Math.abs(dx)} = ${N(x + dx)}. y: ${N(y)} ${dy > 0 ? '+' : '−'} ${Math.abs(dy)} = ${N(y + dy)}.\nStep 3: Plot A′ at ${P(x + dx, y + dy)}.\nWhy add and subtract? Moving left or down makes a coordinate smaller; right or up makes it bigger.`, { n: 1, show: { pts: [[x, y, 'A']] } }); });
   [[[[1, 1], [4, 1], [1, 3]], 'y'], [[[-4, 2], [-1, 2], [-1, 5]], 'x'], [[[2, -1], [5, -3], [2, -5]], 'y']].forEach(([tri, ax]) => { const im = tri.map(([x, y]) => ax === 'x' ? [x, -y] : [-x, y]);
     PL(K, id(), 'MA.8.GR.2.3', 3, `Triangle ABC is reflected across the ${ax}-axis. Plot the three vertices of the image, A′B′C′.`, G, { pts: im },
