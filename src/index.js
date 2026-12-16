@@ -262,6 +262,16 @@ async function setKidLogin(env, kidId, nick, keepLogin) {
   await env.DB.prepare('DELETE FROM sessions WHERE kid_id = ?').bind(kidId).run(); // old kid sign-ins end
   return { login, password };
 }
+// Emails a child's username and password to the parent (new login or new password).
+async function mailKidLogin(env, email, nick, cred, isNew) {
+  const lead = isNew ? `${nick} can now sign in to Owlmark on any device.` : `You made a new Owlmark password for ${nick}. The old password no longer works, and ${nick} was signed out on other devices.`;
+  try {
+    await sendEmail(env, email, isNew ? `${nick}'s Owlmark login` : `${nick}'s new Owlmark password`,
+      `${lead}\n\nGo to ${SITE}/#kid and enter:\nUsername: ${cred.login}\nPassword: ${cred.password}\n\nYou can make a new password any time on your Account page.`,
+      mailWrap(isNew ? `${esc(nick)}'s login is ready` : `${esc(nick)}'s new password`, `<p>${esc(lead)} Go to <b>owlmarkapp.com</b>, choose <b>Kid sign in</b>, and enter:</p><p style="font-size:18px">Username: <b>${cred.login}</b><br>Password: <b>${cred.password}</b></p><p style="font-size:13px;color:#4c6168">Kids can only practice when they sign in this way. They can't see your account or billing. You can make a new password any time on your Account page.</p>${button(SITE + '/#kid', 'Open kid sign in')}`));
+    return true;
+  } catch (e) { console.error('kid login email failed'); return false; }
+}
 const showLogin = l => l ? l.replace(/^[a-z]/, c => c.toUpperCase()) : null;
 
 async function kidSignIn(req, env) {
@@ -306,11 +316,7 @@ async function addKid(req, p, env) {
   const sticker = stickerOf(d.sticker, n.n);
   await env.DB.prepare('INSERT INTO kids (id, parent_id, nick, grade, color, created_at, state, goal) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, p.id, nick, grade, sticker, now(), stateOf(d.state), goalOf(d.goal)).run();
   const cred = await setKidLogin(env, id, nick);
-  try {
-    await sendEmail(env, p.email, `${nick}'s Owlmark login`,
-      `${nick} can now sign in to Owlmark on any device.\n\nGo to ${SITE}/#kid and enter:\nUsername: ${cred.login}\nPassword: ${cred.password}\n\nYou can make a new password any time on your Account page.`,
-      mailWrap(`${esc(nick)}'s login is ready`, `<p>${esc(nick)} can now sign in to Owlmark on any device. Go to <b>owlmarkapp.com</b>, choose <b>Kid sign in</b>, and enter:</p><p style="font-size:18px">Username: <b>${cred.login}</b><br>Password: <b>${cred.password}</b></p><p style="font-size:13px;color:#4c6168">Kids can only practice when they sign in this way. They can't see your account or billing. You can make a new password any time on your Account page.</p>${button(SITE + '/#kid', 'Open kid sign in')}`));
-  } catch (e) { console.error('kid login email failed'); }
+  await mailKidLogin(env, p.email, nick, cred, true);
   return json({ ok: true, id, ...cred });
 }
 
@@ -498,7 +504,9 @@ async function api(req, env, url) {
   if (kl && m === 'POST') {
     const k = await env.DB.prepare('SELECT id, nick, login FROM kids WHERE id = ? AND parent_id = ?').bind(kl[1], p.id).first();
     if (!k) return fail(404, 'Not found.');
-    return json({ ok: true, ...(await setKidLogin(env, k.id, k.nick, showLogin(k.login))) });
+    const keep = showLogin(k.login), cred = await setKidLogin(env, k.id, k.nick, keep);
+    const emailed = await mailKidLogin(env, p.email, k.nick, cred, !keep);
+    return json({ ok: true, emailed, ...cred });
   }
   if (path === '/api/export' && m === 'GET') return exportData(p, env);
   if (path === '/api/account/password' && m === 'POST') return setPassword(req, p, env);
