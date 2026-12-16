@@ -1092,7 +1092,7 @@ function colWork(it){
 /* Lesson boards: a worked example drawn again at every step, with the part being worked on
    highlighted, like a teacher at the board. board = { k: 'col'|'area'|'ldiv'|'jumps', ... }.
    Returns [{ t: step text, h: picture html }]. */
-const fmtN = n => Number(n).toLocaleString('en-US');
+const fmtN = n => Number(n).toLocaleString('en-US').replace(/^-/, '−'); // real minus sign for negatives
 const sing = p => PLACE[p].replace(/s$/, '');
 function colGrid(w, A, B, add, mark, ans, hi, top){
   const cell = (d, p, cls = '') => `<span class="cc c${p}${cls}${p === hi ? ' chi' : ''}">${d == null ? '' : d}</span>`;
@@ -1178,12 +1178,12 @@ function ldivBoard({ a, b }){
 }
 const tfmt = m => `${((Math.floor(m / 60) + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')}`;
 function jumpsSvg(start, js, upto, time, unit){
-  const tot = js.reduce((s, x) => s + x, 0), W = 560, x0 = 30, x1 = W - 30, X = v => x0 + (x1 - x0) * (v - start) / tot;
+  const pts = js.reduce((a, x) => a.concat(a[a.length - 1] + x), [start]), lo = Math.min(...pts), hi0 = Math.max(...pts), W = 560, x0 = 30, x1 = W - 30, X = v => x0 + (x1 - x0) * (v - lo) / ((hi0 - lo) || 1); // backward jumps (taking away) go right to left
   let s = `<svg viewBox="0 ${upto < 0 ? 70 : 0} ${W} ${upto < 0 ? 50 : 120}" class="jsvg" role="img"><line x1="${x0 - 10}" y1="90" x2="${x1 + 10}" y2="90" stroke="currentColor" stroke-width="3"/>`, v = start;
   const lab = n => time ? tfmt(n) : fmtN(n);
   s += `<line x1="${X(start)}" y1="82" x2="${X(start)}" y2="98" stroke="currentColor" stroke-width="3"/><text x="${X(start)}" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${lab(start)}</text>`;
-  js.forEach((j, i) => { if (i > upto) return; const a = X(v), b2 = X(v + j), mid = (a + b2) / 2, hi = i === upto;
-    s += `<path d="M${a} 88 Q${mid} ${88 - Math.max(30, (b2 - a) * .45)} ${b2} 88" fill="none" stroke="${hi ? '#e8492e' : '#2b6cc4'}" stroke-width="3"/><text x="${mid}" y="${Math.max(16, 80 - Math.max(30, (b2 - a) * .45) / 2 - 8)}" text-anchor="middle" font-size="15" font-weight="800" fill="${hi ? '#e8492e' : '#2b6cc4'}">+${j}${unit ? ' ' + unit : ''}</text>`;
+  js.forEach((j, i) => { if (i > upto) return; const a = X(v), b2 = X(v + j), mid = (a + b2) / 2, hi = i === upto, ht = Math.min(62, Math.max(30, Math.abs(b2 - a) * .45));
+    s += `<path d="M${a} 88 Q${mid} ${88 - ht} ${b2} 88" fill="none" stroke="${hi ? '#e8492e' : '#2b6cc4'}" stroke-width="3"/><text x="${mid}" y="${Math.max(16, 80 - ht / 2 - 8)}" text-anchor="middle" font-size="15" font-weight="800" fill="${hi ? '#e8492e' : '#2b6cc4'}">${j < 0 ? '−' + -j : '+' + j}${unit ? ' ' + unit : ''}</text>`;
     v += j; s += `<line x1="${X(v)}" y1="82" x2="${X(v)}" y2="98" stroke="currentColor" stroke-width="3"/><text x="${X(v)}" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${lab(v)}</text>`; });
   return s + '</svg>';
 }
@@ -1191,9 +1191,10 @@ function jumpsBoard({ start, jumps, time, unit, why, end }){
   const F = [], u = unit || (time ? 'min' : ''), word = time ? ' minutes' : '';
   F.push({ t: `Start at ${time ? tfmt(start) : fmtN(start)} on the number line.`, h: jumpsSvg(start, jumps, -1, time, u) });
   let v = start;
-  jumps.forEach((j, i) => { v += j; F.push({ t: `Jump ${j}${word} to ${time ? tfmt(v) : fmtN(v)}.${why && why[i] ? ' ' + why[i] : ''}`, h: jumpsSvg(start, jumps, i, time, u) }); });
+  jumps.forEach((j, i) => { v += j; F.push({ t: `Jump ${j < 0 ? 'back ' + -j : j}${word} to ${time ? tfmt(v) : fmtN(v)}.${why && why[i] ? ' ' + why[i] : ''}`, h: jumpsSvg(start, jumps, i, time, u) }); });
   const tot = jumps.reduce((s, x) => s + x, 0), hm = time && tot >= 60 ? ` = ${Math.floor(tot / 60)} hour${tot >= 120 ? 's' : ''}${tot % 60 ? ` ${tot % 60} minutes` : ''}` : '';
-  F.push({ t: end ? `You landed on ${time ? tfmt(v) : fmtN(v)}, so that is the answer. Check: ${jumps.join(' + ')} = ${tot}${word}${hm}. ✓` : jumps.length > 1 ? `Add the jumps: ${jumps.join(' + ')} = ${tot}${word}${hm}.` : `That is ${jumps[0]}${word}.`, h: '' });
+  const back = tot < 0, js2 = jumps.map(Math.abs).join(' + ');
+  F.push({ t: back ? `You landed on ${fmtN(v)}, so that is the answer. You jumped back ${js2} = ${-tot} in all: ${fmtN(start)} − ${-tot} = ${fmtN(v)}. ✓` : end ? `You landed on ${time ? tfmt(v) : fmtN(v)}, so that is the answer. Check: ${time ? `${jumps.join(' + ')} = ${tot}${word}${hm}` : `${fmtN(start)} + ${jumps.map(fmtN).join(' + ')} = ${fmtN(v)}`}. ✓` : jumps.length > 1 ? `Add the jumps: ${jumps.join(' + ')} = ${tot}${word}${hm}.` : `That is ${jumps[0]}${word}.`, h: '' });
   return F;
 }
 const BOARDS = { col: colBoard, area: areaBoard, ldiv: ldivBoard, jumps: jumpsBoard };

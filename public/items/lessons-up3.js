@@ -1,0 +1,85 @@
+/* Grade 3 math lessons, brought up to the Grade 4-5 lesson standard (2026-12-16):
+   every lesson's "Watch me" page gets a "Be careful" note about the most common mistake
+   and a second, harder example ("Another example"), drawn step by step with a lesson board where it helps.
+   Loaded after lessons.js. Original Owlmark content. */
+{
+const up = (g, U) => { const L = (window.OWL_LESSONS || {})[g]; if (!L) return;
+  for (const [id, u] of Object.entries(U)) { const x = L[id]; if (!x) continue;
+    const w = [].concat(x.watch || []);
+    if (u.careful && w[0] && !w.some(v => v.careful)) w[0] = { ...w[0], careful: u.careful };
+    if (u.more) w.push(...[].concat(u.more));
+    x.watch = w; } };
+window.OWL_LESSON_UP = up;
+up('3', {
+  mult: { careful: '3 × 4 is not 3 + 4. Multiplying counts equal groups: 3 groups of 4 is 4 + 4 + 4 = 12, not 7.',
+    more: { title: 'bigger groups', q: 'A box holds 6 rows of 8 crayons. How many crayons?', pic: ['8 8 8 8 8 8  ← 6 rows of 8'], mono: true,
+      steps: ['6 × 8 means 6 rows with 8 crayons in each row.', 'Use a fact you know: 5 × 8 = 40 (five rows of 8).', 'Add the one row that is left: 40 + 8 = 48.', 'Check by skip-counting by 8 six times: 8, 16, 24, 32, 40, 48. ✓'], a: '48 crayons' } },
+  div: { careful: 'In 20 ÷ 4, the 20 is the total and the 4 is the number of groups. Do not write 4 ÷ 20: the bigger number (the total) comes first.',
+    more: { title: 'with a times fact', q: '42 ÷ 7 = ?', steps: ['42 ÷ 7 asks: 42 shared into 7 equal groups. How many in each group?', 'Turn it into a times question: 7 × ? = 42.', 'Count by 7s: 7, 14, 21, 28, 35, 42. That is 6 sevens.', 'So 7 × 6 = 42, and 42 ÷ 7 = 6.', 'Check: 6 in each of 7 groups is 7 × 6 = 42. ✓'], a: '6' } },
+  facts: { careful: 'When you build a fact from one you know, add one more whole group, not 1. 5 × 7 = 35, so 6 × 7 = 35 + 7 = 42, not 36.',
+    more: { title: 'a tricky fact', q: '8 × 7 = ?', steps: ['8 × 7 means 8 groups of 7.', 'Break the 8 into 5 and 3: 5 groups of 7 and 3 groups of 7.', '5 × 7 = 35.', '3 × 7 = 21.', 'Add the parts: 35 + 21 = 56. So 8 × 7 = 56.', 'Memory trick: 5, 6, 7, 8 → 56 = 7 × 8.'], a: '56' } },
+  props: { careful: 'Swapping the order works for adding and multiplying, but not for subtracting or dividing. 8 − 2 is 6, but 2 − 8 is not 6.',
+    more: { title: 'grouping three numbers', q: '2 × 7 × 5 = ?', steps: ['You can multiply three numbers in any grouping. Look for a pair that is easy.', '2 × 5 = 10 is the easiest pair, so do it first.', 'Now multiply by the 7 that is left: 10 × 7 = 70.', 'Check the other way: 2 × 7 = 14, and 14 × 5 = 70. ✓'], a: '70' } },
+  multi: { careful: 'Read the whole problem before you start. Decide what each step finds, and use the answer to step 1 in step 2.',
+    more: { title: 'multiply, then add', q: 'A class has 4 tables with 5 kids at each table, plus 3 kids on the rug. How many kids in all?',
+      steps: ['Step 1: find the kids at tables. 4 tables of 5 kids is 4 × 5 = 20 kids.', 'Step 2: add the kids on the rug: 20 + 3 = 23 kids.', 'Write it as one equation with a letter for the unknown: k = 4 × 5 + 3.', 'Check: does 23 make sense? 20 at tables and 3 more on the rug. ✓'], a: '23 kids' } },
+  pv: { careful: 'A zero still holds a place. 508 has 0 tens, so do not skip it and write 58.',
+    more: { title: 'expanded form', q: 'Write 736 in expanded form.', pic: ['7 3 6', '7 → 700', '3 →  30', '6 →   6'], mono: true,
+      steps: ['Find each digit\'s place: 7 is in the hundreds, 3 in the tens, 6 in the ones.', 'Write each digit\'s value: 7 hundreds = 700, 3 tens = 30, 6 ones = 6.', 'Expanded form adds the values: 700 + 30 + 6.', 'Check: 700 + 30 + 6 = 736. ✓'], a: '700 + 30 + 6' } },
+  round: { careful: 'Look at the digit just to the right of the place you round to. To round to the nearest hundred, look at the tens digit, not the ones.',
+    more: { title: 'nearest hundred', q: 'Round 348 to the nearest hundred.', pic: ['300 ---- 348 ----|---- 400', '         halfway = 350'], mono: true,
+      steps: ['348 is between the hundreds 300 and 400.', 'The halfway number is 350.', 'Look at the tens digit: 4. Less than 5 means round down.', '348 has not reached 350, so it rounds down to 300.'], a: '300' } },
+  x10: { careful: 'Multiply the facts first, then add the zero. 6 × 20 is 6 × 2 = 12 tens = 120, not 62 or 1,200.',
+    more: { title: 'tens in groups', q: '7 × 30 = ?', pic: ['30 = 🔟🔟🔟', '7 groups of 🔟🔟🔟 = 21 tens'], steps: ['30 is 3 tens, so 7 × 30 means 7 groups of 3 tens.', 'Use the fact: 7 × 3 = 21.', 'So you have 21 tens.', '21 tens = 210. So 7 × 30 = 210.'], a: '210' } },
+  est: { careful: 'Round each number first, then add or subtract. Rounding only the answer does not make the problem easier.',
+    more: { title: 'is my answer reasonable?', q: 'Sam added 389 + 214 and got 503. Is that reasonable?',
+      steps: ['Round each number to the nearest hundred: 389 → 400, 214 → 200.', 'Add the rounded numbers: 400 + 200 = 600.', 'Sam\'s answer, 503, is far from 600.', 'So 503 is not reasonable. The real sum is 603: Sam forgot to carry a hundred.'], a: 'No, it should be about 600' } },
+  unit: { careful: 'The parts must be equal. A shape cut into 4 parts of different sizes is not cut into fourths.',
+    more: { title: 'more than one part', q: 'A bar is cut into 6 equal parts and 4 are shaded. What fraction is shaded?', fig: { k: 'fbar', den: 6, shade: 4 },
+      steps: ['Count all the equal parts: 6. That is the bottom number (denominator).', 'Count the shaded parts: 4. That is the top number (numerator).', 'So 4/6 of the bar is shaded.', 'Why? 4/6 means 4 of the 6 equal parts.'], a: '4/6' } },
+  equiv: { careful: 'Compare bars that are the same size. 1/2 of a small bar is not the same amount as 1/2 of a big bar.',
+    more: { title: 'with fraction bars', q: 'Which fraction is equal to 2/4: 1/2 or 1/4?', fig: { k: 'fbar', den: 4, shade: 2, also: 2, alsoShade: 1 },
+      steps: ['Draw a bar cut into 4 equal parts and shade 2 of them.', 'Draw the same size bar cut into 2 equal parts and shade 1.', 'Both shaded parts reach the same spot: halfway.', 'So 2/4 = 1/2.'], a: '1/2' } },
+  cmpf: { careful: 'A bigger bottom number means smaller pieces. 1/8 is less than 1/4, even though 8 is more than 4.',
+    more: { title: 'same top number', q: 'Which is greater: 3/4 or 3/8?', fig: { k: 'fbar', den: 4, shade: 3, also: 8, alsoShade: 3 },
+      steps: ['Both fractions have 3 on top, so you have 3 pieces either way.', 'Fourths are bigger pieces than eighths (the whole is cut into fewer parts).', '3 big pieces are more than 3 small pieces.', 'So 3/4 > 3/8.'], a: '3/4 > 3/8' } },
+  nline: { careful: 'Count the jumps (spaces), not the tick marks. The tick at 0 is the start, not jump 1.',
+    more: { title: 'past 1', q: 'Where is 7/4 on a number line?', fig: { k: 'nline', den: 4, max: 2, pt: 7, lab: '7/4' },
+      steps: ['Each whole is cut into 4 equal jumps, so each jump is 1/4.', '4 jumps make 4/4 = 1.', '7/4 is 3 more jumps past 1.', 'So 7/4 is between 1 and 2, three jumps after 1.'], a: '3 jumps past 1' } },
+  whole: { careful: 'A fraction with the same top and bottom number equals 1, not 0. 6/6 = 1 whole.',
+    more: { title: 'two wholes', q: 'Write 2 as a fraction with 3 on the bottom.', fig: { k: 'fbar', den: 3, shade: 3, also: 3, alsoShade: 3 },
+      steps: ['One whole cut into thirds has 3 thirds: 3/3.', 'Two wholes have 3 thirds each.', '3 + 3 = 6 thirds.', 'So 2 = 6/3.'], a: '6/3' } },
+  area: { careful: 'Area is in square units (square feet, square meters). Perimeter is in plain units. Do not add the sides when you want area.',
+    more: { title: 'an L shape', q: 'An L-shaped garden is made of a 4 × 3 rectangle and a 2 × 2 square. What is its area?',
+      pic: ['■■■■', '■■■■', '■■■■', '■■', '■■'], steps: ['Split the L into two rectangles.', 'Big part: 4 × 3 = 12 square meters.', 'Small part: 2 × 2 = 4 square meters.', 'Add the parts: 12 + 4 = 16 square meters.'], a: '16 square meters' } },
+  perim: { careful: 'Perimeter adds all the sides. If a rectangle shows only 2 numbers, the other 2 sides match them, so add 4 numbers.',
+    more: { title: 'a missing side', q: 'A rectangle has a perimeter of 18 cm. One side is 5 cm. How long is the other side?',
+      steps: ['A rectangle has two sides of 5 cm: 5 + 5 = 10 cm.', 'The two other sides share what is left: 18 − 10 = 8 cm.', 'They are equal, so each is 8 ÷ 2 = 4 cm.', 'Check: 5 + 4 + 5 + 4 = 18. ✓'], a: '4 cm' } },
+  time: { more: { title: 'starting time', q: 'Recess ends at 10:50. It lasted 25 minutes. When did it start?',
+      steps: ['You know the end and how long. Jump backward from 10:50.', 'Jump back 20 minutes: 10:50 → 10:30.', 'Jump back 5 more minutes: 10:30 → 10:25.', 'Check: from 10:25, 25 minutes later is 10:50. ✓'], a: '10:25' } },
+  liquid: { careful: 'Liters are for big amounts (a water bottle), milliliters for tiny ones (a spoonful). Check that your answer makes sense.',
+    more: { title: 'two steps', q: 'A tank has 9 liters. You fill 3 bottles of 2 liters from it. How much is left?',
+      steps: ['Step 1: the bottles hold 3 × 2 = 6 liters.', 'Step 2: subtract from the tank: 9 − 6 = 3 liters.', 'Check: 6 liters poured + 3 left = 9. ✓'], a: '3 liters' } },
+  mass: { careful: 'Mass is how heavy something is, not how big. A big pillow can have less mass than a small rock.',
+    more: { title: 'adding masses', q: 'A bag of apples has a mass of 3 kg and a bag of potatoes has 5 kg. What is the total mass?',
+      steps: ['Both are in kilograms, so you can add them.', '3 kg + 5 kg = 8 kg.', 'Check: 8 kg is a sensible mass for two grocery bags. ✓'], a: '8 kg' } },
+  graphs: { careful: 'Check the scale. If each square stands for 2 votes, a bar 4 squares tall means 8 votes, not 4.',
+    more: { title: 'a scaled picture graph', q: 'In a picture graph each ⭐ means 5 books. Mia has ⭐⭐⭐. How many books?', pic: ['Mia  ⭐⭐⭐', 'Key: ⭐ = 5 books'],
+      steps: ['Read the key: one star stands for 5 books.', 'Mia has 3 stars.', 'Skip-count by 5 three times: 5, 10, 15.', 'So Mia read 15 books.'], a: '15 books' } },
+  lineplot: { careful: 'Each X is one thing measured. Count the X marks above a number; do not read the number itself as the count.',
+    more: { title: 'how many more', q: '4 pencils are 6 inches long and 1 pencil is 3 inches long. How many more pencils are 6 inches than 3 inches?',
+      pic: ['      X', '      X', '      X', 'X     X', '3 4 5 6'], mono: true, steps: ['Count the X marks above 6: 4 pencils.', 'Count the X marks above 3: 1 pencil.', 'Subtract to compare: 4 − 1 = 3.', 'So 3 more pencils are 6 inches long.'], a: '3 more' } },
+  quad: { careful: 'A square is also a rectangle and a rhombus: it has 4 right angles and 4 equal sides. Shapes can belong to more than one group.',
+    more: { title: 'sorting', q: 'Is every rectangle a square?',
+      steps: ['A rectangle needs 4 right angles.', 'A square needs 4 right angles and 4 equal sides.', 'A rectangle 6 long and 2 wide has right angles but its sides are not all equal.', 'So not every rectangle is a square, but every square is a rectangle.'], a: 'No' } },
+  equal: { careful: 'Equal parts must have the same area, but they do not have to look the same shape.',
+    more: { title: 'quarters', q: 'A square is cut into 4 parts with the same area. What fraction of the square is each part?',
+      steps: ['There are 4 parts and each has the same area.', 'Each part is 1 of the 4 equal parts.', 'So each part is 1/4 of the square.'], a: '1/4' } },
+  lines: { careful: 'A line of symmetry must make both halves match exactly when you fold. A rectangle\'s diagonal is not a line of symmetry.',
+    more: { title: 'a square', q: 'How many lines of symmetry does a square have?',
+      steps: ['Fold top to bottom: the halves match. That is 1.', 'Fold left to right: they match. That is 2.', 'Fold along each diagonal: they match too. That is 3 and 4.', 'So a square has 4 lines of symmetry.'], a: '4 lines' } },
+  pat: { careful: 'Check the rule on every pair of numbers, not only the first two. A rule that works once might not work all the way.',
+    more: { title: 'even or odd', q: 'Is 7 × 4 even or odd? Explain.',
+      steps: ['4 is even, so 7 × 4 is 7 groups of an even number.', '7 × 4 = 28.', '28 ends in 8, so it is even.', 'Rule: any number times an even number is even.'], a: 'Even' } }
+});
+}
