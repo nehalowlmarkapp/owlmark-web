@@ -1967,6 +1967,23 @@ function dailyCard(k, subj){
     <div class="row-b"><button class="${done ? 'ghost' : 'sun'}" type="button" data-do="daily" data-id="${esc(k.id)}" data-s="${subj}">${done ? 'Do another 10' : `Start ${kidV ? 'my' : 'today’s'} 10 minutes`}</button></div>
     <p class="note"><small>About ${DAILY_N} ${SUBJ[subj].name.toLowerCase()} questions picked for ${kidV ? 'you' : esc(k.nick)}, with a hint and a second try on each.</small></p></div>`;
 }
+// This week's plan on the child page, right under the daily 10 (Nick 2026-12-16): the kid sees the next plan day
+// and can start it in one tap. The yellow "do this next" border moves here once today's 10 minutes are done.
+function planCard(k, subj){
+  const g = nearG(subj, k.grade), bk = SUBJ[subj].pre + g, pl = PLANS[bk], kidV = !!fam.kidMode; if (!pl || !PLANS.schedule || !family(subj)) return '';
+  let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){}
+  const head = `<h3>${kidV ? 'My' : 'This week’s'} plan</h3>`;
+  if (!sv || !sv.done) return `<div class="asec pcard">${head}<p class="note">${kidV ? 'Your grown-up can start a weekly plan for you: three short practice days a week.' : 'A plan for the school year: one theme a week and three short practice days, each with a quick lesson first.'}</p><div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}" data-s="${subj}">📅 ${kidV ? 'See my plan' : 'Start the weekly plan'}</button></div></div>`;
+  const now = planNow(sv, pl), wk = PLANS.schedule(pl, sv.start).weeks[now.n - 1]; if (!wk) return '';
+  if (now.brk) return `<div class="asec pcard">${head}<p class="note"><b>${esc(now.brk)}:</b> no plan days this week. Enjoy the break!</p></div>`;
+  const light = wk.kind === 'light', req = light ? 1 : wk.days.length, isDone = i => !!sv.done[`${now.n}-${i}`];
+  const label = d => d.test === 'full' ? 'Full-length practice test' : d.test === 'sample' ? 'Mixed review of the last 4 weeks' : (d.review ? 'Review: ' : '') + (((TOPICS[bk] || []).find(t => t.id === d.topic) || {}).name || d.topic);
+  const next = wk.days.findIndex((_, i) => !isDone(i)), today = Object.entries(sv.done).some(([key, t]) => key.startsWith(now.n + '-') && dayKey(t) === dToday());
+  const allDone = wk.days.every((_, i) => isDone(i) || (light && i)), hot = !allDone && !today && (dailyDone(k, subj) || !dailyParts(k, subj));
+  return `<div class="asec pcard${hot ? ' hot' : ''}">${head}<p class="note" style="margin:0 0 10px">Week ${now.n}: <b>${esc(wk.title)}</b>${light ? ' · light week, Day 1 is enough' : ''}</p>
+    <ol class="pdays">${wk.days.map((d, i) => `<li class="${isDone(i) ? 'ok' : ''}"><span class="pd">${isDone(i) ? '✓ ' : ''}Day ${i + 1}</span><span class="pl">${esc(label(d))}${light && i ? ' (optional)' : ''}</span>${!isDone(i) && i === next ? `<span class="row-b"><button class="${hot ? 'sun' : 'ghost'}" type="button" data-do="pday" data-id="${esc(k.id)}" data-s="${subj}" data-day="${i}">Start Day ${i + 1}</button></span>` : ''}</li>`).join('')}</ol>
+    <p class="note" style="margin:0">${allDone ? (kidV ? 'All done for this week. Great work!' : 'This week’s plan is done.') : today ? (kidV ? 'You did a plan day today. Come back tomorrow for the next one!' : 'A plan day was done today. One a day works best.') : `${Math.min(wk.days.filter((_, i) => isDone(i)).length, req)} of ${req} day${req > 1 ? 's' : ''} done. Each day starts with a short lesson, then ${PLAN_DAY_N} questions.`}</p></div>`;
+}
 function startDaily(kid, subj){
   const k = kidById(kid), p = k && dailyParts(k, subj); if (!p) return;
   pane = 'plan'; st = fresh(p.g, k.id, subj); setup(st.grade); practiceOn(true);
@@ -2001,13 +2018,13 @@ function childPage(k){
   const tname = x => { const key = (subjOfResult(x) === 'read' ? 'R' : '') + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
   const have = earned(all), kidV = !!fam.kidMode;
   return `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${COLORS[(c.c || 0) % COLORS.length]}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>`}
-    <div class="chead"><span class="av big" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${stdShort(k.state)}`}${kidV ? '<br>Start with your 10 minutes, or pick Math or Reading and tap a button.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
+    <div class="chead"><span class="av big" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${stdShort(k.state)}`}${kidV ? '<br>Do your 10 minutes first, then the next day of your plan. The yellow box shows what to do next.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
       <span class="row-b">${st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on') ? `<button class="sun" type="button" data-do="resume">Keep going: question ${Math.min((st.i || 0) + 1, (st.seq || []).length || 1)}</button>` : ''}${[['practice', 'plan'], ['topics', 'topic'], ['test', 'test']].map(([d, pn]) => `<button class="${pane === pn ? 'sun' : 'ghost'}" type="button" data-do="${d}" data-id="${esc(k.id)}" data-s="${subj}">${PANES[pn][1]}</button>`).join('')}</span></div>
     <div class="tabs2 subjtabs" role="tablist" aria-label="Subject">${Object.keys(SUBJ).map(x => `<a href="#child/${esc(k.id)}" role="tab" data-subj="${x}" aria-selected="${x === subj}"${x === subj ? ' aria-current="page"' : ''}>${SUBJ[x].name}</a>`).join('')}</div>
     ${!family(subj) && !kidV ? upsell('Skill reports, goals and progress over time', subj) : ''}
     <div class="cgrid">
       <div class="ccol">
-        ${family(subj) ? dailyCard(k, subj) + readyCard(k, subj, mine) : ''}
+        ${family(subj) ? dailyCard(k, subj) + planCard(k, subj) + readyCard(k, subj, mine) : ''}
         <div class="asec"><h3>Skills in ${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}</h3>
           ${grp('h', 'may need help', '🚩', 'Missed in recent tests or under 60% in a topic set. Tap one to practice it.')}
           ${grp('p', 'practicing', '📈', 'Started, not mastered yet.')}
@@ -2116,6 +2133,8 @@ function renderFamily(){
       if (b.dataset.do === 'edit'){ e.preventDefault(); famEdit = id; acctTab = 'kids'; location.hash = 'account'; return; }
       if (b.dataset.do === 'addkid'){ famEdit = 'new'; renderFamily(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
       if (b.dataset.do === 'daily'){ startDaily(id, b.dataset.s); return; }
+      if (b.dataset.do === 'pday'){ pane = 'plan'; planWeek = null; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); practiceOn(true); render(); goPractice();
+        const go = document.querySelector(`#app [data-pday="${b.dataset.day}"]`); if (go) go.click(); return; }
       if (b.dataset.do === 'resume'){ famSubj = st.subject || famSubj; practiceOn(true); renderFamily(); goPractice(); return; }
       if (['practice', 'topics', 'test'].includes(b.dataset.do)){ pane = { practice: 'plan', topics: 'topic', test: 'test' }[b.dataset.do];   // yellow follows the open section
         b.parentElement.querySelectorAll('[data-do=practice],[data-do=topics],[data-do=test]').forEach(x => { const on = x === b; x.classList.toggle('sun', on); x.classList.toggle('ghost', !on); }); }
