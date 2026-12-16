@@ -1,9 +1,11 @@
 {
-const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5'];
+const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5','6','7','8'];
 // Subjects share one player. Math banks are keyed by grade ('3'); reading banks by 'R' + grade ('R3').
 const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' } };
 const bkey = g => (SUBJ[st.subject] ? SUBJ[st.subject].pre : '') + g;
 const gradesFor = s => ALLG.filter(g => BANK[SUBJ[s].pre + g]);
+// A child's own grade if the subject has it, else the closest lower grade (a Grade 7 child sees Grade 5 reading until 6-8 reading exists).
+const nearG = (s, g) => { const gs = gradesFor(s); return gs.includes(g) ? g : gs.filter(x => ALLG.indexOf(x) <= ALLG.indexOf(g)).pop() || gs[0] || '3'; };
 const app = document.getElementById('app');
 const KEY = 'owl.test.math.v3';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -49,7 +51,7 @@ function setup(g){
   if (bank.mix) share = { ...bank.mix }; // banks with generated questions keep their test blueprint
   // Stretch: when a child aces hard questions in an area, offer easy or medium questions from the next grade.
   sunits = []; stretchGrade = null;
-  const order = ['K', '1', '2', '3', '4', '5'], nx = order[order.indexOf(g) + 1], map = STRETCH[g];
+  const order = ALLG, nx = order[order.indexOf(g) + 1], map = STRETCH[g];
   if (st.subject === 'math' && nx && BANK[nx] && map && !bank.items.some(i => i.psg)){
     stretchGrade = nx;
     for (const it of BANK[nx].items){
@@ -65,7 +67,8 @@ function setup(g){
 const STRETCH = {
   K: { num: 'num', alg: 'alg', geo: 'geo' }, 1: { num: 'num', alg: 'alg', geo: 'geo' },
   2: { num: 'add', alg: 'mult', geo: 'geo' }, 3: { add: 'whole', mult: 'whole', frac: 'fd', geo: 'geo' },
-  4: { whole: 'whole', fd: 'fd', geo: 'geo' }
+  4: { whole: 'whole', fd: 'fd', geo: 'geo' }, 5: { whole: 'nso', fd: 'nso', alg: 'ar', geo: 'gdp' },
+  6: { nso: 'nsa', ar: 'prop', gdp: 'geo' }, 7: { nsa: 'alg', prop: 'lin', geo: 'geo', dp: 'nsp' }
 };
 let sunits = [], stretchGrade = null;
 
@@ -402,9 +405,9 @@ const HOME_TIPS = [
   [/inch|feet|foot|centimeter|meter|yard|liter|gram|kilogram|pound|ounce|cup|measure/i, 'Measuring', 'Measure things around the house with a ruler or measuring cup and say the unit every time.'],
   [/shape|triangle|square|rectangle|circle|angle|sides|quadrilateral/i, 'Shapes', 'Go on a shape hunt at home and count sides and corners of what you find.'],
 ];
-const homeTip = (stems, c) => { const t = stems.join(' '); const m = st.subject !== 'read' && HOME_TIPS.find(([re]) => re.test(t)); return m ? m[2] : tipFor(c); };
+const homeTip = (stems, c) => { const t = stems.join(' '); const m = st.subject !== 'read' && !(bank && bank.ms) && HOME_TIPS.find(([re]) => re.test(t)); return m ? m[2] : tipFor(c); };
 // Plain-English skill name for a question (shown to parents instead of benchmark codes).
-const itemSkill = it => { const m = st.subject !== 'read' && HOME_TIPS.find(([re]) => re.test(it.stem)); if (m) return m[1];
+const itemSkill = it => { const m = st.subject !== 'read' && !(bank && bank.ms) && HOME_TIPS.find(([re]) => re.test(it.stem)); if (m) return m[1];
   const code = it.align && it.align['FL-BEST'], t = topicsFor().find(t => t.codes && t.codes.includes(code)); return t ? t.name : cats[it.cat] || 'Other skills'; };
 // Official reporting-category names, said simply for parents (including parents learning English).
 const PLAIN_CAT = {
@@ -414,10 +417,19 @@ const PLAIN_CAT = {
   'Geometry, measurement and data': 'Shapes, measuring and graphs',
   'Whole number sense and operations': 'Whole numbers: add, subtract, multiply, divide',
   'Algebraic reasoning': 'Patterns and equations',
+  'Number Sense and Operations': 'Numbers and operations',
+  'Algebraic Reasoning': 'Expressions and equations',
+  'Geometric Reasoning, Data Analysis, and Probability': 'Geometry, data and chance',
+  'Number Sense and Operations and Algebraic Reasoning': 'Numbers, expressions and equations',
+  'Proportional Reasoning and Relationships': 'Ratios, rates and percents',
+  'Geometric Reasoning': 'Geometry',
+  'Data Analysis and Probability': 'Data and chance',
+  'Number Sense and Operations and Probability': 'Numbers, exponents and chance',
+  'Linear Relationships, Data Analysis, and Functions': 'Lines, graphs and functions',
   'Reading Prose and Poetry': 'Reading stories and poems',
   'Reading Informational Text': 'Reading nonfiction (true facts)',
   'Reading Across Genres and Vocabulary': 'Comparing texts and word meanings' };
-const tipFor = c => TIPS[c] || 'Review the explanations for the missed questions together, then try a few similar ones.';
+const tipFor = c => (bank && bank.tips && bank.tips[c]) || TIPS[c] || 'Review the explanations for the missed questions together, then try a few similar ones.';
 // Where the adaptive engine finished in each skill area.
 const LVL = { 1: 'working on basic questions', 2: 'working on on-grade questions', 3: 'ready for challenge questions', 4: 'ready for next-grade questions' };
 const level = p => p >= 80 ? ['Strength', 'y'] : p >= 50 ? ['Growing', 'm'] : ['Focus', 'n'];
@@ -636,13 +648,15 @@ const figs = {
     return svg(80 + n * step, 90, `Number line from ${f.from} to ${f.to} with ${f.pt} marked`, c);
   }
 };
+// Grade 6-8 figures (items/figs68.js) join the same table.
+for (const [k, fn] of Object.entries(window.OWL_FIGS || {})) if (!figs[k]) figs[k] = f => fn(f, { svg, T, esc });
 
 function correct(it, a){
   if (a == null) return false;
   switch (it.type){
     case 'mc': return a === it.answer;
     case 'multi': return Array.isArray(a) && a.length === it.answer.length && it.answer.every(x => a.includes(x));
-    case 'entry': return Number(String(a).replace(/[, ]/g,'')) === it.answer && String(a).trim() !== '';
+    case 'entry': return Number(String(a).replace(/[, ]/g,'').replace(/[−–]/g,'-')) === it.answer && String(a).trim() !== '';
     case 'shade': return Array.isArray(a) && a.filter(Boolean).length === it.answer;
     case 'match': return Array.isArray(a) && it.answer.every((x,j) => a[j] === x);
   }
@@ -739,7 +753,7 @@ function body(it, a){
       return `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="q" value="${j}" ${on?'checked':''}> <b class="ltr">${String.fromCharCode(65+j)}.</b><span>${esc(c)}</span></label>`;
     }).join('')}</div>`;
   }
-  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="numeric" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>`;
+  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms ? 'text' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>`;
   if (it.type === 'shade'){
     const s = a || Array(it.parts).fill(false);
     return `<div class="shade" style="grid-template-columns:repeat(${it.parts},1fr)">${s.map((on,j) => `<button type="button" data-p="${j}" aria-pressed="${on}" aria-label="Part ${j+1}"></button>`).join('')}</div><p class="note">Shaded: ${s.filter(Boolean).length} of ${it.parts} parts. Tap again to unshade.</p>`;
@@ -763,6 +777,7 @@ const numOf = v => { const m = String(v ?? '').replace(/,/g, '').match(/-?\d+(\.
 function diagnose(it, a){
   const pick = it.type === 'mc' ? it.choices[a] : it.type === 'entry' ? a : null, right = it.type === 'mc' ? it.choices[it.answer] : it.type === 'entry' ? it.answer : null;
   const v = numOf(pick), c = numOf(right); if (v == null || c == null || v === c) return '';
+  if (bank && bank.ms) return msDiagnose(pick, right); // Grades 6-8: negatives and decimals need sign-aware hints
   const pat = patternHint(it); if (pat) return pat;
   const clk = clockHint(it, a); if (clk) return clk;
   const tid = st.topic || '', nums = (String(it.stem).replace(/,/g, '').match(/\d+(\.\d+)?/g) || []).map(Number).filter(n => n !== c).slice(0, 4);
@@ -802,6 +817,14 @@ function diagnose(it, a){
   if (chain && Number(chain[2]) === c && d <= Math.max(10, c * 0.25)) return `So close! Add the numbers again one at a time: ${chain[1].replace(/\s+/g, ' ')}. Keep a running total as you go.`;
   if (d <= 2 || (c >= 20 && d / c <= 0.1)) return `So close! You're ${f(d)} away from the answer. Go back over each step carefully.`;
   return v > c ? 'Your answer is too big. Look again at what the question asks.' : 'Your answer is too small. Look again at what the question asks.';
+}
+// Grades 6-8 hints. Answers can be negative or decimal, so compare signed values.
+function msDiagnose(pick, right){
+  const n = x => { const t = String(x == null ? '' : x).replace(/[−–]/g, '-').replace(/[, $]/g, ''); return /^-?\d*\.?\d+$/.test(t) ? Number(t) : null; };
+  const v = n(pick), c = n(right); if (v == null || c == null || v === c) return '';
+  if (v === -c) return 'The size is right, but check the sign: should the answer be positive or negative?';
+  if (Math.abs(v - c) <= Math.max(0.5, Math.abs(c) * 0.05)) return 'So close! Go back over each step carefully, especially the last one.';
+  return v > c ? 'Your answer is too big. Check each step and the signs.' : 'Your answer is too small. Check each step and the signs.';
 }
 // Number patterns ("11, 15, 19, 23, ..."): teach the rule instead of a generic hint.
 function patternSeq(it){
@@ -844,6 +867,7 @@ const PATTERN_TIP = 'To find a pattern rule, subtract one number from the next o
 // with the question or its explanation, otherwise a tip for the operation the question uses.
 const TIP_STOP = new Set('when what that this then than with your have each from into same number numbers more less just make makes them they there count'.split(' '));
 function hintTip(it, L){
+  if (bank && bank.ms) return L && L.tip ? L.tip : '';
   if (patternSeq(it)) return PATTERN_TIP;
   const txt = (String(it.stem) + ' ' + String(it.why || '')).toLowerCase();
   if (L && L.tip){
@@ -1623,7 +1647,7 @@ function renderFamily(){
       const open = document.getElementById('practice') && document.getElementById('practice').classList.contains('on'), k = kidById(st.kid);
       if (open && st.subject !== famSubj){
         if (st.started && !st.done) practiceOn(false);
-        else if (k){ const g = BANK[SUBJ[famSubj].pre + k.grade] ? k.grade : (gradesFor(famSubj)[0] || '3'); st = fresh(g, k.id, famSubj); if (pane === 'test' && family(famSubj)) st.mode = 'full'; save(); render(); }
+        else if (k){ const g = BANK[SUBJ[famSubj].pre + k.grade] ? k.grade : nearG(famSubj, k.grade); st = fresh(g, k.id, famSubj); if (pane === 'test' && family(famSubj)) st.mode = 'full'; save(); render(); }
       }
       renderFamily(); });
     famEl.querySelectorAll('[data-do]').forEach(b => b.onclick = e => {
@@ -1633,8 +1657,8 @@ function renderFamily(){
       if (b.dataset.do === 'resume'){ famSubj = st.subject || famSubj; practiceOn(true); renderFamily(); goPractice(); return; }
       if (['practice', 'topics', 'test'].includes(b.dataset.do)){ pane = { practice: 'plan', topics: 'topic', test: 'test' }[b.dataset.do];   // yellow follows the open section
         b.parentElement.querySelectorAll('[data-do=practice],[data-do=topics],[data-do=test]').forEach(x => { const on = x === b; x.classList.toggle('sun', on); x.classList.toggle('ghost', !on); }); }
-      if (b.dataset.do === 'practice' || b.dataset.do === 'topics'){ st = fresh(BANK[SUBJ[b.dataset.s].pre + k.grade] ? k.grade : (gradesFor(b.dataset.s)[0] || '3'), k.id, b.dataset.s); save(); render(); goPractice(); return; }
-      if (b.dataset.do === 'test'){ st = fresh(BANK[SUBJ[b.dataset.s].pre + k.grade] ? k.grade : (gradesFor(b.dataset.s)[0] || '3'), k.id, b.dataset.s); if (family(b.dataset.s)) st.mode = 'full'; save(); render(); goPractice('testsec'); return; }
+      if (b.dataset.do === 'practice' || b.dataset.do === 'topics'){ st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); render(); goPractice(); return; }
+      if (b.dataset.do === 'test'){ st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); if (family(b.dataset.s)) st.mode = 'full'; save(); render(); goPractice('testsec'); return; }
       if (b.dataset.do === 'topic'){ pane = 'plan'; st = fresh(b.dataset.g, id, b.dataset.s); if (!family(b.dataset.s)) { save(); render(); goPractice(); return; } setup(st.grade); practiceOn(true); const tid = b.dataset.t; if (lessonOf(tid)){ const go = () => startTopic(tid); go.n = TOPIC_N; showLesson(tid, go); goPractice(); } else startTopic(tid); }
     });
     bindActions(famEl, renderFamily);
@@ -1657,7 +1681,7 @@ function renderFamily(){
       case 'topic': { if (!family(b.dataset.s)) { st = fresh(b.dataset.g, id || null, b.dataset.s); save(); render(); goPractice(); return; }
         st = fresh(b.dataset.g, id || null, b.dataset.s); setup(st.grade); practiceOn(true); const tid = b.dataset.t;
         if (lessonOf(tid)){ const go = () => startTopic(tid); go.n = TOPIC_N; showLesson(tid, go); goPractice(); } else startTopic(tid); return; }
-      case 'practice': st = fresh(BANK[bkey(k.grade)] ? k.grade : (gradesFor(st.subject)[0] || '3'), k.id); save(); render(); goPractice(); return;
+      case 'practice': st = fresh(nearG(st.subject, k.grade), k.id); save(); render(); goPractice(); return;
       case 'view': famView = famView === id ? null : id; break;
       case 'edit': famEdit = id; location.hash = 'account'; return;
     }
