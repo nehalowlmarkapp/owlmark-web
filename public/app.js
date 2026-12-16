@@ -744,6 +744,22 @@ function patternHint(it){
   return 'Find the rule first: look at how each number changes to get the next one. Then do the same thing to the last number.';
 }
 const PATTERN_TIP = 'To find a pattern rule, subtract one number from the next one. Check that every jump is the same, then use that jump on the last number.';
+// The 💡 tip under a hint must fit this question: the lesson tip only when it shares a key word
+// with the question or its explanation, otherwise a tip for the operation the question uses.
+const TIP_STOP = new Set('when what that this then than with your have each from into same number numbers more less just make makes them they there count'.split(' '));
+function hintTip(it, L){
+  if (patternSeq(it)) return PATTERN_TIP;
+  const txt = (String(it.stem) + ' ' + String(it.why || '')).toLowerCase();
+  if (L && L.tip){
+    const words = (L.tip.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !TIP_STOP.has(w));
+    if (words.some(w => txt.includes(w.replace(/s$/, '')))) return L.tip;
+  }
+  if (/÷|divid|share|split|equal groups/.test(txt)) return 'Dividing is sharing into equal groups. Check it by multiplying back: groups × size should give the total.';
+  if (/×|times|multipl|rows of|groups of/.test(txt)) return 'Multiplying means equal groups. 3 × 4 means 3 groups of 4, so skip-count by 4 three times: 4, 8, 12.';
+  if (/−|subtract|left|fewer|difference|how many more/.test(txt)) return 'Subtracting takes away. Check it by adding back: your answer + the part taken away should give the start number.';
+  if (/\+|add|total|in all|altogether|sum/.test(txt)) return 'When adding, line up ones under ones and tens under tens. Add the ones first.';
+  return '';
+}
 // Explanations: one line, or several lines (steps, then an optional "Why ..." line) separated by \n.
 const whyHtml = t => { const L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length < 2) return esc(L[0] || '');
   const isWhy = x => /^Why\b/.test(x); return `<ol class="wsteps">${L.filter(x => !isWhy(x)).map(x => `<li>${esc(x)}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy">🤔 ${esc(x)}</p>`).join('')}`; };
@@ -757,7 +773,7 @@ function question(){
     <div class="stem">${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
-    ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${patternSeq(it) ? `<p>💡 ${esc(PATTERN_TIP)}</p>` : L && L.tip ? `<p>💡 ${esc(L.tip)}</p>` : ''}</div>` : ''}
+    ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${hintTip(it, L) ? `<p>💡 ${esc(hintTip(it, L))}</p>` : ''}</div>` : ''}
     ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? (retry ? 'You got it on the second try! 👏' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
       ${!ok && diagnose(it, a) ? `<p>🔍 ${esc(diagnose(it, a))}</p>` : ''}
       ${it.why ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${whyHtml(it.why)}</div>` : ''}
