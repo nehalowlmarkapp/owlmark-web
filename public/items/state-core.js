@@ -6,7 +6,7 @@
    department's published test design; see the comment above each state in state-tests.js.
    Practice only: Owlmark is not affiliated with or endorsed by any state education agency or test vendor. */
 {
-const ST = window.OWL_STATE = window.OWL_STATE || { tests: {}, items: {}, passages: {} };
+const ST = window.OWL_STATE = window.OWL_STATE || { tests: {}, items: {}, passages: {}, lazy: {} };
 
 // Seeded random numbers, so a generated question id always means the same question.
 const rng = seed => { let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -65,6 +65,29 @@ function put(key, passages, items){
     list.push(it);
   }
 }
+/* Pool 'MR' (math reasoning): "Is this answer correct?" questions built from existing multiple-choice math
+   questions, for tests that report a reasoning category (Smarter Balanced Claim 3, and others). Half show a
+   wrong answer (a real distractor), half a right one. The explanation solves the problem first, step by step. */
+ST.lazy.MR = gk => {
+  const b = window.OWL_BANK[gk]; if (!b) return [];
+  const out = [], short = c => typeof c === 'string' && c.length <= 24;
+  const src = b.items.filter(it => (it.type || 'mc') === 'mc' && !it.practice && !it.psg && it.choices && it.choices.length >= 4 && it.choices.every(short) && /\d/.test(it.choices[it.answer]) && it.why && it.stem.length < 220);
+  R = rng('owl-mr-' + gk);
+  const step = Math.max(1, Math.floor(src.length / 160));
+  for (let i = 0; i < src.length; i += step){
+    const it = src[i], who = pick(NAMES), right = it.choices[it.answer], wrong = it.choices.filter((_, j) => j !== it.answer), ok = R() < .5, shown = ok ? right : pick(wrong);
+    const yes = `Yes. ${right} is correct.`, no = x => `No. The answer is ${x}.`;
+    const choices = ok ? [yes, ...pickN(wrong, 3).map(no)] : [no(right), `Yes. ${shown} is correct.`, ...pickN(wrong.filter(x => x !== shown), 2).map(no)];
+    if (new Set(choices).size < 4) continue;
+    const order = pickN([0, 1, 2, 3], 4);
+    const steps = String(it.why).split('\n').filter(l => !/^Why\b/.test(l.trim()));
+    out.push({ id: 'mr-' + it.id, cat: it.cat, type: 'mc', diff: Math.min(3, (it.diff || 2) + 1), align: { ...it.align }, reason: true, fig: it.fig, fixed: true,
+      stem: `${who} answered this question: "${it.stem}" ${who}'s answer is ${shown}. Is ${who} correct?`,
+      choices: order.map(j => choices[j]), answer: order.indexOf(0),
+      why: `Solve the problem yourself first.\n${steps.join('\n')}\nThe correct answer is ${right}. ${who} answered ${shown}, so ${who} is ${ok ? 'correct' : 'not correct'}.\nWhy solve it yourself? To decide whether someone's answer is right, you need to know the answer and how to get it.` });
+  }
+  return out;
+};
 ST.lib = { add, put, rng, ri, pick, pickN, fix, N, $, $2, NAMES, rand: () => R() };
 
 /* profile(state, subject, grade): the named practice test for this child, or null (no state test for this
@@ -76,6 +99,7 @@ ST.profile = (state, subject, grade) => {
   const T = ST.tests[state]; if (!T || !T[subject]) return null;
   const s = T[subject], g = s.grades && s.grades[grade]; if (!g) return null;
   const gk = `${subject === 'read' ? 'R' : ''}${grade}`;
+  for (const p of s.pools || []) if (!ST.items[`${p}-${gk}`] && ST.lazy[p]) ST.items[`${p}-${gk}`] = ST.lazy[p](gk) || []; // pools built from the banks on first use
   const extra = [state].concat(s.pools || []).flatMap(p => ST.items[`${p}-${gk}`] || []); // the state's own questions plus shared pools (W = writing)
   return { key: state, name: T.name, grade, ...s, ...g, extra, grades: undefined };
 };

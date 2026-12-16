@@ -172,7 +172,7 @@ const TOPIC_WORDS = [
 const topicWords = t => TOPIC_WORDS.filter(([re]) => re.test(t.id + ' ' + t.name)).map(x => x[1]).join(' ') + (ccMode() ? ' ' + (ccOf(t) || '') : '');
 const topicOf = () => topicsFor().find(t => t.id === st.topic);
 const modeKey = () => st.mode === 'topic' ? `topic:${st.topic}` : st.mode;
-const topicPool = t => Object.values(byId).filter(it => !it.stretch && TOPICS.match(t, it));
+const topicPool = t => Object.values(byId).filter(it => !it.stretch && !it.reason && TOPICS.match(t, it)); // reasoning questions built for state tests stay on tests
 // Weekly plan days are short: at most 10 questions a day (Nick, 2026-12-15). Full-test days stay full length.
 const PLAN_DAY_N = 10;
 const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try again for more.

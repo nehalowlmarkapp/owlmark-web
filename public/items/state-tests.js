@@ -94,4 +94,42 @@ const readTX = {
 };
 
 ST.tests.TX = { name: 'STAAR', state: 'Texas', math: mathTX, read: readTX };
+
+/* ===== Smarter Balanced (California CAASPP and other member states) =====
+   Checked 2026-12-16 against the Smarter Balanced Mathematics Summative Assessment Blueprint (in use since the
+   2018-19 administration, as posted for CAASPP): each test is a computer-adaptive part (CAT) plus a performance
+   task (PT), reported by claim.
+     Grades 3-5: Claim 1 Concepts and Procedures 17-20 items; Claims 2 and 4 Problem Solving / Modeling and Data
+     Analysis 8-10; Claim 3 Communicating Reasoning 8-10 (Claims 2-4 together 18-20 per test).
+     Grades 6-8: Claim 1 16-20; Claims 2/4 8-10; Claim 3 8-10.
+   Not timed. Item types: multiple choice, multiple select, typed numbers and equations, tables, short written
+   explanations. Calculators only on some grade 6-8 items. Oregon (OSAS) gives a shortened version and Michigan and
+   Vermont use their own tests, so they are not listed here. */
+const SBM = { c1: 'Concepts and Procedures', c24: 'Problem Solving, Modeling and Data Analysis', c3: 'Communicating Reasoning' };
+const C3 = /\b(which statement|is (he|she|they) (correct|right)|true\?|explain|reason|mistake|error|agree|which (is|are) true|always|never|prove|justif|why does|how do you know|which sentence|compare)/i;
+const C24 = /(\$|store|bought|buy|cost|graph|table|plot|chart|data|recipe|miles|feet|team|class|students|game|garden|party|trip|map|survey|has \d|had \d|each|altogether|in all|how many more|left)/i;
+const mathSB = {
+  minutes: 0, nonMC: .3, pools: ['MR'], timeNote: 'no time limit, like test day', cats: SBM,
+  grades: { 3: { len: 38, mix: { c1: 19, c24: 9, c3: 10 } }, 4: { len: 38, mix: { c1: 19, c24: 9, c3: 10 } }, 5: { len: 38, mix: { c1: 19, c24: 9, c3: 10 } },
+    6: { len: 37, mix: { c1: 18, c24: 9, c3: 10 } }, 7: { len: 37, mix: { c1: 18, c24: 9, c3: 10 } }, 8: { len: 37, mix: { c1: 18, c24: 9, c3: 10 } } },
+  cat: it => it.reason || C3.test(it.stem || '') ? 'c3' : C24.test(it.stem || '') || it.fig ? 'c24' : 'c1',
+  quota: [{ cat: 'c3', n: 6, test: it => !!it.reason }],
+  tips: {
+    c1: 'Practice the basic skills a few minutes a day: facts, place value, fractions. Ask your child to show the steps on paper.',
+    c24: 'Turn everyday moments into word problems (shopping, cooking, sports scores) and ask your child to explain which operation to use and why.',
+    c3: 'Make a mistake on purpose ("Is 3/4 smaller than 1/2?") and ask your child to prove whether you are right. Explaining is a skill this test scores.'
+  }
+};
+
+/* ELA (same consortium blueprint, as of 2018-19): Claim 1 Reading 14-16 items in grades 3-5 (2 literary + 2 informational
+   passages) and 14-17 in 6-8; Claim 2 Writing 6 CAT items + a full essay in the performance task; Claim 3 Listening
+   8-9 items about 3-4 audio clips; Claim 4 Research 8 CAT items + performance task. */
+const SB_NAME = { CA: ['California', 'CAASPP'], CT: ['Connecticut', 'Smarter Balanced'], DE: ['Delaware', 'DeSSA'], HI: ['Hawaii', 'Smarter Balanced'], ID: ['Idaho', 'ISAT'],
+  NV: ['Nevada', 'SBAC'], SD: ['South Dakota', 'Smarter Balanced'], WA: ['Washington', 'Smarter Balanced'], DC: ['District of Columbia', 'DC CAPE'] };
+for (const [code, [state, nm]] of Object.entries(SB_NAME)){
+  const full = nm === 'Smarter Balanced' || nm === 'SBAC' ? nm : `${nm} (Smarter Balanced)`;
+  ST.tests[code] = { name: nm, state, math: { ...mathSB, short: `${nm} Math`, test: `${full} Mathematics practice`,
+    about(g){ return `Built like the ${state} ${full} Grade ${g} math test: ${this.len} questions in the three areas the test reports: concepts and procedures, problem solving and modeling, and communicating reasoning (deciding whether an answer is right and why). The real test adapts to your child and ends with a performance task; this practice mixes the same kinds of questions. ${+g >= 6 ? 'A calculator is allowed on some grade ' + g + ' questions.' : 'Calculators are not used in this grade.'} It is not timed.`; },
+    note: `Practice scores show strengths and next steps. They are not official ${nm} scores and do not predict a ${nm} result. Owlmark is not affiliated with Smarter Balanced or the ${state} education department.` } };
+}
 }
