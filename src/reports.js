@@ -41,6 +41,25 @@ function kidWeek(nm, kid, rows, t) {
   return { kid, goalGot: got, weeklyDone, sets: week.length, n, score: pct(got, n), prev: pn ? pct(pgot, pn) : null, mins, subjects, strong: strong.slice(0, 3), next, full };
 }
 
+// Readiness estimate per subject, same rule as the child page (last 8 weeks, recent work counts more, full tests 1.5x).
+function readiness(nm, rows, t) {
+  const out = {};
+  for (const subj of ['Math', 'Reading']) {
+    const acc = {}; let total = 0;
+    for (const r of rows) {
+      if (r.t0 < t - 56 * DAY || subjectOf(nm, r) !== subj) continue;
+      const w = Math.pow(0.5, (t - r.t0) / (21 * DAY)) * (r.mode === 'full' ? 1.5 : 1);
+      let cats = {}; try { cats = JSON.parse(r.cats || '{}'); } catch (e) {}
+      for (const [c, v] of Object.entries(cats)) { if (!v || !v[1]) continue; const a = acc[c] = acc[c] || { g: 0, n: 0, raw: 0 }; a.g += w * v[0]; a.n += w * v[1]; a.raw += v[1]; total += v[1]; }
+    }
+    const ok = Object.values(acc).filter(a => a.raw >= 5);
+    if (total < 30 || ok.length < 2) continue;
+    const p = Math.round(ok.reduce((s, a) => s + a.g / a.n * 100, 0) / ok.length);
+    out[subj] = { p, lv: p >= 75 ? 'On track' : p >= 60 ? 'Close' : 'Needs work' };
+  }
+  return out;
+}
+
 function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
   const range = (() => { const t = Date.now(), f = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }); return `${f(t - 6 * DAY)} to ${f(t)}`; })();
   const txt = [], html = [];
@@ -59,6 +78,7 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
     if (w.paid && (w.kid.pgoal & 1) && w.plan && w.plan.need) lines.push(`Weekly plan: ${Math.min(w.plan.done, w.plan.need)} of ${w.plan.need} plan days done${w.plan.done >= w.plan.need ? ' (goal reached!)' : ''}`);
     if (w.paid && (w.kid.pgoal & 2)) lines.push(`Weekly practice: ${w.weeklyDone ? 'done (goal reached!)' : 'not taken yet'}`);
     if (w.kid.goal) lines.push(`Correct answers goal: ${Math.min(w.goalGot, w.kid.goal)} of ${w.kid.goal} correct answers${w.goalGot >= w.kid.goal ? ' (goal reached!)' : ''}`);
+    for (const [subj, r] of Object.entries(w.ready || {})) lines.push(`Test readiness (${subj.toLowerCase()}): ${r.lv}, ${r.p}% correct lately (an Owlmark estimate from practice, not an official score)`);
     if (w.full.length) lines.push(`Full-length tests: ${w.full.join(', ')}`);
     if (w.strong.length) lines.push(`Doing well: ${w.strong.join(', ')}`);
     if (w.next.length) lines.push(`Practice next: ${w.next.join(', ')}`);
@@ -83,8 +103,10 @@ async function sendFamily(env, h, p, onlyParent) {
     try { const v = JSON.parse(r.v); if (v && v.wk > t - 8 * DAY) sums[r.kid_id] = v; } catch (e) {}
   }
   if (!kids.length) return 0;
-  const rows = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, missed FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, t - 2 * WEEK).all()).results;
-  const weeks = kids.map(k => ({ ...kidWeek(nm, k, rows.filter(r => r.kid_id === k.id), t), paid, plan: sums[k.id] }));
+  const all = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, missed, cats FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, t - 8 * WEEK).all()).results;
+  const rows = all.filter(r => r.t0 >= t - 2 * WEEK);
+  const weeks = kids.map(k => ({ ...kidWeek(nm, k, rows.filter(r => r.kid_id === k.id), t), paid, plan: sums[k.id],
+    ready: paid ? readiness(nm, all.filter(r => r.kid_id === k.id && r.grade === k.grade), t) : null }));
   let tok = p.unsub_token;
   if (!tok) { tok = h.token(); await env.DB.prepare('UPDATE parents SET unsub_token = ? WHERE id = ?').bind(tok, p.id).run(); }
   const stop = SITE + '/report.html#u=' + tok;

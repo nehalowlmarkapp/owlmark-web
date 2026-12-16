@@ -1713,6 +1713,42 @@ function skillStatus(k, subj, all){
     return { t, s, best, miss, key };
   });
 }
+/* Test readiness forecast: an Owlmark estimate from the last 8 weeks of practice in this subject and grade.
+   Each reporting category's accuracy is weighted toward recent work (half weight every 3 weeks, full tests count 1.5x);
+   the overall level is the average of categories with enough answers. It is never an official or predicted score. */
+const READY_MIN = 30, READY_CAT_MIN = 5, READY_LV = [[75, 'On track', 'ok'], [60, 'Close', 'mid'], [0, 'Needs work', 'low']];
+function readiness(k, subj, mine){
+  const now = Date.now(), from = now - 56 * 864e5, pre = SUBJ[subj].pre, bk = BANK[pre + k.grade]; if (!bk) return null;
+  const prof = STATE && STATE.profile && k.state && k.state !== 'FL' ? STATE.profile(k.state, subj, k.grade) : null;
+  const names = prof ? prof.cats : bk.cats, rows = mine.filter(x => x.grade === k.grade && x.t0 >= from && x.cats);
+  const acc = {}; let total = 0;
+  for (const x of rows) {
+    const w = Math.pow(0.5, (now - x.t0) / (21 * 864e5)) * (x.mode === 'full' ? 1.5 : 1);
+    for (const [c, v] of Object.entries(x.cats)) { if (!names[c] || !v[1]) continue; const a = acc[c] = acc[c] || { g: 0, n: 0, raw: 0 }; a.g += w * v[0]; a.n += w * v[1]; a.raw += v[1]; total += v[1]; }
+  }
+  const cats = Object.keys(names).map(c => ({ c, name: PLAIN_CAT[names[c]] || names[c], raw: acc[c] ? acc[c].raw : 0, p: acc[c] && acc[c].n ? Math.round(acc[c].g / acc[c].n * 100) : null }));
+  const ready = cats.filter(c => c.raw >= READY_CAT_MIN && c.p != null);
+  const test = prof ? (prof.short || STATE.tests[k.state].name) : k.state === 'FL' || !k.state ? bk.short : null;
+  const miss = {}; rows.forEach(x => (x.missed || []).forEach(c => miss[c] = (miss[c] || 0) + 1));
+  // Skills to practice first: missed most often, in the weakest skill areas.
+  const catOf = {}; for (const it of bk.items) { const c = it.align && (it.align['FL-BEST'] || it.align.BEST); if (c && !catOf[c]) catOf[c] = it.cat; }
+  const pOf = c => { const x = cats.find(y => y.c === catOf[c]); return x && x.p != null ? x.p : 70; };
+  const codes = Object.keys(miss).sort((a, b) => miss[b] * (101 - pOf(b)) - miss[a] * (101 - pOf(a)));
+  if (total < READY_MIN || ready.length < Math.ceil(cats.length / 2)) return { test, cats, total, codes, open: false };
+  const p = Math.round(ready.reduce((s, c) => s + c.p, 0) / ready.length), lv = READY_LV.find(l => p >= l[0]);
+  return { test, cats, total, codes, open: true, p, lv };
+}
+function readyCard(k, subj, mine){
+  const r = readiness(k, subj, mine); if (!r) return '';
+  const what = r.test ? `the ${esc(r.test)} test` : `${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}`;
+  const head = `<h3>Ready for ${what}?</h3>`;
+  if (!r.open) return `<div class="asec rdy">${head}<p class="note">Answer ${READY_MIN} or more ${SUBJ[subj].name.toLowerCase()} questions across the test's skill areas (a weekly practice or full-length test is the fastest way) and we'll show how ready ${esc(k.nick)} looks. So far: ${Math.min(r.total, READY_MIN)} of ${READY_MIN}.</p><div class="rbar"><i style="width:${Math.min(100, Math.round(r.total / READY_MIN * 100))}%"></i></div></div>`;
+  const help = skillLinks(r.codes, k, 3);
+  return `<div class="asec rdy">${head}<p class="rlv ${r.lv[2]}"><b>${r.lv[1]}</b> <span>${r.p}% correct lately</span></p>
+    <div class="rcats">${r.cats.map(c => `<div class="rc"><span>${esc(c.name)}</span>${c.raw >= READY_CAT_MIN && c.p != null ? `<div class="rbar ${READY_LV.find(l => c.p >= l[0])[2]}"><i style="width:${c.p}%"></i></div><b>${c.p}%</b>` : '<small class="note">not enough practice yet</small>'}</div>`).join('')}</div>
+    ${help ? `<p class="note"><b>Most helpful to practice next:</b> ${help}</p>` : ''}
+    <p class="note"><small>An Owlmark estimate from the last 8 weeks of practice, with recent work counting more. It is not an official score and doesn't predict a test result.</small></p></div>`;
+}
 function childPage(k){
   const all = fam.hist[k.id] || [], subj = famSubj, mine = all.filter(x => subjOfResult(x) === subj);
   const tests = mine.filter(x => !String(x.mode).startsWith('topic')), last = tests[tests.length - 1], av = avatar(k);
@@ -1729,6 +1765,7 @@ function childPage(k){
     ${!family(subj) && !kidV ? upsell('Skill reports, goals and progress over time', subj) : ''}
     <div class="cgrid">
       <div class="ccol">
+        ${family(subj) ? readyCard(k, subj, mine) : ''}
         <div class="asec"><h3>Skills in ${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}</h3>
           ${grp('h', 'may need help', '🚩', 'Missed in recent tests or under 60% in a topic set. Tap one to practice it.')}
           ${grp('p', 'practicing', '📈', 'Started, not mastered yet.')}
