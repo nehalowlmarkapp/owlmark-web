@@ -2231,7 +2231,7 @@ function renderAccount(){
   const repon = document.getElementById('repon'), repmsg = document.getElementById('repmsg');
   if (repon) repon.onchange = async () => { try { await apiCall('/api/account/report', 'POST', { on: repon.checked }); fam.report = { ...rp, on: repon.checked }; repmsg.textContent = repon.checked ? 'Weekly report on.' : 'Weekly report off. Invited people stop getting it too.'; } catch(x){ repon.checked = !repon.checked; repmsg.textContent = x.message; } };
   const repnow = document.getElementById('repnow');
-  if (repnow) repnow.onclick = async () => { busy(repnow, true, 'Sending...'); try { await apiCall('/api/account/report/send', 'POST', {}); repmsg.textContent = `Sent to ${fam.email}. It can take a minute to arrive.`; busy(repnow, false, 'Send me this week\'s report now'); } catch(x){ repmsg.textContent = x.message; busy(repnow, false, 'Send me this week\'s report now'); } };
+  if (repnow) repnow.onclick = async () => { busy(repnow, true, 'Sending...'); try { await apiCall('/api/account/report/send', 'POST', {}); repmsg.textContent = `Sent to ${fam.email}${fam.kids.length > 1 ? ', one email per child' : ''}. It can take a minute to arrive.`; busy(repnow, false, 'Send me this week\'s report now'); } catch(x){ repmsg.textContent = x.message; busy(repnow, false, 'Send me this week\'s report now'); } };
   el.querySelectorAll('[data-rr]').forEach(b => b.onclick = async () => { busy(b, true); try { await apiCall('/api/account/recipients/' + b.dataset.rr, 'DELETE'); await loadFam(); } catch(x){ busy(b, false); } });
   const rrf = document.getElementById('rrf');
   if (rrf) rrf.onsubmit = async e => {
