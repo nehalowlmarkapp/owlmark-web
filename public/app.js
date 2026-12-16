@@ -1016,8 +1016,10 @@ function report(){
     ${bank.style==='star' ? '<p class="note">The real test is adaptive and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
     ${timed() && st.t1 - st.t0 >= testMinutes()*60000 ? '<p class="note">Time ran out. Unanswered questions count as not yet.</p>' : ''}
     <p class="note" style="margin-top:18px">Practice results are not official FAST scores and do not predict a FAST achievement level.</p>
-    <div class="nav2"><button class="ghost" id="again" type="button">Try again or pick another ${st.mode === 'topic' ? 'topic' : kid ? 'test' : 'grade'}</button>${kid ? `<a class="btn sun" href="#family">See ${esc(kid.nick)}'s progress</a>` : `<a class="btn sun" href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
-  document.getElementById('again').onclick = reset;
+    <div class="nav2">${st.mode === 'topic' && !st.planDay ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another topic</button></span>` : `<button class="ghost" id="again" type="button">Try again or pick another ${kid ? 'test' : 'grade'}</button>`}${kid ? `<a class="btn sun" href="#family">See ${esc(kid.nick)}'s progress</a>` : `<a class="btn sun" href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
+  const tagain = document.getElementById('tagain');
+  if (tagain){ const tid = st.topic; tagain.onclick = () => startTopic(tid); document.getElementById('again').onclick = () => { reset(); const ts = document.getElementById('tsearch'); if (ts) ts.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; }
+  else document.getElementById('again').onclick = reset;
 }
 
 function reset(){ st = fresh(st.grade, st.kid); save(); render(); }
