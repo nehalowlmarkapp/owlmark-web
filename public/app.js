@@ -687,6 +687,7 @@ const numOf = v => { const m = String(v ?? '').replace(/,/g, '').match(/-?\d+(\.
 function diagnose(it, a){
   const pick = it.type === 'mc' ? it.choices[a] : it.type === 'entry' ? a : null, right = it.type === 'mc' ? it.choices[it.answer] : it.type === 'entry' ? it.answer : null;
   const v = numOf(pick), c = numOf(right); if (v == null || c == null || v === c) return '';
+  const pat = patternHint(it); if (pat) return pat;
   const tid = st.topic || '', nums = (String(it.stem).replace(/,/g, '').match(/\d+(\.\d+)?/g) || []).map(Number).filter(n => n !== c).slice(0, 4);
   const [x, y] = nums, two = nums.length >= 2, f = n => n.toLocaleString();
   if (two){
@@ -724,6 +725,25 @@ function diagnose(it, a){
   if (d <= 2 || (c >= 20 && d / c <= 0.1)) return `So close! You're ${f(d)} away from the answer. Go back over each step carefully.`;
   return v > c ? 'Your answer is too big. Look again at what the question asks.' : 'Your answer is too small. Look again at what the question asks.';
 }
+// Number patterns ("11, 15, 19, 23, ..."): teach the rule instead of a generic hint.
+function patternSeq(it){
+  const m = String(it.stem).match(/(-?[\d.,]+(?:,\s+-?[\d.,]+){2,}),?\s*(?:\.\.\.|…)/); if (!m) return null;
+  const q = m[1].split(/,\s+/).map(x => Number(x.replace(/,/g, ''))); return q.length >= 3 && q.every(n => !isNaN(n)) ? q : null;
+}
+function patternHint(it){
+  const q = patternSeq(it); if (!q) return '';
+  const f = n => n.toLocaleString(), [a, b, c] = q, last = q[q.length - 1], k = b - a;
+  if (k !== 0 && q.every((n, i) => !i || n - q[i - 1] === k)){
+    const o = k > 0 ? '+' : '−', w = k > 0 ? 'add' : 'subtract', K = Math.abs(k);
+    const j = (x, y) => k > 0 ? `${f(y)} − ${f(x)} = ${f(K)}` : `${f(x)} − ${f(y)} = ${f(K)}`;
+    return `Find the rule first. ${j(a, b)} and ${j(b, c)}, so each number is ${f(K)} ${k > 0 ? 'more' : 'less'} than the one before. The rule is ${w} ${f(K)}. Now use the rule on the last number: ${f(last)} ${o} ${f(K)} = ?`;
+  }
+  const r = a ? b / a : 0;
+  if (r && Number.isInteger(r) && r > 1 && q.every((n, i) => !i || n === q[i - 1] * r))
+    return `Find the rule first. ${f(a)} × ${f(r)} = ${f(b)} and ${f(b)} × ${f(r)} = ${f(c)}, so the rule is multiply by ${f(r)}. Now use the rule on the last number: ${f(last)} × ${f(r)} = ?`;
+  return 'Find the rule first: look at how each number changes to get the next one. Then do the same thing to the last number.';
+}
+const PATTERN_TIP = 'To find a pattern rule, subtract one number from the next one. Check that every jump is the same, then use that jump on the last number.';
 // Explanations: one line, or several lines (steps, then an optional "Why ..." line) separated by \n.
 const whyHtml = t => { const L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length < 2) return esc(L[0] || '');
   const isWhy = x => /^Why\b/.test(x); return `<ol class="wsteps">${L.filter(x => !isWhy(x)).map(x => `<li>${esc(x)}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy">🤔 ${esc(x)}</p>`).join('')}`; };
@@ -737,7 +757,7 @@ function question(){
     <div class="stem">${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
-    ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${L && L.tip ? `<p>💡 ${esc(L.tip)}</p>` : ''}</div>` : ''}
+    ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${patternSeq(it) ? `<p>💡 ${esc(PATTERN_TIP)}</p>` : L && L.tip ? `<p>💡 ${esc(L.tip)}</p>` : ''}</div>` : ''}
     ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? (retry ? 'You got it on the second try! 👏' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
       ${!ok && diagnose(it, a) ? `<p>🔍 ${esc(diagnose(it, a))}</p>` : ''}
       ${it.why ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${whyHtml(it.why)}</div>` : ''}
