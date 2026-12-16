@@ -61,3 +61,6 @@ migrations.push(`ALTER TABLE subscriptions ADD COLUMN subject TEXT`);
 
 // Grade changes in the last 12 months (JSON list of times); parents get up to 3 a year.
 migrations.push(`ALTER TABLE kids ADD COLUMN grade_log TEXT`);
+
+// Payment receipt emails already sent, one row per Stripe invoice (stops duplicates when Stripe resends an event).
+schema.push(`CREATE TABLE IF NOT EXISTS receipts (invoice_id TEXT PRIMARY KEY, parent_id TEXT NOT NULL, sent_at INTEGER NOT NULL)`);

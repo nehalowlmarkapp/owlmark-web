@@ -1,4 +1,4 @@
-/* Owlmark reading topic practice sets and 36-week reading plans (K-5): themed units first, mixed review in the last weeks.
+/* Owlmark reading topic practice sets and 36-week reading plans (K-8): themed units first, mixed review in the last weeks.
    Topics group Florida B.E.S.T. ELA benchmarks into skills a parent recognizes; an optional pattern narrows a
    benchmark to the questions that fit. Topic names and the week-by-week sequence are Owlmark's own.
    Loaded after topics.js and plans.js (same shapes as math). */
@@ -65,6 +65,23 @@ TP.R2 = [
 TP.R3 = g35(3, "Author's purpose, claims and evidence", 'Prefixes and suffixes', 'Capitals, commas and quotation marks');
 TP.R4 = g35(4, "Author's perspective, claims and evidence", 'Prefixes, suffixes and Greek and Latin roots', 'Commas and quotation marks');
 TP.R5 = g35(5, "Author's purpose, perspective and claims", 'Prefixes, suffixes and Greek and Latin roots', 'Commas and punctuation');
+
+// Grades 6-8: FAST ELA Reading 6-8 benchmarks, named for parents. Wording changes by grade where the benchmark does.
+const g68 = g => [
+  T('story', { 6: 'Characters, plot and narrators', 7: 'Setting, plot and narrators you can trust (or not)', 8: "Characters, setting, plot and perspectives" }[g], [`ELA.${g}.R.1.1`, `ELA.${g}.R.1.3`]),
+  T('theme', { 6: 'Theme and texts from different times', 7: "Themes and authors' perspectives", 8: 'Themes and archetypes' }[g], [`ELA.${g}.R.1.2`, `ELA.${g}.R.3.3`]),
+  T('poetry', { 6: 'Poetry forms and figurative language', 7: 'Odes, sonnets, elegies and figurative language', 8: 'Poetry: structure, sound and imagery' }[g], [`ELA.${g}.R.1.4`, `ELA.${g}.R.3.1`]),
+  TG('fig', { 6: 'Figurative language and tone', 7: 'Figurative language, tone and allusions', 8: 'Figurative language and symbols' }[g], [`ELA.${g}.R.3.1`], ['fig']),
+  T('main', g === 6 ? 'Central idea and text structure' : 'Central ideas and text structure', [`ELA.${g}.R.2.2`, `ELA.${g}.R.2.1`]),
+  T('author', { 6: "Author's purpose and arguments", 7: "Author's word choice and judging arguments", 8: "Author's appeals and judging arguments" }[g], [`ELA.${g}.R.2.3`, `ELA.${g}.R.2.4`]),
+  TG('rhet', g === 6 ? 'Rhetorical appeals: ethos, pathos and logos' : 'Rhetorical appeals and devices', [`ELA.${g}.R.3.4`], ['rhet']),
+  TG('ctx', 'Context clues and word meaning', [`ELA.${g}.V.1.3`], ['ctx']),
+  { ...TG('words', 'Connotation, homophones and shades of meaning', [`ELA.${g}.V.1.3`], ['wrd']), only: true },
+  TG('roots', 'Greek and Latin roots and affixes', [`ELA.${g}.V.1.2`], ['root']),
+  TG('punct', g === 6 ? 'Commas and punctuation' : 'Commas, dashes and parentheses', [`ELA.${g}.C.3.1`], ['punct']),
+  TG('gram', { 6: 'Grammar: pronouns, tense and sentences', 7: 'Grammar: sentence structure and modifiers', 8: 'Grammar: verbals, voice and mood' }[g], [`ELA.${g}.C.3.1`], ['gram'])
+];
+TP.R6 = g68(6); TP.R7 = g68(7); TP.R8 = g68(8);
 if (!TP.match) TP.match = (t, it) => t.codes.includes(it.align && it.align['FL-BEST']) && (!t.re || t.re.test(it.stem)) && (!t.not || !t.not.test(it.stem));
 // A tagged (practice-only) question belongs only to the topics that list its tag; untagged questions match by benchmark as before,
 // except in topics marked only, which take tagged questions alone.
@@ -97,4 +114,12 @@ const p35 = () => P.build([
   ['Putting it all together', ['author', 'theme'], 3], ['Informational reading review', ['main', 'struct'], 2]
 ]);
 P.R3 = p35(); P.R4 = p35(); P.R5 = p35();
+const p68 = () => P.build([
+  ['Characters, plot and point of view', ['story', 'ctx'], 3], ['Grammar and usage', ['gram', 'words'], 2], ['Central ideas and structure', ['main', 'roots'], 3], ['Rhetorical appeals', ['rhet', 'gram'], 2],
+  ['Poetry and figurative language', ['poetry', 'fig'], 3], ['Punctuation', ['punct', 'words'], 2], ['Theme and comparing texts', ['theme', 'roots'], 3],
+  ["The author's choices and arguments", ['author', 'rhet'], 3], ['Figurative language', ['fig', 'ctx'], 2], ['Word meaning', ['words', 'punct'], 2],
+  ['Putting it all together', ['author', 'theme'], 3], ['Informational reading review', ['main', 'story'], 3]
+]);
+P.R6 = p68(); P.R7 = p68(); P.R8 = p68();
+
 })();

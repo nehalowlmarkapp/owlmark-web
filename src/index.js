@@ -387,6 +387,7 @@ async function deleteAccount(p, env) {
     env.DB.prepare('DELETE FROM kids WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM sessions WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM report_recipients WHERE parent_id = ?').bind(p.id),
+    env.DB.prepare('DELETE FROM receipts WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM login_tokens WHERE email = ?').bind(p.email),
     env.DB.prepare('DELETE FROM parents WHERE id = ?').bind(p.id)
   ]);
@@ -468,7 +469,7 @@ async function api(req, env, url) {
   await init(env);
   const path = url.pathname, m = req.method;
   // Stripe calls this server to server; it is authenticated by its signature, not a cookie.
-  if (path === '/api/stripe/webhook' && m === 'POST') return webhook(req, env, json, fail);
+  if (path === '/api/stripe/webhook' && m === 'POST') return webhook(req, env, json, fail, { send: sendEmail, wrap: mailWrap, button, esc, SITE });
   if (path === '/api/config' && m === 'GET') return json({ ok: true, billing: billingOn(env) });
   if (m !== 'GET') {
     // CSRF guard: state-changing calls must come from our own pages as JSON.
