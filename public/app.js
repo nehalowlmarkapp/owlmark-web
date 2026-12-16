@@ -839,6 +839,30 @@ function typedNum(a){
   m = /^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/.exec(t.replace(/ /g, '')); if (m) return +m[2] ? m[1] / m[2] : null;
   const n = Number(t.replace(/ /g, '')); return isFinite(n) ? n : null;
 }
+const negS = n => n < 0 ? '−' + (-n) : String(n), ptS = p => `(${negS(p[0])}, ${negS(p[1])})`;
+// Coordinate grid for plot questions. g = {x:[min,max], y:[min,max]}; it.show = {pts:[[x,y,label]], poly:[[x,y],...]} drawn as given.
+function plotSvg(it, P){
+  // g.dx / g.dy = value between grid lines (default 1); clicks snap to grid crossings.
+  const g = it.grid, [x0, x1] = g.x, [y0, y1] = g.y, dx = g.dx || 1, dy = g.dy || 1, nx = (x1 - x0) / dx, ny = (y1 - y0) / dy;
+  const u = Math.min(44, Math.floor(380 / Math.max(nx, ny))), L = 34, Tp = 14;
+  const W = L + nx * u + 24, H = Tp + ny * u + 34, X = x => L + (x - x0) / dx * u, Y = y => Tp + (y1 - y) / dy * u, sx = nx > 14 ? 2 : 1, sy = ny > 14 ? 2 : 1;
+  let c = '';
+  for (let i = 0; i <= nx; i++){ const x = x0 + i * dx; c += `<line x1="${X(x)}" y1="${Y(y1)}" x2="${X(x)}" y2="${Y(y0)}" stroke="${x === 0 ? '#10262d' : '#cfdfe2'}" stroke-width="${x === 0 ? 2 : 1}"/>`; }
+  for (let i = 0; i <= ny; i++){ const y = y0 + i * dy; c += `<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="${y === 0 ? '#10262d' : '#cfdfe2'}" stroke-width="${y === 0 ? 2 : 1}"/>`; }
+  const ay = y0 <= 0 && 0 <= y1 ? 0 : y0, ax = x0 <= 0 && 0 <= x1 ? 0 : x0;
+  for (let i = 0; i <= nx; i++){ const x = x0 + i * dx; if (i % sx === 0 && !(x === 0 && ax === 0 && ay === 0 && x0 < 0)) c += T(X(x), Math.min(Y(ay) + 17, H - 4), negS(x), 'font-size="12"'); }
+  for (let i = 0; i <= ny; i++){ const y = y0 + i * dy; if (i % sy === 0 && y !== ay) c += T(X(ax) - 6, Y(y) + 4, negS(y), 'font-size="12" text-anchor="end"'); }
+  if (g.xl) c += T(X(x1) + 4, Y(ay) - 6, g.xl, 'font-size="13" font-weight="700" text-anchor="end"');
+  if (g.yl) c += T(X(ax) + 6, Y(y1) + 12, g.yl, 'font-size="13" font-weight="700" text-anchor="start"');
+  const sh = it.show || {};
+  if (sh.poly) c += `<polygon points="${sh.poly.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}" fill="rgba(42,155,176,.15)" stroke="#2a9bb0" stroke-width="3"${sh.open ? ' stroke-dasharray="0"' : ''}/>`;
+  (sh.pts || []).forEach(([x, y, l]) => { c += `<circle cx="${X(x)}" cy="${Y(y)}" r="6" fill="#2a9bb0"/>` + (l ? T(X(x) + 9, Y(y) - 8, l, 'font-size="15" font-weight="700" text-anchor="start"') : ''); });
+  if (it.line && P.length >= 2 && P[0][0] !== P[1][0]){ const m = (P[1][1] - P[0][1]) / (P[1][0] - P[0][0]), f = x => P[0][1] + m * (x - P[0][0]);
+    let xa = x0, xb = x1; if (m){ const ya = (y0 - P[0][1]) / m + P[0][0], yb = (y1 - P[0][1]) / m + P[0][0]; xa = Math.max(x0, Math.min(ya, yb)); xb = Math.min(x1, Math.max(ya, yb)); }
+    c += `<line x1="${X(xa)}" y1="${Y(f(xa))}" x2="${X(xb)}" y2="${Y(f(xb))}" stroke="#e8492e" stroke-width="3"/>`; }
+  P.forEach(([x, y]) => { c += `<circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="#e8492e" stroke="#fff" stroke-width="2"/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="Coordinate grid from x = ${negS(x0)} to ${negS(x1)} and y = ${negS(y0)} to ${negS(y1)}. Your points: ${P.length ? P.map(ptS).join(', ') : 'none'}" data-g="${x0},${x1},${y0},${y1},${L},${Tp},${u},${dx},${dy}">${c}</svg>`;
+}
 function correct(it, a){
   if (a == null) return false;
   switch (it.type){
@@ -849,6 +873,9 @@ function correct(it, a){
     case 'entry': { const v = typedNum(a); return v !== null && Math.abs(v - it.answer) < 1e-9; }
     case 'shade': return Array.isArray(a) && a.filter(Boolean).length === it.answer;
     case 'drop': case 'match': return Array.isArray(a) && it.answer.every((x,j) => a[j] === x);
+    case 'plot': { if (!Array.isArray(a) || !a.length) return false; const A = it.answer;
+      if (A.line){ const [m, b] = A.line; return a.length >= 2 && new Set(a.map(p => p[0])).size >= 2 && a.every(([x, y]) => Math.abs(m * x + b - y) < 1e-9); }
+      return a.length === A.pts.length && A.pts.every(([x, y]) => a.some(p => p[0] === x && p[1] === y)); }
   }
   return false;
 }
@@ -953,10 +980,17 @@ function body(it, a, nm = 'q'){
  // Written response (state tests such as STAAR's extended constructed response): not scored here; the parent report shows it with a checklist.
   if (it.type === 'write') return `${it.plan ? `<ul class="wplan">${it.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<label for="wr" class="note">Type your answer below. ${esc(it.len || '')}</label><textarea id="wr" rows="12" style="width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid #cfe0e3;margin-top:6px">${esc(a ?? '')}</textarea><p class="note" id="wrn">${String(a || '').trim().split(/\s+/).filter(Boolean).length} words</p>`;
   if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac ? 'text' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>${it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : ''}`;
+  // Fraction model (like FAST): tap or drag across parts to shade. it.bars = how many wholes; it.cols = columns per row (10 for a hundred grid).
   if (it.type === 'shade'){
-    const s = a || Array(it.parts).fill(false);
-    return `<div class="shade" style="grid-template-columns:repeat(${it.parts},1fr)">${s.map((on,j) => `<button type="button" data-p="${j}" aria-pressed="${on}" aria-label="Part ${j+1}"></button>`).join('')}</div><p class="note">Shaded: ${s.filter(Boolean).length} of ${it.parts} parts. Tap again to unshade.</p>`;
+    const s = a || Array(it.parts).fill(false), bars = it.bars || 1, per = it.parts / bars, cols = it.cols || per, sq = cols < per;
+    let h = ''; for (let b = 0; b < bars; b++) h += `<div class="shade${sq ? ' sq' : ''}" style="grid-template-columns:repeat(${cols},1fr)">${s.slice(b * per, (b + 1) * per).map((on, j) => `<button type="button" data-p="${b * per + j}" aria-pressed="${on}" aria-label="${bars > 1 ? `Whole ${b + 1}, part ${j + 1}` : `Part ${b * per + j + 1}`}"></button>`).join('')}</div>`;
+    return `<div class="shadew${bars > 1 ? ' multi' : ''}" data-sh>${h}</div><p class="note">Shaded: <b id="shc">${s.filter(Boolean).length}</b> of ${it.parts} parts. Tap again to unshade.${sq || bars > 1 || per > 6 ? ' You can also drag across parts.' : ''}</p>`;
   }
+  // Graphing (like FAST's GRID items): click the grid to plot points, or type a point. it.n = points to plot; it.line draws a line through the first two.
+  if (it.type === 'plot'){ const P = a || [], need = it.n || 1;
+    return `<div class="plotw" data-plot>${plotSvg(it, P)}</div><p class="note">${it.line ? 'Plot two points on the line. The line is drawn through them.' : `Plot ${NUMW[need] || need} point${need > 1 ? 's' : ''}.`} Click a point where grid lines cross. Click a point again to remove it.</p>
+      <div class="plotin"><label>x <input id="px" inputmode="text" autocomplete="off" aria-label="x-coordinate"></label><label>y <input id="py" inputmode="text" autocomplete="off" aria-label="y-coordinate"></label><button type="button" class="ghost small" id="padd">Add point</button><button type="button" class="ghost small" id="pclr">Clear</button></div>
+      <p class="note">Your points: ${P.length ? P.map(ptS).join(', ') : 'none yet'}</p>`; }
   // Drop-down (like FAST's editing task choice): pick a word or number for each blank in the sentence.
   if (it.type === 'drop'){ const s = a || [];
     return `<p class="note">Choose from each drop-down menu.</p><p class="dropt">${it.text.split(/\{(\d)\}/).map((x, j) => j % 2 ? `<select data-m="${x}" aria-label="Blank ${+x + 1}"><option value="">Choose</option>${it.opts[x].map(o => `<option ${s[x]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>` : esc(x)).join('')}</p>`; }
@@ -1746,11 +1780,30 @@ function question(){
   // After Check answer, Enter moves on to the next question.
   if (tp && chk) document.getElementById('next').focus({ preventScroll: true });
   else if (hintOn && ent) ent.focus({ preventScroll: true });
-  app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
-    const s = st.ans[it.id] || Array(it.parts).fill(false);
-    s[+b.dataset.p] = !s[+b.dataset.p]; st.ans[it.id] = s; save(); question();
-    app.querySelector(`[data-p="${b.dataset.p}"]`).focus();
-  });
+  // Shading: tap toggles one part; dragging paints (or erases, if the first part was shaded) every part it crosses. No re-render, so a drag keeps going.
+  const shw = app.querySelector('[data-sh]');
+  if (shw && !chk){ let paint = null;
+    const setP = b => { const k = +b.dataset.p, s = st.ans[it.id] || Array(it.parts).fill(false); if (paint === null) paint = !s[k]; if (s[k] === paint) return;
+      s[k] = paint; st.ans[it.id] = s; b.setAttribute('aria-pressed', paint); const c = document.getElementById('shc'); if (c) c.textContent = s.filter(Boolean).length; save(); };
+    shw.addEventListener('pointerdown', e => { const b = e.target.closest('[data-p]'); if (!b) return; e.preventDefault(); paint = null; setP(b); });
+    shw.addEventListener('pointermove', e => { if (paint === null) return; const b = document.elementFromPoint(e.clientX, e.clientY); const p = b && b.closest && b.closest('[data-p]'); if (p && shw.contains(p)) setP(p); });
+    const end = () => { paint = null; }; ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => shw.addEventListener(ev, end));
+    shw.querySelectorAll('[data-p]').forEach(b => b.onclick = e => { if (e.detail === 0){ paint = null; setP(b); paint = null; } }); // keyboard: Enter or Space
+  }
+  // Plotting: click the grid (snaps to the nearest crossing) or type x and y.
+  const plw = app.querySelector('[data-plot]');
+  if (plw && !chk){
+    const need = it.line ? 2 : (it.n || 1), put = (x, y) => { const g = it.grid; if (x < g.x[0] || x > g.x[1] || y < g.y[0] || y > g.y[1]) return false;
+      let P = (st.ans[it.id] || []).slice(); const k = P.findIndex(p => p[0] === x && p[1] === y);
+      if (k >= 0) P.splice(k, 1); else { P.push([x, y]); if (P.length > need) P = P.slice(P.length - need); }
+      st.ans[it.id] = P; save(); question(); return true; };
+    plw.querySelector('svg').addEventListener('click', e => { const sv = e.currentTarget, [x0, , , y1, L, Tp, u, dx, dy] = sv.dataset.g.split(',').map(Number), r = sv.getBoundingClientRect(), k = sv.viewBox.baseVal.width / r.width;
+      put(x0 + Math.round(((e.clientX - r.left) * k - L) / u) * dx, y1 - Math.round(((e.clientY - r.top) * k - Tp) / u) * dy); });
+    const px = document.getElementById('px'), py = document.getElementById('py'), add = () => { const x = typedNum(px.value.replace('−', '-')), y = typedNum(py.value.replace('−', '-'));
+      if (x === null || y === null || !Number.isInteger(x) || !Number.isInteger(y) || !put(x, y)){ px.setCustomValidity('Type whole numbers inside the grid.'); px.reportValidity(); } };
+    document.getElementById('padd').onclick = add; [px, py].forEach(el => el.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); add(); } });
+    document.getElementById('pclr').onclick = () => { st.ans[it.id] = []; save(); question(); };
+  }
   app.querySelectorAll('[data-m]').forEach(s => s.onchange = () => {
     const v = st.ans[it.id] || []; v[+s.dataset.m] = s.value; st.ans[it.id] = v; save();
   });
@@ -1797,6 +1850,7 @@ function shown(it, a){
   if (it.type === 'shade') return `${a.filter(Boolean).length} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${a[j]||'?'}` : `${r[0]} ${a[j]||'?'} ${r[1]}`).join(it.opts ? '; ' : ', ');
   if (it.type === 'drop') return it.text.replace(/\{(\d)\}/g, (m, k) => `[${a[k] || '?'}]`);
+  if (it.type === 'plot') return 'Points plotted: ' + a.map(ptS).join(', ');
 }
 function key(it){
   if (it.type === 'mc') return it.choices[it.answer];
@@ -1807,6 +1861,7 @@ function key(it){
   if (it.type === 'shade') return `${it.answer} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${it.answer[j]}` : `${r[0]} ${it.answer[j]} ${r[1]}`).join(it.opts ? '; ' : ', ');
   if (it.type === 'drop') return it.text.replace(/\{(\d)\}/g, (m, k) => `[${it.answer[k]}]`);
+  if (it.type === 'plot') return it.answer.line ? `Any two points on the line, such as ${it.answer.ex.map(ptS).join(' and ')}` : it.answer.pts.map(ptS).join(', ');
 }
 
 function report(){
