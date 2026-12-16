@@ -1074,7 +1074,7 @@ function twoStep(it){
 // "Here's how to start": the first worked step of this question's own explanation, with its result hidden.
 // Only calculation lines ("a + b = c"); a line that would still show the answer is skipped.
 function stepHint(it){
-  if (it.formula){ const n = stepCalc(it).replace(/\.+$/, ''), f = it.formula.split(/ = \(| \(or/)[0]; return `Start with the formula: ${f}. Then put in the numbers${n ? ': ' + n : ''}.`.replace(/\?\.$/, '?'); }
+  if (it.formula) return `Step 1 is the formula: ${it.formula}.`; // formula only (Nick, 2026-12-16): the child puts in the numbers
   return stepCalc(it);
 }
 function stepCalc(it){
