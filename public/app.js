@@ -214,7 +214,7 @@ const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try
 // spread() picks unseen questions first but keeps any one family to as few repeats as the pool allows.
 const stemFam = it => String(it.q || it.stem || '').replace(/<[^>]+>/g, '').replace(/[\d.,/]+/g, '#').replace(/\b[A-Z][a-z]+\b/g, 'N').slice(0, 40);
 // A "rich" question tells a story in several sentences or uses a table/graph with a question about it.
-const isRich = it => { const t = String(it.stem || '').replace(/<[^>]+>/g, ''); return (t.match(/[.?!](\s|$)/g) || []).length >= 3 || t.split(/\s+/).length >= 28 || /^g3(r|ops)-/.test(it.id); };
+const isRich = it => { const t = String(it.stem || '').replace(/<[^>]+>/g, ''); return (t.match(/[.?!](\s|$)/g) || []).length >= 3 || t.split(/\s+/).length >= 28 || /^g[345](r|ops)-/.test(it.id); };
 function spread(sorted, n, seen, cnt = {}){
   const out = [], pass = list => { for (let cap = 1; out.length < n && cap <= n; cap++) for (const it of list){ if (out.length >= n) break; const f = stemFam(it); if (!out.includes(it) && (cnt[f] || 0) < cap){ cnt[f] = (cnt[f] || 0) + 1; out.push(it); } } };
   pass(sorted.filter(it => !seen.has(it.id))); pass(sorted.filter(it => seen.has(it.id)));
@@ -1087,7 +1087,7 @@ function stepCalc(it){
   const lines = String(it.why || '').split('\n').map(l => l.trim()).filter(l => l && !/^(why|check|so the answer|be careful|ones|tens|hundreds|thousands|ten thousands|tenths|hundredths)\b/i.test(l));
   const stem = String(it.stem || '').replace(/,/g, '');
   // Expression choices: the explanation's first move ("Break the 7 into 5 + 2.") is the best nudge.
-  if (it.type === 'mc' && it.choices.filter(isExpr).length >= 3 && lines[0] && !/=/.test(lines[0]) && !lines[0].includes(String(it.choices[it.answer]))) return lines[0];
+  if (it.type === 'mc' && it.choices.filter(isExpr).length >= 3 && lines[0] && !/=/.test(lines[0]) && !lines[0].includes(String(it.choices[it.answer]))){ const l0 = lines[0].replace(/^step \d+:\s*/i, ''); return l0.charAt(0).toUpperCase() + l0.slice(1); }
   // Step 1 only (Nick, 2026-12-16): the first line of the worked solution, results hidden.
   // A line is passed over when it would give the answer away or only repeats the question.
   const ansTxt = it.type === 'mc' ? String(it.choices[it.answer]).replace(/<[^>]+>/g, '').trim().toLowerCase() : '';
@@ -1098,7 +1098,7 @@ function stepCalc(it){
     if (calc && it.type === 'mc' && String(it.choices[it.answer]).replace(/,/g, '').includes(calc)) continue;
     if (calc && stem.includes(calc) && stem.replace(/<[^>]+>/g, '').split(/\s+/).length <= 6) continue;
     // Hide only results: a number after "=" that is not the start of more working ("x = 20 − 16 = 4" hides just the 4).
-    const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, (m0, eq, ...r) => { const off = r[r.length - 2], before = l.slice(0, off).split(/[=:;]|,\s|\.\s/).pop(); return /[+×÷²³]|\d\s*[−-]\s*\d/.test(before) ? eq + '?' : m0; }).replace(/\?+/g, '?').replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+|step 1:\s*)/i, '');
+    const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, (m0, eq, ...r) => { const off = r[r.length - 2], before = l.slice(0, off).split(/[=:;]|,\s|\.\s/).pop(); return /[+×÷²³]|\d\s*[−-]\s*\d/.test(before) ? eq + '?' : m0; }).replace(/\?+/g, '?').replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+|step \d+:\s*)/i, '');
     if (/=\s*\d/.test(m.replace(/,/g, '')) && !/\?/.test(m) && /[+−×÷]/.test(m)) continue; // a worked line whose result could not be hidden
     if (ans && /\d/.test(ans) && has(m.replace(/,/g, ''), ans) && !has(stem, ans)) continue;
     if (ans && /^\d/.test(ans) && (m.replace(/,/g, '').match(/=\s*[^=?]+/g) || []).some(x => (x.match(/\d+(\.\d+)?/g) || []).includes(ans))) continue; // "1/4 = 2/8" when the answer is 2
