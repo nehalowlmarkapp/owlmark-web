@@ -822,6 +822,13 @@ function clockHint(it, a){
   const P = x => { const m = /^\s*(\d{1,2}):(\d{2})/.exec(String(x)); return m ? [+m[1], +m[2]] : null; }, v = P(it.choices[a]), c = P(it.choices[it.answer]);
   if (!v || !c || (v[0] === c[0] && v[1] === c[1])) return '';
   const clock = /clock/i.test(it.stem) || it.fig;
+  // Elapsed time: "starts at 5:35 ... lasts 20 minutes" -> count on in 10s / 5s from the start.
+  const st0 = /(\d{1,2}):(\d{2})/.exec(it.stem), dur = /(\d+)\s*minutes?/i.exec(it.stem);
+  if (!clock && st0 && dur && /start|begin|leave|lasts|later|after/i.test(it.stem)){
+    const m0 = +st0[2], d = +dur[1], toHour = 60 - m0;
+    return d > toHour ? `Start at ${st0[0]}. First jump to the next hour: that is ${toHour} minutes. Then add the ${d - toHour} minutes that are left. Remember: after :59 comes a new hour.`
+      : `Start at ${st0[0]} and count on in jumps of 10 minutes. The first jump: ${st0[1]}:${st0[2]} → ${st0[1]}:${m0 + 10}. Keep jumping until you have added ${d} minutes in all${d % 10 ? ' (finish with a jump of 5)' : ''}.`;
+  }
   if (v[0] === c[0]) return clock ? `The hour is right. Now check the minutes: start at the 12 and count by 5s, one number at a time, until you reach the long hand.${Math.abs(v[1] - c[1]) === 5 ? ' You are one number off.' : ''}` : `The hour is right. Check the minutes again: count the minutes one jump at a time.`;
   if (v[1] === c[1]) return clock ? 'The minutes are right. Now check the hour: look at the short hand. The hour is the number it has just passed, not the one it is moving toward.' : 'The minutes are right. Check the hour: did you pass a new hour (like going past 12:00)?';
   return clock ? 'Check each hand on its own. The short hand tells the hour. The long hand tells the minutes: count by 5s from the 12.' : 'Count the time in jumps: first to the next whole hour, then the minutes that are left.';
@@ -838,6 +845,7 @@ function hintTip(it, L){
     const words = (L.tip.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !TIP_STOP.has(w));
     if (words.some(w => txt.includes(w.replace(/s$/, '')))) return L.tip;
   }
+  if (/(start|begin|lasts|later|elapsed|how long)/.test(txt) && /\d:\d\d/.test(txt)) return 'For elapsed time, jump from the start time: first to the next easy time (like :00 or :30), then add the minutes that are left.';
   if (/clock|o'clock|a\.m\.|p\.m\.|\d:\d\d|minutes|hours?\b/.test(txt)) return CLOCK_TIP;
   if (/\$|¢|cents|dollar|coin|quarter|dime|nickel|penn/.test(txt)) return 'Count money from the biggest coin or bill down: dollars, then quarters by 25s, dimes by 10s, nickels by 5s, pennies by 1s.';
   if (/fraction|\d\/\d/.test(txt)) return 'The bottom number tells how many equal parts make the whole. The top number tells how many parts you have.';
