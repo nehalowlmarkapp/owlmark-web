@@ -863,6 +863,15 @@ function hintTip(it, L){
   return '';
 }
 // Explanations: one line, or several lines (steps, then an optional "Why ..." line) separated by \n.
+// Header above every practice window: what kind of practice this is, for which grade and subject.
+function practiceHead(tp){
+  const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
+  const [kind, title, sub] = tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, `Learn through ${items.length} practice questions`]
+    : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly')}-minute timer${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}`]
+    : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${(sets.full || items).length} questions${bank.minutes ? `, ${bank.minutes}-minute timer${ccMode() ? '' : ' like test day'}` : ', same length as test day'}`]
+    : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
+  return `<p class="note" style="margin:0">${kind} · ${where}</p><h3 class="wq qtopic" style="margin-bottom:2px">${esc(title)}</h3><p class="note" style="margin:0 0 16px">${esc(sub)}</p>`;
+}
 // One-line explanations (older hand-written items) are shown as steps too: one sentence per step,
 // and a run of equations ("12 − 5 = 7, 9 − 7 = 2") becomes one step per equation.
 function splitSteps(t){
@@ -887,7 +896,7 @@ function question(){
       ${it.why ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${whyHtml(it.why)}</div>` : ''}
       ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
   app.innerHTML = `
-    ${tp && topicOf() ? `<p class="note" style="margin:0">${st.planDay ? 'Weekly plan' : 'Practice'} · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}</p><h3 class="wq qtopic">${esc(topicOf().name)}</h3>` : ''}<div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
+    ${practiceHead(tp)}<div class="bar"><span>Question ${st.i+1} of ${n}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
     ${it.psg ? `<div class="psg"><div class="psg-box" tabindex="0">${passage(it.psg)}</div><div>${qa}</div></div>` : qa}
     <div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i ? '' : 'disabled'}>Back</button>
