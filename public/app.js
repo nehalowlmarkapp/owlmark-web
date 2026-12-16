@@ -960,7 +960,26 @@ function exprHint(it, a){
   if (v === c) return `Your choice does make ${c.toLocaleString()}, but look at how the question wants the numbers used. Read it again.`;
   return `Work out your choice: ${exprSteps(it.choices[a])}. That is not the same value${tgt ? ` as ${tgt.trim()}` : ''}. Look for the choice that makes the same number.`;
 }
+// Reading: say why the picked choice is wrong, from the passage itself (Nick, 2026-12-16).
+const RSTOP = new Set('the and that this with from have has had they their them there was were are for but not you your its it his her she him who what which when where why how about into than then also only more most very some many much can will would could should been being one two all any each other just like over after before because while said says'.split(' '));
+function readDiag(it, a){
+  if (!it.psg || it.type !== 'mc' || a == null || a === it.answer || !bank || !bank.passages) return '';
+  const ps = (Array.isArray(it.psg) ? it.psg : [it.psg]).map(k => bank.passages[k]).filter(Boolean); if (!ps.length) return '';
+  const stem = w => w.replace(/(ies)$/, 'y').replace(/(ing|ed|es|s)$/, '');
+  const words = t => (String(t).toLowerCase().replace(/<[^>]+>/g, '').match(/[a-z']{3,}/g) || []).filter(w => !RSTOP.has(w)).map(stem);
+  const text = new Set(words(ps.map(x => x.title + ' ' + x.paras.join(' ')).join(' '))), pick = words(it.choices[a]);
+  if (!pick.length) return '';
+  const inText = pick.filter(w => text.has(w)).length / pick.length, s = String(it.stem);
+  if (/central idea|main idea|mostly about|key idea/i.test(s)) return inText >= 0.6 ? 'That is in the text, but it is only one small detail. The central idea is what most of the paragraphs are about.' : 'The text does not really talk about that. The central idea must be what most of the text is about.';
+  if (/theme|lesson|moral|message/i.test(s)) return inText >= 0.6 ? 'That is something that happens in the story, but a theme is a lesson about life that the whole story teaches.' : 'The story does not show that lesson. Think about what the main character learns by the end.';
+  if (/\bmeans?\b|meaning|word|phrase/i.test(s)) return 'Put your choice in place of the words and reread the sentence. Does it still make sense with the clues around it?';
+  if (/part b|supports?|evidence|best shows/i.test(s) && inText >= 0.6) return 'That sentence is in the text, but it does not prove this idea. Pick the sentence that says the same idea in the text\'s own words.';
+  if (/summar/i.test(s)) return 'A good summary tells the most important events or ideas from the whole text, in order. Check that your choice covers the beginning, middle and end.';
+  if (inText < 0.4) return 'The text does not say that. Every answer must be backed up by words in the text.';
+  return 'Those words are in the text, but they do not answer this question. Find the exact part the question asks about.';
+}
 function diagnose(it, a){
+  const rd = readDiag(it, a); if (rd) return rd;
   const ex = exprHint(it, a); if (ex) return ex;
   const pick = it.type === 'mc' ? it.choices[a] : it.type === 'entry' ? a : null, right = it.type === 'mc' ? it.choices[it.answer] : it.type === 'entry' ? it.answer : null;
   const v = numOf(pick), c = numOf(right); if (v == null || c == null || v === c) return '';
@@ -1108,7 +1127,7 @@ function stepCalc(it){
     }
     if (ansTxt.length >= 3 && !/^\d/.test(ansTxt) && m.toLowerCase().includes(ansTxt) && !stem.toLowerCase().includes(ansTxt)) continue;
     if (m.length < 8) continue;
-    const out = (lead + m).split(/(?<=[.!?])\s+(?=[A-Z0-9])/).slice(0, 2).join(' '); // one step: at most two short sentences
+    const out = (lead + m).split(/(?<!\b(?:Mr|Mrs|Ms|Dr|St))(?<=[.!?])\s+(?=[A-Z0-9])/).slice(0, 2).join(' '); // one step: at most two short sentences
     return /^[a-z]\b/.test(out) ? out : out.charAt(0).toUpperCase() + out.slice(1);
   }
   if (lead) return lead.trim();

@@ -91,9 +91,74 @@ const RULES68 = [
   S(code('V.1.2'), ['Find the root, prefix or suffix inside the word.', 'Recall what that part means (micro = small, graph = write, -ist = one who).', 'Put the meanings together, then check that your meaning fits the sentence in the text.']),
   S(code('V.1.3'), ['Find the word and reread the whole sentence and the ones around it.', 'Look for clues: a definition, an example, a contrast word (but, instead) or the tone of the passage.', 'Decide whether the word has a positive, negative or neutral feeling (connotation).', 'Try each answer in place of the word. The right one keeps the meaning.'])
 ];
-const firstStep = it => { const p = /paragraphs? (\d+)(?: and (\d+))?/i.exec(it.stem); if (p) return `Go back to paragraph${p[2] ? 's ' + p[1] + ' and ' + p[2] : ' ' + p[1]} and reread it carefully.`;
-  if (it.psg && /stanza (\d+)/i.test(it.stem)) return `Go back to stanza ${/stanza (\d+)/i.exec(it.stem)[1]} and reread it.`;
-  return null; };
+// Step 1 built from this question's own passage (Nick, 2026-12-16: a hint must be step 1 of the solution, not a
+// generic tip). It names the title, the headings, the paragraph or stanza, the word, or the character to look at.
+const CAP_STOP = new Set('The A An And But Then When What Where Why How Who She He They We I It Its In On At For So If As Now One Two Three After Before Every Each All Some This That There These Those Her His Their Our My Your Yes No Not Just Still Even Once Soon Later Today Mr Mrs Ms Dr Grandma Grandpa Mom Dad Mama Papa Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December Earth Florida America United States By From To With Of Do Did Does Can Could Would Should Will Maybe Because Most Many More Only Also Here Out Up Oh Well Hi Hello Look See Like Let Come Go Get'.split(' '));
+const clip = (s, n = 7) => { const w = String(s).replace(/^#+\s*/, '').replace(/\s+/g, ' ').trim().split(' '); return w.slice(0, n).join(' ').replace(/[,;:]$/, '') + (w.length > n ? '...' : ''); };
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+function psgFacts(P){
+  const body = [], heads = [];
+  for (const q of P.paras || []){ if (/^##/.test(q)) heads.push(q.replace(/^#+\s*/, '')); else body.push(q); }
+  const cnt = {}; for (const q of body) for (const m of q.matchAll(/(^|[^.!?"'“]\s)([A-Z][a-z]{2,})\b/g)) if (!CAP_STOP.has(m[2])) cnt[m[2]] = (cnt[m[2]] || 0) + 1;
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]), hero = top[0] && top[0][1] >= 3 && (!top[1] || top[0][1] >= 1.5 * top[1][1]) ? top[0] : null;
+  return { body, heads: [...new Set(heads)], hero: hero ? hero[0] : '' };
+}
+function firstStep(it, P){
+  const s = String(it.stem).replace(/<[^>]+>/g, ''), c = String(it.align && it.align['FL-BEST'] || '');
+  const pm = /paragraphs? (\d+)(?: and (\d+))?/i.exec(s), sm = /stanza (\d+)/i.exec(s), unit = P && P.poem ? 'stanza' : 'paragraph';
+  const F = P ? psgFacts(P) : { body: [], heads: [], hero: '' }, T = P && P.title ? `"${P.title}"` : 'the text';
+  const starts = n => P && !P.pair && F.body[n - 1] ? ` (it starts "${clip(F.body[n - 1], 6)}")` : '';
+  const qw = ((/(?:word|phrase|words) "([^"]{2,40})"/i.exec(s) || /"([^"]{2,60})"/.exec(s.replace(/^Part [AB]:\s*/, '').replace(/^(Read|In) (Text \d, )?"[^"]+"[.,]?\s*/, '')) || [])[1] || '').replace(/[.,!?;:]+$/, '').split(' ').slice(0, 6).join(' ');
+  if (pm) return `Go back to paragraph${pm[2] ? 's ' + pm[1] + ' and ' + pm[2] : ' ' + pm[1] + starts(+pm[1])} and reread it carefully${qw ? `. Find "${qw}" and read the whole sentence around it` : ''}.`;
+  if (sm) return `Go back to stanza ${sm[1]}${starts(+sm[1])} and reread it${qw ? `. Find "${qw}" in it` : ''}.`;
+  if (!P) return null;
+  // Where in the text is this question about? Match the question's words against the headings and paragraphs.
+  const STOPW = /^(what|which|that|this|with|from|have|does|they|their|there|about|would|could|should|text|article|story|poem|passage|author|reader|paragraph|sentence|according|detail|details|best|most|mostly|reason|explain|explains|show|shows|support|supports|part|both|because|these|those|when|where|while|after|before|into|than|then|also|only|more|other|some|many|much|very|being|been|were|will|your|read)$/;
+  const kw = [...new Set((s.replace(/"[^"]*"\s*$/, '').toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !STOPW.test(w) && !String(P.title).toLowerCase().includes(w)).map(w => w.replace(/(ing|ed|es|s)$/, '')))];
+  const score = t => { const l = t.toLowerCase(); return kw.filter(w => w.length >= 3 && l.includes(w)).length; };
+  const where = () => { if (!kw.length) return '';
+    const hs = F.heads.map(h => [h, score(h)]).sort((a, b) => b[1] - a[1]); if (hs[0] && hs[0][1] >= 1 && F.heads.length >= 2 && (!hs[1] || hs[1][1] < hs[0][1])) return `Look at the section "${hs[0][0]}" in ${T} and reread it`;
+    const ps = F.body.map((q, i) => [i, score(q)]).sort((a, b) => b[1] - a[1]); if (!P.pair && ps[0] && ps[0][1] >= 2 && (!ps[1] || ps[1][1] < ps[0][1])) return `Go back to ${unit} ${ps[0][0] + 1}${starts(ps[0][0] + 1)} in ${T} and reread it`;
+    return ''; };
+  if (qw && /V\.1\.3|R\.3\.1|mean|word|phrase/i.test(c + ' ' + s)){
+    const at = F.body.findIndex(q => q.toLowerCase().includes(qw.toLowerCase()));
+    return `Find "${qw}" in ${T}${at >= 0 && !P.pair ? `. It is in ${unit} ${at + 1}` : ''}. Read the whole sentence it is in, and the sentence after it, and look for clue words.`;
+  }
+  if (/part a|which (sentence|detail|evidence|line|lines|quotation|quote)|best supports?|supports? (the|your) answer|shows that|evidence/i.test(s) && /part b|supports?|evidence|shows/i.test(s))
+    return `Look at your answer to Part A (or the idea the question names). Then find the sentence in ${T} that proves it best: it should say the same idea in the text's own words.`;
+  if ((/R\.3\.3/.test(c) || /both (texts|poems|passages|stories|authors|narrators)|two (texts|poems|passages)/i.test(s)) && !(/central idea|main idea|mostly about/i.test(s) && !P.pair))
+    return F.heads.length >= 2 ? `Read "${F.heads[0]}" and "${F.heads[1]}" again. Write down one thing each text says about the same topic, then ask how they are alike and how they differ.` : `Find what each text says about the same topic. Name one way they are alike and one way they differ before you look at the choices.`;
+  if (/theme|lesson|moral|message/i.test(s) || /R\.1\.2/.test(c))
+    return `Find ${F.hero ? F.hero + "'s" : "the main character's"} problem at the start of ${T}, then reread the last ${unit}. Ask: What does ${F.hero || 'the character'} learn or understand at the end?`;
+  if (/summar|retell/i.test(s) || /R\.3\.2/.test(c))
+    return `Name the most important event or idea from the beginning, the middle and the end of ${T}. A summary needs all three, without small details.`;
+  if (/central idea|main idea|mostly about|key idea/i.test(s))
+    return F.heads.length >= 2 && !/R\.3\.3/.test(c) ? `Read the title, ${T}, and the headings: ${list(F.heads.slice(0, 4).map(h => `"${h}"`))}. Ask: What do all of these parts have in common?`
+      : `Reread the first and the last ${unit} of ${T}. Ask: What idea does the whole text keep coming back to?`;
+  if (/point of view|narrat|who is telling|feel|think about|trait|describe[sd]? .*character|kind of person|chang|affect|want|[Ww]hy (does|did) [A-Z]/.test(s) || /point of view/i.test(s) || /R\.1\.3/.test(c)){
+    const nm = (/\b([A-Z][a-z]{2,})(?:'s)?\b/.exec(s.replace(/^(Part [AB]:\s*)?(Read|In|How|What|Which|Why|Who|When|Where|Based|According)\b/, '')) || [])[1];
+    const who = nm && !CAP_STOP.has(nm) && !String(P.title).includes(nm) ? nm : F.hero;
+    if (/point of view|who is telling|narrator (is|of)|told by/i.test(s) && !/feel|think|change/i.test(s)) return `Look at who is telling ${T}. Words like I, me and we mean a character tells it; he, she and they mean an outside narrator.`;
+    return `Find the parts of ${T} where ${who || 'the character'} speaks or acts. Ask: What do ${who ? who + "'s" : 'the character\'s'} words and actions show?`;
+  }
+  if (/purpose|why (does|did) the author|author (wrote|includes?|uses?|begins?|ends?|adds?)|in order to/i.test(s) || (/R\.2\.3/.test(c) && !/R\.2\.2/.test(c)))
+    return `Ask: What does the author of ${T} want readers to know, feel or do? Check the title and the last ${unit} for clues.`;
+  if (/claim|argument|convince|persuade|counterclaim|position/i.test(s))
+    return `Find the sentence in ${T} where the author says what they want you to believe. It is often in the first or the last ${unit}.`;
+  if (/organiz|structure|heading|text feature|caption|diagram|sidebar|section/i.test(s))
+    return F.heads.length >= 2 ? `Look at the headings in ${T}: ${list(F.heads.slice(0, 4).map(h => `"${h}"`))}. Ask: How do they organize the information?` : `Look at how each ${unit} of ${T} begins. Ask: Do they tell steps in order, causes and effects, a comparison, or a problem and its solution?`;
+  if (/R\.1\.4|stanza|line|rhyme|repeat/i.test(c + ' ' + s) && P.poem)
+    return `Read ${T} out loud, one stanza at a time. Listen for rhyme, repeated words and where each line breaks.`;
+  const w0 = where(); if (w0) return `${w0}. Look for the words that answer the question.`;
+  if (/first|after|before|then|end|beginning|happen/i.test(s) && F.hero)
+    return `Find the event the question names in ${T}, then reread what happens right before it and right after it.`;
+  return `Go back to ${T} and find the part the question is about. Reread it before you look at the choices.`;
+}
+// A paired passage (psg is a list): the text the question names, or both texts with their titles as headings.
+const psgOf = (b, it) => { if (!it.psg || !b.passages) return null; if (!Array.isArray(it.psg)) return b.passages[it.psg] || null;
+  const ps = it.psg.map(k => b.passages[k]).filter(Boolean); if (!ps.length) return null;
+  const m = /Text (\d)/.exec(it.stem); if (m && ps[+m[1] - 1] && !/Text \d\b.*Text \d\b/.test(it.stem)) return ps[+m[1] - 1];
+  return { title: ps.map(x => x.title).join('" and "'), poem: ps.every(x => x.poem), paras: ps.flatMap(x => ['## ' + x.title, ...x.paras.filter(q => !/^##/.test(q))]), pair: true }; };
 let n = 0;
 for (const key of ['RK', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']){ const b = BANK[key]; if (!b) continue; const ms = /^R[678]$/.test(key);
   for (const it of b.items){
@@ -101,7 +166,7 @@ for (const key of ['RK', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']){ const
     const c = String(it.align && it.align['FL-BEST'] || '').split('.').slice(2).join('.');
     // Question patterns (word skills, grammar) apply to questions without a passage; passage questions go by skill code.
     const rule = (ms && it.psg && RULES68.find(([t]) => t(it, c))) || RULES.find(([t]) => typeof t === 'function' ? t(it, c) : !it.psg && t.test(it.stem)); if (!rule) continue;
-    const pre = firstStep(it), steps = pre ? [pre, ...rule[1].filter((s, i) => i > 0 || !/reread|find the part/i.test(s))] : rule[1];
+    const pre = firstStep(it, psgOf(b, it)), steps = pre ? [pre, ...rule[1].slice(1)] : rule[1];
     it.why = steps.join('\n') + '\nWhy this answer? ' + it.why; n++;
   }
 }
