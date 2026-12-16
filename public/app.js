@@ -1087,7 +1087,9 @@ function stepCalc(it){
   // Step 1 only (Nick, 2026-12-16): the first line of the worked solution, results hidden.
   // A line is passed over when it would give the answer away or only repeats the question.
   const ansTxt = it.type === 'mc' ? String(it.choices[it.answer]).replace(/<[^>]+>/g, '').trim().toLowerCase() : '';
+  let lead = ''; // a step that only says how to work ("Do one step at a time.") joins the next one
   for (const l of lines.slice(0, 4)){
+    if (!lead && /^(do one step at a time|use the rule for this move|undo the steps in reverse order|read each choice slowly|read the sentence and think|read the question)/i.test(l)){ lead = l + ' '; continue; }
     const calc = (l.replace(/,/g, '').match(/[\d.]+\s*[+−×÷-]\s*[\d.]+/) || [''])[0];
     if (calc && it.type === 'mc' && String(it.choices[it.answer]).replace(/,/g, '').includes(calc)) continue;
     if (calc && stem.includes(calc) && stem.replace(/<[^>]+>/g, '').split(/\s+/).length <= 6) continue;
@@ -1095,11 +1097,17 @@ function stepCalc(it){
     const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, (m0, eq, ...r) => { const off = r[r.length - 2], before = l.slice(0, off).split(/[=:;]|,\s|\.\s/).pop(); return /[+×÷²³]|\d\s*[−-]\s*\d/.test(before) ? eq + '?' : m0; }).replace(/\?+/g, '?').replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+|step 1:\s*)/i, '');
     if (/=\s*\d/.test(m.replace(/,/g, '')) && !/\?/.test(m) && /[+−×÷]/.test(m)) continue; // a worked line whose result could not be hidden
     if (ans && /\d/.test(ans) && has(m.replace(/,/g, ''), ans) && !has(stem, ans)) continue;
-    if (ans && /^\d/.test(ans) && (m.replace(/,/g, '').match(/=\s*[^=?]+/g) || []).some(x => x.includes(ans))) continue; // "1/4 = 2/8" when the answer is 2
+    if (ans && /^\d/.test(ans) && (m.replace(/,/g, '').match(/=\s*[^=?]+/g) || []).some(x => (x.match(/\d+(\.\d+)?/g) || []).includes(ans))) continue; // "1/4 = 2/8" when the answer is 2
+    if (it.type === 'mc'){ // a step that names exactly the numbers of the right choice (but not of the others) points at it
+      const ns = x => (String(x).replace(/,/g, '').match(/\d+(\.\d+)?/g) || []), hn = ns(m), cn = ns(it.choices[it.answer]).filter(n => !ns(stem).includes(n));
+      if (cn.length && cn.every(n => hn.includes(n)) && it.choices.some((c, i) => i !== it.answer && !ns(c).every(n => hn.includes(n)))) continue;
+    }
     if (ansTxt.length >= 3 && !/^\d/.test(ansTxt) && m.toLowerCase().includes(ansTxt) && !stem.toLowerCase().includes(ansTxt)) continue;
     if (m.length < 8) continue;
-    return /^[a-z]\b/.test(m) ? m : m.charAt(0).toUpperCase() + m.slice(1);
+    const out = (lead + m).split(/(?<=[.!?])\s+(?=[A-Z0-9])/).slice(0, 2).join(' '); // one step: at most two short sentences
+    return /^[a-z]\b/.test(out) ? out : out.charAt(0).toUpperCase() + out.slice(1);
   }
+  if (lead) return lead.trim();
   return '';
 }
 const TWO_STEP_TIP = 'Two-step problems: do the first thing the story tells you (like finding the total), write that answer down, then use it for the next step.';
