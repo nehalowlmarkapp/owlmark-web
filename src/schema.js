@@ -80,3 +80,4 @@ migrations.push(`ALTER TABLE results ADD COLUMN skills TEXT`);
 migrations.push(`ALTER TABLE results ADD COLUMN mk TEXT`);
 // Right/total per topic (skill) for each result ({topicId: [got, n]}), so a missed standard shared by two skills counts once.
 migrations.push(`ALTER TABLE results ADD COLUMN tops TEXT`);
+schema.push(`CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, parent_id TEXT NOT NULL, rating INTEGER, good TEXT, fix TEXT, page TEXT, created_at INTEGER NOT NULL)`);

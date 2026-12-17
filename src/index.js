@@ -100,7 +100,7 @@ function cookie(req, name) {
 const sessionCookie = (v, maxAge) => `owl_sid=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 async function parentFrom(req, env) {
   const sid = cookie(req, 'owl_sid'); if (!sid) return null;
-  const row = await env.DB.prepare(`SELECT p.id, p.email, p.consent_version, p.consent_at, p.pw IS NOT NULL AS has_pw, p.email_verified_at IS NOT NULL AS verified, p.weekly_report, s.via, s.created_at AS s_at, s.id_hash, s.kid_id
+  const row = await env.DB.prepare(`SELECT p.id, p.email, p.consent_version, p.consent_at, p.pw IS NOT NULL AS has_pw, p.email_verified_at IS NOT NULL AS verified, p.weekly_report, p.created_at AS p_at, s.via, s.created_at AS s_at, s.id_hash, s.kid_id
     FROM sessions s JOIN parents p ON p.id = s.parent_id WHERE s.id_hash = ? AND s.expires_at > ?`)
     .bind(await sha(sid), now()).first();
   return row || null;
@@ -240,7 +240,8 @@ async function me(p, env) {
   const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {};
   for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: r.mk ? JSON.parse(r.mk) : null, tops: r.tops ? JSON.parse(r.tops) : null });
-  return json({ ok: true, email: p.email, hasPw: !!p.has_pw, verified: !!p.verified, report: await reportState(p, env), viaLink: p.via === 'link' && now() - p.s_at < 30 * 60000, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
+  const fb = await env.DB.prepare('SELECT MAX(created_at) AS t FROM feedback WHERE parent_id = ?').bind(p.id).first();
+  return json({ ok: true, email: p.email, since: p.p_at, fbAt: fb && fb.t || null, hasPw: !!p.has_pw, verified: !!p.verified, report: await reportState(p, env), viaLink: p.via === 'link' && now() - p.s_at < 30 * 60000, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
 }
 
 /* ---------- kid logins ---------- */
@@ -412,6 +413,7 @@ async function exportData(p, env) {
     children: await q('SELECT id, nick, grade, state, created_at FROM kids WHERE parent_id = ?'),
     results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ?'),
     progress: await q('SELECT kid_id, k, v, t FROM kid_state WHERE parent_id = ?'),
+    feedback: await q('SELECT rating, good, fix, page, created_at FROM feedback WHERE parent_id = ?'),
     subscription: await env.DB.prepare('SELECT status, interval, period_end, cancel_at_period_end FROM subscriptions WHERE parent_id = ?').bind(p.id).first()
   };
   return new Response(JSON.stringify(data, null, 2), { headers: {
@@ -427,6 +429,7 @@ async function deleteAccount(p, env) {
     env.DB.prepare('DELETE FROM sessions WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM report_recipients WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM receipts WHERE parent_id = ?').bind(p.id),
+    env.DB.prepare('DELETE FROM feedback WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM login_tokens WHERE email = ?').bind(p.email),
     env.DB.prepare('DELETE FROM parents WHERE id = ?').bind(p.id)
   ]);
@@ -475,6 +478,22 @@ async function contact(req, env) {
   return json({ ok: true });
 }
 
+/* ---------- in-app feedback (signed-in parents only, never kid sessions): rating + comments, kept up to 1 year, emailed to admin@ ---------- */
+async function feedback(req, p, env) {
+  const d = await req.json().catch(() => ({}));
+  const rating = Number.isInteger(d.rating) && d.rating >= 1 && d.rating <= 5 ? d.rating : null;
+  const clean = v => String(v || '').trim().slice(0, 1500), good = clean(d.good), fix = clean(d.fix);
+  const page = String(d.page || '').replace(/[^a-z0-9#/_-]/gi, '').slice(0, 40);
+  if (!rating && good.length < 3 && fix.length < 3) return fail(400, 'Please pick a rating or write a short note.');
+  const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM feedback WHERE parent_id = ? AND created_at > ?').bind(p.id, now() - DAY).first();
+  if (recent.n >= 5) return fail(429, 'Thanks! We already have your feedback for today.');
+  await env.DB.prepare('INSERT INTO feedback (parent_id, rating, good, fix, page, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(p.id, rating, good, fix, page, now()).run();
+  const stars = rating ? '★'.repeat(rating) + '☆'.repeat(5 - rating) : '(no rating)';
+  try { await sendEmail(env, 'admin@owlmarkapp.com', `Owlmark feedback ${stars}`, `From: ${p.email}\nRating: ${stars}\nPage: ${page || '-'}\n\nWhat's working:\n${good || '-'}\n\nWhat to fix or add:\n${fix || '-'}`, undefined, p.email); }
+  catch (e) { console.error('feedback email failed'); }
+  return json({ ok: true });
+}
+
 /* ---------- delayed consent confirmation ("email plus") and cleanup, run by a daily cron ---------- */
 async function daily(env) {
   await init(env);
@@ -496,6 +515,7 @@ async function daily(env) {
     env.DB.prepare('DELETE FROM login_tokens WHERE expires_at < ?').bind(now() - DAY),
     env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now()),
     env.DB.prepare('DELETE FROM contact_messages WHERE created_at < ?').bind(now() - 365 * DAY),
+    env.DB.prepare('DELETE FROM feedback WHERE created_at < ?').bind(now() - 365 * DAY),
     reportCleanup(env)
   ]);
   await weekly(env, H);
@@ -558,6 +578,7 @@ async function api(req, env, url) {
     if (p.verified) return json({ ok: true });
     return (await mailLink(env, p.email, 'verify')) ? json({ ok: true }) : fail(429, 'We already sent a few emails. Please wait a bit and try again.');
   }
+  if (path === '/api/feedback' && m === 'POST') return feedback(req, p, env);
   if (path === '/api/kids' && m === 'POST') return addKid(req, p, env);
   const k = path.match(/^\/api\/kids\/(k_[A-Za-z0-9_-]+)$/);
   if (k && m === 'PUT') return editKid(req, p, env, k[1]);

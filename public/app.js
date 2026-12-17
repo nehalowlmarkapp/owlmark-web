@@ -2825,6 +2825,7 @@ function childPage(k){
   return `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${COLORS[(c.c || 0) % COLORS.length]}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>`}
     <div class="chead"><span class="av big" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${stdShort(k.state)}`}${kidV ? '<br>Do your 10 minutes first, then the next day of your plan. The yellow box shows what to do next.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
       <span class="row-b">${st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on') ? `<button class="sun" type="button" data-do="resume">Keep going: question ${Math.min((st.i || 0) + 1, (st.seq || []).length || 1)}</button>` : ''}${[['practice', 'plan'], ['topics', 'topic'], ['test', 'test']].map(([d, pn]) => `<button class="${pane === pn && document.getElementById('practice').classList.contains('on') ? 'sun' : 'ghost'}" type="button" data-do="${d}" data-id="${esc(k.id)}" data-s="${subj}">${PANES[pn][1]}</button>`).join('')}</span></div>
+    ${kidV ? '' : fbStrip(true)}
     <div class="tabs2 subjtabs" role="tablist" aria-label="Subject">${Object.keys(SUBJ).map(x => `<a href="#child/${esc(k.id)}" role="tab" data-subj="${x}" aria-selected="${x === subj}"${x === subj ? ' aria-current="page"' : ''}>${SUBJ[x].name}</a>`).join('')}</div>
     ${!family(subj) && !kidV ? upsell('Skill reports, goals and progress over time', subj) : ''}
     <div class="cgrid">
@@ -2846,8 +2847,50 @@ function childPage(k){
         ${pc.week}
         <div class="asec"><h3>Sticker book · ${have.size} of ${BADGES.length}</h3><div class="stks">${BADGES.map(b => stickerChip(b, have.has(b[0]))).join('')}</div></div>
       </div>
-    </div>`;
+    </div>${kidV ? '' : fbStrip()}`;
 }
+
+/* Parent feedback (signed-in parents only, never kid logins). After 2 weeks on Owlmark a card asks once
+   (Not now = ask again in 7 days); a "Send us feedback" link is always on the child page and Account. */
+const FB_DAY = 86400000;
+function fbStrip(top){
+  if (fam.state !== 'in' || fam.kidMode) return '';
+  let skip = 0; try { skip = +localStorage.getItem('owl.fbskip') || 0; } catch(e){}
+  const due = fam.since && Date.now() - fam.since >= 14 * FB_DAY && !fam.fbAt && Date.now() - skip > 7 * FB_DAY;
+  if (top) return due ? `<div class="banner fbask"><span><span class="bem" aria-hidden="true">🦉</span> <b>You've been using Owlmark for two weeks. How is it going?</b> Two minutes of feedback helps us fix what matters most to your family.</span><span class="row-b"><button class="sun small" type="button" data-fb="open">Share feedback</button><button class="linkbtn" type="button" data-fb="skip">Not now</button></span></div>` : '';
+  return due ? '' : `<p class="note fbline">${fam.fbAt ? 'Thanks for your feedback! ' : ''}<button class="linkbtn" type="button" data-fb="open">💬 Send us feedback</button>: what's working, what's confusing, what you'd like next.</p>`;
+}
+function fbOpen(){
+  let d = document.getElementById('fbdlg');
+  if (!d){ d = document.createElement('dialog'); d.id = 'fbdlg'; d.className = 'fbdlg'; d.setAttribute('aria-labelledby', 'fbh'); document.body.appendChild(d); }
+  d.innerHTML = `<form id="fbf"><h3 id="fbh">How is Owlmark working for your family?</h3>
+    <fieldset class="fbrate"><legend>Your rating</legend>${['😞', '🙁', '😐', '🙂', '😍'].map((e, i) => `<label><input type="radio" name="fbr" value="${i + 1}"><span aria-hidden="true">${e}</span><span class="sr">${i + 1} out of 5</span></label>`).join('')}</fieldset>
+    <label for="fbg">What is working well?</label><textarea id="fbg" rows="3" maxlength="1500"></textarea>
+    <label for="fbx">What should we fix or add?</label><textarea id="fbx" rows="3" maxlength="1500"></textarea>
+    <p class="note">Please leave out your child's full name and school. If we have a question, we'll reply to <b>${esc(fam.email || '')}</b>.</p>
+    <p class="err" id="fberr" role="alert"></p>
+    <div class="row-b"><button class="sun" type="submit" id="fbsend">Send feedback</button><button class="ghost" type="button" id="fbclose">Cancel</button></div></form>`;
+  const close = () => { d.close(); };
+  d.querySelector('#fbclose').onclick = close;
+  d.querySelector('#fbf').onsubmit = async e => {
+    e.preventDefault();
+    const r = d.querySelector('input[name=fbr]:checked'), btn = d.querySelector('#fbsend');
+    busy(btn, true, 'Sending...');
+    try {
+      await apiCall('/api/feedback', 'POST', { rating: r ? +r.value : null, good: d.querySelector('#fbg').value, fix: d.querySelector('#fbx').value, page: (location.hash || '#').split('/')[0] });
+      fam.fbAt = Date.now();
+      d.innerHTML = `<h3 id="fbh">Thank you!</h3><p>Your feedback goes straight to the people who build Owlmark. We read every note.</p><div class="row-b"><button class="sun" type="button" id="fbok">Close</button></div>`;
+      d.querySelector('#fbok').onclick = close;
+      renderFamily(); renderAccount();
+    } catch(x){ d.querySelector('#fberr').textContent = x.message; busy(btn, false, 'Send feedback'); }
+  };
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-fb]'); if (!b) return;
+  if (b.dataset.fb === 'open') fbOpen();
+  if (b.dataset.fb === 'skip'){ try { localStorage.setItem('owl.fbskip', String(Date.now())); } catch(x){} renderFamily(); }
+});
 
 /* My kids: one card per child with Practice and Progress. Adding the first child happens here; editing and removing are on Account. */
 function renderFamily(){
@@ -3017,7 +3060,7 @@ function renderAccount(){
   if (location.hash === '#account-pw') acctTab = 'signin';
   const TABS = [['signin', 'Sign-in', pwSec], ['kids', 'Children', kidsSec], ['email', 'Weekly email', repSec], ...(billing ? [['plan', 'Plan and billing', planSec]] : []), ['privacy', 'Privacy and data', privSec + '<p><button class="ghost" type="button" data-a="logout">Sign out</button></p>']];
   if (!TABS.some(t => t[0] === acctTab)) acctTab = 'signin';
-  el.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}<div class="tabs2" role="tablist" aria-label="Account sections">${TABS.map(t => `<a href="#account" role="tab" data-atab="${t[0]}" aria-selected="${t[0] === acctTab}"${t[0] === acctTab ? ' aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div>${TABS.find(t => t[0] === acctTab)[2]}`;
+  el.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}<div class="tabs2" role="tablist" aria-label="Account sections">${TABS.map(t => `<a href="#account" role="tab" data-atab="${t[0]}" aria-selected="${t[0] === acctTab}"${t[0] === acctTab ? ' aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div>${fbStrip(true)}${TABS.find(t => t[0] === acctTab)[2]}${fbStrip()}`;
   el.querySelectorAll('[data-atab]').forEach(a => a.onclick = e => { e.preventDefault(); acctTab = a.dataset.atab; famNote = ''; renderAccount(); });
   const ace = el.querySelector('#acemail'); if (ace) ace.textContent = fam.email;
   bindShow(el); bindKidForm(renderAccount); bindActions(el, renderAccount);
