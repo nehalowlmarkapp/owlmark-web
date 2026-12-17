@@ -402,6 +402,7 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px}
 .cexp{font-size:15px;color:var(--soft);min-height:1.3em;white-space:nowrap}.cout{font:800 28px/1.2 "Nunito Sans",ui-monospace,monospace;white-space:nowrap}
 .ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ckeys button{min-height:46px;padding:0;justify-content:center;border-radius:10px;background:var(--teal2);color:var(--ink);font:700 19px "Nunito Sans",sans-serif}.ckeys button.cnum{background:light-dark(#ffffff,#1c3a42);border:2px solid var(--line)}.ckeys button.sun{background:var(--sun);color:#10262d}
 
+.stiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:20px 0}.stier{border:2px solid var(--line);border-radius:14px;padding:16px 18px}.stier h3{margin:0 0 6px}.stier p{margin:0}
 /* homepage: sample report, 3 steps, pricing table, updates + contact */
 .rpv{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}@media(max-width:820px){.rpv{grid-template-columns:minmax(0,1fr)}}
 .rcard{border:2px solid var(--line);border-radius:18px;padding:20px 22px;background:var(--bg,#fff);box-shadow:0 8px 24px rgba(15,76,92,.08)}
@@ -446,12 +447,12 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px}
   <div class="wrap">
     <div>
       <h1>K–8 math and reading practice that actually builds confidence.</h1>
-      <p>Bite-sized weekly plans built on your state’s standards, with practice tests shaped like your state’s test, including Florida B.E.S.T. / FAST, Common Core, Texas STAAR and California’s CAASPP. Every question comes with a kid-friendly explanation and a clear progress report for parents.</p>
+      <p>Bite-sized weekly plans built on your state’s standards, with named practice tests for 49 states plus DC, from Florida’s FAST and Texas STAAR to California’s CAASPP. Every question comes with a kid-friendly explanation and a clear progress report for parents.</p>
       <div class="cta">
         <span class="ctab"><a class="btn sun" href="#practice">Try a Free Practice Set</a><small>No sign-up or credit card needed</small></span>
         <a class="btn ghost" href="#pricing">See Plans &amp; Pricing</a>
       </div>
-      <div class="chips"><a href="#practice">Grades K–8</a><a href="#report">Math &amp; Reading</a><a href="#how">State Test Aligned</a><a href="#safety">100% Ad-Free · No Child Emails</a></div>
+      <div class="chips"><a href="#practice">Grades K–8</a><a href="#report">Math &amp; Reading</a><a href="#states">State Test Aligned</a><a href="#safety">100% Ad-Free · No Child Emails</a></div>
     </div>
     <svg viewBox="0 0 520 440" role="img" aria-label="A cartoon owl perched on a stack of books beside a practice question card">
       <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16606f"/><stop offset="1" stop-color="#0f4c5c"/></linearGradient></defs>
@@ -490,6 +491,7 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px}
 
 <section class="band stats" aria-label="Owlmark at a glance">
   <div class="wrap">
+    <div><b>49 + DC</b><span>states with named state practice tests</span></div>
     <div><b>14,800+</b><span>original questions, each with a kid-friendly explanation</span></div>
     <div><b>270+</b><span>K–8 math and reading skills</span></div>
     <div><b>36 weeks</b><span>school-calendar weekly plans</span></div>
@@ -529,6 +531,21 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px}
       <div class="step"><b>2</b><h3>Practice 3 short days a week</h3><p>A weekly plan follows the school year, with lighter weeks around holidays and stickers for milestones.</p></div>
       <div class="step"><b>3</b><h3>Read the plain-English report</h3><p>See what's mastered, what to review, and at-home tips. Every question explains the steps, so there's no reteaching needed.</p></div>
     </div>
+  </div>
+</section>
+
+<section class="band" id="states">
+  <div class="wrap">
+    <h2>Find your state</h2>
+    <p>When you add your child, their state picks the practice test. 49 states plus DC have a named practice test. Oklahoma no longer gives a state test, so Oklahoma children get Common Core practice.</p>
+    <div class="stiers">
+      <div class="stier"><h3>Math and reading, Grades 3–8</h3><p>Florida (FAST, plus K–2 Star), Texas (STAAR), Georgia (Milestones), Indiana (ILEARN, from the official IDOE blueprint) and Maine (Through Year).</p></div>
+      <div class="stier"><h3>Smarter Balanced states</h3><p>California (CAASPP), Connecticut, Delaware, Hawaii, Idaho, Nevada, South Dakota, Washington and Wyoming.</p></div>
+      <div class="stier"><h3>States with their own blueprint</h3><p>Alaska, Arizona, DC, Illinois, Kansas, Kentucky, Maryland, Massachusetts, Michigan, Minnesota, New Jersey, New York, North Carolina, Ohio, Oregon, Pennsylvania, Rhode Island, South Carolina, Tennessee, Vermont, West Virginia and Wisconsin.</p></div>
+      <div class="stier"><h3>Newly added, approximate length</h3><p>Colorado, Utah, Iowa, Arkansas, Missouri, Mississippi, Nebraska, North Dakota, New Hampshire and Montana. These states don’t publish full blueprints, so test lengths say “about.”</p></div>
+      <div class="stier"><h3>Some grades or subjects</h3><p>Alabama (ACAP: math 3–8, reading 4–5), Louisiana (LEAP: math 4, 6, 7), New Mexico (math 3–5) and Virginia (SOL: math 3 and 5, reading 4). Other grades use Common Core practice tests.</p></div>
+    </div>
+    <p class="note">Coverage: state math tests cover Grades 3–8. State reading tests cover Grades 3–8 in the first group and in the newly added states, and Grades 3–5 elsewhere; Grades 6–8 reading there uses our Florida-style reading test. Every grade, K–8, also has topic practice and weekly plans.</p>
   </div>
 </section>
 
@@ -615,8 +632,8 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px}
 <section class="band sign practice" id="signup">
   <div class="wrap">
     <div id="signbox">
-      <h2>Get updates on new state tests</h2>
-      <p>More state tests and features are on the way. Leave your email and we'll tell you when they launch. Only parents and guardians can join.</p>
+      <h2>Updates and requests</h2>
+      <p>Get an email when we add new tests and features. Only parents and guardians can join. Looking for a state, grade or subject we don't cover yet? <a href="#contact" data-topic-pick="State, grade or subject request">Send us a request</a>.</p>
       <form id="sf" novalidate>
         <div><label for="pemail">Your email</label><input id="pemail" type="email" autocomplete="email" maxlength="254" required></div>
         <fieldset class="gr"><legend>Grades you're interested in <small>(optional)</small></legend>
@@ -635,7 +652,7 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px}
       <form id="cf" class="cform" novalidate>
       <div class="two"><div><label for="cname">Your name <small>(optional)</small></label><input id="cname" maxlength="80" autocomplete="name"></div>
       <div><label for="cemail">Your email</label><input id="cemail" type="email" maxlength="254" autocomplete="email" required></div></div>
-      <div><label for="ctopic">Topic</label><select id="ctopic"><option>Question</option><option>Billing</option><option>Technical problem</option><option>Schools and districts</option><option>Privacy request</option><option>Other</option></select></div>
+      <div><label for="ctopic">Topic</label><select id="ctopic"><option>Question</option><option>State, grade or subject request</option><option>Billing</option><option>Technical problem</option><option>Schools and districts</option><option>Privacy request</option><option>Other</option></select></div>
       <div><label for="cmsg">Message</label><textarea id="cmsg" rows="5" maxlength="2000" required></textarea></div>
       <div class="hp" aria-hidden="true"><label for="cweb">Leave this empty</label><input id="cweb" tabindex="-1" autocomplete="off"></div>
       <label class="check"><input type="checkbox" id="cadult"> I am 18 or older. (Kids: please ask a grown-up to write to us.)</label>

@@ -454,7 +454,7 @@ async function waitlist(req, env) {
 }
 
 /* ---------- contact form (adults only): saved for up to 1 year and emailed to admin@ ---------- */
-const TOPICS_C = ['Question', 'Billing', 'Technical problem', 'Schools and districts', 'Privacy request', 'Other'];
+const TOPICS_C = ['Question', 'State, grade or subject request', 'Billing', 'Technical problem', 'Schools and districts', 'Privacy request', 'Other'];
 async function contact(req, env) {
   const d = await req.json();
   if (d.website) return json({ ok: true });
