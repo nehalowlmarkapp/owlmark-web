@@ -237,9 +237,9 @@ const gradeLog = s => { try { return (JSON.parse(s || '[]') || []).filter(t => n
 async function me(p, env) {
   const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal, pgoal AS pg, grade_log FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
     .map(({ grade_log, ...k }) => { const l = gradeLog(grade_log); return { ...k, gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
-  const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
+  const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {};
-  for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}') });
+  for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: JSON.parse(r.mk || '{}') });
   return json({ ok: true, email: p.email, hasPw: !!p.has_pw, verified: !!p.verified, report: await reportState(p, env), viaLink: p.via === 'link' && now() - p.s_at < 30 * 60000, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
 }
 
@@ -295,8 +295,8 @@ async function kidSignIn(req, env) {
 async function kidMe(p, env) {
   const k = await env.DB.prepare('SELECT id, nick, grade, color AS c, state, goal, pgoal AS pg, picked FROM kids WHERE id = ? AND parent_id = ?').bind(p.kid_id, p.id).first();
   if (!k) return fail(401, 'Please sign in.');
-  const res = (await env.DB.prepare('SELECT t0, t1, grade, test, mode, got, n, cats, missed, skills FROM results WHERE kid_id = ? ORDER BY t0').bind(k.id).all()).results
-    .map(r => ({ ...r, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}') }));
+  const res = (await env.DB.prepare('SELECT t0, t1, grade, test, mode, got, n, cats, missed, skills, mk FROM results WHERE kid_id = ? ORDER BY t0').bind(k.id).all()).results
+    .map(r => ({ ...r, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: JSON.parse(r.mk || '{}') }));
   return json({ ok: true, kidMode: true, consent: true, kids: [k], hist: { [k.id]: res }, plan: await planOf(p, env) });
 }
 
@@ -365,10 +365,12 @@ async function addResult(req, p, env) {
   const missed = (Array.isArray(d.missed) ? d.missed : []).map(String).filter(c => /^(MA\.[K0-9]{1,2}\.[A-Z]{1,3}|ELA\.[K0-9]{1,2}\.[A-Z]{1,2})\.\d\.\d$/.test(c)).slice(0, 60);
   const codeOk = c => /^(MA\.[K0-9]{1,2}\.[A-Z]{1,3}|ELA\.[K0-9]{1,2}\.[A-Z]{1,2})\.\d\.\d$/.test(c), skills = {};
   for (const [c, v] of Object.entries(d.skills && typeof d.skills === 'object' ? d.skills : {}).slice(0, 40)) if (codeOk(c) && Array.isArray(v)) { const sn = int(v[1], 200); if (sn) skills[c] = [Math.min(int(v[0], 200), sn), sn]; }
-  await env.DB.prepare(`INSERT OR IGNORE INTO results (id, kid_id, parent_id, t0, t1, grade, test, mode, got, n, cats, missed, created_at, skills)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+  const mk = {};
+  for (const [k, v] of Object.entries(d.mk && typeof d.mk === 'object' ? d.mk : {}).slice(0, 20)) if (/^[a-zA-Z]{2,12}$/.test(k)) { const c = int(v, 200); if (c) mk[k] = c; }
+  await env.DB.prepare(`INSERT OR IGNORE INTO results (id, kid_id, parent_id, t0, t1, grade, test, mode, got, n, cats, missed, created_at, skills, mk)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(newId('r_'), kid.id, p.id, int(d.t0, 9e15), int(d.t1, 9e15), String(d.grade), String(d.test || '').slice(0, 30),
-      d.mode === 'full' ? 'full' : d.mode === 'weekly' ? 'weekly' : d.mode === 'daily' ? 'daily' : /^topic:[a-z0-9]{1,12}$/.test(String(d.mode)) ? String(d.mode) : 'sample', got, n, JSON.stringify(cats), JSON.stringify(missed), now(), JSON.stringify(skills)).run();
+      d.mode === 'full' ? 'full' : d.mode === 'weekly' ? 'weekly' : d.mode === 'daily' ? 'daily' : /^topic:[a-z0-9]{1,12}$/.test(String(d.mode)) ? String(d.mode) : 'sample', got, n, JSON.stringify(cats), JSON.stringify(missed), now(), JSON.stringify(skills), JSON.stringify(mk)).run();
   return json({ ok: true });
 }
 
@@ -406,7 +408,7 @@ async function exportData(p, env) {
     exported_at: new Date().toISOString(),
     parent: await env.DB.prepare('SELECT email, created_at, consent_version, consent_at FROM parents WHERE id = ?').bind(p.id).first(),
     children: await q('SELECT id, nick, grade, state, created_at FROM kids WHERE parent_id = ?'),
-    results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills FROM results WHERE parent_id = ?'),
+    results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk FROM results WHERE parent_id = ?'),
     progress: await q('SELECT kid_id, k, v, t FROM kid_state WHERE parent_id = ?'),
     subscription: await env.DB.prepare('SELECT status, interval, period_end, cancel_at_period_end FROM subscriptions WHERE parent_id = ?').bind(p.id).first()
   };

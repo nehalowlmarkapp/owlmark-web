@@ -75,3 +75,6 @@ migrations.push(`ALTER TABLE kids ADD COLUMN pgoal INTEGER NOT NULL DEFAULT 3`);
 
 // Per-skill right/total for each result ({code: [got, n]}), for the weekly email's skill charts.
 migrations.push(`ALTER TABLE results ADD COLUMN skills TEXT`);
+
+// Mistake fingerprint: counts per kind of mistake for each result ({kind: n}); never the answers.
+migrations.push(`ALTER TABLE results ADD COLUMN mk TEXT`);

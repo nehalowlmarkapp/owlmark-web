@@ -2110,7 +2110,7 @@ function key(it){
 }
 
 function report(){
-  const all = items.map(it => { const a = st.try1 && st.try1[it.id] !== undefined ? st.try1[it.id] : st.ans[it.id], [pt, mx] = credit(it, a); return { it, ok: pt === mx, pt, mx }; }), res = all.filter(r => !r.it.stretch && r.it.type !== 'write'), wres = all.filter(r => r.it.type === 'write'), sres = all.filter(r => r.it.stretch);
+  const all = items.map(it => { const a = st.try1 && st.try1[it.id] !== undefined ? st.try1[it.id] : st.ans[it.id], [pt, mx] = credit(it, a); return { it, a, ok: pt === mx, pt, mx }; }), res = all.filter(r => !r.it.stretch && r.it.type !== 'write'), wres = all.filter(r => r.it.type === 'write'), sres = all.filter(r => r.it.stretch);
   const got = res.reduce((s, r) => s + r.pt, 0), tot = res.reduce((s, r) => s + r.mx, 0), pct = Math.round(got / Math.max(1, tot) * 100), ptsNote = tot !== res.length;
   const band = pct >= 80 ? ['Ready', 'Strong work across the board. Keep skills fresh with a full-length test.']
     : pct >= 60 ? ['On track', 'Solid in most areas. Focus practice on the skills listed below.']
@@ -2138,7 +2138,7 @@ function report(){
   if (kid && st.saved !== st.t0){
     st.saved = st.t0; save();
     apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot,
-      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort(),
+      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), mk: mistakeKinds(miss), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort(),
       skills: res.reduce((o, r) => { const c = (r.it.align || {})['FL-BEST'] || Object.values(r.it.align || {})[0]; if (c) { const v = o[c] = o[c] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}) })
       .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
   }
@@ -2587,6 +2587,65 @@ function readyCard(k, subj, mine){
     ${help ? `<p class="note"><b>Most helpful to practice next:</b> ${help}</p>` : ''}
     <p class="note"><small>An Owlmark estimate from the last 8 weeks of practice, with recent work counting more. It is not an official score and doesn't predict a test result.</small></p></div>`;
 }
+/* Mistake fingerprint (Nick chose 2026-12-17): each missed question is sorted into a kind of mistake, using the
+   same checks as the "Almost! Try once more" feedback (diagnose). Results save only the counts per kind ({kind: n}),
+   never the answers. A kind becomes a pattern when it shows up 3+ times in 2+ sessions over the last 8 weeks.
+   If diagnose() wording changes, keep MK_RE in step. */
+const MK = {
+  regroup: ['Regrouping slips', 'Answers are off by 10 or 100 after carrying or borrowing.', 'Have your child say each step out loud: "7 + 5 is 12, write 2, carry the 1 ten."', /add|subtract/i],
+  place: ['Place value mix-ups', 'A zero goes missing or digits land in the wrong place.', 'Write numbers in a place-value chart (thousands, hundreds, tens, ones) before working.', /place value|multiples of 10|decimal/i],
+  operation: ['Picking the wrong operation', 'Adding when the story needs subtracting or multiplying, and so on.', 'Before solving, ask: "Are we joining, taking away, making equal groups or sharing?"', /word problem|multi-step/i],
+  steps: ['Stopping before the last step', 'The first step is right, but the problem has one more step.', 'After each answer, ask: "Did I answer the actual question?"', /multi-step|word problem/i],
+  areaPerim: ['Mixing up area and perimeter', 'Finding the distance around when the question asks for the space inside, or the other way.', 'Area = cover the inside (tiles). Perimeter = walk the edge (fence).', /area|perimeter/i],
+  calc: ['Small calculation slips', 'The method is right, but one fact or sum is off by a little.', 'Check by working backward: if 32 ÷ 4 = 8, then 8 × 4 should be 32.', /fact|fluen|multiplication|add|subtract/i],
+  sign: ['Positive and negative signs', 'The size of the answer is right, but the sign is wrong.', 'Use a number line: left is negative, right is positive.', /integer|rational|negative|signed/i],
+  time: ['Telling and counting time', 'Clocks or elapsed time come out wrong.', 'Count on from the start time in jumps of 10 minutes, then to the next hour.', /time/i],
+  pattern: ['Finding the rule in patterns', 'The next number is guessed before the rule is found.', 'Ask: "What happens from each number to the next?" Then test the rule on every pair.', /pattern/i],
+  mainIdea: ['Picking a detail instead of the main idea', 'Choosing one true detail when the question asks what the whole text is about.', 'After reading, ask your child to tell you what the text was about in one sentence.', /main idea|central idea|summar/i],
+  theme: ['Theme versus plot', 'Choosing something that happens instead of the lesson the story teaches.', 'Ask: "What did the main character learn, and what can we learn from that?"', /theme/i],
+  vocab: ['Word meaning from context', 'Picking a meaning that does not fit the sentence.', 'Swap the chosen meaning into the sentence and reread it. Does it still make sense?', /context|word|vocab|figurative/i],
+  evidence: ['Answers the text does not back up', 'Choosing an answer that sounds right but is not supported by the text.', 'Ask: "Where does it say that? Show me the words."', /evidence|key details|author|central/i],
+  misread: ['Answering a different question', 'The choice is in the text but does not answer what was asked.', 'Have your child put the question in their own words before choosing.', null],
+  grammar: ['Grammar and sentence rules', 'Sentence types, punctuation or language labels mixed up.', 'Read sentences aloud together and listen for the end mark and the pause.', /grammar|punct|language|convention|sentence/i]
+};
+const MK_RE = [['areaPerim', /added only two sides|is the area, the space inside|is the perimeter|For area, multiply/], ['steps', /step 1|middle step|left out one|two steps|added all three|count something twice|leave out part/],
+  ['operation', /looks like you (added|subtracted|multiplied)|which operation/], ['place', /extra zero|zero missing|place value|wrong order/], ['regroup', /regrouping|carried|carrying/],
+  ['sign', /check the sign/], ['calc', /So close|Check your adding|Check your multiplying|Check it by|Add the numbers again/],
+  ['mainIdea', /only one small detail|does not really talk about that|good summary/], ['theme', /a theme is a lesson|does not show that lesson/], ['vocab', /Put your choice in place of the words/],
+  ['evidence', /does not prove this idea|backed up by words/], ['misread', /do not answer this question/]];
+function mistakeKind(it, a){
+  if (a == null || a === '' || !it || it.type === 'write') return null;
+  try {
+    if (clockHint(it, a)) return 'time';
+    if (patternHint(it)) return 'pattern';
+    if (!it.psg && it.practice && it.type === 'mc' && langDiag(it, a)) return 'grammar';
+    if (bank && bank.ms){ // Grades 6-8: compare the numbers directly (sign, decimal point)
+      const n = x => { const t = String(x == null ? '' : x).replace(/[−–]/g, '-').replace(/[, $%]/g, ''); return /^-?\d*\.?\d+$/.test(t) ? Number(t) : null; };
+      const v = n(it.type === 'mc' ? it.choices[a] : a), c = n(it.type === 'mc' ? it.choices[it.answer] : it.answer);
+      if (v != null && c != null && c !== 0 && v !== c){ if (v === -c) return 'sign'; const q = Math.abs(v / c); if ([10, 100, 0.1, 0.01].some(r => Math.abs(q - r) < 1e-9)) return 'place'; }
+    }
+    const d = diagnose(it, a); if (!d) return null;
+    const hit = MK_RE.find(([, re]) => re.test(d)); return hit ? hit[0] : null;
+  } catch(e){ return null; }
+}
+const mistakeKinds = miss => miss.reduce((o, r) => { const k = mistakeKind(r.it, r.a); if (k) o[k] = (o[k] || 0) + 1; return o; }, {});
+function fingerprint(mine){
+  const since = Date.now() - 8 * 7 * 864e5, by = {};
+  for (const x of mine) if ((x.t1 || x.t0) >= since && x.mk) for (const [k, n] of Object.entries(x.mk)) if (MK[k] && n > 0){ const b = by[k] = by[k] || { k, n: 0, s: 0, last: 0 }; b.n += n; b.s++; b.last = Math.max(b.last, x.t1 || x.t0); }
+  return Object.values(by).filter(b => b.n >= 3 && b.s >= 2).sort((a, b) => b.n - a.n || b.last - a.last).slice(0, 3);
+}
+function fingerCard(k, subj, mine){
+  const fp = fingerprint(mine), key = (subj === 'read' ? 'R' : '') + k.grade, ts = TOPICS[key] || [];
+  const head = '<h3>Mistake fingerprint</h3>';
+  if (!fp.length){
+    const any = mine.some(x => x.mk);
+    return `<div class="asec mkf">${head}<p class="note">${any ? 'No repeat mistake patterns in the last 8 weeks. Nice work!' : 'As your child practices, Owlmark looks at <b>how</b> each wrong answer went wrong (for example, a regrouping slip or stopping one step early).'} A pattern shows here when the same kind of mistake happens 3 or more times in 2 or more sessions.</p></div>`;
+  }
+  return `<div class="asec mkf">${head}<p class="note">The kinds of mistakes that keep coming back, from the last 8 weeks.</p>
+    ${fp.map(b => { const [name, what, tip, re] = MK[b.k], t = re && ts.find(t => re.test(t.name));
+      return `<div class="mkrow"><div class="mktop"><b>${esc(name)}</b><span class="mkn">${b.n} times</span></div><p>${esc(what)}</p><p class="note"><b>At home:</b> ${esc(tip)}</p>${t ? `<button type="button" class="ghost small" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${t.id}">🛠️ Fix it: ${esc(t.name)}</button>` : ''}</div>`; }).join('')}
+    <p class="note"><small>Counts only the kind of mistake, never your child's answers.</small></p></div>`;
+}
 /* Daily 10 minutes (paid plans): one Start button that mixes about 10 questions from the child's own data:
    a warm-up review of a skill practiced a while ago (spaced review), a skill to fix (missed lately or weak),
    then this week's plan topic (or the next skill not started). Finishing one in either subject counts toward
@@ -2755,6 +2814,7 @@ function childPage(k){
       <div class="ccol">
         <div class="asec"><h3>Goals</h3>${goalBar(k, subj) || (kidV ? '<p class="note">No weekly goal yet. Ask your grown-up to set one.</p>' : `<p class="note">No weekly goal. <a href="#account" data-do="edit" data-id="${esc(k.id)}">Set one</a></p>`)}</div>
         ${family(subj) ? readyCard(k, subj, mine) : ''}
+        ${family(subj) ? fingerCard(k, subj, mine) : ''}
         ${pc.week}
         <div class="asec"><h3>Sticker book · ${have.size} of ${BADGES.length}</h3><div class="stks">${BADGES.map(b => stickerChip(b, have.has(b[0]))).join('')}</div></div>
       </div>
@@ -3010,7 +3070,7 @@ if (/[?&]billing=done/.test(location.search)){
 })();
 route();
 loadFam();
-window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, topicPool, diagnose, colWork, boardHtml, credit, prof, pick: (s, g) => { st = fresh(g, null, s); setup(g); } });
+window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, topicPool, mistakeKind, fingerCard, diagnose, colWork, boardHtml, credit, prof, pick: (s, g) => { st = fresh(g, null, s); setup(g); } });
 document.getElementById('restart').onclick = reset;
 render();
 
