@@ -74,7 +74,8 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
     const r = await p.evaluate(() => {
       const D0 = OWL_DEBUG(); if (!D0.st || D0.st.grade == null) return { skip: 1 };
       try { startTest('full'); } catch (e) { return { err: 'start: ' + e.message }; }
-      const D = OWL_DEBUG(), s = D.st, byId = D.byId, P = typeof D.prof === 'function' ? D.prof() : D.prof;
+      const D = OWL_DEBUG(), s = D.st, byId = D.byId; s.pre = 0;   // skip the before-you-start screen so every question is drawn
+      const P = typeof D.prof === 'function' ? D.prof() : D.prof;
       const out = { bad: [] };
       for (let k = 0; k < 90 && s.i < 70; k++) { const id = s.seq[s.i]; if (!id) break; const it = byId[id];
         if (!it) { out.bad.push(`missing item ${id}`); s.i++; continue; }

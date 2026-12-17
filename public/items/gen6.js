@@ -197,7 +197,7 @@ add(g, A, 'MA.6.AR.3.1', 1, 'ratio', 18, () => { const k = ri(2, 4), a = k * ri(
     w: `First find the total: ${a} + ${b} = ${T1} ${all}.\nThe ratio of ${x} to all the ${all} is ${a} to ${T1} (part to whole).\nSimplify by dividing both by ${gcd(a, T1)}: ${a / gcd(a, T1)} to ${T1 / gcd(a, T1)}.\nWhy add first? "All the ${all}" means the whole group, not just the ${y}.` }; });
 // MA.6.AR.3.2 unit rates
 each([1, 2], d => add(g, A, 'MA.6.AR.3.2', d, 'unit' + d, 14, d => { const n = ri(3, 12), u = d === 1 ? ri(2, 9) : ri(15, 99) / 10 + .05, tot = fix(n * u);
-  const c = pick([['{n} apples cost ${t}.', 'the cost of 1 apple', 'dollars', true], ['A car uses {n} gallons of gas to go {t} miles.', 'miles per gallon', 'miles', false], ['A printer prints {t} pages in {n} minutes.', 'pages per minute', 'pages', false]]);
+  const c = pick([['{n} apples cost ${t}.', 'the cost of 1 apple', 'dollars', true], ['A car uses {n} gallons of gas to go {t} miles.', 'miles per gallon', 'miles per gallon', false], ['A printer prints {t} pages in {n} minutes.', 'pages per minute', 'pages per minute', false]]);
   if (!c[3] && d === 2) return null;
   return { entry: true, s: c[0].replace('{n}', n).replace('{t}', c[3] ? tot.toFixed(2) : N(tot)) + ` What is ${c[1]}?`, a: c[3] ? +u.toFixed(2) : u, u: c[3] ? 'dollars' : c[2],
     w: `A unit rate tells how much for ONE.\nDivide the total by the number of ${c[3] ? 'apples' : c[1].includes('gallon') ? 'gallons' : 'minutes'}: ${c[3] ? tot.toFixed(2) : N(tot)} ÷ ${n}.\n${c[3] ? tot.toFixed(2) : N(tot)} ÷ ${n} = ${c[3] ? u.toFixed(2) : N(u)}.\nSo it is ${c[3] ? '$' + u.toFixed(2) + ' for 1 apple' : N(u) + ' ' + c[1]}.\nWhy divide? Splitting the total into ${n} equal parts shows what one part is.` }; }));
