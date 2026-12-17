@@ -279,10 +279,11 @@ function weeklySeq(N = WEEKLY_N){
 const LESSONS = window.OWL_LESSONS || {};
 const lessonOf = id => (LESSONS[bankKey()] || {})[id];
 function showLesson(id, start, page = 1){
+  if (window.speechSynthesis) speechSynthesis.cancel();
   const L = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L || !t) return start && start();
   focusMode(true);
   const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
-  const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())} · page ${page} of 2</p><h3 class="wq">${esc(t.name)}</h3>`;
+  const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())} · page ${page} of 2</p><h3 class="wq">${esc(t.name)}</h3>${['K', '1', '2'].includes(String(st.grade)) && window.speechSynthesis ? '<button class="ghost" type="button" id="lsay" style="margin:6px 0">🔊 Read this page to me</button>' : ''}`;
   if (page === 1){
     app.innerHTML = `<div class="lesson">${head}
       <div class="lhook"><span class="lem" aria-hidden="true">${L.emoji || '💡'}</span><p>${esc(L.hook)}</p></div>
@@ -310,6 +311,11 @@ function showLesson(id, start, page = 1){
     document.getElementById('lprev').onclick = () => showLesson(id, start, 1);
   }
   const g = document.getElementById('lgo'); if (g) g.onclick = start;
+  // K-2: read the lesson page aloud (hook, picture labels, steps, examples, the "Your turn" question and its choices).
+  const say = document.getElementById('lsay');
+  if (say) say.onclick = () => { const sy = window.speechSynthesis; sy.cancel();
+    const parts = [...app.querySelectorAll('.lesson h3, .lhook p, .lpic div, .lcap, .lesson h4, .lsteps li, .ltip, .lq, .lcare, .lturn p:not(#lfb), [data-lc]')].map(e => e.textContent.replace(/[↳→←↔↑=]/g, ' ').trim()).filter(Boolean);
+    parts.forEach(t => { const u = new SpeechSynthesisUtterance(t); u.rate = 0.85; sy.speak(u); }); };
   const bk = document.getElementById('lback'); if (bk) bk.onclick = () => render();
   goPractice();
 }
@@ -2957,7 +2963,7 @@ if (/[?&]billing=done/.test(location.search)){
 })();
 route();
 loadFam();
-window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, diagnose, colWork, boardHtml, credit, prof });
+window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, diagnose, colWork, boardHtml, credit, prof, pick: (s, g) => { st = fresh(g, null, s); setup(g); } });
 document.getElementById('restart').onclick = reset;
 render();
 
