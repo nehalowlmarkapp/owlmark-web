@@ -303,7 +303,7 @@ function owlTalk(L){
   lines.push([app.querySelector('.lesson h4'), 'Here is how to do it.']);
   app.querySelectorAll('.lsteps li').forEach((li, i) => lines.push([li, `Step ${i + 1}. ${li.textContent}`]));
   if (L.tip) lines.push([app.querySelector('.ltip'), `Owl tip! ${L.tip}`]);
-  let k = -1, on = false, timer = 0, tok = 0, mute = false;
+  let k = -1, on = false, timer = 0, tok = 0, mute = false, fails = 0;
   const lit = el => { app.querySelectorAll('.lnow').forEach(x => x.classList.remove('lnow')); if (el){ el.classList.add('lnow'); } };
   const stop = (done) => { on = false; tok++; clearTimeout(timer); if (sy) sy.cancel(); box.classList.remove('talking'); lit(null);
     btn.textContent = done ? '↻ Watch again' : '▶ Keep going'; if (done){ k = -1; bub.textContent = 'Now tap "Next: Watch me" to see me solve one!'; } };
@@ -313,15 +313,18 @@ function owlTalk(L){
     if (el && el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     const my = ++tok, quiet = () => { box.classList.add('talking'); timer = setTimeout(() => { if (my !== tok) return; box.classList.remove('talking'); next(); }, 1400 + say.length * 70); };
     if (sy && !mute){ const u = new SpeechSynthesisUtterance(say); let began = false; u.rate = vBase(); u.pitch = 1.15;
-      u.onstart = () => { began = true; if (my === tok) box.classList.add('talking'); };
+      u.onstart = () => { began = true; fails = 0; if (my === tok) box.classList.add('talking'); };
       u.onend = () => { if (my !== tok) return; box.classList.remove('talking'); timer = setTimeout(next, 600); };
-      sy.speak(u);
-      // No voice on this device (speech never starts): show the words one part at a time instead.
-      timer = setTimeout(() => { if (my === tok && !began){ mute = true; sy.cancel(); quiet(); } }, 2500); }
+      u.onerror = () => { if (my === tok && !began){ clearTimeout(timer); quiet(); } };
+      // Another app (dictation, a call) can leave the browser's speech queue paused or stuck: clear it first.
+      if (sy.speaking || sy.pending) sy.cancel(); sy.resume(); sy.speak(u);
+      // Speech did not start: show this part as a caption and try the voice again on the next part.
+      // Only after 3 misses in a row (no voice on this device) stay on captions until play is pressed again.
+      timer = setTimeout(() => { if (my === tok && !began){ if (++fails >= 3) mute = true; sy.cancel(); quiet(); } }, 2500); }
     else quiet(); };
   const spd = () => box.querySelectorAll('[data-vr]').forEach(b => { const on2 = +b.dataset.vr === vRate(); b.classList.toggle('on', on2); b.setAttribute('aria-pressed', on2); });
   box.querySelectorAll('[data-vr]').forEach(b => b.onclick = () => { try { localStorage.setItem('owl.vrate', b.dataset.vr); } catch(e){} spd(); }); spd();
-  btn.onclick = () => { if (on) return stop(false); on = true; btn.textContent = '⏸ Pause'; if (k >= 0) k--; next(); };
+  btn.onclick = () => { if (on) return stop(false); on = true; mute = false; fails = 0; btn.textContent = '⏸ Pause'; if (k >= 0) k--; next(); };
 }
 /* Lesson series: a topic that bundles several skills has extra parts (L.parts), each a full two-page lesson with its own
    title and an optional pattern (re) that points the practice set at that part's questions. Each time a child starts
