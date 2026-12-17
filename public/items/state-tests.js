@@ -70,14 +70,17 @@ const mathTX = {
    41 questions: Reading 24-26 questions (2 single passages + 1 paired set), Writing 15-17 (2 revising passages,
    2 editing passages, 1 extended constructed response essay based on a source text). 38 one-point items,
    2 two-point items, 1 essay worth 10 points. Genres: fiction, poetry, drama, literary nonfiction, informational,
-   argumentative, correspondence, persuasive. No strict time limit. Grades 6-8 RLA: 45 questions (reading banks
-   for 6-8 are not built yet, so older children practice with grade 5 until they are). */
+   argumentative, correspondence, persuasive. No strict time limit.
+   Grades 6-8 (same blueprint family, checked 2026-12-17 with TEA's 6-8 blueprints and assessed curriculum): 45
+   questions, Reading 26-28 and Writing 17-19 (42 one-point + 2 two-point + a 10-point essay, 56 points). Writing
+   drafts for 6-8 are in w6/w7/w8.js; one-sentence editing items come from the R6-R8 practice grammar items. */
 const TXR = { read: 'Reading', write: 'Writing' };
 const editLang = it => it.cat === 'lang' && (it.tag === 'punct' || it.tag === 'gram'); // capitals, punctuation and grammar items work as one-sentence editing questions
 const readTX = {
   short: 'STAAR Reading', test: 'STAAR Reading Language Arts practice', minutes: 0, pools: ['W', 'EW'],
   timeNote: 'no time limit, like test day', cats: TXR,
-  grades: { 3: { len: 41, mix: { read: 25, write: 16 } }, 4: { len: 41, mix: { read: 25, write: 16 } }, 5: { len: 41, mix: { read: 25, write: 16 } } },
+  grades: { 3: { len: 41, mix: { read: 25, write: 16 } }, 4: { len: 41, mix: { read: 25, write: 16 } }, 5: { len: 41, mix: { read: 25, write: 16 } },
+    6: { len: 45, mix: { read: 27, write: 18 } }, 7: { len: 45, mix: { read: 27, write: 18 } }, 8: { len: 45, mix: { read: 27, write: 18 } } },
   onTest: it => !it.practice || editLang(it),
   cap: [{ n: 1, test: it => it.type === 'write' }], // one essay
   cat: it => it.cat === 'write' || editLang(it) ? 'write' : 'read',
@@ -85,7 +88,7 @@ const readTX = {
     { cat: 'write', n: 1, from: 30, test: it => it.type === 'write' },               // the essay comes near the end
     { cat: 'write', n: 10, test: it => it.type !== 'write' && /^w\d-/.test(it.id) } // revising and editing drafts before one-sentence items (test sees re-sorted categories, so match by id)
   ],
-  about(g){ return `Built like the Texas STAAR Grade ${g} reading language arts test: ${this.len} questions. About 25 are reading questions about stories, poems and articles. About 16 are writing questions: fixing and improving student drafts (revising and editing), plus one essay about a short article. The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. STAAR has no strict time limit, so this practice is untimed too.`; },
+  about(g){ const m = +g >= 6; return `Built like the Texas STAAR Grade ${g} reading language arts test: ${m ? 45 : 41} questions. About ${m ? 27 : 25} are reading questions about stories, poems and articles. About ${m ? 18 : 16} are writing questions: fixing and improving student drafts (revising and editing), plus one essay about a short article. The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. STAAR has no strict time limit, so this practice is untimed too.`; },
   writeNote: 'On STAAR, this essay is scored by trained readers for how well it is organized and developed and for conventions. Read it together and check each line.',
   tips: {
     read: 'Read together every day and ask "What is this mostly about?" and "How do you know?" Point to the sentence in the text that proves the answer.',
