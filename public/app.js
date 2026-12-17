@@ -2540,16 +2540,21 @@ const READ_TEST = /Reading|ELA|Literacy|English/i;
 const subjOfResult = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
 function skillStatus(k, subj, all){
   const key = SUBJ[subj].pre + k.grade, ts = TOPICS[key] || [];
-  const tests = all.filter(x => !/^(topic|daily)/.test(String(x.mode)) && x.grade === k.grade && subjOfResult(x) === subj).slice(-3);
-  // Newer results carry right/total per skill (tops). Older ones only list missed standards, and one standard can
-  // belong to several skills, so those are used only for results without tops.
-  const misses = {}; tests.filter(x => !x.tops).forEach(x => (x.missed || []).forEach(c => misses[c] = (misses[c] || 0) + 1));
+  // One cumulative percentage per skill (Nick 2026-12-17): every question answered on that skill, from topic sets,
+  // tests, weekly practice and daily practice. Newer results carry right/total per skill (tops). Older ones only have
+  // right/total per standard, which is used only when that standard belongs to a single skill in this grade.
+  const owners = {}; ts.forEach(t => t.codes.forEach(c => (owners[c] = owners[c] || []).push(t.id)));
+  const tot = {}; const add = (id, ok, n) => { const v = tot[id] = tot[id] || [0, 0]; v[0] += ok; v[1] += n; };
+  for (const x of all){
+    if (x.grade !== k.grade || subjOfResult(x) !== subj) continue;
+    const m = String(x.mode); if (m.startsWith('topic:')){ const id = m.slice(6); if (ts.some(t => t.id === id)) add(id, x.got || 0, x.n || 0); continue; }
+    if (x.tops) for (const [id, v] of Object.entries(x.tops)) add(id, v[0], v[1]);
+    else for (const [c, v] of Object.entries(x.skills || {})) if (owners[c] && owners[c].length === 1) add(owners[c][0], v[0], v[1]);
+  }
   return ts.map(t => {
-    const sets = all.filter(x => x.grade === k.grade && x.mode === 'topic:' + t.id), best = sets.length ? Math.max(...sets.map(pctOf)) : null;
-    let tOk = 0, tN = 0; for (const x of tests) if (x.tops && x.tops[t.id]){ tOk += x.tops[t.id][0]; tN += x.tops[t.id][1]; }
-    const miss = t.codes.reduce((s, c) => s + (misses[c] || 0), 0) + (tN - tOk);
-    const s = best == null && !miss && !tN ? 'n' : (best != null && best < 60) || (tN >= 2 && tOk / tN < 0.5) || (!tN && miss >= 2) ? 'h' : best != null && best >= 80 && !miss ? 'm' : 'p';
-    return { t, s, best, miss, tOk, tN, key };
+    const [ok, n] = tot[t.id] || [0, 0], pct = n ? Math.round(ok / n * 100) : null;
+    const s = !n ? 'n' : pct >= 80 && n >= 8 ? 'm' : pct < 60 && n >= 3 ? 'h' : 'p';
+    return { t, s, pct, ok, n, key };
   });
 }
 /* Test readiness forecast: an Owlmark estimate from the last 8 weeks of practice in this subject and grade.
@@ -2798,7 +2803,7 @@ function childPage(k){
   const tests = mine.filter(x => !/^(topic|daily)/.test(String(x.mode))), last = tests[tests.length - 1], av = avatar(k);
   const rows = skillStatus(k, subj, mine), cnt = s => rows.filter(r => r.s === s);
   const grp = (s, title, icon, note) => { const r = cnt(s); return `<details class="sgrp ${s}"${s === 'h' && r.length ? ' open' : ''}><summary><span class="sic" aria-hidden="true">${icon}</span><span><b>${r.length}</b> ${title}</span></summary>
-    ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.best != null ? ` <small title="Best topic set score">${x.best}%</small>` : ''}${x.tN ? ` <small title="Right on the last practice tests">📝 ${x.tOk} of ${x.tN} right on tests</small>` : x.miss ? ` <small title="Missed in recent practice tests">📝 ${x.miss} test miss${x.miss > 1 ? 'es' : ''}</small>` : ''}</button>`).join('')}</div>` : '<p class="note">None yet.</p>'}</details>`; };
+    ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.n ? ` <small title="${x.ok} of ${x.n} right in all practice">${x.pct}% · ${x.n} Q${x.n > 1 ? 's' : ''}</small>` : ''}</button>`).join('')}</div>` : '<p class="note">None yet.</p>'}</details>`; };
   const wk = weekStart(), week = all.filter(x => x.t0 >= wk && subjOfResult(x) === subj), answered = week.reduce((s, x) => s + (x.n || 0), 0);
   const tname = x => { const key = (subjOfResult(x) === 'read' ? 'R' : '') + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
   const have = earned(all), kidV = !!fam.kidMode, pc = progCards(k, subj, mine, last);
@@ -2811,9 +2816,9 @@ function childPage(k){
       <div class="ccol">
         ${family(subj) ? dailyCard(k, subj) + planCard(k, subj) : ''}
         <div class="asec"><h3>Skills in ${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}</h3>
-          ${grp('h', 'may need help', '🚩', 'Missed in recent tests or under 60% in a topic set. Tap one to practice it.')}
-          ${grp('p', 'practicing', '📈', 'Started, not mastered yet.')}
-          ${grp('m', 'mastered', '🎓', '80% or better in a topic set, with no misses in recent tests.')}
+          ${grp('h', 'may need help', '🚩', 'Under 60% right so far, counting all practice. Tap one to practice it.')}
+          ${grp('p', 'practicing', '📈', '60–79% right so far, or 80%+ on fewer than 8 questions.')}
+          ${grp('m', 'mastered', '🎓', '80% or better over at least 8 questions.')}
           <p class="note">${cnt('n').length} of ${rows.length} skills not started yet.</p></div>
         ${pc.six}
         <div class="asec"><h3>Scores over time</h3>${tests.length ? trendChart(tests) : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} tests yet.</p>`}</div>
@@ -2839,13 +2844,11 @@ function renderFamily(){
   // Skill map: each topic in the child's grade, from topic-set scores and misses on recent tests.
   const skillMap = (k, all) => {
     const ts = TOPICS[k.grade] || []; if (!ts.length) return '';
-    const tests = all.filter(x => !/^(topic|daily)/.test(String(x.mode)) && x.grade === k.grade).slice(-3), recentMiss = new Set(tests.flatMap(x => x.missed || []));
-    const rows = ts.map(t => { const sets = all.filter(x => x.grade === k.grade && x.mode === 'topic:' + t.id), best = sets.length ? Math.max(...sets.map(pctOf)) : null, missed = t.codes.some(c => recentMiss.has(c));
-      const s = best == null ? (missed ? 'p' : 'n') : best >= 80 && !missed ? 'm' : 'p'; return { t, s, best, missed }; });
+    const rows = skillStatus(k, 'math', all).map(r => ({ ...r, s: r.s === 'h' ? 'p' : r.s }));
     const n = s => rows.filter(r => r.s === s).length, lab = { m: 'Mastered', p: 'Practicing', n: 'Not started' };
     return `<h4>${gname(k.grade)} skill map · ${n('m')} of ${rows.length} mastered</h4>
-      <p class="note">Mastered means 80% or better on a topic set and no misses on that skill in recent tests. ${n('p') ? `${n('p')} practicing, ` : ''}${n('n')} not started yet.</p>
-      <div class="smap">${rows.map(r => `<span class="sk ${r.s}" title="${lab[r.s]}${r.best != null ? `, best set ${r.best}%` : ''}${r.missed ? ', missed in a recent test' : ''}"><i aria-hidden="true">${r.s === 'm' ? '✓' : r.s === 'p' ? '◐' : '○'}</i>${esc(r.t.name)}<span class="sr"> (${lab[r.s]})</span></span>`).join('')}</div>`;
+      <p class="note">Mastered means 80% or better over at least 8 questions, counting all practice. ${n('p') ? `${n('p')} practicing, ` : ''}${n('n')} not started yet.</p>
+      <div class="smap">${rows.map(r => `<span class="sk ${r.s}" title="${lab[r.s]}${r.n ? `, ${r.pct}% of ${r.n} questions` : ''}"><i aria-hidden="true">${r.s === 'm' ? '✓' : r.s === 'p' ? '◐' : '○'}</i>${esc(r.t.name)}<span class="sr"> (${lab[r.s]})</span></span>`).join('')}</div>`;
   };
   const card = k => {
     const all = fam.hist[k.id] || [], h = all.filter(x => !/^(topic|daily)/.test(String(x.mode))), tps = all.filter(x => String(x.mode).startsWith('topic')), last = h[h.length-1], have = earned(all);
@@ -3086,7 +3089,7 @@ if (/[?&]billing=done/.test(location.search)){
 })();
 route();
 loadFam();
-window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, topicPool, mistakeKind, fingerCard, diagnose, colWork, boardHtml, credit, prof, pick: (s, g) => { st = fresh(g, null, s); setup(g); } });
+window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, topicPool, mistakeKind, fingerCard, skillStatus, diagnose, colWork, boardHtml, credit, prof, pick: (s, g) => { st = fresh(g, null, s); setup(g); } });
 document.getElementById('restart').onclick = reset;
 render();
 
