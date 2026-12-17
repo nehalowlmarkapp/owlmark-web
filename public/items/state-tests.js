@@ -102,7 +102,7 @@ const mathTX = {
 const TXR = { read: 'Reading', write: 'Writing' };
 const editLang = it => it.cat === 'lang' && (it.tag === 'punct' || it.tag === 'gram'); // capitals, punctuation and grammar items work as one-sentence editing questions
 const readTX = {
-  short: 'STAAR Reading', test: 'STAAR Reading Language Arts practice', minutes: 0, pools: ['W', 'EW'],
+  short: 'STAAR Reading', test: 'STAAR Reading Language Arts practice', minutes: 0, pools: ['W', 'EW'], tools: ['dict'],
   timeNote: 'no time limit, like test day', cats: TXR,
   grades: { 3: { len: 41, mix: { read: 25, write: 16 } }, 4: { len: 41, mix: { read: 25, write: 16 } }, 5: { len: 41, mix: { read: 25, write: 16 } },
     6: { len: 45, mix: { read: 27, write: 18 } }, 7: { len: 45, mix: { read: 27, write: 18 } }, 8: { len: 45, mix: { read: 27, write: 18 } } },
@@ -114,7 +114,7 @@ const readTX = {
     { cat: 'write', n: 10, test: it => it.type !== 'write' && /^w\d-/.test(it.id) } // revising and editing drafts before one-sentence items (test sees re-sorted categories, so match by id)
   ],
   about(g){ const m = +g >= 6; return `Built like the Texas STAAR Grade ${g} reading language arts test: ${m ? 45 : 41} questions. About ${m ? 27 : 25} are reading questions about stories, poems and articles. About ${m ? 18 : 16} are writing questions: fixing and improving student drafts (revising and editing), plus one essay about a short article. The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. STAAR has no strict time limit, so this practice is untimed too.`; },
-  writeNote: 'On STAAR, this essay is scored by trained readers for how well it is organized and developed and for conventions. Read it together and check each line.',
+  writeNote: 'On STAAR, trained readers score this essay with TEA\'s rubric in two parts: development and organization of ideas (clear central idea or claim, organized with an introduction and conclusion, explained evidence from the text, clear word choice; up to 3 points) and conventions (sentences, punctuation, capitals, grammar and spelling; up to 2 points). From Grade 8, the essay should also name and answer the other side of an argument. Read it together and check each line.',
   tips: {
     read: 'Read together every day and ask "What is this mostly about?" and "How do you know?" Point to the sentence in the text that proves the answer.',
     write: 'When your child writes, read it aloud together. Ask: Does every sentence fit? Can two short sentences be joined? Are capitals and end marks right?'

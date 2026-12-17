@@ -1660,13 +1660,13 @@ function tlReviewHtml(){
     ${un ? `<p class="note" style="margin-top:10px">${un} not answered (!).</p>` : ''}${mk ? `<p class="note">${mk} marked for review (🚩).</p>` : ''}
     <p class="row-b" style="margin-top:14px"><button type="button" class="sun" id="tlend">End test</button>${noBack ? '' : '<button type="button" class="ghost" data-tp="close">Keep working</button>'}</p>`;
 }
-const TLP = { disp: 'Display', items: 'Questions', calc: 'Calculator', ref: 'Reference sheet', notes: 'Notes', help: 'Test tools', review: 'Review' };
+const TLP = { disp: 'Display', items: 'Questions', calc: 'Calculator', ref: 'Reference sheet', notes: 'Notes', help: 'Test tools', review: 'Review', dict: 'Dictionary' };
 function tlPanel(){
   let p = document.getElementById('tpanel');
   document.body.classList.toggle('tpopen', !!(TL.panel && tlOn()));
   if (!TL.panel || !tlOn()){ if (p) p.remove(); return; }
   const it = items[st.i], T = tl(), nk = notesKind();
-  const inner = TL.panel === 'disp' ? (d => `<p><b>Colors</b></p><div class="tdc">${TDC.map(([v, l]) => `<button type="button" data-td="${v}" class="tdc-${v || 'none'}" aria-pressed="${(d.c || '') === v}">${l}</button>`).join('')}</div><p style="margin-top:14px"><b>Text</b></p><label class="tdf"><input type="checkbox" id="tdfont" ${d.f ? 'checked' : ''}> Easy-to-read text: a plainer font with more space between letters, words and lines</label><p class="note">These settings stay on this device.</p>`)(tdGet()) : TL.panel === 'items' ? tlItemsHtml() : TL.panel === 'calc' ? calcHtml() : TL.panel === 'ref' ? refSheet() : TL.panel === 'review' ? tlReviewHtml()
+  const inner = TL.panel === 'disp' ? (d => `<p><b>Colors</b></p><div class="tdc">${TDC.map(([v, l]) => `<button type="button" data-td="${v}" class="tdc-${v || 'none'}" aria-pressed="${(d.c || '') === v}">${l}</button>`).join('')}</div><p style="margin-top:14px"><b>Text</b></p><label class="tdf"><input type="checkbox" id="tdfont" ${d.f ? 'checked' : ''}> Easy-to-read text: a plainer font with more space between letters, words and lines</label><p class="note">These settings stay on this device.</p>`)(tdGet()) : TL.panel === 'items' ? tlItemsHtml() : TL.panel === 'calc' ? calcHtml() : TL.panel === 'ref' ? refSheet() : TL.panel === 'dict' ? dictHtml() : TL.panel === 'review' ? tlReviewHtml()
     : TL.panel === 'notes' ? (nk === 'test' ? `<label for="tlnote" class="note">Notes for the whole test. They stay here as you move between questions.</label><textarea id="tlnote" rows="9">${esc(T.gn || '')}</textarea>`
       : `<label for="tlnote" class="note">Scratch notes for question ${st.i + 1}. They stay with this question.</label><textarea id="tlnote" rows="7">${esc(T.nt[it.id] || '')}</textarea>`)
     : `<ul class="thelp">
@@ -1679,6 +1679,9 @@ function tlPanel(){
         ${nk ? `<li><b>Notes:</b> ${nk === 'test' ? 'a notepad for the whole test.' : 'scratch notes for each question.'}</li>` : ''}
         ${calcKind() ? `<li><b>Calculator:</b> a ${calcKind() === 'sci' ? 'scientific' : 'four-function'} calculator, like the one on test day for this grade.</li>` : ''}
         ${refOn() ? '<li><b>Reference sheet:</b> formulas and measurement facts you can look at any time.</li>' : ''}
+        ${toolOn('dict') ? '<li><b>Dictionary:</b> type any word to see what it means, like the dictionary on test day.</li>' : ''}
+        ${toolOn('ruler') ? '<li><b>Ruler:</b> drag it to move it and drag the round handle to turn it. Centimeters are on top and inches below.</li>' : ''}
+        ${toolOn('draw') ? '<li><b>Graph/Draw:</b> a see-through grid you can move over the question. Add points, connect them with lines or draw freely. It is not scored.</li>' : ''}
         <li>Your answers save on their own as you go.</li></ul><p class="note">These work like the tools on computer-based state tests, so test day feels familiar. Owlmark is not connected to any state or testing company.</p>`;
   if (!p){ p = document.createElement('aside'); p.id = 'tpanel'; app.appendChild(p); }
   p.className = 'tp-' + TL.panel; p.setAttribute('aria-label', TLP[TL.panel]);
@@ -1697,6 +1700,7 @@ function tlPanel(){
   const fin = p.querySelector('#tlfin'); if (fin) fin.onclick = () => { TL.panel = null; TL.review = true; TL.confirm = false; tlPanel(); go(1); };
   const end = p.querySelector('#tlend'); if (end) end.onclick = () => { TL.confirm = true; tlPanel(); p.querySelector('#tlfin').focus(); };
   const no = p.querySelector('#tlno'); if (no) no.onclick = () => { TL.confirm = false; tlPanel(); };
+  const df = p.querySelector('#dictf'); if (df){ df.onsubmit = e => { e.preventDefault(); TL.dq = df.querySelector('input').value; dictLookup(TL.dq).then(r => { TL.dr = r; tlPanel(); const i = document.querySelector('#dictf input'); if (i) i.focus(); }); }; if (TL.panel === 'dict' && !TL.dr) df.querySelector('input').focus(); }
   const ta = p.querySelector('#tlnote'); if (ta) ta.oninput = () => { if (nk === 'test') T.gn = ta.value; else T.nt[it.id] = ta.value; save(); };
 }
 function tlBarSync(){ document.querySelectorAll('.tbar [data-tt]').forEach(b => { const t = b.dataset.tt; b.setAttribute('aria-pressed', String(t === 'x' ? TL.x : t === 'lr' ? TL.lr : t === 'mk' ? !!tl().mk[items[st.i].id] : TL.panel === t)); }); }
@@ -1705,7 +1709,7 @@ function tlBar(it){
   const B = (t, ic, lab, extra = '') => `<button type="button" class="tb" data-tt="${t}" aria-pressed="false" ${extra}><span aria-hidden="true">${ic}</span><small>${lab}</small></button>`;
   return `<div class="tbar" role="toolbar" aria-label="Test tools">
     <div class="tg">${B('items', '☰', 'Questions')}${B('mk', mk ? '🚩' : '⚐', mk ? 'Marked' : 'Mark')}${canX ? B('x', '<s>ab</s>', 'Cross out') : ''}</div>
-    <div class="tg">${B('lr', '▭', 'Line reader')}${nk ? B('notes', '✎', 'Notes') : ''}${ck ? B('calc', '🧮', 'Calculator') : ''}${refOn() ? B('ref', '📐', 'Reference') : ''}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${toolOn('draw') ? B('gd', '▦', 'Graph/Draw') : ''}
+    <div class="tg">${B('lr', '▭', 'Line reader')}${nk ? B('notes', '✎', 'Notes') : ''}${ck ? B('calc', '🧮', 'Calculator') : ''}${refOn() ? B('ref', '📐', 'Reference') : ''}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${toolOn('dict') ? B('dict', '📖', 'Dictionary') : ''}${toolOn('draw') ? B('gd', '▦', 'Graph/Draw') : ''}
       ${B('disp', 'Aa', 'Display')}${B('zo', '−', 'Zoom out', tz ? '' : 'disabled')}${B('zi', '+', 'Zoom in', tz < TZ.length - 1 ? '' : 'disabled')}${B('help', '?', 'Help')}</div></div>
     ${TL.x && canX ? '<p class="xnote" role="status">Cross out is on: tap a choice to cross it out or bring it back. Tap <b>Cross out</b> again to choose answers.</p>' : ''}`;
 }
@@ -1753,6 +1757,35 @@ function tlBind(it, finish){
   // Finishing with skipped or marked questions: show them first, once.
   return () => { if (!finish || TL.review) return false;
     TL.confirm = false; TL.panel = 'review'; tlPanel(); tlBarSync(); const p = document.getElementById('tpanel'); if (p) p.querySelector('button:not(.tpx)')?.focus(); return true; };
+}
+/* Dictionary (Texas STAAR reading: TEA requires a dictionary for RLA tests). Our data comes from WordNet 3.1
+   (Princeton University, free license; notice in public/dict/LICENSE.txt), cut down to everyday senses with rude words
+   and senses removed, split into files by the first two letters (public/dict/ab.json ...). Nothing is sent anywhere. */
+const DICT = {};
+const DPOS = { n: 'noun', v: 'verb', adj: 'adjective', adv: 'adverb' };
+const DIRR = { went: 'go', gone: 'go', ran: 'run', ate: 'eat', eaten: 'eat', saw: 'see', seen: 'see', took: 'take', taken: 'take', gave: 'give', given: 'give', came: 'come', made: 'make', said: 'say', told: 'tell', found: 'find', thought: 'think', brought: 'bring', bought: 'buy', caught: 'catch', taught: 'teach', felt: 'feel', kept: 'keep', left: 'leave', meant: 'mean', met: 'meet', paid: 'pay', sold: 'sell', sent: 'send', spent: 'spend', stood: 'stand', understood: 'understand', won: 'win', wrote: 'write', written: 'write', spoke: 'speak', spoken: 'speak', broke: 'break', broken: 'break', chose: 'choose', chosen: 'choose', drove: 'drive', driven: 'drive', flew: 'fly', flown: 'fly', grew: 'grow', grown: 'grow', knew: 'know', known: 'know', rode: 'ride', ridden: 'ride', rose: 'rise', risen: 'rise', sang: 'sing', sung: 'sing', swam: 'swim', swum: 'swim', threw: 'throw', thrown: 'throw', wore: 'wear', worn: 'wear', began: 'begin', begun: 'begin', drew: 'draw', drawn: 'draw', fell: 'fall', fallen: 'fall', forgot: 'forget', forgotten: 'forget', hid: 'hide', hidden: 'hide', lay: 'lie', lain: 'lie', led: 'lead', lost: 'lose', shook: 'shake', slept: 'sleep', struck: 'strike', swept: 'sweep', woke: 'wake', children: 'child', men: 'man', women: 'woman', feet: 'foot', teeth: 'tooth', mice: 'mouse', geese: 'goose', people: 'person', better: 'good', best: 'good', worse: 'bad', worst: 'bad', was: 'be', were: 'be', is: 'be', are: 'be', been: 'be', had: 'have', has: 'have', did: 'do', does: 'do', done: 'do' };
+async function dictPart(k){ if (!(k in DICT)){ try { const r = await fetch('dict/' + k.replace(/'/g, '_') + '.json'); DICT[k] = r.ok ? await r.json() : {}; } catch(e){ return null; } } return DICT[k]; }
+async function dictGet(w){ const d = await dictPart(w.length > 1 ? w.slice(0, 2) : w); return d === null ? null : d[w] || false; }
+async function dictLookup(q){
+  const w = String(q || '').toLowerCase().trim().replace(/[’]/g, "'").replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ');
+  if (!w) return null;
+  const tries = [w]; if (DIRR[w]) tries.push(DIRR[w]);
+  const add = x => x && x.length > 1 && !tries.includes(x) && tries.push(x);
+  if (/ies$/.test(w)) add(w.slice(0, -3) + 'y'); if (/ied$/.test(w)) add(w.slice(0, -3) + 'y'); if (/es$/.test(w)) add(w.slice(0, -2)); if (/s$/.test(w)) add(w.slice(0, -1));
+  if (/ed$/.test(w)){ add(w.slice(0, -2)); add(w.slice(0, -1)); if (/(.)\1ed$/.test(w)) add(w.slice(0, -3)); }
+  if (/ing$/.test(w)){ add(w.slice(0, -3)); add(w.slice(0, -3) + 'e'); if (/(.)\1ing$/.test(w)) add(w.slice(0, -4)); }
+  if (/ier$|iest$/.test(w)) add(w.replace(/ier$|iest$/, 'y')); if (/er$/.test(w)){ add(w.slice(0, -2)); add(w.slice(0, -1)); } if (/est$/.test(w)){ add(w.slice(0, -3)); add(w.slice(0, -2)); }
+  if (/ly$/.test(w)) add(w.slice(0, -2));
+  let failed = false;
+  for (const t of tries){ const e = await dictGet(t.replace(/ /g, '_')); if (e === null){ failed = true; continue; } if (e) return { q: w, word: t, e }; }
+  return { q: w, e: null, failed };
+}
+function dictHtml(){
+  const r = TL.dr;
+  const body = !r ? '<p class="note">Type a word and press Search.</p>'
+    : !r.e ? `<p class="note">${r.failed ? 'The dictionary could not load. Check the internet connection and try again.' : `No entries found for "<b>${esc(r.q)}</b>". Check the spelling, or try the base form of the word (for example "run" for "running").`}</p>`
+    : `${r.word !== r.q ? `<p class="note">Showing <b>${esc(r.word)}</b>, the base form of "${esc(r.q)}".</p>` : ''}<p class="dcount">Entries found: ${r.e.length}</p>` + r.e.map(([pos, ss]) => `<div class="dent"><p><b class="dw">${esc(r.word)}</b> <i>${DPOS[pos] || pos}</i></p><ol>${ss.map(([d, ex, syn]) => `<li>${esc(d)}${ex ? `<br><span class="dex">"${esc(ex)}"</span>` : ''}${syn ? `<br><small class="dsyn">Similar: ${esc(syn)}</small>` : ''}</li>`).join('')}</ol></div>`).join('');
+  return `<form id="dictf" class="dictf" role="search"><input type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Word to look up" value="${esc(TL.dq || '')}"><button type="submit">Search</button></form><div class="dres" aria-live="polite">${body}</div><p class="note dsrc">Definitions from WordNet 3.1, Princeton University.</p>`;
 }
 /* Extra test-day tools some states give (prof.tools). Texas STAAR math (Nick's screenshots 2026-12-17): a ruler that can be
    dragged and turned, with centimeters on top and inches below, and Graph/Draw, a see-through grid that floats over the
