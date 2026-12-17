@@ -2927,8 +2927,8 @@ function syncPricing(){
     : pl.active ? `<a class="btn ghost" href="#account">${pl.subject ? 'You have the ' + planName(pl) : 'Included in Family'}</a>`
     : '<button class="sun" type="button" data-buy="math">Math, $6.99/mo</button><button class="sun" type="button" data-buy="read">Reading, $6.99/mo</button><button class="ghost" type="button" data-buy="math_year">Math, $59/yr</button><button class="ghost" type="button" data-buy="read_year">Reading, $59/yr</button>';
   if (one) one.classList.toggle('two', billing && !pl.active);
-  const h = document.getElementById('pricehead'); if (h && billing) h.textContent = 'Pricing for families';
-  const sub = document.getElementById('pricesub'); if (sub && billing) sub.textContent = 'Start free. Upgrade when you want full-length tests and progress tracking. Plans renew automatically until you cancel, and you can cancel at any time from your account page.';
+  const h = document.getElementById('pricehead'); if (h && billing) h.textContent = 'Simple pricing for families';
+  const sub = document.getElementById('pricesub'); if (sub && billing) sub.textContent = 'Start free. Upgrade anytime for full-length state practice tests, weekly plans and progress tracking. Plans renew automatically until you cancel, and you can cancel anytime from your account page.';
 }
 if (/[?&]billing=done/.test(location.search)){
   paidNote = true; history.replaceState(null, '', location.pathname + '#family');
