@@ -64,9 +64,11 @@ function mix(it, sh = bank.shuffle){
    prof is that state's profile for the current subject and grade, or null (Florida FAST or Common Core). */
 const STATE = window.OWL_STATE || null;
 let prof = null;
+// Guests (no child picked) can choose a state on the homepage's state picker; saved on this device only.
+const gState = () => { try { return localStorage.getItem('owl.gstate') || ''; } catch(e){ return ''; } };
 function stateProf(g){
-  if (!STATE || !STATE.profile || typeof fam === 'undefined' || !fam || !st || !st.kid) return null;
-  const k = (fam.kids || []).find(x => x.id === st.kid), p = k && k.state && k.state !== 'FL' ? STATE.profile(k.state, st.subject, g) : null;
+  if (!STATE || !STATE.profile || typeof fam === 'undefined' || !fam || !st) return null;
+  const k = st.kid && (fam.kids || []).find(x => x.id === st.kid), code = k ? k.state : !st.kid ? gState() : '', p = code && code !== 'FL' ? STATE.profile(code, st.subject, g) : null;
   if (p && typeof p.about === 'function') p.about = p.about(g);
   return p;
 }
@@ -954,7 +956,7 @@ function correct(it, a){
 
 function intro(){
   if (fam.kidMode && fam.kids[0] && !fam.kids[0].picked) return kidPick();
-  const kid = kidById(st.kid), kstd = kid && stdOfState(kid.state);
+  const kid = kidById(st.kid), gs = !kid && !st.kid ? gState() : '', kstd = kid ? stdOfState(kid.state) : gs ? stdOfState(gs) : null, kst = kid ? kid.state : gs;
   if (kstd && kstd !== STD){ STD = kstd; setup(st.grade); }
   const star = bank.style === 'star' && bank.tts !== false, timed = !!tinfo('minutes');
   // On a child's page the weekly plan and topics come first, then tests; on the homepage tests come first.
@@ -974,7 +976,7 @@ function intro(){
   app.innerHTML = `
     ${atEnd && kid ? `<div class="pane-top"><h2 class="pane-h">${PANES[pn][0]}${fam.kidMode ? '' : ` · ${esc(kid.nick)}`}</h2><span class="row-b">${Object.keys(PANES).filter(x => x !== pn).map(x => `<button class="ghost" type="button" data-pane="${x}">${PANES[x][1]}</button>`).join('')}<button class="ghost" type="button" id="panehome">${fam.kidMode ? '🏠 My page' : `🏠 ${esc(kid.nick)}'s page`}</button></span></div>` : fam.kidMode ? `<h3>What do you want to practice?</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
     <div class="grades" role="group" aria-label="Child">${fam.kids.map(k => `<button type="button" class="${k.id===st.kid?'sun':'ghost'}" data-k="${esc(k.id)}" aria-pressed="${k.id===st.kid}">${esc(k.nick)}</button>`).join('')}<button type="button" class="${!kid?'sun':'ghost'}" data-k="" aria-pressed="${!kid}">Guest</button></div>` : `<p class="note">Tip: <a href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'add your kids' : 'create a free parent account'}</a> to save each child's results and see their progress.</p>`}
-    ${kstd && !fam.kidMode ? `<details class="note stdinfo"><summary>Standards for ${esc(kid.nick)}: <b>${stdShort(kid.state)}</b>${STATE && STATE.tests[kid.state] ? ` · ${esc(STATE.tests[kid.state].name)}-style tests` : kid.state === 'FL' ? ' · FAST-style tests' : ''} <span class="why">What's this?</span></summary><p>${stdBlurb(kid.state)}</p></details>` : ''}
+    ${kstd && !fam.kidMode ? `<details class="note stdinfo"><summary>Standards for ${kid ? esc(kid.nick) : (STATES.find(x => x[0] === gs) || ['', gs])[1]}: <b>${stdShort(kst)}</b>${STATE && STATE.tests[kst] ? ` · ${esc(STATE.tests[kst].name)}-style tests` : kst === 'FL' ? ' · FAST-style tests' : ''} <span class="why">What's this?</span></summary><p>${stdBlurb(kst)}${kid ? '' : ' <a href="#states">Change state</a>'}</p></details>` : ''}
     <h3>Choose a subject</h3>
     <div class="grades" role="group" aria-label="Subject">${Object.keys(SUBJ).map(s => `<button type="button" class="${s===st.subject?'sun':'ghost'}" data-s="${s}" aria-pressed="${s===st.subject}">${SUBJ[s].name}</button>`).join('')}</div>
     ${fam.kidMode || (atEnd && kid) ? '' : `<h3>Choose a grade</h3>
@@ -2935,6 +2937,17 @@ if (/[?&]billing=done/.test(location.search)){
   // The payment confirmation can reach our server a few seconds after the redirect.
   let tries = 0; const poll = async () => { await loadFam(); if (!family('any') && ++tries < 6) setTimeout(poll, 2500); }; setTimeout(poll, 2500);
 }
+// Homepage state picker: guests practice with that state's named test (saved on this device).
+(() => { const f = document.getElementById('spick'); if (!f) return;
+  const sel = document.getElementById('spst'), gsel = document.getElementById('spgr');
+  sel.innerHTML = '<option value="">Choose a state</option>' + STATES.filter(x => x[0] !== 'XX').map(([c, n]) => `<option value="${c}">${esc(n)}${STATE && STATE.tests[c] ? ' · ' + esc(STATE.tests[c].name) : c === 'FL' ? ' · FAST' : ''}</option>`).join('');
+  sel.value = gState();
+  f.onsubmit = e => { e.preventDefault(); const c = sel.value, g = gsel.value || st.grade;
+    if (!c){ sel.focus(); return; }
+    try { localStorage.setItem('owl.gstate', c); } catch(x){}
+    STD = stdOfState(c) || STD; st = fresh(BANK[bkey(g)] ? g : st.grade, null); save();
+    location.hash = '#practice'; render(); };
+})();
 route();
 loadFam();
 window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, diagnose, colWork, boardHtml, credit, prof });
