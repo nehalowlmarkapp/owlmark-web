@@ -364,6 +364,7 @@ async function delKid(p, env, id) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM results WHERE kid_id = ? AND parent_id = ?').bind(id, p.id),
     env.DB.prepare('DELETE FROM kid_state WHERE kid_id = ? AND parent_id = ?').bind(id, p.id),
+    env.DB.prepare('DELETE FROM sessions WHERE kid_id = ? AND parent_id = ?').bind(id, p.id),   // sign the child out everywhere
     env.DB.prepare('DELETE FROM kids WHERE id = ? AND parent_id = ?').bind(id, p.id)
   ]);
   return json({ ok: true });

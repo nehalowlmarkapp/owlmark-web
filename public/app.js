@@ -535,7 +535,7 @@ async function buy(plan, btn){
 document.addEventListener('click', e => { const b = e.target.closest('[data-buy]'); if (b){ e.preventDefault(); buy(b.dataset.buy, b); } });
 async function apiCall(path, method = 'GET', body){
   let r;
-  try { r = await fetch(path, { method, credentials: 'same-origin', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }); }
+  try { r = await fetch(path, { method, credentials: 'same-origin', headers: method !== 'GET' ? { 'content-type': 'application/json' } : {}, body: method !== 'GET' ? JSON.stringify(body || {}) : undefined }); }   // every change request is JSON: the server refuses others (a bare DELETE used to fail with 415, so Remove child did nothing)
   catch(e){ throw new Error('We could not reach Owlmark. Check your internet connection and try again.'); }
   const d = await r.json().catch(() => ({ ok: false, error: 'We could not reach the server. Please try again.' }));
   if (r.status === 401) { fam = { state: 'out', kids: [], hist: {} }; }
@@ -2362,6 +2362,7 @@ let planPicked = (() => { try { return localStorage.getItem('owl.plan.picked') =
 let savedNote = '';
 let signEmail = '';   // the email typed on a sign-in screen, carried over to Forgot password and back
 document.addEventListener('input', e => { if (e.target.id === 'aue') signEmail = e.target.value.trim().slice(0, 254); });
+let famDelStep = 1, famAskStep = 1;
 let famEdit = null, famDel = null, famView = null, famAsk = null, famNote = '', paidNote = false;
 const busy = (btn, on, label) => { if (btn){ btn.disabled = on; if (label) btn.textContent = label; } };
 /* Pages. The homepage is marketing only. Sign in (#signin, #create, #forgot), My kids (#family)
@@ -2646,14 +2647,18 @@ function planLine(){
     : `<div class="planbar"><span>You're on the <b>Free plan</b>: 3 quick samples a day in each subject for each child, up to 3 children.${ended ? ' Your paid plan has ended.' : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Family, $9.99/month</button><button class="ghost" type="button" data-buy="year">or $79/year</button><button class="ghost" type="button" data-buy="math">Math only, $6.99/month</button><button class="ghost" type="button" data-buy="read">Reading only, $6.99/month</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
 }
 const ASKS = {
-  revoke: ['Withdraw consent?', 'This deletes all of your children\'s profiles and results. You can add them again later by giving consent again.', 'Withdraw and delete'],
-  account: ['Delete your account?', 'This deletes your account, all child profiles and all results. This cannot be undone.', 'Delete everything']
+  revoke: ['Withdraw consent?', 'This deletes all of your children\'s profiles and results. You can add them again later by giving consent again.', 'Withdraw and delete', 'Every child profile and all of their results will be deleted for good.'],
+  account: ['Delete your account?', 'This deletes your account, all child profiles and all results. This cannot be undone.', 'Delete everything', 'Your account, every child profile and all results will be deleted for good. A paid plan ends too.']
 };
-const askBox = () => famAsk ? `<div class="confirm" style="margin:12px 0"><p><b>${ASKS[famAsk][0]}</b> ${ASKS[famAsk][1]}</p><p class="err" id="aerr" role="alert"></p><div class="row-b"><button class="sun" type="button" data-a="yes">${ASKS[famAsk][2]}</button><button class="ghost" type="button" data-a="no">Cancel</button></div></div>` : '';
+const askBox = () => !famAsk ? '' : famAskStep < 2
+  ? `<div class="confirm" style="margin:12px 0"><p><b>${ASKS[famAsk][0]}</b> ${ASKS[famAsk][1]}</p><div class="row-b"><button class="sun" type="button" data-a="yes1">Yes, continue</button><button class="ghost" type="button" data-a="no">Cancel</button></div></div>`
+  : `<div class="confirm" style="margin:12px 0"><p><b>Last check (step 2 of 2).</b> ${ASKS[famAsk][3]} To confirm, type <b>DELETE</b> in the box.</p><label class="sr" for="aconf">Type DELETE to confirm</label><input id="aconf" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type DELETE" style="max-width:240px"><p class="err" id="aerr" role="alert"></p><div class="row-b"><button class="sun" type="button" data-a="yes">${ASKS[famAsk][2]}</button><button class="ghost" type="button" data-a="no">Cancel, keep everything</button></div></div>`;
 function bindActions(root, rerender){
   root.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
     const a = b.dataset.a;
-    if (a === 'revoke' || a === 'account'){ famAsk = a; rerender(); return; }
+    if (a === 'revoke' || a === 'account'){ famAsk = a; famAskStep = 1; rerender(); return; }
+    if (a === 'yes1'){ famAskStep = 2; rerender(); const c = document.getElementById('aconf'); if (c) c.focus(); return; }
+    if (a === 'yes'){ const c = document.getElementById('aconf'), e = document.getElementById('aerr'); if (!c || c.value.trim().toUpperCase() !== 'DELETE'){ if (e) e.textContent = 'Nothing was deleted. Type the word DELETE in the box to confirm.'; if (c) c.focus(); return; } }
     if (a === 'no'){ famAsk = null; rerender(); return; }
     if (a === 'logout') return signOut();
     if (a === 'pwopen'){ pwOpen = true; pwDone = false; rerender(); const c = document.getElementById('pwcur') || document.getElementById('pwnew'); if (c) c.focus(); return; }
@@ -3339,7 +3344,7 @@ function renderAccount(){
     </div>`;
   const editing = famEdit && famEdit !== 'new' ? kidById(famEdit) : null;
   const kline = k => { const av = avatar(k); return famDel === k.id
-    ? `<div class="kline"><div class="confirm grow"><p>Remove ${esc(k.nick)} and delete all of their results? This cannot be undone.</p><div class="row-b"><button class="sun" type="button" data-do="del" data-id="${esc(k.id)}">Yes, delete</button><button class="ghost" type="button" data-do="nodel">Keep</button></div></div></div>`
+    ? `<div class="kline"><div class="confirm grow">${famDelStep < 2 ? `<p>Remove ${esc(k.nick)} and delete all of their results? This cannot be undone.</p><div class="row-b"><button class="sun" type="button" data-do="del1" data-id="${esc(k.id)}">Yes, continue</button><button class="ghost" type="button" data-do="nodel">Keep ${esc(k.nick)}</button></div>` : `<p><b>Last check (step 2 of 2).</b> ${esc(k.nick)}'s profile, results, stickers and kid sign-in will be deleted for good. To confirm, type the name <b>${esc(k.nick)}</b> in the box.</p><label class="sr" for="delname">Type ${esc(k.nick)} to confirm</label><input id="delname" type="text" autocomplete="off" spellcheck="false" placeholder="Type ${esc(k.nick)}" style="max-width:240px"><p class="err" role="alert"></p><div class="row-b"><button class="sun" type="button" data-do="del" data-id="${esc(k.id)}">Delete ${esc(k.nick)} for good</button><button class="ghost" type="button" data-do="nodel">Keep ${esc(k.nick)}</button></div>`}</div></div>`
     : `<div class="kline"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gname(k.grade)}${k.state ? ' · ' + esc(kidWhere(k)) : ''}${k.goal ? ` · goal ${k.goal} a week` : ''}<br>${k.login ? `Kid username: <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : 'No kid login yet'}</small></span><button class="ghost" type="button" data-do="klogin" data-id="${esc(k.id)}">${k.login ? 'New kid password' : 'Make kid login'}</button><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${esc(k.id)}">Remove</button></div>${kidCred && kidCred.id === k.id ? `<div class="kcred">${loginCard(k.nick, kidCred.login, kidCred.password)}<p class="note" style="margin:8px 0 4px">${kidCred.emailed ? '📧 We also emailed this login to you.' : 'Write this down or print it. We could not email it to you this time.'}</p><button class="linkbtn" type="button" data-do="kprint" data-id="${esc(k.id)}">Print login card</button></div>` : ''}`; };
   const kidsSec = `<div class="asec" id="kidsec"><h3>Children</h3>${savedNote && !famEdit ? `<p class="infonote" role="status" style="margin:0 0 12px">✓ ${esc(savedNote)}</p>` : ''}
     ${famEdit ? `<h4>${editing ? 'Edit ' + esc(editing.nick) : 'Add a child'}</h4>${kidForm(editing)}`
@@ -3356,7 +3361,7 @@ function renderAccount(){
   </div>`;
   const planSec = billing ? `<div class="asec"><h3>Plan and billing</h3>${planLine()}<p class="note">Plans renew automatically until you cancel. Cancel plan and Manage billing both open the secure billing page, where you can cancel in two clicks, change your card or see receipts. After you cancel, you keep access until the end of the period you paid for.</p></div>` : '';
   const privSec = `<div class="asec"><h3>Privacy and data</h3><p class="note">See our <a href="privacy.html">privacy notice</a>. Questions: privacy@owlmarkapp.com.</p>
-    <ul class="note" style="margin:8px 0 12px;padding-left:20px"><li><b>Download my data</b> saves a file with your account details, your children's profiles and their results. Nothing changes.</li><li><b>Withdraw consent</b> deletes every child profile and all practice results. Your account stays, and a paid plan keeps renewing until you cancel it.</li><li><b>Delete account</b> deletes your account, children and results for good and ends any paid plan. It cannot be undone.</li></ul><p class="note"><small>Each of the last two asks you to confirm first.</small></p>
+    <ul class="note" style="margin:8px 0 12px;padding-left:20px"><li><b>Download my data</b> saves a file with your account details, your children's profiles and their results. Nothing changes.</li><li><b>Withdraw consent</b> deletes every child profile and all practice results. Your account stays, and a paid plan keeps renewing until you cancel it.</li><li><b>Delete account</b> deletes your account, children and results for good and ends any paid plan. It cannot be undone.</li></ul><p class="note"><small>Each of the last two asks you to confirm twice before anything is deleted.</small></p>
     <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button></div>${askBox()}</div>`;
   if (famEdit || kidCred) acctTab = 'kids';
   if (location.hash === '#account-pw') acctTab = 'signin';
@@ -3399,11 +3404,14 @@ function renderAccount(){
     switch (b.dataset.do){
       case 'add': famEdit = 'new'; break;
       case 'edit': famEdit = id; break;
-      case 'askdel': famDel = id; break;
+      case 'askdel': famDel = id; famDelStep = 1; break;
+      case 'del1': famDelStep = 2; renderAccount(); { const c = document.getElementById('delname'); if (c) c.focus(); } return;
       case 'klogin': busy(b, true); try { const r = await apiCall('/api/kids/' + id + '/login', 'POST', {}); kidCred = { id, login: r.login, password: r.password, emailed: !!r.emailed }; await loadFam(); } catch(x){ busy(b, false); famNote = x.message; renderAccount(); } return;
       case 'kprint': { const k = kidById(id); if (k && kidCred) printCard(k.nick, kidCred.login, kidCred.password); return; }
       case 'nodel': famDel = null; break;
-      case 'del': busy(b, true); try { await apiCall('/api/kids/' + id, 'DELETE'); famDel = null; await loadFam(); } catch(x){ busy(b, false); } return;
+      case 'del': { const nk = (kidById(id) || {}).nick || 'The child'; const dn = document.getElementById('delname'), bx = b.closest('.confirm');
+        if (!dn || dn.value.trim().toLowerCase() !== nk.trim().toLowerCase()){ const e = bx && bx.querySelector('.err'); if (e) e.textContent = `Nothing was deleted. Type the name ${nk} in the box to confirm.`; if (dn) dn.focus(); return; }
+        const lbl = b.textContent; busy(b, true, 'Deleting…'); try { await apiCall('/api/kids/' + id, 'DELETE'); famDel = null; savedNote = `${nk} and their results were deleted.`; setTimeout(() => { savedNote = ''; }, 20000); await loadFam(); } catch(x){ busy(b, false, lbl); const c = b.closest('.confirm'); if (c && !c.querySelector('.err')) c.insertAdjacentHTML('beforeend', '<p class="err" role="alert"></p>'); if (c) c.querySelector('.err').textContent = x.message; } return; }
     }
     renderAccount(); const kn = document.getElementById('kn'); if (kn) kn.focus();
   });
