@@ -110,6 +110,7 @@ const readTX = {
   cap: [{ n: 1, test: it => it.type === 'write' }], // one essay
   cat: it => it.cat === 'write' || editLang(it) ? 'write' : 'read',
   quota: [
+    { cat: 'read', n: 1, from: 8, test: it => /^d\d-/.test(it.id) },                         // one dictionary-entry question (r-dict.js), like released STAAR
     { cat: 'write', n: 1, from: 30, test: it => it.type === 'write' },               // the essay comes near the end
     { cat: 'write', n: 10, test: it => it.type !== 'write' && /^w\d-/.test(it.id) } // revising and editing drafts before one-sentence items (test sees re-sorted categories, so match by id)
   ],

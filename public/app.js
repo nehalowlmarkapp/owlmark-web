@@ -654,6 +654,8 @@ const shapePath = {
   trapezoid: 'M22 16 H58 L76 66 H4Z', rhombus: 'M40 2 L76 40 L40 78 L4 40Z', parallelogram: 'M22 16 H78 L58 66 H2Z'
 };
 const figs = {
+  // Dictionary entry box (STAAR-style dictionary questions) plus the sentence to read.
+  dict(f){ return `<div class="dentry"><p><b>${esc(f.syl.replace(/•/g, ''))}</b> <span class="dsyl">${f.syl.includes('•') ? esc(f.syl) : ''}</span> <i>${esc(f.pos)}</i></p><ol>${f.defs.map(d => `<li>${esc(d)}</li>`).join('')}</ol></div><p class="dsent">${esc(f.sent).replace(new RegExp('\\b(' + f.word.replace(/[^a-z]/gi, '') + ')\\b', 'i'), '<u>$1</u>')}</p>`; },
   grid(f){
     const S = 48; let c = '';
     for (let r=0;r<f.h;r++) for (let k=0;k<f.w;k++) c += `<rect x="${40+k*S}" y="${20+r*S}" width="${S}" height="${S}" fill="#e3f0f1" stroke="#0f4c5c" stroke-width="2"/>`;
