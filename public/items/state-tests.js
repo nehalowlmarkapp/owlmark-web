@@ -42,12 +42,34 @@ const TX_CAT = {
     : p.d === 'NSO' || p.d === 'AR' || p.d === 'F' ? 'comp'             // 8.4-8.5 slope and functions, 8.8 equations
     : p.d === 'DP' ? 'data' : 'geo'                                     // 8.11 data; 8.3, 8.6-8.10 geometry
 };
+/* Texas reference materials (TEA STAAR Grade 3-8 Mathematics Reference Materials, shared by Nick 2026-12-17; facts
+   only, Owlmark's own layout, no STAAR logo). Grades 3-7 list unit conversions (time only in Grades 3-4); Grade 8 has
+   formulas only. Grade 3 has conversions but no formulas. */
+const TX_CONV = g => [
+  ['Length', [['1 mile (mi)', '1,760 yards (yd)'], ['1 yard (yd)', '3 feet (ft)'], ['1 foot (ft)', '12 inches (in.)'], ['1 kilometer (km)', '1,000 meters (m)'], ['1 meter (m)', '100 centimeters (cm)'], ['1 centimeter (cm)', '10 millimeters (mm)']]],
+  ['Volume and capacity', [['1 gallon (gal)', '4 quarts (qt)'], ['1 quart (qt)', '2 pints (pt)'], ['1 pint (pt)', '2 cups (c)'], ['1 cup (c)', '8 fluid ounces (fl oz)'], ['1 liter (L)', '1,000 milliliters (mL)']]],
+  ['Weight and mass', [['1 ton (T)', '2,000 pounds (lb)'], ['1 pound (lb)', '16 ounces (oz)'], ['1 kilogram (kg)', '1,000 grams (g)'], ['1 gram (g)', '1,000 milligrams (mg)']]]
+].concat(g <= 4 ? [['Time', [['1 year', '12 months'], ['1 year', '52 weeks'], ['1 week', '7 days'], ['1 day', '24 hours'], ['1 hour', '60 minutes'], ['1 minute', '60 seconds']]]] : []);
+const TX_AREA = [['Triangle', 'A = ½bh'], ['Rectangle or parallelogram', 'A = bh'], ['Trapezoid', 'A = ½(b₁ + b₂)h']];
+const TX_FORM = {
+  3: [],
+  4: [['Perimeter', [['Square', 'P = 4s'], ['Rectangle', 'P = l + w + l + w or P = 2l + 2w']]], ['Area', [['Square', 'A = s × s'], ['Rectangle', 'A = l × w']]]],
+  5: [['Perimeter', [['Square', 'P = 4s'], ['Rectangle', 'P = 2l + 2w']]], ['Area', [['Square', 'A = s × s'], ['Rectangle', 'A = l × w or A = bh']]], ['Volume', [['Cube', 'V = s × s × s'], ['Rectangular prism', 'V = l × w × h or V = Bh']]]],
+  6: [['Area', TX_AREA], ['Volume', [['Rectangular prism', 'V = Bh']]]],
+  7: [['Linear equations', [['Slope-intercept form', 'y = mx + b'], ['Constant of proportionality', 'k = y/x']]], ['Circumference', [['Circle', 'C = 2πr or C = πd']]], ['Area', TX_AREA.concat([['Circle', 'A = πr²']])],
+    ['Volume', [['Prism', 'V = Bh'], ['Pyramid', 'V = ⅓Bh']]], ['Additional information', [['Pi', 'π ≈ 3.14 or π ≈ 22/7'], ['Distance', 'd = rt'], ['Simple interest', 'I = Prt'], ['Compound interest', 'A = P(1 + r)ᵗ']]]],
+  8: [['Linear equations', [['Slope-intercept form', 'y = mx + b'], ['Direct variation', 'y = kx'], ['Slope of a line', 'm = (y₂ − y₁)/(x₂ − x₁)']]], ['Circumference', [['Circle', 'C = 2πr or C = πd']]], ['Area', TX_AREA.concat([['Circle', 'A = πr²']])],
+    ['Surface area', [['Prism, lateral', 'S = Ph'], ['Prism, total', 'S = Ph + 2B'], ['Cylinder, lateral', 'S = 2πrh'], ['Cylinder, total', 'S = 2πrh + 2πr²']]],
+    ['Volume', [['Prism or cylinder', 'V = Bh'], ['Pyramid or cone', 'V = ⅓Bh'], ['Sphere', 'V = (4/3)πr³']]], ['Additional information', [['Pythagorean theorem', 'a² + b² = c²'], ['Simple interest', 'I = Prt'], ['Compound interest', 'A = P(1 + r)ᵗ']]]]
+};
+const txRef = g => (TX_FORM[+g] || []).concat(+g <= 7 ? TX_CONV(+g) : []);
+
 /* Question kinds (STAAR Spring 2026 released answer keys, shared by Nick 2026-12-17): multiple choice G3 17/30,
    G4 20/32, G6 24/36, G7 28/38, G8 29/40; the rest are mostly drag and drop, multiselect, inline choice (drop-down),
    hot spot, match table, graph or number line; only 1-2 typed equations per test. 7-8 two-point items per test. */
 const mathTX = {
   short: 'STAAR Math', test: 'STAAR Mathematics practice', minutes: 0, nonMC: .23,
-  timeNote: 'no time limit, like test day', calc: { 8: 'graphing' },
+  timeNote: 'no time limit, like test day', calc: { 8: 'graphing' }, ref: txRef, refNote: 'the reference materials Texas students get on STAAR',
   quota: [{ cat: 'data', n: 2, test: it => !!(it.align && it.align.TEKS) }], // about half of category 4 is personal financial literacy
   cats: TXM,
   grades: {
