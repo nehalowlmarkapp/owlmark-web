@@ -839,6 +839,50 @@ function typedNum(a){
   m = /^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/.exec(t.replace(/ /g, '')); if (m) return +m[2] ? m[1] / m[2] : null;
   const n = Number(t.replace(/ /g, '')); return isFinite(n) ? n : null;
 }
+// Typed expressions (like FAST's equation editor): "3x + 2", "2(x - 4)", "x^2 + 5x". Parsed into a polynomial
+// (map of monomial -> coefficient), so any equivalent form matches. it.expr = right answer as text;
+// it.form: 'simple' = like terms combined and no parentheses; 'factor' = written as gcf(...).
+function polyOf(src){
+  const t = String(src ?? '').replace(/²/g, '^2').replace(/³/g, '^3').replace(/[−–]/g, '-').replace(/[×·∙]/g, '*').replace(/÷/g, '/').replace(/\s+/g, '').toLowerCase();
+  if (!t || /[^0-9a-z.+\-*/^()]/.test(t)) return null;
+  const tk = t.match(/\d*\.\d+|\d+|[a-z]|[+\-*/^()]/g) || []; let i = 0;
+  const P = (o = {}) => o, add = (a, b, s = 1) => { const r = { ...a }; for (const k in b) r[k] = (r[k] || 0) + s * b[k]; for (const k in r) if (Math.abs(r[k]) < 1e-12) delete r[k]; return r; };
+  const key = m => Object.keys(m).filter(v => m[v]).sort().map(v => v + (m[v] > 1 ? '^' + m[v] : '')).join('*');
+  const unkey = k => { const m = {}; if (k) for (const f of k.split('*')){ const [v, e] = f.split('^'); m[v] = +(e || 1); } return m; };
+  const mul = (a, b) => { let r = {}; for (const ka in a) for (const kb in b){ const m = unkey(ka), n = unkey(kb); for (const v in n) m[v] = (m[v] || 0) + n[v]; r = add(r, { [key(m)]: a[ka] * b[kb] }); } return r; };
+  const cst = p => { const ks = Object.keys(p); return ks.every(k => k === '') ? (p[''] || 0) : null; };
+  const atomStart = () => i < tk.length && /^[\d.a-z(]/.test(tk[i]);
+  function expr(){ let r = term(); while (tk[i] === '+' || tk[i] === '-'){ const s = tk[i++] === '-' ? -1 : 1; const b = term(); if (!b) return null; r = add(r, b, s); } return r; }
+  function term(){ let r = unary(); if (!r) return null;
+    while (tk[i] === '*' || tk[i] === '/' || atomStart()){ const op = tk[i] === '*' || tk[i] === '/' ? tk[i++] : '*'; const b = unary(); if (!b) return null;
+      if (op === '*') r = mul(r, b); else { const c = cst(b); if (!c) return null; r = mul(r, { '': 1 / c }); } }
+    return r; }
+  function unary(){ if (tk[i] === '-'){ i++; const b = unary(); return b && mul(b, { '': -1 }); } if (tk[i] === '+'){ i++; return unary(); } return power(); }
+  function power(){ const b = atom(); if (!b) return null; if (tk[i] === '^'){ i++; const e = unary(), n = e && cst(e); if (n == null || n < 0 || n > 20 || n % 1) return null; let r = { '': 1 }; for (let k = 0; k < n; k++) r = mul(r, b); return r; } return b; }
+  function atom(){ const x = tk[i]; if (x == null) return null;
+    if (x === '('){ i++; const r = expr(); if (tk[i] !== ')') return null; i++; return r; }
+    if (/^[a-z]$/.test(x)){ i++; return { [x]: 1 }; }
+    if (/^[\d.]+$/.test(x)){ i++; return P({ '': +x }); }
+    return null; }
+  const r = expr(); return r && i === tk.length ? r : null;
+}
+function samePoly(a, b){ if (!a || !b) return false; const ks = new Set([...Object.keys(a), ...Object.keys(b)]); for (const k of ks) if (Math.abs((a[k] || 0) - (b[k] || 0)) > 1e-9) return false; return true; }
+function exprOk(it, a){
+  const p = polyOf(a); if (!samePoly(p, polyOf(it.expr))) return false;
+  const t = String(a).replace(/\s+/g, '').replace(/²/g, '^2').replace(/³/g, '^3').replace(/[−–]/g, '-').replace(/[×·∙]/g, '*').toLowerCase();
+  if (it.form === 'simple'){ // one number times each letter power, like terms combined, no parentheses
+    if (/[()/]/.test(t)) return false;
+    const terms = t.replace(/^[+-]/, '').split(/[+-]/), seen = new Set();
+    for (const x of terms){ const m = /^(\d*\.?\d+)?\*?((?:[a-z](?:\^\d+)?)*)$/.exec(x); if (!m || (!m[1] && !m[2])) return false;
+      const vs = m[2].match(/[a-z]/g) || []; if (new Set(vs).size !== vs.length) return false;
+      const k = vs.sort().join(''); if (seen.has(k + '|' + m[2].replace(/[a-z]/g, '').length)) return false; seen.add(k + '|' + m[2].replace(/[a-z]/g, '').length); }
+    return true; }
+  if (it.form === 'factor'){ // greatest common factor times a sum: 3(2x + 5) or 4x(x − 3)
+    const k = t.indexOf('('); if (k < 1 || !/\)$/.test(t)) return false;
+    const pre = polyOf(t.slice(0, k).replace(/\*$/, '')), g = polyOf(it.gcf);
+    return samePoly(pre, g) || samePoly(pre, polyOf('-(' + it.gcf + ')')); }
+  return true;
+}
 const negS = n => n < 0 ? '−' + (-n) : String(n), ptS = p => `(${negS(p[0])}, ${negS(p[1])})`;
 // Coordinate grid for plot questions. g = {x:[min,max], y:[min,max]}; it.show = {pts:[[x,y,label]], poly:[[x,y],...]} drawn as given.
 function plotSvg(it, P){
@@ -874,7 +918,7 @@ function correct(it, a){
     case 'multi': case 'hot': return Array.isArray(a) && a.length === it.answer.length && it.answer.every(x => a.includes(x));
     // Two-part (Part A / Part B, like FAST's evidence-based questions): both parts must be right.
     case 'ebsr': return Array.isArray(a) && it.parts.every((p, k) => correct(p, a[k]));
-    case 'entry': { const v = typedNum(a); return v !== null && Math.abs(v - it.answer) < 1e-9; }
+    case 'entry': { if (it.expr) return exprOk(it, a); const v = typedNum(a); return v !== null && Math.abs(v - it.answer) < 1e-9; }
     case 'shade': return Array.isArray(a) && a.filter(Boolean).length === it.answer;
     case 'drop': case 'match': return Array.isArray(a) && it.answer.every((x,j) => a[j] === x);
     case 'plot': { if (!Array.isArray(a) || !a.length) return false; const A = it.answer;
@@ -983,7 +1027,7 @@ function body(it, a, nm = 'q'){
   if (it.type === 'ebsr') return it.parts.map((p, k) => `<section class="ebsr"><h4>Part ${'AB'[k]}</h4><div class="stem">${esc(p.stem)}</div>${body(p, (a || [])[k], 'q' + k)}</section>`).join('');
  // Written response (state tests such as STAAR's extended constructed response): not scored here; the parent report shows it with a checklist.
   if (it.type === 'write') return `${it.plan ? `<ul class="wplan">${it.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<label for="wr" class="note">Type your answer below. ${esc(it.len || '')}</label><textarea id="wr" rows="12" style="width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid #cfe0e3;margin-top:6px">${esc(a ?? '')}</textarea><p class="note" id="wrn">${String(a || '').trim().split(/\s+/).filter(Boolean).length} words</p>`;
-  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac ? 'text' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>${it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : ''}`;
+  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac || it.expr ? 'text' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>${it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : it.expr ? `<p class="note">Type an expression, like 3x + 2 or 4(x − 1). Use ^ for exponents: x^2 means x². ${it.form === 'simple' ? 'Combine like terms, with no parentheses.' : it.form === 'factor' ? 'Write it as a number times a sum in parentheses.' : ''}</p>` : ''}`;
   // Fraction model (like FAST): tap or drag across parts to shade. it.bars = how many wholes; it.cols = columns per row (10 for a hundred grid).
   if (it.type === 'shade'){
     const s = a || Array(it.parts).fill(false), bars = it.bars || 1, per = it.parts / bars, cols = it.cols || per, sq = cols < per;
@@ -1068,7 +1112,13 @@ function readDiag(it, a){
   if (inText < 0.4) return 'The text does not say that. Every answer must be backed up by words in the text.';
   return 'Those words are in the text, but they do not answer this question. Find the exact part the question asks about.';
 }
+function exprDiag(it, a){
+  const p = polyOf(a); if (!p) return 'That expression could not be read. Use numbers, the letter, + − * / ^ and parentheses, like 3x + 2.';
+  if (samePoly(p, polyOf(it.expr))) return it.form === 'factor' ? 'Your expression is equal, but the question asks for factored form: the greatest common factor times a sum in parentheses.' : 'Your expression is equal, but the question asks you to combine like terms and remove the parentheses.';
+  return 'Check each term: the number in front of the letter, the sign, and the number on its own. Try putting a small number like 2 in for the letter in both expressions to test them.';
+}
 function diagnose(it, a){
+  if (it.expr) return exprDiag(it, a);
   const rd = readDiag(it, a); if (rd) return rd;
   const ex = exprHint(it, a); if (ex) return ex;
   const pick = it.type === 'mc' ? it.choices[a] : it.type === 'entry' ? a : null, right = it.type === 'mc' ? it.choices[it.answer] : it.type === 'entry' ? it.answer : null;

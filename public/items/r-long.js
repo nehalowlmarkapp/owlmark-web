@@ -307,6 +307,8 @@ const FIX = { 'r7r-0164': { stem: 'Paragraph 3 says the result was "remarkable."
 for (const key in BANK) for (const it of BANK[key].items || []) if (FIX[it.id] && FIX[it.id].stem){ it.stem = FIX[it.id].stem; if (FIX[it.id].why) it.why = String(it.why).replace(...FIX[it.id].why); }
 for (const key in BANK) for (const it of BANK[key].items || []) if (FIX[it.id] && FIX[it.id].choices){ const c0 = it.choices[it.answer]; const f = FIX[it.id]; const old = ['the third', 'the second', 'the fifth', 'the first'];
   it.choices = it.choices.map(c => f.choices[old.findIndex(o => c.startsWith(o))] || c); if (!it.choices[it.answer].startsWith('the paragraph that calls')) report0.push(it.id + ' fix'); }
+// Grades 3-5 additions live in r-long35.js (loaded just before this file).
+if (window.OWL_LONG35) for (const k in window.OWL_LONG35) LONG[k] = Object.assign(LONG[k] || {}, window.OWL_LONG35[k]);
 const RX = /\b(paragraphs?)(\s+)(\d+)((?:\s*(?:,|and|to|through|or|-|–)\s*\d+)*)/gi;
 const report = { grown: [], bad: report0 };
 for (const key in LONG){
