@@ -2553,7 +2553,7 @@ function skillStatus(k, subj, all){
   }
   return ts.map(t => {
     const [ok, n] = tot[t.id] || [0, 0], pct = n ? Math.round(ok / n * 100) : null;
-    const s = !n ? 'n' : pct >= 80 && n >= 8 ? 'm' : pct < 60 && n >= 3 ? 'h' : 'p';
+    const s = !n ? 'n' : pct >= 80 && n >= 8 ? 'm' : pct < 60 && n >= 5 ? 'h' : 'p'; // under 5 questions: too few to judge, no % shown
     return { t, s, pct, ok, n, key };
   });
 }
@@ -2803,7 +2803,7 @@ function childPage(k){
   const tests = mine.filter(x => !/^(topic|daily)/.test(String(x.mode))), last = tests[tests.length - 1], av = avatar(k);
   const rows = skillStatus(k, subj, mine), cnt = s => rows.filter(r => r.s === s);
   const grp = (s, title, icon, note) => { const r = cnt(s); return `<details class="sgrp ${s}"${s === 'h' && r.length ? ' open' : ''}><summary><span class="sic" aria-hidden="true">${icon}</span><span><b>${r.length}</b> ${title}</span></summary>
-    ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.n ? ` <small title="${x.ok} of ${x.n} right in all practice">${x.pct}%</small>` : ''}</button>`).join('')}</div>` : '<p class="note">None yet.</p>'}</details>`; };
+    ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.n >= 5 ? ` <small title="${x.ok} of ${x.n} right in all practice">${x.pct}%</small>` : x.n ? ' <small title="Fewer than 5 questions so far">new</small>' : ''}</button>`).join('')}</div>` : '<p class="note">None yet.</p>'}</details>`; };
   const wk = weekStart(), week = all.filter(x => x.t0 >= wk && subjOfResult(x) === subj), answered = week.reduce((s, x) => s + (x.n || 0), 0);
   const tname = x => { const key = (subjOfResult(x) === 'read' ? 'R' : '') + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
   const have = earned(all), kidV = !!fam.kidMode, pc = progCards(k, subj, mine, last);
@@ -2816,8 +2816,8 @@ function childPage(k){
       <div class="ccol">
         ${family(subj) ? dailyCard(k, subj) + planCard(k, subj) : ''}
         <div class="asec"><h3>Skills in ${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}</h3>
-          ${grp('h', 'may need help', '🚩', 'Under 60% right so far, counting all practice. Tap one to practice it.')}
-          ${grp('p', 'practicing', '📈', '60–79% right so far, or 80%+ on fewer than 8 questions.')}
+          ${grp('h', 'may need help', '🚩', 'Under 60% right over at least 5 questions, counting all practice. Tap one to practice it.')}
+          ${grp('p', 'practicing', '📈', 'Just started (fewer than 5 questions), 60–79% right, or 80%+ on fewer than 8 questions.')}
           ${grp('m', 'mastered', '🎓', '80% or better over at least 8 questions.')}
           <p class="note">${cnt('n').length} of ${rows.length} skills not started yet.</p></div>
         ${pc.six}
