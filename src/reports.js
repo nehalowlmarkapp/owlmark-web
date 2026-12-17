@@ -156,6 +156,7 @@ function insights(w) {
     if (x.next.length) next.push(`${subj}: practice ${x.next.slice(0, 2).join(' and ')} (most missed this week).`);
     if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need && x.plan.done < x.plan.need) next.push(`${subj}: finish all ${x.plan.need} plan days (${x.plan.done} done this week).`);
     if (w.paid && (w.kid.pgoal & 2) && !x.weeklyDone) next.push(`${subj}: take the weekly practice.`);
+    if (w.paid && (w.kid.pgoal & 4) && x.dailyDays < 5) next.push(`${subj}: do the daily 10 minutes on 5 days (${x.dailyDays} this week).`);
     const spq = x.n ? x.mins * 60 / x.n : 0;
     if (x.n >= 10 && spq && spq < 15 && x.score < 70) next.push(`${subj}: slow down a little. About ${Math.round(spq)} seconds a question with ${x.score}% right; reading each question twice helps.`);
     if (x.days && x.days < 3) next.push(`${subj}: aim for 3 or more short days. Practiced ${x.days} day${x.days === 1 ? '' : 's'} this week.`);
@@ -196,6 +197,7 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
     for (const [subj, x] of subs) { x.goals = [];
       if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need) x.goals.push([x.plan.done >= x.plan.need, `plan ${Math.min(x.plan.done, x.plan.need)}/${x.plan.need} days`]);
       if (w.paid && (w.kid.pgoal & 2)) x.goals.push([x.weeklyDone, 'weekly practice']);
+      if (w.paid && (w.kid.pgoal & 4)) x.goals.push([x.dailyDays >= 5, `daily 10 min ${Math.min(x.dailyDays, 5)}/5 days`]);
       if (w.kid.goal) x.goals.push([x.goalGot >= w.kid.goal, `${Math.min(x.goalGot, w.kid.goal)}/${w.kid.goal} correct`]); }
     const ins = insights(w);
     html.push(T(`<tr>${box('HIGHLIGHTS THIS WEEK', ins.hi, '#f39c12')}</tr><tr><td style="height:8px"></td></tr><tr>${box('GOALS FOR NEXT WEEK', ins.next.length ? ins.next : ['Keep the same rhythm: a few short days in each subject.'], C.blue)}</tr>`, 'margin:12px 0 4px'));

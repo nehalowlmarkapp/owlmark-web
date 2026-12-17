@@ -594,8 +594,15 @@ const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short',
 
 /* Profile stickers, earned stickers, and progress math. Everything here is computed in the browser
    from results the parent already saves; no extra child data is collected. */
-const AVATARS = [['🦉','Owl'],['🐢','Turtle'],['🦊','Fox'],['🐼','Panda'],['🦁','Lion'],['🐸','Frog'],['🐙','Octopus'],['🦄','Unicorn'],['🐝','Bee'],['🐬','Dolphin'],['🦖','Dino'],['🐱','Cat']];
+const AVATARS = [['🦉','Owl'],['🐢','Turtle'],['🦊','Fox'],['🐼','Panda'],['🦁','Lion'],['🐸','Frog'],['🐙','Octopus'],['🦄','Unicorn'],['🐝','Bee'],['🐬','Dolphin'],['🦖','Dino'],['🐱','Cat'],
+  // 12-23: icons for Grades 6-8 (Nick 2026-12-17: older kids find the animal stickers a bit silly). Dark circles, no cartoon animals.
+  ['🚀','Rocket'],['⚡','Lightning'],['🎧','Music'],['🎮','Gamer'],['🏀','Hoops'],['⚽','Soccer'],['🎸','Guitar'],['🎨','Artist'],['🪐','Planet'],['🏔️','Summit'],['🐺','Wolf'],['🦅','Eagle']];
+const AV_TEEN = 12, TEEN_BG = ['#1f3b57', '#3b2a5c', '#173f3a', '#4a2340', '#5a3418', '#1d4630', '#40233a', '#283a63', '#2a2f4f', '#2e4a52', '#33373d', '#4a3a1c'];
 const avatar = k => AVATARS[(k.c || 0) % AVATARS.length];
+const avBg = c => { c = (c || 0) % AVATARS.length; return c >= AV_TEEN ? TEEN_BG[c - AV_TEEN] : COLORS[c % COLORS.length]; };
+const olderG = g => ['6', '7', '8'].includes(String(g));
+// Older kids collect "badges"; younger kids collect "stickers" (same rewards).
+const stkW = (k, n) => (k && olderG(k.grade) ? 'badge' : 'sticker') + (n === 1 ? '' : 's');
 const pctOf = x => Math.round(x.got / x.n * 100);
 const doneOn = t => { const d = new Date(t); return typeof t === 'number' && t > 1e12 ? `<span class="pdate">Done ${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>` : ''; };
 const dayKey = t => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
@@ -2201,7 +2208,7 @@ function report(){
         <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(tpName && byCat.length === 1 ? tpName : cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em> ${st.mode === 'topic' ? '' : `<small class="wk">${LVL[b.lv]}</small>`}</span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
       </div>
     </div>
-    ${newBadges.length && family() ? `<div class="newstk"><h3>New sticker${newBadges.length > 1 ? 's' : ''} for ${esc(kid.nick)}!</h3><div class="stks">${newBadges.map(b => stickerChip(b, true)).join('')}</div></div>` : ''}
+    ${newBadges.length && family() ? `<div class="newstk"><h3>New ${stkW(kid, newBadges.length)} for ${esc(kid.nick)}!</h3><div class="stks">${newBadges.map(b => stickerChip(b, true)).join('')}</div></div>` : ''}
     <section class="rbox"><h3>What this means</h3>
     <ul class="insights">
       ${ranked.length && ranked[ranked.length-1].p >= 80 ? `<li><b>Strongest area:</b> ${esc(cats[ranked[ranked.length-1].c])} (${ranked[ranked.length-1].p}%).</li>` : ''}
@@ -2293,7 +2300,7 @@ function goPractice(at){ if (curView() === 'family') practiceOn(true); (document
 // A kid's first sign-in: pick their own sticker, then practice.
 function kidPick(){
   const k = fam.kids[0], app = document.getElementById('app'); if (!k || k.picked || !app || st.started) return;
-  app.innerHTML = `<div class="kidpick"><h3 class="wq">Hi, ${esc(k.nick)}! Pick your look.</h3><p>This sticker shows up next to your name. You can change it later.</p>${stickerPick(k)}<div class="row-b" style="margin-top:16px"><button class="sun" type="button" id="kpgo">Continue</button></div></div>`;
+  app.innerHTML = `<div class="kidpick"><h3 class="wq">Hi, ${esc(k.nick)}! Pick your look.</h3><p>This shows up next to your name. You can change it later.</p>${stickerPick(k)}<div class="row-b" style="margin-top:16px"><button class="sun" type="button" id="kpgo">Continue</button></div></div>`;
   document.getElementById('kpgo').onclick = async () => {
     const r = app.querySelector('input[name=ks]:checked'), v = r ? Number(r.value) : (k.c || 0);
     try { await apiCall('/api/kid/sticker', 'POST', { sticker: v }); } catch(e){}
@@ -2426,14 +2433,27 @@ function stdBlurb(c){
 }
 const stdNote = c => stdBlurb(c);
 // Adding a child is one question per screen (name, grade, sticker, consent); editing shows everything at once.
-const stickerPick = k => `<div class="avpick">${AVATARS.map((a, j) => `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === (k ? (k.c || 0) % AVATARS.length : fam.kids.length % AVATARS.length) ? 'checked' : ''}><span class="avtile"><span class="av" style="background:${COLORS[j % COLORS.length]}" aria-hidden="true">${a[0]}</span><span class="avname">${a[1]}</span></span></label>`).join('')}</div>`;
+// Two sets: animal stickers (K-5) and icons (Grades 6-8). The child's grade picks which set shows first; the other is one tap away.
+const stickerPick = (k, grade) => { const old = olderG(grade != null ? grade : k ? k.grade : '3'), cur = k ? (k.c || 0) % AVATARS.length : (old ? AV_TEEN : 0) + fam.kids.length % AV_TEEN;
+  const set = (t, from) => `<div class="avpick" data-avset="${t}"${(t === 'teen') !== old ? ' hidden' : ''}>${AVATARS.slice(from, from + AV_TEEN).map((a, i) => { const j = from + i; return `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === cur ? 'checked' : ''}><span class="avtile"><span class="av" style="background:${avBg(j)}" aria-hidden="true">${a[0]}</span><span class="avname">${a[1]}</span></span></label>`; }).join('')}</div>`;
+  return `<div class="avsets">${set('kid', 0)}${set('teen', AV_TEEN)}<button type="button" class="linkbtn avswap" data-avswap>${old ? 'Show the animal stickers' : 'Show icons for older kids'}</button></div>`; };
+// Show one set; when its tile is not the one picked, pick the same spot in the shown set.
+function avShow(root, old){
+  root.querySelectorAll('.avsets').forEach(w => { const sh = old ? 'teen' : 'kid';
+    w.querySelectorAll('[data-avset]').forEach(d => d.hidden = d.dataset.avset !== sh);
+    const on = w.querySelector('input[name=ks]:checked'), vis = w.querySelector(`[data-avset="${sh}"]`);
+    if (on && on.closest('[hidden]')){ const n = +on.value % AV_TEEN, x = vis.querySelectorAll('input[name=ks]')[n]; if (x) x.checked = true; }
+    const b = w.querySelector('[data-avswap]'); if (b) b.textContent = old ? 'Show the animal stickers' : 'Show icons for older kids'; });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-avswap]'); if (!b) return; const w = b.closest('.avsets'); avShow(w.parentElement, !w.querySelector('[data-avset="kid"]').hidden); });
+document.addEventListener('change', e => { const t = e.target; if (t.name === 'kgr' || t.id === 'kg'){ const f = t.closest('form'); if (f) avShow(f, olderG(t.value)); } });
 const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
     <div><label for="kn">First name or nickname</label><input id="kn" maxlength="20" autocomplete="off" value="${esc(k.nick)}"><small>A first name or nickname is all we need. No last names.</small></div>
     <div><label for="kst">State</label><select id="kst">${stateOpts(k.state || '')}</select><small>Sets the standards and the practice test format for your state.</small></div>
     <div><label for="kg">Grade</label><select id="kg" ${k.gradeLeft === 0 ? 'disabled' : ''}>${gradeOpts(k.grade)}</select><small>${k.gradeLeft === 0 ? `Grade changes are used up for this year. The next one opens on ${fmtDate(k.gradeNext)}.` : `Move up to next-grade content when your child is ready. You can change the grade ${k.gradeLeft == null ? 3 : k.gradeLeft} more time${k.gradeLeft === 1 ? '' : 's'} this year (3 a year).`}</small></div>
-    <fieldset class="gr pgoals"><legend>Plan goals (paid plans)</legend><label><input type="checkbox" name="kpg" value="1" ${pgOf(k) & 1 ? 'checked' : ''}> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" ${pgOf(k) & 2 ? 'checked' : ''}> Take the weekly practice</label></fieldset>
+    <fieldset class="gr pgoals"><legend>Plan goals (paid plans)</legend><label><input type="checkbox" name="kpg" value="1" ${pgOf(k) & 1 ? 'checked' : ''}> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" ${pgOf(k) & 2 ? 'checked' : ''}> Take the weekly practice</label><label><input type="checkbox" name="kpg" value="4" ${pgOf(k) & 4 ? 'checked' : ''}> Do the daily 10 minutes ${DAILY_GOAL} days a week</label></fieldset>
     <div><label for="kgoal">Correct answers goal</label><select id="kgoal">${[[0,'No goal'],[10,'10 correct answers a week'],[25,'25 correct answers a week'],[50,'50 correct answers a week'],[100,'100 correct answers a week']].map(([v, t]) => `<option value="${v}" ${v === (k.goal || 0) ? 'selected' : ''}>${t}</option>`).join('')}</select><small>Optional, on top of the plan goals.</small></div>
-    <fieldset class="gr"><legend>Profile sticker</legend>${stickerPick(k)}</fieldset>
+    <fieldset class="gr"><legend>Profile sticker or icon</legend>${stickerPick(k)}</fieldset>
     <p class="err" id="kerr" role="alert"></p>
     <div class="row-b"><button class="sun" type="submit" id="kbtn">Save</button><button class="ghost" type="button" id="kcancel">Cancel</button></div>
   </form>`
@@ -2442,8 +2462,8 @@ const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
     <div class="wstep" data-st="1"><h3 class="wq"><label for="kn">What's your child's first name or nickname?</label></h3><input id="kn" maxlength="20" autocomplete="off" placeholder="e.g. Rey or Bee"><small>That's all we need: no last name and no email. We'll make a simple kid login for them at the end.</small></div>
     <div class="wstep" data-st="2" hidden><h3 class="wq"><label for="kst">Let's match <span class="wn"></span> with what their school teaches. Which state?</label></h3><select id="kst">${stateOpts('')}</select><p class="note" id="kstn" aria-live="polite"></p><small>We only use the state to choose the standards. We don't ask for the school or city.</small></div>
     <div class="wstep" data-st="3" hidden><h3 class="wq" id="kgq">What grade is <span class="wn"></span> in?</h3><div class="gtiles" role="radiogroup" aria-labelledby="kgq">${['K','1','2','3','4','5','6','7','8'].map(g => `<label class="gtile"><input type="radio" name="kgr" value="${g}" ${g === '3' ? 'checked' : ''}><span>${g === 'K' ? 'K' : g}<small>${g === 'K' ? 'Kinder' : 'Grade'}</small></span></label>`).join('')}</div><small>Choose the grade <span class="wn"></span> is in now. You can change it up to 3 times a year.</small></div>
-    <div class="wstep" data-st="4" hidden><h3 class="wq">Pick a sticker for <span class="wn"></span></h3><fieldset class="gr"><legend class="sr">Profile sticker</legend>${stickerPick(null)}</fieldset></div>
-    <div class="wstep" data-st="5" hidden><h3 class="wq" id="kgoq">Set weekly goals for <span class="wn"></span></h3><fieldset class="gr pgoals"><legend>Plan goals (with a paid plan)</legend><label><input type="checkbox" name="kpg" value="1" checked> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" checked> Take the weekly practice</label></fieldset><p class="note" style="margin:14px 0 8px"><b>Optional:</b> correct answers a week</p><div class="gtiles goals" role="radiogroup" aria-labelledby="kgoq">${[[10,'Starter'],[25,'Steady'],[50,'Super'],[0,'No goal']].map(([v, t]) => `<label class="gtile"><input type="radio" name="kgo" value="${v}" ${v === 25 ? 'checked' : ''}><span>${v || '–'}<small>${v ? t + ': correct answers a week' : 'Maybe later'}</small></span></label>`).join('')}</div><small>You'll see progress toward the goals on <span class="wn"></span>'s page and in your weekly email. 25 correct answers a week is about 10 minutes a day.</small></div>
+    <div class="wstep" data-st="4" hidden><h3 class="wq">Pick a look for <span class="wn"></span></h3><fieldset class="gr"><legend class="sr">Profile sticker or icon</legend>${stickerPick(null)}</fieldset></div>
+    <div class="wstep" data-st="5" hidden><h3 class="wq" id="kgoq">Set weekly goals for <span class="wn"></span></h3><fieldset class="gr pgoals"><legend>Plan goals (with a paid plan)</legend><label><input type="checkbox" name="kpg" value="1" checked> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" checked> Take the weekly practice</label><label><input type="checkbox" name="kpg" value="4" checked> Do the daily 10 minutes ${DAILY_GOAL} days a week</label></fieldset><p class="note" style="margin:14px 0 8px"><b>Optional:</b> correct answers a week</p><div class="gtiles goals" role="radiogroup" aria-labelledby="kgoq">${[[10,'Starter'],[25,'Steady'],[50,'Super'],[0,'No goal']].map(([v, t]) => `<label class="gtile"><input type="radio" name="kgo" value="${v}" ${v === 25 ? 'checked' : ''}><span>${v || '–'}<small>${v ? t + ': correct answers a week' : 'Maybe later'}</small></span></label>`).join('')}</div><small>You'll see progress toward the goals on <span class="wn"></span>'s page and in your weekly email. 25 correct answers a week is about 10 minutes a day.</small></div>
     ${!fam.consent ? `<div class="wstep" data-st="6" hidden><h3 class="wq">One last thing: your consent</h3>${consentBox()}</div>` : ''}
     <p class="err" id="kerr" role="alert"></p>
     <div class="row-b"><button class="sun" type="button" id="knext">Next</button><button class="sun" type="submit" id="kbtn" hidden>Add child</button><button class="ghost" type="button" id="kback" hidden>Back</button>${fam.kids.length ? '<button class="ghost" type="button" id="kcancel">Cancel</button>' : ''}</div>
@@ -2528,7 +2548,9 @@ function bindActions(root, rerender){
 // Weekly goal: correct answers since Monday this week.
 const weekStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return +d; };
 const goalNow = (k, subj) => { const t = weekStart(); return (fam.hist[k.id] || []).filter(x => x.t0 >= t && (!subj || subjOfResult(x) === subj)).reduce((s, x) => s + (x.got || 0), 0); };
-// Plan goals (paid plans; k.pg bits: 1 = finish this week's plan days, 2 = take the weekly practice).
+// Plan goals (paid plans; k.pg bits: 1 = finish this week's plan days, 2 = take the weekly practice, 4 = daily 10 minutes on DAILY_GOAL days).
+const DAILY_GOAL = 5;
+const dailyDaysWk = (k, subj) => new Set((fam.hist[k.id] || []).filter(x => x.mode === 'daily' && x.t0 >= weekStart() && (!subj || subjOfResult(x) === subj)).map(x => dayKey(x.t1 || x.t0))).size;
 // This week's required plan days across the child's subjects that have a started plan (light weeks need day 1 only).
 function planGoal(k, only){
   let done = 0, need = 0, brk = null;
@@ -2554,6 +2576,7 @@ function goalBar(k, subj){
     if (g.need) { parts.push(Math.min(1, g.done / g.need)); rows.push([g.done >= g.need, `Weekly plan: ${Math.min(g.done, g.need)} of ${g.need} days done`]); }
     else rows.push([false, g.brk ? `Weekly plan: ${g.brk}, no plan days this week` : 'Weekly plan: start it with the 📅 Weekly plan button']);
   }
+  if (pg & 4) { const n = dailyDaysWk(k, subj); parts.push(Math.min(1, n / DAILY_GOAL)); rows.push([n >= DAILY_GOAL, `Daily 10 minutes: ${Math.min(n, DAILY_GOAL)} of ${DAILY_GOAL} days`]); }
   if (pg & 2) { const d = weeklyDone(k, subj); parts.push(d ? 1 : 0); rows.push([d, d ? 'Weekly practice: done' : 'Weekly practice: not taken yet']); }
   if (k.goal) { const n = goalNow(k, subj); parts.push(Math.min(1, n / k.goal)); rows.push([n >= k.goal, `${Math.min(n, k.goal)} of ${k.goal} correct ${subj ? SUBJ[subj].name.toLowerCase() + ' ' : ''}answers`]); }
   if (!rows.length) return '';
@@ -2886,8 +2909,8 @@ function childPage(k){
   const wk = weekStart(), week = all.filter(x => x.t0 >= wk && subjOfResult(x) === subj), answered = week.reduce((s, x) => s + (x.n || 0), 0);
   const tname = x => { const key = (subjOfResult(x) === 'read' ? 'R' : '') + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
   const have = earned(all, k), kidV = !!fam.kidMode, pc = progCards(k, subj, mine, last);
-  return `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${COLORS[(c.c || 0) % COLORS.length]}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>`}
-    <div class="chead"><span class="av big" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${stdShort(k.state)}`}${kidV ? '<br>Do your 10 minutes first, then the next day of your plan. The yellow box shows what to do next.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
+  return `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${avBg(c.c)}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>`}
+    <div class="chead"><span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${stdShort(k.state)}`}${kidV ? '<br>Do your 10 minutes first, then the next day of your plan. The yellow box shows what to do next.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
       <span class="row-b">${st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on') ? `<button class="sun" type="button" data-do="resume">Keep going: question ${Math.min((st.i || 0) + 1, (st.seq || []).length || 1)}</button>` : ''}${[['practice', 'plan'], ['topics', 'topic'], ['test', 'test']].map(([d, pn]) => `<button class="${pane === pn && document.getElementById('practice').classList.contains('on') ? 'sun' : 'ghost'}" type="button" data-do="${d}" data-id="${esc(k.id)}" data-s="${subj}">${PANES[pn][1]}</button>`).join('')}</span></div>
     ${kidV ? '' : fbStrip(true)}
     <div class="tabs2 subjtabs" role="tablist" aria-label="Subject">${Object.keys(SUBJ).map(x => `<a href="#child/${esc(k.id)}" role="tab" data-subj="${x}" aria-selected="${x === subj}"${x === subj ? ' aria-current="page"' : ''}>${SUBJ[x].name}</a>`).join('')}</div>
@@ -2909,7 +2932,7 @@ function childPage(k){
         ${family(subj) ? readyCard(k, subj, mine) : ''}
         ${family(subj) ? fingerCard(k, subj, mine) : ''}
         ${pc.week}
-        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>Sticker book · ${have.size} of ${BADGES.length}</h3><p class="note">Every sticker has bronze, silver and gold levels.</p>${stickerBook(all, k)}</div>
+        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${BADGES.length}</h3><p class="note">Every ${stkW(k, 1)} has bronze, silver and gold levels.</p>${stickerBook(all, k)}</div>
       </div>
     </div>${kidV ? '' : fbStrip()}`;
 }
@@ -2962,15 +2985,15 @@ let rwEdit = null;
 function rewardCard(k, count, kidV){
   const r = k.reward, nick = esc(k.nick);
   if (!kidV && rwEdit === k.id) return `<div class="asec rwd"><h3>🎁 Family reward</h3>
-    <label class="note" for="rwt">When ${nick} earns new stickers, ${nick} gets:</label><input id="rwt" maxlength="80" placeholder="Ice cream trip, pick the movie, extra park time..." value="${r ? esc(r.t) : ''}">
-    <label class="note" for="rwn">How many new stickers?</label><select id="rwn">${[3, 5, 8, 10, 15].map(n => `<option${(r ? r.n : 5) === n ? ' selected' : ''}>${n}</option>`).join('')}</select>
-    <p class="note">${nick} will see this on their page. Counting starts from today's ${count} sticker${count === 1 ? '' : 's'}.</p><p class="err" id="rwerr" role="alert"></p>
+    <label class="note" for="rwt">When ${nick} earns new ${stkW(k)}, ${nick} gets:</label><input id="rwt" maxlength="80" placeholder="Ice cream trip, pick the movie, extra park time..." value="${r ? esc(r.t) : ''}">
+    <label class="note" for="rwn">How many new ${stkW(k)}?</label><select id="rwn">${[3, 5, 8, 10, 15].map(n => `<option${(r ? r.n : 5) === n ? ' selected' : ''}>${n}</option>`).join('')}</select>
+    <p class="note">${nick} will see this on their page. Counting starts from today's ${count} ${stkW(k, count)}.</p><p class="err" id="rwerr" role="alert"></p>
     <div class="row-b"><button class="sun small" type="button" data-rw="save" data-id="${esc(k.id)}">Save reward</button><button class="ghost small" type="button" data-rw="cancel">Cancel</button></div></div>`;
-  if (!r) return kidV ? '' : `<div class="asec rwd"><h3>🎁 Family reward</h3><p class="note">Pick a real treat ${nick} can earn with new stickers, like an ice cream trip or choosing the family movie.</p><button class="ghost small" type="button" data-rw="edit" data-id="${esc(k.id)}">Set a reward</button></div>`;
+  if (!r) return kidV ? '' : `<div class="asec rwd"><h3>🎁 Family reward</h3><p class="note">Pick a real treat ${nick} can earn with new ${stkW(k)}, like an ice cream trip or choosing the family movie.</p><button class="ghost small" type="button" data-rw="edit" data-id="${esc(k.id)}">Set a reward</button></div>`;
   const got = Math.max(0, count - (r.b || 0)), done = got >= r.n;
   return `<div class="asec rwd${done ? ' won' : ''}"><h3>🎁 ${kidV ? 'Your reward' : 'Family reward'}</h3>
     ${done ? `<p class="rwbig">🎉 ${kidV ? 'You earned it' : `${nick} earned it`}: <b>${esc(r.t)}</b>!</p>${kidV ? '<p class="note">Show your grown-up!</p>' : ''}`
-      : `<p>${Math.min(got, r.n)} of ${r.n} new stickers toward <b>${esc(r.t)}</b></p><span class="sbar big" aria-hidden="true"><s style="width:${Math.round(100 * got / r.n)}%"></s></span>`}
+      : `<p>${Math.min(got, r.n)} of ${r.n} new ${stkW(k)} toward <b>${esc(r.t)}</b></p><span class="sbar big" aria-hidden="true"><s style="width:${Math.round(100 * got / r.n)}%"></s></span>`}
     ${kidV ? '' : `<div class="row-b">${done ? `<button class="sun small" type="button" data-rw="clear" data-id="${esc(k.id)}">Mark as given</button>` : ''}<button class="ghost small" type="button" data-rw="edit" data-id="${esc(k.id)}">${done ? 'Set a new reward' : 'Change'}</button>${done ? '' : `<button class="linkbtn" type="button" data-rw="clear" data-id="${esc(k.id)}">Remove</button>`}</div>`}</div>`;
 }
 async function rewardAct(b){
@@ -3025,7 +3048,7 @@ function renderFamily(){
     const open = famView === k.id, av = avatar(k);
     const pr = open && last ? progressOf(h, last.grade, last.test) : null;
     return `<div class="kid${open ? ' wide' : ''}">
-      <div class="khead"><span class="av" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span>
+      <div class="khead"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span>
         <div><h3><a href="#child/${esc(k.id)}">${esc(k.nick)}</a></h3><small>${gname(k.grade)} · ${h.length} test${h.length===1?'':'s'}${last ? ` · last score ${pctOf(last)}%` : ''} · ${have.size} sticker${have.size===1?'':'s'}</small></div></div>
       ${h.length && !open ? `<div class="spark" aria-label="Last scores">${h.slice(-10).map(x => { const p = pctOf(x); return `<i style="height:${Math.max(6,p)}%" title="${p}%"></i>`; }).join('')}</div>` : h.length ? '' : '<p class="note">No tests yet. Finish a test to earn the first sticker!</p>'}
       ${goalBar(k)}
@@ -3041,7 +3064,7 @@ function renderFamily(){
           ${pr.still.length ? `<p class="note"><b>Still tricky (missed more than once):</b> ${skillLinks(pr.still, k, 6)}</p>` : ''}`
         : h.length ? '<p class="note">Finish one more test in the same grade to see improvement by skill area.</p>' : ''}
         ${skillMap(k, all)}
-        <h4>Sticker book · ${have.size} of ${BADGES.length}</h4>
+        <h4>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${BADGES.length}</h4>
         ${stickerBook(all, k)}
         ${h.length ? `<h4>All tests</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Test</th><th>Score</th></tr></thead><tbody>${h.slice().reverse().map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(x.test)}, ${x.mode==='full'?'full':'sample'}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
         ${tps.length ? `<h4>Topic practice</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Topic</th><th>Score</th></tr></thead><tbody>${tps.slice().reverse().slice(0, 30).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
@@ -3150,7 +3173,7 @@ function renderAccount(){
   const editing = famEdit && famEdit !== 'new' ? kidById(famEdit) : null;
   const kline = k => { const av = avatar(k); return famDel === k.id
     ? `<div class="kline"><div class="confirm grow"><p>Remove ${esc(k.nick)} and delete all of their results? This cannot be undone.</p><div class="row-b"><button class="sun" type="button" data-do="del" data-id="${esc(k.id)}">Yes, delete</button><button class="ghost" type="button" data-do="nodel">Keep</button></div></div></div>`
-    : `<div class="kline"><span class="av" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gname(k.grade)}${k.state ? ' · ' + stdShort(k.state) : ''}${k.goal ? ` · goal ${k.goal} a week` : ''}<br>${k.login ? `Kid username: <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : 'No kid login yet'}</small></span><button class="ghost" type="button" data-do="klogin" data-id="${esc(k.id)}">${k.login ? 'New kid password' : 'Make kid login'}</button><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${esc(k.id)}">Remove</button></div>${kidCred && kidCred.id === k.id ? `<div class="kcred">${loginCard(k.nick, kidCred.login, kidCred.password)}<p class="note" style="margin:8px 0 4px">${kidCred.emailed ? '📧 We also emailed this login to you.' : 'Write this down or print it. We could not email it to you this time.'}</p><button class="linkbtn" type="button" data-do="kprint" data-id="${esc(k.id)}">Print login card</button></div>` : ''}`; };
+    : `<div class="kline"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gname(k.grade)}${k.state ? ' · ' + stdShort(k.state) : ''}${k.goal ? ` · goal ${k.goal} a week` : ''}<br>${k.login ? `Kid username: <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : 'No kid login yet'}</small></span><button class="ghost" type="button" data-do="klogin" data-id="${esc(k.id)}">${k.login ? 'New kid password' : 'Make kid login'}</button><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${esc(k.id)}">Remove</button></div>${kidCred && kidCred.id === k.id ? `<div class="kcred">${loginCard(k.nick, kidCred.login, kidCred.password)}<p class="note" style="margin:8px 0 4px">${kidCred.emailed ? '📧 We also emailed this login to you.' : 'Write this down or print it. We could not email it to you this time.'}</p><button class="linkbtn" type="button" data-do="kprint" data-id="${esc(k.id)}">Print login card</button></div>` : ''}`; };
   const kidsSec = `<div class="asec" id="kidsec"><h3>Children</h3>
     ${famEdit ? `<h4>${editing ? 'Edit ' + esc(editing.nick) : 'Add a child'}</h4>${kidForm(editing)}`
       : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Each child gets their own username and a simple password for Kid sign in, which can only practice: kids can't see this Account page or billing. Kids never need an email.</p>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;

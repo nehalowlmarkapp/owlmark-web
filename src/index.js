@@ -30,12 +30,12 @@ const newId = p => p + b64url(crypto.getRandomValues(new Uint8Array(9)));
 const validEmail = e => e.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 const cleanNick = n => String(n || '').trim().replace(/\s+/g, ' ').slice(0, 20);
 // Profile sticker: an index into the site's fixed set of animal stickers (stored in the kids.color column). No photos.
-const STICKERS = 12;
+const STICKERS = 24; // 0-11 animal stickers (K-5), 12-23 icons for Grades 6-8
 const stickerOf = (v, dflt) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 && n < STICKERS ? n : dflt % STICKERS; };
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY XX'.split(' '));
 // Weekly goal: questions answered correctly per week (0 = no goal).
 const goalOf = v => { const n = Math.round(Number(v)); return [0, 10, 25, 50, 100].includes(n) ? n : 0; };
-const pgoalOf = v => { const n = Math.round(Number(v)); return n >= 0 && n <= 3 ? n : 3; };
+const pgoalOf = v => { const n = Math.round(Number(v)); return n >= 0 && n <= 7 ? n : 3; }; // bits: 1 plan days, 2 weekly practice, 4 daily 10 minutes (5 days)
 const stateOf = v => US_STATES.has(String(v || '').toUpperCase()) ? String(v).toUpperCase() : null;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nickOk = n => n && !/@|\d{3,}|https?:/i.test(n);
