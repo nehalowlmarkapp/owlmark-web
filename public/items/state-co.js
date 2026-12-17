@@ -51,7 +51,65 @@ const math = ST.mathCC({ nm: 'CMAS', agency: 'the Colorado Department of Educati
     d: 'Turn everyday moments (shopping, cooking, sports) into word problems and ask your child to plan the steps before solving.' },
   about: (g, p) => `Built like the Colorado CMAS Grade ${g} math test: about ${p.len} questions in the four reporting categories of the CDE CMAS Mathematics Framework (Major Content, Supporting Content, Expressing Mathematical Reasoning, and Modeling and Application), in the same balance as the framework's score points. Like the real test, many questions are not plain multiple choice: some have Part A and Part B, need a typed answer, or use tables and graphs. ${+g >= 6 ? 'On test day each section starts with a part without a calculator, then a part with one. ' : 'Calculators are not used in this grade. '}CDE publishes points rather than question counts, so the length is approximate. The timer is set to ${p.minutes} minutes.` });
 math.calc = { 6: 'basic', 7: 'sci', 8: 'sci' };
-math.ref = () => []; // CMAS reference sheets not yet shared; hide the Florida sheet rather than show the wrong one
+/* CMAS Math Reference Sheets (CDE, 2026; shared by Nick 2026-12-17): grades 5-8 only, built here as text. */
+const M = [['1 inch', '2.54 centimeters'], ['1 meter', '39.37 inches'], ['1 mile', '5280 feet'], ['1 mile', '1760 yards'], ['1 mile', '1.609 kilometers'], ['1 kilometer', '0.62 mile']];
+const W = [['1 pound', '16 ounces'], ['1 pound', '0.454 kilograms'], ['1 kilogram', '2.2 pounds'], ['1 ton', '2000 pounds']];
+const V = [['1 cup', '8 fluid ounces'], ['1 pint', '2 cups'], ['1 quart', '2 pints'], ['1 gallon', '4 quarts'], ['1 gallon', '3.785 liters'], ['1 liter', '0.264 gallons'], ['1 liter', '1000 cubic centimeters']];
+const UNITS = [['Length', M], ['Weight and mass', W], ['Capacity', V]];
+const AR7 = [['Triangle', 'A = ½bh'], ['Parallelogram', 'A = bh'], ['Circle', 'A = πr²']];
+const coRef = g => ({
+  5: [['Conversions', [['1 mile', '5280 feet'], ['1 mile', '1760 yards'], ['1 pound', '16 ounces'], ['1 ton', '2000 pounds']]], ['Capacity', [['1 cup', '8 fluid ounces'], ['1 pint', '2 cups'], ['1 quart', '2 pints'], ['1 gallon', '4 quarts'], ['1 liter', '1000 cubic centimeters']]],
+    ['Volume', [['Right rectangular prism', 'V = B × h or V = l × w × h']]]],
+  6: UNITS.concat([['Area', [['Triangle', 'A = ½bh']]], ['Volume', [['Right rectangular prism', 'V = Bh or V = lwh']]]]),
+  7: UNITS.concat([['Area', AR7], ['Circumference', [['Circle', 'C = πd or C = 2πr']]], ['Volume', [['General prisms', 'V = Bh']]]]),
+  8: UNITS.concat([['Area', AR7], ['Circumference', [['Circle', 'C = πd or C = 2πr']]], ['Volume', [['General prisms', 'V = Bh'], ['Cylinder', 'V = πr²h'], ['Sphere', 'V = 4⁄3πr³'], ['Cone', 'V = ⅓πr²h']]], ['Pythagorean theorem', [['Right triangle with legs a, b and hypotenuse c', 'a² + b² = c²']]]])
+})[+g] || [];
+math.ref = coRef; math.refNote = 'the CMAS math reference sheet for this grade';
 math.grades = Object.fromEntries(Object.entries(math.grades).map(([g, v]) => [g, { ...v, kinds: { mc: .45, entry: .3, tei: .25 } }]));
 ST.tests.CO.math = math;
+
+/* ===== Colorado: CMAS English Language Arts (Reading and Writing), grades 3-8 =====
+   Checked 2026-12-17 against the CDE CMAS ELA Paper Practice Resources, Answer Keys with Scoring Rubrics and the
+   CO26 Prose Constructed Response rubrics with sample responses, grades 3-8, shared by Nick. Reporting categories
+   (subclaims): 1 Reading: Literary Text, 2 Reading: Informational Text, 3 Reading: Vocabulary, 4 Writing: Written
+   Expression, 5 Writing: Knowledge and Use of Language Conventions. Each unit is a passage set ending in a prose
+   constructed response: Research Simulation Task (RST, informational texts), Literary Analysis Task (LAT) and Narrative
+   Task (NT); RST/LAT rubric = Reading Comprehension and Written Expression 0-3 plus Conventions 0-3. Item types:
+   multiple choice, multiple select, fill in the blank, drag and drop, inline choice (editing), hot spot, match table.
+   CDE did not share item counts or times here, so the length (about 34) and the timer stay as before (approximate). */
+const RN = { lit: 'Reading: Literary Text', inf: 'Reading: Informational Text', voc: 'Reading: Vocabulary', resp: 'Writing: Written Expression', lang: 'Writing: Language Conventions' };
+const isEssay = it => it.type === 'write' && (!!it.essay || !it.solo);
+/* Pool 'NT' (narrative task): one story-writing prompt for each literature passage in the bank, like the CMAS
+   Narrative Task (continue the story, or retell an event from another character's point of view). Not scored by the app. */
+ST.lazy.NT = gk => {
+  const b = window.OWL_BANK[gk]; if (!b || !b.passages) return [];
+  const g = gk.slice(1), out = [], seen = new Set(), uses = {};
+  for (const x of b.items) if (!x.practice && typeof x.psg === 'string'){ const u = uses[x.psg] = uses[x.psg] || { lit: 0, inf: 0 }; if (x.cat === 'lit' || x.cat === 'inf') u[x.cat]++; }
+  let k = 0;
+  for (const [pid, u] of Object.entries(uses)){
+    const p = b.passages[pid]; if (!p || p.poem || u.lit < u.inf || seen.has(pid)) continue; seen.add(pid);
+    const T = `"${p.title}"`, stem = (k++ % 2 === 0)
+      ? `Write a story that continues ${T}. Tell what happens next to the main character. Use what you learned about the characters and setting in the story.`
+      : `Retell an important event from ${T} from the point of view of a different character. Use details from the story to describe what that character sees, thinks and feels.`;
+    out.push({ id: `nt-${gk.toLowerCase()}-${pid}`, cat: 'resp', type: 'write', solo: true, essay: true, narrative: true, diff: Math.min(3, (p.diff || 2) + 1), psg: pid,
+      align: { CCSS: `RL.${g}.3, W.${g}.3` }, stem,
+      plan: ['Start by telling who is in the story and where it happens.', 'Tell events in an order that makes sense, using words like first, then and later.', 'Use dialogue and describe thoughts and feelings.', 'End with a conclusion that wraps up the events.'],
+      len: 'Write 3 to 5 paragraphs.',
+      rubric: ['Stays true to the characters and setting from the text', 'Events are in a clear order with transition words', 'Uses dialogue and description to show feelings', 'Has a clear ending', 'Uses correct capitals, punctuation and spelling'] });
+  }
+  return out;
+};
+const rg = len => ({ len, mix: { lit: 10, inf: 10, voc: 5, lang: 6, resp: 3 }, resp: 3,
+  quota: [{ cat: 'resp', n: 1, from: 9, force: true, test: it => isEssay(it) && !it.narrative }, { cat: 'resp', n: 2, from: 20, force: true, test: it => isEssay(it) && !it.narrative }, { cat: 'resp', n: 1, from: len - 7, force: true, test: it => !!it.narrative }] });
+const read = ST.readCC({ nm: 'CMAS', agency: 'the Colorado Department of Education', short: 'CMAS ELA', test: 'Colorado CMAS English Language Arts practice',
+  cats: ['lit', 'inf', 'voc', 'lang', 'resp'], names: RN, essay: true, lang: true, voc: true,
+  grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, rg(34)])),
+  writeNote: 'On CMAS, trained readers score each written response with the CDE rubric: reading comprehension and written expression (0-3) and knowledge of language and conventions (0-3). Read it together and check each line.',
+  tips: { resp: 'After reading, have your child write a paragraph that answers a question and uses two details from the text, then tell a short story from a character\'s point of view.' },
+  about: (g, p) => `Built like the Colorado CMAS Grade ${g} English language arts test: about ${p.len} questions in the five CDE reporting categories (reading literary text, reading informational text, vocabulary, written expression, and language conventions). Like the real test, passage sets end with a written response: a research task, a literary analysis and a narrative, scored on test day with the CDE rubric. Written answers are not scored by the app; you will see them on the report with a checklist. CDE does not publish question counts, so the length is approximate.${p.minutes ? ` The timer is set to ${p.minutes} minutes.` : ''}` });
+const old = ST.tests.CO.read;
+for (const g of Object.keys(read.grades)) if (old && old.grades && old.grades[g] && old.grades[g].minutes) read.grades[g].minutes = old.grades[g].minutes;
+read.pools = read.pools.concat(['NT']);
+read.nonMC = .35;  // practice sets: about a third multiple select, drag and drop, inline choice or hot spot
+ST.tests.CO.read = read;
 }
