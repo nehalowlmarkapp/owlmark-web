@@ -7,6 +7,8 @@
        - checks every topic has at least 10 practice questions
        - simulates a full practice test for Florida, Texas, Massachusetts and a few rotating states
          (--all: every state), rendering every question, and checks length and duplicates
+       - math lessons: steps and opening line must use the numbers in the page's picture (reviewed
+         exceptions are listed in tools/sweep-ok.json as "key steps" or "key opening")
      Any page error is reported. Exit code 0 always; read the report. */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -22,14 +24,14 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   await p.route(/^https?:\/\/(?!localhost)/, r => r.abort());          // the app must work offline; /api calls just fail
   const errs = []; let where = '';
   p.on('pageerror', e => errs.push(`${where}: ${e.message}`));
-  const found = { items: [], lessons: [], topics: [], tests: [] }; const stats = { items: 0, lessons: 0, tests: 0 };
+  const found = { items: [], lessons: [], topics: [], tests: [], teach: [] }; let OK = []; try { OK = JSON.parse(fs.readFileSync(path.join(__dirname, 'sweep-ok.json'), 'utf8')); } catch (e) {} const stats = { items: 0, lessons: 0, tests: 0 };
   await p.goto(base + '/'); await p.waitForTimeout(2500);
   await p.evaluate(() => { window.speechSynthesis && (speechSynthesis.speak = () => {}); window.print = () => {}; });
   for (const subj of ['math', 'read']) for (const g of GR) {
     where = `${subj} ${g}`;
     const r = await p.evaluate(([subj, g]) => {
       const D = OWL_DEBUG(); try { D.pick(subj, g); } catch (e) { return { skip: e.message }; }
-      const out = { items: [], lessons: [], topics: [], n: 0, nl: 0 }, items = Object.values(OWL_DEBUG().byId), txt = h => String(h == null ? '' : h).replace(/<[^>]+>/g, '').trim();
+      const out = { items: [], lessons: [], topics: [], teach: [], n: 0, nl: 0 }, items = Object.values(OWL_DEBUG().byId), txt = h => String(h == null ? '' : h).replace(/<[^>]+>/g, '').trim();
       for (const it of items) {
         out.n++; const bad = [];
         if (it.type === 'mc') {
@@ -50,11 +52,18 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
         const L = D.lessonOf(t.id); if (!L) { out.lessons.push(`${t.id}: no lesson`); continue; }
         for (const pg of [1, 2]) { try { D.showLesson(t.id, () => {}, pg); out.nl++; const el = document.querySelector('.lesson'); if (!el || el.innerText.trim().length < 40) out.lessons.push(`${t.id} page ${pg}: empty`); else if (/undefined|NaN|\[object/.test(el.innerText)) out.lessons.push(`${t.id} page ${pg}: shows "undefined/NaN"`); } catch (e) { out.lessons.push(`${t.id} page ${pg}: ${e.message}`); } }
       }
+      // Lesson teaching checks (math): the steps must work with the numbers in the page's own picture or caption,
+      // and the opening line should not use different numbers than the picture. Reviewed exceptions: tools/sweep-ok.json.
+      if (subj === 'math') { const L = (window.OWL_LESSONS || {})[g] || {}, nums = x => (String(x == null ? '' : x).match(/\d+(?:[.,]\d+)?/g) || []).map(v => v.replace(',', ''));
+        for (const [id, l0] of Object.entries(L)) [l0, ...(l0.parts || [])].forEach((l, i) => { const key = `${g}|${id}|${i}`;
+          const pn = new Set(nums([].concat(l.pic || []).join(' ') + ' ' + (l.cap || '') + ' ' + (l.fig ? JSON.stringify(l.fig).replace(/,/g, ' ') : ''))), st = nums((l.steps || []).join(' ')), hit = new Set(st.filter(v => pn.has(v))).size;
+          if (pn.size && hit < Math.min(2, pn.size)) out.teach.push(`${key} steps use ${hit} of the picture's numbers (${[...pn].slice(0, 6).join(', ')})`);
+          const hn = nums(l.hook || ''); if (hn.length && pn.size && !hn.some(v => pn.has(v))) out.teach.push(`${key} opening line numbers (${hn.slice(0, 4).join(', ')}) are not in the picture`); }); }
       return out;
     }, [subj, g]);
     if (r.skip) continue;
     stats.items += r.n; stats.lessons += r.nl;
-    r.items.forEach(x => found.items.push(`${where} · ${x}`)); r.lessons.forEach(x => found.lessons.push(`${where} · ${x}`)); r.topics.forEach(x => found.topics.push(`${where} · ${x}`));
+    r.items.forEach(x => found.items.push(`${where} · ${x}`)); r.lessons.forEach(x => found.lessons.push(`${where} · ${x}`)); r.topics.forEach(x => found.topics.push(`${where} · ${x}`)); r.teach.filter(x => !OK.includes(x.split(' ').slice(0, 2).join(' '))).forEach(x => found.teach.push(`lesson ${x}`));
   }
   // Full practice tests through each state's profile.
   const states = await p.evaluate(() => Object.keys((window.OWL_STATE || {}).tests || {}));
@@ -83,6 +92,6 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   const sec = (h, a, max = 60) => `\n## ${h} (${a.length})\n` + (a.length ? a.slice(0, max).map(x => `- ${x}`).join('\n') + (a.length > max ? `\n- ...and ${a.length - max} more` : '') : '- none');
   const pe = [...new Set(errs)];
   const md = `# Owlmark sweep ${new Date().toISOString().slice(0, 16)}Z\n\nChecked ${stats.items} questions, ${stats.lessons} lesson pages, ${stats.tests} full practice tests (states: FL, TX, MA${ALL ? ' and all others' : ' + ' + rot.join(', ')}).\n`
-    + sec('Page errors', pe) + sec('Question problems', found.items) + sec('Lesson problems', found.lessons) + sec('Topics with fewer than 10 questions', found.topics) + sec('Practice test problems', found.tests) + '\n';
+    + sec('Page errors', pe) + sec('Question problems', found.items) + sec('Lesson problems', found.lessons) + sec('Lessons where the steps or opening line may not match the picture', found.teach) + sec('Topics with fewer than 10 questions', found.topics) + sec('Practice test problems', found.tests) + '\n';
   fs.writeFileSync(OUT, md); console.log(md.slice(0, 4000));
 })();

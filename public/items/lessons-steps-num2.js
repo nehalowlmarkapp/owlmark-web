@@ -188,15 +188,48 @@
       'Vertical angles (across from each other) are equal: one is 60°, so the one across is 60° too.',
       'Angles side by side on a line are supplementary, adding to 180°: 180° − 60° = 120°. So the other two angles are 120° each.',
       'A triangle\'s inside angles add to 180°: with 60° and 70°, the third is 180° − 60° − 70° = 50°.',
-      'Any polygon: angle sum = (number of sides − 2) × 180°. A hexagon: (6 − 2) × 180° = 720°.']
+      'Any polygon: angle sum = (number of sides − 2) × 180°. A hexagon: (6 − 2) × 180° = 720°.'],
+    // Third pass (2026-12-17): figure lessons and opening lines checked against the picture.
+    '2|shapes|0': [
+      'Count the sides and corners of each shape in the picture: the triangle has 3 sides and 3 corners.',
+      'The rhombus has 4 sides, so it is a quadrilateral. The pentagon has 5 sides and the hexagon has 6.',
+      'A line of symmetry folds a shape into two halves that match exactly. Fold the triangle down the middle and both halves match.',
+      'Solid shapes have faces, corners and edges: a cube has 6 flat faces, 8 corners and 12 edges.'],
+    '5|area|0': [
+      'Perimeter = length + width + length + width, in plain units: 4 + 2 + 4 + 2 = 12 m. That is how far the ant walks around the garden.',
+      'A shortcut: perimeter = 2 × (length + width) = 2 × (4 + 2) = 2 × 6 = 12 m.',
+      'Area = length × width, in square units: 4 × 2 = 8 square meters. That is the space inside for the flowers.',
+      'Decimals and fractions work the same way: a garden 3.5 m long and 2 m wide has area 3.5 × 2 = 7 square meters and perimeter 3.5 + 2 + 3.5 + 2 = 11 m.'],
+    '5|shapes|0': [
+      'Quadrilaterals have 4 sides. A parallelogram has 2 pairs of parallel sides. A trapezoid, like the last shape in the picture, has only 1 pair.',
+      'A rectangle is a parallelogram with 4 right angles. A rhombus is a parallelogram with 4 equal sides. A square has both, so the square in the picture is also a rectangle, a rhombus and a parallelogram.',
+      'Triangles by sides: equilateral (3 equal), isosceles (at least 2 equal), scalene (none equal). By angles: right (one 90°), acute (all less than 90°), obtuse (one more than 90°).',
+      '3D solids: count faces (flat sides), edges (where faces meet) and vertices (corners). A cube has 6 faces, 12 edges and 8 vertices.'],
+    '8|trans|0': [
+      'Reflection across the x-axis: (x, y) → (x, −y). Keep x, flip the sign of y. The solid triangle has corners (1, 1), (4, 1) and (1, 3).',
+      'Flip each corner: (1, 1) → (1, −1), (4, 1) → (4, −1), (1, 3) → (1, −3). Those are the corners of the dashed triangle.',
+      'Other moves: a translation (slide) adds to x for right/left and to y for up/down: 2 right and 1 up sends (1, 1) to (3, 2). Across the y-axis: (x, y) → (−x, y). Rotation 180°: (x, y) → (−x, −y).',
+      'These moves keep the same size and shape (congruent): both triangles are 3 units wide and 2 units tall.'],
+    '6|ineq|0': [
+      'Symbols: < less than, > greater than, ≤ less than or equal to, ≥ greater than or equal to.',
+      '"At least" means ≥ and "at most" or "no more than" means ≤: "at least 3 tickets" is x ≥ 3.',
+      'A closed circle means the number is included, an open circle means it is not: 3 tickets is enough, so the circle at 3 is closed.',
+      'Shade toward the numbers that make it true: right for > and ≥. So 3, 4, 5 and up work. Check: 5 ≥ 3 is true, 1 ≥ 3 is false.']
   };
   var H = {
     '6|rate|0': '4 apples cost $2.00. How much is ONE apple? The price of one is a unit rate: how much for 1.',
-    '5|decmd|0': 'Multiplying or dividing a decimal by 10 just slides the digits. Then whole-number multiplying does the rest.'
+    '5|decmd|0': 'Multiplying or dividing a decimal by 10 just slides the digits. Then whole-number multiplying does the rest.',
+    '5|round|0': 'Which is greatest: 0.5, 0.45 or 0.405? More digits does not mean a bigger number. Line up the places, then compare like whole numbers.',
+    '5|area|0': 'A garden is 4 m long and 2 m wide. How far is it around, and how much space is inside? Perimeter and area work the same with whole numbers, decimals and fractions.',
+    '6|fdp|0': 'You made 3 out of 4 free throws. That is 3/4, or 0.75, or 75%. Fractions, decimals and percents are three ways to say the same amount.',
+    '6|ineq|0': '"You need at least 3 tickets to ride." 3 tickets works, and so do 4, 5 or more. Inequalities describe many answers at once.',
+    '8|eq|1': 'Solve and see what is left. x = 4 means one solution. 6 = 6 means every number works. 2 = 9 means none work.'
   };
   var all = window.OWL_LESSONS || {};
   var pick = function (k) { var p = k.split('|'), L = all[p[0]] && all[p[0]][p[1]], i = +p[2]; if (!L) return null; return i ? (L.parts || [])[i - 1] : L; };
   Object.keys(S).forEach(function (k) { var T = pick(k); if (T) T.steps = S[k]; });
   Object.keys(H).forEach(function (k) { var T = pick(k); if (T) T.hook = H[k]; });
   var r = pick('6|rate|0'); if (r) r.emoji = '🍎';
+  // The picture of this lesson now starts with the story the steps solve.
+  var e = pick('6|eq|1'); if (e && e.pic && !/15/.test(e.pic[0])) e.pic = ['"some money, then $15 more, now $42" → m + 15 = 42'].concat(e.pic);
 })();
