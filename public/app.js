@@ -183,7 +183,8 @@ function extend(){
   const kN = {}; if (MIX) st.seq.forEach(id => { const k = kindOf({ ids: [id] }); kN[k] = (kN[k] || 0) + 1; });
   const need = MIX ? Object.keys(MIX).sort((a, b) => ((kN[a] || 0) - MIX[a] * (st.seq.length + 1)) - ((kN[b] || 0) - MIX[b] * (st.seq.length + 1)))[0] : null;
   const kpen = u => MIX && kindOf(u) !== need ? (prof && prof.kinds ? 2.1 : 1.1) : 0; // a needed kind one level off beats another kind at the exact level
-  const nmc = !nmT ? () => 0 : nmN < nmT * (st.seq.length + 1) ? (u => byId[u.ids[0]].type === 'mc' ? 1 : 0) : nmN > (nmT + .15) * (st.seq.length + 1) ? (u => byId[u.ids[0]].type === 'mc' ? 0 : 1) : () => 0;
+  const mcShare = u => u.ids.filter(id => byId[id].type === 'mc').length / u.ids.length; // passage sets count by their share of multiple choice
+  const nmc = !nmT ? () => 0 : nmN < nmT * (st.seq.length + 1) ? mcShare : nmN > (nmT + .15) * (st.seq.length + 1) ? (u => 1 - mcShare(u)) : () => 0;
   // State quotas inside a category (STAAR: some category-4 questions are personal financial literacy).
   const q = prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.cat === cat && (!x.from || st.seq.length >= x.from) && st.seq.filter(id => byId[id] && x.test(byId[id])).length < x.n);
   const held = prof && prof.quota && st.mode === 'full' ? prof.quota.filter(x => x.from && st.seq.length < x.from) : []; // e.g. the essay waits for the end of the test

@@ -102,7 +102,7 @@ const mathTX = {
 const TXR = { read: 'Reading', write: 'Writing' };
 const editLang = it => it.cat === 'lang' && (it.tag === 'punct' || it.tag === 'gram'); // capitals, punctuation and grammar items work as one-sentence editing questions
 const readTX = {
-  short: 'STAAR Reading', test: 'STAAR Reading Language Arts practice', minutes: 0, pools: ['W', 'EW'], tools: ['dict'],
+  short: 'STAAR Reading', test: 'STAAR Reading Language Arts practice', minutes: 0, pools: ['W', 'EW'], tools: ['dict'], nonMC: .25, // TEA caps multiple choice at 75%
   timeNote: 'no time limit, like test day', cats: TXR,
   grades: { 3: { len: 41, mix: { read: 25, write: 16 } }, 4: { len: 41, mix: { read: 25, write: 16 } }, 5: { len: 41, mix: { read: 25, write: 16 } },
     6: { len: 45, mix: { read: 27, write: 18 } }, 7: { len: 45, mix: { read: 27, write: 18 } }, 8: { len: 45, mix: { read: 27, write: 18 } } },
