@@ -235,8 +235,8 @@ async function logout(req, env) {
 const GRADE_MAX = 3, GRADE_WIN = 365 * 86400000;
 const gradeLog = s => { try { return (JSON.parse(s || '[]') || []).filter(t => now() - t < GRADE_WIN); } catch (e) { return []; } };
 async function me(p, env) {
-  const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal, pgoal AS pg, grade_log FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
-    .map(({ grade_log, ...k }) => { const l = gradeLog(grade_log); return { ...k, gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
+  const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal, pgoal AS pg, grade_log, reward FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
+    .map(({ grade_log, reward, ...k }) => { const l = gradeLog(grade_log); return { ...k, reward: rewardOf(reward), gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
   const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {};
   for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: r.mk ? JSON.parse(r.mk) : null, tops: r.tops ? JSON.parse(r.tops) : null });
@@ -294,8 +294,9 @@ async function kidSignIn(req, env) {
 }
 
 async function kidMe(p, env) {
-  const k = await env.DB.prepare('SELECT id, nick, grade, color AS c, state, goal, pgoal AS pg, picked FROM kids WHERE id = ? AND parent_id = ?').bind(p.kid_id, p.id).first();
+  const k = await env.DB.prepare('SELECT id, nick, grade, color AS c, state, goal, pgoal AS pg, picked, reward FROM kids WHERE id = ? AND parent_id = ?').bind(p.kid_id, p.id).first();
   if (!k) return fail(401, 'Please sign in.');
+  k.reward = rewardOf(k.reward);
   const res = (await env.DB.prepare('SELECT t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE kid_id = ? ORDER BY t0').bind(k.id).all()).results
     .map(r => ({ ...r, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: r.mk ? JSON.parse(r.mk) : null, tops: r.tops ? JSON.parse(r.tops) : null }));
   return json({ ok: true, kidMode: true, consent: true, kids: [k], hist: { [k.id]: res }, plan: await planOf(p, env) });
@@ -320,6 +321,21 @@ async function addKid(req, p, env) {
   const cred = await setKidLogin(env, id, nick);
   await mailKidLogin(env, p.email, nick, cred, true);
   return json({ ok: true, id, ...cred });
+}
+
+/* Family reward: a parent-chosen treat for reaching a sticker target. Parents only. */
+const rewardOf = v => { try { const r = JSON.parse(v || 'null'); return r && r.t ? r : null; } catch (e) { return null; } };
+async function setReward(req, p, env, id) {
+  const d = await req.json().catch(() => ({}));
+  let v = null;
+  if (d.text) {
+    const t = String(d.text).replace(/\s+/g, ' ').trim().slice(0, 80), n = Math.max(1, Math.min(20, parseInt(d.goal, 10) || 0)), b = Math.max(0, Math.min(500, parseInt(d.base, 10) || 0));
+    if (t.length < 2 || !n) return fail(400, 'Please write the reward and choose how many stickers.');
+    if (/@|https?:|\d{3}[-. ]?\d{3}[-. ]?\d{4}/i.test(t)) return fail(400, 'Please describe the reward only, without emails, links or phone numbers.');
+    v = JSON.stringify({ t, n, b, at: now() });
+  }
+  const r = await env.DB.prepare('UPDATE kids SET reward = ? WHERE id = ? AND parent_id = ?').bind(v, id, p.id).run();
+  return r.meta.changes ? json({ ok: true }) : fail(404, 'Not found.');
 }
 
 async function editKid(req, p, env, id) {
@@ -410,7 +426,7 @@ async function exportData(p, env) {
   const data = {
     exported_at: new Date().toISOString(),
     parent: await env.DB.prepare('SELECT email, created_at, consent_version, consent_at FROM parents WHERE id = ?').bind(p.id).first(),
-    children: await q('SELECT id, nick, grade, state, created_at FROM kids WHERE parent_id = ?'),
+    children: await q('SELECT id, nick, grade, state, reward, created_at FROM kids WHERE parent_id = ?'),
     results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ?'),
     progress: await q('SELECT kid_id, k, v, t FROM kid_state WHERE parent_id = ?'),
     feedback: await q('SELECT rating, good, fix, page, created_at FROM feedback WHERE parent_id = ?'),
@@ -583,6 +599,8 @@ async function api(req, env, url) {
   const k = path.match(/^\/api\/kids\/(k_[A-Za-z0-9_-]+)$/);
   if (k && m === 'PUT') return editKid(req, p, env, k[1]);
   if (k && m === 'DELETE') return delKid(p, env, k[1]);
+  const kr = path.match(/^\/api\/kids\/(k_[A-Za-z0-9_-]+)\/reward$/);
+  if (kr && m === 'POST') return setReward(req, p, env, kr[1]);
   if (path === '/api/results' && m === 'POST') return addResult(req, p, env);
   if (path === '/api/sync' && m === 'GET') return syncGet(p, env, url);
   if (path === '/api/sync' && m === 'POST') return syncPut(req, p, env);

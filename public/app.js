@@ -599,32 +599,54 @@ const avatar = k => AVATARS[(k.c || 0) % AVATARS.length];
 const pctOf = x => Math.round(x.got / x.n * 100);
 const doneOn = t => { const d = new Date(t); return typeof t === 'number' && t > 1e12 ? `<span class="pdate">Done ${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>` : ''; };
 const dayKey = t => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-function bestStreak(h){
-  const days = [...new Set(h.map(x => new Date(new Date(x.t1 || x.t0).toDateString()).getTime()))].sort((a, b) => a - b);
-  let best = 0, run = 0;
-  days.forEach((d, i) => { run = i && Math.round((d - days[i-1]) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); });
+const sameTest = (a, b) => a.grade === b.grade && a.test === b.test && a.mode === b.mode;
+/* Sticker book: 13 kinds of sticker, each with bronze, silver and gold levels (39 stickers).
+   Levels reward steady effort and mastery, never speed; early levels come in the first week, gold takes months. */
+const dayOf = x => new Date(new Date(x.t1 || x.t0).toDateString()).getTime();
+function streakW(h){   // best run of practice days in a row; weekends never break it
+  const set = new Set(h.map(dayOf)); if (!set.size) return 0;
+  const days = [...set].sort((a, b) => a - b); let best = 0, run = 0;
+  for (let d = new Date(days[0]); d.getTime() <= days[days.length - 1]; d.setDate(d.getDate() + 1)){
+    const t = new Date(d.toDateString()).getTime(), wk = d.getDay() === 0 || d.getDay() === 6;
+    if (set.has(t)){ run++; best = Math.max(best, run); } else if (!wk) run = 0;
+  }
   return best;
 }
-const sameTest = (a, b) => a.grade === b.grade && a.test === b.test && a.mode === b.mode;
-function leveledUp(h){ return h.some((x, i) => h.slice(0, i).some(y => sameTest(x, y) && pctOf(x) >= pctOf(y) + 10)); }
-function comeback(h){
-  return h.some((x, i) => Object.entries(x.cats || {}).some(([c, [o, n]]) => n >= 3 && o / n >= .8 &&
-    h.slice(0, i).some(y => y.grade === x.grade && y.cats && y.cats[c] && y.cats[c][1] >= 3 && y.cats[c][0] / y.cats[c][1] < .5)));
-}
-const BADGES = [
-  ['first', '🌱', 'First steps', 'Finish a first practice test', h => h.length >= 1],
-  ['full', '🏁', 'Finisher', 'Finish a full-length test', h => h.some(x => x.mode === 'full')],
-  ['star', '⭐', 'Star score', 'Score 80% or higher', h => h.some(x => pctOf(x) >= 80)],
-  ['up', '🚀', 'Level up', 'Beat an earlier score on the same test by 10 points', leveledUp],
-  ['master', '🎯', 'Skill master', 'Get every question in one skill area right on a full test', h => h.some(x => x.mode === 'full' && Object.values(x.cats || {}).some(([o, n]) => n >= 5 && o === n))],
-  ['streak', '🔥', '3-day streak', 'Practice 3 days in a row', h => bestStreak(h) >= 3],
-  ['comeback', '💪', 'Comeback', 'Lift a skill area from under 50% to 80% or more', comeback],
-  ['five', '🖐️', 'High five', 'Finish 5 tests', h => h.length >= 5],
-  ['perfect', '🏆', 'Perfect', 'Get every question right', h => h.some(x => x.got === x.n)],
-  ['ten', '🎓', 'Wise owl', 'Finish 10 tests', h => h.length >= 10]
+const ups = h => h.filter((x, i) => h.slice(0, i).some(y => sameTest(x, y) && pctOf(x) >= pctOf(y) + 10)).length;
+const comebacks = h => { const s = new Set(); h.forEach((x, i) => Object.entries(x.cats || {}).forEach(([c, [o, n]]) => { if (n >= 3 && o / n >= .8 &&
+  h.slice(0, i).some(y => y.grade === x.grade && y.cats && y.cats[c] && y.cats[c][1] >= 3 && y.cats[c][0] / y.cats[c][1] < .5)) s.add(x.grade + c); })); return s.size; };
+const isTest = x => !/^(topic|daily)/.test(String(x.mode));
+const STK = [   // key, emoji, name, [bronze, silver, gold], what is counted, value(h, k)
+  ['qs', '🧭', 'Question explorer', [100, 500, 2000], 'questions answered', h => h.reduce((a, x) => a + (x.n || 0), 0)],
+  ['days', '📅', 'Steady learner', [5, 20, 60], 'days of practice', h => new Set(h.map(dayOf)).size],
+  ['streak', '🔥', 'Streak', [3, 10, 30], 'practice days in a row (weekends never break it)', streakW],
+  ['daily', '⏰', 'Daily 10 minutes', [5, 25, 75], 'daily 10 minutes done', h => h.filter(x => x.mode === 'daily').length],
+  ['topic', '🧱', 'Skill builder', [3, 15, 40], 'topic sets finished', h => h.filter(x => String(x.mode).startsWith('topic')).length],
+  ['test', '📝', 'Test taker', [1, 10, 30], 'practice tests finished', h => h.filter(isTest).length],
+  ['full', '🏁', 'Finisher', [1, 5, 15], 'full-length tests finished', h => h.filter(x => x.mode === 'full').length],
+  ['star', '⭐', 'Star score', [3, 20, 60], 'scores of 80% or more (5+ questions)', h => h.filter(x => x.n >= 5 && pctOf(x) >= 80).length],
+  ['perfect', '🏆', 'Perfect', [1, 3, 10], 'perfect scores (10+ questions)', h => h.filter(x => x.n >= 10 && x.got === x.n).length],
+  ['master', '🎓', 'Skill master', [1, 5, 15], 'skills mastered', (h, k) => k ? ['math', 'read'].reduce((a, s) => a + skillStatus(k, s, h.filter(x => subjOfResult(x) === s)).filter(r => r.s === 'm').length, 0) : 0],
+  ['up', '🚀', 'Level up', [1, 3, 8], 'times beating an earlier score on the same practice by 10 points', ups],
+  ['comeback', '💪', 'Comeback', [1, 3, 6], 'skill areas lifted from under 50% to 80% or more', comebacks],
+  ['both', '🌈', 'All-rounder', [1, 5, 20], 'days with both math and reading', h => { const m = {}; h.forEach(x => { const d = dayOf(x); (m[d] = m[d] || new Set()).add(subjOfResult(x)); }); return Object.values(m).filter(v => v.size > 1).length; }]
 ];
-const earned = h => new Set(BADGES.filter(b => b[4](h)).map(b => b[0]));
-const stickerChip = (b, on) => `<div class="stk${on ? '' : ' off'}" title="${esc(b[3])}"><span aria-hidden="true">${b[1]}</span><b>${esc(b[2])}</b><small>${on ? 'Earned' : esc(b[3])}</small></div>`;
+const MEDAL = [['🥉', 'Bronze'], ['🥈', 'Silver'], ['🥇', 'Gold']];
+// Flat list (one entry per level) so "new sticker" checks and counts stay simple.
+const BADGES = STK.flatMap(([key, em, name, goals, what]) => goals.map((g, i) => [key + (i + 1), em, `${name} · ${MEDAL[i][1]}`, `${g.toLocaleString()} ${what}`]));
+const stkVals = (h, k) => Object.fromEntries(STK.map(s => [s[0], s[5](h, k)]));
+const earned = (h, k) => { const v = stkVals(h, k), out = new Set(); STK.forEach(s => s[3].forEach((g, i) => { if (v[s[0]] >= g) out.add(s[0] + (i + 1)); })); return out; };
+const stickerChip = (b, on) => `<div class="stk${on ? '' : ' off'}" title="${esc(b[3])}"><span aria-hidden="true">${b[1]}</span><b>${esc(b[2])}</b><small>${on ? 'Earned: ' + esc(b[3]) : esc(b[3])}</small></div>`;
+// One card per kind: its emoji, the level reached as medals, and progress to the next level.
+function stickerBook(h, k){
+  const v = stkVals(h, k), have = earned(h, k);
+  return `<div class="stks">${STK.map(([key, em, name, goals, what]) => {
+    const lv = goals.filter(g => v[key] >= g).length, next = goals[lv], val = v[key];
+    return `<div class="stk${lv ? '' : ' off'}" title="${esc(name)}: ${goals.map((g, i) => `${MEDAL[i][1]} ${g.toLocaleString()}`).join(', ')} ${esc(what)}"><span aria-hidden="true">${em}</span><b>${esc(name)}</b>
+      <i class="medals" aria-label="${lv ? MEDAL[lv - 1][1] + ' level' : 'Not earned yet'}">${MEDAL.map((m, i) => `<em class="${i < lv ? 'on' : ''}" aria-hidden="true">${m[0]}</em>`).join('')}</i>
+      <small>${next ? `${Math.min(val, next).toLocaleString()} of ${next.toLocaleString()} ${esc(what)}` : `Gold! ${val.toLocaleString()} ${esc(what)}`}</small>
+      ${next ? `<span class="sbar" aria-hidden="true"><s style="width:${Math.round(100 * Math.min(val, next) / next)}%"></s></span>` : ''}</div>`; }).join('')}</div>`;
+}
 
 // Plain-language tips for home practice, by skill area key.
 const TIPS = {
@@ -2167,7 +2189,7 @@ function report(){
   res.forEach(r => { const c = itemSkill(r.it), x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null, ms: [] }); x.n++; if (r.ok) x.ok++; else { if (!x.ex) x.ex = r.it.stem; x.ms.push(r.it.stem); } });
   const weakB = Object.values(bench).filter(b => b.ok < b.n).sort((a, b) => (a.ok / a.n) - (b.ok / b.n) || a.c.localeCompare(b.c));
   const pace = timed() ? { per: (st.t1 - st.t0) / 60000 / items.length, target: testMinutes() / items.length } : null;
-  const newBadges = kid ? (() => { const before = earned(prevH), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur]); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
+  const newBadges = kid ? (() => { const before = earned(prevH, kid), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur], kid); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
 
   app.innerHTML = `
     ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">Saved to ${esc(kid.nick)}'s account.</p><a class="btn sun" href="#family">See ${esc(kid.nick)}'s progress</a></div>` : ''}
@@ -2818,10 +2840,10 @@ function childPage(k){
   const tests = mine.filter(x => !/^(topic|daily)/.test(String(x.mode))), last = tests[tests.length - 1], av = avatar(k);
   const rows = skillStatus(k, subj, mine), cnt = s => rows.filter(r => r.s === s);
   const grp = (s, title, icon, note) => { const r = cnt(s); return `<details class="sgrp ${s}"${s === 'h' && r.length ? ' open' : ''}><summary><span class="sic" aria-hidden="true">${icon}</span><span><b>${r.length}</b> ${title}</span></summary>
-    ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.n >= 5 ? ` <small title="${x.ok} of ${x.n} right in all practice">${x.pct}%</small>` : x.n ? ' <small title="Fewer than 5 questions so far">new</small>' : ''}</button>`).join('')}</div>` : '<p class="note">None yet.</p>'}</details>`; };
+    ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.n >= 5 ? ` <small title="${x.ok} of ${x.n} right in all practice">${x.pct}%</small>` : x.n ? ' <small title="Fewer than 5 questions so far">new</small>' : ''}</button>${s === 'm' ? `<button type="button" class="certb" data-cert="${esc(x.t.id)}" data-id="${esc(k.id)}" data-s="${subj}" title="Print a certificate" aria-label="Print a certificate for ${esc(x.t.name)}">🎓</button>` : ''}`).join('')}</div>${s === 'm' ? '<p class="note">Tap 🎓 to print a certificate of mastery.</p>' : ''}` : '<p class="note">None yet.</p>'}</details>`; };
   const wk = weekStart(), week = all.filter(x => x.t0 >= wk && subjOfResult(x) === subj), answered = week.reduce((s, x) => s + (x.n || 0), 0);
   const tname = x => { const key = (subjOfResult(x) === 'read' ? 'R' : '') + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
-  const have = earned(all), kidV = !!fam.kidMode, pc = progCards(k, subj, mine, last);
+  const have = earned(all, k), kidV = !!fam.kidMode, pc = progCards(k, subj, mine, last);
   return `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${COLORS[(c.c || 0) % COLORS.length]}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>`}
     <div class="chead"><span class="av big" style="background:${COLORS[(k.c || 0) % COLORS.length]}" role="img" aria-label="${av[1]} sticker">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${stdShort(k.state)}`}${kidV ? '<br>Do your 10 minutes first, then the next day of your plan. The yellow box shows what to do next.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
       <span class="row-b">${st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on') ? `<button class="sun" type="button" data-do="resume">Keep going: question ${Math.min((st.i || 0) + 1, (st.seq || []).length || 1)}</button>` : ''}${[['practice', 'plan'], ['topics', 'topic'], ['test', 'test']].map(([d, pn]) => `<button class="${pane === pn && document.getElementById('practice').classList.contains('on') ? 'sun' : 'ghost'}" type="button" data-do="${d}" data-id="${esc(k.id)}" data-s="${subj}">${PANES[pn][1]}</button>`).join('')}</span></div>
@@ -2845,7 +2867,7 @@ function childPage(k){
         ${family(subj) ? readyCard(k, subj, mine) : ''}
         ${family(subj) ? fingerCard(k, subj, mine) : ''}
         ${pc.week}
-        <div class="asec"><h3>Sticker book · ${have.size} of ${BADGES.length}</h3><div class="stks">${BADGES.map(b => stickerChip(b, have.has(b[0]))).join('')}</div></div>
+        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>Sticker book · ${have.size} of ${BADGES.length}</h3><p class="note">Every sticker has bronze, silver and gold levels.</p>${stickerBook(all, k)}</div>
       </div>
     </div>${kidV ? '' : fbStrip()}`;
 }
@@ -2893,6 +2915,51 @@ document.addEventListener('click', e => {
   if (b.dataset.fb === 'skip'){ try { localStorage.setItem('owl.fbskip', String(Date.now())); } catch(x){} renderFamily(); }
 });
 
+/* Family reward: a parent picks a real treat earned with new stickers. Kids see it on their page (read only). */
+let rwEdit = null;
+function rewardCard(k, count, kidV){
+  const r = k.reward, nick = esc(k.nick);
+  if (!kidV && rwEdit === k.id) return `<div class="asec rwd"><h3>🎁 Family reward</h3>
+    <label class="note" for="rwt">When ${nick} earns new stickers, ${nick} gets:</label><input id="rwt" maxlength="80" placeholder="Ice cream trip, pick the movie, extra park time..." value="${r ? esc(r.t) : ''}">
+    <label class="note" for="rwn">How many new stickers?</label><select id="rwn">${[3, 5, 8, 10, 15].map(n => `<option${(r ? r.n : 5) === n ? ' selected' : ''}>${n}</option>`).join('')}</select>
+    <p class="note">${nick} will see this on their page. Counting starts from today's ${count} sticker${count === 1 ? '' : 's'}.</p><p class="err" id="rwerr" role="alert"></p>
+    <div class="row-b"><button class="sun small" type="button" data-rw="save" data-id="${esc(k.id)}">Save reward</button><button class="ghost small" type="button" data-rw="cancel">Cancel</button></div></div>`;
+  if (!r) return kidV ? '' : `<div class="asec rwd"><h3>🎁 Family reward</h3><p class="note">Pick a real treat ${nick} can earn with new stickers, like an ice cream trip or choosing the family movie.</p><button class="ghost small" type="button" data-rw="edit" data-id="${esc(k.id)}">Set a reward</button></div>`;
+  const got = Math.max(0, count - (r.b || 0)), done = got >= r.n;
+  return `<div class="asec rwd${done ? ' won' : ''}"><h3>🎁 ${kidV ? 'Your reward' : 'Family reward'}</h3>
+    ${done ? `<p class="rwbig">🎉 ${kidV ? 'You earned it' : `${nick} earned it`}: <b>${esc(r.t)}</b>!</p>${kidV ? '<p class="note">Show your grown-up!</p>' : ''}`
+      : `<p>${Math.min(got, r.n)} of ${r.n} new stickers toward <b>${esc(r.t)}</b></p><span class="sbar big" aria-hidden="true"><s style="width:${Math.round(100 * got / r.n)}%"></s></span>`}
+    ${kidV ? '' : `<div class="row-b">${done ? `<button class="sun small" type="button" data-rw="clear" data-id="${esc(k.id)}">Mark as given</button>` : ''}<button class="ghost small" type="button" data-rw="edit" data-id="${esc(k.id)}">${done ? 'Set a new reward' : 'Change'}</button>${done ? '' : `<button class="linkbtn" type="button" data-rw="clear" data-id="${esc(k.id)}">Remove</button>`}</div>`}</div>`;
+}
+async function rewardAct(b){
+  const k = kidById(b.dataset.id), a = b.dataset.rw;
+  if (a === 'cancel'){ rwEdit = null; renderFamily(); return; }
+  if (!k) return;
+  if (a === 'edit'){ rwEdit = k.id; renderFamily(); const t = document.getElementById('rwt'); if (t) t.focus(); return; }
+  const base = earned(fam.hist[k.id] || [], k).size;
+  const body = a === 'save' ? { text: document.getElementById('rwt').value, goal: +document.getElementById('rwn').value, base } : {};
+  busy(b, true);
+  try { await apiCall('/api/kids/' + k.id + '/reward', 'POST', body);
+    k.reward = a === 'save' ? { t: body.text.replace(/\s+/g, ' ').trim().slice(0, 80), n: body.goal, b: base, at: Date.now() } : null; rwEdit = null; renderFamily();
+  } catch(x){ const e = document.getElementById('rwerr'); if (e) e.textContent = x.message; else famNote = x.message; busy(b, false); }
+}
+/* Certificate of mastery: one printable page for a mastered skill. */
+function printCert(k, tid, subj){
+  const key = (subj === 'read' ? 'R' : '') + k.grade, t = (TOPICS[key] || []).find(x => x.id === tid); if (!t) return;
+  let el = document.getElementById('printcard'); if (!el){ el = document.createElement('div'); el.id = 'printcard'; document.body.appendChild(el); }
+  const day = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  el.innerHTML = `<div class="cert"><img src="/logo-owl.svg" alt="" width="90" height="90"><p class="ck">Certificate of Mastery</p><p>This certificate is proudly awarded to</p><h1>${esc(k.nick)}</h1><p>for mastering</p><h2>${esc(t.name)}</h2><p>${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()} · 80% or better over at least 8 questions</p><p class="cd">${day}</p><p class="cf">🦉 Owlmark · owlmarkapp.com</p></div>`;
+  document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-rw],[data-cert]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (b.dataset.rw) rewardAct(b); else { const k = kidById(b.dataset.id); if (k) printCert(k, b.dataset.cert, b.dataset.s); }
+}, true);
+
 /* My kids: one card per child with Practice and Progress. Adding the first child happens here; editing and removing are on Account. */
 function renderFamily(){
   if (!famEl) return;
@@ -2910,7 +2977,7 @@ function renderFamily(){
       <div class="smap">${rows.map(r => `<span class="sk ${r.s}" title="${lab[r.s]}${r.n ? `, ${r.pct}% of ${r.n} questions` : ''}"><i aria-hidden="true">${r.s === 'm' ? '✓' : r.s === 'p' ? '◐' : '○'}</i>${esc(r.t.name)}<span class="sr"> (${lab[r.s]})</span></span>`).join('')}</div>`;
   };
   const card = k => {
-    const all = fam.hist[k.id] || [], h = all.filter(x => !/^(topic|daily)/.test(String(x.mode))), tps = all.filter(x => String(x.mode).startsWith('topic')), last = h[h.length-1], have = earned(all);
+    const all = fam.hist[k.id] || [], h = all.filter(x => !/^(topic|daily)/.test(String(x.mode))), tps = all.filter(x => String(x.mode).startsWith('topic')), last = h[h.length-1], have = earned(all, k);
     const tname = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k.endsWith(x.grade)) && TOPICS[k]); const t = k && TOPICS[k].find(t => 'topic:' + t.id === x.mode); return t ? t.name : 'Topic practice'; };
     const weak = [...new Set(h.slice(-3).flatMap(x => x.missed))].slice(0, 8);
     const open = famView === k.id, av = avatar(k);
@@ -2933,7 +3000,7 @@ function renderFamily(){
         : h.length ? '<p class="note">Finish one more test in the same grade to see improvement by skill area.</p>' : ''}
         ${skillMap(k, all)}
         <h4>Sticker book · ${have.size} of ${BADGES.length}</h4>
-        <div class="stks">${BADGES.map(b => stickerChip(b, have.has(b[0]))).join('')}</div>
+        ${stickerBook(all, k)}
         ${h.length ? `<h4>All tests</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Test</th><th>Score</th></tr></thead><tbody>${h.slice().reverse().map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(x.test)}, ${x.mode==='full'?'full':'sample'}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
         ${tps.length ? `<h4>Topic practice</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Topic</th><th>Score</th></tr></thead><tbody>${tps.slice().reverse().slice(0, 30).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
       </div>` : ''}
