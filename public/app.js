@@ -78,7 +78,7 @@ function setup(g){
   bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries(prof ? prof.cats : bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
   // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
   const every = (prof ? bank.items.concat(prof.extra || []) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { cat: prof.cat(i, g), onT: prof.onTest ? !!prof.onTest(i, g) : !i.practice } : {}) }))),
-    all = every.filter(i => prof ? i.onT : !i.practice); // practice-only questions appear in topic sets, not tests
+    all = every.filter(i => prof ? i.onT && !i.topicOnly : !i.practice); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
