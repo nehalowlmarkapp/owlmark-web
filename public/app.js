@@ -174,14 +174,15 @@ function extend(){
   let h = (st.t0 | 0) ^ st.seq.length * 2654435761; const jitter = id => { let x = h; for (const ch of id) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return ((x >>> 0) % 1000) / 1e4; };
   // State tests with a set share of non-multiple-choice questions (STAAR: about 1 in 4): prefer those while below the share.
   // Above the share by more than 15 points, prefer multiple choice instead (some banks are mostly typed answers).
-  const nmN = st.seq.filter(id => byId[id] && byId[id].type !== 'mc').length, nmT = prof && prof.nonMC && st.mode === 'full' ? prof.nonMC : 0;
+  const nmN = st.seq.filter(id => byId[id] && byId[id].type !== 'mc').length, nmT = prof && prof.nonMC && !prof.kinds && st.mode === 'full' ? prof.nonMC : 0;
   // FAST math (2025 released tests): about half multiple choice, a quarter typed answers, a fifth multiselect / table / drop-down.
   // Prefer the kind of question furthest below its share, when one is within a level of the wanted difficulty.
   const kindOf = u => { const t = byId[u.ids[0]].type; return t === 'mc' ? 'mc' : t === 'entry' ? 'entry' : 'tei'; };
-  const MIX = !nmT && st.mode === 'full' && st.subject === 'math' && bank.style === 'fast' ? { mc: .5, entry: .28, tei: .22 } : null;
+  // State profiles can set their own mix (prof.kinds; STAAR 2026 released tests: mostly multiple choice, drag-and-drop the most common other kind, few typed answers).
+  const MIX = st.mode !== 'full' || st.subject !== 'math' ? null : prof && prof.kinds ? prof.kinds : !nmT && bank.style === 'fast' ? { mc: .5, entry: .28, tei: .22 } : null;
   const kN = {}; if (MIX) st.seq.forEach(id => { const k = kindOf({ ids: [id] }); kN[k] = (kN[k] || 0) + 1; });
   const need = MIX ? Object.keys(MIX).sort((a, b) => ((kN[a] || 0) - MIX[a] * (st.seq.length + 1)) - ((kN[b] || 0) - MIX[b] * (st.seq.length + 1)))[0] : null;
-  const kpen = u => MIX && kindOf(u) !== need ? 1.1 : 0; // a needed kind one level off beats another kind at the exact level
+  const kpen = u => MIX && kindOf(u) !== need ? (prof && prof.kinds ? 2.1 : 1.1) : 0; // a needed kind one level off beats another kind at the exact level
   const nmc = !nmT ? () => 0 : nmN < nmT * (st.seq.length + 1) ? (u => byId[u.ids[0]].type === 'mc' ? 1 : 0) : nmN > (nmT + .15) * (st.seq.length + 1) ? (u => byId[u.ids[0]].type === 'mc' ? 0 : 1) : () => 0;
   // State quotas inside a category (STAAR: some category-4 questions are personal financial literacy).
   const q = prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.cat === cat && (!x.from || st.seq.length >= x.from) && st.seq.filter(id => byId[id] && x.test(byId[id])).length < x.n);

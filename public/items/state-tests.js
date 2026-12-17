@@ -42,21 +42,24 @@ const TX_CAT = {
     : p.d === 'NSO' || p.d === 'AR' || p.d === 'F' ? 'comp'             // 8.4-8.5 slope and functions, 8.8 equations
     : p.d === 'DP' ? 'data' : 'geo'                                     // 8.11 data; 8.3, 8.6-8.10 geometry
 };
+/* Question kinds (STAAR Spring 2026 released answer keys, shared by Nick 2026-12-17): multiple choice G3 17/30,
+   G4 20/32, G6 24/36, G7 28/38, G8 29/40; the rest are mostly drag and drop, multiselect, inline choice (drop-down),
+   hot spot, match table, graph or number line; only 1-2 typed equations per test. 7-8 two-point items per test. */
 const mathTX = {
   short: 'STAAR Math', test: 'STAAR Mathematics practice', minutes: 0, nonMC: .23,
   timeNote: 'no time limit, like test day', calc: { 8: 'graphing' },
   quota: [{ cat: 'data', n: 2, test: it => !!(it.align && it.align.TEKS) }], // about half of category 4 is personal financial literacy
   cats: TXM,
   grades: {
-    3: { len: 30, mix: { num: 8, comp: 12, geo: 6, data: 4 } },
-    4: { len: 32, mix: { num: 8, comp: 11, geo: 9, data: 4 } },
-    5: { len: 34, mix: { num: 6, comp: 16, geo: 8, data: 4 } },
-    6: { len: 36, mix: { num: 9, comp: 14, geo: 6, data: 7 } },
-    7: { len: 38, mix: { num: 5, comp: 15, geo: 12, data: 6 } },
-    8: { len: 40, mix: { num: 3, comp: 16, geo: 15, data: 6 } }
+    3: { len: 30, mix: { num: 8, comp: 12, geo: 6, data: 4 }, kinds: { mc: .57, entry: .07, tei: .36 } },
+    4: { len: 32, mix: { num: 8, comp: 11, geo: 9, data: 4 }, kinds: { mc: .62, entry: .03, tei: .35 } },
+    5: { len: 34, mix: { num: 6, comp: 16, geo: 8, data: 4 }, kinds: { mc: .64, entry: .03, tei: .33 } },
+    6: { len: 36, mix: { num: 9, comp: 14, geo: 6, data: 7 }, kinds: { mc: .67, entry: .03, tei: .30 } },
+    7: { len: 38, mix: { num: 5, comp: 15, geo: 12, data: 6 }, kinds: { mc: .74, entry: .03, tei: .23 } },
+    8: { len: 40, mix: { num: 3, comp: 16, geo: 15, data: 6 }, kinds: { mc: .72, entry: .03, tei: .25 } }
   },
   cat(it, g){ const o = own(it, TXM); if (o) return o; const p = parts(it); return p ? TX_CAT[g](p) : 'comp'; },
-  about(g){ return `Built like the Texas STAAR Grade ${g} math test: ${this.len} questions across the four STAAR reporting categories, including money and personal financial literacy, with typed-answer questions mixed in like the STAAR non-multiple-choice items. ${g === '8' ? 'Grade 8 students may use a graphing calculator on STAAR, so keep one handy.' : 'Calculators are not allowed on STAAR in this grade, so use scratch paper.'} STAAR has no strict time limit (most students finish in about 3 hours), so this practice is untimed too.`; },
+  about(g){ return `Built like the Texas STAAR Grade ${g} math test: ${this.len} questions across the four STAAR reporting categories, including money and personal financial literacy, mostly multiple choice, with select-all, drop-down, table, graphing and a few typed-answer questions mixed in like the STAAR non-multiple-choice items. ${g === '8' ? 'Grade 8 students may use a graphing calculator on STAAR, so keep one handy.' : 'Calculators are not allowed on STAAR in this grade, so use scratch paper.'} STAAR has no strict time limit (most students finish in about 3 hours), so this practice is untimed too.`; },
   tips: {
     num: 'Read big numbers, decimals and fractions out loud together, and compare prices at the store ("Which is more, 0.6 or 0.58?").',
     comp: 'Turn chores and recipes into problems: "3 bags of 12 apples, how many?" Ask your child to explain each step out loud.',
