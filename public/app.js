@@ -161,11 +161,17 @@ function extend(){
   const capped = prof && prof.cap && st.mode === 'full' ? prof.cap.filter(x => st.seq.filter(id => byId[id] && x.test(byId[id])).length >= x.n) : []; // state tests: no more essays than test day has
   const free = units.filter(u => !u.ids.some(id => used.has(id)) && !capped.some(x => x.test(byId[u.ids[0]])));
   if (!free.length) return false;
+  // Forced state quotas (Oklahoma short answers mid-test, the essay near the end): once due, the next question is one of these.
+  const fq = prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.force && st.seq.length >= (x.from || 0) && st.seq.filter(id => byId[id] && x.test(byId[id])).length < x.n);
+  if (fq){ const c = prefer(free.filter(u => fq.test(byId[u.ids[0]])), seenGet()); if (c.length){ st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; } }
   const asked = {}; st.seq.forEach(id => { const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; });
   // Near the end, prefer a passage short enough to keep the test within 4 questions of its length (FAST: 36-40).
   const room = target - (st.seq.length - extra) + 4, over = u => Math.max(0, u.ids.length - room);
-  const fits = free.filter(u => !over(u));
-  const catsFree = [...new Set((fits.length ? fits : free).map(u => u.cat))];
+  // Units held for later by a state quota (an essay that waits for the end) do not make their category eligible yet.
+  const held0 = prof && prof.quota && st.mode === 'full' ? prof.quota.filter(x => x.from && st.seq.length < x.from) : [];
+  const avail = free.filter(u => !held0.some(x => x.test(byId[u.ids[0]]))), pool0 = avail.length ? avail : free;
+  const fits = pool0.filter(u => !over(u));
+  const catsFree = [...new Set((fits.length ? fits : pool0).map(u => u.cat))];
   const cat = catsFree.sort((a, b) => (asked[a] || 0) / share[a] - (asked[b] || 0) / share[b] || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
   const want = lv._all;
   const last = byId[st.seq[st.seq.length - 1]];
