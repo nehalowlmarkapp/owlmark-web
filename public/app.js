@@ -2851,13 +2851,14 @@ function childPage(k){
 }
 
 /* Parent feedback (signed-in parents only, never kid logins). After 2 weeks on Owlmark a card asks once
-   (Not now = ask again in 7 days); a "Send us feedback" link is always on the child page and Account. */
-const FB_DAY = 86400000;
+   (Not now = ask again in 7 days; never before FB_FROM); a "Send us feedback" link is always on the child page and Account. */
+const FB_DAY = 86400000, FB_FROM = new Date(2027, 0, 15).getTime();
 function fbStrip(top){
   if (fam.state !== 'in' || fam.kidMode) return '';
   let skip = 0; try { skip = +localStorage.getItem('owl.fbskip') || 0; } catch(e){}
-  const due = fam.since && Date.now() - fam.since >= 14 * FB_DAY && !fam.fbAt && Date.now() - skip > 7 * FB_DAY;
-  if (top) return due ? `<div class="banner fbask"><span><span class="bem" aria-hidden="true">🦉</span> <b>You've been using Owlmark for two weeks. How is it going?</b> Two minutes of feedback helps us fix what matters most to your family.</span><span class="row-b"><button class="sun small" type="button" data-fb="open">Share feedback</button><button class="linkbtn" type="button" data-fb="skip">Not now</button></span></div>` : '';
+  // Beta families invited over the holidays: no ask before Jan 15, 2027 (Nick), then 14 days after sign-up.
+  const due = fam.since && Date.now() >= FB_FROM && Date.now() - fam.since >= 14 * FB_DAY && !fam.fbAt && Date.now() - skip > 7 * FB_DAY;
+  if (top) return due ? `<div class="banner fbask"><span><span class="bem" aria-hidden="true">🦉</span> <b>How is Owlmark going so far?</b> Two minutes of feedback helps us fix what matters most to your family.</span><span class="row-b"><button class="sun small" type="button" data-fb="open">Share feedback</button><button class="linkbtn" type="button" data-fb="skip">Not now</button></span></div>` : '';
   return due ? '' : `<p class="note fbline">${fam.fbAt ? 'Thanks for your feedback! ' : ''}<button class="linkbtn" type="button" data-fb="open">💬 Send us feedback</button>: what's working, what's confusing, what you'd like next.</p>`;
 }
 function fbOpen(){
