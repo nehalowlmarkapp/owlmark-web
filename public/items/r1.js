@@ -8,7 +8,7 @@ const { mc } = window.OWL_Q;
 const P = 'pa', H = 'ph', V = 'voc', C = 'comp';
 const quiet = { sayChoices: false };
 window.OWL_BANK['R1'] = {
-  short: 'Star Early Literacy', test: 'FAST Star Early Literacy practice', style: 'star', minutes: 0, shuffle: true, ordered: true,
+  short: 'Star Early Literacy', test: 'Star Early Literacy practice', style: 'star', minutes: 0, shuffle: true, ordered: true,
   about: 'Multiple-choice questions like FAST Star Early Literacy, which first graders take in the fall and winter (27 questions on test day). In spring, first graders move to Star Reading, so try the Grade 2 reading test for a stretch. Tap Read to me to hear each question.',
   ttsNote: 'Read to me reads every question. When a question checks whether your child can read the words, it does not read the choices or the story out loud, just like test day.',
   cats: { pa: 'Hearing sounds in words', ph: 'Phonics and sight words', voc: 'Word meanings', comp: 'Understanding what we read' },

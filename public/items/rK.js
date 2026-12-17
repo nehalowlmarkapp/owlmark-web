@@ -8,7 +8,7 @@ const { mc } = window.OWL_Q;
 const P = 'pa', H = 'ph', V = 'voc', C = 'comp';
 const quiet = { sayChoices: false };
 window.OWL_BANK['RK'] = {
-  short: 'Star Early Literacy', test: 'FAST Star Early Literacy practice', style: 'star', minutes: 0, shuffle: true, ordered: true,
+  short: 'Star Early Literacy', test: 'Star Early Literacy practice', style: 'star', minutes: 0, shuffle: true, ordered: true,
   about: 'Short multiple-choice questions like the K-2 FAST Star Early Literacy test, 27 questions on test day. Tap Read to me to hear each question. Sit nearby and help with the buttons, but let your child choose the answers.',
   ttsNote: 'Read to me reads every question. When a question checks whether your child can read letters or words, it does not read the choices out loud, just like test day.',
   cats: { pa: 'Hearing sounds in words', ph: 'Letters, phonics and sight words', voc: 'Word meanings', comp: 'Understanding what we read' },

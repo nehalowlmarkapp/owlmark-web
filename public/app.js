@@ -1122,7 +1122,7 @@ function intro(){
     </div>
     ${star ? `<p class="note">${esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.')}</p>` : ''}
     <p class="note">${prof && prof.note ? esc(prof.note) : ccMode() ? 'Practice scores show strengths and next steps. They are not official state test scores and do not predict a state test result.' : 'Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.'}</p>
-    ${!family() && st.mode !== 'full' ? (sampleCapped() ? `<div class="upsell"><p><b>That's ${SAMPLE_CAP} quick samples today${st.kid && kidById(st.kid) ? ' for ' + esc(kidById(st.kid).nick) : ''}. Great work!</b> Free practice resets tomorrow. A paid plan adds a weekly plan for the school year, unlimited practice, full-length tests and topic sets.</p><p><a href="#pricing">See plans and prices</a></p></div>` : `<p class="note">Free plan: ${SAMPLE_CAP} quick samples a day in each subject. Starting this one uses 1; you have ${SAMPLE_CAP - samplesToday()} left today in ${SUBJ[st.subject].name.toLowerCase()}.</p>`) : ''}
+    ${!family() && st.mode !== 'full' ? (sampleCapped() ? `<div class="upsell"><p><b>That's ${SAMPLE_CAP} quick samples today${st.kid && kidById(st.kid) ? ' for ' + esc(kidById(st.kid).nick) : ''}. Great work!</b> Free practice resets tomorrow. A paid plan adds a weekly plan for the school year, unlimited practice, full-length tests and topic sets.</p><p><a href="#pricing">See plans and prices</a></p></div>` : `<p class="note">Free plan: ${SAMPLE_CAP} quick samples a day in each subject${st.kid && kidById(st.kid) ? ', per child' : ' on this device (per child with a free account)'}. Starting this one uses 1; you have ${SAMPLE_CAP - samplesToday()} left today in ${SUBJ[st.subject].name.toLowerCase()}.</p>`) : ''}
     <button class="sun" id="go" type="button" ${!family() && st.mode !== 'full' && sampleCapped() ? 'disabled' : ''}>Start the test</button></div>`;
   app.innerHTML = `
     ${atEnd && kid ? `<div class="pane-top"><h2 class="pane-h">${PANES[pn][0]}${fam.kidMode ? '' : ` · ${esc(kid.nick)}`}</h2><span class="row-b">${Object.keys(PANES).filter(x => x !== pn).map(x => `<button class="ghost" type="button" data-pane="${x}">${PANES[x][1]}</button>`).join('')}<button class="ghost" type="button" id="panehome">${fam.kidMode ? '🏠 My page' : `🏠 ${esc(kid.nick)}'s page`}</button></span></div>` : fam.kidMode ? `<h3>What do you want to practice?</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
@@ -2428,7 +2428,9 @@ async function signOut(){
   document.querySelectorAll('#navout, [data-a=logout]').forEach(x => { x.disabled = true; x.textContent = 'Signing out…'; });
   try { await apiCall('/api/auth/logout', 'POST', {}); } catch(e){}
   fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); famAsk = null; famEdit = null;
-  history.replaceState(null, '', location.pathname); route(); render(); window.scrollTo(0, 0);
+  st = fresh(st.grade, null, st.subject); save(); famDone = null; kidCred = null; planPicked = false;
+  // A clean load is the only sure way to clear plan buttons, the chooser and sample counts from the signed-in view.
+  location.replace(location.pathname);
 }
 const offlinePanel = '<div class="panel" style="max-width:560px"><h3>Parent accounts</h3><p>Sign-in works on owlmarkapp.com. This copy of the page cannot reach our server.</p></div>';
 const pwIn = (id, ac) => `<div class="pwrow"><input id="${id}" type="password" autocomplete="${ac}" maxlength="200" spellcheck="false"><button type="button" class="ghost" data-show="${id}" aria-pressed="false">Show</button></div>`;
@@ -2510,10 +2512,10 @@ function renderSign(){
 function consentBox(){
   return `<div class="consent">
     <h4>Parental consent</h4>
-    <p>To save your child's progress, Owlmark will collect and keep:</p>
+    <p>To save <span class="kcn2">your child</span>'s progress, Owlmark will collect and keep:</p>
     <ul><li>the <b>nickname</b>, <b>grade</b>, <b>state</b>, <b>sticker</b> and <b>weekly goals</b> you choose,</li><li>a <b>kid username</b> and a <b>kid password</b> we make (the password is stored scrambled), so your child can sign in to practice,</li><li>your child's <b>practice results and progress</b>: scores, which skills were missed, which questions they've already seen and which plan days are done.</li></ul>
     <p>We use this only to show you your child's progress. We never sell it, show ads, or share it except with our hosting and email providers. You can see, download or delete it at any time, and you can withdraw consent, which deletes all child data. Details are in our <a href="privacy.html">privacy notice</a>. We'll email you a confirmation tomorrow.</p>
-    <label class="check"><input type="checkbox" id="kcons"> <span>I am this child's parent or legal guardian, and I consent to Owlmark collecting and using this information as described.</span></label>
+    <label class="check"><input type="checkbox" id="kcons"> <span>I am <span class="kcn">this child</span>'s parent or legal guardian, and I consent to Owlmark collecting and using this information as described.</span></label>
   </div>`;
 }
 const gradeOpts = sel => ['K','1','2','3','4','5','6','7','8','9','10'].map(g => `<option value="${g}" ${g===sel?'selected':''}>${g==='K'?'Kindergarten':'Grade '+g}</option>`).join('');
@@ -2608,7 +2610,7 @@ function bindKidForm(rerender){
       if (f.dataset.f){ await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal, pgoal });
         savedNote = stCh ? `Saved. ${nick} now practices for ${tn(state)}.` : grCh ? `Saved. ${nick} is now in ${gname(grade)}.` : `Saved ${nick}'s changes.`; setTimeout(() => { savedNote = ''; }, 20000); }
       else { const r = await apiCall('/api/kids', 'POST', { nick, grade, sticker, state, goal, pgoal, consent: cons ? fam.consentVersion : undefined }); try { localStorage.setItem('owl.child', r.id); } catch(e){} famDone = { id: r.id, nick, login: r.login, password: r.password, state, goal, step: 1 }; }
-      famEdit = null; await loadFam(); window.scrollTo(0, 0); // the new login card must be on screen
+      famEdit = null; await loadFam(); if (famDone && location.hash !== '#family') location.hash = '#family'; window.scrollTo(0, 0); // the new login card must be on screen
     } catch(x){ kerr.textContent = x.message; busy(btn, false, 'Save'); }
   };
   const cancel = document.getElementById('kcancel'); if (cancel) cancel.onclick = () => { famEdit = null; rerender(); };
@@ -2622,7 +2624,7 @@ function bindKidForm(rerender){
       f.querySelector('.wcount').textContent = `Step ${at + 1} of ${n}`;
       const nm = document.getElementById('kn').value.trim() || 'your child';
       f.querySelectorAll('.wn').forEach(x => x.textContent = nm);
-      nx.hidden = at === n - 1; sb.hidden = at !== n - 1; bk.hidden = at === 0; sb.textContent = `Add ${nm === 'your child' ? 'child' : nm}`;
+      nx.hidden = at === n - 1; sb.hidden = at !== n - 1; bk.hidden = at === 0; sb.textContent = `Add ${nm === 'your child' ? 'child' : nm}`; f.querySelectorAll('.kcn').forEach(x => x.textContent = nm === 'your child' ? 'this child' : nm); f.querySelectorAll('.kcn2').forEach(x => x.textContent = nm);
       const first = steps[at].querySelector('input:checked, input:not([type=radio]):not([type=checkbox])') || steps[at].querySelector('input'); if (first) first.focus({ preventScroll: true });
       // On phones the next step would open where the last one was scrolled; bring the card's top into view.
       const hd = document.querySelector('header'), hh = hd && getComputedStyle(hd).position === 'sticky' ? hd.offsetHeight : 0, top = f.getBoundingClientRect().top; if (top < hh || top > innerHeight * .6) window.scrollBy(0, top - hh - 12);
@@ -2651,7 +2653,7 @@ const ASKS = {
   account: ['Delete your account?', 'This deletes your account, all child profiles and all results. This cannot be undone.', 'Delete everything', 'Your account, every child profile and all results will be deleted for good. A paid plan ends too.']
 };
 const askBox = () => !famAsk ? '' : famAskStep < 2
-  ? `<div class="confirm" style="margin:12px 0"><p><b>${ASKS[famAsk][0]}</b> ${ASKS[famAsk][1]}</p><div class="row-b"><button class="sun" type="button" data-a="yes1">Yes, continue</button><button class="ghost" type="button" data-a="no">Cancel</button></div></div>`
+  ? `<div class="confirm" style="margin:12px 0"><p><b>${ASKS[famAsk][0]} (step 1 of 2)</b> ${ASKS[famAsk][1]}</p><div class="row-b"><button class="sun" type="button" data-a="yes1">Yes, continue</button><button class="ghost" type="button" data-a="no">Cancel</button></div></div>`
   : `<div class="confirm" style="margin:12px 0"><p><b>Last check (step 2 of 2).</b> ${ASKS[famAsk][3]} To confirm, type <b>DELETE</b> in the box.</p><label class="sr" for="aconf">Type DELETE to confirm</label><input id="aconf" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type DELETE" style="max-width:240px"><p class="err" id="aerr" role="alert"></p><div class="row-b"><button class="sun" type="button" data-a="yes">${ASKS[famAsk][2]}</button><button class="ghost" type="button" data-a="no">Cancel, keep everything</button></div></div>`;
 function bindActions(root, rerender){
   root.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
@@ -3059,7 +3061,7 @@ function childPage(k){
     <p><b>Forgot your username or password?</b> Ask your grown-up. They can see your username and make a new password on their Account page.</p>
     <p><b>Something looks wrong?</b> Tell your grown-up. They can send us a message from their account.</p></details>` : '';
   const guide = `<details class="kidhelp khelp"><summary>📖 <b>How to read this page</b></summary>
-    <p><b>Who is practicing.</b> Start buttons on this page count as ${esc(k.nick)}'s work. Choose "I'm just looking" for a parent preview: you can try anything and nothing is saved.</p>
+    <p><b>Who is practicing.</b> ${whoIs(k.id) === 'me' ? `You chose parent preview, so nothing you start on this page is saved or counted as ${esc(k.nick)}'s work. Use the switch line on this page when ${esc(k.nick)} takes over.` : `Start buttons on this page count as ${esc(k.nick)}'s work. Choose "I'm a parent, just looking" for a parent preview: you can try anything and nothing is saved.`}</p>
     <p><b>Today's 10 minutes, the plan and the test-ready path</b> are the three things ${esc(k.nick)} can do. The 10 minutes is the daily habit, the plan follows the school year with 3 short days a week, and the path is test, fix the weakest skills, retest.</p>
     <p><b>Skills.</b> Each skill has one percent over all practice. <i>Mastered</i> is 80% or better over at least 8 questions, <i>may need help</i> is under 60% over at least 5, and the rest are <i>practicing</i>. 0 mastered is normal in the first week or two: there are not enough questions yet.</p>
     <p><b>Scores are in points.</b> Most questions are worth 1 point and two-part questions are worth 2, so a 10-question set can show 12/12.</p>
@@ -3344,7 +3346,7 @@ function renderAccount(){
     </div>`;
   const editing = famEdit && famEdit !== 'new' ? kidById(famEdit) : null;
   const kline = k => { const av = avatar(k); return famDel === k.id
-    ? `<div class="kline"><div class="confirm grow">${famDelStep < 2 ? `<p>Remove ${esc(k.nick)} and delete all of their results? This cannot be undone.</p><div class="row-b"><button class="sun" type="button" data-do="del1" data-id="${esc(k.id)}">Yes, continue</button><button class="ghost" type="button" data-do="nodel">Keep ${esc(k.nick)}</button></div>` : `<p><b>Last check (step 2 of 2).</b> ${esc(k.nick)}'s profile, results, stickers and kid sign-in will be deleted for good. To confirm, type the name <b>${esc(k.nick)}</b> in the box.</p><label class="sr" for="delname">Type ${esc(k.nick)} to confirm</label><input id="delname" type="text" autocomplete="off" spellcheck="false" placeholder="Type ${esc(k.nick)}" style="max-width:240px"><p class="err" role="alert"></p><div class="row-b"><button class="sun" type="button" data-do="del" data-id="${esc(k.id)}">Delete ${esc(k.nick)} for good</button><button class="ghost" type="button" data-do="nodel">Keep ${esc(k.nick)}</button></div>`}</div></div>`
+    ? `<div class="kline"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gname(k.grade)} · still here, nothing is deleted yet</small></span></div><div class="kline"><div class="confirm grow">${famDelStep < 2 ? `<p><b>Step 1 of 2.</b> Remove ${esc(k.nick)} and delete all of their results? This cannot be undone.</p><div class="row-b"><button class="sun" type="button" data-do="del1" data-id="${esc(k.id)}">Yes, continue</button><button class="ghost" type="button" data-do="nodel">Keep ${esc(k.nick)}</button></div>` : `<p><b>Last check (step 2 of 2).</b> ${esc(k.nick)}'s profile, results, stickers and kid sign-in will be deleted for good. To confirm, type the name <b>${esc(k.nick)}</b> in the box.</p><label class="sr" for="delname">Type ${esc(k.nick)} to confirm</label><input id="delname" type="text" autocomplete="off" spellcheck="false" placeholder="Type ${esc(k.nick)}" style="max-width:240px"><p class="err" role="alert"></p><div class="row-b"><button class="sun" type="button" data-do="del" data-id="${esc(k.id)}">Delete ${esc(k.nick)} for good</button><button class="ghost" type="button" data-do="nodel">Keep ${esc(k.nick)}</button></div>`}</div></div>`
     : `<div class="kline"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gname(k.grade)}${k.state ? ' · ' + esc(kidWhere(k)) : ''}${k.goal ? ` · goal ${k.goal} a week` : ''}<br>${k.login ? `Kid username: <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : 'No kid login yet'}</small></span><button class="ghost" type="button" data-do="klogin" data-id="${esc(k.id)}">${k.login ? 'New kid password' : 'Make kid login'}</button><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${esc(k.id)}">Remove</button></div>${kidCred && kidCred.id === k.id ? `<div class="kcred">${loginCard(k.nick, kidCred.login, kidCred.password)}<p class="note" style="margin:8px 0 4px">${kidCred.emailed ? '📧 We also emailed this login to you.' : 'Write this down or print it. We could not email it to you this time.'}</p><button class="linkbtn" type="button" data-do="kprint" data-id="${esc(k.id)}">Print login card</button></div>` : ''}`; };
   const kidsSec = `<div class="asec" id="kidsec"><h3>Children</h3>${savedNote && !famEdit ? `<p class="infonote" role="status" style="margin:0 0 12px">✓ ${esc(savedNote)}</p>` : ''}
     ${famEdit ? `<h4>${editing ? 'Edit ' + esc(editing.nick) : 'Add a child'}</h4>${kidForm(editing)}`

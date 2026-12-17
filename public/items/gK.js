@@ -6,7 +6,7 @@ const { mc } = window.OWL_Q;
 const N = 'num', A = 'alg', G = 'geo';
 const votes = { k: 'picto', title: 'Favorite fruit votes', rows: [['Apples', 4], ['Bananas', 2], ['Grapes', 5]], per: 1, unit: 'votes' };
 window.OWL_BANK['K'] = {
-  short: 'Star Math', test: 'FAST Star Math practice', style: 'star', minutes: 0, shuffle: true,
+  short: 'Star Math', test: 'Star Math practice', style: 'star', minutes: 0, shuffle: true,
   about: 'Short multiple-choice questions like the K-2 FAST Star Math test, 34 questions on test day. Your child can tap Read to me to hear each question. Sit nearby and help with the buttons, but let your child choose the answers.',
   cats: { num: 'Counting and numbers', alg: 'Adding and subtracting', geo: 'Shapes, measuring and data' },
   items: [

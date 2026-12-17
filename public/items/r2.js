@@ -7,7 +7,7 @@
 const { mc } = window.OWL_Q;
 const V = 'voc', L = 'lit', I = 'inf';
 window.OWL_BANK['R2'] = {
-  short: 'Star Reading', test: 'FAST Star Reading practice', style: 'star', tts: false, minutes: 0, shuffle: true, ordered: true,
+  short: 'Star Reading', test: 'Star Reading practice', style: 'star', tts: false, minutes: 0, shuffle: true, ordered: true,
   about: 'Multiple-choice questions like FAST Star Reading, which second graders take three times a year (34 questions on test day). Your child reads on their own: the first questions are single sentences, then come short stories, a poem and articles.',
   cats: { voc: 'Vocabulary and word parts', lit: 'Reading stories and poems', inf: 'Reading informational text' },
   passages: {

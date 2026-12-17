@@ -6,7 +6,7 @@ const { mc } = window.OWL_Q;
 const N = 'num', A = 'alg', G = 'geo';
 const pets = { k: 'picto', title: 'Pets in our class', rows: [['Dogs', 6], ['Cats', 4], ['Fish', 2]], per: 1, unit: 'pets' };
 window.OWL_BANK['1'] = {
-  short: 'Star Math', test: 'FAST Star Math practice', style: 'star', minutes: 0, shuffle: true,
+  short: 'Star Math', test: 'Star Math practice', style: 'star', minutes: 0, shuffle: true,
   about: 'Short multiple-choice questions like the K-2 FAST Star Math test, 34 questions on test day. Your child can tap Read to me to hear each question. Have scratch paper ready.',
   cats: { num: 'Numbers, place value and fractions', alg: 'Adding, subtracting and equations', geo: 'Measurement, time, money, shapes and data' },
   items: [
