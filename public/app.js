@@ -912,7 +912,27 @@ function plotSvg(it, P){
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="Coordinate grid from x = ${negS(x0)} to ${negS(x1)} and y = ${negS(y0)} to ${negS(y1)}. Your points: ${P.length ? P.map(ptS).join(', ') : 'none'}" data-g="${x0},${x1},${y0},${y1},${L},${Tp},${u},${dx},${dy}">${c}</svg>`;
 }
 // Points (FAST: some two-part math questions are worth 2 points, 1 per part). Returns [earned, possible].
-function credit(it, a){ const mx = it.points || 1; if (mx === 1) return [correct(it, a) ? 1 : 0, 1];
+// STAAR scoring (TEA "New Question Types" scoring guide): multipart, multiselect, match table and multi-point graphs
+// are worth 2 points, with 1 point for a partly right answer. Multipart: Part A right alone = 1, Part B alone = 0.
+function staarPts(it){
+  if (it.points) return it.points;
+  if (it.type === 'ebsr') return 2;
+  if (it.type === 'multi') return it.answer.length >= 2 ? 2 : 1;
+  if (it.type === 'match' && it.grid) return it.rows.length >= 3 ? 2 : 1;
+  if (it.type === 'plot') return !it.answer.line && it.answer.pts.length >= 3 ? 2 : 1;
+  return 1;
+}
+function staarCredit(it, a){
+  const mx = staarPts(it); if (correct(it, a)) return [mx, mx]; if (mx === 1 || a == null) return [0, mx];
+  let one = false;
+  if (it.type === 'ebsr') one = Array.isArray(a) && correct(it.parts[0], a[0]);
+  else if (it.type === 'multi'){ if (Array.isArray(a)){ const r = a.filter(x => it.answer.includes(x)).length, w = a.length - r; one = w <= 1 && r >= it.answer.length - 1 && a.length <= it.answer.length + (it.n ? 0 : 1); } }
+  else if (it.type === 'match'){ if (Array.isArray(a)){ const bad = it.answer.filter((x, j) => a[j] !== x).length; one = bad <= Math.max(1, Math.floor((it.answer.length - 1) / 2)); } }
+  else if (it.type === 'plot'){ if (Array.isArray(a)){ const P = it.answer.pts, hit = P.filter(([x, y]) => a.some(p => p[0] === x && p[1] === y)).length; one = hit === P.length - 1 && a.length <= P.length; } }
+  return [one ? 1 : 0, mx];
+}
+function credit(it, a){ if (prof && prof.scoring === 'staar') return staarCredit(it, a);
+  const mx = it.points || 1; if (mx === 1) return [correct(it, a) ? 1 : 0, 1];
   if (it.type === 'ebsr') return [Array.isArray(a) ? Math.min(mx, it.parts.filter((p, k) => correct(p, a[k])).length) : 0, mx];
   return [correct(it, a) ? mx : 0, mx]; }
 function correct(it, a){
@@ -2917,7 +2937,7 @@ if (/[?&]billing=done/.test(location.search)){
 }
 route();
 loadFam();
-window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, diagnose, colWork, boardHtml });
+window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, diagnose, colWork, boardHtml, credit, prof });
 document.getElementById('restart').onclick = reset;
 render();
 

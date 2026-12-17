@@ -68,7 +68,7 @@ const txRef = g => (TX_FORM[+g] || []).concat(+g <= 7 ? TX_CONV(+g) : []);
    G4 20/32, G6 24/36, G7 28/38, G8 29/40; the rest are mostly drag and drop, multiselect, inline choice (drop-down),
    hot spot, match table, graph or number line; only 1-2 typed equations per test. 7-8 two-point items per test. */
 const mathTX = {
-  short: 'STAAR Math', test: 'STAAR Mathematics practice', minutes: 0, nonMC: .23,
+  short: 'STAAR Math', test: 'STAAR Mathematics practice', minutes: 0, nonMC: .23, scoring: 'staar', // 2-point items with partial credit (credit() in app.js)
   timeNote: 'no time limit, like test day', calc: { 8: 'graphing' }, ref: txRef, tools: ['ruler', 'draw'], refNote: 'the reference materials Texas students get on STAAR',
   quota: [{ cat: 'data', n: 2, test: it => !!(it.align && it.align.TEKS) }], // about half of category 4 is personal financial literacy
   cats: TXM,
@@ -102,7 +102,7 @@ const mathTX = {
 const TXR = { read: 'Reading', write: 'Writing' };
 const editLang = it => it.cat === 'lang' && (it.tag === 'punct' || it.tag === 'gram'); // capitals, punctuation and grammar items work as one-sentence editing questions
 const readTX = {
-  short: 'STAAR Reading', test: 'STAAR Reading Language Arts practice', minutes: 0, pools: ['W', 'EW'], tools: ['dict'], nonMC: .25, // TEA caps multiple choice at 75%
+  short: 'STAAR Reading', test: 'STAAR Reading Language Arts practice', minutes: 0, pools: ['W', 'EW'], tools: ['dict'], nonMC: .25, scoring: 'staar', // TEA caps multiple choice at 75%
   timeNote: 'no time limit, like test day', cats: TXR,
   grades: { 3: { len: 41, mix: { read: 25, write: 16 } }, 4: { len: 41, mix: { read: 25, write: 16 } }, 5: { len: 41, mix: { read: 25, write: 16 } },
     6: { len: 45, mix: { read: 27, write: 18 } }, 7: { len: 45, mix: { read: 27, write: 18 } }, 8: { len: 45, mix: { read: 27, write: 18 } } },
