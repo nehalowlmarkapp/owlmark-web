@@ -62,7 +62,7 @@ details{border-top:1px solid var(--teal2);padding:8px 0}details summary{cursor:p
 .cta{display:inline-block;background:var(--sun);color:#10262d;font-weight:800;text-decoration:none;border-radius:999px;padding:12px 22px;margin:8px 8px 0 0}
 .cta.ghost{background:transparent;border:2px solid currentColor;color:inherit}
 .slist{columns:3 200px;padding-left:0;list-style:none}.slist li{break-inside:avoid;margin:0 0 8px}.slist small{color:var(--soft)}
-.note{color:var(--soft);font-size:15px}
+.note{color:var(--soft);font-size:15px}.trust{color:var(--soft);font-size:15px;font-weight:700;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -84,8 +84,9 @@ function statePage(code, name, d){
   let h = head(title, desc, url);
   h += `<h1>${esc(d.name)} practice for ${esc(name)}</h1>
 <p class="meta">${subs.map(([s, x]) => `${SUBJ[s]}, grades ${span(Object.keys(x.grades))}`).join(' · ')}</p>
-<p>Practice tests built to match the ${esc(name)} ${esc(d.name)}: the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar. Every question has a step-by-step explanation, and parents get a plain-English report of what to practice next.</p>
+<p>Practice tests built to match the ${esc(name)} ${esc(d.name)}: the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar. A talking owl teacher opens every skill with a short lesson, every question has a step-by-step explanation, and parents get a plain-English report with a mistake fingerprint that shows which kinds of mistakes keep coming back.</p>
 <p><a class="cta" href="/?state=${code}#practice">Try a free practice set</a><a class="cta ghost" href="/#pricing">See plans</a></p>
+<p class="trust">No sign-up or credit card needed to try · No ads · Children never give an email address</p>
 `;
   for (const [s, x] of subs){
     const gs = Object.entries(x.grades).sort((a, b) => +a[0] - +b[0]);
