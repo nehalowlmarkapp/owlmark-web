@@ -1044,7 +1044,7 @@ function intro(){
     ${pn !== 'test' && pn !== 'topic' && planHtml() ? `<section class="psec" aria-label="Weekly practice plan">${planHtml()}</section>` : ''}
     ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><div class="tsh" style="margin-top:28px">${pn === 'topic' && atEnd ? '<span></span>' : `<h3 class="sech" style="margin:0">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>`}<input type="search" id="tsearch" placeholder="🔍 Search topics (e.g. fractions, clock)" aria-label="Search topics" autocomplete="off"></div>
     <p class="note">Short sets of ${TOPIC_N} questions on one skill, from easy to hard. ${fam.kidMode ? 'You see' : 'Your child sees'} the answer and an explanation after each question.</p>
-    <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t)).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${ccMode() ? `<small>${esc(ccOf(t) || 'Extra practice')}</small>` : ''}</button>`).join('')}</div>
+    <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t)).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}</button>`).join('')}</div>
     <p class="note" id="tnone" hidden>No topic matches that search. Try a shorter word.</p>
     ${family() ? '' : upsell('Topic practice')}</section>` : ''}
     ${atEnd && pn !== 'plan' && pn !== 'topic' ? testSeg : ''}`;
