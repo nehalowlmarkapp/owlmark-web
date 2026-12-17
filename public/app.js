@@ -2636,10 +2636,15 @@ function fingerprint(mine){
 }
 function fingerCard(k, subj, mine){
   const fp = fingerprint(mine), key = (subj === 'read' ? 'R' : '') + k.grade, ts = TOPICS[key] || [];
-  const head = '<h3>Mistake fingerprint</h3>';
+  const head = '<h3>Mistake fingerprint</h3>', since = Date.now() - 8 * 7 * 864e5;
+  // Only results saved after the fingerprint started (2026-12-17) carry mistake counts (x.mk is an object, even if empty).
+  const tracked = mine.filter(x => x.mk && typeof x.mk === 'object' && (x.t1 || x.t0) >= since);
   if (!fp.length){
-    const any = mine.some(x => x.mk);
-    return `<div class="asec mkf">${head}<p class="note">${any ? 'No repeat mistake patterns in the last 8 weeks. Nice work!' : 'As your child practices, Owlmark looks at <b>how</b> each wrong answer went wrong (for example, a regrouping slip or stopping one step early).'} A pattern shows here when the same kind of mistake happens 3 or more times in 2 or more sessions.</p></div>`;
+    const seen = {}; for (const x of tracked) for (const [kk, n] of Object.entries(x.mk)) if (MK[kk]) seen[kk] = (seen[kk] || 0) + n;
+    const top = Object.entries(seen).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const intro = 'Owlmark looks at <b>how</b> each wrong answer went wrong, for example a regrouping slip or stopping one step early. A pattern shows here when the same kind of mistake happens 3 or more times in 2 or more sessions.';
+    return `<div class="asec mkf">${head}<p class="note">${!tracked.length ? `Starts with ${esc(k.nick || 'your child')}'s next practice. ${intro}` : `No repeat patterns yet in ${tracked.length} practice session${tracked.length > 1 ? 's' : ''} checked so far. ${intro}`}</p>
+      ${top.length ? `<p class="note"><b>Seen so far:</b> ${top.map(([kk, n]) => `${esc(MK[kk][0].toLowerCase())} (${n})`).join(', ')}</p>` : ''}</div>`;
   }
   return `<div class="asec mkf">${head}<p class="note">The kinds of mistakes that keep coming back, from the last 8 weeks.</p>
     ${fp.map(b => { const [name, what, tip, re] = MK[b.k], t = re && ts.find(t => re.test(t.name));
