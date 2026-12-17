@@ -301,10 +301,10 @@ function owlTalk(L){
     if (k >= lines.length) return stop(true);
     const [el, t] = lines[k], say = clean(t); bub.textContent = t; lit(el);
     if (el && el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    const my = ++tok, quiet = () => { box.classList.add('talking'); timer = setTimeout(() => { if (my !== tok) return; box.classList.remove('talking'); next(); }, 1200 + say.length * 55); };
-    if (sy && !mute){ const u = new SpeechSynthesisUtterance(say); let began = false; u.rate = ['K', '1', '2'].includes(String(st.grade)) ? 0.85 : 0.95; u.pitch = 1.15;
+    const my = ++tok, quiet = () => { box.classList.add('talking'); timer = setTimeout(() => { if (my !== tok) return; box.classList.remove('talking'); next(); }, 1400 + say.length * 70); };
+    if (sy && !mute){ const u = new SpeechSynthesisUtterance(say); let began = false; u.rate = ['K', '1', '2'].includes(String(st.grade)) ? 0.68 : 0.76; u.pitch = 1.15; // Nick 2026-12-17: 0.8x of the old 0.85/0.95
       u.onstart = () => { began = true; if (my === tok) box.classList.add('talking'); };
-      u.onend = () => { if (my !== tok) return; box.classList.remove('talking'); timer = setTimeout(next, 350); };
+      u.onend = () => { if (my !== tok) return; box.classList.remove('talking'); timer = setTimeout(next, 600); };
       sy.speak(u);
       // No voice on this device (speech never starts): show the words one part at a time instead.
       timer = setTimeout(() => { if (my === tok && !began){ mute = true; sy.cancel(); quiet(); } }, 2500); }
@@ -360,7 +360,7 @@ function showLesson(id, start, page = 1, pi = null){
   const say = document.getElementById('lsay');
   if (say) say.onclick = () => { const sy = window.speechSynthesis; sy.cancel();
     const parts = [...app.querySelectorAll('.lesson h3, .lhook p, .lpic div, .lcap, .lesson h4, .lsteps li, .ltip, .lq, .lcare, .lturn p:not(#lfb), [data-lc]')].map(e => e.textContent.replace(/[↳→←↔↑=]/g, ' ').trim()).filter(Boolean);
-    parts.forEach(t => { const u = new SpeechSynthesisUtterance(t); u.rate = 0.85; sy.speak(u); }); };
+    parts.forEach(t => { const u = new SpeechSynthesisUtterance(t); u.rate = 0.68; sy.speak(u); }); };
   const bk = document.getElementById('lback'); if (bk) bk.onclick = () => render();
   goPractice();
 }
