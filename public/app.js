@@ -1530,7 +1530,7 @@ function calcKind(){
   if (prof && prof.calc !== undefined){ const c = prof.calc && prof.calc[st.grade]; return c ? (c === 'basic' ? 'basic' : 'sci') : null; }
   return st.grade === '6' ? 'basic' : st.grade === '7' || st.grade === '8' ? 'sci' : null;
 }
-const refOn = () => st.subject === 'math' && gnum() <= 8 && (prof && prof.ref !== undefined ? !!prof.ref : gnum() >= 4);
+const refOn = () => st.subject === 'math' && gnum() <= 8 && (prof && prof.ref !== undefined ? (typeof prof.ref === 'function' ? prof.ref(st.grade).length > 0 : !!prof.ref) : gnum() >= 4);
 const notesKind = () => st.subject === 'read' ? (gnum() >= 3 ? 'test' : null) : gnum() >= 3 ? 'question' : null;
 const hasAns = (it, a) => it && it.type === 'ebsr' ? Array.isArray(a) && it.parts.every((p, k) => hasAns(p, a[k]))
   : it && (it.type === 'drop' || it.type === 'match') ? Array.isArray(a) && Array.from({ length: (it.type === 'drop' ? it.opts : it.rows).length }, (_, k) => a[k]).every(x => x != null && x !== '') // every blank or row

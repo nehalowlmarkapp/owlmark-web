@@ -33,6 +33,8 @@ function mathCC(o){
     note: disclaim(o.nm, o.agency) };
 }
 
+ST.mathCC = mathCC; // used by state files loaded later (items/state-in.js); ST.readCC is set below
+
 /* Reading passages carry no genre, so a passage counts as literature or informational text by which kind of
    question most often uses it (vocabulary questions then follow their passage). */
 const GENRE = {};
@@ -78,6 +80,7 @@ function readCC(o){
       research: 'When your child looks something up, ask "Which source is best? Which part answers your question?"', ...(o.tips || {}) },
     note: disclaim(o.nm, o.agency) };
 }
+ST.readCC = readCC;
 /* Pool 'EW' (essay from a bank passage): one longer essay prompt for each single reading passage in the bank, so
    tests with two essays (IAR, NJSLA, TCAP) can run many times without repeating a prompt. Literature passages get
    a literary analysis prompt, informational passages an explanatory one. Not scored by the app. */
