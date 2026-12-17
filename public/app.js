@@ -1490,7 +1490,7 @@ const PRAISE = ['Correct! <span class="bem">🎉</span>', 'You got it! <span cla
    cross out choices, highlight, line reader, mark for review, question list, zoom, notes,
    a calculator (math grades 6-8) and a reference sheet (math grades 4-8), like the tools on computer-based state tests.
    Per-test state lives in st.tl (cleared with each new test); zoom is a device setting. */
-const TL = { panel: null, x: false, lr: false, lrY: 0, calc: '', calcOut: '', sel: null, review: false };
+const TL = { panel: null, x: false, lr: false, lrY: 0, ru: false, ruP: null, gd: false, gdP: null, gdOpt: { a: .85, g: 30, c: '#d62828', m: 'pt' }, gdData: {}, calc: '', calcOut: '', sel: null, review: false };
 const tlOn = () => st && st.started && !st.done && st.mode !== 'topic';
 const tl = () => (st.tl = st.tl || { mk: {}, x: {}, hl: {}, nt: {}, gn: '' });
 const TZ = [1, 1.15, 1.3, 1.5, 1.75];
@@ -1705,7 +1705,7 @@ function tlBar(it){
   const B = (t, ic, lab, extra = '') => `<button type="button" class="tb" data-tt="${t}" aria-pressed="false" ${extra}><span aria-hidden="true">${ic}</span><small>${lab}</small></button>`;
   return `<div class="tbar" role="toolbar" aria-label="Test tools">
     <div class="tg">${B('items', '☰', 'Questions')}${B('mk', mk ? '🚩' : '⚐', mk ? 'Marked' : 'Mark')}${canX ? B('x', '<s>ab</s>', 'Cross out') : ''}</div>
-    <div class="tg">${B('lr', '▭', 'Line reader')}${nk ? B('notes', '✎', 'Notes') : ''}${ck ? B('calc', '🧮', 'Calculator') : ''}${refOn() ? B('ref', '📐', 'Reference') : ''}
+    <div class="tg">${B('lr', '▭', 'Line reader')}${nk ? B('notes', '✎', 'Notes') : ''}${ck ? B('calc', '🧮', 'Calculator') : ''}${refOn() ? B('ref', '📐', 'Reference') : ''}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${toolOn('draw') ? B('gd', '▦', 'Graph/Draw') : ''}
       ${B('disp', 'Aa', 'Display')}${B('zo', '−', 'Zoom out', tz ? '' : 'disabled')}${B('zi', '+', 'Zoom in', tz < TZ.length - 1 ? '' : 'disabled')}${B('help', '?', 'Help')}</div></div>
     ${TL.x && canX ? '<p class="xnote" role="status">Cross out is on: tap a choice to cross it out or bring it back. Tap <b>Cross out</b> again to choose answers.</p>' : ''}`;
 }
@@ -1732,6 +1732,7 @@ function tlBind(it, finish){
     if (t === 'mk'){ T.mk[it.id] = !T.mk[it.id]; if (!T.mk[it.id]) delete T.mk[it.id]; save(); question(); return; }
     if (t === 'x'){ TL.x = !TL.x; question(); return; }
     if (t === 'lr'){ TL.lr = !TL.lr; if (TL.lr) hlPop(null); question(); return; }
+    if (t === 'ru' || t === 'gd'){ TL[t] = !TL[t]; question(); return; }
     if (t === 'zi' || t === 'zo'){ tzSet(tzGet() + (t === 'zi' ? 1 : -1)); question(); return; }
     TL.panel = TL.panel === t ? null : t; tlPanel(); tlBarSync(); });
   tlBarSync();
@@ -1742,6 +1743,8 @@ function tlBind(it, finish){
     if (!TL.lrY){ const s = app.querySelector('.psg-text p, .stem'); TL.lrY = s ? s.getBoundingClientRect().top - 6 : innerHeight / 3; }
     lrPlace();
     ctl.querySelectorAll('[data-lr]').forEach(x => x.onclick = () => { const d = +x.dataset.lr; if (!d){ TL.lr = false; question(); return; } TL.lrY += d * b.offsetHeight * .8; lrPlace(); }); }
+  if (TL.ru && toolOn('ruler')) rulerMount();
+  if (TL.gd && toolOn('draw')) drawMount(it);
   tlPanel(); tlQTimer(it);
   // Questions that share a passage: number tabs to move between them.
   if (it.psg){ const key = [].concat(it.psg).join('+'), js = items.map((x, j) => x.psg && [].concat(x.psg).join('+') === key ? j : -1).filter(j => j >= 0);
@@ -1750,6 +1753,75 @@ function tlBind(it, finish){
   // Finishing with skipped or marked questions: show them first, once.
   return () => { if (!finish || TL.review) return false;
     TL.confirm = false; TL.panel = 'review'; tlPanel(); tlBarSync(); const p = document.getElementById('tpanel'); if (p) p.querySelector('button:not(.tpx)')?.focus(); return true; };
+}
+/* Extra test-day tools some states give (prof.tools). Texas STAAR math (Nick's screenshots 2026-12-17): a ruler that can be
+   dragged and turned, with centimeters on top and inches below, and Graph/Draw, a see-through grid that floats over the
+   question where students add points, connect them and draw. Our own design. Neither is saved or scored. */
+const toolOn = k => !!(prof && prof.tools && prof.tools.includes(k)) && tlOn();
+function dragBy(handle, box, get, set, skip){
+  handle.addEventListener('pointerdown', e => { if (skip && skip(e)) return; e.preventDefault(); const p0 = get(), x0 = e.clientX, y0 = e.clientY;
+    handle.setPointerCapture(e.pointerId);
+    const mv = ev => set({ ...p0, x: p0.x + ev.clientX - x0, y: p0.y + ev.clientY - y0 });
+    const up = () => { handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); };
+    handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up); });
+}
+function rulerSvg(){
+  const PX = 96, W = 9 * PX + 24, H = 112, cm = PX / 2.54, L = [];
+  for (let k = 0; k <= 230; k++){ const x = 12 + k * cm / 10; if (x > W - 10) break; const h = k % 10 ? (k % 5 ? 8 : 13) : 20; L.push(`<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${h}"/>`); if (!(k % 10)) L.push(`<text x="${x.toFixed(1)}" y="34" text-anchor="middle">${k / 10}</text>`); }
+  for (let k = 0; k <= 72; k++){ const x = 12 + k * PX / 8, h = k % 8 ? (k % 4 ? (k % 2 ? 7 : 11) : 15) : 22; L.push(`<line x1="${x}" y1="${H}" x2="${x}" y2="${H - h}"/>`); if (!(k % 8)) L.push(`<text x="${x}" y="${H - 28}" text-anchor="middle">${k / 8}</text>`); }
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><g stroke="#222" stroke-width="1">${L.filter(x => x[1] === 'l').join('')}</g><g font-size="13" font-family="Nunito Sans,sans-serif" fill="#222">${L.filter(x => x[1] === 't').join('')}<text x="30" y="34">cm</text><text x="30" y="${H - 28}">in.</text></g></svg>`;
+}
+function rulerMount(){
+  const r = document.createElement('div'); r.id = 'ruler'; r.setAttribute('role', 'group'); r.setAttribute('aria-label', 'Ruler. Drag it to move it. Drag the round handle to turn it.');
+  r.innerHTML = `<div class="rbody">${rulerSvg()}</div><span class="rrot" title="Turn the ruler"></span><div class="rbtns"><button type="button" data-ru="x">Close</button><button type="button" data-ru="r">Reset</button></div>`;
+  app.appendChild(r);
+  const home = () => ({ x: Math.max(8, (innerWidth - r.offsetWidth) / 2), y: Math.max(80, innerHeight * .45), a: 0 });
+  const place = p => { TL.ruP = p; r.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.a}deg)`; };
+  place(TL.ruP || home());
+  dragBy(r.querySelector('.rbody'), r, () => TL.ruP, place);
+  const rot = r.querySelector('.rrot');
+  rot.addEventListener('pointerdown', e => { e.preventDefault(); rot.setPointerCapture(e.pointerId); const b = r.querySelector('.rbody').getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    const a0 = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI, p0 = TL.ruP;
+    const mv = ev => place({ ...p0, a: Math.round(p0.a + Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI - a0) });
+    const up = () => { rot.removeEventListener('pointermove', mv); rot.removeEventListener('pointerup', up); };
+    rot.addEventListener('pointermove', mv); rot.addEventListener('pointerup', up); });
+  r.querySelectorAll('[data-ru]').forEach(b => b.onclick = () => { if (b.dataset.ru === 'x'){ TL.ru = false; question(); } else place(home()); });
+}
+const GD_COLORS = [['#d62828', 'Red'], ['#1d4ed8', 'Blue'], ['#15803d', 'Green'], ['#111111', 'Black']];
+function drawMount(it){
+  const O = TL.gdOpt, D = TL.gdData[it.id] = TL.gdData[it.id] || { pts: [], lines: [], strokes: [] };
+  const w = Math.min(420, innerWidth - 16), h = Math.min(420, innerHeight - 230);
+  const g = document.createElement('div'); g.id = 'gdraw'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'Graph and draw');
+  g.innerHTML = `<div class="gdh"><b>Graph/Draw</b><small>Drag here to move</small><button type="button" class="tpx" data-gd="x" aria-label="Close Graph/Draw">✕</button></div>
+    <div class="gdo"><label>See-through <input type="range" min="0.15" max="1" step="0.05" value="${O.a}" data-gdo="a"></label>
+      <label>Grid <select data-gdo="g">${[[20, 'Small'], [30, 'Medium'], [45, 'Large']].map(([v, l]) => `<option value="${v}" ${O.g === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label>Color <select data-gdo="c">${GD_COLORS.map(([v, l]) => `<option value="${v}" ${O.c === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    <div class="gdb">${[['pt', 'Add point'], ['ln', 'Connect line'], ['dr', 'Draw']].map(([m, l]) => `<button type="button" data-gdm="${m}" aria-pressed="${O.m === m}">${l}</button>`).join('')}<button type="button" data-gd="r">Reset</button></div>
+    <canvas width="${w}" height="${h}" aria-label="Drawing grid"></canvas>`;
+  g.style.width = (w + 16) + 'px'; app.appendChild(g);
+  const place = p => { p = { x: Math.max(-w / 2, Math.min(innerWidth - 80, p.x)), y: Math.max(0, Math.min(innerHeight - 60, p.y)) }; TL.gdP = p; g.style.transform = `translate(${p.x}px, ${p.y}px)`; };
+  place(TL.gdP || { x: Math.max(8, innerWidth - w - 40), y: 140 });
+  dragBy(g.querySelector('.gdh'), g, () => TL.gdP, place, e => e.target.closest('button'));
+  const cv = g.querySelector('canvas'), cx = cv.getContext('2d');
+  const paint = () => { cx.clearRect(0, 0, w, h); cx.fillStyle = `rgba(255,255,255,${O.a})`; cx.fillRect(0, 0, w, h);
+    cx.strokeStyle = 'rgba(80,90,230,.55)'; cx.lineWidth = 1; cx.beginPath();
+    for (let x = .5; x < w; x += O.g){ cx.moveTo(x, 0); cx.lineTo(x, h); } for (let y = .5; y < h; y += O.g){ cx.moveTo(0, y); cx.lineTo(w, y); } cx.stroke();
+    cx.lineWidth = 2.5; cx.lineCap = 'round';
+    for (const [c, pts] of D.strokes){ cx.strokeStyle = c; cx.beginPath(); pts.forEach(([x, y], k) => k ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke(); }
+    for (const [a, b, c] of D.lines){ cx.strokeStyle = c; cx.beginPath(); cx.moveTo(D.pts[a][0], D.pts[a][1]); cx.lineTo(D.pts[b][0], D.pts[b][1]); cx.stroke(); }
+    D.pts.forEach(([x, y, c], k) => { cx.fillStyle = c; cx.beginPath(); cx.arc(x, y, k === D.sel ? 7 : 5, 0, 7); cx.fill(); }); };
+  const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const near = ([x, y]) => { let best = -1, d0 = 16; D.pts.forEach(([a, b], k) => { const d = Math.hypot(a - x, b - y); if (d < d0){ d0 = d; best = k; } }); return best; };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); const p = at(e);
+    if (O.m === 'pt'){ const s = [Math.round((p[0] - .5) / O.g) * O.g + .5, Math.round((p[1] - .5) / O.g) * O.g + .5]; if (near(s) < 0) D.pts.push([s[0], s[1], O.c]); paint(); return; }
+    if (O.m === 'ln'){ const k = near(p); if (k < 0) return; if (D.sel == null || D.sel === k) D.sel = D.sel === k ? null : k; else { D.lines.push([D.sel, k, O.c]); D.sel = null; } paint(); return; }
+    cv.setPointerCapture(e.pointerId); const s = [O.c, [p]]; D.strokes.push(s);
+    const mv = ev => { s[1].push(at(ev)); paint(); }, up = () => { cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', up); };
+    cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up); });
+  g.querySelectorAll('[data-gdo]').forEach(el => el.oninput = () => { const k = el.dataset.gdo; O[k] = k === 'c' ? el.value : +el.value; paint(); });
+  g.querySelectorAll('[data-gdm]').forEach(b => b.onclick = () => { O.m = b.dataset.gdm; D.sel = null; g.querySelectorAll('[data-gdm]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); paint(); });
+  g.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => { if (b.dataset.gd === 'x'){ TL.gd = false; question(); } else { D.pts = []; D.lines = []; D.strokes = []; D.sel = null; paint(); } });
+  paint();
 }
 /* Test-day flow on full-length Florida tests (Nick's card): Grades 3-8 math must answer before Next;
    Grades 3+ reading may move around inside a passage set but must answer the whole set before the next passage;

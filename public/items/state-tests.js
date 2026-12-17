@@ -69,7 +69,7 @@ const txRef = g => (TX_FORM[+g] || []).concat(+g <= 7 ? TX_CONV(+g) : []);
    hot spot, match table, graph or number line; only 1-2 typed equations per test. 7-8 two-point items per test. */
 const mathTX = {
   short: 'STAAR Math', test: 'STAAR Mathematics practice', minutes: 0, nonMC: .23,
-  timeNote: 'no time limit, like test day', calc: { 8: 'graphing' }, ref: txRef, refNote: 'the reference materials Texas students get on STAAR',
+  timeNote: 'no time limit, like test day', calc: { 8: 'graphing' }, ref: txRef, tools: ['ruler', 'draw'], refNote: 'the reference materials Texas students get on STAAR',
   quota: [{ cat: 'data', n: 2, test: it => !!(it.align && it.align.TEKS) }], // about half of category 4 is personal financial literacy
   cats: TXM,
   grades: {
