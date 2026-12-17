@@ -2835,6 +2835,48 @@ function startDaily(kid, subj){
   if (seq.length < DAILY_N) seq.push(...take('now', topicsFor(), DAILY_N - seq.length));
   st.seq = seq.slice(0, DAILY_N); save(); render(); goPractice();
 }
+/* Test-ready path (Nick 2026-12-17): check-up test -> fix-it plan of the weakest skills from that test
+   (lesson + topic set each) -> retest with new questions -> before/after, then a new plan from the retest.
+   Everything comes from saved results, so it works on every device with no extra storage. */
+const PATH_MAX = 4, PATH_OK = 70;
+function testPath(k, subj, mine){
+  const fulls = mine.filter(x => x.mode === 'full' && x.grade === k.grade && x.tops).sort((a, b) => (a.t1 || a.t0) - (b.t1 || b.t0));
+  const cur = fulls[fulls.length - 1], prev = fulls[fulls.length - 2]; if (!cur) return { cur: null };
+  const key = SUBJ[subj].pre + cur.grade, ts = TOPICS[key] || [], at = cur.t1 || cur.t0;
+  const pct = v => v && v[1] ? Math.round(v[0] / v[1] * 100) : null;
+  // Weakest skills on the check-up: under 80% with at least 2 questions, lowest first (more misses break ties).
+  let weak = Object.entries(cur.tops).map(([id, v]) => ({ t: ts.find(t => t.id === id), v, p: pct(v) }))
+    .filter(x => x.t && x.v[1] >= 2 && x.p < 80).sort((a, b) => a.p - b.p || (b.v[1] - b.v[0]) - (a.v[1] - a.v[0])).slice(0, PATH_MAX);
+  if (weak.length < 3) for (const r of skillStatus(k, subj, mine)) if (weak.length < 3 && r.s === 'h' && !weak.some(w => w.t.id === r.t.id)) weak.push({ t: r.t, v: cur.tops[r.t.id] || null, p: pct(cur.tops[r.t.id]) });
+  const fix = weak.map(w => { const sets = mine.filter(x => x.mode === 'topic:' + w.t.id && (x.t1 || x.t0) > at);
+    const best = sets.reduce((b, x) => Math.max(b, pctOf(x)), -1); return { ...w, tries: sets.length, best, done: best >= PATH_OK }; });
+  // Before and after: the skills the last plan worked on, last check-up vs this one.
+  // Only compare when the child practiced between the two tests, so "before and after" means something.
+  const between = prev && mine.some(x => /^topic:/.test(String(x.mode)) && (x.t1 || x.t0) > (prev.t1 || prev.t0) && x.t0 < cur.t0);
+  const cmp = between ? Object.keys(prev.tops).map(id => ({ t: ts.find(t => t.id === id), a: pct(prev.tops[id]), b: pct(cur.tops[id]), n: (prev.tops[id] || [])[1] || 0 }))
+    .filter(x => x.t && x.a != null && x.b != null && x.n >= 2 && x.a < 80).sort((x, y) => x.a - y.a).slice(0, PATH_MAX) : [];
+  return { cur, prev: between ? prev : null, fix, cmp, ready: fix.every(f => f.done) };
+}
+function pathCard(k, subj, mine){
+  if (!family(subj) || !BANK[SUBJ[subj].pre + k.grade]) return '';
+  const p = testPath(k, subj, mine), kidV = !!fam.kidMode, who = kidV ? 'you' : esc(k.nick), r = readiness(k, subj, mine);
+  const steps = ['Check-up', 'Fix-it plan', 'Retest', 'Compare'];
+  const bar = n => `<ol class="tpsteps" aria-label="Path steps">${steps.map((s, i) => `<li class="${i < n ? 'ok' : i === n ? 'on' : ''}"><b>${i < n ? '✓' : i + 1}</b><span>${s}</span></li>`).join('')}</ol>`;
+  const head = `<h3>${kidV ? 'My test-ready path' : 'Test-ready path'}</h3>`;
+  const tbtn = (label, cls) => `<button class="${cls}" type="button" data-do="pathtest" data-id="${esc(k.id)}" data-s="${subj}">${label}</button>`;
+  if (!p.cur) return `<div class="asec tpath">${head}${bar(0)}<p class="note">Start with a full-length check-up test. Owlmark then picks the ${SUBJ[subj].name.toLowerCase()} skills ${who} missed most and builds a short fix-it plan: a lesson and ${TOPIC_N} questions for each. A retest with new questions shows what improved.</p>
+    <div class="row-b">${tbtn('📝 Take the check-up test', 'sun')}</div><p class="note"><small>Set aside about an hour for Grades 3 and up. It can be paused and finished later on the same device.</small></p></div>`;
+  const when = fmtDate(p.cur.t1 || p.cur.t0), sc = pctOf(p.cur);
+  const cmp = p.prev ? `<div class="tpcmp"><p class="plab">Before and after</p><p class="tpscore"><span>Last check-up <b>${pctOf(p.prev)}%</b></span><span aria-hidden="true">→</span><span>This one <b class="${lvCls(sc)}">${sc}%</b></span>${sc !== pctOf(p.prev) ? `<i class="${sc > pctOf(p.prev) ? 'ok' : 'low'}">${sc > pctOf(p.prev) ? '+' : ''}${sc - pctOf(p.prev)}</i>` : ''}</p>
+    ${p.cmp.length ? `<ul class="tpcl">${p.cmp.map(x => `<li><span>${esc(x.t.name)}</span><span>${x.a}% → <b class="${lvCls(x.b)}">${x.b}%</b></span></li>`).join('')}</ul>` : ''}</div>` : '';
+  if (!p.fix.length) return `<div class="asec tpath">${head}${bar(p.prev ? 4 : 2)}${cmp}<p class="note"><b>${sc}% on the check-up from ${when}</b>, with no weak skills to fix. ${r && r.open && r.lv[0] >= 75 ? `${kidV ? 'You look' : who + ' looks'} on track.` : ''} Keep up the weekly plan, and take another check-up in 2 or 3 weeks with new questions.</p><div class="row-b">${tbtn('Take another check-up', 'ghost')}</div></div>`;
+  const left = p.fix.filter(f => !f.done).length;
+  return `<div class="asec tpath${p.ready ? ' hot' : ''}">${head}${bar(p.ready ? 2 : 1)}${cmp}
+    <p class="note" style="margin:0 0 10px">${p.prev ? `New plan from the retest on ${when} (${sc}%).` : `From the check-up on ${when} (${sc}%).`} ${p.ready ? `All ${p.fix.length} skills are fixed. Time for the retest!` : `Fix these ${p.fix.length} skills (a short lesson and ${TOPIC_N} questions each), then retest with new questions.`}</p>
+    <ol class="pdays tpfix">${p.fix.map(f => `<li class="${f.done ? 'ok' : ''}"><span class="pl"><b>${f.done ? '✓ ' : ''}${esc(f.t.name)}</b><br><small class="note">${f.p != null ? `${f.p}% on the ${p.prev ? "retest" : "check-up"}` : 'Needs help in practice'}${f.tries ? ` · practice: best ${f.best}%${f.done ? '' : `, aim for ${PATH_OK}%`}` : ''}</small></span>${f.done ? '' : `<button class="ghost small" type="button" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${p.cur.grade}" data-t="${f.t.id}">${f.tries ? 'Try again' : 'Start'}</button>`}</li>`).join('')}</ol>
+    <div class="row-b">${tbtn(p.ready ? '📝 Take the retest' : 'Retest now anyway', p.ready ? 'sun' : 'linkbtn')}</div>
+    <p class="note"><small>${p.ready ? 'The retest uses new questions, then shows before and after.' : `${left} to go. A skill counts as fixed at ${PATH_OK}% or more on its practice set.`}</small></p></div>`;
+}
 function childPage(k){
   const all = fam.hist[k.id] || [], subj = famSubj, mine = all.filter(x => subjOfResult(x) === subj);
   const tests = mine.filter(x => !/^(topic|daily)/.test(String(x.mode))), last = tests[tests.length - 1], av = avatar(k);
@@ -2852,7 +2894,7 @@ function childPage(k){
     ${!family(subj) && !kidV ? upsell('Skill reports, goals and progress over time', subj) : ''}
     <div class="cgrid">
       <div class="ccol">
-        ${family(subj) ? dailyCard(k, subj) + planCard(k, subj) : ''}
+        ${family(subj) ? dailyCard(k, subj) + planCard(k, subj) + pathCard(k, subj, mine) : ''}
         <div class="asec"><h3>Skills in ${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}</h3>
           ${grp('h', 'may need help', '🚩', 'Under 60% right over at least 5 questions, counting all practice. Tap one to practice it.')}
           ${grp('p', 'practicing', '📈', 'Just started (fewer than 5 questions), 60–79% right, or 80%+ on fewer than 8 questions.')}
@@ -3052,6 +3094,7 @@ function renderFamily(){
       if (b.dataset.do === 'daily'){ startDaily(id, b.dataset.s); return; }
       if (b.dataset.do === 'pday'){ pane = 'plan'; planWeek = null; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); practiceOn(true); render(); goPractice();
         const go = document.querySelector(`#app [data-pday="${b.dataset.day}"]`); if (go) go.click(); return; }
+      if (b.dataset.do === 'pathtest'){ pane = 'test'; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); practiceOn(true); startTest('full'); return; }
       if (b.dataset.do === 'resume'){ famSubj = st.subject || famSubj; practiceOn(true); renderFamily(); goPractice(); return; }
       if (['practice', 'topics', 'test'].includes(b.dataset.do)){ pane = { practice: 'plan', topics: 'topic', test: 'test' }[b.dataset.do];   // yellow follows the open section
         b.parentElement.querySelectorAll('[data-do=practice],[data-do=topics],[data-do=test]').forEach(x => { const on = x === b; x.classList.toggle('sun', on); x.classList.toggle('ghost', !on); }); }
