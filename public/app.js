@@ -14,7 +14,7 @@ let bank, cats, sets, items, tick = null;
 const WEEKLY_N = 20;
 // Minutes for a timed test: full tests use the test-day time; weekly practice gets the same pace per question
 // (K-2 Star-style tests have no official timer, so about a minute a question).
-const testMinutes = (mode = st.mode) => mode === 'full' ? tinfo('minutes') || 0 : mode === 'weekly' ? (n => st && st.subject === 'math' ? Math.max(10, Math.round(35 * n / WEEKLY_N / 5) * 5) /* math weekly practice: 35 minutes for 20 questions (Nick) */ : tinfo('minutes') ? Math.max(10, Math.round(tinfo('minutes') * n / Math.max(1, sets.full.length) / 5) * 5) : n)((st && st.started && st.wn) || WEEKLY_N) : 0;
+const testMinutes = (mode = st.mode) => mode === 'full' ? tinfo('minutes') || 0 : mode === 'weekly' && typeof bank !== 'undefined' && bank && bank.style === 'star' ? 0 /* K-2 weekly practice has no timer (Nick 2026-12-17) */ : mode === 'weekly' ? (n => st && st.subject === 'math' ? Math.max(10, Math.round(35 * n / WEEKLY_N / 5) * 5) /* math weekly practice: 35 minutes for 20 questions (Nick) */ : tinfo('minutes') ? Math.max(10, Math.round(tinfo('minutes') * n / Math.max(1, sets.full.length) / 5) * 5) : n)((st && st.started && st.wn) || WEEKLY_N) : 0;
 
 // Authors write the correct choice first; shuffled banks reorder choices with a fixed seed per item,
 // so positions vary but stay the same on every visit (saved answers still line up).
@@ -1117,7 +1117,7 @@ function intro(){
     <p>${prof ? esc(prof.about) : ccMode() ? `Practice built on the Common Core ${st.subject === 'read' ? 'reading and language' : 'math'} skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.` : esc(bank.about)}</p>
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <div class="opts" role="radiogroup" style="margin-bottom:18px">
-      ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly')}-minute timer${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
+      ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
       <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${sets.full.length} questions${timed ? `, ${tinfo('minutes')}-minute timer${prof ? ' like test day' : ccMode() ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${esc(prof.timeNote)}` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Paid plan</em>'}</span></label>
     </div>
     ${star ? `<p class="note">${esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.')}</p>` : ''}
@@ -1486,7 +1486,7 @@ function hintTip(it, L){
 function practiceHead(tp){
   const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
   const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn from practice questions']
-    : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly')}-minute timer${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}`]
+    : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}`]
     : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${(sets.full || items).length} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
     : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
   const topic = tp && topicOf();
