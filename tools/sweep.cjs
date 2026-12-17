@@ -1,0 +1,88 @@
+/* Owlmark nightly sweep: plays through the site like a student and reports problems.
+   Usage: node tools/sweep.cjs [--all] [--out report.md]
+     Serves public/ on a local port (no network needed), then for every grade and subject:
+       - checks every question in the bank (4+ distinct choices, valid answer key, explanation present,
+         numeric answer shown in its explanation, hint not giving the answer away)
+       - opens page 1 and 2 of every lesson and checks for errors and empty pages
+       - checks every topic has at least 10 practice questions
+       - simulates a full practice test for Florida, Texas, Massachusetts and a few rotating states
+         (--all: every state), rendering every question, and checks length and duplicates
+     Any page error is reported. Exit code 0 always; read the report. */
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const ROOT = path.join(__dirname, '..', 'public'), ALL = process.argv.includes('--all');
+const outI = process.argv.indexOf('--out'), OUT = outI > 0 ? process.argv[outI + 1] : 'sweep-report.md';
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html';
+  fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
+const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
+(async () => {
+  await new Promise(res => srv.listen(0, res)); const base = `http://localhost:${srv.address().port}`;
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 420, height: 900 } });
+  await p.route(/^https?:\/\/(?!localhost)/, r => r.abort());          // the app must work offline; /api calls just fail
+  const errs = []; let where = '';
+  p.on('pageerror', e => errs.push(`${where}: ${e.message}`));
+  const found = { items: [], lessons: [], topics: [], tests: [] }; const stats = { items: 0, lessons: 0, tests: 0 };
+  await p.goto(base + '/'); await p.waitForTimeout(2500);
+  await p.evaluate(() => { window.speechSynthesis && (speechSynthesis.speak = () => {}); window.print = () => {}; });
+  for (const subj of ['math', 'read']) for (const g of GR) {
+    where = `${subj} ${g}`;
+    const r = await p.evaluate(([subj, g]) => {
+      const D = OWL_DEBUG(); try { D.pick(subj, g); } catch (e) { return { skip: e.message }; }
+      const out = { items: [], lessons: [], topics: [], n: 0, nl: 0 }, items = Object.values(OWL_DEBUG().byId), txt = h => String(h == null ? '' : h).replace(/<[^>]+>/g, '').trim();
+      for (const it of items) {
+        out.n++; const bad = [];
+        if (it.type === 'mc') {
+          const ch = (it.choices || []).map(txt);
+          if (ch.length < 4) bad.push(`only ${ch.length} choices`);
+          if (new Set(ch).size !== ch.length) bad.push('duplicate choices');
+          if (!(it.answer >= 0 && it.answer < ch.length)) bad.push('answer key out of range');
+          const a = ch[it.answer] || '';
+          if (!/,\s/.test(a) && !/\s{2,}/.test(a) && /^-?[\d,.]+$/.test(a.replace(/[$%¢ ]/g, '')) && a.length && it.why && !String(it.why).replace(/,/g, '').includes(a.replace(/[$%¢ ,]/g, ''))) bad.push(`answer ${a} not in explanation`);
+          try { const h = txt(D.stepHint(it) || ''); if (h && a.length >= 3 && /\d/.test(a) && h.includes(a) && !txt(it.stem || '').includes(a)) bad.push(`hint shows the answer (${a})`); } catch (e) {}
+        }
+        if (!it.why && it.type !== 'write' && !it.psg) bad.push('no explanation');
+        if (bad.length) out.items.push(`${it.id}: ${bad.join('; ')} | ${txt(it.stem || it.q || '').slice(0, 90)}`);
+      }
+      for (const t of D.topicsFor()) {
+        let pool = []; try { pool = D.topicPool(t); } catch (e) {}
+        if (pool.length < 10) out.topics.push(`${t.id} "${t.name}": ${pool.length} questions`);
+        const L = D.lessonOf(t.id); if (!L) { out.lessons.push(`${t.id}: no lesson`); continue; }
+        for (const pg of [1, 2]) { try { D.showLesson(t.id, () => {}, pg); out.nl++; const el = document.querySelector('.lesson'); if (!el || el.innerText.trim().length < 40) out.lessons.push(`${t.id} page ${pg}: empty`); else if (/undefined|NaN|\[object/.test(el.innerText)) out.lessons.push(`${t.id} page ${pg}: shows "undefined/NaN"`); } catch (e) { out.lessons.push(`${t.id} page ${pg}: ${e.message}`); } }
+      }
+      return out;
+    }, [subj, g]);
+    if (r.skip) continue;
+    stats.items += r.n; stats.lessons += r.nl;
+    r.items.forEach(x => found.items.push(`${where} · ${x}`)); r.lessons.forEach(x => found.lessons.push(`${where} · ${x}`)); r.topics.forEach(x => found.topics.push(`${where} · ${x}`));
+  }
+  // Full practice tests through each state's profile.
+  const states = await p.evaluate(() => Object.keys((window.OWL_STATE || {}).tests || {}));
+  const day = Math.floor(Date.now() / 864e5), rot = states.filter(s => !['TX', 'MA'].includes(s)).filter((s, i) => ALL || i % 10 === day % 10);
+  for (const st of ['FL', 'TX', 'MA', ...rot]) for (const subj of ['math', 'read']) for (const g of GR) {
+    where = `test ${st} ${subj} ${g}`;
+    await p.goto(`${base}/?state=${st}&grade=${g}&subject=${subj}`); await p.waitForTimeout(400);
+    const r = await p.evaluate(() => {
+      const D0 = OWL_DEBUG(); if (!D0.st || D0.st.grade == null) return { skip: 1 };
+      try { startTest('full'); } catch (e) { return { err: 'start: ' + e.message }; }
+      const D = OWL_DEBUG(), s = D.st, byId = D.byId, P = typeof D.prof === 'function' ? D.prof() : D.prof;
+      const out = { bad: [] };
+      for (let k = 0; k < 90 && s.i < 70; k++) { const id = s.seq[s.i]; if (!id) break; const it = byId[id];
+        if (!it) { out.bad.push(`missing item ${id}`); s.i++; continue; }
+        try { D.render(); const app = document.getElementById('app'); if (!app || app.innerText.trim().length < 10) out.bad.push(`blank screen at question ${s.i + 1} (${id})`); else if (/undefined|NaN|\[object Object/.test(app.innerText)) out.bad.push(`"undefined/NaN" on screen at question ${s.i + 1} (${id})`); } catch (e) { out.bad.push(`render ${id}: ${e.message}`); }
+        s.ans[id] = it.type === 'mc' ? it.answer : 'x'; s.i++; if (s.i >= s.seq.length) try { extend(); } catch (e) { out.bad.push('extend: ' + e.message); break; } }
+      const n = s.seq.length, len = P && P.len, dup = n - new Set(s.seq).size;
+      if (len && (n < len * 0.8 || n > len * 1.25)) out.bad.push(`length ${n}, expected about ${len}`);
+      if (dup) out.bad.push(`${dup} repeated questions`);
+      return { ...out, short: P ? P.short : 'default', n, len };
+    });
+    if (r.skip) continue; stats.tests++;
+    if (r.err) found.tests.push(`${where}: ${r.err}`); else r.bad.forEach(x => found.tests.push(`${where} (${r.short}): ${x}`));
+  }
+  await b.close(); srv.close();
+  const sec = (h, a, max = 60) => `\n## ${h} (${a.length})\n` + (a.length ? a.slice(0, max).map(x => `- ${x}`).join('\n') + (a.length > max ? `\n- ...and ${a.length - max} more` : '') : '- none');
+  const pe = [...new Set(errs)];
+  const md = `# Owlmark sweep ${new Date().toISOString().slice(0, 16)}Z\n\nChecked ${stats.items} questions, ${stats.lessons} lesson pages, ${stats.tests} full practice tests (states: FL, TX, MA${ALL ? ' and all others' : ' + ' + rot.join(', ')}).\n`
+    + sec('Page errors', pe) + sec('Question problems', found.items) + sec('Lesson problems', found.lessons) + sec('Topics with fewer than 10 questions', found.topics) + sec('Practice test problems', found.tests) + '\n';
+  fs.writeFileSync(OUT, md); console.log(md.slice(0, 4000));
+})();
