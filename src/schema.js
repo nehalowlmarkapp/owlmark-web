@@ -78,3 +78,5 @@ migrations.push(`ALTER TABLE results ADD COLUMN skills TEXT`);
 
 // Mistake fingerprint: counts per kind of mistake for each result ({kind: n}); never the answers.
 migrations.push(`ALTER TABLE results ADD COLUMN mk TEXT`);
+// Right/total per topic (skill) for each result ({topicId: [got, n]}), so a missed standard shared by two skills counts once.
+migrations.push(`ALTER TABLE results ADD COLUMN tops TEXT`);

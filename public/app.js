@@ -2138,7 +2138,7 @@ function report(){
   if (kid && st.saved !== st.t0){
     st.saved = st.t0; save();
     apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot,
-      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), mk: mistakeKinds(miss), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort(),
+      cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), mk: mistakeKinds(miss), tops: (ts => res.reduce((o, r) => { const t = ts.find(t => TOPICS.match(t, r.it)); if (t){ const v = o[t.id] = o[t.id] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}))(topicsFor()), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort(),
       skills: res.reduce((o, r) => { const c = (r.it.align || {})['FL-BEST'] || Object.values(r.it.align || {})[0]; if (c) { const v = o[c] = o[c] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}) })
       .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
   }
@@ -2540,13 +2540,16 @@ const READ_TEST = /Reading|ELA|Literacy|English/i;
 const subjOfResult = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
 function skillStatus(k, subj, all){
   const key = SUBJ[subj].pre + k.grade, ts = TOPICS[key] || [];
-  const tests = all.filter(x => !/^(topic|daily)/.test(String(x.mode)) && x.grade === k.grade).slice(-3);
-  const misses = {}; tests.forEach(x => (x.missed || []).forEach(c => misses[c] = (misses[c] || 0) + 1));
+  const tests = all.filter(x => !/^(topic|daily)/.test(String(x.mode)) && x.grade === k.grade && subjOfResult(x) === subj).slice(-3);
+  // Newer results carry right/total per skill (tops). Older ones only list missed standards, and one standard can
+  // belong to several skills, so those are used only for results without tops.
+  const misses = {}; tests.filter(x => !x.tops).forEach(x => (x.missed || []).forEach(c => misses[c] = (misses[c] || 0) + 1));
   return ts.map(t => {
     const sets = all.filter(x => x.grade === k.grade && x.mode === 'topic:' + t.id), best = sets.length ? Math.max(...sets.map(pctOf)) : null;
-    const miss = t.codes.reduce((s, c) => s + (misses[c] || 0), 0);
-    const s = best == null && !miss ? 'n' : (best != null && best < 60) || miss >= 2 ? 'h' : best != null && best >= 80 && !miss ? 'm' : 'p';
-    return { t, s, best, miss, key };
+    let tOk = 0, tN = 0; for (const x of tests) if (x.tops && x.tops[t.id]){ tOk += x.tops[t.id][0]; tN += x.tops[t.id][1]; }
+    const miss = t.codes.reduce((s, c) => s + (misses[c] || 0), 0) + (tN - tOk);
+    const s = best == null && !miss && !tN ? 'n' : (best != null && best < 60) || (tN >= 2 && tOk / tN < 0.5) || (!tN && miss >= 2) ? 'h' : best != null && best >= 80 && !miss ? 'm' : 'p';
+    return { t, s, best, miss, tOk, tN, key };
   });
 }
 /* Test readiness forecast: an Owlmark estimate from the last 8 weeks of practice in this subject and grade.
@@ -2795,7 +2798,7 @@ function childPage(k){
   const tests = mine.filter(x => !/^(topic|daily)/.test(String(x.mode))), last = tests[tests.length - 1], av = avatar(k);
   const rows = skillStatus(k, subj, mine), cnt = s => rows.filter(r => r.s === s);
   const grp = (s, title, icon, note) => { const r = cnt(s); return `<details class="sgrp ${s}"${s === 'h' && r.length ? ' open' : ''}><summary><span class="sic" aria-hidden="true">${icon}</span><span><b>${r.length}</b> ${title}</span></summary>
-    ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.best != null ? ` <small title="Best topic set score">${x.best}%</small>` : ''}${x.miss ? ` <small title="Missed in recent practice tests">📝 ${x.miss} test miss${x.miss > 1 ? 'es' : ''}</small>` : ''}</button>`).join('')}</div>` : '<p class="note">None yet.</p>'}</details>`; };
+    ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.best != null ? ` <small title="Best topic set score">${x.best}%</small>` : ''}${x.tN ? ` <small title="Right on the last practice tests">📝 ${x.tOk} of ${x.tN} right on tests</small>` : x.miss ? ` <small title="Missed in recent practice tests">📝 ${x.miss} test miss${x.miss > 1 ? 'es' : ''}</small>` : ''}</button>`).join('')}</div>` : '<p class="note">None yet.</p>'}</details>`; };
   const wk = weekStart(), week = all.filter(x => x.t0 >= wk && subjOfResult(x) === subj), answered = week.reduce((s, x) => s + (x.n || 0), 0);
   const tname = x => { const key = (subjOfResult(x) === 'read' ? 'R' : '') + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
   const have = earned(all), kidV = !!fam.kidMode, pc = progCards(k, subj, mine, last);
