@@ -420,6 +420,7 @@ function skillLinks(codes, kid, max = 4){
   return out.map(k => k.id ? `<button type="button" class="linkish" data-do="topic" data-id="${esc(kid ? kid.id : '')}" data-s="${k.subject}" data-g="${k.g}" data-t="${k.id}">${esc(k.name)}${kid && k.g !== kid.grade ? ` <small>(${k.g === 'K' ? 'Kindergarten' : 'Grade ' + k.g})</small>` : ''}</button>` : esc(k.name)).join(', ');
 }
 function startTopic(id, day){
+  resumeAsk = false;
   st.mode = 'topic'; st.topic = id; st.daily = 0; st.chk = {}; st.try1 = {}; st.planDay = day || null;
   st.started = true; st.t0 = Date.now(); st.seq = topicSeq(topicOf()); save(); render();
   goPractice();
@@ -436,12 +437,14 @@ function samplesToday(){
 }
 const sampleCapped = () => !family() && samplesToday() >= SAMPLE_CAP;
 function startTest(mode, day){
+  resumeAsk = false;
   if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); syncMark(capKey()); } catch(e){} }
   st.mode = mode; st.daily = 0; st.planDay = day || null; st.wn = mode === 'weekly' && day ? PLAN_DAY_N : null;
   st.started = true; st.t0 = Date.now(); st.seq = []; st.tl = null; tlReset(); save(); setup(st.grade); if (mode === 'weekly') st.seq = weeklySeq(st.wn || WEEKLY_N); if (!st.seq.length) extend(); save(); render();
   goPractice();
 }
 let st = null; st = load() || fresh();
+const hadOpen = !!(st && st.started && !st.done && !st.kid);
 if (!SUBJ[st.subject]) st.subject = 'math';
 function fresh(g, kid, subject){ return { kid: kid || null, subject: subject || (st && st.subject) || 'math', grade: g || '3', mode:'sample', started:false, i:0, ans:{}, seq:[], done:false, t0:0, t1:0 }; }
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
@@ -463,7 +466,7 @@ const PLAN_NAME = { math: 'Math plan', read: 'Reading plan' };
 const planName = pl => PLAN_NAME[pl.subject] || 'Family plan';
 // Buy buttons for subject s: Family monthly/yearly, plus that subject alone unless a paid plan is already on.
 const buyBtns = (s = st.subject) => `<button class="sun" type="button" data-buy="month">Family, $9.99/month</button><button class="ghost" type="button" data-buy="year">Family, $79/year</button>${family('any') || !PLAN_NAME[s] ? '' : `<button class="ghost" type="button" data-buy="${s}">${SUBJ[s].name} only, $6.99/month</button>`}`;
-const upsell = (what, s = st.subject) => `<div class="upsell"><p><b>${what}</b> ${/s$| and /.test(what) ? 'come' : 'comes'} with a paid plan: a weekly plan that follows the school year, full-length tests, topic practice sets, progress by skill and the sticker book. Family covers math and reading for $9.99 a month or $79 a year${family('any') ? '' : `, or get ${SUBJ[s] ? SUBJ[s].name.toLowerCase() : 'one subject'} only for $6.99 a month`}.</p><div class="row-b">${buyBtns(s)}</div></div>`;
+const upsell = (what, s = st.subject) => fam.kidMode ? `<div class="upsell"><p>🔒 <b>${what}</b> ${/s$| and /.test(what) ? 'need' : 'needs'} a paid plan. Ask your grown-up about it.</p></div>` : `<div class="upsell"><p class="note" style="margin:0 0 4px">For parents and guardians</p><p><b>${what}</b> ${/s$| and /.test(what) ? 'come' : 'comes'} with a paid plan: a weekly plan that follows the school year, full-length tests, topic practice sets, progress by skill and the sticker book. Family covers math and reading for $9.99 a month or $79 a year${family('any') ? '' : `, or get ${SUBJ[s] ? SUBJ[s].name.toLowerCase() : 'one subject'} only for $6.99 a month`}.</p><div class="row-b">${buyBtns(s)}</div></div>`;
 // Parents must agree to the no-refund policy before every checkout or plan switch. The server checks the version too.
 const REFUND_TERMS = 'norefund-2026-12-16';
 const PLAN_LABEL = { month: 'Family plan, $9.99 per month', year: 'Family plan, $79 per year', math: 'Math plan, $6.99 per month', read: 'Reading plan, $6.99 per month',
@@ -1096,7 +1099,7 @@ function intro(){
     </div>
     ${star ? `<p class="note">${esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.')}</p>` : ''}
     <p class="note">${prof && prof.note ? esc(prof.note) : ccMode() ? 'Practice scores show strengths and next steps. They are not official state test scores and do not predict a state test result.' : 'Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.'}</p>
-    ${!family() && st.mode !== 'full' ? (sampleCapped() ? `<div class="upsell"><p><b>That's ${SAMPLE_CAP} quick samples today${st.kid && kidById(st.kid) ? ' for ' + esc(kidById(st.kid).nick) : ''}. Great work!</b> Free practice resets tomorrow. A paid plan adds a weekly plan for the school year, unlimited practice, full-length tests and topic sets.</p><p><a href="#pricing">See plans and prices</a></p></div>` : `<p class="note">Free plan: ${SAMPLE_CAP - samplesToday()} of ${SAMPLE_CAP} quick samples left today in ${SUBJ[st.subject].name.toLowerCase()}.</p>`) : ''}
+    ${!family() && st.mode !== 'full' ? (sampleCapped() ? `<div class="upsell"><p><b>That's ${SAMPLE_CAP} quick samples today${st.kid && kidById(st.kid) ? ' for ' + esc(kidById(st.kid).nick) : ''}. Great work!</b> Free practice resets tomorrow. A paid plan adds a weekly plan for the school year, unlimited practice, full-length tests and topic sets.</p><p><a href="#pricing">See plans and prices</a></p></div>` : `<p class="note">Free plan: ${SAMPLE_CAP} quick samples a day in each subject. Starting this one uses 1; you have ${SAMPLE_CAP - samplesToday()} left today in ${SUBJ[st.subject].name.toLowerCase()}.</p>`) : ''}
     <button class="sun" id="go" type="button" ${!family() && st.mode !== 'full' && sampleCapped() ? 'disabled' : ''}>Start the test</button></div>`;
   app.innerHTML = `
     ${atEnd && kid ? `<div class="pane-top"><h2 class="pane-h">${PANES[pn][0]}${fam.kidMode ? '' : ` · ${esc(kid.nick)}`}</h2><span class="row-b">${Object.keys(PANES).filter(x => x !== pn).map(x => `<button class="ghost" type="button" data-pane="${x}">${PANES[x][1]}</button>`).join('')}<button class="ghost" type="button" id="panehome">${fam.kidMode ? '🏠 My page' : `🏠 ${esc(kid.nick)}'s page`}</button></span></div>` : fam.kidMode ? `<h3>What do you want to practice?</h3>` : fam.kids.length ? `<h3>Who's practicing?</h3>
@@ -2040,12 +2043,16 @@ function tlQTimer(it){
   run(); qtick = setInterval(run, 250);
 }
 function tlReset(){ clearInterval(qtick); qtick = null; TL.panel = null; TL.x = false; TL.lr = false; TL.lrY = 0; TL.review = false; hlPop(null); document.body.classList.remove('tpopen'); }
+let skipAsk = null, psgOpen = false;
 function question(){
   const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
+  // Bonus (next-grade challenge) questions are extra: the count stays "of 10" and they are labeled as a bonus.
+  const nS = tp ? 0 : items.filter(x => x.stretch).length, qBase = Math.max(1, n - nS), qCur = tp ? st.i + 1 : items.slice(0, st.i + 1).filter(x => !x.stretch).length;
+  const qLabel = it.stretch ? '⭐ Bonus question' : `Question ${qCur} of ${qBase}`, qPct = Math.min(100, ((it.stretch ? qCur : qCur - 1) / qBase) * 100);
   const chk = tp && st.chk && st.chk[it.id], ok = chk && correct(it, a), retry = tp && st.try1 && st.try1[it.id] !== undefined;
   const canRetry = it.type === 'mc' || it.type === 'entry', hintOn = tp && !chk && retry, ltid = st.daily ? (st.dtop || {})[it.id] : st.topic, L = tp && ltid && lessonOf(ltid);
   const qa = `${bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px">Read to me</button>' : ''}
-    ${it.stretch ? `<p class="stretch">⭐ Challenge question from ${gname(it.stretch)}. It does not count against the score.</p>` : ''}
+    ${it.stretch ? `<p class="stretch">⭐ Bonus question! You are doing so well that here is one from ${gname(it.stretch)}. It is extra: it does not count in your score, right or wrong.</p>` : ''}
     ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"` : ''}>${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
@@ -2055,9 +2062,9 @@ function question(){
       ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
       ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
   app.innerHTML = `
-    ${practiceHead(tp)}<div class="bar"><span>Question ${st.i+1} of ${n}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${(st.i/n)*100}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
+    ${practiceHead(tp)}<div class="bar"><span>${qLabel}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${qPct}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
     ${tlOn() ? tlBar(it) : ''}<div class="tq${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzGet() ? ` style="zoom:${TZ[tzGet()]}"` : ''}>
-    ${it.psg ? `<div class="psg"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"` : ''}>${passage(it.psg)}</div><div>${qa}</div></div>` : qa}
+    ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? 'Make the passage box smaller' : 'Show the whole passage'}</button><div>${qa}</div></div>` : qa}
     </div><div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i && !tlFlow().noBack ? '' : 'disabled'}>Back</button>
       <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
@@ -2131,6 +2138,9 @@ function question(){
       st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     const why = tlOn() && tlBlock(it);
     if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); nb.parentNode.after(m); } m.textContent = why; setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
+    if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id){ skipAsk = it.id; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); document.getElementById('next').parentNode.after(m); }
+      m.textContent = 'You have not answered this question yet. Answer it, or press Next again to skip it.'; return; }
+    skipAsk = null;
     if (tlFinish()) return;
     go(1);
   };
@@ -2138,6 +2148,7 @@ function question(){
     if (!sy){ b.textContent = 'Audio is not available in this browser'; const t = app.querySelector(`[data-txt="${b.dataset.listen}"]`); if (t) t.hidden = false; return; }
     sy.cancel(); p.paras.forEach(t => { const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; sy.speak(u); }); });
   app.querySelectorAll('[data-showtxt]').forEach(b => b.onclick = () => { const t = app.querySelector(`[data-txt="${b.dataset.showtxt}"]`); if (t){ t.hidden = !t.hidden; b.textContent = t.hidden ? 'Show the words' : 'Hide the words'; } });
+  const px = document.getElementById('psgx'); if (px) px.onclick = () => { psgOpen = !psgOpen; px.parentNode.classList.toggle('open', psgOpen); px.textContent = psgOpen ? 'Make the passage box smaller' : 'Show the whole passage'; };
   const sb = document.getElementById('say');
   if (sb) sb.onclick = () => { if (!speak(it)) sb.textContent = 'Read-aloud is not available in this browser'; };
   if (timed()) clock();
@@ -2185,16 +2196,16 @@ function report(){
     : ['Needs support', 'Start with the explanations below together, then try a few questions a day.'];
   // Topic sets: talk about this one skill, not the whole test.
   const tpName = st.mode === 'topic' && topicOf() ? topicOf().name : '';
-  if (st.daily){ const who = kidById(st.kid) ? kidById(st.kid).nick : 'Your child';
+  if (st.daily){ const who = kidById(st.kid) ? kidById(st.kid).nick : 'You';
     band.splice(0, 2, ...(pct >= 80 ? ['Great day', `${who} did today's 10 minutes and got most of them right. Come back tomorrow to keep the streak going.`]
       : pct >= 50 ? ['Good work', `${who} did today's 10 minutes. Look at the missed questions below together; tomorrow's mix brings those skills back.`]
       : ['Keep going', `Today's skills were tricky. Read the explanations below together. Tomorrow's mix brings them back with easier questions first.`])); }
   if (tpName){
-    const who = kidById(st.kid) ? kidById(st.kid).nick : 'Your child';
-    band.splice(0, 2, ...(pct >= 90 ? ['Mastered', `${who} has ${tpName.toLowerCase()} down. Pick a new topic or keep going with this week's plan.`]
-      : pct >= 80 ? ['Almost mastered', `${who} knows most of ${tpName.toLowerCase()}. Look at the missed questions below together, then pick a new topic.`]
-      : pct >= 60 ? ['Practicing', `${who} is learning ${tpName.toLowerCase()}. Review the lesson and try this set again in a day or two.`]
-      : ['Needs help', `${tpName} is still new for ${who === 'Your child' ? 'your child' : who}. Read the lesson together, then try the set again.`]));
+    const who = kidById(st.kid) && !fam.kidMode ? kidById(st.kid).nick : 'You', me = who === 'You';
+    band.splice(0, 2, ...(pct >= 90 ? ['Mastered', `${who} ${me ? 'have' : 'has'} ${tpName.toLowerCase()} down. Pick a new topic or keep going with this week's plan.`]
+      : pct >= 80 ? ['Almost mastered', `${who} ${me ? 'know' : 'knows'} most of ${tpName.toLowerCase()}. Look at the missed questions below together, then pick a new topic.`]
+      : pct >= 60 ? ['Practicing', `${who} ${me ? 'are' : 'is'} learning ${tpName.toLowerCase()}. Review the lesson and try this set again in a day or two.`]
+      : ['Needs help', `${tpName} is still new for ${me ? 'you' : who}. Read the lesson${me ? '' : ' together'}, then try the set again.`]));
   }
   const mins = Math.max(1, Math.round((st.t1 - st.t0) / 60000));
   const lvNow = levels(st.seq, st.ans);
@@ -2238,7 +2249,7 @@ function report(){
       ${weakB.length ? weakB.slice(0, 2).map(b => `<li><b>Focus on ${esc(b.c)}</b> (${b.ok} of ${b.n} right, for example: "${esc(b.ex.length > 70 ? b.ex.slice(0, 67) + '...' : b.ex)}")${fam.kidMode ? '' : `. At home: ${esc(homeTip(b.ms, b.cat))}`}</li>`).join('') : focus.map(b => `<li><b>Focus on ${esc(cats[b.c])}</b> (${b.p}%)${fam.kidMode ? '' : `. At home: ${esc(tipFor(b.c))}`}</li>`).join('')}
       ${!focus.length ? '<li>Every skill area is at 80% or higher. Try a full-length test to build stamina for test day.</li>' : ''}
       ${pace ? `<li><b>Pacing:</b> about ${pace.per.toFixed(1)} minutes per question. The real test allows about ${pace.target.toFixed(1)}. ${pace.per > pace.target ? 'Practice working a little faster on easier questions.' : pace.per < pace.target / 3 && pct < 80 ? (fam.kidMode ? 'You finished quickly. Slow down and check each answer.' : 'Your child finished quickly. Encourage slowing down and checking work.') : 'That is a comfortable pace.'}</li>` : ''}
-      ${sres.length ? `<li><b>Challenge questions:</b> ${esc(kid ? kid.nick : 'Your child')} did so well that the test added ${sres.length} question${sres.length>1?'s':''} from ${gname(sres[0].it.stretch)} and got ${sres.filter(r => r.ok).length} right. These are not part of the score.</li>` : ''}
+      ${sres.length ? `<li><b>Challenge questions:</b> ${esc(kid && !fam.kidMode ? kid.nick : 'You')} did so well that the test added ${sres.length} question${sres.length>1?'s':''} from ${gname(sres[0].it.stretch)} and got ${sres.filter(r => r.ok).length} right. These are not part of the score.</li>` : ''}
       ${st.mode === 'topic' && !st.daily ? `<li>${pct >= 80 ? 'This topic looks strong. Try another topic or a full-length test.' : 'Try another set on this topic in a day or two. Each set has new questions.'}</li>` : ''}
       ${st.mode === 'sample' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
     </ul></section>
@@ -2255,7 +2266,7 @@ function report(){
       <div class="wbox"><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}</div>
       ${!r.ok && r.it.traps && st.ans[r.it.id] != null && r.it.traps[st.ans[r.it.id]] ? `<p><b>About that choice:</b> ${esc(r.it.traps[st.ans[r.it.id]])}</p>` : ''}
       </details>`).join('')}</div></section>
-    ${bank.style==='star' ? '<p class="note">The real test is adaptive and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
+    ${bank.style==='star' ? '<p class="note">The real test is adaptive (it gets harder or easier as you answer) and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
     ${timed() && st.t1 - st.t0 >= testMinutes()*60000 ? '<p class="note">Time ran out. Unanswered questions count as not yet.</p>' : ''}
     <p class="note" style="margin-top:18px">${prof && prof.note ? esc(prof.note) : ccMode() ? 'Practice results are not official state test scores and do not predict a state test result.' : 'Practice results are not official FAST scores and do not predict a FAST achievement level.'}</p>
     <div class="nav2">${st.mode === 'topic' && !st.planDay && !st.daily ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another topic</button></span>` : !st.planDay && (st.mode === 'weekly' || st.mode === 'full') ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another test</button></span>` : st.daily ? '<button class="ghost" id="again" type="button">More practice</button>' : `<button class="ghost" id="again" type="button">Try again or pick another ${kid ? 'test' : 'grade'}</button>`}${kid ? `<a class="btn sun" href="#family">See ${esc(kid.nick)}'s progress</a>` : `<a class="btn sun" href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
@@ -2265,12 +2276,25 @@ function report(){
   else document.getElementById('again').onclick = reset;
 }
 
-function reset(){ st = fresh(st.grade, st.kid); save(); render(); }
+function reset(e){
+  if (e && e.type === 'click' && st.started && !st.done && Object.keys(st.ans || {}).length && !window.confirm('Start over? Your answers so far will be erased.')) return;
+  resumeAsk = false; st = fresh(st.grade, st.kid); save(); render(); }
+// A test left unfinished on this device: ask before dropping back into it (guests; a child's page has its own Keep going button).
+let resumeAsk = hadOpen;
+function resumeCard(){
+  const app = document.getElementById('app'), tp = st.mode === 'topic', done = Object.keys(st.ans || {}).length, tot = (st.seq || []).length;
+  const what = st.daily ? 'daily 10 minutes' : tp ? 'topic practice' : st.mode === 'full' ? 'full-length practice test' : st.mode === 'weekly' ? 'weekly practice' : 'quick sample';
+  app.innerHTML = `<div class="gstart"><h3>You have practice in progress</h3><p>${gname(st.grade)} ${SUBJ[st.subject] ? SUBJ[st.subject].name.toLowerCase() : ''} ${what}: ${done} question${done === 1 ? '' : 's'} answered so far.</p>
+    <div class="row-b"><button class="sun" type="button" id="rsgo">Keep going</button><button class="ghost" type="button" id="rsnew">Start something new</button></div><p class="note">Starting something new erases the answers from this one.</p></div>`;
+  document.getElementById('rsgo').onclick = () => { resumeAsk = false; render(); };
+  document.getElementById('rsnew').onclick = () => { resumeAsk = false; st = fresh(st.grade, st.kid); save(); render(); };
+}
 function render(){
   if (!BANK[bkey(st.grade)]) st = fresh(gradesFor(st.subject)[0] || '3', st.kid);
   setup(st.grade);
   if (st.started && !Array.isArray(st.seq)){ st = fresh(st.grade, st.kid); save(); }
   if (st.started && !st.seq.length) extend();
+  if (resumeAsk && st.started && !st.done && !st.kid && curView() !== 'family') return resumeCard();
   items = st.started ? st.seq.map(id => byId[id]).filter(Boolean) : (sets[st.mode] || sets.sample);
   if (st.i >= items.length) st.i = Math.max(0, items.length - 1);
   clearInterval(tick); tick = null;
@@ -2364,7 +2388,7 @@ function renderSign(){
   const m = signMode, tab = (h, t) => `<a href="#${h}"${(h === 'signin' ? 'in' : h) === m ? ' aria-current="page"' : ''}>${t}</a>`;
   const tabs = `<div class="tabs2" role="navigation" aria-label="Sign in or create an account">${tab('signin', 'Parent sign in')}${tab('kid', 'Kid sign in')}${tab('create', 'Create account')}</div>`;
   const emailIn = `<div><label for="aue">${m === 'create' ? 'Your email' : 'Email'}</label><input id="aue" type="email" autocomplete="${m === 'create' ? 'email' : 'username'}" maxlength="254"></div>`;
-  const note = famNote ? `<p class="err" role="alert">${esc(famNote)}</p>` : '';
+  const note = famNote ? `<p class="${/first|then choose/i.test(famNote) ? 'infonote' : 'err'}" role="status">${esc(famNote)}</p>` : '';
   const body = m === 'kid'
     ? `${tabs}<h2>Hi! Ready to practice?</h2><p>Type the username and password your grown-up gave you.</p>
        <form id="auf" novalidate><div><label for="auk">Username</label><input id="auk" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30"></div>
@@ -2729,7 +2753,7 @@ function fingerprint(mine){
 }
 function fingerCard(k, subj, mine){
   const fp = fingerprint(mine), key = (subj === 'read' ? 'R' : '') + k.grade, ts = TOPICS[key] || [];
-  const head = '<h3>Mistake fingerprint</h3>', since = Date.now() - 8 * 7 * 864e5;
+  const head = `<h3>${fam.kidMode ? 'Mistakes that keep coming back' : 'Mistake fingerprint'}</h3>`, since = Date.now() - 8 * 7 * 864e5;
   // Only results saved after the fingerprint started (2026-12-17) carry mistake counts (x.mk is an object, even if empty).
   const tracked = mine.filter(x => x.mk && typeof x.mk === 'object' && (x.t1 || x.t0) >= since);
   if (!fp.length){
@@ -3062,7 +3086,7 @@ function renderFamily(){
     const ts = TOPICS[k.grade] || []; if (!ts.length) return '';
     const rows = skillStatus(k, 'math', all).map(r => ({ ...r, s: r.s === 'h' ? 'p' : r.s }));
     const n = s => rows.filter(r => r.s === s).length, lab = { m: 'Mastered', p: 'Practicing', n: 'Not started' };
-    return `<h4>${gname(k.grade)} skill map · ${n('m')} of ${rows.length} mastered</h4>
+    return `<h4>${gname(k.grade)} skill map (every skill and how it is going) · ${n('m')} of ${rows.length} mastered</h4>
       <p class="note">Mastered means 80% or better over at least 8 questions, counting all practice. ${n('p') ? `${n('p')} practicing, ` : ''}${n('n')} not started yet.</p>
       <div class="smap">${rows.map(r => `<span class="sk ${r.s}" title="${lab[r.s]}${r.n ? `, ${r.pct}% of ${r.n} questions` : ''}"><i aria-hidden="true">${r.s === 'm' ? '✓' : r.s === 'p' ? '◐' : '○'}</i>${esc(r.t.name)}<span class="sr"> (${lab[r.s]})</span></span>`).join('')}</div>`;
   };
@@ -3308,6 +3332,7 @@ route();
 loadFam();
 window.OWL_DEBUG = () => ({ items, byId, st, stepHint, hintTip, topicsFor, lessonOf, render, figs, fam, showLesson, topicPool, mistakeKind, fingerCard, skillStatus, diagnose, colWork, boardHtml, credit, prof, pick: (s, g) => { st = fresh(g, null, s); setup(g); } });
 document.getElementById('restart').onclick = reset;
+
 render();
 
 /* waitlist: parents only. Posts to the Worker at /api/waitlist; nothing about the child is sent. */

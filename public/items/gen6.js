@@ -244,7 +244,7 @@ each([2, 3], d => add(g, G, 'MA.6.GR.2.2', d, 'comp' + d, 14, d => { const u = p
   if (d === 2){ const b = ri(5, 14), h = ri(3, 10); return { entry: true, s: 'What is the area of the parallelogram?', a: b * h, u: 'square ' + u, fig: { k: 'quad', type: 'para', b1: b, h, unit: u },
     w: `Cut the triangle off one end and slide it to the other end. The parallelogram becomes a rectangle.\nThat rectangle has the same base (${b} ${u}) and height (${h} ${u}).\nArea = base × height = ${b} × ${h} = ${b * h} square ${u}.\nWhy not use the slanted side? The height is the straight-up distance, shown by the dashed line.` }; }
   const L = ri(8, 16), W = ri(6, 12), cl = ri(2, L - 4), cw = ri(2, W - 3);
-  return { entry: true, s: `A floor is shaped like a ${L} ${u} by ${W} ${u} rectangle with a ${cl} ${u} by ${cw} ${u} rectangle cut out of one corner. What is the area of the floor?`, a: L * W - cl * cw, u: 'square ' + u,
+  return { entry: true, s: `A floor is a rectangle ${L} ${u} long and ${W} ${u} wide. A smaller rectangle, ${cl} ${u} by ${cw} ${u}, is cut out of one corner. What is the area of the floor?`, a: L * W - cl * cw, u: 'square ' + u,
     w: `Think of the whole rectangle first, then take away the missing corner.\nWhole rectangle: ${L} × ${W} = ${L * W} square ${u}.\nCut-out corner: ${cl} × ${cw} = ${cl * cw} square ${u}.\nSubtract: ${L * W} − ${cl * cw} = ${L * W - cl * cw} square ${u}.\nWhy subtract? The corner is not part of the floor, so its area does not count.` }; }));
 // MA.6.GR.2.3 volume with fractional edges
 each([1, 2], d => add(g, G, 'MA.6.GR.2.3', d, 'vol' + d, 14, d => { const l = ri(2, 10) + (d === 2 ? .5 : 0), w = ri(2, 6), h = ri(2, 8) + (d === 2 && coin() ? .5 : 0), u = pick(['inches', 'centimeters', 'feet']);
