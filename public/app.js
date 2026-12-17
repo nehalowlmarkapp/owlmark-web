@@ -1057,8 +1057,31 @@ function correct(it, a){
   return false;
 }
 
+/* Guest quick start (2026-12-17 tester feedback: free practice opened on Grade 3 Florida and the state picker was far away).
+   A visitor with no account and no state chosen yet first picks grade, state (plain names) and subject. */
+function guestStart(){
+  const app = document.getElementById('app');
+  if (!app || fam.kidMode || fam.kids.length || st.kid || st.started || gState() || curView() === 'family') return false;
+  let g = null, sj = st.subject || 'math';
+  app.innerHTML = `<div class="gstart"><h3>Free practice: 3 quick picks</h3><p class="note">No sign-up needed. You can change these any time.</p>
+    <p class="gq" id="gsq1">1. What grade are you in?</p><div class="gtiles" role="radiogroup" aria-labelledby="gsq1">${ALLG.map(x => `<label class="gtile"><input type="radio" name="gsg" value="${x}"><span>${x}<small>${x === 'K' ? 'Kindergarten' : 'Grade'}</small></span></label>`).join('')}</div>
+    <p class="gq"><label for="gsst">2. Where do you go to school?</label></p><select id="gsst"><option value="">Choose your state</option>${STATES.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('')}</select>
+    <p class="gq" id="gsq3">3. What do you want to practice?</p><div class="grades" role="group" aria-labelledby="gsq3">${Object.keys(SUBJ).map(x => `<button type="button" class="${x === sj ? 'sun' : 'ghost'}" data-gss="${x}" aria-pressed="${x === sj}">${SUBJ[x].name}</button>`).join('')}</div>
+    <p class="err" id="gserr" role="alert"></p><div class="row-b"><button class="sun" type="button" id="gsgo">Start free practice</button></div>
+    <p class="note">Have a username from your grown-up? <a href="#kid">Kid sign in</a></p></div>`;
+  app.querySelectorAll('[data-gss]').forEach(b => b.onclick = () => { sj = b.dataset.gss; app.querySelectorAll('[data-gss]').forEach(x => { const on = x === b; x.className = on ? 'sun' : 'ghost'; x.setAttribute('aria-pressed', on); }); });
+  document.getElementById('gsgo').onclick = () => {
+    const r = app.querySelector('input[name=gsg]:checked'), c = document.getElementById('gsst').value, err = document.getElementById('gserr'); g = r && r.value;
+    if (!g || !c){ err.textContent = !g ? 'Pick your grade first.' : 'Pick your state (or "Outside the United States").'; return; }
+    try { localStorage.setItem('owl.gstate', c); } catch(e){}
+    const sel = document.getElementById('spst'); if (sel) sel.value = c;
+    STD = stdOfState(c) || STD; st = fresh(g, null, sj); save(); render(); goPractice();
+  };
+  return true;
+}
 function intro(){
   if (fam.kidMode && fam.kids[0] && !fam.kids[0].picked) return kidPick();
+  if (guestStart()) return;
   const kid = kidById(st.kid), gs = !kid && !st.kid ? gState() : '', kstd = kid ? stdOfState(kid.state) : gs ? stdOfState(gs) : null, kst = kid ? kid.state : gs;
   if (kstd && kstd !== STD){ STD = kstd; setup(st.grade); }
   const star = bank.style === 'star' && bank.tts !== false, timed = !!tinfo('minutes');
@@ -2347,7 +2370,9 @@ function renderSign(){
        <form id="auf" novalidate><div><label for="auk">Username</label><input id="auk" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30"></div>
          <div><label for="aup">Password</label>${pwIn('aup', 'current-password')}</div>
          <p class="err" id="auerr" role="alert"></p><div><button class="sun" type="submit" id="aubtn">Let's go!</button></div></form>
-       <p class="note">Grown-ups: find your child's username and password on your Account page, under Children.</p>`
+       <div class="kidhelp"><p><b>Forgot your username or password?</b> Ask your grown-up. They can see your username and make a new password on their Account page, under Children.</p>
+         <p><b>No username yet?</b> You can still practice for free, no sign-up needed.</p><p><a class="btn ghost" href="#practice">Try free practice</a></p>
+         <p class="note">Grown-ups: <a href="#create">create a free parent account</a> to save your child's results, or <a href="#signin">sign in</a> to find their username.</p></div>`
     : m === 'forgot'
     ? `<h2>Forgot your password?</h2><p>Enter the email for your parent account. We'll send you a link to choose a new password.</p>
        <form id="auf" novalidate>${emailIn}<p class="err" id="auerr" role="alert"></p>
