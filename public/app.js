@@ -278,20 +278,53 @@ function weeklySeq(N = WEEKLY_N){
    the first plan day of a topic, or any time from the Lesson button. */
 const LESSONS = window.OWL_LESSONS || {};
 const lessonOf = id => (LESSONS[bankKey()] || {})[id];
+/* The owl teacher on lesson page 1: an animated owl reads the hook, the picture's caption, each step and the tip,
+   lighting up each part as it speaks and showing the words in a speech bubble. Uses the device's voice; without one,
+   it shows the words one part at a time. */
+const OWL_TALK = `<div class="owlx"><svg class="owlfig" viewBox="100 124 190 210" aria-hidden="true"><g class="obody"><ellipse cx="195" cy="230" rx="88" ry="96" fill="#a06a47"/><ellipse cx="195" cy="262" rx="54" ry="58" fill="#f3d9b5"/><path d="M166 250q12 10 24 0M200 270q12 10 24 0M170 286q12 10 24 0M204 300q10 8 20 0" stroke="#c99f74" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M118 150 L143 180 L135 132Z M272 150 L247 180 L255 132Z" fill="#a06a47"/><g class="oeyes"><circle cx="160" cy="190" r="34" fill="#fff"/><circle cx="230" cy="190" r="34" fill="#fff"/><circle cx="164" cy="194" r="16" fill="#10262d"/><circle cx="226" cy="194" r="16" fill="#10262d"/><circle cx="170" cy="188" r="5" fill="#fff"/><circle cx="232" cy="188" r="5" fill="#fff"/></g><rect x="128" y="178" width="64" height="30" rx="12" fill="none" stroke="#10262d" stroke-width="4"/><rect x="198" y="178" width="64" height="30" rx="12" fill="none" stroke="#10262d" stroke-width="4"/><path d="M192 192h6" stroke="#10262d" stroke-width="4"/><path class="ojaw" d="M187 230 L203 230 L195 244Z" fill="#c23a22"/><path d="M184 220 L206 220 L195 234Z" fill="#e8492e"/><path class="owing" d="M115 228 q-30 40 10 80 q20 -40 -10 -80Z" fill="#7a4d32"/><path d="M275 228 q30 40 -10 80 q-20 -40 10 -80Z" fill="#7a4d32"/><path d="M165 318 l-8 10 M175 318 l0 12 M185 318 l8 10 M210 318 l-8 10 M220 318 l0 12 M230 318 l8 10" stroke="#ffb02e" stroke-width="6" stroke-linecap="round"/></g></svg>
+  <div class="owlside"><p class="owlbub" id="obub" role="status">Hi! I'm your Owlmark owl. Tap play and I'll teach you this lesson.</p><button class="sun" type="button" id="oplay">▶ Watch the owl explain</button></div></div>`;
+function owlTalk(L){
+  const box = app.querySelector('.owlx'), bub = document.getElementById('obub'), btn = document.getElementById('oplay'); if (!box) return;
+  const sy = window.speechSynthesis, clean = t => String(t).replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/[↳→←↔↑]/g, ', ').replace(/\s+/g, ' ').trim();
+  const lines = [[app.querySelector('.lhook'), L.hook]];
+  if (L.cap) lines.push([app.querySelector('.lcap'), L.cap]);
+  lines.push([app.querySelector('.lesson h4'), 'Here is how to do it.']);
+  app.querySelectorAll('.lsteps li').forEach((li, i) => lines.push([li, `Step ${i + 1}. ${li.textContent}`]));
+  if (L.tip) lines.push([app.querySelector('.ltip'), `Owl tip! ${L.tip}`]);
+  let k = -1, on = false, timer = 0, tok = 0, mute = false;
+  const lit = el => { app.querySelectorAll('.lnow').forEach(x => x.classList.remove('lnow')); if (el){ el.classList.add('lnow'); } };
+  const stop = (done) => { on = false; tok++; clearTimeout(timer); if (sy) sy.cancel(); box.classList.remove('talking'); lit(null);
+    btn.textContent = done ? '↻ Watch again' : '▶ Keep going'; if (done){ k = -1; bub.textContent = 'Now tap "Next: Watch me" to see me solve one!'; } };
+  const next = () => { if (!on || !document.body.contains(box)) return; k++;
+    if (k >= lines.length) return stop(true);
+    const [el, t] = lines[k], say = clean(t); bub.textContent = t; lit(el);
+    if (el && el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const my = ++tok, quiet = () => { box.classList.add('talking'); timer = setTimeout(() => { if (my !== tok) return; box.classList.remove('talking'); next(); }, 1200 + say.length * 55); };
+    if (sy && !mute){ const u = new SpeechSynthesisUtterance(say); let began = false; u.rate = ['K', '1', '2'].includes(String(st.grade)) ? 0.85 : 0.95; u.pitch = 1.15;
+      u.onstart = () => { began = true; if (my === tok) box.classList.add('talking'); };
+      u.onend = () => { if (my !== tok) return; box.classList.remove('talking'); timer = setTimeout(next, 350); };
+      sy.speak(u);
+      // No voice on this device (speech never starts): show the words one part at a time instead.
+      timer = setTimeout(() => { if (my === tok && !began){ mute = true; sy.cancel(); quiet(); } }, 2500); }
+    else quiet(); };
+  btn.onclick = () => { if (on) return stop(false); on = true; btn.textContent = '⏸ Pause'; if (k >= 0) k--; next(); };
+}
 function showLesson(id, start, page = 1){
   if (window.speechSynthesis) speechSynthesis.cancel();
   const L = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L || !t) return start && start();
   focusMode(true);
   const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
-  const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())} · page ${page} of 2</p><h3 class="wq">${esc(t.name)}</h3>${['K', '1', '2'].includes(String(st.grade)) && window.speechSynthesis ? '<button class="ghost" type="button" id="lsay" style="margin:6px 0">🔊 Read this page to me</button>' : ''}`;
+  const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())} · page ${page} of 2</p><h3 class="wq">${esc(t.name)}</h3>${page === 2 && ['K', '1', '2'].includes(String(st.grade)) && window.speechSynthesis ? '<button class="ghost" type="button" id="lsay" style="margin:6px 0">🔊 Read this page to me</button>' : ''}`;
   if (page === 1){
     app.innerHTML = `<div class="lesson">${head}
+      ${OWL_TALK}
       <div class="lhook"><span class="lem" aria-hidden="true">${L.emoji || '💡'}</span><p>${esc(L.hook)}</p></div>
       ${pics(L)}
       <h4>How to do it</h4><ol class="lsteps">${L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join('')}</ol>
       ${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}
       <div class="row-b" style="margin-top:18px"><button class="sun" type="button" id="lnext">Next: Watch me</button><button class="ghost" type="button" id="lback">Back</button></div></div>`;
     document.getElementById('lnext').onclick = () => showLesson(id, start, 2);
+    owlTalk(L);
   } else {
     const W = L.watch, ex = L.ex, ch = ex && L.wrong ? [ex.a, ...L.wrong] : null;
     // Shuffle the check choices with a fixed seed so they stay put on re-render.
