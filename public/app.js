@@ -3010,7 +3010,7 @@ if (/[?&]billing=done/.test(location.search)){
 })();
 route();
 loadFam();
-window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, diagnose, colWork, boardHtml, credit, prof, pick: (s, g) => { st = fresh(g, null, s); setup(g); } });
+window.OWL_DEBUG = () => ({ items, st, figs, fam, showLesson, topicPool, diagnose, colWork, boardHtml, credit, prof, pick: (s, g) => { st = fresh(g, null, s); setup(g); } });
 document.getElementById('restart').onclick = reset;
 render();
 
