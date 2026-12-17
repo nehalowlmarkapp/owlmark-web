@@ -3062,6 +3062,14 @@ if (/[?&]billing=done/.test(location.search)){
   const sel = document.getElementById('spst'), gsel = document.getElementById('spgr');
   sel.innerHTML = '<option value="">Choose a state</option>' + STATES.filter(x => x[0] !== 'XX').map(([c, n]) => `<option value="${c}">${esc(n)}${STATE && STATE.tests[c] ? ' · ' + esc(STATE.tests[c].name) : c === 'FL' ? ' · FAST' : ''}</option>`).join('');
   sel.value = gState();
+  // State test pages link here with ?state=TX&grade=4&subject=read: preselect that state's practice for a guest.
+  const q = new URLSearchParams(location.search), qc = (q.get('state') || '').toUpperCase(), qg = q.get('grade') || '', qs = q.get('subject') === 'read' ? 'read' : q.get('subject') === 'math' ? 'math' : '';
+  if (STATES.some(x => x[0] === qc) && !fam.kids.length){
+    try { localStorage.setItem('owl.gstate', qc); } catch(x){}
+    sel.value = qc; STD = stdOfState(qc) || STD; if (qg) gsel.value = qg;
+    st = fresh(/^[K1-8]$/.test(qg) ? qg : st.grade, null, qs || undefined); save();
+    history.replaceState(null, '', location.pathname + '#practice');
+  }
   f.onsubmit = e => { e.preventDefault(); const c = sel.value, g = gsel.value || st.grade;
     if (!c){ sel.focus(); return; }
     try { localStorage.setItem('owl.gstate', c); } catch(x){}

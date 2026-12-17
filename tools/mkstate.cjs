@@ -1,0 +1,131 @@
+/* Builds the public state test pages (public/state-tests/*.html), the index page and public/sitemap.xml
+   from the state test profiles in public/items/state-*.js. Run after changing a state profile:
+     node tools/mkstate.cjs
+   Facts come only from the profiles (length, timing, the "about" text), so pages stay in step with the app. */
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..', 'public'), OUT = path.join(ROOT, 'state-tests'), SITE = 'https://owlmarkapp.com';
+global.window = global; global.OWL_BANKS = {};
+for (const f of ['state-core.js', 'state-tests.js', 'state-tests2.js', 'state-in.js', 'state-ok.js', 'state-co.js']) eval(fs.readFileSync(path.join(ROOT, 'items', f), 'utf8'));
+const T = window.OWL_STATE.tests;
+const NAMES = 'AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware|DC District of Columbia|FL Florida|GA Georgia|HI Hawaii|ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|KY Kentucky|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MS Mississippi|MO Missouri|MT Montana|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|ND North Dakota|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|RI Rhode Island|SC South Carolina|SD South Dakota|TN Tennessee|TX Texas|UT Utah|VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming'
+  .split('|').map(x => [x.slice(0, 2), x.slice(3)]);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const slug = n => n.toLowerCase().replace(/[^a-z]+/g, '-');
+const SUBJ = { math: 'Math', read: 'Reading and writing' };
+const span = gs => { const n = gs.map(g => +g).sort((a, b) => a - b); if (!n.length) return ''; const runs = []; for (const g of n){ const r = runs[runs.length - 1]; if (r && g === r[1] + 1) r[1] = g; else runs.push([g, g]); } return runs.map(([a, b]) => a === b ? `${a}` : `${a}–${b}`).join(', '); };
+const timeOf = o => o.minutes ? `${o.minutes} minutes` : (o.timeNote || 'untimed').replace(/, like test day$/, '').replace(/^untimed practice$/, 'untimed');
+
+// Florida uses the app's built-in FAST banks, not a state profile.
+const FL = { name: 'FAST', subj: {
+  math: { test: 'FAST Mathematics practice', grades: Object.fromEntries(['3', '4', '5', '6', '7', '8'].map(g => [g, { len: +g <= 5 ? '35–40' : '36–40', minutes: +g <= 5 ? 80 : 100,
+    about: `Built like the Florida FAST Grade ${g} math test (B.E.S.T. standards): questions in the same reporting categories and balance as the state's test design summary, mostly multiple choice with some typed answers. The full practice test is timed at ${+g <= 5 ? 80 : 100} minutes, the time allowed in the fall and winter checks.` }])) },
+  read: { test: 'FAST ELA Reading practice', grades: Object.fromEntries(['3', '4', '5', '6', '7', '8'].map(g => [g, { len: '36–40', minutes: 90,
+    about: `Built like the Florida FAST Grade ${g} ELA Reading test (B.E.S.T. standards): stories, poems and articles with questions on reading prose and poetry, informational text, and vocabulary. The full practice test is timed at 90 minutes, the time allowed in the fall and winter checks.` }])) } } };
+
+function data(code){
+  if (code === 'FL') return FL;
+  const t = T[code]; if (!t) return null;
+  const out = { name: t.name, subj: {} };
+  for (const s of ['math', 'read']){
+    const x = t[s]; if (!x) continue; const gs = {};
+    for (const [g, gv] of Object.entries(x.grades || {})){ if (!gv) continue; const o = { ...x, ...gv, grade: g };
+      gs[g] = { len: o.len, minutes: o.minutes, timeNote: o.timeNote, about: typeof o.about === 'function' ? o.about.call(o, g, o) : (o.about || '') }; }
+    if (Object.keys(gs).length) out.subj[s] = { test: x.test, grades: gs };
+  }
+  return out;
+}
+
+const head = (title, desc, url) => `<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<script>try{if(localStorage.getItem("owl.theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<meta charset="utf-8">
+<script>if(location.hostname==="www.owlmarkapp.com")location.replace("https://owlmarkapp.com"+location.pathname+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/owl-icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/og.png">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/legal.css" rel="stylesheet">
+<style>
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:12px 0 8px}
+.gcard{border:2px solid var(--teal2);border-radius:14px;padding:12px 14px}.gcard b{font:600 20px Fredoka,sans-serif;display:block}.gcard span{color:var(--soft);font-size:15px}
+.gcard a.go{display:inline-block;margin-top:8px;font-weight:800;font-size:15px}
+details{border-top:1px solid var(--teal2);padding:8px 0}details summary{cursor:pointer;font-weight:700}details p{margin:6px 0 4px}
+.cta{display:inline-block;background:var(--sun);color:#10262d;font-weight:800;text-decoration:none;border-radius:999px;padding:12px 22px;margin:8px 8px 0 0}
+.cta.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+.slist{columns:3 200px;padding-left:0;list-style:none}.slist li{break-inside:avoid;margin:0 0 8px}.slist small{color:var(--soft)}
+.note{color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<nav><a href="/" class="brand"><img src="/logo-owl.svg" width="32" height="32" alt=""> Owlmark</a></nav>
+<main>
+`;
+const foot = `</main>
+<footer><a href="/">Home</a> · <a href="/state-tests/">State test practice</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms of use</a></footer>
+</body>
+</html>
+`;
+const INDEP = 'Owlmark is independent. It is not affiliated with or endorsed by any state education agency or test publisher, and every practice question is original.';
+
+function statePage(code, name, d){
+  const url = `${SITE}/state-tests/${slug(name)}`, subs = Object.entries(d.subj);
+  const allG = [...new Set(subs.flatMap(([, x]) => Object.keys(x.grades)))];
+  const title = `${name} ${d.name} practice tests, grades ${span(allG)} | Owlmark`;
+  const desc = `Free ${d.name} practice for ${name}: ${subs.map(([s, x]) => `${SUBJ[s].toLowerCase()} grades ${span(Object.keys(x.grades))}`).join(', ')}. Original questions with step-by-step explanations, lessons and a parent report.`;
+  let h = head(title, desc, url);
+  h += `<h1>${esc(d.name)} practice for ${esc(name)}</h1>
+<p class="meta">${subs.map(([s, x]) => `${SUBJ[s]}, grades ${span(Object.keys(x.grades))}`).join(' · ')}</p>
+<p>Practice tests built to match the ${esc(name)} ${esc(d.name)}: the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar. Every question has a step-by-step explanation, and parents get a plain-English report of what to practice next.</p>
+<p><a class="cta" href="/?state=${code}#practice">Try a free practice set</a><a class="cta ghost" href="/#pricing">See plans</a></p>
+`;
+  for (const [s, x] of subs){
+    const gs = Object.entries(x.grades).sort((a, b) => +a[0] - +b[0]);
+    h += `<h2>${esc(d.name)} ${SUBJ[s].toLowerCase()}</h2>
+<div class="gcards">${gs.map(([g, o]) => `<div class="gcard"><b>Grade ${g}</b><span>${o.len} questions · ${esc(timeOf(o))}</span><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice">Practice Grade ${g} →</a></div>`).join('')}</div>
+${gs.map(([g, o]) => `<details><summary>About the Grade ${g} practice test</summary><p>${esc(o.about)}</p></details>`).join('\n')}
+`;
+  }
+  h += `<h2>How Owlmark helps your child get ready</h2>
+<ul>
+<li><b>Weekly plan:</b> a 36-week school-year plan, a few short days a week, lighter on holiday weeks.</li>
+<li><b>Lessons for every skill:</b> a talking owl teacher walks through each idea, then a worked example and a quick check.</li>
+<li><b>Practice by topic:</b> short sets of 10 questions that go from easy to hard, with a hint and a second try.</li>
+<li><b>Full-length practice tests</b> with a new mix of questions each time, so your child can take several without repeats.</li>
+<li><b>Parent reports:</b> skills mastered and still to practice, a mistake fingerprint and a readiness estimate. No confusing codes.</li>
+</ul>
+<p>Children in kindergarten through grade 2${d.name === 'FAST' ? ' practice the skills checked in the early-grade Florida tests' : ' practice grade-level skills, since state tests start in grade 3'}.</p>
+<p><a class="cta" href="/?state=${code}#practice">Start practicing free</a></p>
+<p class="note">${INDEP} Test lengths and timing follow public information from the state; where a state publishes only ranges, the practice says it is approximate.</p>
+<p class="note"><a href="/state-tests/">See every state's practice test</a></p>
+`;
+  return h + foot;
+}
+
+fs.mkdirSync(OUT, { recursive: true });
+const pages = [];
+for (const [code, name] of NAMES){
+  const d = data(code); if (!d || !Object.keys(d.subj).length) continue;
+  fs.writeFileSync(path.join(OUT, slug(name) + '.html'), statePage(code, name, d)); pages.push([code, name, d]);
+}
+let idx = head('State test practice for all 50 states and DC | Owlmark', 'Practice tests matched to each state\'s grade 3–8 math and reading tests: STAAR, CAASPP, FAST, NYSTP, PSSA, Georgia Milestones and more. Original questions with explanations.', `${SITE}/state-tests/`);
+idx += `<h1>State test practice</h1>
+<p class="meta">All 50 states and DC · grades 3–8 math and reading</p>
+<p>Pick your state to see its test and start practicing. Each practice test matches its state test's length, question types and timing.</p>
+<ul class="slist">${pages.map(([c, n, d]) => `<li><a href="/state-tests/${slug(n)}">${esc(n)}</a><br><small>${esc(d.name)}</small></li>`).join('')}</ul>
+<p class="note">${INDEP}</p>
+`;
+fs.writeFileSync(path.join(OUT, 'index.html'), idx + foot);
+const today = new Date().toISOString().slice(0, 10);
+const urls = [`${SITE}/`, `${SITE}/state-tests/`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), `${SITE}/privacy.html`, `${SITE}/terms.html`];
+fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+console.log(pages.length + ' state pages');
