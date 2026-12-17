@@ -247,7 +247,9 @@ function topicSeq(t){
   const want = st.planDay ? PLAN_DAY_N : TOPIC_N, seen = seenGet(), h = st.t0 | 0;
   const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
   // About 6 of every 10 are story or multi-step questions when the topic has them (Nick, 2026-12-16: "too simplistic").
-  const pool = topicPool(t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)), rich = pool.filter(isRich), cnt = {};
+  // A lesson part with a pattern puts its matching questions first (when there are enough of them).
+  const pr = curPart && curPart.id === t.id && curPart.re, inPart = it => pr && pr.test(it.stem || '') ? 0 : 1, base = topicPool(t), fit = pr ? base.filter(x => !inPart(x)).length : 0;
+  const pool = (fit >= want ? base.filter(x => !inPart(x)) : base).sort((a, b) => (fit >= 4 ? inPart(a) - inPart(b) : 0) || seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)), rich = pool.filter(isRich), cnt = {};
   const r1 = spread(rich, Math.min(rich.length, Math.ceil(want * 0.6)), seen, cnt), pick = r1.concat(spread(pool.filter(x => !r1.includes(x)), want - r1.length, seen, cnt));
   return pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
 }
@@ -309,12 +311,21 @@ function owlTalk(L){
     else quiet(); };
   btn.onclick = () => { if (on) return stop(false); on = true; btn.textContent = '⏸ Pause'; if (k >= 0) k--; next(); };
 }
-function showLesson(id, start, page = 1){
+/* Lesson series: a topic that bundles several skills has extra parts (L.parts), each a full two-page lesson with its own
+   title and an optional pattern (re) that points the practice set at that part's questions. Each time a child starts
+   practice from a lesson, the next part comes up the following time (saved per child, per topic). */
+const lessonParts = L => L ? [L, ...(L.parts || [])] : [];
+const lpKey = id => `owl.lpart.${st.kid || 'guest'}.${bankKey()}.${id}`;
+const lpNext = id => { const n = lessonParts(lessonOf(id)).length; let v = -1; try { v = +localStorage.getItem(lpKey(id)); if (!isFinite(v) || localStorage.getItem(lpKey(id)) === null) v = -1; } catch(e){} return n ? (v + 1) % n : 0; };
+let curPart = null; // { id, i, re } of the lesson part the current topic set follows
+function showLesson(id, start, page = 1, pi = null){
   if (window.speechSynthesis) speechSynthesis.cancel();
-  const L = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L || !t) return start && start();
+  const L0 = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L0 || !t) return start && start();
+  const PL = lessonParts(L0), NP = PL.length; if (pi === null) pi = curPart && curPart.id === id && !start ? curPart.i : lpNext(id); pi = Math.max(0, Math.min(NP - 1, pi));
+  const L = PL[pi], partTitle = NP > 1 ? (L.title || (pi === 0 ? 'The basics' : '')) : '';
   focusMode(true);
   const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
-  const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())} · page ${page} of 2</p><h3 class="wq">${esc(t.name)}</h3>${page === 2 && ['K', '1', '2'].includes(String(st.grade)) && window.speechSynthesis ? '<button class="ghost" type="button" id="lsay" style="margin:6px 0">🔊 Read this page to me</button>' : ''}`;
+  const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())} ${NP > 1 ? ` · part ${pi + 1} of ${NP}` : ''} · page ${page} of 2</p><h3 class="wq">${esc(t.name)}${partTitle ? `<span class="lpt">Part ${pi + 1}: ${esc(partTitle)}</span>` : ''}</h3>${NP > 1 && page === 1 ? `<div class="lparts" role="group" aria-label="Lesson parts">${PL.map((x, k) => `<button type="button" class="ghost${k === pi ? ' on' : ''}" data-lp="${k}" aria-pressed="${k === pi}">${k + 1}. ${esc(x.title || (k === 0 ? 'The basics' : 'Part ' + (k + 1)))}</button>`).join('')}</div>` : ''}${page === 2 && ['K', '1', '2'].includes(String(st.grade)) && window.speechSynthesis ? '<button class="ghost" type="button" id="lsay" style="margin:6px 0">🔊 Read this page to me</button>' : ''}`;
   if (page === 1){
     app.innerHTML = `<div class="lesson">${head}
       ${OWL_TALK}
@@ -323,7 +334,8 @@ function showLesson(id, start, page = 1){
       <h4>How to do it</h4><ol class="lsteps">${L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join('')}</ol>
       ${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}
       <div class="row-b" style="margin-top:18px"><button class="sun" type="button" id="lnext">Next: Watch me</button><button class="ghost" type="button" id="lback">Back</button></div></div>`;
-    document.getElementById('lnext').onclick = () => showLesson(id, start, 2);
+    document.getElementById('lnext').onclick = () => showLesson(id, start, 2, pi);
+    app.querySelectorAll('[data-lp]').forEach(b => b.onclick = () => showLesson(id, start, 1, +b.dataset.lp));
     owlTalk(L);
   } else {
     const W = L.watch, ex = L.ex, ch = ex && L.wrong ? [ex.a, ...L.wrong] : null;
@@ -341,9 +353,9 @@ function showLesson(id, start, page = 1){
         const g = document.getElementById('lgo'); if (g){ g.hidden = false; g.focus(); } }
       else fb.innerHTML = '<b>Not quite.</b> Look back at the steps and try again.';
     });
-    document.getElementById('lprev').onclick = () => showLesson(id, start, 1);
+    document.getElementById('lprev').onclick = () => showLesson(id, start, 1, pi);
   }
-  const g = document.getElementById('lgo'); if (g) g.onclick = start;
+  const g = document.getElementById('lgo'); if (g) g.onclick = () => { curPart = { id, i: pi, re: L.re ? new RegExp(L.re, 'i') : null }; if (NP > 1) try { localStorage.setItem(lpKey(id), pi); } catch(e){} start(); };
   // K-2: read the lesson page aloud (hook, picture labels, steps, examples, the "Your turn" question and its choices).
   const say = document.getElementById('lsay');
   if (say) say.onclick = () => { const sy = window.speechSynthesis; sy.cancel();
@@ -705,8 +717,10 @@ const figs = {
   dict(f){ return `<div class="dentry"><p><b>${esc(f.syl.replace(/•/g, ''))}</b> <span class="dsyl">${f.syl.includes('•') ? esc(f.syl) : ''}</span> <i>${esc(f.pos)}</i></p><ol>${f.defs.map(d => `<li>${esc(d)}</li>`).join('')}</ol></div><p class="dsent">${esc(f.sent).replace(new RegExp('\\b(' + f.word.replace(/[^a-z]/gi, '') + ')\\b', 'i'), '<u>$1</u>')}</p>`; },
   grid(f){
     const S = 48; let c = '';
-    for (let r=0;r<f.h;r++) for (let k=0;k<f.w;k++) c += `<rect x="${40+k*S}" y="${20+r*S}" width="${S}" height="${S}" fill="#e3f0f1" stroke="#0f4c5c" stroke-width="2"/>`;
-    const W = 80+f.w*S, H = (f.lw ? 60 : 30)+f.h*S;
+    for (let r=0;r<f.h;r++) for (let k=0;k<f.w;k++) c += `<rect x="${40+k*S}" y="${20+r*S}" width="${S}" height="${S}" fill="${f.split && r >= f.split ? '#ffe3a3' : '#e3f0f1'}" stroke="#0f4c5c" stroke-width="2"/>`;
+    // split: break the rows into two parts (lesson pictures for the break-apart strategy), with a label beside each part.
+    if (f.split) c += `<line x1="30" y1="${20+f.split*S}" x2="${50+f.w*S}" y2="${20+f.split*S}" stroke="#e8492e" stroke-width="5"/>` + (f.sl || []).map((t, i) => T(60+f.w*S, 20+(i ? (f.split+f.h)/2 : f.split/2)*S+6, t, 'text-anchor="start"')).join('');
+    const W = 80+f.w*S+(f.sl ? 150 : 0), H = (f.lw ? 60 : 30)+f.h*S;
     return svg(W, H, `Rectangle ${f.w} units long and ${f.h} units wide drawn on a grid`, c +
       (f.lw ? T(40+f.w*S/2, H-12, f.lw) : '') + (f.lh ? T(22, 20+f.h*S/2, f.lh, `transform="rotate(-90 22 ${20+f.h*S/2})"`) : ''));
   },
@@ -2042,7 +2056,7 @@ function question(){
   if (hintOn && it.type === 'mc'){ const w = app.querySelector(`input[name=q][value="${st.try1[it.id]}"]`); if (w){ w.disabled = true; w.closest('.opt').classList.add('tried'); } }
   const fin = !tp && (st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))));
   const tlFinish = tlOn() ? tlBind(it, fin) : () => false;
-  const rl = document.getElementById('relesson'); if (rl) rl.onclick = () => showLesson(ltid, () => { render(); goPractice(); });
+  const rl = document.getElementById('relesson'); if (rl) rl.onclick = () => showLesson(ltid, () => { render(); goPractice(); }, 1, curPart && curPart.id === ltid ? curPart.i : null);
   document.getElementById('back').onclick = () => go(-1);
   document.getElementById('next').onclick = () => {
     if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
