@@ -57,6 +57,32 @@ R4: [
   H('r4t-0208', 'l4duck1+l4duck2', 'ELA.4.R.3.3', 'Click the sentence in paragraph 6 of Text 2 that shows the writer took part in the scientist\'s study.', 'From paragraph 6 of Text 2:',
     ['The article says a scientist in Seattle wants to hear from anyone who finds one.', 'He is studying ocean currents.', 'I wrote him a letter this afternoon telling him the exact place and day I found the turtle.', 'It feels strange to think that my Monday walk might help a scientist understand the ocean.'], [2],
     'Taking part means doing something, not just reading about it.\nWhy this sentence? Writing to the scientist with the place and day is the writer\'s own action. Text 1 says reports like this helped trace the toys.')
+],
+R5: [
+  H('r5t-0201', 'l5bridge', 'ELA.5.R.1.1', 'Click the TWO sentences in paragraph 5 that give examples of Kai\'s fear of heights in everyday life.', 'From paragraph 5:',
+    ['Kai had been afraid of heights for as long as he could remember.', 'On the second floor of the mall, he stayed far from the railing.', 'At his cousin\'s apartment, he refused to go out on the balcony.', 'He knew it didn\'t make sense, exactly.', 'He knew railings and balconies were built to be safe.'], [1, 2],
+    'An example is a specific time or place, not a general statement.\nWhy these two? The mall railing and the balcony are specific moments that show his fear. The first sentence states the fear in general, and the last two tell what he knows in his head.'),
+  H('r5t-0202', 'l5violin', 'ELA.5.R.1.1', 'Click the sentence in paragraph 4 that explains why playing Grandpa\'s violin made Mira feel worse.', 'From paragraph 4:',
+    ['Holding Grandpa\'s violin made it worse.', 'Every time I played a wrong note on it, I felt like I was letting him down.', 'After two weeks, I put it back in its case and went back to my rental violin.', 'After a month, I stopped practicing almost completely.'], [1],
+    'The first sentence says it made things worse. Look for the sentence that tells why.\nWhy this sentence? Each wrong note felt like letting Grandpa down. The last two sentences tell what she did because of that feeling.'),
+  H('r5t-0203', 'l5station', 'ELA.5.R.1.1', 'Click the sentence in paragraph 9 that gives Ana the clue that leads to the solution.', 'From paragraph 9:',
+    ['Ana barely heard the rest.', 'She was thinking about the tomatoes.', 'She had checked them that morning.', 'The new bean plants three tubs away had been covered in white fuzz, but the old tomatoes had been green and healthy.'], [3],
+    'A clue is something Ana noticed that does not fit the pattern.\nWhy this sentence? Every other plant had mold, but the tomatoes did not. That difference leads the scientists to the answer.'),
+  H('r5t-0204', 'l5kites+l5wind', 'ELA.5.R.1.1', 'Click the sentence in paragraph 7 of Text 1 that shows Lena\'s first, unkind reaction.', 'From paragraph 7 of Text 1:',
+    ['Lena looked up at her blue diamond, bobbing happily against the clouds.', 'Then she looked at her sister.', 'For a moment, a small, mean part of her wanted to say I told you so.', 'They always did it together, and now look.'], [2],
+    'Look for a feeling Lena has that she later chooses not to act on.\nWhy this sentence? Wanting to say "I told you so" is the unkind reaction. In paragraph 8, June\'s face stops her.'),
+  H('r5t-0205', 'l5octo', 'ELA.5.R.2.2', 'Click the sentence in "A Body Without Bones" that best explains how Inky could fit into a narrow drainpipe.', 'From "A Body Without Bones":',
+    ['Octopuses belong to a group of animals called mollusks, which also includes snails and clams.', 'But unlike a snail or a clam, an octopus has no shell to protect it.', 'Because the rest of its body is soft, an octopus can squeeze through any opening that is bigger than its beak.', 'A large octopus can slip through a hole about the size of a quarter.'], [2],
+    'The question asks HOW, so look for a sentence that gives a reason.\nWhy this sentence? A soft body with no bones lets an octopus squeeze through any opening bigger than its beak. The quarter-sized hole is an example, not the reason.'),
+  H('r5t-0206', 'l5pony', 'ELA.5.R.2.1', 'Click the sentence in "The End of the Line" that tells the effect the telegraph had on sending messages.', 'From "The End of the Line":',
+    ['The Pony Express was fast, but it was not fast enough to beat electricity.', 'On October 24, 1861, the telegraph line from coast to coast was finished.', 'Now a message could cross the country in minutes instead of days.', 'Two days later, the Pony Express announced that it would stop carrying mail.'], [2],
+    'The finished telegraph is the cause. Look for what changed because of it.\nWhy this sentence? Messages crossing in minutes is the effect on sending messages. The Pony Express stopping is a later result of that effect.'),
+  H('r5t-0207', 'l5library', 'ELA.5.R.2.4', 'Click the sentence in paragraph 6 where the author agrees that the other side has a good point.', 'From paragraph 6:',
+    ['Some people argue that libraries should stick to books.', 'They worry that lending other things will take money and space away from reading.', 'This is an important concern, because books are the heart of a library.', 'But a library of things does not have to be large.'], [2],
+    'Strong arguments admit what is true about the other side before answering it.\nWhy this sentence? Calling it "an important concern" agrees with the worry. The first two sentences state the other side, and "But" begins the author\'s answer.'),
+  H('r5t-0208', 'l5dark1+l5dark2', 'ELA.5.R.3.3', 'Click the sentence in paragraph 6 of Text 2 that shows something the writer could only learn by being there.', 'From paragraph 6 of Text 2:',
+    ['But here is the thing I will remember most.', 'When I looked up, the sky was full of stars.', 'I have lived in the city my whole life, and I never knew they were there.', 'Mom pointed out a hazy, cloudy-looking stripe and said it was the Milky Way.'], [2],
+    'A first-hand account includes what the writer personally saw, felt or realized.\nWhy this sentence? Discovering that the stars were there all along is the writer\'s own realization, which Text 1 does not include.')
 ]
 };
 for (const k in NEW) for (const q of NEW[k]) add(k, q);
