@@ -2461,7 +2461,7 @@ function renderSign(){
   if (fam.state === 'offline'){ el.innerHTML = offlinePanel; return; }
   if (fam.state === 'loading'){ el.innerHTML = '<p class="note">Loading...</p>'; return; }
   if (signMsg){
-    el.innerHTML = `<div class="authbox panel done"><h2>Check your email</h2><p id="aumsg"></p><p class="note">The link works once and expires in 20 minutes. Not there? Check spam, or <button class="linkbtn" type="button" id="auagain">try again</button>.</p><p><a href="#signin">Back to sign in</a></p></div>`;
+    el.innerHTML = `<div class="authbox panel done"><h2>Check your email</h2><p id="aumsg"></p><p class="note">The link expires in 60 minutes. Not there? Check spam, or <button class="linkbtn" type="button" id="auagain">try again</button>.</p><p><a href="#signin">Back to sign in</a></p></div>`;
     el.querySelector('#aumsg').textContent = signMsg; document.getElementById('auagain').onclick = () => { signMsg = ''; renderSign(); }; return;
   }
   const m = signMode, tab = (h, t) => `<a href="#${h}"${(h === 'signin' ? 'in' : h) === m ? ' aria-current="page"' : ''}>${t}</a>`;

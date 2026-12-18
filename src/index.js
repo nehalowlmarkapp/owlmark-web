@@ -16,7 +16,7 @@ const CONSENT_VERSION = 'coppa-2026-12-15';
 const WAITLIST_VERSION = 'privacy-2026-12-15';
 const GRADES = new Set(['K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
 const DAY = 86400000;
-const SESSION_DAYS = 30, LINK_MINUTES = 20;
+const SESSION_DAYS = 30, LINK_MINUTES = 60;
 
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers }
@@ -117,7 +117,7 @@ async function startSession(env, parentId, via, kidId) {
 /* ---------- handlers ---------- */
 // Emails a one-time link: 'signin', 'reset' (choose a new password) or 'verify' (confirm the email address).
 // The token travels in the URL fragment, so it never reaches server logs, and email scanners that
-// prefetch links cannot use it: the page's script posts it to /api/auth/verify.
+// prefetch links cannot use it: the page posts it to /api/auth/verify only after the person taps the button.
 async function mailLink(env, email, kind) {
   // Rate limit: at most 5 emails per address per hour.
   const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM login_tokens WHERE email = ? AND created_at > ?').bind(email, now() - 3600000).first();
@@ -127,14 +127,14 @@ async function mailLink(env, email, kind) {
     .bind(await sha(t), email, now(), now() + mins * 60000).run();
   const link = `${SITE}/signin.html#t=${t}${kind === 'signin' ? '' : '&' + kind + '=1'}`, ignore = '<p style="font-size:13px;color:#4c6168">If you did not ask for this, you can ignore this email.</p>';
   if (kind === 'reset') await sendEmail(env, email, 'Set a new Owlmark password',
-    `Use this link to set a new password for Owlmark. It works once and expires in ${LINK_MINUTES} minutes:\n${link}\n\nIf you did not ask for this, you can ignore this email. Your password has not changed.`,
-    mailWrap('Set a new password', `<p>Tap the button to choose a new password. The link works once and expires in ${LINK_MINUTES} minutes.</p>${button(link, 'Set a new password')}<p style="font-size:13px;color:#4c6168">If you did not ask for this, you can ignore this email. Your password has not changed.</p>`));
+    `Use this link to set a new password for Owlmark. It expires in ${LINK_MINUTES} minutes:\n${link}\n\nIf you did not ask for this, you can ignore this email. Your password has not changed.`,
+    mailWrap('Set a new password', `<p>Tap the button to choose a new password. The link expires in ${LINK_MINUTES} minutes.</p>${button(link, 'Set a new password')}<p style="font-size:13px;color:#4c6168">If you did not ask for this, you can ignore this email. Your password has not changed.</p>`));
   else if (kind === 'verify') await sendEmail(env, email, 'Confirm your email for Owlmark',
     `Welcome to Owlmark! Please confirm this is your email address. The link works once and expires in 24 hours:\n${link}\n\nIf you did not create an Owlmark account, you can ignore this email.`,
     mailWrap('Confirm your email', `<p>Welcome to Owlmark! Please confirm this is your email address so you can add your children and get their progress reports. The link expires in 24 hours.</p>${button(link, 'Confirm my email')}${ignore}`));
   else await sendEmail(env, email, 'Your Owlmark sign-in link',
-    `Use this link to sign in to Owlmark. It works once and expires in ${LINK_MINUTES} minutes:\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
-    mailWrap('Sign in to Owlmark', `<p>Tap the button to sign in. The link works once and expires in ${LINK_MINUTES} minutes.</p>${button(link, 'Sign in')}${ignore}`));
+    `Use this link to sign in to Owlmark. It expires in ${LINK_MINUTES} minutes:\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
+    mailWrap('Sign in to Owlmark', `<p>Tap the button to sign in. The link expires in ${LINK_MINUTES} minutes.</p>${button(link, 'Sign in')}${ignore}`));
   return true;
 }
 
@@ -159,7 +159,14 @@ async function authVerify(req, env) {
   const d = await req.json();
   const h = await sha(String(d.t || ''));
   const row = await env.DB.prepare('SELECT email, expires_at, used_at FROM login_tokens WHERE hash = ?').bind(h).first();
-  if (!row || row.used_at || row.expires_at < now()) return fail(400, 'This sign-in link has expired or was already used. Please request a new one.');
+  // A link is often opened twice: a mail app's built-in browser first, then Safari or Chrome. Allow a short
+  // second use, and tell a parent whose email is already confirmed just that, with no error.
+  const again = row && row.used_at && now() - row.used_at < 10 * 60000 && row.expires_at >= now();
+  if (row && row.used_at && !again && d.kind === 'verify') {
+    const v = await env.DB.prepare('SELECT email_verified_at FROM parents WHERE email = ?').bind(row.email).first();
+    if (v && v.email_verified_at) return json({ ok: true, already: true });
+  }
+  if (!row || (row.used_at && !again) || row.expires_at < now()) return fail(400, 'This link has expired or was already used.');
   await env.DB.prepare('UPDATE login_tokens SET used_at = ? WHERE hash = ?').bind(now(), h).run();
   let p = await env.DB.prepare('SELECT id FROM parents WHERE email = ?').bind(row.email).first();
   if (!p) {
