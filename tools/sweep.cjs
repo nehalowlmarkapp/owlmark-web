@@ -89,6 +89,15 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
     if (r.skip) continue; stats.tests++;
     if (r.err) found.tests.push(`${where}: ${r.err}`); else r.bad.forEach(x => found.tests.push(`${where} (${r.short}): ${x}`));
   }
+  // Layout: on computers and tablets the question must sit BESIDE the passage (as on test day), never below it.
+  for (const [vw, vh] of [[1280, 800], [820, 1180]]) for (const g of ['3', '6']) {
+    await p.setViewportSize({ width: vw, height: vh }); await p.goto(`${base}/?state=FL&grade=${g}&subject=read`); await p.waitForTimeout(400);
+    const r = await p.evaluate(() => { try { startTest('full'); const D = OWL_DEBUG(), s = D.st; s.pre = 0;
+      for (let k = 0; k < 40; k++) { D.render(); const g = document.querySelector('.psg'); if (g) { const kids = [...g.children].filter(x => x.getBoundingClientRect().height > 0), box = g.querySelector('.psg-box').getBoundingClientRect(), q = kids.find(x => !x.classList.contains('psg-box')).getBoundingClientRect(); return { n: kids.length, side: q.left >= box.right - 2 }; } s.i++; }
+      return { none: 1 }; } catch (e) { return { err: e.message }; } });
+    if (r.err || r.none) found.tests.push(`layout FL read ${g} at ${vw}px: ${r.err || 'no passage question found'}`);
+    else if (!r.side || r.n !== 2) found.tests.push(`layout FL read ${g} at ${vw}px: question is not beside the passage (${r.n} visible parts in the passage row)`);
+  }
   await b.close(); srv.close();
   const sec = (h, a, max = 60) => `\n## ${h} (${a.length})\n` + (a.length ? a.slice(0, max).map(x => `- ${x}`).join('\n') + (a.length > max ? `\n- ...and ${a.length - max} more` : '') : '- none');
   const pe = [...new Set(errs)];
