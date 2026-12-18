@@ -1,0 +1,3 @@
+# no-transform stops Cloudflare from injecting scripts (such as the Web Analytics beacon) into our pages.
+/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
