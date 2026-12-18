@@ -3429,21 +3429,23 @@ function renderAccount(){
     renderAccount(); const kn = document.getElementById('kn'); if (kn) kn.focus();
   });
 }
+let priceMode = 'monthly';
 function syncPricing(){
   const box = document.getElementById('planbtns'); if (!box) return;
-  const pl = fam.plan || {};
+  const pl = fam.plan || {}, yr = priceMode === 'annual';
   box.innerHTML = !billing ? '<a class="btn sun" href="#signup">Get notified</a>'
-    : pl.active && !pl.subject ? '<a class="btn sun" href="#account">You have the Family plan</a>'
-    : pl.active ? '<button class="sun" type="button" data-buy="month">Switch to Family, $9.99</button>'
-    : '<button class="sun" type="button" data-buy="month">Start monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Start yearly, $79</button>';
+    : pl.active && !pl.subject ? '<a class="btn ghost" href="#account">✓ You have the Family plan</a>'
+    : pl.active ? `<button class="sun" type="button" data-buy="${yr ? 'year' : 'month'}">Switch to Family, ${yr ? '$79/yr' : '$9.99/mo'}</button>`
+    : `<button class="sun" type="button" data-buy="${yr ? 'year' : 'month'}">Start Family plan</button>`;
   const one = document.getElementById('planbtns1');
   if (one) one.innerHTML = !billing ? '<a class="btn ghost" href="#signup">Get notified</a>'
-    : pl.active ? `<a class="btn ghost" href="#account">${pl.subject ? 'You have the ' + planName(pl) : 'Included in Family'}</a>`
-    : '<button class="sun" type="button" data-buy="math">Math, $6.99/mo</button><button class="sun" type="button" data-buy="read">Reading, $6.99/mo</button><button class="ghost" type="button" data-buy="math_year">Math, $59/yr</button><button class="ghost" type="button" data-buy="read_year">Reading, $59/yr</button>';
+    : pl.active ? `<a class="btn ghost" href="#account">${pl.subject ? '✓ You have the ' + planName(pl) : 'Included in Family'}</a>`
+    : `<button class="ghost" type="button" data-buy="${yr ? 'math_year' : 'math'}">Choose Math</button><button class="ghost" type="button" data-buy="${yr ? 'read_year' : 'read'}">Choose Reading</button>`;
   if (one) one.classList.toggle('two', billing && !pl.active);
-  const h = document.getElementById('pricehead'); if (h && billing) h.textContent = 'Simple pricing for families';
-  const sub = document.getElementById('pricesub'); if (sub && billing) sub.textContent = 'Start free. Upgrade anytime for full-length state practice tests, weekly plans and progress tracking. Plans renew automatically until you cancel, and you can cancel anytime from your account page.';
 }
+document.addEventListener('click', e => { const b = e.target.closest('.pctog button'); if (!b) return;
+  priceMode = b.dataset.billing; document.querySelectorAll('.pctog button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+  document.querySelectorAll('#pricing [data-monthly]').forEach(el => { el.textContent = el.getAttribute('data-' + priceMode); }); syncPricing(); });
 if (/[?&]billing=done/.test(location.search)){
   paidNote = true; history.replaceState(null, '', location.pathname + '#family');
   // The payment confirmation can reach our server a few seconds after the redirect.
