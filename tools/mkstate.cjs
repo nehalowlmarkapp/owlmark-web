@@ -80,7 +80,7 @@ function statePage(code, name, d){
   const url = `${SITE}/state-tests/${slug(name)}`, subs = Object.entries(d.subj);
   const allG = [...new Set(subs.flatMap(([, x]) => Object.keys(x.grades)))];
   // Some test names already start with the state ("New York State Tests"): don't say the state twice.
-  const title = `${d.name.startsWith(name) ? '' : name + ' '}${d.name} practice tests, grades ${span(allG)} | Owlmark`;
+  const title = `${d.name.startsWith(name) ? '' : name + ' '}${d.name.replace(/ Tests$/, '')} practice tests, grades ${span(allG)} | Owlmark`;
   const desc = `Free ${d.name} practice for ${name}: ${subs.map(([s, x]) => `${SUBJ[s].toLowerCase()} grades ${span(Object.keys(x.grades))}`).join(', ')}. Original questions with step-by-step explanations, lessons and a parent report.`;
   let h = head(title, desc, url);
   h += `<h1>${esc(d.name)} practice for ${esc(name)}</h1>
