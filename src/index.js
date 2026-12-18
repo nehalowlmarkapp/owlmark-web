@@ -125,16 +125,20 @@ async function mailLink(env, email, kind) {
   const t = token(), mins = kind === 'verify' ? 24 * 60 : LINK_MINUTES;
   await env.DB.prepare('INSERT INTO login_tokens (hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)')
     .bind(await sha(t), email, now(), now() + mins * 60000).run();
+  // Gmail stacks emails with the same subject into one conversation and hides repeated text, so a parent can end up
+  // pressing an old, dead link. The time in the subject and body makes every email its own message.
+  const at = new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) + ' ET';
+  const sent = `<p style="font-size:13px;color:#4c6168">Sent at ${at}. If you asked more than once, use the newest email.</p>`;
   const link = `${SITE}/signin.html#t=${t}${kind === 'signin' ? '' : '&' + kind + '=1'}`, ignore = '<p style="font-size:13px;color:#4c6168">If you did not ask for this, you can ignore this email.</p>';
-  if (kind === 'reset') await sendEmail(env, email, 'Set a new Owlmark password',
-    `Use this link to set a new password for Owlmark. It expires in ${LINK_MINUTES} minutes:\n${link}\n\nIf you did not ask for this, you can ignore this email. Your password has not changed.`,
-    mailWrap('Set a new password', `<p>Tap the button to choose a new password. The link expires in ${LINK_MINUTES} minutes.</p>${button(link, 'Set a new password')}<p style="font-size:13px;color:#4c6168">If you did not ask for this, you can ignore this email. Your password has not changed.</p>`));
-  else if (kind === 'verify') await sendEmail(env, email, 'Confirm your email for Owlmark',
+  if (kind === 'reset') await sendEmail(env, email, `Set a new Owlmark password (sent ${at})`,
+    `Sent at ${at}. Use this link to set a new password for Owlmark. It expires in ${LINK_MINUTES} minutes:\n${link}\n\nIf you did not ask for this, you can ignore this email. Your password has not changed.`,
+    mailWrap('Set a new password', `<p>Tap the button to choose a new password. The link expires in ${LINK_MINUTES} minutes.</p>${button(link, 'Set a new password')}${sent}<p style="font-size:13px;color:#4c6168">If you did not ask for this, you can ignore this email. Your password has not changed.</p>`));
+  else if (kind === 'verify') await sendEmail(env, email, `Confirm your email for Owlmark (sent ${at})`,
     `Welcome to Owlmark! Please confirm this is your email address. The link works once and expires in 24 hours:\n${link}\n\nIf you did not create an Owlmark account, you can ignore this email.`,
-    mailWrap('Confirm your email', `<p>Welcome to Owlmark! Please confirm this is your email address so you can add your children and get their progress reports. The link expires in 24 hours.</p>${button(link, 'Confirm my email')}${ignore}`));
-  else await sendEmail(env, email, 'Your Owlmark sign-in link',
-    `Use this link to sign in to Owlmark. It expires in ${LINK_MINUTES} minutes:\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
-    mailWrap('Sign in to Owlmark', `<p>Tap the button to sign in. The link expires in ${LINK_MINUTES} minutes.</p>${button(link, 'Sign in')}${ignore}`));
+    mailWrap('Confirm your email', `<p>Welcome to Owlmark! Please confirm this is your email address so you can add your children and get their progress reports. The link expires in 24 hours.</p>${button(link, 'Confirm my email')}${sent}${ignore}`));
+  else await sendEmail(env, email, `Your Owlmark sign-in link (sent ${at})`,
+    `Sent at ${at}. Use this link to sign in to Owlmark. It expires in ${LINK_MINUTES} minutes:\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
+    mailWrap('Sign in to Owlmark', `<p>Tap the button to sign in. The link expires in ${LINK_MINUTES} minutes.</p>${button(link, 'Sign in')}${sent}${ignore}`));
   return true;
 }
 
