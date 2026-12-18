@@ -435,6 +435,16 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px}
 .rmiss{border-top:1px solid var(--line);padding-top:12px}.rmiss summary{cursor:pointer;font-weight:700}.rmt{background:#fde3dd;color:#b3261e;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;margin-right:6px}.rmiss p,.rmiss ol{margin:8px 0}.rsteps{padding-left:22px}.rtip{background:var(--teal2);border-radius:10px;padding:8px 12px}
 .tploop{margin-top:34px;background:var(--card);border-radius:18px;padding:22px 24px}.tploop h3{margin:0 0 6px}.tploop>p{margin:0 0 16px}.tpl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;counter-reset:tp}.tpl li{position:relative;border:2px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}.tpl li span{font-size:1.6em}.tpl li small{color:var(--soft);font-size:15px}.tpl li:last-child{border-color:var(--sun)}.tpl li:last-child::after{content:'↻ back to step 2';position:absolute;right:12px;top:12px;font-size:12px;font-weight:700;color:#c25e00}
 .hsteps.h3s{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}@media(min-width:1000px){.hsteps.h3s{grid-template-columns:repeat(3,1fr)}}
+.pchead{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:34px}.pchead p{margin:0;max-width:620px}
+.pctog{display:inline-flex;gap:4px;padding:4px;background:var(--card);border:2px solid var(--line);border-radius:999px}.pctog button{min-height:40px;padding:6px 16px;border-radius:999px;background:transparent;color:var(--soft);font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:6px;border:0}.pctog button.on{background:#0f4c5c;color:#fff}.pctog span{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--sun);color:#10262d}
+.pcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}@media(max-width:880px){.pcgrid{grid-template-columns:minmax(0,1fr);max-width:460px;margin-inline:auto}}
+.pcard{position:relative;display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:26px 22px;box-shadow:0 2px 8px rgba(16,42,51,.05)}.pcard.best{border-color:var(--teal);box-shadow:0 10px 28px rgba(16,42,51,.12)}:root[data-theme=dark] .pcard.best{border-color:var(--sun)}
+.pcbadge{position:absolute;top:-14px;left:22px;background:var(--sun);color:#10262d;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:4px 12px;border-radius:999px}
+.pcard h3{font:600 24px Fredoka,sans-serif;margin:0 0 4px}.pctag{font-size:15px;color:var(--soft);min-height:44px;margin:0 0 14px}
+.pcprice{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}.pcprice>div{display:flex;align-items:baseline;gap:5px}.pcprice b{font:600 40px/1.1 Fredoka,sans-serif}.pcprice span{color:var(--soft);font-weight:700}.pcprice small{display:block;margin-top:6px;font-size:14px;font-weight:700;color:var(--teal);min-height:21px}:root[data-theme=dark] .pcprice small{color:var(--sun)}
+.pcbtn{display:grid;gap:8px;margin-bottom:20px}.pcbtn.two{grid-template-columns:1fr 1fr}.pcbtn .btn,.pcbtn button{width:100%;text-align:center;justify-content:center}
+.pcard ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px}.pcard li{display:flex;gap:10px;align-items:flex-start}.pck{color:var(--teal);font-weight:800;flex:none}:root[data-theme=dark] .pck{color:var(--sun)}.pno{color:var(--soft);flex:none}.pcard li.mut{color:var(--soft)}
+.pcschools{margin-top:26px;padding:16px 22px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--soft)}.pcschools b{color:var(--ink)}.pcschools a{font-weight:700}.pcfoot{text-align:center;margin-top:14px;max-width:none}.pcbtn.two button{padding-inline:6px;font-size:15px;white-space:nowrap}
 .ptab{overflow-x:auto;margin-top:22px}.ptab table{width:100%;border-collapse:separate;border-spacing:0;min-width:0}
 .ptab th,.ptab td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .ptab thead th{font:600 22px Fredoka,sans-serif}.ptab thead th span:not(.sr){display:inline-block;background:var(--sun);color:#10262d;border-radius:999px;padding:2px 10px;font:800 12px "Nunito Sans",sans-serif;vertical-align:middle;margin-left:6px}
@@ -599,28 +609,44 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px}
   </div>
 </section>
 
-<section class="band" id="pricing">
+<section class="band" id="pricing" aria-labelledby="pricehead">
   <div class="wrap">
-    <h2 id="pricehead">Simple pricing for families</h2>
-    <p id="pricesub">Start free. Upgrade anytime for full-length state practice tests, weekly plans and progress tracking. Cancel anytime from your account page.</p>
-    <div class="ptab">
-      <table>
-        <thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Free</th><th scope="col">One subject</th><th scope="col" class="best">Family <span>Best value</span></th></tr></thead>
-        <tbody>
-          <tr class="pr"><th scope="row">Price</th><td data-l="Free"><div><b>$0</b></div></td><td data-l="One subject"><div><b>$6.99/mo</b><small>or $59/yr, save 30%</small></div></td><td data-l="Family" class="best"><div><b>$9.99/mo</b><small>or $79/yr, save 34%</small></div></td></tr>
-          <tr><th scope="row">Subjects</th><td data-l="Free"><div>Math and reading, K–8</div></td><td data-l="One subject"><div>Math <b>or</b> reading, K–8</div></td><td data-l="Family" class="best"><div>Math <b>and</b> reading, K–8</div></td></tr>
-          <tr><th scope="row">Child profiles</th><td data-l="Free" data-m="All plans"><div>Up to 3 children</div></td><td data-l="One subject" class="dup"><div>Up to 3 children</div></td><td data-l="Family" class="best dup"><div>Up to 3 children</div></td></tr>
-          <tr><th scope="row">Daily practice</th><td data-l="Free"><div>3 quick sample tests a day in each subject, per child</div></td><td data-l="One subject" class="dup"><div>Unlimited topic sets and a daily 10-minute streak</div></td><td data-l="Family" class="best" data-m="Paid plans"><div>Unlimited topic sets and a daily 10-minute streak</div></td></tr>
-          <tr><th scope="row">Weekly school-year plan</th><td data-l="Free" class="no"><div>—</div></td><td data-l="One subject" class="dup"><div>36 weeks, lighter on holidays</div></td><td data-l="Family" class="best" data-m="Paid plans"><div>36 weeks, lighter on holidays</div></td></tr>
-          <tr><th scope="row">Lessons</th><td data-l="Free" class="no"><div>—</div></td><td data-l="One subject" class="dup"><div>A lesson for every skill, with a talking owl teacher</div></td><td data-l="Family" class="best" data-m="Paid plans"><div>A lesson for every skill, with a talking owl teacher</div></td></tr>
-          <tr><th scope="row">Full-length state practice tests</th><td data-l="Free" class="no"><div>—</div></td><td data-l="One subject" class="dup"><div>Unlimited</div></td><td data-l="Family" class="best" data-m="Paid plans"><div>Unlimited</div></td></tr>
-          <tr><th scope="row">Answer explanations</th><td data-l="Free" data-m="All plans"><div>Every question explained step by step, plus help with common mistakes</div></td><td data-l="One subject" class="dup"><div>Every question explained step by step, plus help with common mistakes</div></td><td data-l="Family" class="best dup"><div>Every question explained step by step, plus help with common mistakes</div></td></tr>
-          <tr><th scope="row">Parent reports and emails</th><td data-l="Free"><div>Score reports, a skill map (every skill and how it is going) and a weekly progress email</div></td><td data-l="One subject" class="dup"><div>Everything in Free, plus a mistake fingerprint, a test-readiness estimate and weekly plan goals</div></td><td data-l="Family" class="best" data-m="Paid plans"><div>Everything in Free, plus a mistake fingerprint, a test-readiness estimate and weekly plan goals</div></td></tr>
-          <tr class="pb"><th scope="row"><span class="sr">Choose a plan</span></th><td data-l="Free"><div><a class="btn ghost" href="#practice">Start free</a></div></td><td data-l="One subject"><div><div class="row-b" id="planbtns1"><a class="btn ghost" href="#signup">Get notified</a></div></div></td><td data-l="Family" class="best"><div><div class="row-b" id="planbtns"><a class="btn sun" href="#signup">Get notified</a></div></div></td></tr>
-        </tbody>
-      </table>
+    <div class="pchead">
+      <div>
+        <h2 id="pricehead">Simple pricing for families</h2>
+        <p id="pricesub">Start free. Upgrade anytime for full-length state practice tests, weekly plans and progress tracking.</p>
+      </div>
+      <div class="pctog" role="group" aria-label="Billing interval">
+        <button type="button" class="on" data-billing="monthly" aria-pressed="true">Monthly</button>
+        <button type="button" data-billing="annual" aria-pressed="false">Annual <span>Save up to 34%</span></button>
+      </div>
     </div>
-    <p class="note">Looking for <b>schools or districts</b>? Class rosters, volume pricing and our student data agreement: <a href="#contact" data-topic-pick="Schools and districts">contact us</a>.</p>
+    <div class="pcgrid">
+      <div class="pcard">
+        <h3>Free</h3>
+        <p class="pctag">Try Owlmark at home with no credit card required.</p>
+        <div class="pcprice"><div><b>$0</b><span>forever</span></div><small>Up to 3 child profiles included</small></div>
+        <div class="pcbtn"><a class="btn ghost" href="#practice">Start free</a></div>
+        <ul><li><span class="pck" aria-hidden="true">✓</span><span><b>Math and reading</b>, Grades K–8</span></li><li><span class="pck" aria-hidden="true">✓</span><span>Up to <b>3 child profiles</b></span></li><li><span class="pck" aria-hidden="true">✓</span><span>3 quick sample tests a day in each subject, per child</span></li><li><span class="pck" aria-hidden="true">✓</span><span>Step-by-step answer explanations</span></li><li><span class="pck" aria-hidden="true">✓</span><span>Score reports, skill map and weekly progress email</span></li><li class="mut"><span class="pno" aria-hidden="true">—</span><span>36-week school-year plan<span class="sr"> (not included)</span></span></li><li class="mut"><span class="pno" aria-hidden="true">—</span><span>Talking owl teacher lessons<span class="sr"> (not included)</span></span></li><li class="mut"><span class="pno" aria-hidden="true">—</span><span>Unlimited full-length state practice tests<span class="sr"> (not included)</span></span></li></ul>
+      </div>
+      <div class="pcard">
+        <h3>One subject</h3>
+        <p class="pctag">Focused practice in either math or reading for K–8.</p>
+        <div class="pcprice"><div><b data-monthly="$6.99" data-annual="$59">$6.99</b><span data-monthly="/mo" data-annual="/yr">/mo</span></div><small data-monthly="or $59/yr (save 30%)" data-annual="$4.92/mo billed annually · save 30%">or $59/yr (save 30%)</small></div>
+        <div class="pcbtn" id="planbtns1"><a class="btn ghost" href="#signup">Get notified</a></div>
+        <ul><li><span class="pck" aria-hidden="true">✓</span><span><b>Math or reading</b>, Grades K–8</span></li><li><span class="pck" aria-hidden="true">✓</span><span>Up to <b>3 child profiles</b></span></li><li><span class="pck" aria-hidden="true">✓</span><span>Unlimited topic sets and daily 10-minute streak</span></li><li><span class="pck" aria-hidden="true">✓</span><span>36-week school-year plan (lighter on holidays)</span></li><li><span class="pck" aria-hidden="true">✓</span><span>Talking owl teacher lesson for every skill</span></li><li><span class="pck" aria-hidden="true">✓</span><span>Unlimited full-length state practice tests</span></li><li><span class="pck" aria-hidden="true">✓</span><span>Mistake fingerprint and test-readiness estimate</span></li></ul>
+      </div>
+      <div class="pcard best">
+        <div class="pcbadge">Best value</div>
+        <h3>Family</h3>
+        <p class="pctag">Full math and reading test prep for the whole family.</p>
+        <div class="pcprice"><div><b data-monthly="$9.99" data-annual="$79">$9.99</b><span data-monthly="/mo" data-annual="/yr">/mo</span></div><small data-monthly="or $79/yr (save 34%)" data-annual="$6.58/mo billed annually · save 34%">or $79/yr (save 34%)</small></div>
+        <div class="pcbtn" id="planbtns"><a class="btn sun" href="#signup">Get notified</a></div>
+        <ul><li><span class="pck" aria-hidden="true">✓</span><span><b>Math and reading</b>, Grades K–8</span></li><li><span class="pck" aria-hidden="true">✓</span><span>Up to <b>3 child profiles</b></span></li><li><span class="pck" aria-hidden="true">✓</span><span>Unlimited topic sets and daily 10-minute streak</span></li><li><span class="pck" aria-hidden="true">✓</span><span>36-week school-year plans (lighter on holidays)</span></li><li><span class="pck" aria-hidden="true">✓</span><span>Talking owl teacher lesson for every skill</span></li><li><span class="pck" aria-hidden="true">✓</span><span>Unlimited full-length state practice tests</span></li><li><span class="pck" aria-hidden="true">✓</span><span>Mistake fingerprint, readiness estimate and weekly goals</span></li></ul>
+      </div>
+    </div>
+    <div class="pcschools"><div><b>Looking for schools or districts?</b> Class rosters, volume pricing and our student data agreement.</div><a href="#contact" data-topic-pick="Schools and districts">Contact us</a></div>
+    <p class="note pcfoot">Plans renew automatically until you cancel, and you can cancel anytime from your account page.</p>
   </div>
 </section>
 
