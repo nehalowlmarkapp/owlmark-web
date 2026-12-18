@@ -95,7 +95,7 @@ function setup(g){
   const pool = bank.ordered && st.mode === 'sample' && flagged.length ? flagged : all;
   for (const it of pool){
     if (it.psg){ const key = [].concat(it.psg).join('+') + (it.solo ? '#' + it.id : ''), p0 = [].concat(it.psg)[0];
-      if (!seen[key]){ seen[key] = { ids: [], cat: it.cat, diff: (psgOf(p0) && psgOf(p0).diff) || it.diff || 2 }; units.push(seen[key]); }
+      if (!seen[key]){ seen[key] = { ids: [], cat: it.cat, diff: (psgOf(p0) && psgOf(p0).diff) || it.diff || 2, words: psgWords(it.psg) }; units.push(seen[key]); }
       seen[key].ids.push(it.id); }
     else units.push({ ids: [it.id], cat: it.cat, diff: it.diff || 2 });
   }
@@ -154,6 +154,11 @@ function levels(seq, ans){
 const seenKey = () => `owl.seen.${st.kid || 'guest'}.${bank.short}.${st.grade}`;
 function seenGet(){ try { return new Set(JSON.parse(localStorage.getItem(seenKey()) || '[]')); } catch(e){ return new Set(); } }
 function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setItem(seenKey(), JSON.stringify([...new Set(s)].slice(-3000))); syncMark(seenKey()); } catch(e){} }
+// Long passage sets first in full-length reading tests (tester feedback 2026-12-17: passages shorter than the real test).
+// Words per passage set (paired texts added together); FLDOE allows up to 700 / 900 / 1,000 words per text in G3 / G4 / G5,
+// and released FAST passages run about 450-950. Long sets are in items/r35-long.js.
+const LONG_W = { 3: 450, 4: 550, 5: 650 };
+const psgWords = p => [].concat(p).reduce((n, k) => n + (((psgOf(k) || {}).paras) || []).join(' ').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length, 0);
 const prefer = (list, seen) => { const n = list.filter(u => !u.ids.some(id => seen.has(id))); return n.length ? n : list; };
 function extend(){
   if (st.mode === 'topic') return false;
@@ -200,7 +205,9 @@ function extend(){
   const q = prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.cat === cat && (!x.from || st.seq.length >= x.from) && st.seq.filter(id => byId[id] && x.test(byId[id])).length < x.n);
   const held = prof && prof.quota && st.mode === 'full' ? prof.quota.filter(x => x.from && st.seq.length < x.from) : []; // e.g. the essay waits for the end of the test
   const inCat0 = free.filter(u => u.cat === cat), inCat1 = inCat0.filter(u => !held.some(x => x.test(byId[u.ids[0]]))), inCat = inCat1.length ? inCat1 : inCat0, qs = q ? inCat.filter(u => q.test(byId[u.ids[0]])) : [];
-  const pick = prefer(qs.length ? qs : inCat, seenGet()).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a)) - (Math.abs(b.diff - want) + kpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  const lw = st.mode === 'full' && st.subject === 'read' && LONG_W[st.grade], pool1 = prefer(qs.length ? qs : inCat, seenGet());
+  const long1 = lw ? pool1.filter(u => (u.words || 0) >= lw && !over(u)) : [];
+  const pick = (long1.length ? long1 : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a)) - (Math.abs(b.diff - want) + kpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   st.seq.push(...pick.ids);
   return true;
 }
