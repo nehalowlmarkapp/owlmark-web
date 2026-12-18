@@ -134,7 +134,8 @@ let byId = {}, units = [], share = {};
 const unitOf = id => units.find(u => u.ids.includes(id)) || sunits.find(u => u.ids.includes(id));
 // FAST Grades 3-8 never go above grade level (CAT FAQ #5), so full tests there have no challenge questions.
 // K-2 Star tests do reach above grade, and weekly practice keeps them too.
-const stretchOk = () => st.mode !== 'full' || bank.style === 'star';
+// Kindergarten quick samples stay on grade: a first-time 5-year-old should not meet Grade 1 questions.
+const stretchOk = () => (st.mode !== 'full' || bank.style === 'star') && !(st.grade === 'K' && st.mode === 'sample');
 function levels(seq, ans){
   const lv = {}, done = new Set(), topAll = sunits.length && stretchOk() ? 4 : 3;
   lv._all = bank.style === 'star' ? 1 : 2;
@@ -1132,7 +1133,7 @@ function intro(){
   // On a child's page the weekly plan and topics come first, then tests; on the homepage tests come first.
   const atEnd = curView() === 'family', pn = atEnd ? pane : null; // child page: 'plan' = weekly plan + topics, 'test' = tests only
   const testSeg = `    <div id="testsec" class="testsec psec"><h3 class="sech" ${atEnd ? 'style="margin-top:28px"' : ''}>Practice tests · ${gname(st.grade)}: ${prof ? esc(prof.test) : ccMode() ? (st.subject === 'read' ? 'Reading' : 'Math') + ' practice for Common Core states' : esc(bank.test)}</h3>
-    <p>${prof ? esc(prof.about) : ccMode() ? `Practice built on the Common Core ${st.subject === 'read' ? 'reading and language' : 'math'} skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.` : esc(bank.about)}</p>
+    <p>${kidVoice(prof ? esc(prof.about) : ccMode() ? `Practice built on the Common Core ${st.subject === 'read' ? 'reading and language' : 'math'} skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.` : esc(bank.about))}</p>
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <div class="opts" role="radiogroup" style="margin-bottom:18px">
       ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
@@ -2297,7 +2298,7 @@ function report(){
     <ul class="insights">
       ${ranked.length && ranked[ranked.length-1].p >= 80 ? `<li><b>Strongest area:</b> ${esc(cats[ranked[ranked.length-1].c])} (${ranked[ranked.length-1].p}%).</li>` : ''}
       ${weakB.length ? weakB.slice(0, 2).map(b => `<li><b>Focus on ${esc(b.c)}</b> (${b.ok} of ${b.n} right, for example: "${esc(b.ex.length > 70 ? b.ex.slice(0, 67) + '...' : b.ex)}")${fam.kidMode ? '' : `. At home: ${esc(homeTip(b.ms, b.cat))}`}</li>`).join('') : focus.map(b => `<li><b>Focus on ${esc(cats[b.c])}</b> (${b.p}%)${fam.kidMode ? '' : `. At home: ${esc(tipFor(b.c))}`}</li>`).join('')}
-      ${!focus.length ? '<li>Every skill area is at 80% or higher. Try a full-length test to build stamina for test day.</li>' : ''}
+      ${!focus.length ? (bank.style === 'star' ? `<li>Every skill area is at 80% or higher. ${fam.kidMode ? 'Great work! Come back for another short practice soon.' : 'A short practice a few times a week keeps it that way.'}</li>` : '<li>Every skill area is at 80% or higher. Try a full-length test to build stamina for test day.</li>') : ''}
       ${pace ? `<li><b>Pacing:</b> about ${pace.per.toFixed(1)} minutes per question. The real test allows about ${pace.target.toFixed(1)}. ${pace.per > pace.target ? 'Practice working a little faster on easier questions.' : pace.per < pace.target / 3 && pct < 80 ? (fam.kidMode ? 'You finished quickly. Slow down and check each answer.' : 'Your child finished quickly. Encourage slowing down and checking work.') : 'That is a comfortable pace.'}</li>` : ''}
       ${sres.length ? `<li><b>Challenge questions:</b> ${esc(kid && !fam.kidMode ? kid.nick : 'You')} did so well that the test added ${sres.length} question${sres.length>1?'s':''} from ${gname(sres[0].it.stretch)} and got ${sres.filter(r => r.ok).length} right. These are not part of the score.</li>` : ''}
       ${st.mode === 'topic' && !st.daily ? `<li>${pct >= 80 ? 'This topic looks strong. Try another topic or a full-length test.' : 'Try another set on this topic in a day or two. Each set has new questions.'}</li>` : ''}
@@ -2441,12 +2442,18 @@ function navSync(){
   const o = document.getElementById('navout'); if (o) o.onclick = signOut;
   const me = document.getElementById('navme'); if (me) me.onclick = () => { practiceOn(false); renderFamily(); window.scrollTo(0, 0); };
 }
+// Leaving an account returns the device to a plain guest: default grade and subject, and no state left over from a child.
+// A signed-in kid reads the test description too, so it must speak to the kid: no "your child", no tips for the grown-up.
+function kidVoice(t){ if (!fam.kidMode) return t;
+  return t.split(/(?<=[.!?])\s+/).map(x => x.replace(/Your child reads on their own/g, 'You read on your own').replace(/\b([Yy])our child can\b/g, (m, y) => y + 'ou can').replace(/let your child work/g, 'let you work'))
+    .filter(x => !/your child|sit nearby|grown-?up|parent/i.test(x)).join(' '); }
+function goneClean(flash){ st = fresh('3', null, 'math'); save(); famDone = null; kidCred = null; try { localStorage.removeItem('owl.gstate'); if (flash) sessionStorage.setItem('owl.flash', flash); } catch(e){} }
 async function signOut(){
   // Show right away that the tap worked: the server call can take a moment on a slow connection.
   document.querySelectorAll('#navout, [data-a=logout]').forEach(x => { x.disabled = true; x.textContent = 'Signing out…'; });
   try { await apiCall('/api/auth/logout', 'POST', {}); } catch(e){}
   fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); famAsk = null; famEdit = null;
-  st = fresh(st.grade, null, st.subject); save(); famDone = null; kidCred = null; planPicked = false;
+  goneClean();
   // A clean load is the only sure way to clear plan buttons, the chooser and sample counts from the signed-in view.
   location.replace(location.pathname);
 }
@@ -2663,7 +2670,7 @@ function bindKidForm(rerender){
 function planLine(){
   const pl = fam.plan || {}, renew = pl.renews ? fmtDate(pl.renews) : '', ended = pl.hasCustomer && pl.status && pl.status !== 'none';
   return !billing ? '' : pl.active
-    ? `<div class="planbar"><span><b>${planName(pl)}</b> (${pl.interval === 'year' ? 'yearly' : 'monthly'}) · ${pl.subject ? (pl.interval === 'year' ? '$59 a year' : '$6.99 a month') : (pl.interval === 'year' ? '$79 a year' : '$9.99 a month')}${pl.subject ? ` · ${SUBJ[pl.subject === 'math' ? 'read' : 'math'].name.toLowerCase()} is on the free plan` : ''}${pl.status === 'past_due' ? ' · <b>payment failed, please update your card</b>' : renew ? (pl.canceling ? ` · ends ${renew}` : ` · renews ${renew}`) : ''}</span><span class="row-b">${pl.canceling ? '' : upgrades(pl).map((k, i) => `<button class="${i ? 'ghost' : 'sun'}" type="button" data-buy="${k}">${i ? '' : 'Upgrade: '}${UP_BTN[k]}</button>`).join('')}<button class="ghost" type="button" data-a="portal">Manage billing</button>${pl.canceling ? '' : '<button class="ghost" type="button" data-a="portal">Cancel plan</button>'}</span></div><p class="note"><small>The price shown is the regular price, before any coupon or older rate. Your card, receipts and the exact amount of the next payment are on the secure billing page (Manage billing).</small></p>${pl.canceling || !upgrades(pl).length ? '' : `<p class="note">Upgrading charges the difference today: the unused part of your current plan is taken off the new price.${pl.interval === 'year' ? '' : ' A yearly plan saves about a third.'}</p>`}`
+    ? `<div class="planbar"><span><b>${planName(pl)}</b> (${pl.interval === 'year' ? 'yearly' : 'monthly'}) · ${pl.subject ? (pl.interval === 'year' ? '$59 a year' : '$6.99 a month') : (pl.interval === 'year' ? '$79 a year' : '$9.99 a month')}${pl.subject ? ` · ${SUBJ[pl.subject === 'math' ? 'read' : 'math'].name.toLowerCase()} is on the free plan` : ''}${pl.status === 'past_due' ? ' · <b>payment failed, please update your card</b>' : renew ? (pl.canceling ? ` · ends ${renew}` : ` · renews ${renew}${pl.discount ? ' · a discount is on your plan, so the next charge can be lower than the list price (Manage billing shows the exact amount)' : ''}`) : ''}</span><span class="row-b">${pl.canceling ? '' : upgrades(pl).map((k, i) => `<button class="${i ? 'ghost' : 'sun'}" type="button" data-buy="${k}">${i ? '' : 'Upgrade: '}${UP_BTN[k]}</button>`).join('')}<button class="ghost" type="button" data-a="portal">Manage billing</button>${pl.canceling ? '' : '<button class="ghost" type="button" data-a="portal">Cancel plan</button>'}</span></div><p class="note"><small>The price shown is the regular price, before any coupon or older rate. Your card, receipts and the exact amount of the next payment are on the secure billing page (Manage billing).</small></p>${pl.canceling || !upgrades(pl).length ? '' : `<p class="note">Upgrading charges the difference today: the unused part of your current plan is taken off the new price.${pl.interval === 'year' ? '' : ' A yearly plan saves about a third.'}</p>`}`
     : `<div class="planbar"><span>You're on the <b>Free plan</b>: 3 quick samples a day in each subject for each child, up to 3 children.${ended ? ' Your paid plan has ended.' : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Family, $9.99/month</button><button class="ghost" type="button" data-buy="year">or $79/year</button><button class="ghost" type="button" data-buy="math">Math only, $6.99/month</button><button class="ghost" type="button" data-buy="read">Reading only, $6.99/month</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
 }
 const ASKS = {
@@ -2688,7 +2695,7 @@ function bindActions(root, rerender){
     busy(b, true);
     try {
       if (a === 'yes' && famAsk === 'revoke') await apiCall('/api/consent/revoke', 'POST', {});
-      if (a === 'yes' && famAsk === 'account'){ await apiCall('/api/account', 'DELETE', {}); famAsk = null; fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); history.replaceState(null, '', location.pathname); route(); render(); return; }
+      if (a === 'yes' && famAsk === 'account'){ await apiCall('/api/account', 'DELETE', {}); famAsk = null; fam = { state: 'out', kids: [], hist: {} }; goneClean('Your account, every child profile and all results were deleted. Any paid plan has ended.'); location.replace(location.pathname); return; }
       famAsk = null; await loadFam();
     } catch(x){ const e = document.getElementById('aerr'); if (e) e.textContent = x.message; busy(b, false); }
   });
@@ -3371,8 +3378,8 @@ function renderAccount(){
       : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Each child gets their own username and a simple password for Kid sign in, which can only practice: kids can't see this Account page or billing. Kids never need an email.</p>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;
   const rp = fam.report || { on: true, recipients: [] };
   const repSec = `<div class="asec" id="repsec"><h3>Weekly progress email</h3>
-    <label class="check"><input type="checkbox" id="repon" ${rp.on ? 'checked' : ''}> <span>Email me a progress report every Sunday morning, one email per child: days practiced, math and reading scores with charts, skills going well, and what to practice next.</span></label>
-    <div class="row-b" style="margin:8px 0 4px"><button class="ghost" type="button" id="repnow">Send me this week's report now</button></div><p class="note" id="repmsg" role="status"></p>
+    <label class="check"><input type="checkbox" id="repon" ${rp.on ? 'checked' : ''}> <span>Email me a progress report every Sunday at about 9 AM Eastern Time, one email per child: days practiced, math and reading scores with charts, skills going well, and what to practice next.</span></label>
+    <div class="row-b" style="margin:8px 0 4px"><button class="ghost" type="button" id="repnow">Send me this week's report now</button></div><p class="note" style="margin:0 0 4px">Want to see what it looks like first? Send it now: it shows the week so far and does not replace Sunday's email.</p><p class="note" id="repmsg" role="status"></p>
     <h4>Also send it to</h4>
     ${rp.recipients.length ? rp.recipients.map(r => `<div class="kline"><span class="grow">${esc(r.email)}<br><small>${r.confirmed ? 'Gets the report' : 'Waiting for them to confirm by email'}</small></span><button class="ghost" type="button" data-rr="${esc(r.id)}">Remove</button></div>`).join('') : '<p class="note">Add your child\'s other parent, a guardian or another adult you trust. They confirm by email before they get anything.</p>'}
     ${rp.recipients.length < 2 ? `<form id="rrf" novalidate style="max-width:420px"><div><label for="rre">Their email</label><input id="rre" type="email" autocomplete="off" maxlength="254"></div>
@@ -3437,17 +3444,22 @@ function renderAccount(){
   });
 }
 let priceMode = 'monthly';
+// One-time note after a full page reload (for example after deleting the account).
+(() => { let m = ''; try { m = sessionStorage.getItem('owl.flash') || ''; sessionStorage.removeItem('owl.flash'); } catch(e){} if (!m) return;
+  const d = document.createElement('div'); d.setAttribute('role', 'status'); d.className = 'flashbar'; d.innerHTML = `<span>✓ ${esc(m)}</span><button type="button" aria-label="Close this note">✕</button>`;
+  const put = () => { document.body.insertBefore(d, document.body.firstChild); d.querySelector('button').onclick = () => d.remove(); };
+  document.body ? put() : document.addEventListener('DOMContentLoaded', put); })();
 function syncPricing(){
   const box = document.getElementById('planbtns'); if (!box) return;
   const pl = fam.plan || {}, yr = priceMode === 'annual';
   box.innerHTML = !billing ? '<a class="btn sun" href="#signup">Get notified</a>'
     : pl.active && !pl.subject ? '<a class="btn ghost" href="#account">✓ You have the Family plan</a>'
     : pl.active ? `<button class="sun" type="button" data-buy="${yr ? 'year' : 'month'}">Switch to Family, ${yr ? '$79/yr' : '$9.99/mo'}</button>`
-    : `<button class="sun" type="button" data-buy="${yr ? 'year' : 'month'}">Start Family plan</button>`;
+    : `<button class="sun" type="button" data-buy="${yr ? 'year' : 'month'}">Start Family, ${yr ? '$79/yr' : '$9.99/mo'}</button>`;
   const one = document.getElementById('planbtns1');
   if (one) one.innerHTML = !billing ? '<a class="btn ghost" href="#signup">Get notified</a>'
     : pl.active ? `<a class="btn ghost" href="#account">${pl.subject ? '✓ You have the ' + planName(pl) : 'Included in Family'}</a>`
-    : `<button class="ghost" type="button" data-buy="${yr ? 'math_year' : 'math'}">Choose Math</button><button class="ghost" type="button" data-buy="${yr ? 'read_year' : 'read'}">Choose Reading</button>`;
+    : `<button class="ghost" type="button" data-buy="${yr ? 'math_year' : 'math'}">Math, ${yr ? '$59/yr' : '$6.99/mo'}</button><button class="ghost" type="button" data-buy="${yr ? 'read_year' : 'read'}">Reading, ${yr ? '$59/yr' : '$6.99/mo'}</button>`;
   if (one) one.classList.toggle('two', billing && !pl.active);
 }
 document.addEventListener('click', e => { const b = e.target.closest('.pctog button'); if (!b) return;

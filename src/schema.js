@@ -70,6 +70,7 @@ schema.push(`CREATE TABLE IF NOT EXISTS kid_state (kid_id TEXT NOT NULL, parent_
 schema.push(`CREATE INDEX IF NOT EXISTS kid_state_parent ON kid_state (parent_id)`);
 // 1 = live-mode Stripe data, 0/NULL = test mode. Test-mode rows are ignored once live keys are set (and vice versa).
 migrations.push(`ALTER TABLE subscriptions ADD COLUMN live INTEGER`);
+migrations.push(`ALTER TABLE subscriptions ADD COLUMN disc INTEGER`);
 // Plan goals (bits): 1 = finish this week's plan days, 2 = take the weekly practice. Shown with a paid plan.
 migrations.push(`ALTER TABLE kids ADD COLUMN pgoal INTEGER NOT NULL DEFAULT 3`);
 

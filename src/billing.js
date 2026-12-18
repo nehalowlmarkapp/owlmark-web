@@ -74,12 +74,14 @@ async function prices(env) {
   return priceCache;
 }
 
+// 1 while a coupon is on the subscription, so the Account page does not promise the list price for the next charge.
+async function discOf(p, env) { try { const r = await env.DB.prepare(`SELECT disc FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first(); return !!(r && r.disc); } catch (e) { return false; } }
 export async function planOf(p, env) {
   if (!billingOn(env)) return { billing: false, active: true };
   const s = await env.DB.prepare(`SELECT status, interval, period_end, cancel_at_period_end, subject FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first();
   const active = !!s && ACTIVE.has(s.status);
   return { billing: true, active, status: s ? s.status : null, interval: s && s.interval, subject: (s && s.subject) || null, renews: s && s.period_end,
-    canceling: !!(s && s.cancel_at_period_end), hasCustomer: !!s };
+    canceling: !!(s && s.cancel_at_period_end), hasCustomer: !!s, discount: !!(s && await discOf(p, env)) };
 }
 
 async function customerFor(p, env) {
@@ -178,6 +180,7 @@ async function saveSub(env, sub) {
   const subject = item && item.price ? subjectOfLookup(item.price.lookup_key) : null;
   const where = parentId ? 'parent_id = ?' : 'customer_id = ?';
   const live = sub.livemode ? 1 : 0;
+  const disc = (Array.isArray(sub.discounts) && sub.discounts.length) || sub.discount ? 1 : 0;
   const r = await env.DB.prepare(`UPDATE subscriptions SET sub_id = ?, status = ?, interval = ?, subject = ?, period_end = ?, cancel_at_period_end = ?, updated_at = ?, customer_id = ?, live = ? WHERE ${where}`)
     .bind(sub.id, sub.status, interval, subject, periodEnd, sub.cancel_at_period_end || sub.cancel_at ? 1 : 0, Date.now(), customer, live, parentId || customer).run();
   if (!r.meta.changes && parentId) {
@@ -185,6 +188,7 @@ async function saveSub(env, sub) {
     if (exists) await env.DB.prepare('INSERT OR REPLACE INTO subscriptions (parent_id, customer_id, sub_id, status, interval, subject, period_end, cancel_at_period_end, updated_at, live) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(parentId, customer, sub.id, sub.status, interval, subject, periodEnd, sub.cancel_at_period_end ? 1 : 0, Date.now(), live).run();
   }
+  try { await env.DB.prepare(`UPDATE subscriptions SET disc = ? WHERE ${where}`).bind(disc, parentId || customer).run(); } catch (e) {}
 }
 
 /* ---------- payment receipt email ---------- */
