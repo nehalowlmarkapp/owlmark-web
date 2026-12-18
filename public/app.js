@@ -428,6 +428,17 @@ function skillLinks(codes, kid, max = 4){
 const whoIs = id => { try { return sessionStorage.getItem('owl.who.' + id) || ''; } catch(e){ return ''; } };
 const whoSet = (id, v) => { try { sessionStorage.setItem('owl.who.' + id, v); } catch(e){} };
 const pvFor = id => fam.state === 'in' && !fam.kidMode && id && whoIs(id) === 'me' ? 1 : 0;
+// In-page yes/no question. Browser pop-ups (window.confirm) can be blocked or hidden, which made buttons look dead.
+let askOk = false;
+function askYes(title, text, yes, no, then){
+  const d = document.createElement('div'); d.className = 'whoask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+  d.innerHTML = `<div class="whobox"><h3>${esc(title)}</h3><p class="note">${esc(text)}</p><button class="sun" type="button" data-y="1">${esc(yes)}</button><button class="ghost" type="button" data-y="">${esc(no)}</button></div>`;
+  document.body.appendChild(d);
+  const close = () => { d.remove(); document.removeEventListener('keydown', key); }, key = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', key);
+  d.querySelectorAll('button').forEach(b => b.onclick = () => { close(); if (b.dataset.y){ askOk = true; try { then(); } finally { askOk = false; } } });
+  d.querySelector('button.ghost').focus();
+}
 function whoAsk(k, then){
   if (fam.kidMode || !k || whoIs(k.id)) return false;
   const d = document.createElement('div'), nk = esc(k.nick); d.className = 'whoask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Who is practicing?');
@@ -1135,7 +1146,7 @@ function intro(){
     <div class="grades" role="group" aria-label="Grade">${gradesFor(st.subject).map(g => `<button type="button" class="${g===st.grade?'sun':'ghost'}" data-g="${g}" aria-pressed="${g===st.grade}">${g==='K'?'K':g}</button>`).join('')}</div>`}
     ${atEnd ? '' : testSeg}
     ${pn !== 'test' && pn !== 'topic' && planHtml() ? `<section class="psec" aria-label="Weekly practice plan">${planHtml()}</section>` : ''}
-    ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><div class="tsh" style="margin-top:28px">${pn === 'topic' && atEnd ? '<span></span>' : `<h3 class="sech" style="margin:0">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>`}<input type="search" id="tsearch" placeholder="🔍 Search topics (e.g. fractions, clock)" aria-label="Search topics" autocomplete="off"></div>
+    ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><div class="tsh" style="margin-top:28px">${pn === 'topic' && atEnd ? '<span></span>' : `<h3 class="sech" style="margin:0">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>`}<input type="search" id="tsearch" placeholder="🔍 Search topics" aria-label="Search topics" autocomplete="off"></div>
     <p class="note">Short sets of ${TOPIC_N} questions on one skill, from easy to hard. ${fam.kidMode ? 'You see' : 'Your child sees'} the answer and an explanation after each question.</p>
     <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t)).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}</button>`).join('')}</div>
     <p class="note" id="tnone" hidden>No topic matches that search. Try a shorter word.</p>
@@ -1154,7 +1165,7 @@ function intro(){
     if (lessonOf(id)){ const go = () => startTopic(id); go.n = TOPIC_N; showLesson(id, go); goPractice(); } else startTopic(id); });
   const ps = document.getElementById('plstart'); if (ps) ps.onclick = () => { plSet(newPlan()); planWeek = null; render(); };
   const ph = document.getElementById('plhere'); if (ph) ph.onclick = () => { const sv = plGet(), pl = planOf(); if (!sv || !pl || !planWeek) return; sv.shift = (sv.shift || 0) + planWeek - planNow(sv, pl).n; plSet(sv); planWeek = null; render(); };
-  const pr = document.getElementById('plreset'); if (pr) pr.onclick = () => { if (confirm('Reset the plan to this week of the school year? Checkmarks will be cleared.')){ plSet(newPlan()); planWeek = null; render(); } };
+  const pr = document.getElementById('plreset'); if (pr) pr.onclick = () => askYes('Reset the plan?', 'The plan goes back to this week of the school year and its checkmarks are cleared.', 'Yes, reset the plan', 'Keep my plan', () => { plSet(newPlan()); planWeek = null; render(); });
   app.querySelectorAll('[data-pw]').forEach(b => b.onclick = () => { const sv = plGet(), pl = planOf(); if (!sv || !pl) return; const cur = planNow(sv, pl).n;
     planWeek = +b.dataset.pw === 0 ? null : Math.max(1, Math.min(pl.weeks.length, (planWeek || cur) + +b.dataset.pw)); render(); });
   app.querySelectorAll('[data-pday]').forEach(b => b.onclick = () => { const sv = plGet(), pl = planOf(); if (!sv || !pl || !family()) return;
@@ -2309,7 +2320,7 @@ function report(){
 }
 
 function reset(e){
-  if (e && e.type === 'click' && st.started && !st.done && Object.keys(st.ans || {}).length && !window.confirm('Start over? Your answers so far will be erased.')) return;
+  if (e && e.type === 'click' && st.started && !st.done && Object.keys(st.ans || {}).length && !askOk){ askYes('Start over?', 'Your answers so far will be erased.', 'Yes, start over', 'Keep going', () => reset(e)); return; }
   resumeAsk = false; st = fresh(st.grade, st.kid); save(); render(); }
 // A test left unfinished on this device: ask before dropping back into it (guests; a child's page has its own Keep going button).
 let resumeAsk = hadOpen;
@@ -2329,7 +2340,7 @@ function preTest(){
     <ul class="prelist">
       <li>📋 <b>${m === 'full' ? 'About ' : ''}${n} questions.</b>${m === 'full' ? ' This is as long as the real test, so it takes a while.' : ''}</li>
       <li>⏱️ ${mins ? `<b>${mins >= 120 ? `${mins} minutes (${+(mins / 60).toFixed(1)} hours)` : mins + ' minutes'} on the clock.</b> That is the most time allowed, not how long it should take. The clock starts when you press Start.` : '<b>No timer.</b> Take your time.'}</li>
-      <li>⏸️ <b>Need a break?</b> Just close the page. Your answers are saved on this device${mins ? ' and the clock stops while you are away' : ''}. Press <b>Keep going</b> when you come back.</li>
+      <li>⏸️ <b>Need a break?</b> Just close the page. ${st.preview ? 'This preview is kept on this device so you can come back to it (nothing is added to your child\'s progress)' : 'Your answers are saved on this device'}${mins ? ' and the clock stops while you are away' : ''}. Press <b>Keep going</b> when you come back.</li>
       <li>↩️ You can go back and change an answer before you finish.</li>
       <li>💡 A test has no hints. At the end you see your score and how to solve every question.</li>
     </ul>
@@ -2351,7 +2362,7 @@ function render(){
   else if (st.done) report();
   else if (st.pre) preTest();
   else { question(); if (timed()){ clock(); tick = setInterval(clock, 1000); } }
-  if (st.started && st.preview && kidById(st.kid)) document.getElementById('app').insertAdjacentHTML('afterbegin', `<p class="pvbar">👀 Parent preview · nothing here is saved to ${esc(kidById(st.kid).nick)}'s progress</p>`);
+  if (kidById(st.kid) && !fam.kidMode && (st.started ? st.preview : whoIs(st.kid) === 'me')) document.getElementById('app').insertAdjacentHTML('afterbegin', `<p class="pvbar">👀 Parent preview · nothing here is saved to ${esc(kidById(st.kid).nick)}'s progress</p>`);
   focusMode(!!st.started);
 }
 // While a child works on a lesson, questions or a report, the practice is the whole page: the dashboard is hidden.
@@ -3052,7 +3063,7 @@ function childPage(k){
   let wname = ''; if (wip){ let tp = null; try { tp = st.mode === 'topic' && !st.daily ? ((TOPICS[SUBJ[st.subject].pre + st.grade] || []).find(t => t.id === st.topic) || null) : null; } catch(e){}
     wname = (st.daily ? 'Daily 10 minutes' : st.mode === 'topic' ? 'Topic practice' + (tp ? ': ' + tp.name : '') : st.mode === 'full' ? 'Full-length practice test' : st.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'); }
   const wsub = wip && SUBJ[st.subject] ? SUBJ[st.subject].name : '', wprog = wip ? (st.pre ? 'not started yet' : st.mode === 'topic' ? `${wn} of ${(st.seq || []).length} questions answered` : `${wn} question${wn === 1 ? '' : 's'} answered so far`) : '';
-  const wipCard = wip ? `<div class="asec wip"><h3>${kidV ? 'You have practice in progress' : 'Practice in progress'}${st.preview ? ' (parent preview)' : ''}</h3><p style="margin:0 0 10px"><b>${esc(wsub)} · ${esc(wname)}</b><br>${wprog}. ${kidV ? 'Your' : 'The'} answers are saved on this device.</p><div class="row-b"><button class="sun" type="button" data-do="resume">▶ Keep going</button><button class="ghost" type="button" data-do="discard">Discard it</button></div></div>` : '';
+  const wipCard = wip ? `<div class="asec wip"><h3>${kidV ? 'You have practice in progress' : 'Practice in progress'}${st.preview ? ' (parent preview)' : ''}</h3><p style="margin:0 0 10px"><b>${esc(wsub)} · ${esc(wname)}</b><br>${wprog}. ${st.preview ? 'This preview is kept on this device only. Nothing is added to ' + esc(k.nick) + '\'s progress.' : (kidV ? 'Your' : 'The') + ' answers are saved on this device.'}</p><div class="row-b"><button class="sun" type="button" data-do="resume">▶ Keep going</button><button class="ghost" type="button" data-do="discard">Discard it</button></div></div>` : '';
   const khelp = kidV ? `<details class="kidhelp khelp"><summary>❓ <b>Help</b></summary>
     <p><b>What do I do first?</b> Your 10 minutes, then one day of your plan. The yellow button shows what to do next.</p>
     <p><b>Stuck on a question?</b> Give it your best try. In practice, a miss gives you a hint and a second try, then the steps. Tests have no hints, but you see how to solve everything at the end.</p>
@@ -3284,9 +3295,9 @@ function renderFamily(){
       if (b.dataset.do === 'addkid'){ famEdit = 'new'; renderFamily(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
       if (b.dataset.do === 'who'){ whoSet(id, b.dataset.w); renderFamily(); return; }
       if (['daily', 'pday', 'pathtest', 'practice', 'topics', 'test', 'topic'].includes(b.dataset.do) && whoAsk(k, () => b.click())) return;
-      if (b.dataset.do === 'discard'){ const n = Object.keys(st.ans || {}).length; if (n && !window.confirm(`Discard this practice? ${n} answer${n === 1 ? '' : 's'} will be erased.`)) return; st = fresh(st.grade, st.kid, st.subject); save(); renderFamily(); return; }
+      if (b.dataset.do === 'discard'){ const n = Object.keys(st.ans || {}).length; if (n && !askOk){ askYes('Discard this practice?', `${n} answer${n === 1 ? '' : 's'} will be erased.`, 'Yes, discard it', 'Keep it', () => b.click()); return; } st = fresh(st.grade, st.kid, st.subject); save(); renderFamily(); return; }
       // Starting something new replaces unfinished practice: ask first, so work is never lost by surprise.
-      if (['daily', 'pday', 'pathtest', 'practice', 'topics', 'test', 'topic'].includes(b.dataset.do) && st.started && !st.done && !st.pre && st.kid === (k ? k.id : st.kid) && Object.keys(st.ans || {}).length && !window.confirm(`You have unfinished practice with ${Object.keys(st.ans).length} answer${Object.keys(st.ans).length === 1 ? '' : 's'} saved. Starting something new erases it.\n\nStart something new?`)) return;
+      if (['daily', 'pday', 'pathtest', 'practice', 'topics', 'test', 'topic'].includes(b.dataset.do) && st.started && !st.done && !st.pre && st.kid === (k ? k.id : st.kid) && Object.keys(st.ans || {}).length && !askOk){ askYes('Start something new?', `You have unfinished practice with ${Object.keys(st.ans).length} answer${Object.keys(st.ans).length === 1 ? '' : 's'} saved. Starting something new erases it.`, 'Yes, start something new', 'Keep my unfinished practice', () => b.click()); return; }
       if (b.dataset.do === 'daily'){ startDaily(id, b.dataset.s); return; }
       if (b.dataset.do === 'pday'){ pane = 'plan'; planWeek = null; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); practiceOn(true); render(); goPractice();
         const go = document.querySelector(`#app [data-pday="${b.dataset.day}"]`); if (go) go.click(); return; }
