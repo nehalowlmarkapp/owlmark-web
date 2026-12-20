@@ -43,7 +43,7 @@ function add(g, cat, code, diff, key, count, fn){
       const choices = ds.slice(0, nC - 1), pos = Math.floor(R() * nC); choices.splice(pos, 0, ans);
       it = { id, cat, type: 'mc', diff, align: { 'FL-BEST': code }, stem: q.s, choices, answer: pos, why: q.w };
     }
-    const one = t => t.replace(/(^|[^\d.,])1 (thousand|hundred|ten|one)s\b/g, '$11 $2');
+    const one = t => t.replace(/(^|[^\d.,])1 (thousand|hundred|ten|one)s\b/g, '$11 $2').replace(/(^|[^\d.,])1 ((?:more |fewer )?)(vote|unit|point|space|step|place|block|cube|marble|apple|book|bag|car|child|student|ticket|sticker|page|inch|foot|mile|minute|hour|day|week|dollar|cent)s\b/g, '$11 $2$3'); // "1 more vote", "1 unit" (weekly review 2026-12-20)
     it.stem = one(it.stem); it.why = one(it.why);
     if (q.fig) it.fig = q.fig; if (q.say) it.say = q.say;
     seen.add(sig); b.items.push(it); i++;
@@ -591,9 +591,25 @@ const SYM = [['square', 4], ['rectangle', 2], ['circle', 'more than 6'], ['hexag
 { // Grade 5 shapes and solids
   each([1, 2, 3], d => add('5', 'geo', 'MA.5.GR.1.2', d, 'solids' + d, 6, d => { const S = { 'rectangular prism': [6, 12, 8], cube: [6, 12, 8], 'triangular prism': [5, 9, 6], 'square pyramid': [5, 8, 5], 'triangular pyramid': [4, 6, 4] }, k = pick(Object.keys(S)), part = d === 1 ? 0 : d === 2 ? 2 : 1, nm = ['faces', 'edges', 'vertices'][part];
     return { entry: true, s: `How many ${nm} does a ${k} have?`, a: S[k][part], w: `Faces are the flat surfaces. Edges are where two faces meet. Vertices are the corners.\nA ${k} has ${S[k][0]} faces, ${S[k][1]} edges and ${S[k][2]} vertices.\nSo the answer is ${S[k][part]} ${nm}.` }; }));
-  each([1, 2], d => add('5', 'geo', 'MA.5.GR.1.1', d, 'tri' + d, 8, d => { const q = d === 1 ? pick([['all three sides equal', 'equilateral', ['isosceles', 'scalene', 'right']], ['no sides equal', 'scalene', ['isosceles', 'equilateral', 'acute']], ['exactly two sides equal', 'isosceles', ['scalene', 'equilateral', 'obtuse']]]) : pick([['one right angle', 'right', ['acute', 'obtuse', 'equilateral']], ['one angle greater than 90°', 'obtuse', ['acute', 'right', 'equilateral']], ['three angles less than 90°', 'acute', ['obtuse', 'right', 'scalene']]]);
-    const ang = d === 2 ? (q[1] === 'right' ? [90, ri(20, 70)] : q[1] === 'obtuse' ? [ri(100, 140), ri(15, 35)] : [ri(50, 70), ri(50, 70)]) : null;
-    return { s: ang ? `A triangle has angles of ${ang[0]}°, ${ang[1]}° and ${180 - ang[0] - ang[1]}°. What kind of triangle is it?` : `A triangle has ${q[0]}. What kind of triangle is it?`, a: q[1], d: q[2], noTop: true, w: `${ang ? `Look at the angles: ${ang[0]}°, ${ang[1]}° and ${180 - ang[0] - ang[1]}°.\n` : ''}Triangle names: equilateral = 3 equal sides, isosceles = 2 equal sides, scalene = no equal sides; right = one 90° angle, obtuse = one angle more than 90°, acute = all angles less than 90°.\nA triangle with ${q[0]} is ${q[1]}.` }; }));
+  // Each question asks for ONE family of name (sides or angles), and every wrong choice is false for this
+  // triangle (weekly review 2026-12-20: "acute" and "scalene" were both true for 55°, 63°, 62°).
+  const SIDE = { equilateral: 'all three sides equal', isosceles: 'exactly two sides equal', scalene: 'no sides equal' };
+  const ANG = { right: 'one right angle', obtuse: 'one angle greater than 90°', acute: 'three angles less than 90°' };
+  const NAMES = 'Triangle names by sides: equilateral = 3 equal sides, isosceles = 2 equal sides, scalene = no equal sides.\nTriangle names by angles: right = one 90° angle, obtuse = one angle more than 90°, acute = all three angles less than 90°.';
+  each([1, 2], d => add('5', 'geo', 'MA.5.GR.1.1', d, 'tri' + d, 8, d => {
+    if (d === 1){ // named by its sides; the angle fact in the stem makes one angle name certainly false
+      const sd = pick(['equilateral', 'isosceles', 'scalene']), an = sd === 'equilateral' ? 'acute' : pick(['acute', 'right', 'obtuse']);
+      const wrongAng = pick(Object.keys(ANG).filter(x => x !== an));
+      const stem = sd === 'equilateral' ? SIDE[sd] : `${SIDE[sd]} and ${ANG[an]}`;
+      return { s: `A triangle has ${stem}. Which name describes the triangle by its sides?`, a: sd, d: [...Object.keys(SIDE).filter(x => x !== sd), wrongAng], noTop: true,
+        w: `The question asks about the sides, so use a side name.\n${NAMES}\nThis triangle has ${SIDE[sd]}, so by its sides it is ${sd}.` };
+    }
+    const an = pick(['right', 'obtuse', 'acute']), ang = an === 'right' ? [90, ri(20, 70)] : an === 'obtuse' ? [ri(100, 140), ri(15, 35)] : [ri(50, 70), ri(50, 70)];
+    const all = [ang[0], ang[1], 180 - ang[0] - ang[1]], kinds = new Set(all).size, sd = kinds === 1 ? 'equilateral' : kinds === 2 ? 'isosceles' : 'scalene';
+    const wrongSide = sd === 'scalene' ? pick(['equilateral', 'isosceles']) : sd === 'isosceles' ? pick(['equilateral', 'scalene']) : 'scalene';
+    return { s: `A triangle has angles of ${all[0]}°, ${all[1]}° and ${all[2]}°. Which name describes the triangle by its angles?`, a: an, d: [...Object.keys(ANG).filter(x => x !== an), wrongSide], noTop: true,
+      w: `Look at the angles: ${all[0]}°, ${all[1]}° and ${all[2]}°.\nThe question asks about the angles, so use an angle name.\n${NAMES}\n${an === 'right' ? 'One angle is exactly 90°' : an === 'obtuse' ? `${all[0]}° is more than 90°` : 'All three angles are less than 90°'}, so by its angles it is ${an}.` };
+  }));
 }
 
 { // Grade 3: fractions on a number line, ordering fractions, estimating sums and differences

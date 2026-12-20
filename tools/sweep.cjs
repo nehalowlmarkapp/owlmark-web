@@ -2,7 +2,7 @@
    Usage: node tools/sweep.cjs [--all] [--out report.md]
      Serves public/ on a local port (no network needed), then for every grade and subject:
        - checks every question in the bank (4+ distinct choices, valid answer key, explanation present,
-         numeric answer shown in its explanation, hint not giving the answer away)
+         numeric answer shown in its explanation, a step-1 hint present and not giving the answer away)
        - opens page 1 and 2 of every lesson and checks for errors and empty pages
        - checks every topic has at least 10 practice questions
        - simulates a full practice test for Florida, Texas, Massachusetts and a few rotating states
@@ -44,6 +44,7 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
           try { const h = txt(D.stepHint(it) || ''); if (h && a.length >= 3 && /\d/.test(a) && h.includes(a) && !txt(it.stem || '').includes(a)) bad.push(`hint shows the answer (${a})`); } catch (e) {}
         }
         if (!it.why && it.type !== 'write' && !it.psg) bad.push('no explanation');
+        try { if (['mc', 'entry'].includes(it.type) && !String(D.stepHint(it) || '').trim()) bad.push('no step-1 hint'); } catch (e) { bad.push('hint error: ' + e.message); }
         if (bad.length) out.items.push(`${it.id}: ${bad.join('; ')} | ${txt(it.stem || it.q || '').slice(0, 90)}`);
       }
       for (const t of D.topicsFor()) {

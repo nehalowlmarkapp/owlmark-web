@@ -51,6 +51,8 @@ function add(g, cat, code, diff, key, count, fn){
       const choices = pickN(ds, nC - 1), pos = Math.floor(R() * nC); choices.splice(pos, 0, ans);
       it = { id, cat, type: 'mc', diff, align: { 'FL-BEST': code }, stem: q.s, choices, answer: pos, why: q.w };
     }
+    const one = t => String(t).replace(/(^|[^\d.,])1 ((?:more |fewer )?)(vote|unit|point|space|step|place|block|cube|marble|apple|book|bag|car|child|student|ticket|sticker|page|inch|foot|mile|minute|hour|day|week|dollar|cent)s\b/g, '$11 $2$3'); // "1 unit up", not "1 units up" (weekly review 2026-12-20)
+    it.stem = one(it.stem); it.why = one(it.why);
     if (q.fig) it.fig = q.fig;
     seen.add(sig); b.items.push(it); i++;
   }

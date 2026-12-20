@@ -34,7 +34,7 @@ b.items.push(
   M('gKm-0122', A, 'MA.K.AR.1.1', 2, 'What number goes with 4 to make 10?', ['6', '5', '4'], '4 and 6 make 10. Count on from 4: 5, 6, 7, 8, 9, 10 is 6 more.'),
   M('gKm-0123', A, 'MA.K.AR.1.1', 3, '3 + ? = 10', ['7', '6', '13'], 'Count on from 3 to 10: that is 7 more.'),
   M('gKm-0124', A, 'MA.K.AR.1.2', 1, 'Which two numbers make 5?', ['2 and 3', '1 and 3', '4 and 2'], '2 and 3 make 5.'),
-  M('gKm-0125', A, 'MA.K.AR.1.2', 2, 'Which is another way to make 7?', ['4 and 3', '5 and 1', '6 and 2'], '4 and 3 make 7. 5 and 1 make 6, and 6 and 2 make 8.'),
+  M('gKm-0125', A, 'MA.K.AR.1.2', 2, 'Which two numbers make 7?', ['4 and 3', '5 and 1', '6 and 2'], '4 and 3 make 7. 5 and 1 make 6, and 6 and 2 make 8.'),
   M('gKm-0126', A, 'MA.K.AR.1.2', 3, 'Which does NOT make 9?', ['5 and 3', '6 and 3', '4 and 5'], '5 and 3 make 8, not 9. The other two make 9.'),
   M('gKm-0127', A, 'MA.K.AR.1.3', 1, 'Sam has 3 apples. He gets 1 more. How many apples does Sam have?', ['4', '3', '2'], '3 and 1 more is 4.'),
   M('gKm-0128', A, 'MA.K.AR.1.3', 1, 'There are 5 ducks. 1 duck walks away. How many ducks are left?', ['4', '6', '5'], '5 take away 1 is 4.'),

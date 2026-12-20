@@ -27,7 +27,7 @@ window.OWL_BANK['K'] = {
 
     mc('gKm-0015', A, 'MA.K.AR.1.1', 'What number goes with 6 to make 10?', ['4', '3', '16'], '6 and 4 make 10. On a ten frame, 6 spaces are full and 4 are empty.'),
     mc('gKm-0016', A, 'MA.K.AR.1.1', '7 + ? = 10', ['3', '17', '2'], 'Count up from 7 to 10: 8, 9, 10. That is 3 more.', { say: '7 plus what number equals 10?' }),
-    mc('gKm-0017', A, 'MA.K.AR.1.2', 'Which is another way to make 8?', ['5 + 3', '4 + 3', '6 + 3'], '5 + 3 = 8. The others make 7 and 9.', { say: 'Which is another way to make 8?' }),
+    mc('gKm-0017', A, 'MA.K.AR.1.2', 'Which one makes 8?', ['5 + 3', '4 + 3', '6 + 3'], '5 + 3 = 8. The others make 7 and 9.', { say: 'Which one makes 8?' }),
     mc('gKm-0018', A, 'MA.K.AR.1.2', 'Which two numbers make 6?', ['2 and 4', '3 and 4', '1 and 4'], '2 and 4 make 6.'),
     mc('gKm-0019', A, 'MA.K.AR.1.3', 'Lily has 5 balloons. She gets 3 more. How many balloons does she have now?', ['8', '2', '7'], '5 and 3 more: 6, 7, 8.'),
     mc('gKm-0020', A, 'MA.K.AR.1.3', 'There are 9 birds. 4 birds fly away. How many birds are left?', ['5', '13', '4'], '9 take away 4 is 5.'),
