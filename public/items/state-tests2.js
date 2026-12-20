@@ -724,7 +724,7 @@ const ESTS = [
   ['IN', 'ILEARN', 'Indiana', 'the Indiana Department of Education', { len: 44 }, { len: 45, essay: 1 }],
   ['CO', 'CMAS', 'Colorado', 'the Colorado Department of Education', { len: 30, minutes: 150 }, { len: 23, essay: 2, minutes: 270 }],
   ['UT', 'RISE', 'Utah', 'the Utah State Board of Education', { len: 42 }, { len: 44, essay: g => g === 5 || g === 8 ? 1 : 0 }],
-  ['IA', 'ISASP', 'Iowa', 'the Iowa Department of Education', { len: 40 }, { len: 38 }],
+  ['IA', 'LEAD', 'Iowa', 'the Iowa Department of Education', { len: 40 }, { len: 38 }],  // Iowa LEAD replaced ISASP in spring 2026 (Iowa DOE); no public blueprint found yet
   ['AR', 'ATLAS', 'Arkansas', 'the Arkansas Department of Education', { len: 41, minutes: 130 }, { len: 41, essay: 1, lang: .2, minutes: 105 }],
   ['MO', 'MAP', 'Missouri', 'the Missouri Department of Elementary and Secondary Education', { len: 45 }, { len: 50, essay: g => g === 4 || g === 8 ? 1 : 0, listen: true }],
   ['MS', 'MAAP', 'Mississippi', 'the Mississippi Department of Education', { len: g => g <= 5 ? 49 : 61, minutes: g => g <= 5 ? 127 : 157, weights: msW, est: false }, { len: g => g <= 5 ? 41 : 51, essay: 1, minutes: g => g <= 5 ? 263 : 288 }],
