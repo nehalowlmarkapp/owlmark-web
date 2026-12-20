@@ -722,7 +722,7 @@ const msW = { 3: { OA: 19, NBT: 5, NF: 8, MD: 13, G: 4 }, 4: { OA: 10, NBT: 12, 
   6: { RP: 10, NS: 18, EE: 20, G: 6, SP: 7 }, 7: { RP: 9, NS: 10, EE: 13, G: 14, SP: 15 }, 8: { NS: 6, EE: 18, F: 13, G: 18, SP: 6 } }; // MDE blueprint counts, performance task added to its domain
 const ESTS = [
   ['IN', 'ILEARN', 'Indiana', 'the Indiana Department of Education', { len: 44 }, { len: 45, essay: 1 }],
-  ['CO', 'CMAS', 'Colorado', 'the Colorado Department of Education', { len: 44, minutes: 195 }, { len: 34, essay: 2, minutes: g => g <= 5 ? 270 : 330 }],
+  ['CO', 'CMAS', 'Colorado', 'the Colorado Department of Education', { len: 44, minutes: 195 }, { len: 34, essay: 2, minutes: 270 }],
   ['UT', 'RISE', 'Utah', 'the Utah State Board of Education', { len: 42 }, { len: 44, essay: g => g === 5 || g === 8 ? 1 : 0 }],
   ['IA', 'ISASP', 'Iowa', 'the Iowa Department of Education', { len: 40 }, { len: 38 }],
   ['AR', 'ATLAS', 'Arkansas', 'the Arkansas Department of Education', { len: 41, minutes: 130 }, { len: 41, essay: 1, lang: .2, minutes: 105 }],
