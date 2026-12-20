@@ -11,7 +11,12 @@
    Item types (practice resources): multiple choice, multi-part (Part A/B/C), constructed response, and online
    technology-enhanced items (tables, fill in the blank, number lines, graphs, shading fractions). G6-8 sections have a
    non-calculator part then a calculator part; G3-5 no calculator. The frameworks give points, not item counts or times,
-   so the length (about 44 questions) and the 195-minute timer stay as before and the about text says "about". */
+   so lengths come from the 2024-25 CMAS Technical Report (CDE/Pearson, shared by Nick 2026-12-20): Table 2.7 says
+   29-33 items, 50-51 points; Appendix K lists the spring 2025 operational items (G3 33, G4 30, G5 30, G6 29, G7 29,
+   G8 28; each form has 5 hand-scored reasoning/modeling items worth 3, 4 or 6 points). Our reasoning and modeling
+   questions are 1 point each, so we keep the point balance with more, shorter questions inside the same total.
+   Time: 3 units x 65 min = 195 through spring 2026; CDE news release 2026-11-02: from spring 2027 math is two
+   sessions and total testing drops 45 minutes in grades 3, 4, 6, 7 (7.75 h to 7.0 h), so math = 150 minutes. */
 if (window.OWL_STATE && window.OWL_STATE.mathCC && window.OWL_STATE.tests.CO) {
 const ST = window.OWL_STATE;
 const MAJOR = { 3: ['NF.A', 'OA.A', 'OA.B', 'OA.C', 'OA.D', 'MD.A', 'MD.C'], 4: ['NBT.A', 'NBT.B', 'NF.A', 'NF.B', 'NF.C', 'OA.A'], 5: ['NBT.A', 'NBT.B', 'NF.A', 'NF.B'],
@@ -39,17 +44,17 @@ function coCat(it, g){
   return MEMO[key] = k;
 }
 const ALL = { OA: 'a', NBT: 'a', NF: 'a', MD: 'b', G: 'b', RP: 'a', NS: 'a', EE: 'a', F: 'a', SP: 'b' };
-const gr = mix => ({ len: 44, minutes: 195, cats: CC, mix, of: ALL });
+const gr = mix => ({ len: mix.a + mix.b + mix.c + mix.d, minutes: 150, cats: CC, mix, of: ALL });
 const math = ST.mathCC({ nm: 'CMAS', agency: 'the Colorado Department of Education', short: 'CMAS Math', test: 'Colorado CMAS Mathematics practice', pools: ['MR'],
   nonMC: .45, catFn: coCat,
-  grades: { 3: gr({ a: 19, b: 8, c: 9, d: 8 }), 4: gr({ a: 21, b: 6, c: 9, d: 8 }), 5: gr({ a: 20, b: 7, c: 9, d: 8 }),
-    6: gr({ a: 18, b: 9, c: 9, d: 8 }), 7: gr({ a: 20, b: 7, c: 9, d: 8 }), 8: gr({ a: 21, b: 6, c: 9, d: 8 }) },
-  quota: [{ cat: 'c', n: 4, test: it => !!it.reason }],
+  grades: { 3: gr({ a: 14, b: 6, c: 7, d: 6 }), 4: gr({ a: 14, b: 4, c: 7, d: 5 }), 5: gr({ a: 14, b: 5, c: 6, d: 5 }),
+    6: gr({ a: 12, b: 6, c: 6, d: 5 }), 7: gr({ a: 13, b: 5, c: 6, d: 5 }), 8: gr({ a: 14, b: 4, c: 6, d: 5 }) },
+  quota: [{ cat: 'c', n: 3, test: it => !!it.reason }],
   tips: { a: 'Practice the big skills of the grade a few minutes a day (in grades 3-5 multiplication, division and fractions; in grades 6-8 ratios, equations and functions).',
     b: 'Measure, graph and look at shapes together: data, geometry and measurement questions support the big skills.',
     c: 'Make a mistake on purpose ("Is 3/4 smaller than 1/2?") and ask your child to prove whether you are right. Explaining is scored on this test.',
     d: 'Turn everyday moments (shopping, cooking, sports) into word problems and ask your child to plan the steps before solving.' },
-  about: (g, p) => `Built like the Colorado CMAS Grade ${g} math test: about ${p.len} questions in the four reporting categories of the CDE CMAS Mathematics Framework (Major Content, Supporting Content, Expressing Mathematical Reasoning, and Modeling and Application), in the same balance as the framework's score points. Like the real test, many questions are not plain multiple choice: some have Part A and Part B, need a typed answer, or use tables and graphs. ${+g >= 6 ? 'On test day each section starts with a part without a calculator, then a part with one. ' : 'Calculators are not used in this grade. '}CDE publishes points rather than question counts, so the length is approximate. The timer is ${p.minutes} minutes, the same as the three 65-minute units on test day.` });
+  about: (g, p) => `Built like the Colorado CMAS Grade ${g} math test: ${p.len} questions (the real test has 29 to 33) in the four reporting categories of the CDE CMAS Mathematics Framework (Major Content, Supporting Content, Expressing Mathematical Reasoning, and Modeling and Application), in the same balance as the framework's score points. Like the real test, many questions are not plain multiple choice: some have Part A and Part B, need a typed answer, or use tables and graphs. ${+g >= 6 ? 'On test day each section starts with a part without a calculator, then a part with one. ' : 'Calculators are not used in this grade. '}On the real test, reasoning and modeling are a few longer questions worth 3 to 6 points each; here they are more, shorter questions with the same weight. The timer is ${p.minutes} minutes, the total for the two math sessions planned for spring 2027.` });
 math.calc = { 6: 'basic', 7: 'basic', 8: 'sci' };  // CDE Spring 2026 test administrator manual: G6-7 five-function, G8 scientific
 /* CMAS Math Reference Sheets (CDE, 2026; shared by Nick 2026-12-17): grades 5-8 only, built here as text. */
 const M = [['1 inch', '2.54 centimeters'], ['1 meter', '39.37 inches'], ['1 mile', '5280 feet'], ['1 mile', '1760 yards'], ['1 mile', '1.609 kilometers'], ['1 kilometer', '0.62 mile']];
@@ -76,7 +81,11 @@ ST.tests.CO.math = math;
    constructed response: Research Simulation Task (RST, informational texts), Literary Analysis Task (LAT) and Narrative
    Task (NT); RST/LAT rubric = Reading Comprehension and Written Expression 0-3 plus Conventions 0-3. Item types:
    multiple choice, multiple select, fill in the blank, drag and drop, inline choice (editing), hot spot, match table.
-   CDE did not share item counts or times here, so the length (about 34) and the timer stay as before (approximate). */
+   2024-25 CMAS Technical Report (shared by Nick 2026-12-20): Table 2.6 says 21-25 items, 65-80 points; Appendix K
+   spring 2025 forms have 19-23 two-point reading items plus 2 prose constructed responses (two trait scores each):
+   G3 21, G4 23, G5 22, G6 24, G7 25, G8 25. Language conventions points come only from the written responses; we keep
+   2 short language questions because the app cannot score writing. Blueprint reading shares (Table A.3/A.4) set the mix.
+   Time: 3 units x 90 min = 270, grades 3-8 from spring 2026 (2025 report still had 110-min units in grades 6-8). */
 const RN = { lit: 'Reading: Literary Text', inf: 'Reading: Informational Text', voc: 'Reading: Vocabulary', resp: 'Writing: Written Expression', lang: 'Writing: Language Conventions' };
 const isEssay = it => it.type === 'write' && (!!it.essay || !it.solo);
 /* Pool 'NT' (narrative task): one story-writing prompt for each literature passage in the bank, like the CMAS
@@ -99,17 +108,21 @@ ST.lazy.NT = gk => {
   }
   return out;
 };
-const rg = len => ({ len, mix: { lit: 10, inf: 10, voc: 5, lang: 6, resp: 3 }, resp: 3,
-  quota: [{ cat: 'resp', n: 1, from: 9, force: true, test: it => isEssay(it) && !it.narrative }, { cat: 'resp', n: 2, from: 20, force: true, test: it => isEssay(it) && !it.narrative }, { cat: 'resp', n: 1, from: len - 7, force: true, test: it => !!it.narrative }] });
+const isText = it => isEssay(it) && !it.narrative, isLang = it => it.cat === 'lang' && it.type !== 'write';
+const rg = (lit, inf, voc) => { const len = lit + inf + voc + 4; return { len, mix: { lit, inf, voc, lang: 2, resp: 2 }, resp: 2,
+  quota: [{ cat: 'lang', n: 1, from: 4, force: true, test: isLang }, { cat: 'resp', n: 1, from: Math.round(len * .35), force: true, test: isText },
+    { cat: 'lang', n: 2, from: Math.round(len * .5), force: true, test: isLang }, { cat: 'resp', n: 1, from: Math.round(len * .6), force: true, test: it => !!it.narrative }] }; };
 const read = ST.readCC({ nm: 'CMAS', agency: 'the Colorado Department of Education', short: 'CMAS ELA', test: 'Colorado CMAS English Language Arts practice',
   cats: ['lit', 'inf', 'voc', 'lang', 'resp'], names: RN, essay: true, lang: true, voc: true,
-  grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, rg(34)])),
+  grades: { 3: rg(7, 6, 4), 4: rg(8, 7, 4), 5: rg(7, 7, 4), 6: rg(7, 9, 4), 7: rg(8, 9, 4), 8: rg(8, 9, 4) },
   writeNote: 'On CMAS, trained readers score each written response with the CDE rubric: reading comprehension and written expression (0-3) and knowledge of language and conventions (0-3). Read it together and check each line.',
   tips: { resp: 'After reading, have your child write a paragraph that answers a question and uses two details from the text, then tell a short story from a character\'s point of view.' },
-  about: (g, p) => `Built like the Colorado CMAS Grade ${g} English language arts test: about ${p.len} questions in the five CDE reporting categories (reading literary text, reading informational text, vocabulary, written expression, and language conventions). Like the real test, passage sets end with a written response: a research task, a literary analysis and a narrative, scored on test day with the CDE rubric. Written answers are not scored by the app; you will see them on the report with a checklist. CDE does not publish question counts, so the length is approximate.${p.minutes ? ` The timer is ${p.minutes} minutes, the same as the three 90-minute units on test day.` : ''}` });
+  about: (g, p) => `Built like the Colorado CMAS Grade ${g} English language arts test: ${p.len} questions (the real test has 21 to 25) in the five CDE reporting categories (reading literary text, reading informational text, vocabulary, written expression, and language conventions). Like the real test, it has two written responses: one about the texts (a research task or a literary analysis) and one narrative, scored on test day with the CDE rubric. Written answers are not scored by the app; you will see them on the report with a checklist. On the real test, language conventions are scored from the writing; here two short language questions stand in for that.${p.minutes ? ` The timer is ${p.minutes} minutes, the same as the three 90-minute units on test day.` : ''}` });
 const old = ST.tests.CO.read;
 for (const g of Object.keys(read.grades)) read.grades[g].minutes = 270;  // CDE Spring 2026 manual: 3 units x 90 min, grades 3-8
 read.pools = read.pools.concat(['NT']);
+read.cap = [{ test: isText, n: 1 }, { test: it => !!it.narrative, n: 1 }, { test: isLang, n: 2 }];  // spring 2025 forms: two written responses
+read.slack = 1;  // short test: stay within a question or two of the real length
 read.nonMC = .35;  // practice sets: about a third multiple select, drag and drop, inline choice or hot spot
 ST.tests.CO.read = read;
 }

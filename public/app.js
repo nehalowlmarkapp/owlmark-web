@@ -175,7 +175,7 @@ function extend(){
   if (fq){ const c = prefer(free.filter(u => fq.test(byId[u.ids[0]])), seenGet()); if (c.length){ st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; } }
   const asked = {}; st.seq.forEach(id => { const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; });
   // Near the end, prefer a passage short enough to keep the test within 4 questions of its length (FAST: 36-40).
-  const room = target - (st.seq.length - extra) + 4, over = u => Math.max(0, u.ids.length - room);
+  const room = target - (st.seq.length - extra) + (prof && prof.slack != null && st.mode === 'full' ? prof.slack : 4), over = u => Math.max(0, u.ids.length - room);
   // Units held for later by a state quota (an essay that waits for the end) do not make their category eligible yet.
   const held0 = prof && prof.quota && st.mode === 'full' ? prof.quota.filter(x => x.from && st.seq.length < x.from) : [];
   const avail = free.filter(u => !held0.some(x => x.test(byId[u.ids[0]]))), pool0 = avail.length ? avail : free;
