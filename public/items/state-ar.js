@@ -1,0 +1,58 @@
+/* ===== Arkansas: ATLAS Mathematics and English Language Arts, grades 3-8 =====
+   Checked 2026-12-20 against the Arkansas Department of Education "Interim and Summative Blueprint, Arkansas Math
+   Standards" (updated July 28, 2025) and "Interim and Summative Blueprint, Arkansas ELA Standards" (updated August 31,
+   2026), both linked from the DESE "3-HS ATLAS Content Assessments" page.
+   Math: 35 items, estimated 60-70 minutes, every grade. Reporting categories (items min-max):
+     G3 Number & Place Value 12-14, Computation & Algebraic Reasoning 11-13, Geometry & Measurement / Data 10-12;
+     G4 11-13 / 12-14 / 10-12;  G5 10-12 / 12-14 / 10-12;
+     G6 Number Concepts & Computations 12-14 (non-calculator), Proportional Relationships & Algebra 13-15
+        (non-calculator), Geometry & Measurement / Statistics & Probability 10 (calculator);
+     G7 10-12 / 12-14 / 10-12;  G8 Number Concepts & Computations / Algebra 10-12, Functions 10-12, Geometry &
+        Measurement / Statistics & Probability 12-14.
+   ELA, every grade 3-8: Reading: Fundamentals & Vocabulary 11, Reading: Literary Text 11, Reading: Informational
+   Text 11 (each 27%), Language editing tasks 6-8, and 1 text-based writing item (Writing & Language 19%), scored on
+   Production and Style, and Conventions and Structure. Reading & Language 40-42 operational items, estimated 45-50
+   minutes; Writing estimated 50-60 minutes. Literary and informational reading each have one single passage and one
+   paired passage.
+   Our question bank is tagged by Common Core domain, so each Arkansas category takes the domains closest to it (see
+   CAT below). The calculator type in grades 7-8 is not stated in the blueprint. Nothing is copied from ATLAS items. */
+if (window.OWL_STATE && window.OWL_STATE.mathCC && window.OWL_STATE.readCC && window.OWL_STATE.tests.AR) {
+const ST = window.OWL_STATE;
+const N35 = { n: 'Number and Place Value', c: 'Computation and Algebraic Reasoning', g: 'Geometry, Measurement and Data' };
+const N67 = { n: 'Number Concepts and Computations', p: 'Proportional Relationships and Algebra', g: 'Geometry, Measurement, Statistics and Probability' };
+const N8 = { n: 'Number Concepts, Computations and Algebra', f: 'Functions', g: 'Geometry, Measurement, Statistics and Probability' };
+const gr = (cats, mix, of) => ({ len: 35, minutes: 70, cats, mix, of });
+const E = { NBT: 'n', NF: 'n', OA: 'c', MD: 'g', G: 'g' }, M = { NS: 'n', RP: 'p', EE: 'p', G: 'g', SP: 'g' };
+// Grade 4: place value and comparing fractions and decimals are "Number"; multi-digit and fraction operations are "Computation".
+const ccOf = (it, g) => {
+  if (it.align && it.align.CCSS) return String(it.align.CCSS).split(',')[0].trim();
+  const T = window.OWL_TOPICS, C = window.OWL_CCSS; if (!T || !C || !T[g] || !C[g]) return '';
+  const t = T[g].find(x => T.match(x, it)), e = t && C[g][t.id]; return (e && e.cc[0]) || '';
+};
+const MEMO = {};
+const arCat = (it, g) => { if (+g !== 4) return null; const k = it.id; if (k in MEMO) return MEMO[k];
+  const m = /^\d\.([A-Z]+)\.([A-Z])/.exec(ccOf(it, String(g))); return MEMO[k] = m && ((m[1] === 'NBT' && m[2] === 'B') || (m[1] === 'NF' && m[2] === 'B')) ? 'c' : null; };
+const math = ST.mathCC({ nm: 'ATLAS', agency: 'the Arkansas Department of Education', short: 'ATLAS Math', test: 'Arkansas ATLAS Mathematics practice', nonMC: .3, catFn: arCat,
+  grades: { 3: gr(N35, { n: 13, c: 12, g: 10 }, E), 4: gr(N35, { n: 11, c: 13, g: 11 }, E), 5: gr(N35, { n: 11, c: 13, g: 11 }, E),
+    6: gr(N67, { n: 12, p: 13, g: 10 }, M), 7: gr(N67, { n: 11, p: 13, g: 11 }, M),
+    8: gr(N8, { n: 11, f: 11, g: 13 }, { NS: 'n', EE: 'n', F: 'f', G: 'g', SP: 'g' }) },
+  tips: { n: 'Read big numbers, fractions and decimals aloud and put them in order on a number line.', c: 'Practice facts a few minutes a day and turn everyday moments into "missing number" problems.',
+    p: 'Compare unit prices at the store, double or halve recipes, and turn a sentence into an equation.', f: 'Make a table for a weekly allowance, graph it, and talk about how fast it grows.',
+    g: 'Measure, find areas of rooms, read graphs, and collect data (heights, game scores) together.' },
+  about: (g, p) => `Built like the Arkansas ATLAS Grade ${g} math test: ${p.len} questions in the three reporting categories of the official Arkansas blueprint, in the same balance. ${+g <= 5 ? '' : +g === 6 ? 'On test day a calculator is offered only in the geometry, measurement and statistics part, so practice the rest without one. ' : ''}The state estimates 60 to 70 minutes for this test, so the timer is set to ${p.minutes} minutes. Our questions are matched to the Arkansas categories by skill.` });
+math.calc = { 6: 'basic', 7: 'sci', 8: 'sci' };
+
+const isEssay = it => it.type === 'write' && (!!it.essay || !it.solo);
+const isLang = it => it.cat === 'lang' && it.type !== 'write';
+const rg = () => ({ len: 41, minutes: 110, mix: { voc: 11, lit: 11, inf: 11, lang: 7, resp: 1 }, resp: 1, quota: [{ cat: 'resp', n: 1, from: 33, force: true, test: isEssay }, { cat: 'lang', n: 3, from: 8, force: true, test: isLang }, { cat: 'lang', n: 5, from: 18, force: true, test: isLang }, { cat: 'lang', n: 7, from: 27, force: true, test: isLang }] });
+const read = ST.readCC({ nm: 'ATLAS', agency: 'the Arkansas Department of Education', short: 'ATLAS ELA', test: 'Arkansas ATLAS English Language Arts practice',
+  cats: ['voc', 'lit', 'inf', 'lang', 'resp'], names: { voc: 'Reading: Fundamentals and Vocabulary', lit: 'Reading: Literary Text', inf: 'Reading: Informational Text', lang: 'Language: Editing', resp: 'Writing' },
+  essay: true, lang: true, voc: true,
+  grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, rg()])),
+  writeNote: 'On ATLAS, the text-based writing is scored in two areas: Production and Style, and Conventions and Structure. Read it together and check each line.',
+  about: (g, p) => `Built like the Arkansas ATLAS Grade ${g} English language arts test: ${p.len} questions in the categories of the official Arkansas blueprint. That is 11 on vocabulary and reading fundamentals, 11 on stories and poems, 11 on articles, 7 editing questions, and one written response to a text at the end. The app does not score the writing; you will see it on the report with a checklist. The state estimates 45 to 50 minutes for reading and language and 50 to 60 minutes for writing, so the timer is set to ${p.minutes} minutes.` });
+for (const g of Object.keys(read.grades)) read.grades[g].minutes = 110;
+read.nonMC = .3;
+read.slack = 1;
+ST.tests.AR = { ...ST.tests.AR, math, read };
+}
