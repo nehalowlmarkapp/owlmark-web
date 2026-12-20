@@ -25,9 +25,9 @@
       'Act it out: hold up 5 fingers, then put 2 down.',
       'Count what is left: 1, 2, 3. There are 3 balloons. 5 − 2 = 3.'],
     'K|meas|0': [
-      'Line things up at the same starting point: the pencil row and the crayon row start at the same place.',
-      'Look at the other end of each row.',
-      'The one that goes farther is longer: the pencil row reaches 5, the crayon row only 3, so the pencil is longer.',
+      'Line things up at the same starting point: the pencil and the crayon each start at the first cube.',
+      'Look at the other end of each one and count its cubes.',
+      'The one that goes farther is longer: the pencil is 5 cubes long, the crayon only 3, so the pencil is longer.',
       'For heavy and light, hold one in each hand: the one that pulls down more is heavier.'],
     'K|data|0': [
       'Sort the things into groups that are alike: apples, bananas and grapes.',

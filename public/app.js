@@ -1440,14 +1440,148 @@ function twoStep(it){
 }
 // "Here's how to start": the first worked step of this question's own explanation, with its result hidden.
 // Only calculation lines ("a + b = c"); a line that would still show the answer is skipped.
+// When the explanation's own step 1 would give the answer away (or there is no worked step), the hint is
+// the skill's first step instead (weekly review 2026-12-20): what to do first, never a later step or a
+// ruled-out choice. Picked from the question's wording, so every question has a step-1 hint.
+const STEP1_MATH = [
+  [/\([a-z]\s*[+−-]\s*\d+\)\s*\(/, 'Multiply each term in the first parentheses by each term in the second. Then combine like terms.'],
+  [/constant of proportionality|through the origin/i, 'Find one point on the line (not the origin) and divide its y value by its x value.'],
+  [/scientific notation/i, 'Move the decimal point until the front number is from 1 to 10, and count how many places you moved it.'],
+  [/×\s*10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/, 'Work with the front numbers first. Then work out the powers of 10 on their own.'],
+  [/(\d)[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+\s*[×÷]\s*\(?\1[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/, 'Check that the bases are the same. Then multiplying adds the exponents, and dividing subtracts them.'],
+  [/prime factori[sz]ation/i, 'Divide by the smallest prime that works (2, then 3, then 5, then 7), and keep going until every factor is prime.'],
+  [/greatest common factor|\bGCF\b/i, 'List the factors of each number. Then find the biggest factor they share.'],
+  [/least common multiple|\bLCM\b/i, 'List the multiples of each number until you find the first one they share.'],
+  [/round|nearest (ten|hundred|thousand|whole|tenth|hundredth)/i, 'Find the two numbers it sits between at that place (like 60 and 70 for tens). Then look at the digit just to the right to see which one it is closer to.'],
+  [/estimate/i, 'Round each number to an easy number first. Then do the math with the rounded numbers.'],
+  [/what kind of triangle|which name describes/i, 'Check whether the question tells you about the sides or the angles. Then use the names for that: equilateral, isosceles, scalene for sides; acute, right, obtuse for angles.'],
+  [/hypotenuse|pythag/i, 'Use a² + b² = c², where c is the longest side (the hypotenuse) across from the right angle.'],
+  [/circumference/i, 'Circumference = π × diameter. Find the diameter first (it is 2 × the radius).'],
+  [/circle/i, 'Find the radius first: it is half the diameter. Then use the circle formula the question needs.'],
+  [/volume|cubic/i, 'Volume = length × width × height. Find each of the three measures first.'],
+  [/area of (a|the) triangle|triangle.*\barea\b|\barea\b.*triangle/i, 'Area of a triangle = 1/2 × base × height. Find the base and the height first.'],
+  [/\barea\b|square (units|feet|inches|meters|centimeters|tiles)|tiles?\b/i, 'Area = length × width. Find the length and the width first.'],
+  [/perimeter|fence|border|around the/i, 'Perimeter is the distance all the way around. Find the length of every side first.'],
+  [/kind of angle|right angle|acute|obtuse/i, 'Compare the angle with a right angle (90°, a square corner). Less than 90° is acute; more than 90° is obtuse.'],
+  [/\bangles?\b|°/, 'Think about what the angles add up to: a straight line is 180°, a triangle\'s angles add to 180°, and all the way around is 360°.'],
+  [/slope|rate of change/i, 'Slope = change in y ÷ change in x. Pick two points and subtract the y values, then the x values.'],
+  [/linear|function/i, 'Find how much y changes each time x goes up by 1. Check whether it is the same every time.'],
+  [/system|both (plans|gyms|companies|options)|plan a\b.*plan b|gym a\b.*gym b|same (total|cost|amount)/i, 'Write an equation for each choice, like total = starting fee + cost per month × months. Then find where the totals are equal.'],
+  [/probability|chance|likely|spinner|number cube|coin.*(flip|toss)|marbles?.*bag/i, 'Count the outcomes the question wants, and count all the possible outcomes. Probability = wanted outcomes ÷ all outcomes.'],
+  [/box plot/i, 'Find the five key numbers: least, first quartile, median, third quartile and greatest.'],
+  [/\b(mean|median|mode|range|average)\b/i, 'Put the numbers in order from least to greatest first.'],
+  [/scatter|line of best fit|trend/i, 'Look at the whole cloud of points: as x goes up, do the points go up, go down or show no pattern?'],
+  [/line plot/i, 'Read the line plot\'s labels first: each X stands for one thing measured. Find the numbers the question names.'],
+  [/graph|chart|tally|table shows|votes|key/i, 'Read the title and the key or scale first, so you know what each picture, bar or mark stands for. Then find the parts the question names.'],
+  [/percent|%/, 'Change the percent to a decimal or a fraction (like 30% = 0.30). Then multiply it by the whole amount.'],
+  [/proportion|=\s*x\s*\/|\/\s*\d+\s*=\s*\w\s*\//i, 'Compare the two bottom numbers (or the two top numbers): what were they multiplied by? Do the same to the other number.'],
+  [/scale factor|similar|scale drawing/i, 'Find the scale factor: divide a side of the new figure by the matching side of the original.'],
+  [/translat|reflect|rotat|dilat|slide|flip|turn/i, 'Follow one point at a time. Move it the way the question says, then check where it lands.'],
+  [/ordered pair|coordinate|\(\s*-?\d+\s*,\s*-?\d+\s*\)/i, 'Start at (0, 0). The first number tells how far to go across, and the second tells how far up or down.'],
+  [/absolute value|\|\s*[−-]?\d/i, 'Absolute value is the distance from 0 on a number line, so it is never negative.'],
+  [/square root|√|between which two (whole )?numbers|irrational/i, 'Find the two perfect squares the number sits between (like 25 and 36).'],
+  [/scientific|power of 10|exponent|[⁰¹²³⁴⁵⁶⁷⁸⁹]/i, 'Write out what the exponent means: 3⁴ = 3 × 3 × 3 × 3. A negative exponent means divide.'],
+  [/distribut|equivalent to .*[a-z]|simplify|like terms|combine/i, 'Distribute first: multiply the number outside the parentheses by each term inside. Then combine like terms.'],
+  [/goes with \d+ to make/i, 'Start at the number you have and count on until you reach the total. The number of counts is the missing number.'],
+  [/(which|write an?) inequality/i, 'Find what is unknown and give it a letter. Write what the story does to it, then pick the sign: "at most" means ≤ and "at least" means ≥.'],
+  [/[<>≤≥]|inequality/i, 'Solve it like an equation: undo the steps in reverse order, doing the same thing to both sides. If you multiply or divide by a negative number, flip the sign.'],
+  [/solve|value of [a-z]\b|\b[a-z]\s*[+−×÷-]\s*\d+\s*=|=\s*\d+\s*[+−×÷-]\s*[a-z]\b|[a-z]\s*=\s*\?/i, 'Undo the steps in reverse order: first undo any adding or subtracting, then any multiplying or dividing. Do the same thing to both sides.'],
+  [/which (one|equation|sentence|number sentence|statement) is true|true or false|makes (this|the) (equation|number sentence) true/i, 'Work out each side of the equal sign on its own. A true equation has the same number on both sides.'],
+  [/same value as|has the same value|equal to the expression/i, 'Work out the value of the expression in the question first. Then work out each choice and find the one that matches.'],
+  [/which (expression|equation)|write an? (expression|equation)|represents?|shows? the (cost|total|number)/i, 'Find what is unknown and give it a letter. Then write what the story does to it, step by step, in order.'],
+  [/ratio|unit rate|\bper\b|for every|each .* costs?/i, 'Find the amount for 1 (the unit rate) by dividing. Then use it for the amount the question asks about.'],
+  [/order of operations|\(\s*\d+\s*[+−×÷]/i, 'Do the parentheses first, then multiply and divide from left to right, then add and subtract.'],
+  [/[☐?]\s*[×÷]|[×÷]\s*[☐?]/, 'Turn it into a times fact you know: which number, times the one you have, makes the total?'],
+  [/[☐?]\s*[+−-]\s*\d|\d\s*[+−-]\s*[☐?]/, 'Turn it into a fact you know: start at the smaller number and count on to the bigger one. The jump is the missing number.'],
+  [/\d\s*\/\s*\d+\s*×\s*\d+\s*\/\s*\d|\d\s*\/\s*\d+\s+of\s+\d+\s*\/\s*\d/, 'Multiply the top numbers, then multiply the bottom numbers. Simplify if you can.'],
+  [/\d\s*\/\s*\d+\s*×|×\s*\d+\s*\/\s*\d|\d\s*\/\s*\d+\s+of\s+\d/, 'Multiply the top number by the whole number and keep the bottom number. Then change it to a mixed number or simplify if you can.'],
+  [/\d\s*\/\s*\d+\s*÷|÷\s*\d+\s*\/\s*\d/, 'Think: how many of the second amount fit into the first? Dividing by a fraction is the same as multiplying by its flip.'],
+  [/\d\s*\/\s*\d+\s*[+−-]\s*\d|\d\s+\d\/\d/, 'Check the bottom numbers first. If they match, work with the top numbers (and the whole numbers) and keep the bottom. If they don\'t, rewrite the fractions so they match.'],
+  [/[☐?]\s*\/\s*\d|\d\s*\/\s*[☐?]|equivalent fraction|(equivalent|equal) to \d+\s*\/\s*\d/i, 'Look at how the bottom number changed (what it was multiplied by). Do the same to the top number.'],
+  [/(equal to|equals?) (1 )?whole|whole number|make (1|a|one) whole/i, 'A fraction is 1 whole when the top and bottom numbers are the same. To find how many wholes, divide the top number by the bottom number.'],
+  [/which decimal|as a decimal|to a decimal/i, 'A fraction means division: divide the top number by the bottom number.'],
+  [/o'clock|clock|what time|half past|quarter (past|to)/i, 'Look at the short hand first: it tells the hour. Then count the long hand by 5s from the 12 to find the minutes.'],
+  [/\d:\d\d|a\.m\.|p\.m\./i, 'Find the start time. Jump to the next whole hour first, then add the minutes that are left.'],
+  [/number line/i, 'Count the equal jumps between two labeled numbers to find what each jump is worth.'],
+  [/fraction|half|halves|thirds|fourths|quarters|eighths|sixths|equal parts/i, 'The bottom number tells how many equal parts make the whole. The top number tells how many parts you have.'],
+  [/[−-]\d|negative|below (zero|sea level)|integer/i, 'Picture a number line. Check the signs first, then decide which way to move.'],
+  [/×\s*(0\.1|0\.01|10|100|1,000)\b|÷\s*(10|100|1,000)\b/, 'Decide which way the digits move: × 10 or × 100 makes the number bigger, × 0.1 or ÷ 10 makes it smaller. Then count how many places.'],
+  [/\d\.\d+\s*÷|÷\s*\d*\.\d/, 'Make the divisor a whole number: move the decimal point in both numbers the same number of places.'],
+  [/\d\.\d+\s*×|×\s*\d*\.\d/, 'Multiply as if there were no decimal points. Then count the decimal places in the question: the answer gets the same number.'],
+  [/\d\.\d+\s*[+−-]|[+−-]\s*\d*\.\d/, 'Line up the decimal points, then add or subtract place by place, starting from the right.'],
+  [/tenths|hundredths|decimal/i, 'Say the decimal in words: the first place after the point is tenths, the next is hundredths.'],
+  [/coin|cent|¢|penn|nickel|dime|quarter|dollar|\$/i, 'Find the amounts the question names. For coins, count the biggest coins first, then count on with the smaller ones.'],
+  [/longer|shorter|taller|heavier|lighter|holds more|holds less/i, 'Compare the two measures the question names. The bigger number is the longer, taller or heavier one.'],
+  [/best unit|which unit|most likely (length|weight|mass|capacity)|reasonable/i, 'Think about how big the thing really is. Then pick a unit that fits that size: inches or centimeters for small things, feet or meters for rooms, miles or kilometers for long trips.'],
+  [/inch|feet|foot|yard|mile|meter|gram|pound|ounce|cup|pint|quart|gallon|liter|ton/i, 'Check the units first. If they are different, change them to the same unit (like 1 foot = 12 inches).'],
+  [/\b(first|second|third|fourth|fifth)\b.*(place|line)|place .*\b(first|second|third)\b|tells? .*place|in line/i, 'Say the places in order: first, second, third, fourth, fifth.'],
+  [/(two|which) numbers? make|another way to make|ways? to make|partner/i, 'Pick one choice and put its two numbers together: start at the first number and count on the second. Check where you land.'],
+  [/just (before|after)|comes (just |right )?(before|after)|right (before|after)|between \d+ and \d+/i, 'Count out loud toward the number. The number you say right before it comes just before; the one you say right after comes just after.'],
+  [/which number is (less|more|greater|smaller|bigger) than \d/i, 'Count up from 1. Numbers you say before it are less; numbers you say after it are greater.'],
+  [/10 more|10 less|ten more|ten less|100 more|100 less/i, 'Only one digit changes: find the tens (or hundreds) digit and make it one more or one less.'],
+  [/even|odd/i, 'Look at the ones digit. A number is even if it ends in 0, 2, 4, 6 or 8.'],
+  [/multiple|factor/i, 'Use times facts. A factor goes into the number with nothing left over; a multiple is what you get when you skip-count.'],
+  [/pattern|rule|next|\.\.\.|…/i, 'Find the rule first: look at how each number (or shape) changes to get the next one.'],
+  [/least|greatest|smallest|largest|biggest|most|fewest|order|compare|[<>]/i, 'Compare the numbers place by place, starting from the left (the biggest place). If those digits match, move to the next place.'],
+  [/hundreds|tens|ones|blocks?|place value|digit|expanded|another way to show|value of the/i, 'Say what each digit is worth: hundreds, tens and ones. Count the tens (long blocks) first, then the ones.'],
+  [/sides?|corners?|vertices|faces?|edges?|shape|cube|cone|cylinder|sphere|square|rectangle|triangle|hexagon|pentagon|quadrilateral|parallel|perpendicular|lines? of symmetry/i, 'Picture the shape. Put your finger on one corner and count each side or corner as you go around.'],
+  [/how many .*(in all|altogether|left|now|more|fewer|each|groups?)/i, 'Read the story and find what it asks. Then decide: are things joined, taken away, put in equal groups or shared?'],
+  [/÷|divide|shared?|split|equally/i, 'Think of the times fact: the number you divide by, times what number, makes the total?'],
+  [/×|multiply|times|rows? of|groups? of/i, 'Think of equal groups: how many groups, and how many in each group? Then multiply (or skip-count).'],
+  [/−|subtract|minus|take away|difference/i, 'Line up the places and subtract the ones first. If the top digit is smaller, regroup from the next place.'],
+  [/\+|add|sum|total|plus/i, 'Line up the places and add the ones first. Then add the tens (and hundreds).'],
+  [/how many/i, 'Touch each one as you count, and say one number for each.']
+];
+const STEP1_READ = [
+  [/what does (the word )?["“]?(\w+)["”]? mean in this sentence/i, 'Read the whole sentence. Think of the different meanings the word can have, then ask which one fits here.'],
+  [/prefix|suffix|root|base word/i, 'Split the word into its parts (prefix, base word, suffix). Think about what each part means.'],
+  [/most (positive|negative)|strongest|weakest|shade|stronger|more (formal|exact|precise)/i, 'Think about how strong or how positive each word feels. Line the words up from weakest to strongest, then pick.'],
+  [/opposite|antonym/i, 'Think about what the word means first. Then find the choice that means the opposite.'],
+  [/synonym|same as|means the same|closest in meaning/i, 'Think about what the word means first. Then find the choice that means almost the same thing.'],
+  [/what (does|do) .* (word|phrase|words) .* mean|meaning of|what does .* mean/i, 'Find the word in the text and reread the sentences around it. Look for clue words that show what it means.'],
+  [/kind of sentence/i, 'Look at the end mark first. Then ask: does the sentence tell, ask, give an order or show strong feeling?'],
+  [/more than one|plural/i, 'Look at how the word ends. Most words add -s, but words that end in s, x, ch or sh add -es.'],
+  [/contraction/i, 'Find the two words being joined. The apostrophe takes the place of the letters that are left out.'],
+  [/belongs? to|possessive/i, 'Ask who owns it. For one owner, add \'s to the owner\'s name.'],
+  [/pronoun|take the place of/i, 'Find who or what the words name. Then pick the short word that could stand for them.'],
+  [/dash|parenthes|comma|punctuat|apostrophe|quotation|colon|semicolon|ellipsis/i, 'Find the part of the sentence that is extra or needs to be set off. Then check which mark goes around it, and that the sentence still makes sense.'],
+  [/capital/i, 'Look for names of people, places, days and the first word of the sentence. Those start with a capital letter.'],
+  [/written correctly|has no (error|mistake)|without (an )?(error|mistake)/i, 'Read each sentence slowly. Check the capital letters, end marks, commas and spelling, and cross out any sentence with a mistake.'],
+  [/correctly|finishes the sentence|completes the sentence|verb|tense|fix|error|mistake|best way to (combine|write)|combine/i, 'Read the sentence with each choice in the blank. Ask which one fits the meaning and sounds right.'],
+  [/heading|section|table of contents|index|glossary|caption/i, 'Read each heading or text part. Ask which one would tell you about the thing the question names.'],
+  [/text 1|text 2|both texts|two texts|each author|authors/i, 'Reread both texts. Write down one thing each text says about the topic, then compare them.'],
+  [/fact|opinion/i, 'Ask of each sentence: can this be checked and proved true? A fact can. An opinion tells how someone feels.'],
+  [/rhym/i, 'Say the words out loud and listen to the ending sounds. Rhyming words end with the same sound.'],
+  [/syllable/i, 'Clap the word as you say it. Each clap is one syllable.'],
+  [/sound|vowel|letter|begins? with|ends? with|spell/i, 'Say each word slowly out loud and listen for the sound the question names.'],
+  [/source|reliable|research|website|search/i, 'Read what each source is about and where it comes from. Then match it to what the question asks.'],
+  [/sentence \d+|paragraph \d+.*(revise|change|improve)|revise|improve|transition|conclusion|introduction|draft/i, 'Find the sentence the question names and read the sentences around it. Ask what change would make the writing clearer.'],
+  [/central idea|main idea|mostly about|summary|summar/i, 'Think about what most of the text is about. The central idea is the point most of the details tell about.'],
+  [/\b(theme|lesson|message|learns?)\b/i, 'Think about what the main character learns or how they change. That lesson is the theme.'],
+  [/point of view|narrator|who is telling/i, 'Ask who is telling the story and what that person knows or feels.'],
+  [/which (word|one) (names|is a)|names a group|group of/i, 'Think about what each word names. Then find the one that fits what the question asks for.'],
+  [/feel|trait|character|describe .*(him|her|them)|kind of person/i, 'Look at what the character says and does. Those clues show what they are like or how they feel.'],
+  [/organized|structure|order|how does .* (paragraph|section|stanza) .* (fit|relate|build)|compare and contrast|cause|problem and solution/i, 'Reread the part the question names. Ask how the ideas are put together: time order, cause and effect, compare and contrast, or problem and solution.'],
+  [/why does the (author|poet|writer)|purpose|author include|author use|most likely to/i, 'Find the part the question names and reread the sentences around it. Ask: what does this part help the author show or do?'],
+  [/support|evidence|detail.*(best|show)|proves?/i, 'Say the idea in your own words first. Then find the sentence that proves that idea best.'],
+  [/poem|poet|stanza|line \d/i, 'Read the poem aloud, one stanza at a time, and listen for the words the question asks about.'],
+  [/simile|metaphor|figurative|personification|idiom|hyperbole|alliteration|onomatopoeia/i, 'Find the phrase in the text and reread its sentence. Ask: what does it really mean here, not word for word?']
+];
+function stepGeneric(it){
+  const read = st && st.subject === 'read', s = String(it.stem || '').replace(/<[^>]+>/g, ' ');
+  for (const [re, t] of read ? STEP1_READ : STEP1_MATH) if (re.test(s)) return t;
+  if (read) return it.psg ? 'Go back to the text and find the part the question is about. Reread it before you look at the choices.' : 'Read the sentence or word carefully, then try each choice in it. Ask which one fits best.';
+  return 'Read the question twice and find exactly what it asks for. Then decide what to work out first.';
+}
 function stepHint(it){
   if (it.formula) return `Step 1 is the formula: ${it.formula}.`; // formula only (Nick, 2026-12-16): the child puts in the numbers
-  return stepCalc(it);
+  const s1 = stepCalc(it); if (s1) return s1;
+  const two = twoStep(it); return two ? `Work out ${two} first. Then use that answer for the next step.` : stepGeneric(it);
 }
 function stepCalc(it){
   const ans = String(it.type === 'mc' ? it.choices[it.answer] : it.answer ?? '').replace(/,/g, '').trim().split(/\s+(?=[a-z°])/i)[0];
   const has = (t, x) => new RegExp('(^|[^\\d./])' + x.replace(/[.$/()+?]/g, '\\$&') + '([^\\d/]|$)').test(t);
-  const lines = String(it.why || '').split('\n').map(l => l.trim()).filter(l => l && !/^(why|check|so the answer|be careful|ones|tens|hundreds|thousands|ten thousands|tenths|hundredths)\b/i.test(l));
+  const lines = String(it.why || '').split('\n').map(l => l.trim()).filter(l => l && !/^(why|check\s*(:|it\b|your\b|by\b|with\b|the answer|again)|so the answer|be careful|ones|tens|hundreds|thousands|ten thousands|tenths|hundredths)\b/i.test(l));
   const stem = String(it.stem || '').replace(/,/g, '');
   // Expression choices: the explanation's first move ("Break the 7 into 5 + 2.") is the best nudge.
   if (it.type === 'mc' && it.choices.filter(isExpr).length >= 3 && lines[0] && !/=/.test(lines[0]) && !lines[0].includes(String(it.choices[it.answer]))){ const l0 = lines[0].replace(/^step \d+:\s*/i, ''); return l0.charAt(0).toUpperCase() + l0.slice(1); }
@@ -1455,21 +1589,26 @@ function stepCalc(it){
   // A line is passed over when it would give the answer away or only repeats the question.
   const ansTxt = it.type === 'mc' ? String(it.choices[it.answer]).replace(/<[^>]+>/g, '').trim().toLowerCase() : '';
   let lead = ''; // a step that only says how to work ("Do one step at a time.") joins the next one
+  // Only step 1 may be shown (weekly review 2026-12-20): a line may be passed over when it only repeats the
+  // question, but when step 1 would give the answer away the hint falls back to the skill's own first step
+  // (stepGeneric), never to step 2 or later. A given from the question ("16 + ? = 36") is never hidden.
+  const stemNums = new Set(stem.match(/\d+(\.\d+)?/g) || []);
   for (const l of lines.slice(0, 4)){
     if (!lead && /^(do one step at a time|use the rule for this move|undo the steps in reverse order|read each choice slowly|read the sentence and think|read the question)/i.test(l)){ lead = l + ' '; continue; }
     const calc = (l.replace(/,/g, '').match(/[\d.]+\s*[+−×÷-]\s*[\d.]+/) || [''])[0];
-    if (calc && it.type === 'mc' && String(it.choices[it.answer]).replace(/,/g, '').includes(calc)) continue;
+    if (/may seem to fit|is not a meaning|is not the answer|is wrong because|\bneeds a\b|\bis missing\b|\binstead of\b/i.test(l)) return ''; // talks about a wrong choice, not a first step
+    if (calc && it.type === 'mc' && String(it.choices[it.answer]).replace(/,/g, '').includes(calc)) return '';
     if (calc && stem.includes(calc) && stem.replace(/<[^>]+>/g, '').split(/\s+/).length <= 6) continue;
     // Hide only results: a number after "=" that is not the start of more working ("x = 20 − 16 = 4" hides just the 4).
-    const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, (m0, eq, ...r) => { const off = r[r.length - 2], before = l.slice(0, off).split(/[=:;]|,\s|\.\s/).pop(); return /[+×÷²³]|\d\s*[−-]\s*\d/.test(before) ? eq + '?' : m0; }).replace(/\?+/g, '?').replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+|step \d+:\s*)/i, '');
-    if (/=\s*\d/.test(m.replace(/,/g, '')) && !/\?/.test(m) && /[+−×÷]/.test(m)) continue; // a worked line whose result could not be hidden
-    if (ans && /\d/.test(ans) && has(m.replace(/,/g, ''), ans) && !has(stem, ans)) continue;
-    if (ans && /^\d/.test(ans) && (m.replace(/,/g, '').match(/=\s*[^=?]+/g) || []).some(x => (x.match(/\d+(\.\d+)?/g) || []).includes(ans))) continue; // "1/4 = 2/8" when the answer is 2
+    const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, (m0, eq, ...r) => { const off = r[r.length - 2], before = l.slice(0, off).split(/[=:;]|,\s|\.\s/).pop(); return /[+×÷²³]|\d\s*[−-]\s*\d/.test(before) && !(/\?|☐|\bwhat\b|(^|[^A-Za-z\d])[a-z](?![A-Za-z])/.test(before) && stemNums.has(m0.replace(/^=\s*\$?|,/g, '').replace(/^[−-]/, ''))) ? eq + '?' : m0; }).replace(/\?+/g, '?').replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+|step \d+:\s*)/i, '');
+    if (/=\s*\d/.test(m.replace(/,/g, '')) && !/\?/.test(m) && /[+−×÷]/.test(m)) return ''; // a worked line whose result could not be hidden
+    if (ans && /\d/.test(ans) && has(m.replace(/,/g, ''), ans) && !has(stem, ans)) return '';
+    if (ans && /^\d/.test(ans) && !stemNums.has(ans) && (m.replace(/,/g, '').match(/=\s*[^=?]+/g) || []).some(x => (x.match(/\d+(\.\d+)?/g) || []).includes(ans))) return ''; // "1/4 = 2/8" when the answer is 2
     if (it.type === 'mc'){ // a step that names exactly the numbers of the right choice (but not of the others) points at it
       const ns = x => (String(x).replace(/,/g, '').match(/\d+(\.\d+)?/g) || []), hn = ns(m), cn = ns(it.choices[it.answer]).filter(n => !ns(stem).includes(n));
-      if (cn.length && cn.every(n => hn.includes(n)) && it.choices.some((c, i) => i !== it.answer && !ns(c).every(n => hn.includes(n)))) continue;
+      if (cn.length && cn.every(n => hn.includes(n)) && it.choices.some((c, i) => i !== it.answer && !ns(c).every(n => hn.includes(n)))) return '';
     }
-    if (ansTxt.length >= 3 && !/^\d/.test(ansTxt) && m.toLowerCase().includes(ansTxt) && !stem.toLowerCase().includes(ansTxt)) continue;
+    if (ansTxt.length >= 3 && !/^\d/.test(ansTxt) && m.toLowerCase().includes(ansTxt) && !stem.toLowerCase().includes(ansTxt)) return '';
     if (m.length < 8) continue;
     const out = (lead + m).split(/(?<!\b(?:Mr|Mrs|Ms|Dr|St))(?<=[.!?])\s+(?=[A-Z0-9])/).slice(0, 2).join(' '); // one step: at most two short sentences
     return /^[a-z]\b/.test(out) ? out : out.charAt(0).toUpperCase() + out.slice(1);

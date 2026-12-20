@@ -64,7 +64,7 @@ for (let i = 0; i < 10; i++){
   const r = ri(3, 9), c = ri(6, 9), sp = ri(2, c - 2), n = pick(NM);
   M('MA.3.AR.1.1', 2, `Chairs are set up in ${r} rows of ${c}. ${n} thinks of each row as ${sp} chairs and ${c - sp} chairs. Which expression shows ${n}'s way to find the total number of chairs?`,
     `(${r} × ${sp}) + (${r} × ${c - sp})`, [`(${r} × ${sp}) + ${c - sp}`, `(${r} + ${sp}) × (${r} + ${c - sp})`, `${r} + ${sp} + ${c - sp}`],
-    `Step 1: ${r} rows of ${c} is ${r} × ${c}. Splitting each row into ${sp} and ${c - sp} makes two smaller groups of rows.\nStep 2: ${r} rows of ${sp} is ${r} × ${sp} = ${r * sp}, and ${r} rows of ${c - sp} is ${r} × ${c - sp} = ${r * (c - sp)}.\nStep 3: add them: ${r * sp} + ${r * (c - sp)} = ${r * c}, the same as ${r} × ${c}.\nThis is the distributive property: break one factor apart, multiply each part, then add.`);
+    `Step 1: ${r} rows of ${c} is ${r} × ${c}. ${n} splits each row of ${c} into two parts: ${sp} and ${c - sp}.\nStep 2: So there are ${r} rows of ${sp} and ${r} rows of ${c - sp}.\nStep 3: ${r} rows of ${sp} is ${r} × ${sp} = ${r * sp}, and ${r} rows of ${c - sp} is ${r} × ${c - sp} = ${r * (c - sp)}.\nStep 4: add them: ${r * sp} + ${r * (c - sp)} = ${r * c}, the same as ${r} × ${c}.\nThis is the distributive property: break one factor apart, multiply each part, then add.`);
 }
 for (let i = 0; i < 6; i++){
   const a = ri(2, 4), bg = ri(2, 3), m = ri(4, 6);

@@ -111,7 +111,7 @@ function firstStep(it, P){
   const F = P ? psgFacts(P) : { body: [], heads: [], hero: '' }, T = P && P.title ? `"${P.title}"` : 'the text';
   const starts = n => P && !P.pair && F.body[n - 1] ? ` (it starts "${clip(F.body[n - 1], 6)}")` : '';
   const qw = ((/(?:word|phrase|words) "([^"]{2,40})"/i.exec(s) || /"([^"]{2,60})"/.exec(s.replace(/^Part [AB]:\s*/, '').replace(/^(Read|In) (Text \d, )?"[^"]+"[.,]?\s*/, '')) || [])[1] || '').replace(/[.,!?;:]+$/, '').split(' ').slice(0, 6).join(' ');
-  if (pm) return `Go back to paragraph${pm[2] ? 's ' + pm[1] + ' and ' + pm[2] : ' ' + pm[1] + starts(+pm[1])} and reread it carefully${qw ? `. Find "${qw}" and read the whole sentence around it` : ''}.`;
+  if (pm) return `Go back to paragraph${pm[2] ? 's ' + pm[1] + ' and ' + pm[2] : ' ' + pm[1] + starts(+pm[1])} and reread ${pm[2] ? 'them' : 'it'} carefully${qw ? `. Find "${qw}" and read the whole sentence around it` : ''}.`;
   if (sm) return `Go back to stanza ${sm[1]}${starts(+sm[1])} and reread it${qw ? `. Find "${qw}" in it` : ''}.`;
   if (!P) return null;
   // Where in the text is this question about? Match the question's words against the headings and paragraphs.
@@ -127,7 +127,8 @@ function firstStep(it, P){
     return `Find "${qw}" in ${T}${at >= 0 && !P.pair ? `. It is in ${unit} ${at + 1}` : ''}. Read the whole sentence it is in, and the sentence after it, and look for clue words.`;
   }
   if (/part a|which (sentence|detail|evidence|line|lines|quotation|quote)|best supports?|supports? (the|your) answer|shows that|evidence/i.test(s) && /part b|supports?|evidence|shows/i.test(s))
-    return `Look at your answer to Part A (or the idea the question names). Then find the sentence in ${T} that proves it best: it should say the same idea in the text's own words.`;
+    return /part b/i.test(s) ? `Look at your answer to Part A. Then find the sentence in ${T} that proves it best: it should say the same idea in the text's own words.`
+      : `Say the idea the question names in your own words. Then find the sentences in ${T} that prove it best: they should say the same idea in the text's own words.`;
   if ((/R\.3\.3/.test(c) || /both (texts|poems|passages|stories|authors|narrators)|two (texts|poems|passages)/i.test(s)) && !(/central idea|main idea|mostly about/i.test(s) && !P.pair))
     return F.heads.length >= 2 ? `Read "${F.heads[0]}" and "${F.heads[1]}" again. Write down one thing each text says about the same topic, then ask how they are alike and how they differ.` : `Find what each text says about the same topic. Name one way they are alike and one way they differ before you look at the choices.`;
   if (/theme|lesson|moral|message/i.test(s) || /R\.1\.2/.test(c))
@@ -149,6 +150,12 @@ function firstStep(it, P){
     // Only when the question really is about a person: "How does the haiku form affect the meaning?" is not.
     if (nm || role || /point of view|perspective|narrat|character|feel|trait|kind of person|\b(he|she|they)\b/i.test(s)) return `Find the parts of ${T} where ${who || 'the character'} speaks or acts. Ask: What do ${who ? who + "'s" : 'the character\'s'} words and actions show?`;
   }
+  if (/purpose|why (does|did) the author|author (wrote|includes?|uses?|begins?|ends?|adds?)|in order to/i.test(s) || (/R\.2\.3/.test(c) && !/R\.2\.2/.test(c))){
+    // A question about one part ("Why does the author include Jefferson's comment...?") points to that part, not the title.
+    const at = qw ? F.body.findIndex(q => q.toLowerCase().includes(qw.toLowerCase())) : -1;
+    if (at >= 0 && !P.pair) return `Find "${qw}" in ${unit} ${at + 1} of ${T} and reread the sentences around it. Ask: What does this part add to the author's point?`;
+    const w1 = /include|use|begin|end|add|mention|describe/i.test(s) && where(); if (w1) return `${w1}. Ask: What does this part add to the author's point?`;
+  }
   if (/purpose|why (does|did) the author|author (wrote|includes?|uses?|begins?|ends?|adds?)|in order to/i.test(s) || (/R\.2\.3/.test(c) && !/R\.2\.2/.test(c)))
     return `Ask: What does the author of ${T} want readers to know, feel or do? Check the title and the last ${unit} for clues.`;
   if (/claim|argument|convince|persuade|counterclaim|position/i.test(s))
@@ -167,13 +174,23 @@ const psgOf = (b, it) => { if (!it.psg || !b.passages) return null; if (!Array.i
   const ps = it.psg.map(k => b.passages[k]).filter(Boolean); if (!ps.length) return null;
   const m = /Text (\d)/.exec(it.stem); if (m && ps[+m[1] - 1] && !/Text \d\b.*Text \d\b/.test(it.stem)) return ps[+m[1] - 1];
   return { title: ps.map(x => x.title).join('" and "'), poem: ps.every(x => x.poem), paras: ps.flatMap(x => ['## ' + x.title, ...x.paras.filter(q => !/^##/.test(q))]), pair: true }; };
+// Steps by question type, checked before the skill code (weekly review 2026-12-20): a detail question coded as
+// central idea, an evidence question, or a "why this part" question coded as rhetoric got another skill's steps.
+const TYPE_RULES = [
+  S((it, c) => /best support|support the (idea|claim)|which (two )?(details?|sentences?|evidence)|shows? that|proves?/i.test(it.stem) && !/central idea|main idea|theme/i.test(it.stem),
+    ['Say the idea the question names in your own words.', 'Find the sentences in the text that prove that idea. They should say the same idea in the text\'s own words.', 'Skip details that are only about the same topic but do not prove the idea.']),
+  S((it, c) => c === 'R.3.4' && !/appeal|ethos|pathos|logos|persua|convinc|rhetorical|device|audience/i.test(it.stem),
+    ['Find the part the question names and reread it, with the sentences before and after it.', 'Ask: What does this part do? Does it add a feeling, make a point stronger, create a pause or a shift, or give an example?', 'Connect it to the speaker\'s purpose: how does this part help the whole text?', 'Pick the answer that names that job.']),
+  S((it, c) => c === 'R.2.2' && !/central|main idea|mostly about|summar|key idea|most important/i.test(it.stem),
+    ['Find the part of the text the question is about and reread it.', 'Read the choices. The right one may say the same thing in different words than the text.', 'Pick the answer the text\'s own words support. Skip answers that are not in the text.'])
+];
 let n = 0;
 for (const key of ['RK', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']){ const b = BANK[key]; if (!b) continue; const ms = /^R[678]$/.test(key);
   for (const it of b.items){
     if (!it.why || /\n/.test(it.why)) continue;
     const c = String(it.align && it.align['FL-BEST'] || '').split('.').slice(2).join('.');
     // Question patterns (word skills, grammar) apply to questions without a passage; passage questions go by skill code.
-    const rule = (ms && it.psg && RULES68.find(([t]) => t(it, c))) || RULES.find(([t]) => typeof t === 'function' ? t(it, c) : !it.psg && t.test(it.stem)); if (!rule) continue;
+    const rule = (it.psg && TYPE_RULES.find(([t]) => t(it, c))) || (ms && it.psg && RULES68.find(([t]) => t(it, c))) || RULES.find(([t]) => typeof t === 'function' ? t(it, c) : !it.psg && t.test(it.stem)); if (!rule) continue;
     const pre = firstStep(it, psgOf(b, it)), steps = pre ? [pre, ...rule[1].slice(1)] : rule[1];
     it.why = steps.join('\n') + '\nWhy this answer? ' + it.why; n++;
   }

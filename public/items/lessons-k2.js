@@ -49,7 +49,8 @@ window.OWL_LESSONS['K'] = {
     ex: { q: 'Which shape has 3 sides?', a: 'Triangle', why: 'Count the sides of each shape.\nA triangle has 3 sides.\nWhy the name? "Tri" means 3.' }, wrong: ['Square', 'Circle', 'Rectangle'],
     watch: { q: 'A shape has 4 sides, all the same length. What is it?', fig: { k: 'shapes', list: ['square'], labels: ['?'] }, steps: ['Count the sides: 4.', 'Check the sides: all the same length.', '4 equal sides and square corners is a square.'], a: 'A square' } }),
   meas: L({ emoji: '📏', hook: 'Which is longer, a pencil or a crayon? Line them up at the same start to see.',
-    pic: ['✏️✏️✏️✏️✏️ pencil', '🖍️🖍️🖍️ crayon'], cap: 'Both start at the same place. The pencil goes farther, so it is longer.',
+    // One pencil and one crayon, each next to a bar of cubes (weekly review 2026-12-20: 5 pencil emojis read as "5 pencils").
+    pic: ['✏️ one pencil:  🟩🟩🟩🟩🟩 5 cubes', '🖍️ one crayon:  🟩🟩🟩 3 cubes'], cap: 'One pencil and one crayon, each measured with cubes from the same start. The pencil is 5 cubes long and the crayon is 3, so the pencil is longer.',
     steps: ['Line things up at the same starting point.', 'Look at the other end.', 'The one that goes farther is longer (or taller).', 'For heavy and light, hold one in each hand: the one that pulls down more is heavier.'],
     ex: { q: 'Which is heavier: an elephant or a mouse?', a: 'An elephant', why: 'An elephant is very big and hard to lift.\nA mouse is tiny and light.\nSo the elephant is heavier.' }, wrong: ['A mouse', 'They are the same', 'You cannot tell'],
     watch: { q: 'Which is taller: a giraffe or a dog?', pic: ['🦒 giraffe', '🐕 dog'], steps: ['Stand them side by side on the ground.', 'Look at the tops.', 'The giraffe reaches much higher.'], a: 'The giraffe' } }),
@@ -160,7 +161,8 @@ window.OWL_LESSONS['2'] = {
   add100: L({ emoji: '🧮', hook: 'When the ones add up to 10 or more, trade 10 ones for 1 ten. That is regrouping.',
     pic: ['  ¹', '  3 7', '+ 2 5', '-----', '  6 2'], mono: true, cap: 'Ones: 7 + 5 = 12. Write 2, carry 1 ten.',
     steps: ['Line up tens and ones.', 'Add the ones: 7 + 5 = 12. That is 1 ten and 2 ones.', 'Write 2 in the ones and carry 1 ten to the tens.', 'Add the tens: 3 + 2 + 1 = 6. The answer is 62.'],
-    ex: { q: '52 − 18 = ?', a: '34', why: 'Ones: 2 − 8? Not enough ones.\nTrade 1 ten for 10 ones: 5 tens becomes 4 tens, 2 ones becomes 12 ones.\nOnes: 12 − 8 = 4. Tens: 4 − 1 = 3.\nSo 52 − 18 = 34.\nWhy trade? You need more ones to take 8 away.' }, wrong: ['46', '44', '70'],
+    // The quick check is an addition, like the hook and steps (weekly review 2026-12-20: it asked 52 − 18 before subtraction is taught).
+    ex: { q: '48 + 27 = ?', a: '75', why: 'Ones: 8 + 7 = 15. That is 1 ten and 5 ones.\nWrite 5 in the ones and carry 1 ten.\nTens: 4 + 2 + 1 = 7 tens.\nSo 48 + 27 = 75.\nWhy carry? 15 ones is too many for the ones place, so 10 of them become 1 ten.' }, wrong: ['65', '615', '74'],
     watch: { q: '46 + 38 = ?', steps: ['Ones: 6 + 8 = 14. Write 4, carry 1 ten.', 'Tens: 4 + 3 + 1 = 8 tens.', 'The answer is 84.'], a: '84' } }),
   add1000: L({ emoji: '🎒', hook: 'Big numbers work the same way: add or subtract one place at a time, starting with the ones.',
     pic: ['  ¹', '  2 4 8', '+ 1 3 5', '-------', '  3 8 3'], mono: true, cap: 'Ones: 8 + 5 = 13, carry 1. Tens: 4 + 3 + 1 = 8. Hundreds: 2 + 1 = 3.',

@@ -426,7 +426,7 @@
   "gKm-0014": "Start at 9.\nCount back 4: 8, 7, 6, 5.\nSo 9 − 4 = 5.",
   "gKm-0015": "Think of a ten frame with 10 spaces.\n6 spaces are full. Count the empty ones: 1, 2, 3, 4.\nSo 6 and 4 make 10.",
   "gKm-0016": "Start at 7.\nCount up to 10: 8, 9, 10. That is 3 jumps.\nSo 7 + 3 = 10. The missing number is 3.",
-  "gKm-0017": "Find which pair makes 8.\n5 + 3: start at 5, count on 3: 6, 7, 8.\nSo 5 + 3 is another way to make 8.",
+  "gKm-0017": "Find which pair makes 8.\n5 + 3: start at 5, count on 3: 6, 7, 8.\nSo 5 + 3 makes 8.",
   "gKm-0018": "Start at 2 and count on 4: 3, 4, 5, 6.\n2 and 4 make 6.",
   "gKm-0019": "Lily has 5 balloons. She gets more, so add.\nStart at 5 and count on 3: 6, 7, 8.\nLily has 8 balloons.",
   "gKm-0020": "There are 9 birds. Some fly away, so take away.\nCount back 4 from 9: 8, 7, 6, 5.\n5 birds are left.",

@@ -61,10 +61,11 @@ const multiQ = ([w, s, a, d, t, x]) => ({ s: `Read the sentence. "${s}" What doe
   w: `${w[0].toUpperCase() + w.slice(1)} has more than one meaning, such as "${a}," "${d}" and "${t}." The other words in this sentence show it means "${a}."\n"${x}" may seem to fit the sentence, but it is not a meaning of ${w}.` });
 
 /* Shades of meaning: four real words on one scale, weakest to strongest. The ends are clearly the weakest
-   and strongest; the two middle words are there to tempt a quick guess. */
+   and strongest; the two middle words are there to tempt a quick guess. Weekly review 2026-12-20: no near-ties
+   at either end (sleepy/tired, great/excellent) and every set is one scale (sip, drink, gulp, guzzle). */
 const SHADES = [['cool', 'cold', 'frosty', 'freezing'], ['lukewarm', 'warm', 'hot', 'scorching'], ['stroll', 'walk', 'jog', 'sprint'], ['whisper', 'talk', 'shout', 'scream'],
-  ['nibble', 'bite', 'eat', 'devour'], ['pleased', 'happy', 'delighted', 'overjoyed'], ['sleepy', 'tired', 'weary', 'exhausted'], ['damp', 'wet', 'soggy', 'soaked'],
-  ['small', 'tiny', 'teeny', 'microscopic'], ['annoyed', 'upset', 'angry', 'furious'], ['okay', 'good', 'great', 'excellent'], ['sip', 'swallow', 'drink', 'gulp'],
+  ['nibble', 'bite', 'eat', 'devour'], ['content', 'happy', 'delighted', 'overjoyed'], ['a little tired', 'tired', 'worn out', 'exhausted'], ['damp', 'wet', 'soggy', 'soaked'],
+  ['small', 'tiny', 'teeny', 'microscopic'], ['bothered', 'annoyed', 'angry', 'furious'], ['okay', 'good', 'excellent', 'perfect'], ['sip', 'drink', 'gulp', 'guzzle'],
   ['drizzle', 'shower', 'rain', 'downpour'], ['uneasy', 'nervous', 'scared', 'terrified'], ['breeze', 'wind', 'gust', 'gale']];
 const shadeQ = (strong) => (set) => { const order = pickN(set, 4), [lo, , , hi] = set, C = x => x[0].toUpperCase() + x.slice(1);
   return strong ? { s: `Which word is the strongest: ${order.join(', ')}?`, a: hi, d: set.slice(0, 3), w: `From weakest to strongest: ${set.join(', ')}. ${C(hi)} is the strongest. ${C(set[2])} is strong too, but ${hi} goes further.` }

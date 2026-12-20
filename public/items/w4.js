@@ -11,7 +11,7 @@ const intro = (who, what, job) => `${who} wrote this ${what}. ${job === 'rev' ? 
 const passages = {
   'w4-bridge': { title: 'The Bridge Builders', diff: 2, intro: intro('Mateo', 'report for science class', 'rev'), paras: [
     '(1) Bridges help people cross rivers, roads and valleys. (2) Engineers design bridges so they are strong and safe.',
-    '(3) A beam bridge is the simplest kind. (4) It is a long, flat piece that rests on posts at each end. (5) Beam bridges are good for short distances. (6) My uncle drives a truck across a bridge every day.',
+    '(3) A beam bridge is the simplest kind. (4) It is a long, flat piece that rests on posts at each end. (5) Beam bridges are good for short distances. (6) Some people feel nervous when they cross a high bridge.',
     '(7) An arch bridge has a curved shape underneath. (8) The curve pushes the weight out to the sides. (9) This makes the bridge very strong. (10) Some arch bridges built long ago are still standing today.',
     '(11) A suspension bridge hangs from thick cables. (12) The cables are attached to tall towers. (13) Suspension bridges can stretch across very wide rivers.'] },
   'w4-tryout': { title: 'Tryouts', diff: 2, intro: intro('Keisha', 'story', 'rev'), paras: [
@@ -52,7 +52,7 @@ const passages = {
 const items = [
   // The Bridge Builders (revising)
   Q('bridge-1', 'w4-bridge', REV, 'W.4.5', 1, 'Which sentence does not belong in the second paragraph and should be deleted?', ['Sentence 6', 'Sentence 3', 'Sentence 4', 'Sentence 5'],
-    'The second paragraph explains beam bridges.\nSentences 3, 4 and 5 describe what a beam bridge is and when it is used.\nSentence 6 is about Mateo\'s uncle driving a truck, not about how beam bridges work.\nSo sentence 6 should be deleted.\nWhy? A report stays focused: every sentence in a paragraph supports its topic.'),
+    'The second paragraph explains beam bridges.\nSentences 3, 4 and 5 describe what a beam bridge is and when it is used.\nSentence 6 is about how people feel on high bridges. It mentions bridges, but it does not tell what a beam bridge is or how it works.\nSo sentence 6 should be deleted.\nWhy? A report stays focused: every sentence in a paragraph supports its topic.'),
   Q('bridge-2', 'w4-bridge', REV, 'W.4.2, W.4.5', 2, 'Mateo wants to add a sentence to the end of the report. Which sentence best concludes it?', ['Whether they use beams, arches or cables, bridges are designed to carry heavy loads safely.', 'The tallest tower in my city is a building.', 'Arch bridges have curves.', 'Bridges are made of things.'],
     'A conclusion should sum up the whole report.\nThe report explains three kinds of bridges: beam, arch and suspension.\nThe best choice names all three and links back to strength and safety from sentence 2.\nThe others are off topic, repeat one detail, or are too vague.\nWhy? A strong conclusion ties the main points together.'),
   Q('bridge-3', 'w4-bridge', REV, 'W.4.5, L.4.3', 2, 'What is the most effective way to combine sentences 11 and 12?', ['A suspension bridge hangs from thick cables that are attached to tall towers.', 'A suspension bridge hangs from thick cables, the cables are attached to tall towers.', 'A suspension bridge hangs, from thick cables attached, to tall towers.', 'Hanging from thick cables, attached to tall towers is a suspension bridge.'],

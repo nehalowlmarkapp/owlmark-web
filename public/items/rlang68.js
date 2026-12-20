@@ -72,19 +72,22 @@ const DEVICES = [
 ];
 for (const g of ['R7', 'R8']) each(g, 'voc', 'R.3.4', 'rhet', 2, 'device', DEVICES, ([s, k]) => ({ s: `Read the sentence. "${s}" Which rhetorical device does it use?`, a: DV[k], d: pickN(Object.keys(DV).filter(x => x !== k), 3).map(x => DV[x]), w: 'Read the sentence out loud and listen for a pattern: a question, a repeated word, a repeated structure, an exaggeration, a contrast or a reference to a famous story.\nMatch the pattern to the device.\nWhy this answer? ' + DVW[k] }));
 
-/* Connotation (V.1.3): words from most positive to most negative, with a neutral sentence frame */
+/* Connotation (V.1.3): [most positive, neutral, negative, most negative, sentence frame, second positive word].
+   Weekly review 2026-12-20: every key must be clear-cut. The "most positive" question shows the positive word with a
+   neutral and two negative words; the "most negative" question shows the most negative word with two positive words
+   and a neutral one, so the two negative words never compete. Frames read correctly with every word ("a"/"an"). */
 const CONN = [
-  ['slender', 'thin', 'skinny', 'scrawny', 'The ____ dancer moved across the stage.'], ['confident', 'sure of herself', 'cocky', 'arrogant', 'The ____ player stepped up to the plate.'],
-  ['curious', 'questioning', 'nosy', 'snooping', 'My ____ neighbor asked about our trip.'], ['thrifty', 'careful with money', 'cheap', 'stingy', 'Grandpa is very ____ when he shops.'],
-  ['determined', 'firm', 'stubborn', 'pigheaded', 'The ____ girl would not give up on the puzzle.'], ['aroma', 'smell', 'odor', 'stench', 'A strong ____ came from the kitchen.'],
-  ['youthful', 'young', 'childish', 'immature', 'His ____ voice surprised the audience.'], ['relaxed', 'calm', 'lazy', 'idle', 'The ____ cat lay in the sun all day.'],
-  ['chatty', 'talkative', 'mouthy', 'gabby', 'The ____ student had a lot to say.'], ['inexpensive', 'low-priced', 'cheap', 'shoddy', 'We bought an ____ tent for the trip.'],
-  ['unique', 'unusual', 'odd', 'weird', 'She wore an ____ hat to the party.'], ['cozy', 'small', 'cramped', 'squashed', 'Our ____ apartment has one bedroom.'],
-  ['bold', 'daring', 'reckless', 'foolhardy', 'The ____ hiker climbed the steep cliff.'], ['assertive', 'direct', 'pushy', 'bossy', 'The ____ captain told everyone where to stand.']
+  ['slender', 'thin', 'skinny', 'scrawny', 'The ____ dancer moved across the stage.', 'slim'], ['confident', 'sure of herself', 'cocky', 'arrogant', 'The ____ player stepped up to the plate.', 'self-assured'],
+  ['curious', 'questioning', 'nosy', 'snooping', 'My ____ neighbor asked about our trip.', 'interested'], ['thrifty', 'careful with money', 'cheap', 'stingy', 'Grandpa is very ____ when he shops.', 'frugal'],
+  ['determined', 'firm', 'stubborn', 'pigheaded', 'The ____ girl would not give up on the puzzle.', 'persistent'], ['aroma', 'smell', 'odor', 'stench', 'A strong ____ came from the kitchen.', 'scent'],
+  ['youthful', 'young', 'childish', 'immature', 'His ____ voice surprised the audience.', 'fresh'], ['relaxed', 'resting', 'idle', 'lazy', 'The ____ cat lay in the sun all day.', 'peaceful'],
+  ['expressive', 'talkative', 'gabby', 'mouthy', 'The ____ student had a lot to say.', 'lively'], ['affordable', 'low-priced', 'cheap', 'shoddy', 'The tent we bought was ____.', 'inexpensive'],
+  ['unique', 'unusual', 'odd', 'weird', 'The hat she wore to the party was ____.', 'one of a kind'], ['cozy', 'small', 'crowded', 'cramped', 'Our ____ apartment has one bedroom.', 'snug'],
+  ['brave', 'risk-taking', 'reckless', 'foolhardy', 'The ____ hiker climbed the steep cliff.', 'courageous'], ['assertive', 'direct', 'pushy', 'bossy', 'The ____ captain told everyone where to stand.', 'confident']
 ];
-for (const g of G68) each(g, 'voc', 'V.1.3', 'wrd', g === 'R6' ? 2 : 3, 'conn', CONN, ([p, n, m, x, f], i) => i % 2 === 0
+for (const g of G68) each(g, 'voc', 'V.1.3', 'wrd', g === 'R6' ? 2 : 3, 'conn', CONN, ([p, n, m, x, f, p2], i) => i % 2 === 0
   ? { s: `Read the sentence: "${f}" Which word in the blank gives the most positive connotation (feeling)?`, a: p, d: [n, m, x], w: `All four words have a similar dictionary meaning (denotation), but they carry different feelings (connotations).\n"${p}" sounds approving, "${n}" is neutral, and "${m}" and "${x}" sound negative.` }
-  : { s: `Read the sentence: "${f}" Which word in the blank gives the most negative connotation (feeling)?`, a: x, d: [p, n, m], w: `All four words have a similar dictionary meaning (denotation), but they carry different feelings (connotations).\n"${x}" sounds the most critical; "${p}" sounds approving and "${n}" is neutral.` });
+  : { s: `Read the sentence: "${f}" Which word in the blank gives the most negative connotation (feeling)?`, a: x, d: [p, p2, n], w: `All four words have a similar dictionary meaning (denotation), but they carry different feelings (connotations).\n"${x}" is the only one that sounds critical: "${p}" and "${p2}" sound approving, and "${n}" is neutral.` });
 
 /* Greek and Latin roots (V.1.2): root, origin, meaning, word, word meaning */
 const ROOTS = [
@@ -178,6 +181,11 @@ const DASH = [['Three things filled the bag—snacks, maps and sunscreen.', 'Thr
   ['My uncle (a pilot) flies to Brazil often.', 'My (uncle a pilot) flies to Brazil often.', 'My uncle a (pilot flies) to Brazil often.', 'My uncle a pilot flies (to Brazil) often.']];
 for (const g of G68){
   each(g, 'lang', 'C.3.1', 'punct', 2, 'nonr', NONR, ([a, ...d]) => ({ s: 'Which sentence uses commas correctly?', a, d, w: 'Find the extra information: words you could remove and still have a complete sentence.\nPut a comma before AND after that extra information.\nWhy? The pair of commas works like a pair of brackets around the extra part.' }));
-  each(g, 'lang', 'C.3.1', 'punct', g === 'R6' ? 2 : 1, 'coord', COORD, ([a, ...d]) => ({ s: 'Which sentence uses a comma correctly between describing words?', a, d, w: 'When two adjectives each describe the noun on their own, put a comma between them.\nTest: if you can say "and" between them ("long and hot"), use a comma.\nNever put a comma between the last adjective and the noun.' }));
-  if (g !== 'R6') each(g, 'lang', 'C.3.1', 'punct', 2, 'dash', DASH, ([a, ...d]) => ({ s: 'Which sentence uses the dash or parentheses correctly?', a, d, w: 'A dash sets off a list or explanation that adds to the main idea, usually after a complete thought.\nParentheses go around extra information that could be removed.\nCheck that the sentence still makes sense with the marked part removed.' })); }
+  // The "and" test uses this sentence's own two adjectives (weekly review 2026-12-20).
+  each(g, 'lang', 'C.3.1', 'punct', g === 'R6' ? 2 : 1, 'coord', COORD, ([a, ...d]) => { const [x, y] = a.match(/(\w+), (\w+)/).slice(1);
+    return { s: 'Which sentence uses a comma correctly between describing words?', a, d, w: `When two adjectives each describe the noun on their own, put a comma between them.\nTest: if you can say "and" between them ("${x} and ${y}"), use a comma.\nNever put a comma between the last adjective and the noun.` }; });
+  // Ask only about the mark the choices use (weekly review 2026-12-20: a parentheses item asked about dashes).
+  if (g !== 'R6') each(g, 'lang', 'C.3.1', 'punct', 2, 'dash', DASH, ([a, ...d]) => /—/.test(a)
+    ? { s: 'Which sentence uses the dash correctly?', a, d, w: 'A dash comes after a complete thought and sets off a list or an explanation that adds to it.\nCheck the words before the dash: they should make a complete sentence on their own.\nThen check that the words after the dash explain or list something from the first part.' }
+    : { s: 'Which sentence uses parentheses correctly?', a, d, w: 'Parentheses go around extra information you could remove.\nTry lifting out the words in the parentheses: the sentence should still make sense without them.\nThe parentheses should hold the whole extra part, not split a phrase.' }); }
 }

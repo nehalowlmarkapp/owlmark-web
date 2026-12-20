@@ -19,7 +19,7 @@ const passages = {
     '(1) Owls are birds that hunt at night. (2) They have special body parts that help them find food in the dark.',
     '(3) An owl has very big eyes. (4) Its eyes help it see when there is not much light. (5) An owl cannot move its eyes from side to side. (6) It turns its whole head instead.',
     '(7) Owls also have amazing ears. (8) They can hear a mouse moving under leaves. (9) Some owls have one ear higher than the other. (10) This helps them tell exactly where a sound is coming from.',
-    '(11) Owls fly without making much noise. (12) Their feathers have soft edges. (13) Mice do not hear them coming. (14) Owls are good.'] },
+    '(11) Owls fly without making much noise. (12) Their feathers have soft edges. (13) Mice do not hear them coming. (14) That is my report about owls.'] },
   'w3-library': { title: 'A Trip to the Library', diff: 2, intro: intro('Sofia', 'story', 'rev'), paras: [
     '(1) On Saturday, Grandpa took me to the library. (2) I wanted to find a book about sharks. (3) The library was big and quiet.',
     '(4) I did not know where the shark books were. (5) I asked the librarian. (6) She had curly gray hair. (7) She walked me to a shelf in the back. (8) There were ten books about sharks!',
@@ -27,7 +27,7 @@ const passages = {
   'w3-recess': { title: 'More Time for Recess', diff: 3, intro: intro('Devon', 'letter to his principal', 'rev'), paras: [
     '(1) Dear Ms. Alvarez,',
     '(2) I think our school should have a longer recess. (3) Right now, recess is only fifteen minutes. (4) That is not enough time.',
-    '(5) Playing outside is good for our bodies. (6) Running and jumping make our hearts strong. (7) Recess also helps our brains. (8) After we play, it is easier to sit still and listen. (9) My cousin goes to a different school.',
+    '(5) Playing outside is good for our bodies. (6) Running and jumping make our hearts strong. (7) Recess also helps our brains. (8) After we play, it is easier to sit still and listen. (9) Our school got new lunch tables last year.',
     '(10) A longer recess would help everyone. (11) Please think about adding ten more minutes.',
     '(12) Sincerely, Devon'] },
   'w3-pancakes': { title: 'How to Make Pancakes', diff: 1, intro: intro('Liam', 'how-to paper', 'ed'), paras: [
@@ -61,8 +61,8 @@ const items = [
   Q('garden-5', 'w3-garden', REV, 'W.3.3, W.3.5', 3, 'Kayla wants to add a sentence after sentence 12 to end her story. Which sentence is the best ending?', ['Our garden showed us that hard work can grow something everyone enjoys.', 'Tomatoes are red.', 'Next, we pulled weeds.', 'The school has a big playground.'],
     'A good ending wraps up the story and tells what it meant.\nThe class worked hard all spring and shared their food.\n"Our garden showed us that hard work can grow something everyone enjoys" sums up the whole story.\nThe other choices are small facts or go back to the middle of the story.\nWhy? A strong conclusion leaves the reader with the big idea.'),
   // Night Hunters (revising)
-  Q('owls-1', 'w3-owls', REV, 'W.3.2, W.3.5', 2, 'Which sentence should replace sentence 14 to give the report a stronger ending?', ['Big eyes, sharp ears and quiet feathers make owls excellent night hunters.', 'Owls are birds.', 'I saw a movie about a dog.', 'Owls are good and nice and cool.'],
-    'Sentence 14, "Owls are good," is short and does not say much.\nThe report is about body parts that help owls hunt at night.\nThe best ending names those parts: eyes, ears and feathers.\nSo "Big eyes, sharp ears and quiet feathers make owls excellent night hunters" is best.\nWhy? A conclusion should remind the reader of the main points.'),
+  Q('owls-1', 'w3-owls', REV, 'W.3.2, W.3.5', 2, 'Which sentence should replace sentence 14 to give the report a stronger ending?', ['Big eyes, sharp ears and quiet feathers make owls excellent night hunters.', 'Owls are birds.', 'I saw a movie about a dog.', 'Owls are really, really cool.'],
+    'Sentence 14, "That is my report about owls," only says the report is over. It does not sum anything up.\nThe report is about body parts that help owls hunt at night.\nThe best ending names those parts: eyes, ears and feathers.\nSo "Big eyes, sharp ears and quiet feathers make owls excellent night hunters" is best.\nWhy? A conclusion should remind the reader of the main points.'),
   Q('owls-2', 'w3-owls', REV, 'W.3.5, L.3.1', 2, 'What is the best way to combine sentences 12 and 13?', ['Their feathers have soft edges, so mice do not hear them coming.', 'Their feathers have soft edges, mice do not hear them coming.', 'Their feathers have soft edges mice.', 'Soft edges, mice do not hear.'],
     'Sentence 12 gives a reason. Sentence 13 tells what happens because of it.\nThe word "so" connects a reason to a result.\n"Their feathers have soft edges, so mice do not hear them coming." is one complete sentence with a comma before "so".\nThe other choices are run-ons or not complete sentences.\nWhy? "So" shows cause and effect clearly.'),
   Q('owls-3', 'w3-owls', REV, 'W.3.2, W.3.5', 2, 'Marcus wants to add a transition word to the beginning of sentence 6. Which is best?', ['Instead,', 'First,', 'In the end,', 'For example,'],
@@ -84,7 +84,7 @@ const items = [
     'Sentence 9 tells that she picked a book. Sentence 11 tells that they went home.\nSentence 10 happens between those, right before leaving.\n"Before we left" shows that order.\nThe other choices point to the wrong time.\nWhy? Time-order words help the reader follow the events.'),
   // More Time for Recess (revising)
   Q('rec-1', 'w3-recess', REV, 'W.3.1, W.3.5', 1, 'Which sentence does NOT support Devon\'s opinion and should be taken out?', ['Sentence 9', 'Sentence 5', 'Sentence 7', 'Sentence 8'],
-    'Devon\'s opinion is that recess should be longer.\nSentences 5, 7 and 8 give reasons: recess helps bodies and brains.\nSentence 9 is about his cousin\'s school, which does not give a reason.\nSo sentence 9 should be taken out.\nWhy? In an opinion letter, every sentence should support the opinion.'),
+    'Devon\'s opinion is that recess should be longer.\nSentences 5, 7 and 8 give reasons: recess helps bodies and brains.\nSentence 9 is about the new lunch tables. It is about school, but it does not give a reason for a longer recess.\nSo sentence 9 should be taken out.\nWhy? In an opinion letter, every sentence should support the opinion.'),
   Q('rec-2', 'w3-recess', REV, 'W.3.1, W.3.5', 2, 'Devon wants to add a fact to support sentence 8. Which sentence would help most?', ['My teacher says our class pays better attention after we play outside.', 'Our school has a red slide.', 'I like math class.', 'Fifteen is an odd number.'],
     'Sentence 8 says that after playing, it is easier to sit still and listen.\nA supporting detail should give proof of that.\nA teacher noticing better attention after recess is proof.\nThe other sentences do not support the idea.\nWhy? Facts and examples make an opinion stronger.'),
   Q('rec-3', 'w3-recess', REV, 'W.3.1, W.3.5', 2, 'Which transition would best begin sentence 7?', ['Also,', 'But,', 'First,', 'Finally, at the end,'],
