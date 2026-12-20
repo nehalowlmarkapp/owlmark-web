@@ -70,7 +70,7 @@ details{border-top:1px solid var(--teal2);padding:8px 0}details summary{cursor:p
 <main>
 `;
 const foot = `</main>
-<footer><a href="/">Home</a> · <a href="/state-tests/">State test practice</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms of use</a></footer>
+<footer><a href="/">Home</a> · <a href="/state-tests/">State test practice</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms of use</a></footer>
 </body>
 </html>
 `;
@@ -127,7 +127,7 @@ idx += `<h1>State test practice</h1>
 `;
 fs.writeFileSync(path.join(OUT, 'index.html'), idx + foot);
 const today = new Date().toISOString().slice(0, 10);
-const urls = [`${SITE}/`, `${SITE}/state-tests/`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), `${SITE}/privacy.html`, `${SITE}/terms.html`];
+const urls = [`${SITE}/`, `${SITE}/state-tests/`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), `${SITE}/privacy`, `${SITE}/terms`];
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(pages.length + ' state pages');
