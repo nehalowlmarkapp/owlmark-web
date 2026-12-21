@@ -9,6 +9,7 @@
 // - Parents can download everything, delete a child, or delete the whole account.
 import { schema, migrations } from './schema.js';
 import { weekly, reportState, reportApi, reportPublic, reportCleanup } from './reports.js';
+import { NOTES_FULL } from './notes-full.js';
 import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './billing.js';
 
 const SITE = 'https://owlmarkapp.com';
@@ -528,6 +529,15 @@ async function feedback(req, p, env) {
 }
 
 /* ---------- "Report a problem" on a question: anonymous counts, summarized to admin@ once a day ---------- */
+// Owl Notes: the plan-only notes for one grade. Free notes ship with the public page; these never do.
+async function notesFull(p, env, url) {
+  const g = url.searchParams.get('g') || '';
+  if (!Object.prototype.hasOwnProperty.call(NOTES_FULL, g)) return fail(404, 'No notes for that grade yet.');
+  const pl = await planOf(p, env);
+  if (!pl || !pl.active) return fail(402, 'These notes come with an Owlmark plan.');
+  return json({ ok: true, grade: g, notes: NOTES_FULL[g] });
+}
+
 const QWHY = { a: 'The answer looks wrong', c: 'The question is confusing', m: 'Something is missing or broken', o: 'Something else' };
 const dayOf = t => new Date(t).toISOString().slice(0, 10);
 async function qreport(req, env) {
@@ -609,6 +619,7 @@ async function api(req, env, url) {
   if (p.kid_id) {
     // A kid sign-in can only see its own practice and save its own results.
     if (path === '/api/me' && m === 'GET') return kidMe(p, env);
+    if (path === '/api/notes' && m === 'GET') return notesFull(p, env, url);
     if (path === '/api/results' && m === 'POST') return addResult(req, p, env);
     if (path === '/api/sync' && m === 'GET') return syncGet(p, env, url);
     if (path === '/api/sync' && m === 'POST') return syncPut(req, p, env);
@@ -620,6 +631,7 @@ async function api(req, env, url) {
     return fail(403, 'Ask your grown-up to sign in for this.');
   }
   if (path === '/api/me' && m === 'GET') return me(p, env);
+  if (path === '/api/notes' && m === 'GET') return notesFull(p, env, url);
   const kl = path.match(/^\/api\/kids\/(k_[A-Za-z0-9_-]+)\/login$/);
   if (kl && m === 'POST') {
     const k = await env.DB.prepare('SELECT id, nick, login FROM kids WHERE id = ? AND parent_id = ?').bind(kl[1], p.id).first();

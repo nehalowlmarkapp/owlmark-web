@@ -2,7 +2,7 @@
 (function(){
 const NOTES = window.OWL_NOTES || {}, GROUPS = window.OWL_NOTE_GROUPS || {}, root = document.getElementById('on');
 const FREE = window.OWL_NOTE_FREE || {}; let paid = false;
-const open = (g, k) => paid || !FREE[g] || FREE[g].includes(k);
+const open = (g, k) => !NOTES[g][k].locked;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const order = g => (GROUPS[g] ? GROUPS[g].groups.flatMap(x => x[1]) : Object.keys(NOTES[g] || {})).filter(k => NOTES[g][k]);
 const exHtml = x => `<p class="on-q">${esc(x.q)}</p><ol>${x.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="on-ans">Answer: <span>${esc(x.a)}</span></p>`;
@@ -60,6 +60,9 @@ function route(){
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route); route();
-// A signed-in family or kid with an active plan sees every note. Nothing is sent; this only reads the plan.
-fetch('/api/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.plan && d.plan.active){ paid = true; route(); } }).catch(() => {});
+// A signed-in family or kid with an active plan gets the plan-only notes from the server. Everyone else has only the teasers.
+const J = u => fetch(u, { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null);
+J('/api/me').then(d => { if (!(d && d.plan && d.plan.active)) return;
+  return Promise.all(Object.keys(NOTES).map(g => J('/api/notes?g=' + encodeURIComponent(g)).then(x => { if (x && x.notes) Object.assign(NOTES[g], x.notes); }))).then(() => { paid = Object.keys(NOTES).every(g => Object.values(NOTES[g]).every(n => !n.locked)); route(); });
+}).catch(() => {});
 })();
