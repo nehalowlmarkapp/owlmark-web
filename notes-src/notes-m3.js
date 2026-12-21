@@ -1,0 +1,407 @@
+/* ===== Owl Notes: grade 3 math (2026-12-21) =====
+   Nick: add Owl Notes to grades 3 and 4, thorough and rich. Coverage check before writing: the Florida B.E.S.T. grade 3
+   benchmarks (our topic ids in topics.js), the Common Core grade 3 standards and the public unit lists of two widely used
+   programs (Illustrative Mathematics grade 3, enVision grade 3). One benchmark area had no topic of its own and was added:
+   measuring length and temperature with tools ('meas', MA.3.M.1.1, 3.MD.B.4). Lists used as a checklist only; all wording,
+   examples and pictures are Owlmark's own. Written for 8- and 9-year-olds: short sentences, every step shown. */
+(function(){
+const K = window.OWL_NOTE_KIT; if (!K) return;
+const { tbl, svg, T, SUN, nl, bars, flow } = K;
+const NOTES = window.OWL_NOTES = window.OWL_NOTES || {}; const N = NOTES['3'] = {};
+// rows x cols array of dots
+const arr = (r, c, lab) => svg(r * 26 + 34, Array.from({ length: r * c }, (_, i) => `<circle cx="${160 - (c - 1) * 13 + (i % c) * 26}" cy="${20 + Math.floor(i / c) * 26}" r="8" fill="${SUN}" stroke-width="1.2"/>`).join('') + (lab ? T(160, r * 26 + 24, lab, 'font-weight="700"') : ''));
+// a bar split into n equal parts with k shaded
+const fbar = (n, k, lab, y = 10) => Array.from({ length: n }, (_, i) => `<rect x="${30 + i * 260 / n}" y="${y}" width="${260 / n}" height="28" fill="${SUN}" fill-opacity="${i < k ? '.85' : '.08'}" stroke-width="1.3"/>`).join('') + (lab ? T(310, y + 19, lab, 'font-weight="700" text-anchor="end" font-size="0"') : '');
+// number line from 0 to max wholes, cut into den parts per whole; marks: [[numerator, label]]
+const fline = (den, max, marks = []) => { const W = 260 / max, x = v => 30 + v * W / den; let s = `<line x1="20" y1="50" x2="300" y2="50" stroke-width="1.5"/>`;
+  for (let i = 0; i <= den * max; i++) s += `<line x1="${x(i)}" y1="${i % den ? 44 : 40}" x2="${x(i)}" y2="${i % den ? 56 : 60}"/>` + T(x(i), 76, i % den ? `${i}⁄${den}` : String(i / den), `font-size="${i % den ? 9 : 11}"${i % den ? '' : ' font-weight="700"'}`);
+  marks.forEach(([n, l]) => { s += `<circle cx="${x(n)}" cy="50" r="6" fill="${SUN}"/>` + (l ? T(x(n), 30, l, 'font-weight="700"') : ''); }); return svg(86, s); };
+const clock = (h, m, cap) => { const a = m / 60 * 2 * Math.PI - Math.PI / 2, b = (h % 12 + m / 60) / 12 * 2 * Math.PI - Math.PI / 2; let s = `<circle cx="160" cy="70" r="58" fill="${SUN}" fill-opacity=".15" stroke-width="2"/>`;
+  for (let i = 1; i <= 12; i++){ const t = i / 12 * 2 * Math.PI - Math.PI / 2; s += T((160 + 46 * Math.cos(t)).toFixed(1), (74 + 46 * Math.sin(t)).toFixed(1), i, 'font-size="11" font-weight="700"'); }
+  s += `<line x1="160" y1="70" x2="${(160 + 40 * Math.cos(a)).toFixed(1)}" y2="${(70 + 40 * Math.sin(a)).toFixed(1)}" stroke-width="2.5"/><line x1="160" y1="70" x2="${(160 + 26 * Math.cos(b)).toFixed(1)}" y2="${(70 + 26 * Math.sin(b)).toFixed(1)}" stroke-width="4.5" stroke-linecap="round"/><circle cx="160" cy="70" r="4"/>`;
+  return svg(140, s + (cap ? T(270, 74, cap, 'font-weight="700"') : '')); };
+
+N.mult = { name: 'Multiplication',
+  big: 'Multiplication is a fast way to add equal groups. 4 groups of 6 is 6 + 6 + 6 + 6, which is 4 × 6 = 24. You can show it with equal groups, an array (rows and columns) or skip counting.',
+  words: [['Factor', 'A number you multiply. In 4 × 6, the factors are 4 and 6.'], ['Product', 'The answer to a multiplication. In 4 × 6 = 24, the product is 24.'], ['Array', 'Objects in equal rows and columns.'], ['Equal groups', 'Groups that all have the same number in them.']],
+  rules: ['The first factor can mean "how many groups". The second can mean "how many in each group".', 'An array with 4 rows of 6 shows 4 × 6.', 'Skip count by the size of each group: 6, 12, 18, 24.'],
+  pic: arr(4, 6, '4 rows of 6 = 4 × 6 = 24'), cap: 'An array: count one row (6), then skip count the rows: 6, 12, 18, 24.',
+  ex: { q: 'There are 4 bags. Each bag has 6 apples. How many apples are there?', steps: ['Find the number of groups: 4 bags.', 'Find how many are in each group: 6 apples.', 'Write the multiplication: 4 × 6.', 'Skip count by 6 four times: 6, 12, 18, 24.'], a: '24 apples' },
+  ex2: { q: 'A class sets up 7 rows of chairs with 8 chairs in each row. 5 chairs are empty. How many people are sitting?', steps: ['Find all the chairs: 7 rows of 8 is 7 × 8.', '7 × 8 = 56 chairs.', 'Take away the empty chairs: 56 − 5 = 51.', 'Check: 51 people + 5 empty chairs = 56 chairs. ✓'], a: '51 people' },
+  watch: 'Adding the two numbers instead of multiplying. 4 bags of 6 apples is 24 apples, not 10. Ask: are there equal groups? Then multiply.',
+  tip: 'Groups of, rows of, each, every: these words often mean multiply.',
+  life: 'Counting eggs in cartons, cookies on a tray, or the cost of several tickets that each cost the same.',
+  test: 'You may see a picture of an array and have to pick the matching multiplication, or a story where you write the equation first.',
+  links: ['div', 'facts', 'props'],
+  quick: [['3 × 5 = ?', '15'], ['How many in 4 groups of 7?', '28'], ['An array has 6 rows of 3. How many in all?', '18'], ['9 × 0 = ?', '0'], ['Challenge: Juice boxes come in packs of 6. A teacher buys 8 packs for 50 kids. How many more boxes does she need?', '2 more (8 × 6 = 48)']] };
+
+N.div = { name: 'Division',
+  big: 'Division splits a total into equal groups. You can share equally ("how many in each group?") or make groups ("how many groups?"). Every division fact is linked to a multiplication fact.',
+  words: [['Dividend', 'The total you start with.'], ['Divisor', 'The number you divide by.'], ['Quotient', 'The answer.'], ['Fact family', 'Facts that use the same three numbers: 4 × 6 = 24, 6 × 4 = 24, 24 ÷ 4 = 6, 24 ÷ 6 = 4.']],
+  rules: ['24 ÷ 4 = 6 because 4 × 6 = 24. Think multiplication to divide.', 'A number divided by 1 is itself. 0 divided by any number (not 0) is 0.', 'A number divided by itself is 1.'],
+  pic: svg(92, [0, 1, 2, 3].map(g => `<circle cx="${55 + g * 70}" cy="42" r="30" fill="${SUN}" fill-opacity=".12" stroke-width="1.3"/>` + [0, 1, 2, 3, 4, 5].map(i => `<circle cx="${43 + g * 70 + (i % 3) * 12}" cy="${34 + Math.floor(i / 3) * 16}" r="5" fill="${SUN}"/>`).join('')).join('') + T(160, 88, '24 shared into 4 groups: 6 in each', 'font-weight="700"')), cap: '24 ÷ 4 = 6.',
+  ex: { q: 'Maria shares 24 stickers equally with 4 friends. How many stickers does each friend get?', steps: ['The total is 24. There are 4 equal groups.', 'Write the division: 24 ÷ 4.', 'Think: 4 times what is 24? 4 × 6 = 24.', 'So 24 ÷ 4 = 6.'], a: '6 stickers each' },
+  ex2: { q: '45 students make teams of 5. How many teams are there? Then find the missing number: 6 × ? = 42.', steps: ['Teams of 5 means make groups of 5: 45 ÷ 5.', 'Think: 5 × 9 = 45, so there are 9 teams.', 'For 6 × ? = 42, think: 42 ÷ 6.', '6 × 7 = 42, so the missing number is 7.'], a: '9 teams; 7' },
+  watch: 'Dividing the small number by the big one. In 24 ÷ 4, the total (24) comes first.',
+  tip: 'Division is multiplication backward. Ask: what times the divisor gives the total?',
+  life: 'Sharing snacks fairly, splitting a class into teams, and packing things into boxes.',
+  test: 'Questions often use an unknown, like 56 ÷ ? = 8 or ? × 7 = 63. Use the fact family to find it.',
+  links: ['mult', 'facts', 'multi'],
+  quick: [['20 ÷ 4 = ?', '5'], ['36 ÷ 9 = ?', '4'], ['? × 8 = 56', '7'], ['0 ÷ 5 = ?', '0'], ['Challenge: 30 cookies go into bags of 6. Each bag sells for $2. How much money is that?', '$10']] };
+
+N.facts = { name: 'Fact fluency strategies',
+  big: 'You do not have to count every time. Use facts you know to find facts you do not know: doubles, tens, fives and breaking a fact into two easy parts.',
+  words: [['Fact', 'A basic multiplication or division, like 7 × 8 = 56.'], ['Strategy', 'A smart way to find an answer.'], ['Break apart', 'Split a factor into two easier numbers: 8 = 5 + 3.']],
+  rules: ['×2: double the number.', '×4: double, then double again.', '×5: half of ×10.', '×9: ×10, then take away one group.', 'Break apart: 7 × 8 = 7 × 5 + 7 × 3.'],
+  pic: tbl(['Fact', 'Strategy', 'Think'], [['4 × 7', 'double, double', '7 → 14 → 28'], ['5 × 8', 'half of ×10', '80 → 40'], ['9 × 6', '×10, take away one 6', '60 − 6 = 54'], ['7 × 8', 'break apart 8 = 5 + 3', '35 + 21 = 56']]), cap: 'Strategies turn hard facts into easy ones.',
+  ex: { q: 'Find 7 × 8 without counting by 7s.', steps: ['Break the 8 into 5 + 3.', '7 × 5 = 35.', '7 × 3 = 21.', 'Add the two parts: 35 + 21 = 56.'], a: '56' },
+  ex2: { q: 'Find 6 × 9 using a ×10 fact.', steps: ['6 × 10 = 60.', '6 × 9 is one group of 6 less than 6 × 10.', '60 − 6 = 54.'], a: '54' },
+  watch: 'Mixing up 6 × 8 = 48 and 7 × 8 = 56. Check a fact with a strategy if you are not sure.',
+  tip: '5, 6, 7, 8: 56 = 7 × 8.',
+  life: 'Quick facts make everything faster: money, time and bigger math in grades 4 and 5.',
+  test: 'Fact questions are fast points. Practice a little every day so you do not lose time on the test.',
+  links: ['mult', 'div', 'props'],
+  quick: [['8 × 7 = ?', '56'], ['6 × 6 = ?', '36'], ['9 × 4 = ?', '36'], ['7 × 9 = ?', '63'], ['Challenge: Use 3 × 8 = 24 to find 6 × 8.', '48 (double 24)']] };
+
+N.props = { name: 'Properties of operations',
+  big: 'Properties are rules that are always true. They let you change the order or the grouping of numbers to make math easier.',
+  words: [['Commutative property', 'Order can change: 4 × 7 = 7 × 4.'], ['Associative property', 'Grouping can change: (2 × 5) × 9 = 2 × (5 × 9).'], ['Distributive property', 'Break apart a factor: 8 × 6 = 8 × 5 + 8 × 1.'], ['Identity property', 'Any number × 1 is that number.'], ['Zero property', 'Any number × 0 is 0.']],
+  rules: ['Switch the order of factors to use a fact you know.', 'Group numbers that make 10 first.', 'Break a big factor into tens and ones.'],
+  pic: tbl(['Property', 'Example'], [['Commutative', '3 × 8 = 8 × 3'], ['Associative', '2 × 5 × 9 = 10 × 9 = 90'], ['Distributive', '7 × 12 = 7 × 10 + 7 × 2'], ['Identity', '6 × 1 = 6'], ['Zero', '25 × 0 = 0']]), cap: 'Five properties to remember.',
+  ex: { q: 'Find 2 × 7 × 5 the easy way.', steps: ['Switch the order: 2 × 5 × 7.', 'Group the 2 and 5: 2 × 5 = 10.', '10 × 7 = 70.'], a: '70' },
+  ex2: { q: 'Use the distributive property to find 8 × 6.', steps: ['Break 6 into 5 + 1.', '8 × 5 = 40.', '8 × 1 = 8.', 'Add: 40 + 8 = 48.'], a: '48' },
+  watch: 'Thinking order never matters. It works for × and +, but not for ÷ and −: 12 ÷ 3 is not the same as 3 ÷ 12.',
+  tip: 'Commute = move around. Associate = group with friends. Distribute = hand out to each part.',
+  life: 'Mental math at the store: 4 × $25 is the same as 2 × $50.',
+  test: 'Questions ask which expression is equal to another. Look for switched order or broken-apart factors.',
+  links: ['facts', 'mult', 'area'],
+  quick: [['3 × 9 = 9 × ?', '3'], ['6 × 1 = ?', '6'], ['25 × 0 = ?', '0'], ['(2 × 4) × 5 = 2 × (4 × ?)', '5'], ['Challenge: Find 7 × 12 using 7 × 10 and 7 × 2.', '84']] };
+
+N.x10 = { name: 'Multiplying by multiples of 10',
+  big: 'A multiple of 10 is a number like 20, 30 or 40. To multiply by one, use a basic fact and then think in tens: 4 × 30 is 4 groups of 3 tens, which is 12 tens, or 120.',
+  words: [['Multiple of 10', 'A number you get by counting by tens: 10, 20, 30 ... 90.'], ['Tens', 'Groups of ten. 12 tens = 120.']],
+  rules: ['Find the basic fact: for 4 × 30, use 4 × 3 = 12.', 'Make it tens: 12 tens = 120.', 'Check: the answer has a 0 in the ones place.'],
+  pic: tbl(['Problem', 'Basic fact', 'Tens', 'Answer'], [['4 × 30', '4 × 3 = 12', '12 tens', '120'], ['6 × 40', '6 × 4 = 24', '24 tens', '240'], ['70 × 8', '7 × 8 = 56', '56 tens', '560']]), cap: 'Basic fact, then tens.',
+  ex: { q: 'Find 4 × 30.', steps: ['30 is 3 tens.', '4 groups of 3 tens is 4 × 3 = 12 tens.', '12 tens is 120.'], a: '120' },
+  ex2: { q: 'A store has 6 boxes with 40 pencils in each. How many pencils are there?', steps: ['Write it: 6 × 40.', 'Basic fact: 6 × 4 = 24.', '24 tens = 240.'], a: '240 pencils' },
+  watch: 'Adding a zero to the wrong number or dropping it. 5 × 80 is 400, not 40.',
+  tip: 'Fact first, then tens.',
+  life: 'Counting money in $10 bills, or packs of 10, 20 or 50.',
+  test: 'Base-ten block pictures often show this. Count the tens blocks, then name the total.',
+  links: ['mult', 'pv', 'props'],
+  quick: [['3 × 20 = ?', '60'], ['5 × 80 = ?', '400'], ['9 × 60 = ?', '540'], ['40 × 7 = ?', '280'], ['Challenge: 8 × 50 = ?', '400']] };
+
+N.multi = { name: 'Multi-step word problems',
+  big: 'Some story problems need two steps. Read carefully, find what the question asks, then solve one step at a time. A letter can stand for the number you do not know.',
+  words: [['Equation', 'A number sentence with an equal sign, like 3 × 8 + 5 = ?'], ['Unknown', 'The number you need to find. You can use a letter, like n.'], ['Reasonable', 'An answer that makes sense.']],
+  rules: ['Read the question at the end first: what do I need to find?', 'Plan the steps. Which operation goes first?', 'Solve each step. Write what each number means.', 'Check: does the answer make sense?'],
+  pic: flow([['Read', 'the question'], ['Plan', 'the steps'], ['Solve', 'step by step'], ['Check', 'makes sense?']]), cap: 'Four steps for every story problem.',
+  ex: { q: 'Mia has 3 boxes of crayons with 8 crayons in each box. She also has 5 loose crayons. How many crayons does she have?', steps: ['Step 1: crayons in boxes: 3 × 8 = 24.', 'Step 2: add the loose crayons: 24 + 5 = 29.', 'Check: 29 is a bit more than 3 boxes, which makes sense.'], a: '29 crayons' },
+  ex2: { q: 'Leo has $50. He buys 4 books that cost $9 each. How much money does he have left?', steps: ['Step 1: cost of the books: 4 × 9 = 36 dollars.', 'Step 2: money left: 50 − 36 = 14 dollars.', 'Equation: 50 − 4 × 9 = n, so n = 14.', 'Check: 36 + 14 = 50. ✓'], a: '$14' },
+  watch: 'Stopping after step 1. If the question asks what is left, the cost of the books is not the answer yet.',
+  tip: 'Two-step problems hide two questions. Find both.',
+  life: 'Shopping, planning a party, or working out how many snacks to bring.',
+  test: 'Wrong answer choices are often the answer to only step 1. Read the question again before you choose.',
+  links: ['mult', 'div', 'addsub'],
+  quick: [['6 packs of 4 pens, then 5 pens get lost. How many are left?', '19'], ['32 marbles shared by 4 kids, then each kid finds 3 more. How many does each have?', '11'], ['9 × n = 63. What is n?', '7'], ['15 + 15 + 15 is the same as what multiplication?', '3 × 15'], ['Challenge: A garden has 5 rows of 6 tulips and 4 rows of 7 daisies. How many flowers in all?', '58']] };
+
+N.pv = { name: 'Place value',
+  big: 'Where a digit sits tells its value. In 4,385 the 4 is worth 4,000, the 3 is worth 300, the 8 is worth 80 and the 5 is worth 5. Each place is 10 times the place to its right.',
+  words: [['Digit', 'One of the symbols 0 to 9.'], ['Place value', 'The value of a digit because of where it is.'], ['Expanded form', 'A number written as a sum of each digit\'s value: 4,000 + 300 + 80 + 5.'], ['Standard form', 'The usual way to write a number: 4,385.']],
+  rules: ['Places from right to left: ones, tens, hundreds, thousands, ten thousands.', '10 ones = 1 ten, 10 tens = 1 hundred, 10 hundreds = 1 thousand.', 'To compare numbers, start at the biggest place.'],
+  pic: tbl(['Thousands', 'Hundreds', 'Tens', 'Ones'], [['4', '3', '8', '5'], ['4,000', '300', '80', '5']]), cap: '4,385 = 4,000 + 300 + 80 + 5.',
+  ex: { q: 'Write 4,385 in expanded form and in words.', steps: ['Find each digit\'s place: 4 thousands, 3 hundreds, 8 tens, 5 ones.', 'Write each value: 4,000, 300, 80, 5.', 'Expanded form: 4,000 + 300 + 80 + 5.', 'Words: four thousand, three hundred eighty-five.'], a: '4,000 + 300 + 80 + 5; four thousand, three hundred eighty-five' },
+  ex2: { q: 'Which is greater, 3,489 or 3,498? Explain.', steps: ['Thousands: both have 3.', 'Hundreds: both have 4.', 'Tens: 8 and 9. 9 tens is more than 8 tens.'], a: '3,498 is greater, because 9 tens > 8 tens.' },
+  watch: 'Forgetting a zero placeholder. Five thousand twenty-nine is 5,029, not 529.',
+  tip: 'Read big numbers in chunks: first the thousands, then the rest.',
+  life: 'Reading prices, page numbers, distances and scores.',
+  test: 'You may see base-ten blocks or a place value chart and need to name the number, or find the value of one digit.',
+  links: ['round', 'addsub', 'x10'],
+  quick: [['What is the value of 6 in 2,604?', '600'], ['Write 5,000 + 20 + 9 in standard form.', '5,029'], ['10 hundreds = ?', '1,000'], ['Compare: 4,051 ___ 4,015', '>'], ['Challenge: What is the greatest 4-digit number you can make with 3, 0, 8 and 5 (use each once)?', '8,530']] };
+
+N.round = { name: 'Rounding to 10 and 100',
+  big: 'Rounding means finding the nearest friendly number. 347 is closer to 350 than to 340, so it rounds to 350 (nearest ten). It is closer to 300 than to 400, so it rounds to 300 (nearest hundred).',
+  words: [['Round', 'Change a number to a nearby ten or hundred.'], ['Halfway', 'The middle point: 5 between tens, 50 between hundreds.']],
+  rules: ['Find the two tens (or hundreds) the number sits between.', 'Look at the digit to the right of the rounding place.', '0 to 4: round down. 5 to 9: round up.'],
+  pic: nl(300, 400, { step: 10, pts: [[347, '347']] }), cap: '347 is between 300 and 400 and closer to 300. Between 340 and 350, it is closer to 350.',
+  ex: { q: 'Round 347 to the nearest ten and to the nearest hundred.', steps: ['Nearest ten: 347 is between 340 and 350. The ones digit is 7, so round up: 350.', 'Nearest hundred: 347 is between 300 and 400. The tens digit is 4, so round down: 300.'], a: '350 and 300' },
+  ex2: { q: 'A school has 750 students. Round to the nearest hundred.', steps: ['750 is between 700 and 800.', 'The tens digit is 5. 5 means round up.', '750 is exactly halfway, and halfway rounds up.'], a: '800' },
+  watch: 'Changing the wrong digit. To round 347 to the nearest hundred, look at the tens digit (4), not the ones digit.',
+  tip: 'Five or more, raise the score. Four or less, let it rest.',
+  life: 'Saying "about" numbers: about 300 people came to the game.',
+  test: 'Number line questions are common. Find the halfway mark, then see which side the number is on.',
+  links: ['est', 'pv', 'addsub'],
+  quick: [['Round 62 to the nearest ten.', '60'], ['Round 85 to the nearest ten.', '90'], ['Round 449 to the nearest hundred.', '400'], ['Round 951 to the nearest hundred.', '1,000'], ['Challenge: What is the smallest whole number that rounds to 300 when rounding to the nearest hundred?', '250']] };
+
+N.addsub = { name: 'Adding and subtracting with regrouping',
+  big: 'Add and subtract by place: ones with ones, tens with tens, hundreds with hundreds. When a place has 10 or more, regroup to the next place. When you cannot take away, regroup from the next place.',
+  words: [['Regroup', 'Trade 10 ones for 1 ten, or 1 ten for 10 ones (also called carrying and borrowing).'], ['Sum', 'The answer to an addition.'], ['Difference', 'The answer to a subtraction.']],
+  rules: ['Line up the places.', 'Start with the ones.', 'Adding: 10 or more in a place? Write the ones digit and carry 1 to the next place.', 'Subtracting: top digit too small? Borrow 1 from the next place.', 'Check subtraction by adding.'],
+  pic: tbl(['', 'Hundreds', 'Tens', 'Ones'], [['', '¹', '¹', ''], ['458', '4', '5', '8'], ['+ 276', '2', '7', '6'], ['Sum', '7', '3', '4']]), cap: '8 + 6 = 14: write 4, carry 1. 5 + 7 + 1 = 13: write 3, carry 1. 4 + 2 + 1 = 7.',
+  ex: { q: 'Find 458 + 276.', steps: ['Ones: 8 + 6 = 14. Write 4, carry 1 ten.', 'Tens: 5 + 7 + 1 = 13. Write 3, carry 1 hundred.', 'Hundreds: 4 + 2 + 1 = 7.', 'Estimate to check: 460 + 280 = 740, close to 734. ✓'], a: '734' },
+  ex2: { q: 'Find 602 − 348.', steps: ['Ones: 2 − 8 cannot be done. The tens place has 0, so borrow from the hundreds: 6 hundreds become 5 hundreds and 10 tens.', 'Now borrow 1 ten: 10 tens become 9 tens, and the ones become 12.', 'Ones: 12 − 8 = 4. Tens: 9 − 4 = 5. Hundreds: 5 − 3 = 2.', 'Check: 254 + 348 = 602. ✓'], a: '254' },
+  watch: 'Subtracting the smaller digit from the bigger one in each column. In 602 − 348, 2 − 8 is not 6; you must regroup.',
+  tip: 'More on the floor? Go next door and get 10 more.',
+  life: 'Adding scores, counting money, and finding how many are left.',
+  test: 'Zeros in the top number, like 602 or 700, are favorite test questions. Regroup across the zero step by step.',
+  links: ['est', 'pv', 'multi'],
+  quick: [['365 + 218 = ?', '583'], ['700 − 256 = ?', '444'], ['189 + 411 = ?', '600'], ['513 − 97 = ?', '416'], ['Challenge: 1,000 − 637 = ?', '363']] };
+
+N.est = { name: 'Estimating sums and differences',
+  big: 'An estimate is a close answer you find quickly with rounded numbers. Use it before you solve to know about how big the answer should be, and after to check.',
+  words: [['Estimate', 'A number close to the exact answer.'], ['Reasonable', 'Close enough to the estimate to make sense.'], ['Exact answer', 'The precise answer you get by solving.']],
+  rules: ['Round each number (to the nearest ten or hundred).', 'Add or subtract the rounded numbers.', 'Compare your exact answer to the estimate. Far apart? Check your work.'],
+  pic: tbl(['Exact', 'Rounded', 'Estimate'], [['389 + 512', '400 + 500', '900'], ['612 − 289', '600 − 300', '300'], ['48 + 31', '50 + 30', '80']]), cap: 'Round, then do easy math.',
+  ex: { q: 'Estimate 389 + 512.', steps: ['Round 389 to the nearest hundred: 400.', 'Round 512 to the nearest hundred: 500.', 'Add: 400 + 500 = 900.'], a: 'About 900' },
+  ex2: { q: 'Ana says 523 − 198 = 425. Use an estimate to decide if her answer is reasonable.', steps: ['Round: 523 → 500 and 198 → 200.', 'Estimate: 500 − 200 = 300.', '425 is far from 300, so it is not reasonable.', 'Exact: 523 − 198 = 325, which is close to 300. ✓'], a: 'Not reasonable; the answer is 325.' },
+  watch: 'Using an estimate when the question asks for the exact answer. Read for the word "about".',
+  tip: '"About", "around", "close to": time to estimate.',
+  life: 'Checking if you have enough money before you buy things.',
+  test: 'Questions ask which answer is reasonable. Estimate first and throw out choices that are far away.',
+  links: ['round', 'addsub'],
+  quick: [['Estimate 48 + 31.', 'About 80'], ['Estimate 612 − 289.', 'About 300'], ['Estimate 395 + 205.', 'About 600'], ['Is 523 − 198 = 425 reasonable?', 'No, it should be about 300'], ['Challenge: A store has 812 cups and sells 389. About how many are left?', 'About 400']] };
+
+N.unit = { name: 'Unit fractions',
+  big: 'A fraction names equal parts of a whole. A unit fraction is one part, like 1⁄4. The bottom number tells how many equal parts the whole has; the top number tells how many parts you are talking about.',
+  words: [['Numerator', 'The top number: how many parts you count.'], ['Denominator', 'The bottom number: how many equal parts make the whole.'], ['Unit fraction', 'A fraction with 1 on top, like 1⁄3.'], ['Equal parts', 'Parts that are the same size.']],
+  rules: ['The parts must be equal for a fraction to make sense.', '3⁄4 means 3 parts of size 1⁄4 (1⁄4 + 1⁄4 + 1⁄4).', 'More parts in the whole means smaller parts: 1⁄8 is smaller than 1⁄4.', '4⁄4 is one whole.'],
+  pic: svg(54, fbar(4, 3)), cap: '3⁄4: the whole has 4 equal parts, and 3 are shaded.',
+  ex: { q: 'A pizza is cut into 8 equal slices. Sam eats 3 slices. What fraction of the pizza did he eat?', steps: ['How many equal parts in the whole? 8. That is the denominator.', 'How many parts did he eat? 3. That is the numerator.', 'Write the fraction: 3⁄8.'], a: '3⁄8 of the pizza' },
+  ex2: { q: 'Which is bigger, 1⁄3 or 1⁄6 of the same cake? Explain.', steps: ['1⁄3: the cake is cut into 3 pieces.', '1⁄6: the same cake is cut into 6 pieces.', 'Cutting into more pieces makes each piece smaller.'], a: '1⁄3, because the cake is cut into fewer, bigger pieces.' },
+  watch: 'Thinking 1⁄8 is bigger than 1⁄4 because 8 is bigger than 4. A bigger denominator means smaller pieces.',
+  tip: 'Denominator = Down = how many pieces in the whole.',
+  life: 'Sharing pizza, cutting a sandwich, and reading a measuring cup.',
+  test: 'Shapes on the test must have EQUAL parts. If the parts are not equal, it does not show that fraction.',
+  links: ['equal', 'nline', 'cmpf'],
+  quick: [['A shape is cut into 4 equal parts and 1 is shaded. What fraction is shaded?', '1⁄4'], ['What is the numerator of 5⁄6?', '5'], ['How many 1⁄3s make 1 whole?', '3'], ['2⁄2 = ?', '1 whole'], ['Challenge: A bar has 6 equal parts and 4 are shaded. What fraction is NOT shaded?', '2⁄6']] };
+
+N.equal = { name: 'Equal-area shapes',
+  big: 'When a shape is split into equal parts, each part has the same area, even if the parts look different. Each of 4 equal parts is 1⁄4 of the whole shape.',
+  words: [['Partition', 'To split into parts.'], ['Area', 'How much space a flat shape covers.'], ['Equal shares', 'Parts with the same area.']],
+  rules: ['Count the equal parts. That is the denominator.', 'Each part is 1 over that number: 4 equal parts → each is 1⁄4.', 'Parts can have different shapes and still be equal in area.'],
+  pic: svg(100, `<rect x="40" y="15" width="100" height="70" fill="${SUN}" fill-opacity=".15" stroke-width="1.5"/><line x1="90" y1="15" x2="90" y2="85"/><line x1="40" y1="50" x2="140" y2="50"/><rect x="40" y="15" width="50" height="35" fill="${SUN}" fill-opacity=".8"/>` + `<rect x="180" y="15" width="100" height="70" fill="${SUN}" fill-opacity=".15" stroke-width="1.5"/><line x1="180" y1="15" x2="280" y2="85"/><line x1="280" y1="15" x2="180" y2="85"/><polygon points="180,15 280,15 230,50" fill="${SUN}" fill-opacity=".8"/>`), cap: 'Two ways to cut a rectangle into fourths. Each shaded part is 1⁄4 of the area.',
+  ex: { q: 'A rectangle is cut into 6 equal parts. What fraction of the area is each part?', steps: ['Count the equal parts: 6.', 'Each part is one of 6: 1⁄6.'], a: '1⁄6' },
+  ex2: { q: 'A square garden is split into 4 equal parts. Tomatoes grow in 1 part and peppers in 2 parts. What fraction of the garden has peppers? What fraction is empty?', steps: ['Each part is 1⁄4 of the garden.', 'Peppers: 2 parts = 2⁄4.', 'Empty: 4 − 1 − 2 = 1 part = 1⁄4.'], a: 'Peppers 2⁄4; empty 1⁄4' },
+  watch: 'Counting parts that are not equal. A shape cut into 3 different-sized pieces does not show thirds.',
+  tip: 'Same size, same share.',
+  life: 'Cutting brownies, sharing a garden, or splitting a poster for a group.',
+  test: 'Questions show several shapes and ask which one is split into fourths (or thirds). Check that the parts are equal.',
+  links: ['unit', 'area', 'quad'],
+  quick: [['A circle is cut into 8 equal parts. What fraction is each part?', '1⁄8'], ['Can 4 equal parts have different shapes?', 'Yes, if they have the same area'], ['A shape has 3 equal parts and 2 are shaded. What fraction is shaded?', '2⁄3'], ['How many 1⁄2s make a whole?', '2'], ['Challenge: A rectangle is cut into 8 equal parts. 3 are blue and 2 are red. What fraction is not colored?', '3⁄8']] };
+
+N.nline = { name: 'Fractions on a number line',
+  big: 'A fraction is also a number, so it has a place on the number line. Split the space from 0 to 1 into equal parts. The denominator tells how many parts; the numerator tells how many parts to count from 0.',
+  words: [['Number line', 'A line with numbers in order at equal spaces.'], ['Interval', 'The space between two marks.']],
+  rules: ['Split each whole (0 to 1, 1 to 2) into the number of parts in the denominator.', 'Start at 0 and count jumps equal to the numerator.', 'The fraction where you land is the point.', 'A whole number can have a fraction name: 1 = 4⁄4.'],
+  pic: fline(4, 2, [[3, '3⁄4'], [6, '6⁄4']]), cap: 'Each whole is cut into fourths. 3⁄4 is 3 jumps from 0; 6⁄4 is 6 jumps.',
+  ex: { q: 'Where is 3⁄4 on a number line from 0 to 1?', steps: ['The denominator is 4, so split 0 to 1 into 4 equal parts.', 'The numerator is 3, so count 3 parts from 0.', 'Mark the point: it is one part before 1.'], a: '3 of 4 equal parts from 0, just before 1' },
+  ex2: { q: 'A number line from 0 to 2 is split into thirds. A point is at the 5th mark after 0. What fraction is it, and between which whole numbers is it?', steps: ['Each part is 1⁄3.', '5 parts = 5⁄3.', '3⁄3 is at 1 and 6⁄3 is at 2.', '5⁄3 is between them.'], a: '5⁄3; between 1 and 2' },
+  watch: 'Counting the tick marks instead of the spaces. 0 is the start; count the jumps.',
+  tip: 'Count the jumps, not the lines.',
+  life: 'Rulers, measuring cups and maps all use number lines with fractions.',
+  test: 'You may need to drag a point to a fraction, or name the fraction at a point. Count the parts between 0 and 1 first.',
+  links: ['unit', 'whole', 'equiv'],
+  quick: [['A line from 0 to 1 has 6 equal parts. What fraction is the 4th mark?', '4⁄6'], ['What fraction is halfway between 0 and 1?', '1⁄2'], ['Where is 4⁄4 on the number line?', 'At 1'], ['Where is 6⁄3 on the number line?', 'At 2'], ['Challenge: A point is at 7⁄4. Between which two whole numbers is it?', '1 and 2']] };
+
+N.equiv = { name: 'Equivalent fractions',
+  big: 'Equivalent fractions name the same amount in different ways. 1⁄2 of a bar is the same as 2⁄4 or 4⁄8: the pieces are smaller, but there are more of them.',
+  words: [['Equivalent', 'Equal in value.'], ['Fraction strip', 'A bar split into equal parts that helps you compare fractions.']],
+  rules: ['Line up fraction strips of the same whole. Equal lengths are equivalent.', 'On a number line, equivalent fractions land on the same point.', 'If the pieces are cut in half, there are twice as many: 1⁄2 = 2⁄4.'],
+  pic: svg(132, fbar(2, 1, '', 8) + fbar(4, 2, '', 48) + fbar(8, 4, '', 88)), cap: '1⁄2 = 2⁄4 = 4⁄8: the shaded parts are the same length.',
+  ex: { q: 'Use fraction strips to find a fraction equal to 1⁄2 with fourths.', steps: ['Shade 1 of 2 parts on the halves strip.', 'On the fourths strip, shade parts until they match the same length.', '2 fourths match.'], a: '2⁄4' },
+  ex2: { q: 'Is 2⁄3 equal to 4⁄6? Use a number line.', steps: ['Mark thirds on one line: 2⁄3 is 2 of 3 parts.', 'Mark sixths on the same length line: 4⁄6 is 4 of 6 parts.', 'Both points land at the same spot.'], a: 'Yes, 2⁄3 = 4⁄6.' },
+  watch: 'Thinking 2⁄4 is bigger than 1⁄2 because the numbers are bigger. The amount is the same.',
+  tip: 'Cut every piece in half: twice as many pieces, same amount.',
+  life: 'Recipes: 2⁄4 cup is the same as 1⁄2 cup.',
+  test: 'Questions show fraction strips or number lines. Look for parts that line up exactly.',
+  links: ['cmpf', 'nline', 'whole'],
+  quick: [['1⁄2 = ?⁄4', '2'], ['2⁄3 = ?⁄6', '4'], ['Is 3⁄4 = 6⁄8?', 'Yes'], ['1⁄3 = 2⁄?', '6'], ['Challenge: Name a fraction equal to 1⁄2 with a denominator of 6.', '3⁄6']] };
+
+N.cmpf = { name: 'Comparing and ordering fractions',
+  big: 'To compare fractions of the same whole, look for a shortcut. Same denominator: more pieces is more. Same numerator: bigger pieces (smaller denominator) is more.',
+  words: [['Compare', 'Decide which is greater, using >, < or =.'], ['Same whole', 'Fractions can only be compared if they are parts of the same size whole.']],
+  rules: ['Same denominator: compare numerators. 5⁄8 > 3⁄8.', 'Same numerator: compare denominators. The smaller denominator is the bigger fraction. 2⁄3 > 2⁄6.', 'Use pictures or a number line to check.'],
+  pic: tbl(['Same', 'Example', 'Why'], [['Denominator', '3⁄8 < 5⁄8', 'same size pieces, 5 is more than 3'], ['Numerator', '2⁄3 > 2⁄6', 'same number of pieces, thirds are bigger']]), cap: 'Two shortcuts.',
+  ex: { q: 'Compare 3⁄8 and 5⁄8.', steps: ['The denominators are the same, so the pieces are the same size.', 'Compare the number of pieces: 3 and 5.', '5 pieces is more than 3 pieces.'], a: '3⁄8 < 5⁄8' },
+  ex2: { q: 'Jo ate 2⁄4 of a pizza. Sam ate 2⁄3 of a pizza the same size. Who ate more?', steps: ['Both ate 2 pieces (same numerator).', 'Thirds are bigger pieces than fourths.', 'So 2 thirds is more than 2 fourths.'], a: 'Sam, because 2⁄3 > 2⁄4.' },
+  watch: 'Comparing fractions of different-sized wholes. Half of a small pizza is not the same as half of a large one.',
+  tip: 'Same bottom: bigger top wins. Same top: smaller bottom wins.',
+  life: 'Deciding who has more of a snack or how much of a race is left.',
+  test: 'Questions ask you to put fractions in order or pick the true comparison. Use the shortcut that fits.',
+  links: ['equiv', 'unit', 'nline'],
+  quick: [['Which is greater: 1⁄4 or 1⁄2?', '1⁄2'], ['Which is greater: 4⁄6 or 5⁄6?', '5⁄6'], ['Which is greater: 3⁄4 or 3⁄8?', '3⁄4'], ['Order from least to greatest: 1⁄2, 1⁄8, 1⁄4.', '1⁄8, 1⁄4, 1⁄2'], ['Challenge: Is 3⁄6 greater than, less than or equal to 1⁄2?', 'Equal']] };
+
+N.whole = { name: 'Whole numbers as fractions',
+  big: 'Whole numbers can be written as fractions. When the numerator and denominator are the same, the fraction equals 1. Any whole number can be written over 1: 3 = 3⁄1.',
+  words: [['Whole', 'All the parts together.'], ['Fraction equal to 1', 'Any fraction like 2⁄2, 4⁄4, 8⁄8.']],
+  rules: ['Same top and bottom = 1 whole: 6⁄6 = 1.', 'A whole number over 1 is itself: 5⁄1 = 5.', 'Count wholes: 8⁄4 is 2 wholes, because each whole has 4 fourths.'],
+  pic: fline(4, 2, [[4, '4⁄4 = 1'], [8, '8⁄4 = 2']]), cap: '4⁄4 lands on 1 and 8⁄4 lands on 2.',
+  ex: { q: 'Write 1 as a fraction with 8 as the denominator.', steps: ['1 whole has 8 eighths.', 'So 1 = 8⁄8.'], a: '8⁄8' },
+  ex2: { q: 'Leah has 3 granola bars, each cut into halves. How many halves does she have, and what fraction shows the 3 bars?', steps: ['Each bar has 2 halves.', '3 bars × 2 halves = 6 halves.', '6⁄2 = 3 wholes.'], a: '6 halves; 6⁄2 = 3' },
+  watch: 'Writing 3 as 1⁄3. 1⁄3 is a small piece; 3 wholes is 3⁄1.',
+  tip: 'Same on top and bottom? That is one whole.',
+  life: 'Two whole pizzas cut in fourths is 8 fourths.',
+  test: 'Number line questions often ask where 3⁄3 or 6⁄3 sits. Find the whole numbers on the line.',
+  links: ['nline', 'equiv', 'unit'],
+  quick: [['5⁄5 = ?', '1'], ['Write 3 as a fraction with a denominator of 1.', '3⁄1'], ['8⁄4 = ?', '2'], ['12⁄4 = ?', '3'], ['Challenge: Write 2 as a fraction with a denominator of 4.', '8⁄4']] };
+
+N.area = { name: 'Area',
+  big: 'Area is how much space covers a flat shape, counted in square units. For a rectangle, count the squares in one row and multiply by the number of rows: length × width.',
+  words: [['Area', 'The number of unit squares that cover a shape.'], ['Square unit', 'A square 1 unit on each side: square inches, square feet, square centimeters.'], ['Length and width', 'How long and how wide a rectangle is.']],
+  rules: ['Rectangle area = length × width.', 'Area units are square units (sq ft, sq cm).', 'For an L-shape, split it into rectangles, find each area and add.'],
+  pic: svg(130, Array.from({ length: 24 }, (_, i) => `<rect x="${70 + (i % 6) * 30}" y="${10 + Math.floor(i / 6) * 26}" width="30" height="26" fill="${SUN}" fill-opacity="${i < 6 ? '.75' : '.25'}" stroke-width="1.2"/>`).join('') + T(160, 126, '6 units long, 4 units wide: 4 rows of 6 = 24 square units', 'font-weight="700"')), cap: 'Count one row (6), then multiply by the rows (4).',
+  ex: { q: 'A rectangle is 6 units long and 4 units wide. What is its area?', steps: ['Squares in one row: 6.', 'Number of rows: 4.', 'Area = 6 × 4 = 24.'], a: '24 square units' },
+  ex2: { q: 'An L-shaped rug is made of a 5 ft by 3 ft rectangle and a 2 ft by 2 ft square. What is its area?', steps: ['Big part: 5 × 3 = 15 square feet.', 'Small part: 2 × 2 = 4 square feet.', 'Add: 15 + 4 = 19 square feet.'], a: '19 square feet' },
+  watch: 'Adding the sides instead of multiplying. Adding the sides gives the perimeter, not the area.',
+  tip: 'Area covers, like a rug. Perimeter goes around, like a fence.',
+  life: 'Buying carpet or tiles, planning a garden, or covering a bulletin board.',
+  test: 'Questions may show a grid to count, give two side lengths, or give the area and one side (divide to find the other).',
+  links: ['perim', 'mult', 'props'],
+  quick: [['Area of a 3 by 7 rectangle?', '21 square units'], ['A square has sides of 5 cm. Area?', '25 square cm'], ['A rectangle has area 24 and length 8. Width?', '3'], ['What units do we use for area?', 'Square units'], ['Challenge: A room is 9 ft by 6 ft. A 4 ft by 3 ft rug is on the floor. How much floor is NOT covered?', '42 square feet']] };
+
+N.perim = { name: 'Perimeter',
+  big: 'Perimeter is the distance all the way around a shape. Add the lengths of all the sides. Two shapes can have the same area but different perimeters.',
+  words: [['Perimeter', 'The total length around a shape.'], ['Side', 'One straight edge of a shape.'], ['Unknown side', 'A side whose length is missing.']],
+  rules: ['Add every side length.', 'A rectangle has 2 lengths and 2 widths: add all 4.', 'Missing side: subtract the sides you know from the perimeter.', 'Perimeter is in plain units (ft, cm), not square units.'],
+  pic: svg(120, `<rect x="80" y="20" width="160" height="80" fill="${SUN}" fill-opacity=".25" stroke-width="2"/>` + T(160, 14, '6 ft', 'font-weight="700"') + T(160, 116, '6 ft', 'font-weight="700"') + T(62, 64, '4 ft', 'font-weight="700"') + T(258, 64, '4 ft', 'font-weight="700"')), cap: '6 + 4 + 6 + 4 = 20 feet around.',
+  ex: { q: 'Find the perimeter of a rectangle 6 feet long and 4 feet wide.', steps: ['A rectangle has 2 sides of 6 ft and 2 sides of 4 ft.', 'Add all four: 6 + 4 + 6 + 4.', '= 20 feet.'], a: '20 feet' },
+  ex2: { q: 'Two rectangles each have an area of 12 square units: one is 3 by 4, the other is 2 by 6. Which has the greater perimeter?', steps: ['3 by 4: 3 + 4 + 3 + 4 = 14 units.', '2 by 6: 2 + 6 + 2 + 6 = 16 units.', '16 is more than 14.'], a: 'The 2 by 6 rectangle (16 units)' },
+  watch: 'Adding only two sides. A rectangle has four sides; count them all.',
+  tip: 'Perimeter has "rim" in it: walk around the rim.',
+  life: 'Putting a fence around a yard, a frame around a picture, or trim around a room.',
+  test: 'Missing-side questions: if the perimeter is 30 and three sides are 8, 7 and 8, the last side is 30 − 23 = 7.',
+  links: ['area', 'quad', 'addsub'],
+  quick: [['Perimeter of a 5 by 2 rectangle?', '14 units'], ['A square has sides of 6 cm. Perimeter?', '24 cm'], ['A triangle has sides 3, 4 and 5. Perimeter?', '12'], ['A rectangle has perimeter 18 and length 5. Width?', '4'], ['Challenge: A 4 by 4 square and a 2 by 8 rectangle both have area 16. What are their perimeters?', '16 and 20']] };
+
+N.time = { name: 'Telling time and elapsed time',
+  big: 'The short hand shows the hour and the long hand shows the minutes. Elapsed time is how much time passes from a start time to an end time. Jump on a number line: to the next hour first, then the minutes.',
+  words: [['Hour hand', 'The short hand.'], ['Minute hand', 'The long hand. Each number on the clock is 5 minutes.'], ['Elapsed time', 'The time that passes between two times.'], ['a.m. and p.m.', 'a.m. is midnight to noon; p.m. is noon to midnight.']],
+  rules: ['Count minutes by 5s around the clock, then by 1s.', '60 minutes = 1 hour. 30 minutes = half hour. 15 minutes = quarter hour.', 'For elapsed time, jump to the next whole hour, then add the leftover minutes.'],
+  pic: clock(3, 35, '3:35'), cap: 'The hour hand is past 3. The minute hand is on the 7: 7 × 5 = 35 minutes.',
+  ex: { q: 'The hour hand is between 3 and 4. The minute hand points at 7. What time is it?', steps: ['The hour hand is past 3, so the hour is 3.', 'Count by 5s to the 7: 5, 10, 15, 20, 25, 30, 35.', 'Write the time: 3:35.'], a: '3:35' },
+  ex2: { q: 'Soccer practice starts at 2:45 p.m. and ends at 4:10 p.m. How long is practice?', steps: ['Jump from 2:45 to 3:45: 1 hour.', 'Jump from 3:45 to 4:00: 15 minutes.', 'Jump from 4:00 to 4:10: 10 minutes.', 'Add: 1 hour + 15 minutes + 10 minutes = 1 hour 25 minutes.'], a: '1 hour 25 minutes' },
+  watch: 'Reading the hour hand as the next hour too soon. At 3:55, the hour hand is almost at 4, but it is still 3 o\'clock.',
+  tip: 'Short hand, hour (both short words). Long hand, minutes.',
+  life: 'Knowing when the bus comes, how long until recess, and how long a movie lasts.',
+  test: 'Elapsed time is a favorite. Draw a number line and make jumps to the hour.',
+  links: ['addsub', 'multi'],
+  quick: [['How many minutes are in an hour?', '60'], ['What time is 20 minutes after 3:50?', '4:10'], ['How many minutes from 9:15 to 9:52?', '37 minutes'], ['Write quarter past 6.', '6:15'], ['Challenge: A movie lasts 1 hour 40 minutes and ends at 5:10. When did it start?', '3:30']] };
+
+N.liquid = { name: 'Liquid volume',
+  big: 'Liquid volume is how much liquid a container holds. In the metric system we measure it in liters (L) and milliliters (mL). A milliliter is tiny, about 20 drops; a liter fills a big water bottle.',
+  words: [['Liquid volume', 'How much liquid something holds.'], ['Liter (L)', 'A bigger unit, like a large bottle of water.'], ['Milliliter (mL)', 'A tiny unit, like a few drops. 1 L = 1,000 mL.'], ['Beaker', 'A container with a scale for measuring liquid.']],
+  rules: ['Big containers (bathtub, bucket): liters. Small amounts (spoon, medicine): milliliters.', 'Read a beaker at the top of the liquid, at eye level.', 'Add, subtract, multiply or divide volumes just like other numbers, keeping the unit.'],
+  pic: svg(140, `<path d="M120 15 v105 a6 6 0 0 0 6 6 h68 a6 6 0 0 0 6 -6 v-105" fill="none" stroke-width="2"/><rect x="122" y="60" width="76" height="64" fill="${SUN}" fill-opacity=".6" stroke="none"/>` + [0, 1, 2, 3, 4].map(i => `<line x1="120" y1="${120 - i * 25}" x2="134" y2="${120 - i * 25}"/>` + T(100, 124 - i * 25, i * 100 + (i ? ' mL' : ''), 'font-size="10"')).join('') + T(250, 64, '← about 240 mL', 'font-weight="700"')), cap: 'Read where the top of the liquid meets the scale.',
+  ex: { q: 'Which unit would you use to measure the water in a bathtub: liters or milliliters?', steps: ['A bathtub holds a lot of water.', 'Liters are the bigger unit.'], a: 'Liters' },
+  ex2: { q: 'A jug holds 10 liters of lemonade. It is poured into bottles that each hold 2 liters. How many bottles are filled? A tank holds 24 L and a plant uses 3 L each day; how many days will the tank last?', steps: ['Bottles: 10 ÷ 2 = 5.', 'Tank: 24 ÷ 3 = 8.'], a: '5 bottles; 8 days' },
+  watch: 'Reading the scale from the bottom of the curved water line in the wrong place. Look at the flat top of the liquid, straight on.',
+  tip: 'Liter = Large. Milliliter = mini.',
+  life: 'Buying drinks, measuring medicine, and cooking.',
+  test: 'Pictures of beakers have scales that count by 10s, 50s or 100s. Figure out what each mark is worth first.',
+  links: ['mass', 'meas', 'multi'],
+  quick: [['Which unit for a spoonful of medicine?', 'Milliliters'], ['Which unit for a fish tank?', 'Liters'], ['1 L = ? mL', '1,000 mL'], ['4 cups each hold 250 mL. How much in all?', '1,000 mL (1 L)'], ['Challenge: A tank holds 24 L. A plant uses 3 L each day. How many days will the water last?', '8 days']] };
+
+N.mass = { name: 'Mass',
+  big: 'Mass is how heavy something is. In the metric system we use grams (g) for light things and kilograms (kg) for heavier things. A paper clip is about 1 gram; a big dictionary is about 1 kilogram.',
+  words: [['Mass', 'How much matter is in an object: how heavy it is.'], ['Gram (g)', 'A small unit, like a paper clip.'], ['Kilogram (kg)', 'A bigger unit. 1 kg = 1,000 g.'], ['Scale', 'A tool for measuring mass.']],
+  rules: ['Light things (a grape, a pencil): grams.', 'Heavy things (a dog, a bag of rice): kilograms.', 'Read the scale carefully: what is each mark worth?'],
+  pic: tbl(['Object', 'About'], [['Paper clip', '1 g'], ['Apple', '150 g'], ['Pineapple', '1 kg'], ['Bike', '10 kg']]), cap: 'Benchmarks to help you estimate.',
+  ex: { q: 'Would you use grams or kilograms for the mass of a dog?', steps: ['A dog is heavy compared with a paper clip.', 'Use the bigger unit.'], a: 'Kilograms' },
+  ex2: { q: 'A bag of apples has a mass of 3 kg. A bag of potatoes has a mass of 5 kg. What is their total mass, and how much heavier are the potatoes?', steps: ['Total: 3 + 5 = 8 kg.', 'Difference: 5 − 3 = 2 kg.'], a: '8 kg in all; the potatoes are 2 kg heavier' },
+  watch: 'Thinking bigger objects always have more mass. A big balloon is lighter than a small rock.',
+  tip: 'Kilo means 1,000: a kilogram is 1,000 grams.',
+  life: 'Weighing fruit at the store, a backpack, or ingredients for baking.',
+  test: 'Questions show a scale with a pointer. Count what each small mark is worth, then read the number.',
+  links: ['liquid', 'meas', 'multi'],
+  quick: [['Grams or kilograms for a strawberry?', 'Grams'], ['Grams or kilograms for a bag of dog food?', 'Kilograms'], ['1 kg = ? g', '1,000 g'], ['4 bags each have a mass of 6 kg. Total?', '24 kg'], ['Challenge: A 450 g box and a 550 g box are put together. Is that more or less than 1 kg?', 'Exactly 1 kg (1,000 g)']] };
+
+N.meas = { name: 'Measuring length and temperature',
+  big: 'Tools help us measure. A ruler measures length in inches or centimeters; many rulers mark halves and quarters of an inch. A thermometer measures temperature in degrees.',
+  words: [['Ruler', 'A tool marked in inches or centimeters.'], ['Half inch, quarter inch', 'An inch split into 2 or 4 equal parts.'], ['Thermometer', 'A tool that measures how hot or cold something is.'], ['Degrees (°F, °C)', 'Units of temperature: Fahrenheit or Celsius.']],
+  rules: ['Line up the end of the object with 0 on the ruler, not the edge of the ruler.', 'Count whole inches, then the extra parts: 3 and 1⁄4 inches.', 'Read a thermometer at the top of the red line. Find what each mark is worth first.'],
+  pic: svg(90, `<rect x="20" y="40" width="280" height="34" fill="${SUN}" fill-opacity=".12" stroke-width="1.3"/>` + Array.from({ length: 17 }, (_, i) => `<line x1="${30 + i * 16}" y1="40" x2="${30 + i * 16}" y2="${i % 4 ? (i % 2 ? 48 : 53) : 60}"/>` + (i % 4 ? '' : T(30 + i * 16, 70, i / 4, 'font-size="10" font-weight="700"'))).join('') + `<rect x="30" y="20" width="${3.25 * 64}" height="12" rx="4" fill="${SUN}" stroke-width="1.2"/>` + T(160, 14, 'pencil: 3 1⁄4 inches', 'font-weight="700"')), cap: 'Each inch has 4 quarter marks. The pencil ends one quarter mark past 3.',
+  ex: { q: 'A pencil starts at 0 and ends one quarter mark past 3 on an inch ruler. How long is it?', steps: ['Count whole inches: 3.', 'Count the extra quarter marks: 1.', 'Put it together: 3 and 1⁄4 inches.'], a: '3 1⁄4 inches' },
+  ex2: { q: 'A thermometer\'s marks count by 2s. The red line is 3 marks above 70°F. Later it is 4 marks below 70°F. What are the two temperatures, and how much did it drop?', steps: ['3 marks above: 70 + 3 × 2 = 76°F.', '4 marks below: 70 − 4 × 2 = 62°F.', 'Drop: 76 − 62 = 14 degrees.'], a: '76°F and 62°F; it dropped 14 degrees' },
+  watch: 'Starting the object at 1 on the ruler, or at the ruler\'s edge. Start at 0.',
+  tip: 'Zero to start, count the parts.',
+  life: 'Measuring for crafts, checking if you have a fever, and knowing whether to wear a coat.',
+  test: 'Line plot questions often use measurements to the nearest half or quarter inch.',
+  links: ['lineplot', 'liquid', 'mass'],
+  quick: [['Where should an object start on a ruler?', 'At 0'], ['How many quarter inches are in 1 inch?', '4'], ['A ribbon ends at the half-inch mark past 5. How long is it?', '5 1⁄2 inches'], ['Which tool measures temperature?', 'A thermometer'], ['Challenge: It was 58°F in the morning and 13 degrees warmer at noon. What was the noon temperature?', '71°F']] };
+
+N.graphs = { name: 'Scaled bar graphs and picture graphs',
+  big: 'In a scaled graph, one picture or one grid line stands for more than 1. Always read the key or the scale first, then count.',
+  words: [['Key', 'Tells what one picture stands for, like ★ = 5 books.'], ['Scale', 'The numbers along the side of a bar graph, counting by 2s, 5s or 10s.'], ['Category', 'A group in the graph, like "Monday" or "apples".']],
+  rules: ['Read the key or scale before anything else.', 'Picture graph: number of pictures × key value. A half picture is half the key value.', 'Bar graph: follow the top of the bar across to the scale. Between two lines? It is halfway.', '"How many more" means subtract.'],
+  pic: bars([['Mon', 40], ['Tue', 25], ['Wed', 35], ['Thu', 50]], 50, 'Books read (scale counts by 5s)', 5), cap: 'Tuesday\'s bar ends halfway between 20 and 30: 25 books.',
+  ex: { q: 'In a picture graph, the key says 📕 = 5 books. Kim\'s row has 4 pictures. How many books did she read?', steps: ['Each picture stands for 5.', 'Multiply: 4 × 5 = 20.'], a: '20 books' },
+  ex2: { q: 'Use the bar graph. How many more books were read on Thursday than on Tuesday? How many in all on Monday and Wednesday?', steps: ['Thursday: 50. Tuesday: 25.', 'More: 50 − 25 = 25.', 'Monday + Wednesday: 40 + 35 = 75.'], a: '25 more; 75 in all' },
+  watch: 'Counting each picture as 1. Check the key every time.',
+  tip: 'Key first, count second.',
+  life: 'Class votes, weather charts and sports stats.',
+  test: 'Half-picture symbols and bars that end between grid lines are common. Halve the key, or find the halfway number.',
+  links: ['lineplot', 'mult', 'addsub'],
+  quick: [['Key ★ = 2. A row has 6 stars. How many?', '12'], ['Key ★ = 4. What does half a star stand for?', '2'], ['A bar ends halfway between 30 and 40. What is its value?', '35'], ['One bar shows 45, another 30. How many more?', '15'], ['Challenge: Key 🍎 = 4. A row has 3 and a half apples. How many?', '14']] };
+
+N.lineplot = { name: 'Line plots',
+  big: 'A line plot shows data on a number line with an X (or dot) for each piece of data. It is great for measurements, including halves and quarters of an inch.',
+  words: [['Line plot', 'A number line with marks above it to show how many times each value appears.'], ['Data', 'Information that is collected, such as lengths of pencils.'], ['Most common', 'The value with the most Xs.']],
+  rules: ['Each X stands for one piece of data.', 'Count the Xs above a number to see how many have that value.', 'Read questions carefully: "more than", "at least", "how many in all".'],
+  pic: nl(3, 6, { step: 0.5, dots: [3.5, 4, 4, 4.5, 4.5, 4.5, 5, 5.5] }).replace(/>3\.5</g, '>3 1⁄2<').replace(/>4\.5</g, '>4 1⁄2<').replace(/>5\.5</g, '>5 1⁄2<'), cap: 'Pencil lengths in inches. Three pencils are 4 1⁄2 inches long.',
+  ex: { q: 'Use the line plot. How many pencils are 4 1⁄2 inches long? How many pencils were measured?', steps: ['Count the dots above 4 1⁄2: 3.', 'Count all the dots: 1 + 2 + 3 + 1 + 1 = 8.'], a: '3 pencils; 8 pencils in all' },
+  ex2: { q: 'How many pencils are longer than 4 1⁄2 inches? What is the difference between the longest and the shortest?', steps: ['Longer than 4 1⁄2: the dots at 5 and 5 1⁄2, so 1 + 1 = 2.', 'Longest: 5 1⁄2. Shortest: 3 1⁄2.', 'Difference: 5 1⁄2 − 3 1⁄2 = 2 inches.'], a: '2 pencils; 2 inches' },
+  watch: 'Including the value itself in "more than". "More than 4 1⁄2" does not count the pencils at 4 1⁄2.',
+  tip: 'One X, one thing.',
+  life: 'Tracking plant growth, jump lengths in gym, or how many books each kid read.',
+  test: 'You may need to finish a line plot from a list of data. Cross off each number as you plot it.',
+  links: ['graphs', 'meas', 'nline'],
+  quick: [['On a line plot, what does each X stand for?', 'One piece of data'], ['There are 4 Xs above 2. How many have the value 2?', '4'], ['What does "at least 5" include?', '5 and more'], ['Data: 1, 2, 2, 3, 2. Which value is most common?', '2'], ['Challenge: Lengths are 2, 2 1⁄2, 2 1⁄2, 3 and 3 inches. How many are longer than 2 1⁄2 inches?', '2']] };
+
+N.quad = { name: 'Quadrilaterals',
+  big: 'A quadrilateral is any shape with 4 straight sides. Special quadrilaterals have special features: right angles, equal sides or parallel sides.',
+  words: [['Quadrilateral', 'A shape with 4 sides and 4 angles.'], ['Parallel', 'Lines that never meet, like train tracks.'], ['Right angle', 'A square corner.'], ['Rhombus', 'A quadrilateral with 4 equal sides.']],
+  rules: ['Rectangle: 4 right angles.', 'Square: 4 right angles and 4 equal sides (it is also a rectangle and a rhombus).', 'Rhombus: 4 equal sides.', 'Parallelogram: 2 pairs of parallel sides.', 'Trapezoid: at least one pair of parallel sides (some books say exactly one).'],
+  pic: tbl(['Shape', '4 right angles?', '4 equal sides?', 'Parallel sides'], [['Square', 'yes', 'yes', '2 pairs'], ['Rectangle', 'yes', 'not always', '2 pairs'], ['Rhombus', 'not always', 'yes', '2 pairs'], ['Trapezoid', 'not always', 'not always', 'at least 1 pair']]), cap: 'Check angles, sides and parallel lines.',
+  ex: { q: 'A shape has 4 sides, 4 right angles and 4 equal sides. Name it in as many ways as you can.', steps: ['4 sides: a quadrilateral.', '4 right angles: a rectangle.', '4 equal sides: a rhombus.', 'Both: a square.'], a: 'Square (also a rectangle, a rhombus and a quadrilateral)' },
+  ex2: { q: 'Draw two different quadrilaterals that are NOT rectangles, rhombuses or squares. What could they be?', steps: ['They must have 4 sides.', 'No 4 right angles, and not 4 equal sides.', 'A trapezoid or a kite shape works.'], a: 'For example, a trapezoid and a kite' },
+  watch: 'Thinking a square is not a rectangle. A square has 4 right angles, so it is a special rectangle.',
+  tip: 'Quad means 4, like a quad bike with 4 wheels.',
+  life: 'Windows, doors, tiles, books and kites are all quadrilaterals.',
+  test: 'Questions ask which shapes have a feature, or which name fits. A shape can have more than one name.',
+  links: ['lines', 'perim', 'area'],
+  quick: [['How many sides does a quadrilateral have?', '4'], ['Is a square a rectangle?', 'Yes'], ['Which shape has 4 equal sides but may not have right angles?', 'A rhombus'], ['What do we call lines that never meet?', 'Parallel lines'], ['Challenge: Is every rectangle a square?', 'No, its sides do not have to be equal']] };
+
+N.lines = { name: 'Lines and symmetry',
+  big: 'Geometry has its own words. A line goes on forever both ways, a line segment has two endpoints, and a ray has one. A shape has line symmetry if you can fold it so both halves match.',
+  words: [['Point', 'An exact spot.'], ['Line segment', 'Part of a line with two endpoints.'], ['Ray', 'Part of a line with one endpoint that goes on forever in one direction.'], ['Parallel lines', 'Never meet.'], ['Perpendicular lines', 'Meet to make square corners (right angles).'], ['Line of symmetry', 'A fold line that makes two matching halves.']],
+  rules: ['Arrows at both ends: a line. Arrow at one end: a ray. Dots at both ends: a segment.', 'Intersecting lines cross. Perpendicular lines cross at right angles.', 'Test symmetry: imagine folding. Do the halves match exactly?'],
+  pic: svg(110, `<line x1="20" y1="20" x2="140" y2="20" stroke-width="2"/><path d="M20 20 l8 -4 v8 z M140 20 l-8 -4 v8 z" stroke="none"/>` + T(80, 38, 'line') + `<circle cx="20" cy="60" r="3.5"/><line x1="20" y1="60" x2="140" y2="60" stroke-width="2"/><path d="M140 60 l-8 -4 v8 z" stroke="none"/>` + T(80, 78, 'ray') + `<circle cx="20" cy="96" r="3.5"/><circle cx="140" cy="96" r="3.5"/><line x1="20" y1="96" x2="140" y2="96" stroke-width="2"/>` + T(80, 108, 'segment', 'font-size="10"') + `<polygon points="230,10 280,95 180,95" fill="${SUN}" fill-opacity=".4" stroke-width="1.5"/><line x1="230" y1="5" x2="230" y2="102" stroke-dasharray="5 4" stroke-width="1.5"/>` + T(285, 30, 'symmetry', 'font-size="10"')), cap: 'Line, ray and segment; a triangle with a line of symmetry.',
+  ex: { q: 'Name the figure: it has one endpoint and goes on forever in one direction.', steps: ['A line has no endpoints.', 'A segment has two endpoints.', 'One endpoint: a ray.'], a: 'A ray' },
+  ex2: { q: 'How many lines of symmetry does a square have? How many does a rectangle (that is not a square) have?', steps: ['Square: fold up-down, left-right, and along both diagonals: 4.', 'Rectangle: up-down and left-right work. Diagonals do not match.', 'So the rectangle has 2.'], a: 'Square 4; rectangle 2' },
+  watch: 'Thinking a diagonal fold works for a rectangle. Try it with paper: the corners do not match.',
+  tip: 'Line: arrows both ways. Ray: like a sunray, from one point out.',
+  life: 'Roads (parallel and crossing streets), butterfly wings and letters like A and M (symmetry).',
+  test: 'Questions ask you to pick perpendicular lines or draw a line of symmetry. Check for square corners and matching halves.',
+  links: ['quad', 'area'],
+  quick: [['How many endpoints does a line segment have?', '2'], ['Lines that meet at a right angle are called...?', 'Perpendicular'], ['Does the letter A have a line of symmetry?', 'Yes, one (straight down the middle)'], ['Do parallel lines ever cross?', 'No'], ['Challenge: How many lines of symmetry does a square have?', '4']] };
+
+N.pat = { name: 'Even, odd, multiples and patterns',
+  big: 'Patterns follow rules. Even numbers can be split into 2 equal groups; odd numbers have 1 left over. Multiples are what you get when you skip count. Tables like the multiplication chart are full of patterns.',
+  words: [['Even', 'Ends in 0, 2, 4, 6 or 8. Can be split into pairs.'], ['Odd', 'Ends in 1, 3, 5, 7 or 9. One is left over.'], ['Multiple', 'A product of a number and a counting number: multiples of 4 are 4, 8, 12...'], ['Rule', 'What you do to get the next number.']],
+  rules: ['Even + even = even. Odd + odd = even. Even + odd = odd.', 'Any number × an even number = even.', 'Find the rule by checking what happens each step; test it on every pair.'],
+  pic: tbl(['×', '1', '2', '3', '4', '5'], [['2', '2', '4', '6', '8', '10'], ['5', '5', '10', '15', '20', '25'], ['4', '4', '8', '12', '16', '20']]), cap: 'Multiples of 5 end in 0 or 5. Multiples of 2 and 4 are all even.',
+  ex: { q: 'Is 6 × 7 even or odd? Explain without multiplying.', steps: ['One factor (6) is even.', 'Any number times an even number is even.', 'Check: 6 × 7 = 42, which is even. ✓'], a: 'Even' },
+  ex2: { q: 'A table shows inputs 1, 2, 3, 4 and outputs 6, 12, 18, 24. What is the rule? What is the output for 7?', steps: ['Each output goes up by 6.', 'Check: 1 × 6 = 6, 2 × 6 = 12, 3 × 6 = 18. ✓', 'Rule: multiply by 6.', '7 × 6 = 42.'], a: 'Multiply by 6; 42' },
+  watch: 'Checking the rule on only one pair. "Add 5" works for 1 → 6 but not for 2 → 12.',
+  tip: 'Even numbers can buddy up; odd numbers leave one out.',
+  life: 'Sorting people into pairs, house numbers on two sides of a street, and saving the same amount each week.',
+  test: 'Questions ask which statement about a pattern is true. Test each one with numbers from the table.',
+  links: ['mult', 'facts', 'props'],
+  quick: [['Is 47 even or odd?', 'Odd'], ['Odd + odd = ?', 'Even'], ['What are the first 4 multiples of 3?', '3, 6, 9, 12'], ['What comes next: 8, 16, 24, 32, ...?', '40'], ['Challenge: Is 9 × 5 even or odd? Explain.', 'Odd, because both factors are odd']] };
+
+(window.OWL_NOTE_GROUPS = window.OWL_NOTE_GROUPS || {})['3'] = { subject: 'Math', groups: [
+  ['Multiplication and division', ['mult', 'div', 'facts', 'props', 'x10', 'multi']], ['Place value, adding and subtracting', ['pv', 'round', 'addsub', 'est']],
+  ['Fractions', ['unit', 'equal', 'nline', 'equiv', 'cmpf', 'whole']], ['Measurement', ['time', 'liquid', 'mass', 'meas']],
+  ['Geometry', ['area', 'perim', 'quad', 'lines']], ['Data and patterns', ['graphs', 'lineplot', 'pat']]] };
+(window.OWL_NOTE_FREE = window.OWL_NOTE_FREE || {})['3'] = ['mult', 'div', 'facts', 'unit', 'area', 'perim', 'time'];
+})();
