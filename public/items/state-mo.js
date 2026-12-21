@@ -41,6 +41,18 @@ const math = ST.mathCC({ nm: 'MAP', agency: AG, short: 'MAP Math', test: 'Missou
     NE: 'Work with exponents, square roots and equations with a letter on both sides.' },
   about: (g, p) => `Built like the Missouri MAP Grade ${g} math test: ${p.len} questions, the same count as Missouri's released practice form, in the balance of the official blueprint. Two of them are written "explain your work" questions, like the two performance events on test day; the app does not score those, so read them together with the model answer. ${+g <= 5 ? 'There is no calculator in this grade, as on test day.' : 'A calculator is allowed in every session, as on test day.'} The real test has three sessions with suggested times of about ${+g <= 4 ? '75 to 140' : +g === 5 ? '85 to 150' : '90 to 140'} minutes in all; this practice is untimed.` });
 math.explain = 2;
+/* Reference sheets from the 2025-26 Examiner's Manual, Appendix D (grades 3-5 and 6-8; formulas are marked by grade). */
+const U = [['Length', [['1 yard', '3 feet = 36 inches'], ['1 mile', '1,760 yards = 5,280 feet'], ['1 centimeter', '10 millimeters'], ['1 meter', '100 centimeters'], ['1 kilometer', '1,000 meters']]],
+  ['Liquid volume', [['1 cup', '8 fluid ounces'], ['1 pint', '2 cups'], ['1 quart', '2 pints'], ['1 gallon', '4 quarts'], ['1 liter', '1,000 milliliters = 1,000 cubic centimeters']]],
+  ['Weight and mass', [['1 pound', '16 ounces'], ['1 ton', '2,000 pounds'], ['1 gram', '1,000 milligrams'], ['1 kilogram', '1,000 grams']]]];
+const TIME = ['Time', [['1 minute', '60 seconds'], ['1 hour', '60 minutes'], ['1 day', '24 hours']]];
+math.ref = g => { g = +g;
+  if (g <= 5) return [['Area', [['Rectangle', 'A = l × w'], ['Square', 'A = s × s']]], ...(g === 5 ? [['Volume', [['Rectangular prism', 'V = B × h (B = area of the base)']]]] : []), ...U, TIME];
+  const area = [['Triangle', 'A = ½bh'], ['Rectangle', 'A = lw'], ['Parallelogram', 'A = bh'], ['Square', 'A = s²'], ...(g >= 7 ? [['Circle', 'A = πr²'], ['Trapezoid', 'A = ½h(b₁ + b₂)']] : [])];
+  const vol = [['Prism and cylinder', 'V = Bh (B = area of the base)'], ...(g >= 7 ? [['Cone and pyramid', 'V = ⅓Bh']] : []), ...(g === 8 ? [['Sphere', 'V = 4⁄3πr³']] : [])];
+  const more = g >= 7 ? [['More formulas', [['Circumference of a circle', 'C = πd'], ...(g === 8 ? [['Pythagorean theorem', 'c² = a² + b²'], ['Slope-intercept form', 'y = mx + b'], ['Standard form', 'Ax + By = C']] : [])]]] : [];
+  return [['Area', area], ['Volume', vol], ...more, ...U]; };
+math.refNote = 'the Missouri MAP mathematics reference sheet for this grade';
 math.calc = { 6: 'basic', 7: 'sci', 8: 'sci' };
 
 const isEssay = it => it.type === 'write' && (!!it.essay || !it.solo), isLang = it => it.cat === 'lang' && it.type !== 'write';
@@ -51,14 +63,14 @@ const MIX = { 3: { lit: 8, inf: 8, research: 5, lang: 10, listen: 7 }, 4: { lit:
 const rg = g => { const es = wr(g) ? 1 : 0, len = LEN[g], mix = { ...MIX[g] };
   if (es) mix.resp = 1;
   const q = [{ cat: 'lang', n: Math.floor(mix.lang / 2), from: 10, force: true, test: isLang }, { cat: 'lang', n: mix.lang, from: 22, force: true, test: isLang }];
-  if (es) q.push({ cat: 'resp', n: 1, from: len - 9, force: true, test: isEssay });
+  if (es) q.push({ cat: 'resp', n: 1, from: 4, force: true, test: isEssay });
   return { len, mix, resp: es, quota: q }; };
 const read = ST.readCC({ nm: 'MAP', agency: AG, short: 'MAP ELA', test: 'Missouri MAP Grade-Level English Language Arts practice',
   cats: ['lit', 'inf', 'research', 'lang', 'listen', 'resp'], names: { lit: 'Reading: literary text', inf: 'Reading: informational text', research: 'Research', lang: 'Writing and Language', listen: 'Listening', resp: 'Writing prompt' },
   essay: wr, lang: true, listen: true, timeNote: 'untimed practice (Missouri suggests session times but does not cut students off)',
   grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, rg(g)])),
   writeNote: 'On the Missouri MAP, the writing prompt in grades 4 and 8 is scored by trained readers for organization and purpose, evidence and elaboration, and conventions. Read the answer together and check each line.',
-  about: (g, p) => `Built like the Missouri MAP Grade ${g} English language arts test: about ${p.len} questions, close to the count on Missouri's released practice form, in the balance of the official blueprint. That is about ${p.mix.lit} questions on stories and poems, about ${p.mix.inf} on articles, ${p.mix.research ? `${p.mix.research} research questions, ${p.mix.listen} listening questions (your child presses Play), ` : ''}${p.mix.lang} writing and language questions${p.mix.resp ? ', and one writing prompt, which Missouri gives in grades 4 and 8. The writing prompt is not scored by the app; you will see it on the report with a checklist' : ''}.${+g >= 6 ? ' The real test also has research and listening questions, which Owlmark does not have yet for this grade.' : ''} This practice is untimed.` });
+  about: (g, p) => `Built like the Missouri MAP Grade ${g} English language arts test: about ${p.len} questions, close to the count on Missouri's released practice form, in the balance of the official blueprint. That is about ${p.mix.lit} questions on stories and poems, about ${p.mix.inf} on articles, ${p.mix.research ? `${p.mix.research} research questions, ${p.mix.listen} listening questions (your child presses Play), ` : ''}${p.mix.lang} writing and language questions${p.mix.resp ? ', and one writing prompt near the start, which Missouri gives in the first session in grades 4 and 8. The writing prompt is not scored by the app; you will see it on the report with a checklist' : ''}.${+g >= 6 ? ' The real test also has research and listening questions, which Owlmark does not have yet for this grade.' : ''} This practice is untimed.` });
 for (const g of [3, 4, 5, 6, 7, 8]){ const G = read.grades[g]; G.cap = [{ test: it => it.type === 'write', n: G.resp }, { test: isLang, n: G.mix.lang }, { test: it => it.cat === 'listen', n: G.mix.listen || 0 }]; }
 read.slack = 1; read.nonMC = .3;
 ST.tests.MO = { ...ST.tests.MO, math, read };
