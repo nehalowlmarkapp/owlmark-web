@@ -62,7 +62,7 @@ function kidWeek(nm, kid, rows, t) {
   // Last 6 weeks, oldest first.
   const trend = Array.from({ length: 6 }, (_, i) => { const a = ws - (5 - i) * WEEK, b = a + WEEK, w = rows.filter(r => r.t0 >= a && r.t0 < b); const q = sum(w, r => r.n); return q ? pct(sum(w, r => r.got), q) : null; });
   const what = r => { const m = String(r.mode); if (m.startsWith('topic:')) { const k = bankOf(nm, r); return 'Topic set: ' + ((k && nm.topics[k] && nm.topics[k][m.slice(6)]) || 'practice'); }
-    return { daily: 'Daily 10 minutes', weekly: 'Weekly practice', full: `Full-length ${r.test} practice test`, sample: 'Quick sample' }[m] || 'Practice'; };
+    return { daily: 'Daily practice', weekly: 'Weekly practice', full: `Full-length ${r.test} practice test`, sample: 'Quick sample' }[m] || 'Practice'; };
   const log = week.slice().sort((a, b) => a.t0 - b.t0).slice(-10).map(r => ({ day: new Date(r.t0).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' }), what: what(r), g: r.got, n: r.n, p: pct(r.got, r.n) }));
   const full = week.filter(r => r.mode === 'full').map(r => `${r.test}: ${pct(r.got, r.n)}%`);
   const weeklyDone = week.some(r => r.mode === 'weekly');
@@ -115,7 +115,7 @@ const shortDate = t => new Date(t).toLocaleDateString('en-US', { month: 'short',
 function subjectHtml(subj, x, w) {
   const color = subj === 'Math' ? C.low : C.blue, out = [];
   out.push(`<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0 6px;border-collapse:collapse"><tr><td style="background:${color};color:#fff;font-size:16px;font-weight:bold;padding:8px 14px;border-radius:10px">${subj === 'Math' ? '🔢' : '📚'} ${subj}</td></tr></table>`);
-  if (!x.sets) { out.push(`<p style="margin:6px 0;color:${C.soft}">No ${subj.toLowerCase()} practice this week. The daily 10 minutes is the easiest way back in.</p>`); }
+  if (!x.sets) { out.push(`<p style="margin:6px 0;color:${C.soft}">No ${subj.toLowerCase()} practice this week. The daily practice is the easiest way back in.</p>`); }
   else {
     const delta = x.prev == null ? '' : x.score - x.prev, dTxt = delta === '' ? 'correct' : delta > 0 ? `correct · ▲ ${delta}` : delta < 0 ? `correct · ▼ ${-delta}` : 'correct · same';
     const spq = x.n ? Math.round(x.mins * 60 / x.n) : 0;
@@ -145,18 +145,18 @@ function subjectHtml(subj, x, w) {
 function insights(w) {
   const hi = [], next = [], subs = Object.entries(w.subj);
   for (const [subj, x] of subs) {
-    if (!x.sets) { if (subs.some(([, y]) => y.sets)) next.push(`Do a few ${subj.toLowerCase()} days too: the daily 10 minutes takes about 10 minutes.`); continue; }
+    if (!x.sets) { if (subs.some(([, y]) => y.sets)) next.push(`Do a few ${subj.toLowerCase()} days too: the daily practice is the quickest way in.`); continue; }
     const best = x.skills.filter(s => s.n >= 5).sort((a, b) => b.p - a.p)[0];
     if (best && best.p >= 80) hi.push(`Strong in ${best.name} (${best.g} of ${best.n} right).`);
     const grow = x.skills.filter(s => s.was != null && s.n >= 3 && s.p - s.was >= 10).sort((a, b) => (b.p - b.was) - (a.p - a.was))[0];
     if (grow) hi.push(`${grow.name} went from ${grow.was}% to ${grow.p}%.`);
     if (x.prev != null && x.score - x.prev >= 5) hi.push(`${subj} accuracy is up ${x.score - x.prev} points from last week.`);
-    if (x.streak >= 3) hi.push(`${x.streak}-day ${subj.toLowerCase()} streak of daily 10 minutes.`);
+    if (x.streak >= 3) hi.push(`${x.streak}-day ${subj.toLowerCase()} streak of daily practice.`);
     if (w.kid.goal && x.goalGot >= w.kid.goal) hi.push(`Reached the ${subj.toLowerCase()} goal of ${w.kid.goal} correct answers.`);
     if (x.next.length) next.push(`${subj}: practice ${x.next.slice(0, 2).join(' and ')} (most missed this week).`);
     if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need && x.plan.done < x.plan.need) next.push(`${subj}: finish all ${x.plan.need} plan days (${x.plan.done} done this week).`);
     if (w.paid && (w.kid.pgoal & 2) && !x.weeklyDone) next.push(`${subj}: take the weekly practice.`);
-    if (w.paid && (w.kid.pgoal & 4) && x.dailyDays < 5) next.push(`${subj}: do the daily 10 minutes on 5 days (${x.dailyDays} this week).`);
+    if (w.paid && (w.kid.pgoal & 4) && x.dailyDays < 5) next.push(`${subj}: do the daily practice on 5 days (${x.dailyDays} this week).`);
     const spq = x.n ? x.mins * 60 / x.n : 0;
     if (x.n >= 10 && spq && spq < 15 && x.score < 70) next.push(`${subj}: slow down a little. About ${Math.round(spq)} seconds a question with ${x.score}% right; reading each question twice helps.`);
     if (x.days && x.days < 3) next.push(`${subj}: aim for 3 or more short days. Practiced ${x.days} day${x.days === 1 ? '' : 's'} this week.`);
@@ -181,8 +181,8 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
     html.push(`<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0 4px;border-collapse:collapse;background:${C.teal};border-radius:12px"><tr><td style="padding:14px 16px;color:#fff"><div style="font-size:20px;font-weight:bold">${escH(name)}</div><div style="font-size:12px;opacity:.85">${gname(w.kid.grade)} · ${range}</div></td>
       <td align="right" style="padding:14px 16px;color:#fff;font-size:12px;line-height:1.5"><b style="font-size:18px;color:${C.sun}">${days}</b> days practiced<br><b>${q}</b> questions · <b>${pct(g, q)}%</b> right</td></tr></table>`);
     if (!any) {
-      txt.push(`${head}\nNo practice this week. Even 10 minutes helps: the daily 10 minutes is a great way to start.`);
-      html.push(`<p>No practice this week. Even 10 minutes helps: the daily 10 minutes is a great way to start.</p>`);
+      txt.push(`${head}\nNo practice this week. Even 10 minutes helps: the daily practice is a great way to start.`);
+      html.push(`<p>No practice this week. Even 10 minutes helps: the daily practice is a great way to start.</p>`);
       continue;
     }
     // This week at a glance: subject x day grid
@@ -197,7 +197,7 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
     for (const [subj, x] of subs) { x.goals = [];
       if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need) x.goals.push([x.plan.done >= x.plan.need, `plan ${Math.min(x.plan.done, x.plan.need)}/${x.plan.need} days`]);
       if (w.paid && (w.kid.pgoal & 2)) x.goals.push([x.weeklyDone, 'weekly practice']);
-      if (w.paid && (w.kid.pgoal & 4)) x.goals.push([x.dailyDays >= 5, `daily 10 min ${Math.min(x.dailyDays, 5)}/5 days`]);
+      if (w.paid && (w.kid.pgoal & 4)) x.goals.push([x.dailyDays >= 5, `daily practice ${Math.min(x.dailyDays, 5)}/5 days`]);
       if (w.kid.goal) x.goals.push([x.goalGot >= w.kid.goal, `${Math.min(x.goalGot, w.kid.goal)}/${w.kid.goal} correct`]); }
     const ins = insights(w);
     html.push(T(`<tr>${box('HIGHLIGHTS THIS WEEK', ins.hi, '#f39c12')}</tr><tr><td style="height:8px"></td></tr><tr>${box('GOALS FOR NEXT WEEK', ins.next.length ? ins.next : ['Keep the same rhythm: a few short days in each subject.'], C.blue)}</tr>`, 'margin:12px 0 4px'));
@@ -208,7 +208,7 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
       if (x.skills.length) lines.push('Skills: ' + x.skills.slice(0, 5).map(s => `${s.name} ${s.p}%`).join(', '));
       if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need) lines.push(`Weekly plan: ${Math.min(x.plan.done, x.plan.need)} of ${x.plan.need} days`);
       if (w.paid && (w.kid.pgoal & 2)) lines.push(`Weekly practice: ${x.weeklyDone ? 'done' : 'not taken yet'}`);
-      if (x.dailyDays) lines.push(`Daily 10 minutes: ${x.dailyDays} day${x.dailyDays === 1 ? '' : 's'}${x.streak > 1 ? `, ${x.streak}-day streak` : ''}`);
+      if (x.dailyDays) lines.push(`Daily practice: ${x.dailyDays} day${x.dailyDays === 1 ? '' : 's'}${x.streak > 1 ? `, ${x.streak}-day streak` : ''}`);
       if (w.kid.goal) lines.push(`Correct answers goal: ${Math.min(x.goalGot, w.kid.goal)} of ${w.kid.goal}`);
       const r = (w.ready || {})[subj]; if (r) lines.push(`Test readiness: ${r.lv}, ${r.p}% (Owlmark estimate, not an official score)`);
       parts.push(`${subj}\n- ${lines.join('\n- ')}`);

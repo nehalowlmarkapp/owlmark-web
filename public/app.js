@@ -703,7 +703,7 @@ const STK = [   // key, emoji, name, [bronze, silver, gold], what is counted, va
   ['qs', '🧭', 'Question explorer', [100, 500, 2000], 'questions answered', h => h.reduce((a, x) => a + (x.n || 0), 0)],
   ['days', '📅', 'Steady learner', [5, 20, 60], 'days of practice', h => new Set(h.map(dayOf)).size],
   ['streak', '🔥', 'Streak', [3, 10, 30], 'practice days in a row (weekends never break it)', streakW],
-  ['daily', '⏰', 'Daily 10 minutes', [5, 25, 75], 'daily 10 minutes done', h => h.filter(x => x.mode === 'daily').length],
+  ['daily', '⏰', 'Daily practice', [5, 25, 75], 'daily practice days done', h => h.filter(x => x.mode === 'daily').length],
   ['topic', '🧱', 'Skill builder', [3, 15, 40], 'topic sets finished', h => h.filter(x => String(x.mode).startsWith('topic')).length],
   ['test', '📝', 'Test taker', [1, 10, 30], 'practice tests finished', h => h.filter(isTest).length],
   ['full', '🏁', 'Finisher', [1, 5, 15], 'full-length tests finished', h => h.filter(x => x.mode === 'full').length],
@@ -1774,7 +1774,7 @@ function hintTip(it, L){
 // Header above every practice window: what kind of practice this is, for which grade and subject.
 function practiceHead(tp){
   const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
-  const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn from practice questions']
+  const [, title, sub] = tp && st.daily ? ['Daily practice', `Today’s ${dailyMin(st.grade)} minutes`, (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn from practice questions']
     : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}`]
     : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${(sets.full || items).length} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
     : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
@@ -2591,9 +2591,9 @@ function report(){
   // Topic sets: talk about this one skill, not the whole test.
   const tpName = st.mode === 'topic' && topicOf() ? topicOf().name : '';
   if (st.daily){ const who = kidById(st.kid) && !fam.kidMode ? kidById(st.kid).nick : 'You', tg = who === 'You' ? '' : ' together';
-    band.splice(0, 2, ...(pct === 100 ? ['Perfect day', `${who} did today's 10 minutes and got every question right. Come back tomorrow to keep the streak going.`]
-      : pct >= 80 ? ['Great day', `${who} did today's 10 minutes and got most of them right. Come back tomorrow to keep the streak going.`]
-      : pct >= 50 ? ['Good work', `${who} did today's 10 minutes. Look at the missed questions below${tg}; tomorrow's mix brings those skills back.`]
+    band.splice(0, 2, ...(pct === 100 ? ['Perfect day', `${who} did today's ${dailyMin(st.grade)} minutes and got every question right. Come back tomorrow to keep the streak going.`]
+      : pct >= 80 ? ['Great day', `${who} did today's ${dailyMin(st.grade)} minutes and got most of them right. Come back tomorrow to keep the streak going.`]
+      : pct >= 50 ? ['Good work', `${who} did today's ${dailyMin(st.grade)} minutes. Look at the missed questions below${tg}; tomorrow's mix brings those skills back.`]
       : ['Keep going', `Today's skills were tricky. Read the explanations below${tg}. Tomorrow's mix brings them back with easier questions first.`])); }
   if (tpName){
     const who = kidById(st.kid) && !fam.kidMode ? kidById(st.kid).nick : 'You', me = who === 'You';
@@ -2630,7 +2630,7 @@ function report(){
 
   app.innerHTML = `
     ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="#family">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
-    <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(tinfo('short'))} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : 'Topic practice: ' + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
+    <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(tinfo('short'))} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily practice' : 'Topic practice: ' + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
       <div><div class="big">${got}/${tot}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points (${res.length} question${res.length > 1 ? 's' : ''}; some are worth 2 points) · ${pct}%` : `${pct}% correct`}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
@@ -2679,7 +2679,7 @@ function reset(e){
 let resumeAsk = hadOpen;
 function resumeCard(){
   const app = document.getElementById('app'), tp = st.mode === 'topic', done = Object.keys(st.ans || {}).length, tot = (st.seq || []).length;
-  const what = st.daily ? 'daily 10 minutes' : tp ? 'topic practice' : st.mode === 'full' ? 'full-length practice test' : st.mode === 'weekly' ? 'weekly practice' : 'quick sample';
+  const what = st.daily ? 'daily practice' : tp ? 'topic practice' : st.mode === 'full' ? 'full-length practice test' : st.mode === 'weekly' ? 'weekly practice' : 'quick sample';
   app.innerHTML = `<div class="gstart"><h3>You have practice in progress</h3><p>${gname(st.grade)} ${SUBJ[st.subject] ? SUBJ[st.subject].name.toLowerCase() : ''} ${what}: ${done} question${done === 1 ? '' : 's'} answered so far.</p>
     <div class="row-b"><button class="sun" type="button" id="rsgo">Keep going</button><button class="ghost" type="button" id="rsnew">Start something new</button></div><p class="note">Starting something new erases the answers from this one.</p></div>`;
   document.getElementById('rsgo').onclick = () => { resumeAsk = false; render(); };
@@ -2943,7 +2943,7 @@ const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
     <div><label for="kn">First name or nickname</label><input id="kn" maxlength="20" autocomplete="off" value="${esc(k.nick)}"><small>A first name or nickname is all we need. No last names.</small></div>
     <div><label for="kst">State</label><select id="kst">${stateOpts(k.state || '')}</select><small>Sets the standards and the practice test format for your state. Changing it switches practice tests to the new state's test; past results are kept.</small><p class="note" id="kstn2" aria-live="polite" style="margin:6px 0 0">${k.state ? 'Now: <b>' + esc(kidWhere(k)) + '</b>' : ''}</p></div>
     <div><label for="kg">Grade</label><select id="kg" ${k.gradeLeft === 0 ? 'disabled' : ''}>${gradeOpts(k.grade)}</select><small>${k.gradeLeft === 0 ? `Grade changes are used up for this year. The next one opens on ${fmtDate(k.gradeNext)}.` : `Changing the grade starts that grade's plan and skills list; earlier results stay in the history. You can change the grade ${k.gradeLeft == null ? 3 : k.gradeLeft} more time${k.gradeLeft === 1 ? '' : 's'} this year (3 a year).`}</small></div>
-    <fieldset class="gr pgoals"><legend>Plan goals (paid plans)</legend><label><input type="checkbox" name="kpg" value="1" ${pgOf(k) & 1 ? 'checked' : ''}> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" ${pgOf(k) & 2 ? 'checked' : ''}> Take the weekly practice</label><label><input type="checkbox" name="kpg" value="4" ${pgOf(k) & 4 ? 'checked' : ''}> Do the daily 10 minutes ${DAILY_GOAL} days a week</label></fieldset>
+    <fieldset class="gr pgoals"><legend>Plan goals (paid plans)</legend><label><input type="checkbox" name="kpg" value="1" ${pgOf(k) & 1 ? 'checked' : ''}> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" ${pgOf(k) & 2 ? 'checked' : ''}> Take the weekly practice</label><label><input type="checkbox" name="kpg" value="4" ${pgOf(k) & 4 ? 'checked' : ''}> Do the daily practice ${DAILY_GOAL} days a week</label></fieldset>
     <div><label for="kgoal">Correct answers goal</label><select id="kgoal">${[[0,'No goal'],[10,'10 correct answers a week'],[25,'25 correct answers a week'],[50,'50 correct answers a week'],[100,'100 correct answers a week']].map(([v, t]) => `<option value="${v}" ${v === (k.goal || 0) ? 'selected' : ''}>${t}</option>`).join('')}</select><small>Optional, on top of the plan goals. It counts every correct answer in the week, from all practice. 25 is about three 10-question sessions.</small></div>
     <fieldset class="gr"><legend>Profile sticker or icon</legend>${stickerPick(k)}</fieldset>
     <p class="err" id="kerr" role="alert"></p>
@@ -2955,7 +2955,7 @@ const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
     <div class="wstep" data-st="2" hidden><h3 class="wq"><label for="kst">Let's match <span class="wn"></span> with what their school teaches. Which state?</label></h3><select id="kst">${stateOpts('')}</select><p class="note" id="kstn" aria-live="polite"></p><small>We only use the state to choose the standards. We don't ask for the school or city.</small></div>
     <div class="wstep" data-st="3" hidden><h3 class="wq" id="kgq">What grade is <span class="wn"></span> in?</h3><div class="gtiles" role="radiogroup" aria-labelledby="kgq">${['K','1','2','3','4','5','6','7','8'].map(g => `<label class="gtile"><input type="radio" name="kgr" value="${g}"><span>${g === 'K' ? 'K' : g}<small>${g === 'K' ? 'Kinder' : 'Grade'}</small></span></label>`).join('')}</div><small>Choose the grade <span class="wn"></span> is in now. You can change it up to 3 times a year.</small></div>
     <div class="wstep" data-st="4" hidden><h3 class="wq">Pick a look for <span class="wn"></span></h3><fieldset class="gr"><legend class="sr">Profile sticker or icon</legend>${stickerPick(null)}</fieldset></div>
-    <div class="wstep" data-st="5" hidden><h3 class="wq" id="kgoq">Set weekly goals for <span class="wn"></span></h3><fieldset class="gr pgoals"><legend>Plan goals (with a paid plan)</legend><label><input type="checkbox" name="kpg" value="1" checked> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" checked> Take the weekly practice</label><label><input type="checkbox" name="kpg" value="4" checked> Do the daily 10 minutes ${DAILY_GOAL} days a week</label></fieldset><p class="note" style="margin:14px 0 8px"><b>Optional:</b> correct answers a week</p><div class="gtiles goals" role="radiogroup" aria-labelledby="kgoq">${[[10,'Starter'],[25,'Steady'],[50,'Super'],[0,'No goal']].map(([v, t]) => `<label class="gtile"><input type="radio" name="kgo" value="${v}" ${v === 25 ? 'checked' : ''}><span>${v || '–'}<small>${v ? t + ': correct answers a week' : 'Maybe later'}</small></span></label>`).join('')}</div><small>You'll see progress toward the goals on <span class="wn"></span>'s page and in your weekly email. The number counts every correct answer in the week, from all practice: 25 is about three 10-question sessions.</small></div>
+    <div class="wstep" data-st="5" hidden><h3 class="wq" id="kgoq">Set weekly goals for <span class="wn"></span></h3><fieldset class="gr pgoals"><legend>Plan goals (with a paid plan)</legend><label><input type="checkbox" name="kpg" value="1" checked> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" checked> Take the weekly practice</label><label><input type="checkbox" name="kpg" value="4" checked> Do the daily practice ${DAILY_GOAL} days a week</label></fieldset><p class="note" style="margin:14px 0 8px"><b>Optional:</b> correct answers a week</p><div class="gtiles goals" role="radiogroup" aria-labelledby="kgoq">${[[10,'Starter'],[25,'Steady'],[50,'Super'],[0,'No goal']].map(([v, t]) => `<label class="gtile"><input type="radio" name="kgo" value="${v}" ${v === 25 ? 'checked' : ''}><span>${v || '–'}<small>${v ? t + ': correct answers a week' : 'Maybe later'}</small></span></label>`).join('')}</div><small>You'll see progress toward the goals on <span class="wn"></span>'s page and in your weekly email. The number counts every correct answer in the week, from all practice: 25 is about three 10-question sessions.</small></div>
     <div class="wstep" data-st="6" hidden><h3 class="wq">One last thing: your consent</h3>${consentBox()}</div>
     <p class="err" id="kerr" role="alert"></p>
     <div class="row-b"><button class="sun" type="button" id="knext">Next</button><button class="sun" type="submit" id="kbtn" hidden>Add child</button><button class="ghost" type="button" id="kback" hidden>Back</button>${fam.kids.length ? '<button class="ghost" type="button" id="kcancel">Cancel</button>' : ''}</div>
@@ -3082,7 +3082,7 @@ function goalBar(k, subj){
     if (g.need) { parts.push(Math.min(1, g.done / g.need)); rows.push([g.done >= g.need, `Weekly plan: ${Math.min(g.done, g.need)} of ${g.need} days done`]); }
     else rows.push([false, g.brk ? `Weekly plan: ${g.brk}, no plan days this week` : 'Weekly plan: start it with the 📅 Weekly plan button']);
   }
-  if (pg & 4) { const n = dailyDaysWk(k, subj); parts.push(Math.min(1, n / DAILY_GOAL)); rows.push([n >= DAILY_GOAL, `Daily 10 minutes: ${Math.min(n, DAILY_GOAL)} of ${DAILY_GOAL} days`]); }
+  if (pg & 4) { const n = dailyDaysWk(k, subj); parts.push(Math.min(1, n / DAILY_GOAL)); rows.push([n >= DAILY_GOAL, `Daily ${dailyMin(k.grade)} minutes: ${Math.min(n, DAILY_GOAL)} of ${DAILY_GOAL} days`]); }
   if (pg & 2) { const d = weeklyDone(k, subj); parts.push(d ? 1 : 0); rows.push([d, d ? 'Weekly practice: done' : 'Weekly practice: not taken yet']); }
   if (k.goal) { const n = goalNow(k, subj); parts.push(Math.min(1, n / k.goal)); rows.push([n >= k.goal, `${Math.min(n, k.goal)} of ${k.goal} correct ${subj ? SUBJ[subj].name.toLowerCase() + ' ' : ''}answers`]); }
   if (!rows.length) return '';
@@ -3230,6 +3230,9 @@ function fingerCard(k, subj, mine){
    then this week's plan topic (or the next skill not started). Finishing one in either subject counts toward
    the streak; weekends and school breaks never break it. Streaks come from saved results, so they follow the child
    to every device. */
+// Daily practice grows with the grade (Nick 2026-12-21): about 10 minutes through grade 3, 20 minutes in grades 4-5
+// and 30 minutes in grades 6-8. Questions take longer in the upper grades, so that is 10, 15 and 20 questions.
+const dailyMin = g => +g >= 6 ? 30 : +g >= 4 ? 20 : 10, dailyN = g => ({ 10: 10, 20: 15, 30: 20 })[dailyMin(g)];
 const DAILY_N = 10, DPART = { fresh: '🔁 Warm-up review', fix: '🛠️ Fix a mistake', now: '✨ New this week' };
 const dToday = () => dayKey(Date.now());
 const dailyDone = (k, subj) => (fam.hist[k.id] || []).some(x => x.mode === 'daily' && dayKey(x.t1 || x.t0) === dToday() && (!subj || subjOfResult(x) === subj));
@@ -3274,18 +3277,18 @@ function dailyParts(k, subj){
 }
 function dailyCard(k, subj){
   const p = dailyParts(k, subj); if (!p) return '';
-  const done = dailyDone(k, subj), s = dailyStreak(k, subj), kidV = !!fam.kidMode;
+  const done = dailyDone(k, subj), s = dailyStreak(k, subj), kidV = !!fam.kidMode, M = dailyMin(p.g), N = dailyN(p.g);
   const ws = weekStart(), days = new Set((fam.hist[k.id] || []).filter(x => x.mode === 'daily' && subjOfResult(x) === subj).map(x => dayKey(x.t1 || x.t0)));
   // Dots are for this subject only, so a math day never shows a ✓ on the reading card (Nick 2026-12-16). The streak counts either subject.
   const other = Object.keys(SUBJ).find(x => x !== subj && dailyDone(k, x));
   const dots = ['M', 'T', 'W', 'T', 'F'].map((l, i) => { const t = ws + i * 864e5 + 432e5, on = days.has(dayKey(t)), td = dayKey(t) === dToday(); return `<span class="dd${on ? ' on' : ''}${td ? ' td' : ''}" title="${on ? 'Done' : 'Not done'}">${on ? '✓' : l}</span>`; }).join('');
   const parts = ['fresh', 'fix', 'now'].filter(x => p[x].length).map(x => `<li><b>${DPART[x]}</b><span>${p[x].map(t => esc(t.name)).join(', ')}</span></li>`).join('');
-  return `<div class="asec daily${done ? ' dailydone' : ''}"><div class="dhead"><h3>${kidV ? 'Your' : 'Today’s'} 10 minutes</h3>${s ? `<span class="streak" title="Days in a row with a daily ${SUBJ[subj].name.toLowerCase()} 10 minutes (weekends and school breaks don't break it)">🔥 ${s}-day streak</span>` : ''}</div>
+  return `<div class="asec daily${done ? ' dailydone' : ''}"><div class="dhead"><h3>${kidV ? 'Your' : 'Today’s'} ${M} minutes</h3>${s ? `<span class="streak" title="Days in a row with a daily ${SUBJ[subj].name.toLowerCase()} practice (weekends and school breaks don't break it)">🔥 ${s}-day streak</span>` : ''}</div>
     <div class="dweek" aria-label="${esc(SUBJ[subj].name)} days this week"><small class="dwl">${esc(SUBJ[subj].name)} this week</small>${dots}</div>
-    ${!done && other ? `<p class="note" style="margin:0 0 8px">✓ ${esc(SUBJ[other].name)} 10 minutes done today. ${esc(SUBJ[subj].name)} is next${kidV ? '!' : '.'}</p>` : ''}
+    ${!done && other ? `<p class="note" style="margin:0 0 8px">✓ ${esc(SUBJ[other].name)} ${M} minutes done today. ${esc(SUBJ[subj].name)} is next${kidV ? '!' : '.'}</p>` : ''}
     ${done ? `<p class="ddone">✓ Done for today${kidV ? '! Great job.' : '.'} Come back tomorrow to keep the streak going.</p>` : `<ol class="dparts">${parts}</ol>`}
-    <div class="row-b"><button class="${done ? 'ghost' : 'sun'}" type="button" data-do="daily" data-id="${esc(k.id)}" data-s="${subj}">${done ? 'Do another 10' : `Start ${kidV ? 'my' : 'today’s'} 10 minutes`}</button></div>
-    <p class="note"><small>About ${DAILY_N} ${SUBJ[subj].name.toLowerCase()} questions picked for ${kidV ? 'you' : esc(k.nick)}, with a hint and a second try on each.</small></p></div>`;
+    <div class="row-b"><button class="${done ? 'ghost' : 'sun'}" type="button" data-do="daily" data-id="${esc(k.id)}" data-s="${subj}">${done ? `Do another ${N}` : `Start ${kidV ? 'my' : 'today’s'} ${M} minutes`}</button></div>
+    <p class="note"><small>About ${N} ${SUBJ[subj].name.toLowerCase()} questions picked for ${kidV ? 'you' : esc(k.nick)}, with a hint and a second try on each.</small></p></div>`;
 }
 // This week's plan on the child page, right under the daily 10 (Nick 2026-12-16): the kid sees the next plan day
 // and can start it in one tap. The yellow "do this next" border moves here once today's 10 minutes are done.
@@ -3351,11 +3354,11 @@ function startDaily(kid, subj){
   const k = kidById(kid), p = k && dailyParts(k, subj); if (!p) return;
   pane = 'plan'; st = fresh(p.g, k.id, subj); setup(st.grade); practiceOn(true);
   Object.assign(st, { preview: pvFor(k.id), mode: 'topic', topic: null, daily: 1, chk: {}, try1: {}, planDay: null, started: true, t0: Date.now(), dpart: {}, dtop: {} });
-  const seen = seenGet(), used = new Set(), fams = {}, h = st.t0 | 0;
+  const DN = dailyN(p.g), seen = seenGet(), used = new Set(), fams = {}, h = st.t0 | 0;
   const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
-  // Share the 10 out over the parts this child has (3 review, 4 fix, 3 new when all three are there).
+  // Share the questions out over the parts this child has (3 review, 4 fix, 3 new when all three are there).
   const W = { fresh: 3, fix: 4, now: 3 }, have = Object.keys(W).filter(x => p[x].length), tot = have.reduce((a, x) => a + W[x], 0), want = {};
-  let rest = DAILY_N; have.forEach((x, i) => { want[x] = i === have.length - 1 ? rest : Math.round(DAILY_N * W[x] / tot); rest -= want[x]; });
+  let rest = DN; have.forEach((x, i) => { want[x] = i === have.length - 1 ? rest : Math.round(DN * W[x] / tot); rest -= want[x]; });
   const seq = [];
   const take = (part, ts, n) => {
     const out = [];
@@ -3368,8 +3371,8 @@ function startDaily(kid, subj){
     return out.sort((a, b) => (a.diff || 2) - (b.diff || 2)).map(x => x.id);
   };
   for (const part of have) seq.push(...take(part, p[part], want[part]));
-  if (seq.length < DAILY_N) seq.push(...take('now', topicsFor(), DAILY_N - seq.length));
-  st.seq = seq.slice(0, DAILY_N); save(); render(); goPractice();
+  if (seq.length < DN) seq.push(...take('now', topicsFor(), DN - seq.length));
+  st.seq = seq.slice(0, DN); save(); render(); goPractice();
 }
 /* Test-ready path (Nick 2026-12-17): check-up test -> fix-it plan of the weakest skills from that test
    (lesson + topic set each) -> retest with new questions -> before/after, then a new plan from the retest.
@@ -3420,16 +3423,16 @@ function childPage(k){
   const grp = (s, title, icon, note) => { const r = cnt(s); return `<details class="sgrp ${s}"${s === 'h' && r.length ? ' open' : ''}><summary><span class="sic" aria-hidden="true">${icon}</span><span><b>${r.length}</b> ${title}</span></summary>
     ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.n >= 5 ? ` <small title="${x.ok} of ${x.n} right in all practice">${x.pct}%</small>` : x.n ? ' <small title="Fewer than 5 questions so far">new</small>' : ''}</button>${s === 'm' ? `<button type="button" class="certb" data-cert="${esc(x.t.id)}" data-id="${esc(k.id)}" data-s="${subj}" title="Print a certificate" aria-label="Print a certificate for ${esc(x.t.name)}">🎓</button>` : ''}`).join('')}</div>${s === 'm' ? '<p class="note">Tap 🎓 to print a certificate of mastery.</p>' : ''}` : '<p class="note">None yet.</p>'}</details>`; };
   const wk = weekStart(), week = all.filter(x => x.t0 >= wk && subjOfResult(x) === subj), answered = week.reduce((s, x) => s + (x.n || 0), 0);
-  const tname = x => { const key = (subjOfResult(x) === 'read' ? 'R' : '') + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
+  const tname = x => { const key = (subjOfResult(x) === 'read' ? 'R' : '') + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'daily' ? 'Daily practice' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
   const have = earned(all, k), kidV = !!fam.kidMode, pc = progCards(k, subj, mine, last);
   // One unfinished activity at a time, always shown the same way: what it is, how far, Keep going or Discard.
   const wip = st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on'), wn = Object.keys(st.ans || {}).length;
   let wname = ''; if (wip){ let tp = null; try { tp = st.mode === 'topic' && !st.daily ? ((TOPICS[SUBJ[st.subject].pre + st.grade] || []).find(t => t.id === st.topic) || null) : null; } catch(e){}
-    wname = (st.daily ? 'Daily 10 minutes' : st.mode === 'topic' ? 'Topic practice' + (tp ? ': ' + tp.name : '') : st.mode === 'full' ? 'Full-length practice test' : st.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'); }
+    wname = (st.daily ? 'Daily practice' : st.mode === 'topic' ? 'Topic practice' + (tp ? ': ' + tp.name : '') : st.mode === 'full' ? 'Full-length practice test' : st.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'); }
   const wsub = wip && SUBJ[st.subject] ? SUBJ[st.subject].name : '', wprog = wip ? (st.pre ? 'not started yet' : st.mode === 'topic' ? `${wn} of ${(st.seq || []).length} questions answered` : `${wn} question${wn === 1 ? '' : 's'} answered so far`) : '';
   const wipCard = wip ? `<div class="asec wip"><h3>${kidV ? 'You have practice in progress' : 'Practice in progress'}${st.preview ? ' (parent preview)' : ''}</h3><p style="margin:0 0 10px"><b>${esc(wsub)} · ${esc(wname)}</b><br>${wprog}. ${st.preview ? 'This preview is kept on this device only. Nothing is added to ' + esc(k.nick) + '\'s progress.' : (kidV ? 'Your' : 'The') + ' answers are saved on this device.'}</p><div class="row-b"><button class="sun" type="button" data-do="resume">▶ Keep going</button><button class="ghost" type="button" data-do="discard">Discard it</button></div></div>` : '';
   const khelp = kidV ? `<details class="kidhelp khelp"><summary>❓ <b>Help</b></summary>
-    <p><b>What do I do first?</b> Your 10 minutes, then one day of your plan. The yellow button shows what to do next.</p>
+    <p><b>What do I do first?</b> Your ${dailyMin(k.grade)} minutes, then one day of your plan. The yellow button shows what to do next.</p>
     <p><b>Stuck on a question?</b> Give it your best try. In practice, a miss gives you a hint and a second try, then the steps. Tests have no hints, but you see how to solve everything at the end.</p>
     <p><b>Need to stop?</b> Just close the page. Your answers are saved on this device. Next time, press Keep going.</p>
     <p><b>The owl is not talking?</b> Turn the sound up, switch off silent mode, and press ▶ again. You can always read the owl's words in the bubble.</p>
@@ -3437,7 +3440,7 @@ function childPage(k){
     <p><b>Something looks wrong?</b> Tell your grown-up. They can send us a message from their account.</p></details>` : '';
   const guide = `<details class="kidhelp khelp"><summary>📖 <b>How to read this page</b></summary>
     <p><b>Who is practicing.</b> ${whoIs(k.id) === 'me' ? `You chose parent preview, so nothing you start on this page is saved or counted as ${esc(k.nick)}'s work. Use the switch line on this page when ${esc(k.nick)} takes over.` : `Start buttons on this page count as ${esc(k.nick)}'s work. Choose "I'm a parent, just looking" for a parent preview: you can try anything and nothing is saved.`}</p>
-    <p><b>Today's 10 minutes, the plan and the test-ready path</b> are the three things ${esc(k.nick)} can do. The 10 minutes is the daily habit, the plan follows the school year with 3 short days a week, and the path is test, fix the weakest skills, retest.</p>
+    <p><b>Today's ${dailyMin(k.grade)} minutes, the plan and the test-ready path</b> are the three things ${esc(k.nick)} can do. The ${dailyMin(k.grade)} minutes is the daily habit, the plan follows the school year with 3 short days a week, and the path is test, fix the weakest skills, retest.</p>
     <p><b>Skills.</b> Each skill has one percent over all practice. <i>Mastered</i> is 80% or better over at least 8 questions, <i>may need help</i> is under 60% over at least 5, and the rest are <i>practicing</i>. 0 mastered is normal in the first week or two: there are not enough questions yet.</p>
     <p><b>Scores are in points.</b> Most questions are worth 1 point and two-part questions are worth 2, so a 10-question set can show 12/12.</p>
     <p><b>Percentages</b> on a few questions swing a lot. Under about 20 questions, treat a number as a first look, not a level.</p>
@@ -3445,7 +3448,7 @@ function childPage(k){
     <p><b>Mistake fingerprint.</b> The kind of mistake that keeps coming back, such as a regrouping slip or stopping one step early, with a tip for home. It needs the same kind of mistake 3 times in 2 sessions.</p>
     <p><b>Goals</b> reset every Monday. Change them, the grade or the state with Edit. Questions? Write to admin@owlmarkapp.com.</p></details>`;
   const html = `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${avBg(c.c)}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>`}
-    <div class="chead"><span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${esc(kidWhere(k))}`}${kidV ? '<br>Do your 10 minutes first, then the next day of your plan. The yellow button shows what to do next.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
+    <div class="chead"><span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${esc(kidWhere(k))}`}${kidV ? '<br>Do your ' + dailyMin(k.grade) + ' minutes first, then the next day of your plan. The yellow button shows what to do next.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
       <span class="row-b">${[['practice', 'plan'], ['topics', 'topic'], ['test', 'test']].map(([d, pn]) => `<button class="${pane === pn && document.getElementById('practice').classList.contains('on') ? 'sun' : 'ghost'}" type="button" data-do="${d}" data-id="${esc(k.id)}" data-s="${subj}">${PANES[pn][1]}</button>${pn === 'topic' && OWL_NOTE_IDS[`${subj}-${k.grade}`] ? `<a class="btn ghost notesbtn" href="/owl-notes/grade-${k.grade}-${subj === 'math' ? 'math' : 'reading'}">📒 Owl Notes</a>` : ''}`).join('')}</span></div>
     ${kidV ? '' : fbStrip(true)}
     ${kidV ? '' : (w => `<p class="wholine ${w}">${w === 'kid' ? `🧒 <b>${esc(k.nick)} is practicing.</b> Practice started here is saved to ${esc(k.nick)}'s progress.` : w === 'me' ? `👀 <b>Parent preview.</b> Practice you start here is not saved and does not change ${esc(k.nick)}'s scores, plan or skills.` : `The Start buttons below count as <b>${esc(k.nick)}'s work</b>. We'll ask who is practicing before the first one.`} ${w ? `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="${w === 'kid' ? 'me' : 'kid'}">${w === 'kid' ? "Switch to parent preview" : `${esc(k.nick)} is practicing now`}</button>` : `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="me">I'm just looking</button>`}</p>`)(whoIs(k.id))}
@@ -3494,7 +3497,7 @@ function fbStrip(top){
 }
 const BETA_Q = [
   ['start', 'How easy was it to sign up and add your child?', [['easy', 'Very easy'], ['ok', 'OK'], ['hard', 'Hard']]],
-  ['used', 'What has your child used? Pick all that apply.', [['plan', 'Weekly plan'], ['daily', 'Daily 10 minutes'], ['topic', 'Practice by topic'], ['test', 'Full practice test'], ['lessons', 'Lessons'], ['notes', 'Owl Notes']], 1],
+  ['used', 'What has your child used? Pick all that apply.', [['plan', 'Weekly plan'], ['daily', 'Daily practice'], ['topic', 'Practice by topic'], ['test', 'Full practice test'], ['lessons', 'Lessons'], ['notes', 'Owl Notes']], 1],
   ['minutes', 'On a practice day, about how long does your child practice?', [['0', 'Not started yet'], ['10', 'About 10 minutes'], ['20', 'About 20 minutes'], ['30', '30 minutes or more']]],
   ['level', 'For your child\'s grade, the questions were:', [['easy', 'Too easy'], ['right', 'About right'], ['hard', 'Too hard']]],
   ['like', 'Did the practice feel like your state\'s test?', [['yes', 'Yes'], ['some', 'Somewhat'], ['no', 'No'], ['unsure', 'Not sure']]],
@@ -3674,7 +3677,7 @@ function renderFamily(){
         <p>${esc(d.nick)} can sign in on any device with this username and password. We also emailed it to you.</p>${loginCard(d.nick, d.login, d.password)}
         <div class="row-b" style="margin-top:14px"><button class="sun" type="button" id="dnext">Continue</button><button class="ghost" type="button" id="dprint">Print login card</button></div></div>`
       : `<div class="panel wiz" style="max-width:560px"><div class="wbar" aria-hidden="true"><i style="width:100%"></i></div><h3 class="wq" style="margin-top:14px">As ${esc(d.nick)} practices, you'll see what's working</h3>
-        <ul class="perks"><li>${esc(d.nick)} practices math and reading skills built on ${std}, and questions adjust to ${esc(d.nick)}'s level.</li><li>A daily 10 minutes mixes a quick review, a skill to fix and something new, with a streak to keep going.</li><li>Every answer comes with a kid-friendly explanation, and ${esc(d.nick)} earns stickers along the way.</li><li>You get a clear picture of the skills ${esc(d.nick)} has mastered and what to practice next, plus a weekly email with progress toward ${esc(d.nick)}'s weekly goals.</li></ul>
+        <ul class="perks"><li>${esc(d.nick)} practices math and reading skills built on ${std}, and questions adjust to ${esc(d.nick)}'s level.</li><li>Short daily practice (10 to 30 minutes by grade) mixes a quick review, a skill to fix and something new, with a streak to keep going.</li><li>Every answer comes with a kid-friendly explanation, and ${esc(d.nick)} earns stickers along the way.</li><li>You get a clear picture of the skills ${esc(d.nick)} has mastered and what to practice next, plus a weekly email with progress toward ${esc(d.nick)}'s weekly goals.</li></ul>
         <div class="row-b"><button class="sun" type="button" id="dnext">Go to ${esc(d.nick)}'s page</button></div></div>`;
     document.getElementById('dnext').onclick = () => { if (d.step === 1){ d.step = 2; } else { famDone = null; const h = '#child/' + d.id; if (location.hash !== h){ location.hash = h; window.scrollTo(0, 0); return; } } renderFamily(); window.scrollTo(0, 0); };
     const pr = document.getElementById('dprint'); if (pr) pr.onclick = () => printCard(d.nick, d.login, d.password);
