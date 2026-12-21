@@ -257,7 +257,10 @@ const nyMath = {
     7: { len: 48, cats: pickCats(['RP', 'NS', 'EE', 'G', 'SP']), mix: { RP: 14, NS: 10, EE: 14, G: 2, SP: 8 } },
     8: { len: 48, cats: pickCats(['NS', 'EE', 'F', 'G', 'SP']), mix: { NS: 3, EE: 16, F: 10, G: 16, SP: 3 } }
   },
-  onTest(it, g){ return !it.practice && !(this.skip || []).includes(ccDomain(it, g)); },
+  // 2026-12-21, Nick's NY NYSTP folder (NYSED question sampler answer documents, grades 3-8, 4 samplers each): math samplers hold only
+  // one-answer multiple choice (21 of 30 questions per grade), 1-point typed answers, and 2- and 3-point constructed responses.
+  // No choose-two, matching tables, drop-downs or graph-building, so those formats are kept off the New York tests.
+  onTest(it, g){ return !it.practice && ['mc', 'entry', 'ebsr', 'write'].includes(it.type || 'mc') && !(this.skip || []).includes(ccDomain(it, g)); },
   cat: (it, g) => ccDomain(it, g) || 'EE',
   about(g){ return `Built like the New York State Grade ${g} Mathematics Test: ${this.len} questions across the same math domains, in the same balance. Most are multiple choice; typed-answer questions stand in for the short constructed-response questions where students show their work. ${+g <= 5 ? 'Calculators are not allowed in this grade.' : +g === 6 ? 'A calculator is allowed only in Session 2 in grade 6.' : 'A scientific calculator is allowed in grade ' + g + '.'} The real test has no time limit, so this practice is untimed too.`; },
   tips: { OA: 'Practice times tables and "missing number" puzzles (3 × ? = 24).', NBT: 'Round prices at the store and add them in your head.', NF: 'Cut food into equal parts and name the fractions.',
@@ -271,7 +274,9 @@ const nyRead = {
   grades: { 3: { len: 34, mix: { read: 29, resp: 5 } }, 4: { len: 35, mix: { read: 29, resp: 6 } }, 5: { len: 39, mix: { read: 33, resp: 6 } },
     6: { len: 39, mix: { read: 33, resp: 6 } }, 7: { len: 46, mix: { read: 40, resp: 6 } }, 8: { len: 46, mix: { read: 40, resp: 6 } } }, // grades 6-8 added 2026-12-21 (same Educator Guide, updated November 2025)
   // NY tests language through reading questions, not editing drafts; the essay starts in grade 4.
-  onTest: (it, g) => it.type === 'write' ? (it.solo || +g >= 4) : !it.practice && it.cat !== 'write',
+  // 2026-12-21, same folder: ELA samplers hold only one-answer multiple choice, 2-credit short responses and the 4-credit essay,
+  // so two-part, choose-two, table and click-a-sentence questions are kept off the New York tests.
+  onTest: (it, g) => it.type === 'write' ? (it.solo || +g >= 4) : !it.practice && it.cat !== 'write' && (it.type || 'mc') === 'mc',
   cat: it => it.type === 'write' ? 'resp' : 'read',
   quota: [{ cat: 'resp', n: 1, from: 28, test: it => it.type === 'write' && !it.solo }],
   about(g){ return `Built like the New York State Grade ${g} English Language Arts Test: ${this.len} questions. Multiple-choice questions about stories, poems and articles, plus short written responses (2-credit questions) where your child answers in a few sentences using details from the text${+g >= 4 ? ', and one longer essay that uses information from a text (like the 4-credit "writing from sources" question)' : ''}. Written answers are not scored by the app; you will see them on the report with a checklist. The real test has no time limit.`; },
