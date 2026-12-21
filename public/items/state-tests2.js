@@ -147,9 +147,12 @@ const tnRead = readCC({ nm: 'TCAP', agency: 'the Tennessee Department of Educati
   cats: ['lit', 'inf', 'lang', 'resp'], drafts: true, essay: g => +g >= 4, sr: g => +g === 3,
   timeNote: 'untimed practice (test day: a writing part and a reading part)',
   grades: { 3: { len: 46, mix: { lit: 18, inf: 20, lang: 5, resp: 3 }, quota: [draftQ('lang', 5), ...essayQ(3, [10, 22, 34])] },
-    4: { len: 46, mix: { lit: 19, inf: 20, lang: 5, resp: 2 }, quota: [draftQ('lang', 5), ...essayQ(2, [12, 30])] },
-    5: { len: 46, mix: { lit: 19, inf: 20, lang: 5, resp: 2 }, quota: [draftQ('lang', 5), ...essayQ(2, [12, 30])] } },
-  about: (g, p) => `Built like the Tennessee TCAP Grade ${g} English language arts test: ${p.len} questions. Reading questions about stories, poems and articles, a short editing passage ("make no change" or fix the underlined part), and ${+g === 3 ? 'three short written answers about a text' : 'two essays written from a text'}, like the TCAP writing part. Written answers are not scored by the app; you will see them on the report with a checklist.`,
+    4: { len: 46, mix: { lit: 19, inf: 20, lang: 5, resp: 2 }, quota: [draftQ('lang', 5), ...essayF(2, [12, 30])] },
+    5: { len: 46, mix: { lit: 19, inf: 20, lang: 5, resp: 2 }, quota: [draftQ('lang', 5), ...essayF(2, [12, 30])] },
+    // Grades 6-8 (added 2026-12-21; ELA Grades 6-8 Assessment Overview and grade 7 blueprint revised June 2023): four subparts, 230 minutes,
+    // ONE writing prompt (16 of 56 points), 30-42 operational items: Literature and Informational about a third each, Vocabulary 13-18%, Conventions 13-14%.
+    ...Object.fromEntries([6, 7, 8].map(g => [g, { len: 38, mix: { lit: 16, inf: 16, lang: 5, resp: 1 }, quota: [draftQ('lang', 5), ...essayF(1, [10])] }])) },
+  about: (g, p) => `Built like the Tennessee TCAP Grade ${g} English language arts test: ${p.len} questions. Reading questions about stories, poems and articles, a short editing passage ("make no change" or fix the underlined part), and ${+g === 3 ? 'three short written answers about a text' : +g >= 6 ? 'one essay written from a text' : 'two essays written from a text'}, like the TCAP writing part.${+g >= 6 ? ' Test day has four parts and 230 minutes in all.' : ''} Written answers are not scored by the app; you will see them on the report with a checklist.`,
   writeNote: 'On TCAP, writing is scored with a state rubric for focus, development, organization and language. Read the answer together and check each line.'
 });
 ST.tests.TN = { name: 'TCAP', state: 'Tennessee', math: tnMath, read: tnRead };
@@ -435,9 +438,14 @@ ST.tests.SC = { name: 'SC READY', state: 'South Carolina',
   read: readCC({ nm: 'SC READY', agency: 'the South Carolina Department of Education', short: 'SC READY ELA', test: 'SC READY English Language Arts practice',
     cats: ['lit', 'inf', 'voc', 'write', 'research', 'resp'], names: { voc: 'Reading Across Genres (vocabulary)', write: 'Writing', research: 'Research and Evaluating Ideas', resp: 'Text-dependent writing (TDW)' },
     drafts: true, lang: true, listen: 'research', essay: true, timeNote: 'no time limit, like test day',
-    grades: Object.fromEntries([3, 4, 5].map(g => [g, { len: 50, mix: { lit: 10, inf: 10, voc: 8, write: 14, research: 7, resp: 1 }, quota: [draftQ('write', 10), ...essayQ(1, [6])] }])),
+    // Grades 6-8 (added 2026-12-21; SC READY ELA 6-8 blueprint 2026-27): 55 operational items: Literary 8-12, Informational 8-12,
+    // Reading Across Genres 8-12, Writing 16-20 plus one 4-point TDW essay, Research and Evaluating Ideas 8-10. Two sessions (writing about 100 min, reading about 75).
+    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, g < 6 ? { len: 50, mix: { lit: 10, inf: 10, voc: 8, write: 14, research: 7, resp: 1 }, quota: [draftQ('write', 10), ...essayF(1, [6])] }
+      : { len: 55, mix: { lit: 10, inf: 10, voc: 9, write: 17, research: 8, resp: 1 }, quota: [draftQ('write', 12), ...essayF(1, [6])] }])),
     about: (g, p) => `Built like the SC READY Grade ${g} English language arts test: ${p.len} questions. A writing part (one text-dependent essay, questions that fix and improve drafts, and research questions about choosing good sources) and a reading part (stories, poems and articles, plus word-meaning questions). The essay is not scored by the app; you will see it on the report with a checklist. SC READY is not timed.`,
     writeNote: 'On SC READY, the text-dependent writing (TDW) essay is scored on a 1-4 rubric. Read it together and check each line.' }) };
+ST.tests.SC.read.pools = ST.tests.SC.read.pools.concat(['RX']); // research sets for grades 6-8 (items/research-x.js)
+ST.tests.SC.math.calc = { 6: 'sci', 7: 'sci', 8: 'sci' }; // SCDE calculator requirements: calculator section only; grade 6 four-function and scientific, grades 7-8 scientific and graphing
 /* ===== Minnesota: MCA =====
    Checked 2026-12-16 against MDE test specifications. Math MCA-III (2007 standards), online form: 42 operational
    items per grade (32-40 multiple choice, 2-10 technology-enhanced). Items by strand, grades 3/4/5/6/7/8:
@@ -872,7 +880,9 @@ ST.tests.VT = { name: 'VTCAP', state: 'Vermont',
     essay: true, drafts: true, lang: true, listen: true,
     grades: { 3: { len: 41, minutes: 170, mix: { lit: 13, inf: 7, listen: 5, write: 10, lang: 5, resp: 1 }, quota: [draftQ('write', 6), ...essayQ(1, [30])] },
       4: { len: 41, minutes: 170, mix: { lit: 13, inf: 7, listen: 5, write: 10, lang: 5, resp: 1 }, quota: [draftQ('write', 6), ...essayQ(1, [30])] },
-      5: { len: 41, minutes: 170, mix: { lit: 13, inf: 7, listen: 5, write: 10, lang: 5, resp: 1 }, quota: [draftQ('write', 6), ...essayQ(1, [30])] } },
+      5: { len: 41, minutes: 170, mix: { lit: 13, inf: 7, listen: 5, write: 10, lang: 5, resp: 1 }, quota: [draftQ('write', 6), ...essayF(1, [30])] },
+      // Grades 6-8 (added 2026-12-21; Cognia public test specifications 2025-26): Literary 8 points, Informational 15, Listening 6; writing side as in grades 3-5.
+      ...Object.fromEntries([6, 7, 8].map(g => [g, { len: 41, minutes: 170, mix: { lit: 7, inf: 13, listen: 5, write: 10, lang: 5, resp: 1 }, quota: [draftQ('write', 6), ...essayF(1, [30])] }])) },
     about: (g, p) => `Built like the Vermont VTCAP Grade ${g} English language arts test: ${p.len} questions. Reading stories and articles (more stories than articles in this grade), listening (your child presses Play), improving a student draft, grammar and punctuation, and one written response worth 8 points on test day. The written response is not scored by the app; you will see it on the report with a checklist. The timer is set to 170 minutes, about the length of the three test sessions.` }) };
 
 /* ===== States without a public item-level blueprint (Nick shared a summary of public state information, 2026-12-16) =====
