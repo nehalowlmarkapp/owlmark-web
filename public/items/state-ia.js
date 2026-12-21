@@ -11,6 +11,8 @@
    Language/Writing = conventions and knowledge of language 35-50, text types and purposes 20-35, vocabulary 5-15,
    production of writing 5-15, research 5-15; every Language/Writing test includes one extended essay written from
    short source texts with a writing checklist.
+   Reading practice tests (grades 3-8): 17-20 questions on about three passages, roughly 80% four-choice, 1-3
+   technology questions and 1-2 written answers scored 0-2 (main idea or claim plus details from the passage).
    The practice tests run in two stages (a student must answer each question to move on and cannot go back to an
    earlier stage), offer an online calculator in every grade and a formula sheet in grades 6-8.
    NOT in the files: the number of questions and the testing time of the operational test. Lengths here (40 math,
@@ -33,24 +35,25 @@ const SHEET = [['Area and circumference', AREA], ['Volume', [['Prism or cylinder
   ['Capacity, weight and mass', [['1 pint', '2 cups'], ['1 quart', '2 pints'], ['1 gallon', '4 quarts'], ['1 liter', '1,000 milliliters'], ['1 pound', '16 ounces'], ['1 gram', '1,000 milligrams'], ['1 kilogram', '1,000 grams']]]];
 math.ref = g => +g >= 6 ? SHEET : []; math.refNote = 'the Iowa LEAD formula sheet for grades 6 to 8';
 
-const isEssay = it => it.type === 'write' && (!!it.essay || !it.solo), isVoc = it => /\bL\.\d+\.[456]/.test((it.align && it.align.CCSS) || ''),
+const isEssay = it => it.type === 'write' && (!!it.essay || !it.solo), isSR = it => it.type === 'write' && !isEssay(it), // short written answers about a passage
+  isVoc = it => /\bL\.\d+\.[456]/.test((it.align && it.align.CCSS) || ''),
   isLW = it => it.cat === 'lw' && it.type !== 'write' && !isVoc(it); // draft and grammar questions (vocabulary questions ride with passages)
 const num = it => { const m = /R[LI]\.\d+\.(\d+)/.exec((it.align && it.align.CCSS) || ''); return m ? +m[1] : 0; };
-const rg = () => { const mix = { kid: 15, cs: 7, iki: 2, lw: 13, resp: 1 }, len = 38; // passages carry mixed questions, so the targets lean to key ideas to land near 50 / 35 / 15
-  return { len, mix, resp: 1, quota: [{ cat: 'resp', n: 1, from: len - 6, force: true, test: isEssay }, { cat: 'lw', n: 5, from: 14, force: true, test: isLW }, { cat: 'lw', n: 9, from: 27, force: true, test: isLW }] }; };
+const rg = () => { const mix = { kid: 14, cs: 7, iki: 2, lw: 12, resp: 3 }, len = 38; // passages carry mixed questions, so the targets lean to key ideas to land near 50 / 35 / 15
+  return { len, mix, resp: 3, quota: [{ cat: 'resp', n: 1, from: 9, force: true, test: isSR }, { cat: 'resp', n: 2, from: 22, force: true, test: isSR }, { cat: 'resp', n: 1, from: len - 11, force: true, test: isEssay }, { cat: 'lw', n: 5, from: 14, force: true, test: isLW }, { cat: 'lw', n: 9, from: 27, force: true, test: isLW }] }; };
 const read = ST.readCC({ nm: 'LEAD', agency: 'the Iowa Department of Education', short: 'LEAD ELA', test: 'Iowa LEAD English Language Arts practice',
   cats: ['kid', 'cs', 'iki', 'lw', 'resp'], names: { kid: 'Reading: Key Ideas and Details', cs: 'Reading: Craft and Structure', iki: 'Reading: Integration of Knowledge and Ideas', lw: 'Language and Writing', resp: 'Writing: essay' },
-  essay: true, lang: true, timeNote: 'untimed practice',
+  essay: true, sr: true, lang: true, timeNote: 'untimed practice',
   grades: { 3: rg(), 4: rg(), 5: rg(), 6: rg(), 7: rg(), 8: rg() },
   writeNote: 'On Iowa LEAD, the essay is written from short texts the student is given, and the writing checklist asks for clear main ideas, details from the texts, an opening and a closing, linking words, strong words and a check for mistakes. Read it together and check each line.',
   tips: { kid: 'After reading, ask "What happened, and why? What is the main idea? Which sentence proves it?"', cs: 'Talk about why the author chose a word, a heading or a point of view.',
     iki: 'Compare two texts on the same topic, and ask which reasons and pictures support the author\'s point.', lw: 'Read a short draft together and fix one thing at a time: a run-on sentence, a missing comma, a weak word.' },
-  about: (g, p) => `Built like the Iowa LEAD Grade ${g} English language arts tests, which are a Reading test and a Language/Writing test: about ${p.mix.kid + p.mix.cs + p.mix.iki} reading questions in the three reading areas of the official Iowa LEAD blueprint (key ideas and details, craft and structure, integration of knowledge and ideas), about ${p.mix.lw} language and writing questions (grammar, punctuation and word meaning), and one essay, as on test day. Iowa has not published how many questions the new tests have or how long they take, so the length is our estimate and this practice is untimed. The app does not score the essay; you will see it on the report with a checklist.` });
+  about: (g, p) => `Built like the Iowa LEAD Grade ${g} English language arts tests, which are a Reading test and a Language/Writing test: about ${p.mix.kid + p.mix.cs + p.mix.iki} reading questions in the three reading areas of the official Iowa LEAD blueprint (key ideas and details, craft and structure, integration of knowledge and ideas), about ${p.mix.lw} language and writing questions (grammar, punctuation and word meaning), two short written answers about a passage (worth 2 points each on the state's practice test) and one essay, as on test day. Iowa has not published how many questions the new tests have or how long they take, so the length is our estimate and this practice is untimed. The app does not score the written answers; you will see them on the report with a checklist.` });
 const baseCat = read.cat;
 read.cat = function(it, g){ if (it.type === 'write') return 'resp'; if (baseCat.call(this, it, g) === 'resp') return 'lw'; // draft and grammar questions
   const n = num(it); // vocabulary questions without a reading standard belong to Language/Writing in the Iowa blueprint (Vocabulary Acquisition and Use)
   return n >= 7 ? 'iki' : n >= 4 ? 'cs' : n >= 1 ? 'kid' : isVoc(it) || it.cat === 'voc' ? 'lw' : 'kid'; };
-read.cap = [{ test: it => it.type === 'write', n: 1 }, { test: isLW, n: 9 }];
+for (const gr of Object.values(read.grades)) gr.cap = [{ test: it => it.type === 'write', n: 3 }, { test: isSR, n: 2 }, { test: isEssay, n: 1 }, { test: isLW, n: 9 }]; // grade-level caps win over subject-level ones
 read.slack = 1;
 ST.tests.IA = { ...ST.tests.IA, math, read };
 }
