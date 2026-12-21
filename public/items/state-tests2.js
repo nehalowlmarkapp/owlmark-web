@@ -685,7 +685,17 @@ ST.tests.WY = { name: 'WY-TOPP', state: 'Wyoming',
    vocabulary. The guide gives NO question or point counts. The practice tests (an older, longer layout with three
    writing tasks) show the set sizes: a writing task has 6-8 two-point questions and one essay, a passage set 4-6
    questions. Our length (26 reading questions in grade 3, 30 in grades 4-8, plus one essay) is an estimate built
-   from those set sizes and the session times, and the about text says so. */
+   from those set sizes and the session times, and the about text says so.
+   Checked again 2026-12-21 against Nick's folder (LA LEAP, 412 files). No document there gives counts for the current
+   one-task design either. The 2024 technical report (Tables 3.2-3.8, the older TWO-task design) gives: grade 3
+   20 two-point reading questions + 2 essays in 210 minutes (75 + 75 + 60); grades 4-5 24 + 2 in 240; grades 6-8
+   28 + 2 in 260. A task session was 90 minutes for 10 reading questions + 1 essay (grades 4-8); a reading session
+   60-80 minutes for 6-10 scored questions plus a field-test set. Scaling that to the current times (165 / 190) gives
+   about 24 reading questions + 1 essay in grade 3 and about 28 + 1 in grades 4-8 (field-test questions included), so
+   the estimate was lowered from 26 / 30 to 24 / 28. Every reading question on LEAP is worth 2 points (two-part,
+   multiple-select or technology-enhanced); ours are mostly one-part.
+   Math practice test answer keys (older 43-task forms): of the one-point questions only about 30% are single-answer
+   multiple choice, about 27% typed numbers, the rest multiple-select, drag and other technology types. Set kinds. */
 const LAC = { A: 'Major Content', B: 'Additional and Supporting Content', C: 'Mathematical Reasoning and Modeling' };
 const LAR = { lit: 'Reading: literary text and vocabulary', inf: 'Reading: informational text and vocabulary', resp: 'Writing' };
 ST.tests.LA = { name: 'LEAP 2025', state: 'Louisiana',
@@ -694,13 +704,14 @@ ST.tests.LA = { name: 'LEAP 2025', state: 'Louisiana',
     grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, g <= 5 ? { len: 37, minutes: 195, cats: LAC, of: ofMajor(g), mix: { A: 25, B: 8, C: 4 } } : { len: 37, minutes: 210, cats: LAC, of: ofMajor(g), mix: { A: 24, B: 8, C: 5 } }])),
     catFn: it => it.reason || it.explain || ((it.stem || '').length > 90 && C24.test(it.stem || '') && /\b(and|then)\b/.test(it.stem || '')) ? 'C' : null,
     tips: { C: 'Ask your child to explain each step of a word problem out loud, and to check whether an answer makes sense.' },
-    about: (g, p) => `Built like the Louisiana LEAP 2025 Grade ${g} math test: ${p.len} questions in the three LEAP reporting categories: major content, additional and supporting content, and reasoning and modeling (explaining answers and solving multi-step real-world problems). Two questions ask for a written explanation; they are not scored by the app, and you will see them on the report with a checklist. ${+g <= 5 ? 'Calculators are not allowed in grades 3-5.' : `On test day session 1 does not allow a calculator and sessions 2 and 3 allow a ${+g === 8 ? 'scientific' : 'four-function'} calculator, so try the first third by hand.`} The timer matches test day: ${p.minutes} minutes over three sessions.` }),
+    about: (g, p) => `Built like the Louisiana LEAP 2025 Grade ${g} math test: ${p.len} questions in the three LEAP reporting categories: major content, additional and supporting content, and reasoning and modeling (explaining answers and solving multi-step real-world problems). Many questions ask your child to type a number or choose more than one answer, as on LEAP, instead of picking one choice. Two questions ask for a written explanation; they are not scored by the app, and you will see them on the report with a checklist. ${+g <= 5 ? 'Calculators are not allowed in grades 3-5.' : `On test day session 1 does not allow a calculator and sessions 2 and 3 allow a ${+g === 8 ? 'scientific' : 'four-function'} calculator, so try the first third by hand.`} The timer matches test day: ${p.minutes} minutes over three sessions.` }),
   read: readCC({ nm: 'LEAP 2025', agency: 'the Louisiana Department of Education', short: 'LEAP ELA', test: 'LEAP 2025 English Language Arts practice',
     cats: ['lit', 'inf', 'resp'], names: LAR, essay: true,
-    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, g === 3 ? { len: 27, minutes: 165, mix: { lit: 13, inf: 13, resp: 1 }, quota: essayQ(1, [8]) } : { len: 31, minutes: 190, mix: { lit: 15, inf: 15, resp: 1 }, quota: essayQ(1, [8]) }])),
+    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, g === 3 ? { len: 25, minutes: 165, mix: { lit: 12, inf: 12, resp: 1 }, quota: essayQ(1, [8]) } : { len: 29, minutes: 190, mix: { lit: 14, inf: 14, resp: 1 }, quota: essayQ(1, [8]) }])),
     about: (g, p) => `Built like the Louisiana LEAP 2025 Grade ${g} English language arts test: reading questions about stories and articles, word-meaning questions, and one essay that uses a passage, like the writing task in session 1. The essay is not scored by the app; you will see it on the report with a checklist. The state's guide gives the session times but not the number of questions, so the length here (about ${p.len - 1} questions and one essay) is Owlmark's estimate from the state's practice tests. The timer matches test day: ${p.minutes} minutes over three sessions.`,
     writeNote: 'On LEAP, trained readers score the essay with a rubric for how well it uses the passages, how it is organized and developed, and its grammar, spelling and punctuation. Read the answer together and check each line.' }) };
 ST.tests.LA.math.calc = { 6: 'basic', 7: 'basic', 8: 'sci' };
+for (const v of Object.values(ST.tests.LA.math.grades)) v.kinds = { mc: .35, entry: .27, tei: .38 };
 /* ===== West Virginia: WVGSA (West Virginia General Summative Assessment) =====
    Checked 2026-12-16 against the WVDE WVGSA test blueprints (items per reporting category; totals are the sums).
    Math: G3 OA 10-13, NBT and NF 13-16, MD and G 8-10; G4 8-11 / 15-18 / 8-10; G5 8-11 / 14-17 / 9-11; G6 RP and NS 13-16,
