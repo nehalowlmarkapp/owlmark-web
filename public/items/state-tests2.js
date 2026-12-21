@@ -616,8 +616,9 @@ ST.tests.OR = { name: 'OSAS', state: 'Oregon',
     about: (g, p) => `Built like the Oregon OSAS Grade ${g} math test: ${p.len} questions in the areas OSAS reports: concepts and procedures, problem solving and modeling, and communicating reasoning (deciding whether an answer is right and why). The real test adapts to your child and ends with a performance task. ${+g >= 6 ? 'A calculator is allowed on some questions.' : 'Calculators are not used in this grade.'} This practice is untimed.` }),
   read: readCC({ nm: 'OSAS', agency: 'the Oregon Department of Education', short: 'OSAS ELA', test: 'Oregon Statewide Assessment System (OSAS) English Language Arts practice',
     cats: ['lit', 'inf', 'write', 'resp', 'listen', 'research'], names: { write: 'Writing', resp: 'Writing: full essay' }, drafts: true, lang: true, listen: true, essay: true,
-    grades: Object.fromEntries([3, 4, 5].map(g => [g, { len: 27, mix: { lit: 4, inf: 8, write: 6, resp: 1, listen: 4, research: 4 }, quota: [draftQ('write', 5), ...essayQ(1, [20])] }])),
+    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, { len: 27, mix: { lit: 4, inf: 8, write: 6, resp: 1, listen: 4, research: 4 }, quota: [draftQ('write', 5), ...essayF(1, [20])] }])), // one blueprint for grades 3-8 (ODE OSAS ELA blueprint 2026-27)
     about: (g, p) => `Built like the Oregon OSAS Grade ${g} English language arts test: ${p.len} questions in the four areas it reports: reading, writing (improving drafts plus one full essay, like the performance task), listening (your child presses Play) and research. The essay is not scored by the app; you will see it on the report with a checklist. This practice is untimed.` }) };
+ST.tests.OR.read.pools = ST.tests.OR.read.pools.concat(['RX']); // research sets for grades 6-8 (items/research-x.js)
 
 /* ===== Massachusetts MCAS and Rhode Island RICAS (Rhode Island gives the MCAS tests as RICAS) =====
    Checked 2026-12-16 against RIDE's RICAS grades 3-8 math test design (2019) and ELA test design update (2020), which

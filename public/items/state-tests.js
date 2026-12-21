@@ -158,8 +158,10 @@ const SB_NAME = { CA: ['California', 'CAASPP'], CT: ['Connecticut', 'Smarter Bal
   NV: ['Nevada', 'SBAC'], SD: ['South Dakota', 'Smarter Balanced'], WA: ['Washington', 'Smarter Balanced'], DC: ['District of Columbia', 'DC CAPE'] };
 const SBR = { read: 'Reading', write: 'Writing', listen: 'Listening', research: 'Research' };
 const readSB = {
-  minutes: 0, pools: ['W', 'EW', 'LR'], timeNote: 'no time limit, like test day', cats: SBR,
-  grades: { 3: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } }, 4: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } }, 5: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } } },
+  minutes: 0, pools: ['W', 'EW', 'LR', 'RX'], timeNote: 'no time limit, like test day', cats: SBR, // LR = listening (all grades) and research 3-5; RX = more research sets, the only ones for grades 6-8
+  grades: { 3: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } }, 4: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } }, 5: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } },
+    // Grades 6-8 (added 2026-12-21): Reading 14-17 items, mostly informational (10-12 of them); the other claims as in grades 3-5.
+    6: { len: 41, mix: { read: 16, write: 9, listen: 8, research: 8 } }, 7: { len: 41, mix: { read: 16, write: 9, listen: 8, research: 8 } }, 8: { len: 41, mix: { read: 16, write: 9, listen: 8, research: 8 } } },
   onTest: it => !it.practice || editLang(it),
   cap: [{ n: 1, test: it => it.type === 'write' }], // one essay (the performance task)
   cat: it => it.cat === 'write' || editLang(it) ? 'write' : it.cat === 'listen' || it.cat === 'research' ? it.cat : 'read',
@@ -180,6 +182,21 @@ for (const [code, [state, nm]] of Object.entries(SB_NAME)){
     read: { ...readSB, short: `${nm} ELA`, test: `${full} English Language Arts practice`,
     about(g){ return `Built like the ${state} ${full} Grade ${g} English language arts test: ${this.len} questions in the four areas the test reports. Reading: stories and articles. Writing: fixing and improving drafts, plus an essay about a short article. Listening: your child presses Play to hear a short talk or story, then answers. Research: choosing good sources and details. The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. It is not timed.`; },
     note: `Practice scores show strengths and next steps. They are not official ${nm} scores and do not predict a ${nm} result. Owlmark is not affiliated with Smarter Balanced or the ${state} education department.` } };
+}
+// DC CAPE is not confirmed to follow the Smarter Balanced design, so its reading stays at grades 3-5 until OSSE's blueprint is checked.
+{ const G = readSB.grades; ST.tests.DC.read.grades = { 3: G[3], 4: G[4], 5: G[5] }; }
+/* Connecticut (CSDE "Connecticut ELA Blueprint", 6/21/18, updated 10/25/18; read 2026-12-21): Connecticut gives NO
+   English performance task, so there is no full essay. Adaptive test only: Reading 14-16 (grades 3-5) or 14-17
+   (grades 6-8; literary 4-7, informational 10-12), Writing about 10 (brief writing and revising 3, language and
+   vocabulary 2, editing 5), Listening 8-9, Research 6. The math test still ends with a performance task. */
+{
+  const r = ST.tests.CT.read, g35 = { len: 39, mix: { read: 15, write: 10, listen: 8, research: 6 } }, g68 = { len: 40, mix: { read: 16, write: 10, listen: 8, research: 6 } };
+  r.grades = { 3: g35, 4: g35, 5: g35, 6: g68, 7: g68, 8: g68 };
+  r.onTest = it => it.type !== 'write' && (!it.practice || editLang(it));
+  r.cap = [{ n: 0, test: it => it.type === 'write' }];
+  r.quota = [{ cat: 'write', n: 5, test: it => /^w\d-/.test(it.id) }];
+  delete r.writeNote;
+  r.about = function(g){ return `Built like the Connecticut Smarter Balanced Grade ${g} English language arts test: ${this.len} questions in the areas the test covers. Reading: stories and articles${+g >= 6 ? ', with more articles than stories' : ''}. Writing: fixing and improving drafts. Listening: your child presses Play to hear a short talk or story, then answers. Research: choosing good sources and details. Connecticut does not give the English performance task, so there is no long essay on this test. It is not timed.`; };
 }
 }
 
