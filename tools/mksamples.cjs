@@ -23,7 +23,7 @@ const pick = ([key, n]) => {
   // Reading: one short passage with three of its questions first, then standalone questions.
   let psg = null;
   if (key.endsWith('-read')){
-    const B = window.OWL_BANK['R' + key.split('-')[1]], P = B && B.passages || {};
+    const B = window.OWL_BANK['R' + key.split('-')[1]], P = { ...((window.OWL_STATE && window.OWL_STATE.passages) || {}), ...(B && B.passages || {}) };
     const qs = Object.values(D.byId).filter(it => (pr ? it.onT && !it.topicOnly : !it.practice) && typeof it.psg === 'string' && it.type === 'mc' && !it.fig && it.cat !== 'listen' && Array.isArray(it.choices) && it.choices.every(plain) && plain(it.stem) && plain(it.why));
     const by = {}; qs.forEach(it => (by[it.psg] = by[it.psg] || []).push(it));
     const ok = Object.keys(by).filter(k => { const x = P[k]; if (!x || !x.title || !Array.isArray(x.paras) || !x.paras.every(plain) || x.listen || x.audio || by[k].length < 3) return false; const w = x.paras.join(' ').split(/\s+/).length; return w >= 90 && w <= 480; })

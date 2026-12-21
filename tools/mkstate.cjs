@@ -30,7 +30,7 @@ function data(code){
   for (const s of ['math', 'read']){
     const x = t[s]; if (!x) continue; const gs = {};
     for (const [g, gv] of Object.entries(x.grades || {})){ if (!gv) continue; const o = { ...x, ...gv, grade: g };
-      gs[g] = { len: o.len, minutes: o.minutes, timeNote: o.timeNote, about: typeof o.about === 'function' ? o.about.call(o, g, o) : (o.about || '') }; }
+      gs[g] = { nm: gv.name, len: o.len, minutes: o.minutes, timeNote: o.timeNote, about: typeof o.about === 'function' ? o.about.call(o, g, o) : (o.about || '') }; }
     if (Object.keys(gs).length) out.subj[s] = { test: x.test, grades: gs };
   }
   return out;
@@ -119,7 +119,7 @@ f.addEventListener('submit',function(e){e.preventDefault();location.href='/?stat
   for (const [s, x] of subs){
     const gs = Object.entries(x.grades).sort((a, b) => gn(a[0]) - gn(b[0]));
     h += `<h2>${esc(d.name)} ${SUBJ[s].toLowerCase()}</h2>
-<div class="gcards">${gs.map(([g, o]) => `<div class="gcard"><b>${GL(g)}</b><span>${o.len} questions · ${esc(timeOf(o))}</span><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice">Practice ${GL(g)} →</a><br><a href="${gurl(name, g, s)}">Sample questions and test facts</a></div>`).join('')}</div>
+<div class="gcards">${gs.map(([g, o]) => `<div class="gcard"><b>${GL(g)}${o.nm ? ' · ' + esc(o.nm) : ''}</b><span>${o.len} questions · ${esc(timeOf(o))}</span><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice">Practice ${GL(g)} →</a><br><a href="${gurl(name, g, s)}">Sample questions and test facts</a></div>`).join('')}</div>
 ${gs.map(([g, o]) => `<details><summary>About the ${GL(g)} practice test</summary><p>${esc(o.about)}</p></details>`).join('\n')}
 `;
   }
@@ -155,9 +155,10 @@ const SUBW = { math: 'Math', read: 'Reading' }, SUBU = { math: 'math', read: 're
 const gurl = (name, g, s) => `/state-tests/${slug(name)}/${GS(g)}-${SUBU[s]}`;
 const para = t => esc(t).replace(/\n/g, '<br>');
 function gradePage(code, name, d, s, g, o){
+  if (o.nm) d = { ...d, name: o.nm }; // a grade with its own test name (Indiana grade 2 reading: IREAD)
   const tn = `${d.name.startsWith(name) ? '' : name + ' '}${d.name.replace(/ Tests$/, '')}`, url = SITE + gurl(name, g, s), sm = SAMPLES[`${code}-${g}-${s}`] || {};
   const title = `${tn} ${GL(g)} ${SUBW[s]} practice test and sample questions | Owlmark`; // Nick 2026-12-21: grade page titles and H1s stay as they are
-  const desc = `Free ${tn} grade ${g} ${SUBU[s]} practice: ${o.len} questions, ${timeOf(o)}. Original sample questions with step-by-step answers, what the test covers, and tips for parents.`;
+  const desc = `Free ${tn} ${GL(g).toLowerCase()} ${SUBU[s]} practice: ${o.len} questions, ${timeOf(o)}. Original sample questions with step-by-step answers, what the test covers, and tips for parents.`;
   const cats = sm.cats ? Object.entries(sm.cats).filter(([k]) => !sm.mix || sm.mix[k]) : [];
   const app = `/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice`;
   const faq = [
@@ -174,7 +175,7 @@ function gradePage(code, name, d, s, g, o){
   h += `<p class="note"><a href="/state-tests/">State tests</a> › <a href="/state-tests/${slug(name)}">${esc(name)}</a> › ${GL(g)} ${SUBU[s]}</p>
 <h1>${esc(tn)} ${GL(g)} ${SUBW[s]} practice test</h1>
 <p>${esc(o.about)}</p>
-<table class="facts"><tr><td>Test</td><td>${esc(name)} ${esc(d.name)}, grade ${g} ${SUBU[s]}</td></tr><tr><td>Practice test length</td><td>${o.len} questions</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
+<table class="facts"><tr><td>Test</td><td>${esc(name)} ${esc(d.name)}, ${GL(g).toLowerCase()} ${SUBU[s]}</td></tr><tr><td>Practice test length</td><td>${o.len} questions</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
 <p><a class="cta" href="${app}">Start grade ${g} ${SUBU[s]} practice free</a><a class="cta ghost" href="/#pricing">See plans</a></p>
 <p class="trust">No sign-up or credit card needed to try · No ads · Children never give an email address</p>
 `;

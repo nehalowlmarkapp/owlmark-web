@@ -98,5 +98,42 @@ read.cat = function(it, g){
   if (+g === 3 && isRF(it)) return 'rf';
   return 'rc';
 };
+/* ===== IREAD (Indiana Reading Evaluation and Determination), grade 2. Added 2026-12-21. =====
+   IDOE IREAD page (read 2026-12-21) and the IREAD Test Blueprint (beginning 2023-24): taken each spring by grade 2 students
+   (and by grade 3 to 6 students who have not passed). It measures foundational reading through the GRADE 3 standards, and the
+   blueprint is the same for grades 2 and 3. Online, untimed, three segments, multiple choice only: segment 1 = phonics and
+   early vocabulary questions with no passages; segments 2 and 3 = nonfiction and literary passages. 36-40 questions:
+   Reading Foundations 10-14, Nonfiction 12-16, Literature 12-16.
+   So the full practice test for an Indiana second grader uses our grade 3 passages and vocabulary questions (pool IREAD,
+   copied from the grade 3 bank under their own passage keys) plus the printed phonics questions in items/al-r2.js (pool IN-R2).
+   Everyday practice for the child stays at grade 2 level. */
+ST.lazy.IREAD = gk => {
+  const b = window.OWL_BANK.R3; if (gk !== 'R2' || !b) return [];
+  const gen = {}; for (const x of b.items) if (typeof x.psg === 'string' && (x.cat === 'lit' || x.cat === 'inf')){ const c = gen[x.psg] = gen[x.psg] || { lit: 0, inf: 0 }; c[x.cat]++; }
+  const out = [];
+  for (const x of b.items){
+    const word = x.practice && x.cat === 'voc' && x.psg == null && ['ctx', 'root', 'wrd'].includes(x.tag); // one-sentence vocabulary questions: context clues, word parts, word relationships
+    if ((x.practice && !word) || (x.type || 'mc') !== 'mc' || !['lit', 'inf', 'voc'].includes(x.cat)) continue;
+    if (x.psg != null && (typeof x.psg !== 'string' || !b.passages[x.psg])) continue;
+    const it = { ...x, choices: x.choices.slice(), iread: true, fixed: true };
+    if (x.psg){ ST.passages['ir3-' + x.psg] = b.passages[x.psg]; it.psg = 'ir3-' + x.psg; it.ircat = x.cat === 'voc' ? (gen[x.psg] && gen[x.psg].lit >= gen[x.psg].inf ? 'lit' : 'inf') : x.cat; }
+    else it.ircat = x.cat === 'voc' ? 'found' : x.cat;
+    out.push(it);
+  }
+  return out;
+};
+read.pools = read.pools.concat(['IREAD']);
+const isPh = it => /^al2-phon-/.test(it.id), isIRF = it => isPh(it) || it.ircat === 'found'; // by id: the app rewrites it.cat to the profile's category
+read.grades[2] = { name: 'IREAD', short: 'IREAD', test: 'Indiana IREAD practice', len: 38, minutes: 0, timeNote: 'untimed, like test day', nonMC: 0,
+  cats: { found: 'Reading: Foundations', inf: 'Reading: Nonfiction', lit: 'Reading: Literature' }, mix: { found: 12, inf: 13, lit: 13 },
+  quota: [{ cat: 'found', n: 4, force: true, test: isPh }, { cat: 'found', n: 12, force: true, test: isIRF }],
+  cap: [{ n: 0, test: it => it.type === 'write' }, { n: 4, test: isPh }], // blueprint: 2-4 phonics questions, 6-9 vocabulary
+  onTest: it => !!it.iread || isPh(it),
+  cat: it => isIRF(it) ? 'found' : it.ircat === 'lit' ? 'lit' : 'inf',
+  tips: { found: 'Read word lists with the same pattern (rain, play, cake) and talk about what a new word means from the sentence around it.',
+    inf: 'After reading an article, ask "What is the main idea? Which two details prove it?"', lit: 'After reading a story together, ask "What problem does the character have? How is it solved?"' },
+  about(){ return `Built like the Indiana IREAD: ${this.len} multiple-choice questions with no time limit. First come phonics and vocabulary questions with no passage, then nonfiction articles and stories with questions, in the same balance as the IDOE blueprint. IREAD measures foundational reading through the grade 3 standards, and second graders take the same test design as third graders, so this full practice test uses grade 3 level passages. Your child's everyday practice stays at grade 2 level.`; },
+  note: 'Practice scores show strengths and next steps. They are not official IREAD scores and do not predict an IREAD result. Owlmark is not affiliated with the Indiana Department of Education.' };
+
 if (ST.tests.IN){ ST.tests.IN.math = math; ST.tests.IN.read = read; } else ST.tests.IN = { name: 'ILEARN', state: 'Indiana', math, read };
 }
