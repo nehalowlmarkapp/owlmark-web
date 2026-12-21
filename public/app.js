@@ -161,6 +161,9 @@ function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setI
 const LONG_W = { 3: 450, 4: 550, 5: 650 };
 const psgWords = p => [].concat(p).reduce((n, k) => n + (((psgOf(k) || {}).paras) || []).join(' ').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length, 0);
 const prefer = (list, seen) => { const n = list.filter(u => !u.ids.some(id => seen.has(id))); return n.length ? n : list; };
+// A question rich enough for a full-length test: a multi-step story, a two-part or multi-format item, or one read from a figure.
+const fullRich = it => isRich(it) || (it.points || 1) > 1 || ['ebsr', 'multi', 'match', 'drop', 'plot', 'shade', 'write'].includes(it.type) || !!it.fig;
+const tmplKey = it => String(it.stem || '').replace(/<[^>]+>/g, ' ').replace(/[0-9][0-9,.\/]*/g, '#').replace(/\b[A-Z][a-z]+('s)?\b/g, 'N').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 70) + '|' + it.type;
 function extend(){
   if (st.mode === 'topic') return false;
   const target = st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length;
@@ -208,7 +211,17 @@ function extend(){
   const inCat0 = free.filter(u => u.cat === cat), inCat1 = inCat0.filter(u => !held.some(x => x.test(byId[u.ids[0]]))), inCat = inCat1.length ? inCat1 : inCat0, qs = q ? inCat.filter(u => q.test(byId[u.ids[0]])) : [];
   const lw = st.mode === 'full' && st.subject === 'read' && LONG_W[st.grade], pool1 = prefer(qs.length ? qs : inCat, seenGet());
   const long1 = lw ? pool1.filter(u => (u.words || 0) >= lw && !over(u)) : [];
-  const pick = (long1.length ? long1 : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a)) - (Math.abs(b.diff - want) + kpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  // Full-length math tests are built from the richer questions (Nick, 2026-12-20: official practice tests are mostly multi-step
+  // stories, two-part and multi-format items; ours were half one-line computations). A plain one-liner is allowed for about
+  // 1 question in 7, like the few short items on real tests; past that a richer question up to a level away wins. The same
+  // question pattern (same wording with other numbers or names) is not used twice in a test while another pattern is free.
+  const fullM = st.mode === 'full' && st.subject === 'math';
+  const plainN = fullM ? st.seq.filter(id => byId[id] && !fullRich(byId[id])).length : 0, tk = fullM ? new Set(st.seq.map(id => byId[id] && tmplKey(byId[id]))) : null;
+  // Two-part tasks worth 2 points (items/m-tasks.js, m-two.js): about 1 question in 5, spread through the test.
+  const twoN = fullM ? st.seq.filter(id => byId[id] && (byId[id].points || 1) > 1).length : 0, twoDue = twoN < Math.floor((st.seq.length + 2) / 5);
+  const rpen = u => { if (!fullM) return 0; const it = byId[u.ids[0]], two = (it.points || 1) > 1;
+    return (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0); };
+  const pick = (long1.length ? long1 : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a) + rpen(a)) - (Math.abs(b.diff - want) + kpen(b) + rpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   st.seq.push(...pick.ids);
   return true;
 }
