@@ -84,3 +84,9 @@ migrations.push(`ALTER TABLE results ADD COLUMN tops TEXT`);
 schema.push(`CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, parent_id TEXT NOT NULL, rating INTEGER, good TEXT, fix TEXT, page TEXT, created_at INTEGER NOT NULL)`);
 // Family reward a parent sets for a child (JSON {t: text, n: sticker target, b: stickers when set, at}); shown on the child page.
 migrations.push(`ALTER TABLE kids ADD COLUMN reward TEXT`);
+
+// "Report a problem" on a question: counts only (question id, fixed reason, state-grade-subject, day). No account,
+// child, device or free text is stored, so children and guests can use it.
+schema.push(`CREATE TABLE IF NOT EXISTS qreports (qid TEXT NOT NULL, why TEXT NOT NULL, ctx TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (qid, why, ctx, day))`);
+// One row that records which schema version this database has, so a new worker instance can skip the setup statements.
+schema.push(`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)`);

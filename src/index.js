@@ -41,10 +41,15 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const nickOk = n => n && !/@|\d{3,}|https?:/i.test(n);
 
 let ready = false;
+// The setup statements (about 50, one at a time) took around 4 seconds on every new worker instance. The database now
+// remembers the version it was set up with, so a new instance checks one row and skips them when nothing changed.
+const SCHEMA_VER = (() => { let h = 0; for (const ch of schema.join('|') + '||' + migrations.join('|')) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0; return schema.length + '.' + migrations.length + '.' + (h >>> 0); })();
 async function init(env) {
   if (ready) return;
+  try { const r = await env.DB.prepare("SELECT v FROM meta WHERE k = 'schema'").first(); if (r && r.v === SCHEMA_VER) { ready = true; return; } } catch (e) { /* first run: no meta table yet */ }
   await env.DB.batch(schema.map(q => env.DB.prepare(q)));
   for (const q of migrations) { try { await env.DB.prepare(q).run(); } catch (e) { /* column already exists */ } }
+  await env.DB.prepare("INSERT INTO meta (k, v) VALUES ('schema', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(SCHEMA_VER).run();
   ready = true;
 }
 
@@ -522,6 +527,27 @@ async function feedback(req, p, env) {
   return json({ ok: true });
 }
 
+/* ---------- "Report a problem" on a question: anonymous counts, summarized to admin@ once a day ---------- */
+const QWHY = { a: 'The answer looks wrong', c: 'The question is confusing', m: 'Something is missing or broken', o: 'Something else' };
+const dayOf = t => new Date(t).toISOString().slice(0, 10);
+async function qreport(req, env) {
+  const d = await req.json().catch(() => ({}));
+  const qid = String(d.id || ''), why = String(d.why || ''), ctx = /^[A-Z]{2}-(K|[1-8])-(math|read)-(full|sample|weekly|topic|daily)$/.test(String(d.ctx || '')) ? String(d.ctx) : '';
+  if (!/^[A-Za-z0-9._:+-]{1,60}$/.test(qid) || !QWHY[why]) return fail(400, 'That report could not be read.');
+  const day = dayOf(now());
+  const t = await env.DB.prepare('SELECT COALESCE(SUM(n), 0) AS n FROM qreports WHERE day = ?').bind(day).first();
+  if (t.n < 2000) await env.DB.prepare('INSERT INTO qreports (qid, why, ctx, day, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT(qid, why, ctx, day) DO UPDATE SET n = n + 1').bind(qid, why, ctx, day).run();
+  return json({ ok: true });
+}
+async function qreportDigest(env) {
+  const day = dayOf(now() - DAY);
+  const rows = (await env.DB.prepare('SELECT qid, why, ctx, n FROM qreports WHERE day = ? ORDER BY n DESC, qid LIMIT 200').bind(day).all()).results;
+  if (!rows.length) return;
+  const lines = rows.map(r => `${r.n} x  ${r.qid}  |  ${QWHY[r.why] || r.why}  |  ${r.ctx || '-'}`);
+  try { await sendEmail(env, 'admin@owlmarkapp.com', `Owlmark: ${rows.length} question report${rows.length === 1 ? '' : 's'} on ${day}`, `Questions that families reported on ${day} (count, question id, reason, state-grade-subject-mode):\n\n${lines.join('\n')}\n\nReports are anonymous counts. No account or child is attached.`); }
+  catch (e) { console.error('question report email failed'); }
+}
+
 /* ---------- delayed consent confirmation ("email plus") and cleanup, run by a daily cron ---------- */
 async function daily(env) {
   await init(env);
@@ -544,8 +570,10 @@ async function daily(env) {
     env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now()),
     env.DB.prepare('DELETE FROM contact_messages WHERE created_at < ?').bind(now() - 365 * DAY),
     env.DB.prepare('DELETE FROM feedback WHERE created_at < ?').bind(now() - 365 * DAY),
+    env.DB.prepare('DELETE FROM qreports WHERE day < ?').bind(dayOf(now() - 365 * DAY)),
     reportCleanup(env)
   ]);
+  await qreportDigest(env);
   await weekly(env, H);
 }
 
@@ -567,6 +595,7 @@ async function api(req, env, url) {
   }
   if (path === '/api/waitlist' && m === 'POST') return waitlist(req, env);
   if (path === '/api/contact' && m === 'POST') return contact(req, env);
+  if (path === '/api/qreport' && m === 'POST') return qreport(req, env);
   if (path === '/api/auth/start' && m === 'POST') return authStart(req, env);
   if (path === '/api/auth/verify' && m === 'POST') return authVerify(req, env);
   if (path === '/api/auth/register' && m === 'POST') return register(req, env);

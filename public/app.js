@@ -2405,7 +2405,26 @@ function question(){
   const px = document.getElementById('psgx'); if (px) px.onclick = () => { psgOpen = !psgOpen; px.parentNode.classList.toggle('open', psgOpen); px.textContent = psgOpen ? 'Make the passage box smaller' : 'Show the whole passage'; };
   const sb = document.getElementById('say');
   if (sb) sb.onclick = () => { if (!speak(it)) sb.textContent = 'Read-aloud is not available in this browser'; };
+  qrepMount(it);
   if (timed()) clock();
+}
+/* "Report a problem" under every question: one tap and a fixed reason. It sends the question id, the reason and the
+   state-grade-subject only: no typing, no account and nothing about the child, so kids and guests can use it. */
+const QREP = new Set();
+function qrepMount(it){
+  const nb = document.getElementById('next'); if (!nb || !nb.parentNode || document.getElementById('qrep')) return;
+  const box = document.createElement('div'); box.id = 'qrep'; box.className = 'qrep';
+  const done = () => { box.innerHTML = '<span role="status">✓ Thank you. We will check this question.</span>'; };
+  const closed = () => { box.innerHTML = '<button class="linkbtn" type="button" data-qr="open">⚑ Report a problem with this question</button>'; };
+  if (QREP.has(it.id)) done(); else closed();
+  box.onclick = e => { const b = e.target.closest && e.target.closest('[data-qr]'); if (!b) return; const v = b.dataset.qr;
+    if (v === 'open'){ box.innerHTML = '<span class="qrq">What is wrong?</span> ' + [['a', 'The answer looks wrong'], ['c', 'The question is confusing'], ['m', 'Something is missing or broken'], ['o', 'Something else']].map(([k, t]) => `<button class="btn ghost sm" type="button" data-qr="${k}">${t}</button>`).join(' ') + ' <button class="linkbtn" type="button" data-qr="x">Cancel</button>'; return; }
+    if (v === 'x'){ closed(); return; }
+    QREP.add(it.id); done();
+    const k = st.kid && (fam.kids || []).find(x => x.id === st.kid), code = (k && k.state) || (!st.kid && typeof gState === 'function' && gState()) || 'FL';
+    apiCall('/api/qreport', 'POST', { id: it.id, why: v, ctx: `${code}-${st.grade}-${st.subject}-${st.mode || 'sample'}` }).catch(() => {});
+  };
+  (document.getElementById('flowmsg') || nb.parentNode).after(box);
 }
 
 function go(d){
