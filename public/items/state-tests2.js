@@ -799,7 +799,7 @@ ST.tests.AK = { name: 'AK STAR', state: 'Alaska',
    We use one question per point, except Text Types, where one written response stands in for several points. */
 const WIW = { kid: 'Reading: Key Ideas and Details', cs: 'Reading: Craft and Structure / Integration of Knowledge', voc: 'Reading: Vocabulary Use',
   write: 'Writing: Text Types and Purposes', research: 'Writing: Inquiry to Build and Present Knowledge', lang: 'Language Conventions' };
-const wiQ = n => [{ cat: 'write', n: 1, from: 20, test: it => it.type === 'write' }, { cat: 'write', n, test: it => it.type !== 'write' && isDraft(it) }];
+const wiQ = n => [{ cat: 'write', n: 1, from: 12, force: true, test: it => it.type === 'write' }, { cat: 'write', n: 2, from: 30, force: true, test: it => it.type === 'write' }, { cat: 'write', n, test: it => it.type !== 'write' && isDraft(it) }];
 ST.tests.WI = { name: 'Forward Exam', state: 'Wisconsin',
   math: mathCC({ nm: 'Forward Exam', agency: 'the Wisconsin Department of Public Instruction', short: 'Forward Math', test: 'Wisconsin Forward Exam Mathematics practice', nonMC: .2,
     grades: { 3: kyMath(44, { OA: 14, NBT: 5, NF: 9, MD: 11, G: 5 }), 4: kyMath(48, { OA: 11, NBT: 11, NF: 14, MD: 7, G: 5 }), 5: kyMath(48, { OA: 5, NBT: 14, NF: 14, MD: 10, G: 5 }),
@@ -807,11 +807,18 @@ ST.tests.WI = { name: 'Forward Exam', state: 'Wisconsin',
     about: (g, p) => `Built like the Wisconsin Forward Exam Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state's ${p.len}-point design. Some questions need a typed answer or more than one choice. ${+g >= 6 ? 'On test day a calculator is built into two of the three sessions. ' : 'Calculators are not used in this grade. '}This practice is untimed, like test day.` }),
   read: readCC({ nm: 'Forward Exam', agency: 'the Wisconsin Department of Public Instruction', short: 'Forward ELA', test: 'Wisconsin Forward Exam English Language Arts practice',
     cats: ['kid', 'cs', 'voc', 'write', 'research', 'lang'], names: WIW, essay: true, drafts: true, lang: true, listen: 'research', timeNote: 'untimed practice, like test day',
-    grades: { 3: { len: 47, resp: 1, mix: { kid: 11, cs: 7, voc: 6, write: 12, research: 5, lang: 6 }, quota: wiQ(6) },
-      4: { len: 46, resp: 1, mix: { kid: 12, cs: 7, voc: 5, write: 10, research: 6, lang: 6 }, quota: wiQ(5) },
-      5: { len: 46, resp: 1, mix: { kid: 9, cs: 10, voc: 5, write: 11, research: 5, lang: 6 }, quota: wiQ(5) } },
-    about: (g, p) => `Built like the Wisconsin Forward Exam Grade ${g} English language arts test: ${p.len} questions in the six areas the test reports. Reading: key ideas, craft and structure, and word meanings. Writing and language: improving a student draft, one written response, choosing and using sources, and grammar and punctuation. The written response is not scored by the app; you will see it on the report with a checklist. This practice is untimed, like test day.`,
+    // 2026 Forward Test Designs (read 2026-12-21): three sessions, 47 items in grades 3-4 and 49 in grades 5-8 (39 scored, 52 points),
+    // with TWO short-write prompts (3 points each), one in session 1 and one in session 2. ELA blueprint (grades 3-8): Reading 24 points
+    // (Key Ideas 6-12, Craft/Integration 4-10, Vocabulary 4-6), Writing/Language 28 (Text Types 10-18, Inquiry 4-8, Conventions 4-6).
+    grades: { 3: { len: 47, resp: 2, mix: { kid: 11, cs: 7, voc: 6, write: 12, research: 5, lang: 6 }, quota: wiQ(6) },
+      4: { len: 47, resp: 2, mix: { kid: 12, cs: 7, voc: 5, write: 11, research: 6, lang: 6 }, quota: wiQ(5) },
+      5: { len: 48, resp: 2, mix: { kid: 10, cs: 10, voc: 5, write: 12, research: 5, lang: 6 }, quota: wiQ(5) },
+      6: { len: 48, resp: 2, mix: { kid: 10, cs: 9, voc: 5, write: 12, research: 6, lang: 6 }, quota: wiQ(5) },
+      7: { len: 48, resp: 2, mix: { kid: 10, cs: 9, voc: 5, write: 12, research: 6, lang: 6 }, quota: wiQ(5) },
+      8: { len: 48, resp: 2, mix: { kid: 10, cs: 9, voc: 5, write: 12, research: 6, lang: 6 }, quota: wiQ(5) } },
+    about: (g, p) => `Built like the Wisconsin Forward Exam Grade ${g} English language arts test: ${p.len} questions in the six areas the test reports. Reading: key ideas, craft and structure, and word meanings. Writing and language: improving a student draft, two short written responses, choosing and using sources, and grammar and punctuation. The written responses are not scored by the app; you will see them on the report with a checklist. This practice is untimed, like test day.`,
     tips: { kid: 'Ask "What happened, and why? Which sentence proves it?"', cs: 'Talk about why the author chose a word, a heading or a point of view, and compare two texts on one topic.', write: 'Have your child write a few sentences about a book, then reread them aloud and make one part clearer.' } }) };
+ST.tests.WI.read.pools = ST.tests.WI.read.pools.concat(['RX']); // research sets for grades 6-8 (items/research-x.js)
 ST.tests.WI.read.cat = function(it, g){
   if (it.type === 'write' || (it.cat === 'write' && isDraft(it))) return 'write';
   if (editLang(it)) return 'lang';
