@@ -206,7 +206,12 @@ const ohC = keys => Object.fromEntries(keys.map(k => [k, OHC[k]]));
    The blueprints file single standards differently from their domain, so ohStd moves them:
    G3 3.NBT.3 = Multiplication and Division; 3.MD.1-3 = Number and Operations; 3.MD.4 = Fractions.
    G4 4.MD.2-3 = Multiplication and Division; 4.MD.4 = Fractions. G5 5.MD.1 = Decimals; 5.MD.2 = Fractions; 5.OA.3 = Geometry. */
-const ohStd = { 3: { 'NBT.3': 'md', 'MD.1': 'no', 'MD.2': 'no', 'MD.3': 'no', 'MD.4': 'fr' }, 4: { 'MD.2': 'md', 'MD.3': 'md', 'MD.4': 'fr' }, 5: { 'MD.1': 'dec', 'MD.2': 'fr', 'OA.3': 'ge' } };
+/* Grades 6-8 math blueprints (ODEW, revised July 2018; Nick's files 2026-12-21). Total 52-54 points.
+   G6 Ratios and Proportions 13-17, Expressions and Equations 17-23, Geometry and Statistics 11-13 (includes 6.NS.8),
+   The Number System 11-13. G7 Ratios and Proportions 12-16, The Number System 15-19 (includes all of 7.EE),
+   Geometry 11-13, Statistics and Probability 12-15. G8 Equations and Expressions 11-15 (8.EE.5-8 and all of 8.SP),
+   Functions 11-15, Geometry 15-19, The Number System 11-13 (8.NS and 8.EE.1-4). DOK 1: 8-16 points, DOK 2: 25-34, DOK 3: 8-16. */
+const ohStd = { 6: { 'NS.8': 'gs' }, 8: { 'EE.1': 'ns', 'EE.2': 'ns', 'EE.3': 'ns', 'EE.4': 'ns' }, 3: { 'NBT.3': 'md', 'MD.1': 'no', 'MD.2': 'no', 'MD.3': 'no', 'MD.4': 'fr' }, 4: { 'MD.2': 'md', 'MD.3': 'md', 'MD.4': 'fr' }, 5: { 'MD.1': 'dec', 'MD.2': 'fr', 'OA.3': 'ge' } };
 const ohMemo = {};
 const ohCat = (it, g) => { const T = ohStd[+g]; if (!T) return null; const k = g + ':' + it.id; if (k in ohMemo) return ohMemo[k];
   let c = it.align && it.align.CCSS ? String(it.align.CCSS).split(',')[0].trim() : '';
@@ -220,9 +225,9 @@ const ohMath = mathCC({ nm: "Ohio's State Tests", agency: 'the Ohio Department o
     5: { len: 49, minutes: 150, cats: { ...ohC(['fr', 'dec', 'ge']), dec: 'Decimals and Operations' }, of: { OA: 'dec', NBT: 'dec', NF: 'fr', MD: 'ge', G: 'ge' }, mix: { fr: 17, dec: 20, ge: 12 } },
     6: { len: 52, minutes: 180, cats: ohC(['rp', 'ee', 'gs', 'ns']), of: { RP: 'rp', EE: 'ee', G: 'gs', SP: 'gs', NS: 'ns' }, mix: { rp: 13, ee: 17, gs: 11, ns: 11 } },
     7: { len: 52, minutes: 180, cats: ohC(['rp', 'ns', 'ge', 'sp']), of: { RP: 'rp', NS: 'ns', EE: 'ns', G: 'ge', SP: 'sp' }, mix: { rp: 12, ns: 16, ge: 11, sp: 13 } },
-    8: { len: 52, minutes: 180, cats: { ...ohC(['ee', 'fn', 'ge', 'ns']), ns: 'The Number System, Statistics and Probability' }, of: { EE: 'ee', F: 'fn', G: 'ge', NS: 'ns', SP: 'ns' }, mix: { ee: 15, fn: 11, ge: 15, ns: 11 } }
+    8: { len: 52, minutes: 180, cats: { ...ohC(['ee', 'fn', 'ge', 'ns']), ee: 'Equations and Expressions (with statistics)', ns: 'The Number System (with exponents and scientific notation)' }, of: { EE: 'ee', F: 'fn', G: 'ge', NS: 'ns', SP: 'ee' }, mix: { ee: 15, fn: 11, ge: 15, ns: 11 } }
   },
-  about: (g, p) => `Built like Ohio's State Test in Grade ${g} mathematics: ${p.len} questions across the Ohio reporting categories, in the same balance as the ${+g <= 5 ? 49 : 52}-point state test. Some questions need a typed answer. The timer matches test day: two parts of ${+g <= 5 ? 75 : 90} minutes (${p.minutes} minutes in all). ${+g <= 5 ? 'There is no calculator in this grade, as on test day.' : +g <= 7 ? 'On test day the scientific calculator is offered in Part 2 only, so try the first half without it.' : 'The scientific calculator is offered for the whole test, as on test day.'}`
+  about: (g, p) => `Built like Ohio's State Test in Grade ${g} mathematics: ${p.len} questions across the Ohio reporting categories, in the balance of the official blueprint (${+g <= 5 ? '49 to 51' : '52 to 54'} points). Some questions need a typed answer. The timer matches test day: two parts of ${+g <= 5 ? 75 : 90} minutes (${p.minutes} minutes in all). ${+g <= 5 ? 'There is no calculator in this grade, as on test day.' : +g <= 7 ? 'On test day the scientific calculator is offered in Part 2 only, so try the first half without it.' : 'The scientific calculator is offered for the whole test, as on test day.'}`
 });
 /* Tools, from the Ohio practice resources Nick saved 2026-12-21 (Desmos guidance Dec 2025, practice site guidance,
    reference sheets updated July 2018): no calculator in grades 3-5; Desmos scientific in Part 2 of grades 6-7 and on
@@ -237,17 +242,22 @@ ohMath.ref = g => +g === 4 ? [['Metric units', ohMet], ['Time', [['1 hour', '60 
   : +g >= 6 ? [['Customary units', [['1 mile', '1,760 yards'], ['1 mile', '5,280 feet'], ...ohCus]], ['Metric units', ohMet],
       ...(+g === 8 ? [['Volume', [['Cylinder', 'V = πr²h'], ['Pyramid', 'V = ⅓Bh'], ['Cone', 'V = ⅓πr²h'], ['Sphere', 'V = 4⁄3πr³']]]] : [])] : [];
 ohMath.refNote = "the Ohio's State Tests reference sheet for this grade";
+/* Ohio ELA blueprints (ODEW, revised 5/10/2024; Nick's files 2026-12-21). Grades 3-5: 40-42 points = Reading Literary
+   Text 14-16 (about half of reading), Reading Informational Text 14-16, and one essay in Part 1 worth 10 points (opinion or
+   informative/explanatory). Grades 6-8: 60-62 points = Literary 16-20 (about 45%), Informational 20-24 (about 55%, with
+   history and science texts), and two essays, one in each part, 20 points (argument or informative/explanatory).
+   Vocabulary is reported inside each reading category; there is no separate editing category. DOK 4 = the essays.
+   Points, not question counts, are published; with mostly one-point questions our lengths are 30 + 1 and 36 + 2. */
 const ohRead = readCC({ nm: "Ohio's State Tests", agency: 'the Ohio Department of Education and Workforce', short: 'Ohio State Test ELA', test: "Ohio's State Test in English Language Arts practice",
-  cats: ['inf', 'lit', 'lang', 'resp'], names: { inf: 'Reading for Information', lit: 'Reading for Literature', lang: 'Writing: language and editing', resp: 'Writing: written response' },
-  lang: true, essay: true,
-  grades: { 3: { len: 35, minutes: 180, mix: { inf: 15, lit: 15, lang: 4, resp: 1 }, quota: essayQ(1, [26]) },
-    4: { len: 35, minutes: 180, mix: { inf: 15, lit: 15, lang: 4, resp: 1 }, quota: essayQ(1, [26]) },
-    5: { len: 35, minutes: 180, mix: { inf: 15, lit: 15, lang: 4, resp: 1 }, quota: essayQ(1, [26]) },
-    // Grades 6-8 (added 2026-12-21): two parts of 105 minutes and two writing prompts (ODEW testing times); released questions sit at positions up to 38.
-    6: { len: 38, minutes: 210, mix: { inf: 16, lit: 15, lang: 5, resp: 2 }, quota: essayQ(2, [12, 30]) },
-    7: { len: 38, minutes: 210, mix: { inf: 16, lit: 15, lang: 5, resp: 2 }, quota: essayQ(2, [12, 30]) },
-    8: { len: 38, minutes: 210, mix: { inf: 16, lit: 15, lang: 5, resp: 2 }, quota: essayQ(2, [12, 30]) } },
-  about: (g, p) => `Built like Ohio's State Test in Grade ${g} English language arts: ${p.len} questions with the same balance as the state test: reading for information, reading for literature, and writing (editing questions plus ${+g <= 5 ? 'one written response' : 'two written responses'} from a text). Written responses are not scored by the app; you will see them on the report with a checklist. The timer matches test day: two parts of ${+g <= 5 ? 90 : 105} minutes.`,
+  cats: ['lit', 'inf', 'resp'], names: { lit: 'Reading Literary Text', inf: 'Reading Informational Text', resp: 'Writing: essay' }, // word-meaning questions count with their passage, as in the blueprint
+  essay: true,
+  grades: { 3: { len: 31, minutes: 180, mix: { inf: 15, lit: 15, resp: 1 }, quota: essayQ(1, [13]) },
+    4: { len: 31, minutes: 180, mix: { inf: 15, lit: 15, resp: 1 }, quota: essayQ(1, [13]) },
+    5: { len: 31, minutes: 180, mix: { inf: 15, lit: 15, resp: 1 }, quota: essayQ(1, [13]) },
+    6: { len: 38, minutes: 210, mix: { inf: 20, lit: 16, resp: 2 }, quota: essayQ(2, [14, 33]) },
+    7: { len: 38, minutes: 210, mix: { inf: 20, lit: 16, resp: 2 }, quota: essayQ(2, [14, 33]) },
+    8: { len: 38, minutes: 210, mix: { inf: 20, lit: 16, resp: 2 }, quota: essayQ(2, [14, 33]) } },
+  about: (g, p) => `Built like Ohio's State Test in Grade ${g} English language arts: about ${p.len} questions in the balance of the official blueprint: ${+g <= 5 ? 'half on stories and poems and half on articles, plus one essay written from a text, which is worth 10 of the 40 to 42 points on test day' : 'a little more on articles than on stories and poems, plus two essays written from texts, which are worth 20 of the 60 to 62 points on test day'}. Essays are not scored by the app; you will see them on the report with a checklist. The timer matches test day: two parts of ${+g <= 5 ? 90 : 105} minutes.`,
   writeNote: "On Ohio's State Tests, written answers are scored for elaboration, organization and conventions. Read the answer together and check each line."
 });
 ST.tests.OH = { name: "Ohio's State Tests", state: 'Ohio', math: ohMath, read: ohRead };
