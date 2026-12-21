@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', 'public'), OUT = path.join(ROOT, 'state-tests'), SITE = 'https://owlmarkapp.com';
 global.window = global; global.OWL_BANKS = {};
-for (const f of ['state-core.js', 'state-tests.js', 'state-tests2.js', 'state-in.js', 'state-ok.js', 'state-co.js', 'state-ut.js', 'state-ar.js', 'state-nd.js', 'state-nh.js', 'state-ia.js', 'state-ma.js']) eval(fs.readFileSync(path.join(ROOT, 'items', f), 'utf8'));
+for (const f of ['state-core.js', 'state-tests.js', 'state-tests2.js', 'state-in.js', 'state-ok.js', 'state-co.js', 'state-ut.js', 'state-ar.js', 'state-nd.js', 'state-nh.js', 'state-ia.js', 'state-mo.js', 'state-ma.js']) eval(fs.readFileSync(path.join(ROOT, 'items', f), 'utf8'));
 const T = window.OWL_STATE.tests;
 const NAMES = 'AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware|DC District of Columbia|FL Florida|GA Georgia|HI Hawaii|ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|KY Kentucky|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MS Mississippi|MO Missouri|MT Montana|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|ND North Dakota|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|RI Rhode Island|SC South Carolina|SD South Dakota|TN Tennessee|TX Texas|UT Utah|VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming'
   .split('|').map(x => [x.slice(0, 2), x.slice(3)]);
