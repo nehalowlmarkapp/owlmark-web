@@ -199,7 +199,21 @@ ST.tests.NC = { name: 'NC End-of-Grade', state: 'North Carolina', math: ncMath, 
 const OHC = { md: 'Multiplication and Division', no: 'Numbers and Operations', ge: 'Geometry', fr: 'Fractions', dec: 'Decimals', rp: 'Ratios and Proportions', ee: 'Expressions and Equations',
   gs: 'Geometry and Statistics', ns: 'The Number System', sp: 'Statistics and Probability', fn: 'Functions' };
 const ohC = keys => Object.fromEntries(keys.map(k => [k, OHC[k]]));
-const ohMath = mathCC({ nm: "Ohio's State Tests", agency: 'the Ohio Department of Education and Workforce', short: 'Ohio State Test Math', test: "Ohio's State Test in Mathematics practice", nonMC: .2,
+/* Ohio math blueprints (ODEW, revised July 2018; Nick's files 2026-12-21). Total 49-51 points in grades 3-5.
+   G3 Multiplication and Division 12-16 points, Number and Operations 11-13, Geometry 11-13, Fractions 11-13.
+   G4 Multiplication and Division 17-21, Fractions 17-21, Geometry 11-13. G5 Fractions 17-21, Decimals 17-21,
+   Geometry 11-13. Modeling and Reasoning at least 20% of every test. DOK 1: 9-16 points, DOK 2: 23-33, DOK 3: 5-13.
+   The blueprints file single standards differently from their domain, so ohStd moves them:
+   G3 3.NBT.3 = Multiplication and Division; 3.MD.1-3 = Number and Operations; 3.MD.4 = Fractions.
+   G4 4.MD.2-3 = Multiplication and Division; 4.MD.4 = Fractions. G5 5.MD.1 = Decimals; 5.MD.2 = Fractions; 5.OA.3 = Geometry. */
+const ohStd = { 3: { 'NBT.3': 'md', 'MD.1': 'no', 'MD.2': 'no', 'MD.3': 'no', 'MD.4': 'fr' }, 4: { 'MD.2': 'md', 'MD.3': 'md', 'MD.4': 'fr' }, 5: { 'MD.1': 'dec', 'MD.2': 'fr', 'OA.3': 'ge' } };
+const ohMemo = {};
+const ohCat = (it, g) => { const T = ohStd[+g]; if (!T) return null; const k = g + ':' + it.id; if (k in ohMemo) return ohMemo[k];
+  let c = it.align && it.align.CCSS ? String(it.align.CCSS).split(',')[0].trim() : '';
+  if (!c){ const TP = window.OWL_TOPICS, C = window.OWL_CCSS, t = TP && C && TP[g] && C[g] && TP[g].find(x => TP.match(x, it)), e = t && C[g][t.id]; c = (e && e.cc[0]) || ''; }
+  const m = /^\d\.([A-Z]+)\.(?:[A-Z]\.)?(\d+)/.exec(c);
+  return ohMemo[k] = (m && T[m[1] + '.' + m[2]]) || null; };
+const ohMath = mathCC({ nm: "Ohio's State Tests", agency: 'the Ohio Department of Education and Workforce', short: 'Ohio State Test Math', test: "Ohio's State Test in Mathematics practice", nonMC: .2, catFn: ohCat,
   grades: {
     3: { len: 49, minutes: 150, cats: ohC(['md', 'no', 'ge', 'fr']), of: { OA: 'md', NBT: 'no', NF: 'fr', MD: 'ge', G: 'ge' }, mix: { md: 14, no: 11, ge: 13, fr: 11 } },
     4: { len: 49, minutes: 150, cats: ohC(['md', 'fr', 'ge']), of: { OA: 'md', NBT: 'md', NF: 'fr', MD: 'ge', G: 'ge' }, mix: { md: 19, fr: 18, ge: 12 } },
