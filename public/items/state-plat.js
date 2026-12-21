@@ -22,5 +22,5 @@ tools('MS', { 3: R, 4: RP, 5: RP, 6: RP, 7: RP, 8: RP }); // MAAP Calculator, Ru
    constructed-response questions: Colorado (5 hand-scored items per form, 2024-25 technical report), New York
    (constructed response in both sessions), Pennsylvania (3 open-ended items), Massachusetts (4 constructed responses),
    Louisiana (2 constructed-response items). explain = how many appear on one full-length practice test. */
-Object.entries({ CO: 3, NY: 3, PA: 3, MA: 3, LA: 2 }).forEach(([c, n]) => { const T = ST.tests[c]; if (T && T.math) T.math.explain = n; });
+Object.entries({ CO: 3, NY: 3, PA: 3, MA: 3, LA: 2, NM: 2 }).forEach(([c, n]) => { const T = ST.tests[c]; if (T && T.math) T.math.explain = n; });
 }

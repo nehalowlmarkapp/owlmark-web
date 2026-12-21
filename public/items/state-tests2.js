@@ -608,15 +608,37 @@ const mcRead = (st, nm, agency) => { const r = readCC({ nm, agency, short: `${nm
 ST.tests.MA = { name: 'MCAS', state: 'Massachusetts', math: mcMath('Massachusetts', 'MCAS', 'the Massachusetts Department of Elementary and Secondary Education'), read: mcRead('Massachusetts', 'MCAS', 'the Massachusetts Department of Elementary and Secondary Education') };
 ST.tests.RI = { name: 'RICAS', state: 'Rhode Island', math: mcMath('Rhode Island', 'RICAS', 'the Rhode Island Department of Education'), read: mcRead('Rhode Island', 'RICAS', 'the Rhode Island Department of Education') };
 
-/* ===== New Mexico: NM-MSSA (grades 3-5 math) =====
-   Checked 2026-12-16 against the PED NM-MSSA math blueprint: 37 operational items (51 points) in grades 3-5. Core points:
-   G3 OA 12-18, NBT 5-7, NF 8-10, MD 11-15, G 3-5; G4 10-16 / 8-10 / 10-16 / 6-10 / 3-5; G5 7-11 / 7-13 / 11-15 / 10-14 /
-   4-8. Untimed. Grades 6-8 columns could not be read reliably, so they are not offered yet. */
+/* ===== New Mexico: NM-MSSA =====
+   Rebuilt 2026-12-21 from Nick's folder of PED and Cognia documents (web.ped.nm.gov, Cognia New Mexico help site):
+   math blueprint (revised April 2026), ELA/SLA blueprint (April 2026), test specifications (rev. 2024 / 2025),
+   calculator policy, 2026-27 fact sheet, FAQs and the paper practice tests with answer keys. An earlier note here
+   (37 items) was wrong: the blueprint counts points, and the specifications give the items.
+   Math: fixed form, two sessions (no calculator, then calculator), untimed, about 60 + 60 minutes. Operational items:
+   G3-5 47 (45 one-point machine-scored + 2 three-point constructed response, 51 points), G6-7 50 (48 + 2, 54 points),
+   G8 51 (49 + 2, 55 points). Concepts and procedures points: G3 OA 16-19, NBT 4-7, NF 6-9, MD 12-15, G 2-5 (of 49);
+   G4 9-12 / 9-12 / 15-18 / 5-8 / 2-5; G5 4-7 / 11-14 / 11-14 / 11-14 / 3-6; G6 RP 8-11, NS 11-14, EE 14-17, G 5-8,
+   SP 5-8 (of 52); G7 8-11 / 7-10 / 15-18 / 5-8 / 8-11; G8 F 9-12, NS 3-6, EE 15-18, G 10-13, SP 7-10 (of 53).
+   Calculator in session 2 only: four-function with square root in grades 3-6, scientific in grades 7-8.
+   The paper practice tests are about 83% multiple choice, with 1-4 multi-select and the 2 constructed-response items.
+   ELA: 33 operational items, 44 points, untimed, about 60 + 90 minutes. Session 1 Reading: 3 passage sets, 17 one-point
+   + 3 two-point items (23 points; literary 65% in grades 3-5, informational 65% in grades 6-8). Session 2 Writing and
+   Language: 3 passage sets, 10 one-point + 2 two-point items (writing analysis 9-11 points, language conventions 3-5)
+   and one 7-point passage-based writing prompt (narrative, informative, or opinion / argument). */
 ST.tests.NM = { name: 'NM-MSSA', state: 'New Mexico',
-  math: mathCC({ nm: 'NM-MSSA', agency: 'the New Mexico Public Education Department', short: 'NM-MSSA Math', test: 'New Mexico Measures of Student Success and Achievement (NM-MSSA) Mathematics practice', nonMC: .2,
-    timeNote: 'no time limit, like test day',
-    grades: { 3: kyMath(37, { OA: 11, NBT: 5, NF: 7, MD: 10, G: 4 }), 4: kyMath(37, { OA: 10, NBT: 7, NF: 10, MD: 6, G: 4 }), 5: kyMath(37, { OA: 6, NBT: 8, NF: 10, MD: 8, G: 5 }) },
-    about: (g, p) => `Built like the New Mexico NM-MSSA Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state blueprint. Some questions need a typed answer. NM-MSSA is untimed, so this practice is too.` }) };
+  math: mathCC({ nm: 'NM-MSSA', agency: 'the New Mexico Public Education Department', short: 'NM-MSSA Math', test: 'New Mexico Measures of Student Success and Achievement (NM-MSSA) Mathematics practice', nonMC: .16,
+    timeNote: 'no time limit, like test day (plan about 2 hours)',
+    grades: { 3: kyMath(47, { OA: 17, NBT: 6, NF: 8, MD: 13, G: 3 }), 4: kyMath(47, { OA: 10, NBT: 10, NF: 16, MD: 7, G: 4 }), 5: kyMath(47, { OA: 6, NBT: 12, NF: 13, MD: 12, G: 4 }),
+      6: kyMath(50, { RP: 10, NS: 12, EE: 15, G: 7, SP: 6 }), 7: kyMath(50, { RP: 10, NS: 8, EE: 16, G: 7, SP: 9 }), 8: kyMath(51, { F: 10, NS: 4, EE: 16, G: 12, SP: 9 }) },
+    about: (g, p) => `Built like the New Mexico NM-MSSA Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state blueprint. Most questions are multiple choice, a few ask for more than one answer or a typed answer, and two ask your child to solve a problem and explain the thinking in writing. Those two are not scored by the app; you will see them on the report with a checklist. On test day the first session is done without a calculator and the second allows a ${+g >= 7 ? 'scientific' : 'four-function'} calculator, so try the first half by hand. NM-MSSA is untimed, so this practice is too. Schools plan about two hours.` }),
+  read: readCC({ nm: 'NM-MSSA', agency: 'the New Mexico Public Education Department', short: 'NM-MSSA ELA', test: 'New Mexico Measures of Student Success and Achievement (NM-MSSA) English Language Arts practice',
+    cats: ['lit', 'inf', 'write', 'resp'], names: { lit: 'Reading: literary text', inf: 'Reading: informational text', write: 'Writing and language', resp: 'Writing prompt' }, drafts: true, lang: true, essay: true,
+    timeNote: 'no time limit, like test day (plan about 2.5 hours)',
+    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, { len: 33, mix: g <= 5 ? { lit: 13, inf: 7, write: 12, resp: 1 } : { lit: 7, inf: 13, write: 12, resp: 1 }, quota: [draftQ('write', 8), ...essayQ(1, [26])] }])),
+    about: (g, p) => `Built like the New Mexico NM-MSSA Grade ${g} English language arts test: ${p.len} questions. A reading part with ${+g <= 5 ? 'more stories and poems than articles' : 'more articles than stories'}, then a writing and language part with questions about improving and editing student drafts and one essay that uses a passage. The essay is not scored by the app; you will see it on the report with a checklist. NM-MSSA is untimed, so this practice is too. Schools plan about 60 minutes for reading and 90 minutes for writing and language.`,
+    writeNote: 'On NM-MSSA, trained readers score the essay for the writing itself (ideas, organization and use of the passage) and for conventions (grammar, capitals, punctuation and spelling). Read the answer together and check each line.' }) };
+ST.tests.NM.math.calc = { 3: 'basic', 4: 'basic', 5: 'basic', 6: 'basic', 7: 'sci', 8: 'sci' };
+// Paper practice tests: 39-44 of 47-51 questions are multiple choice, 1-4 multi-select, the rest typed or constructed response.
+for (const v of Object.values(ST.tests.NM.math.grades)) v.kinds = { mc: .84, entry: .05, tei: .11 };
 /* ===== Wyoming: WY-TOPP =====
    Checked 2026-12-16 against the WDE 2026 math summative blueprint and the ELA blueprint (grade 3 changes from 2024-25),
    which give domain shares but not item counts (the test adapts), so this practice uses 40 questions in that balance.
