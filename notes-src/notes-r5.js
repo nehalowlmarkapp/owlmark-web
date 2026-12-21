@@ -1,0 +1,241 @@
+/* ===== Owl Notes: grade 5 reading and language (2026-12-21) =====
+   Keys match the grade 5 reading topic ids (OWL_TOPICS.R5) so lessons can link to them. Coverage check: Florida B.E.S.T.
+   ELA grade 5 (reading, vocabulary, conventions, communication), the Common Core grade 5 reading literature, reading
+   informational text and language standards, and public unit lists of widely used programs (Wit & Wisdom, HMH Into Reading,
+   Savvas myView). Two skills every program and test leans on had no topic of their own and were added: citing text evidence
+   and making inferences ('cite', RL/RI.5.1, ELA.K12.EE.1.1) and writing a text-based essay ('essay', ELA.5.C.1.3-1.4, W.5.1-2).
+   All passages, examples and wording are Owlmark's own. */
+(function(){
+const K = window.OWL_NOTE_KIT; if (!K) return;
+const { tbl, flow, plot } = K;
+const NOTES = window.OWL_NOTES = window.OWL_NOTES || {}; const N = NOTES.R5 = {};
+
+N.cite = { name: 'Citing text evidence and making inferences',
+  big: 'An inference is a smart guess that the text supports but does not say outright. You build it from clues in the text plus what you already know, and you prove it by pointing to the exact words.',
+  words: [['Inference', 'A conclusion you reach from clues, not from a sentence that says it directly.'], ['Text evidence', 'Words, sentences or details from the text that support an answer.'], ['Quote', 'The author\'s exact words, in quotation marks.'], ['Paraphrase', 'The author\'s idea in your own words.']],
+  rules: ['Clues in the text + what I know = inference.', 'Good evidence is specific: it points to one sentence or detail, not the whole story.', 'Pick evidence that proves the answer, not evidence that is only on the same topic.', 'Introduce evidence with a phrase: "The text says...", "In paragraph 3,..."'],
+  pic: tbl(['Text clue', '+ What I know', '= Inference'], [['Mia\'s hands shook as she stepped onto the stage.', 'Shaking hands can mean nerves.', 'Mia is nervous about performing.'], ['The dog\'s bowl had been licked clean.', 'Dogs finish food they like or when hungry.', 'The dog was hungry.']]), cap: 'Clue + knowledge = inference.',
+  ex: { q: '"Tomas checked the clock for the third time. He tapped his pencil and kept glancing at the classroom door." How does Tomas feel? Which detail best supports your answer?', steps: ['Look for actions, not just feelings words. The text never says "impatient".', 'Checking the clock three times and glancing at the door show he is waiting for something.', 'Tapping a pencil is a restless habit.', 'The strongest single clue is "checked the clock for the third time", because it shows he is waiting over and over.'], a: 'Impatient or anxious; "Tomas checked the clock for the third time."' },
+  ex2: { q: 'Test style, Part A and Part B. Part A: What can the reader infer about Tomas? Part B: Which sentence supports the answer to Part A?', steps: ['Answer Part A first, using the whole passage: Tomas is waiting for someone or something to happen.', 'In Part B, test each choice: does it prove the Part A answer?', 'Throw out choices that are true but do not prove it, such as a sentence about the weather.', 'Choose the sentence that shows the waiting most clearly.'], a: 'Part A: he is waiting eagerly for something; Part B: the clock-checking sentence' },
+  watch: 'Choosing evidence that only mentions the same topic. "The classroom was on the second floor" is about the classroom, but it proves nothing about how Tomas feels.',
+  tip: 'It Says, I Say, And So: what the text says, what I know, and my inference.',
+  life: 'Figuring out how a friend feels from their actions, and backing up your ideas in any argument.',
+  test: 'Almost every reading test has Part A/Part B questions. Part B always proves Part A, so make your Part A answer and Part B evidence match.',
+  links: ['story', 'main', 'essay'],
+  quick: [['What two things do you combine to make an inference?', 'Clues from the text and what you already know'], ['"Ava grabbed her umbrella and boots." What can you infer about the weather?', 'It is raining or about to rain'], ['Is a quote the author\'s exact words or your own words?', 'The author\'s exact words'], ['Good evidence is general or specific?', 'Specific'], ['Challenge: "The cookies were gone, and crumbs trailed to Leo\'s room." What can you infer, and which detail is the strongest evidence?', 'Leo probably ate the cookies; the crumbs trailing to his room']] };
+
+N.story = { name: 'Characters, plot and point of view',
+  big: 'A story is built from characters, a setting and a plot. The plot follows a conflict that rises to a climax and then is resolved. The point of view is who is telling the story.',
+  words: [['Conflict', 'The main problem a character faces.'], ['Climax', 'The turning point, when the conflict is at its highest.'], ['Resolution', 'How the problem ends.'], ['First person', 'A narrator inside the story who says "I" and "we".'], ['Third person', 'A narrator outside the story who says "he", "she" and "they".']],
+  rules: ['Characters change and grow in response to the conflict. Watch what they say, do and think.', 'Each event in a plot causes the next one.', 'A first-person narrator only knows his or her own thoughts; a third-person narrator may know many characters\' thoughts.'],
+  pic: plot(['Exposition', 'Rising action', 'Climax', 'Falling action', 'Resolution']), cap: 'The plot mountain.',
+  ex: { q: '"I never wanted to move to the farm. But when the calf was born at midnight and I helped it stand, I knew I belonged." What point of view is used, and how does the narrator change?', steps: ['"I" tells us the narrator is a character: first person.', 'At first: "I never wanted to move."', 'After helping the calf: "I knew I belonged."', 'The event (the calf\'s birth) causes the change.'], a: 'First person; the narrator goes from unhappy to feeling at home.' },
+  ex2: { q: 'Test style: How does the narrator\'s point of view affect what the reader learns?', steps: ['A first-person narrator shares only personal thoughts and feelings.', 'So we feel the narrator\'s change from the inside.', 'We do not know what the other family members think unless the narrator tells us.'], a: 'We learn the narrator\'s feelings closely, but not what other characters think.' },
+  watch: 'Calling the climax "the most exciting part" without checking that it is the turning point of the conflict.',
+  tip: 'Somebody wanted, but, so, then: who wanted what, what got in the way, what they did, how it ended.',
+  life: 'Retelling a movie to a friend, or understanding why people act the way they do.',
+  test: 'Questions ask how a character changes, or how one event leads to another. Find the cause first.',
+  links: ['theme', 'cite', 'fig'],
+  quick: [['What do you call the main problem in a story?', 'The conflict'], ['Which part of the plot is the turning point?', 'The climax'], ['A narrator says "she" and "he" and is not in the story. Which point of view?', 'Third person'], ['Where does the resolution come in the plot?', 'At the end'], ['Challenge: Why might an author tell a story in first person?', 'So readers share the narrator\'s thoughts and feelings closely']] };
+
+N.theme = { name: 'Theme and comparing texts',
+  big: 'The theme is the lesson or message about life that a story teaches. Authors rarely state it; you figure it out from how the main character changes and what they learn.',
+  words: [['Theme', 'A message about life, written as a full sentence: "Hard work pays off."'], ['Topic', 'One or two words about what the story is about: "friendship".'], ['Compare and contrast', 'Tell how two things are alike and different.']],
+  rules: ['A theme is a sentence, not a single word.', 'Ask: what did the main character learn? What does the ending reward or punish?', 'A theme should fit the whole story, not just one part.', 'Two stories can share a topic but have different themes.'],
+  pic: flow([['Character', 'what they want'], ['Conflict', 'what goes wrong'], ['Change', 'what they learn'], ['Theme', 'the life lesson']]), cap: 'Follow the change to find the theme.',
+  ex: { q: 'In a story, Nia refuses help building her robot and it keeps breaking. When she finally works with her brother, they finish in time for the fair. What is the theme?', steps: ['Topic: teamwork.', 'Nia\'s change: from doing it alone to accepting help.', 'The ending rewards working together.', 'Write it as a sentence about life.'], a: 'Working together can help us do more than we can alone.' },
+  ex2: { q: 'Test style: Story A is about a girl who practices piano every day and wins a contest. Story B is about a boy who wins a race by tricking a friend and loses the friendship. How are their themes alike and different?', steps: ['Both stories have a character who wants to win.', 'Story A: success comes from effort.', 'Story B: winning unfairly costs you more than you gain.', 'Same topic (winning), different messages.'], a: 'Both are about winning; A says effort leads to success, B says cheating has a cost.' },
+  watch: 'Writing a topic ("courage") or a plot detail ("Nia builds a robot") instead of a theme.',
+  tip: 'Theme = topic + what the story says about it.',
+  life: 'Movies, fables and songs all carry messages; noticing them helps you think about your own choices.',
+  test: 'Wrong choices are often true for one part only or too specific. Pick the one that fits the whole story.',
+  links: ['story', 'main', 'poetry'],
+  quick: [['Is "friendship" a topic or a theme?', 'A topic'], ['Is "Real friends tell the truth" a topic or a theme?', 'A theme'], ['Where do you look to find the theme?', 'At how the main character changes and what they learn'], ['Can two stories with the same topic have different themes?', 'Yes'], ['Challenge: A fox brags about his speed, naps during a race and loses to a slow, steady turtle. Write the theme.', 'Steady effort beats bragging and carelessness']] };
+
+N.poetry = { name: 'Poetry and figurative language',
+  big: 'Poems pack meaning into few words. Lines and stanzas shape how a poem looks and sounds, and figurative language, rhyme and rhythm help the reader see and feel.',
+  words: [['Line', 'A single row of words in a poem.'], ['Stanza', 'A group of lines, like a paragraph in a poem.'], ['Rhyme', 'Words that end with the same sound.'], ['Rhythm', 'The beat of the words.'], ['Speaker', 'The voice in the poem (not always the poet).']],
+  rules: ['Read the poem twice: once for sound, once for meaning.', 'Each stanza often adds a new idea or a change.', 'Ask what the speaker feels and how the poem\'s words show it.', 'Figurative language compares or exaggerates to create a picture.'],
+  pic: tbl(['Part', 'What it does'], [['Stanza 1', 'sets the scene'], ['Stanza 2', 'brings a change or problem'], ['Final stanza', 'shows the feeling or message']]), cap: 'A common shape for poems on tests.',
+  ex: { q: '"The morning fog is a gray cat, / curled on the sleeping town. / It purrs along the rooftops / then slips away at noon." What is the fog compared to, and why?', steps: ['The poem says the fog "is a gray cat": a metaphor.', 'Cats curl, purr and slip away quietly.', 'Fog also covers things softly and leaves without a sound.'], a: 'A cat, to show the fog is quiet, soft and slips away.' },
+  ex2: { q: 'Test style: How does the last line contribute to the poem?', steps: ['Look at what changes: the fog leaves.', '"Slips away" keeps the cat comparison going.', 'It ends the poem by showing the day clearing.'], a: 'It finishes the cat comparison and shows the fog leaving as the day goes on.' },
+  watch: 'Assuming the speaker is the poet. Call the voice "the speaker".',
+  tip: 'Lines are sentences in a poem; stanzas are its paragraphs.',
+  life: 'Song lyrics, greeting cards and rap use the same tools as poems.',
+  test: 'Questions ask how a stanza or line "contributes to" the poem. Say what it adds: a picture, a change, or the message.',
+  links: ['fig', 'theme', 'story'],
+  quick: [['What is a group of lines in a poem called?', 'A stanza'], ['Do "light" and "night" rhyme?', 'Yes'], ['What is the voice in a poem called?', 'The speaker'], ['What is the beat of a poem called?', 'Rhythm'], ['Challenge: In "The wind sang through the trees", what kind of figurative language is used?', 'Personification']] };
+
+N.fig = { name: 'Figurative language, idioms and adages',
+  big: 'Figurative language means more than the words say. Similes and metaphors compare, personification gives human traits to things, hyperbole exaggerates, and idioms and adages are sayings with meanings you have to learn.',
+  words: [['Simile', 'A comparison using "like" or "as": quiet as a mouse.'], ['Metaphor', 'A comparison without "like" or "as": the classroom was a zoo.'], ['Personification', 'Giving human traits to a thing: the stars winked.'], ['Hyperbole', 'Huge exaggeration: I have a million chores.'], ['Idiom', 'A phrase whose meaning differs from its words: "break the ice".'], ['Adage', 'An old, wise saying: "Practice makes perfect."']],
+  rules: ['Ask what two things are compared and what they share.', 'Look for "like" or "as" to spot a simile.', 'Use the sentence around an idiom to work out what it means.'],
+  pic: tbl(['Type', 'Example', 'Meaning'], [['Simile', 'as busy as a bee', 'very busy'], ['Metaphor', 'Her voice was velvet.', 'soft and smooth'], ['Personification', 'The old car groaned.', 'made a tired noise'], ['Idiom', 'piece of cake', 'very easy']]), cap: 'Four common kinds.',
+  ex: { q: '"When Dad saw the broken vase, he hit the roof." What does "hit the roof" mean?', steps: ['Dad did not really hit the roof.', 'Clue: he just saw something broken.', 'People react with anger to that.'], a: 'He became very angry.' },
+  ex2: { q: 'Test style: "The thunder grumbled like an old man." Which two kinds of figurative language are used, and what is the effect?', steps: ['"Like an old man": a simile.', '"Grumbled" is a human action given to thunder: personification.', 'Effect: the thunder sounds low, cranky and complaining.'], a: 'Simile and personification; the thunder sounds low and grumpy.' },
+  watch: 'Calling every comparison a simile. No "like" or "as" means it is a metaphor.',
+  tip: 'Simile is similar: it uses like or as.',
+  life: 'Everyday speech is full of idioms: "under the weather", "hold your horses".',
+  test: 'Questions ask what a phrase "most likely means" or what it shows about a character. Use the sentences around it.',
+  links: ['poetry', 'ctx', 'words'],
+  quick: [['"Her smile was sunshine." Simile or metaphor?', 'Metaphor'], ['"The leaves danced in the wind." Which kind?', 'Personification'], ['"I\'m so hungry I could eat a horse." Which kind?', 'Hyperbole'], ['What does "under the weather" mean?', 'Feeling sick'], ['Challenge: What does the adage "Don\'t count your chickens before they hatch" mean?', 'Don\'t count on something before it actually happens']] };
+
+N.main = { name: 'Central idea and summarizing',
+  big: 'The central idea is the most important point of an informational text. Key details support it. A summary retells the central idea and key details briefly, in your own words, without your opinion.',
+  words: [['Central idea', 'What the whole text is mostly about, as a sentence.'], ['Key detail', 'A fact, example or reason that supports the central idea.'], ['Summary', 'A short retelling of the most important ideas, in order, with no opinions.']],
+  rules: ['Check the title, headings and first and last paragraphs for clues.', 'The central idea is bigger than any one detail.', 'A summary leaves out small details and your own opinion.', 'Texts can have more than one central idea; each has its own details.'],
+  pic: tbl(['Central idea', 'Bees are important to growing food.'], [['Detail 1', 'Bees carry pollen between flowers.'], ['Detail 2', 'Many fruits need pollen to grow.'], ['Detail 3', 'Farmers rent bee hives for their crops.']]), cap: 'The details hold up the central idea like legs hold up a table.',
+  ex: { q: 'An article explains that bees carry pollen, that many fruits cannot grow without it, and that farmers rent hives. What is the central idea?', steps: ['List the details: pollen, fruits, farmers renting hives.', 'Ask what they all show together.', 'They all show why bees matter for food.'], a: 'Bees are important to growing much of our food.' },
+  ex2: { q: 'Test style: Which is the best summary of the article?', steps: ['Throw out choices with opinions ("Bees are the best insects").', 'Throw out choices with only one small detail.', 'Pick the one that states the central idea and the main supporting points briefly.'], a: 'Bees help grow food by moving pollen between flowers, and farmers depend on them so much that they rent hives.' },
+  watch: 'Choosing an interesting detail as the central idea. Ask whether the whole text is about it.',
+  tip: 'Central idea: the umbrella. Details: the people under it.',
+  life: 'Explaining a news story quickly, or taking notes in science and social studies.',
+  test: 'Summary questions often have one choice with an opinion and one with a minor detail. Both are wrong.',
+  links: ['struct', 'cite', 'author'],
+  quick: [['Is a central idea a word or a sentence?', 'A sentence'], ['Should a summary include your opinion?', 'No'], ['Where can you look for clues to the central idea?', 'The title, headings and first and last paragraphs'], ['What supports the central idea?', 'Key details'], ['Challenge: Can a text have two central ideas?', 'Yes']] };
+
+N.struct = { name: 'Text structure and features',
+  big: 'Authors organize information in patterns called text structures. Text features like headings, captions and diagrams help readers find and understand information.',
+  words: [['Chronological', 'In time order: first, next, then, finally.'], ['Cause and effect', 'Why something happens and what happens because of it: because, so, as a result.'], ['Compare and contrast', 'How things are alike and different: both, however, unlike.'], ['Problem and solution', 'A problem and how it is or could be solved.'], ['Description', 'Details about one topic: for example, such as.']],
+  rules: ['Signal words point to the structure.', 'Ask why the author chose that structure: it fits the purpose.', 'Headings tell what a section is about; captions explain pictures; bold words are key terms.'],
+  pic: tbl(['Structure', 'Signal words'], [['Chronological', 'first, then, in 1920, later'], ['Cause and effect', 'because, so, as a result'], ['Compare and contrast', 'both, but, however, unlike'], ['Problem and solution', 'problem, solved, one way to']]), cap: 'Look for these words.',
+  ex: { q: '"Because the town built a dam, the river slowed. As a result, the fish that needed fast water moved away." Which structure is used?', steps: ['Signal words: "because", "as a result".', 'One event leads to another.'], a: 'Cause and effect' },
+  ex2: { q: 'Test style: Why does the author include a timeline in an article about the history of flight?', steps: ['A timeline shows events in order.', 'The article tells history, which happens in time order.', 'So the timeline helps the reader see the order of events quickly.'], a: 'To show the order of the main events in flight history at a glance.' },
+  watch: 'Picking chronological just because a text has dates. Ask what the paragraph mostly does: explain causes? compare?',
+  tip: 'Structure is the skeleton of the text; signal words are its joints.',
+  life: 'Recipes are chronological, ads are often problem and solution, and reviews compare.',
+  test: 'Questions ask how a paragraph "fits into the overall structure". Say what it adds: a cause, a solution, a contrast.',
+  links: ['main', 'author', 'research'],
+  quick: [['Which structure uses "first, next, finally"?', 'Chronological'], ['Which structure uses "however" and "unlike"?', 'Compare and contrast'], ['What text feature explains a picture?', 'A caption'], ['Which structure fits an article about how to stop litter?', 'Problem and solution'], ['Challenge: Why would an author use bold words?', 'To mark important terms, often defined in the text or glossary']] };
+
+N.author = { name: 'Author\'s purpose, perspective and claims',
+  big: 'Authors write to inform, to persuade or to entertain. Their perspective is how they think or feel about the topic. In an argument, the author makes a claim and supports it with reasons and evidence.',
+  words: [['Author\'s purpose', 'Why the author wrote: to inform, persuade or entertain (PIE).'], ['Perspective', 'The author\'s attitude or point of view about a topic.'], ['Claim', 'The main opinion an author argues for.'], ['Reason', 'Why the claim should be believed.'], ['Evidence', 'Facts, numbers and examples that back up a reason.']],
+  rules: ['Look for opinion words (should, best, must) to find a claim.', 'Each reason should be backed by evidence.', 'Ask: does the evidence actually support the reason?', 'Two authors can write about the same topic with different perspectives.'],
+  pic: flow([['Claim', 'School should start later'], ['Reason', 'Kids need sleep'], ['Evidence', 'Doctors say 9-12 hours']]), cap: 'An argument is built in layers.',
+  ex: { q: '"Our town should build a skate park. Kids need safe places to play, and a survey found 300 students would use it." What is the claim, reason and evidence?', steps: ['Claim: the town should build a skate park ("should").', 'Reason: kids need safe places to play.', 'Evidence: a survey of 300 students.'], a: 'Claim: build a skate park. Reason: safe play. Evidence: the survey.' },
+  ex2: { q: 'Test style: Two articles describe the same new rule. One calls it "a smart step forward"; the other says it "ignores families\' needs". How do the perspectives differ?', steps: ['Look at the words each author chose.', 'First: positive words ("smart", "forward").', 'Second: negative words ("ignores").'], a: 'The first author supports the rule; the second opposes it.' },
+  watch: 'Calling any text with facts "to inform". An article can use facts to persuade.',
+  tip: 'PIE: Persuade, Inform, Entertain.',
+  life: 'Ads, reviews and news opinions all try to change your mind; spotting the claim helps you decide.',
+  test: 'Questions ask which evidence best supports a claim. Choose facts that prove the reason, not just facts on the topic.',
+  links: ['main', 'cite', 'essay'],
+  quick: [['What are the three main purposes for writing?', 'Persuade, inform, entertain'], ['"Everyone should recycle." Claim or evidence?', 'Claim'], ['"40% of trash can be recycled." Claim or evidence?', 'Evidence'], ['What word means the author\'s attitude toward a topic?', 'Perspective'], ['Challenge: Name a word that often signals a claim.', 'Should (or must, best)']] };
+
+N.ctx = { name: 'Context clues',
+  big: 'When you meet a word you do not know, the words and sentences around it often give clues to its meaning. Use the clues, make a guess, then test it in the sentence.',
+  words: [['Context', 'The words and sentences around a word.'], ['Definition clue', 'The text explains the word: "a botanist, or plant scientist,".'], ['Synonym clue', 'A word with a similar meaning nearby.'], ['Antonym clue', 'A word with the opposite meaning nearby: "but", "unlike".'], ['Example clue', 'Examples that show the meaning: "such as".']],
+  rules: ['Read the whole sentence and the one before and after.', 'Look for signal words: or, which means, like, such as, but, unlike.', 'Replace the word with your guess. Does the sentence still make sense?'],
+  pic: tbl(['Clue type', 'Signal', 'Example'], [['Definition', 'or, which means', 'a nocturnal, or night-active, animal'], ['Synonym', 'also, like', 'She was elated, truly overjoyed.'], ['Antonym', 'but, unlike', 'He was timid, but his sister was bold.'], ['Example', 'such as', 'legumes such as beans and peas']]), cap: 'Four kinds of clues.',
+  ex: { q: '"Unlike his gregarious sister, who chatted with everyone, Sam preferred to read alone." What does "gregarious" mean?', steps: ['Signal word "Unlike" points to an antonym clue.', 'Sam reads alone, so his sister is the opposite.', 'She "chatted with everyone".'], a: 'Friendly and social' },
+  ex2: { q: 'Test style: Which word in the sentence helps the reader understand "gregarious"?', steps: ['Find the words that explain or contrast with it.', '"chatted with everyone" describes the sister.', '"Unlike" tells you Sam is the opposite.'], a: '"chatted with everyone" (with the signal word "Unlike")' },
+  watch: 'Using only the word itself to guess. Its sound or look can mislead; use the sentence.',
+  tip: 'Guess, then swap it in and check that the sentence still makes sense.',
+  life: 'Every book you read has new words; context clues let you keep reading without stopping.',
+  test: 'Questions ask for the meaning AND for the clue. Answer the meaning first, then find the words that gave it away.',
+  links: ['roots', 'words', 'fig'],
+  quick: [['Which signal word shows an antonym clue: "or" or "but"?', 'But'], ['"Arid, or very dry, land" means...?', 'Very dry'], ['"Citrus fruits such as lemons and limes" is which kind of clue?', 'Example clue'], ['After guessing a meaning, what should you do?', 'Put it in the sentence to check'], ['Challenge: "The puppy was lethargic, not lively like usual." What does lethargic mean?', 'Tired, without energy']] };
+
+N.words = { name: 'Homophones, multiple meanings and shades of meaning',
+  big: 'Some words sound alike but are spelled differently. Some words have more than one meaning. And words with similar meanings can differ in strength. Context tells you which word or meaning fits.',
+  words: [['Homophones', 'Words that sound the same but differ in spelling and meaning: their, there, they\'re.'], ['Multiple-meaning word', 'One spelling with several meanings: bat (animal or sports tool).'], ['Shades of meaning', 'Small differences between similar words: warm, hot, scorching.']],
+  rules: ['For homophones, check the meaning you need, then the spelling.', 'For multiple-meaning words, the sentence tells which meaning fits.', 'For shades of meaning, line up the words from weakest to strongest.'],
+  pic: tbl(['Weak', 'Medium', 'Strong'], [['glad', 'happy', 'thrilled'], ['cool', 'cold', 'freezing'], ['nibble', 'eat', 'devour']]), cap: 'Same idea, different strength.',
+  ex: { q: 'Choose: "The students left (their / there / they\'re) backpacks over (their / there / they\'re)."', steps: ['First blank shows ownership: their.', 'Second blank is a place: there.', '"They\'re" means "they are", which does not fit either blank.'], a: 'their, there' },
+  ex2: { q: 'Test style: "The bright light made the room feel warm." Which meaning of "light" is used, and which word could replace "warm" to show a much stronger feeling?', steps: ['Light can mean "not heavy" or "brightness". "Bright light" means brightness.', 'Stronger than warm: hot, or even blazing.'], a: 'Brightness; hot (or blazing)' },
+  watch: 'Mixing up its and it\'s. "It\'s" always means "it is" or "it has".',
+  tip: 'They\'re = they are. Their has "heir" in it, and an heir owns things. There has "here" in it, a place.',
+  life: 'Spelling checkers miss homophones, so you must catch them yourself.',
+  test: 'Editing questions often hide a wrong homophone. Read each sentence aloud in your head.',
+  links: ['ctx', 'gram', 'revise'],
+  quick: [['Which is right: "Your welcome" or "You\'re welcome"?', 'You\'re welcome'], ['Which word means "also": to, too or two?', 'Too'], ['"She will train the dog." Which meaning of train?', 'To teach'], ['Order from weakest to strongest: furious, annoyed, angry.', 'Annoyed, angry, furious'], ['Challenge: Write a sentence using "its" and "it\'s" correctly.', 'Example: It\'s clear the dog hurt its paw.']] };
+
+N.roots = { name: 'Prefixes, suffixes and Greek and Latin roots',
+  big: 'Many long words are built from parts. A root carries the main meaning, a prefix at the front changes the meaning, and a suffix at the end often changes the part of speech. Knowing the parts unlocks thousands of words.',
+  words: [['Root', 'The main part of a word, often from Greek or Latin: "port" means carry.'], ['Prefix', 'A part added to the front: "re-" means again.'], ['Suffix', 'A part added to the end: "-able" means can be.']],
+  rules: ['Split the word: prefix + root + suffix.', 'Put the meanings together: re + port + er = one who carries back (news).', 'Check your meaning in the sentence.'],
+  pic: tbl(['Part', 'Meaning', 'Example'], [['un-, dis-, in-', 'not', 'unfair, dislike'], ['re-', 'again, back', 'rebuild'], ['pre-', 'before', 'preview'], ['-ful / -less', 'full of / without', 'hopeful, hopeless'], ['port', 'carry', 'transport'], ['graph', 'write', 'autograph'], ['tele', 'far', 'telescope'], ['spect', 'look', 'inspect']]), cap: 'Common parts to memorize.',
+  ex: { q: 'What does "unpredictable" mean?', steps: ['Split: un + pre + dict + able.', 'un = not; pre = before; dict = say; able = can be.', 'Together: cannot be said beforehand.'], a: 'Not able to be known ahead of time' },
+  ex2: { q: 'Test style: "The scientist looked through the telescope." The root "tele" means far. What is a telescope?', steps: ['tele = far; scope = see or look.', 'A telescope is a tool for seeing things far away.'], a: 'A tool for seeing faraway things' },
+  watch: 'Finding a "root" that is just letters. "Under" does not contain the prefix "un-".',
+  tip: 'Take the word apart like building blocks, then snap the meanings back together.',
+  life: 'Science and medicine words come from Greek and Latin: biology, thermometer, photograph.',
+  test: 'Questions give a root\'s meaning and ask for the word\'s meaning. Use the root and the sentence together.',
+  links: ['ctx', 'words', 'gram'],
+  quick: [['What does the prefix "re-" mean?', 'Again or back'], ['What does "careless" mean?', 'Without care'], ['The root "graph" means...?', 'Write'], ['What does "preview" mean?', 'To see before'], ['Challenge: "Bio" means life. What does "biography" mean?', 'A written story of someone\'s life']] };
+
+N.punct = { name: 'Commas and punctuation',
+  big: 'Punctuation tells readers where to pause, stop and notice. Commas are the most common, and grade 5 uses them in series, after introductory words, with names in direct address, and in dates and addresses.',
+  words: [['Series', 'A list of three or more items.'], ['Introductory element', 'A word or phrase that starts a sentence before the main part: "However," "After lunch,".'], ['Direct address', 'Speaking to someone by name: "Kim, come here."']],
+  rules: ['Use commas between items in a series: apples, pears, and plums.', 'Use a comma after an introductory word or phrase: Yes, I can.', 'Set off a name in direct address: "Thanks, Leo, for helping."', 'Set off "yes", "no", tag questions and dates: It\'s cold, isn\'t it? July 4, 1776.', 'Use quotation marks or italics for titles: "a song", a book like Charlotte\'s Web.'],
+  pic: tbl(['Rule', 'Example'], [['Series', 'We packed tents, food, and maps.'], ['Introductory', 'After the storm, we went outside.'], ['Direct address', 'Maya, are you ready?'], ['Tag question', 'You saw it, didn\'t you?']]), cap: 'Four comma jobs.',
+  ex: { q: 'Add commas: "Yes Jamal we brought chips salsa and juice."', steps: ['"Yes" starts the sentence: comma after it.', 'Jamal is being spoken to: commas around his name.', 'Chips, salsa and juice is a series.'], a: 'Yes, Jamal, we brought chips, salsa, and juice.' },
+  ex2: { q: 'Test style: Which sentence is punctuated correctly? A. "Let\'s eat, Grandma." B. "Let\'s eat Grandma."', steps: ['Grandma is being spoken to, so she needs a comma.', 'Without the comma, the sentence means something very different!'], a: 'A' },
+  watch: 'Putting a comma between a subject and its verb: "My best friend, lives next door" is wrong.',
+  tip: 'Commas save lives: "Let\'s eat, Grandma."',
+  life: 'Clear texts and emails need commas so people read them the way you meant.',
+  test: 'Editing questions show a sentence with a missing or extra comma. Say it aloud and listen for a natural pause.',
+  links: ['gram', 'revise'],
+  quick: [['Add commas: "We saw lions tigers and bears."', 'We saw lions, tigers, and bears.'], ['Add a comma: "After school we played soccer."', 'After school, we played soccer.'], ['Add commas: "Thanks Ella for the gift."', 'Thanks, Ella, for the gift.'], ['Add a comma: "You like pizza don\'t you?"', 'You like pizza, don\'t you?'], ['Challenge: Add commas: "On March 3 2027 we moved to Tampa Florida."', 'On March 3, 2027, we moved to Tampa, Florida.']] };
+
+N.gram = { name: 'Grammar and usage',
+  big: 'Grammar rules help sentences make sense. In grade 5, focus on complete sentences, verb tenses that stay consistent, conjunctions and prepositions, and subjects and verbs that agree.',
+  words: [['Complete sentence', 'Has a subject and a verb and expresses a complete thought.'], ['Verb tense', 'When an action happens: past, present, future, and perfect tenses (had walked, have walked, will have walked).'], ['Conjunction', 'A joining word: and, but, or, so, because, although.'], ['Preposition', 'A word showing position or time: in, under, after, between.'], ['Interjection', 'A word showing feeling: Wow! Oops!']],
+  rules: ['Keep verbs in the same tense unless the time really changes.', 'A singular subject takes a singular verb: The dog runs. Plural: The dogs run.', 'Fix a fragment by adding a subject or verb; fix a run-on with a period, or a comma plus and, but or so.', 'Use correlative pairs together: either/or, neither/nor, both/and.'],
+  pic: tbl(['Tense', 'Example'], [['Past perfect', 'She had finished before dinner.'], ['Present perfect', 'She has finished her work.'], ['Future perfect', 'She will have finished by noon.']]), cap: 'The perfect tenses show an action completed before another time.',
+  ex: { q: 'Fix the tense shift: "Ben opens the door and saw a puppy."', steps: ['"opens" is present; "saw" is past.', 'Pick one tense for the same moment.', 'Past: "opened ... saw" (or present: "opens ... sees").'], a: 'Ben opened the door and saw a puppy.' },
+  ex2: { q: 'Test style: Which sentence is complete and correct? A. "Because the bus was late." B. "The bus was late, we missed the show." C. "The bus was late, so we missed the show."', steps: ['A is a fragment: "because" leaves the thought unfinished.', 'B is a run-on: two sentences joined with only a comma.', 'C joins two sentences with a comma and "so".'], a: 'C' },
+  watch: 'Neither/nor with "or": "Neither Sam or Ana" should be "Neither Sam nor Ana".',
+  tip: 'Fragment: missing a piece. Run-on: two sentences crashing together.',
+  life: 'Clear writing in school reports, emails and job applications.',
+  test: 'Grammar questions often hide the error in a long sentence. Find the subject and verb first.',
+  links: ['punct', 'revise', 'words'],
+  quick: [['Is "Running down the hall." a complete sentence?', 'No, it is a fragment'], ['Fix: "The cats sleeps all day."', 'The cats sleep all day.'], ['Name the conjunction: "I wanted to go, but it rained."', 'But'], ['Name the preposition: "The ball rolled under the car."', 'Under'], ['Challenge: Put "finish" in the future perfect: "By Friday, I ___ my project."', 'will have finished']] };
+
+N.revise = { name: 'Revising and editing drafts',
+  big: 'Revising improves the ideas: is it clear, organized and complete? Editing fixes the mechanics: spelling, punctuation, capitals and grammar. Good writers do both.',
+  words: [['Revise', 'Change the content: add, cut, move or replace ideas.'], ['Edit', 'Correct the conventions: spelling, punctuation, capitals, grammar.'], ['Transition', 'A word or phrase that connects ideas: for example, however, next.'], ['Concluding sentence', 'The sentence that wraps up a paragraph.']],
+  rules: ['Every sentence should support the paragraph\'s main idea; cut the ones that do not.', 'Use transitions to show how ideas connect.', 'Combine short, choppy sentences.', 'Replace vague words (good, nice, stuff) with precise ones.'],
+  pic: tbl(['Revising (ARMS)', 'Editing (CUPS)'], [['Add', 'Capitals'], ['Remove', 'Usage (grammar)'], ['Move', 'Punctuation'], ['Substitute', 'Spelling']]), cap: 'ARMS makes it stronger. CUPS makes it correct.',
+  ex: { q: 'A paragraph is about how to care for a puppy. One sentence says, "My cousin has a cat named Pickles." What should the writer do?', steps: ['Check the main idea: caring for a puppy.', 'The sentence about the cousin\'s cat does not support it.', 'Revising choice: remove it.'], a: 'Delete the sentence about the cat.' },
+  ex2: { q: 'Test style: Combine "The storm was strong." and "The power went out." Which is best?', steps: ['The second event happened because of the first.', 'Use a cause word: because, so.', 'One smooth sentence is better than two choppy ones.'], a: 'The storm was so strong that the power went out.' },
+  watch: 'Only fixing spelling when the task asks to improve the writing. Look at ideas and order too.',
+  tip: 'ARMS for revising, CUPS for editing.',
+  life: 'Rereading a message before sending it, and improving essays, stories and emails.',
+  test: 'Revision questions ask which sentence best fits, best concludes, or should be removed. Check it against the main idea.',
+  links: ['essay', 'gram', 'punct'],
+  quick: [['Is fixing a spelling mistake revising or editing?', 'Editing'], ['Is adding a detail revising or editing?', 'Revising'], ['What does a transition do?', 'Connects ideas'], ['Name a more precise word for "good" in "a good movie".', 'Example: exciting, hilarious, gripping'], ['Challenge: Which transition shows contrast: "for example", "however" or "next"?', 'However']] };
+
+N.research = { name: 'Research skills',
+  big: 'Research means finding trustworthy information to answer a question, taking notes in your own words, and telling where the information came from.',
+  words: [['Source', 'Where information comes from: a book, article, website or expert.'], ['Credible', 'Trustworthy: written by experts or a reliable group, and up to date.'], ['Paraphrase', 'Restate an idea in your own words.'], ['Plagiarism', 'Using someone else\'s words or ideas as your own.']],
+  rules: ['Start with a focused question.', 'Use sources written by experts or reliable organizations (.gov, .edu, museums, encyclopedias).', 'Take notes in your own words and record the title and author.', 'Choose information that answers your question, not just interesting facts.'],
+  pic: flow([['Ask', 'a question'], ['Find', 'credible sources'], ['Note', 'own words'], ['Share', 'with sources']]), cap: 'The research cycle.',
+  ex: { q: 'Leah is researching how hurricanes form. Which is the most credible source: a weather service website, a friend\'s blog, or an ad for storm shutters?', steps: ['Ask who wrote it and why.', 'A weather service has experts whose job is to explain weather.', 'A blog might be wrong; an ad is trying to sell something.'], a: 'The weather service website' },
+  ex2: { q: 'Test style: Which note best paraphrases "Warm ocean water provides the energy that fuels hurricanes"?', steps: ['A paraphrase keeps the meaning but changes the words.', 'Copying the sentence is not a paraphrase.', 'Example: "Hurricanes get their power from warm seawater."'], a: 'Hurricanes get their power from warm seawater.' },
+  watch: 'Copying sentences into notes. Write the idea in your words, or put the exact words in quotation marks.',
+  tip: 'Who wrote it? Why? When? Ask before you trust a source.',
+  life: 'Checking whether something online is true before you share it.',
+  test: 'Questions ask which source is most relevant or credible, or which fact belongs in a report on a given question.',
+  links: ['essay', 'struct', 'main'],
+  quick: [['What is plagiarism?', 'Using someone\'s words or ideas as your own'], ['Is an ad usually a credible research source?', 'No'], ['What two things should you record about a source?', 'Title and author (also date or website)'], ['What does "paraphrase" mean?', 'Say it in your own words'], ['Challenge: Your question is "How do bats find food at night?" Which fact fits: "Bats use echoes to locate insects" or "Some bats live 30 years"?', 'Bats use echoes to locate insects']] };
+
+N.essay = { name: 'Writing a text-based essay',
+  big: 'A text-based essay answers a prompt using evidence from passages you read. It has a clear claim or controlling idea, organized body paragraphs with evidence, and a conclusion.',
+  words: [['Prompt', 'The question or task you must answer.'], ['Claim / controlling idea', 'Your main point: an opinion for argument writing, a focus for informative writing.'], ['Evidence', 'Facts and quotes from the sources.'], ['Elaboration', 'Your explanation of how the evidence supports your point.']],
+  rules: ['Read the prompt twice and underline the task.', 'Introduction: hook, a little background, and your claim.', 'Each body paragraph: a reason, evidence from a source (name it), and your explanation.', 'Conclusion: restate the claim in new words and end with a final thought.'],
+  pic: tbl(['Paragraph', 'What goes in it'], [['Introduction', 'hook + claim'], ['Body 1', 'reason 1 + evidence + explanation'], ['Body 2', 'reason 2 + evidence + explanation'], ['Conclusion', 'restate claim + final thought']]), cap: 'A five-part plan works for most prompts.',
+  ex: { q: 'Prompt: "Should students have recess every day? Use both passages." Plan a body paragraph.', steps: ['Reason: recess helps students focus.', 'Evidence: "According to Passage 1, students who had recess paid attention longer in class."', 'Explain: "This shows that a short break helps the brain get ready to learn."', 'Link back: "So daily recess helps students learn more."'], a: 'Reason → evidence with source → explanation → link to claim' },
+  ex2: { q: 'Test style: Which sentence is the best claim for the recess essay? A. "Recess is when kids go outside." B. "Students should have recess every day because it helps them focus and stay healthy." C. "I like recess."', steps: ['A is a fact, not a claim.', 'C is a personal opinion with no reasons.', 'B takes a position and previews two reasons.'], a: 'B' },
+  watch: 'Dropping in a quote with no explanation. After every piece of evidence, explain what it shows.',
+  tip: 'RACE: Restate, Answer, Cite, Explain.',
+  life: 'Making a case to your family, writing a letter to the principal, or job and college applications later.',
+  test: 'State writing scores usually look at purpose and organization, evidence and elaboration, and conventions. Plan for 5 minutes before you write.',
+  links: ['cite', 'author', 'revise'],
+  quick: [['What goes in the introduction?', 'A hook and the claim'], ['What should follow every piece of evidence?', 'An explanation'], ['What does the C in RACE stand for?', 'Cite'], ['Should you name the source you use?', 'Yes'], ['Challenge: Rewrite this weak claim: "Pets are good."', 'Example: Families should adopt pets because they teach responsibility and reduce stress.']] };
+
+(window.OWL_NOTE_GROUPS = window.OWL_NOTE_GROUPS || {}).R5 = { subject: 'Reading', groups: [
+  ['Reading stories and poems', ['cite', 'story', 'theme', 'poetry', 'fig']], ['Reading informational texts', ['main', 'struct', 'author']],
+  ['Vocabulary', ['ctx', 'words', 'roots']], ['Language and writing', ['punct', 'gram', 'revise', 'research', 'essay']]] };
+(window.OWL_NOTE_FREE = window.OWL_NOTE_FREE || {}).R5 = ['cite', 'theme', 'main', 'ctx'];
+})();
