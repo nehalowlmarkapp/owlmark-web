@@ -35,7 +35,7 @@ const math = ST.mathCC({ nm: 'NH SAS', agency: 'the New Hampshire Department of 
 math.calc = { 6: 'basic', 7: 'sci', 8: 'sci' };
 
 const isEssay = it => it.type === 'write' && (!!it.essay || !it.solo), isLang = it => it.cat === 'lang' && it.type !== 'write';
-const rg = g => { const li = g <= 5 ? 1 : 0, mix = { lit: li ? 15 : 16, inf: li ? 14 : 16, ...(li ? { listen: 3 } : {}), lang: 4, resp: 1 }, len = 37;
+const rg = g => { const li = 1, mix = { lit: li ? 15 : 16, inf: li ? 14 : 16, ...(li ? { listen: 3 } : {}), lang: 4, resp: 1 }, len = 37;
   return { len, mix, resp: 1, quota: [{ cat: 'resp', n: 1, from: 30, force: true, test: isEssay }, { cat: 'lang', n: 2, from: 10, force: true, test: isLang }, { cat: 'lang', n: 4, from: 22, force: true, test: isLang }] }; };
 const read = ST.readCC({ nm: 'NH SAS', agency: 'the New Hampshire Department of Education', short: 'NH SAS ELA', test: 'New Hampshire NH SAS English Language Arts practice',
   cats: ['lit', 'inf', 'listen', 'lang', 'resp'], names: { lit: 'Reading Literary Text', inf: 'Reading Informational Text', listen: 'Listening', lang: 'Language', resp: 'Writing' },

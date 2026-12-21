@@ -23,7 +23,7 @@
    ELA practice forms: 38 / 35 / 40 / 40 / 39 / 35 questions in grades 3-8 (56 points; about 4 in 10 questions are
    worth two points), 7-8 listening questions in EVERY grade, research in every grade, writing prompt in 4 and 8.
    The on-screen calculator in grades 6-8 is "Basic or Scientific" (which one per grade is not stated).
-   We have listening clips and research sets for grades 3-5 only. */
+   Listening clips for grades 6-8 (items/listen-68.js) and research sets (items/research-x.js) added 2026-12-21. */
 if (window.OWL_STATE && window.OWL_STATE.mathCC && window.OWL_STATE.readCC && window.OWL_STATE.tests.MO) {
 const ST = window.OWL_STATE, AG = 'the Missouri Department of Elementary and Secondary Education';
 const N = { NBT: 'Number Sense and Operations in Base Ten', NF: 'Number Sense and Operations in Fractions', RA: 'Relationships and Algebraic Thinking', GM: 'Geometry, Measurement, Data and Statistics',
@@ -59,7 +59,7 @@ const isEssay = it => it.type === 'write' && (!!it.essay || !it.solo), isLang = 
 const wr = g => +g === 4 || +g === 8;
 const LEN = { 3: 38, 4: 35, 5: 40, 6: 40, 7: 39, 8: 35 };
 const MIX = { 3: { lit: 8, inf: 8, research: 5, lang: 10, listen: 7 }, 4: { lit: 9, inf: 9, research: 4, lang: 6, listen: 6 }, 5: { lit: 8, inf: 8, research: 7, lang: 9, listen: 8 },
-  6: { lit: 16, inf: 16, lang: 8 }, 7: { lit: 16, inf: 15, lang: 8 }, 8: { lit: 14, inf: 12, lang: 8 } };
+  6: { lit: 9, inf: 9, research: 6, lang: 8, listen: 8 }, 7: { lit: 9, inf: 9, research: 6, lang: 8, listen: 7 }, 8: { lit: 7, inf: 7, research: 5, lang: 8, listen: 7 } };
 const rg = g => { const es = wr(g) ? 1 : 0, len = LEN[g], mix = { ...MIX[g] };
   if (es) mix.resp = 1;
   const q = [{ cat: 'lang', n: Math.floor(mix.lang / 2), from: 10, force: true, test: isLang }, { cat: 'lang', n: mix.lang, from: 22, force: true, test: isLang }];
@@ -70,7 +70,8 @@ const read = ST.readCC({ nm: 'MAP', agency: AG, short: 'MAP ELA', test: 'Missour
   essay: wr, lang: true, listen: true, timeNote: 'untimed practice (Missouri suggests session times but does not cut students off)',
   grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, rg(g)])),
   writeNote: 'On the Missouri MAP, the writing prompt in grades 4 and 8 is scored by trained readers for organization and purpose, evidence and elaboration, and conventions. Read the answer together and check each line.',
-  about: (g, p) => `Built like the Missouri MAP Grade ${g} English language arts test: about ${p.len} questions, close to the count on Missouri's released practice form, in the balance of the official blueprint. That is about ${p.mix.lit} questions on stories and poems, about ${p.mix.inf} on articles, ${p.mix.research ? `${p.mix.research} research questions, ${p.mix.listen} listening questions (your child presses Play), ` : ''}${p.mix.lang} writing and language questions${p.mix.resp ? ', and one writing prompt near the start, which Missouri gives in the first session in grades 4 and 8. The writing prompt is not scored by the app; you will see it on the report with a checklist' : ''}.${+g >= 6 ? ' The real Missouri MAP ELA test reports four areas: Reading, Writing, Research and Listening. Owlmark\'s practice for this grade covers Reading and Writing and does not include Listening or Research questions yet.' : ''} This practice is untimed.` });
+  about: (g, p) => `Built like the Missouri MAP Grade ${g} English language arts test: about ${p.len} questions, close to the count on Missouri's released practice form, in the balance of the official blueprint. That is about ${p.mix.lit} questions on stories and poems, about ${p.mix.inf} on articles, ${p.mix.research ? `${p.mix.research} research questions, ${p.mix.listen} listening questions (your child presses Play), ` : ''}${p.mix.lang} writing and language questions${p.mix.resp ? ', and one writing prompt near the start, which Missouri gives in the first session in grades 4 and 8. The writing prompt is not scored by the app; you will see it on the report with a checklist' : ''}. This practice is untimed.` });
+read.pools = read.pools.concat(['RX']); // research sets for grades 6-8
 for (const g of [3, 4, 5, 6, 7, 8]){ const G = read.grades[g]; G.cap = [{ test: it => it.type === 'write', n: G.resp }, { test: isLang, n: G.mix.lang }, { test: it => it.cat === 'listen', n: G.mix.listen || 0 }]; }
 read.slack = 1; read.nonMC = .3;
 ST.tests.MO = { ...ST.tests.MO, math, read };

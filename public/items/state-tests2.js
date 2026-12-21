@@ -326,8 +326,8 @@ ST.tests.MI = { name: 'M-STEP', state: 'Michigan',
     timeNote: 'no time limit, like test day (plan about 2 hours)',
     grades: Object.fromEntries([3, 4, 5, 6, 7].map(g => [g, g <= 5
       ? { len: 45, mix: { lit: 8, inf: 7, write: 13, listen: 8, research: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [34])] }
-      : { len: 40, cats: { lit: 'Reading: literature', inf: 'Reading: informational text', write: 'Writing', research: 'Research', resp: 'Passage-based writing' }, mix: { lit: 8, inf: 8, write: 14, research: 9, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [30])] }])),
-    about: (g, p) => `Built like the Michigan M-STEP Grade ${g} English language arts test: ${p.len} questions in the areas it reports: reading, writing (fixing and improving drafts), ${+g <= 5 ? 'listening (your child presses Play to hear a short talk, then answers) and research' : 'and research'}, plus one passage-based essay, like the M-STEP Passage-based Writing prompt. The essay is not scored by the app; you will see it on the report with a checklist.${+g >= 6 ? ' The real test also has listening questions, which this practice does not include yet for this grade.' : ''} The real test adapts to each student, so its length varies. M-STEP is untimed, so this practice is too. Schools plan about two hours.` }) };
+      : { len: 40, mix: { lit: 7, inf: 7, write: 10, listen: 8, research: 7, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [30])] }])),
+    about: (g, p) => `Built like the Michigan M-STEP Grade ${g} English language arts test: ${p.len} questions in the areas it reports: reading, writing (fixing and improving drafts), listening (your child presses Play to hear a short talk, story or speech, then answers) and research, plus one passage-based essay, like the M-STEP Passage-based Writing prompt. The essay is not scored by the app; you will see it on the report with a checklist. The real test adapts to each student, so its length varies. M-STEP is untimed, so this practice is too. Schools plan about two hours.` }) };
 ST.tests.MI.read.pools = ST.tests.MI.read.pools.concat(['RX']); // research sets for grades 6-8 (items/research-x.js)
 /* ===== Arizona: AASA (Arizona's Academic Standards Assessment) =====
    Checked 2026-12-16 against the ADE AASA 2025 technical report and the 2025-26 AASA test information. Math: 45
@@ -469,8 +469,8 @@ const ALC = { OA: 'Operations and Algebraic Thinking', NBT: 'Operations with Num
   PR: 'Proportional Reasoning', NSO: 'Number Systems and Operations', AF: 'Algebra and Functions', DSP: 'Data Analysis, Statistics and Probability', GM: 'Geometry and Measurement', NAF: 'Numbers, Algebra and Functions' };
 const alC = keys => Object.fromEntries(keys.map(k => [k, ALC[k]]));
 const al35 = { OA: 'OA', NBT: 'NBT', NF: 'NF', MD: 'DMG', G: 'DMG' }, al67 = { RP: 'PR', NS: 'NSO', EE: 'AF', SP: 'DSP', G: 'GM' };
-const AL68 = { len: 49, minutes: 185, cats: { lit: 'Critical Literacy: literature', inf: 'Critical Literacy: informational text', voc: 'Vocabulary Literacy', lang: 'Language Literacy', resp: 'Text-Dependent Writing' },
-  mix: { lit: 15, inf: 15, voc: 8, lang: 10, resp: 1 }, quota: essayQ(1, [34]) };
+const AL68 = { len: 49, minutes: 185, cats: { lit: 'Critical Literacy: literature', inf: 'Critical Literacy: informational text', listen: 'Critical Literacy: listening', voc: 'Vocabulary Literacy', lang: 'Language Literacy', research: 'Research Literacy', resp: 'Text-Dependent Writing' },
+  mix: { lit: 11, inf: 11, listen: 6, voc: 7, lang: 7, research: 6, resp: 1 }, quota: essayQ(1, [34]) };
 ST.tests.AL = { name: 'ACAP', state: 'Alabama',
   math: mathCC({ nm: 'ACAP', agency: 'the Alabama State Department of Education', short: 'ACAP Math', test: 'Alabama ACAP Summative Mathematics practice', nonMC: .2,
     grades: {
@@ -491,7 +491,8 @@ ST.tests.AL = { name: 'ACAP', state: 'Alabama',
       4: { len: 49, minutes: 185, mix: { lit: 12, inf: 12, voc: 12, listen: 6, lang: 6, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [34])] },
       5: { len: 49, minutes: 185, mix: { lit: 12, inf: 12, voc: 12, listen: 6, lang: 6, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [34])] },
       6: AL68, 7: AL68, 8: AL68 },
-    about: (g, p) => `Built like the Alabama ACAP Summative Grade ${g} English language arts test: ${p.len} questions. ${+g === 3 ? 'Sound and word questions your child listens to (changing the sounds in a word, and finding a common word after hearing it), phonics and vocabulary questions, reading comprehension about stories and articles, listening questions, writing questions about a student draft, and one text-dependent essay. Your child presses Listen or Play for the parts that are heard, so use headphones or a quiet room.' : +g >= 6 ? 'Critical literacy questions about stories and articles, vocabulary, language questions, and one text-dependent essay. The real test also has listening and research questions, which this practice does not include yet.' : 'Reading comprehension about stories and articles, word meanings, listening questions (your child presses Play), writing questions about a student draft, and one text-dependent essay.'} The essay is not scored by the app; you will see it on the report with a checklist. The full practice test is timed at ${p.minutes} minutes, the total of the four timed sessions on test day.` }) };
+    about: (g, p) => `Built like the Alabama ACAP Summative Grade ${g} English language arts test: ${p.len} questions. ${+g === 3 ? 'Sound and word questions your child listens to (changing the sounds in a word, and finding a common word after hearing it), phonics and vocabulary questions, reading comprehension about stories and articles, listening questions, writing questions about a student draft, and one text-dependent essay. Your child presses Listen or Play for the parts that are heard, so use headphones or a quiet room.' : +g >= 6 ? 'Critical literacy questions about stories and articles, listening questions (your child presses Play to hear a short talk, story or speech, so use headphones or a quiet room), vocabulary, language and research questions, and one text-dependent essay.' : 'Reading comprehension about stories and articles, word meanings, listening questions (your child presses Play), writing questions about a student draft, and one text-dependent essay.'} The essay is not scored by the app; you will see it on the report with a checklist. The full practice test is timed at ${p.minutes} minutes, the total of the four timed sessions on test day.` }) };
+ST.tests.AL.read.pools = ST.tests.AL.read.pools.concat(['RX']); // research sets for grades 6-8 (items/research-x.js)
 // Calculator in session 2 of grades 6-8; the technical report does not name the type (set like Mississippi's, also on DRC INSIGHT: assumption).
 ST.tests.AL.math.calc = { 6: 'basic', 7: 'basic', 8: 'sci' };
 
@@ -857,12 +858,12 @@ function estMath(o){ // o: nm, state, agency, short, test, len(g), minutes(g)?, 
 function estRead(o){ // o: nm, state, agency, short, test, len(g), essay(g) = number of essays, listen, lang (share), minutes(g)?, extra
   const grades = {};
   for (const g of [3, 4, 5, 6, 7, 8]){
-    const len = per(o.len)(g), es = per(o.essay || 0)(g), li = o.listen && g <= 5 ? 6 : 0, la = o.lang ? Math.round(len * per(o.lang)(g)) : 0, rest = len - es - li - la;
+    const len = per(o.len)(g), es = per(o.essay || 0)(g), li = o.listen ? 6 : 0, la = o.lang ? Math.round(len * per(o.lang)(g)) : 0, rest = len - es - li - la;
     const lit = Math.round(rest * (g <= 5 ? .5 : .4)), mix = { lit, inf: rest - lit };
     if (la) mix.lang = la; if (li) mix.listen = li; if (es) mix.resp = es;
     grades[g] = { len, mix, ...(o.minutes ? { minutes: per(o.minutes)(g) } : {}), ...(es ? { quota: essayQ(es, [Math.round(len * .35), Math.round(len * .7)]) } : {}) };
   }
-  const parts = g => [per(o.essay || 0)(g) ? (per(o.essay)(g) > 1 ? `${per(o.essay)(g)} written responses` : 'one written response') : '', o.listen && g <= 5 ? 'listening (your child presses Play)' : '', o.lang ? 'grammar and punctuation' : ''].filter(Boolean);
+  const parts = g => [per(o.essay || 0)(g) ? (per(o.essay)(g) > 1 ? `${per(o.essay)(g)} written responses` : 'one written response') : '', o.listen ? 'listening (your child presses Play)' : '', o.lang ? 'grammar and punctuation' : ''].filter(Boolean);
   return readCC({ nm: o.nm, agency: o.agency, short: o.short, test: o.test, cats: ['lit', 'inf', 'lang', 'listen', 'resp'], names: { lang: 'Language and editing', resp: 'Writing' },
     essay: g => per(o.essay || 0)(g) > 0, lang: !!o.lang, listen: !!o.listen, grades,
     about: (g, p) => `Built to match the ${o.state} ${o.nm} Grade ${g} English language arts test as closely as public information allows: about ${p.len} questions about stories and articles${parts(g).length ? ', plus ' + parts(g).join(', ') : ''}. The state does not publish an item-level blueprint, so the balance is typical rather than exact. ${per(o.essay || 0)(g) ? 'Written responses are not scored by the app; you will see them on the report with a checklist. ' : ''}${p.minutes ? `The timer is set to ${p.minutes} minutes, like test day.` : 'The real test has no time limit, so this practice is untimed.'}` });
