@@ -437,28 +437,44 @@ ST.tests.MN.read.cat = it => ccNum(it) >= 5 ? 'sap' : 'tcd';           // Common
    Measurement 6; G7 6 / 10 / 6 / 15 / 9; G8 Numbers, Algebra and Functions 29, Data 6, Geometry and Measurement 11.
    ELA 58 points: G4 Phonics 6, Vocabulary 6, Comprehension 30, Writing 6, Text-Dependent Writing 10 (listening 6 of the
    reading points); G5 similar (Vocabulary 6-8, Comprehension 28-30). Grade 3 also tests phonological awareness and
-   oral reading fluency, which this practice cannot give, so grade 3 reading is not offered for Alabama. */
+   oral reading fluency, which this practice cannot give, so grade 3 reading is not offered for Alabama.
+   2026-12-21, ACAP Summative 2024 Technical Report (Nick's zip from alabamaachieves.org): math is two timed sessions,
+   50 + 50 minutes in grades 3-5 (21 + 21 questions that count) and 110 minutes in grades 6-8 (G6 35 + 75, G7 30 + 80,
+   G8 25 + 85); session 1 is non-calculator in every grade and session 2 allows a calculator in grades 6-8 (15 / 13 / 10
+   of the 46 questions are in the non-calculator session). The report does not name the calculator type. Every math
+   question is worth 1 point. ELA grades 4-8: 49 questions that count, 58 points, four sessions, 185 minutes
+   (50 + 45 + 60 + 30): session 1 = 2 listening passages (6 questions) + 12 standalone questions (phonics and
+   vocabulary in 4-5; language and vocabulary literacy in 6-8); sessions 2 and 4 = 2 comprehension passages each
+   (11-13 questions); session 3 = 6 standalone questions (writing in 4-5, research literacy in 6-8) + one
+   text-dependent writing prompt worth 10 points. Grades 6-8 categories: Critical Literacy 24-30, Language Literacy
+   6-8, Research Literacy 6, Vocabulary Literacy 6-8, Text-Dependent Writing 10. We have no listening clips or
+   research sets for grades 6-8 yet, so those practice tests leave them out and say so. */
 const ALC = { OA: 'Operations and Algebraic Thinking', NBT: 'Operations with Numbers: Base Ten', NF: 'Operations with Numbers: Fractions', DMG: 'Data Analysis, Measurement and Geometry',
   PR: 'Proportional Reasoning', NSO: 'Number Systems and Operations', AF: 'Algebra and Functions', DSP: 'Data Analysis, Statistics and Probability', GM: 'Geometry and Measurement', NAF: 'Numbers, Algebra and Functions' };
 const alC = keys => Object.fromEntries(keys.map(k => [k, ALC[k]]));
 const al35 = { OA: 'OA', NBT: 'NBT', NF: 'NF', MD: 'DMG', G: 'DMG' }, al67 = { RP: 'PR', NS: 'NSO', EE: 'AF', SP: 'DSP', G: 'GM' };
+const AL68 = { len: 49, minutes: 185, cats: { lit: 'Critical Literacy: literature', inf: 'Critical Literacy: informational text', voc: 'Vocabulary Literacy', lang: 'Language Literacy', resp: 'Text-Dependent Writing' },
+  mix: { lit: 15, inf: 15, voc: 8, lang: 10, resp: 1 }, quota: essayQ(1, [34]) };
 ST.tests.AL = { name: 'ACAP', state: 'Alabama',
   math: mathCC({ nm: 'ACAP', agency: 'the Alabama State Department of Education', short: 'ACAP Math', test: 'Alabama ACAP Summative Mathematics practice', nonMC: .2,
     grades: {
-      3: { len: 42, cats: alC(['OA', 'NBT', 'NF', 'DMG']), of: al35, mix: { OA: 13, NBT: 6, NF: 7, DMG: 16 } },
-      4: { len: 42, cats: alC(['OA', 'NBT', 'NF', 'DMG']), of: al35, mix: { OA: 8, NBT: 8, NF: 12, DMG: 14 } },
-      5: { len: 42, cats: alC(['OA', 'NBT', 'NF', 'DMG']), of: al35, mix: { OA: 6, NBT: 9, NF: 16, DMG: 11 } },
-      6: { len: 46, cats: alC(['PR', 'NSO', 'AF', 'DSP', 'GM']), of: al67, mix: { PR: 6, NSO: 15, AF: 13, DSP: 6, GM: 6 } },
-      7: { len: 46, cats: alC(['PR', 'NSO', 'AF', 'DSP', 'GM']), of: al67, mix: { PR: 6, NSO: 10, AF: 6, DSP: 15, GM: 9 } },
-      8: { len: 46, cats: alC(['NAF', 'DSP', 'GM']), of: { NS: 'NAF', EE: 'NAF', F: 'NAF', SP: 'DSP', G: 'GM' }, mix: { NAF: 29, DSP: 6, GM: 11 } }
+      3: { len: 42, minutes: 100, cats: alC(['OA', 'NBT', 'NF', 'DMG']), of: al35, mix: { OA: 13, NBT: 6, NF: 7, DMG: 16 } },
+      4: { len: 42, minutes: 100, cats: alC(['OA', 'NBT', 'NF', 'DMG']), of: al35, mix: { OA: 8, NBT: 8, NF: 12, DMG: 14 } },
+      5: { len: 42, minutes: 100, cats: alC(['OA', 'NBT', 'NF', 'DMG']), of: al35, mix: { OA: 6, NBT: 9, NF: 16, DMG: 11 } },
+      6: { len: 46, minutes: 110, cats: alC(['PR', 'NSO', 'AF', 'DSP', 'GM']), of: al67, mix: { PR: 6, NSO: 15, AF: 13, DSP: 6, GM: 6 } },
+      7: { len: 46, minutes: 110, cats: alC(['PR', 'NSO', 'AF', 'DSP', 'GM']), of: al67, mix: { PR: 6, NSO: 10, AF: 6, DSP: 15, GM: 9 } },
+      8: { len: 46, minutes: 110, cats: alC(['NAF', 'DSP', 'GM']), of: { NS: 'NAF', EE: 'NAF', F: 'NAF', SP: 'DSP', G: 'GM' }, mix: { NAF: 29, DSP: 6, GM: 11 } }
     },
-    about: (g, p) => `Built like the Alabama ACAP Summative Grade ${g} math test: ${p.len} questions across the ACAP reporting categories, in the same balance as the ${p.len}-point state blueprint. Some questions need a typed answer. This practice is untimed.` }),
+    about: (g, p) => `Built like the Alabama ACAP Summative Grade ${g} math test: ${p.len} questions across the ACAP reporting categories, in the same balance as the ${p.len}-point state blueprint. Some questions need a typed answer. The full practice test is timed at ${p.minutes} minutes, the total of the two timed sessions on test day.${+g >= 6 ? ` On test day the first session (${{ 6: 15, 7: 13, 8: 10 }[g]} of the 46 questions) is done without a calculator and the second session allows one, so try the first part without the calculator.` : ' No calculator is used in this grade.'}` }),
   read: readCC({ nm: 'ACAP', agency: 'the Alabama State Department of Education', short: 'ACAP ELA', test: 'Alabama ACAP Summative English Language Arts practice',
     cats: ['lit', 'inf', 'voc', 'listen', 'lang', 'resp'], names: { lit: 'Comprehension: literature', inf: 'Comprehension: informational text', lang: 'Writing', resp: 'Text-dependent writing' },
     drafts: true, lang: true, listen: true, essay: true,
-    grades: { 4: { len: 45, mix: { lit: 13, inf: 13, voc: 8, listen: 4, lang: 6, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [30])] },
-      5: { len: 45, mix: { lit: 13, inf: 13, voc: 8, listen: 4, lang: 6, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [30])] } },
-    about: (g, p) => `Built like the Alabama ACAP Summative Grade ${g} English language arts test: ${p.len} questions. Reading comprehension about stories and articles, word meanings, a few listening questions (your child presses Play), writing questions about a student draft, and one text-dependent essay. The essay is not scored by the app; you will see it on the report with a checklist. This practice is untimed.` }) };
+    grades: { 4: { len: 49, minutes: 185, mix: { lit: 12, inf: 12, voc: 12, listen: 6, lang: 6, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [34])] },
+      5: { len: 49, minutes: 185, mix: { lit: 12, inf: 12, voc: 12, listen: 6, lang: 6, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [34])] },
+      6: AL68, 7: AL68, 8: AL68 },
+    about: (g, p) => `Built like the Alabama ACAP Summative Grade ${g} English language arts test: ${p.len} questions. ${+g >= 6 ? 'Critical literacy questions about stories and articles, vocabulary, language questions, and one text-dependent essay. The real test also has listening and research questions, which this practice does not include yet.' : 'Reading comprehension about stories and articles, word meanings, listening questions (your child presses Play), writing questions about a student draft, and one text-dependent essay.'} The essay is not scored by the app; you will see it on the report with a checklist. The full practice test is timed at 185 minutes, the total of the four timed sessions on test day.` }) };
+// Calculator in session 2 of grades 6-8; the technical report does not name the type (set like Mississippi's, also on DRC INSIGHT: assumption).
+ST.tests.AL.math.calc = { 6: 'basic', 7: 'basic', 8: 'sci' };
 
 /* ===== Kentucky: KSA (Kentucky Summative Assessment) =====
    Checked 2026-12-16 against KDE's 2025-26 KSA Testing Items and Times chart, the KSA mathematics blueprint and the

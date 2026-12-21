@@ -3,7 +3,7 @@
    question that is really on that state's practice test, with that state's category names. Then run tools/mkstate.cjs.
      node tools/mkstate.cjs --list > /tmp/list.json && node tools/mksamples.cjs /tmp/list.json */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const list = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), out = {}, PAR = 4;
+const F = path.join(__dirname, 'state-samples.json'), list = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), out = process.argv.includes('--merge') && fs.existsSync(F) ? JSON.parse(fs.readFileSync(F, 'utf8')) : {}, PAR = 4;
 const pick = ([key, n]) => {
   const D = OWL_DEBUG(), pr = D.prof || null, hash = s => { let h = 7; for (const c of s) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; return h >>> 0; };
   if (pr && pr.key !== key.split('-')[0]) return null;
