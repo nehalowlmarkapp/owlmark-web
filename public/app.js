@@ -2843,7 +2843,7 @@ function renderSign(){
          <div><label for="aup">Choose a password</label>${pwIn('aup', 'new-password')}<small>At least 8 characters.</small></div>
          <div class="hp" aria-hidden="true"><label for="auweb">Leave this empty</label><input id="auweb" tabindex="-1" autocomplete="off"></div>
          <label class="check"><input type="checkbox" id="auadult"> <span>I am 18 or older and a parent or legal guardian.</span></label>
-         <label class="check"><input type="checkbox" id="auterms"> <span>I agree to the <a href="/terms">terms of use</a> and <a href="/privacy">privacy notice</a>.</span></label>
+         <label class="check"><input type="checkbox" id="auterms"> <span>I agree to the <a href="/terms" target="_blank" rel="noopener">terms of use</a> and <a href="/privacy" target="_blank" rel="noopener">privacy notice</a>.</span></label>
          <p class="err" id="auerr" role="alert"></p><div><button class="sun" type="submit" id="aubtn">Create account</button></div></form>
        <p class="note">Already have an account? <a href="#signin">Sign in</a></p>`
     : `${tabs}<h2>Sign in</h2>${note}
@@ -2889,7 +2889,7 @@ function consentBox(){
     <h4>Parental consent</h4>
     <p>To save <span class="kcn2">your child</span>'s progress, Owlmark will collect and keep:</p>
     <ul><li>the <b>nickname</b>, <b>grade</b>, <b>state</b>, <b>sticker</b> and <b>weekly goals</b> you choose,</li><li>a <b>kid username</b> and a <b>kid password</b> we make (the password is stored scrambled), so your child can sign in to practice,</li><li>your child's <b>practice results and progress</b>: scores, which skills were missed, which questions they've already seen and which plan days are done.</li></ul>
-    <p>We use this only to show you your child's progress. We never sell it, show ads, or share it except with our hosting and email providers. You can see, download or delete it at any time, and you can withdraw consent, which deletes all child data. Details are in our <a href="/privacy">privacy notice</a>. We'll email you a confirmation tomorrow.</p>
+    <p>We use this only to show you your child's progress. We never sell it, show ads, or share it except with our hosting and email providers. You can see, download or delete it at any time, and you can withdraw consent, which deletes all child data. Details are in our <a href="/privacy" target="_blank" rel="noopener">privacy notice</a>. We'll email you a confirmation tomorrow.</p>
     <label class="check"><input type="checkbox" id="kcons"> <span>I am <span class="kcn">this child</span>'s parent or legal guardian, and I consent to Owlmark collecting and using this information as described.</span></label>
   </div>`;
 }
@@ -3780,7 +3780,7 @@ function renderAccount(){
       <p class="err" id="rrerr" role="alert"></p><div><button class="ghost" type="submit" id="rrbtn">Send invitation</button></div></form>` : ''}
   </div>`;
   const planSec = billing ? `<div class="asec"><h3>Plan and billing</h3>${planLine()}<p class="note">Plans renew automatically until you cancel. Cancel plan and Manage billing both open the secure billing page, where you can cancel in two clicks, change your card or see receipts. After you cancel, you keep access until the end of the period you paid for.</p></div>` : '';
-  const privSec = `<div class="asec"><h3>Privacy and data</h3><p class="note">See our <a href="/privacy">privacy notice</a>. Questions: privacy@owlmarkapp.com.</p>
+  const privSec = `<div class="asec"><h3>Privacy and data</h3><p class="note">See our <a href="/privacy" target="_blank" rel="noopener">privacy notice</a>. Questions: privacy@owlmarkapp.com.</p>
     <ul class="note" style="margin:8px 0 12px;padding-left:20px"><li><b>Download my data</b> saves a file with your account details, your children's profiles and their results. Nothing changes.</li><li><b>Withdraw consent</b> deletes every child profile and all practice results. Your account stays, and a paid plan keeps renewing until you cancel it.</li><li><b>Delete account</b> deletes your account, children and results for good and ends any paid plan. It cannot be undone.</li></ul><p class="note"><small>Each of the last two asks you to confirm twice before anything is deleted.</small></p>
     <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button></div>${askBox()}</div>`;
   if (famEdit || kidCred) acctTab = 'kids';
