@@ -45,7 +45,7 @@ const page = ({ url, title, desc, g, k, html, index = true }) => `<!DOCTYPE html
 <link href="/owl-notes.css" rel="stylesheet">
 </head>
 <body data-g="${e(g)}"${k ? ` data-k="${e(k)}"` : ''}>
-<nav><a href="/" class="brand"><img src="/logo-owl.svg" width="32" height="32" alt=""> Owlmark</a></nav>
+<nav><a href="/" class="brand"><img src="/logo-owl.svg" width="32" height="32" alt=""> <span class="lgtx">Owlmark<small class="lgtag">Short practice. Calm, confident test days.</small></span></a></nav>
 <main id="on">${html}</main>
 <footer><a href="/">Home</a> · <a href="/owl-notes/">Owl Notes</a> · <a href="/state-tests/">State test practice</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms of use</a></footer>
 <script src="/items/owl-notes-data.js"></script>
