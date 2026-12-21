@@ -657,6 +657,7 @@ const mcRead = (st, nm, agency) => { const r = readCC({ nm, agency, short: `${nm
   r.cat = it => it.type === 'write' ? 'resp' : editLang(it) || it.cat === 'voc' ? 'lang' : 'read'; return r; };
 ST.tests.MA = { name: 'MCAS', state: 'Massachusetts', math: mcMath('Massachusetts', 'MCAS', 'the Massachusetts Department of Elementary and Secondary Education'), read: mcRead('Massachusetts', 'MCAS', 'the Massachusetts Department of Elementary and Secondary Education') };
 ST.tests.RI = { name: 'RICAS', state: 'Rhode Island', math: mcMath('Rhode Island', 'RICAS', 'the Rhode Island Department of Education'), read: mcRead('Rhode Island', 'RICAS', 'the Rhode Island Department of Education') };
+ST.tests.RI.math.calc = ST.tests.MA.math.calc = { 7: 'sci', 8: 'sci' }; // RIDE RICAS page: grades 3-6 no calculator; grade 7 five-function or scientific, grade 8 scientific or graphing, session 2 only (MCAS has the same rule)
 
 /* ===== New Mexico: NM-MSSA =====
    Rebuilt 2026-12-21 from Nick's folder of PED and Cognia documents (web.ped.nm.gov, Cognia New Mexico help site):
