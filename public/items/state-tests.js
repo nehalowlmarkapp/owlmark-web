@@ -241,7 +241,8 @@ const nyMath = {
 const nyRead = {
   short: 'NY State ELA', test: 'New York State English Language Arts Test practice', minutes: 0, pools: ['SR', 'W'], timeNote: 'no time limit, like test day',
   cats: { read: 'Reading and language', resp: 'Written responses' },
-  grades: { 3: { len: 34, mix: { read: 29, resp: 5 } }, 4: { len: 35, mix: { read: 29, resp: 6 } }, 5: { len: 39, mix: { read: 33, resp: 6 } } },
+  grades: { 3: { len: 34, mix: { read: 29, resp: 5 } }, 4: { len: 35, mix: { read: 29, resp: 6 } }, 5: { len: 39, mix: { read: 33, resp: 6 } },
+    6: { len: 39, mix: { read: 33, resp: 6 } }, 7: { len: 46, mix: { read: 40, resp: 6 } }, 8: { len: 46, mix: { read: 40, resp: 6 } } }, // grades 6-8 added 2026-12-21 (same Educator Guide, updated November 2025)
   // NY tests language through reading questions, not editing drafts; the essay starts in grade 4.
   onTest: (it, g) => it.type === 'write' ? (it.solo || +g >= 4) : !it.practice && it.cat !== 'write',
   cat: it => it.type === 'write' ? 'resp' : 'read',
