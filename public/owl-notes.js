@@ -13,9 +13,11 @@ const order = g => (GROUPS[g] ? GROUPS[g].groups.flatMap(x => x[1]) : Object.key
 const exHtml = x => `<p class="on-q">${esc(x.q)}</p><ol>${x.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="on-ans">Answer: <span>${esc(x.a)}</span></p>`;
 function list(g){
   const G = GROUPS[g], N = NOTES[g];
-  return `<h1>${esc(label(g))} Owl Notes</h1>
-    <p class="on-sub">One page for each ${esc(label(g))} skill: the big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, test tips and five quick checks. Read one before practice, or print it for a binder.</p>
-    ${G.groups.map(([h, ids]) => `<h2 class="on-grp">${esc(h)}</h2><ul class="on-list">${ids.filter(k => N[k]).map(k => `<li><a href="${npath(g, k)}">${esc(N[k].name)}${S.paid ? '' : open(g, k) ? ' <span class="on-free">Free</span>' : ' <span class="on-lock" aria-label="Included with a plan">🔒</span>'}</a></li>`).join('')}</ul>`).join('')}
+  const other = /^R/.test(g) ? gnum(g) : 'R' + g;
+  return `<div class="on-bar"><a href="/#family">← My kids</a>${NOTES[other] ? `<a href="${gpath(other)}">${esc(label(other))} Owl Notes →</a>` : ''}</div>
+    <h1>${esc(label(g))} Owl Notes</h1>
+    <p class="on-sub">Pick a skill to open its note in a new tab. There is a note for each ${esc(label(g))} skill: the big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, test tips and five quick checks. Read one before practice, or print it for a binder.</p>
+    ${G.groups.map(([h, ids]) => `<h2 class="on-grp">${esc(h)}</h2><ul class="on-list">${ids.filter(k => N[k]).map(k => `<li><a href="${npath(g, k)}" target="_blank" rel="noopener">${esc(N[k].name)}${S.paid ? '' : open(g, k) ? ' <span class="on-free">Free</span>' : ' <span class="on-lock" aria-label="Included with a plan">🔒</span>'}</a></li>`).join('')}</ul>`).join('')}
     ${S.paid ? '' : `<p class="on-plan">Notes marked <span class="on-free">Free</span> are open to everyone. All ${Object.keys(N).length} notes are included with every Owlmark plan. <a href="/#pricing">See plans</a> or <a href="/#signin">sign in</a>.</p>`}
     <p class="on-foot">Owl Notes are written by Owlmark. They are a study aid, not an official state document.</p>`;
 }
