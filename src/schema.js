@@ -82,6 +82,8 @@ migrations.push(`ALTER TABLE results ADD COLUMN mk TEXT`);
 // Right/total per topic (skill) for each result ({topicId: [got, n]}), so a missed standard shared by two skills counts once.
 migrations.push(`ALTER TABLE results ADD COLUMN tops TEXT`);
 schema.push(`CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, parent_id TEXT NOT NULL, rating INTEGER, good TEXT, fix TEXT, page TEXT, created_at INTEGER NOT NULL)`);
+// Beta survey answers (JSON of fixed choices from the #beta-feedback form); the two comment boxes use good/fix.
+migrations.push(`ALTER TABLE feedback ADD COLUMN extra TEXT`);
 // Family reward a parent sets for a child (JSON {t: text, n: sticker target, b: stickers when set, at}); shown on the child page.
 migrations.push(`ALTER TABLE kids ADD COLUMN reward TEXT`);
 

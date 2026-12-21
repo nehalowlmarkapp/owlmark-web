@@ -2749,6 +2749,11 @@ function route(){
     if (first){ practiceOn(!k.picked || !!(st.started && !st.done)); window.scrollTo(0, 0); }
     navSync(); renderSign(); renderFamily(); renderAccount(); kidPick(); return;
   }
+  // owlmarkapp.com/#beta-feedback (the link in beta invites): sign in first if needed, then the survey opens on My kids.
+  if (h0 === 'beta-feedback'){
+    if (fam.state === 'out'){ signNext = 'beta-feedback'; signMode = 'in'; location.replace('#signin'); return; }
+    if (fam.state === 'in'){ location.replace('#family'); setTimeout(betaOpen, 50); return; }
+  }
   if (fam.state === 'in' && v === 'signin'){ location.replace('#' + (signNext || 'family')); signNext = ''; return; }
   if (fam.state === 'out' && (v === 'family' || v === 'account')){ signNext = h; signMode = 'in'; location.replace('#signin'); return; }
   const prev = curView();
@@ -3477,6 +3482,7 @@ function childPage(k){
 
 /* Parent feedback (signed-in parents only, never kid logins). After 2 weeks on Owlmark a card asks once
    (Not now = ask again in 7 days; never before FB_FROM); a "Send us feedback" link is always on the child page and Account. */
+const BETA_TO = new Date(2027, 2, 1).getTime();   // the beta survey (#beta-feedback) is offered until March 1, 2027
 const FB_DAY = 86400000, FB_FROM = new Date(2027, 0, 15).getTime();
 function fbStrip(top){
   if (fam.state !== 'in' || fam.kidMode) return '';
@@ -3484,9 +3490,19 @@ function fbStrip(top){
   // Beta families invited over the holidays: no ask before Jan 15, 2027 (Nick), then 14 days after sign-up.
   const due = fam.since && Date.now() >= FB_FROM && Date.now() - fam.since >= 14 * FB_DAY && !fam.fbAt && Date.now() - skip > 7 * FB_DAY;
   if (top) return due ? `<div class="banner fbask"><span><span class="bem" aria-hidden="true">🦉</span> <b>How is Owlmark going so far?</b> Two minutes of feedback helps us fix what matters most to your family.</span><span class="row-b"><button class="sun small" type="button" data-fb="open">Share feedback</button><button class="linkbtn" type="button" data-fb="skip">Not now</button></span></div>` : '';
-  return due ? '' : `<p class="note fbline">${fam.fbAt ? 'Thanks for your feedback! ' : ''}<button class="linkbtn" type="button" data-fb="open">💬 Send us feedback</button>: what's working, what's confusing, what you'd like next.</p>`;
+  return due ? '' : `<p class="note fbline">${fam.fbAt ? 'Thanks for your feedback! ' : ''}<button class="linkbtn" type="button" data-fb="open">💬 Send us feedback</button>: what's working, what's confusing, what you'd like next.${Date.now() < BETA_TO ? ' Beta tester? <button class="linkbtn" type="button" data-fb="beta">Fill in the 2-minute beta survey</button>.' : ''}</p>`;
 }
-function fbOpen(){
+const BETA_Q = [
+  ['start', 'How easy was it to sign up and add your child?', [['easy', 'Very easy'], ['ok', 'OK'], ['hard', 'Hard']]],
+  ['used', 'What has your child used? Pick all that apply.', [['plan', 'Weekly plan'], ['daily', 'Daily 10 minutes'], ['topic', 'Practice by topic'], ['test', 'Full practice test'], ['lessons', 'Lessons'], ['notes', 'Owl Notes']], 1],
+  ['minutes', 'On a practice day, about how long does your child practice?', [['0', 'Not started yet'], ['10', 'About 10 minutes'], ['20', 'About 20 minutes'], ['30', '30 minutes or more']]],
+  ['level', 'For your child\'s grade, the questions were:', [['easy', 'Too easy'], ['right', 'About right'], ['hard', 'Too hard']]],
+  ['like', 'Did the practice feel like your state\'s test?', [['yes', 'Yes'], ['some', 'Somewhat'], ['no', 'No'], ['unsure', 'Not sure']]],
+  ['explain', 'Were the step-by-step explanations clear?', [['yes', 'Yes'], ['some', 'Somewhat'], ['no', 'No']]],
+  ['pay', 'Would you keep Owlmark at the regular price after the beta?', [['yes', 'Yes'], ['maybe', 'Maybe'], ['no', 'No']]]
+];
+function fbOpen(beta){
+  if (beta === true) return betaOpen();
   let d = document.getElementById('fbdlg');
   if (!d){ d = document.createElement('dialog'); d.id = 'fbdlg'; d.className = 'fbdlg'; d.setAttribute('aria-labelledby', 'fbh'); document.body.appendChild(d); }
   d.innerHTML = `<form id="fbf"><h3 id="fbh">How is Owlmark working for your family?</h3>
@@ -3512,9 +3528,41 @@ function fbOpen(){
   };
   if (d.showModal) d.showModal(); else d.setAttribute('open', '');
 }
+function betaOpen(){
+  let d = document.getElementById('fbdlg');
+  if (!d){ d = document.createElement('dialog'); d.id = 'fbdlg'; d.className = 'fbdlg'; d.setAttribute('aria-labelledby', 'fbh'); document.body.appendChild(d); }
+  d.innerHTML = `<form id="fbf" class="betaf"><h3 id="fbh">Owlmark beta survey</h3><p class="note">About 2 minutes. Skip any question you like. Your answers shape what we fix first.</p>
+    <fieldset class="fbrate"><legend>1. Overall, how is Owlmark working for your family?</legend>${['😞', '🙁', '😐', '🙂', '😍'].map((e, i) => `<label><input type="radio" name="fbr" value="${i + 1}"><span aria-hidden="true">${e}</span><span class="sr">${i + 1} out of 5</span></label>`).join('')}</fieldset>
+    ${BETA_Q.map(([k, q, opts, many], i) => `<fieldset class="betaq"><legend>${i + 2}. ${q}</legend>${opts.map(([v, l]) => `<label><input type="${many ? 'checkbox' : 'radio'}" name="bq-${k}" value="${v}"> ${l}</label>`).join('')}</fieldset>`).join('')}
+    <fieldset class="betaq betan"><legend>${BETA_Q.length + 2}. How likely are you to recommend Owlmark to another parent? (0 = not at all, 10 = very likely)</legend>${Array.from({ length: 11 }, (_, i) => `<label><input type="radio" name="bq-nps" value="${i}"><span>${i}</span></label>`).join('')}</fieldset>
+    <label for="fbg">${BETA_Q.length + 3}. What is working well?</label><textarea id="fbg" rows="3" maxlength="1500"></textarea>
+    <label for="fbx">${BETA_Q.length + 4}. What should we fix or add first?</label><textarea id="fbx" rows="3" maxlength="1500"></textarea>
+    <p class="note">Please leave out your child's full name and school. Your answers are linked to your account so we can reply to <b>${esc(fam.email || '')}</b>.</p>
+    <p class="err" id="fberr" role="alert"></p>
+    <div class="row-b"><button class="sun" type="submit" id="fbsend">Send survey</button><button class="ghost" type="button" id="fbclose">Cancel</button></div></form>`;
+  const close = () => { d.close(); };
+  d.querySelector('#fbclose').onclick = close;
+  d.querySelector('#fbf').onsubmit = async e => {
+    e.preventDefault();
+    const r = d.querySelector('input[name=fbr]:checked'), btn = d.querySelector('#fbsend'), beta = {};
+    BETA_Q.forEach(([k, , , many]) => { const c = [...d.querySelectorAll(`input[name="bq-${k}"]:checked`)].map(x => x.value); if (c.length) beta[k] = many ? c : c[0]; });
+    const n = d.querySelector('input[name="bq-nps"]:checked'); if (n) beta.nps = +n.value;
+    busy(btn, true, 'Sending...');
+    try {
+      await apiCall('/api/feedback', 'POST', { rating: r ? +r.value : null, good: d.querySelector('#fbg').value, fix: d.querySelector('#fbx').value, page: '#beta-feedback', beta });
+      fam.fbAt = Date.now();
+      d.innerHTML = `<h3 id="fbh">Thank you!</h3><p>Your answers go straight to the people who build Owlmark. We read every one.</p><div class="row-b"><button class="sun" type="button" id="fbok">Close</button></div>`;
+      d.querySelector('#fbok').onclick = close;
+      renderFamily(); renderAccount();
+    } catch(x){ d.querySelector('#fberr').textContent = x.message; busy(btn, false, 'Send survey'); }
+  };
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  d.scrollTop = 0;
+}
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-fb]'); if (!b) return;
   if (b.dataset.fb === 'open') fbOpen();
+  if (b.dataset.fb === 'beta') fbOpen(true);
   if (b.dataset.fb === 'skip'){ try { localStorage.setItem('owl.fbskip', String(Date.now())); } catch(x){} renderFamily(); }
 });
 

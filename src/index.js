@@ -447,7 +447,7 @@ async function exportData(p, env) {
     children: await q('SELECT id, nick, grade, state, reward, created_at FROM kids WHERE parent_id = ?'),
     results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ?'),
     progress: await q('SELECT kid_id, k, v, t FROM kid_state WHERE parent_id = ?'),
-    feedback: await q('SELECT rating, good, fix, page, created_at FROM feedback WHERE parent_id = ?'),
+    feedback: await q('SELECT rating, good, fix, page, extra, created_at FROM feedback WHERE parent_id = ?'),
     subscription: await env.DB.prepare('SELECT status, interval, period_end, cancel_at_period_end FROM subscriptions WHERE parent_id = ?').bind(p.id).first()
   };
   return new Response(JSON.stringify(data, null, 2), { headers: {
@@ -518,12 +518,29 @@ async function feedback(req, p, env) {
   const rating = Number.isInteger(d.rating) && d.rating >= 1 && d.rating <= 5 ? d.rating : null;
   const clean = v => String(v || '').trim().slice(0, 1500), good = clean(d.good), fix = clean(d.fix);
   const page = String(d.page || '').replace(/[^a-z0-9#/_-]/gi, '').slice(0, 40);
-  if (!rating && good.length < 3 && fix.length < 3) return fail(400, 'Please pick a rating or write a short note.');
+  // Beta survey (#beta-feedback): fixed choices only, checked against this list.
+  const BETA = { start: ['easy', 'ok', 'hard'], level: ['easy', 'right', 'hard'], like: ['yes', 'some', 'no', 'unsure'], explain: ['yes', 'some', 'no'], pay: ['yes', 'maybe', 'no'], minutes: ['0', '10', '20', '30'] };
+  const USED = ['plan', 'topic', 'test', 'daily', 'lessons', 'notes'];
+  let extra = null;
+  if (d.beta && typeof d.beta === 'object') {
+    extra = {};
+    for (const k in BETA) if (BETA[k].includes(d.beta[k])) extra[k] = d.beta[k];
+    if (Array.isArray(d.beta.used)) { const u = USED.filter(x => d.beta.used.includes(x)); if (u.length) extra.used = u; }
+    if (Number.isInteger(d.beta.nps) && d.beta.nps >= 0 && d.beta.nps <= 10) extra.nps = d.beta.nps;
+    if (!Object.keys(extra).length) extra = null;
+  }
+  if (!rating && good.length < 3 && fix.length < 3 && !extra) return fail(400, 'Please pick a rating or write a short note.');
   const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM feedback WHERE parent_id = ? AND created_at > ?').bind(p.id, now() - DAY).first();
   if (recent.n >= 5) return fail(429, 'Thanks! We already have your feedback for today.');
-  await env.DB.prepare('INSERT INTO feedback (parent_id, rating, good, fix, page, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(p.id, rating, good, fix, page, now()).run();
+  await env.DB.prepare('INSERT INTO feedback (parent_id, rating, good, fix, page, created_at, extra) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(p.id, rating, good, fix, page, now(), extra ? JSON.stringify(extra) : null).run();
   const stars = rating ? '★'.repeat(rating) + '☆'.repeat(5 - rating) : '(no rating)';
-  try { await sendEmail(env, 'admin@owlmarkapp.com', `Owlmark feedback ${stars}`, `From: ${p.email}\nRating: ${stars}\nPage: ${page || '-'}\n\nWhat's working:\n${good || '-'}\n\nWhat to fix or add:\n${fix || '-'}`, undefined, p.email); }
+  let survey = '';
+  if (extra) {
+    const kids = (await env.DB.prepare('SELECT grade, state FROM kids WHERE parent_id = ?').bind(p.id).all()).results;
+    const L = { start: 'Getting started', used: 'Used', minutes: 'Minutes on a practice day', level: 'Question level', like: 'Feels like the state test', explain: 'Explanations clear', pay: 'Would keep paying', nps: 'Would recommend (0-10)' };
+    survey = `\nChildren: ${kids.map(k => `grade ${k.grade} ${k.state || 'FL'}`).join(', ') || '-'}\n` + Object.keys(L).filter(k => extra[k] != null).map(k => `${L[k]}: ${[].concat(extra[k]).join(', ')}`).join('\n') + '\n';
+  }
+  try { await sendEmail(env, 'admin@owlmarkapp.com', `Owlmark ${extra ? 'beta survey' : 'feedback'} ${stars}`, `From: ${p.email}\nRating: ${stars}\nPage: ${page || '-'}\n${survey}\nWhat's working:\n${good || '-'}\n\nWhat to fix or add:\n${fix || '-'}`, undefined, p.email); }
   catch (e) { console.error('feedback email failed'); }
   return json({ ok: true });
 }
