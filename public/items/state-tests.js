@@ -264,7 +264,11 @@ ST.tests.NY = { name: 'New York State Tests', state: 'New York', math: nyMath, r
    G8 A-N 14-17, B-E 30-35, B-F 20-25, C-G 17-21, D-S 14-17. No calculator in grade 3; part of grades 4-8 is non-calculator.
    ELA: G3 33-35 core items: passage-based questions on 4 passages (literature and informational), 9 stand-alone
    conventions questions, 2 short answers; G4-8 38-42 items: passages, 9 conventions questions and 1 text-dependent
-   analysis essay (TDA). Three sections. */
+   analysis essay (TDA). Three sections.
+   Re-checked 2026-12-21 from the PDE PSSA page Nick sent: both test designs unchanged (math 2025; ELA Feb 2025: grade 3
+   45 points, grades 4-8 63 points with the TDA weighted to 16; sections about 70-80, 70 and 70-80 minutes in grades 4-8).
+   2027 windows: ELA April 26-30, math and science May 3-7, optional and make-ups May 10-14. Calculator policy (Oct 2023)
+   names no calculator types; the Desmos list could not be read per grade. */
 const PAC = { 'A-T': 'Numbers and Operations in Base Ten', 'A-F': 'Fractions', 'B-O': 'Operations and Algebraic Thinking', 'C-G': 'Geometry', 'D-M': 'Measurement and Data',
   'A-N': 'The Number System', 'A-R': 'Ratios and Proportional Relationships', 'B-E': 'Expressions and Equations', 'B-F': 'Functions', 'D-S': 'Statistics and Probability' };
 const PA_OF = { NBT: 'A-T', NF: 'A-F', OA: 'B-O', MD: 'D-M', NS: 'A-N', RP: 'A-R', EE: 'B-E', F: 'B-F', SP: 'D-S', G: 'C-G' };
@@ -289,11 +293,12 @@ const paMath = {
 const paRead = {
   short: 'PSSA ELA', test: 'PSSA English Language Arts practice', minutes: 0, pools: ['SR', 'W'], timeNote: 'about 3 sections, untimed here',
   cats: { read: 'Literature and informational text', conv: 'Conventions of Standard English', resp: 'Written responses' },
-  grades: { 3: { len: 34, mix: { read: 23, conv: 9, resp: 2 } }, 4: { len: 40, mix: { read: 30, conv: 9, resp: 1 } }, 5: { len: 40, mix: { read: 30, conv: 9, resp: 1 } } },
+  grades: { 3: { len: 34, mix: { read: 23, conv: 9, resp: 2 } }, 4: { len: 38, mix: { read: 28, conv: 9, resp: 1 } }, 5: { len: 38, mix: { read: 28, conv: 9, resp: 1 } },
+    6: { len: 38, mix: { read: 28, conv: 9, resp: 1 } }, 7: { len: 38, mix: { read: 28, conv: 9, resp: 1 } }, 8: { len: 38, mix: { read: 28, conv: 9, resp: 1 } } }, // grades 6-8 added 2026-12-21: the ELA test design (Feb 2025) is the same for grades 4-8
   onTest: (it, g) => editLang(it) ? true : it.type === 'write' ? (+g === 3 ? !!it.solo : !it.solo) : !it.practice && it.cat !== 'write', // grade 3: short answers; grades 4+: one essay
   cat: it => editLang(it) ? 'conv' : it.type === 'write' ? 'resp' : 'read',
   quota: [{ cat: 'resp', n: 1, from: 20, test: it => it.type === 'write' }],
-  about(g){ return `Built like the Pennsylvania PSSA Grade ${g} English language arts test: ${this.len} questions. Questions about stories and articles, 9 stand-alone grammar, capitalization and punctuation questions, and ${+g === 3 ? 'two short written answers about a passage' : 'one essay that analyzes a text (like the PSSA text-dependent analysis)'}. Written answers are not scored by the app; you will see them on the report with a checklist. This practice is untimed.`; },
+  about(g){ return `Built like the Pennsylvania PSSA Grade ${g} English language arts test: ${this.len} questions. Questions about stories and articles, 9 stand-alone grammar, capitalization and punctuation questions, and ${+g === 3 ? 'two short written answers about a passage' : 'one essay that analyzes a text (like the PSSA text-dependent analysis)'}. Written answers are not scored by the app; you will see them on the report with a checklist. The real test has three sections of about ${+g === 3 ? '50 to 60, 35 and 50 to 60' : '70 to 80'} minutes each; this practice is untimed.`; },
   writeNote: 'On the PSSA, written answers are scored by trained readers with a rubric. Read the answer together and check each line.',
   tips: { read: 'Ask "What is this mostly about? What does the author want you to learn?" after reading together.', conv: 'Proofread a short note together: capitals, end marks, commas in lists, and verbs that match.', resp: 'Practice writing an answer that states an idea, gives evidence from the text, and explains it.' },
   note: disclaim('PSSA', 'the Pennsylvania Department of Education')
