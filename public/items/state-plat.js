@@ -17,6 +17,7 @@ const R = ['ruler'], RP = ['ruler', 'protractor'];
 tools('CO', { 3: R, 4: RP, 5: RP, 6: RP, 7: RP, 8: R });
 tools('KY', { 3: R, 4: RP, 5: RP, 6: R, 7: R, 8: R });
 tools('ND', { 3: R, 4: ['protractor'] });
+tools('MS', { 3: R, 4: RP, 5: RP, 6: RP, 7: RP, 8: RP }); // MAAP Calculator, Ruler, and Protractor Policy (ruler grades 3-8, protractor grades 4-8)
 /* Written "explain your reasoning" math questions (items/m-explain.js) for states whose math test has hand-scored
    constructed-response questions: Colorado (5 hand-scored items per form, 2024-25 technical report), New York
    (constructed response in both sessions), Pennsylvania (3 open-ended items), Massachusetts (4 constructed responses),
