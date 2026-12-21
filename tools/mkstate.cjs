@@ -122,6 +122,14 @@ f.addEventListener('submit',function(e){e.preventDefault();location.href='/?stat
 ${gs.map(([g, o]) => `<details><summary>About the Grade ${g} practice test</summary><p>${esc(o.about)}</p></details>`).join('\n')}
 `;
   }
+  if (code === 'FL') h += `<h2>Kindergarten to grade 2 in Florida</h2>
+<p>Florida's FAST progress monitoring starts in kindergarten. Kindergarten to grade 2 use Star Early Literacy, Star Reading and Star Math three times a year. Owlmark has practice built like those checks: short questions the owl reads aloud, no timer, 27 questions for early literacy and 34 for reading and math.</p>
+<div class="gcards">${[['K', 'Kindergarten'], ['1', 'Grade 1'], ['2', 'Grade 2']].map(([g, n]) => `<div class="gcard"><b>${n}</b><span>Star-style reading and math practice</span><br><a class="go" href="/?state=FL&amp;grade=${g}&amp;subject=read#practice">Reading practice →</a><br><a class="go" href="/?state=FL&amp;grade=${g}&amp;subject=math#practice">Math practice →</a></div>`).join('')}</div>
+`;
+  if (code !== 'FL') h += `<h2>Kindergarten to grade 2 in ${esc(name)}</h2>
+<p>Owlmark's ${esc(d.name)} practice tests start in grade 3. For kindergarten, grade 1 and grade 2, Owlmark has early reading and math practice built for young children: short questions the owl reads aloud, no timer, and a practice test of 27 to 34 questions. Reading covers letters and sounds, word reading, vocabulary and short passages. Math covers counting, place value, addition and subtraction, measurement and shapes. Many schools check these skills a few times a year with a short screener chosen by the school or district. This practice builds the same skills and is not tied to any one screener.</p>
+<div class="gcards">${[['K', 'Kindergarten'], ['1', 'Grade 1'], ['2', 'Grade 2']].map(([g, n]) => `<div class="gcard"><b>${n}</b><span>Early reading and math skills</span><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=read#practice">Reading practice →</a><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=math#practice">Math practice →</a></div>`).join('')}</div>
+`;
   h += `<h2>How Owlmark helps your child get ready</h2>
 <ul>
 <li><b>Weekly plan:</b> a 36-week school-year plan, a few short days a week, lighter on holiday weeks.</li>
