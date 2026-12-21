@@ -412,8 +412,12 @@ ST.tests.MD = { name: 'MSTAR', state: 'Maryland',
     cats: ['lit', 'inf', 'lang', 'resp'], names: { lang: 'Writing: conventions', resp: 'Writing: written expression' }, lang: true, essay: true,
     grades: { 3: { len: 37, minutes: 210, mix: { lit: 16, inf: 16, lang: 4, resp: 1 }, quota: essayQ(1, [24]) },
       4: { len: 39, minutes: 210, mix: { lit: 17, inf: 17, lang: 4, resp: 1 }, quota: essayQ(1, [26]) },
-      5: { len: 39, minutes: 210, mix: { lit: 17, inf: 17, lang: 4, resp: 1 }, quota: essayQ(1, [26]) } },
-    about: (g, p) => `Built like the Maryland MSTAR Grade ${g} English language arts test: ${p.len} questions, mostly reading (stories and articles in equal measure), plus grammar and punctuation questions and one written response from a text. The written response is not scored by the app; you will see it on the report with a checklist. The timer matches test day: 210 minutes.` }) };
+      5: { len: 39, minutes: 210, mix: { lit: 17, inf: 17, lang: 4, resp: 1 }, quota: essayF(1, [26]) },
+      // Grades 6-8 (added 2026-12-21; MSTAR ELA blueprints, September 2026): 41 points (Reading 34, Writing 7), about 33-47 items, 210 minutes.
+      // Share of test: grades 6-7 informational 38-52%, literature 28-44%; grade 8 informational 42-58%, literature about 35-42%.
+      6: { len: 38, minutes: 210, mix: { lit: 15, inf: 18, lang: 4, resp: 1 }, quota: essayF(1, [26]) }, 7: { len: 38, minutes: 210, mix: { lit: 15, inf: 18, lang: 4, resp: 1 }, quota: essayF(1, [26]) },
+      8: { len: 38, minutes: 210, mix: { lit: 14, inf: 19, lang: 4, resp: 1 }, quota: essayF(1, [26]) } },
+    about: (g, p) => `Built like the Maryland MSTAR Grade ${g} English language arts test: ${p.len} questions, mostly reading (${+g >= 6 ? 'articles a little more than stories' : 'stories and articles in equal measure'}), plus grammar and punctuation questions and one written response from a text. The written response is not scored by the app; you will see it on the report with a checklist. The timer matches test day: 210 minutes.` }) };
 /* ===== South Carolina: SC READY =====
    Checked 2026-12-16 against SCDE SC READY test blueprints for 2026-27 and the SC READY overview. Not timed (about
    105 minutes for grades 3-5 math, 80 for grades 6-8 with a no-calculator part first). Math: 50 operational items in
@@ -468,7 +472,7 @@ ST.tests.MN = { name: 'MCA', state: 'Minnesota',
     about: (g, p) => `Built like the Minnesota MCA Grade ${g} math test: ${p.len} questions across the four MCA strands, in the same balance as the state test specifications. Most are multiple choice, with a few typed answers. Part of the test does not allow a calculator, so practice without one. This practice is untimed.` }),
   read: readCC({ nm: 'MCA', agency: 'the Minnesota Department of Education', short: 'MCA Reading', test: 'Minnesota Comprehensive Assessments (MCA) Reading practice',
     cats: ['tcd', 'sap'], names: { tcd: 'Themes, Central Ideas, Details and Vocabulary', sap: "Structure, Author's Perspective, Arguments, Relevancy and Credibility" },
-    grades: Object.fromEntries([3, 4, 5].map(g => [g, { len: 42, mix: { tcd: 17, sap: 25 } }])),
+    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, { len: 42, mix: { tcd: 17, sap: 25 } }])), // same 42 items and category ranges in every grade (Reading MCA-IV Test Specifications, Dec 2025); grades 6-8 added 2026-12-21
     about: (g, p) => `Built like the Minnesota Reading MCA Grade ${g} test: ${p.len} questions about stories, poems and articles, in the two MCA reporting areas: themes, central ideas, details and vocabulary; and structure, author's perspective and arguments. This practice is untimed.`,
     tips: { tcd: 'After reading, ask "What is this mostly about? Which details show it?" and talk about one new word.', sap: 'Ask "Why did the author write this? How is it organized? Which reason is strongest?"' } }) };
 ST.tests.MN.read.cat = it => ccNum(it) >= 5 ? 'sap' : 'tcd';           // Common Core reading standards 1-4 and vocabulary vs 5-9
@@ -794,7 +798,12 @@ ST.tests.AK = { name: 'AK STAR', state: 'Alaska',
     cats: ['lit', 'inf', 'voc', 'lang', 'write', 'resp'], names: { lang: 'Language', write: 'Writing', resp: 'Writing: constructed response' }, lang: true, drafts: true, essay: true,
     grades: { 3: { len: 38, mix: { lit: 8, inf: 8, voc: 5, lang: 8, write: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [28])] },
       4: { len: 39, mix: { lit: 8, inf: 9, voc: 5, lang: 8, write: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [28])] },
-      5: { len: 41, mix: { lit: 8, inf: 11, voc: 5, lang: 8, write: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [30])] } },
+      5: { len: 41, mix: { lit: 8, inf: 11, voc: 5, lang: 8, write: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayF(1, [30])] },
+      // Grades 6-8 (added 2026-12-21; DEED AK STAR test blueprint, spring 2024 file): G6 Literature 9-10, Informational 10-12, Vocabulary 4-6, Language 7-9,
+      // Writing 9 (1 constructed response); G7-8 7-9 / 10-12 / 5-6 / 8-10 / 9-11; 42+ items plus the constructed response.
+      6: { len: 43, mix: { lit: 10, inf: 11, voc: 5, lang: 8, write: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayF(1, [30])] },
+      7: { len: 43, mix: { lit: 8, inf: 11, voc: 5, lang: 9, write: 9, resp: 1 }, quota: [draftQ('write', 5), ...essayF(1, [30])] },
+      8: { len: 43, mix: { lit: 8, inf: 11, voc: 5, lang: 9, write: 9, resp: 1 }, quota: [draftQ('write', 5), ...essayF(1, [30])] } },
     about: (g, p) => `Built like the Alaska AK STAR Grade ${g} English language arts test: ${p.len} questions in the same balance as the state blueprint: literature, informational text, vocabulary, language, and writing (improving a student draft plus one written response). The written response is not scored by the app; you will see it on the report with a checklist. This practice is untimed.` }) };
 
 /* ===== Wisconsin: Forward Exam =====
