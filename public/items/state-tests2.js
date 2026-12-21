@@ -218,7 +218,7 @@ const ohCat = (it, g) => { const T = ohStd[+g]; if (!T) return null; const k = g
   if (!c){ const TP = window.OWL_TOPICS, C = window.OWL_CCSS, t = TP && C && TP[g] && C[g] && TP[g].find(x => TP.match(x, it)), e = t && C[g][t.id]; c = (e && e.cc[0]) || ''; }
   const m = /^\d\.([A-Z]+)\.(?:[A-Z]\.)?(\d+)/.exec(c);
   return ohMemo[k] = (m && T[m[1] + '.' + m[2]]) || null; };
-const ohMath = mathCC({ nm: "Ohio's State Tests", agency: 'the Ohio Department of Education and Workforce', short: 'Ohio State Test Math', test: "Ohio's State Test in Mathematics practice", nonMC: .2, catFn: ohCat,
+const ohMath = mathCC({ nm: "Ohio's State Tests", agency: 'the Ohio Department of Education and Workforce', short: 'Ohio State Test Math', test: "Ohio's State Test in Mathematics practice", nonMC: .6, catFn: ohCat,
   grades: {
     3: { len: 49, minutes: 150, cats: ohC(['md', 'no', 'ge', 'fr']), of: { OA: 'md', NBT: 'no', NF: 'fr', MD: 'ge', G: 'ge' }, mix: { md: 14, no: 11, ge: 13, fr: 11 } },
     4: { len: 49, minutes: 150, cats: ohC(['md', 'fr', 'ge']), of: { OA: 'md', NBT: 'md', NF: 'fr', MD: 'ge', G: 'ge' }, mix: { md: 19, fr: 18, ge: 12 } },
@@ -227,7 +227,7 @@ const ohMath = mathCC({ nm: "Ohio's State Tests", agency: 'the Ohio Department o
     7: { len: 52, minutes: 180, cats: ohC(['rp', 'ns', 'ge', 'sp']), of: { RP: 'rp', NS: 'ns', EE: 'ns', G: 'ge', SP: 'sp' }, mix: { rp: 12, ns: 16, ge: 11, sp: 13 } },
     8: { len: 52, minutes: 180, cats: { ...ohC(['ee', 'fn', 'ge', 'ns']), ee: 'Equations and Expressions (with statistics)', ns: 'The Number System (with exponents and scientific notation)' }, of: { EE: 'ee', F: 'fn', G: 'ge', NS: 'ns', SP: 'ee' }, mix: { ee: 15, fn: 11, ge: 15, ns: 11 } }
   },
-  about: (g, p) => `Built like Ohio's State Test in Grade ${g} mathematics: ${p.len} questions across the Ohio reporting categories, in the balance of the official blueprint (${+g <= 5 ? '49 to 51' : '52 to 54'} points). Some questions need a typed answer. The timer matches test day: two parts of ${+g <= 5 ? 75 : 90} minutes (${p.minutes} minutes in all). ${+g <= 5 ? 'There is no calculator in this grade, as on test day.' : +g <= 7 ? 'On test day the scientific calculator is offered in Part 2 only, so try the first half without it.' : 'The scientific calculator is offered for the whole test, as on test day.'}`
+  about: (g, p) => `Built like Ohio's State Test in Grade ${g} mathematics: ${p.len} questions across the Ohio reporting categories, in the balance of the official blueprint (${+g <= 5 ? '49 to 51' : '52 to 54'} points). As on Ohio's released questions and practice test, most questions need a typed number or equation, a choice of several answers, or a table or match to complete, and only about one in three is plain multiple choice. The timer matches test day: two parts of ${+g <= 5 ? 75 : 90} minutes (${p.minutes} minutes in all). ${+g <= 5 ? 'There is no calculator in this grade, as on test day.' : +g <= 7 ? 'On test day the scientific calculator is offered in Part 2 only, so try the first half without it.' : 'The scientific calculator is offered for the whole test, as on test day.'}`
 });
 /* Tools, from the Ohio practice resources Nick saved 2026-12-21 (Desmos guidance Dec 2025, practice site guidance,
    reference sheets updated July 2018): no calculator in grades 3-5; Desmos scientific in Part 2 of grades 6-7 and on
