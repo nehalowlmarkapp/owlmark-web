@@ -2904,7 +2904,7 @@ const stdOfState = c => c === 'FL' ? 'fl' : c ? 'cc' : null;
 // Each state's standards and test in plain English, with full names, so parents know what Owlmark practices.
 const TEST_FULL = { FAST: 'Florida Assessment of Student Thinking', STAAR: 'State of Texas Assessments of Academic Readiness', PSSA: 'Pennsylvania System of School Assessment',
   'New York State Tests': 'Grades 3 to 8 English Language Arts and Mathematics Tests', CAASPP: 'California Assessment of Student Performance and Progress',
-  DeSSA: 'Delaware System of Student Assessments', ISAT: 'Idaho Standards Achievement Test', SBAC: 'Smarter Balanced Assessment', 'DC CAPE': 'DC Comprehensive Assessment of Progress in Education' };
+  DeSSA: 'Delaware System of Student Assessments', ISAT: 'Idaho Standards Achievement Test', SBAC: 'Smarter Balanced Assessment', 'DC CAPE': 'DC Comprehensive Assessment of Progress in Education', 'DC CAPE Next': 'DC Comprehensive Assessment of Progress in Education' };
 const CC_FULL = '<b>Common Core State Standards</b>, the grade-by-grade math and English skills that most US states share (many states use them under their own name)';
 const kidWhere = k => { if (!k.state) return ''; const nm = (STATES.find(x => x[0] === k.state) || ['', ''])[1], T = STATE && STATE.tests[k.state], g = k.grade;
   // The named test for this child's grade: Florida K-2 take Star, most state tests start in Grade 3.

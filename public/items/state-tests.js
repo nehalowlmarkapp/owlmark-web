@@ -155,7 +155,7 @@ const mathSB = {
    passages) and 14-17 in 6-8; Claim 2 Writing 6 CAT items + a full essay in the performance task; Claim 3 Listening
    8-9 items about 3-4 audio clips; Claim 4 Research 8 CAT items + performance task. */
 const SB_NAME = { CA: ['California', 'CAASPP'], CT: ['Connecticut', 'Smarter Balanced'], DE: ['Delaware', 'DeSSA'], HI: ['Hawaii', 'Smarter Balanced'], ID: ['Idaho', 'ISAT'],
-  NV: ['Nevada', 'SBAC'], SD: ['South Dakota', 'Smarter Balanced'], WA: ['Washington', 'Smarter Balanced'], DC: ['District of Columbia', 'DC CAPE'] };
+  NV: ['Nevada', 'SBAC'], SD: ['South Dakota', 'Smarter Balanced'], WA: ['Washington', 'Smarter Balanced'], DC: ['District of Columbia', 'DC CAPE Next'] };
 const SBR = { read: 'Reading', write: 'Writing', listen: 'Listening', research: 'Research' };
 const readSB = {
   minutes: 0, pools: ['W', 'EW', 'LR', 'RX'], timeNote: 'no time limit, like test day', cats: SBR, // LR = listening (all grades) and research 3-5; RX = more research sets, the only ones for grades 6-8
@@ -183,8 +183,18 @@ for (const [code, [state, nm]] of Object.entries(SB_NAME)){
     about(g){ return `Built like the ${state} ${full} Grade ${g} English language arts test: ${this.len} questions in the four areas the test reports. Reading: stories and articles. Writing: fixing and improving drafts, plus an essay about a short article. Listening: your child presses Play to hear a short talk or story, then answers. Research: choosing good sources and details. The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. It is not timed.`; },
     note: `Practice scores show strengths and next steps. They are not official ${nm} scores and do not predict a ${nm} result. Owlmark is not affiliated with Smarter Balanced or the ${state} education department.` } };
 }
-// DC CAPE is not confirmed to follow the Smarter Balanced design, so its reading stays at grades 3-5 until OSSE's blueprint is checked.
-{ const G = readSB.grades; ST.tests.DC.read.grades = { 3: G[3], 4: G[4], 5: G[5] }; }
+/* District of Columbia: DC CAPE Next (first given spring 2027) is a Smarter Balanced test on the ADJUSTED (shorter) form
+   blueprint (OSSE "DC CAPE Next content and test design changes", read 2026-12-21). Math: Concepts and Procedures
+   9-10 items, Problem Solving / Modeling and Data 5-7, Communicating Reasoning 4-6, performance task included.
+   ELA: Reading 8 (grades 3-5) or 10 (grades 6-8: literary 4, informational 6), Writing 3 items + one full essay,
+   Listening 4, Research 5. Four performance levels. */
+{
+  const d = ST.tests.DC, m = { len: 21, mix: { c1: 10, c24: 6, c3: 5 } }, r35 = { len: 21, mix: { read: 8, write: 4, listen: 4, research: 5 } }, r68 = { len: 23, mix: { read: 10, write: 4, listen: 4, research: 5 } };
+  d.math.grades = { 3: m, 4: m, 5: m, 6: m, 7: m, 8: m };
+  d.math.quota = [{ cat: 'c3', n: 3, test: it => !!it.reason }];
+  d.read.grades = { 3: r35, 4: r35, 5: r35, 6: r68, 7: r68, 8: r68 };
+  d.read.quota = [{ cat: 'write', n: 1, from: 14, force: true, test: it => it.type === 'write' }, { cat: 'write', n: 2, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }];
+}
 /* Connecticut (CSDE "Connecticut ELA Blueprint", 6/21/18, updated 10/25/18; read 2026-12-21): Connecticut gives NO
    English performance task, so there is no full essay. Adaptive test only: Reading 14-16 (grades 3-5) or 14-17
    (grades 6-8; literary 4-7, informational 10-12), Writing about 10 (brief writing and revising 3, language and
