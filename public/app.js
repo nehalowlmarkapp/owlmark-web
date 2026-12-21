@@ -1832,7 +1832,7 @@ const PRAISE = ['Correct! <span class="bem">🎉</span>', 'You got it! <span cla
    cross out choices, highlight, line reader, mark for review, question list, zoom, notes,
    a calculator (math grades 6-8) and a reference sheet (math grades 4-8), like the tools on computer-based state tests.
    Per-test state lives in st.tl (cleared with each new test); zoom is a device setting. */
-const TL = { panel: null, x: false, lr: false, lrY: 0, ru: false, ruP: null, gd: false, gdP: null, gdOpt: { a: .85, g: 30, c: '#d62828', m: 'pt' }, gdData: {}, calc: '', calcOut: '', sel: null, review: false };
+const TL = { panel: null, x: false, lr: false, lrY: 0, ru: false, ruP: null, pr: false, prP: null, gd: false, gdP: null, gdOpt: { a: .85, g: 30, c: '#d62828', m: 'pt' }, gdData: {}, calc: '', calcOut: '', sel: null, review: false };
 const tlOn = () => st && st.started && !st.done && st.mode !== 'topic';
 const tl = () => (st.tl = st.tl || { mk: {}, x: {}, hl: {}, nt: {}, gn: '' });
 const TZ = [1, 1.15, 1.3, 1.5, 1.75];
@@ -2003,6 +2003,10 @@ function tlReviewHtml(){
     <p class="row-b" style="margin-top:14px"><button type="button" class="sun" id="tlend">End test</button>${noBack ? '' : '<button type="button" class="ghost" data-tp="close">Keep working</button>'}</p>`;
 }
 const TLP = { disp: 'Display', items: 'Questions', calc: 'Calculator', ref: 'Reference sheet', notes: 'Notes', help: 'Test tools', review: 'Review', dict: 'Dictionary' };
+// Toolbar style: 'tn' for states whose test runs on TestNav (items/state-plat.js); the tool names change, the tools do not.
+const tnOn = () => !!(prof && prof.plat === 'tn');
+const TLN = { disp: 'Contrast', items: 'Review', ref: 'Exhibits: reference sheet', notes: 'Notepad' };
+const tlp = k => (tnOn() && TLN[k]) || TLP[k];
 function tlPanel(){
   let p = document.getElementById('tpanel');
   document.body.classList.toggle('tpopen', !!(TL.panel && tlOn()));
@@ -2012,22 +2016,26 @@ function tlPanel(){
     : TL.panel === 'notes' ? (nk === 'test' ? `<label for="tlnote" class="note">Notes for the whole test. They stay here as you move between questions.</label><textarea id="tlnote" rows="9">${esc(T.gn || '')}</textarea>`
       : `<label for="tlnote" class="note">Scratch notes for question ${st.i + 1}. They stay with this question.</label><textarea id="tlnote" rows="7">${esc(T.nt[it.id] || '')}</textarea>`)
     : `<ul class="thelp">
-        <li><b>Questions:</b> see every question, jump to one, and find the ones you skipped (!) or marked (🚩).</li>
+        ${tnOn() ? `<li><b>Review:</b> see every question, jump to one, and find the ones you skipped (!) or bookmarked (🚩).</li>
+        <li><b>Bookmark:</b> flag a question you want to check again before you finish.</li>
+        <li><b>Answer eliminator:</b> turn it on, then tap answer choices you know are wrong to put a red ✕ on them. Tap again to take it off. Press <b>Pointer</b> to go back to choosing answers.</li>`
+        : `<li><b>Questions:</b> see every question, jump to one, and find the ones you skipped (!) or marked (🚩).</li>
         <li><b>Mark:</b> flag a question you want to check again before you finish.</li>
-        <li><b>Cross out:</b> turn it on, then tap answer choices you know are wrong. Tap again to bring one back. With a mouse you can also right-click a choice.</li>
+        <li><b>Cross out:</b> turn it on, then tap answer choices you know are wrong. Tap again to bring one back. With a mouse you can also right-click a choice.</li>`}
         <li><b>Highlight:</b> select words in the passage or question, then pick a color. Select highlighted words and press Remove to take it off.</li>
         <li><b>Line reader:</b> shows one line at a time. Move it with the mouse, tap where you are reading, or use the ▲ ▼ buttons or arrow keys.</li>
-        <li><b>Zoom:</b> make the words and pictures bigger or smaller.</li><li><b>Display:</b> change the colors or use easier-to-read text with more spacing.</li>
-        ${nk ? `<li><b>Notes:</b> ${nk === 'test' ? 'a notepad for the whole test.' : 'scratch notes for each question.'}</li>` : ''}
+        <li><b>Zoom:</b> make the words and pictures bigger or smaller.</li><li><b>${tnOn() ? 'Contrast' : 'Display'}:</b> change the colors or use easier-to-read text with more spacing.</li>
+        ${nk ? `<li><b>${tnOn() ? 'Notepad' : 'Notes'}:</b> ${nk === 'test' ? 'a notepad for the whole test.' : 'scratch notes for each question.'}</li>` : ''}
         ${calcKind() ? `<li><b>Calculator:</b> a ${calcKind() === 'sci' ? 'scientific' : 'four-function'} calculator, like the one on test day for this grade.</li>` : ''}
-        ${refOn() ? '<li><b>Reference sheet:</b> formulas and measurement facts you can look at any time.</li>' : ''}
+        ${refOn() ? '<li><b>' + (tnOn() ? 'Exhibits' : 'Reference sheet') + ':</b> formulas and measurement facts you can look at any time.</li>' : ''}
         ${toolOn('dict') ? '<li><b>Dictionary:</b> type any word to see what it means, like the dictionary on test day.</li>' : ''}
         ${toolOn('ruler') ? '<li><b>Ruler:</b> drag it to move it and drag the round handle to turn it. Centimeters are on top and inches below.</li>' : ''}
+        ${toolOn('protractor') ? '<li><b>Protractor:</b> drag it to move it and drag the round handle to turn it. Put the center mark on the corner of the angle and line up one side with 0.</li>' : ''}
         ${toolOn('draw') ? '<li><b>Graph/Draw:</b> a see-through grid you can move over the question. Add points, connect them with lines or draw freely. It is not scored.</li>' : ''}
         <li>Your answers save on their own as you go.</li></ul><p class="note">These work like the tools on computer-based state tests, so test day feels familiar. Owlmark is not connected to any state or testing company.</p>`;
   if (!p){ p = document.createElement('aside'); p.id = 'tpanel'; app.appendChild(p); }
-  p.className = 'tp-' + TL.panel; p.setAttribute('aria-label', TLP[TL.panel]);
-  p.innerHTML = `<div class="tph"><b>${TLP[TL.panel]}</b><button type="button" class="tpx" data-tp="close" aria-label="Close">✕</button></div><div class="tpb">${inner}</div>`;
+  p.className = 'tp-' + TL.panel; p.setAttribute('aria-label', tlp(TL.panel));
+  p.innerHTML = `<div class="tph"><b>${tlp(TL.panel)}</b><button type="button" class="tpx" data-tp="close" aria-label="Close">✕</button></div><div class="tpb">${inner}</div>`;
   // Drag the panel by its title bar (wide screens); the place is kept while the test is open.
   if (TL.pos && innerWidth > 640 && TL.panel !== 'review'){ p.style.left = TL.pos[0] + 'px'; p.style.top = TL.pos[1] + 'px'; p.style.right = 'auto'; p.style.bottom = 'auto'; }
   const hd = p.querySelector('.tph');
@@ -2045,13 +2053,19 @@ function tlPanel(){
   const df = p.querySelector('#dictf'); if (df){ df.onsubmit = e => { e.preventDefault(); TL.dq = df.querySelector('input').value; dictLookup(TL.dq).then(r => { TL.dr = r; tlPanel(); const i = document.querySelector('#dictf input'); if (i) i.focus(); }); }; if (TL.panel === 'dict' && !TL.dr) df.querySelector('input').focus(); }
   const ta = p.querySelector('#tlnote'); if (ta) ta.oninput = () => { if (nk === 'test') T.gn = ta.value; else T.nt[it.id] = ta.value; save(); };
 }
-function tlBarSync(){ document.querySelectorAll('.tbar [data-tt]').forEach(b => { const t = b.dataset.tt; b.setAttribute('aria-pressed', String(t === 'x' ? TL.x : t === 'lr' ? TL.lr : t === 'mk' ? !!tl().mk[items[st.i].id] : TL.panel === t)); }); }
+function tlBarSync(){ document.querySelectorAll('.tbar [data-tt]').forEach(b => { const t = b.dataset.tt; b.setAttribute('aria-pressed', String(t === 'x' ? TL.x : t === 'ptr' ? !TL.x && !TL.lr : t === 'ru' || t === 'gd' || t === 'pr' ? !!TL[t] : t === 'lr' ? TL.lr : t === 'mk' ? !!tl().mk[items[st.i].id] : TL.panel === t)); }); }
 function tlBar(it){
   const tz = tzGet(), mk = !!tl().mk[it.id], nk = notesKind(), ck = calcKind(), canX = it.type === 'mc' || it.type === 'multi' || it.type === 'ebsr';
   const B = (t, ic, lab, extra = '') => `<button type="button" class="tb" data-tt="${t}" aria-pressed="false" ${extra}><span aria-hidden="true">${ic}</span><small>${lab}</small></button>`;
+  const P = toolOn('protractor') ? B('pr', '◓', 'Protractor') : '';
+  if (tnOn()) return `<div class="tbar tn" role="toolbar" aria-label="Test tools">
+    <div class="tg">${B('items', '☰', 'Review')}${B('mk', mk ? '🚩' : '🔖', mk ? 'Bookmarked' : 'Bookmark')}</div>
+    <div class="tg mid">${B('ptr', '➤', 'Pointer')}${canX ? B('x', '✕', 'Eliminator') : ''}${nk ? B('notes', '✎', 'Notepad') : ''}${B('lr', '▭', 'Line reader')}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${P}${ck ? B('calc', '🧮', 'Calculator') : ''}</div>
+    <div class="tg">${refOn() ? B('ref', '📐', 'Exhibits') : ''}${B('disp', 'Aa', 'Contrast')}${B('zo', '−', 'Zoom out', tz ? '' : 'disabled')}${B('zi', '+', 'Zoom in', tz < TZ.length - 1 ? '' : 'disabled')}${B('help', '?', 'Help')}</div></div>
+    ${TL.x && canX ? '<p class="xnote" role="status">The answer eliminator is on: tap a choice to put an ✕ on it or take it off. Tap <b>Pointer</b> to choose answers.</p>' : ''}`;
   return `<div class="tbar" role="toolbar" aria-label="Test tools">
     <div class="tg">${B('items', '☰', 'Questions')}${B('mk', mk ? '🚩' : '⚐', mk ? 'Marked' : 'Mark')}${canX ? B('x', '<s>ab</s>', 'Cross out') : ''}</div>
-    <div class="tg">${B('lr', '▭', 'Line reader')}${nk ? B('notes', '✎', 'Notes') : ''}${ck ? B('calc', '🧮', 'Calculator') : ''}${refOn() ? B('ref', '📐', 'Reference') : ''}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${toolOn('dict') ? B('dict', '📖', 'Dictionary') : ''}${toolOn('draw') ? B('gd', '▦', 'Graph/Draw') : ''}
+    <div class="tg">${B('lr', '▭', 'Line reader')}${nk ? B('notes', '✎', 'Notes') : ''}${ck ? B('calc', '🧮', 'Calculator') : ''}${refOn() ? B('ref', '📐', 'Reference') : ''}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${P}${toolOn('dict') ? B('dict', '📖', 'Dictionary') : ''}${toolOn('draw') ? B('gd', '▦', 'Graph/Draw') : ''}
       ${B('disp', 'Aa', 'Display')}${B('zo', '−', 'Zoom out', tz ? '' : 'disabled')}${B('zi', '+', 'Zoom in', tz < TZ.length - 1 ? '' : 'disabled')}${B('help', '?', 'Help')}</div></div>
     ${TL.x && canX ? '<p class="xnote" role="status">Cross out is on: tap a choice to cross it out or bring it back. Tap <b>Cross out</b> again to choose answers.</p>' : ''}`;
 }
@@ -2078,7 +2092,8 @@ function tlBind(it, finish){
     if (t === 'mk'){ T.mk[it.id] = !T.mk[it.id]; if (!T.mk[it.id]) delete T.mk[it.id]; save(); question(); return; }
     if (t === 'x'){ TL.x = !TL.x; question(); return; }
     if (t === 'lr'){ TL.lr = !TL.lr; if (TL.lr) hlPop(null); question(); return; }
-    if (t === 'ru' || t === 'gd'){ TL[t] = !TL[t]; question(); return; }
+    if (t === 'ptr'){ TL.x = false; TL.lr = false; question(); return; }
+    if (t === 'ru' || t === 'gd' || t === 'pr'){ TL[t] = !TL[t]; question(); return; }
     if (t === 'zi' || t === 'zo'){ tzSet(tzGet() + (t === 'zi' ? 1 : -1)); question(); return; }
     TL.panel = TL.panel === t ? null : t; tlPanel(); tlBarSync(); });
   tlBarSync();
@@ -2089,7 +2104,9 @@ function tlBind(it, finish){
     if (!TL.lrY){ const s = app.querySelector('.psg-text p, .stem'); TL.lrY = s ? s.getBoundingClientRect().top - 6 : innerHeight / 3; }
     lrPlace();
     ctl.querySelectorAll('[data-lr]').forEach(x => x.onclick = () => { const d = +x.dataset.lr; if (!d){ TL.lr = false; question(); return; } TL.lrY += d * b.offsetHeight * .8; lrPlace(); }); }
+  document.body.classList.toggle('plat-tn', tnOn());
   if (TL.ru && toolOn('ruler')) rulerMount();
+  if (TL.pr && toolOn('protractor')) protrMount();
   if (TL.gd && toolOn('draw')) drawMount(it);
   tlPanel(); tlQTimer(it);
   // Questions that share a passage: number tabs to move between them.
@@ -2161,6 +2178,35 @@ function rulerMount(){
     const up = () => { rot.removeEventListener('pointermove', mv); rot.removeEventListener('pointerup', up); };
     rot.addEventListener('pointermove', mv); rot.addEventListener('pointerup', up); });
   r.querySelectorAll('[data-ru]').forEach(b => b.onclick = () => { if (b.dataset.ru === 'x'){ TL.ru = false; question(); } else place(home()); });
+}
+/* Protractor (states that give one, e.g. Colorado grades 4-7): a see-through half circle with both scales, 0 to 180 each way.
+   Drag to move, drag the round handle to turn. The center mark sits on the middle of the straight edge. Our own design. */
+function protrSvg(){
+  const R = 220, cx = 230, cy = 230, L = [], T = [], pt = (a, r) => [(cx + r * Math.cos(a * Math.PI / 180)).toFixed(1), (cy - r * Math.sin(a * Math.PI / 180)).toFixed(1)];
+  for (let a = 0; a <= 180; a++){ const len = a % 10 ? (a % 5 ? 8 : 13) : 20, [x1, y1] = pt(a, R), [x2, y2] = pt(a, R - len); L.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
+    if (!(a % 10)){ const [xo, yo] = pt(a, R - 34), [xi, yi] = pt(a, R - 56); T.push(`<text x="${xo}" y="${yo}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${90 - a} ${xo} ${yo})">${a}</text>${a % 180 ? `<text x="${xi}" y="${yi}" class="in" text-anchor="middle" dominant-baseline="middle" transform="rotate(${90 - a} ${xi} ${yi})">${180 - a}</text>` : ''}`);
+      const [xa, ya] = pt(a, R - 68), [xb, yb] = pt(a, 40); L.push(`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke-opacity=".25"/>`); } }
+  return `<svg width="460" height="252" viewBox="0 0 460 252" aria-hidden="true"><path d="M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy} L ${cx + R} ${cy + 18} L ${cx - R} ${cy + 18} Z" fill="rgba(255,253,240,.72)" stroke="#555" stroke-width="1.5"/>
+    <g stroke="#222" stroke-width="1">${L.join('')}<line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}"/></g><g font-size="13" font-family="Nunito Sans,sans-serif" fill="#222">${T.join('')}</g>
+    <style>#protr text.in{fill:#b3261e;font-size:11.5px}</style><circle cx="${cx}" cy="${cy}" r="5" fill="none" stroke="#d62828" stroke-width="2"/><line x1="${cx}" y1="${cy - 12}" x2="${cx}" y2="${cy + 12}" stroke="#d62828" stroke-width="1.5"/></svg>`;
+}
+function protrMount(){
+  const r = document.createElement('div'); r.id = 'protr'; r.setAttribute('role', 'group'); r.setAttribute('aria-label', 'Protractor. Drag it to move it. Drag the round handle to turn it.');
+  r.innerHTML = `<div class="rbody">${protrSvg()}</div><span class="rrot" title="Turn the protractor"></span><div class="rbtns"><button type="button" data-pr="x">Close</button><button type="button" data-pr="r">Reset</button></div>`;
+  app.appendChild(r);
+  const sc = Math.min(1, (innerWidth - 40) / 460); r.querySelector('svg').style.width = 460 * sc + 'px'; r.querySelector('svg').style.height = 252 * sc + 'px';
+  r.style.transformOrigin = `50% ${230 * sc}px`; r.querySelector('.rrot').style.top = (230 * sc - 11) + 'px';
+  const home = () => ({ x: Math.max(8, (innerWidth - r.offsetWidth) / 2), y: Math.max(80, innerHeight * .3), a: 0 });
+  const place = p => { TL.prP = p; r.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.a}deg)`; };
+  place(TL.prP || home());
+  dragBy(r.querySelector('.rbody'), r, () => TL.prP, place);
+  const rot = r.querySelector('.rrot');
+  rot.addEventListener('pointerdown', e => { e.preventDefault(); rot.setPointerCapture(e.pointerId); const b = r.getBoundingClientRect(), p0 = TL.prP, cx = p0.x + r.offsetWidth / 2, cy = p0.y + 230 * sc;
+    const a0 = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI;
+    const mv = ev => place({ ...p0, a: Math.round(p0.a + Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI - a0) });
+    const up = () => { rot.removeEventListener('pointermove', mv); rot.removeEventListener('pointerup', up); };
+    rot.addEventListener('pointermove', mv); rot.addEventListener('pointerup', up); });
+  r.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { if (b.dataset.pr === 'x'){ TL.pr = false; question(); } else place(home()); });
 }
 const GD_COLORS = [['#d62828', 'Red'], ['#1d4ed8', 'Blue'], ['#15803d', 'Green'], ['#111111', 'Black']];
 function drawMount(it){

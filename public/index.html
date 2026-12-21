@@ -380,6 +380,12 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px}
 #ruler{position:fixed;left:0;top:0;z-index:46;transform-origin:50% 56px;touch-action:none}
 #ruler .rbody{background:rgba(255,253,240,.93);border:1.5px solid #555;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:move;line-height:0}
 #ruler .rrot{position:absolute;right:-30px;top:44px;width:22px;height:22px;border-radius:50%;border:3px solid #1e88e5;background:#fff;cursor:grab}
+.plat-tn .opt.xd{position:relative}.plat-tn .opt.xd>span:not(.sr),.plat-tn .opt.xd .ltr{text-decoration:none}.plat-tn .opt.xd::after{content:"✕";position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#d62828;font:800 40px/1 "Nunito Sans",sans-serif;pointer-events:none}
+.tbar.tn{background:light-dark(#eef3f5,#1c2b31)}.tbar.tn .tg.mid{flex:1;justify-content:center}@media(max-width:640px){.tbar.tn .tg.mid{flex:none}}
+#protr{position:fixed;left:0;top:0;z-index:46;transform-origin:50% 230px;touch-action:none}
+#protr .rbody{cursor:move;line-height:0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
+#protr .rrot{position:absolute;right:-12px;top:219px;width:22px;height:22px;border-radius:50%;border:3px solid #1e88e5;background:#fff;cursor:grab}
+#protr .rbtns{display:flex;justify-content:center;gap:6px;margin-top:6px}#protr .rbtns button{min-height:34px;padding:4px 12px;font-size:14px}
 #ruler .rbtns{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}#ruler .rbtns button{min-height:34px;padding:4px 12px;font-size:14px}
 #gdraw{position:fixed;left:0;top:0;z-index:46;background:var(--card);border:2px solid #1e88e5;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);padding:6px;touch-action:none}
 #gdraw .gdh{display:flex;align-items:center;gap:10px;cursor:move;padding:2px 4px 6px}#gdraw .gdh small{color:var(--soft);flex:1}
@@ -861,6 +867,7 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px}
 <script src="items/state-ar.js"></script>
 <script src="items/state-nd.js"></script>
 <script src="items/state-nh.js"></script>
+<script src="items/state-plat.js"></script>
 <script src="items/state-ma.js"></script>
 <script src="items/reading-wr.js"></script>
 <script src="app.js"></script>
