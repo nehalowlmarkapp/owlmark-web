@@ -352,7 +352,12 @@ ST.tests.MI.read.pools = ST.tests.MI.read.pools.concat(['RX']); // research sets
    G7 RP 19-23, NS 19-23, EE 23-27, G+SP 27-35. G8 F 21-25, EE 29-33, G 17-21, SP+NS 19-27.
    ELA: 44 operational items in grade 3 and 42 in grades 4-8 (8 passages), plus one 10-point writing prompt
    (informative/explanatory or opinion/argument). Grades 3-5: Literature 26-35%, Informational 26-35%, Listening up to
-   13%, Writing and Language 26-38%. Untimed. */
+   13%, Writing and Language 26-38%. Untimed.
+   Re-checked 2026-12-21 from the ADE AASA page Nick sent: ELA blueprint dated February 2026 (grades 6-8: Literature
+   24-31%, Informational 30-38% including Listening up to 13%, Writing and Language 30-38%; listening only on the
+   computer test), calculator guidance (none in grades 3-6; scientific calculator in Math Unit 1 only in grades 7-8,
+   none in Unit 2). Spring 2027: writing April 12-23, reading and math April 12-May 7. Grade 3 also has an Oral Reading
+   Fluency unit (0-3% of the score), which we do not offer (no voice recording). */
 const AZC = { OANBT: 'Operations and Algebraic Thinking; Number and Operations in Base Ten', NF: 'Number and Operations: Fractions', MDG: 'Measurement and Data; Geometry',
   RP: 'Ratios and Proportional Relationships', NS: 'The Number System', EE: 'Expressions and Equations', GSP: 'Geometry; Statistics and Probability', F: 'Functions', G: 'Geometry', SPNS: 'Statistics and Probability; The Number System' };
 const azC = keys => Object.fromEntries(keys.map(k => [k, AZC[k]]));
@@ -368,15 +373,17 @@ ST.tests.AZ = { name: 'AASA', state: 'Arizona',
       7: { len: 47, cats: azC(['RP', 'NS', 'EE', 'GSP']), of: { RP: 'RP', NS: 'NS', EE: 'EE', G: 'GSP', SP: 'GSP' }, mix: { RP: 10, NS: 10, EE: 12, GSP: 15 } },
       8: { len: 47, cats: azC(['F', 'EE', 'G', 'SPNS']), of: { F: 'F', EE: 'EE', G: 'G', SP: 'SPNS', NS: 'SPNS' }, mix: { F: 11, EE: 15, G: 9, SPNS: 12 } }
     },
-    about: (g, p) => `Built like the Arizona AASA Grade ${g} math test: ${p.len} questions across the AASA reporting categories, in the same balance as the state blueprint. Some questions need a typed answer, like the AASA equation and graphing items. ${+g <= 6 ? 'Calculators are not allowed in this grade.' : 'A calculator is allowed only in one part of the grade ' + g + ' test.'} The real test is untimed, so this practice is too.` }),
+    about: (g, p) => `Built like the Arizona AASA Grade ${g} math test: ${p.len} questions across the AASA reporting categories, in the same balance as the state blueprint. Some questions need a typed answer, like the AASA equation and graphing items. ${+g <= 6 ? 'Calculators are not allowed in this grade.' : 'A scientific calculator is allowed only in the first of the two math units in grade ' + g + ', so try the second half by hand.'} The real test is untimed, so this practice is too.` }),
   read: readCC({ nm: 'AASA', agency: 'the Arizona Department of Education', short: 'AASA ELA', test: "Arizona's Academic Standards Assessment (AASA) English Language Arts practice",
     cats: ['lit', 'inf', 'listen', 'lang', 'resp'], names: { lang: 'Writing and Language', resp: 'Writing prompt' }, drafts: true, lang: true, listen: true, essay: true,
     timeNote: 'no time limit, like test day',
     grades: { 3: { len: 45, mix: { lit: 14, inf: 13, listen: 4, lang: 13, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [6])] },
       4: { len: 43, mix: { lit: 13, inf: 13, listen: 4, lang: 12, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [6])] },
-      5: { len: 43, mix: { lit: 13, inf: 13, listen: 4, lang: 12, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [6])] } },
+      5: { len: 43, mix: { lit: 13, inf: 13, listen: 4, lang: 12, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [6])] },
+      ...Object.fromEntries([6, 7, 8].map(g => [g, { len: 43, mix: { lit: 12, inf: 11, listen: 4, lang: 15, resp: 1 }, quota: [draftQ('lang', 6), ...essayQ(1, [6])] }])) },
     about: (g, p) => `Built like the Arizona AASA Grade ${g} English language arts test: ${p.len} questions. It starts with a writing prompt (an essay using a text, like the AASA writing unit), then reading questions about stories and articles, a few listening questions (your child presses Play), and writing and language questions about student drafts. The essay is not scored by the app; you will see it on the report with a checklist. The real test is untimed.`,
     writeNote: 'On AASA, the writing prompt is scored with a state rubric for statement of purpose, organization, evidence and elaboration, and conventions. Read it together and check each line.' }) };
+ST.tests.AZ.math.calc = { 7: 'sci', 8: 'sci' }; // none in grades 3-6 (ADE calculator guidance)
 
 /* ===== Maryland: MSTAR (replaces MCAP from 2026-27) =====
    Checked 2026-12-16 against MSDE MSTAR blueprints (September 2026) and the MSTAR transition summary (about 25%
