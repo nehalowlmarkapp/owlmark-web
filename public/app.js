@@ -162,7 +162,8 @@ const LONG_W = { 3: 450, 4: 550, 5: 650 };
 const psgWords = p => [].concat(p).reduce((n, k) => n + (((psgOf(k) || {}).paras) || []).join(' ').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length, 0);
 const prefer = (list, seen) => { const n = list.filter(u => !u.ids.some(id => seen.has(id))); return n.length ? n : list; };
 // A question rich enough for a full-length test: a multi-step story, a two-part or multi-format item, or one read from a figure.
-const fullRich = it => isRich(it) || (it.points || 1) > 1 || ['ebsr', 'multi', 'match', 'drop', 'plot', 'shade', 'write'].includes(it.type) || !!it.fig;
+const isOpen = it => !!(it.eqn || it.rule || it.type === 'bars' || (it.type === 'plot' && it.answer && it.answer.shape));
+const fullRich = it => isRich(it) || isOpen(it) || (it.points || 1) > 1 || ['ebsr', 'multi', 'match', 'drop', 'plot', 'shade', 'bars', 'write'].includes(it.type) || !!it.fig;
 const tmplKey = it => String(it.stem || '').replace(/<[^>]+>/g, ' ').replace(/[0-9][0-9,.\/]*/g, '#').replace(/\b[A-Z][a-z]+('s)?\b/g, 'N').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 70) + '|' + it.type;
 function extend(){
   if (st.mode === 'topic') return false;
@@ -226,8 +227,11 @@ function extend(){
   const plainN = fullM ? st.seq.filter(id => byId[id] && !fullRich(byId[id])).length : 0, tk = fullM ? new Set(st.seq.map(id => byId[id] && tmplKey(byId[id]))) : null;
   // Two-part tasks worth 2 points (items/m-tasks.js, m-two.js): about 1 question in 5, spread through the test.
   const twoN = fullM ? st.seq.filter(id => byId[id] && (byId[id].points || 1) > 1).length : 0, twoDue = twoN < Math.floor((st.seq.length + 2) / 5);
+  // Open questions (build an equation, more than one right answer, draw a shape, build a graph; items/m-open.js): about
+  // 1 question in 8 where the grade has them, spread through the test.
+  const openN = fullM ? st.seq.filter(id => byId[id] && isOpen(byId[id])).length : 0, openDue = openN < Math.floor((st.seq.length + 4) / 8);
   const rpen = u => { if (!fullM) return 0; const it = byId[u.ids[0]], two = (it.points || 1) > 1;
-    return (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0); };
+    return (isOpen(it) ? (openDue ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0); };
   const pick = (long1.length ? long1 : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a) + rpen(a)) - (Math.abs(b.diff - want) + kpen(b) + rpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   st.seq.push(...pick.ids);
   return true;
@@ -1068,6 +1072,84 @@ function exprOk(it, a){
 }
 const negS = n => n < 0 ? '−' + (-n) : String(n), ptS = p => `(${negS(p[0])}, ${negS(p[1])})`;
 // Coordinate grid for plot questions. g = {x:[min,max], y:[min,max]}; it.show = {pts:[[x,y,label]], poly:[[x,y],...]} drawn as given.
+/* Open-ended and typed-equation answers, graph building and shape drawing (state tests such as Ohio's ask for these).
+   entry + it.rule: any number that fits the rule is right (gt, lt, ge, le, int, mult, digits, at {place: digit}, count {digit: n}).
+   entry + it.eqn: a typed equation, inequality or expression, graded by meaning:
+     { kind: 'fact', nums, op }      a true equation with exactly these numbers (and this operation)
+     { kind: 'eq', v, root, must }   an equation in the letter v whose only solution is root (must = an operation it has to use)
+     { kind: 'ineq', v, op, b }      an inequality with the same solutions as v op b
+     { kind: 'expr', value, nums, op } an expression with exactly these numbers and this value
+   plot + answer.shape: any shape of that kind is right (optional area, perim). bars: build a bar graph or line plot. */
+function eqNorm(a, v){ let t = String(a ?? '').toLowerCase().replace(/,/g, '').replace(/[−–]/g, '-').replace(/[×·∙✕]/g, '*').replace(/÷/g, '/').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/=</g, '<=').replace(/=>/g, '>=').replace(/\s+/g, '');
+  if (v !== 'x') t = t.replace(/x/g, '*'); return t; }
+function eqEval(src, v, val){ let i = 0; const s = src;
+  const num = () => { const m = /^\d*\.?\d+/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length; return +m[0]; };
+  const atom = () => { const c = s[i]; if (c === '-'){ i++; return -fac(); } if (c === '('){ i++; const r = sum(); if (s[i] !== ')') throw 0; i++; return r; }
+    if (v && c === v){ i++; return val; } return num(); };
+  const fac = () => atom();
+  const term = () => { let r = fac(); for (;;){ const c = s[i]; if (c === '*'){ i++; r *= fac(); } else if (c === '/'){ i++; const d = fac(); if (!d) throw 0; r /= d; }
+    else if (c === '(' || (v && c === v) || (/[\d.]/.test(c || '') && /[a-z)]/.test(s[i - 1] || ''))) r *= fac(); else return r; } };
+  const sum = () => { let r = term(); for (;;){ const c = s[i]; if (c === '+'){ i++; r += term(); } else if (c === '-'){ i++; r -= term(); } else return r; } };
+  const r = sum(); if (i !== s.length || !isFinite(r)) throw 0; return r; }
+const eqNums = t => (t.match(/\d*\.?\d+/g) || []).map(Number).sort((a, b) => a - b);
+const sameNums = (a, b) => a.length === b.length && a.every((x, j) => Math.abs(x - [...b].sort((p, q) => p - q)[j]) < 1e-9);
+const hasOp = (t, op) => !op || (op === '*' ? /\*|\d\(|\)\(|\d[a-z]|[a-z]\(/.test(t) : op === '-' ? /[\da-z)]-/.test(t) : t.includes(op));
+function eqnOk(it, a){ const E = it.eqn, t = eqNorm(a, E.v); if (!t) return false;
+  try {
+    const m = t.split(/(<=|>=|=|<|>)/);
+    if (E.kind === 'expr'){ if (m.length !== 1) return false; return Math.abs(eqEval(t, null, 0) - E.value) < 1e-9 && (!E.nums || sameNums(eqNums(t), E.nums)) && hasOp(t, E.op); }
+    if (m.length !== 3 || !m[0] || !m[2]) return false; const [L, rel, R] = m;
+    if (E.kind === 'fact') return rel === '=' && Math.abs(eqEval(L, null, 0) - eqEval(R, null, 0)) < 1e-9 && sameNums(eqNums(t), E.nums) && hasOp(t, E.op) && (!E.not || eqNorm(E.not, null) !== t);
+    if (!t.includes(E.v)) return false;
+    const f = x => { try { return eqEval(L, E.v, x) - eqEval(R, E.v, x); } catch(e){ return NaN; } };
+    if (E.kind === 'eq'){ if (rel !== '=' || !hasOp(t, E.must) || (E.nums && !sameNums(eqNums(t), E.nums))) return false; const z = f(E.root); return Math.abs(z) < 1e-9 && [1, 2, 7].every(d => !(Math.abs(f(E.root + d)) < 1e-9)); }
+    if (E.kind === 'ineq'){ const T = (o, d) => o === '<' ? d < -1e-9 : o === '>' ? d > 1e-9 : o === '<=' ? d < 1e-9 : o === '>=' ? d > -1e-9 : false;
+      return rel !== '=' && [-10, -1, -.5, 0, .5, 1, 10].every(d => T(rel, f(E.b + d)) === T(E.op, d)); }
+  } catch(e){ return false; }
+  return false; }
+function ruleOk(it, a){ const v = typedNum(a), R = it.rule; if (v === null) return false;
+  if (R.gt != null && !(v > R.gt)) return false; if (R.lt != null && !(v < R.lt)) return false; if (R.ge != null && !(v >= R.ge)) return false; if (R.le != null && !(v <= R.le)) return false;
+  if ((R.int || R.mult || R.digits || R.at || R.count || R.prime) && !Number.isInteger(v)) return false;
+  if (R.mult && v % R.mult) return false; if (R.notMult && v % R.notMult === 0) return false;
+  const d = String(Math.abs(v)); if (R.digits && d.length !== R.digits) return false;
+  if (R.at) for (const [pl, dg] of Object.entries(R.at)) if (+(d[d.length - 1 - pl] || 0) !== dg) return false;
+  if (R.count) for (const [dg, n] of Object.entries(R.count)) if (d.split(dg).length - 1 !== n) return false;
+  if (R.prime){ if (v < 2) return false; for (let k = 2; k * k <= v; k++) if (v % k === 0) return false; }
+  if (R.odd && Math.abs(v) % 2 !== 1) return false; if (R.even && v % 2) return false;
+  return true; }
+const SHAPE_NM = { square: 'square', rect: 'rectangle', rectns: 'rectangle that is not a square', righttri: 'right triangle', rightiso: 'right triangle with two equal sides', isotri: 'triangle with two equal sides',
+  trap: 'shape with exactly one pair of parallel sides', para: 'parallelogram', parans: 'parallelogram with no right angles', rhombus: 'rhombus' };
+function shapeOrder(P){ const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cy = P.reduce((s, p) => s + p[1], 0) / P.length; return P.slice().sort((p, q) => Math.atan2(p[1] - cy, p[0] - cx) - Math.atan2(q[1] - cy, q[0] - cx)); }
+function shapeOk(A, pts){ const tri = /tri|iso/.test(A.shape), n = tri ? 3 : 4; if (!Array.isArray(pts) || pts.length !== n || new Set(pts.map(String)).size !== n) return false;
+  const P = shapeOrder(pts), E = P.map((p, i) => { const q = P[(i + 1) % n]; return [q[0] - p[0], q[1] - p[1]]; }), len2 = E.map(e => e[0] * e[0] + e[1] * e[1]);
+  const cr = (a, b) => a[0] * b[1] - a[1] * b[0], dot = (a, b) => a[0] * b[0] + a[1] * b[1], eq = (a, b) => Math.abs(a - b) < 1e-9;
+  const area = Math.abs(P.reduce((s, p, i) => s + cr(p, P[(i + 1) % n]), 0)) / 2; if (area < 1e-9) return false;
+  if (E.some((e, i) => eq(cr(e, E[(i + 1) % n]), 0))) return false; // three corners in a line
+  const right = E.map((e, i) => eq(dot(e, E[(i + 1) % n]), 0)), par = (i, j) => eq(cr(E[i], E[j]), 0);
+  let ok;
+  if (tri){ const iso = eq(len2[0], len2[1]) || eq(len2[1], len2[2]) || eq(len2[0], len2[2]);
+    ok = A.shape === 'righttri' ? right.some(Boolean) : A.shape === 'rightiso' ? right.some(Boolean) && iso : iso; }
+  else { const p1 = par(0, 2), p2 = par(1, 3), allR = right.every(Boolean), allE = len2.every(x => eq(x, len2[0]));
+    ok = A.shape === 'square' ? allR && allE : A.shape === 'rect' ? allR : A.shape === 'rectns' ? allR && !allE : A.shape === 'trap' ? p1 !== p2 : A.shape === 'para' ? p1 && p2 : A.shape === 'parans' ? p1 && p2 && !right.some(Boolean) : A.shape === 'rhombus' ? allE : false; }
+  if (!ok) return false;
+  if (A.area != null && !eq(area, A.area)) return false;
+  if (A.perim != null && !eq(len2.reduce((s, x) => s + Math.sqrt(x), 0), A.perim)) return false;
+  return true; }
+// Build-a-graph: it.cats (labels), it.given (fixed values or null), it.step (value between grid lines), it.max, it.inc (how much one press changes), it.style 'bar' | 'dot'.
+function barsVals(it, a){ return it.cats.map((c, j) => it.given && it.given[j] != null ? it.given[j] : (a && a[j]) || 0); }
+function barsSvg(it, a){ const V = barsVals(it, a), n = it.cats.length, dot = it.style === 'dot', step = it.step || 1, rows = Math.ceil(it.max / step), cw = Math.max(40, Math.min(64, Math.floor(420 / n)));
+  const L = dot ? 14 : 46, Tp = it.title ? 30 : 12, u = Math.max(20, Math.min(34, Math.floor(250 / rows))), W = L + n * cw + 14, H = Tp + rows * u + (it.xl ? 56 : 38), Y = v => Tp + (it.max - v) / step * u, base = Y(0);
+  let c = it.title ? T(W / 2, 18, it.title, 'font-size="15" font-weight="700" text-anchor="middle"') : '';
+  if (!dot){ for (let r = 0; r <= rows; r++){ const v = r * step; c += `<line x1="${L}" y1="${Y(v)}" x2="${W - 10}" y2="${Y(v)}" stroke="${r ? '#cfdfe2' : '#10262d'}" stroke-width="${r ? 1 : 2}"/>` + T(L - 6, Y(v) + 4, String(v), 'font-size="12" text-anchor="end"'); }
+    c += `<line x1="${L}" y1="${Tp}" x2="${L}" y2="${base}" stroke="#10262d" stroke-width="2"/>`;
+    if (it.yl) c += `<text x="12" y="${(Tp + base) / 2}" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor" transform="rotate(-90 12 ${(Tp + base) / 2})">${esc(it.yl)}</text>`; }
+  else c += `<line x1="${L}" y1="${base}" x2="${W - 10}" y2="${base}" stroke="#10262d" stroke-width="2"/>`;
+  V.forEach((v, j) => { const x = L + j * cw, fx = it.given && it.given[j] != null, col = fx ? '#2a9bb0' : '#e8492e';
+    if (dot){ c += `<line x1="${x + cw / 2}" y1="${base - 5}" x2="${x + cw / 2}" y2="${base + 5}" stroke="#10262d" stroke-width="2"/>`; for (let k = 0; k < v; k++) c += T(x + cw / 2, base - 8 - k * u * .8, '✕', `font-size="18" font-weight="700" text-anchor="middle" fill="${col}"`); }
+    else if (v > 0) c += `<rect x="${x + cw * .18}" y="${Y(v)}" width="${cw * .64}" height="${base - Y(v)}" fill="${col}" rx="3"/>`;
+    c += T(x + cw / 2, base + 18, it.cats[j], 'font-size="12" text-anchor="middle"'); });
+  if (it.xl) c += T(L + n * cw / 2, H - 8, it.xl, 'font-size="12" font-weight="700" text-anchor="middle"');
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${esc(it.title || 'Graph')}. ${it.cats.map((k, j) => `${k}: ${V[j]}`).join(', ')}" data-b="${L},${cw},${Tp},${u},${step},${it.max},${it.inc || step}">${c}</svg>`; }
 function plotSvg(it, P){
   // g.dx / g.dy = value between grid lines (default 1); clicks snap to grid crossings.
   const g = it.grid, [x0, x1] = g.x, [y0, y1] = g.y, dx = g.dx || 1, dy = g.dy || 1, nx = (x1 - x0) / dx, ny = (y1 - y0) / dy;
@@ -1087,6 +1169,7 @@ function plotSvg(it, P){
   if (it.line && P.length >= 2 && P[0][0] !== P[1][0]){ const m = (P[1][1] - P[0][1]) / (P[1][0] - P[0][0]), f = x => P[0][1] + m * (x - P[0][0]);
     let xa = x0, xb = x1; if (m){ const ya = (y0 - P[0][1]) / m + P[0][0], yb = (y1 - P[0][1]) / m + P[0][0]; xa = Math.max(x0, Math.min(ya, yb)); xb = Math.min(x1, Math.max(ya, yb)); }
     c += `<line x1="${X(xa)}" y1="${Y(f(xa))}" x2="${X(xb)}" y2="${Y(f(xb))}" stroke="#e8492e" stroke-width="3"/>`; }
+  if (it.answer && it.answer.shape && P.length >= 2) c += `<polygon points="${shapeOrder(P).map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}" fill="rgba(232,73,46,.12)" stroke="#e8492e" stroke-width="3"/>`;
   P.forEach(([x, y]) => { c += `<circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="#e8492e" stroke="#fff" stroke-width="2"/>`; });
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="Coordinate grid from x = ${negS(x0)} to ${negS(x1)} and y = ${negS(y0)} to ${negS(y1)}. Your points: ${P.length ? P.map(ptS).join(', ') : 'none'}" data-g="${x0},${x1},${y0},${y1},${L},${Tp},${u},${dx},${dy}">${c}</svg>`;
 }
@@ -1098,7 +1181,7 @@ function staarPts(it){
   if (it.type === 'ebsr') return 2;
   if (it.type === 'multi') return it.answer.length >= 2 ? 2 : 1;
   if (it.type === 'match' && it.grid) return it.rows.length >= 3 ? 2 : 1;
-  if (it.type === 'plot') return !it.answer.line && it.answer.pts.length >= 3 ? 2 : 1;
+  if (it.type === 'plot') return !it.answer.line && !it.answer.shape && it.answer.pts.length >= 3 ? 2 : 1;
   return 1;
 }
 function staarCredit(it, a){
@@ -1107,7 +1190,7 @@ function staarCredit(it, a){
   if (it.type === 'ebsr') one = Array.isArray(a) && correct(it.parts[0], a[0]);
   else if (it.type === 'multi'){ if (Array.isArray(a)){ const r = a.filter(x => it.answer.includes(x)).length, w = a.length - r; one = w <= 1 && r >= it.answer.length - 1 && a.length <= it.answer.length + (it.n ? 0 : 1); } }
   else if (it.type === 'match'){ if (Array.isArray(a)){ const bad = it.answer.filter((x, j) => a[j] !== x).length; one = bad <= Math.max(1, Math.floor((it.answer.length - 1) / 2)); } }
-  else if (it.type === 'plot'){ if (Array.isArray(a)){ const P = it.answer.pts, hit = P.filter(([x, y]) => a.some(p => p[0] === x && p[1] === y)).length; one = hit === P.length - 1 && a.length <= P.length; } }
+  else if (it.type === 'plot' && !it.answer.shape){ if (Array.isArray(a)){ const P = it.answer.pts, hit = P.filter(([x, y]) => a.some(p => p[0] === x && p[1] === y)).length; one = hit === P.length - 1 && a.length <= P.length; } }
   return [one ? 1 : 0, mx];
 }
 function credit(it, a){ if (prof && prof.scoring === 'staar') return staarCredit(it, a);
@@ -1121,10 +1204,12 @@ function correct(it, a){
     case 'multi': case 'hot': return Array.isArray(a) && a.length === it.answer.length && it.answer.every(x => a.includes(x));
     // Two-part (Part A / Part B, like FAST's evidence-based questions): both parts must be right.
     case 'ebsr': return Array.isArray(a) && it.parts.every((p, k) => correct(p, a[k]));
-    case 'entry': { if (it.expr) return exprOk(it, a); const v = typedNum(a); return v !== null && Math.abs(v - it.answer) < 1e-9; }
+    case 'entry': { if (it.eqn) return eqnOk(it, a); if (it.rule) return ruleOk(it, a); if (it.expr) return exprOk(it, a); const v = typedNum(a); return v !== null && Math.abs(v - it.answer) < 1e-9; }
     case 'shade': return Array.isArray(a) && a.filter(Boolean).length === it.answer;
     case 'drop': case 'match': return Array.isArray(a) && it.answer.every((x,j) => a[j] === x);
+    case 'bars': { if (!Array.isArray(a)) return false; const V = barsVals(it, a); return it.answer.every((x, j) => Math.abs(V[j] - x) < 1e-9); }
     case 'plot': { if (!Array.isArray(a) || !a.length) return false; const A = it.answer;
+      if (A.shape) return shapeOk(A, a);
       if (A.line){ const [m, b] = A.line; return a.length >= 2 && new Set(a.map(p => p[0])).size >= 2 && a.every(([x, y]) => Math.abs(m * x + b - y) < 1e-9); }
       return a.length === A.pts.length && A.pts.every(([x, y]) => a.some(p => p[0] === x && p[1] === y)); }
   }
@@ -1258,7 +1343,7 @@ function body(it, a, nm = 'q'){
   if (it.type === 'ebsr') return it.parts.map((p, k) => `<section class="ebsr"><h4>Part ${'AB'[k]}</h4><div class="stem">${esc(p.stem)}</div>${body(p, (a || [])[k], 'q' + k)}</section>`).join('');
  // Written response (state tests such as STAAR's extended constructed response): not scored here; the parent report shows it with a checklist.
   if (it.type === 'write') return `${it.plan ? `<ul class="wplan">${it.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<label for="wr" class="note">Type your answer below. ${esc(it.len || '')}</label><textarea id="wr" rows="12" style="width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid #cfe0e3;margin-top:6px">${esc(a ?? '')}</textarea><p class="note" id="wrn">${String(a || '').trim().split(/\s+/).filter(Boolean).length} words</p>`;
-  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac || it.expr ? 'text' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>${it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : it.expr ? `<p class="note">Type an expression, like 3x + 2 or 4(x − 1). Use ^ for exponents: x^2 means x². ${it.form === 'simple' ? 'Combine like terms, with no parentheses.' : it.form === 'factor' ? 'Write it as a number times a sum in parentheses.' : ''}</p>` : ''}`;
+  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac || it.expr || it.eqn ? 'text' : it.rule && it.rule.dec ? 'decimal' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>${it.eqn ? `<div class="eqkeys" role="group" aria-label="Math symbols">${(it.eqn.keys || (it.eqn.kind === 'ineq' ? ['<', '>', it.eqn.v] : it.eqn.kind === 'expr' ? ['+', '−', '×', '÷', '(', ')'] : ['+', '−', '×', '÷', '='].concat(it.eqn.v ? [it.eqn.v] : []))).map(k => `<button type="button" class="ghost small" data-ins="${esc(k)}">${esc(k)}</button>`).join('')}</div><p class="note">${it.eqn.kind === 'expr' ? 'Type an expression, like 3 × 4 + 2.' : it.eqn.kind === 'ineq' ? `Type an inequality, like ${it.eqn.v} > 3.` : `Type an equation, like ${it.eqn.v ? `3 × ${it.eqn.v} = 12` : '3 × 4 = 12'}.`} Tap a symbol to add it. You can also type * for × and / for ÷.</p>` : it.rule ? '<p class="note">More than one answer can be right. Type one number that works.</p>' : it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : it.expr ? `<p class="note">Type an expression, like 3x + 2 or 4(x − 1). Use ^ for exponents: x^2 means x². ${it.form === 'simple' ? 'Combine like terms, with no parentheses.' : it.form === 'factor' ? 'Write it as a number times a sum in parentheses.' : ''}</p>` : ''}`;
   // Fraction model (like FAST): tap or drag across parts to shade. it.bars = how many wholes; it.cols = columns per row (10 for a hundred grid).
   if (it.type === 'shade'){
     const s = a || Array(it.parts).fill(false), bars = it.bars || 1, per = it.parts / bars, cols = it.cols || per, sq = cols < per;
@@ -1267,9 +1352,11 @@ function body(it, a, nm = 'q'){
   }
   // Graphing (like FAST's GRID items): click the grid to plot points, or type a point. it.n = points to plot; it.line draws a line through the first two.
   if (it.type === 'plot'){ const P = a || [], need = it.n || 1;
-    return `<div class="plotw" data-plot>${plotSvg(it, P)}</div><p class="note">${it.line ? 'Plot two points on the line. The line is drawn through them.' : `Plot ${NUMW[need] || need} point${need > 1 ? 's' : ''}.`} Click a point where grid lines cross. Click a point again to remove it.</p>
+    return `<div class="plotw" data-plot>${plotSvg(it, P)}</div><p class="note">${it.line ? 'Plot two points on the line. The line is drawn through them.' : it.answer && it.answer.shape ? `Plot the ${NUMW[need] || need} corners of your shape. The sides are drawn for you. More than one answer can be right.` : `Plot ${NUMW[need] || need} point${need > 1 ? 's' : ''}.`} Click a point where grid lines cross. Click a point again to remove it.</p>
       <div class="plotin"><label>x <input id="px" inputmode="text" autocomplete="off" aria-label="x-coordinate"></label><label>y <input id="py" inputmode="text" autocomplete="off" aria-label="y-coordinate"></label><button type="button" class="ghost small" id="padd">Add point</button><button type="button" class="ghost small" id="pclr">Clear</button></div>
       <p class="note">Your points: ${P.length ? P.map(ptS).join(', ') : 'none yet'}</p>`; }
+  if (it.type === 'bars'){ const V = barsVals(it, a), inc = it.inc || it.step || 1, dot = it.style === 'dot';
+    return `<div class="plotw barsw" data-bars>${barsSvg(it, a)}</div><div class="barsc">${it.cats.map((c, j) => it.given && it.given[j] != null ? '' : `<div><span>${dot ? 'Xs above ' : ''}${esc(c)}:</span><button type="button" class="ghost small" data-bv="${j},-1" aria-label="${esc(c)}: ${dot ? 'remove one X' : 'lower the bar'}">−</button><b>${V[j]}</b><button type="button" class="ghost small" data-bv="${j},1" aria-label="${esc(c)}: ${dot ? 'add one X' : 'raise the bar'}">+</button></div>`).join('')}</div><p class="note">${dot ? 'Use + and − to add or remove an X above each number.' : `Use + and − to set each ${it.given && it.given.some(x => x != null) ? 'missing ' : ''}bar, or tap the graph at the height you want.`}</p>`; }
   // Drop-down (like FAST's editing task choice): pick a word or number for each blank in the sentence.
   if (it.type === 'drop'){ const s = a || [];
     return `<p class="note">Choose from each drop-down menu.</p><p class="dropt">${it.text.split(/\{(\d)\}/).map((x, j) => j % 2 ? `<select data-m="${x}" aria-label="Blank ${+x + 1}"><option value="">Choose</option>${it.opts[x].map(o => `<option ${s[x]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>` : esc(x)).join('')}</p>`; }
@@ -1348,7 +1435,22 @@ function exprDiag(it, a){
   if (samePoly(p, polyOf(it.expr))) return it.form === 'factor' ? 'Your expression is equal, but the question asks for factored form: the greatest common factor times a sum in parentheses.' : 'Your expression is equal, but the question asks you to combine like terms and remove the parentheses.';
   return 'Check each term: the number in front of the letter, the sign, and the number on its own. Try putting a small number like 2 in for the letter in both expressions to test them.';
 }
+function openDiag(it, a){
+  if (it.rule) return typedNum(a) === null ? 'Type one number.' : 'That number does not fit every part of the rule. Read the question again and check each part, one at a time.';
+  const E = it.eqn, t = eqNorm(a, E.v), parts = t.split(/(<=|>=|=|<|>)/), OPN = { '*': 'multiplication', '/': 'division', '+': 'addition', '-': 'subtraction' };
+  if (E.kind === 'expr'){ if (parts.length !== 1) return 'Type only the expression. Do not use an equals sign or work out the answer.';
+    if (E.nums && !sameNums(eqNums(t), E.nums)) return `Use each of these numbers once: ${E.nums.join(', ')}. Do not work out any part.`;
+    return 'Your expression does the steps in a different order. Decide which part must happen first and put it in parentheses if needed.'; }
+  if (parts.length !== 3 || !parts[0] || !parts[2]) return E.kind === 'ineq' ? 'Type an inequality with one < or > sign and something on each side of it.' : 'Type an equation with one equals sign and something on each side of it.';
+  if (E.v && !t.includes(E.v)) return `Your answer needs the letter ${E.v} for the number you do not know.`;
+  if (E.nums && !sameNums(eqNums(t), E.nums)) return `Use these numbers from the question: ${E.nums.map(n => n.toLocaleString()).join(', ')}${E.v ? `, and the letter ${E.v}` : ''}. Do not work out the answer first.`;
+  if ((E.op || E.must) && !hasOp(t, E.op || E.must)) return `The question asks for ${/^[aeiou]/.test(OPN[E.op || E.must]) ? 'an' : 'a'} ${OPN[E.op || E.must]} equation.`;
+  if (E.kind === 'fact') return 'That equation is not true. Work out each side and check that both sides are equal.';
+  if (E.kind === 'ineq') return 'Check which way the sign points, and whether the number itself is allowed. Test a number that should work and one that should not.';
+  return `Your equation does not match the story. Put a number in for ${E.v} that makes the story true and see whether your equation is true as well.`;
+}
 function diagnose(it, a){
+  if (it.eqn || it.rule) return openDiag(it, a);
   if (it.expr) return exprDiag(it, a);
   const rd = readDiag(it, a); if (rd) return rd;
   const ex = exprHint(it, a); if (ex) return ex;
@@ -2372,6 +2474,14 @@ function question(){
     const end = () => { paint = null; }; ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => shw.addEventListener(ev, end));
     shw.querySelectorAll('[data-p]').forEach(b => b.onclick = e => { if (e.detail === 0){ paint = null; setP(b); paint = null; } }); // keyboard: Enter or Space
   }
+  app.querySelectorAll('[data-ins]').forEach(b => b.onclick = () => { if (!ent || ent.disabled) return; const k = b.dataset.ins, s0 = ent.selectionStart ?? ent.value.length, s1 = ent.selectionEnd ?? s0;
+    ent.value = ent.value.slice(0, s0) + k + ent.value.slice(s1); st.ans[it.id] = ent.value; save(); ent.focus(); ent.setSelectionRange(s0 + k.length, s0 + k.length); });
+  const brw = app.querySelector('[data-bars]');
+  if (brw && !chk){ const inc = it.inc || it.step || 1, setB = (j, v) => { if (it.given && it.given[j] != null) return; const V = barsVals(it, st.ans[it.id]); V[j] = Math.max(0, Math.min(it.max, Math.round(v / inc) * inc)); st.ans[it.id] = V; save(); question(); };
+    app.querySelectorAll('[data-bv]').forEach(b => b.onclick = () => { const [j, d] = b.dataset.bv.split(',').map(Number); setB(j, barsVals(it, st.ans[it.id])[j] + d * inc); const nb = app.querySelector(`[data-bv="${j},${d}"]`); if (nb) nb.focus({ preventScroll: true }); });
+    brw.querySelector('svg').addEventListener('click', e => { const sv = e.currentTarget, [L, cw, Tp, u, step, max] = sv.dataset.b.split(',').map(Number), r = sv.getBoundingClientRect(), k = sv.viewBox.baseVal.width / r.width;
+      const j = Math.floor(((e.clientX - r.left) * k - L) / cw), y = (e.clientY - r.top) * k, base = Tp + Math.ceil(max / step) * u; if (j < 0 || j >= it.cats.length || y > base + 4) return;
+      setB(j, it.style === 'dot' ? Math.ceil((base - 8 - y) / (u * .8) + .5) : (base - y) / u * step); }); }
   // Plotting: click the grid (snaps to the nearest crossing) or type x and y.
   const plw = app.querySelector('[data-plot]');
   if (plw && !chk){
@@ -2389,7 +2499,7 @@ function question(){
   app.querySelectorAll('[data-m]').forEach(s => s.onchange = () => {
     const v = st.ans[it.id] || []; v[+s.dataset.m] = s.value; st.ans[it.id] = v; save();
   });
-  if (chk) app.querySelectorAll('input, select, [data-p], [data-h]').forEach(el => el.disabled = true);
+  if (chk) app.querySelectorAll('input, select, [data-p], [data-h], [data-bv], [data-ins]').forEach(el => el.disabled = true);
   if (hintOn && it.type === 'mc'){ const w = app.querySelector(`input[name=q][value="${st.try1[it.id]}"]`); if (w){ w.disabled = true; w.closest('.opt').classList.add('tried'); } }
   const fin = !tp && (st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))));
   const tlFinish = tlOn() ? tlBind(it, fin) : () => false;
@@ -2456,17 +2566,19 @@ function shown(it, a){
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${a[j]||'?'}` : `${r[0]} ${a[j]||'?'} ${r[1]}`).join(it.opts ? '; ' : ', ');
   if (it.type === 'drop') return it.text.replace(/\{(\d)\}/g, (m, k) => `[${a[k] || '?'}]`);
   if (it.type === 'plot') return 'Points plotted: ' + a.map(ptS).join(', ');
+  if (it.type === 'bars'){ const V = barsVals(it, a); return it.cats.map((c, j) => it.given && it.given[j] != null ? null : `${c}: ${V[j]}`).filter(Boolean).join(', '); }
 }
 function key(it){
   if (it.type === 'mc') return it.choices[it.answer];
   if (it.type === 'multi') return it.answer.map(j => it.choices[j]).join('; ');
   if (it.type === 'hot') return it.answer.map(j => it.opts[j]).join(' / ');
   if (it.type === 'ebsr') return it.parts.map((p, k) => `Part ${'AB'[k]}: ${key(p)}`).join(' · ');
-  if (it.type === 'entry') return `${it.frac || it.shownAns ? (it.shownAns || it.answer) : it.answer.toLocaleString()} ${it.unit}`;
+  if (it.type === 'entry') return `${it.frac || it.shownAns ? (it.shownAns || it.answer) : it.answer.toLocaleString()} ${it.unit}`.trim();
   if (it.type === 'shade') return `${it.answer} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${it.answer[j]}` : `${r[0]} ${it.answer[j]} ${r[1]}`).join(it.opts ? '; ' : ', ');
   if (it.type === 'drop') return it.text.replace(/\{(\d)\}/g, (m, k) => `[${it.answer[k]}]`);
-  if (it.type === 'plot') return it.answer.line ? `Any two points on the line, such as ${it.answer.ex.map(ptS).join(' and ')}` : it.answer.pts.map(ptS).join(', ');
+  if (it.type === 'bars') return it.cats.map((c, j) => it.given && it.given[j] != null ? null : `${c}: ${it.answer[j]}`).filter(Boolean).join(', ');
+  if (it.type === 'plot') return it.answer.shape ? `Any ${SHAPE_NM[it.answer.shape]}${it.answer.area != null ? ` with an area of ${it.answer.area} square units` : ''}${it.answer.perim != null ? ` with a perimeter of ${it.answer.perim} units` : ''}, such as the one with corners ${it.answer.pts.map(ptS).join(', ')}` : it.answer.line ? `Any two points on the line, such as ${it.answer.ex.map(ptS).join(' and ')}` : it.answer.pts.map(ptS).join(', ');
 }
 
 function report(){
