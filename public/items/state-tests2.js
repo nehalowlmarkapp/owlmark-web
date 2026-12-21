@@ -301,6 +301,14 @@ ST.tests.NJ = { name: 'NJSLA', state: 'New Jersey',
   read: nmRead('NJSLA', 'the New Jersey Department of Education', 'NJSLA ELA', 'NJSLA English Language Arts practice', 'New Jersey Student Learning Assessment (NJSLA)', { 3: njG(3), 4: njG(4), 5: njG(5) }) };
 
 /* ===== Michigan: M-STEP (grades 3-7; grade 8 takes the PSAT 8/9) =====
+   2026-12-21: checked against the MDE Guide to State Assessments (2025-26, updated Feb 2026) and the spring 2026
+   M-STEP Test Administration Manual: ELA and math are computer adaptive in grades 3-7, untimed (planning times ELA 2:00,
+   math 1:30 in grades 3-5 and 2:00 in grades 6-7); every ELA student writes one passage-based essay; headphones for
+   listening; no calculators in grades 3-5, embedded basic calculator in grade 6 and scientific in grade 7. Grade 8
+   takes the PSAT 8/9 for ELA and math (not offered here). ELA grades 6-7 and the essay added. The 2026-27 guide
+   (spring 2027: online Apr 5-May 14) keeps the same grades and times; MDE also runs an optional winter 2027
+   Passage-based Writing field test (one passage, 5-6 questions, one essay, 30-45 minutes), which is separate.
+   Blueprint (March 2021, still posted): ELA Reading 14-16, Writing 13-14, Listening 8-9, Research 8-9, no performance task.
    Checked 2026-12-16 against the MDE M-STEP math and ELA blueprint (Smarter Balanced items, no performance task):
    Math Concepts and Procedures 19-20 items, Problem Solving 3-5, Communicating Reasoning 7-9, Modeling and Data
    Analysis 4-6. ELA Reading 14-16, Writing 13-14, Listening 8-9, Research 8-9. */
@@ -312,11 +320,15 @@ ST.tests.MI = { name: 'M-STEP', state: 'Michigan',
     grades: Object.fromEntries([3, 4, 5, 6, 7].map(g => [g, { len: 36, cats: MIM, of: {}, mix: { c1: 19, c24: 9, c3: 8 } }])),
     catFn: it => it.reason || C3.test(it.stem || '') ? 'c3' : C24.test(it.stem || '') || it.fig ? 'c24' : 'c1',
     tips: { c1: 'Practice the basic skills a few minutes a day and ask your child to show the steps.', c24: 'Turn everyday moments into word problems and ask which operation to use and why.', c3: 'Make a mistake on purpose and ask your child to prove whether you are right.' },
-    about: (g, p) => `Built like the Michigan M-STEP Grade ${g} math test: ${p.len} questions in the areas M-STEP reports: concepts and procedures, problem solving and modeling, and communicating reasoning (deciding whether an answer is right and why). It uses the same kinds of questions as Smarter Balanced tests. This practice is untimed.` }),
+    about: (g, p) => `Built like the Michigan M-STEP Grade ${g} math test: ${p.len} questions in the areas M-STEP reports: concepts and procedures, problem solving and modeling, and communicating reasoning (deciding whether an answer is right and why). It uses the same kinds of questions as Smarter Balanced tests. ${+g <= 5 ? 'Calculators are not allowed in grades 3-5.' : +g === 6 ? 'A basic calculator is built into the grade 6 test.' : 'A scientific calculator is built into the grade 7 test.'} M-STEP is untimed, so this practice is too.` }),
   read: readCC({ nm: 'M-STEP', agency: 'the Michigan Department of Education', short: 'M-STEP ELA', test: 'M-STEP English Language Arts practice',
-    cats: ['lit', 'inf', 'write', 'listen', 'research'], names: { lit: 'Reading: literature', inf: 'Reading: informational text', write: 'Writing' }, drafts: true, lang: true, listen: true,
-    grades: Object.fromEntries([3, 4, 5].map(g => [g, { len: 44, mix: { lit: 6, inf: 5, write: 15, listen: 9, research: 9 }, quota: [draftQ('write', 5)] }])),
-    about: (g, p) => `Built like the Michigan M-STEP Grade ${g} English language arts test: ${p.len} questions in the four areas it reports: reading, writing (fixing and improving drafts), listening (your child presses Play to hear a short talk, then answers) and research. This practice is untimed.` }) };
+    cats: ['lit', 'inf', 'write', 'listen', 'research', 'resp'], names: { lit: 'Reading: literature', inf: 'Reading: informational text', write: 'Writing', resp: 'Passage-based writing' }, drafts: true, lang: true, listen: true, essay: true,
+    timeNote: 'no time limit, like test day (plan about 2 hours)',
+    grades: Object.fromEntries([3, 4, 5, 6, 7].map(g => [g, g <= 5
+      ? { len: 45, mix: { lit: 8, inf: 7, write: 13, listen: 8, research: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [34])] }
+      : { len: 40, cats: { lit: 'Reading: literature', inf: 'Reading: informational text', write: 'Writing', research: 'Research', resp: 'Passage-based writing' }, mix: { lit: 8, inf: 8, write: 14, research: 9, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [30])] }])),
+    about: (g, p) => `Built like the Michigan M-STEP Grade ${g} English language arts test: ${p.len} questions in the areas it reports: reading, writing (fixing and improving drafts), ${+g <= 5 ? 'listening (your child presses Play to hear a short talk, then answers) and research' : 'and research'}, plus one passage-based essay, like the M-STEP Passage-based Writing prompt. The essay is not scored by the app; you will see it on the report with a checklist.${+g >= 6 ? ' The real test also has listening questions, which this practice does not include yet for this grade.' : ''} The real test adapts to each student, so its length varies. M-STEP is untimed, so this practice is too. Schools plan about two hours.` }) };
+ST.tests.MI.read.pools = ST.tests.MI.read.pools.concat(['RX']); // research sets for grades 6-8 (items/research-x.js)
 /* ===== Arizona: AASA (Arizona's Academic Standards Assessment) =====
    Checked 2026-12-16 against the ADE AASA 2025 technical report and the 2025-26 AASA test information. Math: 45
    operational items in grades 3-5 and 47 in grades 6-8, 1 point each, two untimed units; calculators only in part of
