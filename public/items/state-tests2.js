@@ -418,6 +418,7 @@ ST.tests.MD = { name: 'MSTAR', state: 'Maryland',
       6: { len: 38, minutes: 210, mix: { lit: 15, inf: 18, lang: 4, resp: 1 }, quota: essayF(1, [26]) }, 7: { len: 38, minutes: 210, mix: { lit: 15, inf: 18, lang: 4, resp: 1 }, quota: essayF(1, [26]) },
       8: { len: 38, minutes: 210, mix: { lit: 14, inf: 19, lang: 4, resp: 1 }, quota: essayF(1, [26]) } },
     about: (g, p) => `Built like the Maryland MSTAR Grade ${g} English language arts test: ${p.len} questions, mostly reading (${+g >= 6 ? 'articles a little more than stories' : 'stories and articles in equal measure'}), plus grammar and punctuation questions and one written response from a text. The written response is not scored by the app; you will see it on the report with a checklist. The timer matches test day: 210 minutes.` }) };
+ST.tests.MD.math.calc = { 6: 'basic', 7: 'basic', 8: 'sci' }; // MSDE Mathematics Assessment Tools Policy v2 SY26-27: four-function in grades 6-7, scientific in grade 8, all sections. Grades 3-5 unclear in the extracted text (possibly four-function in sections 2-3); left off until confirmed.
 /* ===== South Carolina: SC READY =====
    Checked 2026-12-16 against SCDE SC READY test blueprints for 2026-27 and the SC READY overview. Not timed (about
    105 minutes for grades 3-5 math, 80 for grades 6-8 with a no-calculator part first). Math: 50 operational items in
