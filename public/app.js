@@ -1249,7 +1249,7 @@ function intro(){
   const star = bank.style === 'star' && bank.tts !== false, timed = !!tinfo('minutes');
   // On a child's page the weekly plan and topics come first, then tests; on the homepage tests come first.
   const atEnd = curView() === 'family', pn = atEnd ? pane : null; // child page: 'plan' = weekly plan + topics, 'test' = tests only
-  const testSeg = `    <div id="testsec" class="testsec psec"><h3 class="sech" ${atEnd ? 'style="margin-top:28px"' : ''}>Practice tests · ${gname(st.grade)}: ${prof ? esc(prof.test) : ccMode() ? (st.subject === 'read' ? 'Reading' : 'Math') + ' practice for Common Core states' : esc(bank.test)}</h3>
+  const testSeg = `    <div id="testsec" class="testsec psec"><h3 class="sech" ${atEnd ? 'style="margin-top:28px"' : ''}>Practice tests · ${gname(st.grade)}: ${prof ? esc(prof.test) : ccMode() ? (st.subject === 'read' ? 'Reading' : 'Math') + ' skills practice' : esc(bank.test)}</h3>
     <p>${kidVoice(prof ? esc(prof.about) : ccMode() ? `Practice built on the Common Core ${st.subject === 'read' ? 'reading and language' : 'math'} skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.` : esc(bank.about))}</p>
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <div class="opts" role="radiogroup" style="margin-bottom:18px">

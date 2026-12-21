@@ -512,6 +512,8 @@ const AL68 = { len: 49, minutes: 185, cats: { lit: 'Critical Literacy: literatur
 ST.tests.AL = { name: 'ACAP', state: 'Alabama',
   math: mathCC({ nm: 'ACAP', agency: 'the Alabama State Department of Education', short: 'ACAP Math', test: 'Alabama ACAP Summative Mathematics practice', nonMC: .2,
     grades: {
+      // Grade 2 (added 2026-12-21; 2024 Summative Test Blueprints - Math): 38 points: Operations and Algebraic Thinking 7, Base Ten 11, Data Analysis, Measurement and Geometry 20.
+      2: { len: 38, cats: alC(['OA', 'NBT', 'DMG']), of: { OA: 'OA', NBT: 'NBT', MD: 'DMG', G: 'DMG' }, mix: { OA: 7, NBT: 11, DMG: 20 } },
       3: { len: 42, minutes: 100, cats: alC(['OA', 'NBT', 'NF', 'DMG']), of: al35, mix: { OA: 13, NBT: 6, NF: 7, DMG: 16 } },
       4: { len: 42, minutes: 100, cats: alC(['OA', 'NBT', 'NF', 'DMG']), of: al35, mix: { OA: 8, NBT: 8, NF: 12, DMG: 14 } },
       5: { len: 42, minutes: 100, cats: alC(['OA', 'NBT', 'NF', 'DMG']), of: al35, mix: { OA: 6, NBT: 9, NF: 16, DMG: 11 } },
@@ -519,7 +521,7 @@ ST.tests.AL = { name: 'ACAP', state: 'Alabama',
       7: { len: 46, minutes: 110, cats: alC(['PR', 'NSO', 'AF', 'DSP', 'GM']), of: al67, mix: { PR: 6, NSO: 10, AF: 6, DSP: 15, GM: 9 } },
       8: { len: 46, minutes: 110, cats: alC(['NAF', 'DSP', 'GM']), of: { NS: 'NAF', EE: 'NAF', F: 'NAF', SP: 'DSP', G: 'GM' }, mix: { NAF: 29, DSP: 6, GM: 11 } }
     },
-    about: (g, p) => `Built like the Alabama ACAP Summative Grade ${g} math test: ${p.len} questions across the ACAP reporting categories, in the same balance as the ${p.len}-point state blueprint. Some questions need a typed answer. The full practice test is timed at ${p.minutes} minutes, the total of the two timed sessions on test day.${+g >= 6 ? ` On test day the first session (${{ 6: 15, 7: 13, 8: 10 }[g]} of the 46 questions) is done without a calculator and the second session allows one, so try the first part without the calculator.` : ' No calculator is used in this grade.'}` }),
+    about: (g, p) => `Built like the Alabama ACAP Summative Grade ${g} math test: ${p.len} questions across the ACAP reporting categories, in the same balance as the ${p.len}-point state blueprint. Some questions need a typed answer. ${p.minutes ? `The full practice test is timed at ${p.minutes} minutes, the total of the two timed sessions on test day.` : 'This practice is untimed.'}${+g >= 6 ? ` On test day the first session (${{ 6: 15, 7: 13, 8: 10 }[g]} of the 46 questions) is done without a calculator and the second session allows one, so try the first part without the calculator.` : ' No calculator is used in this grade.'}` }),
   read: readCC({ nm: 'ACAP', agency: 'the Alabama State Department of Education', short: 'ACAP ELA', test: 'Alabama ACAP Summative English Language Arts practice',
     cats: ['lit', 'inf', 'voc', 'listen', 'lang', 'resp'], names: { lit: 'Comprehension: literature', inf: 'Comprehension: informational text', lang: 'Writing', resp: 'Text-dependent writing' },
     drafts: true, lang: true, listen: true, essay: true,
