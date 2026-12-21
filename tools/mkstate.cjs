@@ -92,7 +92,7 @@ function statePage(code, name, d){
   for (const [s, x] of subs){
     const gs = Object.entries(x.grades).sort((a, b) => +a[0] - +b[0]);
     h += `<h2>${esc(d.name)} ${SUBJ[s].toLowerCase()}</h2>
-<div class="gcards">${gs.map(([g, o]) => `<div class="gcard"><b>Grade ${g}</b><span>${o.len} questions · ${esc(timeOf(o))}</span><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice">Practice Grade ${g} →</a></div>`).join('')}</div>
+<div class="gcards">${gs.map(([g, o]) => `<div class="gcard"><b>Grade ${g}</b><span>${o.len} questions · ${esc(timeOf(o))}</span><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice">Practice Grade ${g} →</a><br><a href="${gurl(name, g, s)}">Sample questions and test facts</a></div>`).join('')}</div>
 ${gs.map(([g, o]) => `<details><summary>About the Grade ${g} practice test</summary><p>${esc(o.about)}</p></details>`).join('\n')}
 `;
   }
@@ -112,11 +112,65 @@ ${gs.map(([g, o]) => `<details><summary>About the Grade ${g} practice test</summ
   return h + foot;
 }
 
+// Grade-level pages (/state-tests/<state>/grade-3-math): test facts, what the test covers, a few original sample
+// questions with worked answers, and parent FAQs. Samples come from tools/state-samples.json, which tools/mksamples.cjs
+// collects from the app itself (so each page shows questions that really are on that state's practice test).
+const SAMPLES = fs.existsSync(path.join(__dirname, 'state-samples.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'state-samples.json'), 'utf8')) : {};
+const SUBW = { math: 'Math', read: 'Reading' }, SUBU = { math: 'math', read: 'reading' };
+const gurl = (name, g, s) => `/state-tests/${slug(name)}/grade-${g}-${SUBU[s]}`;
+const para = t => esc(t).replace(/\n/g, '<br>');
+function gradePage(code, name, d, s, g, o){
+  const tn = `${d.name.startsWith(name) ? '' : name + ' '}${d.name.replace(/ Tests$/, '')}`, url = SITE + gurl(name, g, s), sm = SAMPLES[`${code}-${g}-${s}`] || {};
+  const title = `${tn} Grade ${g} ${SUBW[s]} practice test and sample questions | Owlmark`;
+  const desc = `Free ${tn} grade ${g} ${SUBU[s]} practice: ${o.len} questions, ${timeOf(o)}. Original sample questions with step-by-step answers, what the test covers, and tips for parents.`;
+  const cats = sm.cats ? Object.entries(sm.cats).filter(([k]) => !sm.mix || sm.mix[k]) : [];
+  const app = `/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice`;
+  const faq = [
+    [`How long is the ${tn} grade ${g} ${SUBU[s]} practice test?`, `The Owlmark practice test has ${o.len} questions and is ${timeOf(o)}. It follows the length and timing the state publishes for the grade ${g} ${SUBU[s]} test.`],
+    [`Are these real ${d.name} questions?`, `No. Every Owlmark question is original and written to practice the same skills and question types. Owlmark is independent and is not affiliated with or endorsed by any state education agency or test publisher. Practice scores are not official scores.`],
+    cats.length ? [`What does the grade ${g} ${SUBU[s]} test cover?`, `The practice test covers ${cats.map(([, n]) => n).join(', ')}, in the same balance as the state's test design.`] : null,
+    [`Is the practice free?`, `Yes, your child can try practice questions free with no sign-up or credit card. Full-length practice tests, practice by topic, lessons and the weekly plan are part of the paid Family plan.`],
+    [`How should my child use the practice test?`, `Start with a short practice set to see the question types. Then take a full practice test, read the step-by-step explanation for each missed question, practice the weakest skills by topic, and take another test. Each full test uses a new mix of questions.`]
+  ].filter(Boolean);
+  let h = head(title, desc, url).replace('</style>', `.facts{border-collapse:collapse;margin:8px 0 14px}.facts td{border:1px solid var(--teal2);padding:8px 12px}.facts td:first-child{font-weight:700}
+.sq{border:2px solid var(--teal2);border-radius:14px;padding:12px 16px;margin:12px 0}.sq ol{list-style:upper-alpha;margin:8px 0 8px 4px}.sq .tag{color:var(--soft);font-size:14px;font-weight:700}
+</style>
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }).replace(/</g, '\\u003c')}</script>`);
+  h += `<p class="note"><a href="/state-tests/">State tests</a> › <a href="/state-tests/${slug(name)}">${esc(name)}</a> › Grade ${g} ${SUBU[s]}</p>
+<h1>${esc(tn)} Grade ${g} ${SUBW[s]} practice test</h1>
+<p>${esc(o.about)}</p>
+<table class="facts"><tr><td>Test</td><td>${esc(name)} ${esc(d.name)}, grade ${g} ${SUBU[s]}</td></tr><tr><td>Practice test length</td><td>${o.len} questions</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
+<p><a class="cta" href="${app}">Start grade ${g} ${SUBU[s]} practice free</a><a class="cta ghost" href="/#pricing">See plans</a></p>
+<p class="trust">No sign-up or credit card needed to try · No ads · Children never give an email address</p>
+`;
+  if (cats.length) h += `<h2>What the grade ${g} ${SUBU[s]} test covers</h2>
+<ul>${cats.map(([k, n]) => `<li><b>${esc(n)}</b>${sm.mix && sm.mix[k] ? `: about ${sm.mix[k]} of ${o.len} questions on the practice test.` : '.'}${sm.tips && sm.tips[k] ? ` <span class="note">At home: ${esc(sm.tips[k])}</span>` : ''}</li>`).join('\n')}</ul>
+`;
+  if (sm.q && sm.q.length) h += `<h2>Grade ${g} ${SUBU[s]} sample questions</h2>
+<p>These are original Owlmark questions from the grade ${g} practice. Try each one, then open the answer to see every step.</p>
+${sm.psg ? `<div class="sq psg"><span class="tag">Read the passage, then answer sample questions 1 to ${sm.q.filter(q => q.p).length}.</span><h3>${esc(sm.psg.title)}</h3>${sm.psg.by ? `<p class="note">${esc(sm.psg.by)}</p>` : ''}${sm.psg.paras.map(x => `<p>${para(x)}</p>`).join('')}</div>\n` : ''}${sm.q.map((q, i) => `<div class="sq"><span class="tag">Sample question ${i + 1}${q.cat ? ' · ' + esc(q.cat) : ''}</span><p>${para(q.stem)}</p>${q.choices ? `<ol>${q.choices.map(c => `<li>${esc(c)}</li>`).join('')}</ol>` : '<p class="note">Type your answer.</p>'}
+<details><summary>Show the answer and the steps</summary><p><b>Answer: ${esc(q.ans)}</b></p><p>${para(q.why)}</p></details></div>`).join('\n')}
+<p><a class="cta" href="${app}">Practice more grade ${g} questions</a></p>
+`;
+  h += `<h2>Questions parents ask</h2>
+${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}
+<h2>More ${esc(d.name)} practice for ${esc(name)}</h2>
+<ul class="slist">${Object.entries(d.subj).flatMap(([s2, x]) => Object.keys(x.grades).sort((a, b) => +a - +b).filter(g2 => !(s2 === s && g2 === g)).map(g2 => `<li><a href="${gurl(name, g2, s2)}">Grade ${g2} ${SUBU[s2]}</a></li>`)).join('')}</ul>
+<p class="note">${INDEP} ${sm.note ? esc(sm.note) : ''}</p>
+`;
+  return h + foot;
+}
+if (process.argv.includes('--list')){
+  const L = []; for (const [code, name] of NAMES){ const d = data(code); if (!d) continue; for (const [s, x] of Object.entries(d.subj)) for (const g of Object.keys(x.grades)) L.push([code, g, s]); }
+  console.log(JSON.stringify(L)); process.exit(0);
+}
 fs.mkdirSync(OUT, { recursive: true });
-const pages = [];
+const pages = [], gpages = [];
 for (const [code, name] of NAMES){
   const d = data(code); if (!d || !Object.keys(d.subj).length) continue;
   fs.writeFileSync(path.join(OUT, slug(name) + '.html'), statePage(code, name, d)); pages.push([code, name, d]);
+  fs.mkdirSync(path.join(OUT, slug(name)), { recursive: true });
+  for (const [s, x] of Object.entries(d.subj)) for (const [g, o] of Object.entries(x.grades)){ fs.writeFileSync(path.join(ROOT, gurl(name, g, s) + '.html'), gradePage(code, name, d, s, g, o)); gpages.push(gurl(name, g, s)); }
 }
 let idx = head('State test practice for all 50 states and DC | Owlmark', 'Practice tests matched to each state\'s grade 3–8 math and reading tests: STAAR, CAASPP, FAST, NYSTP, PSSA, Georgia Milestones and more. Original questions with explanations.', `${SITE}/state-tests/`);
 idx += `<h1>State test practice</h1>
@@ -127,7 +181,7 @@ idx += `<h1>State test practice</h1>
 `;
 fs.writeFileSync(path.join(OUT, 'index.html'), idx + foot);
 const today = new Date().toISOString().slice(0, 10);
-const urls = [`${SITE}/`, `${SITE}/state-tests/`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), ...(fs.existsSync(path.join(__dirname, 'notes-urls.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'notes-urls.json'), 'utf8')).map(u => SITE + u) : []), `${SITE}/privacy`, `${SITE}/terms`];
+const urls = [`${SITE}/`, `${SITE}/state-tests/`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), ...gpages.map(u => SITE + u), ...(fs.existsSync(path.join(__dirname, 'notes-urls.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'notes-urls.json'), 'utf8')).map(u => SITE + u) : []), `${SITE}/privacy`, `${SITE}/terms`];
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(pages.length + ' state pages');
+console.log(pages.length + ' state pages, ' + gpages.length + ' grade pages');
