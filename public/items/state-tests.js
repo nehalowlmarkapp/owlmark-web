@@ -139,7 +139,7 @@ const SBM = { c1: 'Concepts and Procedures', c24: 'Problem Solving, Modeling and
 const C3 = /\b(which statement|is (he|she|they) (correct|right)|true\?|explain|reason|mistake|error|agree|which (is|are) true|always|never|prove|justif|why does|how do you know|which sentence|compare)/i;
 const C24 = /(\$|store|bought|buy|cost|graph|table|plot|chart|data|recipe|miles|feet|team|class|students|game|garden|party|trip|map|survey|has \d|had \d|each|altogether|in all|how many more|left)/i;
 const mathSB = {
-  minutes: 0, nonMC: .3, pools: ['MR'], timeNote: 'no time limit, like test day', cats: SBM,
+  minutes: 0, nonMC: .6, pools: ['MR'], timeNote: 'no time limit, like test day', cats: SBM, // nonMC .6: the consortium practice tests are about a quarter plain multiple choice (scoring guides, 2026-12-21)
   grades: { 3: { len: 38, mix: { c1: 19, c24: 9, c3: 10 } }, 4: { len: 38, mix: { c1: 19, c24: 9, c3: 10 } }, 5: { len: 38, mix: { c1: 19, c24: 9, c3: 10 } },
     6: { len: 37, mix: { c1: 18, c24: 9, c3: 10 } }, 7: { len: 37, mix: { c1: 18, c24: 9, c3: 10 } }, 8: { len: 37, mix: { c1: 18, c24: 9, c3: 10 } } },
   cat: it => it.reason || C3.test(it.stem || '') ? 'c3' : C24.test(it.stem || '') || it.fig ? 'c24' : 'c1',
@@ -175,7 +175,7 @@ const readSB = {
 for (const [code, [state, nm]] of Object.entries(SB_NAME)){
   const full = nm === 'Smarter Balanced' || nm === 'SBAC' ? nm : `${nm} (Smarter Balanced)`;
   ST.tests[code] = { name: nm, state, math: { ...mathSB, short: `${nm} Math`, test: `${full} Mathematics practice`,
-    about(g){ return `Built like the ${state} ${full} Grade ${g} math test: ${this.len} questions in the three areas the test reports: concepts and procedures, problem solving and modeling, and communicating reasoning (deciding whether an answer is right and why). The real test adapts to your child and ends with a performance task; this practice mixes the same kinds of questions. ${+g >= 6 ? 'A calculator is allowed on some grade ' + g + ' questions.' : 'Calculators are not used in this grade.'} It is not timed.`; },
+    about(g){ return `Built like the ${state} ${full} Grade ${g} math test: ${this.len} questions in the three areas the test reports: concepts and procedures, problem solving and modeling, and communicating reasoning (deciding whether an answer is right and why). The real test adapts to your child and ends with a performance task; this practice mixes the same kinds of questions. As on the consortium's practice test, most questions need a typed answer, a table or more than one choice, and only about one in three is plain multiple choice. ${+g >= 6 ? 'A calculator is allowed on some grade ' + g + ' questions.' : 'Calculators are not used in this grade.'} It is not timed.`; },
     note: `Practice scores show strengths and next steps. They are not official ${nm} scores and do not predict a ${nm} result. Owlmark is not affiliated with Smarter Balanced or the ${state} education department.` },
     read: { ...readSB, short: `${nm} ELA`, test: `${full} English Language Arts practice`,
     about(g){ return `Built like the ${state} ${full} Grade ${g} English language arts test: ${this.len} questions in the four areas the test reports. Reading: stories and articles. Writing: fixing and improving drafts, plus an essay about a short article. Listening: your child presses Play to hear a short talk or story, then answers. Research: choosing good sources and details. The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. It is not timed.`; },
