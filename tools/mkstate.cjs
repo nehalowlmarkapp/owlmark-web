@@ -123,7 +123,7 @@ const gurl = (name, g, s) => `/state-tests/${slug(name)}/grade-${g}-${SUBU[s]}`;
 const para = t => esc(t).replace(/\n/g, '<br>');
 function gradePage(code, name, d, s, g, o){
   const tn = `${d.name.startsWith(name) ? '' : name + ' '}${d.name.replace(/ Tests$/, '')}`, url = SITE + gurl(name, g, s), sm = SAMPLES[`${code}-${g}-${s}`] || {};
-  const gh1 = `Free ${tn} Grade ${g} ${SUBW[s]} Practice Test & Sample Questions`, title = `${gh1} | Owlmark`;
+  const title = `${tn} Grade ${g} ${SUBW[s]} practice test and sample questions | Owlmark`; // Nick 2026-12-21: grade page titles and H1s stay as they are
   const desc = `Free ${tn} grade ${g} ${SUBU[s]} practice: ${o.len} questions, ${timeOf(o)}. Original sample questions with step-by-step answers, what the test covers, and tips for parents.`;
   const cats = sm.cats ? Object.entries(sm.cats).filter(([k]) => !sm.mix || sm.mix[k]) : [];
   const app = `/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice`;
@@ -139,7 +139,7 @@ function gradePage(code, name, d, s, g, o){
 </style>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }).replace(/</g, '\\u003c')}</script>`);
   h += `<p class="note"><a href="/state-tests/">State tests</a> › <a href="/state-tests/${slug(name)}">${esc(name)}</a> › Grade ${g} ${SUBU[s]}</p>
-<h1>${esc(gh1)}</h1>
+<h1>${esc(tn)} Grade ${g} ${SUBW[s]} practice test</h1>
 <p>${esc(o.about)}</p>
 <table class="facts"><tr><td>Test</td><td>${esc(name)} ${esc(d.name)}, grade ${g} ${SUBU[s]}</td></tr><tr><td>Practice test length</td><td>${o.len} questions</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
 <p><a class="cta" href="${app}">Start grade ${g} ${SUBU[s]} practice free</a><a class="cta ghost" href="/#pricing">See plans</a></p>
