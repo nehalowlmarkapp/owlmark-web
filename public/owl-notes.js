@@ -1,6 +1,8 @@
 /* Owl Notes page: lists the notes for a grade and shows one note at a time. Address: /owl-notes#6-ratio */
 (function(){
 const NOTES = window.OWL_NOTES || {}, GROUPS = window.OWL_NOTE_GROUPS || {}, root = document.getElementById('on');
+const FREE = window.OWL_NOTE_FREE || {}; let paid = false;
+const open = (g, k) => paid || !FREE[g] || FREE[g].includes(k);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const order = g => (GROUPS[g] ? GROUPS[g].groups.flatMap(x => x[1]) : Object.keys(NOTES[g] || {})).filter(k => NOTES[g][k]);
 const exHtml = x => `<p class="on-q">${esc(x.q)}</p><ol>${x.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="on-ans">Answer: <span>${esc(x.a)}</span></p>`;
@@ -9,12 +11,25 @@ function list(g){
   document.title = `Owl Notes: one-page study notes for Grade ${g} math | Owlmark`;
   root.innerHTML = `<h1>Owl Notes</h1>
     <p class="on-sub">One page for each Grade ${esc(g)} ${esc(G.subject.toLowerCase())} skill: the big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, test tips and five quick checks. Read one before practice, or print it for a binder.</p>
-    ${G.groups.map(([h, ids]) => `<h2 class="on-grp">${esc(h)}</h2><ul class="on-list">${ids.filter(k => N[k]).map(k => `<li><a href="#${esc(g)}-${esc(k)}">${esc(N[k].name)}</a></li>`).join('')}</ul>`).join('')}
+    ${G.groups.map(([h, ids]) => `<h2 class="on-grp">${esc(h)}</h2><ul class="on-list">${ids.filter(k => N[k]).map(k => `<li><a href="#${esc(g)}-${esc(k)}">${esc(N[k].name)}${paid ? '' : open(g, k) ? ' <span class="on-free">Free</span>' : ' <span class="on-lock" aria-label="Included with a plan">🔒</span>'}</a></li>`).join('')}</ul>`).join('')}
+    ${paid ? '' : `<p class="on-plan">Notes marked <span class="on-free">Free</span> are open to everyone. All ${Object.keys(N).length} notes are included with every Owlmark plan. <a href="/#pricing">See plans</a> or <a href="/#signin">sign in</a>.</p>`}
     <p class="on-foot">Owl Notes are written by Owlmark. They are a study aid, not an official state document.</p>`;
 }
 function note(g, k){
   const n = NOTES[g][k], ids = order(g), i = ids.indexOf(k), prev = ids[i - 1], next = ids[i + 1];
   document.title = `${n.name}: Owl Notes, Grade ${g} math | Owlmark`;
+  if (!open(g, k)){
+    root.innerHTML = `<div class="on-bar"><a href="#${esc(g)}">← All Grade ${esc(g)} Owl Notes</a></div>
+      <span class="on-tag">Owl Notes · Grade ${esc(g)} math</span>
+      <h1>${esc(n.name)}</h1>
+      <section class="on-card on-big"><h2>💡 The big idea</h2><p>${esc(n.big)}</p></section>
+      ${n.pic ? `<section class="on-card on-pic"><h2>👀 See it</h2><div class="on-fig">${n.pic}</div>${n.cap ? `<p class="on-cap">${esc(n.cap)}</p>` : ''}</section>` : ''}
+      <section class="on-card on-gate"><h2>🔒 The rest of this note comes with any Owlmark plan</h2>
+        <p>Members get the full note: words to know, the rules, two worked examples, the mistake to watch for, test tips and five quick checks, plus a printable copy.</p>
+        <p class="on-gate-btns"><a class="on-btn" href="/#pricing">See plans</a><a class="on-btn on-btn2" href="/#signin">Sign in</a></p>
+        <p class="on-cap" style="text-align:left">Or read a free note: ${FREE[g].map(f => `<a href="#${esc(g)}-${esc(f)}">${esc(NOTES[g][f].name)}</a>`).join(' · ')}</p></section>`;
+    return;
+  }
   root.innerHTML = `<div class="on-bar"><a href="#${esc(g)}">← All Grade ${esc(g)} Owl Notes</a><button type="button" id="onprint">Print this page</button></div>
     <p class="on-print-brand">Owlmark · owlmarkapp.com</p>
     <span class="on-tag">Owl Notes · Grade ${esc(g)} math</span>
@@ -45,4 +60,6 @@ function route(){
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route); route();
+// A signed-in family or kid with an active plan sees every note. Nothing is sent; this only reads the plan.
+fetch('/api/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.plan && d.plan.active){ paid = true; route(); } }).catch(() => {});
 })();

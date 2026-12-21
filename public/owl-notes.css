@@ -30,6 +30,14 @@ main .on-ghost{background:transparent;border:2px solid var(--teal2);color:var(--
 .on-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0}
 .on-nav a{font-weight:700}
 .on-foot{color:var(--soft);font-size:15px;margin:20px 0 0}
+.on-free{display:inline-block;background:var(--sun);color:#10262d;font:600 12px Fredoka,sans-serif;border-radius:999px;padding:1px 9px;margin-left:4px;vertical-align:middle}
+.on-lock{font-size:13px;margin-left:4px;opacity:.75}
+.on-plan{background:var(--teal2);border-radius:14px;padding:14px 18px;margin:28px 0 0}
+.on-gate{border-color:var(--sun);background:light-dark(#fff9e6,#2a2613)}
+.on-gate p{margin:0 0 12px!important}
+.on-gate-btns{display:flex;flex-wrap:wrap;gap:10px}
+.on-btn{display:inline-block;background:var(--sun);color:#10262d;font-weight:800;text-decoration:none;border-radius:999px;padding:11px 22px}
+.on-btn2{background:transparent;border:2px solid var(--teal);color:var(--ink);padding:9px 20px}
 .on-fig{max-width:460px;margin:0 auto;overflow-x:auto}
 .on-fig svg{display:block;width:100%;height:auto}
 .on-cap{color:var(--soft);font-size:15px;margin-top:8px!important;text-align:center}

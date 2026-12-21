@@ -75,4 +75,7 @@ add('Data', 'mad', { name: 'Mean absolute deviation',
   test: 'Two data sets can share a mean and still be very different. Expect to compare their MADs and explain what the larger one tells you.',
   links: ['stats', 'abs', 'plots'],
   quick: [['The mean is 10. How far is 7 from the mean?', '3'], ['What is the MAD of 5, 5, 5, 5?', '0'], ['What is the MAD of 1, 3, 5, 7?', '2'], ['Does a larger MAD mean more spread or less?', 'More spread'], ['Challenge: Find the MAD of 6, 10 and 14, to the nearest hundredth.', '2.67']] });
+/* Access (Nick 2026-12-21): about a quarter of each grade is free, and every note is included with a paid plan.
+   Free picks: one or two per unit, favoring the skills families search for most. */
+(window.OWL_NOTE_FREE = window.OWL_NOTE_FREE || {})['6'] = ['int', 'frmd', 'ratio', 'pct', 'eq', 'area', 'stats'];
 })();
