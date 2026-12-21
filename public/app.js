@@ -368,8 +368,11 @@ const lessonParts = L => L ? [L, ...(L.parts || [])] : [];
 const lpKey = id => `owl.lpart.${st.kid || 'guest'}.${bankKey()}.${id}`;
 const lpNext = id => { const n = lessonParts(lessonOf(id)).length; let v = -1; try { v = +localStorage.getItem(lpKey(id)); if (!isFinite(v) || localStorage.getItem(lpKey(id)) === null) v = -1; } catch(e){} return n ? (v + 1) % n : 0; };
 let curPart = null; // { id, i, re } of the lesson part the current topic set follows
-// Owl Notes (public/owl-notes.html): one-page study notes. Grade 6 math first; keys match the topic ids.
+// Owl Notes (/owl-notes/): printable study notes for grades 3-8 math and reading; keys match the topic ids.
 const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
+  'math-3': 'mult div facts props multi pv round x10 addsub est unit equiv cmpf nline whole area perim time liquid mass graphs lineplot quad equal lines pat',
+  'math-4': 'pv round facts mult div est multi eq factors pat equiv cmpf dec addf multf angles area conv timemoney data',
+  'read-3': 'story theme poetry fig main struct author ctx words roots punct gram revise research', 'read-4': 'story theme poetry fig main struct author ctx words roots punct gram revise research',
   'math-5': 'pv round mult div decas decmd fdiv1 addf multf divf multi ooo pat vol area shapes coord conv money data',
   'math-6': 'rat abs int intmd frmd decmd multi gcf exp fdp ratio rate pct expr equiv eq ineq coord area vol stats plots',
   'math-7': 'ops conv word exp expr eq ineq prop propr propw pct units area circle scale cyl stats sample graphs prob',

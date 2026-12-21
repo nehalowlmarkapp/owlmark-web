@@ -22,9 +22,10 @@ function grid(o = {}){
   return `<svg viewBox="0 0 280 254" role="img" aria-hidden="true" font-family="Nunito Sans, system-ui, sans-serif" font-size="11" fill="currentColor" stroke="currentColor">${s}</svg>`;
 }
 // Bar chart: data [[label, value]], top = axis maximum
-function bars(data, top, title){
+function bars(data, top, title, step){
   const w = Math.min(56, 240 / data.length), h = 100; let s = `<line x1="44" y1="120" x2="${50 + data.length * w}" y2="120" stroke-width="1.5"/><line x1="44" y1="20" x2="44" y2="120" stroke-width="1.5"/>`;
-  [0, top / 2, top].forEach(v => { s += T(34, 124 - v / top * h, v, 'font-size="9"'); });
+  const ticks = step ? Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step) : [0, top / 2, top];
+  ticks.forEach((v, i) => { const y = 120 - v / top * h; if (step && v) s += `<line x1="44" y1="${y}" x2="${50 + data.length * w}" y2="${y}" stroke-width=".5" stroke-dasharray="2 3" opacity=".5"/>`; if (ticks.length <= 7 || i % 2 === 0) s += T(34, y + 4, v, 'font-size="9"'); });
   data.forEach(([l, v], i) => { const bh = v / top * h; s += `<rect x="${52 + i * w}" y="${120 - bh}" width="${w - 10}" height="${bh}" fill="${SUN}" fill-opacity=".7" stroke-width="1.2"/>` + T(47 + i * w + w / 2, 134, l, 'font-size="9.5"'); });
   if (title) s += T(160, 12, title, 'font-weight="700"');
   return svg(142, s);
