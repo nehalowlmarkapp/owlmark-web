@@ -517,25 +517,48 @@ ST.tests.KS = { name: 'KAP', state: 'Kansas',
     grades: { 3: { len: 40, mix: { lit: 16, inf: 14, write: 10 }, quota: [draftQ('write', 5)] }, 4: { len: 40, mix: { lit: 16, inf: 14, write: 10 }, quota: [draftQ('write', 5)] }, 5: { len: 40, mix: { lit: 15, inf: 15, write: 10 }, quota: [draftQ('write', 5)] } },
     about: (g, p) => `Built like the Kansas KAP Grade ${g} English language arts test: ${p.len} questions in the same balance as the state blueprint: reading literature, reading informational text, and writing (improving and editing student drafts). This practice is untimed.` }) };
 /* ===== Virginia: SOL tests =====
-   Checked 2026-12-16 against VDOE test blueprints for the 2023 Mathematics and 2024 English Standards of Learning
-   (effective spring 2025). Only grades whose blueprints were checked are offered. The online test is adaptive; this
-   practice follows the fixed (paper) form. Grade 3 math: 40 operational items: Number and Number Sense 14,
-   Computation and Estimation 11, Measurement and Geometry 8, Probability, Statistics, Patterns, Functions and
-   Algebra 7 (no calculator in grade 3). Grade 5 math: 45 items: 8 / 14 / 9 / 14 (some items no calculator).
-   Grade 4 reading: 40 items in 5 passage sets: literary texts and vocabulary 22, informational texts and vocabulary 18. */
+   Rebuilt 2026-12-21 from VDOE documents in Nick's folder (doe.virginia.gov): test blueprints for the 2023 Mathematics
+   SOL and 2024 English SOL (both updated July 2026), the approved calculator list, and the fall 2026 released item
+   sets with scoring guides. The online test is computer adaptive (math 30 / 36 / 36 / 44 / 44 / 44 scored items,
+   reading 28 in grades 3-5 and 31 in grades 6-8); this practice follows the longer fixed form in the same blueprint.
+   Math, fixed form: G3 40 = Number and Number Sense 14, Computation and Estimation 11, Measurement and Geometry 8,
+   Probability, Statistics, Patterns, Functions and Algebra 7. G4 40 = 11 / 12 / 9 / 8. G5 45 = 8 / 14 / 9 / 14.
+   G6 45 = 8 / 9 / 10 / 18. G7 48 = Number, Number Sense, Computation and Estimation 13, Measurement and Geometry 11,
+   Probability, Statistics, Patterns, Functions and Algebra 24. G8 48 = 9 / 12 / 27.
+   Calculators: none in grade 3; four-function on the calculator part only in grades 4-5; scientific on the calculator
+   part only in grades 6-7; scientific on the whole test in grade 8. Items without a calculator: G4 11-13, G5 10-14,
+   G6 7-11, G7 5-9. The released sets are about 80-85% multiple choice (the rest: fill in the blank, multiple select,
+   drag and drop), which matches the blueprint's 10-30% technology-enhanced range. SOL tests are untimed.
+   Reading, fixed form: G3-4 40 items in 5 passage sets = literary texts and vocabulary 22, informational 18. G5 40 =
+   18 / 22. G6-8 45 = 20 / 25. Grades 5 and 8 also take an Integrated Reading and Writing component on another day
+   (one informational passage set with 6 questions and one writing prompt); here it is one essay at the end. */
 const VAC = { NNS: 'Number and Number Sense', CE: 'Computation and Estimation', MG: 'Measurement and Geometry', PSPFA: 'Probability, Statistics, Patterns, Functions and Algebra' };
+const VAC7 = { N: 'Number, Number Sense, Computation and Estimation', MG: VAC.MG, PSPFA: VAC.PSPFA };
+const VAR = { lit: 'Literary texts and vocabulary', inf: 'Informational texts and vocabulary' }, VARW = { ...VAR, resp: 'Integrated reading and writing' };
 ST.tests.VA = { name: 'SOL', state: 'Virginia',
-  math: mathCC({ nm: 'Virginia SOL', agency: 'the Virginia Department of Education', short: 'Virginia SOL Math', test: 'Virginia Standards of Learning (SOL) Mathematics practice', nonMC: .15,
-    grades: { 3: { len: 40, cats: VAC, of: {}, mix: { NNS: 14, CE: 11, MG: 8, PSPFA: 7 } }, 5: { len: 45, cats: VAC, of: {}, mix: { NNS: 8, CE: 14, MG: 9, PSPFA: 14 } } },
-    catFn(it){ const p = parts(it); if (!p) return 'CE';
+  math: mathCC({ nm: 'Virginia SOL', agency: 'the Virginia Department of Education', short: 'Virginia SOL Math', test: 'Virginia Standards of Learning (SOL) Mathematics practice', nonMC: .18,
+    grades: { 3: { len: 40, cats: VAC, of: {}, mix: { NNS: 14, CE: 11, MG: 8, PSPFA: 7 } }, 4: { len: 40, cats: VAC, of: {}, mix: { NNS: 11, CE: 12, MG: 9, PSPFA: 8 } },
+      5: { len: 45, cats: VAC, of: {}, mix: { NNS: 8, CE: 14, MG: 9, PSPFA: 14 } }, 6: { len: 45, cats: VAC, of: {}, mix: { NNS: 8, CE: 9, MG: 10, PSPFA: 18 } },
+      7: { len: 48, cats: VAC7, of: {}, mix: { N: 13, MG: 11, PSPFA: 24 } }, 8: { len: 48, cats: VAC7, of: {}, mix: { N: 9, MG: 12, PSPFA: 27 } } },
+    catFn(it, g){ const p = parts(it); g = +g;
+      if (!p) return g >= 7 ? 'N' : 'CE';
+      if (p.d === 'GR' || p.d === 'M') return 'MG';
+      if (g >= 7) return p.d === 'NSO' || (g === 7 && p.d === 'AR' && p.c === 3) ? 'N' : 'PSPFA'; // grade 7: percent and proportion problems are computation in the SOL
+      if (g === 6) return p.d === 'NSO' ? (p.c === 1 || p.c === 3 ? 'NNS' : 'CE') : 'PSPFA';
       if (p.d === 'NSO' || p.d === 'FR') return p.c === 1 ? 'NNS' : 'CE';
       return p.d === 'AR' || p.d === 'DP' ? 'PSPFA' : 'MG'; },
-    tips: { NNS: 'Read and compare big numbers, decimals and fractions out loud.', CE: 'Estimate the total at the store, then check it together.', MG: 'Measure things at home and find perimeter and area.', PSPFA: 'Read graphs together and look for number patterns.' },
-    about: (g, p) => `Built like the Virginia SOL Grade ${g} mathematics test: ${p.len} questions across the four SOL reporting categories, in the same balance as the state blueprint. ${+g === 3 ? 'Calculators are not allowed in grade 3.' : 'Some questions on test day must be done without a calculator.'} This practice is untimed.` }),
+    tips: { NNS: 'Read and compare big numbers, decimals and fractions out loud.', CE: 'Estimate the total at the store, then check it together.', N: 'Work out sale prices, tips and unit prices together, first by estimating.', MG: 'Measure things at home and find perimeter and area.', PSPFA: 'Read graphs together and look for number patterns.' },
+    about: (g, p) => `Built like the Virginia SOL Grade ${g} mathematics test: ${p.len} questions across the ${+g >= 7 ? 'three' : 'four'} SOL reporting categories, in the same balance as the state blueprint for the full-length form. The online SOL test is adaptive and shorter, with questions from the same categories. Most questions are multiple choice and some need a typed answer or more than one choice. ${{ 3: 'Calculators are not allowed in grade 3.', 4: 'On test day a four-function calculator is allowed on one part only, and 11 to 13 questions must be done without it, so do the number and computation questions by hand.', 5: 'On test day a four-function calculator is allowed on one part only, and 10 to 14 questions must be done without it, so do the number and computation questions by hand.', 6: 'On test day a scientific calculator is allowed on one part only, and 7 to 11 questions must be done without it, so try the number and computation questions by hand.', 7: 'On test day a scientific calculator is allowed on one part only, and 5 to 9 questions must be done without it, so try some number and algebra questions by hand.', 8: 'A scientific calculator is allowed on the whole test.' }[g]} The SOL test is untimed, and so is this practice.` }),
   read: readCC({ nm: 'Virginia SOL', agency: 'the Virginia Department of Education', short: 'Virginia SOL Reading', test: 'Virginia Standards of Learning (SOL) Reading practice',
-    cats: ['lit', 'inf'], names: { lit: 'Literary texts and vocabulary', inf: 'Informational texts and vocabulary' },
-    grades: { 4: { len: 40, mix: { lit: 22, inf: 18 } } },
-    about: (g, p) => `Built like the Virginia SOL Grade ${g} reading test: ${p.len} questions about stories, poems and articles, with word-meaning questions, in the same balance as the state blueprint. This practice is untimed.` }) };
+    cats: ['lit', 'inf', 'resp'], names: VARW, essay: g => +g === 5 || +g === 8,
+    grades: { 3: { len: 40, cats: VAR, mix: { lit: 22, inf: 18 } }, 4: { len: 40, cats: VAR, mix: { lit: 22, inf: 18 } },
+      5: { len: 41, cats: VARW, mix: { lit: 18, inf: 22, resp: 1 }, quota: essayQ(1, [34]) },
+      6: { len: 45, cats: VAR, mix: { lit: 20, inf: 25 } }, 7: { len: 45, cats: VAR, mix: { lit: 20, inf: 25 } },
+      8: { len: 46, cats: VARW, mix: { lit: 20, inf: 25, resp: 1 }, quota: essayQ(1, [38]) } },
+    about: (g, p) => `Built like the Virginia SOL Grade ${g} reading test: ${p.len - (p.mix.resp || 0)} questions about stories, poems and articles, with word-meaning questions, in the same balance as the state blueprint for the full-length form. The online SOL test is adaptive and shorter, with the same two categories.${p.mix.resp ? ` Grade ${g} students also take an Integrated Reading and Writing part on another day (one article with questions and one writing prompt), so this practice ends with one essay. The essay is not scored by the app; you will see it on the report with a checklist.` : ''} The SOL test is untimed, and so is this practice.` }) };
+ST.tests.VA.math.calc = { 4: 'basic', 5: 'basic', 6: 'sci', 7: 'sci', 8: 'sci' };
+// Released 2026 item sets: 30-44 items per grade with 5-6 not multiple choice (1-3 fill in the blank, 3-5 technology enhanced).
+for (const v of Object.values(ST.tests.VA.math.grades)) v.kinds = { mc: .83, entry: .05, tei: .12 };
 /* ===== Oregon: OSAS (Smarter Balanced items, shortened) =====
    Checked 2026-12-16 against ODE's OSAS math summative blueprint (2026-27, format unchanged) and the OSAS ELA
    blueprint. Math: computer-adaptive part with 17 scored items (Concepts and Procedures 10, Communicating Reasoning 4,
