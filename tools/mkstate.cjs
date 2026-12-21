@@ -62,6 +62,15 @@ details{border-top:1px solid var(--teal2);padding:8px 0}details summary{cursor:p
 .cta{display:inline-block;background:var(--sun);color:#10262d;font-weight:800;text-decoration:none;border-radius:999px;padding:12px 22px;margin:8px 8px 0 0}
 .cta.ghost{background:transparent;border:2px solid currentColor;color:inherit}
 .slist{columns:3 200px;padding-left:0;list-style:none}.slist li{break-inside:avoid;margin:0 0 8px}.slist small{color:var(--soft)}
+.shero{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:center;background:var(--teal);color:#fff;border-radius:22px;padding:30px 30px;margin:0 0 22px}
+.shero h1{color:#fff;font-size:clamp(26px,3.4vw,36px);margin:0 0 10px;line-height:1.15}.shsub{font-size:18px;font-weight:700;margin:0 0 14px;color:#ffe08a}
+.shpts{list-style:none;padding:0;margin:0;display:grid;gap:10px}.shpts li{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.35}.shpts li>span:first-child{font-size:22px;line-height:1}
+.shbox{background:#fff;color:#10262d;border-radius:18px;padding:20px;display:grid;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.18)}.shbox h2{margin:0;font-size:22px;color:#0f4c5c}
+.shbox fieldset{border:0;padding:0;margin:0;display:flex;gap:10px;flex-wrap:wrap}.shbox legend,.shbox>label{font-weight:800;font-size:15px;padding:0;margin-bottom:4px}
+.shbox fieldset label{border:2px solid #cfdde0;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}.shbox fieldset label:has(input:checked){border-color:#0f4c5c;background:#e6f2f4}
+.shbox select{font:inherit;font-weight:700;padding:10px 12px;border:2px solid #cfdde0;border-radius:12px;background:#fff;color:#10262d}
+.shbox .cta{border:0;font:800 18px 'Nunito Sans',sans-serif;cursor:pointer;margin:4px 0 0;text-align:center;min-height:50px}.shbox .note{margin:0;font-size:14px;color:#4a5f66}.shbox .note a{color:#0f4c5c}
+@media(max-width:760px){.shero{grid-template-columns:1fr;padding:22px 18px}}@media(min-width:1040px){.shero{margin:0 -150px 22px;padding:36px 40px;grid-template-columns:1.35fr 1fr}}
 .note{color:var(--soft);font-size:15px}.trust{color:var(--soft);font-size:15px;font-weight:700;margin:10px 0 0}
 </style>
 </head>
@@ -85,11 +94,26 @@ function statePage(code, name, d){
   const title = `${h1} | Owlmark`;
   const desc = `Free ${d.name} practice for ${name}: ${subs.map(([s, x]) => `${SUBJ[s].toLowerCase()} grades ${span(Object.keys(x.grades))}`).join(', ')}. Original questions with step-by-step explanations, lessons and a parent report.`;
   let h = head(title, desc, url);
-  h += `<h1>${esc(h1)}</h1>
+  // Top of the page: our own quick-start box (pick a grade and subject, start with no email or sign-up).
+  const gmap = Object.fromEntries(subs.map(([s, x]) => [s, Object.keys(x.grades).sort((a, b) => +a - +b)]));
+  h += `<section class="shero"><div class="shl"><h1>${esc(h1)}</h1>
+<p class="shsub">Try ${esc(name)} ${esc(d.name)} style questions in about 10 minutes. No email needed.</p>
+<ul class="shpts"><li><span aria-hidden="true">📝</span><span><b>Same kinds of questions</b> as the ${esc(d.name)}, written fresh by Owlmark</span></li>
+<li><span aria-hidden="true">🦉</span><span><b>Every answer explained</b> step by step, with a hint and a second try</span></li>
+<li><span aria-hidden="true">📊</span><span><b>A parent report</b> that shows which skills to practice next</span></li>
+<li><span aria-hidden="true">🔒</span><span><b>No ads</b>, and children never give an email address</span></li></ul></div>
+<form class="shbox" id="shform" action="/" method="get" data-grades="${esc(JSON.stringify(gmap))}"><h2>Start free ${esc(d.name.replace(/ Tests$/, ''))} practice</h2>
+<input type="hidden" name="state" value="${code}">
+<fieldset><legend>Subject</legend>${subs.map(([s], i) => `<label><input type="radio" name="subject" value="${s}"${i ? '' : ' checked'}> ${SUBW[s]}</label>`).join('')}</fieldset>
+<label for="shg">Grade</label><select id="shg" name="grade">${gmap[subs[0][0]].map(g => `<option value="${g}">Grade ${g}</option>`).join('')}</select>
+<button class="cta" type="submit">Start free practice</button>
+<p class="note">A free practice set of 10 questions. Full-length practice tests are part of the paid plans. <a href="/#pricing">See plans</a></p></form></section>
+<script>(function(){var f=document.getElementById('shform');if(!f)return;var G=JSON.parse(f.dataset.grades),sel=f.querySelector('select');
+function fill(){var s=f.querySelector('input[name=subject]:checked').value,cur=sel.value;sel.innerHTML='';G[s].forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent='Grade '+g;sel.appendChild(o)});if(G[s].indexOf(cur)>=0)sel.value=cur}
+f.addEventListener('change',function(e){if(e.target.name==='subject')fill()});
+f.addEventListener('submit',function(e){e.preventDefault();location.href='/?state=${code}&grade='+encodeURIComponent(sel.value)+'&subject='+f.querySelector('input[name=subject]:checked').value+'#practice'})})();</script>
 <p class="meta">${subs.map(([s, x]) => `${SUBJ[s]}, grades ${span(Object.keys(x.grades))}`).join(' · ')}</p>
 <p>Practice tests built to match the ${esc(name)} ${esc(d.name)}: the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar. A talking owl teacher opens every skill with a short lesson, every question has a step-by-step explanation, and parents get a plain-English report with a mistake fingerprint that shows which kinds of mistakes keep coming back.</p>
-<p><a class="cta" href="/?state=${code}#practice">Try a free practice set</a><a class="cta ghost" href="/#pricing">See plans</a></p>
-<p class="trust">No sign-up or credit card needed to try · No ads · Children never give an email address</p>
 `;
   for (const [s, x] of subs){
     const gs = Object.entries(x.grades).sort((a, b) => +a[0] - +b[0]);
