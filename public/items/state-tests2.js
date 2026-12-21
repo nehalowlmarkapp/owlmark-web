@@ -162,7 +162,11 @@ ST.tests.TN = { name: 'TCAP', state: 'Tennessee', math: tnMath, read: tnRead };
    SP 12-16. G7 RP 24-28, NS 8-12, EE 20-24, G 16-20, SP 22-26. G8 NS+EE 24-28, F 28-32, G 24-28, SP 16-20.
    Reading: grades 3-5 have 5 selections x 8 items = 40 operational four-option multiple-choice items
    (literature 38-42%, informational 46-50%, language L.4-L.5 13-15%). Most students take about 120 minutes;
-   the maximum is 180 minutes. */
+   the maximum is 180 minutes.
+   Re-checked 2026-12-21 from the NCDPI EOG page Nick sent (specifications dated April 9, 2026, Edition 5): math unchanged.
+   Reading grades 6-8: 6 operational selections with 5-8 items each, 44 operational items (52 with the field-test
+   selection); literature 36-41%, informational 43-47%, language 11-16%. Calculators: four-function with memory key on
+   the calculator-active half in grades 3-5, scientific in grades 6-8 (grade 8 also has a graphing calculator). */
 const NCD = { OA: 'Operations and Algebraic Thinking', NBT: 'Number and Operations in Base Ten', NF: 'Number and Operations: Fractions', MDG: 'Measurement and Data; Geometry',
   RP: 'Ratios and Proportional Relationships', NS: 'The Number System', EE: 'Expressions and Equations', G: 'Geometry', SP: 'Statistics and Probability', NSEE: 'The Number System; Expressions and Equations', F: 'Functions' };
 const ncC = keys => Object.fromEntries(keys.map(k => [k, NCD[k]]));
@@ -177,15 +181,17 @@ const ncMath = mathCC({ nm: 'NC EOG', agency: 'the North Carolina Department of 
     7: { len: 45, cats: ncC(['RP', 'NS', 'EE', 'G', 'SP']), of: { RP: 'RP', NS: 'NS', EE: 'EE', G: 'G', SP: 'SP' }, mix: { RP: 12, NS: 4, EE: 10, G: 8, SP: 11 } },
     8: { len: 45, cats: ncC(['NSEE', 'F', 'G', 'SP']), of: { NS: 'NSEE', EE: 'NSEE', F: 'F', G: 'G', SP: 'SP' }, mix: { NSEE: 12, F: 13, G: 12, SP: 8 } }
   },
-  about: (g, p) => `Built like the North Carolina End-of-Grade Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state test specifications. Most questions are multiple choice with four choices; a few need a typed number, like the EOG gridded questions. On test day ${+g <= 5 ? 'half the questions' : 'the first 15 questions'} must be done without a calculator, so practice without one. Most students finish in about 2 hours; this practice is untimed.`
+  about: (g, p) => `Built like the North Carolina End-of-Grade Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state test specifications. Most questions are multiple choice with four choices; a few need a typed number, like the EOG gridded questions. On test day ${+g <= 5 ? 'half the questions' : '15 of the 45 questions'} must be done without a calculator and the rest allow a ${+g <= 5 ? 'four-function' : 'scientific'} calculator, so do the first ${+g <= 5 ? 'half' : 'third'} by hand. Most students finish in about 2 hours; this practice is untimed.`
 });
 const ncRead = readCC({ nm: 'NC EOG', agency: 'the North Carolina Department of Public Instruction', short: 'NC EOG Reading', test: 'North Carolina End-of-Grade Reading practice',
   cats: ['lit', 'inf'], // word-meaning (L.4-L.5) questions are asked about the passages, so they count with their passage here
   timeNote: 'untimed practice (test day: about 2 hours for most students)',
-  grades: { 3: { len: 40, mix: { lit: 18, inf: 22 } }, 4: { len: 40, mix: { lit: 18, inf: 22 } }, 5: { len: 40, mix: { lit: 18, inf: 22 } } },
-  about: (g, p) => `Built like the North Carolina End-of-Grade Grade ${g} reading test: ${p.len} multiple-choice questions about stories, poems and articles, with about 2 in 5 on literature and the rest on informational text, including questions on word meanings. Most students finish in about 2 hours; this practice is untimed.`
+  grades: { 3: { len: 40, mix: { lit: 18, inf: 22 } }, 4: { len: 40, mix: { lit: 18, inf: 22 } }, 5: { len: 40, mix: { lit: 18, inf: 22 } },
+    6: { len: 42, mix: { lit: 19, inf: 23 } }, 7: { len: 42, mix: { lit: 19, inf: 23 } }, 8: { len: 42, mix: { lit: 19, inf: 23 } } },
+  about: (g, p) => `Built like the North Carolina End-of-Grade Grade ${g} reading test: about ${+g >= 6 ? 44 : p.len} multiple-choice questions about stories, poems and articles, with about 2 in 5 on literature and the rest on informational text, including questions on word meanings. Most students finish in about 2 hours; this practice is untimed.`
 });
 ST.tests.NC = { name: 'NC End-of-Grade', state: 'North Carolina', math: ncMath, read: ncRead };
+ST.tests.NC.math.calc = { 3: 'basic', 4: 'basic', 5: 'basic', 6: 'sci', 7: 'sci', 8: 'sci' };
 
 /* ===== Ohio: Ohio's State Tests (OST) =====
    Checked 2026-12-16 against ODEW Spring 2026 subscale ranges, the Spring 2026 technical summary and the OST testing
