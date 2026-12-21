@@ -146,13 +146,13 @@ const tnMath = mathCC({ nm: 'TCAP', agency: 'the Tennessee Department of Educati
 const tnRead = readCC({ nm: 'TCAP', agency: 'the Tennessee Department of Education', short: 'TCAP ELA', test: 'TCAP English Language Arts practice',
   cats: ['lit', 'inf', 'lang', 'resp'], drafts: true, essay: g => +g >= 4, sr: g => +g === 3,
   timeNote: 'untimed practice (test day: a writing part and a reading part)',
-  grades: { 3: { len: 46, mix: { lit: 18, inf: 20, lang: 5, resp: 3 }, quota: [draftQ('lang', 5), ...essayQ(3, [10, 22, 34])] },
-    4: { len: 46, mix: { lit: 19, inf: 20, lang: 5, resp: 2 }, quota: [draftQ('lang', 5), ...essayF(2, [12, 30])] },
-    5: { len: 46, mix: { lit: 19, inf: 20, lang: 5, resp: 2 }, quota: [draftQ('lang', 5), ...essayF(2, [12, 30])] },
+  grades: { 3: { len: 45, mix: { lit: 18, inf: 20, lang: 5, resp: 2 }, quota: [draftQ('lang', 5), ...essayF(2, [10, 26])] }, // Grades 3-5 ELA overview (re-read 2026-12-21): grade 3 has two short written answers, grades 4-5 one multi-paragraph response
+    4: { len: 45, mix: { lit: 19, inf: 20, lang: 5, resp: 1 }, quota: [draftQ('lang', 5), ...essayF(1, [10])] },
+    5: { len: 45, mix: { lit: 19, inf: 20, lang: 5, resp: 1 }, quota: [draftQ('lang', 5), ...essayF(1, [10])] },
     // Grades 6-8 (added 2026-12-21; ELA Grades 6-8 Assessment Overview and grade 7 blueprint revised June 2023): four subparts, 230 minutes,
     // ONE writing prompt (16 of 56 points), 30-42 operational items: Literature and Informational about a third each, Vocabulary 13-18%, Conventions 13-14%.
     ...Object.fromEntries([6, 7, 8].map(g => [g, { len: 38, mix: { lit: 16, inf: 16, lang: 5, resp: 1 }, quota: [draftQ('lang', 5), ...essayF(1, [10])] }])) },
-  about: (g, p) => `Built like the Tennessee TCAP Grade ${g} English language arts test: ${p.len} questions. Reading questions about stories, poems and articles, a short editing passage ("make no change" or fix the underlined part), and ${+g === 3 ? 'three short written answers about a text' : +g >= 6 ? 'one essay written from a text' : 'two essays written from a text'}, like the TCAP writing part.${+g >= 6 ? ' Test day has four parts and 230 minutes in all.' : ''} Written answers are not scored by the app; you will see them on the report with a checklist.`,
+  about: (g, p) => `Built like the Tennessee TCAP Grade ${g} English language arts test: ${p.len} questions. Reading questions about stories, poems and articles, a short editing passage ("make no change" or fix the underlined part), and ${+g === 3 ? 'two short written answers about a text' : 'one essay written from a text'}, like the TCAP writing part.${+g >= 6 ? ' Test day has four parts and 230 minutes in all.' : ''} Written answers are not scored by the app; you will see them on the report with a checklist.`,
   writeNote: 'On TCAP, writing is scored with a state rubric for focus, development, organization and language. Read the answer together and check each line.'
 });
 ST.tests.TN = { name: 'TCAP', state: 'Tennessee', math: tnMath, read: tnRead };
