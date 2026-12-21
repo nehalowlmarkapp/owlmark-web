@@ -81,7 +81,7 @@ function setup(g){
   bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries(prof ? prof.cats : bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
   // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
   const every = (prof ? bank.items.concat(prof.extra || []) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { cat: prof.cat(i, g), onT: prof.onTest ? !!prof.onTest(i, g) : !i.practice } : {}) }))),
-    all = every.filter(i => prof ? i.onT && !i.topicOnly : !i.practice); // practice-only questions appear in topic sets, not tests
+    all = every.filter(i => !i.explain && (prof ? i.onT && !i.topicOnly : !i.practice)); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
@@ -176,6 +176,13 @@ function extend(){
   // Forced state quotas (Oklahoma short answers mid-test, the essay near the end): once due, the next question is one of these.
   const fq = prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.force && st.seq.length >= (x.from || 0) && st.seq.filter(id => byId[id] && x.test(byId[id])).length < x.n);
   if (fq){ const c = prefer(free.filter(u => fq.test(byId[u.ids[0]])), seenGet()); if (c.length){ st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; } }
+  // Written "explain your reasoning" math questions, in states whose test has them (prof.explain per full test): spread
+  // through the middle and end of the test. Not scored by the app; shown on the report with a checklist.
+  if (prof && prof.explain && st.mode === 'full' && st.subject === 'math'){
+    const xn = st.seq.filter(id => byId[id] && byId[id].explain).length, n = st.seq.length - extra;
+    if (xn < prof.explain && n >= Math.floor(target * (xn + 1) / (prof.explain + 1)) && !(byId[st.seq[st.seq.length - 1]] || {}).explain){
+      const sn = seenGet(), xp = Object.values(byId).filter(i => i.explain && !used.has(i.id)), fresh = xp.filter(i => !sn.has(i.id)), c = fresh.length ? fresh : xp;
+      if (c.length){ st.seq.push(c[(((st.t0 | 0) >>> 0) + xn * 7) % c.length].id); return true; } } }
   const asked = {}; st.seq.forEach(id => { const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; });
   // Near the end, prefer a passage short enough to keep the test within 4 questions of its length (FAST: 36-40).
   const room = target - (st.seq.length - extra) + (prof && prof.slack != null && st.mode === 'full' ? prof.slack : 4), over = u => Math.max(0, u.ids.length - room);
