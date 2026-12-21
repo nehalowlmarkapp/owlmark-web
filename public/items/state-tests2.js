@@ -201,22 +201,39 @@ const OHC = { md: 'Multiplication and Division', no: 'Numbers and Operations', g
 const ohC = keys => Object.fromEntries(keys.map(k => [k, OHC[k]]));
 const ohMath = mathCC({ nm: "Ohio's State Tests", agency: 'the Ohio Department of Education and Workforce', short: 'Ohio State Test Math', test: "Ohio's State Test in Mathematics practice", nonMC: .2,
   grades: {
-    3: { len: 45, minutes: 150, cats: ohC(['md', 'no', 'ge', 'fr']), of: { OA: 'md', NBT: 'no', NF: 'fr', MD: 'ge', G: 'ge' }, mix: { md: 13, no: 10, ge: 12, fr: 10 } },
-    4: { len: 45, minutes: 150, cats: ohC(['md', 'fr', 'ge']), of: { OA: 'md', NBT: 'md', NF: 'fr', MD: 'ge', G: 'ge' }, mix: { md: 17, fr: 17, ge: 11 } },
-    5: { len: 45, minutes: 150, cats: { ...ohC(['fr', 'dec', 'ge']), dec: 'Decimals and Operations' }, of: { OA: 'dec', NBT: 'dec', NF: 'fr', MD: 'ge', G: 'ge' }, mix: { fr: 16, dec: 18, ge: 11 } },
-    6: { len: 48, minutes: 180, cats: ohC(['rp', 'ee', 'gs', 'ns']), of: { RP: 'rp', EE: 'ee', G: 'gs', SP: 'gs', NS: 'ns' }, mix: { rp: 12, ee: 16, gs: 10, ns: 10 } },
-    7: { len: 48, minutes: 180, cats: ohC(['rp', 'ns', 'ge', 'sp']), of: { RP: 'rp', NS: 'ns', EE: 'ns', G: 'ge', SP: 'sp' }, mix: { rp: 11, ns: 15, ge: 10, sp: 12 } },
-    8: { len: 48, minutes: 180, cats: { ...ohC(['ee', 'fn', 'ge', 'ns']), ns: 'The Number System, Statistics and Probability' }, of: { EE: 'ee', F: 'fn', G: 'ge', NS: 'ns', SP: 'ns' }, mix: { ee: 14, fn: 10, ge: 14, ns: 10 } }
+    3: { len: 49, minutes: 150, cats: ohC(['md', 'no', 'ge', 'fr']), of: { OA: 'md', NBT: 'no', NF: 'fr', MD: 'ge', G: 'ge' }, mix: { md: 14, no: 11, ge: 13, fr: 11 } },
+    4: { len: 49, minutes: 150, cats: ohC(['md', 'fr', 'ge']), of: { OA: 'md', NBT: 'md', NF: 'fr', MD: 'ge', G: 'ge' }, mix: { md: 19, fr: 18, ge: 12 } },
+    5: { len: 49, minutes: 150, cats: { ...ohC(['fr', 'dec', 'ge']), dec: 'Decimals and Operations' }, of: { OA: 'dec', NBT: 'dec', NF: 'fr', MD: 'ge', G: 'ge' }, mix: { fr: 17, dec: 20, ge: 12 } },
+    6: { len: 52, minutes: 180, cats: ohC(['rp', 'ee', 'gs', 'ns']), of: { RP: 'rp', EE: 'ee', G: 'gs', SP: 'gs', NS: 'ns' }, mix: { rp: 13, ee: 17, gs: 11, ns: 11 } },
+    7: { len: 52, minutes: 180, cats: ohC(['rp', 'ns', 'ge', 'sp']), of: { RP: 'rp', NS: 'ns', EE: 'ns', G: 'ge', SP: 'sp' }, mix: { rp: 12, ns: 16, ge: 11, sp: 13 } },
+    8: { len: 52, minutes: 180, cats: { ...ohC(['ee', 'fn', 'ge', 'ns']), ns: 'The Number System, Statistics and Probability' }, of: { EE: 'ee', F: 'fn', G: 'ge', NS: 'ns', SP: 'ns' }, mix: { ee: 15, fn: 11, ge: 15, ns: 11 } }
   },
-  about: (g, p) => `Built like Ohio's State Test in Grade ${g} mathematics: ${p.len} questions across the Ohio reporting categories, in the same balance as the ${+g <= 5 ? 49 : 52}-point state test. Some questions need a typed answer. The timer matches test day: two parts of ${+g <= 5 ? 75 : 90} minutes (${p.minutes} minutes in all).`
+  about: (g, p) => `Built like Ohio's State Test in Grade ${g} mathematics: ${p.len} questions across the Ohio reporting categories, in the same balance as the ${+g <= 5 ? 49 : 52}-point state test. Some questions need a typed answer. The timer matches test day: two parts of ${+g <= 5 ? 75 : 90} minutes (${p.minutes} minutes in all). ${+g <= 5 ? 'There is no calculator in this grade, as on test day.' : +g <= 7 ? 'On test day the scientific calculator is offered in Part 2 only, so try the first half without it.' : 'The scientific calculator is offered for the whole test, as on test day.'}`
 });
+/* Tools, from the Ohio practice resources Nick saved 2026-12-21 (Desmos guidance Dec 2025, practice site guidance,
+   reference sheets updated July 2018): no calculator in grades 3-5; Desmos scientific in Part 2 of grades 6-7 and on
+   all of grade 8; reference sheet in grades 4-8 (none in grade 3). Facts only; our own layout. Lengths: released
+   questions sit at positions up to 46-51 in the online math tests, so 49 and 52 questions (one per point) is close. */
+const ohMet = [['1 kilometer', '1,000 meters'], ['1 meter', '100 centimeters'], ['1 centimeter', '10 millimeters'], ['1 kilogram', '1,000 grams'], ['1 liter', '1,000 milliliters']];
+const ohCus = [['1 pound', '16 ounces'], ['1 cup', '8 fluid ounces'], ['1 pint', '2 cups'], ['1 quart', '2 pints'], ['1 gallon', '4 quarts']];
+const ohPre = ['Metric prefixes', [['kilo-', '1,000'], ['hecto-', '100'], ['deca-', '10'], ['deci-', '0.1 or 1⁄10'], ['centi-', '0.01 or 1⁄100'], ['milli-', '0.001 or 1⁄1000']]];
+ohMath.calc = { 6: 'sci', 7: 'sci', 8: 'sci' };
+ohMath.ref = g => +g === 4 ? [['Metric units', ohMet], ['Time', [['1 hour', '60 minutes']]], ohPre]
+  : +g === 5 ? [['Customary units', [['1 mile', '5,280 feet'], ['1 yard', '3 feet'], ['1 yard', '36 inches'], ['1 foot', '12 inches'], ...ohCus]], ['Metric units', ohMet], ['Time', [['1 hour', '60 minutes'], ['1 minute', '60 seconds']]], ohPre]
+  : +g >= 6 ? [['Customary units', [['1 mile', '1,760 yards'], ['1 mile', '5,280 feet'], ...ohCus]], ['Metric units', ohMet],
+      ...(+g === 8 ? [['Volume', [['Cylinder', 'V = πr²h'], ['Pyramid', 'V = ⅓Bh'], ['Cone', 'V = ⅓πr²h'], ['Sphere', 'V = 4⁄3πr³']]]] : [])] : [];
+ohMath.refNote = "the Ohio's State Tests reference sheet for this grade";
 const ohRead = readCC({ nm: "Ohio's State Tests", agency: 'the Ohio Department of Education and Workforce', short: 'Ohio State Test ELA', test: "Ohio's State Test in English Language Arts practice",
   cats: ['inf', 'lit', 'lang', 'resp'], names: { inf: 'Reading for Information', lit: 'Reading for Literature', lang: 'Writing: language and editing', resp: 'Writing: written response' },
   lang: true, essay: true,
   grades: { 3: { len: 35, minutes: 180, mix: { inf: 15, lit: 15, lang: 4, resp: 1 }, quota: essayQ(1, [26]) },
     4: { len: 35, minutes: 180, mix: { inf: 15, lit: 15, lang: 4, resp: 1 }, quota: essayQ(1, [26]) },
-    5: { len: 35, minutes: 180, mix: { inf: 15, lit: 15, lang: 4, resp: 1 }, quota: essayQ(1, [26]) } },
-  about: (g, p) => `Built like Ohio's State Test in Grade ${g} English language arts: ${p.len} questions with the same balance as the state test: reading for information, reading for literature, and writing (editing questions plus one written response from a text). The written response is not scored by the app; you will see it on the report with a checklist. The timer matches test day: two parts of 90 minutes.`,
+    5: { len: 35, minutes: 180, mix: { inf: 15, lit: 15, lang: 4, resp: 1 }, quota: essayQ(1, [26]) },
+    // Grades 6-8 (added 2026-12-21): two parts of 105 minutes and two writing prompts (ODEW testing times); released questions sit at positions up to 38.
+    6: { len: 38, minutes: 210, mix: { inf: 16, lit: 15, lang: 5, resp: 2 }, quota: essayQ(2, [12, 30]) },
+    7: { len: 38, minutes: 210, mix: { inf: 16, lit: 15, lang: 5, resp: 2 }, quota: essayQ(2, [12, 30]) },
+    8: { len: 38, minutes: 210, mix: { inf: 16, lit: 15, lang: 5, resp: 2 }, quota: essayQ(2, [12, 30]) } },
+  about: (g, p) => `Built like Ohio's State Test in Grade ${g} English language arts: ${p.len} questions with the same balance as the state test: reading for information, reading for literature, and writing (editing questions plus ${+g <= 5 ? 'one written response' : 'two written responses'} from a text). Written responses are not scored by the app; you will see them on the report with a checklist. The timer matches test day: two parts of ${+g <= 5 ? 90 : 105} minutes.`,
   writeNote: "On Ohio's State Tests, written answers are scored for elaboration, organization and conventions. Read the answer together and check each line."
 });
 ST.tests.OH = { name: "Ohio's State Tests", state: 'Ohio', math: ohMath, read: ohRead };
