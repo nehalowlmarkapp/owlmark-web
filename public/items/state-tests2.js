@@ -107,6 +107,7 @@ ST.lazy.EW = gk => {
   return out;
 };
 const essayQ = (n, from) => Array.from({ length: n }, (_, i) => ({ cat: 'resp', n: i + 1, from: from[i], test: it => it.type === 'write' }));
+const essayF = (n, from) => Array.from({ length: n }, (_, i) => ({ cat: 'resp', n: i + 1, from: from[i], force: true, test: it => it.type === 'write' && (!!it.essay || !it.solo) })); // forced: short tests otherwise fill up before the essay
 const draftQ = (cat, n) => ({ cat, n, test: it => it.type !== 'write' && isDraft(it) });
 
 /* ===== Tennessee: TCAP =====
@@ -291,14 +292,22 @@ const nmRead = (nm, agency, short, test, state, grades) => readCC({ nm, agency, 
   about: (g, p) => `Built like the ${state} Grade ${g} English language arts test: ${p.len} questions. Questions about stories and articles (on test day most have a Part A and a Part B that asks for evidence), vocabulary questions, and two essays written from the texts, like the literary analysis and research simulation tasks. Essays are not scored by the app; you will see them on the report with a checklist. The timer matches test day: two sections of ${+g === 3 ? 75 : 90} minutes.`,
   writeNote: 'On test day, essays are scored for reading comprehension, written expression, and knowledge of language and conventions. Read the essay together and check each line.'
 });
-const ilG = g => ({ len: 20, minutes: g === 3 ? 150 : 180, resp: 2, mix: { lit: 8, inf: 8, resp: 4 }, quota: essayQ(2, [6, 12]) });
+/* Illinois re-checked 2026-12-21 from isbe.net/iar (Nick's link): 2026 ELA High Level Blueprints, Math High Level Blueprint,
+   Unit Testing Times, Mathematics Calculator Policy. ELA grade 3: 24-28 points of two-point reading questions (12-14
+   questions; literary 6-8, informational 6) + 2 essays, 54-55 points. Grades 4-8: 36 points = 18 two-point reading
+   questions (literary 10 incl. the short or paired text set, informational 8 in the research task) + 2 essays, 67-74
+   points. Math 33 / 31 tasks, 52 points in every grade. Calculators: none grades 3-5, four-function with square root and
+   percent grades 6-7, scientific grade 8. Spring 2027 window: online March 1-April 16, paper March 1-April 2. */
+const ilG = g => g === 3 ? { len: 15, minutes: 150, resp: 2, mix: { lit: 7, inf: 6, resp: 2 }, quota: essayF(2, [5, 10]) } : { len: 20, minutes: 180, resp: 2, mix: { lit: 10, inf: 8, resp: 2 }, quota: essayF(2, [5, 10]) };
 ST.tests.IL = { name: 'IAR', state: 'Illinois',
   math: nmMath('IAR', 'the Illinois State Board of Education', 'IAR Math', 'Illinois Assessment of Readiness (IAR) Mathematics practice', 'Illinois Assessment of Readiness (IAR)', { 3: 33, 4: 31, 5: 31, 6: 31, 7: 31, 8: 31 }),
-  read: nmRead('IAR', 'the Illinois State Board of Education', 'IAR ELA', 'Illinois Assessment of Readiness (IAR) English Language Arts practice', 'Illinois Assessment of Readiness (IAR)', { 3: ilG(3), 4: ilG(4), 5: ilG(5) }) };
-const njG = g => ({ len: g === 3 ? 16 : 18, minutes: g === 3 ? 150 : 180, resp: 2, mix: g === 3 ? { lit: 7, inf: 5, resp: 4 } : { lit: 7, inf: 7, resp: 4 }, quota: essayQ(2, [5, 10]) });
+  read: nmRead('IAR', 'the Illinois State Board of Education', 'IAR ELA', 'Illinois Assessment of Readiness (IAR) English Language Arts practice', 'Illinois Assessment of Readiness (IAR)', { 3: ilG(3), 4: ilG(4), 5: ilG(5), 6: ilG(6), 7: ilG(7), 8: ilG(8) }) };
+ST.tests.IL.math.calc = { 6: 'basic', 7: 'basic', 8: 'sci' };
+const njG = g => ({ len: g === 3 ? 16 : 18, minutes: g === 3 ? 150 : 180, resp: 2, mix: g === 3 ? { lit: 7, inf: 5, resp: 4 } : { lit: 7, inf: 7, resp: 4 }, quota: essayF(2, [5, 10]) });
 ST.tests.NJ = { name: 'NJSLA', state: 'New Jersey',
   math: nmMath('NJSLA', 'the New Jersey Department of Education', 'NJSLA Math', 'NJSLA Mathematics practice', 'New Jersey Student Learning Assessment (NJSLA)', { 3: 33, 4: 31, 5: 31, 6: 31, 7: 31, 8: 31 }),
-  read: nmRead('NJSLA', 'the New Jersey Department of Education', 'NJSLA ELA', 'NJSLA English Language Arts practice', 'New Jersey Student Learning Assessment (NJSLA)', { 3: njG(3), 4: njG(4), 5: njG(5) }) };
+  read: nmRead('NJSLA', 'the New Jersey Department of Education', 'NJSLA ELA', 'NJSLA English Language Arts practice', 'New Jersey Student Learning Assessment (NJSLA)', { 3: njG(3), 4: njG(4), 5: njG(5), 6: njG(6), 7: njG(7), 8: njG(8) }) }; // grades 6-8 added 2026-12-21 (same two-unit, two-essay design as grades 4-5)
+ST.tests.NJ.math.calc = { 6: 'basic', 7: 'basic', 8: 'sci' }; // same consortium calculator policy as Illinois: four-function with square root in grades 6-7, scientific in grade 8
 
 /* ===== Michigan: M-STEP (grades 3-7; grade 8 takes the PSAT 8/9) =====
    2026-12-21: checked against the MDE Guide to State Assessments (2025-26, updated Feb 2026) and the spring 2026
