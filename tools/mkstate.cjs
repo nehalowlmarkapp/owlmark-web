@@ -80,10 +80,12 @@ function statePage(code, name, d){
   const url = `${SITE}/state-tests/${slug(name)}`, subs = Object.entries(d.subj);
   const allG = [...new Set(subs.flatMap(([, x]) => Object.keys(x.grades)))];
   // Some test names already start with the state ("New York State Tests"): don't say the state twice.
-  const title = `${d.name.startsWith(name) ? '' : name + ' '}${d.name.replace(/ Tests$/, '')} practice tests, grades ${span(allG)} | Owlmark`;
+  // Title and H1 pattern Nick asked for (2026-12-21): "Free ACAP Practice Test & Sample Questions – Alabama State Test".
+  const short = d.name.replace(/ Tests$/, ''), h1 = / Tests$/.test(d.name) ? `Free ${short} Test Practice & Sample Questions` : d.name.startsWith(name) ? `Free ${short} Practice Test & Sample Questions` : `Free ${short} Practice Test & Sample Questions – ${code === 'DC' ? 'Washington, DC' : name + ' State'} Test`;
+  const title = `${h1} | Owlmark`;
   const desc = `Free ${d.name} practice for ${name}: ${subs.map(([s, x]) => `${SUBJ[s].toLowerCase()} grades ${span(Object.keys(x.grades))}`).join(', ')}. Original questions with step-by-step explanations, lessons and a parent report.`;
   let h = head(title, desc, url);
-  h += `<h1>${esc(d.name)} practice for ${esc(name)}</h1>
+  h += `<h1>${esc(h1)}</h1>
 <p class="meta">${subs.map(([s, x]) => `${SUBJ[s]}, grades ${span(Object.keys(x.grades))}`).join(' · ')}</p>
 <p>Practice tests built to match the ${esc(name)} ${esc(d.name)}: the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar. A talking owl teacher opens every skill with a short lesson, every question has a step-by-step explanation, and parents get a plain-English report with a mistake fingerprint that shows which kinds of mistakes keep coming back.</p>
 <p><a class="cta" href="/?state=${code}#practice">Try a free practice set</a><a class="cta ghost" href="/#pricing">See plans</a></p>
@@ -121,7 +123,7 @@ const gurl = (name, g, s) => `/state-tests/${slug(name)}/grade-${g}-${SUBU[s]}`;
 const para = t => esc(t).replace(/\n/g, '<br>');
 function gradePage(code, name, d, s, g, o){
   const tn = `${d.name.startsWith(name) ? '' : name + ' '}${d.name.replace(/ Tests$/, '')}`, url = SITE + gurl(name, g, s), sm = SAMPLES[`${code}-${g}-${s}`] || {};
-  const title = `${tn} Grade ${g} ${SUBW[s]} practice test and sample questions | Owlmark`;
+  const gh1 = `Free ${tn} Grade ${g} ${SUBW[s]} Practice Test & Sample Questions`, title = `${gh1} | Owlmark`;
   const desc = `Free ${tn} grade ${g} ${SUBU[s]} practice: ${o.len} questions, ${timeOf(o)}. Original sample questions with step-by-step answers, what the test covers, and tips for parents.`;
   const cats = sm.cats ? Object.entries(sm.cats).filter(([k]) => !sm.mix || sm.mix[k]) : [];
   const app = `/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice`;
@@ -137,7 +139,7 @@ function gradePage(code, name, d, s, g, o){
 </style>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }).replace(/</g, '\\u003c')}</script>`);
   h += `<p class="note"><a href="/state-tests/">State tests</a> › <a href="/state-tests/${slug(name)}">${esc(name)}</a> › Grade ${g} ${SUBU[s]}</p>
-<h1>${esc(tn)} Grade ${g} ${SUBW[s]} practice test</h1>
+<h1>${esc(gh1)}</h1>
 <p>${esc(o.about)}</p>
 <table class="facts"><tr><td>Test</td><td>${esc(name)} ${esc(d.name)}, grade ${g} ${SUBU[s]}</td></tr><tr><td>Practice test length</td><td>${o.len} questions</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
 <p><a class="cta" href="${app}">Start grade ${g} ${SUBU[s]} practice free</a><a class="cta ghost" href="/#pricing">See plans</a></p>
