@@ -53,7 +53,7 @@ details{border-top:1px solid var(--teal2);padding:8px 0}details summary{cursor:p
 <button class="cta" type="submit">Start free practice</button>
 <p class="note">A free practice set of 10 questions. Full-length practice tests are part of the paid plans. <a href="/#pricing">See plans</a></p></form></section>
 <script>(function(){var f=document.getElementById('shform');if(!f)return;var G=JSON.parse(f.dataset.grades),sel=f.querySelector('select');
-function fill(){var s=f.querySelector('input[name=subject]:checked').value,cur=sel.value;sel.innerHTML='';G[s].forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent='Grade '+g;sel.appendChild(o)});if(G[s].indexOf(cur)>=0)sel.value=cur}
+function fill(){var s=f.querySelector('input[name=subject]:checked').value,cur=sel.value;sel.innerHTML='';G[s].forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=g==='K'?'Kindergarten':'Grade '+g;sel.appendChild(o)});if(G[s].indexOf(cur)>=0)sel.value=cur}
 f.addEventListener('change',function(e){if(e.target.name==='subject')fill()});
 f.addEventListener('submit',function(e){e.preventDefault();location.href='/?state=LA&grade='+encodeURIComponent(sel.value)+'&subject='+f.querySelector('input[name=subject]:checked').value+'#practice'})})();</script>
 <p class="meta">Math, grades 3–8 · Reading and writing, grades 3–8</p>

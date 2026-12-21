@@ -12,7 +12,8 @@ const NAMES = 'AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colo
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const slug = n => n.toLowerCase().replace(/[^a-z]+/g, '-');
 const SUBJ = { math: 'Math', read: 'Reading and writing' };
-const span = gs => { const n = gs.map(g => +g).sort((a, b) => a - b); if (!n.length) return ''; const runs = []; for (const g of n){ const r = runs[runs.length - 1]; if (r && g === r[1] + 1) r[1] = g; else runs.push([g, g]); } return runs.map(([a, b]) => a === b ? `${a}` : `${a}–${b}`).join(', '); };
+const span = gs => { const n = gs.map(gn).sort((a, b) => a - b); if (!n.length) return ''; const runs = []; for (const g of n){ const r = runs[runs.length - 1]; if (r && g === r[1] + 1) r[1] = g; else runs.push([g, g]); } const f = x => x === 0 ? 'K' : x; return runs.map(([a, b]) => a === b ? `${f(a)}` : `${f(a)}–${b}`).join(', '); };
+const gn = g => g === 'K' ? 0 : +g, GL = g => g === 'K' ? 'Kindergarten' : 'Grade ' + g, GS = g => g === 'K' ? 'kindergarten' : 'grade-' + g;
 const timeOf = o => o.minutes ? `${o.minutes} minutes` : (o.timeNote || 'untimed').replace(/, like test day$/, '').replace(/^untimed practice$/, 'untimed');
 
 // Florida uses the app's built-in FAST banks, not a state profile.
@@ -95,7 +96,7 @@ function statePage(code, name, d){
   const desc = `Free ${d.name} practice for ${name}: ${subs.map(([s, x]) => `${SUBJ[s].toLowerCase()} grades ${span(Object.keys(x.grades))}`).join(', ')}. Original questions with step-by-step explanations, lessons and a parent report.`;
   let h = head(title, desc, url);
   // Top of the page: our own quick-start box (pick a grade and subject, start with no email or sign-up).
-  const gmap = Object.fromEntries(subs.map(([s, x]) => [s, Object.keys(x.grades).sort((a, b) => +a - +b)]));
+  const gmap = Object.fromEntries(subs.map(([s, x]) => [s, Object.keys(x.grades).sort((a, b) => gn(a) - gn(b))]));
   h += `<section class="shero"><div class="shl"><h1>${esc(h1)}</h1>
 <p class="shsub">Try ${esc(name)} ${esc(d.name)} style questions in about 10 minutes. No email needed.</p>
 <ul class="shpts"><li><span aria-hidden="true">📝</span><span><b>Same kinds of questions</b> as the ${esc(d.name)}, written fresh by Owlmark</span></li>
@@ -105,21 +106,21 @@ function statePage(code, name, d){
 <form class="shbox" id="shform" action="/" method="get" data-grades="${esc(JSON.stringify(gmap))}"><h2>Start free ${esc(d.name.replace(/ Tests$/, ''))} practice</h2>
 <input type="hidden" name="state" value="${code}">
 <fieldset><legend>Subject</legend>${subs.map(([s], i) => `<label><input type="radio" name="subject" value="${s}"${i ? '' : ' checked'}> ${SUBW[s]}</label>`).join('')}</fieldset>
-<label for="shg">Grade</label><select id="shg" name="grade">${gmap[subs[0][0]].map(g => `<option value="${g}">Grade ${g}</option>`).join('')}</select>
+<label for="shg">Grade</label><select id="shg" name="grade">${gmap[subs[0][0]].map(g => `<option value="${g}">${GL(g)}</option>`).join('')}</select>
 <button class="cta" type="submit">Start free practice</button>
 <p class="note">A free practice set of 10 questions. Full-length practice tests are part of the paid plans. <a href="/#pricing">See plans</a></p></form></section>
 <script>(function(){var f=document.getElementById('shform');if(!f)return;var G=JSON.parse(f.dataset.grades),sel=f.querySelector('select');
-function fill(){var s=f.querySelector('input[name=subject]:checked').value,cur=sel.value;sel.innerHTML='';G[s].forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent='Grade '+g;sel.appendChild(o)});if(G[s].indexOf(cur)>=0)sel.value=cur}
+function fill(){var s=f.querySelector('input[name=subject]:checked').value,cur=sel.value;sel.innerHTML='';G[s].forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=g==='K'?'Kindergarten':'Grade '+g;sel.appendChild(o)});if(G[s].indexOf(cur)>=0)sel.value=cur}
 f.addEventListener('change',function(e){if(e.target.name==='subject')fill()});
 f.addEventListener('submit',function(e){e.preventDefault();location.href='/?state=${code}&grade='+encodeURIComponent(sel.value)+'&subject='+f.querySelector('input[name=subject]:checked').value+'#practice'})})();</script>
 <p class="meta">${subs.map(([s, x]) => `${SUBJ[s]}, grades ${span(Object.keys(x.grades))}`).join(' · ')}</p>
 <p>Practice tests built to match the ${esc(name)} ${esc(d.name)}: the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar. A talking owl teacher opens every skill with a short lesson, every question has a step-by-step explanation, and parents get a plain-English report with a mistake fingerprint that shows which kinds of mistakes keep coming back.</p>
 `;
   for (const [s, x] of subs){
-    const gs = Object.entries(x.grades).sort((a, b) => +a[0] - +b[0]);
+    const gs = Object.entries(x.grades).sort((a, b) => gn(a[0]) - gn(b[0]));
     h += `<h2>${esc(d.name)} ${SUBJ[s].toLowerCase()}</h2>
-<div class="gcards">${gs.map(([g, o]) => `<div class="gcard"><b>Grade ${g}</b><span>${o.len} questions · ${esc(timeOf(o))}</span><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice">Practice Grade ${g} →</a><br><a href="${gurl(name, g, s)}">Sample questions and test facts</a></div>`).join('')}</div>
-${gs.map(([g, o]) => `<details><summary>About the Grade ${g} practice test</summary><p>${esc(o.about)}</p></details>`).join('\n')}
+<div class="gcards">${gs.map(([g, o]) => `<div class="gcard"><b>${GL(g)}</b><span>${o.len} questions · ${esc(timeOf(o))}</span><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice">Practice ${GL(g)} →</a><br><a href="${gurl(name, g, s)}">Sample questions and test facts</a></div>`).join('')}</div>
+${gs.map(([g, o]) => `<details><summary>About the ${GL(g)} practice test</summary><p>${esc(o.about)}</p></details>`).join('\n')}
 `;
   }
   if (code === 'FL') h += `<h2>Kindergarten to grade 2 in Florida</h2>
@@ -138,7 +139,7 @@ ${gs.map(([g, o]) => `<details><summary>About the Grade ${g} practice test</summ
 <li><b>Full-length practice tests</b> with a new mix of questions each time, so your child can take several without repeats.</li>
 <li><b>Parent reports:</b> skills mastered and still to practice, a mistake fingerprint and a readiness estimate. No confusing codes.</li>
 </ul>
-<p>Children in kindergarten through grade 2${d.name === 'FAST' ? ' practice the skills checked in the early-grade Florida tests' : ' practice grade-level skills, since state tests start in grade 3'}.</p>
+<p>Children in kindergarten through grade 2${d.name === 'FAST' ? ' practice the skills checked in the early-grade Florida tests' : (Object.values(d.subj).some(x => Object.keys(x.grades).some(g => gn(g) < 3)) ? ' practice grade-level skills' : ' practice grade-level skills, since state tests start in grade 3')}.</p>
 <p><a class="cta" href="/?state=${code}#practice">Start practicing free</a></p>
 <p class="note">${INDEP} Test lengths and timing follow public information from the state; where a state publishes only ranges, the practice says it is approximate.</p>
 <p class="note"><a href="/state-tests/">See every state's practice test</a></p>
@@ -151,11 +152,11 @@ ${gs.map(([g, o]) => `<details><summary>About the Grade ${g} practice test</summ
 // collects from the app itself (so each page shows questions that really are on that state's practice test).
 const SAMPLES = fs.existsSync(path.join(__dirname, 'state-samples.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'state-samples.json'), 'utf8')) : {};
 const SUBW = { math: 'Math', read: 'Reading' }, SUBU = { math: 'math', read: 'reading' };
-const gurl = (name, g, s) => `/state-tests/${slug(name)}/grade-${g}-${SUBU[s]}`;
+const gurl = (name, g, s) => `/state-tests/${slug(name)}/${GS(g)}-${SUBU[s]}`;
 const para = t => esc(t).replace(/\n/g, '<br>');
 function gradePage(code, name, d, s, g, o){
   const tn = `${d.name.startsWith(name) ? '' : name + ' '}${d.name.replace(/ Tests$/, '')}`, url = SITE + gurl(name, g, s), sm = SAMPLES[`${code}-${g}-${s}`] || {};
-  const title = `${tn} Grade ${g} ${SUBW[s]} practice test and sample questions | Owlmark`; // Nick 2026-12-21: grade page titles and H1s stay as they are
+  const title = `${tn} ${GL(g)} ${SUBW[s]} practice test and sample questions | Owlmark`; // Nick 2026-12-21: grade page titles and H1s stay as they are
   const desc = `Free ${tn} grade ${g} ${SUBU[s]} practice: ${o.len} questions, ${timeOf(o)}. Original sample questions with step-by-step answers, what the test covers, and tips for parents.`;
   const cats = sm.cats ? Object.entries(sm.cats).filter(([k]) => !sm.mix || sm.mix[k]) : [];
   const app = `/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice`;
@@ -170,8 +171,8 @@ function gradePage(code, name, d, s, g, o){
 .sq{border:2px solid var(--teal2);border-radius:14px;padding:12px 16px;margin:12px 0}.sq ol{list-style:upper-alpha;margin:8px 0 8px 4px}.sq .tag{color:var(--soft);font-size:14px;font-weight:700}
 </style>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }).replace(/</g, '\\u003c')}</script>`);
-  h += `<p class="note"><a href="/state-tests/">State tests</a> › <a href="/state-tests/${slug(name)}">${esc(name)}</a> › Grade ${g} ${SUBU[s]}</p>
-<h1>${esc(tn)} Grade ${g} ${SUBW[s]} practice test</h1>
+  h += `<p class="note"><a href="/state-tests/">State tests</a> › <a href="/state-tests/${slug(name)}">${esc(name)}</a> › ${GL(g)} ${SUBU[s]}</p>
+<h1>${esc(tn)} ${GL(g)} ${SUBW[s]} practice test</h1>
 <p>${esc(o.about)}</p>
 <table class="facts"><tr><td>Test</td><td>${esc(name)} ${esc(d.name)}, grade ${g} ${SUBU[s]}</td></tr><tr><td>Practice test length</td><td>${o.len} questions</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
 <p><a class="cta" href="${app}">Start grade ${g} ${SUBU[s]} practice free</a><a class="cta ghost" href="/#pricing">See plans</a></p>
@@ -180,7 +181,7 @@ function gradePage(code, name, d, s, g, o){
   if (cats.length) h += `<h2>What the grade ${g} ${SUBU[s]} test covers</h2>
 <ul>${cats.map(([k, n]) => `<li><b>${esc(n)}</b>${sm.mix && sm.mix[k] ? `: about ${sm.mix[k]} of ${o.len} questions on the practice test.` : '.'}${sm.tips && sm.tips[k] ? ` <span class="note">At home: ${esc(sm.tips[k])}</span>` : ''}</li>`).join('\n')}</ul>
 `;
-  if (sm.q && sm.q.length) h += `<h2>Grade ${g} ${SUBU[s]} sample questions</h2>
+  if (sm.q && sm.q.length) h += `<h2>${GL(g)} ${SUBU[s]} sample questions</h2>
 <p>These are original Owlmark questions from the grade ${g} practice. Try each one, then open the answer to see every step.</p>
 ${sm.psg ? `<div class="sq psg"><span class="tag">Read the passage, then answer sample questions 1 to ${sm.q.filter(q => q.p).length}.</span><h3>${esc(sm.psg.title)}</h3>${sm.psg.by ? `<p class="note">${esc(sm.psg.by)}</p>` : ''}${sm.psg.paras.map(x => `<p>${para(x)}</p>`).join('')}</div>\n` : ''}${sm.q.map((q, i) => `<div class="sq"><span class="tag">Sample question ${i + 1}${q.cat ? ' · ' + esc(q.cat) : ''}</span><p>${para(q.stem)}</p>${q.choices ? `<ol>${q.choices.map(c => `<li>${esc(c)}</li>`).join('')}</ol>` : '<p class="note">Type your answer.</p>'}
 <details><summary>Show the answer and the steps</summary><p><b>Answer: ${esc(q.ans)}</b></p><p>${para(q.why)}</p></details></div>`).join('\n')}
@@ -189,7 +190,7 @@ ${sm.psg ? `<div class="sq psg"><span class="tag">Read the passage, then answer 
   h += `<h2>Questions parents ask</h2>
 ${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}
 <h2>More ${esc(d.name)} practice for ${esc(name)}</h2>
-<ul class="slist">${Object.entries(d.subj).flatMap(([s2, x]) => Object.keys(x.grades).sort((a, b) => +a - +b).filter(g2 => !(s2 === s && g2 === g)).map(g2 => `<li><a href="${gurl(name, g2, s2)}">Grade ${g2} ${SUBU[s2]}</a></li>`)).join('')}</ul>
+<ul class="slist">${Object.entries(d.subj).flatMap(([s2, x]) => Object.keys(x.grades).sort((a, b) => gn(a) - gn(b)).filter(g2 => !(s2 === s && g2 === g)).map(g2 => `<li><a href="${gurl(name, g2, s2)}">${GL(g2)} ${SUBU[s2]}</a></li>`)).join('')}</ul>
 <p class="note">${INDEP} ${sm.note ? esc(sm.note) : ''}</p>
 `;
   return h + foot;

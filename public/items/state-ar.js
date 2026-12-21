@@ -22,6 +22,7 @@ const N35 = { n: 'Number and Place Value', c: 'Computation and Algebraic Reasoni
 const N67 = { n: 'Number Concepts and Computations', p: 'Proportional Relationships and Algebra', g: 'Geometry, Measurement, Statistics and Probability' };
 const N8 = { n: 'Number Concepts, Computations and Algebra', f: 'Functions', g: 'Geometry, Measurement, Statistics and Probability' };
 const gr = (cats, mix, of) => ({ len: 35, minutes: 70, cats, mix, of });
+const EK = { CC: 'n', NBT: 'n', NF: 'n', OA: 'c', MD: 'g', G: 'g' };
 const E = { NBT: 'n', NF: 'n', OA: 'c', MD: 'g', G: 'g' }, M = { NS: 'n', RP: 'p', EE: 'p', G: 'g', SP: 'g' };
 // Grade 4: place value and comparing fractions and decimals are "Number"; multi-digit and fraction operations are "Computation".
 const ccOf = (it, g) => {
@@ -33,13 +34,17 @@ const MEMO = {};
 const arCat = (it, g) => { if (+g !== 4) return null; const k = it.id; if (k in MEMO) return MEMO[k];
   const m = /^\d\.([A-Z]+)\.([A-Z])/.exec(ccOf(it, String(g))); return MEMO[k] = m && ((m[1] === 'NBT' && m[2] === 'B') || (m[1] === 'NF' && m[2] === 'B')) ? 'c' : null; };
 const math = ST.mathCC({ nm: 'ATLAS', agency: 'the Arkansas Department of Education', short: 'ATLAS Math', test: 'Arkansas ATLAS Mathematics practice', nonMC: .3, catFn: arCat,
-  grades: { 3: gr(N35, { n: 13, c: 12, g: 10 }, E), 4: gr(N35, { n: 11, c: 13, g: 11 }, E), 5: gr(N35, { n: 11, c: 13, g: 11 }, E),
+  // K-2 (added 2026-12-21; ADE "ATLAS K-2 Assessment Blueprints", Arkansas Mathematics Standards 2023, dated Aug 5 2024): the full
+  // assessments have 32 items in kindergarten and grade 1 and 35 in grade 2 (the beginning-of-year screener has 20), about 10-12 per
+  // reporting category (11-13 for Geometry, Measurement and Data in grade 2). The blueprint gives no testing time.
+  grades: { K: { len: 32, cats: N35, mix: { n: 11, c: 10, g: 11 }, of: EK }, 1: { len: 32, cats: N35, mix: { n: 11, c: 10, g: 11 }, of: EK }, 2: { len: 35, cats: N35, mix: { n: 11, c: 12, g: 12 }, of: EK },
+    3: gr(N35, { n: 13, c: 12, g: 10 }, E), 4: gr(N35, { n: 11, c: 13, g: 11 }, E), 5: gr(N35, { n: 11, c: 13, g: 11 }, E),
     6: gr(N67, { n: 12, p: 13, g: 10 }, M), 7: gr(N67, { n: 11, p: 13, g: 11 }, M),
     8: gr(N8, { n: 11, f: 11, g: 13 }, { NS: 'n', EE: 'n', F: 'f', G: 'g', SP: 'g' }) },
   tips: { n: 'Read big numbers, fractions and decimals aloud and put them in order on a number line.', c: 'Practice facts a few minutes a day and turn everyday moments into "missing number" problems.',
     p: 'Compare unit prices at the store, double or halve recipes, and turn a sentence into an equation.', f: 'Make a table for a weekly allowance, graph it, and talk about how fast it grows.',
     g: 'Measure, find areas of rooms, read graphs, and collect data (heights, game scores) together.' },
-  about: (g, p) => `Built like the Arkansas ATLAS Grade ${g} math test: ${p.len} questions in the three reporting categories of the official Arkansas blueprint, in the same balance. ${+g <= 5 ? '' : +g === 6 ? 'On test day a calculator is offered only in the geometry, measurement and statistics part, so practice the rest without one. ' : ''}The state estimates 60 to 70 minutes for this test, so the timer is set to ${p.minutes} minutes. Our questions are matched to the Arkansas categories by skill.` });
+  about: (g, p) => !p.minutes ? `Built like the Arkansas ATLAS ${g === 'K' ? 'Kindergarten' : 'Grade ' + g} math assessment: ${p.len} questions in the three reporting categories of the official Arkansas K-2 blueprint, in the same balance. The owl reads each question aloud. This practice is untimed. Our questions are matched to the Arkansas categories by skill.` : `Built like the Arkansas ATLAS Grade ${g} math test: ${p.len} questions in the three reporting categories of the official Arkansas blueprint, in the same balance. ${+g <= 5 ? '' : +g === 6 ? 'On test day a calculator is offered only in the geometry, measurement and statistics part, so practice the rest without one. ' : ''}The state estimates 60 to 70 minutes for this test, so the timer is set to ${p.minutes} minutes. Our questions are matched to the Arkansas categories by skill.` });
 math.calc = { 6: 'basic', 7: 'sci', 8: 'sci' };
 
 const isEssay = it => it.type === 'write' && (!!it.essay || !it.solo);

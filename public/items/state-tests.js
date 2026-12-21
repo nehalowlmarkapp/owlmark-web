@@ -216,7 +216,7 @@ for (const [code, [state, nm]] of Object.entries(SB_NAME)){
 const ST = window.OWL_STATE;
 const parts = it => { const m = /^MA\.\w+\.([A-Z]+)\.(\d+)\.(\d+)/.exec((it.align && it.align['FL-BEST']) || ''); return m ? { d: m[1], c: +m[2], b: +m[3] } : null; };
 const ccDomain = (it, g) => {
-  const p = parts(it); if (!p) return null; g = +g;
+  const p = parts(it); if (!p) return null; g = g === 'K' ? 0 : +g;
   if (g <= 5){
     if (p.d === 'FR') return 'NF';
     if (p.d === 'AR') return g === 4 && it.cat === 'fd' ? 'NF' : 'OA';
