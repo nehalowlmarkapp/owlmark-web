@@ -8,7 +8,7 @@ const pick = ([key, n]) => {
   const D = OWL_DEBUG(), pr = D.prof || null, hash = s => { let h = 7; for (const c of s) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; return h >>> 0; };
   if (pr && pr.key !== key.split('-')[0]) return null;
   const plain = v => typeof v === 'string' && !/[<>]/.test(v);
-  const pool = Object.values(D.byId).filter(it => (pr ? it.onT && !it.topicOnly : !it.practice) && !it.fig && !it.psg && !it.explain && !it.eqn && !it.rule && !it.expr && !it.frac && !it.points
+  const pool = Object.values(D.byId).filter(it => (pr ? it.onT && !it.topicOnly : !it.practice) && !it.fig && !it.say && !it.psg && !it.explain && !it.eqn && !it.rule && !it.expr && !it.frac && !it.points
     && (it.type === 'mc' ? Array.isArray(it.choices) && it.choices.every(plain) && Number.isInteger(it.answer) : it.type === 'entry' && ['string', 'number'].includes(typeof it.answer))
     && plain(it.stem) && it.stem.length >= 50 && it.stem.length <= 420 && plain(it.why) && it.why.length > 80 && !/table|graph|shown|picture|diagram|below|above|model/i.test(it.stem))
     .sort((a, b) => hash(key + a.id) - hash(key + b.id));

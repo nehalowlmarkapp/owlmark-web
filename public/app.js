@@ -770,7 +770,7 @@ const HOME_TIPS = [
 ];
 const homeTip = (stems, c) => { const t = stems.join(' '); const m = st.subject !== 'read' && !(bank && bank.ms) && HOME_TIPS.find(([re]) => re.test(t)); return m ? m[2] : tipFor(c); };
 // Plain-English skill name for a question (shown to parents instead of benchmark codes).
-const itemSkill = it => { const m = st.subject !== 'read' && !(bank && bank.ms) && HOME_TIPS.find(([re]) => re.test(it.stem)); if (m) return m[1];
+const itemSkill = it => { if (it.skill) return it.skill; const m = st.subject !== 'read' && !(bank && bank.ms) && HOME_TIPS.find(([re]) => re.test(it.stem)); if (m) return m[1];
   const code = it.align && it.align['FL-BEST'], t = topicsFor().find(t => t.codes && t.codes.includes(code)); return t ? t.name : cats[it.cat] || 'Other skills'; };
 // Official reporting-category names, said simply for parents (including parents learning English).
 const PLAIN_CAT = {
@@ -2416,7 +2416,7 @@ function question(){
   const qLabel = it.stretch ? '⭐ Bonus question' : `Question ${qCur} of ${qBase}`, qPct = Math.min(100, ((it.stretch ? qCur : qCur - 1) / qBase) * 100);
   const chk = tp && st.chk && st.chk[it.id], ok = chk && correct(it, a), retry = tp && st.try1 && st.try1[it.id] !== undefined;
   const canRetry = it.type === 'mc' || it.type === 'entry', hintOn = tp && !chk && retry, ltid = st.daily ? (st.dtop || {})[it.id] : st.topic, L = tp && ltid && lessonOf(ltid);
-  const qa = `${bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px" aria-label="Read to me">🔊 Read to me</button>' : ''}
+  const qa = `${it.say ? '<button class="btn" id="say" type="button" style="margin-bottom:12px">🔊 Listen</button>' : bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px" aria-label="Read to me">🔊 Read to me</button>' : ''}
     ${it.stretch ? `<p class="stretch">⭐ Bonus question! You are doing so well that here is one from ${gname(it.stretch)}. It is extra: it does not count in your score, right or wrong.</p>` : ''}
     ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"` : ''}>${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
@@ -2523,7 +2523,7 @@ function question(){
   app.querySelectorAll('[data-showtxt]').forEach(b => b.onclick = () => { const t = app.querySelector(`[data-txt="${b.dataset.showtxt}"]`); if (t){ t.hidden = !t.hidden; b.textContent = t.hidden ? 'Show the words' : 'Hide the words'; } });
   const px = document.getElementById('psgx'); if (px) px.onclick = () => { psgOpen = !psgOpen; px.parentNode.classList.toggle('open', psgOpen); px.textContent = psgOpen ? 'Make the passage box smaller' : 'Show the whole passage'; };
   const sb = document.getElementById('say');
-  if (sb) sb.onclick = () => { if (!speak(it)) sb.textContent = 'Read-aloud is not available in this browser'; };
+  if (sb) sb.onclick = () => { if (!speak(it)){ if (it.heard){ sb.outerHTML = `<p class="note" style="margin:0 0 12px">This browser cannot read aloud. Ask a grown-up to read this to you: ${esc(it.heard)}</p>`; } else sb.textContent = 'Read-aloud is not available in this browser'; } };
   qrepMount(it);
   if (timed()) clock();
 }
@@ -2623,7 +2623,7 @@ function report(){
   const ranked = byCat.filter(b => b.n).map(b => ({ ...b, p: Math.round(b.ok / b.n * 100) })).sort((a, b) => a.p - b.p);
   const focus = ranked.filter(b => b.p < 80).slice(0, 2);
   const bench = {};
-  res.forEach(r => { const c = itemSkill(r.it), x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null, ms: [] }); x.n++; if (r.ok) x.ok++; else { if (!x.ex) x.ex = r.it.stem; x.ms.push(r.it.stem); } });
+  res.forEach(r => { const c = itemSkill(r.it), x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null, ms: [] }); x.n++; if (r.ok) x.ok++; else { const ex = (r.it.heard ? 'Heard: ' + r.it.heard : r.it.stem).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (!x.ex) x.ex = ex; x.ms.push(ex); } });
   const weakB = Object.values(bench).filter(b => b.ok < b.n).sort((a, b) => (a.ok / a.n) - (b.ok / b.n) || a.c.localeCompare(b.c));
   const pace = timed() ? { per: (st.t1 - st.t0) / 60000 / items.length, target: testMinutes() / items.length } : null;
   const newBadges = kid && !st.preview ? (() => { const before = earned(prevH, kid), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur], kid); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];

@@ -65,6 +65,7 @@ function readCC(o){
       return !it.practice;
     },
     cat(it, g){
+      if (it.own && this.cats[it.cat]) return it.cat; // a state's own categories (Alabama grade 3: phonological awareness, fluency, phonics)
       if (it.type === 'write') return 'resp';
       if (it.cat === 'write') return this.cats.write ? 'write' : this.cats.lang ? 'lang' : 'resp'; // draft questions
       if (editLang(it)) return this.cats.lang ? 'lang' : this.cats.write ? 'write' : 'resp';         // one-sentence grammar and punctuation
@@ -436,8 +437,11 @@ ST.tests.MN.read.cat = it => ccNum(it) >= 5 ? 'sap' : 'tcd';           // Common
    Systems and Operations 15, Algebra and Functions 13, Data Analysis, Statistics and Probability 6, Geometry and
    Measurement 6; G7 6 / 10 / 6 / 15 / 9; G8 Numbers, Algebra and Functions 29, Data 6, Geometry and Measurement 11.
    ELA 58 points: G4 Phonics 6, Vocabulary 6, Comprehension 30, Writing 6, Text-Dependent Writing 10 (listening 6 of the
-   reading points); G5 similar (Vocabulary 6-8, Comprehension 28-30). Grade 3 also tests phonological awareness and
-   oral reading fluency, which this practice cannot give, so grade 3 reading is not offered for Alabama.
+   reading points); G5 similar (Vocabulary 6-8, Comprehension 28-30). Grade 3 (added 2026-12-21): Phonological Awareness 6, Phonics 6,
+   Fluency 6, Vocabulary 6, Comprehension 18 (6 of them listening), Writing 6, Text-Dependent Writing 10; 49 questions,
+   180 minutes (55 + 50 + 60 + 15). The technical report's Figure 2 shows phonological awareness and fluency are
+   headphone questions in session 1 (multiple choice), not a read-aloud to an examiner; an earlier note here was
+   wrong about that. Those questions are in items/al-r3.js (heard through the browser's voice).
    2026-12-21, ACAP Summative 2024 Technical Report (Nick's zip from alabamaachieves.org): math is two timed sessions,
    50 + 50 minutes in grades 3-5 (21 + 21 questions that count) and 110 minutes in grades 6-8 (G6 35 + 75, G7 30 + 80,
    G8 25 + 85); session 1 is non-calculator in every grade and session 2 allows a calculator in grades 6-8 (15 / 13 / 10
@@ -469,10 +473,13 @@ ST.tests.AL = { name: 'ACAP', state: 'Alabama',
   read: readCC({ nm: 'ACAP', agency: 'the Alabama State Department of Education', short: 'ACAP ELA', test: 'Alabama ACAP Summative English Language Arts practice',
     cats: ['lit', 'inf', 'voc', 'listen', 'lang', 'resp'], names: { lit: 'Comprehension: literature', inf: 'Comprehension: informational text', lang: 'Writing', resp: 'Text-dependent writing' },
     drafts: true, lang: true, listen: true, essay: true,
-    grades: { 4: { len: 49, minutes: 185, mix: { lit: 12, inf: 12, voc: 12, listen: 6, lang: 6, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [34])] },
+    tips: { pa: 'Play sound games in the car: "Say stop. Now say it without the first sound."', flu: 'Keep a short list of common words on the fridge and read it together until each word comes in a snap.', phon: 'When your child meets a long word, cover part of it and read one syllable at a time.' },
+    grades: { 3: { len: 49, minutes: 180, cats: { pa: 'Phonological awareness', flu: 'Fluency', phon: 'Phonics', voc: 'Vocabulary', lit: 'Comprehension: literature', inf: 'Comprehension: informational text', listen: 'Comprehension: listening', lang: 'Writing', resp: 'Text-dependent writing' },
+        mix: { pa: 6, flu: 6, phon: 6, voc: 6, lit: 6, inf: 6, listen: 6, lang: 6, resp: 1 }, quota: [...['pa', 'flu', 'phon'].map(c => ({ cat: c, n: 6, test: it => it.own && it.cat === c })), draftQ('lang', 5), ...essayQ(1, [34])] },
+      4: { len: 49, minutes: 185, mix: { lit: 12, inf: 12, voc: 12, listen: 6, lang: 6, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [34])] },
       5: { len: 49, minutes: 185, mix: { lit: 12, inf: 12, voc: 12, listen: 6, lang: 6, resp: 1 }, quota: [draftQ('lang', 5), ...essayQ(1, [34])] },
       6: AL68, 7: AL68, 8: AL68 },
-    about: (g, p) => `Built like the Alabama ACAP Summative Grade ${g} English language arts test: ${p.len} questions. ${+g >= 6 ? 'Critical literacy questions about stories and articles, vocabulary, language questions, and one text-dependent essay. The real test also has listening and research questions, which this practice does not include yet.' : 'Reading comprehension about stories and articles, word meanings, listening questions (your child presses Play), writing questions about a student draft, and one text-dependent essay.'} The essay is not scored by the app; you will see it on the report with a checklist. The full practice test is timed at 185 minutes, the total of the four timed sessions on test day.` }) };
+    about: (g, p) => `Built like the Alabama ACAP Summative Grade ${g} English language arts test: ${p.len} questions. ${+g === 3 ? 'Sound and word questions your child listens to (changing the sounds in a word, and finding a common word after hearing it), phonics and vocabulary questions, reading comprehension about stories and articles, listening questions, writing questions about a student draft, and one text-dependent essay. Your child presses Listen or Play for the parts that are heard, so use headphones or a quiet room.' : +g >= 6 ? 'Critical literacy questions about stories and articles, vocabulary, language questions, and one text-dependent essay. The real test also has listening and research questions, which this practice does not include yet.' : 'Reading comprehension about stories and articles, word meanings, listening questions (your child presses Play), writing questions about a student draft, and one text-dependent essay.'} The essay is not scored by the app; you will see it on the report with a checklist. The full practice test is timed at ${p.minutes} minutes, the total of the four timed sessions on test day.` }) };
 // Calculator in session 2 of grades 6-8; the technical report does not name the type (set like Mississippi's, also on DRC INSIGHT: assumption).
 ST.tests.AL.math.calc = { 6: 'basic', 7: 'basic', 8: 'sci' };
 
