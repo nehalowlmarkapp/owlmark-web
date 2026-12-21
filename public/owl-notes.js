@@ -3,11 +3,12 @@
 const NOTES = window.OWL_NOTES || {}, GROUPS = window.OWL_NOTE_GROUPS || {}, root = document.getElementById('on');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const order = g => (GROUPS[g] ? GROUPS[g].groups.flatMap(x => x[1]) : Object.keys(NOTES[g] || {})).filter(k => NOTES[g][k]);
+const exHtml = x => `<p class="on-q">${esc(x.q)}</p><ol>${x.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="on-ans">Answer: <span>${esc(x.a)}</span></p>`;
 function list(g){
   const G = GROUPS[g], N = NOTES[g];
   document.title = `Owl Notes: one-page study notes for Grade ${g} math | Owlmark`;
   root.innerHTML = `<h1>Owl Notes</h1>
-    <p class="on-sub">One page for each Grade ${esc(g)} ${esc(G.subject.toLowerCase())} skill: the big idea, the words to know, the rule, a worked example, a mistake to watch for and three quick checks. Read one before practice, or print it for a binder.</p>
+    <p class="on-sub">One page for each Grade ${esc(g)} ${esc(G.subject.toLowerCase())} skill: the big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, test tips and five quick checks. Read one before practice, or print it for a binder.</p>
     ${G.groups.map(([h, ids]) => `<h2 class="on-grp">${esc(h)}</h2><ul class="on-list">${ids.filter(k => N[k]).map(k => `<li><a href="#${esc(g)}-${esc(k)}">${esc(N[k].name)}</a></li>`).join('')}</ul>`).join('')}
     <p class="on-foot">Owl Notes are written by Owlmark. They are a study aid, not an official state document.</p>`;
 }
@@ -19,13 +20,18 @@ function note(g, k){
     <span class="on-tag">Owl Notes · Grade ${esc(g)} math</span>
     <h1>${esc(n.name)}</h1>
     <section class="on-card on-big"><h2>💡 The big idea</h2><p>${esc(n.big)}</p></section>
+    ${n.pic ? `<section class="on-card on-pic"><h2>👀 See it</h2><div class="on-fig">${n.pic}</div>${n.cap ? `<p class="on-cap">${esc(n.cap)}</p>` : ''}</section>` : ''}
     <section class="on-card"><h2>📖 Words to know</h2><dl class="on-words">${n.words.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></section>
     <section class="on-card"><h2>📏 Rules to remember</h2><ul>${n.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul></section>
-    <section class="on-card"><h2>✏️ Worked example</h2><p class="on-q">${esc(n.ex.q)}</p><ol>${n.ex.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="on-ans">Answer: <span>${esc(n.ex.a)}</span></p></section>
+    <section class="on-card"><h2>✏️ Worked example</h2>${exHtml(n.ex)}</section>
+    ${n.ex2 ? `<section class="on-card on-ex2"><h2>🎯 Level up: a test-style example</h2>${exHtml(n.ex2)}</section>` : ''}
     <section class="on-card on-watch"><h2>⚠️ Watch out</h2><p>${esc(n.watch)}</p></section>
     <section class="on-card on-tip"><h2>🦉 Remember it</h2><p>${esc(n.tip)}</p></section>
+    ${n.test ? `<section class="on-card"><h2>📝 On the test</h2><p>${esc(n.test)}</p></section>` : ''}
+    ${n.life ? `<section class="on-card"><h2>🌎 Where you will use it</h2><p>${esc(n.life)}</p></section>` : ''}
     <section class="on-card"><h2>✅ Quick check</h2><ol class="on-quick" id="onquick">${n.quick.map(([q, a]) => `<li>${esc(q)} <span class="a">${esc(a)}</span></li>`).join('')}</ol>
       <p class="on-noprint" style="margin-top:12px"><button type="button" class="on-ghost" id="onshow" aria-expanded="false">Show answers</button></p></section>
+    ${n.links && n.links.length ? `<section class="on-card on-noprint"><h2>🔗 Goes with</h2><p class="on-links">${n.links.filter(l => NOTES[g][l]).map(l => `<a href="#${esc(g)}-${esc(l)}">${esc(NOTES[g][l].name)}</a>`).join('')}</p></section>` : ''}
     <p class="on-noprint"><a href="/?grade=${esc(g)}&amp;subject=math#practice"><b>Practice this skill on Owlmark →</b></a></p>
     <div class="on-nav">${prev ? `<a href="#${esc(g)}-${esc(prev)}">← ${esc(NOTES[g][prev].name)}</a>` : '<span></span>'}${next ? `<a href="#${esc(g)}-${esc(next)}">${esc(NOTES[g][next].name)} →</a>` : ''}</div>`;
   document.getElementById('onprint').addEventListener('click', () => window.print());
