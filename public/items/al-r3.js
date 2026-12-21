@@ -129,4 +129,6 @@ const ph = (diff, skill, stem, choices, why) => mk('phon', ++n, diff, { align: {
   `A base word is the small word that is left when you take off the parts added to the front and the end.\n${how}\nThe base word is ${Q(r)}.\nWhy find the base word? If your child can read ${Q(r)}, the long word ${Q(w)} is just that word with parts added.`));
 
 put('AL-R3', {}, items);
+// Maryland MSTAR grade 3 reports Reading Foundational Skills: Phonics and Word Recognition (RF.3), 13-15% of the test: the printed phonics questions serve there too.
+put('MD-R3', {}, items.filter(it => it.cat === 'phon'));
 }

@@ -410,14 +410,17 @@ ST.tests.MD = { name: 'MSTAR', state: 'Maryland',
     about: (g, p) => `Built like the Maryland MSTAR Grade ${g} math test: ${p.len} questions in the same balance as the state blueprint: content skills (number sense, algebraic thinking, geometry and measurement, data), reasoning (deciding whether an answer is right and why) and modeling (multi-step real-world problems). The real test adapts in stages to your child; this practice is untimed.` }),
   read: readCC({ nm: 'MSTAR', agency: 'the Maryland State Department of Education', short: 'MSTAR ELA', test: 'Maryland MSTAR English Language Arts practice',
     cats: ['lit', 'inf', 'lang', 'resp'], names: { lang: 'Writing: conventions', resp: 'Writing: written expression' }, lang: true, essay: true,
-    grades: { 3: { len: 37, minutes: 210, mix: { lit: 16, inf: 16, lang: 4, resp: 1 }, quota: essayQ(1, [24]) },
-      4: { len: 39, minutes: 210, mix: { lit: 17, inf: 17, lang: 4, resp: 1 }, quota: essayQ(1, [26]) },
+    // Grade 3 (MSTAR ELA Blueprint Grade 3, September 2026, Nick's upload 2026-12-21): informational 25-42%, literature 25-42%,
+    // Reading Foundational Skills (phonics and word recognition, RF.3) 13-15%, writing 17%; 35-51 items, 41 points.
+    grades: { 3: { len: 39, minutes: 210, cats: { lit: 'Reading: literature', inf: 'Reading: informational text', phon: 'Reading foundational skills: phonics and word recognition', lang: 'Writing: conventions', resp: 'Writing: written expression' },
+        mix: { lit: 14, inf: 14, phon: 6, lang: 4, resp: 1 }, quota: [{ cat: 'phon', n: 6, test: it => it.own && it.cat === 'phon' }, ...essayF(1, [26])] },
+      4: { len: 39, minutes: 210, mix: { lit: 17, inf: 17, lang: 4, resp: 1 }, quota: essayF(1, [26]) },
       5: { len: 39, minutes: 210, mix: { lit: 17, inf: 17, lang: 4, resp: 1 }, quota: essayF(1, [26]) },
       // Grades 6-8 (added 2026-12-21; MSTAR ELA blueprints, September 2026): 41 points (Reading 34, Writing 7), about 33-47 items, 210 minutes.
       // Share of test: grades 6-7 informational 38-52%, literature 28-44%; grade 8 informational 42-58%, literature about 35-42%.
       6: { len: 38, minutes: 210, mix: { lit: 15, inf: 18, lang: 4, resp: 1 }, quota: essayF(1, [26]) }, 7: { len: 38, minutes: 210, mix: { lit: 15, inf: 18, lang: 4, resp: 1 }, quota: essayF(1, [26]) },
       8: { len: 38, minutes: 210, mix: { lit: 14, inf: 19, lang: 4, resp: 1 }, quota: essayF(1, [26]) } },
-    about: (g, p) => `Built like the Maryland MSTAR Grade ${g} English language arts test: ${p.len} questions, mostly reading (${+g >= 6 ? 'articles a little more than stories' : 'stories and articles in equal measure'}), plus grammar and punctuation questions and one written response from a text. The written response is not scored by the app; you will see it on the report with a checklist. The timer matches test day: 210 minutes.` }) };
+    about: (g, p) => `Built like the Maryland MSTAR Grade ${g} English language arts test: ${p.len} questions, mostly reading (${+g >= 6 ? 'articles a little more than stories' : 'stories and articles in equal measure'}), ${+g === 3 ? 'phonics and word-reading questions (a reported part of the grade 3 test), ' : ''}plus grammar and punctuation questions and one written response from a text. The written response is not scored by the app; you will see it on the report with a checklist. The timer matches test day: 210 minutes.` }) };
 ST.tests.MD.math.calc = { 6: 'basic', 7: 'basic', 8: 'sci' }; // MSDE Mathematics Assessment Tools Policy v2 SY26-27: four-function in grades 6-7, scientific in grade 8, all sections. Grades 3-5 unclear in the extracted text (possibly four-function in sections 2-3); left off until confirmed.
 /* ===== South Carolina: SC READY =====
    Checked 2026-12-16 against SCDE SC READY test blueprints for 2026-27 and the SC READY overview. Not timed (about
