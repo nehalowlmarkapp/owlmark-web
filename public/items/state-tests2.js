@@ -657,21 +657,38 @@ ST.tests.WY = { name: 'WY-TOPP', state: 'Wyoming',
       5: { len: 40, mix: { lit: 11, inf: 12, voc: 9, listen: 1, write: 6, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [30])] } },
     about: (g, p) => `Built like the Wyoming WY-TOPP Grade ${g} English language arts test: ${p.len} questions in the same balance as the state blueprint: reading literature, reading informational text, word meanings, and a listening question (your child presses Play)${+g === 5 ? ', plus writing questions about a student draft and one essay (not scored by the app; you will see it on the report with a checklist)' : ''}. This practice is untimed.` }) };
 
-/* ===== Louisiana: LEAP 2025 (math grades 4, 6 and 7) =====
-   Checked 2026-12-16 against LDOE LEAP 2025 assessment guides dated July 2026 (spring 2027 window). Grade 4: 3 sessions
-   of 65 minutes (195), 37 operational tasks, 52 points: Major Content 27 points, Additional and Supporting Content 9,
-   Mathematical Reasoning and Modeling 16; no calculator in grades 3-5. Grades 6 and 7: sessions of 60, 75 and 75 minutes
-   (210), 37 tasks, 55 points: Major Content 27 points (23-27 tasks), Additional and Supporting 9 points (5-9 tasks),
-   Reasoning and Modeling 19 points (5 tasks); four-function calculator in sessions 2-3. Other grades' guides were not
-   checked, so they are not offered yet. */
+/* ===== Louisiana: LEAP 2025 =====
+   Rebuilt 2026-12-21 from the LDOE assessment guidance page Nick sent (doe.louisiana.gov): LEAP assessment guides for
+   grades 3-8 mathematics and grades 3-8 English language arts (all dated July 2026, spring 2027 window), the LEAP
+   calculator policy, and the practice test answer keys for ELA grades 3, 5 and 8.
+   Math, grades 3-5: 3 sessions of 65 minutes (195), 37 operational tasks, 52 points: Major Content 24-27 tasks
+   (27 points), Additional and Supporting Content 7-9 tasks (9 points), Mathematical Reasoning and Modeling 4 tasks
+   (16 points; constructed response worth 3, 4 or 6 points). No calculator. Grades 6-8: sessions of 60, 75 and 75
+   minutes (210), 37 tasks, 55 points: Major 22-27 tasks (27 points), Additional and Supporting 4-9 (9 points),
+   Reasoning and Modeling 5 tasks (19 points). Session 1 has no calculator; sessions 2-3 allow a four-function
+   calculator in grades 6-7 and a scientific calculator in grade 8.
+   ELA: 3 timed sessions: grade 3 75 + 45 + 45 minutes (165), grades 4-8 90 + 55 + 45 (190). Session 1 is one writing
+   task (research simulation, literary analysis or narrative writing, with one essay) plus a reading passage set;
+   sessions 2 and 3 are literary and informational passage sets. Reading reports literary text, informational text and
+   vocabulary. The guide gives NO question or point counts. The practice tests (an older, longer layout with three
+   writing tasks) show the set sizes: a writing task has 6-8 two-point questions and one essay, a passage set 4-6
+   questions. Our length (26 reading questions in grade 3, 30 in grades 4-8, plus one essay) is an estimate built
+   from those set sizes and the session times, and the about text says so. */
 const LAC = { A: 'Major Content', B: 'Additional and Supporting Content', C: 'Mathematical Reasoning and Modeling' };
+const LAR = { lit: 'Reading: literary text and vocabulary', inf: 'Reading: informational text and vocabulary', resp: 'Writing' };
 ST.tests.LA = { name: 'LEAP 2025', state: 'Louisiana',
   math: mathCC({ nm: 'LEAP 2025', agency: 'the Louisiana Department of Education', short: 'LEAP Math', test: 'LEAP 2025 Mathematics practice', nonMC: .2, pools: ['MR'],
-    quota: [{ cat: 'C', n: 3, test: it => !!it.reason }],
-    grades: { 4: { len: 37, minutes: 195, cats: LAC, of: ofMajor(4), mix: { A: 24, B: 8, C: 5 } }, 6: { len: 37, minutes: 210, cats: LAC, of: ofMajor(6), mix: { A: 25, B: 7, C: 5 } }, 7: { len: 37, minutes: 210, cats: LAC, of: ofMajor(7), mix: { A: 25, B: 7, C: 5 } } },
-    catFn: it => it.reason || ((it.stem || '').length > 90 && C24.test(it.stem || '') && /\b(and|then)\b/.test(it.stem || '')) ? 'C' : null,
+    quota: [{ cat: 'C', n: 2, test: it => !!it.reason }],
+    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, g <= 5 ? { len: 37, minutes: 195, cats: LAC, of: ofMajor(g), mix: { A: 25, B: 8, C: 4 } } : { len: 37, minutes: 210, cats: LAC, of: ofMajor(g), mix: { A: 24, B: 8, C: 5 } }])),
+    catFn: it => it.reason || it.explain || ((it.stem || '').length > 90 && C24.test(it.stem || '') && /\b(and|then)\b/.test(it.stem || '')) ? 'C' : null,
     tips: { C: 'Ask your child to explain each step of a word problem out loud, and to check whether an answer makes sense.' },
-    about: (g, p) => `Built like the Louisiana LEAP 2025 Grade ${g} math test: ${p.len} questions in the three LEAP reporting categories: major content, additional and supporting content, and reasoning and modeling (explaining answers and solving multi-step real-world problems). ${+g <= 5 ? 'Calculators are not allowed in grades 3-5.' : 'Session 1 does not allow a calculator.'} The timer matches test day: ${p.minutes} minutes over three sessions.` }) };
+    about: (g, p) => `Built like the Louisiana LEAP 2025 Grade ${g} math test: ${p.len} questions in the three LEAP reporting categories: major content, additional and supporting content, and reasoning and modeling (explaining answers and solving multi-step real-world problems). Two questions ask for a written explanation; they are not scored by the app, and you will see them on the report with a checklist. ${+g <= 5 ? 'Calculators are not allowed in grades 3-5.' : `On test day session 1 does not allow a calculator and sessions 2 and 3 allow a ${+g === 8 ? 'scientific' : 'four-function'} calculator, so try the first third by hand.`} The timer matches test day: ${p.minutes} minutes over three sessions.` }),
+  read: readCC({ nm: 'LEAP 2025', agency: 'the Louisiana Department of Education', short: 'LEAP ELA', test: 'LEAP 2025 English Language Arts practice',
+    cats: ['lit', 'inf', 'resp'], names: LAR, essay: true,
+    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, g === 3 ? { len: 27, minutes: 165, mix: { lit: 13, inf: 13, resp: 1 }, quota: essayQ(1, [8]) } : { len: 31, minutes: 190, mix: { lit: 15, inf: 15, resp: 1 }, quota: essayQ(1, [8]) }])),
+    about: (g, p) => `Built like the Louisiana LEAP 2025 Grade ${g} English language arts test: reading questions about stories and articles, word-meaning questions, and one essay that uses a passage, like the writing task in session 1. The essay is not scored by the app; you will see it on the report with a checklist. The state's guide gives the session times but not the number of questions, so the length here (about ${p.len - 1} questions and one essay) is Owlmark's estimate from the state's practice tests. The timer matches test day: ${p.minutes} minutes over three sessions.`,
+    writeNote: 'On LEAP, trained readers score the essay with a rubric for how well it uses the passages, how it is organized and developed, and its grammar, spelling and punctuation. Read the answer together and check each line.' }) };
+ST.tests.LA.math.calc = { 6: 'basic', 7: 'basic', 8: 'sci' };
 /* ===== West Virginia: WVGSA (West Virginia General Summative Assessment) =====
    Checked 2026-12-16 against the WVDE WVGSA test blueprints (items per reporting category; totals are the sums).
    Math: G3 OA 10-13, NBT and NF 13-16, MD and G 8-10; G4 8-11 / 15-18 / 8-10; G5 8-11 / 14-17 / 9-11; G6 RP and NS 13-16,
