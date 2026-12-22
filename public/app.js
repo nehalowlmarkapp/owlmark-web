@@ -80,7 +80,8 @@ const tinfo = k => prof && prof[k] !== undefined ? prof[k] : bank[k]; // test na
 function setup(g){
   bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries(prof ? prof.cats : bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
   // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
-  const every = (prof ? bank.items.concat(prof.extra || []) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { cat: prof.cat(i, g), onT: prof.onTest ? !!prof.onTest(i, g) : !i.practice } : {}) }))),
+  // Alternates (items/rich-lr.js): a profile with alt: true gets the richer version of a question and not its plain twin; other states the reverse.
+  const every = (prof ? bank.items.concat((prof.extra || []).filter(i => prof.alt ? !i.twin : !i.alt)) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { cat: prof.cat(i, g), onT: prof.onTest ? !!prof.onTest(i, g) : !i.practice } : {}) }))),
     all = every.filter(i => !i.explain && (prof ? i.onT && !i.topicOnly : !i.practice)); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];

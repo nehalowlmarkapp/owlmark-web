@@ -162,10 +162,11 @@ const readSB = {
   grades: { 3: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } }, 4: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } }, 5: { len: 41, mix: { read: 15, write: 9, listen: 8, research: 9 } },
     // Grades 6-8 (added 2026-12-21): Reading 14-17 items, mostly informational (10-12 of them); the other claims as in grades 3-5.
     6: { len: 41, mix: { read: 16, write: 9, listen: 8, research: 8 } }, 7: { len: 41, mix: { read: 16, write: 9, listen: 8, research: 8 } }, 8: { len: 41, mix: { read: 16, write: 9, listen: 8, research: 8 } } },
+  alt: true, // richer listening and research questions (choose two, two-part) in place of their plain twins: items/rich-lr.js
   onTest: it => !it.practice || editLang(it),
   cap: [{ n: 1, test: it => it.type === 'write' }], // one essay (the performance task)
   cat: it => it.cat === 'write' || editLang(it) ? 'write' : it.cat === 'listen' || it.cat === 'research' ? it.cat : 'read',
-  quota: [{ cat: 'write', n: 1, from: 30, test: it => it.type === 'write' }, { cat: 'write', n: 4, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }],
+  quota: [{ cat: 'write', n: 1, from: 30, force: true, test: it => it.type === 'write' }, { cat: 'write', n: 4, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }],
   writeNote: 'On the real test, this essay is the performance task. Trained readers score it for organization and purpose, evidence and elaboration, and conventions. Read it together and check each line.',
   tips: {
     read: 'Read together every day and ask "What is the main idea?" and "Which sentence proves it?"',
