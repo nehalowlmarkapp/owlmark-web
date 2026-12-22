@@ -264,7 +264,10 @@ function extend(){
   // Passages flagged xl: true (about 1,300+ words, 12 questions; items/r34-level.js and r5- to r8-level.js) go first until the test has one.
   const isXl = it => { const k = it && [].concat(it.psg || [])[0], q = k && psgOf(k); return !!(q && q.xl); };
   const xl1 = prof && prof.xl && st.mode === 'full' && st.subject === 'read' && !st.seq.some(id => isXl(byId[id])) ? pool1.filter(u => isXl(byId[u.ids[0]]) && !over(u)) : [];
-  const pick = (xl1.length ? xl1 : long1.length ? long1 : lvl1.length ? lvl1 : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a) + rpen(a)) - (Math.abs(b.diff - want) + kpen(b) + rpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  // One long (xl) set per test: once the test has one, the other xl sets wait for a later test.
+  const hasXl = st.mode === 'full' && st.subject === 'read' && st.seq.some(id => isXl(byId[id])), nx = l => hasXl ? l.filter(u => !isXl(byId[u.ids[0]])) : l;
+  const longN = nx(long1), lvlN = nx(lvl1), poolN = nx(pool1);
+  const pick = (xl1.length ? xl1 : longN.length ? longN : lvlN.length ? lvlN : poolN.length ? poolN : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a) + rpen(a)) - (Math.abs(b.diff - want) + kpen(b) + rpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   st.seq.push(...pick.ids);
   return true;
 }
