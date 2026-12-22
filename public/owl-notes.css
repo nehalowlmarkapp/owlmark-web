@@ -62,3 +62,6 @@ main .on-ghost{background:transparent;border:2px solid var(--teal2);color:var(--
   .on-print-brand{display:block!important;font:600 11pt Fredoka,sans-serif;margin:0 0 6px}
 }
 .on-print-brand{display:none}
+
+/* A family whose plan was active last time: hide the Free and lock labels, the plans note and the gate until the plan check answers (owl.notes.paid, set by owl-notes.js and app.js) */
+.on-paid .on-free,.on-paid .on-lock,.on-paid .on-plan,.on-paid .on-gate{display:none}

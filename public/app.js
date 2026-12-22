@@ -658,7 +658,7 @@ document.addEventListener('visibilitychange', () => {
 let firstLoad = true;
 async function loadFam(){
   try { billing = !!(await apiCall('/api/config')).billing; } catch(e){}
-  try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; }
+  try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; try { d && d.plan && d.plan.active ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} }
   catch(e){ if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
   if (fam.kidMode && fam.kids[0] && (st.kid !== fam.kids[0].id || (!st.started && st.grade !== fam.kids[0].grade && BANK[bkey(fam.kids[0].grade)]))){ const k = fam.kids[0]; st = fresh(BANK[bkey(k.grade)] ? k.grade : st.grade, k.id); save(); }
   if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
@@ -2806,7 +2806,7 @@ async function signOut(){
   // Show right away that the tap worked: the server call can take a moment on a slow connection.
   document.querySelectorAll('#navout, [data-a=logout]').forEach(x => { x.disabled = true; x.textContent = 'Signing out…'; });
   try { await apiCall('/api/auth/logout', 'POST', {}); } catch(e){}
-  fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); famAsk = null; famEdit = null;
+  fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); famAsk = null; famEdit = null; try { localStorage.removeItem('owl.notes.paid'); } catch(e){}
   goneClean();
   // A clean load is the only sure way to clear plan buttons, the chooser and sample counts from the signed-in view.
   location.replace(location.pathname);

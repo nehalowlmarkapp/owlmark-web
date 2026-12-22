@@ -72,7 +72,9 @@ const draw = () => { root.innerHTML = k && NOTES[g][k] ? R.note(g, k) : R.list(g
 wire();
 // A signed-in family or kid with an active plan gets the plan-only notes from the server. Everyone else has only the teasers.
 const J = u => fetch(u, { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null);
-J('/api/me').then(d => { if (!(d && d.plan && d.plan.active)) return;
-  return J('/api/notes?g=' + encodeURIComponent(g)).then(x => { if (!(x && x.notes)) return; Object.assign(NOTES[g], x.notes); S.paid = Object.values(NOTES[g]).every(n => !n.locked); draw(); });
-}).catch(() => {});
+// owl.notes.paid remembers an active plan, so the page head can hide the Free and lock labels before this check answers (no flash).
+const hint = on => { try { on ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} document.documentElement.classList.toggle('on-paid', !!on); };
+J('/api/me').then(d => { if (!(d && d.plan && d.plan.active)) { hint(false); return; }
+  return J('/api/notes?g=' + encodeURIComponent(g)).then(x => { if (!(x && x.notes)) { hint(false); return; } Object.assign(NOTES[g], x.notes); S.paid = Object.values(NOTES[g]).every(n => !n.locked); draw(); hint(true); });
+}).catch(() => hint(false));
 })(typeof window !== 'undefined' ? window : {});
