@@ -84,11 +84,17 @@ export async function planOf(p, env) {
     canceling: !!(s && s.cancel_at_period_end), hasCustomer: !!s, discount: !!(s && await discOf(p, env)) };
 }
 
+// True when the customer was deleted in the Stripe dashboard: Stripe refuses checkout and the billing page for it.
+async function customerGone(id, env) {
+  try { return !!(await stripe(env, 'GET', '/customers/' + id)).deleted; } catch (e) { return false; }
+}
+
 async function customerFor(p, env) {
   const row = await env.DB.prepare(`SELECT customer_id FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first();
-  if (row && row.customer_id) return row.customer_id;
+  const old = row && row.customer_id;
+  if (old && !(await customerGone(old, env))) return old;
   const live = liveKey(env);
-  const c = await stripe(env, 'POST', '/customers', { email: p.email, 'metadata[parent_id]': p.id }, 'owlmark-customer-' + (live ? 'live-' : '') + p.id);
+  const c = await stripe(env, 'POST', '/customers', { email: p.email, 'metadata[parent_id]': p.id }, 'owlmark-customer-' + (live ? 'live-' : '') + p.id + (old ? '-after-' + old : ''));
   // A test-mode row is replaced whole when the first live customer is made.
   await env.DB.prepare(`INSERT INTO subscriptions (parent_id, customer_id, status, updated_at, live) VALUES (?, ?, ?, ?, ?) ON CONFLICT(parent_id) DO UPDATE SET
     customer_id = excluded.customer_id, live = excluded.live, sub_id = CASE WHEN subscriptions.live IS excluded.live THEN subscriptions.sub_id END,
@@ -146,6 +152,7 @@ export async function portal(p, env, url, json, fail) {
   if (!billingOn(env)) return fail(400, 'Payments are not open yet.');
   const row = await env.DB.prepare(`SELECT customer_id FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first();
   if (!row || !row.customer_id) return fail(400, 'No billing account yet.');
+  if (await customerGone(row.customer_id, env)) return fail(400, 'Your billing record was removed, so there is no billing history to show. You can choose a plan again at any time.');
   const s = await stripe(env, 'POST', '/billing_portal/sessions', { customer: row.customer_id, return_url: `${base(url)}/#family` });
   return json({ ok: true, url: s.url });
 }

@@ -14,6 +14,8 @@ const slug = n => n.toLowerCase().replace(/[^a-z]+/g, '-');
 const SUBJ = { math: 'Math', read: 'Reading and writing' };
 const span = gs => { const n = gs.map(gn).sort((a, b) => a - b); if (!n.length) return ''; const runs = []; for (const g of n){ const r = runs[runs.length - 1]; if (r && g === r[1] + 1) r[1] = g; else runs.push([g, g]); } const f = x => x === 0 ? 'K' : x; return runs.map(([a, b]) => a === b ? `${f(a)}` : `${f(a)}–${b}`).join(', '); };
 const gn = g => g === 'K' ? 0 : +g, GL = g => g === 'K' ? 'Kindergarten' : 'Grade ' + g, GS = g => g === 'K' ? 'kindergarten' : 'grade-' + g;
+// "52 questions, including 2 written answers", as in the app's test chooser.
+const lenOf = o => `${o.len} questions${o.wr ? `, including ${o.wr} written answer${o.wr === 1 ? '' : 's'}` : ''}`;
 const timeOf = o => o.minutes ? `${o.minutes} minutes` : (o.timeNote || 'untimed').replace(/, like test day$/, '').replace(/^untimed practice$/, 'untimed');
 
 // Florida uses the app's built-in FAST banks, not a state profile.
@@ -30,7 +32,7 @@ function data(code){
   for (const s of ['math', 'read']){
     const x = t[s]; if (!x) continue; const gs = {};
     for (const [g, gv] of Object.entries(x.grades || {})){ if (!gv) continue; const o = { ...x, ...gv, grade: g };
-      gs[g] = { nm: gv.name, len: o.len, minutes: o.minutes, timeNote: o.timeNote, about: typeof o.about === 'function' ? o.about.call(o, g, o) : (o.about || '') }; }
+      gs[g] = { nm: gv.name, len: o.len, wr: (o.mix && o.mix.resp) || 0, minutes: o.minutes, timeNote: o.timeNote, about: typeof o.about === 'function' ? o.about.call(o, g, o) : (o.about || '') }; }
     if (Object.keys(gs).length) out.subj[s] = { test: x.test, grades: gs };
   }
   return out;
@@ -119,7 +121,7 @@ f.addEventListener('submit',function(e){e.preventDefault();location.href='/?stat
   for (const [s, x] of subs){
     const gs = Object.entries(x.grades).sort((a, b) => gn(a[0]) - gn(b[0]));
     h += `<h2>${esc(d.name)} ${SUBJ[s].toLowerCase()}</h2>
-<div class="gcards">${gs.map(([g, o]) => `<div class="gcard"><b>${GL(g)}${o.nm ? ' · ' + esc(o.nm) : ''}</b><span>${o.len} questions · ${esc(timeOf(o))}</span><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice">Practice ${GL(g)} →</a><br><a href="${gurl(name, g, s)}">Sample questions and test facts</a></div>`).join('')}</div>
+<div class="gcards">${gs.map(([g, o]) => `<div class="gcard"><b>${GL(g)}${o.nm ? ' · ' + esc(o.nm) : ''}</b><span>${lenOf(o)} · ${esc(timeOf(o))}</span><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice">Practice ${GL(g)} →</a><br><a href="${gurl(name, g, s)}">Sample questions and test facts</a></div>`).join('')}</div>
 ${gs.map(([g, o]) => `<details><summary>About the ${GL(g)} practice test</summary><p>${esc(o.about)}</p></details>`).join('\n')}
 `;
   }
@@ -175,7 +177,7 @@ function gradePage(code, name, d, s, g, o){
   h += `<p class="note"><a href="/state-tests/">State tests</a> › <a href="/state-tests/${slug(name)}">${esc(name)}</a> › ${GL(g)} ${SUBU[s]}</p>
 <h1>${esc(tn)} ${GL(g)} ${SUBW[s]} practice test</h1>
 <p>${esc(o.about)}</p>
-<table class="facts"><tr><td>Test</td><td>${esc(name)} ${esc(d.name)}, ${GL(g).toLowerCase()} ${SUBU[s]}</td></tr><tr><td>Practice test length</td><td>${o.len} questions</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
+<table class="facts"><tr><td>Test</td><td>${esc(name)} ${esc(d.name)}, ${GL(g).toLowerCase()} ${SUBU[s]}</td></tr><tr><td>Practice test length</td><td>${lenOf(o)}</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
 <p><a class="cta" href="${app}">Start grade ${g} ${SUBU[s]} practice free</a><a class="cta ghost" href="/#pricing">See plans</a></p>
 <p class="trust">No sign-up or credit card needed to try · No ads · Children never give an email address</p>
 `;

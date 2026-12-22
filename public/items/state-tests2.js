@@ -191,7 +191,7 @@ const ncRead = readCC({ nm: 'NC EOG', agency: 'the North Carolina Department of 
   timeNote: 'untimed practice (test day: about 2 hours for most students)',
   grades: { 3: { len: 40, mix: { lit: 18, inf: 22 } }, 4: { len: 40, mix: { lit: 18, inf: 22 } }, 5: { len: 40, mix: { lit: 18, inf: 22 } },
     6: { len: 42, mix: { lit: 19, inf: 23 } }, 7: { len: 42, mix: { lit: 19, inf: 23 } }, 8: { len: 42, mix: { lit: 19, inf: 23 } } },
-  about: (g, p) => `Built like the North Carolina End-of-Grade Grade ${g} reading test: about ${+g >= 6 ? 44 : p.len} multiple-choice questions about stories, poems and articles, with about 2 in 5 on literature and the rest on informational text, including questions on word meanings. Most students finish in about 2 hours; this practice is untimed.`
+  about: (g, p) => `Built like the North Carolina End-of-Grade Grade ${g} reading test: ${p.len} multiple-choice questions ${+g >= 6 ? '(the real test counts 44) ' : ''}about stories, poems and articles, with about 2 in 5 on literature and the rest on informational text, including questions on word meanings. Most students finish in about 2 hours; this practice is untimed.`
 });
 ST.tests.NC = { name: 'NC End-of-Grade', state: 'North Carolina', math: ncMath, read: ncRead };
 ST.tests.NC.math.calc = { 3: 'basic', 4: 'basic', 5: 'basic', 6: 'sci', 7: 'sci', 8: 'sci' };
