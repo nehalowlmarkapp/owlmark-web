@@ -1356,6 +1356,7 @@ function intro(){
 const timed = () => testMinutes() > 0;
 function left(){ return Math.max(0, st.t0 + testMinutes()*60000 - Date.now()); }
 function clock(){
+  if (st.pz && drOn()) return; // paused (drc tools below)
   const el = document.getElementById('tmr'); if (!el) return;
   // The clock only runs while the child is on the test: time away (page closed, phone asleep, back on the child page) is added back.
   const now = Date.now(), pr = document.getElementById('practice'), away = curView() === 'family' && pr && !pr.classList.contains('on');
@@ -2016,7 +2017,7 @@ const PRAISE = ['Correct! <span class="bem">🎉</span>', 'You got it! <span cla
    cross out choices, highlight, line reader, mark for review, question list, zoom, notes,
    a calculator (math grades 6-8) and a reference sheet (math grades 4-8), like the tools on computer-based state tests.
    Per-test state lives in st.tl (cleared with each new test); zoom is a device setting. */
-const TL = { panel: null, x: false, lr: false, lrY: 0, ru: false, ruP: null, pr: false, prP: null, gd: false, gdP: null, gdOpt: { a: .85, g: 30, c: '#d62828', m: 'pt' }, gdData: {}, calc: '', calcOut: '', sel: null, review: false };
+const TL = { panel: null, x: false, lr: false, lrY: 0, ru: false, ruP: null, pr: false, prP: null, gd: false, gdP: null, gdOpt: { a: .85, g: 30, c: '#d62828', m: 'pt' }, gdData: {}, calc: '', calcOut: '', sel: null, review: false, hi: false, mag: 1, lg: false, lgY: 0, mk: false, mkHide: false, masks: {}, page: null };
 const tlOn = () => st && st.started && !st.done && st.mode !== 'topic';
 const tl = () => (st.tl = st.tl || { mk: {}, x: {}, hl: {}, nt: {}, gn: '' });
 const TZ = [1, 1.15, 1.3, 1.5, 1.75];
@@ -2157,14 +2158,20 @@ function hlPop(rect){
   const below = matchMedia('(pointer:coarse)').matches || rect.top < 140;
   p.style.left = x + 'px'; p.style.top = (below ? rect.bottom + 12 : rect.top - 56) + 'px';
 }
+// Reads the selected words into TL.sel; false when the selection is empty or outside the passage and question.
+function hlSelect(){
+  const s = window.getSelection(); if (!s || !s.rangeCount || s.isCollapsed) return false;
+  const r = s.getRangeAt(0), el = (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement).closest('[data-hl]');
+  if (!el || !app.contains(el) || !r.toString().trim()) return false;
+  const [a, b] = hlOffsets(el, r); TL.sel = { key: el.dataset.hl, s: a, e: b }; return true;
+}
 let hlT = null;
 document.addEventListener('selectionchange', () => { clearTimeout(hlT); hlT = setTimeout(() => {
   if (!tlOn() || TL.lr) return;
+  if (drOn() && !(TL.hi && drPtr !== 'mouse')) return hlPop(null); // DRC style: only with the Highlighter on; a mouse paints on release (drc tools below)
   const s = window.getSelection(); if (!s || !s.rangeCount || s.isCollapsed){ if (document.getElementById('hlpop') && !document.getElementById('hlpop').matches(':hover')) hlPop(null); return; }
-  const r = s.getRangeAt(0), el = (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement).closest('[data-hl]');
-  if (!el || !app.contains(el) || !r.toString().trim()) return hlPop(null);
-  const [a, b] = hlOffsets(el, r); TL.sel = { key: el.dataset.hl, s: a, e: b };
-  hlPop(r.getBoundingClientRect());
+  if (!hlSelect()) return hlPop(null);
+  hlPop(s.getRangeAt(0).getBoundingClientRect());
 }, 180); });
 
 // Line reader: a clear band over one line of text, the rest of the page dimmed. Follows the mouse or finger; ▲ ▼ move it a line.
@@ -2201,13 +2208,16 @@ const TLP = { disp: 'Display', items: 'Questions', calc: 'Calculator', ref: 'Ref
 // Toolbar style: 'tn' for states whose test runs on TestNav (items/state-plat.js); the tool names change, the tools do not.
 const tnOn = () => !!(prof && prof.plat === 'tn');
 const TLN = { disp: 'Contrast', items: 'Review', ref: 'Exhibits: reference sheet', notes: 'Notepad' };
-const tlp = k => (tnOn() && TLN[k]) || TLP[k];
+const tlp = k => (drOn() && DRN[k]) || (tnOn() && TLN[k]) || TLP[k];
+// Zoom of the test area: the Magnifier's own steps in the DRC style, the zoom buttons everywhere else.
+const tzv = () => drOn() ? TL.mag || 1 : TZ[tzGet()];
 function tlPanel(){
   let p = document.getElementById('tpanel');
   document.body.classList.toggle('tpopen', !!(TL.panel && tlOn()));
   if (!TL.panel || !tlOn()){ if (p) p.remove(); return; }
   const it = items[st.i], T = tl(), nk = notesKind();
   const inner = TL.panel === 'disp' ? (d => `<p><b>Colors</b></p><div class="tdc">${TDC.map(([v, l]) => `<button type="button" data-td="${v}" class="tdc-${v || 'none'}" aria-pressed="${(d.c || '') === v}">${l}</button>`).join('')}</div><p style="margin-top:14px"><b>Text</b></p><label class="tdf"><input type="checkbox" id="tdfont" ${d.f ? 'checked' : ''}> Easy-to-read text: a plainer font with more space between letters, words and lines</label><p class="note">These settings stay on this device.</p>`)(tdGet()) : TL.panel === 'items' ? tlItemsHtml() : TL.panel === 'calc' ? calcHtml() : TL.panel === 'ref' ? refSheet() : TL.panel === 'dict' ? dictHtml() : TL.panel === 'review' ? tlReviewHtml()
+    : TL.panel === 'mag' ? drMagHtml() : TL.panel === 'help' && drOn() ? drHelp()
     : TL.panel === 'notes' ? (nk === 'test' ? `<label for="tlnote" class="note">Notes for the whole test. They stay here as you move between questions.</label><textarea id="tlnote" rows="9">${esc(T.gn || '')}</textarea>`
       : `<label for="tlnote" class="note">Scratch notes for question ${st.i + 1}. They stay with this question.</label><textarea id="tlnote" rows="7">${esc(T.nt[it.id] || '')}</textarea>`)
     : `<ul class="thelp">
@@ -2240,6 +2250,7 @@ function tlPanel(){
   p.querySelectorAll('[data-tp=close]').forEach(b => b.onclick = () => { TL.panel = null; tlPanel(); tlBarSync(); });
   p.querySelectorAll('[data-qj]').forEach(b => b.onclick = () => { st.i = +b.dataset.qj; if (TL.panel === 'review') TL.panel = null; save(); render(); goPractice(); });
   p.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { calcKey(b.dataset.ck); tlPanel(); const f = document.querySelector(`#tpanel [data-ck="${CSS.escape(b.dataset.ck)}"]`); if (f) f.focus({ preventScroll: true }); });
+  p.querySelectorAll('[data-mag]').forEach(b => b.onclick = () => { TL.mag = +b.dataset.mag; question(); });
   p.querySelectorAll('[data-td]').forEach(b => b.onclick = () => { const d = tdGet(); d.c = b.dataset.td; tdSet(d); question(); });
   const tf = p.querySelector('#tdfont'); if (tf) tf.onchange = () => { const d = tdGet(); d.f = tf.checked; tdSet(d); question(); };
   const fin = p.querySelector('#tlfin'); if (fin) fin.onclick = () => { TL.panel = null; TL.review = true; TL.confirm = false; tlPanel(); go(1); };
@@ -2248,8 +2259,9 @@ function tlPanel(){
   const df = p.querySelector('#dictf'); if (df){ df.onsubmit = e => { e.preventDefault(); TL.dq = df.querySelector('input').value; dictLookup(TL.dq).then(r => { TL.dr = r; tlPanel(); const i = document.querySelector('#dictf input'); if (i) i.focus(); }); }; if (TL.panel === 'dict' && !TL.dr) df.querySelector('input').focus(); }
   const ta = p.querySelector('#tlnote'); if (ta) ta.oninput = () => { if (nk === 'test') T.gn = ta.value; else T.nt[it.id] = ta.value; save(); };
 }
-function tlBarSync(){ document.querySelectorAll('.tbar [data-tt]').forEach(b => { const t = b.dataset.tt; b.setAttribute('aria-pressed', String(t === 'x' ? TL.x : t === 'ptr' ? !TL.x && !TL.lr : t === 'ru' || t === 'gd' || t === 'pr' ? !!TL[t] : t === 'lr' ? TL.lr : t === 'mk' ? !!tl().mk[items[st.i].id] : TL.panel === t)); }); }
+function tlBarSync(){ document.querySelectorAll('#app [data-tt]').forEach(b => { const t = b.dataset.tt, d = drOn() ? drPressed(t) : null; b.setAttribute('aria-pressed', String(d !== null ? !!d : t === 'x' ? TL.x : t === 'ptr' ? !TL.x && !TL.lr : t === 'ru' || t === 'gd' || t === 'pr' ? !!TL[t] : t === 'lr' ? TL.lr : t === 'mk' ? !!tl().mk[items[st.i].id] : TL.panel === t)); }); }
 function tlBar(it){
+  if (drOn()) return drBar(it);
   const tz = tzGet(), mk = !!tl().mk[it.id], nk = notesKind(), ck = calcKind(), canX = it.type === 'mc' || it.type === 'multi' || it.type === 'ebsr';
   const B = (t, ic, lab, extra = '') => `<button type="button" class="tb" data-tt="${t}" aria-pressed="false" ${extra}><span aria-hidden="true">${ic}</span><small>${lab}</small></button>`;
   const P = toolOn('protractor') ? B('pr', '◓', 'Protractor') : '';
@@ -2282,7 +2294,8 @@ function tlBind(it, finish){
     o.addEventListener('contextmenu', e => { if (window.getSelection().toString()) return; e.preventDefault(); toggleX(j); });
     o.querySelector('input').addEventListener('change', () => { if ((T.x[it.id] || []).includes(j)){ T.x[it.id] = T.x[it.id].filter(x => x !== j); save(); o.classList.remove('xd'); } });
   });
-  app.querySelectorAll('.tbar [data-tt]').forEach(b => b.onclick = () => { const t = b.dataset.tt;
+  app.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => { const t = b.dataset.tt;
+    if (drOn() && drTool(t)) return;
     if (t === 'mk'){ T.mk[it.id] = !T.mk[it.id]; if (!T.mk[it.id]) delete T.mk[it.id]; save(); question(); return; }
     if (t === 'x'){ TL.x = !TL.x; question(); return; }
     if (t === 'lr'){ TL.lr = !TL.lr; if (TL.lr) hlPop(null); question(); return; }
@@ -2292,13 +2305,14 @@ function tlBind(it, finish){
     TL.panel = TL.panel === t ? null : t; tlPanel(); tlBarSync(); });
   tlBarSync();
   // Line reader
-  if (TL.lr){ const b = document.createElement('div'); b.id = 'lr'; b.setAttribute('aria-hidden', 'true'); b.style.height = (2.3 * TZ[tzGet()]) + 'em';
+  if (TL.lr){ const b = document.createElement('div'); b.id = 'lr'; b.setAttribute('aria-hidden', 'true'); b.style.height = (2.3 * tzv()) + 'em';
     const ctl = document.createElement('div'); ctl.className = 'lrbtn'; ctl.innerHTML = '<button type="button" data-lr="-1" aria-label="Line reader up">▲</button><button type="button" data-lr="1" aria-label="Line reader down">▼</button><button type="button" data-lr="0" aria-label="Turn off the line reader">✕</button>';
     app.appendChild(b); app.appendChild(ctl);
     if (!TL.lrY){ const s = app.querySelector('.psg-text p, .stem'); TL.lrY = s ? s.getBoundingClientRect().top - 6 : innerHeight / 3; }
     lrPlace();
     ctl.querySelectorAll('[data-lr]').forEach(x => x.onclick = () => { const d = +x.dataset.lr; if (!d){ TL.lr = false; question(); return; } TL.lrY += d * b.offsetHeight * .8; lrPlace(); }); }
   document.body.classList.toggle('plat-tn', tnOn());
+  drFull(drOn()); if (drOn()) drBind();
   if (TL.ru && toolOn('ruler')) rulerMount();
   if (TL.pr && toolOn('protractor')) protrMount();
   if (TL.gd && toolOn('draw')) drawMount(it);
@@ -2309,6 +2323,7 @@ function tlBind(it, finish){
     if (tabs) tabs.querySelectorAll('[data-qj]').forEach(b => b.onclick = () => { st.i = +b.dataset.qj; save(); render(); }); }
   // Finishing with skipped or marked questions: show them first, once.
   return () => { if (!finish || TL.review) return false;
+    if (drOn()){ drOpen('review'); return true; }
     TL.confirm = false; TL.panel = 'review'; tlPanel(); tlBarSync(); const p = document.getElementById('tpanel'); if (p) p.querySelector('button:not(.tpx)')?.focus(); return true; };
 }
 /* Dictionary (Texas STAAR reading: TEA requires a dictionary for RLA tests). Our data comes from WordNet 3.1
@@ -2470,9 +2485,185 @@ function tlQTimer(it){
     if (ms <= 0){ clearInterval(qtick); qtick = null; go(1); } };
   run(); qtick = setInterval(run, 250);
 }
-function tlReset(){ clearInterval(qtick); qtick = null; TL.panel = null; TL.x = false; TL.lr = false; TL.lrY = 0; TL.review = false; hlPop(null); document.body.classList.remove('tpopen'); }
+/* ===== Test screen for states whose test runs on DRC INSIGHT (plat 'drc' in items/state-plat.js) =====
+   Same tools in the same places a child finds them on test day, in Owlmark's own design, icons and wording:
+     top bar      Question list (left), Options and Help (right)
+     tools row    Pointer, Cross-off, Highlighter, Notepad, Magnifier, Line guide, Masking, Ruler, Protractor, References, Calculator
+     bottom bar   Pause, Review / End test, Back, Next, Flag
+     pages        Pause (up to 20 minutes), Review (table of questions with a filter), Submit check
+   Source for what each tool does: Missouri MAP Grade-Level Examiner's Manual 2025-26, section 6 and Appendix B;
+   South Carolina's online tools script and Wisconsin's 2025-26 Accessibility Guide agree.
+   Shared pieces (notes, calculator, highlights, ruler) come from the test-day tools above. */
+const drOn = () => !!(prof && prof.plat === 'drc') && tlOn();
+const DRN = { disp: 'Options: colors and text', items: 'Go to question', ref: 'References', notes: 'Notepad', mag: 'Magnifier', help: 'Help' };
+const DR_PAUSE = 20 * 60000;
+let drTick = null;
+
+/* ----- bars ----- */
+const drBtn = (t, ic, lab, extra = '') => `<button type="button" class="tb" data-tt="${t}" aria-pressed="false" ${extra}><span aria-hidden="true">${ic}</span><small>${lab}</small></button>`;
+function drBar(it){
+  const canX = ['mc', 'multi', 'ebsr'].includes(it.type), B = drBtn;
+  const note = TL.x && canX ? '<p class="xnote" role="status">Cross-off is on: tap a choice to put an ✕ on it or take it off. Tap <b>Pointer</b> to choose answers.</p>'
+    : TL.hi ? '<p class="xnote" role="status">The highlighter is on: select words to highlight them, and tap a highlight to remove it. <button type="button" class="linkbtn" id="drhc">Clear all highlights here</button></p>' : '';
+  return `<div class="tbar dr" role="toolbar" aria-label="Test tools">
+    <div class="drtop"><button type="button" class="drq" data-tt="items" aria-pressed="false">Question ${st.i + 1} <span aria-hidden="true">▾</span><span class="sr">, open the question list</span></button>
+      <div class="tg">${B('disp', '⚙', 'Options')}${B('help', '?', 'Help')}</div></div>
+    <div class="tg drtools">${B('ptr', '➤', 'Pointer')}${canX ? B('x', '✕', 'Cross-off') : ''}${B('hi', '🖍', 'Highlighter')}${notesKind() ? B('notes', '🗒', 'Notepad') : ''}${B('mag', '🔍', TL.mag > 1 ? `Zoom ${TL.mag}×` : 'Magnifier')}${B('lg', '☰', 'Line guide')}${B('mask', '◧', 'Masking')}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${toolOn('protractor') ? B('pr', '◓', 'Protractor') : ''}${refOn() ? B('ref', '📐', 'References') : ''}${calcKind() ? B('calc', '🧮', 'Calculator') : ''}</div></div>${note}
+    ${TL.mk ? `<p class="xnote" role="status">Masking is on. <button type="button" class="linkbtn" data-ma="add">Add a mask</button> <button type="button" class="linkbtn" data-ma="hide">${TL.mkHide ? 'Show' : 'Hide'} masks</button> <button type="button" class="linkbtn" data-ma="off">Close masking</button></p>` : ''}`;
+}
+function drNav(it){
+  const mk = !!tl().mk[it.id];
+  return `<div class="nav2 drnav"><div class="tg">${drBtn('pause', '⏸', 'Pause')}${drBtn('rev', '☑', 'Review / End test')}</div>
+    <div class="drgo"><button class="ghost" id="back" type="button" ${st.i > minQ() ? '' : 'disabled'}><span aria-hidden="true">←</span> Back</button><button class="sun" id="next" type="button">Next <span aria-hidden="true">→</span></button></div>
+    <div class="tg">${drBtn('mk', mk ? '🚩' : '⚐', mk ? 'Flagged' : 'Flag')}</div></div>`;
+}
+const drPressed = t => t === 'x' ? TL.x : t === 'hi' ? TL.hi : t === 'ptr' ? !TL.x && !TL.hi : t === 'lg' ? TL.lg : t === 'mask' ? TL.mk : t === 'mag' ? TL.mag > 1 || TL.panel === 'mag' : null;
+// Returns true when the tool was handled here; the shared tools (notes, calculator ...) fall through to app.js.
+function drTool(t){
+  if (t === 'ptr') TL.x = TL.hi = false;
+  else if (t === 'x'){ TL.x = !TL.x; TL.hi = false; }
+  else if (t === 'hi'){ TL.hi = !TL.hi; TL.x = false; hlPop(null); }
+  else if (t === 'lg') TL.lg = !TL.lg;
+  else if (t === 'mask'){ TL.mk = !TL.mk; TL.mkHide = false; if (TL.mk && !drMasks().length) drMaskAdd(); }
+  else if (t === 'pause'){ st.pz = Date.now(); TL.panel = null; save(); render(); goPractice(); return true; }
+  else if (t === 'rev'){ drOpen('review'); return true; }
+  else return false;
+  question(); return true;
+}
+function drBind(){
+  const hc = document.getElementById('drhc');
+  if (hc) hc.onclick = () => { app.querySelectorAll('[data-hl]').forEach(el => { delete tl().hl[el.dataset.hl]; }); save(); question(); };
+  app.querySelectorAll('[data-ma]').forEach(b => b.onclick = () => { const a = b.dataset.ma;
+    if (a === 'add'){ TL.mkHide = false; drMaskAdd(); } else if (a === 'hide') TL.mkHide = !TL.mkHide; else TL.mk = false;
+    question(); });
+  if (TL.lg) drGuide();
+  if (TL.mk && !TL.mkHide) drMaskMount();
+}
+
+/* ----- magnifier: 1.5 to 4 times (2 at most on a phone, where more would leave a word or two per line) ----- */
+const drMags = () => innerWidth < 700 ? [1.5, 2] : [1.5, 2, 3, 4];
+const drMagHtml = () => `<p class="note">Make the question and passage bigger.</p><div class="drmag">${[1, ...drMags()].map(v => `<button type="button" data-mag="${v}" aria-pressed="${(TL.mag || 1) === v}">${v === 1 ? 'Off' : v + '×'}</button>`).join('')}</div>`;
+
+/* ----- highlighter: with a mouse, letting go paints the words; on touch screens the color menu opens ----- */
+let drPtr = 'mouse';
+document.addEventListener('pointerdown', e => { drPtr = e.pointerType || 'mouse'; }, true);
+document.addEventListener('pointerup', () => { if (!drOn() || !TL.hi || drPtr !== 'mouse') return;
+  setTimeout(() => { if (drOn() && TL.hi && hlSelect()) hlApply('y'); }, 0); });
+document.addEventListener('click', e => { if (!drOn() || !TL.hi || !(e.target instanceof Element)) return;
+  const m = e.target.closest('mark.hl'), el = m && m.closest('[data-hl]'), s = window.getSelection();
+  if (!el || !app.contains(el) || (s && !s.isCollapsed)) return;
+  const r = document.createRange(); r.selectNodeContents(m);
+  const [a] = hlOffsets(el, r), T = tl(), k = el.dataset.hl; T.hl[k] = (T.hl[k] || []).filter(([x, y]) => !(a >= x && a < y));
+  save(); hlPaint(el, T.hl[k]); });
+
+/* ----- line guide: one straight line under the text, moved by its handle or the arrow keys ----- */
+function drGuide(){
+  const g = document.createElement('div'); g.id = 'lguide';
+  g.innerHTML = '<span role="slider" tabindex="0" aria-orientation="vertical" aria-label="Line guide. Drag it, or use the up and down arrow keys." aria-valuemin="0" aria-valuemax="100"></span>';
+  app.appendChild(g);
+  const h = g.firstChild, set = y => { TL.lgY = Math.max(0, Math.min(innerHeight - 6, y)); g.style.top = TL.lgY + 'px'; h.setAttribute('aria-valuenow', Math.round(TL.lgY / innerHeight * 100)); };
+  const s = app.querySelector('.psg-text p, .stem'); set(TL.lgY || (s ? s.getBoundingClientRect().top + 30 : innerHeight / 3));
+  dragBy(g, g, () => ({ x: 0, y: TL.lgY }), p => set(p.y));
+  h.onkeydown = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); set(TL.lgY + (e.key === 'ArrowDown' ? 10 : -10)); } };
+}
+
+/* ----- masking: boxes that cover part of a question; kept per question while the test is open ----- */
+const drMasks = () => { const id = items[st.i].id; return (TL.masks[id] = TL.masks[id] || []); };
+const drMaskAdd = () => { const L = drMasks(), k = L.length % 6; L.push({ x: 12 + k * 24, y: 12 + k * 24, w: Math.min(300, app.clientWidth - 40), h: 130 }); };
+function drMaskMount(){
+  const lay = document.createElement('div'); lay.id = 'masks'; app.querySelector('.tq').before(lay);
+  drMasks().forEach((m, k) => {
+    const d = document.createElement('div'); d.className = 'mask';
+    d.innerHTML = `<div class="mh" tabindex="0" role="group" aria-label="Mask ${k + 1}. Drag to move, or use the arrow keys."><span aria-hidden="true">⠿</span><button type="button" aria-label="Remove mask ${k + 1}">✕</button></div><i class="mr" title="Change the size"></i>`;
+    lay.appendChild(d);
+    const put = () => { m.x = Math.max(-m.w + 60, Math.min(lay.clientWidth - 60, m.x)); m.y = Math.max(-20, m.y); d.style.cssText = `left:${m.x}px;top:${m.y}px;width:${m.w}px;height:${m.h}px`; }; put();
+    const mh = d.querySelector('.mh');
+    dragBy(mh, d, () => ({ x: m.x, y: m.y }), p => { m.x = p.x; m.y = p.y; put(); }, e => e.target.closest('button'));
+    mh.onkeydown = e => { const v = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key]; if (v && e.target === mh){ e.preventDefault(); m.x += v[0]; m.y += v[1]; put(); } };
+    dragBy(d.querySelector('.mr'), d, () => ({ x: m.w, y: m.h }), p => { m.w = Math.max(90, p.x); m.h = Math.max(50, p.y); put(); });
+    d.querySelector('button').onclick = () => { drMasks().splice(k, 1); question(); };
+  });
+}
+
+/* ----- full screen: during the test the site's menu, title and other page sections are hidden. Pause > Save and exit leaves. ----- */
+function drFull(on){ document.body.classList.toggle('plat-drc', on); }
+window.addEventListener('hashchange', () => drFull(false));
+
+/* ----- pages: pause, review, submit check ----- */
+function drOpen(p){ TL.page = p; TL.panel = null; hlPop(null); render(); goPractice(); }
+// The test can end once every question has been given out (it picks later questions from earlier answers).
+const drAllOut = () => { const cp = calcPlan(); return !(cp && !st.part2) && (st.seq.length >= (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) || !units.some(u => !u.ids.some(id => st.seq.includes(id)))); };
+function drUnpause(){ const now = Date.now(); st.t0 += now - st.pz; st.seen = now; st.pz = 0; clearInterval(drTick); drTick = null; save(); } // paused time does not count
+function drExit(){ drUnpause(); drFull(false); if (curView() === 'family'){ practiceOn(false); renderFamily(); window.scrollTo(0, 0); } else { resumeAsk = true; render(); goPractice(); } }
+function drPage(){
+  clearInterval(drTick); drTick = null;
+  drFull(drOn());
+  if (!drOn() || !(st.pz || TL.page)) return false;
+  tlPanel();
+  if (st.pz) drPausePage(); else if (TL.page === 'stop') drStopPage(); else drReviewPage();
+  return true;
+}
+function drPausePage(){
+  app.innerHTML = `<div class="drpage drmid" role="region" aria-label="Test paused"><h3>Your test is paused</h3><p>Take a break. Your answers are saved${timed() ? ' and the clock has stopped' : ''}.</p>
+    <p class="drclock" id="drleft" role="timer"></p><p class="note">On test day a pause can last up to 20 minutes. After that you sign in again.</p>
+    <div class="row-b"><button class="sun" type="button" id="drres">Resume</button><button class="ghost" type="button" id="drexit">Save and exit</button></div></div>`;
+  document.getElementById('drres').onclick = () => { drUnpause(); render(); goPractice(); };
+  document.getElementById('drexit').onclick = drExit;
+  const run = () => { const el = document.getElementById('drleft'); if (!el || !st.pz){ clearInterval(drTick); return; }
+    const s = Math.ceil((st.pz + DR_PAUSE - Date.now()) / 1000); if (s <= 0) return drExit();
+    el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  drTick = setInterval(run, 1000); run();
+}
+const drBlank = it => !hasAns(it, st.ans[it.id]);
+function drReviewPage(){
+  const T = tl(), un = items.filter(drBlank).length, all = drAllOut(), f = TL.rf || 'all';
+  const rows = items.map((it, j) => ({ it, j, u: drBlank(it), m: !!T.mk[it.id] })).filter(r => f === 'all' || (f === 'un' ? r.u : f === 'mk' ? r.m : r.u || r.m));
+  const psgName = it => it.psg ? [].concat(it.psg).map(p => (psgOf(p) || {}).title).filter(Boolean).join(' and ') : '';
+  app.innerHTML = `<div class="drpage"><h3>Review your test</h3>
+    <div class="drrh"><p>${un ? `<span class="drbang">${un}</span> ${un === 1 ? 'question is' : 'questions are'} not answered.` : 'You answered every question so far.'} Tap a question to go back to it.</p>
+      <label>Show <select id="drf">${[['all', 'All questions'], ['both', 'Flagged or not answered'], ['un', 'Not answered'], ['mk', 'Flagged']].map(([v, l]) => `<option value="${v}" ${f === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      ${timed() ? '<span id="tmr" aria-live="off"></span>' : ''}</div>
+    <div class="drtab"><table><thead><tr><th>Question</th><th>Not answered</th><th>Flagged</th>${st.subject === 'read' ? '<th class="drpc">Passage</th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr><td><button type="button" class="linkbtn" data-rj="${r.j}" ${r.j < minQ() ? 'disabled' : ''}>Question ${r.j + 1}</button></td><td>${r.u ? '<span class="drbang" role="img" aria-label="Not answered">!</span>' : ''}</td><td>${r.m ? '<span role="img" aria-label="Flagged">🚩</span>' : ''}</td>${st.subject === 'read' ? `<td class="drpc">${esc(psgName(r.it))}</td>` : ''}</tr>`).join('') || `<tr><td colspan="4">No questions to show.</td></tr>`}</tbody></table></div>
+    ${minQ() ? '<p class="note">Part 1 is closed, so its questions can\'t be opened.</p>' : ''}
+    ${all ? '' : '<p class="note">More questions are coming. This practice test picks them from your answers, so you can end the test after the last one.</p>'}
+    <div class="row-b"><button class="sun" type="button" id="drback">Return to questions</button><button class="ghost" type="button" id="drend" ${all ? '' : 'disabled'}>End test</button></div></div>`;
+  document.getElementById('drf').onchange = e => { TL.rf = e.target.value; drReviewPage(); if (timed()) clock(); document.getElementById('drf').focus(); };
+  app.querySelectorAll('[data-rj]').forEach(b => b.onclick = () => { st.i = +b.dataset.rj; TL.page = null; save(); render(); goPractice(); });
+  document.getElementById('drback').onclick = () => { TL.page = null; render(); goPractice(); };
+  document.getElementById('drend').onclick = () => drOpen('stop');
+}
+function drStopPage(){
+  const un = items.filter(drBlank).length;
+  app.innerHTML = `<div class="drpage drmid"><h3><span aria-hidden="true">🛑</span> Ready to turn in your test?</h3>
+    <p class="${un ? 'drwarn' : 'drok'}">${un ? `${un} ${un === 1 ? 'question is' : 'questions are'} still not answered.` : 'You answered every question.'}</p>
+    <p>Want to check or change an answer?</p><p><button class="sun" type="button" id="drrr">Return to review</button></p>
+    <p style="margin-top:22px">All done? After you submit, you can't change your answers.</p><p><button class="ghost" type="button" id="drsub">Submit</button></p>${timed() ? '<p class="note"><span id="tmr" aria-live="off"></span></p>' : ''}</div>`;
+  document.getElementById('drrr').onclick = () => drOpen('review');
+  document.getElementById('drsub').onclick = () => { TL.page = null; st.i = Math.max(0, st.seq.length - 1); st.done = true; st.t1 = Date.now(); save(); render(); goPractice(); };
+}
+const drHelp = () => `<ul class="thelp"><li><b>Question ▾:</b> open the list and jump to any question.</li>
+  <li><b>Pointer:</b> the normal arrow for choosing answers. Tap it to leave Cross-off or the Highlighter.</li>
+  <li><b>Cross-off:</b> put an ✕ on choices you know are wrong.</li>
+  <li><b>Highlighter:</b> select words to color them. Tap a highlight to remove it.</li>
+  ${notesKind() ? `<li><b>Notepad:</b> ${notesKind() === 'test' ? 'notes for the whole test.' : 'scratch notes for each question.'}</li>` : ''}
+  <li><b>Magnifier:</b> make everything bigger. The other tools still work.</li>
+  <li><b>Line guide:</b> a line you drag down the page to keep your place.</li>
+  <li><b>Masking:</b> cover parts of the page so you can focus. Drag the top to move a mask and the corner to resize it.</li>
+  ${toolOn('ruler') ? '<li><b>Ruler:</b> drag it to move it and drag the round handle to turn it.</li>' : ''}${toolOn('protractor') ? '<li><b>Protractor:</b> put the center mark on the corner of the angle and line up one side with 0.</li>' : ''}
+  ${refOn() ? '<li><b>References:</b> formulas and measurement facts.</li>' : ''}${calcKind() ? `<li><b>Calculator:</b> a ${calcKind() === 'sci' ? 'scientific' : 'four-function'} calculator.</li>` : ''}
+  <li><b>Options:</b> change the colors or use easier-to-read text.</li><li><b>Flag:</b> mark a question to check later. It shows up on the Review page.</li>
+  <li><b>Pause:</b> take a break for up to 20 minutes.</li><li><b>Review / End test:</b> see what is flagged or not answered, and turn in the test.</li></ul>
+  <p class="note">On a keyboard, hold Alt (Option on a Mac) and press N for Next, B for Back, F for Flag, P for Pause, R for Review or O for Options.</p>
+  <p class="note">These work like the tools on computer-based state tests, so test day feels familiar. Owlmark is not connected to any state or testing company.</p>`;
+document.addEventListener('keydown', e => { if (!e.altKey || e.ctrlKey || e.metaKey || !drOn() || st.pre || st.partAsk || st.pz || TL.page) return;
+  const b = { KeyN: '#next', KeyB: '#back', KeyF: '[data-tt=mk]', KeyP: '[data-tt=pause]', KeyR: '[data-tt=rev]', KeyO: '[data-tt=disp]' }[e.code], el = b && app.querySelector(b);
+  if (el && el.offsetParent){ e.preventDefault(); el.click(); } });
+function tlReset(){ clearInterval(qtick); qtick = null; TL.panel = null; TL.x = false; TL.lr = false; TL.lrY = 0; TL.review = false; TL.hi = false; TL.mag = 1; TL.lg = false; TL.lgY = 0; TL.mk = false; TL.masks = {}; TL.page = null; TL.rf = 'all'; hlPop(null); document.body.classList.remove('tpopen', 'plat-drc'); }
 let skipAsk = null, psgOpen = false;
+// "You have not answered this yet": under the buttons, or just above the bottom bar in the DRC style.
+const flowPut = m => { const nav = document.getElementById('next').closest('.nav2'); if (nav.classList.contains('drnav')) nav.prepend(m); else nav.after(m); };
 function question(){
+  if (drPage()) return; // paused, or on the review page (DRC style)
   const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
   // Bonus (next-grade challenge) questions are extra: the count stays "of 10" and they are labeled as a bonus.
   const nS = tp ? 0 : items.filter(x => x.stretch).length, qBase = Math.max(1, n - nS), qCur = tp ? st.i + 1 : items.slice(0, st.i + 1).filter(x => !x.stretch).length;
@@ -2494,12 +2685,12 @@ function question(){
   if (TL.panel === 'calc' && !calcKind()) TL.panel = null;
   app.innerHTML = `
     ${practiceHead(tp)}<div class="bar"><span>${qLabel}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${qPct}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
-    ${tlOn() ? tlBar(it) : ''}${cPart}<div class="tq${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzGet() ? ` style="zoom:${TZ[tzGet()]}"` : ''}>
+    ${tlOn() ? tlBar(it) : ''}${cPart}<div class="tq${tlOn() && tzv() >= 2 ? ' big' : ''}${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzv() > 1 ? ` style="zoom:${tzv()}"` : ''}>
     ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? 'Make the passage box smaller' : 'Show the whole passage'}</button><div>${qa}</div></div>` : qa}
-    </div><div class="nav2">
+    </div>${drOn() ? drNav(it) : `<div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i > minQ() && !tlFlow().noBack ? '' : 'disabled'}>Back</button>
       <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
-    </div>`;
+    </div>`}`;
 
   app.querySelectorAll('input[name=q]').forEach(el => el.onchange = () => {
     if (it.type === 'mc') st.ans[it.id] = +el.value;
@@ -2575,8 +2766,8 @@ function question(){
       if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = v; st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
       st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     const why = tlOn() && tlBlock(it);
-    if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); nb.parentNode.after(m); } m.textContent = why; setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
-    if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id){ skipAsk = it.id; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); document.getElementById('next').parentNode.after(m); }
+    if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); } m.textContent = why; setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
+    if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id){ skipAsk = it.id; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); }
       m.textContent = 'You have not answered this question yet. Answer it, or press Next again to skip it.'; return; }
     skipAsk = null;
     if (tlFinish()) return;
@@ -2608,7 +2799,7 @@ function qrepMount(it){
     const k = st.kid && (fam.kids || []).find(x => x.id === st.kid), code = (k && k.state) || (!st.kid && typeof gState === 'function' && gState()) || 'FL';
     apiCall('/api/qreport', 'POST', { id: it.id, why: v, ctx: `${code}-${st.grade}-${st.subject}-${st.mode || 'sample'}` }).catch(() => {});
   };
-  (document.getElementById('flowmsg') || nb.parentNode).after(box);
+  (document.getElementById('flowmsg') || nb.closest('.nav2') || nb.parentNode).after(box);
 }
 
 function go(d){
@@ -2882,7 +3073,7 @@ document.addEventListener('click', e => { const a = e.target.closest('#app a[hre
 document.addEventListener('click', e => { if (e.target.closest('nav a[href="#family"]') && curView() === 'family'){ practiceOn(false); if (location.hash === '#family') renderFamily(); window.scrollTo(0, 0); } });
 // A link to the page you are already on: go back to the top of it (e.g. "See progress" after a test).
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === location.hash && VIEWS[location.hash.slice(1)]){ practiceOn(false); window.scrollTo(0, 0); } });
-function goPractice(at){ if (curView() === 'family') practiceOn(true); (document.getElementById(at || 'practice') || document.getElementById('practice')).scrollIntoView({ block: 'start' }); }
+function goPractice(at){ if (curView() === 'family') practiceOn(true); if (document.body.classList.contains('plat-drc')){ window.scrollTo({ top: 0, behavior: 'instant' }); return; } (document.getElementById(at || 'practice') || document.getElementById('practice')).scrollIntoView({ block: 'start' }); }
 // "including 2 written answers": the chooser's total then adds up with the test description, which counts them apart.
 const wrN = () => { const w = (prof && prof.mix && prof.mix.resp) || 0; return w ? `, including ${w} written answer${w === 1 ? '' : 's'}` : ''; };
 // A kid's first sign-in: pick their own sticker, then practice.
@@ -4013,7 +4204,7 @@ if (/[?&]billing=done/.test(location.search)){
 })();
 route();
 loadFam();
-window.OWL_DEBUG = () => ({ items, byId, st, stepHint, hintTip, topicsFor, lessonOf, render, figs, fam, showLesson, topicPool, mistakeKind, fingerCard, skillStatus, diagnose, colWork, boardHtml, credit, prof, pick: (s, g) => { st = fresh(g, null, s); setup(g); } });
+window.OWL_DEBUG = () => ({ items, byId, st, stepHint, hintTip, topicsFor, lessonOf, render, figs, fam, showLesson, topicPool, mistakeKind, fingerCard, skillStatus, diagnose, colWork, boardHtml, credit, prof, TL, pick: (s, g) => { st = fresh(g, null, s); setup(g); } });
 document.getElementById('restart').onclick = reset;
 
 render();
