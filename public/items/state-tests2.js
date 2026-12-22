@@ -53,7 +53,7 @@ function genre(it, g){
 const RC = { lit: 'Reading literature', inf: 'Reading informational text', voc: 'Vocabulary', lang: 'Language and editing', resp: 'Written responses', listen: 'Listening', research: 'Research' };
 function readCC(o){
   const pools = [].concat(o.essay || o.drafts ? ['W'] : [], o.essay ? ['EW'] : [], o.sr ? ['SR'] : [], o.listen ? ['LR'] : []);
-  for (const gr of Object.values(o.grades)) gr.cap = [{ n: gr.resp || gr.mix.resp || 0, test: it => it.type === 'write' }]; // no more written answers than the test has
+  for (const gr of Object.values(o.grades)) gr.cap = (gr.cap || []).concat([{ n: gr.resp || gr.mix.resp || 0, test: it => it.type === 'write' }]); // no more written answers than the test has
   return { short: o.short, test: o.test, minutes: 0, pools, alt: !!o.alt, timeNote: o.timeNote || 'untimed practice', grades: o.grades,
     cats: Object.fromEntries(o.cats.map(k => [k, (o.names || {})[k] || RC[k]])),
     onTest(it, g){

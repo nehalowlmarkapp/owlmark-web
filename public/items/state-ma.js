@@ -18,7 +18,7 @@ const isEssay = it => it.type === 'write' && !!it.essay && !it.narrative;      /
 const young = g => +g <= 5;
 const gr = g => young(g)
   ? { len: 42, resp: 2, mix: { read: 31, lang: 9, resp: 2 }, quota: [{ cat: 'resp', n: 1, from: 12, force: true, test: isER }, { cat: 'resp', n: 2, from: 26, force: true, test: isER }] }
-  : { len: 39, resp: 2, mix: { read: 31, lang: 6, resp: 2 }, quota: [{ cat: 'resp', n: 1, from: 12, force: true, test: isER }, { cat: 'resp', n: 1, from: 26, force: true, test: isEssay }] };
+  : { len: 39, resp: 2, mix: { read: 31, lang: 6, resp: 2 }, cap: [{ n: 1, test: isER }], quota: [{ cat: 'resp', n: 1, from: 12, force: true, test: isER }, { cat: 'resp', n: 1, from: 26, force: true, test: isEssay }] };
 const mk = (nm, st, agency) => { const read = ST.readCC({ nm, agency, short: `${nm} ELA`, test: `${nm} English Language Arts practice`,
   cats: ['read', 'lang', 'resp'], names: { read: 'Reading', lang: 'Language (grammar, usage and mechanics)', resp: 'Writing (extended response and essay)' },
   lang: true, essay: g => !young(g), sr: true,
