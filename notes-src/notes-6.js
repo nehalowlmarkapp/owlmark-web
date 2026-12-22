@@ -59,7 +59,7 @@ multi: N('A multi-step problem is several small problems in a row. Work out what
   [['4 packs of 6 juice boxes, and 5 are used. How many are left?', '19'], ['Half of 3⁄4 cup, then add 1⁄8 cup. How much?', '1⁄2 cup'], ['$20 minus two tickets at $7.50 each leaves how much?', '$5']]),
 gcf: N('Every whole number greater than 1 can be broken into prime factors. Those factors help you find the greatest common factor and the least common multiple.',
   [['Prime number', 'A number with exactly two factors, 1 and itself: 2, 3, 5, 7, 11 ...'], ['GCF', 'Greatest common factor: the largest number that divides both numbers evenly.'], ['LCM', 'Least common multiple: the smallest number that both numbers divide into evenly.']],
-  ['Use a factor tree to break a number into primes: 12 = 2 × 2 × 3.', 'GCF: multiply the primes the two numbers share.', 'LCM: list multiples of the larger number until the smaller number divides one evenly.'],
+  ['Use a factor tree to break a number into primes: 12 = 2 × 2 × 3.', 'GCF: multiply the primes the two numbers share.', 'LCM: list multiples of the larger number until the smaller number divides one evenly.', 'You can pull the GCF out of a sum: 36 + 8 = 4 × 9 + 4 × 2 = 4(9 + 2).'],
   { q: 'Find the GCF and LCM of 12 and 18.', steps: ['12 = 2 × 2 × 3 and 18 = 2 × 3 × 3.', 'Shared primes: one 2 and one 3. GCF = 2 × 3 = 6.', 'Multiples of 18: 18, 36. Does 12 divide 36? Yes, so the LCM is 36.'], a: 'GCF = 6, LCM = 36' },
   'Mixing the two up. The GCF is never bigger than the smaller number. The LCM is never smaller than the larger number.',
   'Factors are Few and small. Multiples are Many and grow.',

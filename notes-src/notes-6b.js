@@ -76,7 +76,7 @@ X('gcf', tbl(['Number', 'Prime factors'], [['12', '2 × 2 × 3'], ['18', '2 × 3
   { q: 'Hot dogs come in packs of 10 and buns in packs of 8. What is the fewest packs of each you can buy to have the same number of hot dogs and buns?', steps: ['You need a number that both 10 and 8 divide into: the LCM.', 'Multiples of 10: 10, 20, 30, 40. Does 8 divide 40? Yes.', '40 ÷ 10 = 4 packs and 40 ÷ 8 = 5 packs.'], a: '4 packs of hot dogs and 5 packs of buns' },
   'GCF: splitting things into the largest equal groups with nothing left over. LCM: finding when two repeating events line up again.',
   'The word problem will not say "GCF" or "LCM." Ask: am I splitting things up (GCF), or waiting for things to match up (LCM)?',
-  ['frmd', 'equiv', 'exp'], [['GCF of 24 and 36?', '12'], ['Challenge: Two bells ring every 6 minutes and every 15 minutes. They ring together now. When do they next ring together?', 'In 30 minutes']]);
+  ['frmd', 'equiv', 'exp'], [['Use the GCF to rewrite 24 + 36.', '12(2 + 3)'], ['Challenge: Two bells ring every 6 minutes and every 15 minutes. They ring together now. When do they next ring together?', 'In 30 minutes']]);
 X('exp', tbl(['Power', 'Means', 'Value'], [['2¹', '2', '2'], ['2²', '2 × 2', '4'], ['2³', '2 × 2 × 2', '8'], ['2⁴', '2 × 2 × 2 × 2', '16'], ['10³', '10 × 10 × 10', '1,000']]), 'Each step up multiplies by the base one more time.',
   { q: 'Find the value of 3 + 2³ × (6 − 4).', steps: ['Parentheses first: 6 − 4 = 2.', 'Exponent next: 2³ = 8.', 'Multiply: 8 × 2 = 16.', 'Add last: 3 + 16.'], a: '19' },
   'Area uses squares (a 5-foot square is 5² square feet) and volume uses cubes. Powers of 10 describe very large numbers.',
@@ -122,7 +122,7 @@ X('ineq', nl(44, 52, { ray: [48, 1, true], y: 40 }), 'h ≥ 48: a closed circle 
   'Speed limits, height limits on rides, spending limits, and the minimum age or score for something.',
   'You may be asked to pick ALL the values that make an inequality true. Test each one, and take extra care with the boundary number.',
   ['eq', 'rat', 'expr'], [['Write an inequality: "You need more than 20 points."', 'p > 20'], ['Challenge: Solve 3x ≥ 12.', 'x ≥ 4']]);
-X('coord', grid([[3, 5, '(3, 5)'], [3, -2, '(3, −2)'], [-4, 2, '(−4, 2)']]), 'The four quadrants, with the two points from the first example.',
+X('coord', grid([[3, 5, '(3, 5)'], [3, -2, '(3, −2)'], [-4, 2, '(−4, 2)']]), 'The four quadrants. (3, 5) and (3, −2) are the points from the first example.',
   { q: 'A rectangle has corners at (−2, 1), (4, 1), (4, −3) and (−2, −3). What is its perimeter?', steps: ['Width: from x = −2 to x = 4 is 2 + 4 = 6 units.', 'Height: from y = −3 to y = 1 is 3 + 1 = 4 units.', 'Perimeter: 6 + 4 + 6 + 4.'], a: '20 units' },
   'Maps, video game screens, spreadsheets and seating charts all find things with two numbers.',
   'Reflections come up often. Across the x-axis, the sign of y changes. Across the y-axis, the sign of x changes.',

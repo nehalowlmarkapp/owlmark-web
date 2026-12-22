@@ -44,6 +44,7 @@ main .on-ghost{background:transparent;border:2px solid var(--teal2);color:var(--
 .on-tbl{border-collapse:collapse;margin:0 auto;font-size:16px}
 .on-tbl th,.on-tbl td{border:1.5px solid var(--teal2);padding:6px 12px;text-align:center}
 .on-tbl thead th{background:var(--teal2)}
+.on-rep{border-top:1.5px solid currentColor;line-height:1;display:inline-block}
 .on-tbl tbody th{text-align:left;font-weight:800}
 .on-ex2{border-color:var(--teal)}
 .on-links{display:flex;flex-wrap:wrap;gap:8px}
