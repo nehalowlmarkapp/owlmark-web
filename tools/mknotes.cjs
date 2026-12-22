@@ -30,7 +30,7 @@ const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '
 const page = ({ url, title, desc, g, k, html, index = true }) => `<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-<script>try{if(localStorage.getItem("owl.theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<script>try{if(localStorage.getItem("owl.theme")==="dark")document.documentElement.dataset.theme="dark";if(localStorage.getItem("owl.notes.paid")==="1")document.documentElement.classList.add("on-paid")}catch(e){}</script>
 <meta charset="utf-8">
 <script>if(location.hostname==="www.owlmarkapp.com")location.replace("https://owlmarkapp.com"+location.pathname+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
