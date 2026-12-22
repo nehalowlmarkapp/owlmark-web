@@ -301,5 +301,6 @@ tdw('al2-w-swing', 'W.2.1, RL.2.3', 'What does Dev do that shows he is kind? Wri
   'Dev shows he is kind at the park. He is on the only swing, and he sees that June has waited a long time. He stops and asks if she wants a turn. He even makes a plan to count to fifty and then switch. Because Dev shares, he makes a new friend.');
 
 put('AL-R2', passages, items);
+put('TN-R2', passages, items.filter(it => it.cat === 'phon' || it.cat === 'lang' || it.cat === 'resp')); // Tennessee optional grade 2 (items/state-tests2.js)
 put('IN-R2', {}, items.filter(it => it.cat === 'phon')); // Indiana IREAD segment 1 phonics (items/state-in.js)
 }

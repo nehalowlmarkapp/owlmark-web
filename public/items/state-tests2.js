@@ -135,12 +135,12 @@ const pick = keys => Object.fromEntries(keys.map(k => [k, TNC[k]]));
 const tnMath = mathCC({ nm: 'TCAP', agency: 'the Tennessee Department of Education', short: 'TCAP Math', test: 'TCAP Mathematics practice', nonMC: .1,
   timeNote: 'untimed practice',
   grades: {
-    // Grade 2 (optional for districts; added 2026-12-22 from the TDOE Grade 2 Assessment page Nick sent and the Grade 2 Mathematics
-    // Assessment Overview, revised Nov 16 2018, the newest overview the state site serves; the 2025 blueprint PDF refuses automated
-    // reading): two no-calculator subparts, 40 min / 30 items and 42 min / 23 items = 53 items, 82 minutes, answers written in a booklet,
-    // part of each subpart read aloud. Share of points: Computation with Whole Numbers 25-34%, Number Relationships and Patterns 20-29,
-    // Measurement Concepts 18-27, Data and Geometric Concepts 12-21. Midpoints scaled to 53: 17 / 14 / 13 / 9.
-    2: { len: 53, cats: { cw: TNC.cw, nrp: TNC.nrp, ms: 'Measurement Concepts', dg: 'Data and Geometric Concepts' }, of: { OA: 'nrp', NBT: 'cw', MD: 'ms', G: 'dg' }, mix: { cw: 17, nrp: 14, ms: 13, dg: 9 } },
+    // Grade 2 (optional for districts). TCAP Assessment Blueprint, Math - Grade 2 (Nick's download, 2026-12-22): 37-42 operational
+    // items; Computation with Whole Numbers (2.OA.A, 2.OA.B, 2.NBT.B) 25-33% of items, Number Relationships and Patterns (2.OA.C,
+    // 2.OA.D, 2.NBT.A) 22-30%, Measurement Concepts (2.MD.A-C) 22-30%, Data and Geometric Concepts (2.MD.D, 2.G.A) 15-23%.
+    // Built at 40: 12 / 10 / 10 / 8. (The 2018 overview's 53 items included field-test items.) Two no-calculator subparts, 82 minutes,
+    // answers in a booklet, part read aloud (Grade 2 Mathematics Assessment Overview).
+    2: { len: 40, cats: { cw: TNC.cw, nrp: TNC.nrp, ms: 'Measurement Concepts', dg: 'Data and Geometric Concepts' }, of: { OA: 'nrp', NBT: 'cw', MD: 'ms', G: 'dg' }, mix: { cw: 12, nrp: 10, ms: 10, dg: 8 } },
     3: { len: 40, minutes: 110, cats: pick(['cw', 'fr', 'nrp', 'gm']), of: { OA: 'cw', NBT: 'cw', NF: 'fr', MD: 'gm', G: 'gm' }, mix: { cw: 10, fr: 7, nrp: 7, gm: 16 } },
     4: { len: 40, minutes: 110, cats: pick(['cw', 'fr', 'nrp', 'gm']), of: { OA: 'cw', NBT: 'cw', NF: 'fr', MD: 'gm', G: 'gm' }, mix: { cw: 12, fr: 14, nrp: 7, gm: 7 } },
     5: { len: 40, minutes: 110, cats: { ...pick(['cw', 'fr', 'nrp', 'gm']), cw: 'Computation with Whole Numbers and Decimals; Evaluating Expressions' }, of: { OA: 'cw', NBT: 'cw', NF: 'fr', MD: 'gm', G: 'gm' }, mix: { cw: 9, fr: 12, nrp: 7, gm: 12 } },
@@ -157,18 +157,28 @@ const tnMath = mathCC({ nm: 'TCAP', agency: 'the Tennessee Department of Educati
     if (g === 3) return p.d === 'AR' ? 'nrp' : 'cw';
     if (g === 4) return p.d === 'NSO' && p.c === 1 || p.d === 'AR' && p.c >= 2 ? 'nrp' : 'cw';
     return p.d === 'NSO' && p.c === 1 || p.d === 'AR' && p.c === 3 ? 'nrp' : 'cw'; },
-  about: (g, p) => +g === 2 ? `Built like the Tennessee TCAP Grade 2 math test, which districts may choose to give: ${p.len} questions across the four reporting categories (adding and subtracting, number relationships and patterns, measurement, and data and shapes), in the same balance as the state's test overview. The real test has two parts (82 minutes), no calculator, and the teacher reads part of it aloud. This practice is untimed, and every question has a Read to me button.` : `Built like the Tennessee TCAP Grade ${g} math test: ${p.len} questions across the four TCAP reporting categories, in the same balance as the state blueprint. On TCAP every question is multiple choice or "choose all that apply". ${+g <= 5 ? 'The test has three parts (110 minutes); the first part does not allow a calculator, so practice without one.' : 'Part of the test does not allow a calculator.'}`
+  about: (g, p) => +g === 2 ? `Built like the Tennessee TCAP Grade 2 math test, which districts may choose to give: ${p.len} questions across the four reporting categories (adding and subtracting, number relationships and patterns, measurement, and data and shapes), in the same balance as the state blueprint (37 to 42 scored questions). The real test has two parts (82 minutes), no calculator, and the teacher reads part of it aloud. This practice is untimed, and every question has a Read to me button.` : `Built like the Tennessee TCAP Grade ${g} math test: ${p.len} questions across the four TCAP reporting categories, in the same balance as the state blueprint. On TCAP every question is multiple choice or "choose all that apply". ${+g <= 5 ? 'The test has three parts (110 minutes); the first part does not allow a calculator, so practice without one.' : 'Part of the test does not allow a calculator.'}`
 });
 const tnRead = readCC({ nm: 'TCAP', agency: 'the Tennessee Department of Education', short: 'TCAP ELA', test: 'TCAP English Language Arts practice',
-  cats: ['lit', 'inf', 'lang', 'resp'], drafts: true, essay: g => +g >= 4, sr: g => +g === 3,
+  cats: ['lit', 'inf', 'lang', 'resp'], drafts: true, essay: g => +g >= 4 || +g === 2, sr: g => +g === 3,
   timeNote: 'untimed practice (test day: a writing part and a reading part)',
-  grades: { 3: { len: 45, mix: { lit: 18, inf: 20, lang: 5, resp: 2 }, quota: [draftQ('lang', 5), ...essayF(2, [10, 26])] }, // Grades 3-5 ELA overview (re-read 2026-12-21): grade 3 has two short written answers, grades 4-5 one multi-paragraph response
+  grades: {
+    // Grade 2 (optional for districts). TCAP Assessment Blueprint, English Language Arts - Grade 2 (Nick's download, 2026-12-22):
+    // 29-34 operational items, 40 points. Reading: Informational Text 25-44% of items, Reading: Literature 25-44%, Foundational
+    // Literacy 31-56% (phonics and word recognition 4-12 points, vocabulary 2-8, word composition 2-8, sentence composition 2-8),
+    // Written Expression 4-8% of items (10 points). Built at 32: 9 / 9 / 12 (phonics 5, vocabulary 3, spelling and sentences 4) / 2.
+    // Phonics, sentence and writing questions are the printed grade 2 ones in items/al-r2.js (pool TN-R2). Overview: the teacher
+    // reads the writing passages and prompts aloud; parts are 13 to 28 minutes each.
+    2: { len: 32, cats: { lit: 'Reading: Literature', inf: 'Reading: Informational Text', phon: 'Foundational Literacy: phonics and word recognition', voc: 'Foundational Literacy: vocabulary', lang: 'Foundational Literacy: spelling and sentences', resp: 'Written Expression' },
+      mix: { lit: 9, inf: 9, phon: 5, voc: 3, lang: 4, resp: 2 },
+      quota: [{ cat: 'phon', n: 5, force: true, test: it => it.own && it.cat === 'phon' }, { cat: 'lang', n: 4, force: true, test: it => it.own && it.cat === 'lang' }, { cat: 'resp', n: 2, from: 12, force: true, test: it => it.type === 'write' && it.own }] },
+    3: { len: 45, mix: { lit: 18, inf: 20, lang: 5, resp: 2 }, quota: [draftQ('lang', 5), ...essayF(2, [10, 26])] }, // Grades 3-5 ELA overview (re-read 2026-12-21): grade 3 has two short written answers, grades 4-5 one multi-paragraph response
     4: { len: 45, mix: { lit: 19, inf: 20, lang: 5, resp: 1 }, quota: [draftQ('lang', 5), ...essayF(1, [10])] },
     5: { len: 45, mix: { lit: 19, inf: 20, lang: 5, resp: 1 }, quota: [draftQ('lang', 5), ...essayF(1, [10])] },
     // Grades 6-8 (added 2026-12-21; ELA Grades 6-8 Assessment Overview and grade 7 blueprint revised June 2023): four subparts, 230 minutes,
     // ONE writing prompt (16 of 56 points), 30-42 operational items: Literature and Informational about a third each, Vocabulary 13-18%, Conventions 13-14%.
     ...Object.fromEntries([6, 7, 8].map(g => [g, { len: 38, mix: { lit: 16, inf: 16, lang: 5, resp: 1 }, quota: [draftQ('lang', 5), ...essayF(1, [10])] }])) },
-  about: (g, p) => `Built like the Tennessee TCAP Grade ${g} English language arts test: ${p.len} questions. Reading questions about stories, poems and articles, a short editing passage ("make no change" or fix the underlined part), and ${+g === 3 ? 'two short written answers about a text' : 'one essay written from a text'}, like the TCAP writing part.${+g >= 6 ? ' Test day has four parts and 230 minutes in all.' : ''} Written answers are not scored by the app; you will see them on the report with a checklist.`,
+  about: (g, p) => +g === 2 ? `Built like the Tennessee TCAP Grade 2 English language arts test, which districts may choose to give: ${p.len} questions in the same balance as the state blueprint (29 to 34 scored questions). Reading questions about stories and articles, phonics, vocabulary, spelling and sentence questions, and two short pieces of writing about a text. On test day the teacher reads the writing passages aloud; here every question has a Read to me button. This practice is untimed. Written answers are not scored by the app; you will see them on the report with a checklist.` : `Built like the Tennessee TCAP Grade ${g} English language arts test: ${p.len} questions. Reading questions about stories, poems and articles, a short editing passage ("make no change" or fix the underlined part), and ${+g === 3 ? 'two short written answers about a text' : 'one essay written from a text'}, like the TCAP writing part.${+g >= 6 ? ' Test day has four parts and 230 minutes in all.' : ''} Written answers are not scored by the app; you will see them on the report with a checklist.`,
   writeNote: 'On TCAP, writing is scored with a state rubric for focus, development, organization and language. Read the answer together and check each line.'
 });
 ST.tests.TN = { name: 'TCAP', state: 'Tennessee', math: tnMath, read: tnRead };
