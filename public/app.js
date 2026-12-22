@@ -1232,7 +1232,7 @@ function guestStart(){
   const app = document.getElementById('app');
   if (!app || fam.kidMode || fam.kids.length || st.kid || st.started || gState() || curView() === 'family') return false;
   let g = null, sj = st.subject || 'math';
-  app.innerHTML = `<div class="gstart"><h3>Free practice: 3 quick picks</h3><p class="note">No sign-up needed. Free practice is ${SAMPLE_CAP} quick samples a day in each subject, about 10 questions each. You can change these picks any time.</p>
+  app.innerHTML = `<div class="gstart"><h3>Free practice: choose a grade, state and subject</h3><p class="note">No sign-up needed. Free practice is ${SAMPLE_CAP} quick samples a day in each subject, about 10 questions each. With a free account, each child gets their own ${SAMPLE_CAP} a day. You can change these picks any time.</p>
     <p class="gq" id="gsq1">1. What grade are you in?</p><div class="gtiles" role="radiogroup" aria-labelledby="gsq1">${ALLG.map(x => `<label class="gtile"><input type="radio" name="gsg" value="${x}"><span>${x}<small>${x === 'K' ? 'Kindergarten' : 'Grade'}</small></span></label>`).join('')}</div>
     <p class="gq"><label for="gsst">2. Where do you go to school?</label></p><select id="gsst"><option value="">Choose your state</option>${STATES.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('')}</select>
     <p class="gq" id="gsq3">3. What do you want to practice?</p><div class="grades" role="group" aria-labelledby="gsq3">${Object.keys(SUBJ).map(x => `<button type="button" class="${x === sj ? 'sun' : 'ghost'}" data-gss="${x}" aria-pressed="${x === sj}">${SUBJ[x].name}</button>`).join('')}</div>
