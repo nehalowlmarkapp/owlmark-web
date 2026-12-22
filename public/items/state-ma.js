@@ -28,6 +28,7 @@ const mk = (nm, st, agency) => { const read = ST.readCC({ nm, agency, short: `${
   about: (g, p) => `Built like the new ${st} ${nm} Grade ${g} English language arts test (from spring 2027): ${p.len} questions. Passage sets about stories, poems and articles, stand-alone grammar and usage questions, and ${young(g) ? 'two extended written responses' : 'one extended written response and one essay (explanatory or argument)'}. Narrative writing is no longer on ${nm}. Written answers are not scored by the app; you will see them on the report with a checklist. ${nm} is untimed, so this practice is too.` });
 read.cat = it => it.type === 'write' ? 'resp' : editLang(it) ? 'lang' : 'read';
 read.nonMC = .25;   // multi-select and technology-enhanced items
+read.xl = true;     // DESE test design for 2027 and beyond: one long passage set with 12 selected-response questions (app.js extend)
 return read; };
 ST.tests.MA.read = mk('MCAS', 'Massachusetts', 'the Massachusetts Department of Elementary and Secondary Education');
 // Rhode Island: RIDE's 2027 RICAS ELA test design (updated 11.04.2026, read 2026-12-21) is the same new design: two sessions, 50 points;
