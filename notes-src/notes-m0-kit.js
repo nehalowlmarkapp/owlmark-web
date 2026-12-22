@@ -30,13 +30,19 @@ function bars(data, top, title, step){
   if (title) s += T(160, 12, title, 'font-weight="700"');
   return svg(142, s);
 }
-// A chain of boxes joined by arrows: items [label, sub?]
+// Break a label into lines of at most max characters (a single long word stays whole).
+const wrap = (t, max) => String(t).split(' ').reduce((L, x) => { const c = L[L.length - 1]; if (c && (c + ' ' + x).length <= max) L[L.length - 1] = c + ' ' + x; else L.push(x); return L; }, []);
+// A chain of boxes joined by arrows: items [label, sub?]. Long labels wrap, and all boxes grow to fit the longest one.
 function flow(items){
-  const n = items.length, w = Math.min(92, (300 - (n - 1) * 14) / n); let s = '';
-  items.forEach(([a, b], i) => { const x = 10 + i * (w + 14);
-    s += `<rect x="${x}" y="18" width="${w}" height="54" rx="8" fill="${SUN}" fill-opacity="${i % 2 ? '.2' : '.45'}" stroke-width="1.3"/>` + T(x + w / 2, 40, a, 'font-weight="700" font-size="10.5"') + (b ? T(x + w / 2, 58, b, 'font-size="9.5"') : '');
-    if (i < n - 1) s += `<path d="M${x + w + 2} 45 h9 m-4 -4 l4 4 l-4 4" fill="none" stroke-width="1.5"/>`; });
-  return svg(86, s);
+  const n = items.length, w = Math.min(92, (300 - (n - 1) * 14) / n), fs = w < 60 ? 8.5 : 9.5; let s = '';
+  const rows = items.map(([a, b]) => [wrap(a, Math.floor(w / 5.9)), b ? wrap(b, Math.floor(w / (fs * .53))) : []]);
+  const h = 54 + 12 * Math.max(0, ...rows.map(([a, b]) => a.length + b.length - 2)), mid = 18 + h / 2;
+  rows.forEach(([a, b], i) => { const x = 10 + i * (w + 14); let y = mid - (a.length * 12 + b.length * 12 + (b.length ? 6 : 0)) / 2 + 10;
+    s += `<rect x="${x}" y="18" width="${w}" height="${h}" rx="8" fill="${SUN}" fill-opacity="${i % 2 ? '.2' : '.45'}" stroke-width="1.3"/>`;
+    a.forEach(t => { s += T(x + w / 2, y, t, `font-weight="700" font-size="${fs + 1}"`); y += 12; }); y += 5;
+    b.forEach(t => { s += T(x + w / 2, y, t, `font-size="${fs}"`); y += 12; });
+    if (i < n - 1) s += `<path d="M${x + w + 2} ${mid} h9 m-4 -4 l4 4 l-4 4" fill="none" stroke-width="1.5"/>`; });
+  return svg(h + 32, s);
 }
 // Plot-mountain for stories: labels [exposition, rising, climax, falling, resolution]
 function plot(lab){

@@ -4,7 +4,9 @@
 (function(W){
 function make(NOTES, GROUPS, FREE, S){
 const open = (g, k) => !NOTES[g][k].locked;
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Repeating decimals are written with a combining bar (U+0305) after each digit; many fonts draw it off to the side, so use a real overline.
+const bar = h => String(h).replace(/([\d.]*?)((?:\d\u0305)+)/g, (m, a, b) => `<span style="white-space:nowrap">${a}<span class="on-rep">${b.replace(/\u0305/g, '')}</span></span>`);
+const esc = s => bar(String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
 const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // A set key is the grade for math ('6') or 'R' + grade for reading ('R6'). The subject name comes from OWL_NOTE_GROUPS[key].subject.
 const gnum = g => String(g).replace(/^R/, ''), subj = g => ((GROUPS[g] || {}).subject || 'Math').toLowerCase(), label = g => `Grade ${gnum(g)} ${subj(g)}`;
@@ -28,7 +30,7 @@ function note(g, k){
       <span class="on-tag">Owl Notes · ${esc(label(g))}</span>
       <h1>${esc(n.name)}</h1>
       <section class="on-card on-big"><h2>💡 The big idea</h2><p>${esc(n.big)}</p></section>
-      ${n.pic ? `<section class="on-card on-pic"><h2>👀 See it</h2><div class="on-fig">${n.pic}</div>${n.cap ? `<p class="on-cap">${esc(n.cap)}</p>` : ''}</section>` : ''}
+      ${n.pic ? `<section class="on-card on-pic"><h2>👀 See it</h2><div class="on-fig">${bar(n.pic)}</div>${n.cap ? `<p class="on-cap">${esc(n.cap)}</p>` : ''}</section>` : ''}
       <section class="on-card on-gate"><h2>🔒 The rest of this note comes with any Owlmark plan</h2>
         <p>Members get the full note: words to know, the rules, two worked examples, the mistake to watch for, test tips and five quick checks, plus a printable copy.</p>
         <p class="on-gate-btns"><a class="on-btn" href="/#pricing">See plans</a><a class="on-btn on-btn2" href="/#signin">Sign in</a></p>
@@ -39,7 +41,7 @@ function note(g, k){
     <span class="on-tag">Owl Notes · ${esc(label(g))}</span>
     <h1>${esc(n.name)}</h1>
     <section class="on-card on-big"><h2>💡 The big idea</h2><p>${esc(n.big)}</p></section>
-    ${n.pic ? `<section class="on-card on-pic"><h2>👀 See it</h2><div class="on-fig">${n.pic}</div>${n.cap ? `<p class="on-cap">${esc(n.cap)}</p>` : ''}</section>` : ''}
+    ${n.pic ? `<section class="on-card on-pic"><h2>👀 See it</h2><div class="on-fig">${bar(n.pic)}</div>${n.cap ? `<p class="on-cap">${esc(n.cap)}</p>` : ''}</section>` : ''}
     <section class="on-card"><h2>📖 Words to know</h2><dl class="on-words">${n.words.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></section>
     <section class="on-card"><h2>📏 Rules to remember</h2><ul>${n.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul></section>
     <section class="on-card"><h2>✏️ Worked example</h2>${exHtml(n.ex)}</section>
