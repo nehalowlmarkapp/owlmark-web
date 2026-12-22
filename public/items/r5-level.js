@@ -367,4 +367,26 @@ add({
     ['Which sentence from the story best supports the answer to Part A?', ['In August, Kiona went out on the boat at last, and it was every bit as wonderful as she had imagined.', 'She was looking at the knots.', 'That night the Marigold came home so low in the water that the waves slopped over her rail.', 'Not one of them ever stayed to watch the mending.'], 1],
     'Part A: Fishing is as wonderful as she hoped, but her attention has moved.\nPart B: With a full net in front of her, "She was looking at the knots."')
 ]);
+
+/* ---------- Second poem (2026-12-22): rhymed couplets inside four-line stanzas (aabb). Owlmark's own. ---------- */
+add({
+  l5workbench: { diff: 3, title: `My Grandfather's Workbench`, poem: true, paras: [
+    `The bench is scarred with forty years\nof hammers, saws, and garden shears.\nEach dent and scratch, each coffee ring\nremembers some unfinished thing.`,
+    `A jar of screws, a spool of wire,\na birdhouse waiting for its spire,\na clock whose hands have lost their way:\nhe says he'll fix them all someday.`,
+    `He lets me sand a cedar board.\nThe dust goes up; I am ignored\nby nothing here. The vise, the plane,\nthe ruler worn as soft as rain`,
+    `all seem to lean in close and look\nlike teachers bent above a book.\n"Go slowly," says the patient wood.\n"A thing done fast is seldom good."`,
+    `My edge is crooked. He just nods\nand hums and hunts for curtain rods.\nHe does not take the board away.\nHe lets the crooked edges stay`,
+    `until I see them for myself\nand reach the sandpaper from the shelf.\nOutside, the afternoon grows dim.\nI think the bench is teaching him`,
+    `as well: to wait, to watch, to guess\nhow much to help, and when help less.\nWe sweep the floor. The curls of pine\nare partly his and partly mine.`] }
+}, [
+  mc('r5r-0374', L, 'ELA.5.R.1.2', 'Read the poem "My Grandfather\'s Workbench." Which sentence best states a theme of the poem?', ['Good teaching means giving a learner time to find and fix mistakes.', 'Old tools should be replaced with new ones.', 'Woodworking is too hard for children.', 'People should finish every project they start.'], 'The grandfather "does not take the board away." He lets the speaker see the crooked edge "for myself."', { diff: 3, psg: 'l5workbench' }),
+  mc('r5r-0375', L, 'ELA.5.R.3.1', 'In stanza 1, the poet says each dent and scratch "remembers some unfinished thing." What kind of figurative language is this?', ['personification, because marks on a bench cannot really remember', 'simile, because it uses the word "like"', 'hyperbole, because it stretches the truth about the bench\'s age', 'onomatopoeia, because the words sound like hammering'], 'Remembering is something people do. The poet gives that human action to the marks on the bench.', { diff: 2, psg: 'l5workbench' }),
+  mc('r5r-0376', L, 'ELA.5.R.3.1', 'The tools "lean in close and look / like teachers bent above a book." What does this simile suggest?', ['The speaker feels watched over and guided in the workshop.', 'The tools are about to fall off the wall.', 'The speaker is afraid of the tools.', 'The workshop is used as a classroom on school days.'], 'Teachers bending over a book are paying kind, close attention. The speaker feels that from everything in the room.', { diff: 3, psg: 'l5workbench' }),
+  mc('r5r-0377', L, 'ELA.5.R.1.4', 'How are the rhymes arranged in each stanza of the poem?', ['Lines 1 and 2 rhyme, and lines 3 and 4 rhyme.', 'Lines 1 and 3 rhyme, and lines 2 and 4 rhyme.', 'Only lines 2 and 4 rhyme.', 'None of the lines rhyme.'], 'Look at the end words: years/shears, then ring/thing. Each stanza is two rhyming pairs.', { diff: 2, psg: 'l5workbench' }),
+  pick2('r5r-0378', L, 'ELA.5.R.1.1', 'l5workbench', 'Which TWO lines from the poem show that the grandfather lets the speaker learn without stepping in?', ['He does not take the board away.', 'The bench is scarred with forty years', 'He lets the crooked edges stay', 'A jar of screws, a spool of wire,', 'We sweep the floor. The curls of pine'], [0, 2],
+    'He leaves the board with the speaker and leaves the crooked edges alone until the speaker notices them.'),
+  two('r5r-0379', L, 'ELA.5.R.1.3', 'l5workbench', ['What does the speaker come to believe about the grandfather near the end of the poem?', ['He is too busy to help.', 'He is also learning, about how and when to help.', 'He wishes he were working alone.', 'He has forgotten how to use his tools.'], 1],
+    ['Which lines from the poem best support the answer to Part A?', ['"he says he\'ll fix them all someday."', '"I think the bench is teaching him / as well: to wait, to watch, to guess / how much to help, and when help less."', '"The dust goes up; I am ignored / by nothing here."', '"Outside, the afternoon grows dim."'], 1],
+    'Part A: The speaker sees that teaching is something the grandfather is still working out.\nPart B: The bench "is teaching him as well: to wait, to watch, to guess how much to help."')
+]);
 }

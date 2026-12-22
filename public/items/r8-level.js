@@ -368,4 +368,30 @@ add({
     ['Which sentence from the story best supports the answer to Part A?', ['The trust did not close the station.', 'Wren had by then stopped thinking of counting as the opposite of rescue.', 'It was a summary table from 1994.', 'The following spring, it paid instead for a survey of the northern beds.'], 1],
     'Part A: She arrived believing the purpose of science "was to rescue things" and found counting dull.\nPart B: By the end she has "stopped thinking of counting as the opposite of rescue."')
 ]);
+
+/* ---------- Second poem (2026-12-22): free verse in unrhymed couplets with an extended metaphor. Owlmark's own. ---------- */
+add({
+  riverkeeps: { diff: 3, title: `What the River Keeps`, poem: true, paras: [
+    `My grandmother says the river is a poor accountant.\nIt writes nothing down and loses every receipt.`,
+    `It took the footbridge in the flood of her girlhood\nand offered, in exchange, a sandbar no one asked for.`,
+    `It took her brother's red canoe one April\nand returned, eleven summers later, a single paddle,`,
+    `gray as a heron's wing, worn smooth of his initials.\nShe hung it by the door. She did not call it payment.`,
+    `And yet she walks there every evening, as a person\nmight visit a careless friend she has decided to forgive,`,
+    `and she tells me that the river has never once\npretended to be anything other than what it is:`,
+    `a long forgetting that moves in one direction,\ncarrying the mountains to the sea a grain at a time.`,
+    `I used to think that she was talking about water.\nNow I am old enough to keep a ledger of my own,`,
+    `and I notice how she lists what she has lost\nin the same breath as what the losing left her:`,
+    `the sandbar where three generations learned to swim,\nthe paddle by the door, the evening walk, and me`,
+    `beside her on the bank, learning her arithmetic,\nin which nothing balances and nothing is subtracted.`] }
+}, [
+  mc('r8r-0291', L, 'ELA.8.R.1.2', 'Read the poem "What the River Keeps." Which statement best expresses a theme of the poem?', ['Loss cannot be repaid, but a person can accept it and still value what remains.', 'Nature is cruel and should be avoided.', 'Careful record keeping prevents misfortune.', 'The past is best forgotten.'], 'The grandmother never calls the paddle "payment," yet she forgives the river and counts what the losing left her.', { diff: 3, psg: 'riverkeeps' }),
+  mc('r8r-0292', L, 'ELA.8.R.3.1', 'The poem opens by calling the river "a poor accountant." How does the poet develop this metaphor?', ['with words from bookkeeping, such as receipt, exchange, payment, ledger and balances', 'by describing the river\'s color in every stanza', 'by comparing the river to several different animals', 'by repeating the first line at the end of the poem'], 'The money-and-records vocabulary runs through the whole poem. That makes it an extended metaphor.', { diff: 3, psg: 'riverkeeps' }),
+  mc('r8r-0293', L, 'ELA.8.R.3.1', 'What does the simile "as a person / might visit a careless friend she has decided to forgive" suggest about the grandmother?', ['She has chosen to make peace with the river in spite of what it took.', 'She believes the river will return what it took.', 'She is lonely and has no other friends.', 'She has forgotten what the river did.'], 'Forgiving is a decision. She remembers the losses and returns to the river anyway.', { diff: 2, psg: 'riverkeeps' }),
+  mc('r8r-0294', L, 'ELA.8.R.1.3', 'What shift occurs with the line "I used to think that she was talking about water"?', ['The speaker moves from reporting the grandmother\'s words to understanding them as being about life and loss.', 'The speaker begins to disagree with the grandmother.', 'The setting changes from the river to the sea.', 'The poem changes from free verse to rhyme.'], 'The speaker is "old enough to keep a ledger of my own" and now hears the river as a way of talking about time and loss.', { diff: 3, psg: 'riverkeeps' }),
+  pick2('r8r-0295', L, 'ELA.8.R.1.1', 'riverkeeps', 'Which TWO lines from the poem best show that the grandmother does not expect the river to make up for what it took?', ['She hung it by the door. She did not call it payment.', 'It took the footbridge in the flood of her girlhood', 'in which nothing balances and nothing is subtracted.', 'gray as a heron\'s wing, worn smooth of his initials.', 'And yet she walks there every evening, as a person'], [0, 2],
+    'She refuses to call the paddle "payment," and in her arithmetic "nothing balances." The losses are never made even.'),
+  two('r8r-0296', L, 'ELA.8.R.1.2', 'riverkeeps', ['What does the speaker mean by the grandmother\'s "arithmetic"?', ['her skill at counting money', 'her way of holding losses and what they left behind together, without canceling either', 'her habit of measuring the height of the river', 'her belief that every loss is repaid in time'], 1],
+    ['Which lines from the poem best support the answer to Part A?', ['"It writes nothing down and loses every receipt."', '"and I notice how she lists what she has lost / in the same breath as what the losing left her:"', '"carrying the mountains to the sea a grain at a time."', '"It took her brother\'s red canoe one April"'], 1],
+    'Part A: Nothing balances, but nothing is subtracted either.\nPart B: She "lists what she has lost in the same breath as what the losing left her."')
+]);
 }
