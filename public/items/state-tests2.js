@@ -54,7 +54,7 @@ const RC = { lit: 'Reading literature', inf: 'Reading informational text', voc: 
 function readCC(o){
   const pools = [].concat(o.essay || o.drafts ? ['W'] : [], o.essay ? ['EW'] : [], o.sr ? ['SR'] : [], o.listen ? ['LR'] : []);
   for (const gr of Object.values(o.grades)) gr.cap = [{ n: gr.resp || gr.mix.resp || 0, test: it => it.type === 'write' }]; // no more written answers than the test has
-  return { short: o.short, test: o.test, minutes: 0, pools, timeNote: o.timeNote || 'untimed practice', grades: o.grades,
+  return { short: o.short, test: o.test, minutes: 0, pools, alt: !!o.alt, timeNote: o.timeNote || 'untimed practice', grades: o.grades,
     cats: Object.fromEntries(o.cats.map(k => [k, (o.names || {})[k] || RC[k]])),
     onTest(it, g){
       if (it.type === 'write') return it.solo && !it.essay ? !!(o.sr && (o.sr === true || o.sr(g))) : !!(o.essay && (o.essay === true || o.essay(g)));
@@ -341,6 +341,7 @@ ST.tests.MI = { name: 'M-STEP', state: 'Michigan',
     about: (g, p) => `Built like the Michigan M-STEP Grade ${g} math test: ${p.len} questions in the areas M-STEP reports: concepts and procedures, problem solving and modeling, and communicating reasoning (deciding whether an answer is right and why). It uses the same kinds of questions as Smarter Balanced tests. ${+g <= 5 ? 'Calculators are not allowed in grades 3-5.' : +g === 6 ? 'A basic calculator is built into the grade 6 test.' : 'A scientific calculator is built into the grade 7 test.'} M-STEP is untimed, so this practice is too.` }),
   read: readCC({ nm: 'M-STEP', agency: 'the Michigan Department of Education', short: 'M-STEP ELA', test: 'M-STEP English Language Arts practice',
     cats: ['lit', 'inf', 'write', 'listen', 'research', 'resp'], names: { lit: 'Reading: literature', inf: 'Reading: informational text', write: 'Writing', resp: 'Passage-based writing' }, drafts: true, lang: true, listen: true, essay: true,
+    alt: true, // Michigan's sample item sets use choose-two and two-part questions for listening and research (Nick's MI M-STEP folder, 2026-12-22)
     timeNote: 'no time limit, like test day (plan about 2 hours)',
     grades: Object.fromEntries([3, 4, 5, 6, 7].map(g => [g, g <= 5
       ? { len: 45, mix: { lit: 8, inf: 7, write: 13, listen: 8, research: 8, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [34])] }
