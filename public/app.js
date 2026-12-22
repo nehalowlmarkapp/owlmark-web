@@ -636,7 +636,17 @@ async function apiCall(path, method = 'GET', body){
 /* Cross-device progress: per-child seen questions, weekly plan checkmarks and today's free samples live in
    localStorage for speed and are copied to the parent's account, so a child can switch tablet, phone and laptop.
    Merges never lose work: seen lists are joined, plan checkmarks are joined (newest start/shift wins), sample counts take the max. */
-const SYNC_RE = /^owl\.(seen|plan|samples|goal)\.(k_[A-Za-z0-9_-]+)\.(.+)$/;
+const SYNC_RE = /^owl\.(seen|plan|samples|goal|wp)\.(k_[A-Za-z0-9_-]+)\.(.+)$/;
+/* Written answers scored at home: a parent ticks the checklist on the report, 1 point a line. Only the points are saved
+   (by test start time: [points, points possible, answers checked, written answers, saved at]), never the child's writing. They
+   stay apart from the test score, skill levels and readiness. */
+const wpTrim = o => Object.fromEntries(Object.keys(o).sort((a, b) => a - b).slice(-80).map(t => [t, o[t]]));
+const wpAll = kid => { try { return JSON.parse(localStorage.getItem(`owl.wp.${kid}.s`)) || {}; } catch(e){ return {}; } };
+function wpSum(list){ const w = st.wp || {}, on = list.filter(i => w[i.id]); return { got: on.reduce((s, i) => s + w[i.id].filter(x => x === 1).length, 0), max: on.reduce((s, i) => s + i.rubric.length, 0), n: on.length, all: list.length }; }
+function wpSave(list){ const k = kidById(st.kid); save(); if (!k || st.preview) return;
+  const o = wpAll(k.id), t = wpSum(list), key = `owl.wp.${k.id}.s`; o[st.t0] = [t.got, t.max, t.n, t.all, Date.now()];
+  try { localStorage.setItem(key, JSON.stringify(wpTrim(o))); syncMark(key); } catch(e){} }
+const wpNote = (kid, x) => { const v = wpAll(kid)[x.t0]; return v && v[2] ? `<br><small>Written: ${v[0]}/${v[1]}, parent-scored${v[2] < v[3] ? ` (${v[2]} of ${v[3]} checked)` : ''}</small>` : ''; };
 const syncDirty = new Set(); let syncTimer = null, syncBusy = false, syncPulled = 0;
 const syncOn = () => fam.state === 'in' && location.protocol !== 'file:';
 function syncMark(key){
@@ -648,6 +658,7 @@ function syncMerge(kind, local, remote){
     if (local == null) return remote;
     if (kind === 'samples') return String(Math.max(+local || 0, +remote || 0));
     if (kind === 'goal') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}; return (b.wk || 0) > (a.wk || 0) || ((b.wk || 0) === (a.wk || 0) && (b.done || 0) > (a.done || 0)) ? remote : local; }
+    if (kind === 'wp') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}, o = { ...a }; for (const [t, v] of Object.entries(b)) if (!o[t] || (v[4] || 0) > (o[t][4] || 0)) o[t] = v; return JSON.stringify(wpTrim(o)); }
     if (kind === 'seen') { const r = JSON.parse(remote) || [], l = JSON.parse(local) || []; return JSON.stringify([...new Set([...r, ...l])].slice(-3000)); }
     const a = JSON.parse(local), b = JSON.parse(remote); if (!a) return remote; if (!b) return local;
     const top = (b.at || 0) > (a.at || 0) ? b : a;
@@ -2848,6 +2859,33 @@ function key(it){
   if (it.type === 'plot') return it.answer.shape ? `Any ${SHAPE_NM[it.answer.shape]}${it.answer.area != null ? ` with an area of ${it.answer.area} square units` : ''}${it.answer.perim != null ? ` with a perimeter of ${it.answer.perim} units` : ''}, such as the one with corners ${it.answer.pts.map(ptS).join(', ')}` : it.answer.line ? `Any two points on the line, such as ${it.answer.ex.map(ptS).join(' and ')}` : it.answer.pts.map(ptS).join(', ');
 }
 
+// The checklist under a written answer. On a child's own sign-in it stays locked until a parent opens it.
+function wpBox(it, lock){
+  const m = (st.wp || {})[it.id], blank = !String(st.ans[it.id] || '').trim();
+  return `<fieldset class="wpbox" data-wp="${esc(it.id)}"><legend>Checklist for a strong answer</legend>
+    <p class="note">${blank ? 'Nothing was written, so there is nothing to score.' : lock ? 'A parent can score this answer with you.' : 'Parent: tick each line the answer really does. Each line is 1 point.'}</p>
+    ${it.rubric.map((x, j) => `<label><input type="checkbox" data-j="${j}"${m && m[j] === 1 ? ' checked' : ''}${blank || lock ? ' disabled' : ''}><span>${esc(x)}</span></label>`).join('')}
+    ${blank ? '' : lock ? '<button type="button" class="ghost" data-wpopen>A parent is here to score</button>' : `<label class="wpnone"><input type="checkbox" data-none${m && !m.includes(1) ? ' checked' : ''}><span>None of these yet (0 points)</span></label>`}
+    <p class="wppts" role="status"></p></fieldset>`;
+}
+function wpBind(list){
+  const app = document.getElementById('app'), sum = document.getElementById('wpsum'); if (!list.length) return;
+  const can = list.filter(i => String(st.ans[i.id] || '').trim());
+  // A blank answer earns no points; it counts as checked once the parent has scored another answer.
+  const paint = () => { const t = wpSum(list), left = can.filter(i => !(st.wp || {})[i.id]).length;
+    sum.innerHTML = !can.length ? '<b>Written answers</b><span>None were written.</span>'
+      : `<b>Written answers: ${t.n ? `${t.got} of ${t.max} points` : 'not scored yet'}</b><span>${t.n ? 'Parent-scored, not part of the score above.' : 'A parent can score them with the checklist.'}${left && t.n ? ` ${left} still to check.` : ''}</span>${left ? `<button type="button" class="linkbtn" id="wpgo">${t.n ? 'Keep scoring' : 'Score them now'}</button>` : ''}`;
+    const go = document.getElementById('wpgo'); if (go) go.onclick = () => { const i = can.find(i => !(st.wp || {})[i.id]), el = i && app.querySelector(`[data-wp="${i.id}"]`); if (el){ el.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }); const f = el.querySelector('input:not(:disabled),button'); if (f) f.focus({ preventScroll: true }); } };
+    app.querySelectorAll('[data-wp]').forEach(f => { const m = (st.wp || {})[f.dataset.wp]; f.querySelector('.wppts').textContent = m && String(st.ans[f.dataset.wp] || '').trim() ? `Parent score: ${m.filter(x => x === 1).length} of ${m.length} points` : ''; }); };
+  app.querySelectorAll('[data-wp]').forEach(f => { const id = f.dataset.wp, it = list.find(i => i.id === id), boxes = [...f.querySelectorAll('[data-j]')], none = f.querySelector('[data-none]');
+    const put = m => { st.wp = { ...(st.wp || {}) }; if (m) st.wp[id] = m; else delete st.wp[id];
+      const any = can.some(i => st.wp[i.id]); list.filter(i => !can.includes(i)).forEach(i => { if (any) st.wp[i.id] = i.rubric.map(() => 0); else delete st.wp[i.id]; });
+      wpSave(list); paint(); };
+    boxes.forEach(b => b.onchange = () => { const m = boxes.map(x => x.checked ? 1 : 0); if (none) none.checked = false; put(m.includes(1) ? m : null); });
+    if (none) none.onchange = () => { boxes.forEach(b => b.checked = false); put(none.checked ? it.rubric.map(() => 0) : null); };
+    const op = f.querySelector('[data-wpopen]'); if (op) op.onclick = () => { st.wpOpen = 1; const y = f.getBoundingClientRect().top; report(); const g = [...app.querySelectorAll('[data-wp]')].find(x => x.dataset.wp === id); if (g){ window.scrollBy(0, g.getBoundingClientRect().top - y); const c = g.querySelector('input:not(:disabled)'); if (c) c.focus({ preventScroll: true }); } }; });
+  paint();
+}
 function report(){
   const all = items.map(it => { const a = st.try1 && st.try1[it.id] !== undefined ? st.try1[it.id] : st.ans[it.id], [pt, mx] = credit(it, a); return { it, a, ok: pt === mx, pt, mx }; }), res = all.filter(r => !r.it.stretch && r.it.type !== 'write'), wres = all.filter(r => r.it.type === 'write'), sres = all.filter(r => r.it.stretch);
   const got = res.reduce((s, r) => s + r.pt, 0), tot = res.reduce((s, r) => s + r.mx, 0), pct = Math.round(got / Math.max(1, tot) * 100), ptsNote = tot !== res.length;
@@ -2893,6 +2931,7 @@ function report(){
   res.forEach(r => { const c = itemSkill(r.it), x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null, ms: [] }); x.n++; if (r.ok) x.ok++; else { const ex = (r.it.heard ? 'Heard: ' + r.it.heard : r.it.stem).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (!x.ex) x.ex = ex; x.ms.push(ex); } });
   const weakB = Object.values(bench).filter(b => b.ok < b.n).sort((a, b) => (a.ok / a.n) - (b.ok / b.n) || a.c.localeCompare(b.c));
   const pace = timed() ? { per: (st.t1 - st.t0) / 60000 / items.length, target: testMinutes() / items.length } : null;
+  const wchk = wres.filter(r => (r.it.rubric || []).length).map(r => r.it), wlock = fam.kidMode && !st.wpOpen;
   const newBadges = kid && !st.preview ? (() => { const before = earned(prevH, kid), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur], kid); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
 
   app.innerHTML = `
@@ -2900,6 +2939,7 @@ function report(){
     <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(tinfo('short'))} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : 'Topic practice: ' + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
       <div><div class="big">${got}/${tot}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points (${res.length} question${res.length > 1 ? 's' : ''}; some are worth 2 points) · ${pct}%` : `${pct}% correct`}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>
+        ${wchk.length ? '<div class="wpsum" id="wpsum" role="status"></div>' : ''}
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
       <div><p>${band[1]}</p>
         <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(tpName && byCat.length === 1 ? tpName : cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em> ${st.mode === 'topic' ? '' : `<small class="wk">${LVL[b.lv]}</small>`}</span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
@@ -2917,7 +2957,7 @@ function report(){
       ${st.mode === 'sample' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
     </ul></section>
     ${st.mode === 'sample' && !family() && !fam.kidMode ? upsell('Full-length tests') : ''}
-    ${wres.map(r => `<section class="rbox"><h3>Written response (not in the score)</h3><p class="note">${esc(prof && prof.writeNote || 'Read the answer together and check each line of the checklist. On test day, trained readers score this kind of answer.')}</p><p><b>Prompt:</b> ${esc(r.it.stem)}</p><div style="white-space:pre-wrap;background:#f6fafb;border-radius:12px;padding:12px 14px">${esc(String(st.ans[r.it.id] || '').trim() || 'No answer was written.')}</div><p class="note">${String(st.ans[r.it.id] || '').trim().split(/\s+/).filter(Boolean).length} words</p>${r.it.rubric ? `<h4>Checklist for a strong answer</h4><ul style="list-style:none;padding-left:4px">${r.it.rubric.map(x => `<li>☐ ${esc(x)}</li>`).join('')}</ul>` : ''}${r.it.model ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(r.it.model)}</p></details>` : ''}</section>`).join('')}
+    ${wres.map((r, wj) => `<section class="rbox"${wj ? '' : ' id="wpfirst"'}><h3>Written response (not in the score)</h3><p class="note">${esc(prof && prof.writeNote || 'Read the answer together and score it with the checklist. On test day, trained readers score this kind of answer with the state\'s own scoring guide, so these points are only a guide.')}</p><p><b>Prompt:</b> ${esc(r.it.stem)}</p><div style="white-space:pre-wrap;background:#f6fafb;color:#10262d;border-radius:12px;padding:12px 14px">${esc(String(st.ans[r.it.id] || '').trim() || 'No answer was written.')}</div><p class="note">${String(st.ans[r.it.id] || '').trim().split(/\s+/).filter(Boolean).length} words</p>${(r.it.rubric || []).length ? wpBox(r.it, wlock) : ''}${r.it.model ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(r.it.model)}</p></details>` : ''}</section>`).join('')}
     ${weakB.length ? `<section class="rbox"><h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>Skill</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div></section>` : '<section class="rbox"><p>No missed questions. Nice!</p></section>'}
     <section class="rbox"><h3>Question review</h3><p class="note" style="margin-top:-4px">Tap a question to open it. Questions to look at again are open.</p>
     <div class="review">${all.map((r,j) => `
@@ -2933,6 +2973,7 @@ function report(){
     ${timed() && st.t1 - st.t0 >= testMinutes()*60000 ? '<p class="note">Time ran out. Unanswered questions count as not yet.</p>' : ''}
     <p class="note" style="margin-top:18px">${prof && prof.note ? esc(prof.note) : ccMode() ? 'Practice results are not official state test scores and do not predict a state test result.' : 'Practice results are not official FAST scores and do not predict a FAST achievement level.'}</p>
     <div class="nav2">${st.mode === 'topic' && !st.planDay && !st.daily ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another topic</button></span>` : !st.planDay && (st.mode === 'weekly' || st.mode === 'full') ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another test</button></span>` : st.daily ? '<button class="ghost" id="again" type="button">More practice</button>' : `<button class="ghost" id="again" type="button">Try again or pick another ${kid ? 'test' : 'grade'}</button>`}${kid ? `<a class="btn sun" href="#family">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a>` : `<a class="btn sun" href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
+  wpBind(wchk);
   const tagain = document.getElementById('tagain');
   if (tagain && st.mode !== 'topic'){ const m = st.mode; tagain.onclick = () => { st = fresh(st.grade, st.kid, st.subject); startTest(m); }; document.getElementById('again').onclick = () => { pane = 'test'; reset(); goPractice(); }; }
   else if (tagain){ const tid = st.topic; tagain.onclick = () => startTopic(tid); document.getElementById('again').onclick = () => { reset(); const ts = document.getElementById('tsearch'); if (ts) ts.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; }
@@ -3801,7 +3842,7 @@ function childPage(k){
           <p class="note">${cnt('n').length} of ${rows.length} skills not started yet.${!kidV && !cnt('m').length ? ' 0 mastered is normal at the start: a skill needs 80% or better over at least 8 questions.' : ''}</p></div>
         ${pc.six}
         <div class="asec"><h3>Scores over time</h3>${tests.length ? trendChart(tests) : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} tests yet.</p>`}</div>
-        <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. Tap Weekly plan to start.</p>`}</div></div>
+        <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)${wpNote(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. Tap Weekly plan to start.</p>`}</div></div>
       </div>
       <div class="ccol">
         <div class="asec"><h3>Goals</h3>${goalBar(k, subj) || (kidV ? '<p class="note">No weekly goal yet. Ask your grown-up to set one.</p>' : `<p class="note">No weekly goal. <a href="#account" data-do="edit" data-id="${esc(k.id)}">Set one</a></p>`)}</div>
@@ -3989,7 +4030,7 @@ function renderFamily(){
         ${skillMap(k, all)}
         <h4>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${BADGES.length}</h4>
         ${stickerBook(all, k)}
-        ${h.length ? `<h4>All tests</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Test</th><th>Score</th></tr></thead><tbody>${h.slice().reverse().map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(x.test)}, ${x.mode==='full'?'full':'sample'}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
+        ${h.length ? `<h4>All tests</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Test</th><th>Score</th></tr></thead><tbody>${h.slice().reverse().map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(x.test)}, ${x.mode==='full'?'full':'sample'}</td><td>${x.got}/${x.n} (${pctOf(x)}%)${wpNote(k.id, x)}</td></tr>`).join('')}</tbody></table></div>` : ''}
         ${tps.length ? `<h4>Topic practice</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Topic</th><th>Score</th></tr></thead><tbody>${tps.slice().reverse().slice(0, 30).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
       </div>` : ''}
     </div>`;
