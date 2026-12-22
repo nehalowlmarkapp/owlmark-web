@@ -103,7 +103,7 @@ const TXR = { read: 'Reading', write: 'Writing' };
 const editLang = it => it.cat === 'lang' && (it.tag === 'punct' || it.tag === 'gram'); // capitals, punctuation and grammar items work as one-sentence editing questions
 const txSCR = it => it.type === 'write' && !!it.solo && !it.essay; // pool SR: a short written answer about one passage
 const readTX = {
-  short: 'STAAR Reading', test: 'STAAR Reading Language Arts practice', minutes: 0, pools: ['W', 'EW', 'SR'], tools: ['dict'], nonMC: .16, scoring: 'staar', // TEA caps multiple choice at 75% of POINTS; the spring 2026 released forms (Nick's TX STAAR folder, 2026-12-22) are 84-87% multiple choice by question, with a 2-point reading short constructed response and a 1-point writing one in every grade
+  short: 'STAAR Reading', test: 'STAAR Reading Language Arts practice', minutes: 0, pools: ['W', 'WS', 'EW', 'SR'], tools: ['dict'], nonMC: .16, scoring: 'staar', // TEA caps multiple choice at 75% of POINTS; the spring 2026 released forms (Nick's TX STAAR folder, 2026-12-22) are 84-87% multiple choice by question, with a 2-point reading short constructed response and a 1-point writing one in every grade
   timeNote: 'no time limit, like test day', cats: TXR,
   grades: { 3: { len: 41, mix: { read: 25, write: 16 } }, 4: { len: 41, mix: { read: 25, write: 16 } }, 5: { len: 41, mix: { read: 25, write: 16 } },
     6: { len: 45, mix: { read: 27, write: 18 } }, 7: { len: 45, mix: { read: 27, write: 18 } }, 8: { len: 45, mix: { read: 27, write: 18 } } },
@@ -111,15 +111,16 @@ const readTX = {
   // base test, reading and writing passages together: about 2,740 / 3,040 / 3,190 / 3,400 / 3,650 / 3,800 words for grades 3-8.
   shape: { cat: 'read', singles: 2, pairs: 1, max: { 3: 2740, 4: 3040, 5: 3190, 6: 3400, 7: 3650, 8: 3800 }, read: { 3: 25, 4: 25, 5: 25, 6: 27, 7: 27, 8: 27 } },
   onTest: it => !it.practice || editLang(it),
-  cap: [{ n: 1, test: it => it.type === 'write' && !txSCR(it) }, { n: 1, test: it => txSCR(it) }], // one essay, one short written answer
+  cap: [{ n: 1, test: it => it.type === 'write' && !txSCR(it) && !it.scr }, { n: 1, test: it => txSCR(it) }, { n: 1, test: it => !!it.scr }], // one essay, one short written answer about a passage, one sentence-writing answer (w-scr.js)
   cat: it => it.cat === 'write' || editLang(it) ? 'write' : 'read',
   quota: [
     { cat: 'read', n: 1, from: 8, test: it => /^d\d-/.test(it.id) },                         // one dictionary-entry question (r-dict.js), like released STAAR
     { cat: 'read', n: 1, from: 10, force: true, test: it => txSCR(it) }, // one short constructed response about a reading passage (pool SR), as on the 2026 released forms
-    { cat: 'write', n: 1, from: 30, force: true, test: it => it.type === 'write' && !txSCR(it) && (/-ecr-/.test(it.id) || /-pair$/.test(it.id)) },   // the essay comes near the end
+    { cat: 'write', n: 1, from: 30, force: true, test: it => it.type === 'write' && !txSCR(it) && !it.scr && (/-ecr-/.test(it.id) || /-pair$/.test(it.id)) },
+    { cat: 'write', n: 1, from: 22, force: true, test: it => !!it.scr },             // one typed sentence (combine or fix), 1 point on the released forms   // the essay comes near the end
     { cat: 'write', n: 10, test: it => it.type !== 'write' && /^w\d-/.test(it.id) } // revising and editing drafts before one-sentence items (test sees re-sorted categories, so match by id)
   ],
-  about(g){ const m = +g >= 6; return `Built like the Texas STAAR Grade ${g} reading language arts test: ${m ? 45 : 41} questions. About ${m ? 27 : 25} are reading questions about stories, poems and articles. About ${m ? 18 : 16} are writing questions: fixing and improving student drafts (revising and editing), plus one essay about a short article. One reading question asks for a short written answer. Written answers are not scored by the app; you will see them on the report with a checklist. STAAR has no strict time limit, so this practice is untimed too.`; },
+  about(g){ const m = +g >= 6; return `Built like the Texas STAAR Grade ${g} reading language arts test: ${m ? 45 : 41} questions. About ${m ? 27 : 25} are reading questions about stories, poems and articles. About ${m ? 18 : 16} are writing questions: fixing and improving student drafts (revising and editing), plus one essay about a short article. One reading question asks for a short written answer, and one writing question asks your child to type a better sentence. Written answers are not scored by the app; you will see them on the report with a checklist. STAAR has no strict time limit, so this practice is untimed too.`; },
   writeNote: 'On STAAR, trained readers score this essay with TEA\'s rubric in two parts: development and organization of ideas (clear central idea or claim, organized with an introduction and conclusion, explained evidence from the text, clear word choice; up to 3 points) and conventions (sentences, punctuation, capitals, grammar and spelling; up to 2 points). From Grade 8, the essay should also name and answer the other side of an argument. Read it together and check each line.',
   tips: {
     read: 'Read together every day and ask "What is this mostly about?" and "How do you know?" Point to the sentence in the text that proves the answer.',
