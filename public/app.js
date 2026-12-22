@@ -224,7 +224,11 @@ function extend(){
   const lw = st.mode === 'full' && st.subject === 'read' && LONG_W[st.grade], pool1 = prefer(qs.length ? qs : inCat, seenGet());
   const long0 = lw ? pool1.filter(u => (u.words || 0) >= lw && !over(u)) : [], longL = long0.filter(u => byId[u.ids[0]].lvl), long1 = longL.length ? longL : long0; // long sets written at grade level (items/r5-level.js) go first
   // Grades 6-8: passage sets written at grade reading level (items with lvl: true, items/r8-level.js) go first in full tests.
-  const lvl1 = !long1.length && st.mode === 'full' && st.subject === 'read' && +st.grade >= 6 ? pool1.filter(u => byId[u.ids[0]].lvl && !over(u)) : [];
+  const lvl0 = !long1.length && st.mode === 'full' && st.subject === 'read' && +st.grade >= 6 ? pool1.filter(u => byId[u.ids[0]].lvl && !over(u)) : [];
+  // Every grade 6-8 full reading test gets one paired-text set with cross-text questions (state practice tests in CA, NH, CO, WY
+  // all have them; outside tester's list, 2026-12-22): until one is in the test, a paired set written at grade level goes first.
+  const isPair = u => Array.isArray(byId[u.ids[0]].psg) && byId[u.ids[0]].type !== 'write', hasPair = st.seq.some(id => byId[id] && Array.isArray(byId[id].psg) && byId[id].type !== 'write');
+  const pair0 = hasPair ? [] : lvl0.filter(isPair), lvl1 = pair0.length ? pair0 : lvl0;
   // Full-length math tests are built from the richer questions (Nick, 2026-12-20: official practice tests are mostly multi-step
   // stories, two-part and multi-format items; ours were half one-line computations). A plain one-liner is allowed for about
   // 1 question in 7, like the few short items on real tests; past that a richer question up to a level away wins. The same
