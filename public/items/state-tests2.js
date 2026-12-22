@@ -718,7 +718,7 @@ ST.tests.WY = { name: 'WY-TOPP', state: 'Wyoming',
   math: mathCC({ nm: 'WY-TOPP', agency: 'the Wyoming Department of Education', short: 'WY-TOPP Math', test: 'WY-TOPP Mathematics practice', nonMC: .15,
     grades: { 3: ksMath({ OA: 10, NBT: 4, NF: 11, MD: 10, G: 5 }), 4: ksMath({ OA: 4, NBT: 11, NF: 12, MD: 8, G: 5 }), 5: ksMath({ OA: 7, NBT: 12, NF: 12, MD: 5, G: 4 }),
       6: ksMath({ RP: 3, NS: 12, EE: 14, G: 5, SP: 6 }), 7: ksMath({ RP: 6, NS: 4, EE: 7, G: 11, SP: 12 }), 8: ksMath({ NS: 5, EE: 11, F: 6, G: 12, SP: 6 }) },
-    about: (g, p) => `Built like the Wyoming WY-TOPP Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state blueprint. The real test adapts to your child, so its length varies; this practice is untimed.` }),
+    about: (g, p) => `Built like the Wyoming WY-TOPP Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state blueprint. The state does not publish a fixed number of questions, so this practice uses ${p.len}. It mixes typed answers, two-part questions and drag-and-drop with multiple choice, like the state's practice tests. This practice is untimed.` }),
   read: readCC({ nm: 'WY-TOPP', agency: 'the Wyoming Department of Education', short: 'WY-TOPP ELA', test: 'WY-TOPP English Language Arts practice',
     cats: ['lit', 'inf', 'voc', 'listen', 'write', 'resp'], names: { voc: 'Language and vocabulary', write: 'Writing', resp: 'Writing: essay' }, listen: true, drafts: g => +g === 5 || +g === 7, essay: g => +g === 5 || +g === 7, lang: false,
     grades: { 3: { len: 40, mix: { lit: 17, inf: 13, voc: 9, listen: 1 } }, 4: { len: 40, mix: { lit: 15, inf: 15, voc: 9, listen: 1 } },
@@ -727,6 +727,15 @@ ST.tests.WY = { name: 'WY-TOPP', state: 'Wyoming',
       6: { len: 40, mix: { lit: 14, inf: 16, voc: 9, listen: 1 } }, 7: { len: 40, mix: { lit: 10, inf: 13, voc: 9, listen: 1, write: 6, resp: 1 }, quota: [draftQ('write', 5), ...essayF(1, [30])] }, 8: { len: 40, mix: { lit: 14, inf: 16, voc: 9, listen: 1 } } },
     about: (g, p) => `Built like the Wyoming WY-TOPP Grade ${g} English language arts test: ${p.len} questions in the same balance as the state blueprint: reading literature, reading informational text, word meanings, and a listening question (your child presses Play)${+g === 5 || +g === 7 ? ', plus writing questions about a student draft and one essay (not scored by the app; you will see it on the report with a checklist)' : ''}. This practice is untimed.` }) };
 
+/* Wyoming, 2026-12-22: Pearson runs WY-TOPP from 2026-27 (WDE memo of Oct 6 2025; 2026-27 Test Administration Manual:
+   ELA with embedded writing in grades 5, 7 and 9). Nick's folder has captures of the new public practice tests (elementary,
+   middle and high school bands). They are format samples, not real forms: math about 7 of 22 one-answer multiple choice,
+   6 typed, 4-5 two-part, the rest drag, drop-down and select-all; ELA almost all two-part questions on sets of two or
+   three texts, each set ending in an essay. Used as models for format only: math moves to about half multiple choice,
+   reading to about half other formats with the choose-two and two-part alternates (alt). Neither document says whether
+   the Pearson test adapts or how many questions it has, so the about text no longer says the test adapts. */
+for (const v of Object.values(ST.tests.WY.math.grades)) v.kinds = { mc: .48, entry: .24, tei: .28 };
+ST.tests.WY.read.alt = true; ST.tests.WY.read.nonMC = .45;
 /* ===== Louisiana: LEAP 2025 =====
    Rebuilt 2026-12-21 from the LDOE assessment guidance page Nick sent (doe.louisiana.gov): LEAP assessment guides for
    grades 3-8 mathematics and grades 3-8 English language arts (all dated July 2026, spring 2027 window), the LEAP
