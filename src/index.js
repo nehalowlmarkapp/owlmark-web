@@ -412,7 +412,7 @@ async function addResult(req, p, env) {
 }
 
 /* ---------- cross-device progress (seen questions, plan checkmarks, free samples) ---------- */
-const SYNC_KEY = /^(seen\.[A-Za-z0-9 _-]{1,30}\.[K0-9]{1,2}|plan\.[A-Za-z0-9_-]{1,12}|samples\.[a-z]{1,8}\.\d{4}-\d{1,2}-\d{1,2}|goal\.wk)$/;
+const SYNC_KEY = /^(seen\.[A-Za-z0-9 _-]{1,30}\.[K0-9]{1,2}|plan\.[A-Za-z0-9_-]{1,12}|samples\.[a-z]{1,8}\.\d{4}-\d{1,2}-\d{1,2}|goal\.wk|wp\.s)$/;
 const SYNC_MAX = 120000;  // bytes per value (about 3,000 question ids)
 async function syncGet(p, env, url) {
   const since = Math.max(0, Number(url.searchParams.get('since')) || 0);
