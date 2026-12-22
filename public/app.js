@@ -184,8 +184,13 @@ function extend(){
   const free = units.filter(u => !u.ids.some(id => used.has(id)) && !capped.some(x => x.test(byId[u.ids[0]])));
   if (!free.length) return false;
   // Forced state quotas (Oklahoma short answers mid-test, the essay near the end): once due, the next question is one of these.
+  // An essay about two texts goes in the same test as the questions on those texts: if a paired set is already in this test, its
+  // own essay is chosen; a grade-level paired essay whose texts are not in the test waits while another essay is free.
+  const pkey = it => Array.isArray(it.psg) ? it.psg.join('+') : '', pairsIn = new Set(st.seq.map(id => byId[id]).filter(it => it && it.type !== 'write' && Array.isArray(it.psg)).map(pkey));
+  const pairPref = list => { const mine = list.filter(u => { const it = byId[u.ids[0]]; return it.type === 'write' && pairsIn.has(pkey(it)); }); if (mine.length) return mine;
+    const rest = list.filter(u => { const it = byId[u.ids[0]]; return !(it.type === 'write' && it.lvl && Array.isArray(it.psg)); }); return rest.length ? rest : list; };
   const fq = prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.force && st.seq.length >= (x.from || 0) && st.seq.filter(id => byId[id] && x.test(byId[id])).length < x.n);
-  if (fq){ const c = prefer(free.filter(u => fq.test(byId[u.ids[0]])), seenGet()); if (c.length){ st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; } }
+  if (fq){ const c = pairPref(prefer(free.filter(u => fq.test(byId[u.ids[0]])), seenGet())); if (c.length){ st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; } }
   // Written "explain your reasoning" math questions, in states whose test has them (prof.explain per full test): spread
   // through the middle and end of the test. Not scored by the app; shown on the report with a checklist.
   if (prof && prof.explain && st.mode === 'full' && st.subject === 'math'){
@@ -227,7 +232,7 @@ function extend(){
   // State quotas inside a category (STAAR: some category-4 questions are personal financial literacy).
   const q = prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.cat === cat && (!x.from || st.seq.length >= x.from) && st.seq.filter(id => byId[id] && x.test(byId[id])).length < x.n);
   const held = prof && prof.quota && st.mode === 'full' ? prof.quota.filter(x => x.from && st.seq.length < x.from) : []; // e.g. the essay waits for the end of the test
-  const inCat0 = free.filter(u => u.cat === cat), inCat1 = inCat0.filter(u => !held.some(x => x.test(byId[u.ids[0]]))), inCat = inCat1.length ? inCat1 : inCat0, qs = q ? inCat.filter(u => q.test(byId[u.ids[0]])) : [];
+  const inCat0 = free.filter(u => u.cat === cat), inCat1 = inCat0.filter(u => !held.some(x => x.test(byId[u.ids[0]]))), inCat = inCat1.length ? inCat1 : inCat0, qs = q ? pairPref(inCat.filter(u => q.test(byId[u.ids[0]]))) : [];
   const lw = st.mode === 'full' && st.subject === 'read' && LONG_W[st.grade], pool1 = prefer(qs.length ? qs : inCat, seenGet());
   const long0 = lw ? pool1.filter(u => (u.words || 0) >= lw && !over(u)) : [], longL = long0.filter(u => byId[u.ids[0]].lvl), long1 = longL.length ? longL : long0; // long sets written at grade level (items/r5-level.js) go first
   // Grades 6-8: passage sets written at grade reading level (items with lvl: true, items/r8-level.js) go first in full tests.
