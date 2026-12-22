@@ -32,8 +32,10 @@ tools('MO', { 3: R, 4: RP, 5: R });
 tools('WI', { 3: R, 4: RP, 5: R });
 /* Written "explain your reasoning" math questions (items/m-explain.js) for states whose math test has hand-scored
    constructed-response questions: Colorado (5 hand-scored items per form, 2024-25 technical report), New York
-   (constructed response in both sessions), Pennsylvania (3 open-ended items), Massachusetts (4 constructed responses),
+   (constructed response in both sessions), Pennsylvania (3 open-ended items), Massachusetts (4 constructed-response items on
+   each released spring 2026 test, grades 3-8), Rhode Island (4 on every form, RIDE 2025 RICAS technical report, tables 2-9
+   and 2-10),
    Louisiana (2 constructed-response items), Iowa (its grade 6-8 practice tests ask for written justification; the
    count is ours). explain = how many appear on one full-length practice test. */
-Object.entries({ CO: 3, NY: 3, PA: 3, MA: 3, LA: 2, NM: 2, IA: 2 }).forEach(([c, n]) => { const T = ST.tests[c]; if (T && T.math) T.math.explain = n; });
+Object.entries({ CO: 3, NY: 3, PA: 3, MA: 4, RI: 4, LA: 2, NM: 2, IA: 2 }).forEach(([c, n]) => { const T = ST.tests[c]; if (T && T.math) T.math.explain = n; });
 }
