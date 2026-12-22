@@ -35,6 +35,7 @@ const ccOf = (it, g) => {
 const MEMO = {};
 function coCat(it, g){
   g = +g;
+  if (/^g\dk-/.test(it.id || '') && it.type === 'ebsr') return 'd'; // two-part story tasks (items/m-tasks.js) are modeling, not reasoning
   if (it.reason || it.type === 'ebsr' || REASON.test(it.stem || '')) return 'c';
   const key = g + ':' + it.id; if (MEMO[key]) return MEMO[key];
   const code = ccOf(it, String(g)), m = /^\d\.([A-Z]+)\.([A-Z])/.exec(code), d = /^\d\.([A-Z]+)/.exec(code);

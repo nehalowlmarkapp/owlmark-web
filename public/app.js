@@ -167,6 +167,11 @@ const psgWords = p => [].concat(p).reduce((n, k) => n + (((psgOf(k) || {}).paras
 const prefer = (list, seen) => { const n = list.filter(u => !u.ids.some(id => seen.has(id))); return n.length ? n : list; };
 // A question rich enough for a full-length test: a multi-step story, a two-part or multi-format item, or one read from a figure.
 const isOpen = it => !!(it.eqn || it.rule || it.type === 'bars' || (it.type === 'plot' && it.answer && it.answer.shape));
+const isWordy = it => String(it.stem || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length >= 35;
+// Arithmetic that is unreasonable by hand: work with pi, or multiplying or dividing by numbers of three or more digits.
+const calcHeavy = it => { if (it._ch !== undefined) return it._ch; const w = String(it.why || ''), sig = x => x.replace(/[^\d]/g, '').replace(/^0+|0+$/g, '').length;
+  let hv = /π|3\.14|∛/.test((it.stem || '') + w); for (const m of w.matchAll(/([\d.,]*\d)\s*([×÷])\s*([\d.,]*\d)/g)) if (m[2] === '×' ? sig(m[1]) + sig(m[3]) >= 5 : sig(m[3]) >= 3) hv = true;
+  Object.defineProperty(it, '_ch', { value: hv }); return hv; };
 const fullRich = it => isRich(it) || isOpen(it) || (it.points || 1) > 1 || ['ebsr', 'multi', 'match', 'drop', 'plot', 'shade', 'bars', 'write'].includes(it.type) || !!it.fig;
 const tmplKey = it => String(it.stem || '').replace(/<[^>]+>/g, ' ').replace(/[0-9][0-9,.\/]*/g, '#').replace(/\b[A-Z][a-z]+('s)?\b/g, 'N').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 70) + '|' + it.type;
 function extend(){
@@ -196,7 +201,9 @@ function extend(){
   const avail = free.filter(u => !held0.some(x => x.test(byId[u.ids[0]]))), pool0 = avail.length ? avail : free;
   const fits = pool0.filter(u => !over(u));
   const catsFree = [...new Set((fits.length ? fits : pool0).map(u => u.cat))];
-  const cat = catsFree.sort((a, b) => (asked[a] || 0) / share[a] - (asked[b] || 0) / share[b] || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
+  // The no-calculator part of a two-part math test: some states ask only certain categories there.
+  const cp = calcPlan(), offNow = calcOffAt(st.seq.length) && !!cp, cOnly = offNow && cp.cats ? catsFree.filter(c => cp.cats.includes(c)) : [];
+  const cat = (cOnly.length ? cOnly : catsFree).sort((a, b) => (asked[a] || 0) / share[a] - (asked[b] || 0) / share[b] || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
   const want = lv._all;
   const last = byId[st.seq[st.seq.length - 1]];
   if (want === 4 && stretchOk() && extra < Math.ceil(target / 6) && !(last && last.stretch)){
@@ -240,8 +247,14 @@ function extend(){
   // Open questions (build an equation, more than one right answer, draw a shape, build a graph; items/m-open.js): about
   // 1 question in 8 where the grade has them, spread through the test.
   const openN = fullM ? st.seq.filter(id => byId[id] && isOpen(byId[id])).length : 0, openDue = openN < Math.floor((st.seq.length + 4) / 8);
+  // Grades 6-8 (state practice tests compared 2026-12-22): about 1 select-all question in 12, and 1 longer story in 4
+  // (more where the state's own questions are wordy: prof.wordy).
+  const multiN = fullM ? st.seq.filter(id => byId[id] && byId[id].type === 'multi').length : 0, multiDue = multiN < Math.floor((st.seq.length + 8) / 12);
+  const wordyN = fullM ? st.seq.filter(id => byId[id] && isWordy(byId[id])).length : 0, wordyDue = wordyN < (prof && prof.wordy || .25) * (st.seq.length + 1);
   const rpen = u => { if (!fullM) return 0; const it = byId[u.ids[0]], two = (it.points || 1) > 1;
-    return (isOpen(it) ? (openDue ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0); };
+    return (isOpen(it) ? (openDue ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
+      + (+st.grade >= 6 ? (it.type === 'multi' ? (multiDue ? -1.3 : .8) : 0) + (isWordy(it) ? (wordyDue ? -.9 : 0) : 0) : 0) // grades 6-8: select-all and longer stories
+      + (offNow && calcHeavy(it) ? 4.5 : 0); }; // nothing that really needs a calculator in the no-calculator part
   const pick = (long1.length ? long1 : lvl1.length ? lvl1 : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a) + rpen(a)) - (Math.abs(b.diff - want) + kpen(b) + rpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   st.seq.push(...pick.ids);
   return true;
@@ -526,7 +539,7 @@ function startTest(mode, day){
   resumeAsk = false; st.preview = pvFor(st.kid);
   if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); syncMark(capKey()); } catch(e){} }
   st.mode = mode; st.daily = 0; st.planDay = day || null; st.wn = mode === 'weekly' && day ? PLAN_DAY_N : null;
-  st.started = true; st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; tlReset(); save(); setup(st.grade); if (mode === 'weekly') st.seq = weeklySeq(st.wn || WEEKLY_N); if (!st.seq.length) extend(); save(); render();
+  st.started = true; st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); save(); setup(st.grade); if (mode === 'weekly') st.seq = weeklySeq(st.wn || WEEKLY_N); if (!st.seq.length) extend(); save(); render();
   goPractice();
 }
 let st = null; st = load() || fresh();
@@ -1087,6 +1100,22 @@ function exprOk(it, a){
     return samePoly(pre, g) || samePoly(pre, polyOf('-(' + it.gcf + ')')); }
   return true;
 }
+// Symbol buttons under a typed answer, like the equation editors on state tests. Grades 6-8 number answers get a minus sign
+// and a fraction bar, which are hard to find on a phone keyboard.
+function ansKeys(it){
+  const E = it.eqn, ms = bank && bank.ms, lets = it.expr ? [...new Set(String(it.expr).match(/[a-z]/g) || [])] : [];
+  const K = E ? E.keys || (E.kind === 'ineq' ? (ms ? ['<', '>', '≤', '≥', '−', E.v] : ['<', '>', E.v]) : E.kind === 'lin' ? ['+', '−', '=', '/', E.v, E.y] : E.kind === 'expr' ? ['+', '−', '×', '÷', '(', ')'] : ['+', '−', '×', '÷', '='].concat(E.v ? [E.v] : []))
+    : it.expr ? ['+', '−', '(', ')', '^'].concat(lets) : ms && !it.rule ? ['−', '/', '.'] : ms ? ['−', '.'] : [];
+  return K.length ? `<div class="eqkeys" role="group" aria-label="Math symbols">${K.map(k => `<button type="button" class="ghost small" data-ins="${esc(k)}"${k === '^' ? ' aria-label="exponent"' : k === '/' ? ' aria-label="fraction bar"' : ''}>${esc(k)}</button>`).join('')}</div>${it.expr || (E && ms) ? '<p class="note eqsee" aria-live="polite"></p>' : ''}` : '';
+}
+// How a typed expression reads in math print: 3x^2 - 4 shows as 3x² − 4.
+const mathPrint = v => String(v || '').replace(/\^(\d+)/g, (m, d) => d.replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c])).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\*/g, '×').replace(/\s*([+=<>≤≥])\s*/g, ' $1 ').replace(/(\S)\s*[-−]\s*/g, '$1 − ').replace(/([(=<>≤≥+×])\s*−\s*/g, '$1 −').replace(/^-/, '−').trim();
+function keysBind(root, ent, changed){
+  const see = root.querySelector('.eqsee'), show = () => { if (see) see.textContent = ent.value.trim() ? 'Your answer reads: ' + mathPrint(ent.value) : ''; };
+  root.querySelectorAll('[data-ins]').forEach(b => b.onclick = () => { if (!ent || ent.disabled) return; const k = b.dataset.ins, s0 = ent.selectionStart ?? ent.value.length, s1 = ent.selectionEnd ?? s0;
+    ent.value = ent.value.slice(0, s0) + k + ent.value.slice(s1); changed(); show(); ent.focus(); ent.setSelectionRange(s0 + k.length, s0 + k.length); });
+  if (see){ ent.addEventListener('input', show); show(); }
+}
 const negS = n => n < 0 ? '−' + (-n) : String(n), ptS = p => `(${negS(p[0])}, ${negS(p[1])})`;
 // Coordinate grid for plot questions. g = {x:[min,max], y:[min,max]}; it.show = {pts:[[x,y,label]], poly:[[x,y],...]} drawn as given.
 /* Open-ended and typed-equation answers, graph building and shape drawing (state tests such as Ohio's ask for these).
@@ -1095,6 +1124,7 @@ const negS = n => n < 0 ? '−' + (-n) : String(n), ptS = p => `(${negS(p[0])}, 
      { kind: 'fact', nums, op }      a true equation with exactly these numbers (and this operation)
      { kind: 'eq', v, root, must }   an equation in the letter v whose only solution is root (must = an operation it has to use)
      { kind: 'ineq', v, op, b }      an inequality with the same solutions as v op b
+     { kind: 'lin', y, v, expr }     an equation for the line y = expr, in any equivalent form
      { kind: 'expr', value, nums, op } an expression with exactly these numbers and this value
    plot + answer.shape: any shape of that kind is right (optional area, perim). bars: build a bar graph or line plot. */
 function eqNorm(a, v){ let t = String(a ?? '').toLowerCase().replace(/,/g, '').replace(/[−–]/g, '-').replace(/[×·∙✕]/g, '*').replace(/÷/g, '/').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/=</g, '<=').replace(/=>/g, '>=').replace(/\s+/g, '');
@@ -1112,6 +1142,10 @@ const eqNums = t => (t.match(/\d*\.?\d+/g) || []).map(Number).sort((a, b) => a -
 const sameNums = (a, b) => a.length === b.length && a.every((x, j) => Math.abs(x - [...b].sort((p, q) => p - q)[j]) < 1e-9);
 const hasOp = (t, op) => !op || (op === '*' ? /\*|\d\(|\)\(|\d[a-z]|[a-z]\(/.test(t) : op === '-' ? /[\da-z)]-/.test(t) : t.includes(op));
 function eqnOk(it, a){ const E = it.eqn, t = eqNorm(a, E.v); if (!t) return false;
+  if (E.kind === 'lin'){ // any equation for the same line: y = 3x + 5, 3x + 5 = y, y − 5 = 3x ...
+    const s2 = String(a).replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)/g, '($1+$2/$3)').split('='); if (s2.length !== 2) return false; const L = polyOf(s2[0]), R = polyOf(s2[1]), want = polyOf(`(${E.expr}) - ${E.y}`); if (!L || !R || !want) return false;
+    const got = {}; for (const k of new Set([...Object.keys(L), ...Object.keys(R)])) got[k] = (L[k] || 0) - (R[k] || 0);
+    const c = got[E.y] ? got[E.y] / want[E.y] : 0; return !!c && [...new Set([...Object.keys(got), ...Object.keys(want)])].every(k => Math.abs((got[k] || 0) - c * (want[k] || 0)) < 1e-9); }
   try {
     const m = t.split(/(<=|>=|=|<|>)/);
     if (E.kind === 'expr'){ if (m.length !== 1) return false; return Math.abs(eqEval(t, null, 0) - E.value) < 1e-9 && (!E.nums || sameNums(eqNums(t), E.nums)) && hasOp(t, E.op); }
@@ -1119,7 +1153,8 @@ function eqnOk(it, a){ const E = it.eqn, t = eqNorm(a, E.v); if (!t) return fals
     if (E.kind === 'fact') return rel === '=' && Math.abs(eqEval(L, null, 0) - eqEval(R, null, 0)) < 1e-9 && sameNums(eqNums(t), E.nums) && hasOp(t, E.op) && (!E.not || eqNorm(E.not, null) !== t);
     if (!t.includes(E.v)) return false;
     const f = x => { try { return eqEval(L, E.v, x) - eqEval(R, E.v, x); } catch(e){ return NaN; } };
-    if (E.kind === 'eq'){ if (rel !== '=' || !hasOp(t, E.must) || (E.nums && !sameNums(eqNums(t), E.nums))) return false; const z = f(E.root); return Math.abs(z) < 1e-9 && [1, 2, 7].every(d => !(Math.abs(f(E.root + d)) < 1e-9)); }
+    if (E.kind === 'eq'){ if ((L === E.v && /^-?[\d.]+$/.test(R)) || (R === E.v && /^-?[\d.]+$/.test(L))) return false; // the solution alone, such as w = 9, is not the equation
+      if (rel !== '=' || !hasOp(t, E.must) || (E.nums && !sameNums(eqNums(t), E.nums))) return false; const z = f(E.root); return Math.abs(z) < 1e-9 && [1, 2, 7].every(d => !(Math.abs(f(E.root + d)) < 1e-9)); }
     if (E.kind === 'ineq'){ const T = (o, d) => o === '<' ? d < -1e-9 : o === '>' ? d > 1e-9 : o === '<=' ? d < 1e-9 : o === '>=' ? d > -1e-9 : false;
       return rel !== '=' && [-10, -1, -.5, 0, .5, 1, 10].every(d => T(rel, f(E.b + d)) === T(E.op, d)); }
   } catch(e){ return false; }
@@ -1360,7 +1395,7 @@ function body(it, a, nm = 'q'){
   if (it.type === 'ebsr') return it.parts.map((p, k) => `<section class="ebsr"><h4>Part ${'AB'[k]}</h4><div class="stem">${esc(p.stem)}</div>${body(p, (a || [])[k], 'q' + k)}</section>`).join('');
  // Written response (state tests such as STAAR's extended constructed response): not scored here; the parent report shows it with a checklist.
   if (it.type === 'write') return `${it.plan ? `<ul class="wplan">${it.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<label for="wr" class="note">Type your answer below. ${esc(it.len || '')}</label><textarea id="wr" rows="12" style="width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid #cfe0e3;margin-top:6px">${esc(a ?? '')}</textarea><p class="note" id="wrn">${String(a || '').trim().split(/\s+/).filter(Boolean).length} words</p>`;
-  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac || it.expr || it.eqn ? 'text' : it.rule && it.rule.dec ? 'decimal' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>${it.eqn ? `<div class="eqkeys" role="group" aria-label="Math symbols">${(it.eqn.keys || (it.eqn.kind === 'ineq' ? ['<', '>', it.eqn.v] : it.eqn.kind === 'expr' ? ['+', '−', '×', '÷', '(', ')'] : ['+', '−', '×', '÷', '='].concat(it.eqn.v ? [it.eqn.v] : []))).map(k => `<button type="button" class="ghost small" data-ins="${esc(k)}">${esc(k)}</button>`).join('')}</div><p class="note">${it.eqn.kind === 'expr' ? 'Type an expression, like 3 × 4 + 2.' : it.eqn.kind === 'ineq' ? `Type an inequality, like ${it.eqn.v} > 3.` : `Type an equation, like ${it.eqn.v ? `3 × ${it.eqn.v} = 12` : '3 × 4 = 12'}.`} Tap a symbol to add it. You can also type * for × and / for ÷.</p>` : it.rule ? '<p class="note">More than one answer can be right. Type one number that works.</p>' : it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : it.expr ? `<p class="note">Type an expression, like 3x + 2 or 4(x − 1). Use ^ for exponents: x^2 means x². ${it.form === 'simple' ? 'Combine like terms, with no parentheses.' : it.form === 'factor' ? 'Write it as a number times a sum in parentheses.' : ''}</p>` : ''}`;
+  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac || it.expr || it.eqn ? 'text' : it.rule && it.rule.dec ? 'decimal' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>${ansKeys(it)}${it.eqn ? `<p class="note">${it.eqn.kind === 'expr' ? 'Type an expression, like 3 × 4 + 2.' : it.eqn.kind === 'ineq' ? `Type an inequality, like ${it.eqn.v} > 3. You can type <= for ≤ and >= for ≥.` : it.eqn.kind === 'lin' ? `Type an equation with ${it.eqn.y} and ${it.eqn.v}, like ${it.eqn.y} = 4${it.eqn.v} + 9.` : `Type an equation, like ${it.eqn.v ? `3 × ${it.eqn.v} = 12` : '3 × 4 = 12'}.`} Tap a symbol to add it. You can also type * for × and / for ÷.</p>` : it.rule ? '<p class="note">More than one answer can be right. Type one number that works.</p>' : it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : it.expr ? `<p class="note">Type an expression, like 3x + 2 or 4(x − 1). Use ^ for exponents: x^2 means x². ${it.form === 'simple' ? 'Combine like terms, with no parentheses.' : it.form === 'factor' ? 'Write it as a number times a sum in parentheses.' : ''}</p>` : ''}`;
   // Fraction model (like FAST): tap or drag across parts to shade. it.bars = how many wholes; it.cols = columns per row (10 for a hundred grid).
   if (it.type === 'shade'){
     const s = a || Array(it.parts).fill(false), bars = it.bars || 1, per = it.parts / bars, cols = it.cols || per, sq = cols < per;
@@ -1463,6 +1498,7 @@ function openDiag(it, a){
   if (E.nums && !sameNums(eqNums(t), E.nums)) return `Use these numbers from the question: ${E.nums.map(n => n.toLocaleString()).join(', ')}${E.v ? `, and the letter ${E.v}` : ''}. Do not work out the answer first.`;
   if ((E.op || E.must) && !hasOp(t, E.op || E.must)) return `The question asks for ${/^[aeiou]/.test(OPN[E.op || E.must]) ? 'an' : 'a'} ${OPN[E.op || E.must]} equation.`;
   if (E.kind === 'fact') return 'That equation is not true. Work out each side and check that both sides are equal.';
+  if (E.kind === 'lin') return `That line is not the one in the question. Check the number that ${E.v} is multiplied by first, then the number that is added or subtracted.`;
   if (E.kind === 'ineq') return 'Check which way the sign points, and whether the number itself is allowed. Test a number that should work and one that should not.';
   return `Your equation does not match the story. Put a number in for ${E.v} that makes the story true and see whether your equation is true as well.`;
 }
@@ -1992,8 +2028,19 @@ const tzGet = () => { try { return Math.min(TZ.length - 1, Math.max(0, +localSto
 const tzSet = v => { try { localStorage.setItem('owl.tz', String(v)); } catch(e){} };
 const gnum = () => ALLG.indexOf(st.grade); // K = 0
 // Calculator: FAST pattern (four-function in grade 6, scientific in 7-8); a state test's calc setting wins (Texas: grade 8 only).
-function calcKind(){
-  if (st.subject !== 'math') return null;
+// Two-part tests (items/state-calc.js): in many states part of the grade 6-8 math test has no calculator. calcPlan() gives
+// the size of the first part and which part has none; full-length tests only. Question numbers here count from 0.
+function calcPlan(){
+  const o = st && st.mode === 'full' && st.subject === 'math' && prof && prof.calcOff; if (!o || o.items) return null;
+  const n = (sets.full || []).length; if (!n || o.off >= n) return null;
+  return { ...o, at: o.last ? n - o.off : o.off, n };
+}
+const calcOffAt = i => { const p = calcPlan(); if (p) return p.last ? i >= p.at : i < p.at;
+  const o = st && st.mode === 'full' && st.subject === 'math' && prof && prof.calcOff, it = o && o.items && byId[st.seq[i]]; return !!(it && o.items.includes(it.cat)); };
+// After Part 2 starts, Part 1 is closed, like test day. minQ() = the first question that can still be opened.
+const minQ = () => { const p = st && st.part2 ? calcPlan() : null; return p ? p.at : 0; };
+function calcKind(at = st.i){
+  if (st.subject !== 'math' || (tlOn() && calcOffAt(at))) return null;
   if (prof && prof.calc !== undefined){ const c = prof.calc && prof.calc[st.grade]; return c ? (c === 'basic' ? 'basic' : 'sci') : null; }
   return st.grade === '6' ? 'basic' : st.grade === '7' || st.grade === '8' ? 'sci' : null;
 }
@@ -2135,9 +2182,9 @@ document.addEventListener('keydown', e => { if (TL.panel !== 'calc' || !tlOn() |
 function tlItemsHtml(){
   const T = tl(), n = items.length;
   return `<p class="note" style="margin:0 0 8px">${tlFlow().noBack ? 'On this test you answer each question once and keep going, like test day.' : 'Tap a number to go to that question.'}</p><div class="qgrid">${items.map((it, j) => { const a = hasAns(it, st.ans[it.id]), mk = T.mk[it.id], nt = (T.nt[it.id] || '').trim();
-    return `<button type="button" data-qj="${j}" ${tlFlow().noBack && j !== st.i ? 'disabled' : ''} class="${a ? 'ans' : 'skip'}${j === st.i ? ' cur' : ''}${mk ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? ', answered' : ', not answered'}${mk ? ', marked for review' : ''}${nt ? ', has a note' : ''}">${j + 1}${mk ? '<i class="qf">🚩</i>' : ''}${nt ? '<i class="qn">✎</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
+    return `<button type="button" data-qj="${j}" ${(tlFlow().noBack && j !== st.i) || j < minQ() ? 'disabled' : ''} class="${a ? 'ans' : 'skip'}${j === st.i ? ' cur' : ''}${mk ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? ', answered' : ', not answered'}${mk ? ', marked for review' : ''}${nt ? ', has a note' : ''}">${j + 1}${mk ? '<i class="qf">🚩</i>' : ''}${nt ? '<i class="qn">✎</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
     <p class="note qkey"><span class="ans">1</span> answered <span class="skip">1<i class="qs">!</i></span> not answered <span>🚩</span> marked <span>✎</span> note</p>
-    ${n < st.seq.length || (st.mode !== 'topic' && n < (sets[st.mode] || sets.sample).length) ? '<p class="note">More questions appear as you go. This test picks the next question from your answers.</p>' : ''}`;
+    ${minQ() ? '<p class="note">Part 1 is closed. You can still open every question in Part 2.</p>' : ''}${n < st.seq.length || (st.mode !== 'topic' && n < (sets[st.mode] || sets.sample).length) ? '<p class="note">More questions appear as you go. This test picks the next question from your answers.</p>' : ''}`;
 }
 // End of test, like the real flow: a review screen with every question number (flags on marked ones), then End test, then a yes/no check.
 function tlReviewHtml(){
@@ -2146,7 +2193,7 @@ function tlReviewHtml(){
   const un = items.filter(it => !hasAns(it, st.ans[it.id]) && it.type !== 'write').length, mk = items.filter(it => T.mk[it.id]).length;
   return `<p>You reached the end. ${noBack ? '' : 'Tap a number to look at a question again.'}</p>
     <div class="qgrid">${items.map((it, j) => { const a = hasAns(it, st.ans[it.id]) || it.type === 'write', m = T.mk[it.id];
-      return `<button type="button" data-qj="${j}" ${noBack ? 'disabled' : ''} class="${a ? 'ans' : 'skip'}${m ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? '' : ', not answered'}${m ? ', marked for review' : ''}">${j + 1}${m ? '<i class="qf">🚩</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
+      return `<button type="button" data-qj="${j}" ${noBack || j < minQ() ? 'disabled' : ''} class="${a ? 'ans' : 'skip'}${m ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? '' : ', not answered'}${m ? ', marked for review' : ''}">${j + 1}${m ? '<i class="qf">🚩</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
     ${un ? `<p class="note" style="margin-top:10px">${un} not answered (!).</p>` : ''}${mk ? `<p class="note">${mk} marked for review (🚩).</p>` : ''}
     <p class="row-b" style="margin-top:14px"><button type="button" class="sun" id="tlend">End test</button>${noBack ? '' : '<button type="button" class="ghost" data-tp="close">Keep working</button>'}</p>`;
 }
@@ -2442,12 +2489,15 @@ function question(){
       ${!ok && diagnose(it, a) ? `<p><span class="bem">🔍</span> ${esc(diagnose(it, a))}</p>` : ''}
       ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
       ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
+  const cpl = tlOn() ? calcPlan() : null, cOff = tlOn() && calcOffAt(st.i);
+  const cPart = cpl ? `<div class="cpart">Part ${st.i < cpl.at ? 1 : 2} of 2 · ${cOff ? 'No calculator' : 'Calculator allowed'}</div>` : cOff ? '<div class="cpart">No calculator on this question</div>' : '';
+  if (TL.panel === 'calc' && !calcKind()) TL.panel = null;
   app.innerHTML = `
     ${practiceHead(tp)}<div class="bar"><span>${qLabel}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${qPct}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
-    ${tlOn() ? tlBar(it) : ''}<div class="tq${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzGet() ? ` style="zoom:${TZ[tzGet()]}"` : ''}>
+    ${tlOn() ? tlBar(it) : ''}${cPart}<div class="tq${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzGet() ? ` style="zoom:${TZ[tzGet()]}"` : ''}>
     ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? 'Make the passage box smaller' : 'Show the whole passage'}</button><div>${qa}</div></div>` : qa}
     </div><div class="nav2">
-      <button class="ghost" id="back" type="button" ${st.i && !tlFlow().noBack ? '' : 'disabled'}>Back</button>
+      <button class="ghost" id="back" type="button" ${st.i > minQ() && !tlFlow().noBack ? '' : 'disabled'}>Back</button>
       <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
     </div>`;
 
@@ -2490,8 +2540,7 @@ function question(){
     const end = () => { paint = null; }; ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => shw.addEventListener(ev, end));
     shw.querySelectorAll('[data-p]').forEach(b => b.onclick = e => { if (e.detail === 0){ paint = null; setP(b); paint = null; } }); // keyboard: Enter or Space
   }
-  app.querySelectorAll('[data-ins]').forEach(b => b.onclick = () => { if (!ent || ent.disabled) return; const k = b.dataset.ins, s0 = ent.selectionStart ?? ent.value.length, s1 = ent.selectionEnd ?? s0;
-    ent.value = ent.value.slice(0, s0) + k + ent.value.slice(s1); st.ans[it.id] = ent.value; save(); ent.focus(); ent.setSelectionRange(s0 + k.length, s0 + k.length); });
+  if (ent) keysBind(app, ent, () => { st.ans[it.id] = ent.value; save(); });
   const brw = app.querySelector('[data-bars]');
   if (brw && !chk){ const inc = it.inc || it.step || 1, setB = (j, v) => { if (it.given && it.given[j] != null) return; const V = barsVals(it, st.ans[it.id]); V[j] = Math.max(0, Math.min(it.max, Math.round(v / inc) * inc)); st.ans[it.id] = V; save(); question(); };
     app.querySelectorAll('[data-bv]').forEach(b => b.onclick = () => { const [j, d] = b.dataset.bv.split(',').map(Number); setB(j, barsVals(it, st.ans[it.id])[j] + d * inc); const nb = app.querySelector(`[data-bv="${j},${d}"]`); if (nb) nb.focus({ preventScroll: true }); });
@@ -2564,7 +2613,9 @@ function qrepMount(it){
 
 function go(d){
   try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch(e){}
-  st.i += d;
+  // Moving from Part 1 to Part 2 of a two-part math test: show the changeover screen first. Part 1 cannot be reopened after it.
+  const cp = calcPlan(); if (cp && !st.part2 && d > 0 && st.i < cp.at && st.i + d >= cp.at){ st.partAsk = 1; if (st.seq.length <= cp.at) extend(); TL.panel = null; save(); render(); goPractice(); return; }
+  st.i = Math.max(minQ(), st.i + d);
   if (st.i >= st.seq.length && !extend()){ st.i = st.seq.length-1; st.done = true; st.t1 = Date.now(); }
   save(); render();
   goPractice();
@@ -2710,12 +2761,52 @@ function preTest(){
       <li>📋 <b>${m === 'full' ? 'About ' : ''}${n} questions.</b>${m === 'full' ? ' This is as long as the real test, so it takes a while.' : ''}</li>
       <li>⏱️ ${mins ? `<b>${mins >= 120 ? `${mins} minutes (${+(mins / 60).toFixed(1)} hours)` : mins + ' minutes'} on the clock.</b> That is the most time allowed, not how long it should take. The clock starts when you press Start.` : '<b>No timer.</b> Take your time.'}</li>
       <li>⏸️ <b>Need a break?</b> Just close the page. ${st.preview ? 'This preview is kept on this device so you can come back to it (nothing is added to your child\'s progress)' : 'Your answers are saved on this device'}${mins ? ' and the clock stops while you are away' : ''}. Press <b>Keep going</b> when you come back.</li>
-      <li>↩️ You can go back and change an answer before you finish.</li>
+      ${calcPlan() ? (p => `<li>🧮 <b>Two parts, like test day.</b> ${p.last ? `Questions 1 to ${p.at} allow a calculator. Questions ${p.at + 1} to ${p.n} do not.` : `Questions 1 to ${p.at} have no calculator. Questions ${p.at + 1} to ${p.n} do.`} Have scratch paper ready.</li>
+      <li>↩️ You can go back and change an answer inside the part you are working on.</li>`)(calcPlan()) : '<li>↩️ You can go back and change an answer before you finish.</li>'}
+      ${m !== 'sample' && st.subject === 'math' && +st.grade >= 6 ? '<li>⌨️ <b>Some answers are typed.</b> <button type="button" class="linkbtn" id="prewarm">Try the answer box first</button> (about 2 minutes, not scored).</li>' : ''}
       <li>💡 A test has no hints. At the end you see your score and how to solve every question.</li>
     </ul>
     <div class="row-b"><button class="sun" type="button" id="prego">Start</button><button class="ghost" type="button" id="preno">Not now</button></div></div>`;
   document.getElementById('prego').onclick = () => { st.pre = 0; st.t0 = Date.now(); st.seen = st.t0; save(); render(); goPractice(); };
+  const pw = document.getElementById('prewarm'); if (pw) pw.onclick = () => typeWarm(0);
   document.getElementById('preno').onclick = () => { const again = st.mode === 'sample' && !family(); st = fresh(st.grade, st.kid, st.subject); save(); if (again){ try { localStorage.setItem(capKey(), Math.max(0, samplesToday() - 1)); syncMark(capKey()); } catch(e){} } render(); };
+}
+/* Typing warm-up for grades 6-8: the answer box itself takes practice (New York has a whole sampler for its equation editor),
+   so a child can learn it before a test instead of losing points to it. Not scored and nothing is saved. */
+const WARM = [
+  ['Type negative seven.', { answer: -7, shownAns: '−7' }, 'Tap − first, then type 7.'],
+  ['Type three fourths as a fraction.', { answer: .75, frac: true, shownAns: '3/4' }, 'Type 3, tap / for the fraction bar, then type 4.'],
+  ['Type the mixed number two and one half.', { answer: 2.5, frac: true, shownAns: '2 1/2' }, 'Type 2, a space, then 1/2. The decimal 2.5 is also right.'],
+  ['Type this expression: 3 times x, plus 5.', { expr: '3x + 5', form: 'simple', shownAns: '3x + 5' }, 'You do not need a times sign between 3 and x.'],
+  ['Type this expression: x squared, minus 4.', { expr: 'x^2 - 4', form: 'simple', shownAns: 'x² − 4' }, 'Use ^ for an exponent: x^2 reads as x².'],
+  ['Type this expression: 2 times the quantity x minus 3. Use parentheses.', { expr: '2(x - 3)', form: 'factor', gcf: '2', shownAns: '2(x − 3)' }, 'Put the 2 right before the parentheses.'],
+  ['Type this inequality: n is at least 4.', { eqn: { kind: 'ineq', v: 'n', op: '>=', b: 4 }, shownAns: 'n ≥ 4' }, '"At least 4" means 4 or more. Tap ≥.'],
+  ['Type this equation: y equals 2x plus 1.', { eqn: { kind: 'lin', y: 'y', v: 'x', expr: '2x + 1' }, shownAns: 'y = 2x + 1' }, 'Include the = sign.', 7]
+];
+function typeWarm(k, val, msg){
+  const app = document.getElementById('app'), W = WARM.filter(w => +st.grade >= (w[3] || 6)), w = W[k], back = () => { render(); goPractice(); };
+  if (!w){ app.innerHTML = `<div class="gstart"><h3>You know the answer box!</h3><p>On the test, check how your answer reads before you press Next.</p><div class="row-b"><button class="sun" type="button" id="wback">Back to the test</button></div></div>`; document.getElementById('wback').onclick = back; document.getElementById('wback').focus(); return; }
+  const it = { id: 'warm', type: 'entry', unit: '', ...w[1] }, ok = msg === 'y';
+  app.innerHTML = `<div class="gstart"><p class="note" style="margin:0">Typing warm-up · ${k + 1} of ${W.length} · not scored</p><h3 style="margin-top:4px">${esc(w[0])}</h3><p class="note">💡 ${esc(w[2])}</p>${body(it, val || '')}
+    ${msg ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? 'That works!' : 'Not yet.'}</b>${ok ? '' : ` It should read ${esc(w[1].shownAns)}. Try again.`}</div>` : ''}
+    <div class="row-b"><button class="sun" type="button" id="wgo">${ok ? 'Next' : 'Check'}</button><button class="ghost" type="button" id="wback">Back to the test</button></div></div>`;
+  const e = document.getElementById('ent'), go1 = () => ok ? typeWarm(k + 1) : typeWarm(k, e.value, correct(it, e.value) ? 'y' : 'n');
+  keysBind(app, e, () => {}); e.onkeydown = x => { if (x.key === 'Enter'){ x.preventDefault(); go1(); } };
+  document.getElementById('wgo').onclick = go1; document.getElementById('wback').onclick = back; (ok ? document.getElementById('wgo') : e).focus();
+}
+// Changeover screen between the no-calculator and calculator parts, like the one on computer-based state tests.
+function partScreen(){
+  const app = document.getElementById('app'), p = calcPlan(), T = tl(), one = items.slice(0, p.at), un = one.filter(x => !hasAns(x, st.ans[x.id]) && x.type !== 'write').length;
+  const k = calcKind(p.last ? 0 : p.at) === 'basic' ? 'four-function' : 'scientific';
+  app.innerHTML = `<div class="gstart partcard"><p class="note" style="margin:0">End of Part 1</p><h3>${p.last ? 'Next: Part 2, no calculator' : `Next: Part 2, with a calculator`}</h3>
+    <p>${p.last ? `The calculator goes away now. Do the last ${p.n - p.at} questions by hand and use scratch paper.` : `For the other ${p.n - p.at} questions you may use the ${k} calculator. Press 🧮 Calculator in the toolbar to open it.`}</p>
+    <p><b>Check Part 1 first.</b> Once you start Part 2, you can't go back to these questions. ${un ? `${un} ${un === 1 ? 'is' : 'are'} not answered yet (!).` : 'You answered all of them.'} Tap a number to look again.</p>
+    <div class="qgrid">${one.map((x, j) => { const a = hasAns(x, st.ans[x.id]) || x.type === 'write', m = T.mk[x.id]; return `<button type="button" data-pj="${j}" class="${a ? 'ans' : 'skip'}${m ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? '' : ', not answered'}${m ? ', marked for review' : ''}">${j + 1}${m ? '<i class="qf">🚩</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
+    ${timed() ? '<p class="note">The clock is still running: <span id="tmr" aria-live="off"></span></p>' : ''}
+    <div class="row-b"><button class="sun" type="button" id="p2go">Start Part 2</button></div></div>`;
+  app.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => { st.partAsk = 0; st.i = +b.dataset.pj; save(); render(); goPractice(); });
+  document.getElementById('p2go').onclick = () => { st.partAsk = 0; st.part2 = 1; st.i = p.at; save(); render(); goPractice(); };
+  tlPanel(); if (timed()){ clock(); tick = setInterval(clock, 1000); }
 }
 function render(){
   if (!BANK[bkey(st.grade)]) st = fresh(gradesFor(st.subject)[0] || '3', st.kid);
@@ -2730,6 +2821,7 @@ function render(){
   if (!st.started) intro();
   else if (st.done) report();
   else if (st.pre) preTest();
+  else if (st.partAsk && calcPlan()) partScreen();
   else { question(); if (timed()){ clock(); tick = setInterval(clock, 1000); } }
   if (kidById(st.kid) && !fam.kidMode && (st.started ? st.preview : whoIs(st.kid) === 'me')) document.getElementById('app').insertAdjacentHTML('afterbegin', `<p class="pvbar">👀 Parent preview · nothing here is saved to ${esc(kidById(st.kid).nick)}'s progress</p>`);
   focusMode(!!st.started);
