@@ -216,8 +216,13 @@ for (const [code, [state, nm]] of Object.entries(SB_NAME)){
 {
 const ST = window.OWL_STATE;
 const parts = it => { const m = /^MA\.\w+\.([A-Z]+)\.(\d+)\.(\d+)/.exec((it.align && it.align['FL-BEST']) || ''); return m ? { d: m[1], c: +m[2], b: +m[3] } : null; };
+// Written "explain your reasoning" questions (items/m-explain.js) carry no standard code, only their bank category, so
+// they are placed in the domain most questions of that category belong to. Without this they had no domain and
+// showed "undefined" as their category on New York grade 3-5 tests (found 2026-12-22).
+const XDOM = { 3: { mult: 'OA', frac: 'NF', geo: 'MD', add: 'NBT' }, 4: { fd: 'NF', whole: 'NBT', geo: 'MD' }, 5: { fd: 'NF', geo: 'MD', alg: 'OA' },
+  6: { ar: 'EE', nso: 'NS', gdp: 'G' }, 7: { prop: 'RP', nsa: 'NS', geo: 'G', dp: 'SP' }, 8: { lin: 'EE', geo: 'G', nsp: 'EE', alg: 'EE' } };
 const ccDomain = (it, g) => {
-  const p = parts(it); if (!p) return null; g = g === 'K' ? 0 : +g;
+  const p = parts(it); if (!p) return it.explain ? (XDOM[g] || {})[it.cat] || null : null; g = g === 'K' ? 0 : +g;
   if (g <= 5){
     if (p.d === 'FR') return 'NF';
     if (p.d === 'AR') return g === 4 && it.cat === 'fd' ? 'NF' : 'OA';
@@ -262,7 +267,7 @@ const nyMath = {
   // one-answer multiple choice (21 of 30 questions per grade), 1-point typed answers, and 2- and 3-point constructed responses.
   // No choose-two, matching tables, drop-downs or graph-building, so those formats are kept off the New York tests.
   onTest(it, g){ return !it.practice && ['mc', 'entry', 'ebsr', 'write'].includes(it.type || 'mc') && !(this.skip || []).includes(ccDomain(it, g)); },
-  cat: (it, g) => ccDomain(it, g) || 'EE',
+  cat(it, g){ const d = ccDomain(it, g); return d && this.cats[d] ? d : Object.keys(this.cats)[0]; }, // never a category this grade does not report
   about(g){ return `Built like the New York State Grade ${g} Mathematics Test: ${this.len} questions across the same math domains, in the same balance. Most are multiple choice; typed-answer questions stand in for the short constructed-response questions where students show their work. ${+g <= 5 ? 'Calculators are not allowed in this grade.' : +g === 6 ? 'A calculator is allowed only in Session 2 in grade 6.' : 'A scientific calculator is allowed in grade ' + g + '.'} The real test has no time limit, so this practice is untimed too.`; },
   tips: { OA: 'Practice times tables and "missing number" puzzles (3 × ? = 24).', NBT: 'Round prices at the store and add them in your head.', NF: 'Cut food into equal parts and name the fractions.',
     MD: 'Measure things at home and read graphs together.', G: 'Find shapes, angles and lines of symmetry around the house.', RP: 'Compare unit prices at the store.', NS: 'Use a thermometer or a bank balance to talk about negative numbers.',
