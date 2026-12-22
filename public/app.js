@@ -181,8 +181,27 @@ function extend(){
   if (st.seq.length - extra >= target) return false;
   const used = new Set(st.seq), lv = levels(st.seq, st.ans);
   const capped = prof && prof.cap && st.mode === 'full' ? prof.cap.filter(x => st.seq.filter(id => byId[id] && x.test(byId[id])).length >= x.n) : []; // state tests: no more essays than test day has
-  const free = units.filter(u => !u.ids.some(id => used.has(id)) && !capped.some(x => x.test(byId[u.ids[0]])));
+  let free = units.filter(u => !u.ids.some(id => used.has(id)) && !capped.some(x => x.test(byId[u.ids[0]])));
   if (!free.length) return false;
+  // State reading shape (prof.shape; Texas STAAR blueprint: two single reading passages + one paired passage, and a constant
+  // maximum reading load for the whole test). Once the shape is filled, another passage set is allowed only while the reading
+  // part is still more than 4 questions short. A short written answer is about a passage already in the test.
+  const sh = prof && prof.shape && st.mode === 'full' && st.subject === 'read' ? prof.shape : null;
+  if (sh){
+    const isSet = it => !!(it && it.psg && it.type !== 'write' && it.cat === sh.cat), kOf = it => [].concat(it.psg).join('+');
+    const setsIn = new Set(st.seq.map(id => byId[id]).filter(isSet).map(kOf)), psgIn = new Set(); st.seq.forEach(id => [].concat((byId[id] || {}).psg || []).forEach(k => psgIn.add(k)));
+    let singles = 0, pairs = 0, wordsIn = 0; setsIn.forEach(k => k.includes('+') ? pairs++ : singles++); psgIn.forEach(k => { wordsIn += psgWords(k) || 0; });
+    const max = (sh.max || {})[st.grade] || 1e9, need = (sh.read || {})[st.grade] || 0, readN = st.seq.filter(id => byId[id] && byId[id].cat === sh.cat).length;
+    const full = singles >= sh.singles && pairs >= sh.pairs, more = full && readN < need - 4;
+    const newW = it => [].concat(it.psg).filter(k => !psgIn.has(k)).reduce((a, k) => a + (psgWords(k) || 0), 0);
+    const sets = free.filter(u => isSet(byId[u.ids[0]])), rest = free.filter(u => !isSet(byId[u.ids[0]]));
+    let okSets = sets.filter(u => { const pr = Array.isArray(byId[u.ids[0]].psg); return more || (pr ? pairs < sh.pairs && singles > 0 : singles < sh.singles && (singles === 0 || pairs >= sh.pairs)); }); // order: single, pair, single
+    if (okSets.length){ const fit = okSets.filter(u => wordsIn + newW(byId[u.ids[0]]) <= max); okSets = fit.length ? fit : [okSets.slice().sort((a, b) => newW(byId[a.ids[0]]) - newW(byId[b.ids[0]]))[0]];
+      const top = Math.max(...okSets.map(u => u.ids.length)), big = okSets.filter(u => u.ids.length >= (!singles && !more ? Math.min(top, 10) : 7)); if (big.length) okSets = big; } // the first single is a long set where the grade has one
+    const sa = rest.filter(u => { const it = byId[u.ids[0]]; return it.type === 'write' && typeof it.psg === 'string' && it.cat === sh.cat; }), saIn = sa.filter(u => psgIn.has(byId[u.ids[0]].psg));
+    const rest2 = saIn.length ? rest.filter(u => !sa.includes(u) || saIn.includes(u)) : rest;
+    const f2 = okSets.concat(rest2); if (f2.length) free = f2;
+  }
   // Forced state quotas (Oklahoma short answers mid-test, the essay near the end): once due, the next question is one of these.
   // An essay about two texts goes in the same test as the questions on those texts: if a paired set is already in this test, its
   // own essay is chosen; a grade-level paired essay whose texts are not in the test waits while another essay is free.

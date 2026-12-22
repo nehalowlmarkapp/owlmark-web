@@ -107,6 +107,9 @@ const readTX = {
   timeNote: 'no time limit, like test day', cats: TXR,
   grades: { 3: { len: 41, mix: { read: 25, write: 16 } }, 4: { len: 41, mix: { read: 25, write: 16 } }, 5: { len: 41, mix: { read: 25, write: 16 } },
     6: { len: 45, mix: { read: 27, write: 18 } }, 7: { len: 45, mix: { read: 27, write: 18 } }, 8: { len: 45, mix: { read: 27, write: 18 } } },
+  // TEA RLA blueprint schematics (read 2026-12-22): reading = two single passages + one paired passage; maximum reading load of the
+  // base test, reading and writing passages together: about 2,740 / 3,040 / 3,190 / 3,400 / 3,650 / 3,800 words for grades 3-8.
+  shape: { cat: 'read', singles: 2, pairs: 1, max: { 3: 2740, 4: 3040, 5: 3190, 6: 3400, 7: 3650, 8: 3800 }, read: { 3: 25, 4: 25, 5: 25, 6: 27, 7: 27, 8: 27 } },
   onTest: it => !it.practice || editLang(it),
   cap: [{ n: 1, test: it => it.type === 'write' && !txSCR(it) }, { n: 1, test: it => txSCR(it) }], // one essay, one short written answer
   cat: it => it.cat === 'write' || editLang(it) ? 'write' : 'read',
