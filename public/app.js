@@ -261,7 +261,7 @@ function extend(){
       + (+st.grade >= 6 ? (it.type === 'multi' ? (multiDue ? -1.3 : .8) : 0) + (isWordy(it) ? (wordyDue ? -.9 : 0) : 0) : 0) // grades 6-8: select-all and longer stories
       + (offNow && calcHeavy(it) ? 4.5 : 0); }; // nothing that really needs a calculator in the no-calculator part
   // One long passage set per test where the state's design has one (Massachusetts and Rhode Island: a long set with 12 questions).
-  // Passages flagged xl: true (about 1,300+ words, 12 questions; items/r5-level.js, r7-level.js) go first until the test has one.
+  // Passages flagged xl: true (about 1,300+ words, 12 questions; items/r34-level.js and r5- to r8-level.js) go first until the test has one.
   const isXl = it => { const k = it && [].concat(it.psg || [])[0], q = k && psgOf(k); return !!(q && q.xl); };
   const xl1 = prof && prof.xl && st.mode === 'full' && st.subject === 'read' && !st.seq.some(id => isXl(byId[id])) ? pool1.filter(u => isXl(byId[u.ids[0]]) && !over(u)) : [];
   const pick = (xl1.length ? xl1 : long1.length ? long1 : lvl1.length ? lvl1 : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a) + rpen(a)) - (Math.abs(b.diff - want) + kpen(b) + rpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
