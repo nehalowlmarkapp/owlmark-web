@@ -104,6 +104,13 @@ ST.lazy.EW = gk => {
       len: 'Write 3 to 5 paragraphs.',
       rubric: ['Begins with a clear main idea that answers the prompt', 'Uses details and quotes from the text that fit the idea', 'Explains how the details support the idea', 'Ideas are in a logical order with linking words (for example, also, because, in the end)', 'Has a conclusion', 'Uses correct capitals, punctuation and spelling'] });
   }
+  // Paired texts that carry their own essay prompt (items/r5..r8-level.js: pair + essay on the first text).
+  for (const [k, p] of Object.entries(b.passages)) if (p.pair && p.essay && b.passages[p.pair])
+    out.push({ id: `ew-${gk.toLowerCase()}-${k}-pair`, cat: 'resp', type: 'write', solo: true, essay: true, lvl: true, diff: 3, psg: [k, p.pair],
+      align: { CCSS: `RI.${g}.9, W.${g}.2, W.${g}.9` }, stem: p.essay,
+      plan: ['Introduce both texts and state your main idea.', 'Write a paragraph about the first text, with details from it.', 'Write a paragraph about the second text, with details from it.', 'Explain how the two are alike or different.', 'End with a conclusion.'],
+      len: 'Write 4 to 5 paragraphs.',
+      rubric: ['Begins with a clear main idea that answers the prompt', 'Uses details from BOTH texts', 'Explains how the two texts are alike or different', 'Ideas are in a logical order with linking words (for example, however, in contrast, both)', 'Has a conclusion', 'Uses correct capitals, punctuation and spelling'] });
   return out;
 };
 const essayQ = (n, from) => Array.from({ length: n }, (_, i) => ({ cat: 'resp', n: i + 1, from: from[i], test: it => it.type === 'write' }));
@@ -128,6 +135,12 @@ const pick = keys => Object.fromEntries(keys.map(k => [k, TNC[k]]));
 const tnMath = mathCC({ nm: 'TCAP', agency: 'the Tennessee Department of Education', short: 'TCAP Math', test: 'TCAP Mathematics practice', nonMC: .1,
   timeNote: 'untimed practice',
   grades: {
+    // Grade 2 (optional for districts; added 2026-12-22 from the TDOE Grade 2 Assessment page Nick sent and the Grade 2 Mathematics
+    // Assessment Overview, revised Nov 16 2018, the newest overview the state site serves; the 2025 blueprint PDF refuses automated
+    // reading): two no-calculator subparts, 40 min / 30 items and 42 min / 23 items = 53 items, 82 minutes, answers written in a booklet,
+    // part of each subpart read aloud. Share of points: Computation with Whole Numbers 25-34%, Number Relationships and Patterns 20-29,
+    // Measurement Concepts 18-27, Data and Geometric Concepts 12-21. Midpoints scaled to 53: 17 / 14 / 13 / 9.
+    2: { len: 53, cats: { cw: TNC.cw, nrp: TNC.nrp, ms: 'Measurement Concepts', dg: 'Data and Geometric Concepts' }, of: { OA: 'nrp', NBT: 'cw', MD: 'ms', G: 'dg' }, mix: { cw: 17, nrp: 14, ms: 13, dg: 9 } },
     3: { len: 40, minutes: 110, cats: pick(['cw', 'fr', 'nrp', 'gm']), of: { OA: 'cw', NBT: 'cw', NF: 'fr', MD: 'gm', G: 'gm' }, mix: { cw: 10, fr: 7, nrp: 7, gm: 16 } },
     4: { len: 40, minutes: 110, cats: pick(['cw', 'fr', 'nrp', 'gm']), of: { OA: 'cw', NBT: 'cw', NF: 'fr', MD: 'gm', G: 'gm' }, mix: { cw: 12, fr: 14, nrp: 7, gm: 7 } },
     5: { len: 40, minutes: 110, cats: { ...pick(['cw', 'fr', 'nrp', 'gm']), cw: 'Computation with Whole Numbers and Decimals; Evaluating Expressions' }, of: { OA: 'cw', NBT: 'cw', NF: 'fr', MD: 'gm', G: 'gm' }, mix: { cw: 9, fr: 12, nrp: 7, gm: 12 } },
@@ -136,12 +149,15 @@ const tnMath = mathCC({ nm: 'TCAP', agency: 'the Tennessee Department of Educati
     8: { len: 40, cats: pick(['nr', 'ee', 'fn', 'gd']), of: { NS: 'nr', EE: 'ee', F: 'fn', G: 'gd', SP: 'gd' }, mix: { nr: 8, ee: 10, fn: 8, gd: 14 } }
   },
   // Number relationships and patterns (grades 3-5): place value, properties, factors and patterns, by Florida benchmark.
-  catFn(it, g){ g = +g; if (g > 5){ const p = parts(it); return g === 8 && p && p.d === 'NSO' ? 'nr' : null; }
+  catFn(it, g){ g = +g;
+    if (g === 2){ const p = parts(it); if (!p) return null; // adding and subtracting = computation; place value, equations, even/odd, arrays = number relationships
+      return p.d === 'NSO' ? (p.c === 1 ? 'nrp' : 'cw') : p.d === 'AR' ? (p.c === 1 ? 'cw' : 'nrp') : p.d === 'M' ? 'ms' : p.d === 'DP' || p.d === 'GR' || p.d === 'FR' ? 'dg' : null; }
+    if (g > 5){ const p = parts(it); return g === 8 && p && p.d === 'NSO' ? 'nr' : null; }
     const d = cc(it, g), p = parts(it); if (!p || (d !== 'OA' && d !== 'NBT')) return null;
     if (g === 3) return p.d === 'AR' ? 'nrp' : 'cw';
     if (g === 4) return p.d === 'NSO' && p.c === 1 || p.d === 'AR' && p.c >= 2 ? 'nrp' : 'cw';
     return p.d === 'NSO' && p.c === 1 || p.d === 'AR' && p.c === 3 ? 'nrp' : 'cw'; },
-  about: (g, p) => `Built like the Tennessee TCAP Grade ${g} math test: ${p.len} questions across the four TCAP reporting categories, in the same balance as the state blueprint. On TCAP every question is multiple choice or "choose all that apply". ${+g <= 5 ? 'The test has three parts (110 minutes); the first part does not allow a calculator, so practice without one.' : 'Part of the test does not allow a calculator.'}`
+  about: (g, p) => +g === 2 ? `Built like the Tennessee TCAP Grade 2 math test, which districts may choose to give: ${p.len} questions across the four reporting categories (adding and subtracting, number relationships and patterns, measurement, and data and shapes), in the same balance as the state's test overview. The real test has two parts (82 minutes), no calculator, and the teacher reads part of it aloud. This practice is untimed, and every question has a Read to me button.` : `Built like the Tennessee TCAP Grade ${g} math test: ${p.len} questions across the four TCAP reporting categories, in the same balance as the state blueprint. On TCAP every question is multiple choice or "choose all that apply". ${+g <= 5 ? 'The test has three parts (110 minutes); the first part does not allow a calculator, so practice without one.' : 'Part of the test does not allow a calculator.'}`
 });
 const tnRead = readCC({ nm: 'TCAP', agency: 'the Tennessee Department of Education', short: 'TCAP ELA', test: 'TCAP English Language Arts practice',
   cats: ['lit', 'inf', 'lang', 'resp'], drafts: true, essay: g => +g >= 4, sr: g => +g === 3,
