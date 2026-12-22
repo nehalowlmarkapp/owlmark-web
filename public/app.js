@@ -1830,7 +1830,7 @@ function practiceHead(tp){
   const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
   const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn from practice questions']
     : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}`]
-    : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${(sets.full || items).length} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
+    : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${(st.started && st.seq && st.seq.length) || (sets.full || items).length} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
     : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
   const topic = tp && topicOf();
   return `<div class="phwrap"><h2 class="phead">${esc(title)}</h2><p class="psub">${esc(sub)} · ${where}</p></div>`;
@@ -3027,6 +3027,16 @@ let signEmail = '';   // the email typed on a sign-in screen, carried over to Fo
 document.addEventListener('input', e => { if (e.target.id === 'aue') signEmail = e.target.value.trim().slice(0, 254); });
 let famDelStep = 1, famAskStep = 1;
 let famEdit = null, famDel = null, famView = null, famAsk = null, famNote = '', paidNote = false;
+// After checkout: say the plan is active only once the server has the payment confirmation (it can trail the redirect by a few seconds).
+let paidLate = false;
+function paidBox(){
+  if (!paidNote) return '';
+  const pl = fam.plan || {};
+  return `<div class="panel done" style="margin-bottom:18px" role="status"><h3>Thank you!</h3><p>${pl.active
+    ? `Your ${planName(pl)} is active. The weekly plan, daily 10 minutes, full-length tests and topic lessons are unlocked${pl.subject ? ' in ' + SUBJ[pl.subject].name.toLowerCase() : ''}.`
+    : paidLate ? 'Your payment is still being confirmed. This can take a minute or two. Refresh this page shortly, and your plan will show here. You will not be charged twice.'
+    : 'We are confirming your payment. This usually takes a few seconds, and this page updates by itself.'}</p></div>`;
+}
 // The sticky header wraps to two or three rows on narrow screens. Anchors and the test toolbar need its real height.
 { const nv = document.querySelector('nav'), put = () => document.documentElement.style.setProperty('--navh', nv.offsetHeight + 'px');
   if (nv){ put(); window.ResizeObserver ? new ResizeObserver(put).observe(nv) : window.addEventListener('resize', put); } }
@@ -4002,7 +4012,7 @@ function renderFamily(){
   const ck = famEdit !== 'new' && fam.kids.length && (!billing || fam.plan && fam.plan.active || planPicked || fam.kids.length) ? kidById(famChild || pick()) : null;
   if (ck){ try { localStorage.setItem('owl.child', ck.id); } catch(e){} }
   if (ck){
-    const top = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? `<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your ${planName(fam.plan || {})} is active. The weekly plan, daily 10 minutes, full-length tests and topic lessons are unlocked${(fam.plan || {}).subject ? ' in ' + SUBJ[fam.plan.subject].name.toLowerCase() : ''}.</p></div>` : ''}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}`;
+    const top = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}`;
     famEl.innerHTML = top + childPage(ck);
     document.getElementById('famh').hidden = true;
     famEl.querySelectorAll('[data-subj]').forEach(a => a.onclick = e => { e.preventDefault(); famSubj = a.dataset.subj;
@@ -4039,7 +4049,7 @@ function renderFamily(){
   }
   document.getElementById('famh').hidden = false;
   const adding = famEdit === 'new' || !fam.kids.length;
-  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidNote ? `<div class="panel done" style="margin-bottom:18px"><h3>Thank you!</h3><p>Your ${planName(fam.plan || {})} is active. The weekly plan, daily 10 minutes, full-length tests and topic lessons are unlocked${(fam.plan || {}).subject ? ' in ' + SUBJ[fam.plan.subject].name.toLowerCase() : ''}.</p></div>` : ''}${pwBanner}
+  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${pwBanner}
     ${choosing ? chooser : adding && !fam.verified ? `${steps(1)}<div class="panel" style="max-width:600px"><h3>Confirm your email</h3><p>We sent a link to <b id="vmail"></b>. Open it on any device to confirm your email, then come back here to add your child. Not there? Check spam.</p><p class="err" id="verr" role="alert"></p><div class="row-b"><button class="ghost" type="button" id="vagain">Send the link again</button><button class="ghost" type="button" id="vdone">I confirmed it</button></div></div>`
     : adding ? `${!fam.kids.length ? steps(1) : ''}<div class="panel" style="max-width:600px"><h3>${fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${kidForm(null)}</div>`
     : `${!pl.active && billing ? planLine() : ''}${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: press <b>Practice</b> on ${esc(fam.kids[0].nick)}'s card to start a test. Results are saved here automatically.</p>` : ''}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>'}`}`;
@@ -4181,7 +4191,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.pctog but
 if (/[?&]billing=done/.test(location.search)){
   paidNote = true; history.replaceState(null, '', location.pathname + '#family');
   // The payment confirmation can reach our server a few seconds after the redirect.
-  let tries = 0; const poll = async () => { await loadFam(); if (!family('any') && ++tries < 6) setTimeout(poll, 2500); }; setTimeout(poll, 2500);
+  let tries = 0; const poll = async () => { await loadFam(); if (family('any')) return; if (++tries < 8) setTimeout(poll, 2500); else { paidLate = true; renderFamily(); } }; setTimeout(poll, 2500);
 }
 // Homepage state picker: guests practice with that state's named test (saved on this device).
 (() => { const f = document.getElementById('spick'); if (!f) return;
