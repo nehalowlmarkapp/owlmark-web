@@ -187,4 +187,23 @@ add({
     ['Which detail best supports the answer to Part A?', ['She looked at the narrator for a long moment.', 'She never mentioned it.', 'The following week she moved the ledger to the shelf the narrator could reach more easily.', 'She returned to the counter after nine days.'], 2],
     'Part A: She says nothing, but her action speaks.\nPart B: Moving the ledger within the narrator\'s reach shows she expects the narrator to use it.')
 ]);
+
+/* ---------- Poem set (2026-12-22), Owlmark's own poem: an English (Shakespearean) sonnet. ---------- */
+add({
+  lamp: { diff: 3, title: `Streetlight, First Snow`, poem: true, intro: `This poem is a sonnet: fourteen lines with a set pattern of rhyme, ending in a rhymed pair of lines.`, paras: [
+    `All autumn long it burned above the street\nand no one thanked it. Moths were its affair;\nit lit the puddles and the passing feet\nand asked for nothing from the empty air.`,
+    `Tonight the first snow drifts across its beam,\nand suddenly the dark is full of things:\neach flake a spark, each spark a falling dream,\na slow gold storm of small and silent wings.`,
+    `The children on the corner stop to see.\nA man looks up who has not looked for years.\nThe lamp is only what it used to be;\nit shines the way it shone, and yet appears`,
+    `brand-new, because the snow has come to show\nwhat steady light was doing long ago.`] }
+}, [
+  mc('r8r-0246', L, 'ELA.8.R.1.2', 'Read the poem "Streetlight, First Snow." Which theme does the poem develop?', ['Steady, ordinary work often goes unnoticed until something reveals its value.', 'Winter is more beautiful than autumn.', 'City lights spoil the night sky.', 'People should spend more time outdoors.'], 'The lamp burned all autumn "and no one thanked it." The snow changes nothing about the lamp. It only shows "what steady light was doing long ago."', { diff: 3, psg: 'lamp' }),
+  mc('r8r-0247', L, 'ELA.8.R.1.4', 'How does the sonnet\'s structure help develop its meaning?', ['Each four-line section presents a stage (the ignored lamp, the snow, the watchers), and the final rhymed pair states the insight.', 'Each stanza repeats the same idea in different words.', 'The poem has no pattern, which reflects the falling snow.', 'The final two lines introduce a new character.'], 'The first quatrain shows the unnoticed lamp, the second the snow, the third the people. The closing couplet explains why the lamp seems "brand-new."', { diff: 3, psg: 'lamp' }),
+  mc('r8r-0248', L, 'ELA.8.R.3.1', 'What does the metaphor "a slow gold storm of small and silent wings" describe?', ['snowflakes glowing as they fall through the lamp\'s light', 'moths circling the lamp in autumn', 'leaves blowing down the street', 'birds flying south for the winter'], 'The line follows "each flake a spark." Lit from above, the drifting flakes look gold and move like tiny wings.', { diff: 2, psg: 'lamp' }),
+  mc('r8r-0249', L, 'ELA.8.R.1.4', 'The sentence that begins in line 12 runs on past the stanza break: "and yet appears / brand-new." What is the effect of this choice?', ['It makes the reader wait a moment for the surprise, just as the people in the poem are surprised.', 'It shows that the poet made an error in counting lines.', 'It separates two unrelated ideas.', 'It makes the poem end with a question.'], 'The thought is left hanging on "appears." The answer, "brand-new," arrives only in the couplet, which gives the turn more force.', { diff: 3, psg: 'lamp' }),
+  pick2('r8r-0250', L, 'ELA.8.R.1.1', 'lamp', 'Which TWO lines show that the lamp itself has not changed?', ['The lamp is only what it used to be;', 'and suddenly the dark is full of things:', 'it shines the way it shone, and yet appears', 'The children on the corner stop to see.', 'Tonight the first snow drifts across its beam,'], [0, 2],
+    'Both lines come from the third section. The lamp "is only what it used to be" and "shines the way it shone." What has changed is what people can see.'),
+  two('r8r-0251', L, 'ELA.8.R.1.3', 'lamp', ['What does the line "A man looks up who has not looked for years" suggest?', ['The man has been away from the city for a long time.', 'The snow makes even people who stopped paying attention notice what was always there.', 'The man is searching for the children.', 'The man dislikes the brightness of the lamp.'], 1],
+    ['Which words from the poem best support the answer to Part A?', ['"Moths were its affair"', '"it lit the puddles and the passing feet"', '"the snow has come to show / what steady light was doing long ago"', '"asked for nothing from the empty air"'], 2],
+    'Part A: The lamp was there every night, but the man had stopped looking.\nPart B: The couplet says the snow "has come to show" the light\'s long, steady work.')
+]);
 }

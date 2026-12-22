@@ -99,4 +99,24 @@ add({
     ['Which earlier detail does the last sentence contrast with?', ['the honey seller refusing the coins', 'Dedo speaking in "his careful, heavy English" while sellers say, "Sorry?"', 'the wind shaking the jars', 'Mirela carrying the jar home'], 1],
     'Part A: He "did not have to search for a single word," so here he is fluent and at ease.\nPart B: At the start his English is "careful" and "heavy," and people cannot follow him.')
 ]);
+
+/* ---------- Poem set (2026-12-22), Owlmark's own poem: free verse. ---------- */
+add({
+  oak: { diff: 3, title: `What the Oak Keeps`, poem: true, intro: `This poem is written in free verse. It does not rhyme or follow a set beat.`, paras: [
+    `The oak at the edge of the schoolyard\nhas been taking attendance\nfor a hundred and forty years.`,
+    `It remembers the first bell,\na hand bell, rung by a teacher\nwhose name is on no wall.\nIt remembers the children who carved their letters\ninto its side.\nIt kept the letters,\nthough it has grown around them\nthe way you grow around a secret.`,
+    `Every autumn it lets go\nof everything it made all summer,\nwithout complaint,\nten thousand small gold flags\nsurrendered to the wind.\nEvery spring it begins again\nas if nothing had ever been lost.`,
+    `We run beneath it shouting,\ncertain we are the first\nto be eleven,\nto be late, to be best friends,\nto be left out.\nThe oak has heard it all before.\nIt holds its branches over us anyway,\nthe way a grandfather holds an umbrella\nover a child who will not stand still.`,
+    `Someday we will be the names\nit has grown around.\nIt will not tell us this.\nIt only drops one acorn,\nlight as a promise,\ninto the grass at our feet.`] }
+}, [
+  mc('r6r-0208', L, 'ELA.6.R.1.2', 'Read the poem "What the Oak Keeps." Which theme does the poem develop?', ['Each generation feels new, but it is part of a long line that came before and will come after.', 'Trees should be protected from children who carve them.', 'School was harder a hundred years ago.', 'Autumn is the saddest season.'], 'The children are "certain we are the first," yet the oak "has heard it all before," and "someday we will be the names it has grown around."', { diff: 3, psg: 'oak' }),
+  mc('r6r-0209', L, 'ELA.6.R.3.1', 'The poet says the oak "has been taking attendance for a hundred and forty years." What is the effect of this personification?', ['It makes the tree seem like a patient teacher who has watched every class come and go.', 'It shows that the tree is part of the school building.', 'It suggests that the tree is counting its leaves.', 'It proves that the school is closing.'], 'Taking attendance is what a teacher does. Giving the job to the tree makes it a watchful, lasting member of the school.', { diff: 2, psg: 'oak' }),
+  mc('r6r-0210', L, 'ELA.6.R.1.4', 'How does the free verse form suit this poem?', ['The uneven, unrhymed lines sound like quiet, natural thinking about time.', 'The strict rhyme makes the poem sound like a song.', 'The form forces every stanza to be the same length.', 'The form makes the poem humorous.'], 'Free verse has no set rhyme or beat. Lines can be as short as "to be eleven," which slows the reader and gives each thought room.', { diff: 3, psg: 'oak' }),
+  mc('r6r-0211', L, 'ELA.6.R.3.1', 'In stanza 3, what are the "ten thousand small gold flags"?', ['the oak\'s autumn leaves', 'decorations for a school event', 'flowers in the schoolyard', 'the letters carved in the trunk'], 'Every autumn the oak "lets go of everything it made all summer." What it made, now gold and given to the wind, is its leaves.', { diff: 2, psg: 'oak' }),
+  pick2('r6r-0212', L, 'ELA.6.R.1.1', 'oak', 'Which TWO lines show that the children believe their experiences are brand-new?', ['certain we are the first', 'It remembers the first bell,', 'to be eleven,', 'The oak has heard it all before.', 'Every spring it begins again'], [0, 2],
+    'The children are "certain we are the first / to be eleven." The other lines belong to the oak, which knows better.'),
+  two('r6r-0213', L, 'ELA.6.R.3.1', 'oak', ['What does the acorn in the last stanza most likely represent?', ['a warning that the tree is dying', 'the future, which will continue after these children have grown', 'a gift the children asked for', 'a game the children play at recess'], 1],
+    ['Which line best supports the answer to Part A?', ['"into its side."', '"without complaint,"', '"light as a promise,"', '"We run beneath it shouting,"'], 2],
+    'Part A: An acorn can become a new oak, long after today.\nPart B: A promise is about the future, so "light as a promise" points ahead.')
+]);
 }

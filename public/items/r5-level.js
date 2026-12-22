@@ -90,4 +90,25 @@ add({
     ['Which words from the paragraph best support the answer to Part A?', ['"the shoreline is still creeping closer"', '"the question may have to be asked again"', '"they can occasionally find a clever way to step aside"', '"sweeps across the water every night"'], 2],
     'Part A: The author admits the problem is not over but still admires the solution.\nPart B: "A clever way to step aside" praises the move as smart, in contrast to a fight people "cannot win."')
 ]);
+
+/* ---------- Poem set (2026-12-22), Owlmark's own poem: rhymed four-line stanzas. ---------- */
+add({
+  l5tidepool: { diff: 3, title: `Tide Pool`, poem: true, paras: [
+    `The sea steps back at half past four\nand leaves, among the stones,\na bowl of water, clear as glass,\nthe tide forgot it owns.`,
+    `I kneel beside this little world\nno wider than my arm.\nA hermit crab drags home its house;\na starfish, slow and calm,`,
+    `unfolds one finger at a time\nacross a rock's green hair.\nAnemones, like tiny suns,\nare shining everywhere,`,
+    `and fish the color of the sand\nflick past me and are gone.\nA city with no streets or signs\nis busy, and goes on.`,
+    `My shadow falls across the pool,\nand every creature hides.\nI am a storm cloud to them, though\nI only kneel beside.`,
+    `So I lean back and hold my breath\nuntil the sun comes through,\nand one by one the doors unlatch,\nand I am welcome too.`] }
+}, [
+  mc('r5r-0304', L, 'ELA.5.R.1.2', 'Read the poem "Tide Pool." Which sentence best states a theme of the poem?', ['Small, hidden worlds reward a person who watches them patiently and gently.', 'The ocean is too dangerous for children to visit.', 'Sea animals are afraid of the sun.', 'Cities are busier than beaches.'], 'The creatures hide when the speaker\'s shadow falls. They come out again only when the speaker leans back and waits.', { diff: 3, psg: 'l5tidepool' }),
+  mc('r5r-0305', L, 'ELA.5.R.3.1', 'In stanza 4, the speaker calls the tide pool "A city with no streets or signs." What does this metaphor suggest?', ['The pool is crowded with creatures going about their lives.', 'The pool is noisy and dirty.', 'The pool was built by people.', 'The pool is empty and quiet.'], 'A city is full of activity. The pool "is busy, and goes on," with crabs, starfish, anemones and fish all at work.', { diff: 2, psg: 'l5tidepool' }),
+  mc('r5r-0306', L, 'ELA.5.R.1.4', 'How do the rhyme and the short, steady lines affect the poem?', ['They give it a calm, regular beat, like small waves, that fits the quiet watching.', 'They make the poem sound angry.', 'They make the poem difficult to read aloud.', 'They show that the speaker is in a hurry.'], 'The second and fourth lines of each stanza rhyme (stones/owns, gone/on). The even pattern sounds gentle and unhurried, like the scene.', { diff: 3, psg: 'l5tidepool' }),
+  mc('r5r-0307', L, 'ELA.5.R.3.1', 'What does the speaker mean by "I am a storm cloud to them"?', ['To the tiny creatures, the speaker\'s shadow seems huge and frightening.', 'The speaker is angry at the animals.', 'It is about to rain on the beach.', 'The speaker is wearing gray clothes.'], 'A storm cloud darkens everything below it. The speaker\'s shadow does the same to the pool, so "every creature hides."', { diff: 2, psg: 'l5tidepool' }),
+  pick2('r5r-0308', L, 'ELA.5.R.3.1', 'l5tidepool', 'Which TWO lines from the poem compare something in the tide pool to something else using the word "like" or "as"?', ['a bowl of water, clear as glass,', 'I kneel beside this little world', 'Anemones, like tiny suns,', 'and every creature hides.', 'until the sun comes through,'], [0, 2],
+    'A simile compares with "like" or "as." The water is "clear as glass," and the anemones are "like tiny suns."'),
+  two('r5r-0309', L, 'ELA.5.R.1.3', 'l5tidepool', ['How does the speaker feel at the end of the poem?', ['proud of having caught a fish', 'glad to be accepted by the creatures after waiting quietly', 'bored and ready to leave', 'afraid that the tide is coming in'], 1],
+    ['Which line best supports the answer to Part A?', ['"The sea steps back at half past four"', '"flick past me and are gone."', '"and I am welcome too."', '"My shadow falls across the pool,"'], 2],
+    'Part A: In the last stanza the speaker holds still and the creatures come back out.\nPart B: "And I am welcome too" shows the speaker feels let in.')
+]);
 }
