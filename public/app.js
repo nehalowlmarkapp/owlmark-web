@@ -113,6 +113,9 @@ function setup(g){
       if (!to.length || it.psg || (it.diff || 2) > 2 || byId[it.id]) continue;
       const c = to[sunits.filter(u => to.includes(u.cat)).length % to.length]; // share one next-grade area between two areas
       byId[it.id] = { ...mix({ type: 'mc', ...it }, BANK[nx].shuffle), cat: c, stretch: nx };
+      // K-2 tests are all multiple choice, so their bonus questions are too: a bare answer box with no choices can look broken to a Grade 2 child (likely cause of a 2026-12-21 family report).
+      // The others stay in byId so a practice already in progress can still show them.
+      if (bank.style === 'star' && (it.type || 'mc') !== 'mc') continue;
       sunits.push({ ids: [it.id], cat: c, diff: 4, stretch: true });
     }
   }

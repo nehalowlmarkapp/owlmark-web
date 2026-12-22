@@ -561,6 +561,7 @@ async function qreport(req, env) {
   const d = await req.json().catch(() => ({}));
   const qid = String(d.id || ''), why = String(d.why || ''), ctx = /^[A-Z]{2}-(K|[1-8])-(math|read)-(full|sample|weekly|topic|daily)$/.test(String(d.ctx || '')) ? String(d.ctx) : '';
   if (!/^[A-Za-z0-9._:+-]{1,60}$/.test(qid) || !QWHY[why]) return fail(400, 'That report could not be read.');
+  if (qid === 'deploy-check') return json({ ok: true }); // our own check after a deploy, not a family's report
   const day = dayOf(now());
   const t = await env.DB.prepare('SELECT COALESCE(SUM(n), 0) AS n FROM qreports WHERE day = ?').bind(day).first();
   if (t.n < 2000) await env.DB.prepare('INSERT INTO qreports (qid, why, ctx, day, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT(qid, why, ctx, day) DO UPDATE SET n = n + 1').bind(qid, why, ctx, day).run();
