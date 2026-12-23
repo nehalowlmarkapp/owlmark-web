@@ -63,13 +63,16 @@ const sciGen = {
 const FLCAT = { me: 'p', fme: 'p', es: 'e', oe: 'l' };
 const flOff = () => { const T = (window.OWL_TOPICS || {}).S5 || []; return new Set(T.filter(t => ['part', 'grow', 'spheres'].includes(t.id)).flatMap(t => t.codes)); };
 let FLOFF = null;
+// Georgia-built questions that Florida also tests: classifying animals and plants, inherited traits and learned behavior.
+// Georgia's cells, microorganisms, static electricity and electromagnets are not grade 5 Florida benchmarks, so they stay off.
+const FLGA = /^S5L[12]/;
 const sciFL = {
   short: 'Statewide Science', test: 'Statewide Science practice', minutes: 160, timeNote: '160 minutes, like test day',
   lenNote: 'The real test has 48 to 54 questions, and 8 to 10 of them do not count. This practice test takes a while.',
   grades: { 5: { len: 45, mix: { n: 8, e: 13, p: 13, l: 11 } } },
   cats: { n: 'Nature of Science', e: 'Earth and Space Science', p: 'Physical Science', l: 'Life Science' },
   cat: it => it.fl || FLCAT[it.cat] || 'p',
-  onTest: it => { FLOFF = FLOFF || flOff(); return it.type === 'mc' && !it.psg && !FLOFF.has(it.align && it.align.TEKS) && !/season|tilt/i.test(it.stem); },
+  onTest: it => { FLOFF = FLOFF || flOff(); return it.type === 'mc' && !it.psg && !FLOFF.has(it.align && it.align.TEKS) && !/season|tilt/i.test(it.stem) && (!it.ga || FLGA.test(it.align && it.align.TEKS)); },
   about(g){ return `Built like Florida's Grade ${g} Statewide Science Assessment: every question is multiple choice with four choices, in Florida's four reporting categories. Physical Science and Earth and Space Science have the most questions, then Life Science and Nature of Science. The real test has 48 to 54 questions, and 8 to 10 of them are tryout questions that do not count. This practice test has 45.`; },
   tips: {
     n: 'When your child tells you something about nature, ask "Did you see that, or is it what you think?" Try a small test twice and compare the results.',
