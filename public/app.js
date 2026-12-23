@@ -514,7 +514,7 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'sci-5': 'matter mix force circuit light sky water land eco adapt part grow spheres stars nos organs plants solar rocks energy states wx design classify traits gcells microbes static',
   'sci-6': 'cells body repro growth wcycle airmass climate impact thermal kinetic',
   'sci-7': 'atoms react conserve states photo popul cycles biodiv rocks plates',
-  'sci-8': 'forces fields energy waves genes natsel evid moon solar strata'
+  'sci-8': 'forces fields energy waves genes natsel evid moon solar strata motion density ptable etrans light stars cellorg practice'
 }).map(([k, v]) => [k, new Set(v.split(' '))]));
 const owlNote = id => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`]; return !!s && s.has(id); };
 function showLesson(id, start, page = 1, pi = null){

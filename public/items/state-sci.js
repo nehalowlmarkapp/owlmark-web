@@ -4,14 +4,39 @@
    Environments 4-6; 18-22 one-point questions and 4-6 two-point questions. The spring 2026 released form has
    26 questions (4 / 6 / 11 / 5): 20 multiple choice, 2 multipart, 2 drag and drop, 1 table match and 1 short
    constructed response. Owlmark's questions are original; the state's questions are used only as a model for
-   skill, format and level. */
+   skill, format and level.
+   TEXAS, grade 8: TEA's STAAR middle school science blueprint (in use from 2025-26) gives 28-30 questions and 35
+   points: Matter and Energy 5-7 questions, Force, Motion, and Energy 6-8, Earth and Space 7-9, Organisms and
+   Environments 7-9; 21-25 one-point questions and 5-7 two-point questions; some questions come in clusters of 3-5
+   about one stimulus. The test covers the assessed grade 6, 7 and 8 standards. Ours: 29 questions (6 / 7 / 8 / 8),
+   one investigation set, about 6 questions that are not plain multiple choice. TX8 places each topic of the grade 8
+   bank (by its code) in a reporting category; topics that are not on the assessed list stay off the test. */
 {
 const ST = window.OWL_STATE;
+const sciCode = it => it.align && it.align.TEKS;
+const TX8 = Object.fromEntries(Object.entries({
+  me: 'SC.8.P.8.4 SC.8.P.8.5 MS-PS1-1 MS-PS1-2 MS-PS1-5',
+  fme: 'MS-PS2-1 MS-PS2-2 MS-PS3-1 MS-PS3-2 MS-PS4-1 MS-PS4-2 SC.6.P.12.1 SC.7.P.11.2 SC.7.P.10.1 MS-PS3-3 MS-PS3-4 MS-PS3-5',
+  es: 'SC.8.E.5.5 MS-ESS1-1 MS-ESS1-2 MS-ESS1-3 MS-PS2-4 MS-ESS1-4 MS-ESS2-3 MS-ESS3-2 MS-ESS2-5 MS-ESS2-6',
+  oe: 'SC.6.L.14.2 SC.6.L.15.1 MS-LS1-1 MS-LS1-2 MS-LS1-3 MS-LS1-8 MS-LS1-4 MS-LS3-2 MS-LS3-1 MS-LS4-4 MS-LS4-5 MS-LS4-6 MS-LS2-1 MS-LS2-2 MS-LS2-3 MS-LS2-4 MS-LS2-5 MS-LS1-6 MS-LS1-7'
+}).flatMap(([c, list]) => list.split(' ').map(code => [code, c])));
+const sciRich = it => it.type !== 'mc' && it.type !== 'write' && !it.psg;
 const sciTX = {
   short: 'STAAR Science', test: 'STAAR Science practice', minutes: 0, nonMC: .23, scoring: 'staar',
   timeNote: 'no time limit, like test day',
   cats: { me: 'Matter and Energy', fme: 'Force, Motion, and Energy', es: 'Earth and Space', oe: 'Organisms and Environments' },
-  grades: { 5: { len: 26, mix: { me: 4, fme: 6, es: 11, oe: 5 } } },
+  grades: { 5: { len: 26, mix: { me: 4, fme: 6, es: 11, oe: 5 } },
+    8: { len: 29, mix: { me: 6, fme: 7, es: 8, oe: 8 }, nonMC: 0, slack: 0,
+      cat: it => TX8[sciCode(it)] || ({ ps: 'fme', ls: 'oe', es: 'es' })[it.cat] || 'fme',
+      onTest: it => !!TX8[sciCode(it)] && !it.nos,
+      cap: [{ n: 1, test: it => !!it.psg }, { n: 1, test: it => it.type === 'write' }, { n: 3, test: sciRich }],
+      quota: [{ cat: 'es', n: 1, from: 3, force: true, test: it => !!it.psg }, { cat: 'fme', n: 1, test: sciRich }, { cat: 'es', n: 2, test: sciRich }, { cat: 'oe', n: 3, test: sciRich }, { cat: 'me', n: 3, test: sciRich }], // the set comes early; the other two-point questions are spread over the categories
+      about(g){ return `Built like the Texas STAAR Grade ${g} science test: 29 questions in the four STAAR reporting categories, covering topics from grades 6, 7 and 8 as the real test does. Most questions are multiple choice about an investigation, a model or a data table. Each test also has one investigation set with a data table and a short written answer, and a few two-part, drag-and-drop, drop-down or choose-two questions, like the STAAR question types. On test day students get a periodic table and a formula chart. This practice test does not include them yet.`; },
+      tips: {
+        me: 'Float kitchen items in water and ask "Is it more or less dense than water?" Read the formula on a food label, such as NaCl, and count the elements.',
+        fme: 'On a car trip, work out the average speed from the distance and the time. Ask "Where does the energy of the moving car come from, and where does it go when we brake?"',
+        es: 'Look at the Moon for a week and connect its phase to the tide tables for a beach. Follow one hurricane on a weather map and ask what feeds it.',
+        oe: 'Pick a living thing and ask "What kind of cells does it have? How does it get food? What would happen to it if its habitat changed?"' } } },
   cap: [{ n: 1, test: it => !!it.psg }, { n: 1, test: it => it.type === 'write' }, { n: 2, test: it => it.type === 'ebsr' }, { n: 2, test: it => it.type === 'drag' }, { n: 0, test: it => it.type === 'hot' || it.type === 'drop' || it.type === 'multi' }, { n: 1, test: it => it.type === 'match' }], // exactly the released form's mix; click-the-picture, drop-down and select-all questions stay in topic practice
   cat: it => it.cat,
   onTest: it => !it.nat, // national topics that are not on the Texas assessed list stay off the STAAR practice test
@@ -58,6 +83,7 @@ const sciGen = {
         es: 'Look at a world map of earthquakes and volcanoes and ask "What pattern do you see? What does it tell us about where plates meet?"' } },
     // Grade 8 (California's integrated sequence): forces, fields, energy and waves; genes and natural selection; Earth, Sun and Moon, gravity and geologic time.
     8: { len: 20, mix: { ps: 8, ls: 6, es: 6 }, cats: { ls: 'Life science', es: 'Earth and space science', ps: 'Physical science' },
+      onTest: it => !it.rev && !it.nos && !(it.type === 'write' && !it.psg), // grade 6 and 7 review questions and the science-practice questions are for the state tests that cover them
       about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across physical science, life science, and Earth and space science. Each test includes one investigation set: a short account of an investigation with a data table, 5 questions that use the data and 1 written answer. This is general science practice. It is not built to match one state's science test.`; },
       tips: {
         ps: 'Roll a toy car down a ramp from two heights and ask "Where did its energy come from? Why is it faster from the higher start?"',
@@ -83,7 +109,18 @@ const FLGA = /^S5L[12]/;
 const sciFL = {
   short: 'Statewide Science', test: 'Statewide Science practice', minutes: 160, timeNote: '160 minutes, like test day',
   lenNote: 'The real test has 48 to 54 questions, and 8 to 10 of them do not count. This practice test takes a while.',
-  grades: { 5: { len: 45, mix: { n: 8, e: 13, p: 13, l: 11 } } },
+  // Grade 8 (Test Design Summary): Nature of Science 19%, Earth and Space 27%, Physical 27%, Life 27%, from the grade 6, 7 and 8
+  // benchmarks; the 2026-27 fact sheet gives the same length and time for grades 5 and 8. Ours: 45 questions (9 / 12 / 12 / 12).
+  grades: { 5: { len: 45, mix: { n: 8, e: 13, p: 13, l: 11 } },
+    8: { len: 45, mix: { n: 9, e: 12, p: 12, l: 12 },
+      cat: it => it.fl || ({ ps: 'p', ls: 'l', es: 'e' })[it.cat] || 'p',
+      onTest: it => it.type === 'mc' && !it.psg,
+      about(g){ return `Built like Florida's Grade ${g} Statewide Science Assessment: every question is multiple choice with four choices, in Florida's four reporting categories. Earth and Space Science, Physical Science and Life Science have equal shares, and Nature of Science has a little less. The questions cover grades 6, 7 and 8, as the real test does. The real test has 48 to 54 questions, and 8 to 10 of them are tryout questions that do not count. This practice test has 45. On test day students may use a four-function calculator and a periodic table.`; },
+      tips: {
+        n: 'When your child reads a science claim online, ask "What did they change? What did they measure? Did anyone else get the same result?"',
+        e: 'Look at the night sky together and talk about how far the light has traveled. Check a tide table and the Moon phase for the same week.',
+        p: 'Work out the density of a small object from its mass and volume. Name the energy changes in a flashlight, a toaster and a bicycle.',
+        l: 'Pick an organism and ask "Does it have a nucleus in its cells? How does it get food? Which kingdom fits?"' } } },
   cats: { n: 'Nature of Science', e: 'Earth and Space Science', p: 'Physical Science', l: 'Life Science' },
   cat: it => it.fl || FLCAT[it.cat] || 'p',
   onTest: it => { FLOFF = FLOFF || flOff(); return it.type === 'mc' && !it.psg && !FLOFF.has(it.align && it.align.TEKS) && !/season|tilt/i.test(it.stem) && (!it.ga || FLGA.test(it.align && it.align.TEKS)); },
@@ -127,7 +164,7 @@ const sciMD = {
   grades: { 5: { len: 48, mix: { es: 18, ls: 12, ps: 18 } }, 8: { len: 48, mix: { es: 18, ls: 12, ps: 18 } } },
   cats: { es: 'Earth and Space Science', ls: 'Life Science', ps: 'Physical Science' },
   cat: it => it.md || it.ma && it.ma !== 'te' && it.ma || ({ me: 'ps', fme: 'ps', es: 'es', oe: 'ls' })[it.cat] || 'ps', onTest: it => !!it.md,
-  about(g){ return `Built like Maryland's Grade ${g} science test, the Maryland Integrated Science Assessment (MISA): 8 sets, each with information about one investigation or real-world event and 6 questions, one of them a written answer. ${g === 8 ? 'The real Grade 8 test draws on all of middle school science. These sets cover the Grade 8 topics: forces, fields, energy and waves, genes and natural selection, and Earth in space and time.' : 'The sets cover Earth and space, life and physical science from grades 3, 4 and 5, as the real test does.'}`; },
+  about(g){ return `Built like Maryland's Grade ${g} science test, the Maryland Integrated Science Assessment (MISA): 8 sets, each with information about one investigation or real-world event and 6 questions, one of them a written answer. ${g === 8 ? 'The real Grade 8 test draws on all of middle school science. These sets cover matter and chemical reactions, motion, forces, energy, waves and light, ecosystems, genes and natural selection, classification, rocks and plate tectonics, and Earth in space.' : 'The sets cover Earth and space, life and physical science from grades 3, 4 and 5, as the real test does.'}`; },
   writeNote: 'On the real test, written answers are scored by trained readers with Maryland\'s rubric, up to 3 points. Read the answer together and check it against the three points listed.',
   tips: {
     es: 'Mark the tip of a shadow with chalk in the morning, at lunch and in the afternoon. Ask "What changed, and what is really moving?"',
