@@ -30,6 +30,9 @@
      https://www.nps.gov/mnrr/learn/nature/raccoon.htm
    - EIA Energy Kids, Insulators and Conductors activity (metal conducts; rubber insulates)
      https://www.eia.gov/kids/for-teachers/lesson-plans/pdfs/elem%20insulators%20conductors.pdf
+   - NASA Space Place, What Are the Moon's Phases? (order of the phases) https://spaceplace.nasa.gov/moon-phases/en/
+   - NPS, Geologic Principles: Superposition (the lowest layer is the oldest)
+     https://www.nps.gov/articles/geologic-principles-superposition-and-original-horizontality.htm
    - TEA rationales, spring 2026 (V-shaped canyon, U-shaped glacier valley, delta, dune, cementation,
      mass conserved in solutions). */
 {
@@ -37,6 +40,8 @@ const mk = (type) => (id, cat, code, stem, a, b, c, d) => type === 'mc'
   ? { id, cat, type: 'mc', align: { 'FL-BEST': code, TEKS: code }, stem, choices: a, answer: 0, why: b, ...(c || {}) }
   : { id, cat, type: 'multi', align: { 'FL-BEST': code, TEKS: code }, stem, choices: a, answer: b, why: c, ...(d || {}) };
 const mc = mk('mc'), multi = mk('multi');
+const hot = (id, cat, code, stem, spot, opts, answer, why) => ({ id, cat, type: 'hot', align: { 'FL-BEST': code, TEKS: code }, stem, spot, opts, answer, why });
+const drop = (id, cat, code, stem, text, opts, answer, why, x) => ({ id, cat, type: 'drop', align: { 'FL-BEST': code, TEKS: code }, stem, text, opts, answer, why, ...(x || {}) });
 const two = (id, cat, code, A, P, why, x) => ({ id, cat, type: 'ebsr', align: { 'FL-BEST': code, TEKS: code }, stem: 'This question has two parts. Answer Part A, then Part B.',
   parts: [{ type: 'mc', stem: A[0], choices: A[1], answer: A[2] }, { type: 'mc', stem: P[0], choices: P[1], answer: P[2] }], why, ...(x || {}) });
 const M = 'me', F = 'fme', E = 'es', O = 'oe';
@@ -47,7 +52,7 @@ window.OWL_BANK['S5'] = {
   passages: {
     wcmodel: { title: 'A Model of the Water Cycle', paras: [
       'A student builds a model of the water cycle. She pours warm water into a large clear bowl and sets a small empty cup in the middle of the bowl. She covers the bowl tightly with plastic wrap and places a few ice cubes on top of the wrap, above the cup. Then she shines a lamp on the bowl.',
-      'After twenty minutes, small drops of water have formed on the underside of the plastic wrap. The drops grow larger. One by one, they fall from the wrap into the small cup.'] },
+      'After twenty minutes, small drops of water have formed on the underside of the plastic wrap. The drops grow larger. One by one, they fall from the wrap into the small cup.'], fig: { k: 'bowl' } },
     pond: { title: 'Field Notes: The Pond Behind the School', paras: [
       'A class visits a pond and records what they observe. Green algae grow in the sunny, shallow water. Small fish feed on the algae and hide from herons among the cattails. Herons wade along the edge on long legs and catch fish with their long beaks.',
       'Dragonflies catch mosquitoes above the water. Turtles climb onto a log to warm themselves in the sunlight. On the muddy bottom, bacteria break down dead leaves and dead animals.'] }
@@ -412,7 +417,142 @@ window.OWL_BANK['S5'] = {
       'Step 1: A fossil shows what once lived in a place.\nStep 2: Palm trees once lived where the fossil wood is found.\nStep 3: Palm forests do not grow there today, so the environment has changed.\nWhy: Scientists compare fossils with living things to learn how an environment has changed over a very long time.'),
     mc('s5-0107', O, '5.13A', 'Jackrabbits and saguaro cactuses both live in hot, dry deserts. Which statement best compares how their structures help them survive there?',
       ['The jackrabbit has long ears that release heat, and the saguaro has a pleated trunk that stores water.', 'The jackrabbit stores water in its ears, and the saguaro releases heat through its roots.', 'Both use long ears to hear predators.', 'Both make their own food from sunlight.'],
-      'Step 1: Name the two problems of a desert: heat and little water.\nStep 2: Match each organism with its structure. The ears of the jackrabbit release heat. The pleated trunk of the saguaro expands to store water.\nStep 3: Choose the statement that gets both right.\nWhy: Different species can survive in the same environment by using different structures.')
+      'Step 1: Name the two problems of a desert: heat and little water.\nStep 2: Match each organism with its structure. The ears of the jackrabbit release heat. The pleated trunk of the saguaro expands to store water.\nStep 3: Choose the statement that gets both right.\nWhy: Different species can survive in the same environment by using different structures.')    ,
+    /* ---------- Diagrams and models (drawn by Owlmark), hot spots and drop-down sentences ---------- */
+    mc('s5-0108', F, '5.8B', 'Students build the circuit shown. The bulb is not lit and the buzzer is silent. Which change will make the bulb light and the buzzer sound?',
+      ['Close the switch.', 'Add a second switch and leave it open.', 'Turn the battery to face the other way.', 'Use a longer wire between the bulb and the buzzer.'],
+      'Step 1: Trace the path from the battery through the switch, the bulb and the buzzer.\nStep 2: Look for a gap. The switch is open.\nStep 3: Closing the switch completes the path.\nWhy: Electrical energy flows only in a complete circuit. An open switch is a gap in the path.',
+      { fig: { k: 'circuit', loops: [[{ t: 'switch', label: 'Switch', open: true }, { t: 'bulb', label: 'Bulb' }, { t: 'buzzer', label: 'Buzzer' }]] } }),
+    mc('s5-0109', F, '5.8B', 'In the circuit shown, each path connects to the battery. Switch 1 is closed and Switch 2 is open. What will the students most likely observe?',
+      ['The bulb lights, but the buzzer and the motor do not work.', 'The buzzer and the motor work, but the bulb does not light.', 'The bulb, the buzzer and the motor all work.', 'Nothing in the circuit works.'],
+      'Step 1: Trace the top path: battery, Switch 1, bulb, and back. Switch 1 is closed, so this path is complete.\nStep 2: Trace the bottom path: battery, Switch 2, buzzer, motor, and back. Switch 2 is open, so this path has a gap.\nStep 3: Only the bulb is on a complete path.\nWhy: Each device works only if its own path to the battery and back is complete.',
+      { fig: { k: 'circuit', loops: [[{ t: 'switch', label: 'Switch 1' }, { t: 'bulb', label: 'Bulb' }], [{ t: 'switch', label: 'Switch 2', open: true }, { t: 'buzzer', label: 'Buzzer' }, { t: 'motor', label: 'Motor' }]] } }),
+    hot('s5-0110', F, '5.8B', 'In the circuit shown, Switch 1 is open and Switch 2 is closed. Click the TWO devices that will work.',
+      { k: 'circuit', loops: [[{ t: 'switch', label: 'Switch 1', open: true }, { t: 'bulb', label: 'Bulb 1' }, { t: 'buzzer', label: 'Buzzer' }], [{ t: 'switch', label: 'Switch 2' }, { t: 'bulb', label: 'Bulb 2' }, { t: 'motor', label: 'Motor' }]] },
+      ['Switch 1', 'Bulb 1', 'Buzzer', 'Switch 2', 'Bulb 2', 'Motor'], [4, 5],
+      'Step 1: Trace the top path. Switch 1 is open, so Bulb 1 and the buzzer are on a path with a gap.\nStep 2: Trace the bottom path. Switch 2 is closed, so the path through Bulb 2 and the motor is complete.\nStep 3: Bulb 2 lights and the motor runs.\nWhy: A device works only when it is part of a complete path from the battery and back.'),
+    hot('s5-0111', F, '5.8B', 'The switch in this circuit is closed. Click the part that transforms electrical energy into motion.',
+      { k: 'circuit', loops: [[{ t: 'switch', label: 'Switch' }, { t: 'bulb', label: 'Bulb' }, { t: 'motor', label: 'Motor' }]] },
+      ['Switch', 'Bulb', 'Motor'], [2],
+      'Step 1: Ask what each part does. The switch opens or closes the path.\nStep 2: The bulb changes electrical energy into light.\nStep 3: The motor spins, so it changes electrical energy into motion.\nWhy: In a complete circuit, each device transforms electrical energy into the form needed for its job.'),
+    drop('s5-0112', F, '5.8B', 'Look at the circuit. Complete the sentence about this circuit.', 'The switch is {0}, so the path is {1} and the bulb {2}.',
+      [['open', 'closed'], ['complete', 'not complete'], ['lights', 'does not light']], ['open', 'not complete', 'does not light'],
+      'Step 1: Look at the switch. Its arm is lifted, so it is open.\nStep 2: An open switch leaves a gap, so the path is not complete.\nStep 3: With no complete path, the bulb does not light.\nWhy: Electrical energy needs a closed circuit to flow.',
+      { fig: { k: 'circuit', loops: [[{ t: 'switch', label: 'Switch', open: true }, { t: 'bulb', label: 'Bulb' }]] } }),
+    mc('s5-0113', F, '5.7B', 'Students roll the same marble down a ramp into a block, as shown. They set the ramp at heights of 10, 20 and 30 centimeters. The block moves 6, 13 and 19 centimeters. Which question are the students investigating?',
+      ['How does the height of the ramp affect how far the block moves?', 'How does the mass of the marble affect how far the block moves?', 'How does the color of the block affect its speed?', 'How does the type of floor affect the marble?'],
+      'Step 1: Find what the students changed on purpose: the height of the ramp.\nStep 2: Find what they measured: how far the block moved.\nStep 3: The question links the thing changed with the thing measured.\nWhy: An investigation tests one variable. The marble, the block and the floor stayed the same.',
+      { fig: { k: 'ramp', h: 90, heightLabel: '30 cm', block: true, dist: 'Distance the block moves' } }),
+    drop('s5-0114', F, '5.7B', 'Students roll the same marble down a ramp into a block. They raise the ramp for each new trial. Complete the sentence.', 'The students changed the {0} and measured the {1}.',
+      [['height of the ramp', 'mass of the marble', 'type of floor'], ['distance the block moved', 'height of the ramp', 'mass of the block']], ['height of the ramp', 'distance the block moved'],
+      'Step 1: The thing changed on purpose is the height of the ramp.\nStep 2: The result they looked at is how far the block moved.\nStep 3: Everything else stayed the same.\nWhy: In a fair test, one variable is changed and one result is measured.',
+      { fig: { k: 'ramp', h: 60, heightLabel: '20 cm', block: true, dist: 'Distance the block moves' } }),
+    mc('s5-0115', F, '5.7A', 'A student lets a toy car roll down the ramp shown, first onto a tile floor and then onto carpet. The car rolls 150 centimeters on tile and 60 centimeters on carpet. Which statement best explains the results?',
+      ['The carpet pushes against the moving car with more friction than the tile does.', 'The carpet pulls the car with more gravity than the tile does.', 'The car has less mass on the carpet.', 'The ramp is higher when the floor is tile.'],
+      'Step 1: Find what changed: only the floor surface.\nStep 2: Find the result: the car stopped sooner on carpet.\nStep 3: A force must have slowed the car more on carpet. That force is friction.\nWhy: Friction is a force that acts against motion. Rough surfaces such as carpet cause more friction than smooth surfaces such as tile.',
+      { fig: { k: 'ramp', h: 50, obj: 'car', heightLabel: '10 cm', dist: 'Distance the car rolls' } }),
+    mc('s5-0116', E, '4.9B', 'The calendar shows the phase of the Moon on each day in March. The new moon is on March 4. On about which date will the next new moon occur?',
+      ['April 2', 'March 18', 'April 12', 'April 25'],
+      'Step 1: Find the new moon on the calendar: March 4.\nStep 2: The phases repeat about every 29 and a half days.\nStep 3: March has 31 days, so 27 days remain after March 4. Two or three more days reaches April 2 or 3.\nWhy: The Moon\'s phases follow a pattern that repeats, so the next new moon can be predicted.',
+      { fig: { k: 'mooncal', month: 'March', days: 31, start: 2, newDay: 4 } }),
+    mc('s5-0117', E, '4.9B', 'A student draws the phase of the Moon each night for the first 12 days of May. On about which date will she most likely see a full moon?',
+      ['May 18', 'May 13', 'May 25', 'May 31'],
+      'Step 1: Find the new moon in her drawings: May 3.\nStep 2: A full moon comes about halfway through the cycle of 29 and a half days, which is about 15 days after the new moon.\nStep 3: May 3 plus about 15 days is about May 18.\nWhy: The lit part we see grows from new moon to full moon and then shrinks again in a repeating pattern.',
+      { fig: { k: 'mooncal', month: 'May', days: 31, start: 5, newDay: 3, show: [1, 12] } }),
+    hot('s5-0118', E, '4.9B', 'Tonight the Moon is a thin crescent that is growing larger each night. Click the picture that shows the next phase in the pattern.',
+      { k: 'phases', list: [{ label: 'A', p: 0.5 }, { label: 'B', p: 0.25 }, { label: 'C', p: 0.75 }, { label: 'D', p: 0 }] },
+      ['A', 'B', 'C', 'D'], [1],
+      'Step 1: The lit part is growing, so more of the Moon will be lit next, not less.\nStep 2: After a growing crescent, we see half of the Moon lit. This is called the first quarter.\nStep 3: Picture B shows half lit on the same side as the growing crescent.\nWhy: The phases follow a set order: new moon, crescent, first quarter, gibbous, full moon, and then the lit part shrinks again.'),
+    mc('s5-0119', E, '5.9A', 'The pictures show the shadow of the same pole at three times on one sunny day. Which statement best explains why the shadow changes?',
+      ['Earth rotates, so the Sun appears in a different part of the sky.', 'The Sun moves around Earth once each day.', 'The pole grows taller at noon.', 'Clouds change the direction of sunlight.'],
+      'Step 1: The pole does not move, so the direction of the sunlight must change.\nStep 2: The Sun appears low in the morning, high at noon and low again in the afternoon.\nStep 3: This happens because Earth turns once about every 24 hours.\nWhy: The Sun only appears to move across the sky. Earth\'s rotation causes the change.',
+      { fig: { k: 'shadow', suns: [{ label: '8:00 a.m.', alt: 22, side: 'R' }, { label: '12:00 noon', alt: 70, side: 'R' }, { label: '4:00 p.m.', alt: 25, side: 'L' }] } }),
+    drop('s5-0120', E, '5.9A', 'Look at the shadow of the pole in each picture. Complete the sentence.', 'At noon the Sun appears {0} in the sky, so the shadow is {1} than it is in the morning.',
+      [['high', 'low'], ['shorter', 'longer']], ['high', 'shorter'],
+      'Step 1: Find the noon picture. The Sun is high above the pole.\nStep 2: Compare the shadows. The noon shadow is the shortest.\nStep 3: A high Sun makes a short shadow.\nWhy: As Earth rotates, the Sun appears to climb until about midday, and shadows get shorter.',
+      { fig: { k: 'shadow', suns: [{ label: '8:00 a.m.', alt: 22, side: 'R' }, { label: '12:00 noon', alt: 70, side: 'R' }] } }),
+    hot('s5-0121', E, '5.9A', 'The diagram shows Earth from above the North Pole, with four places marked. Click the place where it is the middle of the night.',
+      { k: 'spin', points: [{ label: 'A', at: 180 }, { label: 'B', at: 90 }, { label: 'C', at: 0 }, { label: 'D', at: 270 }] },
+      ['A', 'B', 'C', 'D'], [2],
+      'Step 1: Find the side of Earth that faces the Sun. It is lit, so it has day.\nStep 2: Find the side that faces away. It is dark, so it has night.\nStep 3: Place C is in the middle of the dark side.\nWhy: Only half of Earth is lit at one time. Places on the half facing away from the Sun have night.'),
+    mc('s5-0122', E, '5.9A', 'The diagram shows Earth from above the North Pole. Earth spins in the direction of the arrow. Place B is just moving from the dark side into the sunlight. What do people at place B see?',
+      ['Sunrise', 'Sunset', 'The Sun high overhead', 'The middle of the night'],
+      'Step 1: Place B is on the line between night and day.\nStep 2: Follow the arrow. Place B is moving out of the dark side and into the lit side.\nStep 3: Going from night into day is sunrise.\nWhy: Earth\'s rotation carries each place into sunlight (sunrise) and later back out of it (sunset).',
+      { fig: { k: 'spin', points: [{ label: 'A', at: 180 }, { label: 'B', at: 90 }, { label: 'C', at: 0 }, { label: 'D', at: 270 }] } }),
+    hot('s5-0123', E, '4.9A', 'The diagram shows Earth at four positions in its orbit. The letter N marks the north end of Earth\'s tilted axis. Click the position where the northern half of Earth has summer.',
+      { k: 'orbit' }, ['A', 'B', 'C', 'D'], [0],
+      'Step 1: Look at the tilt of the axis. It leans the same way at every position.\nStep 2: Find the position where the north end leans toward the Sun. That is position A.\nStep 3: The half of Earth that leans toward the Sun gets more direct sunlight and longer days, so it has summer.\nWhy: Seasons are caused by the tilt of Earth\'s axis, not by how close Earth is to the Sun.'),
+    mc('s5-0124', E, '4.9A', 'The diagram shows Earth at four positions in its orbit around the Sun. About how long does it take Earth to travel from position A all the way around and back to position A?',
+      ['One year', 'One day', 'One week', 'One month'],
+      'Step 1: The dashed path is Earth\'s orbit around the Sun.\nStep 2: One full trip around the Sun takes about 365 days.\nStep 3: That is one year.\nWhy: One spin of Earth on its axis is a day. One trip around the Sun is a year, and the seasons repeat each trip.',
+      { fig: { k: 'orbit' } }),
+    hot('s5-0125', E, '5.10A', 'A student builds the model of the water cycle shown. Click the part of the model that represents the Sun.',
+      { k: 'bowl', letters: true, parts: [0, 1, 3, 5] }, ['A (the lamp)', 'B (the ice cubes)', 'C (the drops)', 'D (the warm water)'], [0],
+      'Step 1: Ask what the Sun does in the real water cycle. It warms the water so that it evaporates.\nStep 2: Find the part of the model that warms the water.\nStep 3: The lamp, labeled A, shines on the bowl and warms it.\nWhy: The Sun is the source of energy for the water cycle.'),
+    hot('s5-0126', E, '5.10A', 'A student builds the model of the water cycle shown. Click the part of the model that represents the ocean.',
+      { k: 'bowl', letters: true, parts: [0, 1, 3, 5] }, ['A (the lamp)', 'B (the ice cubes)', 'C (the drops)', 'D (the warm water)'], [3],
+      'Step 1: In the real water cycle, most water evaporates from the ocean.\nStep 2: Find the large amount of liquid water in the model.\nStep 3: The warm water in the bottom of the bowl, labeled D, stands for the ocean.\nWhy: About 97 percent of the water on Earth is in the ocean, so the ocean is where most evaporation happens.'),
+    mc('s5-0127', E, '5.10C', 'Students pour water at the high end of the stream table shown. The moving water cuts a channel in the sand. Which process does the channel model?',
+      ['Erosion, because moving water carries sand away', 'Deposition, because sand is dropped in the channel', 'Evaporation, because the water turns into a gas', 'Cementation, because the sand turns into rock'],
+      'Step 1: Look at what happens in the channel. Sand that was there is gone.\nStep 2: The moving water picked the sand up and carried it downhill.\nStep 3: Carrying material away is erosion.\nWhy: Rivers cut canyons in the same way, over a very long time.',
+      { fig: { k: 'stream' } }),
+    hot('s5-0128', E, '5.10C', 'Students pour water at the high end of a stream table. The water flows through a channel into a pool. Click the place where the MOST sand will be deposited.',
+      { k: 'stream', letters: true }, ['A', 'B', 'C'], [2],
+      'Step 1: Water moves fast in the steep channel, at A and B. Fast water carries sand along.\nStep 2: At C the water enters the flat pool and slows down.\nStep 3: Slow water drops the sand it was carrying.\nWhy: Deposition happens where moving water slows down. This is how a delta forms at the mouth of a river.'),
+    drop('s5-0129', E, '5.10C', 'Complete the sentence about how water changes the land.', 'Breaking rock into smaller pieces is {0}. Carrying the pieces away is {1}. Dropping the pieces in a new place is {2}.',
+      [['weathering', 'erosion', 'deposition'], ['weathering', 'erosion', 'deposition'], ['weathering', 'erosion', 'deposition']], ['weathering', 'erosion', 'deposition'],
+      'Step 1: Breaking is weathering.\nStep 2: Carrying away is erosion.\nStep 3: Dropping is deposition.\nWhy: These three processes work together to wear down landforms in one place and build new landforms in another.'),
+    hot('s5-0130', O, '3.12D', 'The diagram shows layers of rock in a cliff and the fossils found in each layer. Click the layer that formed when a sea covered this place.',
+      { k: 'layers', top: 'Top of the cliff', layers: [{ label: 'Layer 1: fossil bones', fossil: 'bone' }, { label: 'Layer 2: fossil ferns', fossil: 'fern' }, { label: 'Layer 3: no fossils' }, { label: 'Layer 4: fossil seashells', fossil: 'shell' }] },
+      ['Layer 1', 'Layer 2', 'Layer 3', 'Layer 4'], [3],
+      'Step 1: Ask which fossils come from living things that live in the sea.\nStep 2: Seashells come from sea animals. Ferns and land animals live on land.\nStep 3: The seashells are in Layer 4.\nWhy: Fossils are evidence of what the environment was like when the layer formed.'),
+    mc('s5-0131', O, '3.12D', 'The diagram shows layers of rock in a cliff. The lowest layer formed first, and each layer above it formed later. What is the best conclusion about this place?',
+      ['It was once covered by a sea and later became land where ferns grew.', 'It was once land where ferns grew and later was covered by a sea.', 'It has always been covered by a sea.', 'It has always been dry land.'],
+      'Step 1: Start at the bottom, because the lowest layer is the oldest. Layer 4 has seashells, so a sea covered the place first.\nStep 2: Move up. Layer 2 has ferns, which grow on land.\nStep 3: So the place changed from sea to land.\nWhy: In layers of rock, the lowest layer is the oldest and the highest is the youngest, so fossils in order show how an environment changed.',
+      { fig: { k: 'layers', top: 'Top of the cliff', layers: [{ label: 'Layer 1: fossil bones', fossil: 'bone' }, { label: 'Layer 2: fossil ferns', fossil: 'fern' }, { label: 'Layer 3: no fossils' }, { label: 'Layer 4: fossil seashells', fossil: 'shell' }] } }),
+    hot('s5-0132', O, '4.12B', 'The food web shows what eats what in a prairie. Each arrow points from the food to the animal that eats it. Click the omnivore.',
+      { k: 'web', sun: true, levels: [['Grass', 'Berry bush'], ['Grasshopper', 'Mouse', 'Rabbit'], ['Snake', 'Coyote'], ['Hawk']], links: [['Grass', 'Grasshopper'], ['Grass', 'Mouse'], ['Grass', 'Rabbit'], ['Berry bush', 'Mouse'], ['Grasshopper', 'Mouse'], ['Mouse', 'Snake'], ['Rabbit', 'Coyote'], ['Snake', 'Hawk'], ['Mouse', 'Hawk']] },
+      ['Grass', 'Berry bush', 'Grasshopper', 'Mouse', 'Rabbit', 'Snake', 'Coyote', 'Hawk'], [3],
+      'Step 1: An omnivore eats both plants and animals.\nStep 2: Follow the arrows that point to each animal. Arrows from grass, the berry bush and the grasshopper all point to the mouse.\nStep 3: The mouse eats two plants and one animal, so it is the omnivore.\nWhy: Arrows in a food web show the direction that energy flows, from the food to the eater.'),
+    mc('s5-0133', O, '3.12B', 'The food web shows what eats what in a prairie. A disease kills most of the rabbits. Which population will most likely decrease next?',
+      ['Coyotes, because rabbits are the only food shown for them', 'Grass, because rabbits will no longer eat it', 'Grasshoppers, because they eat rabbits', 'Hawks, because they eat rabbits'],
+      'Step 1: Find the rabbit in the food web and follow the arrow that leaves it. It points to the coyote.\nStep 2: The coyote has no other arrow pointing to it, so rabbits are its only food shown.\nStep 3: With fewer rabbits, coyotes will have less food.\nWhy: A change in one population affects the organisms that depend on it. Grass would most likely increase, because fewer rabbits are eating it.',
+      { fig: { k: 'web', sun: true, levels: [['Grass', 'Berry bush'], ['Grasshopper', 'Mouse', 'Rabbit'], ['Snake', 'Coyote'], ['Hawk']], links: [['Grass', 'Grasshopper'], ['Grass', 'Mouse'], ['Grass', 'Rabbit'], ['Berry bush', 'Mouse'], ['Grasshopper', 'Mouse'], ['Mouse', 'Snake'], ['Rabbit', 'Coyote'], ['Snake', 'Hawk'], ['Mouse', 'Hawk']] } }),
+    { id: 's5-0134', cat: O, type: 'hot', align: { 'FL-BEST': '4.12B', TEKS: '4.12B' }, stem: 'The food web shows what eats what in a pond. Click the TWO producers.',
+      spot: { k: 'web', sun: true, w: 420, levels: [['Algae', 'Water lily'], ['Snail', 'Small fish'], ['Heron']], links: [['Algae', 'Snail'], ['Algae', 'Small fish'], ['Water lily', 'Snail'], ['Snail', 'Small fish'], ['Small fish', 'Heron']] },
+      opts: ['Algae', 'Water lily', 'Snail', 'Small fish', 'Heron'], answer: [0, 1],
+      why: 'Step 1: Producers make their own food using energy from the Sun.\nStep 2: In a food web, no arrow from another living thing points to a producer.\nStep 3: Algae and the water lily are at the start of the arrows.\nWhy: Energy enters a food web through producers and then passes to the consumers that eat them.' },
+    drop('s5-0135', O, '4.12B', 'In a pond, algae make their own food. Snails eat the algae, and small fish eat the snails. Complete the sentence.', 'The algae are {0}. The snails and small fish are {1}. The energy in this food chain first comes from {2}.',
+      [['producers', 'consumers', 'decomposers'], ['producers', 'consumers', 'decomposers'], ['the Sun', 'the water', 'the snails']], ['producers', 'consumers', 'the Sun'],
+      'Step 1: Algae make their own food, so they are producers.\nStep 2: Snails and fish eat other living things, so they are consumers.\nStep 3: Producers get their energy from sunlight.\nWhy: The Sun is the source of energy for almost every food chain.'),
+    mc('s5-0136', F, '5.8C', 'The diagram shows a ray of light striking a mirror. Which behavior of light does the diagram show?',
+      ['Reflection', 'Refraction', 'Absorption', 'Evaporation'],
+      'Step 1: Follow the ray. It travels in a straight line to the mirror.\nStep 2: At the mirror it bounces off and travels away in a new straight line.\nStep 3: Bouncing off a surface is reflection.\nWhy: Smooth, shiny surfaces such as mirrors reflect most of the light that strikes them.',
+      { fig: { k: 'ray' } }),
+    mc('s5-0137', F, '5.8C', 'The diagram shows a ray of light passing from air into water. What happens to the light at the surface of the water?',
+      ['It changes direction as it enters the water.', 'It bounces back into the air.', 'It stops at the surface.', 'It keeps going in exactly the same direction.'],
+      'Step 1: Follow the ray in the air. It travels in a straight line.\nStep 2: Look at the ray in the water. It is still straight, but it points in a different direction.\nStep 3: The change happens at the surface, where the light passes from air into water.\nWhy: Light bends when it passes from one clear material into another. This is refraction.',
+      { fig: { k: 'ray', mode: 'water' } }),
+    drop('s5-0138', F, '5.8C', 'Complete the sentence about how light behaves.', 'Light that bounces off a mirror is {0}. Light that bends as it enters water is {1}. Light that is taken in by a black shirt is {2}.',
+      [['reflected', 'refracted', 'absorbed'], ['reflected', 'refracted', 'absorbed'], ['reflected', 'refracted', 'absorbed']], ['reflected', 'refracted', 'absorbed'],
+      'Step 1: Bouncing off is reflection.\nStep 2: Bending while passing into a new clear material is refraction.\nStep 3: Being taken in is absorption. The shirt warms up.\nWhy: Light travels in a straight line until it strikes an object or passes into a different material.'),
+    drop('s5-0139', M, '5.6C', 'A student stirs a spoonful of sugar into a glass of water until she can no longer see the sugar. Complete the sentence.', 'The sugar {0} in the water. The sugar water is a {1}, and its mass is {2} the mass of the water and the sugar added together.',
+      [['dissolved', 'melted', 'evaporated'], ['solution', 'solid', 'gas'], ['equal to', 'less than', 'greater than']], ['dissolved', 'solution', 'equal to'],
+      'Step 1: The sugar spread out evenly in the water until it could not be seen. That is dissolving.\nStep 2: A mixture in which one material dissolves in another is a solution.\nStep 3: No matter was lost, so the mass is the same as the parts added together.\nWhy: Matter is conserved when materials are mixed or dissolved.'),
+    drop('s5-0140', M, '5.6B', 'A student has a mixture of sand, iron filings and small pebbles. Complete the sentence.', 'She can use a {0} to remove the iron filings and a {1} to separate the pebbles from the sand.',
+      [['magnet', 'filter paper', 'thermometer'], ['sieve', 'magnet', 'balance']], ['magnet', 'sieve'],
+      'Step 1: Find a property that only the iron has: it is pulled by a magnet.\nStep 2: Find a property that is different for pebbles and sand: size.\nStep 3: A sieve lets the small sand fall through and holds back the larger pebbles.\nWhy: The materials in a mixture keep their own properties, so those properties can be used to separate them.'),
+    mc('s5-0141', E, '4.10C', 'The bar graph shows the average rainfall for four months in one city, measured over 30 years. Which statement is supported by the graph?',
+      ['The climate of this city has a wetter season in the middle of the year.', 'It will rain 6 inches in this city next July.', 'It rained every day last July in this city.', 'The weather in this city is the same all year.'],
+      'Step 1: Read the title. The bars show averages over 30 years, so they describe climate.\nStep 2: Compare the bars. July is much taller than January.\nStep 3: So the usual pattern is more rain in the middle of the year.\nWhy: Climate is the usual pattern over many years. It cannot tell exactly what the weather will be on one day or in one month.',
+      { fig: { k: 'bars', title: 'Average monthly rainfall over 30 years (inches)', max: 8, step: 2, rows: [['January', 1], ['April', 3], ['July', 6], ['October', 4]] } }),
+    { id: 's5-0142', cat: E, type: 'write', scr: true, align: { 'FL-BEST': '5.9A', TEKS: '5.9A' }, stem: 'A student measures the shadow of a flagpole at 9:00 a.m. and again at noon on a sunny day. The shadow is shorter at noon. Explain why the length of the shadow changed.',
+      plan: ['Did the flagpole move?', 'Where does the Sun appear in the sky at each time?', 'What causes the Sun to appear in a different place?'], rubric: ['Says the Sun appears higher in the sky at noon (or lower in the morning)', 'Says a higher Sun makes a shorter shadow', 'Says this happens because Earth rotates (spins)'],
+      model: 'One good answer: The flagpole did not move, but Earth rotated. At 9:00 a.m. the Sun appears low in the sky, so the shadow is long. At noon the Sun appears high in the sky, so the shadow is short.\n\nWhy: Earth turns once about every 24 hours, which makes the Sun appear to move across the sky and makes shadows change during the day.', len: 'Write two or three sentences.',
+      fig: { k: 'shadow', suns: [{ label: '9:00 a.m.', alt: 30, side: 'R' }, { label: '12:00 noon', alt: 70, side: 'R' }] } },
+    { id: 's5-0143', cat: E, type: 'write', scr: true, align: { 'FL-BEST': '5.10A', TEKS: '5.10A' }, stem: 'On a warm day, a student fills a glass with ice water and dries the outside of the glass. Ten minutes later, the outside of the glass is covered with drops of water. Explain where the drops came from.',
+      plan: ['Did the water leak through the glass?', 'What is in the air around the glass?', 'What happens to it when it touches the cold glass?'], rubric: ['Says the water came from water vapor in the air', 'Says the cold glass cooled the water vapor', 'Names the change: the water vapor condensed into liquid water'],
+      model: 'One good answer: The drops came from the air. Air has water vapor in it, which is water in the form of a gas. When the water vapor touched the cold glass, it cooled and changed into drops of liquid water. This is condensation.\n\nWhy: Condensation happens when water vapor cools. Clouds form in the same way when air with water vapor rises and cools.', len: 'Write two or three sentences.' }
   ]
 };
 }
@@ -423,10 +563,18 @@ window.OWL_BANK['S5'] = {
   const order = (id, n) => { let h = 2166136261; for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
     const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
     const o = Array.from({ length: n }, (_, j) => j); for (let j = n - 1; j > 0; j--) { const k = Math.floor(rnd() * (j + 1)); [o[j], o[k]] = [o[k], o[j]]; } return o; };
+  // Diagrams for earlier questions that describe a setup in words.
+  const FIG = {
+    's5-0068': { k: 'circuit', loops: [[{ t: 'switch', label: 'Switch' }, { t: 'bulb', label: 'Bulb' }, { t: 'buzzer', label: 'Buzzer' }]] },
+    's5-0069': { k: 'web', levels: [['Grasses'], ['Grasshopper', 'Mouse'], ['Snake'], ['Hawk']], links: [['Grasses', 'Grasshopper'], ['Grasses', 'Mouse'], ['Grasshopper', 'Mouse'], ['Mouse', 'Snake'], ['Mouse', 'Hawk'], ['Snake', 'Hawk']] },
+    's5-0071': { k: 'stream' }
+  };
   for (const it of window.OWL_BANK.S5.items) {
+    if (FIG[it.id] && !it.fig) it.fig = FIG[it.id];
+    if (it.type === 'drop') it.opts = it.opts.map(o => o.slice().sort());
     if (it.type === 'multi') { const o = order(it.id, it.choices.length); it.answer = it.answer.map(a => o.indexOf(a)).sort((x, y) => x - y); it.choices = o.map(j => it.choices[j]); }
     if (it.type === 'ebsr') it.parts.forEach((pt, n) => { const o = order(it.id + n, pt.choices.length); pt.answer = o.indexOf(pt.answer); pt.choices = o.map(j => pt.choices[j]); });
-    if (!it.diff) it.diff = ['ebsr', 'match', 'write'].includes(it.type) ? 3 : it.type === 'multi' || it.fig || it.psg || it.stem.length > 190 ? 2 : 1;
+    if (!it.diff) it.diff = ['ebsr', 'match', 'write'].includes(it.type) ? 3 : ['multi', 'hot', 'drop'].includes(it.type) || it.fig || it.psg || it.stem.length > 190 ? 2 : 1;
   }
 }
 
@@ -513,3 +661,9 @@ const L = o => ({ ...o, txt: true });
     tip: 'Use the sentence "The ____ helps the ____ survive because ____."' })
 };
 }
+
+// 36-week plan. Weeks follow the STAAR blueprint's weight: Earth and space gets the most time. The last weeks are mixed review.
+if (window.OWL_PLANS && window.OWL_PLANS.build) window.OWL_PLANS.S5 = window.OWL_PLANS.build([
+  ['Properties of matter', ['matter'], 3], ['Mixtures and solutions', ['mix'], 3], ['Forces and fair tests', ['force'], 3], ['Electricity and energy', ['circuit'], 3], ['How light behaves', ['light'], 2],
+  ['Earth, Sun and Moon', ['sky'], 4], ['Water cycle, weather and climate', ['water'], 4], ['Rocks, landforms and resources', ['land'], 4], ['Ecosystems and food webs', ['eco'], 3], ['Structures for survival', ['adapt'], 2]
+]);

@@ -17,10 +17,10 @@ async function skillNames(env) {
   return names;
 }
 function bankOf(nm, r) {
-  return Object.keys(nm.shorts).find(k => nm.shorts[k] === r.test && (k === r.grade || k === 'R' + r.grade));
+  return Object.keys(nm.shorts).find(k => nm.shorts[k] === r.test && (k === r.grade || k === 'R' + r.grade || k === 'S' + r.grade));
 }
 // skills.json shorts can miss grades or state-named tests (STAAR Reading, CAASPP ELA...): fall back to the test name.
-const subjectOf = (nm, r) => { if (/Science/i.test(r.test || '')) return 'Science'; const k = bankOf(nm, r); return k ? (k[0] === 'R' ? 'Reading' : 'Math') : /Reading|ELA|Literacy|English/i.test(r.test || '') ? 'Reading' : 'Math'; };
+const subjectOf = (nm, r) => { if (/Science/i.test(r.test || '')) return 'Science'; const k = bankOf(nm, r); return k ? (k[0] === 'R' ? 'Reading' : k[0] === 'S' ? 'Science' : 'Math') : /Reading|ELA|Literacy|English/i.test(r.test || '') ? 'Reading' : 'Math'; };
 
 // One child's week, from the results table.
 // Monday 00:00 New York time of the week holding t: the week the app's goals use (they reset every Monday).
@@ -78,7 +78,7 @@ function kidWeek(nm, kid, rows, t) {
 // Readiness estimate per subject, same rule as the child page (last 8 weeks, recent work counts more, full tests 1.5x).
 function readiness(nm, rows, t) {
   const out = {};
-  for (const subj of ['Math', 'Reading']) {
+  for (const subj of ['Math', 'Reading', 'Science']) {
     const acc = {}; let total = 0;
     for (const r of rows) {
       if (r.t0 < t - 56 * DAY || subjectOf(nm, r) !== subj) continue;
@@ -113,8 +113,8 @@ const tile = (big, small, color = C.ink) => `<td align="center" style="backgroun
 const shortDate = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
 
 function subjectHtml(subj, x, w) {
-  const color = subj === 'Math' ? C.low : C.blue, out = [];
-  out.push(`<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0 6px;border-collapse:collapse"><tr><td style="background:${color};color:#fff;font-size:16px;font-weight:bold;padding:8px 14px;border-radius:10px">${subj === 'Math' ? '🔢' : '📚'} ${subj}</td></tr></table>`);
+  const color = subj === 'Math' ? C.low : subj === 'Science' ? C.ok : C.blue, out = [];
+  out.push(`<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0 6px;border-collapse:collapse"><tr><td style="background:${color};color:#fff;font-size:16px;font-weight:bold;padding:8px 14px;border-radius:10px">${subj === 'Math' ? '🔢' : subj === 'Science' ? '🔬' : '📚'} ${subj}</td></tr></table>`);
   if (!x.sets) { out.push(`<p style="margin:6px 0;color:${C.soft}">No ${subj.toLowerCase()} practice this week. The daily 10 minutes is the easiest way back in.</p>`); }
   else {
     const delta = x.prev == null ? '' : x.score - x.prev, dTxt = delta === '' ? 'correct' : delta > 0 ? `correct · ▲ ${delta}` : delta < 0 ? `correct · ▼ ${-delta}` : 'correct · same';
@@ -236,7 +236,8 @@ async function sendFamily(env, h, p, onlyParent) {
   const all = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, missed, cats, skills FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, t - 8 * WEEK).all()).results;
   const rows = all.filter(r => r.t0 >= mondayOf(t) - WEEK);
   const weeks = kids.map(k => { const mine = all.filter(r => r.kid_id === k.id), by = (sums[k.id] || {}).by || {};
-    const subj = Object.fromEntries([['Math', 'math'], ['Reading', 'read']].map(([S, s]) => [S, { ...kidWeek(nm, k, mine.filter(r => subjectOf(nm, r) === S), t), plan: by[s] }]));
+    // Science joins the report only for a child who has practiced it in the last 8 weeks (most states and grades have no science test).
+    const subj = Object.fromEntries([['Math', 'math'], ['Reading', 'read'], ['Science', 'sci']].filter(([S]) => S !== 'Science' || mine.some(r => subjectOf(nm, r) === S)).map(([S, s]) => [S, { ...kidWeek(nm, k, mine.filter(r => subjectOf(nm, r) === S), t), plan: by[s] }]));
     return { kid: k, subj, paid,
     ready: paid ? readiness(nm, all.filter(r => r.kid_id === k.id && r.grade === k.grade), t) : null }; });
   // One email per child (Nick 2026-12-16), so each stays short. A child with no practice in 2 weeks gets none.
