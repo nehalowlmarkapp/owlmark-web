@@ -539,13 +539,13 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'sci-8': 'forces fields energy waves genes natsel evid moon solar strata motion density ptable etrans light stars cellorg practice'
 }).map(([k, v]) => [k, new Set(v.split(' '))]));
 const owlNote = id => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`]; return !!s && s.has(id); };
+const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt || (!o.mono && o.pic.some(l => /[A-Za-z]{3}/.test(l)) && !o.pic.some(l => /\p{Extended_Pictographic}/u.test(l))) ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
 function showLesson(id, start, page = 1, pi = null){
   if (window.speechSynthesis) speechSynthesis.cancel();
   const L0 = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L0 || !t) return start && start();
   const PL = lessonParts(L0), NP = PL.length; if (pi === null) pi = curPart && curPart.id === id && !start ? curPart.i : lpNext(id); pi = Math.max(0, Math.min(NP - 1, pi));
   const L = PL[pi], partTitle = NP > 1 ? (L.title || (pi === 0 ? 'The basics' : '')) : '';
   focusMode(true);
-  const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt || (!o.mono && o.pic.some(l => /[A-Za-z]{3}/.test(l)) && !o.pic.some(l => /\p{Extended_Pictographic}/u.test(l))) ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
   const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}  · page ${page} of 2</p><h3 class="wq">${esc(t.name)}${partTitle && page === 2 ? `<span class="lpt">Lesson ${pi + 1} of ${NP}: ${esc(partTitle)}</span>` : ''}</h3>${owlNote(id) ? `<p class="note onlink"><a href="/owl-notes/#${esc(bkey(st.grade))}-${esc(id)}" target="_blank" rel="noopener">📒 Owl Note for this skill</a> <span>one page to review and print</span></p>` : ''}${NP > 1 && page === 1 ? `<div class="lparts" role="group" aria-label="Lesson parts"><span class="lplab">Lessons in this topic<small>Tap one to switch lessons.</small></span>${PL.map((x, k) => `<button type="button" class="ghost${k === pi ? ' on' : ''}" data-lp="${k}" aria-pressed="${k === pi}">${k + 1}. ${esc(x.title || (k === 0 ? 'The basics' : 'Part ' + (k + 1)))}</button>`).join('')}</div>` : ''}${page === 2 && ['K', '1', '2'].includes(String(st.grade)) && window.speechSynthesis ? '<button class="ghost" type="button" id="lsay" style="margin:6px 0">🔊 Read this page to me</button>' : ''}`;
   if (page === 1){
     app.innerHTML = `<div class="lesson">${head}
@@ -3924,6 +3924,37 @@ function skillsOfRes(k, subj, list){
   }
   return sk;
 }
+/* Skill cards (Nick 2026-12-23): on a child's page a parent can tap a skill name to see what the skill means, one worked
+   example from its lesson, the child's results, and a button to practice it. Signed-in kids see plain names (or start the skill). */
+const topicNamed = (subj, grade, name) => { const P = SUBJ[subj].pre, gs = [grade, ...ALLG.filter(g => g !== grade)];
+  for (const g of gs){ const t = (TOPICS[P + g] || []).find(t => t.name === name); if (t) return { t, g }; } return null; };
+const skName = (k, subj, at, name) => fam.kidMode || !at || !(LESSONS[SUBJ[subj].pre + at.g] || {})[at.t.id] ? `<b>${esc(name)}</b>`
+  : `<button type="button" class="linkish skn" data-skc="1" aria-haspopup="dialog" data-id="${esc(k.id)}" data-s="${subj}" data-g="${esc(at.g)}" data-t="${esc(at.t.id)}">${esc(name)}</button>`;
+function skillCard(from, k, root){
+  const { s: subj, g, t: tid } = from.dataset, key = SUBJ[subj].pre + g, t = (TOPICS[key] || []).find(x => x.id === tid), L = (LESSONS[key] || {})[tid]; if (!t || !L || !k) return;
+  const W = [].concat(L.watch || [])[0], ex = L.ex, note = (OWL_NOTE_IDS[`${subj}-${g}`] || new Set()).has(tid), li = a => `<ol class="lsteps">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+  const r = g === k.grade ? skillStatus(k, subj, fam.hist[k.id] || []).find(x => x.t.id === tid) : null, nk = esc(k.nick);
+  const how = !r || !r.n ? `${nk} has not practiced this skill yet.` : `<b>${r.ok} of ${r.n} right</b> in all practice${r.n >= 5 ? ` (${r.pct}%)` : ''}. ${r.s === 'm' ? '🎓 Mastered.' : r.s === 'h' ? 'May need help.' : r.n < 5 ? 'Too few questions to judge yet.' : 'Practicing.'}`;
+  const shown = W ? `<p class="lq">${esc(W.q)}</p>${W.board ? boardHtml(W.board) : pics(W) + li(W.steps)}<p class="lans">✅ ${esc(W.a)}</p>${W.careful ? `<p class="lcare"><span class="bem" aria-hidden="true">⚠️</span> <b>Common mistake:</b> ${esc(W.careful)}</p>` : ''}`
+    : ex ? `<p class="lq">${esc(ex.q)}</p>${li(String(ex.why || '').split('\n').filter(Boolean))}<p class="lans">✅ ${esc(ex.a)}</p>` : '';
+  const d = document.createElement('div'); d.className = 'whoask skask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'skh');
+  d.innerHTML = `<div class="whobox skbox"><button type="button" class="skx" data-x="1" aria-label="Close">✕</button><div class="skin">
+      <p class="note">${esc(gname(g))} ${esc(SUBJ[subj].name.toLowerCase())} skill</p><h3 id="skh">${esc(t.name)}</h3>
+      <h4>In plain words</h4><p>${L.emoji ? `<span aria-hidden="true">${L.emoji}</span> ` : ''}${esc(L.hook)}</p>
+      <h4>How ${nk} is doing</h4><p>${how}</p>
+      ${shown ? `<h4>A worked example</h4>${shown}` : ''}
+      <details><summary>How to do it, step by step</summary>${pics(L)}${li(L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => x.charAt(0).toUpperCase() + x.slice(1)))}${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}</details></div>
+    <div class="row-b"><button class="sun" type="button" data-go="1">Practice this skill</button>${note ? `<a class="btn ghost" href="/owl-notes/#${esc(key)}-${esc(tid)}" target="_blank" rel="noopener">📒 Owl Note</a>` : ''}</div></div>`;
+  document.body.appendChild(d); document.body.classList.add('skopen');
+  const key2 = e => { if (e.key === 'Escape') return close(true);
+      if (e.key !== 'Tab') return; const f = [...d.querySelectorAll('button, a[href], summary')], a = f[0], z = f[f.length - 1];   // Tab stays inside the card
+      if (e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } },
+    close = back => { d.remove(); document.body.classList.remove('skopen'); document.removeEventListener('keydown', key2); window.removeEventListener('hashchange', gone); if (back && from.isConnected) from.focus(); }, gone = () => close();
+  document.addEventListener('keydown', key2); window.addEventListener('hashchange', gone);
+  d.onclick = e => { if (e.target === d || e.target.closest('[data-x]')) return close(true);
+    if (e.target.closest('[data-go]')){ close(); const b = root.querySelector('#skgo'); Object.assign(b.dataset, { id: k.id, s: subj, g, t: tid }); b.click(); } };   // same path as every other Start button: asks who is practicing and protects unfinished work
+  d.querySelector('[data-x]').focus();
+}
 function progCards(k, subj, mine, last){
   const ws = weekStart(), D = 864e5, W = 7 * D, sum = (a, f) => a.reduce((s, x) => s + f(x), 0), kidV = !!fam.kidMode;
   const week = mine.filter(x => x.t0 >= ws), prev = mine.filter(x => x.t0 >= ws - W && x.t0 < ws);
@@ -3942,7 +3973,7 @@ function progCards(k, subj, mine, last){
     <div class="ptiles">${tile(n, 'questions')}${tile(n ? p + '%' : '–', was == null ? 'correct' : `correct<br>last week ${was}%`, n ? lvCls(p) : '')}${tile(days, `day${days === 1 ? '' : 's'} practiced`)}${tile(mins, `minute${mins === 1 ? '' : 's'}${spq ? `<br>${spq} sec each` : ''}`)}</div>
     ${n && n < 20 ? `<p class="note" style="margin:6px 0 0"><small>Only ${n} question${n === 1 ? '' : 's'} so far this week, so the percent can swing a lot.</small></p>` : ''}
     ${n ? `<p class="plab">Questions by day</p><div class="pbars">${bars}</div>
-    ${skills.length ? `<p class="plab">Skills this week</p><ul class="pskills">${skills.map(s => { const d = s.was == null ? null : s.p - s.was; return `<li><span><b>${esc(s.nm)}</b><small>${s.g} of ${s.n} right${s.was != null ? ` · last week ${s.was}%` : ''}</small></span><span class="pr">${s.n >= 3 ? starsHtml(s.p) : '<small>too few to rate</small>'}<b class="${lvCls(s.p)}">${s.p}%${d ? ` <i class="${d > 0 ? 'ok' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}</i>` : ''}</b></span></li>`; }).join('')}</ul>` : ''}`
+    ${skills.length ? `<p class="plab">Skills this week</p><ul class="pskills">${skills.map(s => { const d = s.was == null ? null : s.p - s.was; return `<li><span>${skName(k, subj, topicNamed(subj, k.grade, s.nm), s.nm)}<small>${s.g} of ${s.n} right${s.was != null ? ` · last week ${s.was}%` : ''}</small></span><span class="pr">${s.n >= 3 ? starsHtml(s.p) : '<small>too few to rate</small>'}<b class="${lvCls(s.p)}">${s.p}%${d ? ` <i class="${d > 0 ? 'ok' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}</i>` : ''}</b></span></li>`; }).join('')}</ul>` : ''}`
     : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} practice yet this week.</p>`}
     ${last ? `<p class="note">Last ${SUBJ[subj].name.toLowerCase()} test: <b>${pctOf(last)}%</b> on ${fmtDate(last.t1 || last.t0)}</p>` : ''}</div>`;
   // Last 6 weeks: share correct per week, and a 4-week practice calendar.
@@ -4036,12 +4067,12 @@ function pathCard(k, subj, mine){
     <div class="row-b">${tbtn('📝 Take the check-up test', 'sun')}</div><p class="note"><small>It is as long as the real test, so pick a day with no rush. ${kidV ? 'You' : esc(k.nick)} can stop and finish it later on the same device.</small></p></div>`;
   const when = fmtDate(p.cur.t1 || p.cur.t0), sc = pctOf(p.cur);
   const cmp = p.prev ? `<div class="tpcmp"><p class="plab">Before and after</p><p class="tpscore"><span>Last check-up <b>${pctOf(p.prev)}%</b></span><span aria-hidden="true">→</span><span>This one <b class="${lvCls(sc)}">${sc}%</b></span>${sc !== pctOf(p.prev) ? `<i class="${sc > pctOf(p.prev) ? 'ok' : 'low'}">${sc > pctOf(p.prev) ? '+' : ''}${sc - pctOf(p.prev)}</i>` : ''}</p>
-    ${p.cmp.length ? `<ul class="tpcl">${p.cmp.map(x => `<li><span>${esc(x.t.name)}</span><span>${x.a}% → <b class="${lvCls(x.b)}">${x.b}%</b></span></li>`).join('')}</ul>` : ''}</div>` : '';
+    ${p.cmp.length ? `<ul class="tpcl">${p.cmp.map(x => `<li><span>${skName(k, subj, { t: x.t, g: p.cur.grade }, x.t.name)}</span><span>${x.a}% → <b class="${lvCls(x.b)}">${x.b}%</b></span></li>`).join('')}</ul>` : ''}</div>` : '';
   if (!p.fix.length) return `<div class="asec tpath">${head}${bar(p.prev ? 4 : 2)}${cmp}<p class="note"><b>${sc}% on the check-up from ${when}: ${bandOf(sc)}</b>, with no weak skills to fix. Keep up the weekly plan, and take another check-up in 2 or 3 weeks with new questions.</p><div class="row-b">${tbtn('Take another check-up', 'ghost')}</div></div>`;
   const left = p.fix.filter(f => !f.done).length, nextFix = planBreak(k, subj) ? p.fix.find(f => !f.done) : null; // no plan day to do in a break: the next skill is the next step
   return `<div class="asec tpath${p.ready ? ' hot' : ''}">${head}${bar(p.ready ? 2 : 1)}${cmp}
     <p class="note" style="margin:0 0 10px">${p.prev ? `Retest on ${when}` : `Check-up on ${when}`}: <b>${sc}%, ${bandOf(sc)}</b>. ${p.ready ? `All ${p.fix.length} skills are fixed. Time for the retest!` : `${sc >= 80 ? `A strong score overall. ${p.fix.length === 1 ? 'This skill was' : `These ${p.fix.length} skills were`} the weakest part, so fix ${p.fix.length === 1 ? 'it' : 'them'} next` : `Fix ${p.fix.length === 1 ? 'this skill' : `these ${p.fix.length} skills`} next`} (a short lesson and ${TOPIC_N} questions each), then retest with new questions.`}</p>
-    <ol class="pdays tpfix">${p.fix.map(f => `<li class="${f.done ? 'ok' : ''}"><span class="pl"><b>${f.done ? '✓ ' : ''}${esc(f.t.name)}</b><br><small class="note">${f.p != null ? `${f.p}% on the ${p.prev ? "retest" : "check-up"}` : 'Needs help in practice'}${f.tries ? ` · practice: best ${f.best}%${f.done ? '' : `, aim for ${PATH_OK}%`}` : ''}</small></span>${f.done ? '' : `<button class="${f === nextFix ? 'sun' : 'ghost small'}" type="button" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${p.cur.grade}" data-t="${f.t.id}">${f.tries ? 'Try again' : 'Start'}</button>`}</li>`).join('')}</ol>
+    <ol class="pdays tpfix">${p.fix.map(f => `<li class="${f.done ? 'ok' : ''}"><span class="pl">${f.done ? '<b>✓</b> ' : ''}${skName(k, subj, { t: f.t, g: p.cur.grade }, f.t.name)}<br><small class="note">${f.p != null ? `${f.p}% on the ${p.prev ? "retest" : "check-up"}` : 'Needs help in practice'}${f.tries ? ` · practice: best ${f.best}%${f.done ? '' : `, aim for ${PATH_OK}%`}` : ''}</small></span>${f.done ? '' : `<button class="${f === nextFix ? 'sun' : 'ghost small'}" type="button" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${p.cur.grade}" data-t="${f.t.id}">${f.tries ? 'Try again' : 'Start'}</button>`}</li>`).join('')}</ol>
     <div class="row-b">${tbtn(p.ready ? '📝 Take the retest' : 'Retest now anyway', p.ready ? 'sun' : 'linkbtn')}</div>
     <p class="note"><small>${p.ready ? 'The retest uses new questions, then shows before and after.' : `${left} to go. A skill counts as fixed at ${PATH_OK}% or more on its practice set.`}</small></p></div>`;
 }
@@ -4053,7 +4084,7 @@ function childPage(k){
   const tests = mine.filter(x => !/^(topic|daily)/.test(String(x.mode))), last = tests[tests.length - 1], av = avatar(k);
   const rows = skillStatus(k, subj, mine), cnt = s => rows.filter(r => r.s === s);
   const grp = (s, title, icon, note) => { const r = cnt(s); return `<details class="sgrp ${s}"${s === 'h' && r.length ? ' open' : ''}><summary><span class="sic" aria-hidden="true">${icon}</span><span><b>${r.length}</b> ${title}</span></summary>
-    ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.n >= 5 ? ` <small title="${x.ok} of ${x.n} right in all practice">${x.pct}%</small>` : x.n ? ' <small title="Fewer than 5 questions so far">new</small>' : ''}</button>${s === 'm' ? `<button type="button" class="certb" data-cert="${esc(x.t.id)}" data-id="${esc(k.id)}" data-s="${subj}" title="Print a certificate" aria-label="Print a certificate for ${esc(x.t.name)}">🎓</button>` : ''}`).join('')}</div>${s === 'm' ? '<p class="note">Tap 🎓 to print a certificate of mastery.</p>' : ''}` : '<p class="note">None yet.</p>'}</details>`; };
+    ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" ${kidV ? 'data-do="topic"' : 'data-skc="1" aria-haspopup="dialog"'} data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.n >= 5 ? ` <small title="${x.ok} of ${x.n} right in all practice">${x.pct}%</small>` : x.n ? ' <small title="Fewer than 5 questions so far">new</small>' : ''}</button>${s === 'm' ? `<button type="button" class="certb" data-cert="${esc(x.t.id)}" data-id="${esc(k.id)}" data-s="${subj}" title="Print a certificate" aria-label="Print a certificate for ${esc(x.t.name)}">🎓</button>` : ''}`).join('')}</div>${s === 'm' ? '<p class="note">Tap 🎓 to print a certificate of mastery.</p>' : ''}` : '<p class="note">None yet.</p>'}</details>`; };
   const wk = weekStart(), week = all.filter(x => x.t0 >= wk && subjOfResult(x) === subj), answered = week.reduce((s, x) => s + (x.n || 0), 0);
   const tname = x => { const key = SUBJ[subjOfResult(x)].pre + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
   const have = earned(all, k), kidV = !!fam.kidMode, pc = progCards(k, subj, mine, last);
@@ -4093,10 +4124,10 @@ function childPage(k){
         ${family(subj) ? dailyCard(k, subj) + planCard(k, subj) + pathCard(k, subj, mine) : ''}
         ${kidV && !all.length ? `<div class="asec"><h3>Your progress shows up here</h3><p class="note">After your first practice you will see your skills, scores and ${stkW(k, 2)} on this page.</p></div><div hidden>` : '<div>'}
         <div class="asec"><h3>Skills in ${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}</h3>
-          ${kidV ? grp('h', 'to work on next', '💪', 'These are your best skills to practice next. Tap one to start with a short lesson.') : grp('h', 'may need help', '🚩', 'Under 60% right over at least 5 questions, counting all practice. Tap one to practice it.')}
+          ${kidV ? grp('h', 'to work on next', '💪', 'These are your best skills to practice next. Tap one to start with a short lesson.') : grp('h', 'may need help', '🚩', 'Under 60% right over at least 5 questions, counting all practice. Tap one to see what it means and practice it.')}
           ${grp('p', 'practicing', '📈', kidV ? 'You are getting there. A few more questions will show what you know.' : 'Just started (fewer than 5 questions), 60–79% right, or 80%+ on fewer than 8 questions.')}
           ${grp('m', 'mastered', '🎓', kidV ? 'You got 8 out of 10 or better on these. Nice work!' : '80% or better over at least 8 questions.')}
-          <p class="note">${cnt('n').length} of ${rows.length} skills not started yet.${!kidV && !cnt('m').length ? ' 0 mastered is normal at the start: a skill needs 80% or better over at least 8 questions.' : ''}</p></div>
+          <p class="note">${cnt('n').length} of ${rows.length} skills not started yet.${!kidV && cnt('n').length < rows.length ? ' Tap any skill to see what it means.' : ''}${!kidV && !cnt('m').length ? ' 0 mastered is normal at the start: a skill needs 80% or better over at least 8 questions.' : ''}</p></div>
         ${pc.six}
         <div class="asec"><h3>Practice test scores</h3>${tests.length ? trendChart(tests) + `<p class="note"><small>Tests only. Daily 10 minutes and topic sets count in Skills, This week and Recent activity.</small></p>` : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} practice tests yet.${mine.length ? ` This chart shows tests only. Topic sets and daily practice (${mine.reduce((a, x) => a + (x.n || 0), 0)} questions so far) count in Skills, This week and Recent activity.` : ''}</p>`}</div>
         <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)${wpNote(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div></div>
@@ -4326,7 +4357,7 @@ function renderFamily(){
   if (ck){ try { localStorage.setItem('owl.child', ck.id); } catch(e){} }
   if (ck){
     const top = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}`;
-    famEl.innerHTML = top + childPage(ck);
+    famEl.innerHTML = top + childPage(ck) + '<button type="button" id="skgo" data-do="topic" hidden></button>'; // pressed by the skill card
     document.getElementById('famh').hidden = true;
     famEl.querySelectorAll('[data-subj]').forEach(a => a.onclick = e => { e.preventDefault(); famSubj = a.dataset.subj;
       // Keep the open practice in step with the tab: start the same section in the new subject,
@@ -4337,6 +4368,7 @@ function renderFamily(){
         else if (k){ const g = BANK[SUBJ[famSubj].pre + k.grade] ? k.grade : nearG(famSubj, k.grade); st = fresh(g, k.id, famSubj); save(); render(); }
       }
       renderFamily(); });
+    famEl.querySelectorAll('[data-skc]').forEach(b => b.onclick = () => skillCard(b, kidById(b.dataset.id), famEl));
     famEl.querySelectorAll('[data-do]').forEach(b => b.onclick = e => {
       const id = b.dataset.id, k = kidById(id);
       if (b.dataset.do === 'edit'){ e.preventDefault(); famEdit = id; acctTab = 'kids'; location.hash = 'account'; return; }
