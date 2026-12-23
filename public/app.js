@@ -45,7 +45,7 @@ const FORMULAS = [
   [/volume/i, /box|prism|tank|container|aquarium|crate/i, 'Volume of a box = length × width × height'],
 ];
 function formulaOf(it){
-  if (st.subject === 'read' || it.psg) return '';
+  if (st.subject === 'read' || it.psg || it.noF) return ''; // noF: the explanation already starts with the right formula (items/tx-math7.js)
   const stem = String(it.stem || '').replace(/<[^>]+>/g, ''), why = String(it.why || '');
   if (/small square|unit squares?|count the squares|tiles?\b|which (shape|figure)|true|estimate/i.test(stem)) return '';
   // The formula only helps when the question asks to FIND the area, perimeter or volume from side lengths. Skip questions that
@@ -279,12 +279,14 @@ function extend(){
   // Open questions (build an equation, more than one right answer, draw a shape, build a graph; items/m-open.js): about
   // 1 question in 8 where the grade has them, spread through the test.
   const openN = fullM ? st.seq.filter(id => byId[id] && isOpen(byId[id])).length : 0, openDue = openN < Math.floor((st.seq.length + 4) / 8);
+  // States whose tests have almost no typed answers (Texas: 1 or 2 equation-editor questions) get at most one typed open question.
+  const fewTyped = fullM && prof && prof.kinds && prof.kinds.entry < .06, typedN = fewTyped ? st.seq.filter(id => byId[id] && byId[id].type === 'entry').length : 0;
   // Grades 6-8 (state practice tests compared 2026-12-22): about 1 select-all question in 12, and 1 longer story in 4
   // (more where the state's own questions are wordy: prof.wordy).
   const multiN = fullM ? st.seq.filter(id => byId[id] && byId[id].type === 'multi').length : 0, multiDue = multiN < Math.floor((st.seq.length + 8) / 12);
   const wordyN = fullM ? st.seq.filter(id => byId[id] && isWordy(byId[id])).length : 0, wordyDue = wordyN < (prof && prof.wordy || .25) * (st.seq.length + 1);
   const rpen = u => { if (!fullM) return 0; const it = byId[u.ids[0]], two = (it.points || 1) > 1;
-    return (isOpen(it) ? (openDue ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
+    return (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
       + (+st.grade >= 6 ? (it.type === 'multi' ? (multiDue ? -1.3 : .8) : 0) + (isWordy(it) ? (wordyDue ? -.9 : 0) : 0) : 0) // grades 6-8: select-all and longer stories
       + (offNow && calcHeavy(it) ? 4.5 : 0); }; // nothing that really needs a calculator in the no-calculator part
   // One long passage set per test where the state's design has one (Massachusetts and Rhode Island: a long set with 12 questions).
