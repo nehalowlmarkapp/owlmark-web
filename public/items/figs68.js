@@ -106,7 +106,7 @@ F.xang = (f, { svg, T }) => {
   const cx = 170, cy = 100, t = (f.deg || 60) * Math.PI / 180, L = 140, dx = L * Math.cos(t), dy = L * Math.sin(t);
   let c = `<line x1="${cx - L}" y1="${cy}" x2="${cx + L}" y2="${cy}" stroke="${TEAL}" stroke-width="3"/><line x1="${(cx - dx * .7).toFixed(1)}" y1="${(cy + dy * .7).toFixed(1)}" x2="${(cx + dx * .7).toFixed(1)}" y2="${(cy - dy * .7).toFixed(1)}" stroke="${TEAL}" stroke-width="3"/>`;
   c += T(cx + 44 * Math.cos(t / 2), cy - 44 * Math.sin(t / 2) + 6, f.lab1, 'font-weight="700"');
-  const q = f.ask === 'v' ? [Math.PI + t / 2] : [t + (Math.PI - t) / 2]; c += T(cx + 44 * Math.cos(q[0]), cy - 44 * Math.sin(q[0]) + 6, f.lab2, 'font-weight="700" fill="#e8492e"');
+  const q = f.ask === 'v' ? [Math.PI + t / 2] : [t + (Math.PI - t) / 2]; c += T(cx + (f.r2 || 44) * Math.cos(q[0]), cy - (f.r2 || 44) * Math.sin(q[0]) + 6, f.lab2, 'font-weight="700" fill="#e8492e"');
   return svg(340, 200, `Two lines crossing. One angle is ${f.lab1}; the angle marked ${f.lab2} is ${f.ask === 'v' ? 'across from it' : 'next to it on the same line'}`, c);
 };
 

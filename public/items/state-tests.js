@@ -67,6 +67,16 @@ const txRef = g => (TX_FORM[+g] || []).concat(+g <= 7 ? TX_CONV(+g) : []);
 /* Question kinds (STAAR Spring 2026 released answer keys, shared by Nick 2026-12-17): multiple choice G3 17/30,
    G4 20/32, G6 24/36, G7 28/38, G8 29/40; the rest are mostly drag and drop, multiselect, inline choice (drop-down),
    hot spot, match table, graph or number line; only 1-2 typed equations per test. 7-8 two-point items per test. */
+/* Grade 7 (released form, spring 2026): the 12 geometry questions were similar shapes and scale drawings 2, volume of prisms
+   and pyramids 2, circles 2, composite area 2, and one each on unit conversions, angle equations and similarity, plus one
+   surface-area or π question in other years; category 4 had 2 on reading graphs, 3 on comparing groups and samples, 2 on
+   money. Quotas are asked in order, each skill once before any skill twice. TX7 = the TEKS a grade 7 question fits. */
+const TX7 = it => { const t = it.align && it.align.TEKS; if (t) return t.replace(/[()]/g, ''); const p = parts(it), k = p ? `${p.d}.${p.c}.${p.b}` : '';
+  return { 'GR.1.5': '7.5C', 'GR.1.3': '7.9B', 'GR.1.4': '7.9B', 'GR.1.1': '7.9C', 'GR.1.2': '7.9C', 'DP.1.4': '7.6G', 'DP.1.2': '7.12A', 'DP.1.3': '7.12B' }[k] || ''; };
+const q7 = (cat, n, re) => ({ cat, n, test: it => re.test(TX7(it)) });
+const TX7_QUOTA = [q7('geo', 1, /7\.9A/), q7('geo', 1, /7\.5C/), q7('geo', 1, /7\.9C/), q7('geo', 1, /7\.9B/), q7('geo', 1, /7\.11C/), q7('geo', 1, /7\.4E/), q7('geo', 1, /7\.5[AB]/), q7('geo', 1, /7\.9D/),
+  q7('geo', 2, /7\.9A/), q7('geo', 2, /7\.5C/), q7('geo', 2, /7\.9C/), q7('geo', 2, /7\.9B/),
+  q7('data', 1, /7\.13/), q7('data', 1, /7\.12A/), q7('data', 1, /7\.6G/), q7('data', 2, /7\.13/), q7('data', 1, /7\.12[BC]/)];
 const mathTX = {
   short: 'STAAR Math', test: 'STAAR Mathematics practice', minutes: 0, nonMC: .23, scoring: 'staar', // 2-point items with partial credit (credit() in app.js)
   timeNote: 'no time limit, like test day', calc: { 8: 'graphing' }, ref: txRef, tools: ['ruler', 'draw'], refNote: 'the reference materials Texas students get on STAAR',
@@ -77,9 +87,11 @@ const mathTX = {
     4: { len: 32, mix: { num: 8, comp: 11, geo: 9, data: 4 }, kinds: { mc: .62, entry: .03, tei: .35 } },
     5: { len: 34, mix: { num: 6, comp: 16, geo: 8, data: 4 }, kinds: { mc: .64, entry: .03, tei: .33 } },
     6: { len: 36, mix: { num: 9, comp: 14, geo: 6, data: 7 }, kinds: { mc: .67, entry: .03, tei: .30 } },
-    7: { len: 38, mix: { num: 5, comp: 15, geo: 12, data: 6 }, kinds: { mc: .74, entry: .03, tei: .23 } },
+    7: { len: 38, mix: { num: 5, comp: 15, geo: 12, data: 6 }, kinds: { mc: .74, entry: .03, tei: .23 }, quota: TX7_QUOTA },
     8: { len: 40, mix: { num: 3, comp: 16, geo: 15, data: 6 }, kinds: { mc: .72, entry: .03, tei: .25 } }
   },
+  // Cylinders are grade 8 in Texas (TEKS 8.7), so grade 7 tests leave them out; items/tx-math7.js has the prisms and pyramids.
+  onTest(it, g){ return !it.practice && !(+g === 7 && /^MA\.7\.GR\.2/.test((it.align && it.align['FL-BEST']) || '')); },
   cat(it, g){ const o = own(it, TXM); if (o) return o; const p = parts(it); return p ? TX_CAT[g](p) : 'comp'; },
   about(g){ return `Built like the Texas STAAR Grade ${g} math test: ${this.len} questions across the four STAAR reporting categories, including money and personal financial literacy, mostly multiple choice, with select-all, drop-down, table, graphing and a few typed-answer questions mixed in like the STAAR non-multiple-choice items. ${g === '8' ? 'Grade 8 students may use a graphing calculator on STAAR, so keep one handy.' : 'Calculators are not allowed on STAAR in this grade, so use scratch paper.'} STAAR has no strict time limit (most students finish in about 3 hours), so this practice is untimed too.`; },
   tips: {
