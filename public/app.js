@@ -477,11 +477,74 @@ const lessonOf = id => (LESSONS[bankKey()] || {})[id];
 const VRATES = [0.6, 0.8, 1];
 const vRate = () => { try { const v = +localStorage.getItem('owl.vrate'); return VRATES.includes(v) ? v : 0.8; } catch(e){ return 0.8; } };
 const vBase = () => (['K', '1', '2'].includes(String(st.grade)) ? 0.85 : 0.95) * vRate();
-const sayMath = t => String(t).replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/[↳→←↔↑]/g, ', ')
+// Fractions, units, powers and blanks are said the way a teacher says them: "3/4" is "3 fourths", "cm²" is "square centimeters".
+// Questions, passages and explanations: a normal reading speed unless the child has picked a speed.
+const qRate = () => { let v = null; try { v = localStorage.getItem('owl.vrate'); } catch(e){} return 0.9 * (v ? vRate() : 1); };
+const FRW = { 2: 'half', 3: 'third', 4: 'fourth', 5: 'fifth', 6: 'sixth', 7: 'seventh', 8: 'eighth', 9: 'ninth', 10: 'tenth', 12: 'twelfth', 100: 'hundredth', 1000: 'thousandth' };
+const fracWord = (n, d) => FRW[d] ? `${n === '1' ? 'one' : n} ${d === '2' && n !== '1' ? 'halve' : FRW[d]}${n === '1' ? '' : 's'}` : `${n} over ${d}`;
+const UNITW = { cm: 'centimeters', mm: 'millimeters', km: 'kilometers', m: 'meters', in: 'inches', ft: 'feet', yd: 'yards', mi: 'miles' };
+const powWord = e => e === '2' ? ' squared' : e === '3' ? ' cubed' : ` to the power of ${e.replace(/^[-−]/, 'negative ')}`;
+const sayWords = t => String(t).replace(/<\/?(?:b|i|em|u|strong|br)\s*\/?>/g, '').replace(/_{2,}|[☐□]/g, ' blank ').replace(/✓/g, '')
+  .replace(/(\d+)¢/g, (x, n) => `${n} cent${n === '1' ? '' : 's'}`).replace(/¢/g, ' cents').replace(/≠/g, ' does not equal ').replace(/′/g, ' prime')
+  .replace(/((?:\d\u0305)+)/g, x => x.replace(/\u0305/g, '') + ' repeating').replace(/\u0305/g, ' repeating')
+  .replace(/\|(\s*[-−]?[\da-z][^|\s]*(?: ?[-−+] ?[\da-z.]+)?)\s*\|/gi, ' the absolute value of $1 ').replace(/\|/g, ', ')
+  .replace(/<(?=\s*(?:[,.:]|or\b))/g, ' less than').replace(/>(?=\s*(?:[,.:]|or\b))/g, ' greater than').replace(/=(?=\s*(?:[,.:]|or\b))/g, ' equals').replace(/\bor =/g, 'or equals')
+  .replace(/−(?=\s*[$.,])/g, ' minus ').replace(/\)\s*\/\s*(?=[\d(a-z])/gi, ') over ').replace(/ blank \s*\/\s*/g, ' blank over ').replace(/\/ blank /g, ' over blank ')
+  .replace(/\b(cm|mm|km|m|in|ft|yd|mi)\.?([²³])/g, (x, u, p) => `${p === '²' ? 'square' : 'cubic'} ${UNITW[u]}`)
+  .replace(/(\d) ?(cm|mm|km|ft|yd)\b/g, (x, n, u) => `${n} ${UNITW[u]}`)
+  .replace(/[⁰¹²³⁴-⁹⁻]+/g, x => powWord([...x].map(c => c === '⁻' ? '−' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')))
+  .replace(/\^\(?([-−]?\w+)\)?/g, (x, e) => powWord(e)).replace(/∛/g, ' the cube root of ').replace(/√/g, ' the square root of ').replace(/π/g, ' pi ').replace(/° ?(?=(?:acute |right |obtuse )?(?:angle|turn))/g, ' degree ').replace(/°/g, ' degrees').replace(/∠/g, ' angle ')
+  .replace(/(^|[^\d/.])(?:(\d+) )?(\d{1,4})\/(\d{1,6})(?![\d/])/g, (x, b, w, n, d) => +d ? `${b}${w ? w + ' and ' : ''}${fracWord(n, d)}` : x)
+  .replace(/\s*·\s*(?=[\da-z(])/gi, ' times ');
+const sayMath = t => sayWords(t).replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/[↳→←↔↑]/g, ', ')
   .replace(/(^|[\s(])[−-](?=\d)/g, '$1negative ').replace(/\s*−\s*(?=[\d(a-z?])/gi, ' minus ').replace(/(\d)\s+-\s+(\d)/g, '$1 minus $2')
   .replace(/\s*×\s*/g, ' times ').replace(/\s*÷\s*/g, ' divided by ').replace(/\s*\+\s*/g, ' plus ').replace(/\s*=\s*/g, ' equals ')
   .replace(/\s*≈\s*/g, ' is about ').replace(/\s*≤\s*/g, ' is less than or equal to ').replace(/\s*≥\s*/g, ' is greater than or equal to ')
   .replace(/\s+<\s+/g, ' is less than ').replace(/\s+>\s+/g, ' is greater than ').replace(/\s+/g, ' ').trim();
+/* The best English voice that is on the device itself (nothing is sent to a voice service, as the privacy notice says).
+   Phones and computers often start with a plain or foreign-language voice even when a better one is installed. */
+let voiceList = [];
+const voiceLoad = () => { try { voiceList = window.speechSynthesis.getVoices() || []; } catch(e){} };
+if (window.speechSynthesis){ voiceLoad(); try { speechSynthesis.addEventListener('voiceschanged', voiceLoad); } catch(e){ speechSynthesis.onvoiceschanged = voiceLoad; } }
+function bestVoice(){
+  if (!voiceList.length && window.speechSynthesis) voiceLoad();
+  const score = v => (/en[-_]US/i.test(v.lang) ? 20 : 0) + (/premium/i.test(v.name) ? 60 : /enhanced|natural|neural/i.test(v.name) ? 50 : 0)
+    + (/\b(Ava|Zoe|Allison|Samantha|Susan|Joelle|Evan|Nathan|Tom|Aria|Jenny|Zira)\b/.test(v.name) ? 25 : 0) + (v.default ? 5 : 0)
+    - (/\b(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/.test(v.name) ? 80 : 0);
+  return voiceList.filter(v => /^en/i.test(v.lang) && v.localService !== false).sort((a, b) => score(b) - score(a))[0] || null;
+}
+function utter(t, rate){
+  const u = new SpeechSynthesisUtterance(t), v = bestVoice(); u.lang = v ? v.lang.replace('_', '-') : 'en-US'; if (v) u.voice = v; u.rate = rate || vBase(); return u;
+}
+/* Read a list of texts aloud. The same button stops it, and changes back when the reading ends or the page changes. */
+let rdNow = null; // { btn, label, us }: us keeps the utterances alive (Chrome drops their end events otherwise)
+function readStop(){ const r = rdNow; rdNow = null; try { speechSynthesis.cancel(); } catch(e){} if (r && r.btn && r.btn.isConnected) r.btn.textContent = r.label; }
+function readOut(texts, btn, rate = qRate()){
+  if (!window.speechSynthesis) return false;
+  const again = rdNow && btn && rdNow.btn === btn; readStop(); if (again) return true;
+  // One sentence at a time: long texts are cut off in some browsers.
+  const parts = texts.flatMap(t => splitSents(sayMath(t).replace(/([.!?])\.(?!\.)/g, '$1'))).map(t => t.trim())
+    .reduce((o, t) => { const n = o.length - 1; if (n >= 0 && /^(?:Step \d+|[A-H])[.:]$/.test(o[n])) o[n] += ' ' + t; else o.push(t); return o; }, []).filter(t => /[\p{L}\p{N}]/u.test(t)); if (!parts.length) return true;
+  try {
+    const r = rdNow = { btn, label: btn ? btn.textContent : '', us: parts.map(t => utter(t, rate)) }, end = () => { if (rdNow === r) readStop(); };
+    r.us[r.us.length - 1].onend = end; r.us.forEach(u => { u.onerror = end; u.onstart = () => { r.on = true; }; });
+    // A device with no voice at all never starts: say so instead of leaving a Stop button.
+    setTimeout(() => { if (rdNow === r && !r.on && !voiceList.length){ readStop(); if (btn) btn.textContent = 'This device has no voice for reading aloud'; } }, 4000);
+    if (btn) btn.textContent = '⏹ Stop reading';
+    speechSynthesis.resume(); r.us.forEach(u => speechSynthesis.speak(u)); return true;
+  } catch(e){ readStop(); return false; }
+}
+// "Read to me" on an explanation: reads the box it sits in (data-rdbox), step by step, without buttons and stacked-number pictures.
+const rdBtn = () => window.speechSynthesis ? '<button type="button" class="ghost small rdb" data-rd>🔊 Read to me</button>' : '';
+function boxTexts(box){
+  const c = box.cloneNode(true); c.querySelectorAll('button,svg,.colw,.bpic,[aria-hidden="true"]').forEach(x => x.remove());
+  c.querySelectorAll('ol').forEach(ol => [...ol.children].forEach((li, i) => /^Step \d/.test(li.textContent.trim()) || li.prepend(`Step ${i + 1}. `)));
+  c.querySelectorAll('p,li,ol,div').forEach(x => { x.before('\n'); x.after('\n'); });
+  return c.textContent.split('\n').map(x => x.trim()).filter(Boolean);
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rd]'), box = b && b.closest('[data-rdbox]');
+  if (box && !readOut(boxTexts(box), b)) b.textContent = 'Read-aloud is not available in this browser'; });
+addEventListener('pagehide', () => { if (rdNow) readStop(); });
 const OWL_TALK = `<div class="owlx"><svg class="owlfig" viewBox="100 124 190 210" aria-hidden="true"><g class="obody"><ellipse cx="195" cy="230" rx="88" ry="96" fill="#a06a47"/><ellipse cx="195" cy="262" rx="54" ry="58" fill="#f3d9b5"/><path d="M158 264q12 10 24 0M200 270q12 10 24 0M170 286q12 10 24 0M204 300q10 8 20 0" stroke="#c99f74" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M118 150 L143 180 L135 132Z M272 150 L247 180 L255 132Z" fill="#a06a47"/><g class="oeyes"><circle cx="160" cy="190" r="34" fill="#fff"/><circle cx="230" cy="190" r="34" fill="#fff"/><circle cx="165" cy="191" r="18" fill="#10262d"/><circle cx="225" cy="191" r="18" fill="#10262d"/><circle cx="172" cy="183" r="7" fill="#fff"/><circle cx="232" cy="183" r="7" fill="#fff"/><circle cx="159" cy="198" r="3" fill="#fff"/><circle cx="219" cy="198" r="3" fill="#fff"/></g><circle cx="160" cy="190" r="35" fill="none" stroke="#10262d" stroke-width="4"/><circle cx="230" cy="190" r="35" fill="none" stroke="#10262d" stroke-width="4"/><circle cx="137" cy="232" r="10" fill="#ff8f7a" opacity=".55"/><circle cx="253" cy="232" r="10" fill="#ff8f7a" opacity=".55"/><path class="ojaw" d="M187 230 L203 230 L195 244Z" fill="#c23a22"/><path d="M184 220 L206 220 L195 234Z" fill="#e8492e"/><path class="owing" d="M115 228 q-30 40 10 80 q20 -40 -10 -80Z" fill="#7a4d32"/><path d="M275 228 q30 40 -10 80 q-20 -40 10 -80Z" fill="#7a4d32"/><path d="M165 318 l-8 10 M175 318 l0 12 M185 318 l8 10 M210 318 l-8 10 M220 318 l0 12 M230 318 l8 10" stroke="#ffb02e" stroke-width="6" stroke-linecap="round"/></g></svg>
   <div class="owlside"><p class="owlbub" id="obub" role="status">Hi! I'm your Owlmark owl. Tap play and I'll teach you this lesson.</p><div class="orow"><button class="sun" type="button" id="oplay">▶ Watch the owl explain</button><span class="ospd" role="group" aria-label="Voice speed">${VRATES.map(v => `<button type="button" class="ghost" data-vr="${v}">${v}x</button>`).join('')}</span></div></div></div>`;
 function owlTalk(L){
@@ -501,7 +564,7 @@ function owlTalk(L){
     const [el, t] = lines[k], say = clean(t); bub.textContent = t; lit(el);
     if (el && el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     const my = ++tok, quiet = () => { box.classList.add('talking'); timer = setTimeout(() => { if (my !== tok) return; box.classList.remove('talking'); next(); }, 1400 + say.length * 70); };
-    if (sy && !mute){ const u = new SpeechSynthesisUtterance(say); let began = false; u.rate = vBase(); u.pitch = 1.15;
+    if (sy && !mute){ const u = utter(say); let began = false; u.pitch = 1.15;
       u.onstart = () => { began = true; fails = 0; if (my === tok) box.classList.add('talking'); };
       u.onend = () => { if (my !== tok) return; box.classList.remove('talking'); timer = setTimeout(next, 600); };
       u.onerror = () => { if (my === tok && !began){ clearTimeout(timer); quiet(); } };
@@ -541,7 +604,7 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
 const owlNote = id => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`]; return !!s && s.has(id); };
 const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt || (!o.mono && o.pic.some(l => /[A-Za-z]{3}/.test(l)) && !o.pic.some(l => /\p{Extended_Pictographic}/u.test(l))) ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
 function showLesson(id, start, page = 1, pi = null){
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  readStop();
   const L0 = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L0 || !t) return start && start();
   const PL = lessonParts(L0), NP = PL.length; if (pi === null) pi = curPart && curPart.id === id && !start ? curPart.i : lpNext(id); pi = Math.max(0, Math.min(NP - 1, pi));
   const L = PL[pi], partTitle = NP > 1 ? (L.title || (pi === 0 ? 'The basics' : '')) : '';
@@ -564,13 +627,13 @@ function showLesson(id, start, page = 1, pi = null){
     const order = ch ? ch.map((_, i) => i).sort((a, b) => ((a * 7 + id.length * 3) % ch.length) - ((b * 7 + id.length * 3) % ch.length)) : [];
     app.innerHTML = `<div class="lesson">${head}
       ${W ? [].concat(W).map((w, i) => `<h4>${i ? '👀 Another example' : '👀 Watch me'}${w.title ? `: ${esc(w.title)}` : ''}</h4><p class="lq">${esc(w.q)}</p>${w.board ? boardHtml(w.board) : `${pics(w)}<ol class="lsteps">${w.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`}${w.careful ? `<p class="lcare"><span class="bem" aria-hidden="true">⚠️</span> <b>Be careful:</b> ${esc(w.careful)}</p>` : ''}<p class="lans">✅ ${esc(w.a)}</p>`).join('') : ''}
-      ${ch ? `<div class="lex lturn"><h4 style="margin:0 0 6px">✏️ Your turn</h4><p>${esc(ex.q)}</p><div class="lchk" role="group" aria-label="Choices">${order.map((o, k) => `<button type="button" class="ghost" data-lc="${o}">${String.fromCharCode(65 + k)}. ${esc(ch[o])}</button>`).join('')}</div><p id="lfb" role="status"></p></div>` : ''}
+      ${ch ? `<div class="lex lturn"><h4 style="margin:0 0 6px">✏️ Your turn</h4><p>${esc(ex.q)}</p><div class="lchk" role="group" aria-label="Choices">${order.map((o, k) => `<button type="button" class="ghost" data-lc="${o}">${String.fromCharCode(65 + k)}. ${esc(ch[o])}</button>`).join('')}</div><div id="lfb" role="status" data-rdbox></div></div>` : ''}
       <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Start practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
     let tries = 0;
     app.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => {
       const ok = b.dataset.lc === '0', fb = document.getElementById('lfb'); tries++;
       b.classList.add(ok ? 'right' : 'wrong');
-      if (ok || tries >= 2){ fb.innerHTML = `${ok ? (tries > 1 ? '👏 <b>You got it on the second try!</b>' : '🎉 <b>You got it!</b>') : `<b>The answer is ${esc(ex.a)}.</b>`} ${whyHtml(ex.why)}`; app.querySelectorAll('[data-lc]').forEach(x => { x.disabled = true; if (x.dataset.lc === '0') x.classList.add('right'); if (x.classList.contains('wrong')) x.classList.add('was'); });
+      if (ok || tries >= 2){ fb.innerHTML = `${ok ? (tries > 1 ? '👏 <b>You got it on the second try!</b>' : '🎉 <b>You got it!</b>') : `<b>The answer is ${esc(ex.a)}.</b>`} ${whyHtml(ex.why)}<span class="rdrow">${rdBtn()}</span>`; app.querySelectorAll('[data-lc]').forEach(x => { x.disabled = true; if (x.dataset.lc === '0') x.classList.add('right'); if (x.classList.contains('wrong')) x.classList.add('was'); });
         const g = document.getElementById('lgo'); if (g){ g.hidden = false; g.focus(); } }
       else fb.innerHTML = '<b>Not quite.</b> Look back at the steps and try again.';
     });
@@ -579,9 +642,9 @@ function showLesson(id, start, page = 1, pi = null){
   const g = document.getElementById('lgo'); if (g) g.onclick = () => { curPart = { id, i: pi, re: L.re ? new RegExp(L.re, 'i') : null }; if (NP > 1) try { localStorage.setItem(lpKey(id), pi); } catch(e){} start(); };
   // K-2: read the lesson page aloud (hook, picture labels, steps, examples, the "Your turn" question and its choices).
   const say = document.getElementById('lsay');
-  if (say) say.onclick = () => { const sy = window.speechSynthesis; sy.cancel();
-    const parts = [...app.querySelectorAll('.lesson h3, .lhook p, .lpic div, .lcap, .lesson h4, .lsteps li, .ltip, .lq, .lcare, .lturn p:not(#lfb), [data-lc]')].map(e => sayMath(e.textContent)).filter(Boolean);
-    parts.forEach(t => { const u = new SpeechSynthesisUtterance(t); u.rate = vBase(); sy.speak(u); }); };
+  if (say) say.onclick = () => {
+    const parts = [...app.querySelectorAll('.lesson h3, .lhook p, .lpic div, .lcap, .lesson h4, .lsteps li, .ltip, .lq, .lcare, .lturn > p, [data-lc]')].flatMap(e => e.matches('li') ? boxTexts(e) : [e.textContent]);
+    readOut(parts, say, vBase()); };
   const bk = document.getElementById('lback'); if (bk) bk.onclick = () => render();
   goPractice();
 }
@@ -1582,16 +1645,9 @@ function clock(){
   el.textContent = `${m}:${String(s).padStart(2,'0')} left`;
   if (ms <= 0){ while (extend()); st.done = true; st.t1 = Date.now(); save(); render(); }
 }
-function speak(it){
-  try {
-    const sy = window.speechSynthesis; if (!sy) return false;
-    sy.cancel();
-    const say = t => { const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; sy.speak(u); };
-    say(it.say || it.stem);
-    // sayChoices: false keeps the child decoding the printed words on their own (phonics, word reading)
-    if (it.sayChoices !== false) (it.choices || []).forEach((c, j) => say(`${String.fromCharCode(65+j)}. ${c}`));
-    return true;
-  } catch(e){ return false; }
+function speak(it, btn){
+  // sayChoices: false keeps the child decoding the printed words on their own (phonics, word reading)
+  return readOut([it.say || it.stem, ...(it.sayChoices !== false ? (it.choices || []).map((c, j) => `${String.fromCharCode(65+j)}. ${c}`) : [])], btn);
 }
 
 const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five'];
@@ -2904,12 +2960,12 @@ function question(){
     ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"` : ''}>${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
-    ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}</div>` : ''}
-    ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
+    ${hintOn ? `<div class="fb h" role="status" data-rdbox><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}<p>${rdBtn()}</p></div>` : ''}
+    ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status" data-rdbox><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
       ${!ok && pickNote(it, a) ? `<p>${esc(pickNote(it, a))}</p>` : ''}
       ${!ok && diagnose(it, a) ? `<p><span class="bem">🔍</span> ${esc(diagnose(it, a))}</p>` : ''}
       ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
-      ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
+      <p class="rdrow">${rdBtn()}${!ok && L ? `<button type="button" class="ghost small" id="relesson">📘 Review the lesson</button>` : ''}</p></div>` : ''}`;
   const cpl = tlOn() ? calcPlan() : null, cOff = tlOn() && calcOffAt(st.i);
   const cPart = cpl ? `<div class="cpart">Part ${st.i < cpl.at ? 1 : 2} of 2 · ${cOff ? 'No calculator' : 'Calculator allowed'}</div>` : cOff ? '<div class="cpart">No calculator on this question</div>' : it.pt ? `<div class="cpart">Performance task · question ${items.filter((x, j) => x.pt && j <= st.i).length} of ${items.filter(x => x.pt).length}</div>` : '';
   if (TL.panel === 'calc' && !calcKind()) TL.panel = null;
@@ -3006,13 +3062,12 @@ function question(){
     if (tlFinish()) return;
     go(1);
   };
-  app.querySelectorAll('[data-listen]').forEach(b => b.onclick = () => { const p = psgOf(b.dataset.listen), sy = window.speechSynthesis;
-    if (!sy){ b.textContent = 'Audio is not available in this browser'; const t = app.querySelector(`[data-txt="${b.dataset.listen}"]`); if (t) t.hidden = false; return; }
-    sy.cancel(); p.paras.forEach(t => { const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; sy.speak(u); }); });
+  app.querySelectorAll('[data-listen]').forEach(b => b.onclick = () => { const p = psgOf(b.dataset.listen);
+    if (!readOut(p.paras, b)){ b.textContent = 'Audio is not available in this browser'; const t = app.querySelector(`[data-txt="${b.dataset.listen}"]`); if (t) t.hidden = false; } });
   app.querySelectorAll('[data-showtxt]').forEach(b => b.onclick = () => { const t = app.querySelector(`[data-txt="${b.dataset.showtxt}"]`); if (t){ t.hidden = !t.hidden; b.textContent = t.hidden ? 'Show the words' : 'Hide the words'; } });
   const px = document.getElementById('psgx'); if (px) px.onclick = () => { psgOpen = !psgOpen; px.parentNode.classList.toggle('open', psgOpen); px.textContent = psgOpen ? `Make the ${it.pt ? 'task' : 'passage'} box smaller` : `Show the whole ${it.pt ? 'task' : 'passage'}`; };
   const sb = document.getElementById('say');
-  if (sb) sb.onclick = () => { if (!speak(it)){ if (it.heard){ sb.outerHTML = `<p class="note" style="margin:0 0 12px">This browser cannot read aloud. Ask a grown-up to read this to you: ${esc(it.heard)}</p>`; } else sb.textContent = 'Read-aloud is not available in this browser'; } };
+  if (sb) sb.onclick = () => { if (!speak(it, sb)){ if (it.heard){ sb.outerHTML = `<p class="note" style="margin:0 0 12px">This browser cannot read aloud. Ask a grown-up to read this to you: ${esc(it.heard)}</p>`; } else sb.textContent = 'Read-aloud is not available in this browser'; } };
   qrepMount(it);
   if (timed()) clock();
 }
@@ -3036,7 +3091,7 @@ function qrepMount(it){
 }
 
 function go(d){
-  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch(e){}
+  readStop();
   // Moving from Part 1 to Part 2 of a two-part math test: show the changeover screen first. Part 1 cannot be reopened after it.
   const cp = calcPlan(); if (cp && !st.part2 && d > 0 && st.i < cp.at && st.i + d >= cp.at){ st.partAsk = 1; if (st.seq.length <= cp.at) extend(); TL.panel = null; save(); render(); goPractice(); return; }
   st.i = Math.max(minQ(), st.i + d);
@@ -3189,7 +3244,7 @@ function report(){
       ${st.try1 && st.try1[r.it.id] !== undefined ? `<p><b>${fam.kidMode ? 'Your first answer' : 'First answer'}:</b> ${esc(shown(r.it, st.try1[r.it.id]))} · <b>Second try:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>` : `<p><b>${fam.kidMode ? 'Your answer' : "Your child's answer"}:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>`}
       ${r.ok || r.it.type === 'write' || correct(r.it, st.ans[r.it.id]) ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
       ${!r.ok && pickNote(r.it, st.ans[r.it.id]) ? `<p>${esc(pickNote(r.it, st.ans[r.it.id]).replace(/ (A select-all question|The whole question) is right only.*$/, r.pt ? '' : '$&'))}</p>` : ''}
-      ${r.it.type === 'write' ? '<p class="note">The checklist and a sample answer are above, under Written response.</p>' : `<div class="wbox"><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}</div>`}
+      ${r.it.type === 'write' ? '<p class="note">The checklist and a sample answer are above, under Written response.</p>' : `<div class="wbox" data-rdbox><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}<p class="rdrow">${rdBtn()}</p></div>`}
       ${!r.ok && r.it.traps && st.ans[r.it.id] != null && r.it.traps[st.ans[r.it.id]] ? `<p><b>About that choice:</b> ${esc(r.it.traps[st.ans[r.it.id]])}</p>` : ''}
       </details>`).join('')}</div></section>
     ${bank.style==='star' ? '<p class="note">The real test is adaptive (it gets harder or easier as you answer) and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
