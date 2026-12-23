@@ -3,18 +3,42 @@
    (effective 2025-26) and the STAAR Elementary Science Assessed Curriculum (grade 5 skills plus the
    listed grade 3 and 4 skills). Question formats follow the spring 2026 released form's mix.
    Every question is written fresh. Nothing is copied from a released or secure item.
-   Science facts are standard elementary content (states of matter, circuits, light, Earth's rotation,
-   water cycle, rock formation, landforms, food webs); each explanation states the fact it relies on. */
+   Level and formats checked against the spring 2026 released form and TEA's rationales: most questions there
+   use a scenario, model, data table or investigation, so this bank does too (tables, two-part, matching,
+   short written answers, cluster sets).
+   Facts checked online 2026-12-22:
+   - NASA, What Is Earth? (24-hour rotation, day and night, tilt and seasons, third planet)
+     https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-earth/
+   - NASA, Moon phases (cycle of 29.5 days) https://science.nasa.gov/moon/moon-phases/
+   - NOAA, Ocean Literacy guide v3.1 (97% of Earth's water in the ocean; ocean moderates weather and climate)
+   - NOAA NESDIS, What causes a rainbow? (refraction and reflection in a raindrop)
+   - USGS Water Science School: condensation, evaporation, water density
+   - National Park Service, Erosion, Weathering and Change activity guide (weathering, erosion, deposition)
+   - EIA Energy Kids: nonrenewable sources; science of electricity (complete path, switches, conductors)
+   - National Geographic Education, Food web (producers, consumers, omnivores, decomposers)
+   - NASA Glenn, first and second laws of motion (unbalanced forces change motion)
+   - TEA rationales, spring 2026 (V-shaped canyon, U-shaped glacier valley, delta, dune, cementation,
+     mass conserved in solutions). */
 {
 const mk = (type) => (id, cat, code, stem, a, b, c, d) => type === 'mc'
   ? { id, cat, type: 'mc', align: { TEKS: code }, stem, choices: a, answer: 0, why: b, ...(c || {}) }
   : { id, cat, type: 'multi', align: { TEKS: code }, stem, choices: a, answer: b, why: c, ...(d || {}) };
 const mc = mk('mc'), multi = mk('multi');
+const two = (id, cat, code, A, P, why, x) => ({ id, cat, type: 'ebsr', align: { TEKS: code }, stem: 'This question has two parts. Answer Part A, then Part B.',
+  parts: [{ type: 'mc', stem: A[0], choices: A[1], answer: A[2] }, { type: 'mc', stem: P[0], choices: P[1], answer: P[2] }], why, ...(x || {}) });
 const M = 'me', F = 'fme', E = 'es', O = 'oe';
 window.OWL_BANK['S5'] = {
   short: 'Science', test: 'Science practice', style: 'fast', minutes: 0, shuffle: true,
   about: 'Covers the four science areas tested at the end of elementary school: matter and energy; force, motion and energy; Earth and space; and organisms and environments.',
   cats: { me: 'Matter and energy', fme: 'Force, motion and energy', es: 'Earth and space', oe: 'Organisms and environments' },
+  passages: {
+    wcmodel: { title: 'A Model of the Water Cycle', paras: [
+      'A student builds a model of the water cycle. She pours warm water into a large clear bowl and sets a small empty cup in the middle of the bowl. She covers the bowl tightly with plastic wrap and places a few ice cubes on top of the wrap, above the cup. Then she shines a lamp on the bowl.',
+      'After twenty minutes, small drops of water have formed on the underside of the plastic wrap. The drops grow larger. One by one, they fall from the wrap into the small cup.'] },
+    pond: { title: 'Field Notes: The Pond Behind the School', paras: [
+      'A class visits a pond and records what they observe. Green algae grow in the sunny, shallow water. Small fish feed on the algae and hide from herons among the cattails. Herons wade along the edge on long legs and catch fish with their long beaks.',
+      'Dragonflies catch mosquitoes above the water. Turtles climb onto a log to warm themselves in the sunlight. On the muddy bottom, bacteria break down dead leaves and dead animals.'] }
+  },
   items: [
     /* ---------- Matter and energy ---------- */
     mc('s5-0001', M, '5.6A', 'A student drops four small objects into a tub of water. The cork and the wooden bead float. The steel nut and the glass marble sink. Which statement is supported by this test?',
@@ -193,7 +217,128 @@ window.OWL_BANK['S5'] = {
       'Step 1: Shells come from animals that live in water.\nStep 2: The fossils are in rock that is now far from the ocean.\nStep 3: So the environment must have been different in the past: a sea covered the area.\nWhy: Fossils are evidence of living things from long ago and of the environments they lived in.'),
     multi('s5-0057', O, '4.12B', 'In a grassland food web, grass is eaten by grasshoppers, and grasshoppers are eaten by lizards. Select the TWO correct statements.',
       ['The grass is a producer.', 'The lizard is a consumer.', 'The grasshopper is a producer.', 'The grass gets its energy from the lizard.', 'The lizard is a decomposer.'], [0, 1],
-      'Step 1: A producer makes its own food. Grass is a plant, so it is a producer.\nStep 2: A consumer eats other organisms. The grasshopper and the lizard are both consumers.\nStep 3: Energy flows from the grass to the grasshopper to the lizard, not the other way.\nWhy: In a food web, matter and energy move from producers to consumers. Decomposers break down dead organisms.')
+      'Step 1: A producer makes its own food. Grass is a plant, so it is a producer.\nStep 2: A consumer eats other organisms. The grasshopper and the lizard are both consumers.\nStep 3: Energy flows from the grass to the grasshopper to the lizard, not the other way.\nWhy: In a food web, matter and energy move from producers to consumers. Decomposers break down dead organisms.')    ,
+    /* ---------- Data tables and investigations ---------- */
+    mc('s5-0058', M, '5.6A', 'A student tests four objects and records the results in the table. Which conclusion is supported by the data?',
+      ['Every object that the magnet attracted also conducted electricity, but not every conductor was attracted to the magnet.', 'Every object that conducted electricity was attracted to the magnet.', 'Every object that sank in water conducted electricity.', 'Objects that float in water are attracted to magnets.'],
+      'Step 1: Find the objects the magnet attracted. Only the steel washer.\nStep 2: Check whether it conducted electricity. Yes.\nStep 3: Now find all the conductors: the steel washer and the copper wire. The copper wire was not attracted to the magnet.\nWhy: A conclusion must fit every row of the table. The glass marble sank but did not conduct, so sinking does not predict conducting.',
+      { fig: { k: 'tbl', h: ['Object', 'In water', 'Attracted to a magnet?', 'Conducts electricity?'], rows: [['Steel washer', 'Sinks', 'Yes', 'Yes'], ['Copper wire', 'Sinks', 'No', 'Yes'], ['Glass marble', 'Sinks', 'No', 'No'], ['Wooden block', 'Floats', 'No', 'No']] } }),
+    mc('s5-0059', M, '5.6C', 'A student dissolves salt in water three times and records the masses. What mass belongs in the empty box for Trial 3?',
+      ['115 grams', '100 grams', '85 grams', '15 grams'],
+      'Step 1: Look for the pattern. In Trial 1, 100 + 5 = 105. In Trial 2, 100 + 10 = 110.\nStep 2: The mass of the solution is the mass of the water plus the mass of the salt.\nStep 3: For Trial 3, 100 + 15 = 115 grams.\nWhy: Matter is conserved when a substance dissolves. The salt cannot be seen, but its mass is still part of the solution.',
+      { fig: { k: 'tbl', h: ['Trial', 'Water (grams)', 'Salt (grams)', 'Solution (grams)'], rows: [['1', '100', '5', '105'], ['2', '100', '10', '110'], ['3', '100', '15', '?']] } }),
+    mc('s5-0060', F, '5.7B', 'A student lets the same toy car roll down a ramp set at three heights and measures how far the car travels across the floor. Which conclusion is supported by the data?',
+      ['The higher the ramp, the farther the car traveled.', 'The higher the ramp, the shorter the distance the car traveled.', 'The height of the ramp did not affect the distance.', 'A heavier car travels farther than a lighter car.'],
+      'Step 1: Read the table from the lowest ramp to the highest: 10, 20, 30 centimeters.\nStep 2: Read the distances in the same order: 40, 85, 130 centimeters.\nStep 3: As the height went up, the distance went up.\nWhy: A conclusion can only be about what was tested. Only the ramp height was changed. The mass of the car was never changed, so the data say nothing about heavier cars.',
+      { fig: { k: 'tbl', h: ['Ramp height (centimeters)', 'Distance traveled (centimeters)'], rows: [['10', '40'], ['20', '85'], ['30', '130']] } }),
+    { id: 's5-0061', cat: F, type: 'multi', n: 2, align: { TEKS: '5.7B' }, stem: 'A student wants to test how the height of a ramp affects the distance a toy car travels. Select the TWO things the student should keep the same in every trial.',
+      choices: ['The toy car', 'The surface of the floor', 'The height of the ramp', 'The distance the car travels', 'The time of day'], answer: [0, 1],
+      why: 'Step 1: Find what is being changed on purpose: the height of the ramp.\nStep 2: Find what is being measured: the distance the car travels.\nStep 3: Everything else that could affect the distance must stay the same, such as the car and the floor surface.\nWhy: In a fair test only one variable is changed, so the student can tell what caused the result.' },
+    mc('s5-0062', E, '5.9A', 'A student measures the shadow of a 1-meter stick on a sunny day. At which time in the table was the Sun highest in the sky?',
+      ['12:00 noon', '8:00 a.m.', '10:00 a.m.', '4:00 p.m.'],
+      'Step 1: Find the shortest shadow in the table: 60 centimeters.\nStep 2: Read the time for that shadow: 12:00 noon.\nStep 3: A short shadow means the Sun is high. A long shadow means the Sun is low.\nWhy: As Earth rotates, the Sun appears to climb until about midday and then sink. Shadows are shortest when the Sun is highest.',
+      { fig: { k: 'tbl', h: ['Time', 'Shadow length (centimeters)'], rows: [['8:00 a.m.', '240'], ['10:00 a.m.', '120'], ['12:00 noon', '60'], ['2:00 p.m.', '115'], ['4:00 p.m.', '235']] } }),
+    mc('s5-0063', E, '5.9A', 'A student measures the shadow of a 1-meter stick during one sunny day. If the student measures again at 5:30 p.m., before sunset, what will the shadow most likely be?',
+      ['Longer than 235 centimeters', 'Exactly 60 centimeters', 'Shorter than 60 centimeters', 'Between 115 and 120 centimeters'],
+      'Step 1: Look at the afternoon pattern: 60, then 115, then 235 centimeters.\nStep 2: The shadow gets longer as the afternoon goes on.\nStep 3: At 5:30 p.m. the Sun is even lower, so the shadow is longer than 235 centimeters.\nWhy: Earth keeps rotating, so the Sun appears lower in the sky late in the day, and low Sun makes long shadows.',
+      { fig: { k: 'tbl', h: ['Time', 'Shadow length (centimeters)'], rows: [['8:00 a.m.', '240'], ['10:00 a.m.', '120'], ['12:00 noon', '60'], ['2:00 p.m.', '115'], ['4:00 p.m.', '235']] } }),
+    two('s5-0064', E, '4.9A',
+      ['The table shows the hours of daylight in two cities on the same two days. Which statement about City Y is supported by the data?', ['City Y has summer in January.', 'City Y has winter in January.', 'City Y has the same seasons as City X.', 'City Y has no seasons.'], 0],
+      ['Which evidence from the table supports the answer to Part A?', ['City Y has more hours of daylight in January than in June.', 'City Y has fewer hours of daylight in January than in June.', 'City X and City Y have the same hours of daylight in June.', 'City X has more hours of daylight in January than City Y.'], 0],
+      'Step 1: Compare the two days for City Y: about 14 hours in January and about 10 hours in June.\nStep 2: Long days come in summer and short days come in winter.\nStep 3: So City Y has summer in January. City X shows the opposite pattern.\nWhy: The Northern and Southern Hemispheres have opposite seasons, because Earth\'s axis is tilted. When one half of Earth has long summer days, the other half has short winter days.',
+      { fig: { k: 'tbl', h: ['City', 'Daylight on January 1 (hours)', 'Daylight on June 21 (hours)'], rows: [['City X', '9.2', '15.2'], ['City Y', '14.4', '9.9']] } }),
+    mc('s5-0065', E, '4.9B', 'A student sees a full moon on March 3. The pattern of Moon phases repeats about every 29 and a half days. On about which date will the next full moon be?',
+      ['April 1', 'March 10', 'March 17', 'April 15'],
+      'Step 1: Start at March 3 and count forward about 29 and a half days.\nStep 2: March has 31 days, so there are 28 days from March 3 to March 31.\nStep 3: One or two more days reaches about April 1.\nWhy: The Moon\'s phases follow a repeating pattern, so the date of the next full moon can be predicted. About one week later the Moon is at its last quarter, and about two weeks later it is a new moon.'),
+    mc('s5-0066', F, '5.7A', 'A student rolls three marbles, one at a time, down the same ramp from the same height. Each marble hits a small wooden block at the bottom. Which conclusion is supported by the data?',
+      ['A marble with more mass transfers more energy to the block.', 'A marble with less mass transfers more energy to the block.', 'All marbles transfer the same amount of energy to the block.', 'A faster marble transfers more energy to the block.'],
+      'Step 1: Read the masses from least to greatest: 5, 10, 20 grams.\nStep 2: Read how far the block moved: 4, 9, 17 centimeters.\nStep 3: The marble with the greatest mass moved the block the farthest.\nWhy: When a moving object hits another object, energy is transferred. The speeds of the marbles were not measured, so the data cannot support a conclusion about speed.',
+      { fig: { k: 'tbl', h: ['Mass of marble (grams)', 'Distance the block moved (centimeters)'], rows: [['5', '4'], ['10', '9'], ['20', '17']] } }),
+    mc('s5-0067', E, '4.10C', 'A student collects four pieces of information about her town. Which one is climate data?',
+      ['The average July high temperature over the last 30 years', 'The amount of rain that fell during last night\'s storm', 'The wind speed at noon today', 'The temperature at 8:00 a.m. this morning'],
+      'Step 1: Weather data describe a short time, such as one storm or one morning.\nStep 2: Climate data describe the usual pattern over many years.\nStep 3: Only the 30-year average covers many years.\nWhy: Climate is the long-term pattern of weather in a place. Scientists need data from many years to describe it.'),
+
+    /* ---------- Two-part questions ---------- */
+    two('s5-0068', F, '5.8B',
+      ['A circuit is one loop made of a battery, a switch, a bulb and a buzzer. The switch is closed, the bulb is lit and the buzzer is sounding. What happens when the switch is opened?', ['The bulb goes out and the buzzer stops.', 'The bulb stays lit and the buzzer stops.', 'The bulb goes out and the buzzer keeps sounding.', 'The bulb gets brighter and the buzzer gets louder.'], 0],
+      ['Which statement explains the answer to Part A?', ['Opening the switch leaves a gap, so there is no complete path for the electrical energy.', 'Opening the switch sends all of the electrical energy to the bulb.', 'Opening the switch makes the battery stronger.', 'The buzzer does not need a complete path to work.'], 0],
+      'Step 1: Trace the loop. The battery, switch, bulb and buzzer are all on one path.\nStep 2: Opening the switch makes a gap in that path.\nStep 3: With a gap, electrical energy cannot flow to any part of the loop, so both the bulb and the buzzer stop.\nWhy: Electricity needs a complete path, called a closed circuit. A switch turns devices off by opening the circuit.'),
+    two('s5-0069', O, '4.12B',
+      ['In a prairie food web, grasses are eaten by grasshoppers and by mice. Grasshoppers are eaten by mice. Mice are eaten by snakes and by hawks. Snakes are eaten by hawks. Which organism is an omnivore?', ['The mouse', 'The grasshopper', 'The snake', 'The hawk'], 0],
+      ['Which evidence supports the answer to Part A?', ['It eats both a producer and a consumer.', 'It eats only producers.', 'It is eaten by two different animals.', 'It gets its energy directly from the Sun.'], 0],
+      'Step 1: List what each animal eats. The grasshopper eats only grasses. The snake eats only mice. The hawk eats mice and snakes.\nStep 2: The mouse eats grasses (a producer) and grasshoppers (a consumer).\nStep 3: An animal that eats both plants and animals is an omnivore.\nWhy: Herbivores eat producers, carnivores eat other animals, and omnivores eat both.'),
+    two('s5-0070', F, '5.8C',
+      ['A straw standing in a glass of water looks broken at the surface of the water. Which behavior of light causes this?', ['Refraction', 'Reflection', 'Absorption', 'Light traveling in a curved path through the air'], 0],
+      ['Which other observation is caused by the same behavior of light?', ['A coin at the bottom of a pool appears to be in a different spot than it really is.', 'A student sees her face in a calm pond.', 'A dark road feels hot on a sunny day.', 'A tree makes a shadow on the grass.'], 0],
+      'Step 1: The straw is not broken. The light coming from the part under the water changes direction when it leaves the water.\nStep 2: Bending of light as it passes from one clear material to another is refraction.\nStep 3: Light from a coin under water also bends at the surface, so the coin seems to be in a different place.\nWhy: Seeing your face in a pond is reflection, a hot road is absorption, and a shadow shows that light travels in straight lines.'),
+    two('s5-0071', E, '5.10C',
+      ['A student builds a model. She fills one end of a long tray with sand and raises that end. Then she slowly pours water at the top. The water cuts a channel through the sand and flows into a flat pool at the low end. Where is most of the sand dropped?', ['At the low end, where the water slows down as it enters the pool', 'At the top, where the water is poured', 'In the middle of the channel, where the water is fastest', 'Outside the tray'], 0],
+      ['Which landform does the dropped sand model?', ['A delta', 'A canyon', 'A sand dune', 'A U-shaped valley'], 0],
+      'Step 1: Fast water in the channel picks up sand and carries it along. That is erosion.\nStep 2: When the water reaches the flat pool it slows down and can no longer carry the sand.\nStep 3: The sand is dropped there in a fan shape. That is deposition, and the landform is a delta.\nWhy: Deltas form where a river slows down as it enters a lake or an ocean. The channel in the model shows how a canyon is cut.'),
+
+    /* ---------- Matching tables (2 points) ---------- */
+    { id: 's5-0072', cat: E, type: 'match', grid: true, align: { TEKS: '5.10C' }, stem: 'Choose the cause that formed each landform.',
+      rows: [['A deep canyon shaped like the letter V'], ['A wide valley shaped like the letter U'], ['New land at the mouth of a river'], ['A hill of loose sand in a desert']], opts: ['Fast-moving river', 'Slow-moving glacier', 'River water slowing down', 'Steady wind'],
+      answer: ['Fast-moving river', 'Slow-moving glacier', 'River water slowing down', 'Steady wind'],
+      why: 'Step 1: A fast river cuts down into rock and makes a canyon with a V shape.\nStep 2: A glacier is wide and scrapes the sides as well as the bottom, so its valley has a U shape.\nStep 3: A river drops its sediment where it slows down at its mouth, building a delta. Wind drops sand in piles called dunes.\nWhy: Water, ice and wind each change the land in their own way, so the shape of a landform is a clue to what made it.' },
+    { id: 's5-0073', cat: F, type: 'match', grid: true, align: { TEKS: '5.8B' }, stem: 'Each device is part of a complete circuit. Choose the form of energy that each device is mainly built to produce.',
+      rows: [['A toaster'], ['A ceiling fan'], ['A doorbell'], ['A desk lamp']], opts: ['Thermal energy', 'Motion', 'Sound', 'Light'],
+      answer: ['Thermal energy', 'Motion', 'Sound', 'Light'],
+      why: 'Step 1: Ask what each device is for. A toaster heats bread. A fan moves air.\nStep 2: A doorbell makes a sound. A lamp lights a desk.\nStep 3: Match each job with a form of energy.\nWhy: In a complete circuit, electrical energy is transformed into motion, light, sound or thermal energy. Many devices also give off some thermal energy that is not their main purpose.' },
+    { id: 's5-0074', cat: O, type: 'match', grid: true, align: { TEKS: '5.12A' }, stem: 'A student lists things that affect the plants in a garden. Decide whether each one is a biotic factor or an abiotic factor.',
+      rows: [['Nutrients in the soil'], ['Earthworms'], ['Air temperature'], ['Fungi on a rotting log']], opts: ['Biotic', 'Abiotic'],
+      answer: ['Abiotic', 'Biotic', 'Abiotic', 'Biotic'],
+      why: 'Step 1: Biotic factors are living things or things that were once alive.\nStep 2: Earthworms and fungi are living, so they are biotic.\nStep 3: Soil nutrients and temperature are not alive, so they are abiotic.\nWhy: Organisms survive by interacting with both the living and the nonliving parts of their ecosystem.' },
+    { id: 's5-0075', cat: F, type: 'match', grid: true, align: { TEKS: '5.8C' }, stem: 'Choose what mainly happens to the light in each example.',
+      rows: [['Sunlight hits a bathroom mirror.'], ['Sunlight hits a black parking lot.'], ['Light passes through the lens of a magnifying glass.']], opts: ['Reflected', 'Absorbed', 'Refracted'],
+      answer: ['Reflected', 'Absorbed', 'Refracted'],
+      why: 'Step 1: A mirror is smooth and shiny, so light bounces off it. That is reflection.\nStep 2: A black surface takes in most of the light and gets warm. That is absorption.\nStep 3: A lens is clear, and light bends as it passes through. That is refraction.\nWhy: Light travels in a straight line until it meets a material. Then it can be reflected, absorbed or refracted.' },
+    { id: 's5-0076', cat: E, type: 'match', grid: true, align: { TEKS: '4.11A' }, stem: 'Decide whether each natural resource is renewable or nonrenewable.',
+      rows: [['Wind'], ['Coal'], ['Sunlight'], ['Natural gas']], opts: ['Renewable', 'Nonrenewable'],
+      answer: ['Renewable', 'Nonrenewable', 'Renewable', 'Nonrenewable'],
+      why: 'Step 1: A renewable resource is replaced by nature in a short time.\nStep 2: Wind and sunlight do not run out, so they are renewable.\nStep 3: Coal and natural gas formed from the buried remains of plants and animals over a very long time, so they are nonrenewable.\nWhy: Nonrenewable resources cannot be made again in a short period of time, so their supply is limited.' },
+
+    /* ---------- Short written answers (scored by a grown-up with the checklist) ---------- */
+    { id: 's5-0077', cat: F, type: 'write', scr: true, align: { TEKS: '5.8C' }, stem: 'A red apple sits on a table. A student can see the apple when the lamp is on, but not when the room is completely dark. Explain why the student can see the apple only when the lamp is on.',
+      plan: ['Where does the light come from?', 'What does the light do when it reaches the apple?', 'Where does the light go next?'], rubric: ['Says that light from the lamp hits the apple', 'Says that the apple reflects light (the light bounces off)', 'Says that the reflected light travels to the student\'s eyes'],
+      model: 'One good answer: Light from the lamp travels to the apple. The apple reflects some of that light, and the reflected light travels to the student\'s eyes. In a dark room there is no light to reflect, so the apple cannot be seen.\n\nWhy: We see objects that do not make their own light because they reflect light into our eyes.', len: 'Write two or three sentences.' },
+    { id: 's5-0078', cat: F, type: 'write', scr: true, align: { TEKS: '5.7B' }, stem: 'A student rolls a toy car down a ramp and measures how far it travels across the floor. Then she raises the top of the ramp and rolls the same car again. Predict how the distance will change, and explain why.',
+      plan: ['What changed between the two trials?', 'What will happen to the distance?', 'What does the higher ramp do to the car?'], rubric: ['Predicts that the car travels farther', 'Explains that the car is moving faster or has more energy at the bottom of the higher ramp', 'Uses the idea that only the ramp height changed'],
+      model: 'One good answer: The car will travel farther. On the higher ramp the car is moving faster when it reaches the floor, so it has more energy of motion and rolls a longer distance before it stops. Only the height of the ramp changed, so the height caused the difference.\n\nWhy: A change in the force or energy acting on an object changes its motion.', len: 'Write two or three sentences.' },
+    { id: 's5-0079', cat: M, type: 'write', scr: true, align: { TEKS: '5.6C' }, stem: 'A student stirs salt into a cup of water until the salt can no longer be seen. Her friend says the salt is gone. Describe one way the student could show that the salt is still in the water.',
+      plan: ['Can you measure something before and after?', 'Can you separate the salt from the water?'], rubric: ['Describes a test that would work (measure the mass before and after, or let the water evaporate)', 'Tells what result would show that the salt is still there'],
+      model: 'One good answer: She could leave the cup in a warm place until all of the water evaporates. The salt will be left in the bottom of the cup. She could also measure the mass: the mass of the salt water equals the mass of the water plus the mass of the salt.\n\nWhy: Matter is conserved in a solution. A dissolved substance is spread out in particles too small to see, but it is still there.', len: 'Write two or three sentences.' },
+    { id: 's5-0080', cat: O, type: 'write', scr: true, align: { TEKS: '3.12B' }, stem: 'In a field, grasses are eaten by mice, and mice are eaten by hawks. One year a disease kills most of the mice. Explain what will most likely happen to the hawks and to the grasses.',
+      plan: ['What do hawks eat?', 'What eats the grasses?', 'What happens when there are fewer mice?'], rubric: ['Says the number of hawks will go down (or hawks will leave), because they have less food', 'Says the grasses will increase, because fewer mice are eating them'],
+      model: 'One good answer: The hawks will have less food, so some hawks will leave or die and their number will go down. Fewer mice will be eating the grasses, so more grass will grow.\n\nWhy: The parts of a food chain are linked. A change in one population affects the organisms that eat it and the organisms it eats.', len: 'Write two or three sentences.' },
+
+    /* ---------- Cluster 1: a model of the water cycle ---------- */
+    mc('s5-0081', E, '5.10A', 'What does the lamp represent in the model?',
+      ['The Sun', 'A cloud', 'The ocean', 'The wind'],
+      'Step 1: Ask what the lamp does in the model. It warms the water in the bowl.\nStep 2: Ask what warms the ocean on Earth. The Sun.\nStep 3: So the lamp stands for the Sun.\nWhy: The Sun is the main source of energy for the water cycle. Its energy causes water to evaporate.', { psg: 'wcmodel' }),
+    mc('s5-0082', E, '5.10A', 'Which process in the water cycle is shown by the drops forming on the underside of the plastic wrap?',
+      ['Condensation', 'Evaporation', 'Precipitation', 'Runoff'],
+      'Step 1: The warm water evaporated and became water vapor in the air inside the bowl.\nStep 2: The water vapor touched the wrap, which was cooled by the ice.\nStep 3: The cooled water vapor changed back into drops of liquid water.\nWhy: Condensation is water vapor turning into liquid water when it cools. Clouds form this way when air with water vapor rises and cools.', { psg: 'wcmodel' }),
+    mc('s5-0083', E, '5.10A', 'Which part of the real water cycle is modeled by the drops falling into the small cup?',
+      ['Rain falling from clouds', 'Water evaporating from the ocean', 'Water vapor rising into the air', 'A river flowing to the ocean'],
+      'Step 1: The drops grew larger on the wrap until they were heavy enough to fall.\nStep 2: In the sky, cloud droplets also join together until they are heavy enough to fall.\nStep 3: Falling water is precipitation, such as rain.\nWhy: Each part of a model stands for a part of the real system. The falling drops stand for precipitation.', { psg: 'wcmodel' }),
+    mc('s5-0084', E, '5.10A', 'The student repeats the model with no ice on the plastic wrap. Fewer drops form on the wrap. What does this result show?',
+      ['Cooling is needed for water vapor to condense.', 'Ice is needed for water to evaporate.', 'The lamp does not warm the water.', 'Water vapor cannot form without ice.'],
+      'Step 1: Find the one thing that changed: the ice was removed.\nStep 2: Find the result: fewer drops formed.\nStep 3: The ice cooled the wrap, so less cooling meant less condensation.\nWhy: Water vapor condenses when it is cooled. In the real water cycle, air cools as it rises high above the ground.', { psg: 'wcmodel' }),
+
+    /* ---------- Cluster 2: a pond ecosystem ---------- */
+    mc('s5-0085', O, '5.12A', 'Which sentence from the notes describes an organism interacting with an abiotic factor?',
+      ['Turtles climb onto a log to warm themselves in the sunlight.', 'Dragonflies catch mosquitoes above the water.', 'Small fish hide from herons among the cattails.', 'Herons wade along the edge and catch fish.'],
+      'Step 1: Abiotic factors are nonliving, such as sunlight, water and temperature.\nStep 2: Look for a sentence where a living thing uses a nonliving thing.\nStep 3: The turtles use sunlight to warm their bodies.\nWhy: The other sentences describe organisms interacting with other living things, which are biotic factors.', { psg: 'pond' }),
+    mc('s5-0086', O, '5.13A', 'The heron and the dragonfly both hunt at the pond. Which statement best compares the structures that help them catch food?',
+      ['The heron has long legs and a long beak for wading and catching fish, and the dragonfly has wings for catching insects in the air.', 'Both animals use webbed feet to chase food under the water.', 'The heron uses wings to catch insects in the air, and the dragonfly wades to catch fish.', 'Both animals make their own food from sunlight.'],
+      'Step 1: Find what each animal eats in the notes. Herons catch fish. Dragonflies catch mosquitoes.\nStep 2: Match the structure to the job. Long legs keep the body of the heron above the water while it wades. A long beak reaches the fish.\nStep 3: The wings of a dragonfly let it chase flying insects.\nWhy: Different species survive in the same environment by using different structures to get different food.', { psg: 'pond' }),
+    mc('s5-0087', O, '3.12B', 'A new housing project drains part of the pond, and most of the cattails die. Based on the notes, which change is most likely to happen next?',
+      ['Herons will catch more of the small fish, because the fish have fewer places to hide.', 'The number of small fish will increase, because there is more open water.', 'Dragonflies will begin to eat cattails.', 'Turtles will no longer need sunlight.'],
+      'Step 1: Find what the cattails do in the notes. Small fish hide from herons among them.\nStep 2: With fewer cattails, the fish have fewer hiding places.\nStep 3: Herons can then catch the fish more easily.\nWhy: A change to one part of an ecosystem affects the organisms that depend on it for food or shelter.', { psg: 'pond' }),
+    mc('s5-0088', O, '4.12B', 'Which statement correctly describes the flow of energy at the pond?',
+      ['Energy from the Sun is used by the algae, and it passes to the small fish and then to the herons.', 'Energy from the herons passes to the small fish and then to the algae.', 'The small fish make energy and give it to the Sun.', 'Energy starts in the mud and passes to the turtles.'],
+      'Step 1: Find the producer in the notes. Algae make their own food using sunlight.\nStep 2: Small fish eat the algae, so energy passes to the fish.\nStep 3: Herons eat the fish, so energy passes to the herons.\nWhy: Energy enters a food web from the Sun through producers. It then flows to the consumers that eat them.', { psg: 'pond' })
   ]
 };
 }
