@@ -53,6 +53,31 @@ const sciGen = {
   about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across matter and energy; force, motion and energy; Earth and space; and organisms and environments. Most questions are built on an investigation, a diagram, a model or a data table. This is general science practice. It is not built to match one state's science test.`; },
   note: 'Practice scores show strengths and next steps. This is general science practice: it is not built to match a state science test and does not predict a state test result.'
 };
+/* FLORIDA, grade 5: FLDOE's Statewide Science Assessment (fact sheet 2026-27, Test Design Summary, Grade 5 Test Item
+   Specifications): computer-adaptive, one 160-minute session, 48-54 questions of which 8-10 are unscored field-test
+   questions, every question multiple choice with four options; points by category: Nature of Science 17%, Earth and
+   Space Science 29%, Physical Science 29%, Life Science 25%. Our practice test has 45 scored-style questions (8 / 13 / 13 / 11),
+   all multiple choice. Questions on skills outside Florida's grade 5 list (particles, matter cycling, Earth's spheres,
+   causes of the seasons) stay off this test. */
+const FLCAT = { me: 'p', fme: 'p', es: 'e', oe: 'l' };
+const flOff = () => { const T = (window.OWL_TOPICS || {}).S5 || []; return new Set(T.filter(t => ['part', 'grow', 'spheres'].includes(t.id)).flatMap(t => t.codes)); };
+let FLOFF = null;
+const sciFL = {
+  short: 'Statewide Science', test: 'Statewide Science practice', minutes: 160, timeNote: '160 minutes, like test day',
+  grades: { 5: { len: 45, mix: { n: 8, e: 13, p: 13, l: 11 } } },
+  cats: { n: 'Nature of Science', e: 'Earth and Space Science', p: 'Physical Science', l: 'Life Science' },
+  cat: it => it.fl || FLCAT[it.cat] || 'p',
+  onTest: it => { FLOFF = FLOFF || flOff(); return it.type === 'mc' && !it.psg && !FLOFF.has(it.align && it.align.TEKS) && !/season|tilt/i.test(it.stem); },
+  about(g){ return `Built like Florida's Grade ${g} Statewide Science Assessment: every question is multiple choice with four choices, in Florida's four reporting categories. Physical Science and Earth and Space Science have the most questions, then Life Science and Nature of Science. The real test has 48 to 54 questions, and 8 to 10 of them are tryout questions that do not count. This practice test has 45.`; },
+  tips: {
+    n: 'When your child tells you something about nature, ask "Did you see that, or is it what you think?" Try a small test twice and compare the results.',
+    e: 'Look at the sky together: name the cloud type, check the temperature and wind, and find the Moon. Sort a few rocks by color, shine and hardness.',
+    p: 'In the kitchen, ask "Is this a solid, a liquid or a gas? Did it just change into something new, or only change shape or state?" Name the kind of energy in a lamp, a radio and a snack.',
+    l: 'Pick a plant and name the job of each part. Pick an animal and ask "Which body parts help it live where it lives? How does it change as it grows?"' },
+  note: 'Practice scores show strengths and next steps. They are not official Florida scores and do not predict an achievement level. Owlmark is not affiliated with the Florida Department of Education.'
+};
+if (ST) { const base0 = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'FL' && sciFL.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'FL', name: 'Florida', grade, ...sciFL, ...sciFL.grades[grade], extra: [], grades: undefined } : base0(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
