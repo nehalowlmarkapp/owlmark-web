@@ -382,13 +382,20 @@ function sameStory(a, b){
   const A = storyWords(a), B = storyWords(b); if (!A || !B) return false;
   let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return n / (A.size + B.size - n) >= .6;
 }
-// Picks n from a sorted list: a story already told in this set comes last, then questions seen before, then list order.
-function pickFresh(list, n, seen, told, used = new Set()){
+// What a question asks for: its last sentence without numbers, names and quotes. "Which appeal does this sentence use?"
+// about five different sentences is still the same task five times. A few tasks are worded many ways, so they get one name.
+const TASKS = [[/\b(appeals?|ethos|pathos|logos)\b/i, 'appeal'], [/\blinear\b/i, 'linear'], [/\b(domain|range) of the function/i, 'domain']];
+const askOf = it => { const t = String(it.stem || '').replace(/<[^>]+>/g, ' '), c = TASKS.find(([re]) => re.test(t)); if (c) return c[1]; if (it.psg) return null;
+  const l = t.replace(/"[^"]*"|\{[^}]*\}/g, ' ').split(/[.?!:]\s+/).map(x => x.trim()).filter(Boolean).pop() || ''; return l.replace(/\b[A-Z][a-z]+\b/g, 'N').replace(/[^A-Za-z ]+/g, ' ').replace(/\s+/g, ' ').trim() || null; };
+const askedN = (told, it) => { const k = askOf(it); return k ? told.filter(x => askOf(x) === k).length : 0; };
+// Picks n from a sorted list: a story already told in this set comes last, then questions seen before, then a task
+// already asked in this set (the most asked last), then list order. cap = the most times one task may be asked.
+function pickFresh(list, n, seen, told, used = new Set(), cap = 99){
   const out = [];
   while (out.length < n){
     let best = null, bs = Infinity;
-    for (const it of list){ if (used.has(it.id)) continue;
-      const v = (told.some(x => sameStory(x, it)) ? 2 : 0) + (seen.has(it.id) ? 1 : 0); if (v < bs){ best = it; bs = v; if (!v) break; } }
+    for (const it of list){ if (used.has(it.id) || (cap < 99 && askedN(told, it) >= cap)) continue;
+      const v = (told.some(x => sameStory(x, it)) ? 20 : 0) + (seen.has(it.id) ? 10 : 0) + Math.min(9, askedN(told, it)); if (v < bs){ best = it; bs = v; if (!v) break; } }
     if (!best) break;
     used.add(best.id); told.push(best); out.push(best);
   }
@@ -412,13 +419,15 @@ function topicSeq(t){
   const r1 = spread(rich, Math.min(rich.length, Math.ceil(want * 0.6)), seen, cnt, told, true), pick = r1.concat(spread(pool.filter(x => !r1.includes(x)), want - r1.length, seen, cnt, told));
   return pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
 }
-// Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included.
+// Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included,
+// and from earlier weeks when those four hold fewer than 5 topics.
 // The current week gets the biggest share; unseen questions come first. Empty if the bank has no plan.
 function weeklyTopics(){
   const pl = planOf(); if (!pl || !pl.weeks) return [];
   const sv = plGet(), n = sv ? planNow(sv, pl).n : PLANS.current(PLANS.schoolStart(), pl.weeks.length).n;
   const out = [];
-  for (let w = n; w >= Math.max(1, n - 3); w--) for (const d of (pl.weeks[w - 1] || {}).days || []) if (d.topic && !d.review && !out.some(o => o.id === d.topic)) out.push({ id: d.topic, cur: w === n });
+  // Fewer than 5 topics in those weeks (two units can fill a month) would make 20 near-alike questions, so older plan weeks add review.
+  for (let w = n; w >= 1 && (w > n - 4 || out.length < 5); w--) for (const d of (pl.weeks[w - 1] || {}).days || []) if (d.topic && !d.review && !out.some(o => o.id === d.topic)) out.push({ id: d.topic, cur: w === n });
   return out;
 }
 function weeklySeq(N = WEEKLY_N){
@@ -429,9 +438,9 @@ function weeklySeq(N = WEEKLY_N){
   // Share out the 20: the current week's topics count double.
   const wt = ts.map(o => o.cur ? 2 : 1), tot = wt.reduce((a, b) => a + b, 0), want = ts.map((_, i) => Math.floor(N * wt[i] / tot));
   for (let i = 0; want.reduce((a, b) => a + b, 0) < N; i = (i + 1) % ts.length) want[i]++;
-  const used = new Set(), told = [], lists = pools.map((p, i) => pickFresh(p, want[i], seen, told, used));
+  const used = new Set(), told = [], lists = pools.map((p, i) => pickFresh(p, want[i], seen, told, used, 3));
   // Top up from any topic with questions left, then interleave so topics are mixed.
-  for (let i = 0, k = 0; lists.reduce((a, l) => a + l.length, 0) < N && k < ts.length * N; k++, i = (i + 1) % ts.length){ const [it] = pickFresh(pools[i], 1, seen, told, used); if (it) lists[i].push(it); }
+  for (const cap of [3, 99]) for (let i = 0, k = 0; lists.reduce((a, l) => a + l.length, 0) < N && k < ts.length * N; k++, i = (i + 1) % ts.length){ const [it] = pickFresh(pools[i], 1, seen, told, used, cap); if (it) lists[i].push(it); }
   const seq = []; for (let r = 0; seq.length < N && lists.some(l => l[r]); r++) lists.forEach(l => { if (l[r] && seq.length < N) seq.push(l[r].id); });
   return seq;
 }
@@ -836,12 +845,13 @@ const sameTest = (a, b) => a.grade === b.grade && a.test === b.test && a.mode ==
 /* Sticker book: 13 kinds of sticker, each with bronze, silver and gold levels (39 stickers).
    Levels reward steady effort and mastery, never speed; early levels come in the first week, gold takes months. */
 const dayOf = x => new Date(new Date(x.t1 || x.t0).toDateString()).getTime();
-function streakW(h){   // best run of practice days in a row; weekends never break it
+const brkDay = t => { try { const s = PLANS.schoolStart(t), c = PLANS.today(s, 36, t); return !c.n; } catch(e){ return false; } }; // a school break in the plan's calendar
+function streakW(h){   // best run of practice days in a row; weekends and school breaks never break it (same rule as dailyStreak)
   const set = new Set(h.map(dayOf)); if (!set.size) return 0;
   const days = [...set].sort((a, b) => a - b); let best = 0, run = 0;
   for (let d = new Date(days[0]); d.getTime() <= days[days.length - 1]; d.setDate(d.getDate() + 1)){
     const t = new Date(d.toDateString()).getTime(), wk = d.getDay() === 0 || d.getDay() === 6;
-    if (set.has(t)){ run++; best = Math.max(best, run); } else if (!wk) run = 0;
+    if (set.has(t)){ run++; best = Math.max(best, run); } else if (!wk && !brkDay(t + 432e5)) run = 0;
   }
   return best;
 }
@@ -852,7 +862,7 @@ const isTest = x => !/^(topic|daily)/.test(String(x.mode));
 const STK = [   // key, emoji, name, [bronze, silver, gold], what is counted, value(h, k)
   ['qs', '🧭', 'Question explorer', [100, 500, 2000], 'questions answered', h => h.reduce((a, x) => a + (x.n || 0), 0)],
   ['days', '📅', 'Steady learner', [5, 20, 60], 'days of practice', h => new Set(h.map(dayOf)).size],
-  ['streak', '🔥', 'Streak', [3, 10, 30], 'practice days in a row (weekends never break it)', streakW],
+  ['streak', '🔥', 'Streak', [3, 10, 30], 'practice days in a row (weekends and school breaks never break it)', streakW],
   ['daily', '⏰', 'Daily 10 minutes', [5, 25, 75], 'daily 10 minutes done', h => h.filter(x => x.mode === 'daily').length],
   ['topic', '🧱', 'Skill builder', [3, 15, 40], 'topic sets finished', h => h.filter(x => String(x.mode).startsWith('topic')).length],
   ['test', '📝', 'Test taker', [1, 10, 30], 'practice tests finished', h => h.filter(isTest).length],
@@ -1410,6 +1420,21 @@ function credit(it, a){ if (prof && prof.scoring === 'staar') return staarCredit
   const mx = it.points || 1; if (mx === 1) return [correct(it, a) ? 1 : 0, 1];
   if (it.type === 'ebsr') return [Array.isArray(a) ? Math.min(mx, it.parts.filter((p, k) => correct(p, a[k])).length) : 0, mx];
   return [correct(it, a) ? mx : 0, mx]; }
+// Questions with several picks: says which picks were right, which do not belong and which are missing, so a "Not yet" is never a riddle.
+function pickNote(it, a){
+  if (!Array.isArray(a) || !a.length) return '';
+  const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, q = js => js.map(j => `"${it.choices[j]}"`).join(', ');
+  if (it.type === 'multi'){
+    const right = a.filter(x => it.answer.includes(x)), extra = a.filter(x => !it.answer.includes(x)), miss = it.answer.length - right.length;
+    if (!extra.length && !miss) return '';
+    return `${right.length} of the ${pl(it.answer.length, 'right choice')} ${right.length === 1 ? 'was' : 'were'} picked.${extra.length ? ` ${extra.length === 1 ? 'This pick does' : 'These picks do'} not belong: ${q(extra)}.` : ''}${miss ? ` ${pl(miss, 'right choice')} ${miss === 1 ? 'was' : 'were'} missed.` : ''} A select-all question is right only with every right choice and no extra ones.`;
+  }
+  if (it.type === 'match' || it.type === 'drop'){
+    const ok = it.answer.filter((x, j) => a[j] === x).length, n = it.answer.length;
+    return ok === n || n < 2 ? '' : `${ok} of ${n} ${it.type === 'match' ? 'rows' : 'blanks'} ${ok === 1 ? 'is' : 'are'} right. The whole question is right only when all ${n} are.`;
+  }
+  return '';
+}
 function correct(it, a){
   if (a == null) return false;
   switch (it.type){
@@ -1466,7 +1491,7 @@ function intro(){
     <p>${kidVoice(prof ? esc(prof.about) : ccMode() ? `Practice built on the Common Core ${st.subject === 'read' ? 'reading and language' : 'math'} skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.` : esc(bank.about))}</p>
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <div class="opts" role="radiogroup" style="margin-bottom:18px">
-      ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from the last 4 plan weeks' : ''}</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
+      ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from recent plan weeks' : ''}</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
       <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${sets.full.length} questions${wrN()}${timed ? `, ${tinfo('minutes')}-minute timer${prof ? ' like test day' : ccMode() ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${esc(prof.timeNote)}` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Paid plan</em>'}</span></label>
     </div>
     ${star ? `<p class="note">${kidTalk() ? 'Tap Read to me on any question to hear it.' : kidVoice(esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.'))}</p>` : ''}
@@ -2003,7 +2028,7 @@ function hintTip(it, L){
 function practiceHead(tp){
   const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
   const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn from practice questions']
-    : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from the last 4 plan weeks' : ''}`]
+    : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from recent plan weeks' : ''}`]
     : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${Math.max((st.started && st.seq ? st.seq.filter(id => !(byId[id] && byId[id].stretch)).length : 0), (sets.full || items).length)} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
     : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
   const topic = tp && topicOf();
@@ -2852,6 +2877,7 @@ function question(){
     ${body(it, a)}
     ${hintOn ? `<div class="fb h" role="status"><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}</div>` : ''}
     ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status"><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
+      ${!ok && pickNote(it, a) ? `<p>${esc(pickNote(it, a))}</p>` : ''}
       ${!ok && diagnose(it, a) ? `<p><span class="bem">🔍</span> ${esc(diagnose(it, a))}</p>` : ''}
       ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
       ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
@@ -3131,6 +3157,7 @@ function report(){
       <p><b>Question:</b> ${esc(r.it.type === 'ebsr' ? (r.it.stem.replace(/\s*This question has two parts\..*$/, '') + ' ' + r.it.parts.map((p, k) => `Part ${'AB'[k]}: ${p.stem}`).join(' ')).trim() : r.it.stem)}</p>
       ${st.try1 && st.try1[r.it.id] !== undefined ? `<p><b>${fam.kidMode ? 'Your first answer' : 'First answer'}:</b> ${esc(shown(r.it, st.try1[r.it.id]))} · <b>Second try:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>` : `<p><b>${fam.kidMode ? 'Your answer' : "Your child's answer"}:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>`}
       ${r.ok || r.it.type === 'write' || correct(r.it, st.ans[r.it.id]) ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
+      ${!r.ok && pickNote(r.it, st.ans[r.it.id]) ? `<p>${esc(pickNote(r.it, st.ans[r.it.id]).replace(/ (A select-all question|The whole question) is right only.*$/, r.pt ? '' : '$&'))}</p>` : ''}
       ${r.it.type === 'write' ? '<p class="note">The checklist and a sample answer are above, under Written response.</p>' : `<div class="wbox"><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}</div>`}
       ${!r.ok && r.it.traps && st.ans[r.it.id] != null && r.it.traps[st.ans[r.it.id]] ? `<p><b>About that choice:</b> ${esc(r.it.traps[st.ans[r.it.id]])}</p>` : ''}
       </details>`).join('')}</div></section>
@@ -3788,11 +3815,10 @@ const dailyDone = (k, subj) => (fam.hist[k.id] || []).some(x => x.mode === 'dail
 function dailyStreak(k, subj){
   const days = new Set((fam.hist[k.id] || []).filter(x => x.mode === 'daily' && (!subj || subjOfResult(x) === subj)).map(x => dayKey(x.t1 || x.t0)));
   const d = new Date(); d.setHours(12, 0, 0, 0); if (!days.has(dayKey(+d))) d.setDate(d.getDate() - 1); // today isn't over yet
-  const brk = t => { try { const s = PLANS.schoolStart(t), c = PLANS.today(s, 36, t); return !c.n; } catch(e){ return false; } };
   let n = 0;
   for (let i = 0; i < 400; i++, d.setDate(d.getDate() - 1)){
     if (days.has(dayKey(+d))) n++;
-    else if (d.getDay() !== 0 && d.getDay() !== 6 && !brk(+d)) break;
+    else if (d.getDay() !== 0 && d.getDay() !== 6 && !brkDay(+d)) break;
   }
   return n;
 }
@@ -3924,7 +3950,7 @@ function startDaily(kid, subj){
     for (let i = 0; out.length < n && ts.length && i < n * 3; i++){
       const t = ts[i % ts.length], lv = part === 'now' ? 1 : 2;
       const fc = x => fams[stemFam(x)] || 0;
-      const it = topicPool(t).filter(x => !used.has(x.id)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => ra - rb || seen.has(a.id) - seen.has(b.id) || isRich(b) - isRich(a) || fc(a) - fc(b) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || j(a.id) - j(b.id)).map(x => x[0])[0];
+      const it = topicPool(t).filter(x => !used.has(x.id)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => ra - rb || seen.has(a.id) - seen.has(b.id) || askedN(told, a) - askedN(told, b) || isRich(b) - isRich(a) || fc(a) - fc(b) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || j(a.id) - j(b.id)).map(x => x[0])[0];
       if (it){ used.add(it.id); told.push(it); fams[stemFam(it)] = fc(it) + 1; out.push(it); st.dpart[it.id] = part; st.dtop[it.id] = t.id; }
     }
     return out.sort((a, b) => (a.diff || 2) - (b.diff || 2)).map(x => x.id);
