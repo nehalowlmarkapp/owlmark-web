@@ -64,6 +64,6 @@ const done = new Set(); // two states can share one profile object
 for (const c of Object.keys(S)){ const m = ST.tests[c] && ST.tests[c].math; if (!m || done.has(m)) continue; done.add(m); const was = m.about;
   m.about = function(g, p){ const t = typeof was === 'function' ? was.call(this, g, p || this) : was || '', P = (p || this).calcOff; if (!P || P.items) return t;
     const C = (p || this).calc, kind = (C ? C[g] : +g === 6 ? 'basic' : 'sci') === 'basic' ? 'four-function' : 'scientific', L = (p || this).len, on = L - P.off;
-    const keep = t.split(/(?<=[.!?])\s+(?=[A-Z])/).filter(s => !/calculator|by hand/i.test(s)).join(' ');
+    const keep = t.replace(/([.!?])\s+(?=[A-Z])/g, '$1\n').split('\n').filter(s => !/calculator|by hand/i.test(s)).join(' ');
     return `${keep} The practice test has two parts, like test day: ${P.last ? `a ${kind} calculator is in the toolbar for the first ${on} questions, and the last ${P.off} are done without one` : `the first ${P.off} questions are done without a calculator, and a ${kind} calculator is in the toolbar for the other ${on}`}.${P.est ? ' The state does not publish exactly how its test is split, so the size of each part is our estimate.' : ''}`; }; }
 }

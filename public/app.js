@@ -389,9 +389,13 @@ const isRich = it => { const t = String(it.stem || '').replace(/<[^>]+>/g, ''); 
 // A story question told twice in one set feels padded even when its numbers differ. Two stories repeat each other
 // when they share most of their words (numbers and names left out). Short drills ("8 + 5 = ?") are not stories.
 const STORY = new Map();
+// Splits text after . ! or ? when `next` (a character class) starts the next piece. Written without a regex lookbehind:
+// Safari before 16.4 cannot read a file that has one, so the whole app, sign-in included, did nothing on older iPads
+// (beta family, 2026-12-23). tools/sweep.cjs checks every script for this.
+const splitSents = (t, next) => { const out = []; let from = 0; for (const m of t.matchAll(new RegExp(`[.!?](\\s+)${next ? `(?=${next})` : ''}`, 'g'))){ out.push(t.slice(from, m.index + 1)); from = m.index + m[0].length; } return out.concat(t.slice(from)); };
 function storyWords(it){
   let w = STORY.get(it); if (w !== undefined) return w;
-  const l = String(it.q || it.stem || '').replace(/<[^>]+>/g, ' ').replace(/(?<=\S\s)[A-Z][a-z]+/g, ' ').toLowerCase().match(/[a-z]{3,}/g) || [];
+  const l = String(it.q || it.stem || '').replace(/<[^>]+>/g, ' ').replace(/[A-Z][a-z]+/g, (m, i, s) => /^\S\s$/.test(s.slice(Math.max(0, i - 2), i)) ? ' ' : m).toLowerCase().match(/[a-z]{3,}/g) || [];
   w = l.length >= 9 ? new Set(l) : null; STORY.set(it, w); return w;
 }
 function sameStory(a, b){
@@ -827,6 +831,9 @@ let firstLoad = true;
 // Remembers (on this device) that someone is signed in, so a reload opens on "Loading your family…" instead of
 // flashing the signed-out homepage while the account loads. The script at the top of index.html reads it.
 const inHint = on => { try { on ? localStorage.setItem('owl.in', '1') : localStorage.removeItem('owl.in'); } catch(e){} };
+// Right password but still signed out: the browser dropped our sign-in cookie (Safari's "Block All Cookies"). Say so, instead of
+// showing the empty sign-in form again as if nothing had happened.
+const NOKEEP = 'Your password is right, but this browser is not keeping you signed in. It is probably blocking cookies. On an iPad or iPhone, open Settings, find Safari, turn off "Block All Cookies", then sign in again.';
 async function loadFam(){
   try { billing = !!(await apiCall('/api/config')).billing; billingKnown = true; } catch(e){}
   try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; inHint(true); try { d && d.plan && d.plan.active ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} }
@@ -2012,7 +2019,7 @@ function stepCalc(it){
     }
     if (ansTxt.length >= 3 && !/^\d/.test(ansTxt) && m.toLowerCase().includes(ansTxt) && !stem.toLowerCase().includes(ansTxt)) return '';
     if (m.length < 8) continue;
-    const out = (lead + m).split(/(?<!\b(?:Mr|Mrs|Ms|Dr|St))(?<=[.!?])\s+(?=[A-Z0-9])/).slice(0, 2).join(' '); // one step: at most two short sentences
+    const out = splitSents(lead + m, '[A-Z0-9]').slice(0, 2).join(' '); // one step: at most two short sentences
     return /^[a-z]\b/.test(out) ? out : out.charAt(0).toUpperCase() + out.slice(1);
   }
   if (lead) return lead.trim();
@@ -2055,7 +2062,7 @@ function practiceHead(tp){
 // One-line explanations (older hand-written items) are shown as steps too: one sentence per step,
 // and a run of equations ("12 − 5 = 7, 9 − 7 = 2") becomes one step per equation.
 function splitSteps(t){
-  const sents = t.split(/(?<=[.!?])\s+(?=[A-Z"($0-9])/).map(x => x.trim()).filter(Boolean);
+  const sents = splitSents(t, '[A-Z"($0-9]').map(x => x.trim()).filter(Boolean);
   return sents.flatMap(x => { const parts = x.replace(/\.$/, '').split(/,\s+|\s+and\s+(?=[^,]*=)/); return parts.length > 1 && parts.every(q => /=/.test(q)) ? parts.map(q => { q = q.trim().replace(/^and\s+/, ''); return q[0].toUpperCase() + q.slice(1) + '.'; }) : [x]; });
 }
 const whyHtml = t => { let L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length === 1) L = splitSteps(L[0]); if (L.length < 2) return esc(L[0] || '');
@@ -3394,7 +3401,7 @@ function navSync(){
 const kidTalk = () => !!fam.kidMode || (curView() === 'family' && !!st.kid && whoIs(st.kid) === 'kid');
 // A parent reading a child's chooser sees the child's name instead of "your child".
 function kidVoice(t){ if (!kidTalk()) { const k = kidById(st.kid); return k ? t.replace(/\b[Yy]our child\b/g, () => esc(k.nick)) : t; }
-  return t.split(/(?<=[.!?])\s+/).map(x => x.replace(/Your child reads on their own/g, 'You read on your own').replace(/\b([Yy])our child can\b/g, (m, y) => y + 'ou can').replace(/let your child work/g, 'let you work'))
+  return splitSents(t).map(x => x.replace(/Your child reads on their own/g, 'You read on your own').replace(/\b([Yy])our child can\b/g, (m, y) => y + 'ou can').replace(/let your child work/g, 'let you work'))
     .filter(x => !/your child|sit nearby|grown-?up|parent/i.test(x)).join(' '); }
 function goneClean(flash){ st = fresh('3', null, 'math'); save(); famDone = null; kidCred = null; try { localStorage.removeItem('owl.gstate'); if (flash) sessionStorage.setItem('owl.flash', flash); } catch(e){} }
 async function signOut(){
@@ -3417,7 +3424,7 @@ function renderSign(){
   if (fam.state === 'offline'){ el.innerHTML = offlinePanel; return; }
   if (fam.state === 'loading'){ el.innerHTML = '<p class="note">Loading...</p>'; return; }
   if (signMsg){
-    el.innerHTML = `<div class="authbox panel done"><h2>Check your email</h2><p id="aumsg"></p><p class="note">The link expires in 60 minutes. Not there? Check spam, or <button class="linkbtn" type="button" id="auagain">try again</button>.</p><p><a href="#signin">Back to sign in</a></p></div>`;
+    el.innerHTML = `<div class="authbox panel done"><h2>${signMsg === NOKEEP ? 'You are not signed in yet' : 'Check your email'}</h2><p id="aumsg"></p>${signMsg === NOKEEP ? '<p><button class="sun" type="button" id="auagain">Try again</button></p>' : `<p class="note">The link expires in 60 minutes. Not there? Check spam, or <button class="linkbtn" type="button" id="auagain">try again</button>.</p><p><a href="#signin">Back to sign in</a></p>`}</div>`;
     el.querySelector('#aumsg').textContent = signMsg; document.getElementById('auagain').onclick = () => { signMsg = ''; renderSign(); }; return;
   }
   const m = signMode, tab = (h, t) => `<a href="#${h}"${(h === 'signin' ? 'in' : h) === m ? ' aria-current="page"' : ''}>${t}</a>`;
@@ -3460,7 +3467,7 @@ function renderSign(){
       const login = document.getElementById('auk').value.trim(), password = document.getElementById('aup').value.trim();
       er.textContent = !login ? 'Please type your username.' : !password ? 'Please type your password.' : ''; if (er.textContent) return;
       busy(btn, true, 'Signing in...');
-      try { await apiCall('/api/auth/kid', 'POST', { login, password }); await loadFam(); history.replaceState(null, '', location.pathname + '#kid'); route(); render(); window.scrollTo(0, 0); }
+      try { await apiCall('/api/auth/kid', 'POST', { login, password }); await loadFam(); if (fam.state === 'out'){ signMsg = NOKEEP; renderSign(); return; } history.replaceState(null, '', location.pathname + '#kid'); route(); render(); window.scrollTo(0, 0); }
       catch(x){ er.textContent = x.message; busy(btn, false, label); }
       return;
     }
@@ -3478,6 +3485,7 @@ function renderSign(){
       if (m === 'create') await apiCall('/api/auth/register', 'POST', { email, password, adult, terms, website: document.getElementById('auweb').value });
       else await apiCall('/api/auth/login', 'POST', { email, password });
       const next = signNext || 'family'; famNote = ''; await loadFam(); // loadFam's route() uses up signNext
+      if (fam.state === 'out'){ signMsg = NOKEEP; renderSign(); return; }
       location.hash = next; signNext = '';
     } catch(x){ er.textContent = x.message; busy(btn, false, label); }
   };
