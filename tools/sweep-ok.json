@@ -12,5 +12,16 @@
  "6|ineq|0 steps",
  "7|units|0 opening",
  "7|prob|0 opening",
- "8|irr|0 opening"
+ "8|irr|0 opening",
+ "1|money|1 picture",
+ "2|len|0 picture",
+ "3|mass|0 picture",
+ "4|pv|0 picture",
+ "4|data|1 picture",
+ "5|mult|0 picture",
+ "5|ooo|0 picture",
+ "5|pat|0 picture",
+ "6|eq|1 picture",
+ "8|ooo|0 picture",
+ "K|seq|0 picture"
 ]

@@ -28,7 +28,7 @@ window.OWL_LESSONS['3'] = {
     tip: 'Stuck on a fact? Break it into a fact you know plus a little more.' },
   props: { emoji: '🔄', hook: '3 bags of 5 apples is the same number of apples as 5 bags of 3 apples. Order does not change the answer.',
     pic: ['🍎🍎🍎🍎🍎', '🍎🍎🍎🍎🍎', '🍎🍎🍎🍎🍎'],
-    steps: ["Commutative (switch) rule: you can swap the numbers. 3 × 5 = 15 and 5 × 3 = 15.", "Associative (group) rule: with three numbers, multiply any two first. (2 × 3) × 4 = 6 × 4 = 24, and 2 × (3 × 4) = 2 × 12 = 24.", "Distributive (break apart) rule: split a hard number. 7 × 6 = (5 × 6) + (2 × 6) = 30 + 12 = 42.", "These rules let you pick the easiest way. The answer stays the same."],
+    steps: ["Commutative (switch) rule: you can swap the numbers. The picture shows 3 rows of 5 apples: 3 × 5 = 15. Turn it sideways and it is 5 rows of 3: 5 × 3 = 15.", "Associative (group) rule: with three numbers, multiply any two first. (2 × 3) × 4 = 6 × 4 = 24, and 2 × (3 × 4) = 2 × 12 = 24.", "Distributive (break apart) rule: split a hard number. 7 × 6 = (5 × 6) + (2 × 6) = 30 + 12 = 42.", "These rules let you pick the easiest way. The answer stays the same."],
     ex: { q: 'Which is the same as 8 × 4?', a: '4 × 8', why: "8 × 4 means 8 groups of 4: that is 32.\n4 × 8 means 4 groups of 8: that is also 32.\nSo 4 × 8 is the same as 8 × 4.\nWhy? Swapping the order of the numbers does not change the product." } },
   multi: { emoji: '🛒', hook: 'At the store you buy 2 packs of 6 juice boxes, then drink 3. Real problems often take two steps.',
     pic: ['🧃🧃🧃🧃🧃🧃 + 🧃🧃🧃🧃🧃🧃', '− 🧃🧃🧃'],
@@ -119,7 +119,7 @@ window.OWL_LESSONS['3'] = {
     ex: { q: 'How many lines of symmetry does a square have?', a: '4', why: "Fold a square from top to bottom: the halves match. That is 1.\nFold it side to side: they match. That is 2.\nFold along each corner-to-corner line: they match. That is 3 and 4.\nSo a square has 4 lines of symmetry.\nWhy check each fold? Every fold where the halves match is a line of symmetry." } },
   pat: { emoji: '🧦', hook: 'Socks come in pairs. If every sock has a partner, the number is even. If one sock is left alone, the number is odd.',
     fig: { k: 'pairs', rows: [8, 7] }, cap: '8 socks make 4 pairs with none left over, so 8 is even. 7 socks make 3 pairs and 1 is left over, so 7 is odd.',
-    steps: ['Even numbers split into pairs with none left over. They end in 0, 2, 4, 6 or 8.', 'Odd numbers always have 1 left over. They end in 1, 3, 5, 7 or 9.', 'A multiple of 4 is a number you say when you skip-count by 4: 4, 8, 12, 16, 20.', 'In a number pattern, find the jump: 4, 8, 12, 16 goes up by 4 each time, so the next number is 16 + 4 = 20.'],
+    steps: ['Even numbers split into pairs with none left over, like the 8 socks in the top row: 4 pairs. They end in 0, 2, 4, 6 or 8.', 'Odd numbers always have 1 left over, like the 7 socks in the bottom row: 3 pairs and 1 left alone. They end in 1, 3, 5, 7 or 9.', 'A multiple of 4 is a number you say when you skip-count by 4: 4, 8, 12, 16, 20.', 'In a number pattern, find the jump: 4, 8, 12, 16 goes up by 4 each time, so the next number is 16 + 4 = 20.'],
     ex: { q: 'Is 36 even or odd?', a: 'Even', why: 'Look at the ones digit: 36 ends in 6.\nNumbers that end in 6 split into pairs with none left over.\nSo 36 is even.' },
     tip: 'Even + even = even. Odd + odd = even. Even + odd = odd.' }
 };

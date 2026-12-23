@@ -354,7 +354,7 @@ function grade(G){
     else { const o = [0, 1, 2, 3].filter(j => j !== hi), two = v[o[0]] + v[o[1]];
       M('DP.1.2', 3, `Did more kids choose ${cs[hi]}, or ${cs[o[0]]} and ${cs[o[1]]} together? How many more?`, two > v[hi] ? `${cs[o[0]]} and ${cs[o[1]]} together, by ${two - v[hi]}` : two < v[hi] ? `${cs[hi]}, by ${v[hi] - two}` : 'They are the same.',
         [two > v[hi] ? `${cs[hi]}, by ${two - v[hi]}` : `${cs[o[0]]} and ${cs[o[1]]} together, by ${v[hi] - two}`, two === v[hi] ? `${cs[hi]}, by 1` : 'They are the same.', `${cs[hi]}, by ${v[hi] + two}`],
-        `Step 1: add the two together: ${v[o[0]]} + ${v[o[1]]} = ${two}.\nStep 2: compare with ${cs[hi]}'s ${v[hi]}: ${two === v[hi] ? 'they are the same' : `${Math.max(two, v[hi])} − ${Math.min(two, v[hi])} = ${Math.abs(two - v[hi])}`}.`, fig); }
+        `Step 1: add the two together: ${v[o[0]]} + ${v[o[1]]} = ${two}.\nStep 2: compare with the ${v[hi]} for ${cs[hi]}: ${two === v[hi] ? 'they are the same' : `${Math.max(two, v[hi])} − ${Math.min(two, v[hi])} = ${Math.abs(two - v[hi])}`}.`, fig); }
   }
   g.done();
 })();
@@ -552,9 +552,9 @@ function grade(G){
     const [title, cs] = pick(BG), v = cs.map(() => ri(2, 18)), hi = v.indexOf(Math.max(...v)), lo = v.indexOf(Math.min(...v)), kind = i % 3;
     if (new Set(v).size < 4){ i--; continue; }
     const fig = { fig: { k: 'bars', title, rows: cs.map((c, j) => [c, v[j]]), max: 20, step: 2 } }, o = [0, 1, 2, 3].filter(j => j !== hi && j !== lo);
-    if (kind === 0) M('DP.1.2', 3, `How many more is ${cs[hi]} than ${cs[lo]}?`, v[hi] - v[lo], [v[hi] + v[lo], v[hi], v[lo]], `Step 1: read the bars: ${cs[hi]} ${v[hi]}, ${cs[lo]} ${v[lo]}.\nStep 2: ${v[hi]} − ${v[lo]} = ${v[hi] - v[lo]}.`, fig);
-    else if (kind === 1) M('DP.1.2', 3, `What is the total for ${cs[o[0]]} and ${cs[o[1]]} together?`, v[o[0]] + v[o[1]], [v.reduce((a, b) => a + b, 0), Math.abs(v[o[0]] - v[o[1]]), v[o[0]] + v[o[1]] + 2], `Step 1: read each bar: ${cs[o[0]]} ${v[o[0]]}, ${cs[o[1]]} ${v[o[1]]}.\nStep 2: ${v[o[0]]} + ${v[o[1]]} = ${v[o[0]] + v[o[1]]}.`, fig);
-    else { const tot = v.reduce((a, b) => a + b, 0); M('DP.1.2', 3, `What is the total of all four bars?`, tot, [tot - v[lo], tot + 2, v[hi] + v[lo]], `Step 1: read every bar: ${v.join(', ')}.\nStep 2: add two at a time: ${v[0]} + ${v[1]} = ${v[0] + v[1]}, ${v[2]} + ${v[3]} = ${v[2] + v[3]}.\nStep 3: ${v[0] + v[1]} + ${v[2] + v[3]} = ${tot}.`, fig); }
+    if (kind === 0) M('DP.1.2', 3, `The bar graph is called "${title}". How much taller is the bar for ${cs[hi]} than the bar for ${cs[lo]}?`, v[hi] - v[lo], [v[hi] + v[lo], v[hi], v[lo]], `Step 1: read the bars: ${cs[hi]} ${v[hi]}, ${cs[lo]} ${v[lo]}.\nStep 2: ${v[hi]} − ${v[lo]} = ${v[hi] - v[lo]}.`, fig);
+    else if (kind === 1) M('DP.1.2', 3, `The bar graph is called "${title}". What is the total for ${cs[o[0]]} and ${cs[o[1]]} together?`, v[o[0]] + v[o[1]], [v.reduce((a, b) => a + b, 0), Math.abs(v[o[0]] - v[o[1]]), v[o[0]] + v[o[1]] + 2], `Step 1: read each bar: ${cs[o[0]]} ${v[o[0]]}, ${cs[o[1]]} ${v[o[1]]}.\nStep 2: ${v[o[0]]} + ${v[o[1]]} = ${v[o[0]] + v[o[1]]}.`, fig);
+    else { const tot = v.reduce((a, b) => a + b, 0); M('DP.1.2', 3, `The bar graph is called "${title}". What is the total of all four bars?`, tot, [tot - v[lo], tot + 2, v[hi] + v[lo]], `Step 1: read every bar: ${v.join(', ')}.\nStep 2: add two at a time: ${v[0]} + ${v[1]} = ${v[0] + v[1]}, ${v[2]} + ${v[3]} = ${v[2] + v[3]}.\nStep 3: ${v[0] + v[1]} + ${v[2] + v[3]} = ${tot}.`, fig); }
   }
   g.done();
 })();
