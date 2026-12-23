@@ -725,6 +725,7 @@ ST.tests.RI.math.calc = ST.tests.MA.math.calc = { 7: 'sci', 8: 'sci' }; // RIDE 
 ST.tests.NM = { name: 'NM-MSSA', state: 'New Mexico',
   math: mathCC({ nm: 'NM-MSSA', agency: 'the New Mexico Public Education Department', short: 'NM-MSSA Math', test: 'New Mexico Measures of Student Success and Achievement (NM-MSSA) Mathematics practice', nonMC: .16,
     timeNote: 'no time limit, like test day (plan about 2 hours)',
+    catFn(it, g, prof){ return it.align && it.align.CCSS && prof.cats[it.cat] ? it.cat : null; }, // questions written for this test (items/nm-math7.js)
     grades: { 3: kyMath(47, { OA: 17, NBT: 6, NF: 8, MD: 13, G: 3 }), 4: kyMath(47, { OA: 10, NBT: 10, NF: 16, MD: 7, G: 4 }), 5: kyMath(47, { OA: 6, NBT: 12, NF: 13, MD: 12, G: 4 }),
       6: kyMath(50, { RP: 10, NS: 12, EE: 15, G: 7, SP: 6 }), 7: kyMath(50, { RP: 10, NS: 8, EE: 16, G: 7, SP: 9 }), 8: kyMath(51, { F: 10, NS: 4, EE: 16, G: 12, SP: 9 }) },
     about: (g, p) => `Built like the New Mexico NM-MSSA Grade ${g} math test: ${p.len} questions across the same domains, in the same balance as the state blueprint. Most questions are multiple choice, a few ask for more than one answer or a typed answer, and two ask your child to solve a problem and explain the thinking in writing. Those two are not scored by the app; you will see them on the report with a checklist. On test day the first session is done without a calculator and the second allows a ${+g >= 7 ? 'scientific' : 'four-function'} calculator, so try the first half by hand. NM-MSSA is untimed, so this practice is too. Schools plan about two hours.` }),
@@ -737,6 +738,19 @@ ST.tests.NM = { name: 'NM-MSSA', state: 'New Mexico',
 ST.tests.NM.math.calc = { 3: 'basic', 4: 'basic', 5: 'basic', 6: 'basic', 7: 'sci', 8: 'sci' };
 // Paper practice tests: 39-44 of 47-51 questions are multiple choice, 1-4 multi-select, the rest typed or constructed response.
 for (const v of Object.values(ST.tests.NM.math.grades)) v.kinds = { mc: .84, entry: .05, tei: .11 };
+/* Grade 7 (2026-12-23). The paper practice test has 47 multiple-choice questions, 1 multi-select and 2 written answers; the online
+   test swaps some for technology-enhanced questions. All but the written answers are worth 1 point, so two-part 2-point tasks
+   (prof.two) are kept to about two a test.
+   NM7 = the Common Core standard a question fits. Each geometry standard is asked once before any is asked twice, and both sampling
+   and compound probability come up. Cylinders are left out (grade 8 in Common Core). */
+{
+  const F7 = { 'GR.1.1': '7.G.B.6', 'GR.1.2': '7.G.B.6', 'GR.1.3': '7.G.B.4', 'GR.1.4': '7.G.B.4', 'GR.1.5': '7.G.A.1', 'DP.1.1': '7.SP.B.4', 'DP.1.2': '7.SP.B.4', 'DP.1.3': '7.SP.A.2', 'DP.2.1': '7.SP.C.5', 'DP.2.2': '7.SP.C.7', 'DP.2.3': '7.SP.C.7', 'DP.2.4': '7.SP.C.7' }, fl = it => (it.align && it.align['FL-BEST']) || '';
+  const NM7 = it => (it.align && it.align.CCSS) || F7[fl(it).slice(5)] || '', q7 = (cat, n, re) => ({ cat, n, test: it => re.test(NM7(it)) });
+  const m = ST.tests.NM.math; m.grades[7].two = .04;
+  m.grades[7].quota = [q7('G', 1, /G\.B\.6/), q7('G', 1, /G\.A\.3/), q7('G', 1, /G\.B\.5/), q7('G', 1, /G\.A\.1/), q7('G', 1, /G\.B\.4/), q7('G', 1, /G\.A\.2/), q7('G', 2, /G\.B\.6/),
+    q7('SP', 1, /SP\.A/), q7('SP', 1, /SP\.C\.8/), q7('SP', 1, /SP\.B/), q7('SP', 2, /SP\.C\.8/), q7('SP', 2, /SP\.A/), q7('SP', 2, /SP\.B/), q7('SP', 3, /SP\.C/)];
+  m.onTest = (base => function(it, g){ return base.call(this, it, g) && !(+g === 7 && /^MA\.7\.GR\.2/.test(fl(it))); })(m.onTest);
+}
 /* ===== Wyoming: WY-TOPP =====
    Checked 2026-12-16 against the WDE 2026 math summative blueprint and the ELA blueprint (grade 3 changes from 2024-25),
    which give domain shares but not item counts (the test adapts), so this practice uses 40 questions in that balance.
