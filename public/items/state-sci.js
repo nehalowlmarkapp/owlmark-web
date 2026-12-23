@@ -77,6 +77,13 @@ const sciGen = {
         ps: 'Slide a magnet slowly toward a paper clip and ask "How close does it get before the clip jumps? Did the magnet have to touch it?"',
         ls: 'Look at a pet, a bird or a plant together and ask "Which of its traits came from its parents? Which traits help it live where it does?"',
         es: 'Write down the temperature and the sky each afternoon for a week. Ask "What pattern do you see? What would you expect in this season next year?"' } },
+    // Grade 4 (NGSS grade 4): speed, energy and collisions, energy transfer, waves, light and codes; structures and senses; rock layers, erosion, Earth's features and hazards, energy resources. Each topic has one investigation set.
+    4: { len: 20, mix: { ps: 8, ls: 4, es: 8 }, cats: { ls: 'Life science', es: 'Earth science', ps: 'Physical science' },
+      about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across physical science, life science and Earth science. Each test includes one investigation set: a short story about an investigation with a data table, 5 questions that use the data and 1 short written answer. This is general science practice. It is not built to match one state's science test.`; },
+      tips: {
+        ps: 'Roll a ball slowly, then quickly, into an empty box and ask "Which roll moved the box farther? What does that tell you about the energy of the ball?"',
+        ls: 'Pick a plant or a pet and point to one part at a time. Ask "What is this part\'s job? What would go wrong without it?"',
+        es: 'After a rain, look at bare ground and at grass. Ask "Where did the water carry soil away? Why did the grass lose less?"' } },
     5: { len: 20, mix: { me: 4, fme: 5, es: 6, oe: 5 } },
     // Grades 6-8 are organized as life, Earth and space, and physical science (NGSS middle school). The mix follows how many topics each area has in that grade.
     6: { len: 20, mix: { ls: 8, es: 8, ps: 4 }, cats: { ls: 'Life science', es: 'Earth and space science', ps: 'Physical science' },
