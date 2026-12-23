@@ -53,7 +53,7 @@ function note(g, k){
     <section class="on-card"><h2>✅ Quick check</h2><ol class="on-quick" id="onquick">${n.quick.map(([q, a]) => `<li>${esc(q)} <span class="a">${esc(a)}</span></li>`).join('')}</ol>
       <p class="on-noprint" style="margin-top:12px"><button type="button" class="on-ghost" id="onshow" aria-expanded="false">Show answers</button></p></section>
     ${n.links && n.links.length ? `<section class="on-card on-noprint"><h2>🔗 Goes with</h2><p class="on-links">${n.links.filter(l => NOTES[g][l]).map(l => `<a href="${npath(g, l)}">${esc(NOTES[g][l].name)}</a>`).join('')}</p></section>` : ''}
-    <p class="on-noprint"><a href="/?${subj(g) === 'science' ? 'state=TX&amp;' : ''}grade=${esc(gnum(g))}&amp;subject=${subj(g) === 'reading' ? 'read' : subj(g) === 'science' ? 'sci' : 'math'}#practice"><b>Practice this skill on Owlmark →</b></a></p>
+    <p class="on-noprint"><a href="/?grade=${esc(gnum(g))}&amp;subject=${subj(g) === 'reading' ? 'read' : subj(g) === 'science' ? 'sci' : 'math'}#practice"><b>Practice this skill on Owlmark →</b></a></p>
     <div class="on-nav">${prev ? `<a href="${npath(g, prev)}">← ${esc(NOTES[g][prev].name)}</a>` : '<span></span>'}${next ? `<a href="${npath(g, next)}">${esc(NOTES[g][next].name)} →</a>` : ''}</div>`;
 }
 return { list, note, order, gpath, npath, slug, open, label, gnum, subj };

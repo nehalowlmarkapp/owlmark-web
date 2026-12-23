@@ -34,4 +34,18 @@ const sciTX = {
   note: 'Practice scores show strengths and next steps. They are not official STAAR scores and do not predict a STAAR result. Owlmark is not affiliated with the Texas Education Agency.'
 };
 if (ST && ST.tests.TX) ST.tests.TX.sci = sciTX;
+
+/* Every other state (Nick 2026-12-23: science topics and Owl Notes for grades 3 and up in every state, state-named tests
+   only where the state has one): a general science practice test. It names no state test and makes no test-day claims. */
+const sciGen = {
+  short: 'Science', test: 'Science practice', minutes: 0, timeNote: 'no time limit', general: true,
+  cats: sciTX.cats, cat: it => it.cat, tips: sciTX.tips,
+  grades: { 5: { len: 20, mix: { me: 4, fme: 5, es: 6, oe: 5 } } },
+  cap: [{ n: 1, test: it => it.type === 'write' }, { n: 5, test: it => it.type !== 'mc' }],
+  about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across matter and energy; force, motion and energy; Earth and space; and organisms and environments. Most questions are built on an investigation, a diagram, a model or a data table. This is general science practice. It is not built to match one state's science test.`; },
+  note: 'Practice scores show strengths and next steps. This is general science practice: it is not built to match a state science test and does not predict a state test result.'
+};
+if (ST) { const base = ST.profile;
+  ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
 }

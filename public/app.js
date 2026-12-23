@@ -2,9 +2,11 @@
 const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5','6','7','8'];
 // Subjects share one player. Math banks are keyed by grade ('3'); reading banks by 'R' + grade ('R3').
 const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true } };
-// Math and reading are for every child. Science shows only where the child's state has a science test in that grade and Owlmark has built it.
+// Math and reading are for every child. Science shows in every state for the grades Owlmark has built (Nick 2026-12-23: topics and Owl Notes for all, state-named tests only where the state has one).
 const CORE = ['math', 'read'];
-const hasSubj = (s, state, g) => !!SUBJ[s] && (!SUBJ[s].only || !!(window.OWL_STATE && window.OWL_STATE.tests[state] && window.OWL_STATE.tests[state][s] && window.OWL_STATE.tests[state][s].grades[g] && window.OWL_BANK[SUBJ[s].pre + g]));
+const hasSubj = (s, state, g) => !!SUBJ[s] && (!SUBJ[s].only || !!window.OWL_BANK[SUBJ[s].pre + g]);
+// A state-named science test exists only where the state tests science in that grade and Owlmark has built it (Texas grade 5 so far).
+const hasStateTest = (s, state, g) => !SUBJ[s].only || !!(window.OWL_STATE && window.OWL_STATE.tests[state] && window.OWL_STATE.tests[state][s] && window.OWL_STATE.tests[state][s].grades[g]);
 const subjList = (state, g) => Object.keys(SUBJ).filter(s => hasSubj(s, state, g));
 const hasPlan = (s, g) => !!(window.OWL_PLANS && window.OWL_PLANS[SUBJ[s].pre + nearG(s, g)]); // science has topics and tests but no 36-week plan yet
 const subjOfKey = k => Object.keys(SUBJ).find(s => SUBJ[s].pre && k.startsWith(SUBJ[s].pre) && /^[K0-9]/.test(k.slice(SUBJ[s].pre.length))) || 'math';
@@ -78,7 +80,7 @@ const gState = () => { try { return localStorage.getItem('owl.gstate') || ''; } 
 const curState = () => { const k = st && st.kid && typeof fam !== 'undefined' && fam && (fam.kids || []).find(x => x.id === st.kid); return k ? k.state : gState(); };
 function stateProf(g){
   if (!STATE || !STATE.profile || typeof fam === 'undefined' || !fam || !st) return null;
-  const k = st.kid && (fam.kids || []).find(x => x.id === st.kid), code = k ? k.state : !st.kid ? gState() : '', p = code && code !== 'FL' ? STATE.profile(code, st.subject, g) : null;
+  const k = st.kid && (fam.kids || []).find(x => x.id === st.kid), code = k ? k.state : !st.kid ? gState() : '', p = code && (code !== 'FL' || st.subject === 'sci') ? STATE.profile(code, st.subject, g) : null; // Florida math and reading are the built-in tests; science has no Florida test yet, so it uses the general one
   if (p && typeof p.about === 'function') p.about = p.about(g);
   return p;
 }
@@ -535,10 +537,10 @@ const dayLabel = d => d.test === 'full' ? 'Full-length practice test' : (d.test 
 function planHtml(){
   const pl = planOf(); if (!pl) return '';
   const head = '<h3 class="sech" style="margin-top:28px">Weekly practice plan';
-  if (!family()) return `${head} <em class="lv m">Paid plan</em></h3><p class="note">36 weeks (a full school year) with one theme a week and three short practice days, including full-length tests before the fall, winter and spring ${ccMode() ? 'testing seasons' : 'FAST windows'}.</p>`;
+  if (!family()) return `${head} <em class="lv m">Paid plan</em></h3><p class="note">36 weeks (a full school year) with one theme a week and three short practice days, including full-length tests before the fall, winter and spring ${ccMode() || st.subject === 'sci' ? 'testing seasons' : 'FAST windows'}.</p>`;
   const sv = plGet();
   if (!sv && fam.kidMode) return `${head}</h3><p class="note">Your plan has one theme a week and 3 short practice days. Each day starts with a quick lesson, then ${PLAN_DAY_N} questions. You'll start at week ${PLANS.current(PLANS.schoolStart(), pl.weeks.length).n}, right where your class is this year.</p><button class="sun" type="button" id="plstart">Start my plan</button>`;
-  if (!sv) return `${head}</h3><p class="note">36 weeks (a full 180-day school year), one theme a week, three short practice days (about 15 minutes each). Full-length practice tests come in weeks 3, 15 and 32, ahead of the fall, winter and spring ${ccMode() ? 'testing seasons' : 'FAST windows'}. The plan follows the school calendar: it pauses for Thanksgiving and winter break, and three-day-weekend weeks and Halloween week are light, with one short set. The plan follows the school year, so starting today puts your child at week ${PLANS.current(PLANS.schoolStart(), pl.weeks.length).n}. You can move to an earlier or later week any time.</p><button class="ghost" type="button" id="plstart">Start the weekly plan</button>`;
+  if (!sv) return `${head}</h3><p class="note">36 weeks (a full 180-day school year), one theme a week, three short practice days (about 15 minutes each). Full-length practice tests come in weeks 3, 15 and 32, ahead of the fall, winter and spring ${ccMode() || st.subject === 'sci' ? 'testing seasons' : 'FAST windows'}. The plan follows the school calendar: it pauses for Thanksgiving and winter break, and three-day-weekend weeks and Halloween week are light, with one short set. The plan follows the school year, so starting today puts your child at week ${PLANS.current(PLANS.schoolStart(), pl.weeks.length).n}. You can move to an earlier or later week any time.</p><button class="ghost" type="button" id="plstart">Start the weekly plan</button>`;
   const now = planNow(sv, pl), cur = now.n, w = planWeek || cur, wk = PLANS.schedule(pl, sv.start).weeks[w - 1], light = wk.kind === 'light';
   const when = wk.mon ? new Date(wk.mon).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
   return `${head} · Week ${w} of ${pl.weeks.length}${w === cur ? (now.brk ? ' (next week)' : ' (this week)') : ''}</h3>
@@ -3635,7 +3637,7 @@ function skillStatus(k, subj, all){
 const READY_MIN = 30, READY_CAT_MIN = 5, READY_LV = [[75, 'On track', 'ok'], [60, 'Close', 'mid'], [0, 'Needs work', 'low']];
 function readiness(k, subj, mine){
   const now = Date.now(), from = now - 56 * 864e5, pre = SUBJ[subj].pre, bk = BANK[pre + k.grade]; if (!bk) return null;
-  const prof = STATE && STATE.profile && k.state && k.state !== 'FL' ? STATE.profile(k.state, subj, k.grade) : null;
+  const prof = STATE && STATE.profile && k.state && (k.state !== 'FL' || subj === 'sci') ? STATE.profile(k.state, subj, k.grade) : null;
   const names = prof ? prof.cats : bk.cats, rows = mine.filter(x => x.grade === k.grade && x.t0 >= from && x.cats);
   const acc = {}; let total = 0;
   for (const x of rows) {
