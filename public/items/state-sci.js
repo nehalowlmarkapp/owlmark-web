@@ -55,7 +55,14 @@ const sciGen = {
       tips: {
         ps: 'Mix baking soda and vinegar in a cup and ask "What tells you a new substance formed? Where did the gas go, and is its matter gone?"',
         ls: 'Start a small compost jar or look under a rotting log. Ask "Where is the matter from the dead leaves going? Where does the energy go?"',
-        es: 'Look at a world map of earthquakes and volcanoes and ask "What pattern do you see? What does it tell us about where plates meet?"' } } },
+        es: 'Look at a world map of earthquakes and volcanoes and ask "What pattern do you see? What does it tell us about where plates meet?"' } },
+    // Grade 8 (California's integrated sequence): forces, fields, energy and waves; genes and natural selection; Earth, Sun and Moon, gravity and geologic time.
+    8: { len: 20, mix: { ps: 8, ls: 6, es: 6 }, cats: { ls: 'Life science', es: 'Earth and space science', ps: 'Physical science' },
+      about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across physical science, life science, and Earth and space science. Each test includes one investigation set: a short account of an investigation with a data table, 5 questions that use the data and 1 written answer. This is general science practice. It is not built to match one state's science test.`; },
+      tips: {
+        ps: 'Roll a toy car down a ramp from two heights and ask "Where did its energy come from? Why is it faster from the higher start?"',
+        ls: 'Look at a dog breed chart together and ask "Who chose which dogs became parents? How is that different from what happens in the wild?"',
+        es: 'Watch the Moon on five evenings in a row and draw its shape. Ask "Is the Moon changing, or is our view of its lit half changing?"' } } },
   onTest: it => !it.ma && !(it.type === 'write' && !it.psg), // Massachusetts tasks (8 questions) stay on that state's test; one Maryland-style set (6 questions, one written) may appear here
   cap: [{ n: 1, test: it => !!it.psg }, { n: 1, test: it => it.type === 'write' }, { n: 5, test: it => it.type !== 'mc' }], // one cluster or investigation set per test
   about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across matter and energy; force, motion and energy; Earth and space; and organisms and environments. Most questions are built on an investigation, a diagram, a model or a data table. This is general science practice. It is not built to match one state's science test.`; },
@@ -117,10 +124,10 @@ if (ST) { const baseM = ST.profile; ST.profile = (state, subject, grade) => subj
 const sciMD = {
   short: 'MISA', test: 'MISA science practice', minutes: 160, timeNote: '160 minutes, like the four 40-minute sessions of the real test',
   lenNote: 'This practice test has 8 sets of 6 questions, like the real test. The real test is given in four 40-minute sessions, so it is fine to stop after every two sets.',
-  grades: { 5: { len: 48, mix: { es: 18, ls: 12, ps: 18 } } },
+  grades: { 5: { len: 48, mix: { es: 18, ls: 12, ps: 18 } }, 8: { len: 48, mix: { es: 18, ls: 12, ps: 18 } } },
   cats: { es: 'Earth and Space Science', ls: 'Life Science', ps: 'Physical Science' },
   cat: it => it.md || it.ma && it.ma !== 'te' && it.ma || ({ me: 'ps', fme: 'ps', es: 'es', oe: 'ls' })[it.cat] || 'ps', onTest: it => !!it.md,
-  about(g){ return `Built like Maryland's Grade ${g} science test, the Maryland Integrated Science Assessment (MISA): 8 sets, each with information about one investigation or real-world event and 6 questions, one of them a written answer. The sets cover Earth and space, life and physical science from grades 3, 4 and 5, as the real test does.`; },
+  about(g){ return `Built like Maryland's Grade ${g} science test, the Maryland Integrated Science Assessment (MISA): 8 sets, each with information about one investigation or real-world event and 6 questions, one of them a written answer. ${g === 8 ? 'The real Grade 8 test draws on all of middle school science. These sets cover the Grade 8 topics: forces, fields, energy and waves, genes and natural selection, and Earth in space and time.' : 'The sets cover Earth and space, life and physical science from grades 3, 4 and 5, as the real test does.'}`; },
   writeNote: 'On the real test, written answers are scored by trained readers with Maryland\'s rubric, up to 3 points. Read the answer together and check it against the three points listed.',
   tips: {
     es: 'Mark the tip of a shadow with chalk in the morning, at lunch and in the afternoon. Ask "What changed, and what is really moving?"',
