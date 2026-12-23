@@ -520,12 +520,52 @@ function bestVoice(){
 function utter(t, rate){
   const u = new SpeechSynthesisUtterance(t), v = bestVoice(); u.lang = v ? v.lang.replace('_', '-') : 'en-US'; if (v) u.voice = v; u.rate = rate || vBase(); return u;
 }
+/* Voice D: recordings of our own text, made ahead of time and served by our own site (src/voice.js), so nothing about the
+   child goes to a voice service. A clip is found by a number made from its spoken words: when the words change, the old
+   recording is simply no longer found and the device's voice reads instead. VOICE_G lists the grades that are recorded. */
+const VOICE_G = new Set(['K', '1', '2']);
+const voiceOn = () => VOICE_G.has(String(st.grade)) && typeof Audio === 'function' && typeof fetch === 'function';
+function clipId(t){ let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++){ const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(16).padStart(14, '0'); }
+// One clip per printed part. "A." and "Step 2." are clips of their own, so the same words are recorded only once.
+const voiceUnits = texts => texts.flatMap(t => { const s = sayMath(t).replace(/([.!?])\.(?!\.)/g, '$1').trim(), m = s.match(/^(Step \d+|[A-H])[.:]\s+(.+)$/); if (m) return [m[1] + '.', m[2]];
+  const n = s.match(/^(.*\bThe answer is) (.+?)\.?$/); return n ? [n[1], n[2]] : [s]; }).filter(t => /[\p{L}\p{N}]/u.test(t));
+const clipCache = new Map();
+function clipGet(t){ const id = clipId(t); if (!clipCache.has(id)){ if (clipCache.size > 150) clipCache.clear();
+    const p = fetch(`/api/voice/D/${id}.mp3`, { credentials: 'omit' }).then(r => { if (!r.ok) throw new Error('no clip'); return r.blob(); }).then(b => URL.createObjectURL(b)); p.catch(() => clipCache.delete(id)); clipCache.set(id, p); }
+  return clipCache.get(id); }
+let clipEl = null;
+const clipPlayer = () => clipEl || (clipEl = new Audio());
+// iPhones only allow sound that starts inside the tap itself, so the tap plays a moment of silence and the clips follow on the same player.
+const SILENT = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==';
+const clipSpeed = () => { let v = null; try { v = localStorage.getItem('owl.vrate'); } catch(e){} return v ? { 0.6: 0.75, 0.8: 0.9, 1: 1.05 }[vRate()] : 1; };
+function clipOpen(){ const a = clipPlayer(); a.onended = a.onerror = null; a.src = SILENT; const p = a.play(); if (p) p.catch(() => {}); try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch(e){} }
+// Plays the clips in order; live() says if this reading is still wanted; fail() is called when a clip is missing, before anything is heard.
+async function clipPlay(units, live, done, fail, begun){
+  let urls; try { urls = await Promise.all(units.map(clipGet)); } catch(e){ if (live()) fail(); return; }
+  const a = clipPlayer(); if (!live()) return; try { speechSynthesis.cancel(); } catch(e){} if (begun) begun();
+  let i = -1; const next = () => { if (!live()) return; if (++i >= urls.length) return done();
+    a.onended = () => setTimeout(next, /^(?:Step \d+|[A-H])\.$|The answer is$/.test(units[i]) ? 60 : 320); a.onerror = () => { if (live()) done(); };
+    a.src = urls[i]; a.playbackRate = a.defaultPlaybackRate = clipSpeed(); const p = a.play(); if (p) p.catch(() => { if (live()) (i ? done : fail)(); }); };
+  next();
+}
 /* Read a list of texts aloud. The same button stops it, and changes back when the reading ends or the page changes. */
 let rdNow = null; // { btn, label, us }: us keeps the utterances alive (Chrome drops their end events otherwise)
-function readStop(){ const r = rdNow; rdNow = null; try { speechSynthesis.cancel(); } catch(e){} if (r && r.btn && r.btn.isConnected) r.btn.textContent = r.label; }
+function readStop(){ const r = rdNow; rdNow = null; if (r && r.clips) clipPlayer().pause(); try { speechSynthesis.cancel(); } catch(e){} if (r && r.btn && r.btn.isConnected) r.btn.textContent = r.label; }
 function readOut(texts, btn, rate = qRate()){
-  if (!window.speechSynthesis) return false;
   const again = rdNow && btn && rdNow.btn === btn; readStop(); if (again) return true;
+  const units = voiceOn() ? voiceUnits(texts) : [];
+  if (!units.length) return deviceOut(texts, btn, rate);
+  const label = btn ? btn.textContent : '', r = rdNow = { btn, label, clips: true };
+  if (btn) btn.textContent = '⏹ Stop reading';
+  clipOpen();
+  clipPlay(units, () => rdNow === r, readStop, () => { readStop(); if (!deviceOut(texts, btn, rate) && btn) btn.textContent = 'Read-aloud is not available right now'; });
+  return true;
+}
+// The device's own voice: grades without recordings, and when a recording is missing or the internet is off.
+function deviceOut(texts, btn, rate){
+  if (!window.speechSynthesis) return false;
   // One sentence at a time: long texts are cut off in some browsers.
   const parts = texts.flatMap(t => splitSents(sayMath(t).replace(/([.!?])\.(?!\.)/g, '$1'))).map(t => t.trim())
     .reduce((o, t) => { const n = o.length - 1; if (n >= 0 && /^(?:Step \d+|[A-H])[.:]$/.test(o[n])) o[n] += ' ' + t; else o.push(t); return o; }, []).filter(t => /[\p{L}\p{N}]/u.test(t)); if (!parts.length) return true;
@@ -539,7 +579,7 @@ function readOut(texts, btn, rate = qRate()){
   } catch(e){ readStop(); return false; }
 }
 // "Read to me" on an explanation: reads the box it sits in (data-rdbox), step by step, without buttons and stacked-number pictures.
-const rdBtn = () => window.speechSynthesis ? '<button type="button" class="ghost small rdb" data-rd>🔊 Read to me</button>' : '';
+const rdBtn = () => window.speechSynthesis || voiceOn() ? '<button type="button" class="ghost small rdb" data-rd>🔊 Read to me</button>' : '';
 function boxTexts(box){
   const c = box.cloneNode(true); c.querySelectorAll('button,svg,.colw,.bpic,[aria-hidden="true"]').forEach(x => x.remove());
   c.querySelectorAll('ol').forEach(ol => [...ol.children].forEach((li, i) => /^Step \d/.test(li.textContent.trim()) || li.prepend(`Step ${i + 1}. `)));
@@ -551,24 +591,29 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 addEventListener('pagehide', () => { if (rdNow) readStop(); });
 const OWL_TALK = `<div class="owlx"><svg class="owlfig" viewBox="100 124 190 210" aria-hidden="true"><g class="obody"><ellipse cx="195" cy="230" rx="88" ry="96" fill="#a06a47"/><ellipse cx="195" cy="262" rx="54" ry="58" fill="#f3d9b5"/><path d="M158 264q12 10 24 0M200 270q12 10 24 0M170 286q12 10 24 0M204 300q10 8 20 0" stroke="#c99f74" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M118 150 L143 180 L135 132Z M272 150 L247 180 L255 132Z" fill="#a06a47"/><g class="oeyes"><circle cx="160" cy="190" r="34" fill="#fff"/><circle cx="230" cy="190" r="34" fill="#fff"/><circle cx="165" cy="191" r="18" fill="#10262d"/><circle cx="225" cy="191" r="18" fill="#10262d"/><circle cx="172" cy="183" r="7" fill="#fff"/><circle cx="232" cy="183" r="7" fill="#fff"/><circle cx="159" cy="198" r="3" fill="#fff"/><circle cx="219" cy="198" r="3" fill="#fff"/></g><circle cx="160" cy="190" r="35" fill="none" stroke="#10262d" stroke-width="4"/><circle cx="230" cy="190" r="35" fill="none" stroke="#10262d" stroke-width="4"/><circle cx="137" cy="232" r="10" fill="#ff8f7a" opacity=".55"/><circle cx="253" cy="232" r="10" fill="#ff8f7a" opacity=".55"/><path class="ojaw" d="M187 230 L203 230 L195 244Z" fill="#c23a22"/><path d="M184 220 L206 220 L195 234Z" fill="#e8492e"/><path class="owing" d="M115 228 q-30 40 10 80 q20 -40 -10 -80Z" fill="#7a4d32"/><path d="M275 228 q30 40 -10 80 q-20 -40 10 -80Z" fill="#7a4d32"/><path d="M165 318 l-8 10 M175 318 l0 12 M185 318 l8 10 M210 318 l-8 10 M220 318 l0 12 M230 318 l8 10" stroke="#ffb02e" stroke-width="6" stroke-linecap="round"/></g></svg>
   <div class="owlside"><p class="owlbub" id="obub" role="status">Hi! I'm your Owlmark owl. Tap play and I'll teach you this lesson.</p><div class="orow"><button class="sun" type="button" id="oplay">▶ Watch the owl explain</button><span class="ospd" role="group" aria-label="Voice speed">${VRATES.map(v => `<button type="button" class="ghost" data-vr="${v}">${v}x</button>`).join('')}</span></div></div></div>`;
-function owlTalk(L){
-  const box = app.querySelector('.owlx'), bub = document.getElementById('obub'), btn = document.getElementById('oplay'); if (!box) return;
-  const sy = window.speechSynthesis, clean = sayMath;
+// What the owl says on lesson page 1: [the part it points at, its words].
+function owlLines(L){
   const lines = [[app.querySelector('.lhook'), L.hook]];
   if (L.cap) lines.push([app.querySelector('.lcap'), L.cap]);
   lines.push([app.querySelector('.lesson h4'), 'Here is how to do it.']);
   app.querySelectorAll('.lsteps li').forEach((li, i) => lines.push([li, `Step ${i + 1}. ${li.textContent}`]));
   if (L.tip) lines.push([app.querySelector('.ltip'), `Owl tip! ${L.tip}`]);
+  return lines;
+}
+function owlTalk(L){
+  const box = app.querySelector('.owlx'), bub = document.getElementById('obub'), btn = document.getElementById('oplay'); if (!box) return;
+  const sy = window.speechSynthesis, clean = sayMath;
+  const lines = owlLines(L);
   let k = -1, on = false, timer = 0, tok = 0, mute = false, fails = 0;
   const lit = el => { app.querySelectorAll('.lnow').forEach(x => x.classList.remove('lnow')); if (el){ el.classList.add('lnow'); } };
-  const stop = (done) => { on = false; tok++; clearTimeout(timer); if (sy) sy.cancel(); box.classList.remove('talking'); lit(null);
+  const stop = (done) => { on = false; tok++; clearTimeout(timer); if (sy) sy.cancel(); if (clipEl) clipEl.pause(); box.classList.remove('talking'); lit(null);
     btn.textContent = done ? '↻ Watch again' : '▶ Keep going'; if (done){ k = -1; bub.textContent = 'Now tap "Next: Watch me" to see me solve one!'; } };
   const next = () => { if (!on || !document.body.contains(box)) return; k++;
     if (k >= lines.length) return stop(true);
     const [el, t] = lines[k], say = clean(t); bub.textContent = t; lit(el);
     if (el && el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     const my = ++tok, quiet = () => { box.classList.add('talking'); timer = setTimeout(() => { if (my !== tok) return; box.classList.remove('talking'); next(); }, 1400 + say.length * 70); };
-    if (sy && !mute){ const u = utter(say); let began = false; u.pitch = 1.15;
+    const device = () => { if (sy && !mute){ const u = utter(say); let began = false; u.pitch = 1.15;
       u.onstart = () => { began = true; fails = 0; if (my === tok) box.classList.add('talking'); };
       u.onend = () => { if (my !== tok) return; box.classList.remove('talking'); timer = setTimeout(next, 600); };
       u.onerror = () => { if (my === tok && !began){ clearTimeout(timer); quiet(); } };
@@ -578,9 +623,12 @@ function owlTalk(L){
       // Only after 3 misses in a row (no voice on this device) stay on captions until play is pressed again.
       timer = setTimeout(() => { if (my === tok && !began){ if (++fails >= 3) mute = true; sy.cancel(); quiet(); } }, 2500); }
     else quiet(); };
+    const units = voiceOn() ? voiceUnits([t]) : [];
+    if (!units.length) return device();
+    clipPlay(units, () => on && my === tok && document.body.contains(box), () => { box.classList.remove('talking'); timer = setTimeout(next, 500); }, device, () => box.classList.add('talking')); };
   const spd = () => box.querySelectorAll('[data-vr]').forEach(b => { const on2 = +b.dataset.vr === vRate(); b.classList.toggle('on', on2); b.setAttribute('aria-pressed', on2); });
   box.querySelectorAll('[data-vr]').forEach(b => b.onclick = () => { try { localStorage.setItem('owl.vrate', b.dataset.vr); } catch(e){} spd(); }); spd();
-  btn.onclick = () => { if (on) return stop(false); on = true; mute = false; fails = 0; btn.textContent = '⏸ Pause'; if (k >= 0) k--; next(); };
+  btn.onclick = () => { if (on) return stop(false); on = true; mute = false; fails = 0; btn.textContent = '⏸ Pause'; if (k >= 0) k--; if (voiceOn()) clipOpen(); next(); };
 }
 /* Lesson series: a topic that bundles several skills has extra parts (L.parts), each a full two-page lesson with its own
    title and an optional pattern (re) that points the practice set at that part's questions. Each time a child starts

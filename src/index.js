@@ -9,6 +9,7 @@
 // - Parents can download everything, delete a child, or delete the whole account.
 import { schema, migrations } from './schema.js';
 import { weekly, reportState, reportApi, reportPublic, reportCleanup } from './reports.js';
+import { voiceGet, voicePut } from './voice.js';
 import { NOTES_FULL } from './notes-full.js';
 import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './billing.js';
 
@@ -683,13 +684,17 @@ async function api(req, env, url) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     // www pages are static and redirect themselves (see the <head> script); API calls from them are answered here
     // directly, because a redirect would turn a POST into a cross-site GET and the browser reports "Failed to fetch".
     if (url.hostname === 'www.owlmarkapp.com' && !url.pathname.startsWith('/api/')) { url.hostname = 'owlmarkapp.com'; return Response.redirect(url.toString(), 301); }
     if (url.pathname.startsWith('/api/')) {
-      try { return await api(req, env, url); }
+      try {
+        // Read-aloud clips need no account and no database.
+        if (url.pathname.startsWith('/api/voice/')) return req.method === 'GET' ? await voiceGet(req, env, ctx, url.pathname) : url.pathname === '/api/voice/put' && req.method === 'POST' ? await voicePut(req, env, json, fail) : fail(405, 'Not allowed');
+        return await api(req, env, url);
+      }
       catch (e) {
         console.error('api error', url.pathname, e && e.message);
         return fail(500, e && /Email|email|Payments/.test(e.message) ? e.message : 'Something went wrong. Please try again later.');
