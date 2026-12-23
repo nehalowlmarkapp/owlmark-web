@@ -768,10 +768,15 @@ document.addEventListener('visibilitychange', () => {
   else if (Date.now() - syncPulled > 60000) syncPull();
 });
 let firstLoad = true;
+// Remembers (on this device) that someone is signed in, so a reload opens on "Loading your family…" instead of
+// flashing the signed-out homepage while the account loads. The script at the top of index.html reads it.
+const inHint = on => { try { on ? localStorage.setItem('owl.in', '1') : localStorage.removeItem('owl.in'); } catch(e){} };
 async function loadFam(){
   try { billing = !!(await apiCall('/api/config')).billing; billingKnown = true; } catch(e){}
-  try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; try { d && d.plan && d.plan.active ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} }
+  try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; inHint(true); try { d && d.plan && d.plan.active ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} }
   catch(e){ if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
+  if (fam.state === 'out') inHint(false);
+  document.documentElement.classList.remove('maybein');
   if (fam.kidMode && fam.kids[0] && (st.kid !== fam.kids[0].id || (!st.started && st.grade !== fam.kids[0].grade && BANK[bkey(fam.kids[0].grade)]))){ const k = fam.kids[0]; st = fresh(BANK[bkey(k.grade)] ? k.grade : st.grade, k.id); save(); }
   if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
   if (!family() && !st.started && (st.mode === 'full' || st.mode === 'weekly')){ st.mode = 'sample'; save(); }
@@ -825,10 +830,10 @@ const STK = [   // key, emoji, name, [bronze, silver, gold], what is counted, va
   ['full', '🏁', 'Finisher', [1, 5, 15], 'full-length tests finished', h => h.filter(x => x.mode === 'full').length],
   ['star', '⭐', 'Star score', [3, 20, 60], 'scores of 80% or more (5+ questions)', h => h.filter(x => x.n >= 5 && pctOf(x) >= 80).length],
   ['perfect', '🏆', 'Perfect', [1, 3, 10], 'perfect scores (10+ questions)', h => h.filter(x => x.n >= 10 && x.got === x.n).length],
-  ['master', '🎓', 'Skill master', [1, 5, 15], 'skills mastered', (h, k) => k ? ['math', 'read'].reduce((a, s) => a + skillStatus(k, s, h.filter(x => subjOfResult(x) === s)).filter(r => r.s === 'm').length, 0) : 0],
+  ['master', '🎓', 'Skill master', [1, 5, 15], 'skills mastered', (h, k) => k ? Object.keys(SUBJ).reduce((a, s) => a + skillStatus(k, s, h.filter(x => subjOfResult(x) === s)).filter(r => r.s === 'm').length, 0) : 0],
   ['up', '🚀', 'Level up', [1, 3, 8], 'times beating an earlier score on the same practice by 10 points', ups],
   ['comeback', '💪', 'Comeback', [1, 3, 6], 'skill areas lifted from under 50% to 80% or more', comebacks],
-  ['both', '🌈', 'All-rounder', [1, 5, 20], 'days with both math and reading', h => { const m = {}; h.forEach(x => { const d = dayOf(x); (m[d] = m[d] || new Set()).add(subjOfResult(x)); }); return Object.values(m).filter(v => v.size > 1).length; }]
+  ['both', '🌈', 'All-rounder', [1, 5, 20], 'days with two or more subjects', h => { const m = {}; h.forEach(x => { const d = dayOf(x); (m[d] = m[d] || new Set()).add(subjOfResult(x)); }); return Object.values(m).filter(v => v.size > 1).length; }]
 ];
 const MEDAL = [['🥉', 'Bronze'], ['🥈', 'Silver'], ['🥇', 'Gold']];
 // Flat list (one entry per level) so "new sticker" checks and counts stay simple.
@@ -1435,8 +1440,8 @@ function intro(){
       ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
       <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${sets.full.length} questions${wrN()}${timed ? `, ${tinfo('minutes')}-minute timer${prof ? ' like test day' : ccMode() ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${esc(prof.timeNote)}` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Paid plan</em>'}</span></label>
     </div>
-    ${star ? `<p class="note">${kidTalk() ? 'Tap Read to me on any question to hear it.' : esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.')}</p>` : ''}
-    <p class="note">${kidTalk() ? 'This is practice, not the real test. Your score shows what you know and what to work on next.' : prof && prof.note ? esc(prof.note) : ccMode() ? 'Practice scores show strengths and next steps. They are not official state test scores and do not predict a state test result.' : 'Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.'}</p>
+    ${star ? `<p class="note">${kidTalk() ? 'Tap Read to me on any question to hear it.' : kidVoice(esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.'))}</p>` : ''}
+    <p class="note">${kidTalk() ? 'This is practice, not the real test. Your score shows what you know and what to work on next.' : prof && prof.note ? kidVoice(esc(prof.note)) : ccMode() ? 'Practice scores show strengths and next steps. They are not official state test scores and do not predict a state test result.' : 'Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.'}</p>
     ${!family() && st.mode !== 'full' ? (sampleCapped() ? `<div class="upsell"><p><b>That's ${SAMPLE_CAP} quick samples today${st.kid && kidById(st.kid) ? ' for ' + esc(kidById(st.kid).nick) : ''}. Great work!</b> Free practice resets tomorrow. A paid plan adds a weekly plan for the school year, unlimited practice, full-length tests and topic sets.</p><p><a href="#pricing">See plans and prices</a></p></div>` : kidTalk() ? `<p class="note">You can do ${SAMPLE_CAP} quick samples a day in each subject. You have ${SAMPLE_CAP - samplesToday()} left today in ${SUBJ[st.subject].name.toLowerCase()}.</p>` : `<p class="note">Free plan: ${SAMPLE_CAP} quick samples a day in each subject${st.kid && kidById(st.kid) ? ', per child' : ' on this device (per child with a free account)'}. Starting this one uses 1; you have ${SAMPLE_CAP - samplesToday()} left today in ${SUBJ[st.subject].name.toLowerCase()}.</p>`) : ''}
     <button class="sun" id="go" type="button" ${!family() && st.mode !== 'full' && sampleCapped() ? 'disabled' : ''}>Start the test</button></div>`;
   app.innerHTML = `
@@ -1451,7 +1456,7 @@ function intro(){
     ${atEnd ? '' : testSeg}
     ${pn !== 'test' && pn !== 'topic' && planHtml() ? `<section class="psec" aria-label="Weekly practice plan">${planHtml()}</section>` : ''}
     ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><div class="tsh" style="margin-top:28px">${pn === 'topic' && atEnd ? '<span></span>' : `<h3 class="sech" style="margin:0">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>`}<input type="search" id="tsearch" placeholder="🔍 Search topics" aria-label="Search topics" autocomplete="off"></div>
-    <p class="note">Short sets of ${TOPIC_N} questions on one skill, from easy to hard. ${kidTalk() ? 'You see' : 'Your child sees'} the answer and an explanation after each question.</p>
+    <p class="note">Short sets of ${TOPIC_N} questions on one skill, from easy to hard. ${kidTalk() ? 'You see' : kidVoice('Your child sees')} the answer and an explanation after each question.</p>
     <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t)).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}</button>`).join('')}</div>
     <p class="note" id="tnone" hidden>No topic matches that search. Try a shorter word.</p>
     ${family() ? '' : upsell('Topic practice')}</section>` : ''}
@@ -3066,7 +3071,7 @@ function report(){
   const newBadges = kid && !st.preview ? (() => { const before = earned(prevH, kid), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur], kid); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
 
   app.innerHTML = `
-    ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="#family">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
+    ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
     <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(tinfo('short'))} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : 'Topic practice: ' + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
       <div><div class="big">${got}/${tot}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points (${res.length} question${res.length > 1 ? 's' : ''}; some are worth 2 points) · ${pct}%` : `${pct}% correct`}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>
@@ -3102,8 +3107,8 @@ function report(){
       </details>`).join('')}</div></section>
     ${bank.style==='star' ? '<p class="note">The real test is adaptive (it gets harder or easier as you answer) and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
     ${timed() && st.t1 - st.t0 >= testMinutes()*60000 ? '<p class="note">Time ran out. Unanswered questions count as not yet.</p>' : ''}
-    <p class="note" style="margin-top:18px">${prof && prof.note ? esc(prof.note) : ccMode() ? 'Practice results are not official state test scores and do not predict a state test result.' : 'Practice results are not official FAST scores and do not predict a FAST achievement level.'}</p>
-    <div class="nav2">${st.mode === 'topic' && !st.planDay && !st.daily ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another topic</button></span>` : !st.planDay && (st.mode === 'weekly' || st.mode === 'full') ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another test</button></span>` : st.daily ? '<button class="ghost" id="again" type="button">More practice</button>' : `<button class="ghost" id="again" type="button">Try again or pick another ${kid ? 'test' : 'grade'}</button>`}${kid ? `<a class="btn sun" href="#family">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a>` : `<a class="btn sun" href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
+    <p class="note" style="margin-top:18px">${prof && prof.note ? kidVoice(esc(prof.note)) : ccMode() ? 'Practice results are not official state test scores and do not predict a state test result.' : 'Practice results are not official FAST scores and do not predict a FAST achievement level.'}</p>
+    <div class="nav2">${st.mode === 'topic' && !st.planDay && !st.daily ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another topic</button></span>` : !st.planDay && (st.mode === 'weekly' || st.mode === 'full') ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another test</button></span>` : st.daily ? '<button class="ghost" id="again" type="button">More practice</button>' : `<button class="ghost" id="again" type="button">Try again or pick another ${kid ? 'test' : 'grade'}</button>`}${kid ? `<a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a>` : `<a class="btn sun" href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
   wpBind(wchk);
   const tagain = document.getElementById('tagain');
   if (tagain && st.mode !== 'topic'){ const m = st.mode; tagain.onclick = () => { st = fresh(st.grade, st.kid, st.subject); startTest(m); }; document.getElementById('again').onclick = () => { pane = 'test'; reset(); goPractice(); }; }
@@ -3230,16 +3235,18 @@ let pane = 'plan', acctTab = 'signin', famChild = null, famSubj = 'math', famDon
 const VIEWS = { signin: 'signin', create: 'signin', forgot: 'signin', kid: 'signin', family: 'family', account: 'account', 'account-pw': 'account' };
 const curView = () => document.body.dataset.view || '';
 const practiceOn = on => { const p = document.getElementById('practice'); if (p) p.classList.toggle('on', on); };
+let pageAt = '';   // the page route() last showed: 'home', 'family', 'child/<id>', 'account', ...
+function toChild(id){ const h = '#child/' + id; if (location.hash !== h) history.pushState(null, '', h); route(); window.scrollTo(0, 0); }
 function route(){
-  const h0 = location.hash.slice(1), cm = /^child\/(k_[A-Za-z0-9_-]+)$/.exec(h0), h = cm ? 'family' : h0, v = VIEWS[h] || '';
+  const h0 = location.hash.slice(1) || (fam.state === 'loading' && document.documentElement.classList.contains('maybein') ? 'family' : ''), cm = /^child\/(k_[A-Za-z0-9_-]+)$/.exec(h0), h = cm ? 'family' : h0, v = VIEWS[h] || '';
   famChild = cm ? cm[1] : null;
   if (h === 'signin') signMode = 'in'; else if (h === 'create') signMode = 'create'; else if (h === 'forgot') signMode = 'forgot'; else if (h === 'kid') signMode = 'kid';
   // A kid sign-in only ever sees its own page: stickers, progress and practice.
   document.body.classList.toggle('kidmode', fam.state === 'in' && !!fam.kidMode);
   document.body.classList.toggle('signedin', fam.state === 'in');
   if (fam.state === 'in' && fam.kidMode && fam.kids[0]){
-    const first = curView() !== 'family', k = fam.kids[0];
-    famChild = k.id; document.body.dataset.view = 'family';
+    const first = pageAt !== 'kid', k = fam.kids[0];
+    pageAt = 'kid'; famChild = k.id; document.body.dataset.view = 'family';
     if (first){ practiceOn(!k.picked || !!(st.started && !st.done)); window.scrollTo(0, 0); }
     navSync(); renderSign(); renderFamily(); renderAccount(); kidPick(); return;
   }
@@ -3249,10 +3256,15 @@ function route(){
     if (fam.state === 'in'){ location.replace('#family'); setTimeout(betaOpen, 50); return; }
   }
   if (fam.state === 'in' && v === 'signin'){ location.replace('#' + (signNext || 'family')); signNext = ''; return; }
-  if (fam.state === 'out' && (v === 'family' || v === 'account')){ signNext = h; signMode = 'in'; location.replace('#signin'); return; }
+  if (fam.state === 'out' && (v === 'family' || v === 'account')){ signNext = cm ? h0 : h; signMode = 'in'; location.replace('#signin'); return; }
   const prev = curView();
   if (v) document.body.dataset.view = v; else delete document.body.dataset.view;
-  if (v !== prev){ famAsk = null; famDel = null; pwDone = false; practiceOn(v === 'family' && !!(st.started && !st.done && st.kid)); }
+  if (v !== prev){ famAsk = null; famDel = null; pwDone = false; }
+  // Arriving at the family area on a child's own page reopens that child's unfinished practice. Moving between
+  // My kids and a child's page always closes the practice, so the page matches its address.
+  const page = fam.state === 'in' ? (cm ? h0 : v || 'home') : 'wait';
+  if (page !== pageAt){ const arrive = v !== prev || pageAt === 'wait'; pageAt = page;
+    practiceOn(arrive && v === 'family' && !!(st.started && !st.done && st.kid) && (famChild ? famChild === st.kid : fam.kids.length === 1)); }
   if (h === 'account-pw') pwOpen = true;
   if (v && v !== prev) window.scrollTo(0, 0);
   if (!v && prev && h){ const el = document.getElementById(h); if (el) el.scrollIntoView(); }
@@ -3260,7 +3272,7 @@ function route(){
 }
 window.addEventListener('hashchange', route);
 // "See progress" / "Back to my page" on a report: close the practice and show the child's page (also when the address is #child/...).
-document.addEventListener('click', e => { const a = e.target.closest('#app a[href="#family"]'); if (!a || curView() !== 'family') return; e.preventDefault(); practiceOn(false); renderFamily(); window.scrollTo(0, 0); });
+document.addEventListener('click', e => { const a = e.target.closest('#app a[href="#family"], #app a[href^="#child/"]'); if (!a || curView() !== 'family') return; e.preventDefault(); practiceOn(false); if (fam.kidMode) { renderFamily(); window.scrollTo(0, 0); } else toChild(a.getAttribute('href').split('/')[1] || st.kid); });
 // "My kids" in the header also leaves an open practice chooser when the address is still #child/... (route() sees no page change).
 document.addEventListener('click', e => { if (e.target.closest('nav a[href="#family"]') && curView() === 'family'){ practiceOn(false); if (location.hash === '#family') renderFamily(); window.scrollTo(0, 0); } });
 // A link to the page you are already on: go back to the top of it (e.g. "See progress" after a test).
@@ -3294,7 +3306,8 @@ function navSync(){
 // A signed-in kid reads the test description too, so it must speak to the kid: no "your child", no tips for the grown-up.
 // The same goes for a parent's device after "<child> is practicing" was picked.
 const kidTalk = () => !!fam.kidMode || (curView() === 'family' && !!st.kid && whoIs(st.kid) === 'kid');
-function kidVoice(t){ if (!kidTalk()) return t;
+// A parent reading a child's chooser sees the child's name instead of "your child".
+function kidVoice(t){ if (!kidTalk()) { const k = kidById(st.kid); return k ? t.replace(/\b[Yy]our child\b/g, () => esc(k.nick)) : t; }
   return t.split(/(?<=[.!?])\s+/).map(x => x.replace(/Your child reads on their own/g, 'You read on your own').replace(/\b([Yy])our child can\b/g, (m, y) => y + 'ou can').replace(/let your child work/g, 'let you work'))
     .filter(x => !/your child|sit nearby|grown-?up|parent/i.test(x)).join(' '); }
 function goneClean(flash){ st = fresh('3', null, 'math'); save(); famDone = null; kidCred = null; try { localStorage.removeItem('owl.gstate'); if (flash) sessionStorage.setItem('owl.flash', flash); } catch(e){} }
@@ -3302,7 +3315,7 @@ async function signOut(){
   // Show right away that the tap worked: the server call can take a moment on a slow connection.
   document.querySelectorAll('#navout, [data-a=logout]').forEach(x => { x.disabled = true; x.textContent = 'Signing out…'; });
   try { await apiCall('/api/auth/logout', 'POST', {}); } catch(e){}
-  fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); famAsk = null; famEdit = null; try { localStorage.removeItem('owl.notes.paid'); } catch(e){}
+  fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); famAsk = null; famEdit = null; inHint(false); try { localStorage.removeItem('owl.notes.paid'); } catch(e){}
   goneClean();
   // A clean load is the only sure way to clear plan buttons, the chooser and sample counts from the signed-in view.
   location.replace(location.pathname);
@@ -3378,8 +3391,8 @@ function renderSign(){
       if (m === 'forgot'){ await apiCall('/api/auth/start', 'POST', { email, reset: true }); signMsg = `If there is an Owlmark account for ${email}, we sent it a link to choose a new password.`; renderSign(); return; }
       if (m === 'create') await apiCall('/api/auth/register', 'POST', { email, password, adult, terms, website: document.getElementById('auweb').value });
       else await apiCall('/api/auth/login', 'POST', { email, password });
-      famNote = ''; await loadFam();
-      location.hash = signNext || 'family'; signNext = '';
+      const next = signNext || 'family'; famNote = ''; await loadFam(); // loadFam's route() uses up signNext
+      location.hash = next; signNext = '';
     } catch(x){ er.textContent = x.message; busy(btn, false, label); }
   };
 }
@@ -3789,8 +3802,10 @@ function dailyCard(k, subj){
   // Dots are for this subject only, so a math day never shows a ✓ on the reading card (Nick 2026-12-16). The streak counts either subject.
   const other = subjList(k.state, k.grade).find(x => x !== subj && dailyDone(k, x));
   const dots = ['M', 'T', 'W', 'T', 'F'].map((l, i) => { const t = ws + i * 864e5 + 432e5, on = days.has(dayKey(t)), td = dayKey(t) === dToday(); return `<span class="dd${on ? ' on' : ''}${td ? ' td' : ''}" title="${on ? 'Done' : 'Not done'}">${on ? '✓' : l}</span>`; }).join('');
+  const days5 = dailyDaysWk(k, subj);
   const parts = ['fresh', 'fix', 'now'].filter(x => p[x].length).map(x => `<li><b>${DPART[x]}</b><span>${p[x].map(t => esc(t.name)).join(', ')}</span></li>`).join('');
   return `<div class="asec daily${done ? ' dailydone' : ''}"><div class="dhead"><h3>${kidV ? 'Your' : 'Today’s'} 10 minutes</h3>${s ? `<span class="streak" title="Days in a row with a daily ${SUBJ[subj].name.toLowerCase()} 10 minutes (weekends and school breaks don't break it)">🔥 ${s}-day streak</span>` : ''}</div>
+    <p class="dbadge"><span aria-hidden="true">⏰</span> Daily 10 minutes: ${Math.min(days5, 5)} of 5 days this week</p>
     <div class="dweek" aria-label="${esc(SUBJ[subj].name)} days this week"><small class="dwl">${esc(SUBJ[subj].name)} this week</small>${dots}</div>
     ${!done && other ? `<p class="note" style="margin:0 0 8px">✓ ${esc(SUBJ[other].name)} 10 minutes done today. ${esc(SUBJ[subj].name)} is next${kidV ? '!' : '.'}</p>` : ''}
     ${done ? `<p class="ddone">✓ Done for today${kidV ? '! Great job.' : '.'} Come back tomorrow to keep the streak going.</p>` : `<ol class="dparts">${parts}</ol>`}
@@ -3923,6 +3938,8 @@ function pathCard(k, subj, mine){
     <div class="row-b">${tbtn(p.ready ? '📝 Take the retest' : 'Retest now anyway', p.ready ? 'sun' : 'linkbtn')}</div>
     <p class="note"><small>${p.ready ? 'The retest uses new questions, then shows before and after.' : `${left} to go. A skill counts as fixed at ${PATH_OK}% or more on its practice set.`}</small></p></div>`;
 }
+// " (so far: 10 science questions)": says where sticker progress came from when a subject tab is still empty.
+const bySubj = all => { const l = Object.keys(SUBJ).map(s => [s, all.filter(x => subjOfResult(x) === s).reduce((a, x) => a + (x.n || 0), 0)]).filter(x => x[1]); return l.length ? ` (so far: ${l.map(([s, n]) => `${n} ${SUBJ[s].name.toLowerCase()}`).join(', ')} question${l.length === 1 && l[0][1] === 1 ? '' : 's'})` : ''; };
 function childPage(k){
   if (!hasSubj(famSubj, k.state, k.grade)) famSubj = 'math'; // this child's state or grade has no science test
   const all = fam.hist[k.id] || [], subj = famSubj, mine = all.filter(x => subjOfResult(x) === subj);
@@ -3955,11 +3972,11 @@ function childPage(k){
     <p><b>Ready for the test?</b> After 30 answers Owlmark shows an estimate by skill area: on track (75% or more correct lately), close (60 to 74%) or needs work. Recent practice counts more. It is Owlmark's estimate, not an official score, and it gets steadier every week.</p>
     <p><b>Mistake fingerprint.</b> The kind of mistake that keeps coming back, such as a regrouping slip or stopping one step early, with a tip for home. It needs the same kind of mistake 3 times in 2 sessions.</p>
     <p><b>Goals</b> reset every Monday. Change them, the grade or the state with Edit. Questions? Write to admin@owlmarkapp.com.</p></details>`;
-  const html = `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${avBg(c.c)}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>`}
+  const html = `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${avBg(c.c)}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>${fam.kids.length >= 3 ? `<p class="note capn"><small>${KID_CAP}</small></p>` : ''}`}
     <div class="chead"><span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${esc(kidWhere(k))}`}${kidV ? '<br>Do your 10 minutes first, then the next day of your plan. The yellow button shows what to do next.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
       <span class="row-b">${[['practice', 'plan'], ['topics', 'topic'], ['test', 'test']].filter(([d]) => d !== 'practice' || hasPlan(subj, k.grade)).map(([d, pn]) => `<button class="${pane === pn && document.getElementById('practice').classList.contains('on') ? 'sun' : 'ghost'}" type="button" data-do="${d}" data-id="${esc(k.id)}" data-s="${subj}">${PANES[pn][1]}</button>${pn === 'topic' && OWL_NOTE_IDS[`${subj}-${k.grade}`] ? `<a class="btn ghost notesbtn" href="/owl-notes/grade-${k.grade}-${subj === 'math' ? 'math' : subj === 'sci' ? 'science' : 'reading'}">📒 Owl Notes</a>` : ''}`).join('')}</span></div>
     ${kidV ? '' : fbStrip(true)}
-    ${kidV ? '' : (w => `<p class="wholine ${w}">${w === 'kid' ? `🧒 <b>${esc(k.nick)} is practicing.</b> Practice started here is saved to ${esc(k.nick)}'s progress.` : w === 'me' ? `👀 <b>Parent preview.</b> Practice you start here is not saved and does not change ${esc(k.nick)}'s scores, plan or skills.` : `The Start buttons below count as <b>${esc(k.nick)}'s work</b>. We'll ask who is practicing before the first one.`} ${w ? `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="${w === 'kid' ? 'me' : 'kid'}">${w === 'kid' ? "Switch to parent preview" : `${esc(k.nick)} is practicing now`}</button>` : `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="me">I'm just looking</button>`}</p>`)(whoIs(k.id))}
+    ${kidV ? '' : (w => `<p class="wholine who-${w || 'ask'}">${w === 'kid' ? `🧒 <b>${esc(k.nick)} is practicing.</b> Practice started here is saved to ${esc(k.nick)}'s progress.` : w === 'me' ? `👀 <b>Parent preview.</b> Practice you start here is not saved and does not change ${esc(k.nick)}'s scores, plan or skills.` : `The Start buttons below count as <b>${esc(k.nick)}'s work</b>. We'll ask who is practicing before the first one.`} ${w ? `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="${w === 'kid' ? 'me' : 'kid'}">${w === 'kid' ? "Switch to parent preview" : `${esc(k.nick)} is practicing now`}</button>` : `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="me">I'm just looking</button>`}</p>`)(whoIs(k.id))}
     ${kidV ? '' : guide}
     ${khelp}${wipCard}
     <div class="tabs2 subjtabs" role="tablist" aria-label="Subject">${subjList(k.state, k.grade).map(x => `<a href="#child/${esc(k.id)}" role="tab" data-subj="${x}" aria-selected="${x === subj}"${x === subj ? ' aria-current="page"' : ''}>${SUBJ[x].name}</a>`).join('')}</div>
@@ -3974,7 +3991,7 @@ function childPage(k){
           ${grp('m', 'mastered', '🎓', kidV ? 'You got 8 out of 10 or better on these. Nice work!' : '80% or better over at least 8 questions.')}
           <p class="note">${cnt('n').length} of ${rows.length} skills not started yet.${!kidV && !cnt('m').length ? ' 0 mastered is normal at the start: a skill needs 80% or better over at least 8 questions.' : ''}</p></div>
         ${pc.six}
-        <div class="asec"><h3>Scores over time</h3>${tests.length ? trendChart(tests) : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} tests yet.</p>`}</div>
+        <div class="asec"><h3>Scores over time</h3>${tests.length ? trendChart(tests) : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} practice tests yet.${mine.length ? ` This chart shows tests only. Topic sets and daily practice (${mine.reduce((a, x) => a + (x.n || 0), 0)} questions so far) count in Skills, This week and Recent activity.` : ''}</p>`}</div>
         <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)${wpNote(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div></div>
       </div>
       <div class="ccol">
@@ -3982,7 +3999,7 @@ function childPage(k){
         ${family(subj) && !kidV ? readyCard(k, subj, mine) : ''}
         ${family(subj) && !kidV ? fingerCard(k, subj, mine) : ''}
         ${kidV && !all.length ? '' : pc.week}
-        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${BADGES.length}</h3><p class="note">${stkW(k, 2).replace(/^./, c => c.toUpperCase())} count math and reading together. Every ${stkW(k, 1)} has bronze, silver and gold levels.</p>${stickerBook(all, k)}</div>
+        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${BADGES.length}</h3><p class="note">${stkW(k, 2).replace(/^./, c => c.toUpperCase())} count all subjects together${bySubj(all)}. Every ${stkW(k, 1)} has bronze, silver and gold levels.</p>${stickerBook(all, k)}</div>
       </div>
     </div>${kidV ? '' : fbStrip()}`;
   // Kid view: one yellow button (the next thing to do); every other start button is plain. Unfinished practice comes first.
@@ -4123,10 +4140,12 @@ document.addEventListener('click', e => {
 }, true);
 
 /* My kids: one card per child with Practice and Progress. Adding the first child happens here; editing and removing are on Account. */
+const KID_CAP = '3 of 3 child profiles used. Every plan includes up to 3 children. To add a different child, first remove one under <a href="#account" data-capto="1">Account, Children</a>.';
+document.addEventListener('click', e => { if (e.target.closest('[data-capto]')) { acctTab = 'kids'; famEdit = null; } });
 function renderFamily(){
   if (!famEl) return;
   if (curView() !== 'family'){ famEl.innerHTML = ''; return; }
-  if (fam.state === 'loading'){ famEl.innerHTML = '<p class="note">Loading...</p>'; return; }
+  if (fam.state === 'loading'){ famEl.innerHTML = '<p class="note">Loading your family…</p>'; return; }
   if (fam.state === 'offline'){ famEl.innerHTML = offlinePanel; return; }
   if (fam.state !== 'in'){ famEl.innerHTML = ''; return; }
   // Skill map: each topic in the child's grade, from topic-set scores and misses on recent tests.
@@ -4142,15 +4161,17 @@ function renderFamily(){
     const all = fam.hist[k.id] || [], h = all.filter(x => !/^(topic|daily)/.test(String(x.mode))), tps = all.filter(x => String(x.mode).startsWith('topic')), last = h[h.length-1], have = earned(all, k);
     const tname = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k.endsWith(x.grade)) && TOPICS[k]); const t = k && TOPICS[k].find(t => 'topic:' + t.id === x.mode); return t ? t.name : 'Topic practice'; };
     const weak = [...new Set(h.slice(-3).flatMap(x => x.missed))].slice(0, 8);
-    const open = famView === k.id, av = avatar(k);
+    const open = famView === k.id, av = avatar(k), wip = st.started && !st.done && st.kid === k.id;
+    const subs = Object.keys(SUBJ).map(s => { const r = all.filter(x => subjOfResult(x) === s), n = r.reduce((a, x) => a + (x.n || 0), 0); return { s, n, p: pctN(r.reduce((a, x) => a + (x.got || 0), 0), n) }; })
+      .filter(x => x.n || hasSubj(x.s, k.state, k.grade));
     const pr = open && last ? progressOf(h, last.grade, last.test) : null;
     return `<div class="kid${open ? ' wide' : ''}">
       <div class="khead"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span>
-        <div><h3><a href="#child/${esc(k.id)}">${esc(k.nick)}</a></h3><small>${gname(k.grade)} · ${h.length} test${h.length===1?'':'s'}${last ? ` · last score ${pctOf(last)}%` : ''} · ${have.size} sticker${have.size===1?'':'s'}</small></div></div>
-      ${h.length && !open ? `<div class="spark" aria-label="Last scores">${h.slice(-10).map(x => { const p = pctOf(x); return `<i style="height:${Math.max(6,p)}%" title="${p}%"></i>`; }).join('')}</div>` : h.length ? '' : '<p class="note">No tests yet. Finish a test to earn the first sticker!</p>'}
+        <div><h3><a href="#child/${esc(k.id)}">${esc(k.nick)}</a></h3><small>${gname(k.grade)} · ${esc(kidWhere(k))} · ${have.size} ${stkW(k, have.size)}</small></div></div>
+      ${all.length ? `<ul class="ksubs">${subs.map(x => `<li><b>${SUBJ[x.s].name}</b><span>${x.n ? `<b class="${lvCls(x.p)}">${x.p}%</b> right · ${x.n} question${x.n === 1 ? '' : 's'}` : 'No practice yet'}</span></li>`).join('')}</ul><p class="note"><small>All practice so far. Last practiced ${fmtDate(Math.max(...all.map(x => x.t1 || x.t0)))}.</small></p>` : `<p class="note">No practice yet. Finish a set to earn the first ${stkW(k, 1)}!</p>`}
       ${goalBar(k)}
       ${weak.length && !open ? `<p class="note"><b>Practice next:</b> ${skillLinks(weak, k)}</p>` : ''}
-      <div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}">Practice</button><a class="btn ghost small" href="#child/${esc(k.id)}">Open ${esc(k.nick)}'s page</a><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button></div>
+      <div class="row-b"><button class="sun" type="button" data-do="${wip ? 'resume' : 'practice'}" data-id="${esc(k.id)}">${wip ? '▶ Keep going' : 'Practice'}</button><a class="btn ghost small" href="#child/${esc(k.id)}">Open ${esc(k.nick)}'s page</a><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button></div>
       ${open && !family('any') ? `<div class="prog">${upsell('Progress and the sticker book')}</div>` : ''}
       ${open && family('any') ? `<div class="prog">
         ${h.length ? `<h4>Scores over time</h4>${trendChart(h)}` : ''}
@@ -4192,7 +4213,7 @@ function renderFamily(){
     return;
   }
   const pick = () => { let id = null; try { id = localStorage.getItem('owl.child'); } catch(e){} return kidById(id) ? id : st.kid && kidById(st.kid) ? st.kid : fam.kids[0] && fam.kids[0].id; };
-  const ck = famEdit !== 'new' && fam.kids.length && (!billing || fam.plan && fam.plan.active || planPicked || fam.kids.length) ? kidById(famChild || pick()) : null;
+  const ck = famEdit !== 'new' && fam.kids.length && (!billing || fam.plan && fam.plan.active || planPicked || fam.kids.length) ? kidById(famChild || (fam.kids.length === 1 ? pick() : '')) : null; // two or more children: #family is the overview, each child has a page
   if (ck){ try { localStorage.setItem('owl.child', ck.id); } catch(e){} }
   if (ck){
     const top = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}`;
@@ -4235,7 +4256,7 @@ function renderFamily(){
   famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${pwBanner}
     ${choosing ? chooser : adding && !fam.verified ? `${steps(1)}<div class="panel" style="max-width:600px"><h3>Confirm your email</h3><p>We sent a link to <b id="vmail"></b>. Open it on any device to confirm your email, then come back here to add your child. Not there? Check spam.</p><p class="err" id="verr" role="alert"></p><div class="row-b"><button class="ghost" type="button" id="vagain">Send the link again</button><button class="ghost" type="button" id="vdone">I confirmed it</button></div></div>`
     : adding ? `${!fam.kids.length ? steps(1) : ''}<div class="panel" style="max-width:600px"><h3>${fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${kidForm(null)}</div>`
-    : `${!pl.active && billing ? planLine() : ''}${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: press <b>Practice</b> on ${esc(fam.kids[0].nick)}'s card to start a test. Results are saved here automatically.</p>` : ''}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>'}`}`;
+    : `${!pl.active && billing ? planLine() : ''}${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: press <b>Practice</b> on ${esc(fam.kids[0].nick)}'s card to start a test. Results are saved here automatically.</p>` : ''}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 3 ? `<p class="note" style="margin-top:18px">${KID_CAP}</p>` : '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>'}${fbStrip()}`}`;
   bindKidForm(renderFamily);
   const vm = document.getElementById('vmail'); if (vm) vm.textContent = fam.email;
   const va = document.getElementById('vagain'); if (va) va.onclick = async () => { busy(va, true, 'Sending...'); try { await apiCall('/api/account/verify', 'POST', {}); va.textContent = 'Sent. Check your email'; } catch(x){ document.getElementById('verr').textContent = x.message; busy(va, false, 'Send the link again'); } };
@@ -4243,12 +4264,14 @@ function renderFamily(){
   const add = document.getElementById('kadd'); if (add) add.onclick = () => { famEdit = 'new'; renderFamily(); document.getElementById('kn').focus(); };
   famEl.querySelectorAll('[data-do]').forEach(b => b.onclick = async () => {
     const id = b.dataset.id, k = kidById(id);
-    if ((b.dataset.do === 'topic' || b.dataset.do === 'practice') && whoAsk(k, () => b.click())) return;
+    // Practice opens on the child's own page, whose buttons ask who is practicing and protect unfinished work.
+    if (b.dataset.do === 'practice' || b.dataset.do === 'resume'){ toChild(id); const x = famEl.querySelector(b.dataset.do === 'resume' ? '[data-do=resume]' : '[data-do=practice], [data-do=test]'); if (x) x.click(); return; }
+    if (b.dataset.do === 'topic' && whoAsk(k, () => b.click())) return;
+    if (b.dataset.do === 'topic') toChild(id);
     switch (b.dataset.do){
       case 'topic': { if (!family(b.dataset.s)) { st = fresh(b.dataset.g, id || null, b.dataset.s); save(); render(); goPractice(); return; }
         st = fresh(b.dataset.g, id || null, b.dataset.s); setup(st.grade); practiceOn(true); const tid = b.dataset.t;
         if (lessonOf(tid)){ const go = () => startTopic(tid); go.n = TOPIC_N; showLesson(tid, go); goPractice(); } else startTopic(tid); return; }
-      case 'practice': st = fresh(nearG(st.subject, k.grade), k.id); save(); render(); goPractice(); return;
       case 'view': famView = famView === id ? null : id; break;
       case 'edit': famEdit = id; location.hash = 'account'; return;
     }
@@ -4279,11 +4302,11 @@ function renderAccount(){
     : `<div class="kline"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gname(k.grade)}${k.state ? ' · ' + esc(kidWhere(k)) : ''}${k.goal ? ` · goal ${k.goal} a week` : ''}<br>${k.login ? `Kid username: <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : 'No kid login yet'}</small></span><button class="ghost" type="button" data-do="klogin" data-id="${esc(k.id)}">${k.login ? 'New kid password' : 'Make kid login'}</button><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${esc(k.id)}">Remove</button></div>${kidCred && kidCred.id === k.id ? `<div class="kcred">${loginCard(k.nick, kidCred.login, kidCred.password)}<p class="note" style="margin:8px 0 4px">${kidCred.emailed ? '📧 We also emailed this login to you.' : 'Write this down or print it. We could not email it to you this time.'}</p><button class="linkbtn" type="button" data-do="kprint" data-id="${esc(k.id)}">Print login card</button></div>` : ''}`; };
   const kidsSec = `<div class="asec" id="kidsec"><h3>Children</h3>${savedNote && !famEdit ? `<p class="infonote" role="status" style="margin:0 0 12px">✓ ${esc(savedNote)}</p>` : ''}
     ${famEdit ? `<h4>${editing ? 'Edit ' + esc(editing.nick) : 'Add a child'}</h4>${kidForm(editing)}`
-      : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Each child gets their own username and a simple password for Kid sign in, which can only practice: kids can't see this Account page or billing. Kids never need an email.</p>${fam.kids.length >= 3 ? '' : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;
+      : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Each child gets their own username and a simple password for Kid sign in, which can only practice: kids can't see this Account page or billing. Kids never need an email.</p>${fam.kids.length >= 3 ? '<p class="note"><b>3 of 3 child profiles used.</b> To add a different child, remove one first. Removing a child deletes their results.</p>' : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;
   const rp = fam.report || { on: true, recipients: [] };
   const repSec = `<div class="asec" id="repsec"><h3>Weekly progress email</h3>
     <label class="check"><input type="checkbox" id="repon" ${rp.on ? 'checked' : ''}> <span>Email me a progress report every Sunday at about 9 AM Eastern Time, one email per child: days practiced, math and reading scores with charts, skills going well, and what to practice next.</span></label>
-    <div class="row-b" style="margin:8px 0 4px"><button class="ghost" type="button" id="repnow">Send me this week's report now</button></div><p class="note" style="margin:0 0 4px">Want to see what it looks like first? Send it now: it shows the week so far and does not replace Sunday's email.</p><p class="note" id="repmsg" role="status"></p>
+    <div class="row-b" style="margin:8px 0 4px"><button class="ghost" type="button" id="reppv">Preview the email here</button><button class="ghost" type="button" id="repnow">Send me this week's report now</button></div><p class="note" style="margin:0 0 4px">Both show the week so far. The preview stays on this page and sends nothing. Sending it now does not replace Sunday's email.</p><div id="repview"></div><p class="note" id="repmsg" role="status"></p>
     <h4>Also send it to</h4>
     ${rp.recipients.length ? rp.recipients.map(r => `<div class="kline"><span class="grow">${esc(r.email)}<br><small>${r.confirmed ? 'Gets the report' : 'Waiting for them to confirm by email'}</small></span><button class="ghost" type="button" data-rr="${esc(r.id)}">Remove</button></div>`).join('') : '<p class="note">Add your child\'s other parent, a guardian or another adult you trust. They confirm by email before they get anything.</p>'}
     ${rp.recipients.length < 2 ? `<form id="rrf" novalidate style="max-width:420px"><div><label for="rre">Their email</label><input id="rre" type="email" autocomplete="off" maxlength="254"></div>
@@ -4304,6 +4327,20 @@ function renderAccount(){
   bindShow(el); bindKidForm(renderAccount); bindActions(el, renderAccount);
   const repon = document.getElementById('repon'), repmsg = document.getElementById('repmsg');
   if (repon) repon.onchange = async () => { try { await apiCall('/api/account/report', 'POST', { on: repon.checked }); fam.report = { ...rp, on: repon.checked }; repmsg.textContent = repon.checked ? 'Weekly report on.' : 'Weekly report off. Invited people stop getting it too.'; } catch(x){ repon.checked = !repon.checked; repmsg.textContent = x.message; } };
+  const reppv = document.getElementById('reppv'), repview = document.getElementById('repview');
+  if (reppv) reppv.onclick = async () => {
+    if (repview.innerHTML){ repview.innerHTML = ''; reppv.textContent = 'Preview the email here'; return; }
+    busy(reppv, true, 'Loading...'); repmsg.textContent = '';
+    try {
+      const { emails } = await apiCall('/api/account/report/preview');
+      if (!emails.length){ repmsg.textContent = 'Add a child first. Then the preview shows their week.'; busy(reppv, false, 'Preview the email here'); return; }
+      const show = i => { const e = emails[i];
+        repview.innerHTML = `<div class="repv"><p class="note"><b>Preview only. Nothing was sent.</b></p>${emails.length > 1 ? `<div class="grades" role="group" aria-label="Child">${emails.map((x, j) => `<button type="button" class="${j === i ? 'sun' : 'ghost'}" data-pv="${j}" aria-pressed="${j === i}">${esc(x.nick)}</button>`).join('')}</div>` : ''}<p><b>Subject:</b> ${esc(e.subject)}</p><iframe sandbox="" title="Weekly email preview for ${esc(e.nick)}"></iframe></div>`;
+        repview.querySelector('iframe').srcdoc = e.html;
+        repview.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => show(+b.dataset.pv)); };
+      show(0); busy(reppv, false, 'Hide the preview');
+    } catch(x){ repmsg.textContent = x.message; busy(reppv, false, 'Preview the email here'); }
+  };
   const repnow = document.getElementById('repnow');
   if (repnow) repnow.onclick = async () => { busy(repnow, true, 'Sending...'); try { await apiCall('/api/account/report/send', 'POST', {}); repmsg.textContent = `Sent to ${fam.email}${fam.kids.length > 1 ? ', one email per child' : ''}. It can take a minute to arrive.`; busy(repnow, false, 'Send me this week\'s report now'); } catch(x){ repmsg.textContent = x.message; busy(repnow, false, 'Send me this week\'s report now'); } };
   el.querySelectorAll('[data-rr]').forEach(b => b.onclick = async () => { busy(b, true); try { await apiCall('/api/account/recipients/' + b.dataset.rr, 'DELETE'); await loadFam(); } catch(x){ busy(b, false); } });
