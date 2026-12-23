@@ -2,6 +2,8 @@
    from the state test profiles in public/items/state-*.js. Run after changing a state profile:
      node tools/mkstate.cjs
    Facts come only from the profiles (length, timing, the "about" text), so pages stay in step with the app. */
+// Some test names already begin with the state (Georgia Milestones, Ohio's State Tests): do not say the state twice.
+const full = (state, test) => test.startsWith(state) ? test : state + ' ' + test;
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', 'public'), OUT = path.join(ROOT, 'state-tests'), SITE = 'https://owlmarkapp.com';
 global.window = global; global.OWL_BANKS = {};
@@ -100,7 +102,7 @@ function statePage(code, name, d){
   // Top of the page: our own quick-start box (pick a grade and subject, start with no email or sign-up).
   const gmap = Object.fromEntries(subs.map(([s, x]) => [s, Object.keys(x.grades).sort((a, b) => gn(a) - gn(b))]));
   h += `<section class="shero"><div class="shl"><h1>${esc(h1)}</h1>
-<p class="shsub">Try ${esc(name)} ${esc(d.name)} style questions in about 10 minutes. No email needed.</p>
+<p class="shsub">Try ${esc(full(name, d.name))} style questions in about 10 minutes. No email needed.</p>
 <ul class="shpts"><li><span aria-hidden="true">📝</span><span><b>Same kinds of questions</b> as the ${esc(d.name)}, written fresh by Owlmark</span></li>
 <li><span aria-hidden="true">🦉</span><span><b>Every answer explained</b> step by step, with a hint and a second try</span></li>
 <li><span aria-hidden="true">📊</span><span><b>A parent report</b> that shows which skills to practice next</span></li>
@@ -116,7 +118,7 @@ function fill(){var s=f.querySelector('input[name=subject]:checked').value,cur=s
 f.addEventListener('change',function(e){if(e.target.name==='subject')fill()});
 f.addEventListener('submit',function(e){e.preventDefault();location.href='/?state=${code}&grade='+encodeURIComponent(sel.value)+'&subject='+f.querySelector('input[name=subject]:checked').value+'#practice'})})();</script>
 <p class="meta">${subs.map(([s, x]) => `${SUBJ[s]}, grades ${span(Object.keys(x.grades))}`).join(' · ')}</p>
-<p>Practice tests built to match the ${esc(name)} ${esc(d.name)}: the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar. A talking owl teacher opens every skill with a short lesson, every question has a step-by-step explanation, and parents get a plain-English report with a mistake fingerprint that shows which kinds of mistakes keep coming back.</p>
+<p>Practice tests built to match the ${esc(full(name, d.name))}: the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar. A talking owl teacher opens every skill with a short lesson, every question has a step-by-step explanation, and parents get a plain-English report with a mistake fingerprint that shows which kinds of mistakes keep coming back.</p>
 `;
   for (const [s, x] of subs){
     const gs = Object.entries(x.grades).sort((a, b) => gn(a[0]) - gn(b[0]));
@@ -177,7 +179,7 @@ function gradePage(code, name, d, s, g, o){
   h += `<p class="note"><a href="/state-tests/">State tests</a> › <a href="/state-tests/${slug(name)}">${esc(name)}</a> › ${GL(g)} ${SUBU[s]}</p>
 <h1>${esc(tn)} ${GL(g)} ${SUBW[s]} practice test</h1>
 <p>${esc(o.about)}</p>
-<table class="facts"><tr><td>Test</td><td>${esc(name)} ${esc(d.name)}, ${GL(g).toLowerCase()} ${SUBU[s]}</td></tr><tr><td>Practice test length</td><td>${lenOf(o)}</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
+<table class="facts"><tr><td>Test</td><td>${esc(full(name, d.name))}, ${GL(g).toLowerCase()} ${SUBU[s]}</td></tr><tr><td>Practice test length</td><td>${lenOf(o)}</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
 <p><a class="cta" href="${app}">Start grade ${g} ${SUBU[s]} practice free</a><a class="cta ghost" href="/#pricing">See plans</a></p>
 <p class="trust">No sign-up or credit card needed to try · No ads · Children never give an email address</p>
 `;
