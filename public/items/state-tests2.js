@@ -668,16 +668,17 @@ for (const v of Object.values(ST.tests.VA.math.grades)) v.kinds = { mc: .52, ent
    Calculators from grade 6. ELA (2025-26): Reading about 11-12 items (about 4 literary, 7-8 informational), Writing 6
    items plus a full essay in the performance task, Listening 4, Research 4 (3 + 1 in the performance task). */
 ST.tests.OR = { name: 'OSAS', state: 'Oregon',
-  math: mathCC({ nm: 'OSAS', agency: 'the Oregon Department of Education', short: 'OSAS Math', test: 'Oregon Statewide Assessment System (OSAS) Mathematics practice', nonMC: .3, pools: ['MR'],
+  math: mathCC({ nm: 'OSAS', agency: 'the Oregon Department of Education', short: 'OSAS Math', test: 'Oregon Statewide Assessment System (OSAS) Mathematics practice', nonMC: .3, pools: ['MR', 'PT'],
     quota: [{ cat: 'c3', n: 3, test: it => !!it.reason }],
     grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, { len: 22, cats: MIM, of: {}, mix: { c1: 10, c24: 7, c3: 5 } }])),
-    catFn: it => it.reason || C3.test(it.stem || '') ? 'c3' : C24.test(it.stem || '') || it.fig ? 'c24' : 'c1',
+    catFn: it => it.pt ? it.pt : it.reason || C3.test(it.stem || '') ? 'c3' : C24.test(it.stem || '') || it.fig ? 'c24' : 'c1',
     tips: { c1: 'Practice the basic skills a few minutes a day and ask your child to show the steps.', c24: 'Turn everyday moments into word problems and ask which operation to use and why.', c3: 'Make a mistake on purpose and ask your child to prove whether you are right.' },
-    about: (g, p) => `Built like the Oregon OSAS Grade ${g} math test: ${p.len} questions in the areas OSAS reports: concepts and procedures, problem solving and modeling, and communicating reasoning (deciding whether an answer is right and why). The real test adapts to your child and ends with a performance task, a longer set of connected questions with written explanations. This practice covers the adaptive part and does not include that task. ${+g >= 6 ? 'A calculator is allowed on some questions.' : 'Calculators are not used in this grade.'} This practice is untimed.` }),
+    about: (g, p) => `Built like the Oregon OSAS Grade ${g} math test: ${p.len} questions in the areas OSAS reports: concepts and procedures, problem solving and modeling, and communicating reasoning (deciding whether an answer is right and why). ${ST.PERF} ${+g >= 6 ? 'A calculator is allowed on some questions.' : 'Calculators are not used in this grade.'} This practice is untimed.` }),
   read: readCC({ nm: 'OSAS', agency: 'the Oregon Department of Education', short: 'OSAS ELA', test: 'Oregon Statewide Assessment System (OSAS) English Language Arts practice',
     cats: ['lit', 'inf', 'write', 'resp', 'listen', 'research'], names: { write: 'Writing', resp: 'Writing: full essay' }, drafts: true, lang: true, listen: true, essay: true,
     grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, { len: 27, mix: { lit: 4, inf: 8, write: 6, resp: 1, listen: 4, research: 4 }, quota: [draftQ('write', 5), ...essayF(1, [20])] }])), // one blueprint for grades 3-8 (ODE OSAS ELA blueprint 2026-27)
     about: (g, p) => `Built like the Oregon OSAS Grade ${g} English language arts test: ${p.len} questions in the four areas it reports: reading, writing (improving drafts plus one full essay, like the performance task), listening (your child presses Play) and research. The essay is not scored by the app; you will see it on the report with a checklist. This practice is untimed.` }) };
+ST.tests.OR.math.perf = 5; // performance task questions at the end (items/m-perf.js)
 ST.tests.OR.read.pools = ST.tests.OR.read.pools.concat(['RX']); // research sets for grades 6-8 (items/research-x.js)
 
 /* ===== Massachusetts MCAS and Rhode Island RICAS (Rhode Island gives the MCAS tests as RICAS) =====

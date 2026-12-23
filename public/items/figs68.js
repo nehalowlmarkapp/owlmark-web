@@ -134,6 +134,19 @@ F.scatter = (f, { svg, T, esc }) => {
   return `<p style="margin:0 0 4px;font-weight:700">${esc(f.title || '')}</p>` + svg(W, H, `Scatter plot of ${f.yl} against ${f.xl} with ${f.pts.length} points` + (f.line ? ' and a line of fit' : ''), c);
 };
 
+// Plan drawing for performance tasks: an outline from corner points in real units (y goes up). f.pts, f.grid (unit squares),
+// f.dash / f.thin = [[x1, y1, x2, y2]] dashed lines, f.circ = [x, y, r], f.lab = [[x, y, text, side]] with side b, t, l, r or c, f.say.
+F.plan = (f, { svg, T }) => {
+  const xs = f.pts.map(p => p[0]), ys = f.pts.map(p => p[1]), w = Math.max(...xs), h = Math.max(...ys), u = Math.min(300 / w, 200 / h), L = 74, W = w * u + L * 2, H = h * u + 64, X = x => +(L + x * u).toFixed(1), Y = y => +(28 + (h - y) * u).toFixed(1);
+  let c = `<polygon points="${f.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}" fill="${PALE}" stroke="${TEAL}" stroke-width="3" stroke-linejoin="round"/>`;
+  if (f.grid){ for (let x = 1; x < w; x++) c += `<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(h)}" stroke="${TEAL}" stroke-opacity=".35"/>`; for (let y = 1; y < h; y++) c += `<line x1="${X(0)}" y1="${Y(y)}" x2="${X(w)}" y2="${Y(y)}" stroke="${TEAL}" stroke-opacity=".35"/>`; }
+  for (const [a, b, d, e] of [...(f.dash || []), ...(f.thin || [])]) c += `<line x1="${X(a)}" y1="${Y(b)}" x2="${X(d)}" y2="${Y(e)}" stroke="${TEAL}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  if (f.circ) c += `<circle cx="${X(f.circ[0])}" cy="${Y(f.circ[1])}" r="${f.circ[2] * u}" fill="#fff" stroke="${TEAL}" stroke-width="2"/>`;
+  const D = { b: [0, 22, 'middle'], t: [0, -10, 'middle'], l: [-9, 5, 'end'], r: [9, 5, 'start'], c: [0, 5, 'middle'] };
+  for (const [x, y, t, s] of f.lab || []) c += `<text x="${X(x) + D[s][0]}" y="${Y(y) + D[s][1]}" text-anchor="${D[s][2]}" font-size="15" font-weight="700" fill="${s === 'c' ? INK : 'currentColor'}">${t}</text>`;
+  return svg(W, H, f.say, c);
+};
+
 // x-y (input-output) table. f.x, f.y arrays; f.hx, f.hy headers.
 F.xy = (f, { esc }) => `<table class="sl xy"><tbody><tr><th>${esc(f.hx || 'x')}</th>${f.x.map(v => `<td>${esc(m(v))}</td>`).join('')}</tr><tr><th>${esc(f.hy || 'y')}</th>${f.y.map(v => `<td>${esc(typeof v === 'number' ? m(v) : v)}</td>`).join('')}</tr></tbody></table>`;
 
