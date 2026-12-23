@@ -306,7 +306,8 @@ function extend(){
   const fullM = st.mode === 'full' && st.subject === 'math';
   const plainN = fullM ? st.seq.filter(id => byId[id] && !fullRich(byId[id])).length : 0, tk = fullM ? new Set(st.seq.map(id => byId[id] && tmplKey(byId[id]))) : null;
   // Two-part tasks worth 2 points (items/m-tasks.js, m-two.js): about 1 question in 5, spread through the test.
-  const twoN = fullM ? st.seq.filter(id => byId[id] && (byId[id].points || 1) > 1).length : 0, twoDue = twoN < Math.floor((st.seq.length + 2) / 5);
+  // A state profile can ask for fewer (prof.two = share of the test).
+  const twoN = fullM ? st.seq.filter(id => byId[id] && (byId[id].points || 1) > 1).length : 0, twoDue = twoN < Math.floor((st.seq.length + 2) * (prof && prof.two || .2));
   // Open questions (build an equation, more than one right answer, draw a shape, build a graph; items/m-open.js): about
   // 1 question in 8 where the grade has them, spread through the test.
   const openN = fullM ? st.seq.filter(id => byId[id] && isOpen(byId[id])).length : 0, openDue = openN < Math.floor((st.seq.length + 4) / 8);

@@ -96,4 +96,15 @@ F.histo = (f, { svg, T, esc }) => {
   f.v.forEach((v, i) => { c += `<rect x="${60 + i * w}" y="${Y(v)}" width="${w}" height="${200 - Y(v)}" fill="${SUN}" stroke="${TEAL}" stroke-width="2"/>` + T(60 + i * w + w / 2, 220, f.bins[i], 'font-size="13"'); });
   return `<p style="margin:0 0 4px;font-weight:700">${esc(f.title)}</p>` + svg(W, 248, 'Histogram. ' + f.bins.map((b, i) => `${b}: ${f.v[i]}`).join(', '), c + T(W / 2, 242, f.xl, 'font-size="14" font-weight="700"'));
 };
+// A solid cut by a flat slice. f.t 'box' | 'pyr', f.cut 'h' (level) | 'v' (straight down). f.l, f.w, f.h label the solid when given.
+F.slice = (f, { svg, T }) => {
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], cutBox = p => `<polygon points="${p.map(q => q.join(',')).join(' ')}" fill="${CORAL}" fill-opacity=".45" stroke="${CORAL}" stroke-width="3"/>`;
+  const A = [50, 190], C = [220, 190], D = [290, 145], E = [120, 145]; let c, name;
+  if (f.t === 'pyr'){ const P = [170, 30];
+    c = poly([A, C, P]) + poly([C, D, P], '#cfe6e9') + line(A, E, dash) + line(E, D, dash) + line(E, P, dash) + cutBox(f.cut === 'h' ? [A, C, D, E].map(q => mid(q, P)) : [mid(A, E), mid(C, D), P]); name = 'Rectangular pyramid';
+  } else { const up = q => [q[0], q[1] - 95], [a, b, d, e] = [A, C, D, E].map(up);
+    c = poly([A, C, b, a]) + poly([C, D, d, b], '#cfe6e9') + poly([a, b, d, e], '#f3f9fa') + line(A, E, dash) + line(E, D, dash) + line(E, e, dash) + cutBox(f.cut === 'h' ? [mid(A, a), mid(C, b), mid(D, d), mid(E, e)] : [mid(A, C), mid(E, D), mid(e, d), mid(a, b)]); name = 'Rectangular prism'; }
+  if (f.l) c += T(135, 213, u(f.l, f), B) + T(266, 184, u(f.w, f), L) + (f.t === 'pyr' ? '' : T(42, 148, u(f.h, f), R));
+  return svg(360, 222, `${name}${f.l ? ` ${u(f.l, f)} long and ${u(f.w, f)} wide` + (f.h && f.t !== 'pyr' ? ` and ${u(f.h, f)} tall` : '') : ''}, cut by a flat slice ${f.cut === 'h' ? 'parallel to the base' : f.t === 'pyr' ? 'straight down through the top point' : 'straight down, parallel to the ends'}`, c);
+};
 }
