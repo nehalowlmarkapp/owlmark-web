@@ -47,6 +47,7 @@ const drop = (id, cat, code, stem, text, opts, answer, why, x) => ({ id, cat, ty
 const two = (id, cat, code, A, P, why, x) => ({ id, cat, type: 'ebsr', align: { 'FL-BEST': code, TEKS: code }, stem: 'This question has two parts. Answer Part A, then Part B.',
   parts: [{ type: 'mc', stem: A[0], choices: A[1], answer: A[2] }, { type: 'mc', stem: P[0], choices: P[1], answer: P[2] }], why, ...(x || {}) });
 const M = 'me', F = 'fme', E = 'es', O = 'oe';
+window.OWL_SCI = { mc, multi, hot, drag, drop, two }; // shared with the other science grades (s6.js ...), which load after this file
 window.OWL_BANK['S5'] = {
   short: 'Science', test: 'Science practice', style: 'fast', minutes: 0, shuffle: true,
   about: 'Covers the four science areas tested at the end of elementary school: matter and energy; force, motion and energy; Earth and space; and organisms and environments.',
@@ -752,13 +753,14 @@ window.OWL_BANK['S5'] = {
     's5-0069': { k: 'web', levels: [['Grasses'], ['Grasshopper', 'Mouse'], ['Snake'], ['Hawk']], links: [['Grasses', 'Grasshopper'], ['Grasses', 'Mouse'], ['Grasshopper', 'Mouse'], ['Mouse', 'Snake'], ['Mouse', 'Hawk'], ['Snake', 'Hawk']] },
     's5-0071': { k: 'stream' }
   };
-  for (const it of window.OWL_BANK.S5.items) {
+  window.OWL_SCI.finish = (key, FIG = {}) => { for (const it of window.OWL_BANK[key].items) {
     if (FIG[it.id] && !it.fig) it.fig = FIG[it.id];
     if (it.type === 'drop') it.opts = it.opts.map(o => o.slice().sort());
     if (it.type === 'multi') { const o = order(it.id, it.choices.length); it.answer = it.answer.map(a => o.indexOf(a)).sort((x, y) => x - y); it.choices = o.map(j => it.choices[j]); }
     if (it.type === 'ebsr') it.parts.forEach((pt, n) => { const o = order(it.id + n, pt.choices.length); pt.answer = o.indexOf(pt.answer); pt.choices = o.map(j => pt.choices[j]); });
     if (!it.diff) it.diff = ['ebsr', 'match', 'write'].includes(it.type) ? 3 : ['multi', 'hot', 'drop', 'drag'].includes(it.type) || it.fig || it.psg || it.stem.length > 190 ? 2 : 1;
-  }
+  } };
+  window.OWL_SCI.finish('S5', FIG);
 }
 
 /* Practice topics for grade 5 science: each topic gathers the questions for a group of skills. */

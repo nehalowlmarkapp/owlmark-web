@@ -41,7 +41,14 @@ if (ST && ST.tests.TX) ST.tests.TX.sci = sciTX;
 const sciGen = {
   short: 'Science', test: 'Science practice', minutes: 0, timeNote: 'no time limit', general: true,
   cats: sciTX.cats, cat: it => it.cat, tips: sciTX.tips,
-  grades: { 5: { len: 20, mix: { me: 4, fme: 5, es: 6, oe: 5 } } },
+  grades: { 5: { len: 20, mix: { me: 4, fme: 5, es: 6, oe: 5 } },
+    // Grades 6-8 are organized as life, Earth and space, and physical science (NGSS middle school). The mix follows how many topics each area has in that grade.
+    6: { len: 20, mix: { ls: 8, es: 8, ps: 4 }, cats: { ls: 'Life science', es: 'Earth and space science', ps: 'Physical science' },
+      about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across life science, Earth and space science, and physical science. Many questions are built on an investigation, a model or a data table. This is general science practice. It is not built to match one state's science test.`; },
+      tips: {
+        ls: 'Compare two living things at home, such as a houseplant and a pet. Ask "What does each need to grow? Which needs come from its surroundings, and which traits came from its parents?"',
+        es: 'Check the forecast together for a week and write down temperature, wind and sky each day. When the weather changes sharply, ask "Did a new air mass arrive?"',
+        ps: 'Hold a warm mug and a cold glass and ask "Which way is the energy moving?" Roll a ball into another ball and ask "Where did the energy go?"' } } },
   cap: [{ n: 1, test: it => it.type === 'write' }, { n: 5, test: it => it.type !== 'mc' }],
   about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across matter and energy; force, motion and energy; Earth and space; and organisms and environments. Most questions are built on an investigation, a diagram, a model or a data table. This is general science practice. It is not built to match one state's science test.`; },
   note: 'Practice scores show strengths and next steps. This is general science practice: it is not built to match a state science test and does not predict a state test result.'
