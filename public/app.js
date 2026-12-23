@@ -523,13 +523,16 @@ function utter(t, rate){
 /* Voice D: recordings of our own text, made ahead of time and served by our own site (src/voice.js), so nothing about the
    child goes to a voice service. A clip is found by a number made from its spoken words: when the words change, the old
    recording is simply no longer found and the device's voice reads instead. VOICE_G lists the grades that are recorded. */
-const VOICE_G = new Set(['K', '1', '2']);
+const VOICE_G = new Set(['K', '1', '2', '3']);
 const voiceOn = () => VOICE_G.has(String(st.grade)) && typeof Audio === 'function' && typeof fetch === 'function';
 function clipId(t){ let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++){ const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
   a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(16).padStart(14, '0'); }
 // One clip per printed part. "A." and "Step 2." are clips of their own, so the same words are recorded only once.
-const voiceUnits = texts => texts.flatMap(t => { const s = sayMath(t).replace(/([.!?])\.(?!\.)/g, '$1').trim(), m = s.match(/^(Step \d+|[A-H])[.:]\s+(.+)$/); if (m) return [m[1] + '.', m[2]];
+// A note about a select-all answer is cut into its count, each picked choice and the reminder, so every mix of picks has a recording.
+const pickUnits = s => { const m = s.match(/^(\d+ of the .+? picked\.)(?: (Th(?:is pick does|ese picks do) not belong): "(.+)"\.)?(?: (\d+ right choices? w\w+ missed\.))? (A select-all question .+)$/);
+  return m && [m[1], m[2] && m[2] + '.', ...(m[3] ? m[3].split('", "') : []), m[4], m[5]].filter(Boolean); };
+const voiceUnits = texts => texts.flatMap(t => { const s = sayMath(t).replace(/([.!?])\.(?!\.)/g, '$1').trim(), pu = pickUnits(s); if (pu) return pu; const m = s.match(/^(Step \d+|[A-H])[.:]\s+(.+)$/); if (m) return [m[1] + '.', m[2]];
   const n = s.match(/^(.*\bThe answer is) (.+?)\.?$/); return n ? [n[1], n[2]] : [s]; }).filter(t => /[\p{L}\p{N}]/u.test(t));
 const clipCache = new Map();
 function clipGet(t){ const id = clipId(t); if (!clipCache.has(id)){ if (clipCache.size > 150) clipCache.clear();
