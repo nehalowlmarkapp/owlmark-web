@@ -82,7 +82,7 @@ function setup(g){
   // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
   // Alternates (items/rich-lr.js): a profile with alt: true gets the richer version of a question and not its plain twin; other states the reverse.
   const every = (prof ? bank.items.concat((prof.extra || []).filter(i => prof.alt ? !i.twin : !i.alt)) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { cat: prof.cat(i, g), onT: prof.onTest ? !!prof.onTest(i, g) : !i.practice } : {}) }))),
-    all = every.filter(i => !i.explain && (prof ? i.onT && !i.topicOnly : !i.practice)); // practice-only questions appear in topic sets, not tests
+    all = every.filter(i => !i.explain && !i.pt && (prof ? i.onT && !i.topicOnly : !i.practice)); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
@@ -103,6 +103,11 @@ function setup(g){
   share = {}; for (const u of units) share[u.cat] = (share[u.cat] || 0) + u.ids.length;
   if (bank.mix) share = { ...bank.mix }; // banks with generated questions keep their test blueprint
   if (prof && prof.mix) share = { ...prof.mix }; // state test blueprint
+  // Math performance tasks (items/m-perf.js; Smarter Balanced states): one whole task ends a full-length test. Its questions
+  // come out of the length and the category counts, so the questions before it are fewer.
+  tasks = []; const pt = {}; if (prof && prof.perf && st.mode === 'full') every.forEach(i => { if (i.pt) (pt[i.psg] = pt[i.psg] || []).push(i.id); });
+  tasks = Object.values(pt).map(ids => ({ ids }));
+  if (tasks.length) tasks[0].ids.forEach(id => { const c = byId[id].cat; if (share[c] > 1) share[c]--; });
   // Stretch: when a child aces hard questions in an area, offer easy or medium questions from the next grade.
   sunits = []; stretchGrade = null;
   const order = ALLG, nx = order[order.indexOf(g) + 1], map = STRETCH[g];
@@ -134,7 +139,7 @@ let sunits = [], stretchGrade = null;
    whole test, not on each area. It starts at 2 (medium) in Grades 3-8 and at 1 (easy) in K-2 (Star tests start easy).
    After each question (or passage set) the level goes up if most answers were right and down if not.
    Per-area levels are still kept for the parent report. */
-let byId = {}, units = [], share = {};
+let byId = {}, units = [], share = {}, tasks = [];
 const unitOf = id => units.find(u => u.ids.includes(id)) || sunits.find(u => u.ids.includes(id));
 // FAST Grades 3-8 never go above grade level (CAT FAQ #5), so full tests there have no challenge questions.
 // K-2 Star tests do reach above grade, and weekly practice keeps them too.
@@ -179,6 +184,9 @@ function extend(){
   const target = st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length;
   const extra = st.seq.filter(id => byId[id] && byId[id].stretch).length; // challenge questions are extra, not part of the scored length
   if (st.seq.length - extra >= target) return false;
+  if (tasks.length && st.seq.length - extra >= target - tasks[0].ids.length){ // time for the performance task
+    if (st.seq.some(id => byId[id] && byId[id].pt)) return false;
+    const c = prefer(tasks, seenGet()); st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; }
   const used = new Set(st.seq), lv = levels(st.seq, st.ans);
   const capped = prof && prof.cap && st.mode === 'full' ? prof.cap.filter(x => st.seq.filter(id => byId[id] && x.test(byId[id])).length >= x.n) : []; // state tests: no more essays than test day has
   let free = units.filter(u => !u.ids.some(id => used.has(id)) && !capped.some(x => x.test(byId[u.ids[0]])));
@@ -318,7 +326,7 @@ const TOPIC_WORDS = [
 const topicWords = t => TOPIC_WORDS.filter(([re]) => re.test(t.id + ' ' + t.name)).map(x => x[1]).join(' ') + (ccMode() ? ' ' + (ccOf(t) || '') : '');
 const topicOf = () => topicsFor().find(t => t.id === st.topic);
 const modeKey = () => st.mode === 'topic' ? (st.daily ? 'daily' : `topic:${st.topic}`) : st.mode;
-const topicPool = t => Object.values(byId).filter(it => !it.stretch && !it.reason && TOPICS.match(t, it)); // reasoning questions built for state tests stay on tests
+const topicPool = t => Object.values(byId).filter(it => !it.stretch && !it.reason && !it.pt && TOPICS.match(t, it)); // reasoning questions built for state tests stay on tests
 // Weekly plan days are short: at most 10 questions a day (Nick, 2026-12-15). Full-test days stay full length.
 const PLAN_DAY_N = 10;
 const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try again for more.
@@ -1300,6 +1308,8 @@ function correct(it, a){
     case 'ebsr': return Array.isArray(a) && it.parts.every((p, k) => correct(p, a[k]));
     case 'entry': { if (it.eqn) return eqnOk(it, a); if (it.rule) return ruleOk(it, a); if (it.expr) return exprOk(it, a); const v = typedNum(a); return v !== null && Math.abs(v - it.answer) < 1e-9; }
     case 'shade': return Array.isArray(a) && a.filter(Boolean).length === it.answer;
+    case 'fill': return Array.isArray(a) && it.answer.every((x, j) => { if (typeof x === 'number'){ const v = typedNum(String(a[j] ?? '').replace(/^\$/, '')); return v !== null && Math.abs(v - x) < 1e-9; }
+      return String(a[j] ?? '').toLowerCase().replace(/[\s.]/g, '').replace(/[ap]m$/, '').replace(/^0/, '') === x; });
     case 'drop': case 'match': return Array.isArray(a) && it.answer.every((x,j) => a[j] === x);
     case 'bars': { if (!Array.isArray(a)) return false; const V = barsVals(it, a); return it.answer.every((x, j) => Math.abs(V[j] - x) < 1e-9); }
     case 'plot': { if (!Array.isArray(a) || !a.length) return false; const A = it.answer;
@@ -1438,7 +1448,7 @@ function body(it, a, nm = 'q'){
   if (it.type === 'ebsr') return it.parts.map((p, k) => `<section class="ebsr"><h4>Part ${'AB'[k]}</h4><div class="stem">${esc(p.stem)}</div>${body(p, (a || [])[k], 'q' + k)}</section>`).join('');
  // Written response (state tests such as STAAR's extended constructed response): not scored here; the parent report shows it with a checklist.
   if (it.type === 'write') return `${it.plan ? `<ul class="wplan">${it.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<label for="wr" class="note">Type your answer below. ${esc(it.len || '')}</label><textarea id="wr" rows="12" style="width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid #cfe0e3;margin-top:6px">${esc(a ?? '')}</textarea><p class="note" id="wrn">${String(a || '').trim().split(/\s+/).filter(Boolean).length} words</p>`;
-  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac || it.expr || it.eqn ? 'text' : it.rule && it.rule.dec ? 'decimal' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>${ansKeys(it)}${it.eqn ? `<p class="note">${it.eqn.kind === 'expr' ? 'Type an expression, like 3 × 4 + 2.' : it.eqn.kind === 'ineq' ? `Type an inequality, like ${it.eqn.v} > 3. You can type <= for ≤ and >= for ≥.` : it.eqn.kind === 'lin' ? `Type an equation with ${it.eqn.y} and ${it.eqn.v}, like ${it.eqn.y} = 4${it.eqn.v} + 9.` : `Type an equation, like ${it.eqn.v ? `3 × ${it.eqn.v} = 12` : '3 × 4 = 12'}.`} Tap a symbol to add it. You can also type * for × and / for ÷.</p>` : it.rule ? '<p class="note">More than one answer can be right. Type one number that works.</p>' : it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : it.expr ? `<p class="note">Type an expression, like 3x + 2 or 4(x − 1). Use ^ for exponents: x^2 means x². ${it.form === 'simple' ? 'Combine like terms, with no parentheses.' : it.form === 'factor' ? 'Write it as a number times a sum in parentheses.' : ''}</p>` : ''}`;
+  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac || it.expr || it.eqn ? 'text' : (it.rule && it.rule.dec) || gnum() >= 4 ? 'decimal' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>${ansKeys(it)}${it.eqn ? `<p class="note">${it.eqn.kind === 'expr' ? 'Type an expression, like 3 × 4 + 2.' : it.eqn.kind === 'ineq' ? `Type an inequality, like ${it.eqn.v} > 3. You can type <= for ≤ and >= for ≥.` : it.eqn.kind === 'lin' ? `Type an equation with ${it.eqn.y} and ${it.eqn.v}, like ${it.eqn.y} = 4${it.eqn.v} + 9.` : `Type an equation, like ${it.eqn.v ? `3 × ${it.eqn.v} = 12` : '3 × 4 = 12'}.`} Tap a symbol to add it. You can also type * for × and / for ÷.</p>` : it.rule ? '<p class="note">More than one answer can be right. Type one number that works.</p>' : it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : it.expr ? `<p class="note">Type an expression, like 3x + 2 or 4(x − 1). Use ^ for exponents: x^2 means x². ${it.form === 'simple' ? 'Combine like terms, with no parentheses.' : it.form === 'factor' ? 'Write it as a number times a sum in parentheses.' : ''}</p>` : ''}`;
   // Fraction model (like FAST): tap or drag across parts to shade. it.bars = how many wholes; it.cols = columns per row (10 for a hundred grid).
   if (it.type === 'shade'){
     const s = a || Array(it.parts).fill(false), bars = it.bars || 1, per = it.parts / bars, cols = it.cols || per, sq = cols < per;
@@ -1455,6 +1465,9 @@ function body(it, a, nm = 'q'){
   // Drop-down (like FAST's editing task choice): pick a word or number for each blank in the sentence.
   if (it.type === 'drop'){ const s = a || [];
     return `<p class="note">Choose from each drop-down menu.</p><p class="dropt">${it.text.split(/\{(\d)\}/).map((x, j) => j % 2 ? `<select data-m="${x}" aria-label="Blank ${+x + 1}"><option value="">Choose</option>${it.opts[x].map(o => `<option ${s[x]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>` : esc(x)).join('')}</p>`; }
+  // Table to fill in (performance tasks): null cells are boxes to type in; answers are kept in reading order.
+  if (it.type === 'fill'){ const s = Array.isArray(a) ? a : []; let k = -1;
+    return `<p class="note">Type your answers in the boxes.</p><div class="scroll"><table class="pttab fillt"><thead><tr>${it.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${it.rows.map(r => `<tr>${r.map((c, j) => c === null ? (k++, `<td><input data-fc="${k}" inputmode="${it.answer.every(x => typeof x === 'number') ? 'decimal' : 'text'}" autocomplete="off" aria-label="${esc(r[0])}: ${esc(it.head[j])}" value="${esc(s[k] ?? '')}"></td>`) : j ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
   if (it.type === 'match'){
     const s = a || [];
     // Table match (like FAST): one row per statement, one column per choice; click one box in each row.
@@ -1464,10 +1477,14 @@ function body(it, a, nm = 'q'){
   }
 }
 
+// One part of a math performance task: text, a list, a table or a drawing (items/m-perf.js).
+const taskBlock = b => b.p ? `<p>${esc(b.p)}</p>` : b.list ? `<ul class="ptl">${b.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : b.fig ? `<div class="fig">${figs[b.fig.k](b.fig)}</div>`
+  : `<div class="scroll"><table class="pttab"><caption>${esc(b.cap)}</caption><thead><tr>${b.head.map(h => h === '' ? '<td></td>' : `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map((c, j) => j ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function passage(ids){
   return [].concat(ids).map(id => { const p = psgOf(id); let n = 0;
     // Listening passages (Smarter Balanced Claim 3): the child listens first; the words stay hidden unless needed.
     if (p.listen) return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>🎧 Listen: ${esc(p.title)}</h4>${p.intro ? `<p class="note">${esc(p.intro)}</p>` : ''}<p class="note">Press Play to hear it. You can play it again as many times as you need.</p><div class="row-b"><button class="sun" type="button" data-listen="${esc(id)}">▶ Play</button><button class="ghost" type="button" data-showtxt="${esc(id)}">Show the words</button></div><div data-txt="${esc(id)}" hidden>${p.paras.map(t => `<p>${esc(t)}</p>`).join('')}</div></article>`;
+    if (p.task) return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>${esc(p.title)}</h4>${p.task.map(taskBlock).join('')}</article>`;
     return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>${esc(p.title)}</h4>${p.by ? `<p class="by">${esc(p.by)}</p>` : ''}${p.intro ? `<p class="note">${esc(p.intro)}</p>` : ''}${p.paras.map(t => t.startsWith('## ') ? `<h5>${esc(t.slice(3))}</h5>`
       : p.poem ? `<p class="stz">${t.split('\n').map(esc).join('<br>')}</p>`
       : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}</article>`; }).join('');
@@ -2090,7 +2107,7 @@ function calcKind(at = st.i){
 const refOn = () => st.subject === 'math' && gnum() <= 8 && (prof && prof.ref !== undefined ? (typeof prof.ref === 'function' ? prof.ref(st.grade).length > 0 : !!prof.ref) : gnum() >= 4);
 const notesKind = () => st.subject === 'read' ? (gnum() >= 3 ? 'test' : null) : gnum() >= 3 ? 'question' : null;
 const hasAns = (it, a) => it && it.type === 'ebsr' ? Array.isArray(a) && it.parts.every((p, k) => hasAns(p, a[k]))
-  : it && (it.type === 'drop' || it.type === 'match') ? Array.isArray(a) && Array.from({ length: (it.type === 'drop' ? it.opts : it.rows).length }, (_, k) => a[k]).every(x => x != null && x !== '') // every blank or row
+  : it && ['drop', 'match', 'fill'].includes(it.type) ? Array.isArray(a) && Array.from({ length: (it.type === 'drop' ? it.opts : it.type === 'fill' ? it.answer : it.rows).length }, (_, k) => a[k]).every(x => x != null && x !== '') // every blank or row
   : !(a == null || a === '' || (Array.isArray(a) && !a.some(x => x !== undefined && x !== null && x !== '' && x !== false)));
 
 // Reference sheet by grade (facts from FLDOE's 2026-27 FAST math reference sheets; our own layout). None in Grade 3.
@@ -2361,7 +2378,7 @@ function tlBind(it, finish){
   tlPanel(); tlQTimer(it);
   // Questions that share a passage: number tabs to move between them.
   if (it.psg){ const key = [].concat(it.psg).join('+'), js = items.map((x, j) => x.psg && [].concat(x.psg).join('+') === key ? j : -1).filter(j => j >= 0);
-    const tabs = app.querySelector('.qtabs'); if (tabs && js.length > 1) tabs.innerHTML = `<span class="note">Questions for this passage:</span>${js.map(j => `<button type="button" data-qj="${j}" class="${j === st.i ? 'cur' : ''}${hasAns(items[j], st.ans[items[j].id]) ? ' ans' : ''}" ${j === st.i ? 'aria-current="true"' : ''}>${j + 1}${T.mk[items[j].id] ? '🚩' : ''}</button>`).join('')}`;
+    const tabs = app.querySelector('.qtabs'); if (tabs && js.length > 1) tabs.innerHTML = `<span class="note">Questions for this ${it.pt ? 'task' : 'passage'}:</span>${js.map(j => `<button type="button" data-qj="${j}" class="${j === st.i ? 'cur' : ''}${hasAns(items[j], st.ans[items[j].id]) ? ' ans' : ''}" ${j === st.i ? 'aria-current="true"' : ''}>${j + 1}${T.mk[items[j].id] ? '🚩' : ''}</button>`).join('')}`;
     if (tabs) tabs.querySelectorAll('[data-qj]').forEach(b => b.onclick = () => { st.i = +b.dataset.qj; save(); render(); }); }
   // Finishing with skipped or marked questions: show them first, once.
   return () => { if (!finish || TL.review) return false;
@@ -2723,12 +2740,12 @@ function question(){
       ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
       ${!ok && L ? `<p><button type="button" class="ghost small" id="relesson">📘 Review the lesson</button></p>` : ''}</div>` : ''}`;
   const cpl = tlOn() ? calcPlan() : null, cOff = tlOn() && calcOffAt(st.i);
-  const cPart = cpl ? `<div class="cpart">Part ${st.i < cpl.at ? 1 : 2} of 2 · ${cOff ? 'No calculator' : 'Calculator allowed'}</div>` : cOff ? '<div class="cpart">No calculator on this question</div>' : '';
+  const cPart = cpl ? `<div class="cpart">Part ${st.i < cpl.at ? 1 : 2} of 2 · ${cOff ? 'No calculator' : 'Calculator allowed'}</div>` : cOff ? '<div class="cpart">No calculator on this question</div>' : it.pt ? `<div class="cpart">Performance task · question ${items.filter((x, j) => x.pt && j <= st.i).length} of ${items.filter(x => x.pt).length}</div>` : '';
   if (TL.panel === 'calc' && !calcKind()) TL.panel = null;
   app.innerHTML = `
     ${practiceHead(tp)}<div class="bar"><span>${qLabel}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${qPct}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
     ${tlOn() ? tlBar(it) : ''}${cPart}<div class="tq${tlOn() && tzv() >= 2 ? ' big' : ''}${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzv() > 1 ? ` style="zoom:${tzv()}"` : ''}>
-    ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? 'Make the passage box smaller' : 'Show the whole passage'}</button><div>${qa}</div></div>` : qa}
+    ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? `Make the ${it.pt ? 'task' : 'passage'} box smaller` : `Show the whole ${it.pt ? 'task' : 'passage'}`}</button><div>${qa}</div></div>` : qa}
     </div>${drOn() ? drNav(it) : `<div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i > minQ() && !tlFlow().noBack ? '' : 'disabled'}>Back</button>
       <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
@@ -2756,6 +2773,8 @@ function question(){
     save(); app.querySelectorAll(`[data-h][data-nm="${b.dataset.nm}"]`).forEach(x => x.setAttribute('aria-pressed', cur.includes(+x.dataset.h)));
   });
   app.querySelectorAll('[data-gm]').forEach(r => r.onchange = () => { const v = (st.ans[it.id] || []).slice(); v[+r.dataset.gm] = r.value; st.ans[it.id] = v; save(); });
+  app.querySelectorAll('[data-fc]').forEach(x => { x.oninput = () => { const v = (Array.isArray(st.ans[it.id]) ? st.ans[it.id] : []).slice(); v[+x.dataset.fc] = x.value; st.ans[it.id] = v; save(); };
+    x.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); const n = app.querySelector(`[data-fc="${+x.dataset.fc + 1}"]`); (n || document.getElementById('next')).focus(); }; });
   const wr = document.getElementById('wr');
   if (wr) wr.oninput = () => { st.ans[it.id] = wr.value; save(); const c = document.getElementById('wrn'); if (c) c.textContent = wr.value.trim().split(/\s+/).filter(Boolean).length + ' words'; };
   const ent = document.getElementById('ent');
@@ -2819,7 +2838,7 @@ function question(){
     if (!sy){ b.textContent = 'Audio is not available in this browser'; const t = app.querySelector(`[data-txt="${b.dataset.listen}"]`); if (t) t.hidden = false; return; }
     sy.cancel(); p.paras.forEach(t => { const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; sy.speak(u); }); });
   app.querySelectorAll('[data-showtxt]').forEach(b => b.onclick = () => { const t = app.querySelector(`[data-txt="${b.dataset.showtxt}"]`); if (t){ t.hidden = !t.hidden; b.textContent = t.hidden ? 'Show the words' : 'Hide the words'; } });
-  const px = document.getElementById('psgx'); if (px) px.onclick = () => { psgOpen = !psgOpen; px.parentNode.classList.toggle('open', psgOpen); px.textContent = psgOpen ? 'Make the passage box smaller' : 'Show the whole passage'; };
+  const px = document.getElementById('psgx'); if (px) px.onclick = () => { psgOpen = !psgOpen; px.parentNode.classList.toggle('open', psgOpen); px.textContent = psgOpen ? `Make the ${it.pt ? 'task' : 'passage'} box smaller` : `Show the whole ${it.pt ? 'task' : 'passage'}`; };
   const sb = document.getElementById('say');
   if (sb) sb.onclick = () => { if (!speak(it)){ if (it.heard){ sb.outerHTML = `<p class="note" style="margin:0 0 12px">This browser cannot read aloud. Ask a grown-up to read this to you: ${esc(it.heard)}</p>`; } else sb.textContent = 'Read-aloud is not available in this browser'; } };
   qrepMount(it);
@@ -2854,6 +2873,9 @@ function go(d){
   goPractice();
 }
 
+// A filled-in table in words: "Goldfish: 7; Turtle: 9", with the column name when a row has more than one box.
+function fillText(it, a){ let k = -1; return it.rows.map(r => { const c = r.map((x, j) => x === null ? (k++, [it.head[j], a[k]]) : null).filter(Boolean);
+  return c.length ? `${r[0]}: ${c.map(([h, v]) => (c.length > 1 ? h + ' ' : '') + (typeof v === 'number' ? v.toLocaleString() : v || '?')).join(', ')}` : ''; }).filter(Boolean).join('; '); }
 function shown(it, a){
   if (a == null || (Array.isArray(a) && !a.length)) return 'No answer';
   if (it.type === 'mc') return it.choices[a];
@@ -2862,6 +2884,7 @@ function shown(it, a){
   if (it.type === 'ebsr') return it.parts.map((p, k) => `Part ${'AB'[k]}: ${shown(p, a[k])}`).join(' · ');
   if (it.type === 'entry') return `${a} ${it.unit}`;
   if (it.type === 'write') return String(a);
+  if (it.type === 'fill') return fillText(it, a);
   if (it.type === 'shade') return `${a.filter(Boolean).length} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${a[j]||'?'}` : `${r[0]} ${a[j]||'?'} ${r[1]}`).join(it.opts ? '; ' : ', ');
   if (it.type === 'drop') return it.text.replace(/\{(\d)\}/g, (m, k) => `[${a[k] || '?'}]`);
@@ -2874,6 +2897,7 @@ function key(it){
   if (it.type === 'hot') return it.answer.map(j => it.opts[j]).join(' / ');
   if (it.type === 'ebsr') return it.parts.map((p, k) => `Part ${'AB'[k]}: ${key(p)}`).join(' · ');
   if (it.type === 'entry') return `${it.frac || it.shownAns ? (it.shownAns || it.answer) : it.answer.toLocaleString()} ${it.unit}`.trim();
+  if (it.type === 'fill') return fillText(it, it.answer);
   if (it.type === 'shade') return `${it.answer} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${it.answer[j]}` : `${r[0]} ${it.answer[j]} ${r[1]}`).join(it.opts ? '; ' : ', ');
   if (it.type === 'drop') return it.text.replace(/\{(\d)\}/g, (m, k) => `[${it.answer[k]}]`);
@@ -2979,16 +3003,16 @@ function report(){
       ${st.mode === 'sample' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
     </ul></section>
     ${st.mode === 'sample' && !family() && !fam.kidMode ? upsell('Full-length tests') : ''}
-    ${wres.map((r, wj) => `<section class="rbox"${wj ? '' : ' id="wpfirst"'}><h3>Written response (not in the score)</h3><p class="note">${esc(prof && prof.writeNote || 'Read the answer together and score it with the checklist. On test day, trained readers score this kind of answer with the state\'s own scoring guide, so these points are only a guide.')}</p><p><b>Prompt:</b> ${esc(r.it.stem)}</p><div style="white-space:pre-wrap;background:#f6fafb;color:#10262d;border-radius:12px;padding:12px 14px">${esc(String(st.ans[r.it.id] || '').trim() || 'No answer was written.')}</div><p class="note">${String(st.ans[r.it.id] || '').trim().split(/\s+/).filter(Boolean).length} words</p>${(r.it.rubric || []).length ? wpBox(r.it, wlock) : ''}${r.it.model ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(r.it.model)}</p></details>` : ''}</section>`).join('')}
+    ${wres.map((r, wj) => `<section class="rbox"${wj ? '' : ' id="wpfirst"'}><h3>Written response (not in the score)</h3><p class="note">${esc(prof && prof.writeNote || 'Read the answer together and score it with the checklist. On test day, trained readers score this kind of answer with the state\'s own scoring guide, so these points are only a guide.')}</p>${r.it.pt ? `<details class="ptd"><summary>See the task: ${esc(psgOf(r.it.psg).title)}</summary>${passage(r.it.psg)}</details>` : ''}<p><b>Prompt:</b> ${esc(r.it.stem)}</p><div style="white-space:pre-wrap;background:#f6fafb;color:#10262d;border-radius:12px;padding:12px 14px">${esc(String(st.ans[r.it.id] || '').trim() || 'No answer was written.')}</div><p class="note">${String(st.ans[r.it.id] || '').trim().split(/\s+/).filter(Boolean).length} words</p>${(r.it.rubric || []).length ? wpBox(r.it, wlock) : ''}${r.it.model ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(r.it.model)}</p></details>` : ''}</section>`).join('')}
     ${weakB.length ? `<section class="rbox"><h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>Skill</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div></section>` : '<section class="rbox"><p>No missed questions. Nice!</p></section>'}
     <section class="rbox"><h3>Question review</h3><p class="note" style="margin-top:-4px">Tap a question to open it. Questions to look at again are open.</p>
     <div class="review">${all.map((r,j) => `
-      <details class="rv"${r.ok ? '' : ' open'}><summary><h3><span>${j+1}.</span> ${(() => { const t1 = st.try1 && st.try1[r.it.id] !== undefined, fixed = !r.ok && t1 && correct(r.it, st.ans[r.it.id]); return `<span class="tag ${r.ok ? 'y' : fixed || r.pt ? 's' : 'n'}">${r.ok ? (r.mx > 1 ? `Correct (${r.mx} points)` : 'Correct') : fixed ? 'Right on 2nd try' : r.pt ? `Partly right (${r.pt} of ${r.mx} points)` : 'Not yet'}</span>`; })()}${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(itemSkill(r.it))}</small></h3></summary>
-      ${r.it.psg && psgOf([].concat(r.it.psg)[0]) ? `<p><b>Passage:</b> ${[].concat(r.it.psg).map(id => esc(psgOf(id).title)).join(' and ')}</p>` : ''}
+      <details class="rv"${r.ok || r.it.type === 'write' ? '' : ' open'}><summary><h3><span>${j+1}.</span> ${(() => { const t1 = st.try1 && st.try1[r.it.id] !== undefined, fixed = !r.ok && t1 && correct(r.it, st.ans[r.it.id]); return r.it.type === 'write' ? '<span class="tag s">Written answer</span>' : `<span class="tag ${r.ok ? 'y' : fixed || r.pt ? 's' : 'n'}">${r.ok ? (r.mx > 1 ? `Correct (${r.mx} points)` : 'Correct') : fixed ? 'Right on 2nd try' : r.pt ? `Partly right (${r.pt} of ${r.mx} points)` : 'Not yet'}</span>`; })()}${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(itemSkill(r.it))}</small></h3></summary>
+      ${r.it.psg && psgOf([].concat(r.it.psg)[0]) ? `<p><b>${r.it.pt ? 'Performance task' : 'Passage'}:</b> ${[].concat(r.it.psg).map(id => esc(psgOf(id).title)).join(' and ')}</p>` : ''}
       <p><b>Question:</b> ${esc(r.it.type === 'ebsr' ? (r.it.stem.replace(/\s*This question has two parts\..*$/, '') + ' ' + r.it.parts.map((p, k) => `Part ${'AB'[k]}: ${p.stem}`).join(' ')).trim() : r.it.stem)}</p>
       ${st.try1 && st.try1[r.it.id] !== undefined ? `<p><b>${fam.kidMode ? 'Your first answer' : 'First answer'}:</b> ${esc(shown(r.it, st.try1[r.it.id]))} · <b>Second try:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>` : `<p><b>${fam.kidMode ? 'Your answer' : "Your child's answer"}:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>`}
-      ${r.ok || correct(r.it, st.ans[r.it.id]) ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
-      <div class="wbox"><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}</div>
+      ${r.ok || r.it.type === 'write' || correct(r.it, st.ans[r.it.id]) ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
+      ${r.it.type === 'write' ? '<p class="note">The checklist and a sample answer are above, under Written response.</p>' : `<div class="wbox"><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}</div>`}
       ${!r.ok && r.it.traps && st.ans[r.it.id] != null && r.it.traps[st.ans[r.it.id]] ? `<p><b>About that choice:</b> ${esc(r.it.traps[st.ans[r.it.id]])}</p>` : ''}
       </details>`).join('')}</div></section>
     ${bank.style==='star' ? '<p class="note">The real test is adaptive (it gets harder or easier as you answer) and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
@@ -3027,6 +3051,7 @@ function preTest(){
       ${calcPlan() ? (p => `<li>🧮 <b>Two parts, like test day.</b> ${p.last ? `Questions 1 to ${p.at} allow a calculator. Questions ${p.at + 1} to ${p.n} do not.` : `Questions 1 to ${p.at} have no calculator. Questions ${p.at + 1} to ${p.n} do.`} Have scratch paper ready.</li>
       <li>↩️ You can go back and change an answer inside the part you are working on.</li>`)(calcPlan()) : '<li>↩️ You can go back and change an answer before you finish.</li>'}
       ${m !== 'sample' && st.subject === 'math' && +st.grade >= 6 ? '<li>⌨️ <b>Some answers are typed.</b> <button type="button" class="linkbtn" id="prewarm">Try the answer box first</button> (about 2 minutes, not scored).</li>' : ''}
+      ${m === 'full' && tasks.length ? `<li>🧩 <b>The last ${tasks[0].ids.length} questions are a performance task.</b> They are all about one real-life situation. Some ask your child to explain in writing; a parent can score those with a checklist.</li>` : ''}
       <li>💡 A test has no hints. At the end you see your score and how to solve every question.</li>
     </ul>
     <div class="row-b"><button class="sun" type="button" id="prego">Start</button><button class="ghost" type="button" id="preno">Not now</button></div></div>`;
