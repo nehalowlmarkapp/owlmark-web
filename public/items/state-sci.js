@@ -77,6 +77,28 @@ const sciFL = {
     l: 'Pick a plant and name the job of each part. Pick an animal and ask "Which body parts help it live where it lives? How does it change as it grows?"' },
   note: 'Practice scores show strengths and next steps. They are not official Florida scores and do not predict an achievement level. Owlmark is not affiliated with the Florida Department of Education.'
 };
+/* MASSACHUSETTS, grade 5: DESE's revised MCAS Science and Technology/Engineering design for spring 2027 and beyond:
+   six performance tasks (five count), each a storyline with an interactive simulation and 8 questions = 6 one-point
+   selected-response questions, 1 two-point two-part question and 1 constructed response worth 3 points; two sessions;
+   reporting categories Earth and Space Science, Life Science, Physical Science, Technology/Engineering, 25% each.
+   Our practice test = five tasks (items/s5-ma.js), 40 questions, 55 points. We have no simulations: data come in tables. */
+const sciMA = {
+  short: 'MCAS Science', test: 'MCAS Science and Technology/Engineering practice', timeNote: 'five tasks, like the five that count on test day',
+  lenNote: 'This practice test has five tasks of 8 questions each, like the five tasks that count on the real test. It takes a while, and it is fine to do it in two sittings.',
+  grades: { 5: { len: 40, mix: { te: 8, es: 8, ls: 8, ps: 16 } } },
+  cats: { es: 'Earth and Space Science', ls: 'Life Science', ps: 'Physical Science', te: 'Technology/Engineering' },
+  cat: it => it.ma || ({ me: 'ps', fme: 'ps', es: 'es', oe: 'ls' })[it.cat] || 'ps', onTest: it => !!it.ma,
+  about(g){ return `Built like the Grade ${g} MCAS Science and Technology/Engineering test design that starts in spring 2027: five tasks, each with a short story about an investigation or a design problem, a data table and 8 questions (6 one-point questions, 1 two-part question and 1 written answer). On the real test, students collect the data themselves in an on-screen simulation. Owlmark does not have simulations, so each task gives the data in a table.`; },
+  writeNote: 'On the real test, a written answer is worth up to 3 points and is scored by trained readers. Read the answer together and check it against the three points listed.',
+  tips: {
+    es: 'After rain, look at where water ran and what it moved. Ask "Why did the soil wash away here and not there?"',
+    ls: 'Grow a bean in a cup on a windowsill and another in a dark cupboard. Ask "What does the plant need, and where does the stuff it is made of come from?"',
+    ps: 'Mix baking soda and vinegar in a sealed bag and ask "Is this a new substance? Is any matter gone?" Roll a toy car from higher up and ask "What changed?"',
+    te: 'Pick a household problem, such as a drink that warms up too fast. List what a solution must do and its limits, try two ideas, and ask "What would you change after the test?"' },
+  note: 'Practice scores show strengths and next steps. They are not official MCAS scores and do not predict an achievement level. Owlmark is not affiliated with the Massachusetts Department of Elementary and Secondary Education.'
+};
+if (ST) { const baseM = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MA' && sciMA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'MA', name: 'Massachusetts', grade, ...sciMA, ...sciMA.grades[grade], extra: [], grades: undefined } : baseM(state, subject, grade); }
 if (ST) { const base0 = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'FL' && sciFL.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'FL', name: 'Florida', grade, ...sciFL, ...sciFL.grades[grade], extra: [], grades: undefined } : base0(state, subject, grade); }
 if (ST) { const base = ST.profile;

@@ -95,13 +95,16 @@ const make = ({ svg, esc, T }) => {
 
   /* ---- Water cycle model in a bowl ---- */
   const bowl = f => {
-    const P = [['Lamp', 64, 44, 84, 16], ['Ice cubes', 262, 62, 330, 22], ['Plastic wrap', 330, 84, 396, 62], ['Drops', 252, 112, 396, 112], ['Cup', 240, 172, 396, 150], ['Warm water', 170, 186, 96, 220]];
+    const P = [['Lamp', 66, 34, 84, 16], ['Ice cubes', 262, 62, 330, 22], ['Plastic wrap', 330, 84, 396, 62], ['Drops', 252, 112, 396, 112], ['Cup', 258, 160, 396, 150], ['Warm water', 170, 186, 96, 220]];
     const use = f.parts || [0, 1, 2, 3, 4, 5], names = use.map((i, n) => f.letters ? 'ABCDEF'[n] : P[i][0]);
     let c = `<path d="M110 84 Q110 204 240 204 Q370 204 370 84" fill="none" ${S} stroke-width="3"/><path d="M128 166 Q150 200 240 200 Q330 200 352 166Z" fill="${WATER}"/>`;
     c += `<path d="M104 84 Q240 104 376 84" ${NF} ${S} stroke-width="2.5"/><rect x="222" y="150" width="36" height="34" fill="none" ${S} stroke-width="2.5"/><rect x="224" y="174" width="32" height="8" fill="${WATER}"/>`;
     c += `<rect x="226" y="70" width="16" height="15" rx="3" fill="#dff1f7" ${S} stroke-width="1.5"/><rect x="246" y="72" width="16" height="15" rx="3" fill="#dff1f7" ${S} stroke-width="1.5"/>`;
     c += [200, 226, 252, 280].map((x, i) => `<path d="M${x} ${100 + (i % 2) * 2} q-4 7 0 10 q4 -3 0 -10z" fill="${WATER}" ${S} stroke-width="1"/>`).join('') + `<path d="M240 128 q-4 7 0 10 q4 -3 0 -10z" fill="${WATER}" ${S} stroke-width="1"/>`;
-    c += `<path d="M36 60 l40 -26 l16 24z" fill="${SUN}" ${S} stroke-width="2"/>` + line(50, 66, 34, 96, 'stroke-width="3"') + [0, 1, 2].map(i => arrow(96 + i * 4, 66 + i * 12, 138 + i * 8, 92 + i * 14, 'stroke-width="1.5" stroke-dasharray="4 4"', '#d99a00')).join('');
+    // Desk lamp: base on the table, bent arm, shade and bulb aimed at the bowl
+    c += `<rect x="14" y="198" width="52" height="8" rx="3" fill="currentColor"/>` + line(40, 198, 30, 120, 'stroke-width="3.5"') + line(30, 120, 58, 58, 'stroke-width="3.5"') + `<circle cx="30" cy="120" r="4.5" fill="currentColor"/>`;
+    c += `<path d="M48 40 L72 30 L100 66 L62 82Z" fill="${DIM}" ${S} stroke-width="2" stroke-linejoin="round"/><path d="M66 80 Q88 88 97 67Z" fill="${SUN}" ${S} stroke-width="1.5"/>`;
+    c += [0, 1, 2].map(i => arrow(98 + i * 3, 80 + i * 10, 150 + i * 14, 108 + i * 18, 'stroke-width="1.5" stroke-dasharray="4 4"', '#d99a00')).join('');
     use.forEach((i, n) => { const [, ax, ay, lx, ly] = P[i], w = f.letters ? 30 : names[n].length * 7.4 + 12;
       c += hot(f, n, names[n], lx - 6, ly - 18, w, 26, `<line x1="${ax}" y1="${ay}" x2="${lx}" y2="${ly - (ly > ay ? 12 : -2)}" stroke="${DIM}" stroke-width="1.2"/>` + T(lx, ly, names[n], `font-size="${f.letters ? 16 : 13}" font-weight="${f.letters ? 700 : 400}" text-anchor="start"`)); });
     return title(f) + svg(490, 232, f.alt || 'A model of the water cycle: a covered bowl of warm water under a lamp, with ice on the cover and a cup in the middle', c);
