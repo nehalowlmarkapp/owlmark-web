@@ -8,22 +8,8 @@
    Explanations: line 1 is the hint and never gives the answer; the last line starts with "Why".
    Self-check: OWL_STATE._tx7.bad must be []. Loaded after tx-math.js; drawings are in figs-solid.js. */
 {
-const ST = window.OWL_STATE, { put, N, $, $2, fix } = ST.lib, out = [], bad = [];
-let n = 0;
-const base = (se, diff, o) => ({ id: `tx7m-${String(++n).padStart(4, '0')}`, cat: /^7\.(6|12|13)/.test(se) ? 'data' : 'geo', diff, noF: true, align: { TEKS: se }, ...o });
-const push = it => { const ls = String(it.why).split('\n');
-  if (ls.length < 3 || !/^Why/.test(ls[ls.length - 1])) bad.push(it.id + ': explanation');
-  if (it.choices && new Set(it.choices).size !== it.choices.length) bad.push(it.id + ': repeated choice ' + it.choices.join(' / '));
-  if (/NaN|undefined|Infinity/.test(JSON.stringify(it))) bad.push(it.id + ': bad value');
-  out.push(it); };
-// Multiple choice. fn(...row) gives { s, a, d: [3 wrong], u: unit, w: [steps], y: why line, fig }. Numbers are formatted here.
-const MC = (se, diff, rows, fn) => rows.forEach(r => { const q = fn(...r), f = x => typeof x === 'number' ? (q.f ? q.f(fix(x)) : N(fix(x)) + (q.u ? ' ' + q.u : '')) : x;
-  push(base(se, diff, { type: 'mc', stem: q.s, choices: [q.a, ...q.d].map(f), answer: 0, why: q.w.concat(q.y).join('\n'), ...(q.fig ? { fig: q.fig } : {}) }));
-  if (q.d.length !== 3) bad.push(out[out.length - 1].id + ': needs 4 choices'); });
-const ALL = (se, diff, stem, rows, w, y, fig) => { push(base(se, diff, { type: 'multi', stem, choices: rows.map(r => r[0]), answer: rows.map((r, i) => r[1] ? i : -1).filter(i => i >= 0), why: w.concat(y).join('\n'), ...(fig ? { fig } : {}) })); };
-const DROP = (se, diff, stem, text, opts, answer, w, y, fig) => { push(base(se, diff, { type: 'drop', stem, text, opts, answer, why: w.concat(y).join('\n'), ...(fig ? { fig } : {}) })); answer.forEach((a, i) => { if (!opts[i].includes(a) || new Set(opts[i]).size !== opts[i].length) bad.push(out[out.length - 1].id + ': drop-down ' + i); }); };
-const TWO = (se, diff, stem, A, B, w, y, fig) => push(base(se, diff, { type: 'ebsr', points: 2, stem: stem + ' This question has two parts. Answer Part A, then Part B.', parts: [A, B].map(p => { const j = p.at, c = p.d.slice(); c.splice(j, 0, p.a); if (new Set(c).size !== 4) bad.push('two-part choices: ' + c.join(' / ')); return { type: 'mc', stem: p.s, choices: c, answer: j, fixed: true }; }), why: w.concat(y).join('\n'), ...(fig ? { fig } : {}) }));
-const GRID = (se, diff, stem, opts, rows, w, y, fig) => push(base(se, diff, { type: 'match', grid: true, stem, opts, rows: rows.map(r => [r[0]]), answer: rows.map(r => r[1]), why: w.concat(y).join('\n'), ...(fig ? { fig } : {}) }));
+const ST = window.OWL_STATE, { put, N, $, $2, fix, maker } = ST.lib;
+const { MC, ALL, DROP, TWO, GRID, out, bad } = maker({ id: 'tx7m', std: 'TEKS', cat: se => /^7\.(6|12|13)/.test(se) ? 'data' : 'geo' });
 
 /* ================= 7.9A Volume of prisms and pyramids ================= */
 MC('7.9(A)', 1, [[6, 4, 9], [10, 3, 8]], (b, h, l) => ({ s: 'The drawing shows a triangular prism. What is its volume?', u: 'cubic inches', a: b * h / 2 * l, d: [b * h * l, b * h / 2 + l, b * h / 2], fig: { k: 'tprism', b, h, l, unit: 'inches' },
