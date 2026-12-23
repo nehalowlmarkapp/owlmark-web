@@ -475,7 +475,8 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'math-8': 'irr exp sci ooo prob poly eq ineq roots slope lineq sys func scatter pyth angles trans sim',
   'read-5': 'story theme poetry fig main author ctx words roots punct gram revise research struct', 'read-6': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-7': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-8': 'story theme poetry fig main author ctx words roots punct gram revise research rhet',
   'sci-5': 'matter mix force circuit light sky water land eco adapt part grow spheres stars nos organs plants solar rocks energy states wx design classify traits gcells microbes static',
-  'sci-6': 'cells body repro growth wcycle airmass climate impact thermal kinetic'
+  'sci-6': 'cells body repro growth wcycle airmass climate impact thermal kinetic',
+  'sci-7': 'atoms react conserve states photo popul cycles biodiv rocks plates'
 }).map(([k, v]) => [k, new Set(v.split(' '))]));
 const owlNote = id => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`]; return !!s && s.has(id); };
 function showLesson(id, start, page = 1, pi = null){

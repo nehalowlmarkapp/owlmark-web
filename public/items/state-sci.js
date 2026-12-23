@@ -48,8 +48,15 @@ const sciGen = {
       tips: {
         ls: 'Compare two living things at home, such as a houseplant and a pet. Ask "What does each need to grow? Which needs come from its surroundings, and which traits came from its parents?"',
         es: 'Check the forecast together for a week and write down temperature, wind and sky each day. When the weather changes sharply, ask "Did a new air mass arrive?"',
-        ps: 'Hold a warm mug and a cold glass and ask "Which way is the energy moving?" Roll a ball into another ball and ask "Where did the energy go?"' } } },
-  onTest: it => !it.ma && !(it.type === 'write' && !it.md), // Massachusetts tasks (8 questions) stay on that state's test; one Maryland-style set (6 questions, one written) may appear here
+        ps: 'Hold a warm mug and a cold glass and ask "Which way is the energy moving?" Roll a ball into another ball and ask "Where did the energy go?"' } },
+    // Grade 7 (California's integrated sequence): matter and reactions, ecosystems, the rock cycle and plate tectonics. Each topic has one investigation set.
+    7: { len: 20, mix: { ps: 8, ls: 8, es: 4 }, cats: { ls: 'Life science', es: 'Earth and space science', ps: 'Physical science' },
+      about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across physical science, life science, and Earth and space science. Each test includes one investigation set: a short account of an investigation with a data table, 5 questions that use the data and 1 written answer. This is general science practice. It is not built to match one state's science test.`; },
+      tips: {
+        ps: 'Mix baking soda and vinegar in a cup and ask "What tells you a new substance formed? Where did the gas go, and is its matter gone?"',
+        ls: 'Start a small compost jar or look under a rotting log. Ask "Where is the matter from the dead leaves going? Where does the energy go?"',
+        es: 'Look at a world map of earthquakes and volcanoes and ask "What pattern do you see? What does it tell us about where plates meet?"' } } },
+  onTest: it => !it.ma && !(it.type === 'write' && !it.psg), // Massachusetts tasks (8 questions) stay on that state's test; one Maryland-style set (6 questions, one written) may appear here
   cap: [{ n: 1, test: it => !!it.psg }, { n: 1, test: it => it.type === 'write' }, { n: 5, test: it => it.type !== 'mc' }], // one cluster or investigation set per test
   about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across matter and energy; force, motion and energy; Earth and space; and organisms and environments. Most questions are built on an investigation, a diagram, a model or a data table. This is general science practice. It is not built to match one state's science test.`; },
   note: 'Practice scores show strengths and next steps. This is general science practice: it is not built to match a state science test and does not predict a state test result.'
