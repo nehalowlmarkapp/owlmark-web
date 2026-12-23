@@ -20,7 +20,7 @@ function bankOf(nm, r) {
   return Object.keys(nm.shorts).find(k => nm.shorts[k] === r.test && (k === r.grade || k === 'R' + r.grade));
 }
 // skills.json shorts can miss grades or state-named tests (STAAR Reading, CAASPP ELA...): fall back to the test name.
-const subjectOf = (nm, r) => { const k = bankOf(nm, r); return k ? (k[0] === 'R' ? 'Reading' : 'Math') : /Reading|ELA|Literacy|English/i.test(r.test || '') ? 'Reading' : 'Math'; };
+const subjectOf = (nm, r) => { if (/Science/i.test(r.test || '')) return 'Science'; const k = bankOf(nm, r); return k ? (k[0] === 'R' ? 'Reading' : 'Math') : /Reading|ELA|Literacy|English/i.test(r.test || '') ? 'Reading' : 'Math'; };
 
 // One child's week, from the results table.
 // Monday 00:00 New York time of the week holding t: the week the app's goals use (they reset every Monday).
