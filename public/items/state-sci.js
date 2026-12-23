@@ -14,6 +14,7 @@ const sciTX = {
   grades: { 5: { len: 26, mix: { me: 4, fme: 6, es: 11, oe: 5 } } },
   cap: [{ n: 1, test: it => it.type === 'write' }, { n: 2, test: it => it.type === 'ebsr' }, { n: 2, test: it => it.type === 'drag' }, { n: 0, test: it => it.type === 'hot' || it.type === 'drop' || it.type === 'multi' }, { n: 1, test: it => it.type === 'match' }], // exactly the released form's mix; click-the-picture, drop-down and select-all questions stay in topic practice
   cat: it => it.cat,
+  onTest: it => !it.nat, // national topics that are not on the Texas assessed list stay off the STAAR practice test
   // The spring 2026 released form: 20 multiple choice, 2 two-part, 2 drag and drop, 1 table match and 1 short written answer.
   // The full test follows that mix exactly. Click-the-picture (hot spot), drop-down and select-all questions, which are also on TEA's list of types, are used in topic practice.
   quota: [
