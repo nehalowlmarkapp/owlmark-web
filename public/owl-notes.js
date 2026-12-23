@@ -8,14 +8,14 @@ const open = (g, k) => !NOTES[g][k].locked;
 const bar = h => String(h).replace(/([\d.]*?)((?:\d\u0305)+)/g, (m, a, b) => `<span style="white-space:nowrap">${a}<span class="on-rep">${b.replace(/\u0305/g, '')}</span></span>`);
 const esc = s => bar(String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
 const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-// A set key is the grade for math ('6') or 'R' + grade for reading ('R6'). The subject name comes from OWL_NOTE_GROUPS[key].subject.
-const gnum = g => String(g).replace(/^R/, ''), subj = g => ((GROUPS[g] || {}).subject || 'Math').toLowerCase(), label = g => `Grade ${gnum(g)} ${subj(g)}`;
+// A set key is the grade for math ('6'), 'R' + grade for reading ('R6') or 'S' + grade for science ('S5'). The subject name comes from OWL_NOTE_GROUPS[key].subject.
+const gnum = g => String(g).replace(/^[RS]/, ''), subj = g => ((GROUPS[g] || {}).subject || 'Math').toLowerCase(), label = g => `Grade ${gnum(g)} ${subj(g)}`;
 const gpath = g => `/owl-notes/grade-${gnum(g).toLowerCase()}-${subj(g).replace(/[^a-z]+/g, '-')}`, npath = (g, k) => `${gpath(g)}/${slug(NOTES[g][k].name)}`;
 const order = g => (GROUPS[g] ? GROUPS[g].groups.flatMap(x => x[1]) : Object.keys(NOTES[g] || {})).filter(k => NOTES[g][k]);
 const exHtml = x => `<p class="on-q">${esc(x.q)}</p><ol>${x.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="on-ans">Answer: <span>${esc(x.a)}</span></p>`;
 function list(g){
   const G = GROUPS[g], N = NOTES[g];
-  const other = /^R/.test(g) ? gnum(g) : 'R' + g;
+  const other = /^S/.test(g) ? gnum(g) : /^R/.test(g) ? gnum(g) : 'R' + g; // science links back to math
   return `<div class="on-bar"><a href="/#family">← My kids</a>${NOTES[other] ? `<a href="${gpath(other)}">${esc(label(other))} Owl Notes →</a>` : ''}</div>
     <h1>${esc(label(g))} Owl Notes</h1>
     <p class="on-sub">Pick a skill to open its note in a new tab. There is a note for each ${esc(label(g))} skill: the big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, test tips and five quick checks. Read one before practice, or print it for a binder.</p>
@@ -53,7 +53,7 @@ function note(g, k){
     <section class="on-card"><h2>✅ Quick check</h2><ol class="on-quick" id="onquick">${n.quick.map(([q, a]) => `<li>${esc(q)} <span class="a">${esc(a)}</span></li>`).join('')}</ol>
       <p class="on-noprint" style="margin-top:12px"><button type="button" class="on-ghost" id="onshow" aria-expanded="false">Show answers</button></p></section>
     ${n.links && n.links.length ? `<section class="on-card on-noprint"><h2>🔗 Goes with</h2><p class="on-links">${n.links.filter(l => NOTES[g][l]).map(l => `<a href="${npath(g, l)}">${esc(NOTES[g][l].name)}</a>`).join('')}</p></section>` : ''}
-    <p class="on-noprint"><a href="/?grade=${esc(gnum(g))}&amp;subject=${subj(g) === 'reading' ? 'read' : 'math'}#practice"><b>Practice this skill on Owlmark →</b></a></p>
+    <p class="on-noprint"><a href="/?${subj(g) === 'science' ? 'state=TX&amp;' : ''}grade=${esc(gnum(g))}&amp;subject=${subj(g) === 'reading' ? 'read' : subj(g) === 'science' ? 'sci' : 'math'}#practice"><b>Practice this skill on Owlmark →</b></a></p>
     <div class="on-nav">${prev ? `<a href="${npath(g, prev)}">← ${esc(NOTES[g][prev].name)}</a>` : '<span></span>'}${next ? `<a href="${npath(g, next)}">${esc(NOTES[g][next].name)} →</a>` : ''}</div>`;
 }
 return { list, note, order, gpath, npath, slug, open, label, gnum, subj };
@@ -61,7 +61,7 @@ return { list, note, order, gpath, npath, slug, open, label, gnum, subj };
 if (typeof module !== 'undefined' && module.exports){ module.exports = make; return; }
 const NOTES = W.OWL_NOTES || {}, S = { paid: false }, R = make(NOTES, W.OWL_NOTE_GROUPS || {}, W.OWL_NOTE_FREE || {}, S), root = document.getElementById('on');
 // Old addresses (/owl-notes#6-pct) move to the new ones.
-const old = /^#(R?[K1-8])(?:-([a-z0-9]+))?$/.exec(location.hash);
+const old = /^#([RS]?[K1-8])(?:-([a-z0-9]+))?$/.exec(location.hash);
 if (old && NOTES[old[1]]){ location.replace(old[2] && NOTES[old[1]][old[2]] ? R.npath(old[1], old[2]) : R.gpath(old[1])); return; }
 const g = document.body.dataset.g, k = document.body.dataset.k; if (!root || !g || !NOTES[g]) return;
 function wire(){
