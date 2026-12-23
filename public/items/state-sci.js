@@ -12,19 +12,19 @@ const sciTX = {
   timeNote: 'no time limit, like test day',
   cats: { me: 'Matter and Energy', fme: 'Force, Motion, and Energy', es: 'Earth and Space', oe: 'Organisms and Environments' },
   grades: { 5: { len: 26, mix: { me: 4, fme: 6, es: 11, oe: 5 } } },
-  cap: [{ n: 1, test: it => it.type === 'write' }, { n: 2, test: it => it.type === 'ebsr' }, { n: 2, test: it => it.type === 'hot' || it.type === 'drop' }, { n: 1, test: it => it.type === 'match' }, { n: 1, test: it => it.type === 'multi' }], // the released form's mix, plus at most one select-all
+  cap: [{ n: 1, test: it => it.type === 'write' }, { n: 2, test: it => it.type === 'ebsr' }, { n: 2, test: it => it.type === 'drag' }, { n: 0, test: it => it.type === 'hot' || it.type === 'drop' || it.type === 'multi' }, { n: 1, test: it => it.type === 'match' }], // exactly the released form's mix; click-the-picture, drop-down and select-all questions stay in topic practice
   cat: it => it.cat,
   // The spring 2026 released form: 20 multiple choice, 2 two-part, 2 drag and drop, 1 table match and 1 short written answer.
-  // Owlmark uses click-the-picture (hot spot) and drop-down sentences in place of drag and drop: both are on TEA's list of question types.
+  // The full test follows that mix exactly. Click-the-picture (hot spot), drop-down and select-all questions, which are also on TEA's list of types, are used in topic practice.
   quota: [
     { cat: 'es', n: 1, from: 5, force: true, test: it => it.type === 'ebsr' },
-    { cat: 'es', n: 1, from: 9, force: true, test: it => it.type === 'hot' || it.type === 'drop' },
+    { cat: 'es', n: 1, from: 9, force: true, test: it => it.type === 'drag' },
     { cat: 'es', n: 1, from: 13, force: true, test: it => it.type === 'match' },
     { cat: 'es', n: 2, from: 16, force: true, test: it => it.type === 'ebsr' },
-    { cat: 'es', n: 2, from: 19, force: true, test: it => it.type === 'hot' || it.type === 'drop' },
+    { cat: 'es', n: 2, from: 19, force: true, test: it => it.type === 'drag' },
     { cat: 'es', n: 1, from: 22, force: true, test: it => it.type === 'write' }
   ],
-  about(g){ return `Built like the Texas STAAR Grade ${g} science test: 26 questions in the four STAAR reporting categories. Earth and space has the most questions, followed by force, motion and energy. Most questions are multiple choice about an investigation, a diagram, a model or a data table. Each test also has two-part questions, click-the-picture or drop-down questions, a matching table and one short written answer, like the STAAR question types. The test covers the grade 5 skills and the grade 3 and grade 4 skills that Texas also tests in grade 5.`; },
+  about(g){ return `Built like the Texas STAAR Grade ${g} science test: 26 questions in the four STAAR reporting categories. Earth and space has the most questions, followed by force, motion and energy. Most questions are multiple choice about an investigation, a diagram, a model or a data table. Each test also has two-part questions, drag-and-drop questions, a matching table and one short written answer, like the STAAR question types. The test covers the grade 5 skills and the grade 3 and grade 4 skills that Texas also tests in grade 5.`; },
   tips: {
     me: 'In the kitchen, sort things by what they do: Does it float? Does a magnet pick it up? Does it dissolve in water? Ask where the sugar went when it dissolved.',
     fme: 'Roll a toy car down a ramp and change one thing at a time, such as the height. Ask "What did we change? What did we keep the same?"',

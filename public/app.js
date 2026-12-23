@@ -185,7 +185,7 @@ const isWordy = it => String(it.stem || '').replace(/<[^>]+>/g, ' ').trim().spli
 const calcHeavy = it => { if (it._ch !== undefined) return it._ch; const w = String(it.why || ''), sig = x => x.replace(/[^\d]/g, '').replace(/^0+|0+$/g, '').length;
   let hv = /π|3\.14|∛/.test((it.stem || '') + w); for (const m of w.matchAll(/([\d.,]*\d)\s*([×÷])\s*([\d.,]*\d)/g)) if (m[2] === '×' ? sig(m[1]) + sig(m[3]) >= 5 : sig(m[3]) >= 3) hv = true;
   Object.defineProperty(it, '_ch', { value: hv }); return hv; };
-const fullRich = it => isRich(it) || isOpen(it) || (it.points || 1) > 1 || ['ebsr', 'multi', 'match', 'drop', 'plot', 'shade', 'bars', 'write'].includes(it.type) || !!it.fig;
+const fullRich = it => isRich(it) || isOpen(it) || (it.points || 1) > 1 || ['ebsr', 'multi', 'match', 'drop', 'drag', 'plot', 'shade', 'bars', 'write'].includes(it.type) || !!it.fig;
 const tmplKey = it => String(it.stem || '').replace(/<[^>]+>/g, ' ').replace(/[0-9][0-9,.\/]*/g, '#').replace(/\b[A-Z][a-z]+('s)?\b/g, 'N').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 70) + '|' + it.type;
 // Short tests (prof.slots; California's adjusted form): for each area, the passage sets a full test uses, in order. A slot
 // says how many questions are asked about that set (n) and, for reading, whether it is a story or poem (lit) or an article (inf).
@@ -1318,11 +1318,52 @@ function staarPts(it){
   if (it.type === 'plot') return !it.answer.line && !it.answer.shape && it.answer.pts.length >= 3 ? 2 : 1;
   return 1;
 }
+// Drag and drop (like STAAR's and FAST's): labels (tiles) are dragged into boxes (bins). it.answer[j] = the box for label j,
+// or -1 for an extra label that belongs in no box. it.one: each box holds one label (labeling, ordering).
+// The answer is an array with each label's box (null = still in the bank).
+let dragSel = null;
+function dragHtml(it, a){
+  const at = Array.isArray(a) ? a : [], tile = j => `<button type="button" class="dtile" data-tile="${j}" aria-pressed="${dragSel === j}">${esc(it.tiles[j])}</button>`;
+  const bank = it.tiles.map((t, j) => at[j] == null || at[j] < 0 ? tile(j) : '').join('');
+  return `<div class="dbank" data-bin="-1" role="group" aria-label="Labels to place">${bank || '<span class="note">All labels are placed.</span>'}</div>
+    <div class="dbins${it.one ? ' one' : ''}${it.row ? ' row' : ''}">${it.bins.map((b, k) => `<div class="dbin" data-bin="${k}" role="button" tabindex="0" aria-label="Box: ${esc(b)}"><b>${esc(b)}</b><div class="dslot">${it.tiles.map((t, j) => at[j] === k ? tile(j) : '').join('')}</div></div>`).join('')}</div>`;
+}
+const dragText = (it, a) => it.bins.map((b, k) => `${b}: ${it.tiles.filter((t, j) => (Array.isArray(a) ? a[j] : null) === k).join(', ') || '?'}`).join('; ');
+function dragMove(it, j, k){
+  const v = Array.from({ length: it.tiles.length }, (_, i) => (st.ans[it.id] || [])[i] ?? null);
+  if (it.one && k >= 0) v.forEach((x, i) => { if (x === k && i !== j) v[i] = null; }); // a box that holds one label gives its old label back
+  v[j] = k < 0 ? null : k; st.ans[it.id] = v; dragSel = null; save();
+}
+function dragBind(it, chk){
+  const box = app.querySelector('[data-dnd]'); if (!box) return;
+  const draw = () => { box.innerHTML = dragHtml(it, st.ans[it.id]); if (chk) box.querySelectorAll('button').forEach(b => b.disabled = true); };
+  if (chk){ draw(); return; }
+  let drag = null, skip = false; // drag = { j, x0, y0, ghost }
+  box.onclick = e => { if (skip){ skip = false; return; }
+    const t = e.target.closest('[data-tile]'), b = e.target.closest('[data-bin]');
+    if (t){ const j = +t.dataset.tile; dragSel = dragSel === j ? null : j; draw(); const n = box.querySelector(`[data-tile="${j}"]`); if (n) n.focus(); return; }
+    if (b && dragSel != null){ dragMove(it, dragSel, +b.dataset.bin); draw(); } };
+  box.onkeydown = e => { const b = e.target.closest && e.target.closest('.dbin'); if (b && e.target === b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); if (dragSel != null){ dragMove(it, dragSel, +b.dataset.bin); draw(); const n = box.querySelector(`.dbin[data-bin="${b.dataset.bin}"]`); if (n) n.focus(); } } };
+  box.onpointerdown = e => { const t = e.target.closest('[data-tile]'); if (!t || e.button > 0) return; drag = { j: +t.dataset.tile, x0: e.clientX, y0: e.clientY, ghost: null, el: t, id: e.pointerId }; };
+  box.onpointermove = e => { if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.ghost){ if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+      const r = drag.el.getBoundingClientRect(), g = drag.ghost = drag.el.cloneNode(true); g.className = 'dtile dghost'; g.style.width = r.width + 'px'; drag.dx = e.clientX - r.left; drag.dy = e.clientY - r.top;
+      document.body.appendChild(g); drag.el.classList.add('lift'); try { box.setPointerCapture(e.pointerId); } catch (x) {} }
+    drag.ghost.style.left = (e.clientX - drag.dx) + 'px'; drag.ghost.style.top = (e.clientY - drag.dy) + 'px';
+    const el = document.elementFromPoint(e.clientX, e.clientY), over = el && el.closest('[data-bin]');
+    box.querySelectorAll('[data-bin]').forEach(x => x.classList.toggle('over', x === over)); };
+  const end = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.ghost) return;
+    d.ghost.remove(); skip = true; setTimeout(() => { skip = false; }, 0);
+    const el = e.type === 'pointerup' ? document.elementFromPoint(e.clientX, e.clientY) : null, over = el && el.closest('[data-dnd] [data-bin]');
+    if (over) dragMove(it, d.j, +over.dataset.bin); draw(); };
+  box.onpointerup = end; box.onpointercancel = end;
+}
 function staarCredit(it, a){
   const mx = staarPts(it); if (correct(it, a)) return [mx, mx]; if (mx === 1 || a == null) return [0, mx];
   let one = false;
   if (it.type === 'ebsr') one = Array.isArray(a) && correct(it.parts[0], a[0]);
   else if (it.type === 'multi'){ if (Array.isArray(a)){ const r = a.filter(x => it.answer.includes(x)).length, w = a.length - r; one = w <= 1 && r >= it.answer.length - 1 && a.length <= it.answer.length + (it.n ? 0 : 1); } }
+  else if (it.type === 'drag'){ if (Array.isArray(a)){ const bad = it.answer.filter((x, j) => (a[j] == null ? -1 : a[j]) !== x).length; one = bad <= Math.max(1, Math.floor((it.answer.length - 1) / 2)); } }
   else if (it.type === 'match'){ if (Array.isArray(a)){ const bad = it.answer.filter((x, j) => a[j] !== x).length; one = bad <= Math.max(1, Math.floor((it.answer.length - 1) / 2)); } }
   else if (it.type === 'plot' && !it.answer.shape){ if (Array.isArray(a)){ const P = it.answer.pts, hit = P.filter(([x, y]) => a.some(p => p[0] === x && p[1] === y)).length; one = hit === P.length - 1 && a.length <= P.length; } }
   return [one ? 1 : 0, mx];
@@ -1343,6 +1384,7 @@ function correct(it, a){
     case 'fill': return Array.isArray(a) && it.answer.every((x, j) => { if (typeof x === 'number'){ const v = typedNum(String(a[j] ?? '').replace(/^\$/, '')); return v !== null && Math.abs(v - x) < 1e-9; }
       return String(a[j] ?? '').toLowerCase().replace(/[\s.]/g, '').replace(/[ap]m$/, '').replace(/^0/, '') === x; });
     case 'drop': case 'match': return Array.isArray(a) && it.answer.every((x,j) => a[j] === x);
+    case 'drag': return Array.isArray(a) && it.answer.every((x, j) => (a[j] == null ? -1 : a[j]) === x); // every label in its box; extra labels stay in the bank
     case 'bars': { if (!Array.isArray(a)) return false; const V = barsVals(it, a); return it.answer.every((x, j) => Math.abs(V[j] - x) < 1e-9); }
     case 'plot': { if (!Array.isArray(a) || !a.length) return false; const A = it.answer;
       if (A.shape) return shapeOk(A, a);
@@ -1496,6 +1538,7 @@ function body(it, a, nm = 'q'){
       <p class="note">Your points: ${P.length ? P.map(ptS).join(', ') : 'none yet'}</p>`; }
   if (it.type === 'bars'){ const V = barsVals(it, a), inc = it.inc || it.step || 1, dot = it.style === 'dot';
     return `<div class="plotw barsw" data-bars>${barsSvg(it, a)}</div><div class="barsc">${it.cats.map((c, j) => it.given && it.given[j] != null ? '' : `<div><span>${dot ? 'Xs above ' : ''}${esc(c)}:</span><button type="button" class="ghost small" data-bv="${j},-1" aria-label="${esc(c)}: ${dot ? 'remove one X' : 'lower the bar'}">−</button><b>${V[j]}</b><button type="button" class="ghost small" data-bv="${j},1" aria-label="${esc(c)}: ${dot ? 'add one X' : 'raise the bar'}">+</button></div>`).join('')}</div><p class="note">${dot ? 'Use + and − to add or remove an X above each number.' : `Use + and − to set each ${it.given && it.given.some(x => x != null) ? 'missing ' : ''}bar, or tap the graph at the height you want.`}</p>`; }
+  if (it.type === 'drag') return `<p class="note">Drag each label into a box. On a touch screen or keyboard, tap a label, then tap a box. To change an answer, move the label again.</p><div class="dnd" data-dnd>${dragHtml(it, a)}</div>`;
   // Drop-down (like FAST's editing task choice): pick a word or number for each blank in the sentence.
   if (it.type === 'drop'){ const s = a || [];
     return `<p class="note">Choose from each drop-down menu.</p><p class="dropt">${it.text.split(/\{(\d)\}/).map((x, j) => j % 2 ? `<select data-m="${x}" aria-label="Blank ${+x + 1}"><option value="">Choose</option>${it.opts[x].map(o => `<option ${s[x]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>` : esc(x)).join('')}</p>`; }
@@ -2140,7 +2183,8 @@ function calcKind(at = st.i){
 }
 const refOn = () => st.subject === 'math' && gnum() <= 8 && (prof && prof.ref !== undefined ? (typeof prof.ref === 'function' ? prof.ref(st.grade).length > 0 : !!prof.ref) : gnum() >= 4);
 const notesKind = () => st.subject === 'read' ? (gnum() >= 3 ? 'test' : null) : gnum() >= 3 ? 'question' : null;
-const hasAns = (it, a) => it && it.type === 'ebsr' ? Array.isArray(a) && it.parts.every((p, k) => hasAns(p, a[k]))
+const hasAns = (it, a) => it && it.type === 'drag' ? Array.isArray(a) && a.filter(x => x != null && x >= 0).length >= it.answer.filter(x => x >= 0).length // as many labels placed as the boxes need
+  : it && it.type === 'ebsr' ? Array.isArray(a) && it.parts.every((p, k) => hasAns(p, a[k]))
   : it && ['drop', 'match', 'fill'].includes(it.type) ? Array.isArray(a) && Array.from({ length: (it.type === 'drop' ? it.opts : it.type === 'fill' ? it.answer : it.rows).length }, (_, k) => a[k]).every(x => x != null && x !== '') // every blank or row
   : !(a == null || a === '' || (Array.isArray(a) && !a.some(x => x !== undefined && x !== null && x !== '' && x !== false)));
 
@@ -2797,6 +2841,7 @@ function question(){
     if (p.type === 'mc') v[k] = +el.value;
     else { if (p.n && app.querySelectorAll(`input[name=q${k}]:checked`).length > p.n) el.checked = false; v[k] = [...app.querySelectorAll(`input[name=q${k}]:checked`)].map(x => +x.value); }
     st.ans[it.id] = v; save(); }; });
+  if (it.type === 'drag'){ if (dragSel != null && !it.tiles[dragSel]) dragSel = null; dragBind(it, chk); }
   app.querySelectorAll('[data-h]').forEach(b => b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); b.click(); } });
   app.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
     if (chk) return;
@@ -2922,6 +2967,7 @@ function shown(it, a){
   if (it.type === 'shade') return `${a.filter(Boolean).length} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${a[j]||'?'}` : `${r[0]} ${a[j]||'?'} ${r[1]}`).join(it.opts ? '; ' : ', ');
   if (it.type === 'drop') return it.text.replace(/\{(\d)\}/g, (m, k) => `[${a[k] || '?'}]`);
+  if (it.type === 'drag') return dragText(it, a);
   if (it.type === 'plot') return 'Points plotted: ' + a.map(ptS).join(', ');
   if (it.type === 'bars'){ const V = barsVals(it, a); return it.cats.map((c, j) => it.given && it.given[j] != null ? null : `${c}: ${V[j]}`).filter(Boolean).join(', '); }
 }
@@ -2935,6 +2981,7 @@ function key(it){
   if (it.type === 'shade') return `${it.answer} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${it.answer[j]}` : `${r[0]} ${it.answer[j]} ${r[1]}`).join(it.opts ? '; ' : ', ');
   if (it.type === 'drop') return it.text.replace(/\{(\d)\}/g, (m, k) => `[${it.answer[k]}]`);
+  if (it.type === 'drag') return dragText(it, it.answer);
   if (it.type === 'bars') return it.cats.map((c, j) => it.given && it.given[j] != null ? null : `${c}: ${it.answer[j]}`).filter(Boolean).join(', ');
   if (it.type === 'plot') return it.answer.shape ? `Any ${SHAPE_NM[it.answer.shape]}${it.answer.area != null ? ` with an area of ${it.answer.area} square units` : ''}${it.answer.perim != null ? ` with a perimeter of ${it.answer.perim} units` : ''}, such as the one with corners ${it.answer.pts.map(ptS).join(', ')}` : it.answer.line ? `Any two points on the line, such as ${it.answer.ex.map(ptS).join(' and ')}` : it.answer.pts.map(ptS).join(', ');
 }
