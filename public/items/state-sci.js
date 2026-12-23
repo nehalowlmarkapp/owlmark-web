@@ -64,6 +64,7 @@ const flOff = () => { const T = (window.OWL_TOPICS || {}).S5 || []; return new S
 let FLOFF = null;
 const sciFL = {
   short: 'Statewide Science', test: 'Statewide Science practice', minutes: 160, timeNote: '160 minutes, like test day',
+  lenNote: 'The real test has 48 to 54 questions, and 8 to 10 of them do not count. This practice test takes a while.',
   grades: { 5: { len: 45, mix: { n: 8, e: 13, p: 13, l: 11 } } },
   cats: { n: 'Nature of Science', e: 'Earth and Space Science', p: 'Physical Science', l: 'Life Science' },
   cat: it => it.fl || FLCAT[it.cat] || 'p',

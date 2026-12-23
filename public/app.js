@@ -3130,7 +3130,7 @@ function preTest(){
   const name = m === 'full' ? 'Full-length practice test' : m === 'weekly' ? 'Weekly practice' : 'Quick sample';
   app.innerHTML = `<div class="gstart pretest"><p class="note" style="margin:0">${gname(st.grade)} ${SUBJ[st.subject] ? SUBJ[st.subject].name.toLowerCase() : ''}</p><h3 style="margin-top:4px">${name}: before you start</h3>
     <ul class="prelist">
-      <li>📋 <b>${m === 'full' ? 'About ' : ''}${n} questions.</b>${m === 'full' ? ' This is as long as the real test, so it takes a while.' : ''}</li>
+      <li>📋 <b>${m === 'full' ? 'About ' : ''}${n} questions.</b>${m === 'full' ? (prof && prof.general ? ' This is a long practice test, so it takes a while.' : prof && prof.lenNote ? ' ' + prof.lenNote : ' This is as long as the real test, so it takes a while.') : ''}</li>
       <li>⏱️ ${mins ? `<b>${mins >= 120 ? `${mins} minutes (${+(mins / 60).toFixed(1)} hours)` : mins + ' minutes'} on the clock.</b> That is the most time allowed, not how long it should take. The clock starts when you press Start.` : '<b>No timer.</b> Take your time.'}</li>
       <li>⏸️ <b>Need a break?</b> Just close the page. ${st.preview ? 'This preview is kept on this device so you can come back to it (nothing is added to your child\'s progress)' : 'Your answers are saved on this device'}${mins ? ' and the clock stops while you are away' : ''}. Press <b>Keep going</b> when you come back.</li>
       ${calcPlan() ? (p => `<li>🧮 <b>Two parts, like test day.</b> ${p.last ? `Questions 1 to ${p.at} allow a calculator. Questions ${p.at + 1} to ${p.n} do not.` : `Questions 1 to ${p.at} have no calculator. Questions ${p.at + 1} to ${p.n} do.`} Have scratch paper ready.</li>
