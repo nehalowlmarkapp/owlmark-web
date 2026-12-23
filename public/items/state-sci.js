@@ -49,7 +49,7 @@ const sciGen = {
         ls: 'Compare two living things at home, such as a houseplant and a pet. Ask "What does each need to grow? Which needs come from its surroundings, and which traits came from its parents?"',
         es: 'Check the forecast together for a week and write down temperature, wind and sky each day. When the weather changes sharply, ask "Did a new air mass arrive?"',
         ps: 'Hold a warm mug and a cold glass and ask "Which way is the energy moving?" Roll a ball into another ball and ask "Where did the energy go?"' } } },
-  onTest: it => !it.ma && !it.md, // the long task sets belong to the Massachusetts and Maryland tests; they stay in topic practice everywhere
+  onTest: it => !it.ma && !(it.type === 'write' && !it.md), // Massachusetts tasks (8 questions) stay on that state's test; one Maryland-style set (6 questions, one written) may appear here
   cap: [{ n: 1, test: it => it.type === 'write' }, { n: 5, test: it => it.type !== 'mc' }],
   about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across matter and energy; force, motion and energy; Earth and space; and organisms and environments. Most questions are built on an investigation, a diagram, a model or a data table. This is general science practice. It is not built to match one state's science test.`; },
   note: 'Practice scores show strengths and next steps. This is general science practice: it is not built to match a state science test and does not predict a state test result.'
