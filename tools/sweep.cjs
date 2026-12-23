@@ -33,11 +33,11 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   const found = { items: [], lessons: [], topics: [], tests: [], teach: [] }; let OK = []; try { OK = JSON.parse(fs.readFileSync(path.join(__dirname, 'sweep-ok.json'), 'utf8')); } catch (e) {} const stats = { items: 0, lessons: 0, tests: 0 };
   await p.goto(base + '/'); await p.waitForTimeout(2500);
   await p.evaluate(() => { window.speechSynthesis && (speechSynthesis.speak = () => {}); window.print = () => {}; });
-  for (const subj of ['math', 'read', 'sci']) for (const g of GR) {
+  for (const subj of ['math', 'read', 'sci', 'soc']) for (const g of GR) {
     where = `${subj} ${g}`;
     const r = await p.evaluate(([subj, g]) => {
       // Science exists only in some states: look at it as a Texas guest, then put the guest state back.
-      try { if (subj === 'sci') localStorage.setItem('owl.gstate', 'TX'); else localStorage.removeItem('owl.gstate'); } catch (e) {}
+      try { if (subj === 'sci' || subj === 'soc') localStorage.setItem('owl.gstate', 'TX'); else localStorage.removeItem('owl.gstate'); } catch (e) {}
       const D = OWL_DEBUG(); try { D.pick(subj, g); } catch (e) { return { skip: e.message }; }
       if (OWL_DEBUG().st.subject !== subj) return { skip: 'no ' + subj + ' in grade ' + g };
       const out = { items: [], lessons: [], topics: [], teach: [], n: 0, nl: 0 }, items = Object.values(OWL_DEBUG().byId), txt = h => String(h == null ? '' : h).replace(/<[^>]+>/g, '').trim();
@@ -90,11 +90,11 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   // Full practice tests through each state's profile.
   const states = await p.evaluate(() => Object.keys((window.OWL_STATE || {}).tests || {}));
   const day = Math.floor(Date.now() / 864e5), rot = states.filter(s => !['TX', 'MA'].includes(s)).filter((s, i) => ALL || i % 10 === day % 10);
-  for (const st of ['FL', 'TX', 'MA', ...rot]) for (const subj of ['math', 'read', 'sci']) for (const g of GR) {
+  for (const st of ['FL', 'TX', 'MA', ...rot]) for (const subj of ['math', 'read', 'sci', 'soc']) for (const g of GR) {
     where = `test ${st} ${subj} ${g}`;
     await p.goto(`${base}/?state=${st}&grade=${g}&subject=${subj}`); await p.waitForTimeout(400);
     const r = await p.evaluate(subj => {
-      const D0 = OWL_DEBUG(); if (!D0.st || D0.st.grade == null || (subj === 'sci' && D0.st.subject !== 'sci')) return { skip: 1 }; // science exists only for some states and grades
+      const D0 = OWL_DEBUG(); if (!D0.st || D0.st.grade == null || ((subj === 'sci' || subj === 'soc') && D0.st.subject !== subj)) return { skip: 1 }; // science exists only for some states and grades
       try { startTest('full'); } catch (e) { return { err: 'start: ' + e.message }; }
       const D = OWL_DEBUG(), s = D.st, byId = D.byId; s.pre = 0;   // skip the before-you-start screen so every question is drawn
       const P = typeof D.prof === 'function' ? D.prof() : D.prof;

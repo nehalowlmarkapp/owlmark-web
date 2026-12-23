@@ -113,4 +113,5 @@ b.items.push(...out);
 }
 // Two-column data table figure (rows of label + value).
 { const F = window.OWL_FIGS = window.OWL_FIGS || {};
-  F.tbl = (f, { esc }) => `<table class="sl tbl"><thead><tr>${f.h.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+  // Tables whose cells hold sentences (social studies and science source sets) are left-aligned (class txt).
+  F.tbl = (f, { esc }) => `<table class="sl tbl${f.txt || f.rows.some(r => r.slice(1).some(x => String(x).length > 30)) ? ' txt' : ''}"><thead><tr>${f.h.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }

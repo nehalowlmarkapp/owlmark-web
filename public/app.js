@@ -1,10 +1,11 @@
 {
 const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5','6','7','8'];
 // Subjects share one player. Math banks are keyed by grade ('3'); reading banks by 'R' + grade ('R3').
-const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true } };
+const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: ['TX'] } };
+// Social studies shows only in the states listed in `states` (Nick 2026-12-23: Texas only at first; grade 8, bank H8).
 // Math and reading are for every child. Science shows in every state for the grades Owlmark has built (Nick 2026-12-23: topics and Owl Notes for all, state-named tests only where the state has one).
 const CORE = ['math', 'read'];
-const hasSubj = (s, state, g) => !!SUBJ[s] && (!SUBJ[s].only || !!window.OWL_BANK[SUBJ[s].pre + g]);
+const hasSubj = (s, state, g) => !!SUBJ[s] && (!SUBJ[s].only || (!!window.OWL_BANK[SUBJ[s].pre + g] && (!SUBJ[s].states || SUBJ[s].states.includes(state))));
 // A state-named science test exists only where the state tests science in that grade and Owlmark has built it (Texas grade 5 so far).
 const hasStateTest = (s, state, g) => !SUBJ[s].only || !!(window.OWL_STATE && window.OWL_STATE.tests[state] && window.OWL_STATE.tests[state][s] && window.OWL_STATE.tests[state][s].grades[g]);
 const subjList = (state, g) => Object.keys(SUBJ).filter(s => hasSubj(s, state, g));
@@ -80,7 +81,7 @@ const gState = () => { try { return localStorage.getItem('owl.gstate') || ''; } 
 const curState = () => { const k = st && st.kid && typeof fam !== 'undefined' && fam && (fam.kids || []).find(x => x.id === st.kid); return k ? k.state : gState(); };
 function stateProf(g){
   if (!STATE || !STATE.profile || typeof fam === 'undefined' || !fam || !st) return null;
-  const k = st.kid && (fam.kids || []).find(x => x.id === st.kid), code = k ? k.state : !st.kid ? gState() : '', p = code && (code !== 'FL' || st.subject === 'sci') ? STATE.profile(code, st.subject, g) : null; // Florida math and reading are the built-in tests; science has no Florida test yet, so it uses the general one
+  const k = st.kid && (fam.kids || []).find(x => x.id === st.kid), code = k ? k.state : !st.kid ? gState() : '', p = code && (code !== 'FL' || (SUBJ[st.subject] || {}).only) ? STATE.profile(code, st.subject, g) : null; // Florida math and reading are the built-in tests; science has no Florida test yet, so it uses the general one
   if (p && typeof p.about === 'function') p.about = p.about(g);
   return p;
 }
@@ -2378,6 +2379,7 @@ const calcOffAt = i => { const p = calcPlan(); if (p) return p.last ? i >= p.at 
 // After Part 2 starts, Part 1 is closed, like test day. minQ() = the first question that can still be opened.
 const minQ = () => { const p = st && st.part2 ? calcPlan() : null; return p ? p.at : 0; };
 function calcKind(at = st.i){
+  if (st.subject === 'soc') return null; // no calculator on a social studies test
   if (st.subject === 'sci') return prof && prof.sciCalc ? 'basic' : null; // states that give a four-function calculator on the science test (items/state-sci.js)
   if (st.subject !== 'math' || (tlOn() && calcOffAt(at))) return null;
   if (prof && prof.calc !== undefined){ const c = prof.calc && prof.calc[st.grade]; return c ? (c === 'basic' ? 'basic' : 'sci') : null; }
@@ -3835,7 +3837,7 @@ function printCard(nick, login, password){
 /* A child's own page: switcher, Math / Reading tabs, skills by status, goal, recent activity, scores, stickers. */
 // Bank short names miss grades or state-named tests (STAAR Reading, CAASPP ELA...), so fall back to the test name.
 const READ_TEST = /Reading|ELA|Literacy|English/i;
-const subjOfResult = x => { if (/Science/i.test(x.test || '')) return 'sci'; const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
+const subjOfResult = x => { if (/Social Studies/i.test(x.test || '')) return 'soc'; if (/Science/i.test(x.test || '')) return 'sci'; const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
 function skillStatus(k, subj, all){
   const key = SUBJ[subj].pre + k.grade, ts = TOPICS[key] || [];
   // One cumulative percentage per skill (Nick 2026-12-17): every question answered on that skill, from topic sets,
@@ -3861,7 +3863,7 @@ function skillStatus(k, subj, all){
 const READY_MIN = 30, READY_CAT_MIN = 5, READY_LV = [[75, 'On track', 'ok'], [60, 'Close', 'mid'], [0, 'Needs work', 'low']];
 function readiness(k, subj, mine){
   const now = Date.now(), from = now - 56 * 864e5, pre = SUBJ[subj].pre, bk = BANK[pre + k.grade]; if (!bk) return null;
-  const prof = STATE && STATE.profile && k.state && (k.state !== 'FL' || subj === 'sci') ? STATE.profile(k.state, subj, k.grade) : null;
+  const prof = STATE && STATE.profile && k.state && (k.state !== 'FL' || (SUBJ[subj] || {}).only) ? STATE.profile(k.state, subj, k.grade) : null;
   const names = prof ? prof.cats : bk.cats, rows = mine.filter(x => x.grade === k.grade && x.t0 >= from && x.cats);
   const acc = {}; let total = 0;
   for (const x of rows) {
