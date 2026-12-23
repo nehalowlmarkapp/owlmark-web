@@ -203,6 +203,25 @@ for (const [code, [state, nm]] of Object.entries(SB_NAME)){
     about(g){ return `Built like the ${state} ${full} Grade ${g} English language arts test: ${this.len} questions in the four areas the test reports. Reading: stories and articles. Writing: fixing and improving drafts, plus an essay about a short article. Listening: your child presses Play to hear a short talk or story, then answers. Research: choosing good sources and details. The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. It is not timed.`; },
     note: `Practice scores show strengths and next steps. They are not official ${nm} scores and do not predict a ${nm} result. Owlmark is not affiliated with Smarter Balanced or the ${state} education department.` } };
 }
+/* California: CDE's Smarter Balanced summative page (read 2026-12-23) says the state "is currently using the adjusted
+   form blueprints for ELA and mathematics" (since 2020-21), about half as long as the full form above. Counts from the
+   consortium's "Mathematics Adjusted Form" and "ELA/Literacy Adjusted Form" summative blueprints:
+     Math, grades 3-8: adaptive part 17 (Claim 1 10, or 9-10 in grade 6; Claims 2/4 3; Claim 3 4) + performance task 4-6
+     (2-4 in Claims 2/4, 0-2 in Claim 3). Our tasks have 5 questions, 4 and 1.
+     ELA: Reading 8 in grades 3-5 (literary 4, informational 4) or 10 in grades 6-8 (4 and 6); Writing 4 + one full
+     essay (the blueprint counts its three scores as 3 items); Listening 4; Research 5. */
+{
+  const c = ST.tests.CA, each = (gs, v) => Object.fromEntries(gs.map(g => [g, v]));
+  c.math.grades = each([3, 4, 5, 6, 7, 8], { len: 22, mix: { c1: 10, c24: 7, c3: 5 } });
+  c.math.quota = [{ cat: 'c3', n: 3, test: it => !!it.reason }];
+  c.read.grades = { ...each([3, 4, 5], { len: 22, mix: { read: 8, write: 5, listen: 4, research: 5 } }), ...each([6, 7, 8], { len: 24, mix: { read: 10, write: 5, listen: 4, research: 5 } }) };
+  c.read.quota = [{ cat: 'write', n: 1, from: 15, force: true, test: it => it.type === 'write' }];
+  // Which sets, and how many questions about each (app.js extend()). Writing: 3 questions about improving a draft, 1 editing
+  // sentence, then the essay.
+  const rest = { write: [{ n: 3 }, { n: 1 }], listen: [{ n: 2 }, { n: 2 }], research: [{ n: 3 }, { n: 2 }] };
+  c.read.slots = { ...each([3, 4, 5], { read: [{ n: 4, kind: 'lit' }, { n: 4, kind: 'inf' }], ...rest }), ...each([6, 7, 8], { read: [{ n: 4, kind: 'lit' }, { n: 3, kind: 'inf' }, { n: 3, kind: 'inf' }], ...rest }) };
+  for (const t of [c.math, c.read]){ const about = t.about; t.about = function(g){ return about.call(this, g) + ' California uses a shorter form of the Smarter Balanced tests, and this practice matches its length.'; }; }
+}
 /* District of Columbia: DC CAPE Next (first given spring 2027) is a Smarter Balanced test on the ADJUSTED (shorter) form
    blueprint (OSSE "DC CAPE Next content and test design changes", read 2026-12-21). Math: Concepts and Procedures
    9-10 items, Problem Solving / Modeling and Data 5-7, Communicating Reasoning 4-6, performance task included.

@@ -89,7 +89,7 @@ function setup(g){
   bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries(prof ? prof.cats : bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
   // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
   // Alternates (items/rich-lr.js): a profile with alt: true gets the richer version of a question and not its plain twin; other states the reverse.
-  const every = (prof ? bank.items.concat((prof.extra || []).filter(i => prof.alt ? !i.twin : !i.alt)) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { cat: prof.cat(i, g), onT: prof.onTest ? !!prof.onTest(i, g) : !i.practice } : {}) }))),
+  const every = (prof ? bank.items.concat((prof.extra || []).filter(i => prof.alt ? !i.twin : !i.alt)) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { own: i.cat, cat: prof.cat(i, g), onT: prof.onTest ? !!prof.onTest(i, g) : !i.practice } : {}) }))),
     all = every.filter(i => !i.explain && !i.pt && (prof ? i.onT && !i.topicOnly : !i.practice)); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
@@ -158,9 +158,9 @@ function levels(seq, ans){
   lv._all = bank.style === 'star' ? 1 : 2;
   for (const id of seq){
     const u = unitOf(id); if (!u || done.has(u)) continue;
-    if (!u.ids.every(x => seq.includes(x))) continue;
+    const got = u.ids.filter(x => seq.includes(x)); if (got.length < u.ids.length && !slotsOf()) continue; // with slots a test asks only some of a set's questions
     done.add(u);
-    const ok = u.ids.filter(x => correct(byId[x], ans[x])).length / u.ids.length;
+    const ok = got.filter(x => correct(byId[x], ans[x])).length / got.length;
     const cur = lv[u.cat] || 2;
     const top = sunits.some(x => x.cat === u.cat) ? 4 : 3;
     lv[u.cat] = Math.max(1, Math.min(top, cur + (ok >= .5 ? 1 : -1)));
@@ -187,6 +187,20 @@ const calcHeavy = it => { if (it._ch !== undefined) return it._ch; const w = Str
   Object.defineProperty(it, '_ch', { value: hv }); return hv; };
 const fullRich = it => isRich(it) || isOpen(it) || (it.points || 1) > 1 || ['ebsr', 'multi', 'match', 'drop', 'plot', 'shade', 'bars', 'write'].includes(it.type) || !!it.fig;
 const tmplKey = it => String(it.stem || '').replace(/<[^>]+>/g, ' ').replace(/[0-9][0-9,.\/]*/g, '#').replace(/\b[A-Z][a-z]+('s)?\b/g, 'N').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 70) + '|' + it.type;
+// Short tests (prof.slots; California's adjusted form): for each area, the passage sets a full test uses, in order. A slot
+// says how many questions are asked about that set (n) and, for reading, whether it is a story or poem (lit) or an article (inf).
+// Real tests ask about 4 questions per passage; our sets have up to 13, so only some of each set's questions are asked.
+const slotsOf = () => prof && prof.slots && st.mode === 'full' ? prof.slots[st.grade] : null;
+const setKind = u => u.ids.some(id => byId[id].own === 'inf') ? 'inf' : u.ids.some(id => byId[id].own === 'lit') ? 'lit' : '';
+function askFrom(u, n){
+  if (u.ids.length <= n) return u.ids;
+  const seen = seenGet(), off = (st.t0 | 0) >>> 0, turn = u.ids.map((id, i) => u.ids[(i + off) % u.ids.length]).sort((a, b) => seen.has(a) - seen.has(b)), out = [];
+  const add = (max, test) => { for (const id of turn) if (out.length < max && !out.includes(id) && test(byId[id])) out.push(id); };
+  add(Math.ceil(n / 2), it => it.type !== 'mc'); // the richer kinds first, up to half
+  add(n, it => it.own !== 'voc' || !out.some(id => byId[id].own === 'voc')); // then the rest, with one word-meaning question at most
+  add(n, () => true);
+  return u.ids.filter(id => out.includes(id)); // asked in the order they were written
+}
 function extend(){
   if (st.mode === 'topic') return false;
   const target = st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length;
@@ -198,6 +212,13 @@ function extend(){
   const used = new Set(st.seq), lv = levels(st.seq, st.ans);
   const capped = prof && prof.cap && st.mode === 'full' ? prof.cap.filter(x => st.seq.filter(id => byId[id] && x.test(byId[id])).length >= x.n) : []; // state tests: no more essays than test day has
   let free = units.filter(u => !u.ids.some(id => used.has(id)) && !capped.some(x => x.test(byId[u.ids[0]])));
+  const slots = slotsOf(), slot = {};
+  if (slots){
+    for (const c of Object.keys(slots)) slot[c] = slots[c][new Set(st.seq.filter(id => byId[id] && byId[id].cat === c && byId[id].type !== 'write').map(unitOf)).size];
+    const isXlSet = u => [].concat(byId[u.ids[0]].psg || []).some(k => (psgOf(k) || {}).xl); // very long texts written for 12 questions
+    free = free.filter(u => { const s = slot[u.cat], it = byId[u.ids[0]]; return it.type === 'write' ? u.cat === 'write' : s && u.ids.length >= s.n && !!it.psg === s.n > 1 && (!s.kind || setKind(u) === s.kind) && !isXlSet(u); });
+  }
+  const size = u => slots && slot[u.cat] ? Math.min(u.ids.length, slot[u.cat].n) : u.ids.length;
   if (!free.length) return false;
   // State reading shape (prof.shape; Texas STAAR blueprint: two single reading passages + one paired passage, and a constant
   // maximum reading load for the whole test). Once the shape is filled, another passage set is allowed only while the reading
@@ -235,7 +256,7 @@ function extend(){
       if (c.length){ st.seq.push(c[(((st.t0 | 0) >>> 0) + xn * 7) % c.length].id); return true; } } }
   const asked = {}; st.seq.forEach(id => { const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; });
   // Near the end, prefer a passage short enough to keep the test within 4 questions of its length (FAST: 36-40).
-  const room = target - (st.seq.length - extra) + (prof && prof.slack != null && st.mode === 'full' ? prof.slack : 4), over = u => Math.max(0, u.ids.length - room);
+  const room = target - (st.seq.length - extra) + (prof && prof.slack != null && st.mode === 'full' ? prof.slack : 4), over = u => Math.max(0, size(u) - room);
   // Units held for later by a state quota (an essay that waits for the end) do not make their category eligible yet.
   const held0 = prof && prof.quota && st.mode === 'full' ? prof.quota.filter(x => x.from && st.seq.length < x.from) : [];
   const avail = free.filter(u => !held0.some(x => x.test(byId[u.ids[0]]))), pool0 = avail.length ? avail : free;
@@ -305,7 +326,7 @@ function extend(){
   const hasXl = st.mode === 'full' && st.subject === 'read' && st.seq.some(id => isXl(byId[id])), nx = l => hasXl ? l.filter(u => !isXl(byId[u.ids[0]])) : l;
   const longN = nx(long1), lvlN = nx(lvl1), poolN = nx(pool1);
   const pick = (xl1.length ? xl1 : longN.length ? longN : lvlN.length ? lvlN : poolN.length ? poolN : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a) + rpen(a)) - (Math.abs(b.diff - want) + kpen(b) + rpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
-  st.seq.push(...pick.ids);
+  st.seq.push(...(slots && byId[pick.ids[0]].type !== 'write' ? askFrom(pick, size(pick)) : pick.ids));
   return true;
 }
 
