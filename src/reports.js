@@ -215,16 +215,17 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
     }
     txt.push(`${head}\n${w.sum}\n${parts.join('\n')}\nHighlights: ${ins.hi.join(' ')}\nNext week: ${ins.next.join(' ')}`);
   }
-  const text = `Your Owlmark weekly report, ${range}\n\n${txt.join('\n\n')}\n\nOpen Owlmark: ${SITE}/#family\n\n${footerText}`;
-  const body = `${html.join('')}${button(SITE + '/#family', 'See all charts and practice')}<p style="font-size:12px;color:${C.soft}">Weeks run Monday to Sunday, the same as the goals on each child's page. Scores are from Owlmark practice and are not official test scores.</p><p style="font-size:12px;color:${C.soft};border-top:1px solid #e3eaec;padding-top:12px;margin-top:18px">${footerHtml}</p>`;
+  const home = `${SITE}/#${kids.length === 1 ? 'child/' + kids[0].kid.id : 'family'}`;
+  const text = `Your Owlmark weekly report, ${range}\n\n${txt.join('\n\n')}\n\nOpen Owlmark: ${home}\n\n${footerText}`;
+  const body = `${html.join('')}${button(home, 'See all charts and practice')}<p style="font-size:12px;color:${C.soft}">Weeks run Monday to Sunday, the same as the goals on each child's page. Scores are from Owlmark practice and are not official test scores.</p><p style="font-size:12px;color:${C.soft};border-top:1px solid #e3eaec;padding-top:12px;margin-top:18px">${footerHtml}</p>`;
   const k1 = kids[0], tq = Object.values(k1.subj).reduce((a, x) => a + x.n, 0), tg = Object.values(k1.subj).reduce((a, x) => a + x.goalGot, 0);
   const subject = kids.length === 1 ? `${k1.kid.nick}'s week on Owlmark: ${tq ? `${tq} questions, ${pct(tg, tq)}% right` : 'no practice yet'}` : `Owlmark weekly report: ${kids.map(k => k.kid.nick).join(', ')}`;
   return { subject, text, html: mailWrap(kids.length === 1 ? `${escH(k1.kid.nick)}'s week` : 'Your weekly practice report', body, 600) };
 }
 
-// Build and send one family's report to the parent (and confirmed recipients unless onlyParent).
-async function sendFamily(env, h, p, onlyParent) {
-  const t = Date.now(), nm = await skillNames(env);
+// One entry per child with everything the email shows. all = the family's results from the last 8 weeks.
+async function familyWeeks(env, p, t) {
+  const nm = await skillNames(env);
   const kids = (await env.DB.prepare('SELECT id, nick, grade, goal, pgoal FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results;
   // Plan-day progress the app saved this week (goal.wk), and whether a paid plan is on.
   const paid = (await planOf(p, env)).active;
@@ -232,14 +233,25 @@ async function sendFamily(env, h, p, onlyParent) {
   for (const r of (await env.DB.prepare(`SELECT kid_id, v FROM kid_state WHERE parent_id = ? AND k = 'goal.wk'`).bind(p.id).all()).results) {
     try { const v = JSON.parse(r.v); if (v && v.wk > t - 8 * DAY) sums[r.kid_id] = v; } catch (e) {}
   }
-  if (!kids.length) return 0;
+  if (!kids.length) return { weeks: [], all: [] };
   const all = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, missed, cats, skills FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, t - 8 * WEEK).all()).results;
-  const rows = all.filter(r => r.t0 >= mondayOf(t) - WEEK);
   const weeks = kids.map(k => { const mine = all.filter(r => r.kid_id === k.id), by = (sums[k.id] || {}).by || {};
     // Science joins the report only for a child who has practiced it in the last 8 weeks (most states and grades have no science test).
     const subj = Object.fromEntries([['Math', 'math'], ['Reading', 'read'], ['Science', 'sci']].filter(([S]) => S !== 'Science' || mine.some(r => subjectOf(nm, r) === S)).map(([S, s]) => [S, { ...kidWeek(nm, k, mine.filter(r => subjectOf(nm, r) === S), t), plan: by[s] }]));
     return { kid: k, subj, paid,
     ready: paid ? readiness(nm, all.filter(r => r.kid_id === k.id && r.grade === k.grade), t) : null }; });
+  return { weeks, all };
+}
+
+// The same emails, for the Account page: nothing is sent, and links are switched off (no stop link to press by accident).
+async function previewFamily(env, h, p) {
+  const { weeks } = await familyWeeks(env, p, Date.now()), foot = 'You get this because you have an Owlmark parent account. Stop weekly reports or change them in your account.';
+  return weeks.map(w => { const e = reportEmail([w], foot, foot, h.mailWrap, h.button); return { nick: w.kid.nick, subject: e.subject, html: e.html.replace(/ href="[^"]*"/g, '') }; });
+}
+
+// Build and send one family's report to the parent (and confirmed recipients unless onlyParent).
+async function sendFamily(env, h, p, onlyParent) {
+  const t = Date.now(), { weeks, all } = await familyWeeks(env, p, t);
   // One email per child (Nick 2026-12-16), so each stays short. A child with no practice in 2 weeks gets none.
   const due = onlyParent ? weeks : weeks.filter(w => all.some(r => r.kid_id === w.kid.id && r.t0 >= t - 2 * WEEK)); // "send now" sends every child
   if (!due.length) return 0;
@@ -292,6 +304,7 @@ export async function reportApi(req, p, env, h, path, m) {
     await env.DB.prepare('UPDATE parents SET weekly_report = ? WHERE id = ?').bind(d.on ? 1 : 0, p.id).run();
     return json({ ok: true });
   }
+  if (path === '/api/account/report/preview' && m === 'GET') return json({ ok: true, emails: await previewFamily(env, h, p) });
   if (path === '/api/account/report/send' && m === 'POST') {
     const row = await env.DB.prepare('SELECT report_test_at, unsub_token FROM parents WHERE id = ?').bind(p.id).first();
     if (row.report_test_at && row.report_test_at > Date.now() - 10 * 60000) return fail(429, 'We just sent you a report. Please wait a few minutes before sending another.');

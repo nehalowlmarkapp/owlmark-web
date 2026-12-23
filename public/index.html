@@ -74,6 +74,7 @@ body[data-view=family] #practice:not(.on){display:none}
 .tabs2 a[aria-current=page]{border-color:var(--sun)}
 .subjtabs{gap:12px;border-bottom:0;margin:4px 0 22px}
 .subjtabs a{font-size:22px;padding:12px 30px;border:2px solid var(--line);border-radius:999px;margin:0;transition:background .15s,border-color .15s}
+@media(max-width:480px){.subjtabs{gap:8px}.subjtabs a{font-size:18px;padding:10px 16px}}
 .subjtabs a:hover{border-color:var(--coral)}
 .subjtabs a[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 4px 14px rgba(232,73,46,.35)}
 .pwrow{position:relative}
@@ -224,6 +225,7 @@ button.sun small,.btn.sun small,.sun small{color:inherit}
 .plan li{margin:6px 0}
 
 /* family */
+.maybein .navacct,.maybein nav .links{visibility:hidden}.ksubs{list-style:none;margin:0;padding:0}.ksubs li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.dbadge{display:inline-block;margin:10px 0 0;padding:4px 12px;border-radius:999px;background:var(--line);font-size:15px;font-weight:700}.capn{margin:-8px 0 16px}.repv{margin:14px 0}.repv iframe{width:100%;height:min(75vh,760px);border:2px solid var(--line);border-radius:14px;background:#e3f0f1}
 .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
 .kid{border:2px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px;align-content:start}
 .kid h3{margin:0}.kid p{margin:0}
@@ -248,7 +250,7 @@ body.tpopen .nav2{position:sticky;bottom:12px;z-index:40;justify-content:flex-st
 .daily{border:2px solid var(--sun)}.daily.dailydone{border-color:var(--line)}.pcard.hot{border:2px solid var(--sun)}.pcard .pdays .pl{flex:1}.pdays .pdate{font-size:14px;font-weight:700;color:var(--ok);white-space:nowrap}.dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.dhead h3{margin:0}.streak{font-weight:800;color:#c25e00;background:#fff3d6;border-radius:999px;padding:4px 12px}.dweek{display:flex;gap:8px;margin:12px 0}.dd{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--line);color:var(--soft)}.dd.on{background:var(--ok);color:#fff}.dd.td{outline:2px solid var(--teal);outline-offset:2px}.dparts{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px}.dparts li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.dparts li b{min-width:150px}.ddone{font-weight:700;color:var(--ok);margin:0 0 12px}
 .rlv{display:flex;gap:10px;align-items:baseline;margin:4px 0 10px}.rlv b{font:600 24px Fredoka,sans-serif}.rlv.ok b{color:var(--ok)}.rlv.mid b{color:#d98a00}.rlv.low b{color:var(--coral)}.rlv span{color:var(--soft)}.rcats{display:grid;gap:8px;margin:0 0 10px}.rc{display:grid;gap:5px}.rtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rtop b{white-space:nowrap;font-size:15px}.rtop b.ok,.rkey .ok{color:var(--ok)}.rtop b.mid,.rkey .mid{color:#d98a00}.rtop b.low,.rkey .low{color:var(--coral)}.rbar{position:relative}.rbar u{position:absolute;top:0;bottom:0;width:2px;background:light-dark(#0f4c5c,#fff);opacity:.6}.rkey{font-size:13px;margin:0 0 10px}.rkey span{margin-left:6px}.rkey span:first-child{margin-left:0}.rcount{margin:6px 0 0;color:var(--soft);font-size:14px}.rcount b{color:var(--ink)}.rbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.rbar i{display:block;height:100%;background:var(--sun)}.rbar.ok i{background:var(--ok)}.rbar.low i{background:var(--coral)}.glist{list-style:none;margin:4px 0;padding:0}.glist li{margin:3px 0}.glist li.ok{color:var(--ok);font-weight:700}.pgoals label{display:flex;gap:10px;align-items:center;margin:6px 0;font-weight:600;cursor:pointer}.pgoals input{width:20px;height:20px;accent-color:var(--teal)}.goals.gtiles span{font-size:22px}.goals small{text-align:center;padding:0 4px}
 body[data-view=kidhome] .band:not(#practice):not(footer){display:none}
-body[data-view=kidhome] nav .links,body.kidmode nav .links{visibility:hidden}body.signedin[data-view=family] nav .links,body.signedin[data-view=account] nav .links{visibility:hidden}.whoask{position:fixed;inset:0;z-index:300;background:rgba(8,40,48,.55);display:flex;align-items:center;justify-content:center;padding:16px}.whobox{background:var(--card,#fff);color:inherit;border-radius:18px;padding:22px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.whobox h3{margin:0}.whobox p{margin:0}.whobox button{display:block;width:100%;text-align:center}.whobox button small{display:block;font-weight:600;font-size:14px;opacity:.85}.wholine{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);font-size:16px}.wholine.me{border-color:var(--sun);background:rgba(255,201,60,.14)}.pvbar{margin:0 0 12px;padding:8px 14px;border-radius:10px;background:rgba(255,201,60,.22);border:2px solid var(--sun);font-weight:700;font-size:15px}
+body[data-view=kidhome] nav .links,body.kidmode nav .links{visibility:hidden}body.signedin[data-view=family] nav .links,body.signedin[data-view=account] nav .links{visibility:hidden}.whoask{position:fixed;inset:0;z-index:300;background:rgba(8,40,48,.55);display:flex;align-items:center;justify-content:center;padding:16px}.whobox{background:var(--card,#fff);color:inherit;border-radius:18px;padding:22px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.whobox h3{margin:0}.whobox p{margin:0}.whobox button{display:block;width:100%;text-align:center}.whobox button small{display:block;font-weight:600;font-size:14px;opacity:.85}.wholine{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);font-size:16px}.wholine.who-me{border-color:var(--sun);background:rgba(255,201,60,.14)}.pvbar{margin:0 0 12px;padding:8px 14px;border-radius:10px;background:rgba(255,201,60,.22);border:2px solid var(--sun);font-weight:700;font-size:15px}
 [hidden]{display:none!important}
 #printcard{display:none}
 @media print{body.printing>*:not(#printcard){display:none!important}body.printing #printcard{display:block}body.printing{background:#fff}
@@ -520,6 +522,10 @@ body.plat-drc.tpopen .nav2.drnav{width:auto;justify-content:space-between;bottom
 <script>try{if(localStorage.getItem("owl.notes.paid")==="1")document.documentElement.classList.add("paidhint")}catch(e){}</script>
 </head>
 <body>
+<script>/* Signed-in families land on "Loading your family…", not on the signed-out homepage (see inHint in app.js). */
+(function(){var h=location.hash.slice(1),s=0;try{s=localStorage.getItem("owl.in")==="1"}catch(e){}
+if(s&&!/[?&]state=/.test(location.search)){document.documentElement.classList.add("maybein");if(!h)h="family"}
+var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)document.body.dataset.view=v})()</script>
 
 <nav>
   <div class="wrap">
@@ -732,14 +738,14 @@ body.plat-drc.tpopen .nav2.drnav{width:auto;justify-content:space-between;bottom
 <section class="band apponly" id="family">
   <div class="wrap">
     <h2 id="famh">My kids</h2>
-    <div id="famapp"></div>
+    <div id="famapp"><p class="note">Loading your family…</p></div>
   </div>
 </section>
 
 <section class="band apponly" id="account">
   <div class="wrap">
     <h2>Account</h2>
-    <div id="acctapp"></div>
+    <div id="acctapp"><p class="note">Loading...</p></div>
   </div>
 </section>
 
