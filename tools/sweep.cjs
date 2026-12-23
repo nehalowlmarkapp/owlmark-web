@@ -7,6 +7,7 @@
        - checks every topic has at least 10 practice questions
        - simulates a full practice test for Florida, Texas, Massachusetts and a few rotating states
          (--all: every state), rendering every question, and checks length and duplicates
+       - looks for code that Safari before 16.4 cannot read (older iPads)
        - math lessons: steps and opening line must use the numbers in the page's picture (reviewed
          exceptions are listed in tools/sweep-ok.json as "key steps" or "key opening")
      Any page error is reported. Exit code 0 always; read the report. */
@@ -17,6 +18,11 @@ const outI = process.argv.indexOf('--out'), OUT = outI > 0 ? process.argv[outI +
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html';
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
+// One regex lookbehind anywhere in a script makes Safari before 16.4 refuse the whole file (beta family on an iPad could not
+// sign in, 2026-12-23). Chromium reads it fine, so nothing else in this sweep would notice.
+function oldSafari(){ const bad = [], walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => { const f = path.join(d, e.name); if (e.isDirectory()) return walk(f); if (!/\.(js|html)$/.test(f)) return;
+    fs.readFileSync(f, 'utf8').split('\n').forEach((l, i) => { const m = l.match(/\(\?<[=!]|\bstatic\s*\{|\bstructuredClone\(|\.(?:toSorted|toReversed|toSpliced|findLast|findLastIndex)\(|\b(?:Object|Map)\.groupBy\(|\bObject\.hasOwn\(/); if (m) bad.push(`${path.relative(ROOT, f)} line ${i + 1}: ${m[0]}`); }); });
+  walk(ROOT); return bad; }
 const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
 (async () => {
   await new Promise(res => srv.listen(0, res)); const base = `http://localhost:${srv.address().port}`;
@@ -104,8 +110,8 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   }
   await b.close(); srv.close();
   const sec = (h, a, max = 60) => `\n## ${h} (${a.length})\n` + (a.length ? a.slice(0, max).map(x => `- ${x}`).join('\n') + (a.length > max ? `\n- ...and ${a.length - max} more` : '') : '- none');
-  const pe = [...new Set(errs)];
+  const pe = [...new Set(errs)], old = oldSafari();
   const md = `# Owlmark sweep ${new Date().toISOString().slice(0, 16)}Z\n\nChecked ${stats.items} questions, ${stats.lessons} lesson pages, ${stats.tests} full practice tests (states: FL, TX, MA${ALL ? ' and all others' : ' + ' + rot.join(', ')}).\n`
-    + sec('Page errors', pe) + sec('Question problems', found.items) + sec('Lesson problems', found.lessons) + sec('Lessons where the steps or opening line may not match the picture', found.teach) + sec('Topics with fewer than 10 questions', found.topics) + sec('Practice test problems', found.tests) + '\n';
+    + sec('Page errors', pe) + sec('Code that Safari before 16.4 cannot read or run', old) + sec('Question problems', found.items) + sec('Lesson problems', found.lessons) + sec('Lessons where the steps or opening line may not match the picture', found.teach) + sec('Topics with fewer than 10 questions', found.topics) + sec('Practice test problems', found.tests) + '\n';
   fs.writeFileSync(OUT, md); console.log(md.slice(0, 4000));
 })();
