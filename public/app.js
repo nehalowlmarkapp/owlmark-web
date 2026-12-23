@@ -101,7 +101,9 @@ function setup(g){
   sets = { sample: full.slice(0, lenS), weekly: full.slice(0, Math.min(WEEKLY_N, lenF)), full: full.slice(0, lenF) };
   byId = Object.fromEntries(every.map(i => [i.id, i]));
   // Adaptive units: a standalone question, or all questions that share a reading passage (kept in order).
-  const seen = {}; units = [];
+  const seen = {}, lead = new Set(); units = [];
+  // What a full test is made from, whatever mode is open now: the chooser names its written answers before a test starts.
+  fullLead = all.filter(i => { const k = i.psg ? [].concat(i.psg).join('+') + (i.solo ? '#' + i.id : '') : i.id; return !lead.has(k) && lead.add(k); });
   // Passage banks: the quick sample adapts over the sample-flagged questions only, so it stays about 10 long.
   const pool = bank.ordered && st.mode === 'sample' && flagged.length ? flagged : all;
   for (const it of pool){
@@ -115,8 +117,8 @@ function setup(g){
   if (prof && prof.mix) share = { ...prof.mix }; // state test blueprint
   // Math performance tasks (items/m-perf.js; Smarter Balanced states): one whole task ends a full-length test. Its questions
   // come out of the length and the category counts, so the questions before it are fewer.
-  tasks = []; const pt = {}; if (prof && prof.perf && st.mode === 'full') every.forEach(i => { if (i.pt) (pt[i.psg] = pt[i.psg] || []).push(i.id); });
-  tasks = Object.values(pt).map(ids => ({ ids }));
+  const pt = {}; if (prof && prof.perf) every.forEach(i => { if (i.pt) (pt[i.psg] = pt[i.psg] || []).push(i.id); });
+  fullTasks = Object.values(pt).map(ids => ({ ids })); tasks = st.mode === 'full' ? fullTasks : [];
   if (tasks.length) tasks[0].ids.forEach(id => { const c = byId[id].cat; if (share[c] > 1) share[c]--; });
   // Stretch: when a child aces hard questions in an area, offer easy or medium questions from the next grade.
   sunits = []; stretchGrade = null;
@@ -149,7 +151,7 @@ let sunits = [], stretchGrade = null;
    whole test, not on each area. It starts at 2 (medium) in Grades 3-8 and at 1 (easy) in K-2 (Star tests start easy).
    After each question (or passage set) the level goes up if most answers were right and down if not.
    Per-area levels are still kept for the parent report. */
-let byId = {}, units = [], share = {}, tasks = [];
+let byId = {}, units = [], share = {}, tasks = [], fullLead = [], fullTasks = [];
 const unitOf = id => units.find(u => u.ids.includes(id)) || sunits.find(u => u.ids.includes(id));
 // FAST Grades 3-8 never go above grade level (CAT FAQ #5), so full tests there have no challenge questions.
 // K-2 Star tests do reach above grade, and weekly practice keeps them too.
@@ -179,7 +181,11 @@ function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setI
 // and released FAST passages run about 450-950. Long sets are in items/r35-long.js.
 const LONG_W = { 3: 450, 4: 550, 5: 650 };
 const psgWords = p => [].concat(p).reduce((n, k) => n + (((psgOf(k) || {}).paras) || []).join(' ').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length, 0);
-const prefer = (list, seen) => { const n = list.filter(u => !u.ids.some(id => seen.has(id))); return n.length ? n : list; };
+// Unseen questions about unseen texts first, then unseen questions, then anything: a text read in weekly practice does not
+// come back in a full test while another is free, even with other questions (beta tester, 2026-12-23).
+const prefer = (list, seen) => { const n = list.filter(u => !u.ids.some(id => seen.has(id))); if (!n.length) return list;
+  const read = new Set(); seen.forEach(id => { const i = byId[id]; if (i && i.psg) [].concat(i.psg).forEach(k => read.add(k)); });
+  const m = read.size ? n.filter(u => ![].concat(byId[u.ids[0]].psg || []).some(k => read.has(k))) : n; return m.length ? m : n; };
 // A question rich enough for a full-length test: a multi-step story, a two-part or multi-format item, or one read from a figure.
 const isOpen = it => !!(it.eqn || it.rule || it.type === 'bars' || (it.type === 'plot' && it.answer && it.answer.shape));
 const isWordy = it => String(it.stem || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length >= 35;
@@ -247,7 +253,11 @@ function extend(){
   const pkey = it => Array.isArray(it.psg) ? it.psg.join('+') : '', pairsIn = new Set(st.seq.map(id => byId[id]).filter(it => it && it.type !== 'write' && Array.isArray(it.psg)).map(pkey));
   const pairPref = list => { const mine = list.filter(u => { const it = byId[u.ids[0]]; return it.type === 'write' && pairsIn.has(pkey(it)); }); if (mine.length) return mine;
     const rest = list.filter(u => { const it = byId[u.ids[0]]; return !(it.type === 'write' && it.lvl && Array.isArray(it.psg)); }); return rest.length ? rest : list; };
-  const fq = prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.force && st.seq.length >= (x.from || 0) && st.seq.filter(id => byId[id] && x.test(byId[id])).length < x.n);
+  // Written answers still owed by a state quota keep their place, so the test ends on its named length with every written answer in it.
+  const isW = it => !!it && it.type === 'write', owed = st.mode === 'full' && st.subject === 'read' && free.some(u => isW(byId[u.ids[0]])) ? Math.max(0, writeN() - st.seq.filter(id => isW(byId[id])).length) : 0;
+  const left = target - (st.seq.length - extra) - owed, wrote = x => st.seq.filter(id => byId[id] && x.test(byId[id])).length;
+  const wq = owed && left <= 0 ? ((prof && prof.quota) || []).find(x => free.some(u => isW(byId[u.ids[0]]) && x.test(byId[u.ids[0]])) && wrote(x) < x.n) || { test: isW } : null;
+  const fq = wq || (prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.force && st.seq.length >= (x.from || 0) && wrote(x) < x.n));
   if (fq){ const c = pairPref(prefer(free.filter(u => fq.test(byId[u.ids[0]])), seenGet())); if (c.length){ st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; } }
   // Written "explain your reasoning" math questions, in states whose test has them (prof.explain per full test): spread
   // through the middle and end of the test. Not scored by the app; shown on the report with a checklist.
@@ -256,6 +266,8 @@ function extend(){
     if (xn < prof.explain && n >= Math.floor(target * (xn + 1) / (prof.explain + 1)) && !(byId[st.seq[st.seq.length - 1]] || {}).explain){
       const sn = seenGet(), xp = Object.values(byId).filter(i => i.explain && !used.has(i.id)), fresh = xp.filter(i => !sn.has(i.id)), c = fresh.length ? fresh : xp;
       if (c.length){ st.seq.push(c[(((st.t0 | 0) >>> 0) + xn * 7) % c.length].id); return true; } } }
+  // With 1 or 2 questions left, ask questions that stand alone, not a whole new passage for one question.
+  if (left < 3 && !slots){ const alone = free.filter(u => u.ids.length === 1 && !byId[u.ids[0]].psg && byId[u.ids[0]].type !== 'write' && share[u.cat]); if (alone.length) free = alone; }
   const asked = {}; st.seq.forEach(id => { const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; });
   // Near the end, prefer a passage short enough to keep the test within 4 questions of its length (FAST: 36-40).
   const room = target - (st.seq.length - extra) + (prof && prof.slack != null && st.mode === 'full' ? prof.slack : 4), over = u => Math.max(0, size(u) - room);
@@ -304,7 +316,8 @@ function extend(){
   // 1 question in 7, like the few short items on real tests; past that a richer question up to a level away wins. The same
   // question pattern (same wording with other numbers or names) is not used twice in a test while another pattern is free.
   const fullM = st.mode === 'full' && st.subject === 'math';
-  const plainN = fullM ? st.seq.filter(id => byId[id] && !fullRich(byId[id])).length : 0, tk = fullM ? new Set(st.seq.map(id => byId[id] && tmplKey(byId[id]))) : null;
+  const plainN = fullM ? st.seq.filter(id => byId[id] && !fullRich(byId[id])).length : 0, tk = fullM ? new Set(st.seq.map(id => byId[id] && tmplKey(byId[id]))) : null,
+    tkOld = fullM ? new Set([...seenGet()].slice(-80).map(id => byId[id] && tmplKey(byId[id]))) : null; // patterns from the latest practice sets: another pattern goes first, so a test is not a repeat of them
   // Two-part tasks worth 2 points (items/m-tasks.js, m-two.js): about 1 question in 5, spread through the test.
   // A state profile can ask for fewer (prof.two = share of the test).
   const twoN = fullM ? st.seq.filter(id => byId[id] && (byId[id].points || 1) > 1).length : 0, twoDue = twoN < Math.floor((st.seq.length + 2) * (prof && prof.two || .2));
@@ -318,7 +331,7 @@ function extend(){
   const multiN = fullM ? st.seq.filter(id => byId[id] && byId[id].type === 'multi').length : 0, multiDue = multiN < Math.floor((st.seq.length + 8) / 12);
   const wordyN = fullM ? st.seq.filter(id => byId[id] && isWordy(byId[id])).length : 0, wordyDue = wordyN < (prof && prof.wordy || .25) * (st.seq.length + 1);
   const rpen = u => { if (!fullM) return 0; const it = byId[u.ids[0]], two = (it.points || 1) > 1;
-    return (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
+    return (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : tkOld.has(tmplKey(it)) ? .9 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
       + (+st.grade >= 6 ? (it.type === 'multi' ? (multiDue ? -1.3 : .8) : 0) + (isWordy(it) ? (wordyDue ? -.9 : 0) : 0) : 0) // grades 6-8: select-all and longer stories
       + (offNow && calcHeavy(it) ? 4.5 : 0); }; // nothing that really needs a calculator in the no-calculator part
   // One long passage set per test where the state's design has one (Massachusetts and Rhode Island: a long set with 12 questions).
@@ -329,7 +342,11 @@ function extend(){
   const hasXl = st.mode === 'full' && st.subject === 'read' && st.seq.some(id => isXl(byId[id])), nx = l => hasXl ? l.filter(u => !isXl(byId[u.ids[0]])) : l;
   const longN = nx(long1), lvlN = nx(lvl1), poolN = nx(pool1);
   const pick = (xl1.length ? xl1 : longN.length ? longN : lvlN.length ? lvlN : poolN.length ? poolN : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a) + rpen(a)) - (Math.abs(b.diff - want) + kpen(b) + rpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
-  st.seq.push(...(slots && byId[pick.ids[0]].type !== 'write' ? askFrom(pick, size(pick)) : pick.ids));
+  // The test ends on its named length: the last passage sets ask only as many of their questions as still fit, and no set
+  // leaves just 1 or 2 questions over for one more passage (beta tester, 2026-12-23: "labelled 39, presented 41").
+  const single = free.some(u => u !== pick && u.ids.length === 1 && !byId[u.ids[0]].psg && byId[u.ids[0]].type !== 'write' && share[u.cat]);
+  let ask = size(pick); if (ask > 1 && !byId[pick.ids[0]].pt){ if (ask > left) ask = Math.max(1, left); else if (!single && left - ask > 0 && left - ask < 3 && ask > 4) ask -= 3 - (left - ask); }
+  st.seq.push(...(ask < pick.ids.length && byId[pick.ids[0]].type !== 'write' ? askFrom(pick, ask) : pick.ids));
   return true;
 }
 
@@ -3078,13 +3095,15 @@ function wpBind(list){
     const op = f.querySelector('[data-wpopen]'); if (op) op.onclick = () => { st.wpOpen = 1; const y = f.getBoundingClientRect().top; report(); const g = [...app.querySelectorAll('[data-wp]')].find(x => x.dataset.wp === id); if (g){ window.scrollBy(0, g.getBoundingClientRect().top - y); const c = g.querySelector('input:not(:disabled)'); if (c) c.focus({ preventScroll: true }); } }; });
   paint();
 }
+// One set of words for a test score, on the report and on the test-ready path, in every subject.
+const bandOf = p => p >= 80 ? 'Ready' : p >= 60 ? 'On track' : p >= 40 ? 'Getting there' : 'Needs support';
 function report(){
   const all = items.map(it => { const a = st.try1 && st.try1[it.id] !== undefined ? st.try1[it.id] : st.ans[it.id], [pt, mx] = credit(it, a); return { it, a, ok: pt === mx, pt, mx }; }), res = all.filter(r => !r.it.stretch && r.it.type !== 'write'), wres = all.filter(r => r.it.type === 'write'), sres = all.filter(r => r.it.stretch);
   const got = res.reduce((s, r) => s + r.pt, 0), tot = res.reduce((s, r) => s + r.mx, 0), pct = Math.round(got / Math.max(1, tot) * 100), ptsNote = tot !== res.length;
-  const band = pct >= 80 ? ['Ready', 'Strong work across the board. Keep skills fresh with a full-length test.']
-    : pct >= 60 ? ['On track', 'Solid in most areas. Focus practice on the skills listed below.']
-    : pct >= 40 ? ['Getting there', 'Some skills are clicking. Short daily practice on the skills below will help most.']
-    : ['Needs support', `Start with the explanations below${fam.kidMode ? '' : ' together'}, then try a few questions a day.`];
+  const band = pct >= 80 ? [bandOf(pct), 'Strong work across the board. Keep skills fresh with a full-length test.']
+    : pct >= 60 ? [bandOf(pct), 'Solid in most areas. Focus practice on the skills listed below.']
+    : pct >= 40 ? [bandOf(pct), 'Some skills are clicking. Short daily practice on the skills below will help most.']
+    : [bandOf(pct), `Start with the explanations below${fam.kidMode ? '' : ' together'}, then try a few questions a day.`];
   // Topic sets: talk about this one skill, not the whole test.
   const tpName = st.mode === 'topic' && topicOf() ? topicOf().name : '';
   if (st.daily){ const who = kidById(st.kid) && !fam.kidMode ? kidById(st.kid).nick : 'You', tg = who === 'You' ? '' : ' together';
@@ -3130,7 +3149,7 @@ function report(){
     ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
     <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(tinfo('short'))} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : 'Topic practice: ' + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
-      <div><div class="big">${got}/${tot}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points (${res.length} question${res.length > 1 ? 's' : ''}; some are worth 2 points) · ${pct}%` : `${pct}% correct`}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>
+      <div><div class="big">${got}/${tot}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on ${res.length} questions` : ''}`}${wres.length ? `. The other ${wres.length === 1 ? 'question is a written answer' : `${wres.length} questions are written answers`}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>
         ${wchk.length ? '<div class="wpsum" id="wpsum" role="status"></div>' : ''}
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
       <div><p>${band[1]}</p>
@@ -3192,13 +3211,14 @@ function preTest(){
   const name = m === 'full' ? 'Full-length practice test' : m === 'weekly' ? 'Weekly practice' : 'Quick sample';
   app.innerHTML = `<div class="gstart pretest"><p class="note" style="margin:0">${gname(st.grade)} ${SUBJ[st.subject] ? SUBJ[st.subject].name.toLowerCase() : ''}</p><h3 style="margin-top:4px">${name}: before you start</h3>
     <ul class="prelist">
-      <li>📋 <b>${m === 'full' ? 'About ' : ''}${n} questions.</b>${m === 'full' ? (prof && prof.general ? ' This is a long practice test, so it takes a while.' : prof && prof.lenNote ? ' ' + prof.lenNote : ' This is as long as the real test, so it takes a while.') : ''}</li>
+      <li>📋 <b>${n} questions${m === 'full' ? wrN() : ''}.</b>${m === 'full' ? (prof && prof.general ? ' This is a long practice test, so it takes a while.' : prof && prof.lenNote ? ' ' + prof.lenNote : ' This is as long as the real test, so it takes a while.') : ''}</li>
       <li>⏱️ ${mins ? `<b>${mins >= 120 ? `${mins} minutes (${+(mins / 60).toFixed(1)} hours)` : mins + ' minutes'} on the clock.</b> That is the most time allowed, not how long it should take. The clock starts when you press Start.` : '<b>No timer.</b> Take your time.'}</li>
       <li>⏸️ <b>Need a break?</b> Just close the page. ${st.preview ? 'This preview is kept on this device so you can come back to it (nothing is added to your child\'s progress)' : 'Your answers are saved on this device'}${mins ? ' and the clock stops while you are away' : ''}. Press <b>Keep going</b> when you come back.</li>
       ${calcPlan() ? (p => `<li>🧮 <b>Two parts, like test day.</b> ${p.last ? `Questions 1 to ${p.at} allow a calculator. Questions ${p.at + 1} to ${p.n} do not.` : `Questions 1 to ${p.at} have no calculator. Questions ${p.at + 1} to ${p.n} do.`} Have scratch paper ready.</li>
       <li>↩️ You can go back and change an answer inside the part you are working on.</li>`)(calcPlan()) : '<li>↩️ You can go back and change an answer before you finish.</li>'}
       ${m !== 'sample' && st.subject === 'math' && +st.grade >= 6 ? '<li>⌨️ <b>Some answers are typed.</b> <button type="button" class="linkbtn" id="prewarm">Try the answer box first</button> (about 2 minutes, not scored).</li>' : ''}
       ${m === 'full' && tasks.length ? `<li>🧩 <b>The last ${tasks[0].ids.length} questions are a performance task.</b> They are all about one real-life situation. Some ask your child to explain in writing; a parent can score those with a checklist.</li>` : ''}
+      ${m === 'full' ? `<li>🔢 <b>How the score works.</b> Some questions are worth 2 points, so the score can be out of more points than there are questions.${writeN() ? ` The ${writeN() === 1 ? 'written answer is' : `${writeTxt()} written answers are`} not in the score; a parent can score ${writeN() === 1 ? 'it' : 'them'} with a checklist.` : ''}</li>` : ''}
       <li>💡 A test has no hints. At the end you see your score and how to solve every question.</li>
     </ul>
     <div class="row-b"><button class="sun" type="button" id="prego">Start</button><button class="ghost" type="button" id="preno">Not now</button></div></div>`;
@@ -3336,7 +3356,16 @@ document.addEventListener('click', e => { if (e.target.closest('nav a[href="#fam
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === location.hash && VIEWS[location.hash.slice(1)]){ practiceOn(false); window.scrollTo(0, 0); } });
 function goPractice(at){ if (curView() === 'family') practiceOn(true); if (document.body.classList.contains('plat-drc')){ window.scrollTo({ top: 0, behavior: 'instant' }); return; } (document.getElementById(at || 'practice') || document.getElementById('practice')).scrollIntoView({ block: 'start' }); }
 // "including 2 written answers": the chooser's total then adds up with the test description, which counts them apart.
-const wrN = () => { const w = (prof && prof.mix && prof.mix.resp) || 0; return w ? `, including ${w} written answer${w === 1 ? '' : 's'}` : ''; };
+// Counted from the state profile: the written questions of a full test, and a performance task's own ("2 or 3" when tasks differ).
+const writeN = () => { if (!prof) return 0; if (st.subject === 'math') return prof.explain || (fullTasks.length ? Math.max(...fullTasks.map(taskW)) : 0);
+  const W = fullLead.filter(i => i.type === 'write'); if (!W.length) return 0;
+  // Quotas about the same questions (1 by question 12, 2 by question 26) count once; quotas about different ones add up.
+  const by = {}; (prof.quota || []).forEach(x => { const m = fullLead.filter(x.test); if (m.length && m.every(i => i.type === 'write')){ const k = m.map(i => i.id).join(); by[k] = Math.max(by[k] || 0, x.n); } });
+  const n = Math.max((prof.mix && prof.mix.resp) || 0, Object.values(by).reduce((a, v) => a + v, 0));
+  return Math.min(n, ...(prof.cap || []).filter(x => W.every(x.test)).map(x => x.n)); };
+const taskW = t => t.ids.filter(id => byId[id].type === 'write').length;
+const writeTxt = () => { const n = writeN(), lo = st.subject === 'math' && !(prof && prof.explain) && fullTasks.length ? Math.min(...fullTasks.map(taskW)) : n; return lo < n ? `${lo} or ${n}` : String(n); };
+const wrN = () => { const w = writeN(); return w ? `, including ${writeTxt()} written answer${w === 1 ? '' : 's'}` : ''; };
 // A kid's first sign-in: pick their own sticker, then practice.
 function kidPick(){
   const k = fam.kids[0], app = document.getElementById('app'); if (!k || k.picked || !app || st.started) return;
@@ -3662,12 +3691,12 @@ function goalBar(k, subj){
     if (g.need) { parts.push(Math.min(1, g.done / g.need)); rows.push([g.done >= g.need, `Weekly plan: ${Math.min(g.done, g.need)} of ${g.need} days done`, g.done / g.need]); }
     else rows.push([g.brk ? null : false, g.brk ? `Weekly plan: ${g.brk}, no plan days this week` : 'Weekly plan: start it with the 📅 Weekly plan button']);
   }
-  if (pg & 4) { const n = dailyDaysWk(k, subj); parts.push(Math.min(1, n / DAILY_GOAL)); rows.push([n >= DAILY_GOAL, `Daily 10 minutes: ${Math.min(n, DAILY_GOAL)} of ${DAILY_GOAL} days`, n / DAILY_GOAL]); }
+  if (pg & 4) { const n = dailyDaysWk(k, subj); parts.push(Math.min(1, n / DAILY_GOAL)); rows.push([n >= DAILY_GOAL, `${subj ? SUBJ[subj].name + ' daily' : 'Daily'} 10 minutes: ${Math.min(n, DAILY_GOAL)} of ${DAILY_GOAL} days${subj ? ' (tests and weekly practice do not count here)' : ''}`, n / DAILY_GOAL]); }
   if (pg & 2) { const d = weeklyDone(k, subj); parts.push(d ? 1 : 0); rows.push([d, d ? 'Weekly practice: done' : 'Weekly practice: not taken yet', d ? 1 : 0]); }
   if (k.goal) { const n = goalNow(k, subj); parts.push(Math.min(1, n / k.goal)); rows.push([n >= k.goal, `${Math.min(n, k.goal)} of ${k.goal} correct ${subj ? SUBJ[subj].name.toLowerCase() + ' ' : ''}answers`, n / k.goal]); }
   if (!rows.length) return '';
   const p = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length * 100) : 0, all = parts.length > 0 && rows.every(r => r[0] !== false);
-  return `<div class="goal"><div class="ring" style="--p:${p}" role="img" aria-label="${p}% of weekly goals"><span>${p}%</span></div><div><b>${subj ? SUBJ[subj].name + ' goals this week' : 'Weekly goals'}</b>${all ? ' 🎉 All done!' : ''}<ul class="glist">${rows.map(([ok, t, v]) => `<li class="${ok ? 'ok' : ''}">${ok == null ? '–' : ok ? '✓' : '○'} ${esc(t)}${v != null && parts.length > 1 ? ` <small>(${Math.round(Math.min(1, v) * 100)}%)</small>` : ''}</li>`).join('')}</ul><small>${parts.length > 1 ? `The circle is the average of these ${parts.length} goals. ` : ''}Resets every Monday.</small></div></div>`;
+  return `<div class="goal"><div class="ring" style="--p:${p}" role="img" aria-label="${p}% of weekly goals"><span>${p}%</span></div><div><b>${subj ? SUBJ[subj].name + ' goals this week' : 'Weekly goals'}</b>${all ? ' 🎉 All done!' : ''}<ul class="glist">${rows.map(([ok, t, v]) => `<li class="${ok ? 'ok' : ''}">${ok == null ? '–' : ok ? '✓' : '○'} ${esc(t)}${v != null && parts.length > 1 ? ` <small>(${Math.round(Math.min(1, v) * 100)}%)</small>` : ''}</li>`).join('')}</ul><small>${parts.length > 1 ? `The circle is how much of these ${parts.length} goals is done (their average), not a test score. ` : ''}Resets every Monday.</small></div></div>`;
 }
 const loginCard = (nick, login, password) => `<div class="logincard"><p class="note" style="margin:0 0 6px">${esc(nick)}'s Owlmark login</p><p>Username: <b>${esc(login)}</b></p><p>Password: <b>${esc(password)}</b></p><p class="note" style="margin:6px 0 0">Sign in at owlmarkapp.com, then choose Kid sign in.</p></div>`;
 // Prints just the login card from this page (no pop-up window, which browsers often block).
@@ -3861,7 +3890,7 @@ function dailyCard(k, subj){
   const days5 = dailyDaysWk(k, subj);
   const parts = ['fresh', 'fix', 'now'].filter(x => p[x].length).map(x => `<li><b>${DPART[x]}</b><span>${p[x].map(t => esc(t.name)).join(', ')}</span></li>`).join('');
   return `<div class="asec daily${done ? ' dailydone' : ''}"><div class="dhead"><h3>${kidV ? 'Your' : 'Today’s'} 10 minutes</h3>${s ? `<span class="streak" title="Days in a row with a daily ${SUBJ[subj].name.toLowerCase()} 10 minutes (weekends and school breaks don't break it)">🔥 ${s}-day ${SUBJ[subj].name.toLowerCase()} streak</span>` : ''}</div>
-    <p class="dbadge"><span aria-hidden="true">⏰</span> Daily 10 minutes: ${Math.min(days5, 5)} of 5 days this week</p>
+    <p class="dbadge"><span aria-hidden="true">⏰</span> ${esc(SUBJ[subj].name)} daily 10 minutes: ${Math.min(days5, 5)} of 5 days this week</p>
     <div class="dweek" aria-label="${esc(SUBJ[subj].name)} days this week"><small class="dwl">${esc(SUBJ[subj].name)} this week</small>${dots}</div>
     ${!done && other ? `<p class="note" style="margin:0 0 8px">✓ ${esc(SUBJ[other].name)} 10 minutes done today. ${esc(SUBJ[subj].name)} is next${kidV ? '!' : '.'}</p>` : ''}
     ${done ? `<p class="ddone">✓ Done for today${kidV ? '! Great job.' : '.'} Come back tomorrow to keep the streak going.</p>` : `<ol class="dparts">${parts}</ol>`}
@@ -3889,17 +3918,19 @@ function progCards(k, subj, mine, last){
   const n = sum(week, x => x.n || 0), g = sum(week, x => x.got || 0), pn = sum(prev, x => x.n || 0), pg = sum(prev, x => x.got || 0);
   const mins = Math.round(sum(week, x => x.t1 > x.t0 ? Math.min(x.t1 - x.t0, Math.max(1, x.n || 0) * 3 * 6e4) : 0) / 6e4);
   const byDay = Array.from({ length: 7 }, (_, i) => { const r = week.filter(x => x.t0 >= ws + i * D && x.t0 < ws + (i + 1) * D); return { n: sum(r, x => x.n || 0), g: sum(r, x => x.got || 0) }; });
-  const days = byDay.filter(d => d.n).length, p = pctN(g, n), dlt = pn ? p - pctN(pg, pn) : null;
+  const days = byDay.filter(d => d.n).length, p = pctN(g, n), spq = n ? Math.round(mins * 60 / n) : 0;
+  // Compare with last week only when both weeks have enough questions: 3 out of 3 last week is not a real 100% (Nick's screenshot 2026-12-23).
+  const was = n >= 10 && pn >= 10 ? pctN(pg, pn) : null;
   const mx = Math.max(10, ...byDay.map(d => d.n));
   const tile = (big, small, cls = '') => `<div class="ptile"><b class="${cls}">${big}</b><small>${small}</small></div>`;
   const bars = byDay.map((d, i) => `<div class="pbar"><em>${d.n || ''}</em><span class="${d.n ? lvCls(pctN(d.g, d.n)) : ''}" style="height:${d.n ? Math.max(6, Math.round(d.n / mx * 100)) : 0}%"></span><small>${'MTWTFSS'[i]}</small></div>`).join('');
   const sk = skillsOfRes(k, subj, week), skP = skillsOfRes(k, subj, prev);
-  const skills = Object.entries(sk).map(([nm, a]) => ({ nm, ...a, p: pctN(a.g, a.n), was: skP[nm] && skP[nm].n >= 3 ? pctN(skP[nm].g, skP[nm].n) : null })).sort((a, b) => b.n - a.n).slice(0, 6);
+  const skills = Object.entries(sk).map(([nm, a]) => ({ nm, ...a, p: pctN(a.g, a.n), was: a.n >= 5 && skP[nm] && skP[nm].n >= 5 ? pctN(skP[nm].g, skP[nm].n) : null })).sort((a, b) => b.n - a.n).slice(0, 6);
   const card1 = `<div class="asec prog"><h3>This week</h3>
-    <div class="ptiles">${tile(n, 'questions')}${tile(n ? p + '%' : '–', dlt == null ? 'correct' : `correct · last wk ${p - dlt}%`, n ? lvCls(p) : '')}${tile(days + '<small>/7</small>', days === 1 ? 'day' : 'days')}${tile(mins, mins === 1 ? 'minute' : 'minutes')}</div>
+    <div class="ptiles">${tile(n, 'questions')}${tile(n ? p + '%' : '–', was == null ? 'correct' : `correct<br>last week ${was}%`, n ? lvCls(p) : '')}${tile(days, `day${days === 1 ? '' : 's'} practiced`)}${tile(mins, `minute${mins === 1 ? '' : 's'}${spq ? `<br>${spq} sec each` : ''}`)}</div>
     ${n && n < 20 ? `<p class="note" style="margin:6px 0 0"><small>Only ${n} question${n === 1 ? '' : 's'} so far this week, so the percent can swing a lot.</small></p>` : ''}
     ${n ? `<p class="plab">Questions by day</p><div class="pbars">${bars}</div>
-    ${skills.length ? `<p class="plab">Skills this week</p><ul class="pskills">${skills.map(s => { const d = s.was == null || s.n < 3 ? null : s.p - s.was; return `<li><span><b>${esc(s.nm)}</b><small>${s.g} of ${s.n} right${s.was != null ? ` · last week ${s.was}%` : ''}</small></span><span class="pr">${s.n >= 3 ? starsHtml(s.p) : '<small>too few to rate</small>'}<b class="${lvCls(s.p)}">${s.p}%${d ? ` <i class="${d > 0 ? 'ok' : 'low'}">${d > 0 ? '+' : ''}${d}</i>` : ''}</b></span></li>`; }).join('')}</ul>` : ''}`
+    ${skills.length ? `<p class="plab">Skills this week</p><ul class="pskills">${skills.map(s => { const d = s.was == null ? null : s.p - s.was; return `<li><span><b>${esc(s.nm)}</b><small>${s.g} of ${s.n} right${s.was != null ? ` · last week ${s.was}%` : ''}</small></span><span class="pr">${s.n >= 3 ? starsHtml(s.p) : '<small>too few to rate</small>'}<b class="${lvCls(s.p)}">${s.p}%${d ? ` <i class="${d > 0 ? 'ok' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}</i>` : ''}</b></span></li>`; }).join('')}</ul>` : ''}`
     : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} practice yet this week.</p>`}
     ${last ? `<p class="note">Last ${SUBJ[subj].name.toLowerCase()} test: <b>${pctOf(last)}%</b> on ${fmtDate(last.t1 || last.t0)}</p>` : ''}</div>`;
   // Last 6 weeks: share correct per week, and a 4-week practice calendar.
@@ -3994,10 +4025,10 @@ function pathCard(k, subj, mine){
   const when = fmtDate(p.cur.t1 || p.cur.t0), sc = pctOf(p.cur);
   const cmp = p.prev ? `<div class="tpcmp"><p class="plab">Before and after</p><p class="tpscore"><span>Last check-up <b>${pctOf(p.prev)}%</b></span><span aria-hidden="true">→</span><span>This one <b class="${lvCls(sc)}">${sc}%</b></span>${sc !== pctOf(p.prev) ? `<i class="${sc > pctOf(p.prev) ? 'ok' : 'low'}">${sc > pctOf(p.prev) ? '+' : ''}${sc - pctOf(p.prev)}</i>` : ''}</p>
     ${p.cmp.length ? `<ul class="tpcl">${p.cmp.map(x => `<li><span>${esc(x.t.name)}</span><span>${x.a}% → <b class="${lvCls(x.b)}">${x.b}%</b></span></li>`).join('')}</ul>` : ''}</div>` : '';
-  if (!p.fix.length) return `<div class="asec tpath">${head}${bar(p.prev ? 4 : 2)}${cmp}<p class="note"><b>${sc}% on the check-up from ${when}</b>, with no weak skills to fix. ${r && r.open && r.lv[0] >= 75 ? `${kidV ? 'You look' : who + ' looks'} on track.` : ''} Keep up the weekly plan, and take another check-up in 2 or 3 weeks with new questions.</p><div class="row-b">${tbtn('Take another check-up', 'ghost')}</div></div>`;
+  if (!p.fix.length) return `<div class="asec tpath">${head}${bar(p.prev ? 4 : 2)}${cmp}<p class="note"><b>${sc}% on the check-up from ${when}: ${bandOf(sc)}</b>, with no weak skills to fix. Keep up the weekly plan, and take another check-up in 2 or 3 weeks with new questions.</p><div class="row-b">${tbtn('Take another check-up', 'ghost')}</div></div>`;
   const left = p.fix.filter(f => !f.done).length, nextFix = planBreak(k, subj) ? p.fix.find(f => !f.done) : null; // no plan day to do in a break: the next skill is the next step
   return `<div class="asec tpath${p.ready ? ' hot' : ''}">${head}${bar(p.ready ? 2 : 1)}${cmp}
-    <p class="note" style="margin:0 0 10px">${p.prev ? `New plan from the retest on ${when} (${sc}%).` : `From the check-up on ${when} (${sc}%).`} ${p.ready ? `All ${p.fix.length} skills are fixed. Time for the retest!` : `Fix these ${p.fix.length} skills (a short lesson and ${TOPIC_N} questions each), then retest with new questions.`}</p>
+    <p class="note" style="margin:0 0 10px">${p.prev ? `Retest on ${when}` : `Check-up on ${when}`}: <b>${sc}%, ${bandOf(sc)}</b>. ${p.ready ? `All ${p.fix.length} skills are fixed. Time for the retest!` : `${sc >= 80 ? `A strong score overall. ${p.fix.length === 1 ? 'This skill was' : `These ${p.fix.length} skills were`} the weakest part, so fix ${p.fix.length === 1 ? 'it' : 'them'} next` : `Fix ${p.fix.length === 1 ? 'this skill' : `these ${p.fix.length} skills`} next`} (a short lesson and ${TOPIC_N} questions each), then retest with new questions.`}</p>
     <ol class="pdays tpfix">${p.fix.map(f => `<li class="${f.done ? 'ok' : ''}"><span class="pl"><b>${f.done ? '✓ ' : ''}${esc(f.t.name)}</b><br><small class="note">${f.p != null ? `${f.p}% on the ${p.prev ? "retest" : "check-up"}` : 'Needs help in practice'}${f.tries ? ` · practice: best ${f.best}%${f.done ? '' : `, aim for ${PATH_OK}%`}` : ''}</small></span>${f.done ? '' : `<button class="${f === nextFix ? 'sun' : 'ghost small'}" type="button" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${p.cur.grade}" data-t="${f.t.id}">${f.tries ? 'Try again' : 'Start'}</button>`}</li>`).join('')}</ol>
     <div class="row-b">${tbtn(p.ready ? '📝 Take the retest' : 'Retest now anyway', p.ready ? 'sun' : 'linkbtn')}</div>
     <p class="note"><small>${p.ready ? 'The retest uses new questions, then shows before and after.' : `${left} to go. A skill counts as fixed at ${PATH_OK}% or more on its practice set.`}</small></p></div>`;
@@ -4069,6 +4100,8 @@ function childPage(k){
   // Kid view: one yellow button (the next thing to do); every other start button is plain. Unfinished practice comes first.
   if (!kidV) return html;
   let first = true;
+  // Nothing left that needs doing today: no yellow button, so the page must not point to one.
+  if (!html.includes('<button class="sun"')) return html.replace(/(Do your 10 minutes[^<]*?) ?The yellow button shows what to do next\./, 'You did today\'s work! Anything more is a bonus.');
   return html.replace(/<button class="sun"/g, m => first ? (first = false, m) : '<button class="ghost"').replace(wip ? /(pcard|tpath) hot/g : /$^/, '$1').replace(wip ? /asec daily(?!done)/g : /$^/, 'asec daily dailydone');
 }
 
