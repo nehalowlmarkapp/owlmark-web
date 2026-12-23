@@ -49,6 +49,7 @@ const sciGen = {
         ls: 'Compare two living things at home, such as a houseplant and a pet. Ask "What does each need to grow? Which needs come from its surroundings, and which traits came from its parents?"',
         es: 'Check the forecast together for a week and write down temperature, wind and sky each day. When the weather changes sharply, ask "Did a new air mass arrive?"',
         ps: 'Hold a warm mug and a cold glass and ask "Which way is the energy moving?" Roll a ball into another ball and ask "Where did the energy go?"' } } },
+  onTest: it => !it.ma && !it.md, // the long task sets belong to the Massachusetts and Maryland tests; they stay in topic practice everywhere
   cap: [{ n: 1, test: it => it.type === 'write' }, { n: 5, test: it => it.type !== 'mc' }],
   about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across matter and energy; force, motion and energy; Earth and space; and organisms and environments. Most questions are built on an investigation, a diagram, a model or a data table. This is general science practice. It is not built to match one state's science test.`; },
   note: 'Practice scores show strengths and next steps. This is general science practice: it is not built to match a state science test and does not predict a state test result.'
@@ -99,6 +100,26 @@ const sciMA = {
 };
 if (ST) { const baseM = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MA' && sciMA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'MA', name: 'Massachusetts', grade, ...sciMA, ...sciMA.grades[grade], extra: [], grades: undefined } : baseM(state, subject, grade); }
+/* MARYLAND, grade 5: the Maryland Integrated Science Assessment (MISA). MSDE blueprint (October 2024): four sessions
+   of 40 minutes, two item sets per session; Earth and Space, Life and Physical Science 30-35% each; any grade 3-5 NGSS
+   performance expectation. Practice test: each set = information about one phenomenon + 6 questions, one of them a
+   written answer scored with the MISA holistic rubric. Ours: 8 sets (items/s5-md.js), 48 questions. */
+const sciMD = {
+  short: 'MISA', test: 'MISA science practice', minutes: 160, timeNote: '160 minutes, like the four 40-minute sessions of the real test',
+  lenNote: 'This practice test has 8 sets of 6 questions, like the real test. The real test is given in four 40-minute sessions, so it is fine to stop after every two sets.',
+  grades: { 5: { len: 48, mix: { es: 18, ls: 12, ps: 18 } } },
+  cats: { es: 'Earth and Space Science', ls: 'Life Science', ps: 'Physical Science' },
+  cat: it => it.md || it.ma && it.ma !== 'te' && it.ma || ({ me: 'ps', fme: 'ps', es: 'es', oe: 'ls' })[it.cat] || 'ps', onTest: it => !!it.md,
+  about(g){ return `Built like Maryland's Grade ${g} science test, the Maryland Integrated Science Assessment (MISA): 8 sets, each with information about one investigation or real-world event and 6 questions, one of them a written answer. The sets cover Earth and space, life and physical science from grades 3, 4 and 5, as the real test does.`; },
+  writeNote: 'On the real test, written answers are scored by trained readers with Maryland\'s rubric, up to 3 points. Read the answer together and check it against the three points listed.',
+  tips: {
+    es: 'Mark the tip of a shadow with chalk in the morning, at lunch and in the afternoon. Ask "What changed, and what is really moving?"',
+    ls: 'Find a rotting log or a compost pile and look for mushrooms, worms and new plants. Ask "Where is the matter from the dead plant going?"',
+    ps: 'Test what a fridge magnet picks up and from how far away. Ask "Does it have to touch? What happens as it gets farther away?"' },
+  note: 'Practice scores show strengths and next steps. They are not official Maryland scores and do not predict a performance level. Owlmark is not affiliated with the Maryland State Department of Education.'
+};
+if (ST) { const baseD = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MD' && sciMD.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'MD', name: 'Maryland', grade, ...sciMD, ...sciMD.grades[grade], extra: [], grades: undefined } : baseD(state, subject, grade); }
 if (ST) { const base0 = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'FL' && sciFL.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'FL', name: 'Florida', grade, ...sciFL, ...sciFL.grades[grade], extra: [], grades: undefined } : base0(state, subject, grade); }
 if (ST) { const base = ST.profile;

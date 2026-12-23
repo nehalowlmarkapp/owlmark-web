@@ -52,17 +52,17 @@ const make = ({ svg, esc, T }) => {
   const moon = (cx, cy, r, p) => { // p: 0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter
     const k = Math.cos(2 * Math.PI * p), rx = Math.max(0.01, Math.abs(k) * r).toFixed(2), wax = p < 0.5;
     let lit = '';
-    if (p > 0.02 && p < 0.98) lit = Math.abs(p - 0.5) < 0.02 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f6ecb6"/>`
+    if (p > 0.005 && p < 0.995) lit = Math.abs(p - 0.5) < 0.005 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f6ecb6"/>`
       : `<path d="M${cx} ${cy - r} A${r} ${r} 0 0 ${wax ? 1 : 0} ${cx} ${cy + r} A${rx} ${r} 0 0 ${(k > 0) === wax ? 0 : 1} ${cx} ${cy - r}Z" fill="#f6ecb6"/>`;
-    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${DARK}"/>${lit}<circle cx="${cx}" cy="${cy}" r="${r}" ${NF} stroke="${DIM}" stroke-width="1"/>`;
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${DARK}"/>${lit}<circle cx="${cx}" cy="${cy}" r="${r + 0.5}" ${NF} stroke="${DIM}" stroke-width="0.8"/>`;
   };
   const mooncal = f => {
-    const cw = 56, ch = 50, x0 = 2, y0 = 26, rows = Math.ceil((f.start + f.days) / 7), show = f.show || [1, f.days];
+    const cw = 66, ch = 62, x0 = 2, y0 = 26, rows = Math.ceil((f.start + f.days) / 7), show = f.show || [1, f.days];
     let c = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => T(x0 + i * cw + cw / 2, 18, d, 'font-size="13" font-weight="700"')).join('');
     for (let r = 0; r < rows; r++) for (let k = 0; k < 7; k++) { const d = r * 7 + k - f.start + 1, x = x0 + k * cw, y = y0 + r * ch;
       c += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" ${NF} stroke="${DIM}"/>`;
       if (d >= 1 && d <= f.days) { c += T(x + 5, y + 15, String(d), 'font-size="12" text-anchor="start"');
-        if (d >= show[0] && d <= show[1]) { const p = ((((d - f.newDay) % 29.5) + 29.5) % 29.5) / 29.5; c += moon(x + cw / 2 + 4, y + ch / 2 + 5, 13, p); } } }
+        if (d >= show[0] && d <= show[1]) { const p = ((((d - f.newDay) % 29.5) + 29.5) % 29.5) / 29.5; c += moon(x + cw / 2 + 5, y + ch / 2 + 5, 19, p); } } }
     return `<p style="margin:0 0 4px;font-weight:700">${esc(f.month)}</p>` + svg(x0 * 2 + cw * 7, y0 + rows * ch + 2, f.alt || `A calendar for ${f.month} showing the phase of the Moon on each day`, c);
   };
   const phases = f => { // a row of labeled Moon phases, e.g. to put in order or to pick from
@@ -134,21 +134,21 @@ const make = ({ svg, esc, T }) => {
   };
 
   /* ---- Earth's orbit: four positions around the Sun, axis tilted the same way at each ---- */
-  const orbit = f => { const cx = 230, cy = 112, P = [[52, 112], [230, 30], [408, 112], [230, 194]], names = f.names || ['A', 'B', 'C', 'D'];
+  const orbit = f => { const cx = 230, cy = 122, P = [[52, 122], [230, 40], [408, 122], [230, 204]], names = f.names || ['A', 'B', 'C', 'D'];
     let c = `<ellipse cx="${cx}" cy="${cy}" rx="178" ry="82" ${NF} stroke="${DIM}" stroke-width="1.5" stroke-dasharray="6 6"/>` + sunIcon(cx, cy, 20) + T(cx, cy + 50, 'Sun', 'font-size="13"');
     P.forEach(([x, y], i) => { const dx = cx - x, dy = cy - y, a = Math.atan2(dy, dx) * 180 / Math.PI;
       c += hot(f, i, names[i], x - (i % 2 ? 48 : 30), y - 30, i % 2 ? 80 : 60, i % 2 ? 60 : 80, `<circle cx="${x}" cy="${y}" r="17" fill="#3d8fb0" ${S} stroke-width="1.5"/><path d="M${x} ${y - 17} A17 17 0 0 0 ${x} ${y + 17}Z" fill="${DARK}" opacity=".75" transform="rotate(${(a).toFixed(0)} ${x} ${y})"/>` + line(x - 9, y + 23, x + 9, y - 23, 'stroke-width="2"') + T(x + 13, y - 22, 'N', 'font-size="11"') + `<path d="M${x - 15} ${y + 6} Q${x} ${y + 12} ${x + 16} ${y - 4}" ${NF} stroke="#fff" stroke-width="1"/>` + T(x + (i % 2 ? -34 : 0), y + (i % 2 ? 5 : 44), names[i], 'font-size="16" font-weight="700"')); });
-    return title(f) + svg(460, 228, f.alt || 'Earth at four positions in its orbit around the Sun. Earth\'s axis is tilted the same way at every position.', c);
+    return title(f) + svg(460, 246, f.alt || 'Earth at four positions in its orbit around the Sun. Earth\'s axis is tilted the same way at every position.', c);
   };
 
   /* ---- Earth seen from above the North Pole, with sunlight from the left ---- */
-  const spin = f => { const cx = 250, cy = 110, r = 70;
-    let c = [0, 1, 2, 3].map(i => arrow(30, 50 + i * 40, 150, 50 + i * 40, 'stroke-width="2"', '#d99a00')).join('') + T(88, 30, 'Sunlight', 'font-size="13"');
-    c += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#bfe3f0" ${S} stroke-width="2"/><path d="M${cx} ${cy - r} A${r} ${r} 0 0 1 ${cx} ${cy + r}Z" fill="${DARK}" opacity=".8"/><circle cx="${cx}" cy="${cy}" r="3" fill="currentColor"/>` + T(cx, cy + 20, 'North Pole', 'font-size="11"');
-    c += `<path d="M${cx + 96} ${cy + 30} A100 100 0 0 0 ${cx + 60} ${cy - 82}" ${NF} ${S} stroke-width="1.5"/><polygon points="${cx + 56},${cy - 86} ${cx + 70},${cy - 84} ${cx + 62},${cy - 73}" fill="currentColor"/>` + T(cx + 128, cy - 40, 'Earth spins', 'font-size="12"');
+  const spin = f => { const cx = 250, cy = 130, r = 70;
+    let c = [0, 1, 2, 3].map(i => arrow(20, 70 + i * 40, 128, 70 + i * 40, 'stroke-width="2"', '#d99a00')).join('') + T(74, 50, 'Sunlight', 'font-size="13"');
+    c += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#bfe3f0" ${S} stroke-width="2"/><path d="M${cx} ${cy - r} A${r} ${r} 0 0 1 ${cx} ${cy + r}Z" fill="${DARK}" opacity=".8"/><circle cx="${cx}" cy="${cy}" r="3" fill="currentColor"/>` + T(cx - 8, cy + 24, 'North Pole', 'font-size="12" text-anchor="end"');
+    c += `<path d="M${cx + 118} ${cy + 30} A122 122 0 0 0 ${cx + 72} ${cy - 98}" ${NF} ${S} stroke-width="1.5"/><polygon points="${cx + 66},${cy - 103} ${cx + 80},${cy - 101} ${cx + 73},${cy - 90}" fill="currentColor"/>` + T(cx + 162, cy - 50, 'Earth spins', 'font-size="12"');
     (f.points || []).forEach((p, i) => { const a = p.at * Math.PI / 180, x = cx + r * Math.cos(a), y = cy - r * Math.sin(a), lx = cx + (r + 20) * Math.cos(a), ly = cy - (r + 20) * Math.sin(a) + 5;
       c += hot(f, i, p.label, lx - 16, ly - 20, 32, 30, `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#e8492e" ${S} stroke-width="1.5"/>` + T(lx.toFixed(1), ly.toFixed(1), p.label, 'font-size="16" font-weight="700"')); });
-    return title(f) + svg(430, 220, f.alt || 'Earth seen from above the North Pole. Sunlight comes from the left, so the left half has day and the right half has night.', c);
+    return title(f) + svg(470, 262, f.alt || 'Earth seen from above the North Pole. Sunlight comes from the left, so the left half has day and the right half has night.', c);
   };
 
   /* ---- Light rays: at a mirror (reflection) or passing from air into water (refraction) ---- */

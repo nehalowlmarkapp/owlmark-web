@@ -1568,7 +1568,7 @@ function passage(ids){
     if (p.task) return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>${esc(p.title)}</h4>${p.task.map(taskBlock).join('')}</article>`;
     return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>${esc(p.title)}</h4>${p.by ? `<p class="by">${esc(p.by)}</p>` : ''}${p.intro ? `<p class="note">${esc(p.intro)}</p>` : ''}${p.paras.map(t => t.startsWith('## ') ? `<h5>${esc(t.slice(3))}</h5>`
       : p.poem ? `<p class="stz">${t.split('\n').map(esc).join('<br>')}</p>`
-      : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}${p.fig && figs[p.fig.k] ? `<div class="fig">${figs[p.fig.k](p.fig)}</div>` : ''}</article>`; }).join('');
+      : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}${[].concat(p.fig || []).filter(f => figs[f.k]).map(f => `<div class="fig">${figs[f.k](f)}</div>`).join('')}</article>`; }).join('');
 }
 /* Feedback that reacts to the child's own answer: on a first miss, a hint and one more try;
    on a second miss, the answer, what probably went wrong, and the steps. Scores use the first answer. */
