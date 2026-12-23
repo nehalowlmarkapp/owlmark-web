@@ -50,7 +50,7 @@ function kidWeek(nm, kid, rows, t) {
     for (const c of J(r.missed, [])) { const name = nm.codes[c]; if (name) { (sk[name] = sk[name] || { g: 0, n: 0, miss: 0 }).miss++; } }
   } return sk; };
   const sk = skillsOf(week), skPrev = skillsOf(prev);
-  const skills = Object.entries(sk).filter(([, a]) => a.n).map(([name, a]) => ({ name, g: a.g, n: a.n, p: pct(a.g, a.n), was: skPrev[name] && skPrev[name].n >= 3 ? pct(skPrev[name].g, skPrev[name].n) : null })).sort((a, b) => b.n - a.n || b.p - a.p);
+  const skills = Object.entries(sk).filter(([, a]) => a.n).map(([name, a]) => ({ name, g: a.g, n: a.n, p: pct(a.g, a.n), was: a.n >= 5 && skPrev[name] && skPrev[name].n >= 5 ? pct(skPrev[name].g, skPrev[name].n) : null })).sort((a, b) => b.n - a.n || b.p - a.p);
   const next = Object.entries(sk).map(([name, a]) => ({ name, miss: a.n ? a.n - a.g : a.miss, p: a.n ? pct(a.g, a.n) : 0 }))
     .filter(x => x.miss > 0 && x.p < 80).sort((a, b) => b.miss - a.miss || a.p - b.p).slice(0, 3).map(x => x.name);
   // Test areas (reporting categories) this week.
@@ -71,7 +71,7 @@ function kidWeek(nm, kid, rows, t) {
   const dailyDays = new Set(week.filter(r => r.mode === 'daily').map(r => dk(r.t1 || r.t0))).size;
   let streak = 0; { const d = new Date(t); if (!dset.has(dk(+d))) d.setTime(+d - DAY);
     for (let i = 0; i < 60; i++, d.setTime(+d - DAY)) { const wd = new Date(dk(+d) + 'T12:00:00Z').getUTCDay(); if (dset.has(dk(+d))) streak++; else if (wd !== 0 && wd !== 6) break; } }
-  return { kid, goalGot: got, weeklyDone, dailyDays, streak, sets: week.length, n, score: pct(got, n), prev: pn ? pct(pgot, pn) : null, mins,
+  return { kid, goalGot: got, weeklyDone, dailyDays, streak, sets: week.length, n, score: pct(got, n), prev: n >= 10 && pn >= 10 ? pct(pgot, pn) : null, mins,
     days: byDay.filter(d => d.n).length, byDay, heat, ws, log, skills, next, cats, trend, full };
 }
 
@@ -127,7 +127,7 @@ function subjectHtml(subj, x, w) {
     out.push(secHead('Top skills this week', color));
     out.push(T(x.skills.slice(0, 4).map(s => { const g = s.was == null || s.n < 3 ? '' : s.p - s.was;
       return `<tr><td style="padding:6px 0;border-bottom:1px solid ${C.line};font-size:14px">${escH(s.name)}<div style="font-size:11px;color:${C.soft}">${s.g} of ${s.n} right${s.was == null ? '' : ` · last week ${s.was}%`}</div></td>
-        <td align="right" style="padding:6px 0;border-bottom:1px solid ${C.line};white-space:nowrap">${s.n >= 3 ? stars(s.p) : `<span style="font-size:11px;color:${C.soft}">too few to rate</span>`}<div style="font-size:12px;font-weight:bold;color:${lvColor(s.p)}">${s.p}%${g === '' || g === 0 ? '' : ` <span style="color:${g > 0 ? C.ok : C.low}">${g > 0 ? '+' : ''}${g}</span>`}</div></td></tr>`; }).join('')));
+        <td align="right" style="padding:6px 0;border-bottom:1px solid ${C.line};white-space:nowrap">${s.n >= 3 ? stars(s.p) : `<span style="font-size:11px;color:${C.soft}">too few to rate</span>`}<div style="font-size:12px;font-weight:bold;color:${lvColor(s.p)}">${s.p}%${g === '' || g === 0 ? '' : ` <span style="color:${g > 0 ? C.ok : C.soft}">${g > 0 ? '▲' : '▼'} ${Math.abs(g)}</span>`}</div></td></tr>`; }).join('')));
     out.push(`<p style="font-size:11px;color:${C.soft};margin:4px 0 0">★★★★★ 90%+ · ★★★★ 80%+ · ★★★ 70%+ · ★★ 60%+</p>`);
   }
   const r = (w.ready || {})[subj];

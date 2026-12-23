@@ -23,7 +23,7 @@ const g35 = (g, author, roots, punct) => [
 TP.RK = [
   T('rhyme', 'Rhyming words', ['ELA.K.F.1.2'], /rhyme/i),
   T('sounds', 'Beginning, middle and ending sounds', ['ELA.K.F.1.2'], /begins with|ends with|middle sound/i),
-  T('parts', 'Clapping word parts', ['ELA.K.F.1.2'], /parts|together/i),
+  T('parts', 'Clapping word parts', ['ELA.K.F.1.2'], /parts|together|claps?\b/i),
   T('letters', 'Letters and their sounds', ['ELA.K.F.1.1', 'ELA.K.F.1.3'], /letter/i),
   T('words', 'Reading short words', ['ELA.K.F.1.3'], null, /letter/i),
   T('sight', 'Sight words', ['ELA.K.F.1.4']),
