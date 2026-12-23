@@ -12,7 +12,7 @@ const sciTX = {
   timeNote: 'no time limit, like test day',
   cats: { me: 'Matter and Energy', fme: 'Force, Motion, and Energy', es: 'Earth and Space', oe: 'Organisms and Environments' },
   grades: { 5: { len: 26, mix: { me: 4, fme: 6, es: 11, oe: 5 } } },
-  cap: [{ n: 1, test: it => it.type === 'write' }, { n: 2, test: it => it.type === 'ebsr' }, { n: 2, test: it => it.type === 'drag' }, { n: 0, test: it => it.type === 'hot' || it.type === 'drop' || it.type === 'multi' }, { n: 1, test: it => it.type === 'match' }], // exactly the released form's mix; click-the-picture, drop-down and select-all questions stay in topic practice
+  cap: [{ n: 1, test: it => !!it.psg }, { n: 1, test: it => it.type === 'write' }, { n: 2, test: it => it.type === 'ebsr' }, { n: 2, test: it => it.type === 'drag' }, { n: 0, test: it => it.type === 'hot' || it.type === 'drop' || it.type === 'multi' }, { n: 1, test: it => it.type === 'match' }], // exactly the released form's mix; click-the-picture, drop-down and select-all questions stay in topic practice
   cat: it => it.cat,
   onTest: it => !it.nat, // national topics that are not on the Texas assessed list stay off the STAAR practice test
   // The spring 2026 released form: 20 multiple choice, 2 two-part, 2 drag and drop, 1 table match and 1 short written answer.
@@ -39,7 +39,7 @@ if (ST && ST.tests.TX) ST.tests.TX.sci = sciTX;
 /* Every other state (Nick 2026-12-23: science topics and Owl Notes for grades 3 and up in every state, state-named tests
    only where the state has one): a general science practice test. It names no state test and makes no test-day claims. */
 const sciGen = {
-  short: 'Science', test: 'Science practice', minutes: 0, timeNote: 'no time limit', general: true,
+  short: 'Science', test: 'Science practice', minutes: 0, timeNote: 'no time limit', general: true, slack: 0,
   cats: sciTX.cats, cat: it => it.cat, tips: sciTX.tips,
   grades: { 5: { len: 20, mix: { me: 4, fme: 5, es: 6, oe: 5 } },
     // Grades 6-8 are organized as life, Earth and space, and physical science (NGSS middle school). The mix follows how many topics each area has in that grade.
@@ -50,7 +50,7 @@ const sciGen = {
         es: 'Check the forecast together for a week and write down temperature, wind and sky each day. When the weather changes sharply, ask "Did a new air mass arrive?"',
         ps: 'Hold a warm mug and a cold glass and ask "Which way is the energy moving?" Roll a ball into another ball and ask "Where did the energy go?"' } } },
   onTest: it => !it.ma && !(it.type === 'write' && !it.md), // Massachusetts tasks (8 questions) stay on that state's test; one Maryland-style set (6 questions, one written) may appear here
-  cap: [{ n: 1, test: it => it.type === 'write' }, { n: 5, test: it => it.type !== 'mc' }],
+  cap: [{ n: 1, test: it => !!it.psg }, { n: 1, test: it => it.type === 'write' }, { n: 5, test: it => it.type !== 'mc' }], // one cluster or investigation set per test
   about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across matter and energy; force, motion and energy; Earth and space; and organisms and environments. Most questions are built on an investigation, a diagram, a model or a data table. This is general science practice. It is not built to match one state's science test.`; },
   note: 'Practice scores show strengths and next steps. This is general science practice: it is not built to match a state science test and does not predict a state test result.'
 };

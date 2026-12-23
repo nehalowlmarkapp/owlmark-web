@@ -441,8 +441,8 @@ function grade(G){
   /* Equations with unknowns */
   for (let i = 0; i < 6; i++){
     const a = ri(15, 45), got = ri(12, 38), now = a + got, [p] = names(1);
-    M('AR.2.2', 3, `${p} had some marbles. ${p} won ${got} more. Now ${p} has ${now}. Which equation and answer match the story?`, `? + ${got} = ${now}; ? = ${a}`, [`${now} + ${got} = ?; ? = ${now + got}`, `? − ${got} = ${now}; ? = ${now + got}`, `? + ${got} = ${now}; ? = ${a + 10}`],
-      `Step 1: the start is unknown, then ${got} were added to make ${now}: ? + ${got} = ${now}.\nStep 2: to undo adding ${got}, subtract: ${now} − ${got} = ${a}. Check: ${a} + ${got} = ${now}.`);
+    M('AR.2.2', 3, `${p} had some marbles. ${p} won ${got} more. Now ${p} has ${now}. The box □ stands for the number of marbles ${p} had at the start. Which equation and answer match the story?`, `□ + ${got} = ${now}, so □ = ${a}`, [`${now} + ${got} = □, so □ = ${now + got}`, `□ − ${got} = ${now}, so □ = ${now + got}`, `□ + ${got} = ${now}, so □ = ${a + 10}`],
+      `Step 1: tell the story in order. What comes first: the marbles at the start, the marbles won, or the marbles now?\nStep 2: the start is the box. Then ${got} were added to make ${now}: □ + ${got} = ${now}.\nStep 3: to undo adding ${got}, subtract: ${now} − ${got} = ${a}. Check: ${a} + ${got} = ${now}.\nWhy: the equation must tell the story in order: start, then the change, then the end.`);
   }
   for (let i = 0; i < 4; i++){
     const a = ri(20, 50), bb = ri(10, 30), c = ri(10, a + bb - 12), d = a + bb - c;
