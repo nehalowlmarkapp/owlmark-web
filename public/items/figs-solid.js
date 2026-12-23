@@ -89,4 +89,11 @@ F.boxes = (f, { svg, T, esc }) => {
   for (let v = f.lo; v <= f.hi; v += f.step) c += `<line x1="${X(v)}" y1="${y - 5}" x2="${X(v)}" y2="${y + 5}" stroke="${INK}"/>` + T(X(v), y + 21, v, 'font-size="13"');
   return `<p style="margin:0 0 4px;font-weight:700">${esc(f.xl)}</p>` + svg(W, y + 30, 'Two box plots. ' + f.rows.map(([n, v]) => `${n}: minimum ${v[0]}, first quartile ${v[1]}, median ${v[2]}, third quartile ${v[3]}, maximum ${v[4]}`).join('. '), c);
 };
+// Histogram. f.bins = labels under the bars, f.v = heights, f.max, f.step, f.title, f.xl.
+F.histo = (f, { svg, T, esc }) => {
+  const w = 62, Y = v => 200 - v / f.max * 170, W = 60 + f.v.length * w + 20; let c = '';
+  for (let v = 0; v <= f.max; v += f.step) c += `<line x1="50" y1="${Y(v)}" x2="${W - 10}" y2="${Y(v)}" stroke="#c6d6d9"/>` + T(42, Y(v) + 5, v, 'text-anchor="end" font-size="13"');
+  f.v.forEach((v, i) => { c += `<rect x="${60 + i * w}" y="${Y(v)}" width="${w}" height="${200 - Y(v)}" fill="${SUN}" stroke="${TEAL}" stroke-width="2"/>` + T(60 + i * w + w / 2, 220, f.bins[i], 'font-size="13"'); });
+  return `<p style="margin:0 0 4px;font-weight:700">${esc(f.title)}</p>` + svg(W, 248, 'Histogram. ' + f.bins.map((b, i) => `${b}: ${f.v[i]}`).join(', '), c + T(W / 2, 242, f.xl, 'font-size="14" font-weight="700"'));
+};
 }

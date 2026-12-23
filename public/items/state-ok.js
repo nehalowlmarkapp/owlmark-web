@@ -15,6 +15,7 @@ const ALL = { OA: 'a', NBT: 'n', NF: 'n', MD: 'gm', G: 'gm', RP: 'a', NS: 'n', E
 const gr = (mix, of) => ({ len: 50, cats: CM, mix, of: { ...ALL, ...(of || {}) } });
 // Florida B.E.S.T. strand -> Oklahoma strand.
 function okCat(it, g){
+  if (it.align && it.align.OAS) return it.cat;                      // written for Oklahoma (items/ok-math7.js)
   const p = parts(it); if (!p) return null; g = +g;
   if (p.d === 'NSO' || p.d === 'FR') return 'n';
   if (p.d === 'AR') return g === 6 && p.c === 3 ? 'n' : 'a';        // grade 6 ratios and rates are 6.N.3
@@ -49,6 +50,17 @@ math.ref = okRef; math.refNote = 'the OSTP formula sheet for this grade';
 math.calc = { 3: null, 4: null, 5: null, 6: 'basic', 7: 'basic', 8: 'sci' };
 // Blueprint: multiple choice plus "some" technology-enhanced items.
 math.grades = Object.fromEntries(Object.entries(math.grades).map(([g, v]) => [g, { ...v, kinds: { mc: .78, entry: .07, tei: .15 } }]));
+/* Grade 7 (2026-12-23, OSDE grade 7 item specifications). OK7 = the objective a question fits. The quotas give each geometry
+   standard an equal part and touch every data standard; they are asked in order, each skill once before any skill twice.
+   Left out: cylinders (grade 8 in Oklahoma) and conversions between measurement systems (7.GM.3.1 stays inside one system). */
+const FL7 = { 'GR.1.1': '7.GM.2.1', 'GR.1.2': '7.GM.2.2', 'GR.1.3': '7.GM.3.3', 'GR.1.4': '7.GM.3.3', 'GR.1.5': '7.GM.4.2' };
+const OK7 = it => { if (it.align && it.align.OAS) return it.align.OAS; const p = parts(it); return !p ? '' : p.d === 'DP' ? `7.D.${p.c}` : FL7[`${p.d}.${p.c}.${p.b}`] || ''; };
+const q7 = (cat, n, re) => ({ cat, n, test: it => re.test(OK7(it)) });
+Object.assign(math.grades[7], { kinds: { mc: .8, entry: .04, tei: .16 }, quota: [
+  q7('gm', 1, /GM\.1/), q7('gm', 1, /GM\.3\.1/), q7('gm', 1, /GM\.4\.3/), q7('gm', 1, /GM\.2\.2/), q7('gm', 1, /GM\.3\.[23]/), q7('gm', 1, /GM\.4\.[12]/), q7('gm', 1, /GM\.2\.1/),
+  q7('gm', 2, /GM\.1\.1/), q7('gm', 2, /GM\.3\.1/), q7('gm', 2, /GM\.4\.3/), q7('gm', 2, /GM\.3\.[23]/), q7('gm', 2, /GM\.4\.[12]/), q7('gm', 4, /GM\.1/), q7('gm', 4, /GM\.2/),
+  q7('d', 1, /D\.1\.2/), q7('d', 1, /D\.2/), q7('d', 1, /D\.1\.1/), q7('d', 3, /D\.2/), q7('d', 2, /D\.1\.2/), q7('d', 5, /D\.2/)] });
+math.onTest = (base => function(it, g){ return base.call(this, it, g) && !(+g === 7 && /^MA\.7\.(GR\.2|AR\.3\.3)/.test((it.align && it.align['FL-BEST']) || '')); })(math.onTest);
 
 /* ===== Oklahoma: OSTP English Language Arts, grades 3-8 =====
    Checked 2026-12-17 against the OSDE "Test Blueprint English Language Arts" (revised 26-27) and the 2026-27 Grades 3-8

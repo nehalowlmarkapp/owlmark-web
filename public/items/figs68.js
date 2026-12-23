@@ -42,7 +42,8 @@ F.qplane = (f, { svg, T, esc }) => {
     const A = P(x1 + dx * t0, y1 + dy * t0), B = P(x1 + dx * t1, y1 + dy * t1);
     c += `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${col || TEAL}" stroke-width="3"/>`; });
   (f.pts || []).forEach(([x, y, l]) => { const [a, b] = P(x, y); c += `<circle cx="${a}" cy="${b}" r="5.5" fill="${CORAL}"/>` + (l ? `<text x="${a + 8}" y="${b - 7}" font-size="15" font-weight="700" fill="currentColor">${esc(l)}</text>` : ''); });
-  return svg(W, W, 'Coordinate plane with four quadrants' + (f.pts ? '. Points: ' + f.pts.map(p => `${p[2] || ''} (${m(p[0])}, ${m(p[1])})`).join(', ') : '') + (f.lines ? '. ' + f.lines.length + ' line' + (f.lines.length > 1 ? 's' : '') : ''), c);
+  const vs = p => p.map(q => `(${m(q[0])}, ${m(q[1])})`).join(', ');
+  return svg(W, W, 'Coordinate plane with four quadrants' + (f.poly ? `. Solid shape with corners ${vs(f.poly)}` : '') + (f.poly2 ? `. Dashed shape with corners ${vs(f.poly2)}` : '') + (f.pts ? '. Points: ' + f.pts.map(p => `${p[2] || ''} (${m(p[0])}, ${m(p[1])})`).join(', ') : '') + (f.lines ? '. ' + f.lines.length + ' line' + (f.lines.length > 1 ? 's' : '') : ''), c);
 };
 
 // Triangle with base and height labeled. f.b, f.h (numbers), f.unit, f.shape 'right' | 'acute' | 'obtuse'.

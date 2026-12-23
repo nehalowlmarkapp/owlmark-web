@@ -111,7 +111,28 @@ ST.lazy.SR = gk => {
   }
   return out;
 };
-ST.lib = { add, put, rng, ri, pick, pickN, fix, N, $, $2, NAMES, rand: () => R() };
+/* maker(o): short writers for hand-written math sets (items/tx-math7.js, items/ok-math7.js). o = { id: prefix for question ids,
+   std: name of the state standards ('TEKS', 'OAS'), cat(code) -> report category }. Every writer takes the standard's code and
+   the difficulty first. Explanations are lines: the first is the hint, the last starts with "Why". Problems go to bad (keep it empty). */
+function maker(o){
+  const out = [], bad = []; let n = 0;
+  const base = (code, diff, x) => ({ id: `${o.id}-${String(++n).padStart(4, '0')}`, cat: o.cat(code), diff, noF: true, align: { [o.std]: code }, ...x });
+  const push = it => { const ls = String(it.why).split('\n');
+    if (ls.length < 3 || !/^Why/.test(ls[ls.length - 1])) bad.push(it.id + ': explanation');
+    if (it.choices && new Set(it.choices).size !== it.choices.length) bad.push(it.id + ': repeated choice ' + it.choices.join(' / '));
+    if (/NaN|undefined|Infinity/.test(JSON.stringify(it))) bad.push(it.id + ': bad value');
+    out.push(it); };
+  // Multiple choice. fn(...row) gives { s, a, d: [3 wrong], u: unit, f: number format, w: [steps], y: why line, fig }.
+  const MC = (code, diff, rows, fn) => rows.forEach(r => { const q = fn(...r), f = x => typeof x === 'number' ? (q.f ? q.f(fix(x)) : N(fix(x)) + (q.u ? ' ' + q.u : '')) : x;
+    push(base(code, diff, { type: 'mc', stem: q.s, choices: [q.a, ...q.d].map(f), answer: 0, why: q.w.concat(q.y).join('\n'), ...(q.fig ? { fig: q.fig } : {}) }));
+    if (q.d.length !== 3) bad.push(out[out.length - 1].id + ': needs 4 choices'); });
+  const ALL = (code, diff, stem, rows, w, y, fig) => { push(base(code, diff, { type: 'multi', stem, choices: rows.map(r => r[0]), answer: rows.map((r, i) => r[1] ? i : -1).filter(i => i >= 0), why: w.concat(y).join('\n'), ...(fig ? { fig } : {}) })); };
+  const DROP = (code, diff, stem, text, opts, answer, w, y, fig) => { push(base(code, diff, { type: 'drop', stem, text, opts, answer, why: w.concat(y).join('\n'), ...(fig ? { fig } : {}) })); answer.forEach((a, i) => { if (!opts[i].includes(a) || new Set(opts[i]).size !== opts[i].length) bad.push(out[out.length - 1].id + ': drop-down ' + i); }); };
+  const TWO = (code, diff, stem, A, B, w, y, fig) => push(base(code, diff, { type: 'ebsr', points: 2, stem: stem + ' This question has two parts. Answer Part A, then Part B.', parts: [A, B].map(p => { const c = p.d.slice(); c.splice(p.at, 0, p.a); if (new Set(c).size !== 4) bad.push('two-part choices: ' + c.join(' / ')); return { type: 'mc', stem: p.s, choices: c, answer: p.at, fixed: true }; }), why: w.concat(y).join('\n'), ...(fig ? { fig } : {}) }));
+  const GRID = (code, diff, stem, opts, rows, w, y, fig) => push(base(code, diff, { type: 'match', grid: true, stem, opts, rows: rows.map(r => [r[0]]), answer: rows.map(r => r[1]), why: w.concat(y).join('\n'), ...(fig ? { fig } : {}) }));
+  return { MC, ALL, DROP, TWO, GRID, out, bad };
+}
+ST.lib = { maker, add, put, rng, ri, pick, pickN, fix, N, $, $2, NAMES, rand: () => R() };
 
 /* profile(state, subject, grade): the named practice test for this child, or null (no state test for this
    grade or subject yet: the child keeps Common Core practice). Returned object:
