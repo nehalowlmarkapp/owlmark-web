@@ -477,11 +477,11 @@ const lessonOf = id => (LESSONS[bankKey()] || {})[id];
 const VRATES = [0.6, 0.8, 1];
 const vRate = () => { try { const v = +localStorage.getItem('owl.vrate'); return VRATES.includes(v) ? v : 0.8; } catch(e){ return 0.8; } };
 const vBase = () => (['K', '1', '2'].includes(String(st.grade)) ? 0.85 : 0.95) * vRate();
-// Fractions, units, powers and blanks are said the way a teacher says them: "3/4" is "3 fourths", "cm²" is "square centimeters".
+// Units, powers and blanks are said the way a teacher says them ("cm²" is "square centimeters"). Every fraction is read
+// one way, whatever the numbers: "2/5" is "2 divided by 5", "2 1/2" is "2 and 1 divided by 2" (Nick 2026-12-23).
 // Questions, passages and explanations: a normal reading speed unless the child has picked a speed.
 const qRate = () => { let v = null; try { v = localStorage.getItem('owl.vrate'); } catch(e){} return 0.9 * (v ? vRate() : 1); };
-const FRW = { 2: 'half', 3: 'third', 4: 'fourth', 5: 'fifth', 6: 'sixth', 7: 'seventh', 8: 'eighth', 9: 'ninth', 10: 'tenth', 12: 'twelfth', 100: 'hundredth', 1000: 'thousandth' };
-const fracWord = (n, d) => FRW[d] ? `${n === '1' ? 'one' : n} ${d === '2' && n !== '1' ? 'halve' : FRW[d]}${n === '1' ? '' : 's'}` : `${n} over ${d}`;
+const VULG = { '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8', '⅕': '1/5', '⅖': '2/5', '⅗': '3/5', '⅘': '4/5', '⅙': '1/6', '⅚': '5/6' };
 const UNITW = { cm: 'centimeters', mm: 'millimeters', km: 'kilometers', m: 'meters', in: 'inches', ft: 'feet', yd: 'yards', mi: 'miles' };
 const powWord = e => e === '2' ? ' squared' : e === '3' ? ' cubed' : ` to the power of ${e.replace(/^[-−]/, 'negative ')}`;
 const sayWords = t => String(t).replace(/<\/?(?:b|i|em|u|strong|br)\s*\/?>/g, '').replace(/_{2,}|[☐□]/g, ' blank ').replace(/✓/g, '')
@@ -489,12 +489,14 @@ const sayWords = t => String(t).replace(/<\/?(?:b|i|em|u|strong|br)\s*\/?>/g, ''
   .replace(/((?:\d\u0305)+)/g, x => x.replace(/\u0305/g, '') + ' repeating').replace(/\u0305/g, ' repeating')
   .replace(/\|(\s*[-−]?[\da-z][^|\s]*(?: ?[-−+] ?[\da-z.]+)?)\s*\|/gi, ' the absolute value of $1 ').replace(/\|/g, ', ')
   .replace(/<(?=\s*(?:[,.:]|or\b))/g, ' less than').replace(/>(?=\s*(?:[,.:]|or\b))/g, ' greater than').replace(/=(?=\s*(?:[,.:]|or\b))/g, ' equals').replace(/\bor =/g, 'or equals')
-  .replace(/−(?=\s*[$.,])/g, ' minus ').replace(/\)\s*\/\s*(?=[\d(a-z])/gi, ') over ').replace(/ blank \s*\/\s*/g, ' blank over ').replace(/\/ blank /g, ' over blank ')
+  .replace(/−(?=\s*[$.,])/g, ' minus ').replace(/ blank \s*\/\s*/g, ' blank divided by ').replace(/\/ blank /g, ' divided by blank ')
   .replace(/\b(cm|mm|km|m|in|ft|yd|mi)\.?([²³])/g, (x, u, p) => `${p === '²' ? 'square' : 'cubic'} ${UNITW[u]}`)
   .replace(/(\d) ?(cm|mm|km|ft|yd)\b/g, (x, n, u) => `${n} ${UNITW[u]}`)
   .replace(/[⁰¹²³⁴-⁹⁻]+/g, x => powWord([...x].map(c => c === '⁻' ? '−' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')))
   .replace(/\^\(?([-−]?\w+)\)?/g, (x, e) => powWord(e)).replace(/∛/g, ' the cube root of ').replace(/√/g, ' the square root of ').replace(/π/g, ' pi ').replace(/° ?(?=(?:acute |right |obtuse )?(?:angle|turn))/g, ' degree ').replace(/°/g, ' degrees').replace(/∠/g, ' angle ')
-  .replace(/(^|[^\d/.])(?:(\d+) )?(\d{1,4})\/(\d{1,6})(?![\d/])/g, (x, b, w, n, d) => +d ? `${b}${w ? w + ' and ' : ''}${fracWord(n, d)}` : x)
+  .replace(/(\d*)([½⅓⅔¼¾⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])/g, (x, w, c) => `${w ? w + ' ' : ''}${VULG[c]}`).replace(/⁄/g, '/').replace(/(\d+\/\d+)\/(?=\d)/g, x => x.replace(/\//g, '\u0001'))
+  .replace(/(^|[^\d/.,])(\d+) (?=\d{1,4} ?\/ ?\d)/g, '$1$2 and ').replace(/\b(km|m|mi)\/(h|s)\b/g, (x, u, t) => `${UNITW[u]} per ${t === 'h' ? 'hour' : 'second'}`)
+  .replace(/\?\s?\/\s?(?=\d)/g, 'blank divided by ').replace(/(\d|\)|\b[a-z])\s?\/\s?(?=[\d(]|[a-z]\b)/g, '$1 divided by ').replace(/([a-z])\/(?=\d)/g, '$1 divided by ').replace(/\u0001/g, '/')
   .replace(/\s*·\s*(?=[\da-z(])/gi, ' times ');
 const sayMath = t => sayWords(t).replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/[↳→←↔↑]/g, ', ')
   .replace(/(^|[\s(])[−-](?=\d)/g, '$1negative ').replace(/\s*−\s*(?=[\d(a-z?])/gi, ' minus ').replace(/(\d)\s+-\s+(\d)/g, '$1 minus $2')
