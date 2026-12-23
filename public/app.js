@@ -1097,7 +1097,7 @@ const figs = {
     return svg(80 + n * step, 90, `Number line from ${f.from} to ${f.to} with ${f.pt} marked`, c);
   }
 };
-// Grade 6-8 figures (items/figs68.js) join the same table.
+// Grade 6-8 figures (items/figs68.js) and science diagrams (items/sci-figs.js) join the same table.
 for (const [k, fn] of Object.entries(window.OWL_FIGS || {})) if (!figs[k]) figs[k] = f => fn(f, { svg, T, esc });
 
 // Typed answers: whole numbers, decimals, negatives, fractions (3/4) and mixed numbers (1 3/4), like FAST's equation editor.
@@ -1443,6 +1443,8 @@ function body(it, a, nm = 'q'){
   // Click-the-sentence (like FAST's selectable hot text): sentences from the passage; the child clicks the one(s) asked for.
   if (it.type === 'hot'){
     const n = it.answer.length;
+    // Hot spot on a diagram (science): the parts of the picture are the choices.
+    if (it.spot && figs[it.spot.k]) return `<p class="note">Click ${n > 1 ? `${NUMW[n] || n} parts` : 'one part'} of the picture. Click again to unselect.</p><div class="fig spotfig">${figs[it.spot.k]({ ...it.spot, hot: { nm, sel: a || [] } })}</div>`;
     return `<p class="note">Click ${n > 1 ? `${NUMW[n] || n} sentences` : 'the sentence'}. Click again to unselect.</p>${it.lead ? `<p class="hlead">${esc(it.lead)}</p>` : ''}<div class="hot" role="group">${it.opts.map((o,j) => `<span role="button" tabindex="0" class="hs" data-h="${j}" data-nm="${nm}" aria-pressed="${(a||[]).includes(j)}">${esc(o)}</span>`).join(' ')}</div>`;
   }
   if (it.type === 'ebsr') return it.parts.map((p, k) => `<section class="ebsr"><h4>Part ${'AB'[k]}</h4><div class="stem">${esc(p.stem)}</div>${body(p, (a || [])[k], 'q' + k)}</section>`).join('');
@@ -1480,7 +1482,7 @@ function passage(ids){
     if (p.listen) return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>🎧 Listen: ${esc(p.title)}</h4>${p.intro ? `<p class="note">${esc(p.intro)}</p>` : ''}<p class="note">Press Play to hear it. You can play it again as many times as you need.</p><div class="row-b"><button class="sun" type="button" data-listen="${esc(id)}">▶ Play</button><button class="ghost" type="button" data-showtxt="${esc(id)}">Show the words</button></div><div data-txt="${esc(id)}" hidden>${p.paras.map(t => `<p>${esc(t)}</p>`).join('')}</div></article>`;
     return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>${esc(p.title)}</h4>${p.by ? `<p class="by">${esc(p.by)}</p>` : ''}${p.intro ? `<p class="note">${esc(p.intro)}</p>` : ''}${p.paras.map(t => t.startsWith('## ') ? `<h5>${esc(t.slice(3))}</h5>`
       : p.poem ? `<p class="stz">${t.split('\n').map(esc).join('<br>')}</p>`
-      : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}</article>`; }).join('');
+      : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}${p.fig && figs[p.fig.k] ? `<div class="fig">${figs[p.fig.k](p.fig)}</div>` : ''}</article>`; }).join('');
 }
 /* Feedback that reacts to the child's own answer: on a first miss, a hint and one more try;
    on a second miss, the answer, what probably went wrong, and the steps. Scores use the first answer. */
