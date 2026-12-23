@@ -120,6 +120,30 @@ const sciMD = {
 };
 if (ST) { const baseD = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MD' && sciMD.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'MD', name: 'Maryland', grade, ...sciMD, ...sciMD.grades[grade], extra: [], grades: undefined } : baseD(state, subject, grade); }
+/* GEORGIA, grade 5: Georgia Milestones End-of-Grade Science. GaDOE blueprint (July 2025): 46 points; Earth Science
+   23% (S5E1), Physical Science 35% (S5P1-3), Life Science 42% (S5L1-4); 30 one-point questions, 8 two-point
+   technology-enhanced questions (multiple-part, multiple-select, drag-and-drop, drop-down) and 4 field-test questions
+   that do not count. Ours: the 38 questions that count (9 / 13 / 16), 8 of them two-point types. */
+const GAE = ['5.10C', '3.10C'], GAP = ['5.6B', '5.6C', '5-PS1-2', '5-PS1-4', 'SC.5.P.9.1', 'SC.5.P.8.1', '5.8B', '4.8A'];
+const gaCode = it => it.align && it.align.TEKS, gaRich = it => ['ebsr', 'multi', 'drag', 'drop'].includes(it.type);
+const sciGA = {
+  short: 'Georgia Milestones Science', test: 'Georgia Milestones Science practice', minutes: 0, timeNote: 'no timer on this practice test',
+  lenNote: 'The real test has 42 questions, and 4 of them are tryout questions that do not count. This practice test has the 38 that count.',
+  grades: { 5: { len: 38, mix: { e: 9, p: 13, l: 16 } } },
+  cats: { e: 'Earth Science', p: 'Physical Science', l: 'Life Science' },
+  cat: it => it.ga || (GAE.includes(gaCode(it)) ? 'e' : GAP.includes(gaCode(it)) ? 'p' : ({ es: 'e', oe: 'l' })[it.cat] || 'p'),
+  onTest: it => !it.psg && (!!it.ga || GAE.includes(gaCode(it)) || GAP.includes(gaCode(it))) && ['mc', 'ebsr', 'multi', 'drag', 'drop'].includes(it.type),
+  cap: [{ n: 8, test: gaRich }],
+  quota: [4, 8, 12, 17, 21, 25, 29, 33].map((from, j) => ({ cat: 'l', n: j + 1, from, force: true, test: gaRich })),
+  about(g){ return `Built like the Georgia Milestones Grade ${g} science test: Life Science has the most questions, then Physical Science, then Earth Science. Most questions are multiple choice, and 8 are two-point questions such as two-part, choose-two, drag-and-drop and drop-down questions. The real test has 42 questions, and 4 of them are tryout questions that do not count. This practice test has 38.`; },
+  tips: {
+    e: 'On a walk, look for land that water or wind has changed: a gully, a sandbar, a worn step. Ask "Was this built up or worn down?"',
+    p: 'In the kitchen, ask "Did this only change shape or state, or did it become something new?" Rub a balloon on a sweater and see what it picks up.',
+    l: 'Sort animals in a book into fish, amphibians, reptiles, birds and mammals. Ask about a pet or a person: "Which traits came from parents, and which were learned?"' },
+  note: 'Practice scores show strengths and next steps. They are not official Georgia Milestones scores and do not predict an achievement level. Owlmark is not affiliated with the Georgia Department of Education.'
+};
+if (ST) { const baseG = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'GA' && sciGA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'GA', name: 'Georgia', grade, ...sciGA, ...sciGA.grades[grade], extra: [], grades: undefined } : baseG(state, subject, grade); }
 if (ST) { const base0 = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'FL' && sciFL.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'FL', name: 'Florida', grade, ...sciFL, ...sciFL.grades[grade], extra: [], grades: undefined } : base0(state, subject, grade); }
 if (ST) { const base = ST.profile;
