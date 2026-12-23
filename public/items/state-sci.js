@@ -26,12 +26,15 @@ const sciTX = {
   timeNote: 'no time limit, like test day',
   cats: { me: 'Matter and Energy', fme: 'Force, Motion, and Energy', es: 'Earth and Space', oe: 'Organisms and Environments' },
   grades: { 5: { len: 26, mix: { me: 4, fme: 6, es: 11, oe: 5 } },
-    8: { len: 29, mix: { me: 6, fme: 7, es: 8, oe: 8 }, nonMC: 0, slack: 0,
+    8: { len: 29, mix: { me: 6, fme: 7, es: 8, oe: 8 }, nonMC: 0, slack: 0, sciCalc: true, // TEA calculator policy: a calculator is required for grade 8 science, at least four-function
+      // TEA's STAAR Middle School Science Reference Materials: these three formulas and a periodic table.
+      sciRef: { formulas: [['Average speed', 'total distance ÷ total time'], ['Net force', 'mass × acceleration'], ['Acceleration', 'net force ÷ mass']],
+        note: 'Owlmark\'s reference sheet for Grade 8 science, with the same three formulas and a periodic table like the reference materials students get on test day. Practice using it.' },
       cat: it => TX8[sciCode(it)] || ({ ps: 'fme', ls: 'oe', es: 'es' })[it.cat] || 'fme',
       onTest: it => !!TX8[sciCode(it)] && !it.nos,
       cap: [{ n: 1, test: it => !!it.psg }, { n: 1, test: it => it.type === 'write' }, { n: 3, test: sciRich }],
       quota: [{ cat: 'es', n: 1, from: 3, force: true, test: it => !!it.psg }, { cat: 'fme', n: 1, test: sciRich }, { cat: 'es', n: 2, test: sciRich }, { cat: 'oe', n: 3, test: sciRich }, { cat: 'me', n: 3, test: sciRich }], // the set comes early; the other two-point questions are spread over the categories
-      about(g){ return `Built like the Texas STAAR Grade ${g} science test: 29 questions in the four STAAR reporting categories, covering topics from grades 6, 7 and 8 as the real test does. Most questions are multiple choice about an investigation, a model or a data table. Each test also has one investigation set with a data table and a short written answer, and a few two-part, drag-and-drop, drop-down or choose-two questions, like the STAAR question types. On test day students get a periodic table and a formula chart. This practice test does not include them yet.`; },
+      about(g){ return `Built like the Texas STAAR Grade ${g} science test: 29 questions in the four STAAR reporting categories, covering topics from grades 6, 7 and 8 as the real test does. Most questions are multiple choice about an investigation, a model or a data table. Each test also has one investigation set with a data table and a short written answer, and a few two-part, drag-and-drop, drop-down or choose-two questions, like the STAAR question types. Like test day, the toolbar has a calculator and a Reference button with a periodic table and three formulas.`; },
       tips: {
         me: 'Float kitchen items in water and ask "Is it more or less dense than water?" Read the formula on a food label, such as NaCl, and count the elements.',
         fme: 'On a car trip, work out the average speed from the distance and the time. Ask "Where does the energy of the moving car come from, and where does it go when we brake?"',
@@ -112,10 +115,10 @@ const sciFL = {
   // Grade 8 (Test Design Summary): Nature of Science 19%, Earth and Space 27%, Physical 27%, Life 27%, from the grade 6, 7 and 8
   // benchmarks; the 2026-27 fact sheet gives the same length and time for grades 5 and 8. Ours: 45 questions (9 / 12 / 12 / 12).
   grades: { 5: { len: 45, mix: { n: 8, e: 13, p: 13, l: 11 } },
-    8: { len: 45, mix: { n: 9, e: 12, p: 12, l: 12 },
+    8: { len: 45, mix: { n: 9, e: 12, p: 12, l: 12 }, sciCalc: true, sciRef: { formulas: [] }, // fact sheet 2026-27: grade 8 students get a four-function calculator and a periodic table
       cat: it => it.fl || ({ ps: 'p', ls: 'l', es: 'e' })[it.cat] || 'p',
       onTest: it => it.type === 'mc' && !it.psg,
-      about(g){ return `Built like Florida's Grade ${g} Statewide Science Assessment: every question is multiple choice with four choices, in Florida's four reporting categories. Earth and Space Science, Physical Science and Life Science have equal shares, and Nature of Science has a little less. The questions cover grades 6, 7 and 8, as the real test does. The real test has 48 to 54 questions, and 8 to 10 of them are tryout questions that do not count. This practice test has 45. On test day students may use a four-function calculator and a periodic table.`; },
+      about(g){ return `Built like Florida's Grade ${g} Statewide Science Assessment: every question is multiple choice with four choices, in Florida's four reporting categories. Earth and Space Science, Physical Science and Life Science have equal shares, and Nature of Science has a little less. The questions cover grades 6, 7 and 8, as the real test does. The real test has 48 to 54 questions, and 8 to 10 of them are tryout questions that do not count. This practice test has 45. On test day students may use a four-function calculator and a periodic table. Both are in the toolbar of this practice test.`; },
       tips: {
         n: 'When your child reads a science claim online, ask "What did they change? What did they measure? Did anyone else get the same result?"',
         e: 'Look at the night sky together and talk about how far the light has traveled. Check a tide table and the Moon phase for the same week.',

@@ -2258,11 +2258,13 @@ const calcOffAt = i => { const p = calcPlan(); if (p) return p.last ? i >= p.at 
 // After Part 2 starts, Part 1 is closed, like test day. minQ() = the first question that can still be opened.
 const minQ = () => { const p = st && st.part2 ? calcPlan() : null; return p ? p.at : 0; };
 function calcKind(at = st.i){
+  if (st.subject === 'sci') return prof && prof.sciCalc ? 'basic' : null; // states that give a four-function calculator on the science test (items/state-sci.js)
   if (st.subject !== 'math' || (tlOn() && calcOffAt(at))) return null;
   if (prof && prof.calc !== undefined){ const c = prof.calc && prof.calc[st.grade]; return c ? (c === 'basic' ? 'basic' : 'sci') : null; }
   return st.grade === '6' ? 'basic' : st.grade === '7' || st.grade === '8' ? 'sci' : null;
 }
-const refOn = () => st.subject === 'math' && gnum() <= 8 && (prof && prof.ref !== undefined ? (typeof prof.ref === 'function' ? prof.ref(st.grade).length > 0 : !!prof.ref) : gnum() >= 4);
+// Science: a periodic table (and formulas) where the state's test provides them (prof.sciRef, items/sci-ref.js).
+const refOn = () => st.subject === 'sci' ? !!(prof && prof.sciRef && window.OWL_SCI_REF) : st.subject === 'math' && gnum() <= 8 && (prof && prof.ref !== undefined ? (typeof prof.ref === 'function' ? prof.ref(st.grade).length > 0 : !!prof.ref) : gnum() >= 4);
 const notesKind = () => st.subject === 'read' ? (gnum() >= 3 ? 'test' : null) : gnum() >= 3 ? 'question' : null;
 const hasAns = (it, a) => it && it.type === 'drag' ? Array.isArray(a) && a.filter(x => x != null && x >= 0).length >= it.answer.filter(x => x >= 0).length // as many labels placed as the boxes need
   : it && it.type === 'ebsr' ? Array.isArray(a) && it.parts.every((p, k) => hasAns(p, a[k]))
@@ -2271,6 +2273,7 @@ const hasAns = (it, a) => it && it.type === 'drag' ? Array.isArray(a) && a.filte
 
 // Reference sheet by grade (facts from FLDOE's 2026-27 FAST math reference sheets; our own layout). None in Grade 3.
 function refSheet(){
+  if (st.subject === 'sci') return window.OWL_SCI_REF.html(prof.sciRef);
   const g = gnum(), L = [];
   const sec = (h, rows) => rows.length && L.push(`<h5>${h}</h5><table class="rtab">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`);
   if (prof && typeof prof.ref === 'function'){ prof.ref(st.grade).forEach(([h, rows]) => sec(h, rows)); return `<p class="note">Owlmark's reference sheet for Grade ${esc(st.grade)}, with the same facts as ${prof.refNote || 'the sheet for this grade on test day'}. Practice using it.</p>${L.join('')}`; }
@@ -2457,7 +2460,7 @@ function tlPanel(){
         ${toolOn('draw') ? '<li><b>Graph/Draw:</b> a see-through grid you can move over the question. Add points, connect them with lines or draw freely. It is not scored.</li>' : ''}
         <li>Your answers save on their own as you go.</li></ul><p class="note">These work like the tools on computer-based state tests, so test day feels familiar. Owlmark is not connected to any state or testing company.</p>`;
   if (!p){ p = document.createElement('aside'); p.id = 'tpanel'; app.appendChild(p); }
-  p.className = 'tp-' + TL.panel; p.setAttribute('aria-label', tlp(TL.panel));
+  p.className = 'tp-' + TL.panel + (TL.panel === 'ref' && st.subject === 'sci' ? ' tp-sci' : ''); p.setAttribute('aria-label', tlp(TL.panel));
   p.innerHTML = `<div class="tph"><b>${tlp(TL.panel)}</b><button type="button" class="tpx" data-tp="close" aria-label="Close">✕</button></div><div class="tpb">${inner}</div>`;
   // Drag the panel by its title bar (wide screens); the place is kept while the test is open.
   if (TL.pos && innerWidth > 640 && TL.panel !== 'review'){ p.style.left = TL.pos[0] + 'px'; p.style.top = TL.pos[1] + 'px'; p.style.right = 'auto'; p.style.bottom = 'auto'; }

@@ -447,7 +447,7 @@ body.plat-drc.tpopen .nav2.drnav{width:auto;justify-content:space-between;bottom
 #lr{position:fixed;left:0;right:0;z-index:30;pointer-events:none;border-block:3px solid var(--sun);box-shadow:0 0 0 100vmax rgba(10,25,30,.55);transition:top .06s}
 .lrbtn{position:fixed;right:10px;bottom:16px;z-index:45;display:flex;gap:6px}.lrbtn button{min-height:46px;min-width:46px;padding:0;justify-content:center;background:var(--sun);color:#10262d;font-size:18px}
 #tpanel{position:fixed;z-index:50;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));max-height:min(72vh,640px);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
-#tpanel.tp-ref{width:min(440px,calc(100vw - 32px))}
+#tpanel.tp-ref{width:min(440px,calc(100vw - 32px))}#tpanel.tp-sci{width:min(1000px,calc(100vw - 32px));max-height:min(88vh,780px)}@media(max-width:640px){#tpanel.tp-sci{max-height:62vh}}.ptwrap{overflow-x:auto;padding-bottom:4px}.ptab{display:grid;grid-template-columns:repeat(18,minmax(46px,1fr));gap:2px;min-width:880px}.ptab .pg{font-size:11px;text-align:center;color:var(--muted,#5b6b70)}.ptab .pz.gap{height:8px}.ptab .pf{font-size:11px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:6px}.pe{display:flex;flex-direction:column;align-items:center;padding:1px 0 2px;margin:0;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);font:inherit;line-height:1.1;cursor:pointer;min-height:0;min-width:0}.pe small{font-size:9.5px;align-self:flex-start;padding-left:3px}.pe b{font-size:15px}.pe i{font-style:normal;font-size:9px}.pe.on,.pe:hover{background:light-dark(#e3f0f1,#1c3a43);border-color:light-dark(var(--teal),var(--sun))}.peinfo{font-weight:700;margin:4px 0 8px;min-height:1.4em}
 #tpanel.tp-review{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100vw - 32px))}
 .tph{cursor:move;touch-action:none;display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;border-bottom:2px solid var(--line);font:600 18px Fredoka,sans-serif}
 .tpx{min-height:40px;min-width:40px;padding:0;justify-content:center;background:transparent;color:var(--ink)}
@@ -722,7 +722,7 @@ var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)
   <div class="wrap">
     <div class="ph">
       <div>
-        <h2>Math and reading practice for Kindergarten to Grade 8</h2>
+        <h2>Math and reading practice for Kindergarten to Grade 8, and science for Grades 5 to 8</h2>
         <p style="margin:0">Pick your subject and grade, then try a 10-question sample, a full-length test or one skill at a time.</p>
       </div>
       <button class="ghost" id="restart" type="button">Start over</button>
@@ -754,7 +754,7 @@ var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)
     <h2>Questions parents ask</h2>
     <div class="faq">
       <details><summary>What curriculum and state tests does Owlmark follow?</summary><p>Every question is tagged to a standard: Common Core for most states, and Florida’s B.E.S.T. Standards for Florida. Named practice tests are live for all 50 states plus DC. They cover math and reading in Grades 3–8 (Michigan’s M-STEP: Grades 3–7), and Florida adds K–2 Star practice. <a href="#states">See every state</a>.</p></details>
-      <details><summary>Will Owlmark add more subjects?</summary><p>Yes. Grade 5 and Grade 6 science practice by topic and Owl Notes are ready in every state and are part of the Family plan, with Grade 5 science tests built like the state test for Texas (STAAR), Florida (Statewide Science), Massachusetts (MCAS, the design that starts in spring 2027), Maryland (MISA) and Georgia (Milestones). More science grades, Social Studies and English Writing are coming soon. Math and reading practice for Kindergarten to Grade 8 is ready today.</p></details>
+      <details><summary>Will Owlmark add more subjects?</summary><p>Yes. Science practice by topic and Owl Notes for Grades 5 to 8 are ready in every state and are part of the Family plan. Grade 5 science tests are built like the state test for Texas (STAAR), Florida (Statewide Science), Massachusetts (MCAS, the design that starts in spring 2027), Maryland (MISA) and Georgia (Milestones), and Grade 8 science tests for Texas, Florida and Maryland. Science for Grades 3 and 4, Social Studies and English Writing are coming soon. Math and reading practice for Kindergarten to Grade 8 is ready today.</p></details>
       <details><summary>Is there an Owlmark app?</summary><p>iOS and Android apps are coming soon. Today Owlmark works in the web browser on any phone, tablet or computer, with nothing to install.</p></details>
       <details><summary>How does the difficulty change?</summary><p>Practice starts where your child is and gets harder as they get questions right, so it feels doable rather than discouraging. Topic sets move from easier to harder questions.</p></details>
       <details><summary>How does Owlmark keep my child safe and private?</summary><p>Owlmark has no ads, no tracking cookies, no third-party analytics and no chat or messaging. Kids never need an email address. You can try free sample sets in your browser, or create a parent account and add children with a nickname and grade after giving consent. You can download or delete your family’s data at any time. See the <a href="/privacy">privacy notice</a>.</p></details>
@@ -943,6 +943,7 @@ var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)
 <script src="items/s8c.js"></script>
 <script src="items/s8d.js"></script>
 <script src="items/s8e.js"></script>
+<script src="items/sci-ref.js"></script>
 <script src="items/state-sci.js"></script>
 <script src="items/tx-math.js"></script>
 <script src="items/tx-math7.js"></script>
