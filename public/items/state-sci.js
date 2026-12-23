@@ -69,7 +69,15 @@ if (ST && ST.tests.TX) ST.tests.TX.sci = sciTX;
 const sciGen = {
   short: 'Science', test: 'Science practice', minutes: 0, timeNote: 'no time limit', general: true, slack: 0,
   cats: sciTX.cats, cat: it => it.cat, tips: sciTX.tips,
-  grades: { 5: { len: 20, mix: { me: 4, fme: 5, es: 6, oe: 5 } },
+  grades: {
+    // Grade 3 (NGSS grade 3): forces, motion and magnets; life cycles, groups, traits, fossils and survival; weather and climate. Each topic has one investigation set.
+    3: { len: 20, mix: { ps: 6, ls: 10, es: 4 }, cats: { ls: 'Life science', es: 'Earth science', ps: 'Physical science' },
+      about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across physical science, life science and Earth science. Each test includes one investigation set: a short story about an investigation with a data table, 5 questions that use the data and 1 short written answer. This is general science practice. It is not built to match one state's science test.`; },
+      tips: {
+        ps: 'Slide a magnet slowly toward a paper clip and ask "How close does it get before the clip jumps? Did the magnet have to touch it?"',
+        ls: 'Look at a pet, a bird or a plant together and ask "Which of its traits came from its parents? Which traits help it live where it does?"',
+        es: 'Write down the temperature and the sky each afternoon for a week. Ask "What pattern do you see? What would you expect in this season next year?"' } },
+    5: { len: 20, mix: { me: 4, fme: 5, es: 6, oe: 5 } },
     // Grades 6-8 are organized as life, Earth and space, and physical science (NGSS middle school). The mix follows how many topics each area has in that grade.
     6: { len: 20, mix: { ls: 8, es: 8, ps: 4 }, cats: { ls: 'Life science', es: 'Earth and space science', ps: 'Physical science' },
       about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across life science, Earth and space science, and physical science. Many questions are built on an investigation, a model or a data table. This is general science practice. It is not built to match one state's science test.`; },
