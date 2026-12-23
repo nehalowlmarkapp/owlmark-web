@@ -203,16 +203,24 @@ for (const [code, [state, nm]] of Object.entries(SB_NAME)){
     about(g){ return `Built like the ${state} ${full} Grade ${g} English language arts test: ${this.len} questions in the four areas the test reports. Reading: stories and articles. Writing: fixing and improving drafts, plus an essay about a short article. Listening: your child presses Play to hear a short talk or story, then answers. Research: choosing good sources and details. The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. It is not timed.`; },
     note: `Practice scores show strengths and next steps. They are not official ${nm} scores and do not predict a ${nm} result. Owlmark is not affiliated with Smarter Balanced or the ${state} education department.` } };
 }
-/* California and the District of Columbia use the consortium's shorter "adjusted" form, about half as long as the full
-   form above. California: CDE's Smarter Balanced summative page (read 2026-12-23) says the state "is currently using the
-   adjusted form blueprints for ELA and mathematics" (since 2020-21). DC: DC CAPE Next, first given in spring 2027 (OSSE
-   "DC CAPE Next content and test design changes", read 2026-12-21; four performance levels). Counts from the consortium's
-   "Mathematics Adjusted Form" and "ELA/Literacy Adjusted Form" summative blueprints:
+/* Seven of these states use the consortium's shorter "adjusted" form, about half as long as the full form above. Checked
+   2026-12-23:
+     California: CDE's Smarter Balanced summative page, "currently using the adjusted form blueprints" (since 2020-21).
+     District of Columbia: DC CAPE Next, first given in spring 2027 (OSSE "Content and Test Design Changes"; four levels).
+     Washington: OSPI "Summative Scoring of ELA and Math" (Oct 2025), adjusted form since spring 2022.
+     Nevada: NDE slides "SBAC Blueprint and NWEA Pilot" (Sept 4, 2024), adjusted form with unchanged performance tasks.
+     Idaho: ISAT technical report 2024-25, adjusted form again since 2023-24.
+     Delaware: consortium technical report 2023-24, table 6.2, listed under the adjusted form (newest source found).
+     Hawaii: own "shortened" blueprint since 2020-21, "nearly identical" to the adjusted form but with NO math
+     performance task (Hawaii technical reports 2021-22 and 2022-23).
+   Still on the full form: South Dakota (full blueprints on the DOE's assessment page; full in table 6.2) and Connecticut
+   (own blueprints, below). Counts from the consortium's "Mathematics Adjusted Form" and "ELA/Literacy Adjusted Form"
+   summative blueprints:
      Math, grades 3-8: adaptive part 17 (Claim 1 10, or 9-10 in grade 6; Claims 2/4 3; Claim 3 4) + performance task 4-6
      (2-4 in Claims 2/4, 0-2 in Claim 3). Our tasks have 5 questions, 4 and 1.
      ELA: Reading 8 in grades 3-5 (literary 4, informational 4) or 10 in grades 6-8 (4 and 6); Writing 4 + one full
      essay (the blueprint counts its three scores as 3 items); Listening 4; Research 5. */
-for (const code of ['CA', 'DC']){
+for (const code of ['CA', 'DC', 'WA', 'NV', 'ID', 'DE', 'HI']){
   const c = ST.tests[code], each = (gs, v) => Object.fromEntries(gs.map(g => [g, v]));
   c.math.grades = each([3, 4, 5, 6, 7, 8], { len: 22, mix: { c1: 10, c24: 7, c3: 5 } });
   c.math.quota = [{ cat: 'c3', n: 3, test: it => !!it.reason }];
@@ -222,7 +230,13 @@ for (const code of ['CA', 'DC']){
   // sentence, then the essay.
   const rest = { write: [{ n: 3 }, { n: 1 }], listen: [{ n: 2 }, { n: 2 }], research: [{ n: 3 }, { n: 2 }] };
   c.read.slots = { ...each([3, 4, 5], { read: [{ n: 4, kind: 'lit' }, { n: 4, kind: 'inf' }], ...rest }), ...each([6, 7, 8], { read: [{ n: 4, kind: 'lit' }, { n: 3, kind: 'inf' }, { n: 3, kind: 'inf' }], ...rest }) };
-  for (const t of [c.math, c.read]){ const about = t.about; t.about = function(g){ return about.call(this, g) + ` ${c.state === 'California' ? c.state : 'The ' + c.state} uses a shorter form of the Smarter Balanced tests, and this practice matches its length.`; }; }
+  for (const t of [c.math, c.read]){ const about = t.about; t.about = function(g){ return about.call(this, g) + ` ${code === 'DC' ? 'The ' : ''}${c.state} uses a shorter form of the Smarter Balanced tests, and this practice matches its length.`; }; }
+}
+// Hawaii math has no performance task, so only the 17 adaptive questions are left.
+{
+  const m = ST.tests.HI.math, g17 = { len: 17, mix: { c1: 10, c24: 3, c3: 4 } }, about = m.about;
+  m.grades = { 3: g17, 4: g17, 5: g17, 6: g17, 7: g17, 8: g17 }; m.pools = ['MR']; delete m.perf;
+  m.about = function(g){ return about.call(this, g).replace(PERF, 'Hawaii does not give the math performance task, so all the questions are separate.'); };
 }
 /* Connecticut (CSDE "Connecticut ELA Blueprint", 6/21/18, updated 10/25/18; read 2026-12-21): Connecticut gives NO
    English performance task, so there is no full essay. Adaptive test only: Reading 14-16 (grades 3-5) or 14-17
