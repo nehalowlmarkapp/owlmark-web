@@ -369,9 +369,37 @@ const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try
 const stemFam = it => String(it.q || it.stem || '').replace(/<[^>]+>/g, '').replace(/[\d.,/]+/g, '#').replace(/\b[A-Z][a-z]+\b/g, 'N').slice(0, 40);
 // A "rich" question tells a story in several sentences or uses a table/graph with a question about it.
 const isRich = it => { const t = String(it.stem || '').replace(/<[^>]+>/g, ''); return (t.match(/[.?!](\s|$)/g) || []).length >= 3 || t.split(/\s+/).length >= 28 || /^g[K1-8](r|ops)-/.test(it.id); };
-function spread(sorted, n, seen, cnt = {}){
-  const out = [], pass = list => { for (let cap = 1; out.length < n && cap <= n; cap++) for (const it of list){ if (out.length >= n) break; const f = stemFam(it); if (!out.includes(it) && (cnt[f] || 0) < cap){ cnt[f] = (cnt[f] || 0) + 1; out.push(it); } } };
+// A story question told twice in one set feels padded even when its numbers differ. Two stories repeat each other
+// when they share most of their words (numbers and names left out). Short drills ("8 + 5 = ?") are not stories.
+const STORY = new Map();
+function storyWords(it){
+  let w = STORY.get(it); if (w !== undefined) return w;
+  const l = String(it.q || it.stem || '').replace(/<[^>]+>/g, ' ').replace(/(?<=\S\s)[A-Z][a-z]+/g, ' ').toLowerCase().match(/[a-z]{3,}/g) || [];
+  w = l.length >= 9 ? new Set(l) : null; STORY.set(it, w); return w;
+}
+function sameStory(a, b){
+  if (a.passage || b.passage) return false; // questions about one text belong together
+  const A = storyWords(a), B = storyWords(b); if (!A || !B) return false;
+  let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return n / (A.size + B.size - n) >= .6;
+}
+// Picks n from a sorted list: a story already told in this set comes last, then questions seen before, then list order.
+function pickFresh(list, n, seen, told, used = new Set()){
+  const out = [];
+  while (out.length < n){
+    let best = null, bs = Infinity;
+    for (const it of list){ if (used.has(it.id)) continue;
+      const v = (told.some(x => sameStory(x, it)) ? 2 : 0) + (seen.has(it.id) ? 1 : 0); if (v < bs){ best = it; bs = v; if (!v) break; } }
+    if (!best) break;
+    used.add(best.id); told.push(best); out.push(best);
+  }
+  return out;
+}
+function spread(sorted, n, seen, cnt = {}, told = [], onlyNew = false){
+  const again = it => told.some(x => sameStory(x, it));
+  const out = [], pass = list => { for (let cap = 1; out.length < n && cap <= n; cap++) for (const it of list){ if (out.length >= n) break; const f = stemFam(it); if (!out.includes(it) && (cnt[f] || 0) < cap && (!fresh || !again(it))){ cnt[f] = (cnt[f] || 0) + 1; out.push(it); told.push(it); } } };
+  let fresh = true; // new stories first (even a story seen in an earlier set beats telling one twice in this set)
   pass(sorted.filter(it => !seen.has(it.id))); pass(sorted.filter(it => seen.has(it.id)));
+  if (out.length < n && !onlyNew){ fresh = false; pass(sorted); }
   return out;
 }
 function topicSeq(t){
@@ -380,8 +408,8 @@ function topicSeq(t){
   // About 6 of every 10 are story or multi-step questions when the topic has them (Nick, 2026-12-16: "too simplistic").
   // A lesson part with a pattern puts its matching questions first (when there are enough of them).
   const pr = curPart && curPart.id === t.id && curPart.re, inPart = it => pr && pr.test(it.stem || '') ? 0 : 1, base = topicPool(t), fit = pr ? base.filter(x => !inPart(x)).length : 0;
-  const pool = (fit >= want ? base.filter(x => !inPart(x)) : base).sort((a, b) => (fit >= 4 ? inPart(a) - inPart(b) : 0) || seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)), rich = pool.filter(isRich), cnt = {};
-  const r1 = spread(rich, Math.min(rich.length, Math.ceil(want * 0.6)), seen, cnt), pick = r1.concat(spread(pool.filter(x => !r1.includes(x)), want - r1.length, seen, cnt));
+  const pool = (fit >= want ? base.filter(x => !inPart(x)) : base).sort((a, b) => (fit >= 4 ? inPart(a) - inPart(b) : 0) || seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)), rich = pool.filter(isRich), cnt = {}, told = [];
+  const r1 = spread(rich, Math.min(rich.length, Math.ceil(want * 0.6)), seen, cnt, told, true), pick = r1.concat(spread(pool.filter(x => !r1.includes(x)), want - r1.length, seen, cnt, told));
   return pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
 }
 // Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included.
@@ -401,9 +429,9 @@ function weeklySeq(N = WEEKLY_N){
   // Share out the 20: the current week's topics count double.
   const wt = ts.map(o => o.cur ? 2 : 1), tot = wt.reduce((a, b) => a + b, 0), want = ts.map((_, i) => Math.floor(N * wt[i] / tot));
   for (let i = 0; want.reduce((a, b) => a + b, 0) < N; i = (i + 1) % ts.length) want[i]++;
-  const used = new Set(), lists = pools.map((p, i) => { const o = []; for (const it of p){ if (o.length >= want[i]) break; if (!used.has(it.id)){ used.add(it.id); o.push(it); } } return o; });
+  const used = new Set(), told = [], lists = pools.map((p, i) => pickFresh(p, want[i], seen, told, used));
   // Top up from any topic with questions left, then interleave so topics are mixed.
-  for (let i = 0, k = 0; lists.reduce((a, l) => a + l.length, 0) < N && k < ts.length * N; k++, i = (i + 1) % ts.length){ const it = pools[i].find(x => !used.has(x.id)); if (it){ used.add(it.id); lists[i].push(it); } }
+  for (let i = 0, k = 0; lists.reduce((a, l) => a + l.length, 0) < N && k < ts.length * N; k++, i = (i + 1) % ts.length){ const [it] = pickFresh(pools[i], 1, seen, told, used); if (it) lists[i].push(it); }
   const seq = []; for (let r = 0; seq.length < N && lists.some(l => l[r]); r++) lists.forEach(l => { if (l[r] && seq.length < N) seq.push(l[r].id); });
   return seq;
 }
@@ -849,7 +877,7 @@ function stickerBook(h, k){
   return `<div class="stks">${STK.map(([key, em, name, goals, what]) => {
     const lv = goals.filter(g => v[key] >= g).length, next = goals[lv], val = v[key];
     return `<div class="stk${lv ? '' : ' off'}" title="${esc(name)}: ${goals.map((g, i) => `${MEDAL[i][1]} ${g.toLocaleString()}`).join(', ')} ${esc(what)}"><span aria-hidden="true">${em}</span><b>${esc(name)}</b>
-      <i class="medals" aria-label="${lv ? MEDAL[lv - 1][1] + ' level' : 'Not earned yet'}">${MEDAL.map((m, i) => `<em class="${i < lv ? 'on' : ''}" aria-hidden="true">${m[0]}</em>`).join('')}</i>
+      <i class="medals" aria-label="${lv ? MEDAL[lv - 1][1] + ' level' : 'Not earned yet'}">${MEDAL.map((m, i) => `<em class="${i < lv ? 'on' : ''}" aria-hidden="true">${m[0]}</em>`).join('')}</i>${lv ? `<small><b>${MEDAL[lv - 1][1]} earned</b></small>` : ''}
       <small>${next ? `${Math.min(val, next).toLocaleString()} of ${next.toLocaleString()} ${esc(stkWhat(next, what))}` : `Gold! ${val.toLocaleString()} ${esc(what)}`}</small>
       ${next ? `<span class="sbar" aria-hidden="true"><s style="width:${Math.round(100 * Math.min(val, next) / next)}%"></s></span>` : ''}</div>`; }).join('')}</div>`;
 }
@@ -1437,7 +1465,7 @@ function intro(){
     <p>${kidVoice(prof ? esc(prof.about) : ccMode() ? `Practice built on the Common Core ${st.subject === 'read' ? 'reading and language' : 'math'} skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.` : esc(bank.about))}</p>
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <div class="opts" role="radiogroup" style="margin-bottom:18px">
-      ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
+      ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from the last 4 plan weeks' : ''}</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
       <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${sets.full.length} questions${wrN()}${timed ? `, ${tinfo('minutes')}-minute timer${prof ? ' like test day' : ccMode() ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${esc(prof.timeNote)}` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Paid plan</em>'}</span></label>
     </div>
     ${star ? `<p class="note">${kidTalk() ? 'Tap Read to me on any question to hear it.' : kidVoice(esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.'))}</p>` : ''}
@@ -1974,7 +2002,7 @@ function hintTip(it, L){
 function practiceHead(tp){
   const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
   const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn from practice questions']
-    : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from the last 4 weeks of the weekly plan' : ''}`]
+    : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from the last 4 plan weeks' : ''}`]
     : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${Math.max((st.started && st.seq ? st.seq.filter(id => !(byId[id] && byId[id].stretch)).length : 0), (sets.full || items).length)} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
     : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
   const topic = tp && topicOf();
@@ -3585,7 +3613,7 @@ function planGoal(k, only){
   let done = 0, need = 0, brk = null;
   for (const s of only ? [only] : ['math', 'read']) {
     const bk = SUBJ[s].pre + k.grade, pl = PLANS[bk]; if (!family(s) || !pl || !PLANS.schedule) continue;
-    let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){} if (!sv || !sv.done) continue;
+    let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){} if (!sv || !sv.done){ brk = PLANS.current(PLANS.schoolStart(), pl.weeks.length).brk || brk; continue; }
     const now = planNow(sv, pl); if (now.brk) { brk = now.brk; continue; }
     const wk = PLANS.schedule(pl, sv.start).weeks[now.n - 1]; if (!wk) continue;
     const req = wk.kind === 'light' ? 1 : wk.days.length;
@@ -3602,15 +3630,15 @@ function goalBar(k, subj){
     const g = planGoal(k, subj), sg = subj ? planGoal(k) : g;
     // Saved to the account so the weekly email can show it too.
     if (fam.state === 'in') { const key = `owl.goal.${k.id}.wk`, v = JSON.stringify({ wk: weekStart(), done: sg.done, need: sg.need, by: Object.fromEntries(CORE.map(x => { const q = planGoal(k, x); return [x, { done: q.done, need: q.need }]; })) }); try { if (localStorage.getItem(key) !== v) { localStorage.setItem(key, v); syncMark(key); } } catch(e){} }
-    if (g.need) { parts.push(Math.min(1, g.done / g.need)); rows.push([g.done >= g.need, `Weekly plan: ${Math.min(g.done, g.need)} of ${g.need} days done`]); }
-    else rows.push([false, g.brk ? `Weekly plan: ${g.brk}, no plan days this week` : 'Weekly plan: start it with the 📅 Weekly plan button']);
+    if (g.need) { parts.push(Math.min(1, g.done / g.need)); rows.push([g.done >= g.need, `Weekly plan: ${Math.min(g.done, g.need)} of ${g.need} days done`, g.done / g.need]); }
+    else rows.push([g.brk ? null : false, g.brk ? `Weekly plan: ${g.brk}, no plan days this week` : 'Weekly plan: start it with the 📅 Weekly plan button']);
   }
-  if (pg & 4) { const n = dailyDaysWk(k, subj); parts.push(Math.min(1, n / DAILY_GOAL)); rows.push([n >= DAILY_GOAL, `Daily 10 minutes: ${Math.min(n, DAILY_GOAL)} of ${DAILY_GOAL} days`]); }
-  if (pg & 2) { const d = weeklyDone(k, subj); parts.push(d ? 1 : 0); rows.push([d, d ? 'Weekly practice: done' : 'Weekly practice: not taken yet']); }
-  if (k.goal) { const n = goalNow(k, subj); parts.push(Math.min(1, n / k.goal)); rows.push([n >= k.goal, `${Math.min(n, k.goal)} of ${k.goal} correct ${subj ? SUBJ[subj].name.toLowerCase() + ' ' : ''}answers`]); }
+  if (pg & 4) { const n = dailyDaysWk(k, subj); parts.push(Math.min(1, n / DAILY_GOAL)); rows.push([n >= DAILY_GOAL, `Daily 10 minutes: ${Math.min(n, DAILY_GOAL)} of ${DAILY_GOAL} days`, n / DAILY_GOAL]); }
+  if (pg & 2) { const d = weeklyDone(k, subj); parts.push(d ? 1 : 0); rows.push([d, d ? 'Weekly practice: done' : 'Weekly practice: not taken yet', d ? 1 : 0]); }
+  if (k.goal) { const n = goalNow(k, subj); parts.push(Math.min(1, n / k.goal)); rows.push([n >= k.goal, `${Math.min(n, k.goal)} of ${k.goal} correct ${subj ? SUBJ[subj].name.toLowerCase() + ' ' : ''}answers`, n / k.goal]); }
   if (!rows.length) return '';
-  const p = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length * 100) : 0, all = rows.every(r => r[0]);
-  return `<div class="goal"><div class="ring" style="--p:${p}" role="img" aria-label="${p}% of weekly goals"><span>${p}%</span></div><div><b>${subj ? SUBJ[subj].name + ' goals this week' : 'Weekly goals'}</b>${all ? ' 🎉 All done!' : ''}<ul class="glist">${rows.map(([ok, t]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${esc(t)}</li>`).join('')}</ul><small>Resets every Monday</small></div></div>`;
+  const p = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length * 100) : 0, all = parts.length > 0 && rows.every(r => r[0] !== false);
+  return `<div class="goal"><div class="ring" style="--p:${p}" role="img" aria-label="${p}% of weekly goals"><span>${p}%</span></div><div><b>${subj ? SUBJ[subj].name + ' goals this week' : 'Weekly goals'}</b>${all ? ' 🎉 All done!' : ''}<ul class="glist">${rows.map(([ok, t, v]) => `<li class="${ok ? 'ok' : ''}">${ok == null ? '–' : ok ? '✓' : '○'} ${esc(t)}${v != null && parts.length > 1 ? ` <small>(${Math.round(Math.min(1, v) * 100)}%)</small>` : ''}</li>`).join('')}</ul><small>${parts.length > 1 ? `The circle is the average of these ${parts.length} goals. ` : ''}Resets every Monday.</small></div></div>`;
 }
 const loginCard = (nick, login, password) => `<div class="logincard"><p class="note" style="margin:0 0 6px">${esc(nick)}'s Owlmark login</p><p>Username: <b>${esc(login)}</b></p><p>Password: <b>${esc(password)}</b></p><p class="note" style="margin:6px 0 0">Sign in at owlmarkapp.com, then choose Kid sign in.</p></div>`;
 // Prints just the login card from this page (no pop-up window, which browsers often block).
@@ -3804,7 +3832,7 @@ function dailyCard(k, subj){
   const dots = ['M', 'T', 'W', 'T', 'F'].map((l, i) => { const t = ws + i * 864e5 + 432e5, on = days.has(dayKey(t)), td = dayKey(t) === dToday(); return `<span class="dd${on ? ' on' : ''}${td ? ' td' : ''}" title="${on ? 'Done' : 'Not done'}">${on ? '✓' : l}</span>`; }).join('');
   const days5 = dailyDaysWk(k, subj);
   const parts = ['fresh', 'fix', 'now'].filter(x => p[x].length).map(x => `<li><b>${DPART[x]}</b><span>${p[x].map(t => esc(t.name)).join(', ')}</span></li>`).join('');
-  return `<div class="asec daily${done ? ' dailydone' : ''}"><div class="dhead"><h3>${kidV ? 'Your' : 'Today’s'} 10 minutes</h3>${s ? `<span class="streak" title="Days in a row with a daily ${SUBJ[subj].name.toLowerCase()} 10 minutes (weekends and school breaks don't break it)">🔥 ${s}-day streak</span>` : ''}</div>
+  return `<div class="asec daily${done ? ' dailydone' : ''}"><div class="dhead"><h3>${kidV ? 'Your' : 'Today’s'} 10 minutes</h3>${s ? `<span class="streak" title="Days in a row with a daily ${SUBJ[subj].name.toLowerCase()} 10 minutes (weekends and school breaks don't break it)">🔥 ${s}-day ${SUBJ[subj].name.toLowerCase()} streak</span>` : ''}</div>
     <p class="dbadge"><span aria-hidden="true">⏰</span> Daily 10 minutes: ${Math.min(days5, 5)} of 5 days this week</p>
     <div class="dweek" aria-label="${esc(SUBJ[subj].name)} days this week"><small class="dwl">${esc(SUBJ[subj].name)} this week</small>${dots}</div>
     ${!done && other ? `<p class="note" style="margin:0 0 8px">✓ ${esc(SUBJ[other].name)} 10 minutes done today. ${esc(SUBJ[subj].name)} is next${kidV ? '!' : '.'}</p>` : ''}
@@ -3857,10 +3885,18 @@ function progCards(k, subj, mine, last){
     <p class="note"><small>Darker = more questions that day.</small></p></div>`;
   return { week: card1, six: card2 };
 }
+// Name of the school break this week falls in ('' in a normal week), for a plan that is running or not started yet.
+function planBreak(k, subj){
+  const bk = SUBJ[subj].pre + nearG(subj, k.grade), pl = PLANS[bk]; if (!pl || !PLANS.current) return '';
+  let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){}
+  return (sv && sv.done ? planNow(sv, pl) : PLANS.current(PLANS.schoolStart(), pl.weeks.length)).brk || '';
+}
 function planCard(k, subj){
   const g = nearG(subj, k.grade), bk = SUBJ[subj].pre + g, pl = PLANS[bk], kidV = !!fam.kidMode; if (!pl || !PLANS.schedule || !family(subj)) return '';
   let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){}
   const head = `<h3>${kidV ? 'My' : 'This week’s'} plan</h3>`;
+  const c0 = sv && sv.done ? null : PLANS.current(PLANS.schoolStart(), pl.weeks.length);
+  if (c0 && c0.brk) return `<div class="asec pcard">${head}<p class="note"><b>${esc(c0.brk)}:</b> no plan days this week. The plan picks up at week ${c0.n} after the break. The 10 minutes and the test-ready path are open any time.</p></div>`;
   if (!sv || !sv.done) return `<div class="asec pcard">${head}<p class="note">${kidV ? 'Three short practice days a week, each with a quick lesson first.' : 'A plan for the school year: one theme a week and three short practice days, each with a quick lesson first.'}</p><div class="row-b"><button class="sun" type="button" data-do="practice" data-id="${esc(k.id)}" data-s="${subj}">📅 ${kidV ? 'Start my plan' : 'Start the weekly plan'}</button></div></div>`;
   const now = planNow(sv, pl), wk = PLANS.schedule(pl, sv.start).weeks[now.n - 1]; if (!wk) return '';
   if (now.brk) return `<div class="asec pcard">${head}<p class="note"><b>${esc(now.brk)}:</b> no plan days this week. Enjoy the break!</p></div>`;
@@ -3881,14 +3917,14 @@ function startDaily(kid, subj){
   // Share the 10 out over the parts this child has (3 review, 4 fix, 3 new when all three are there).
   const W = { fresh: 3, fix: 4, now: 3 }, have = Object.keys(W).filter(x => p[x].length), tot = have.reduce((a, x) => a + W[x], 0), want = {};
   let rest = DAILY_N; have.forEach((x, i) => { want[x] = i === have.length - 1 ? rest : Math.round(DAILY_N * W[x] / tot); rest -= want[x]; });
-  const seq = [];
+  const seq = [], told = [];
   const take = (part, ts, n) => {
     const out = [];
     for (let i = 0; out.length < n && ts.length && i < n * 3; i++){
       const t = ts[i % ts.length], lv = part === 'now' ? 1 : 2;
       const fc = x => fams[stemFam(x)] || 0;
-      const it = topicPool(t).filter(x => !used.has(x.id)).sort((a, b) => seen.has(a.id) - seen.has(b.id) || isRich(b) - isRich(a) || fc(a) - fc(b) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || j(a.id) - j(b.id))[0];
-      if (it){ used.add(it.id); fams[stemFam(it)] = fc(it) + 1; out.push(it); st.dpart[it.id] = part; st.dtop[it.id] = t.id; }
+      const it = topicPool(t).filter(x => !used.has(x.id)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => ra - rb || seen.has(a.id) - seen.has(b.id) || isRich(b) - isRich(a) || fc(a) - fc(b) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || j(a.id) - j(b.id)).map(x => x[0])[0];
+      if (it){ used.add(it.id); told.push(it); fams[stemFam(it)] = fc(it) + 1; out.push(it); st.dpart[it.id] = part; st.dtop[it.id] = t.id; }
     }
     return out.sort((a, b) => (a.diff || 2) - (b.diff || 2)).map(x => x.id);
   };
@@ -3925,16 +3961,16 @@ function pathCard(k, subj, mine){
   const bar = n => `<ol class="tpsteps" aria-label="Path steps">${steps.map((s, i) => `<li class="${i < n ? 'ok' : i === n ? 'on' : ''}"><b>${i < n ? '✓' : i + 1}</b><span>${s}</span></li>`).join('')}</ol>`;
   const head = `<h3>${kidV ? 'My test-ready path' : 'Test-ready path'}</h3>`;
   const tbtn = (label, cls) => `<button class="${cls}" type="button" data-do="pathtest" data-id="${esc(k.id)}" data-s="${subj}">${label}</button>`;
-  if (!p.cur) return `<div class="asec tpath">${head}${bar(0)}<p class="note">Start with a full-length check-up test. Owlmark then picks the ${SUBJ[subj].name.toLowerCase()} skills ${who} missed most and builds a short fix-it plan: a lesson and ${TOPIC_N} questions for each. A retest with new questions shows what improved.</p>
+  if (!p.cur) return `<div class="asec tpath">${head}${bar(0)}<p class="note">Start with a full-length check-up test. Owlmark then picks the ${SUBJ[subj].name.toLowerCase()} skills ${who} missed most and builds a short fix-it plan: a lesson and ${TOPIC_N} questions for each. A retest with new questions shows what improved.</p><p class="note"><b>Only a full-length test moves this path.</b> Daily, weekly and topic practice still build ${kidV ? 'your' : 'the'} skills.</p>
     <div class="row-b">${tbtn('📝 Take the check-up test', 'sun')}</div><p class="note"><small>It is as long as the real test, so pick a day with no rush. ${kidV ? 'You' : esc(k.nick)} can stop and finish it later on the same device.</small></p></div>`;
   const when = fmtDate(p.cur.t1 || p.cur.t0), sc = pctOf(p.cur);
   const cmp = p.prev ? `<div class="tpcmp"><p class="plab">Before and after</p><p class="tpscore"><span>Last check-up <b>${pctOf(p.prev)}%</b></span><span aria-hidden="true">→</span><span>This one <b class="${lvCls(sc)}">${sc}%</b></span>${sc !== pctOf(p.prev) ? `<i class="${sc > pctOf(p.prev) ? 'ok' : 'low'}">${sc > pctOf(p.prev) ? '+' : ''}${sc - pctOf(p.prev)}</i>` : ''}</p>
     ${p.cmp.length ? `<ul class="tpcl">${p.cmp.map(x => `<li><span>${esc(x.t.name)}</span><span>${x.a}% → <b class="${lvCls(x.b)}">${x.b}%</b></span></li>`).join('')}</ul>` : ''}</div>` : '';
   if (!p.fix.length) return `<div class="asec tpath">${head}${bar(p.prev ? 4 : 2)}${cmp}<p class="note"><b>${sc}% on the check-up from ${when}</b>, with no weak skills to fix. ${r && r.open && r.lv[0] >= 75 ? `${kidV ? 'You look' : who + ' looks'} on track.` : ''} Keep up the weekly plan, and take another check-up in 2 or 3 weeks with new questions.</p><div class="row-b">${tbtn('Take another check-up', 'ghost')}</div></div>`;
-  const left = p.fix.filter(f => !f.done).length;
+  const left = p.fix.filter(f => !f.done).length, nextFix = planBreak(k, subj) ? p.fix.find(f => !f.done) : null; // no plan day to do in a break: the next skill is the next step
   return `<div class="asec tpath${p.ready ? ' hot' : ''}">${head}${bar(p.ready ? 2 : 1)}${cmp}
     <p class="note" style="margin:0 0 10px">${p.prev ? `New plan from the retest on ${when} (${sc}%).` : `From the check-up on ${when} (${sc}%).`} ${p.ready ? `All ${p.fix.length} skills are fixed. Time for the retest!` : `Fix these ${p.fix.length} skills (a short lesson and ${TOPIC_N} questions each), then retest with new questions.`}</p>
-    <ol class="pdays tpfix">${p.fix.map(f => `<li class="${f.done ? 'ok' : ''}"><span class="pl"><b>${f.done ? '✓ ' : ''}${esc(f.t.name)}</b><br><small class="note">${f.p != null ? `${f.p}% on the ${p.prev ? "retest" : "check-up"}` : 'Needs help in practice'}${f.tries ? ` · practice: best ${f.best}%${f.done ? '' : `, aim for ${PATH_OK}%`}` : ''}</small></span>${f.done ? '' : `<button class="ghost small" type="button" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${p.cur.grade}" data-t="${f.t.id}">${f.tries ? 'Try again' : 'Start'}</button>`}</li>`).join('')}</ol>
+    <ol class="pdays tpfix">${p.fix.map(f => `<li class="${f.done ? 'ok' : ''}"><span class="pl"><b>${f.done ? '✓ ' : ''}${esc(f.t.name)}</b><br><small class="note">${f.p != null ? `${f.p}% on the ${p.prev ? "retest" : "check-up"}` : 'Needs help in practice'}${f.tries ? ` · practice: best ${f.best}%${f.done ? '' : `, aim for ${PATH_OK}%`}` : ''}</small></span>${f.done ? '' : `<button class="${f === nextFix ? 'sun' : 'ghost small'}" type="button" data-do="topic" data-id="${esc(k.id)}" data-s="${subj}" data-g="${p.cur.grade}" data-t="${f.t.id}">${f.tries ? 'Try again' : 'Start'}</button>`}</li>`).join('')}</ol>
     <div class="row-b">${tbtn(p.ready ? '📝 Take the retest' : 'Retest now anyway', p.ready ? 'sun' : 'linkbtn')}</div>
     <p class="note"><small>${p.ready ? 'The retest uses new questions, then shows before and after.' : `${left} to go. A skill counts as fixed at ${PATH_OK}% or more on its practice set.`}</small></p></div>`;
 }
@@ -3973,7 +4009,7 @@ function childPage(k){
     <p><b>Mistake fingerprint.</b> The kind of mistake that keeps coming back, such as a regrouping slip or stopping one step early, with a tip for home. It needs the same kind of mistake 3 times in 2 sessions.</p>
     <p><b>Goals</b> reset every Monday. Change them, the grade or the state with Edit. Questions? Write to admin@owlmarkapp.com.</p></details>`;
   const html = `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${avBg(c.c)}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>${fam.kids.length >= 3 ? `<p class="note capn"><small>${KID_CAP}</small></p>` : ''}`}
-    <div class="chead"><span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${esc(kidWhere(k))}`}${kidV ? '<br>Do your 10 minutes first, then the next day of your plan. The yellow button shows what to do next.' : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
+    <div class="chead"><span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${esc(kidWhere(k))}`}${kidV ? (b => b && family(subj) ? `<br>${esc(b)}: no plan days this week. Do your 10 minutes, then try your test-ready path. The yellow button shows what to do next.` : '<br>Do your 10 minutes first, then the next day of your plan. The yellow button shows what to do next.')(planBreak(k, subj)) : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
       <span class="row-b">${[['practice', 'plan'], ['topics', 'topic'], ['test', 'test']].filter(([d]) => d !== 'practice' || hasPlan(subj, k.grade)).map(([d, pn]) => `<button class="${pane === pn && document.getElementById('practice').classList.contains('on') ? 'sun' : 'ghost'}" type="button" data-do="${d}" data-id="${esc(k.id)}" data-s="${subj}">${PANES[pn][1]}</button>${pn === 'topic' && OWL_NOTE_IDS[`${subj}-${k.grade}`] ? `<a class="btn ghost notesbtn" href="/owl-notes/grade-${k.grade}-${subj === 'math' ? 'math' : subj === 'sci' ? 'science' : 'reading'}">📒 Owl Notes</a>` : ''}`).join('')}</span></div>
     ${kidV ? '' : fbStrip(true)}
     ${kidV ? '' : (w => `<p class="wholine who-${w || 'ask'}">${w === 'kid' ? `🧒 <b>${esc(k.nick)} is practicing.</b> Practice started here is saved to ${esc(k.nick)}'s progress.` : w === 'me' ? `👀 <b>Parent preview.</b> Practice you start here is not saved and does not change ${esc(k.nick)}'s scores, plan or skills.` : `The Start buttons below count as <b>${esc(k.nick)}'s work</b>. We'll ask who is practicing before the first one.`} ${w ? `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="${w === 'kid' ? 'me' : 'kid'}">${w === 'kid' ? "Switch to parent preview" : `${esc(k.nick)} is practicing now`}</button>` : `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="me">I'm just looking</button>`}</p>`)(whoIs(k.id))}
@@ -3991,7 +4027,7 @@ function childPage(k){
           ${grp('m', 'mastered', '🎓', kidV ? 'You got 8 out of 10 or better on these. Nice work!' : '80% or better over at least 8 questions.')}
           <p class="note">${cnt('n').length} of ${rows.length} skills not started yet.${!kidV && !cnt('m').length ? ' 0 mastered is normal at the start: a skill needs 80% or better over at least 8 questions.' : ''}</p></div>
         ${pc.six}
-        <div class="asec"><h3>Scores over time</h3>${tests.length ? trendChart(tests) : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} practice tests yet.${mine.length ? ` This chart shows tests only. Topic sets and daily practice (${mine.reduce((a, x) => a + (x.n || 0), 0)} questions so far) count in Skills, This week and Recent activity.` : ''}</p>`}</div>
+        <div class="asec"><h3>Practice test scores</h3>${tests.length ? trendChart(tests) + `<p class="note"><small>Tests only. Daily 10 minutes and topic sets count in Skills, This week and Recent activity.</small></p>` : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} practice tests yet.${mine.length ? ` This chart shows tests only. Topic sets and daily practice (${mine.reduce((a, x) => a + (x.n || 0), 0)} questions so far) count in Skills, This week and Recent activity.` : ''}</p>`}</div>
         <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)${wpNote(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div></div>
       </div>
       <div class="ccol">
