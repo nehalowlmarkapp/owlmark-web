@@ -1019,9 +1019,9 @@ if (ST) { const baseK = ST.profile; ST.profile = (state, subject, grade) => subj
    are written to the engineering design standards alone. */
 const kyX = g => (window.OWL_KY_SCI || {})[g] || [];
 // set: science + role. E = whole set with the extended response, S = three questions and a short answer, N = three questions.
-const KYSET = { g4marble: 'psE', g4tank: 'psE', g3swing: 'psE', g4oven: 'psS', g4box: 'psS', g3rope: 'psS', g3clips: 'psS',
-  g4celery: 'lsS', g4catch: 'lsS', g3monarch: 'lsS', g3wolves: 'lsS', g3pups: 'lsS', g3cliff: 'lsS', g3beetles: 'lsS',
-  g4canyon: 'esS', g4ring: 'esS', g3town: 'esS', g4tray: 'esN', g4town: 'esN', g3places: 'esN',
+const KYSET = { g4marble: 'psE', g4tank: 'psE', g3swing: 'psE', g4oven: 'psS', g4box: 'psS', g4circuit: 'psS', g4code: 'psS', g3rope: 'psS', g3clips: 'psS',
+  g4celery: 'lsS', g4catch: 'lsS', g4seed: 'lsS', g4turtle: 'lsS', g4pulse: 'lsS', g3monarch: 'lsS', g3wolves: 'lsS', g3pups: 'lsS', g3cliff: 'lsS', g3beetles: 'lsS',
+  g4canyon: 'esS', g4ring: 'esS', g4ice: 'esS', g3town: 'esS', g4tray: 'esN', g4town: 'esN', g4shake: 'esN', g3places: 'esN',
   g7ice: 'psE', g8ramp: 'psE', g6heat: 'psE', mdsugar: 'psE', g7models: 'psS', g7bags: 'psS', g7burn: 'psS', g8carts: 'psS', g8coil: 'psS', g8rope: 'psS', g6cup: 'psS', mdpowder: 'psS', mdbottle: 'psS', mdspoon: 'psS', mdcup: 'psS',
   g7elodea: 'lsS', g7deer: 'lsS', g7compost: 'lsS', g6race: 'lsS', mdlog: 'lsS', mdradish: 'lsS', mdjar: 'lsS', mdworm: 'lsS', mdowl: 'lsS', mdduck: 'lsS',
   g7quarry: 'esS', g7ridge: 'esS', g8lamp: 'esS', g8planets: 'esS', g6towns: 'esS', g6pans: 'esS', mdwater: 'esS', mdshadow: 'esS', mdnight: 'esS', mdmount: 'esS', mdstars: 'esS', mdgarden: 'esS' };
@@ -1098,7 +1098,8 @@ const laX = g => (window.OWL_LA_SCI || {})[g] || [];
 // set: science + role. N = item set of four questions, C = item set of three questions and a written answer, T = the task.
 const LASET = {
   3: { g3rope: 'psN', g3swing: 'psN', g3clips: 'psC', g3monarch: 'lsC', g3pups: 'lsC', g3wolves: 'lsN', g3cliff: 'lsN', g3beetles: 'lsN', g3town: 'esC', g3places: 'esC' },
-  4: { g4marble: 'psN', g4tank: 'psN', g4oven: 'psC', g4box: 'psC', g4celery: 'lsC', g4catch: 'lsC', g4canyon: 'esC', g4ring: 'esC', g4tray: 'esN', g4town: 'esN' },
+  4: { g4marble: 'psN', g4tank: 'psN', g4oven: 'psC', g4box: 'psC', g4celery: 'lsC', g4catch: 'lsC', g4canyon: 'esC', g4ring: 'esC', g4tray: 'esN', g4town: 'esN',
+    g4circuit: 'psN', g4seed: 'lsC', g4turtle: 'lsC', g4pulse: 'lsC', g4ice: 'esC', g4shake: 'esN' }, // g4code is on 4-PS4-3, which Louisiana does not test
   5: { mdlog: 'lsN', mdradish: 'lsN', mdjar: 'lsC', mdwater: 'esC', mdnight: 'esC', mdshadow: 'esN', mdpowder: 'psN', mdsugar: 'psT',
     mdspoon: 'psN', mdcup: 'psN', mdbottle: 'psT', mdowl: 'lsN', mdworm: 'lsC', mdduck: 'lsC', mdmount: 'esN', mdstars: 'esN', mdgarden: 'esC' },
   6: { g8carts: 'psN', g8coil: 'psN', g8ramp: 'psT', g7models: 'psT', g8rope: 'psC', g7deer: 'lsN', g7compost: 'lsN', g8lamp: 'esC', g8planets: 'esN' },
