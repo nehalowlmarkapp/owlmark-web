@@ -485,8 +485,15 @@ if (ST) { const baseR = ST.profile; ST.profile = (state, subject, grade) => subj
    The clusters are Owlmark investigation sets with some one-point questions left out (COKEEP) and two Colorado written
    answers added; mini clusters and the written answers are in items/s5-co.js and items/s8-co.js and reach the test only
    through prof.extra. Written answers are scored by a parent with a two-line checklist and are not in the app's score.
-   TIME: three units of 80 minutes in 2025; 3 hours 15 minutes in 2025-26 (CDE fact sheet); CDE is cutting sessions and time for
-   spring 2027 and the per-session minutes are not in what was read, so there is no timer here. */
+   TIME: three units of 80 minutes in 2025; 3 hours 15 minutes in 2025-26 (CDE fact sheet). For spring 2027 the state cuts
+   45 minutes of science time and uses fewer sessions (Chalkbeat, 2026-11-03: grades 5 and 8 go from 11 hours to 9.5 hours in
+   all, grades with no science test lose 45 minutes), and the 2027 online practice resource has two sections of 20 or 21
+   questions with 1 hour 15 minutes each. So the timer here is 150 minutes.
+   QUESTION KINDS (2027 online practice resource, Item Sets 1 and 2, read for structure only): of the one-point questions about
+   half are multiple choice and about a third are drop-down sentences; the rest are tables with one choice per row, choose
+   two or three, drag, and click on a picture. No two-part questions. About 30% of all questions are written answers. So
+   nonMC is .62 (written answers count as not multiple choice) and items/s5-co.js and s8-co.js add drop-down and table
+   questions (co: 'solo1'). */
 const CO5SET = { mdsugar: 'ps', mdpowder: 'ps', co5ball: 'ps', co5drop: 'ps', mdlog: 'pl', mdradish: 'pl', mdjar: 'pl', mdwater: 'es', mdshadow: 'es', mdnight: 'es', co5snow: 'es', co5day: 'es' };
 const CO8SET = { g8carts: 'ps', g7burn: 'ps', g6cup: 'ps', co8skate: 'ps', co8signal: 'ps', g8snails: 'ls', g7deer: 'ls', g6squash: 'ls', co8yeast: 'ls', co8cells: 'ls', co8fossil: 'ls', g8lamp: 'es', g7ridge: 'es', g6towns: 'es', co8burn: 'es', co8well: 'es' };
 const COKEEP = new Set(['s5-0630', 's5-0631', 's5-0633', 's5-0634', 's5-0636', 's5-0637', 's5-0639', 's5-0640', 's5-0358', 's5-0359', 's5-0361', 's5-0362', 's5-0642', 's5-0644', 's5-0645', 's5-0646',
@@ -499,14 +506,15 @@ const co5Cat = it => { if (it.psg) return CO5SET[psgKey(it)] || 'es'; const c = 
 const co8Cat = it => { if (it.psg) return CO8SET[psgKey(it)] || 'ps'; const c = gaCode(it) || ''; return /^MS-LS/.test(c) ? 'ls' : /^MS-ESS/.test(c) ? 'es' : 'ps'; };
 // NGSS leaves density out of grade 5 (5-PS1-3 assessment boundary), so questions about density stay out.
 const coDens = it => /\bdens/i.test([it.stem, ...(it.choices || [])].join(' '));
-const co5On = it => it.co ? true : it.psg ? COKEEP.has(it.id) : coSolo1(it) && !it.rev && AR5.test(gaCode(it) || '') && !coDens(it);
-const co8On = it => it.co ? true : it.psg ? COKEEP.has(it.id) : coSolo1(it) && /^MS-(PS|LS|ESS)\d-\d$/.test(gaCode(it) || '');
+// Colorado's online practice sets have no two-part (Part A, Part B) questions, so those stay out of the stand-alone pool.
+const co5On = it => it.co ? true : it.psg ? COKEEP.has(it.id) : coSolo1(it) && it.type !== 'ebsr' && !it.rev && AR5.test(gaCode(it) || '') && !coDens(it);
+const co8On = it => it.co ? true : it.psg ? COKEEP.has(it.id) : coSolo1(it) && it.type !== 'ebsr' && /^MS-(PS|LS|ESS)\d-\d$/.test(gaCode(it) || '');
 // These tests see the question after the profile has set its category (it.cat).
 const coMiniKey = it => /^co\d/.test(psgKey(it) || ''), coCl = c => it => !!it.psg && !coMiniKey(it) && it.cat === c, coMini = c => it => !!it.psg && coMiniKey(it) && it.cat === c;
 const coW = c => it => !it.psg && it.type === 'write' && it.cat === c, coOne = c => it => !it.psg && it.type !== 'write' && it.cat === c;
 const coF = (n, from, test) => ({ n, from, force: true, test });
 const sciCO = {
-  short: 'CMAS Science', test: 'CMAS Science practice', minutes: 0, timeNote: 'no timer here; the real test is given in timed sessions on different days', slack: 0, nonMC: .3,
+  short: 'CMAS Science', test: 'CMAS Science practice', minutes: 150, timeNote: '150 minutes; Colorado\'s 2027 online practice sets give 75 minutes for each of two sections', slack: 0, nonMC: .62,
   grades: {
     5: { len: 39, writeN: 12, mix: { ps: 13, pl: 10, es: 16 }, cat: co5Cat, onTest: co5On, cats: { ps: 'Physical Science', pl: 'Physical/Life Science', es: 'Earth and Space Science' },
       cap: [coCl('ps'), coCl('pl'), coCl('es')].map(test => ({ n: 6, test })).concat([{ n: 4, test: coMini('ps') }, { n: 0, test: coMini('pl') }, { n: 4, test: coMini('es') },
@@ -523,7 +531,7 @@ const sciCO = {
   about(g){ return +g === 8
     ? 'Built like Colorado\'s Grade 8 CMAS science test: 47 questions worth 61 points. There are three clusters (a longer account of an investigation with 5 questions), four mini clusters (a short account with 4 questions) and 16 stand-alone questions. Physical science, life science, and Earth and space science each get about a third of the points, and the test draws on the science of grades 6, 7 and 8. Like the real test, almost half of the points come from written answers worth 2 points each: there are 14 of them, all inside the clusters and mini clusters. Owlmark does not have on-screen simulations, so the data are given in tables.'
     : 'Built like Colorado\'s Grade 5 CMAS science test: 39 questions worth 51 points. There are three clusters (a longer account of an investigation with 6 questions), two mini clusters (a short account with 4 questions) and 13 stand-alone questions. Like the real test, it covers the Grade 5 science standards only, with Earth and space science the largest part. Almost half of the points come from written answers worth 2 points each: there are 12 of them. Owlmark does not have on-screen simulations, so the data are given in tables.'; },
-  lenNote: 'This practice test has the questions that count on the real test. Colorado gives the real test in separate sessions on different days, so it is fine to stop after a cluster and come back. Written answers take the most time.',
+  lenNote: 'This practice test has the questions that count on the real test. Colorado gives the real test in separate timed sections, so it is fine to take a break about halfway. Written answers take the most time.',
   scoreNote: 'Every question the app scores is worth 1 point. On the real test each written answer is worth 2 points, almost half of the total.',
   writeNote: 'On the real test, each written answer is worth up to 2 points and is scored by trained readers. Read the answer together and tick each line that the answer really does. Each line is 1 point.',
   tips: {
