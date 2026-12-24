@@ -823,7 +823,13 @@ if (ST) { const baseL = ST.profile; ST.profile = (state, subject, grade) => subj
    stand-alone items on the grade 3 to 5 computer science standards). Essential expectations (4-PS3-1, 4-PS3-4, 4-LS1-1,
    4-ESS2-1, 4-ESS3-1, 4-ESS3-2) get 1 or 2 items (4-LS1-1: 2 or 3) and every student gets at least one; the others get 0 or 1
    (4-LS1-2: 1 or 2). Computer-adaptive. No performance task. A four-function calculator is on every item.
-   Grade 6 (22 items): MS-PS4-1 to 3, MS-LS1-6, MS-LS2-1 to 5, MS-ESS1-1 to 3, plus 8 computer science items.
+   Grade 6 (22 items): Physical Science about 26% (2 clusters, 2 stand-alone; MS-PS4-1 to 3, 4-2 essential), Life Science
+   about 31% (2 clusters, 4 stand-alone; MS-LS1-6 and MS-LS2-4 essential, MS-LS2-1, 2-2, 2-3, 2-5), Earth and Space Science
+   about 26% (2 clusters, 2 stand-alone; MS-ESS1-1 essential, 1-2, 1-3), Computer Science about 17% (8 stand-alone on
+   6-8.DI.3, DI.4, CD.3, CD.4, PA.4, NI.1, IC.2, IC.4; DI.4, CD.3 and NI.1 essential).
+   Ours, grade 6: the questions come from items/s6-in.js (window.OWL_IN_SCI[6]), because the general grade 6 bank follows
+   another course sequence. 6 sets of 5 questions, 8 stand-alone science questions, 8 computer science questions (one on
+   each standard): 46 questions, 22 items. Only two physical science sets and two Earth sets exist, so they are on every test.
    Ours, grade 4: 6 sets of 5 questions (the set's written question is left out), 9 stand-alone science questions, then 8
    computer science questions from items/s4-in.js (window.OWL_IN_SCI[4]): one on each of the five essential computer science
    standards and three on three different standard-level ones. 47 questions. If that file is missing, the test falls back
@@ -861,10 +867,36 @@ const sciIN = {
     cs: 'Write the steps for an everyday job, such as making a sandwich, as if a robot had to follow them. Ask "Which steps repeat? What should the robot do if something goes wrong?"' },
   note: 'Practice scores show strengths and next steps. They are not official ILEARN scores and do not predict a proficiency level. Owlmark is not affiliated with the Indiana Department of Education.'
 };
-if (ST) { const baseN = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'IN' && sciIN.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
-    ? (x => x.length && +grade === 4
-      ? { key: 'IN', name: 'Indiana', grade, ...sciIN, ...IN4CS, cap: sciIN.cap.concat(IN4CS.cap), quota: sciIN.quota.concat(IN4CS.quota), extra: x, grades: undefined }
-      : { key: 'IN', name: 'Indiana', grade, ...sciIN, ...sciIN.grades[grade], extra: [], grades: undefined })(inX(+grade)) : baseN(state, subject, grade); }
+// ----- Grade 6 -----
+// A set counts in the expectation of its first question, whatever the codes of its other questions.
+const IN6SET = { g8rope: 'MS-PS4-1', in6film: 'MS-PS4-2', g7elodea: 'MS-LS1-6', g7deer: 'MS-LS2-1', g7compost: 'MS-LS2-3', g7lake: 'MS-LS2-4', g8lamp: 'MS-ESS1-1', g8planets: 'MS-ESS1-3' };
+const in6Pe = it => it.psg ? IN6SET[psgKey(it)] : gaCode(it);
+// Essential expectations may have two items (a set and a stand-alone question); the others one.
+const IN6PE = { 'MS-PS4-1': 1, 'MS-PS4-2': 6, 'MS-PS4-3': 1, 'MS-LS1-6': 6, 'MS-LS2-1': 1, 'MS-LS2-2': 1, 'MS-LS2-3': 1, 'MS-LS2-4': 6, 'MS-LS2-5': 1, 'MS-ESS1-1': 6, 'MS-ESS1-2': 1, 'MS-ESS1-3': 1 };
+const IN6CS = ['6-8.DI.4', '6-8.DI.3', '6-8.CD.3', '6-8.CD.4', '6-8.NI.1', '6-8.PA.4', '6-8.IC.2', '6-8.IC.4'];
+const in6Ls = it => !it.psg && /^MS-LS2-[1235]$/.test(gaCode(it) || '');
+const IN6 = {
+  len: 46, mix: { ps: 12, ls: 14, es: 12, cs: 8 },
+  onTest: it => !!it.in6 && (!!it.cs || !!IN6PE[in6Pe(it)]),
+  cap: [{ n: 2, test: inSolo('ps') }, { n: 4, test: inSolo('ls') }, { n: 2, test: inSolo('es') }, ...['ps', 'ls', 'es'].map(c => ({ n: 10, test: arSet(c) })),
+    ...Object.entries(IN6PE).flatMap(([pe, n]) => [{ n, test: it => in6Pe(it) === pe }, { n: 1, test: inOne(pe) }]), ...IN6CS.map(c => ({ n: 1, test: it => gaCode(it) === c }))],
+  quota: [coF(1, 0, inOne('MS-PS4-2')), coF(5, 1, arSet('ps')), coF(1, 6, inOne('MS-LS1-6')), coF(1, 7, in6Ls), coF(5, 8, arSet('ls')), coF(1, 13, inOne('MS-ESS1-1')), coF(5, 14, arSet('es')),
+    coF(1, 19, inOne('MS-PS4-3')), coF(10, 20, arSet('ps')), coF(1, 25, inOne('MS-LS2-4')), coF(2, 26, in6Ls), coF(10, 27, arSet('ls')), coF(1, 32, inOne('MS-ESS1-2')), coF(10, 33, arSet('es')),
+    ...IN6CS.map((c, i) => coF(1, 38 + i, inOne(c)))],
+  about(g){ return `Built like Indiana's Grade ${g} ILEARN Science test: 6 clusters, 8 stand-alone science questions and 8 computer science questions, all on Indiana's Grade ${g} standards. The science is waves, light and signals (physical science), photosynthesis and ecosystems (life science), and the Earth, Sun and Moon system and gravity in space (Earth and space science), with 2 clusters each. Every expectation Indiana marks as essential has at least one question. The computer science questions cover how computers store data, flowcharts and pseudocode, improving the design of devices, people and machines, documenting programs, security, bias and accessibility, and private information. Each cluster here is a short account of an investigation with data and 5 questions; on the real test a cluster counts as one item. The real test is taken on a computer, mixes the subjects together and picks each next question from how the student is doing; this practice test does not adapt and puts the computer science questions last.`; },
+  lenNote: 'The real test has 22 items that count: 6 clusters, 8 stand-alone science questions and 8 computer science questions. This practice test has the same parts: 6 sets of 5 questions, 8 stand-alone science questions and 8 computer science questions, 46 in all.',
+  tips: {
+    ps: 'Shake a rope slowly and then fast, and shine a flashlight at glass, paper and foil. Ask "What changed about the wave? Where did the light go?"',
+    ls: 'Pick a nearby park, pond or yard. Ask "What does each living thing need here, and what would happen if one of those things ran short?"',
+    es: 'Watch the Moon for two weeks and draw its shape each night. Ask "Where must the Sun be to light the Moon this way?"',
+    cs: 'Ask your child to draw the steps of a daily task as a flowchart with one yes-or-no question in it. Talk about which information is safe to share online and which is not.' }
+};
+if (ST) { const baseN = ST.profile; ST.profile = (state, subject, grade) => {
+    if (!(subject === 'sci' && state === 'IN' && window.OWL_BANK && window.OWL_BANK['S' + grade])) return baseN(state, subject, grade);
+    const x = inX(+grade), head = { key: 'IN', name: 'Indiana', grade, ...sciIN, grades: undefined };
+    if (+grade === 4) return x.length ? { ...head, ...IN4CS, cap: sciIN.cap.concat(IN4CS.cap), quota: sciIN.quota.concat(IN4CS.quota), extra: x } : { ...head, ...sciIN.grades[4], extra: [] };
+    if (+grade === 6 && x.length) return { ...head, ...IN6, extra: x };
+    return baseN(state, subject, grade); }; }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
