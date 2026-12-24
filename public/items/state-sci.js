@@ -945,6 +945,56 @@ const sciIA = {
 };
 if (ST) { const baseA = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'IA' && sciIA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'IA', name: 'Iowa', grade, ...sciIA, ...sciIA.grades[grade], extra: [], grades: undefined } : baseA(state, subject, grade); }
+/* KANSAS: KAP (Kansas Assessment Program) Science, grades 5 and 8.
+   Sources read 2026-12-24 (ksassessments.org, public):
+   - KAP Summative Blueprint, Science (updated 12/1/2025; in force from spring 2025): share of the test by science.
+     Grade 5: Physical 35 to 50%, Life 20 to 35%, Earth and Space 25 to 40%. Grade 8: Physical 35 to 50%, Life 30 to 45%,
+     Earth and Space 20 to 30%.
+   - KAP Technical Manual 2025, Table 2-2 and chapter 2: one fixed form, two sessions of 20 items (40 items); 47 points in
+     grade 5 and 42 in grade 8 on the 2025 form; every item is worth 1 or 2 points; "block-based and standalone items";
+     every item starts from a real-world phenomenon; each session is planned for one class period (45 to 60 minutes); untimed.
+   - Science Grade 5 and Grade 8 Assessment Development Guides (9/23/2022) and the KAP Interim Blueprint, Science (3/27/24):
+     the grade 5 test lists grade 5 performance expectations only (plus engineering design); 5-PS3-1 sits under Life
+     Science and 5-PS2-1 under Earth and Space Science; grade 8 lists the middle school expectations.
+   - 2023-2024 Kansas Assessment Program Overview: a calculator for science is in the test's toolbox; tests have
+     multiple-choice and technology-enhanced items (no written answers named); scratch paper allowed.
+   NOT published in what could be read: how many blocks a session has, how many questions a block has, the kind of calculator.
+   Ours: existing banks only. Each session = 6 stand-alone questions, a block, 6 stand-alone questions, a block; a block is an
+   Owlmark investigation set with four of its questions and no written answer (our choice). */
+const KS5N = [16, 11, 13], KS8N = [15, 15, 10];
+const ks5Cat = it => it.psg ? setCat(it) : gaCode(it) === '5-PS3-1' ? 'ls' : gaCode(it) === '5-PS2-1' ? 'es' : ar5Cat(it);
+const ks5On = it => it.psg ? AR5SETS.has(psgKey(it)) && it.type !== 'write' && iaKeep(it, 'S5', 4) : deSolo(it) && !it.rev && !it.ga && !it.fl && AR5.test(gaCode(it) || '') && !coDens(it);
+const ks8On = it => it.psg ? !!ct8SetDci(it) && it.type !== 'write' && iaKeep(it, 'S8', 4) : deSolo(it) && !it.fl && !!ct8Dci(it);
+const ksTwo = n => ({ n, test: it => !it.psg && (it.points || 1) > 1 });
+// order = the science of the four blocks; solo = stand-alone questions per science [ps, ls, es]
+const ksPlan = (order, solo) => { const got = {}, quota = order.map((c, i) => { got[c] = (got[c] || 0) + 4; return coF(got[c], 6 + 10 * i, ctSet(c)); });
+  return { quota, cap: ['ps', 'ls', 'es'].flatMap((c, i) => [{ n: got[c] || 0, test: ctSet(c) }, { n: solo[i], test: ctOne(c) }]) }; };
+const KS5 = ksPlan(['ps', 'ls', 'es', 'ls'], [12, 3, 9]), KS8 = ksPlan(['ps', 'ls', 'es', 'ps'], [7, 11, 6]);
+const KS5CODES = ['5-PS1-1', '5-PS1-2', '5-PS1-3', '5-PS1-4', '5-PS2-1', '5-PS3-1', '5-LS1-1', '5-LS2-1', '5-ESS1-1', '5-ESS1-2', '5-ESS2-1', '5-ESS2-2', '5-ESS3-1',
+  '5.6A', '5.6B', '5.6C', '5.9A', '5.10A', '5.12A', 'SC.5.P.8.1', 'SC.5.P.9.1'];
+const sciKS = {
+  short: 'KAP Science', test: 'KAP Science practice', minutes: 0, slack: 0, nonMC: .3, sciCalc: true,
+  timeNote: 'no time limit, like the real test (Kansas plans about one class period for each of the two sessions)',
+  grades: {
+    5: { len: 40, mix: { ps: KS5N[0], ls: KS5N[1], es: KS5N[2] }, cat: ks5Cat, onTest: ks5On, quota: KS5.quota,
+      cap: KS5.cap.concat([ksTwo(4)], KS5CODES.map(c => ({ n: 3, test: it => !it.psg && gaCode(it) === c }))) },
+    8: { len: 40, mix: { ps: KS8N[0], ls: KS8N[1], es: KS8N[2] }, cat: ct8Cat, onTest: ks8On, quota: KS8.quota,
+      cap: KS8.cap.concat([ksTwo(2)], ['PS1', 'PS2', 'PS3', 'PS4'].map(d => ({ n: 4, test: it => !!it.psg && ct8SetDci(it) === d })),
+        Object.entries(CT8PE).flatMap(([d, n]) => Array.from({ length: n }, (_, k) => `MS-${d}-${k + 1}`)).map(pe => ({ n: 2, test: it => !it.psg && gaCode(it) === pe }))) } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ return +g === 8
+    ? 'Built like the Grade 8 Kansas Assessment Program (KAP) science test: 40 questions in two sessions of 20, the same numbers as test day. Like the real test, some questions come in blocks that share one investigation and the rest stand alone, a few questions can be worth 2 points, and there are no written answers. It draws on the science of grades 6, 7 and 8. Physical science and life science each make up a little over a third of the test and Earth and space science a quarter, inside the ranges Kansas publishes. Kansas does not publish how many blocks the test has; here each session has two blocks of 4 questions and 12 stand-alone questions.'
+    : 'Built like the Grade 5 Kansas Assessment Program (KAP) science test: 40 questions in two sessions of 20, the same numbers as test day. Like the real test, some questions come in blocks that share one investigation and the rest stand alone, a few questions can be worth 2 points, and there are no written answers. Kansas\'s test guides list grade 5 science only, so this test covers grade 5 science only: matter and its changes; how plants and animals get matter and energy; and Earth\'s systems, the Sun, shadows and the night sky. Physical science has the most weight, then Earth and space science, then life science, inside the ranges Kansas publishes. Kansas does not publish how many blocks the test has; here each session has two blocks of 4 questions and 12 stand-alone questions.'; },
+  lenNote: 'The real test is given in two sessions of 20 questions. To practice the same way, stop after question 20 and finish the second half at another time.',
+  scoreNote: 'Most questions are worth 1 point and a few can be worth 2, as on the real test.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the amount of sugar stirred into water or the height of a ramp. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "Where does it get its matter and its energy? What would change if one part of this ecosystem were gone?"',
+    es: 'Mark the tip of a shadow at three times in one day, or keep a one-week weather log. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official KAP scores and do not predict a performance level. Owlmark is not affiliated with the Kansas State Department of Education.'
+};
+if (ST) { const baseK = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'KS' && sciKS.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'KS', name: 'Kansas', grade, ...sciKS, ...sciKS.grades[grade], extra: [], grades: undefined } : baseK(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
