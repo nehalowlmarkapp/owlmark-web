@@ -34,7 +34,7 @@ const A = code => ({ 'FL-BEST': code, TEKS: code });
 const write = (id, cat, code, psg, stem, plan, rubric, model) => ({ id, cat, psg, type: 'write', scr: true, points: 3, align: A(code), stem, plan, rubric, model, len: 'Write two or three sentences.', diff: 3, md: cat, pe: code });
 const tbl = (h, rows) => ({ k: 'tbl', h, rows });
 const SP = '4-PS3-1', CO = '4-PS3-3', ET = '4-PS3-2', DV = '4-PS3-4', WV = '4-PS4-1', LI = '4-PS4-2', CD = '4-PS4-3', ST = '4-LS1-1';
-const B = window.OWL_BANK.S4 = { style: 'sci', passages: {
+const B = window.OWL_BANK.S4 = { style: 'sci', shuffle: true, passages: {
   g4marble: { title: 'The Marble and the Cup', paras: [
     'A class wants to know how the speed of a marble changes what happens when it hits something. The students cut a door in the side of a paper cup and set the cup at the bottom of a ramp.',
     'They let a marble roll down the ramp from four start heights. A marble that starts higher is moving faster at the bottom. The marble rolls into the cup, and the cup slides across the floor. The students measure how far the cup slides.',

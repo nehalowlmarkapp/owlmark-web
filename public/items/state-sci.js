@@ -264,6 +264,20 @@ if (ST) { const base0 = ST.profile; ST.profile = (state, subject, grade) => subj
    which gives 22 / 16 / 13 / 9 points. The pool is the physical science pool of the Georgia grade 8 test (table GA8). */
 const AL8 = { mt: 'mt', mo: 'fr', fc: 'fr', en: 'en', wv: 'wv' }, al8Cat = it => AL8[it.ga || GA8[gaCode(it)]] || 'mt';
 const al8Two = c => it => ga8Two(it) && al8Cat(it) === c;
+// Grade 6: questions borrowed from the grade 7 and grade 8 banks (their own questions only, not the review copies).
+const AL6X = () => [7, 8].flatMap(g => ((window.OWL_BANK['S' + g] || {}).items || []).filter(it => it.cat === 'es' && !it.psg && !/^s8-[67]\d{3}$/.test(it.id)));
+const al6Cat = it => { const c = gaCode(it) || ''; return /^MS-ESS1-[123]$|^MS-PS2-4$|^SC\.8\.E\.5/.test(c) ? 'pl' : /^MS-ESS3-[34]$/.test(c) ? 'hu' : 'sy'; };
+const al6Air = it => /^MS-ESS2-[456]$|^MS-ESS3-5$/.test(gaCode(it) || '');
+const al6On = it => it.cat === 'es' && !it.psg && !it.ma && !it.nos && !it.ga && !it.fl && !/^s8-[67]\d{3}$/.test(it.id) && ['mc', 'ebsr', 'multi', 'drag', 'drop'].includes(it.type);
+const al6Two = c => it => (it.points || 1) > 1 && al6Cat(it) === c;
+// Grade 4: questions borrowed from the grade 5 bank, by standard. A few are left out because they go past Alabama's grade 4
+// standards (pitch, refraction, classifying animals) or name another state.
+const AL4EN = /^4-PS3-|^4-ESS3-1$|^5\.8B$|^SC\.5\.P\.10\.|^SC\.4\.E\.6\.3$|^4\.11A$/, AL4WV = /^4-PS4-|^5\.8C$|^4\.8A$/, AL4LF = /^4-LS1-|^SC\.5\.L\.14\.|^5\.13A$|^SC\.3\.L\.14\.1$/, AL4EA = /^5\.10[BC]$|^4\.10B$|^3\.12D$/;
+const AL4NO = new Set(['s5-0235', 's5-0259', 's5-0471', 's5-0472', 's5-0473', 's5-0256', 's5-0257']), AL4LIGHT = new Set(['s5-0021', 's5-0023', 's5-0097', 's5-0098', 's5-0136']);
+const AL4X = () => ((window.OWL_BANK.S5 || {}).items || []).filter(it => { const c = gaCode(it) || ''; return !it.psg && !it.ma && !it.nos && !AL4NO.has(it.id) && !/^4-/.test(c) && (c === '5.8C' ? AL4LIGHT.has(it.id) : AL4EN.test(c) || AL4WV.test(c) || AL4LF.test(c) || AL4EA.test(c)); });
+const al4Cat = it => { const c = gaCode(it) || ''; return AL4EN.test(c) ? 'en' : AL4WV.test(c) ? 'wv' : AL4LF.test(c) ? 'lf' : 'ea'; };
+const al4On = it => !it.psg && !it.ma && !it.nos && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
+const al4Two = c => it => (it.points || 1) > 1 && al4Cat(it) === c;
 const sciAL = {
   short: 'ACAP Science', test: 'ACAP Summative Science practice',
   grades: {
@@ -280,11 +294,48 @@ const sciAL = {
         mt: 'In the kitchen, ask "Is this a pure substance or a mixture? Did it only change state, or did it become something new?"',
         fr: 'Push an empty cart and a full cart with the same push and compare. Rub a balloon on a sweater, stick it to a wall and ask "What moved, and why does it stick?"',
         en: 'On a slide or a swing, ask "Where is the energy stored, and where is it motion?" Touch a spoon left in hot soup and ask how the heat got there.',
-        wv: 'Clap in a tiled bathroom and in a room with carpet and curtains. Ask "Where is the echo, and what soaked up the sound?"' } } },
+        wv: 'Clap in a tiled bathroom and in a room with carpet and curtains. Ask "Where is the echo, and what soaked up the sound?"' } },
+    /* Grade 6 is all Earth and space science (standards 6.ES.1 to 6.ES.16): two 45-minute sessions, no calculator. Points by
+       reporting category: Earth's Place in the Universe 10-12, Earth's Systems 40-42, Earth and Human Activity 7-9. Ours:
+       10 / 38 / 8 questions with 1, 2 and 1 two-point questions = 11 / 40 / 9 points. Owlmark teaches Earth science across
+       grades 6 to 8, so the pool is the Earth questions of the grade 6 bank plus the stand-alone Earth and space questions
+       of the grade 7 and grade 8 banks (AL6X). Inside Earth's Systems, at most 20 questions are about water, weather and
+       climate, so at least 18 are about rocks, plates and Earth's history. */
+    6: { len: 56, mix: { pl: 10, sy: 38, hu: 8 }, minutes: 90, timeNote: '90 minutes, like the two 45-minute sessions of the real test', slack: 0,
+      lenNote: 'The real test has 66 questions in two sessions, and 10 of them are tryout questions that do not count. This practice test has the 56 that count. It is fine to stop halfway, as the real test does.',
+      cats: { pl: 'Earth\'s Place in the Universe', sy: 'Earth\'s Systems', hu: 'Earth and Human Activity' },
+      cat: al6Cat, onTest: al6On,
+      cap: [{ n: 1, test: al6Two('pl') }, { n: 1, test: it => al6Two('sy')(it) && al6Air(it) }, { n: 1, test: it => al6Two('sy')(it) && !al6Air(it) }, { n: 1, test: al6Two('hu') },
+        { n: 20, test: it => al6Cat(it) === 'sy' && al6Air(it) }],
+      quota: [{ cat: 'sy', n: 1, from: 6, test: it => al6Two('sy')(it) && !al6Air(it) }, { cat: 'pl', n: 1, from: 16, test: al6Two('pl') },
+        { cat: 'sy', n: 1, from: 28, test: it => al6Two('sy')(it) && al6Air(it) }, { cat: 'hu', n: 1, from: 38, test: al6Two('hu') }],
+      about(g){ return `Built like Alabama's Grade ${g} ACAP Summative science test, which covers Earth and space science only. Earth's Systems has the most questions (rocks, plates, Earth's history, water, weather and climate), then Earth's Place in the Universe (day and night, seasons, the Moon, gravity, stars), then Earth and Human Activity. Most questions are multiple choice, and some are choose-two, two-part, drag-and-drop or drop-down questions. Like the real test, 52 questions are worth one point and 4 are worth two points, for 60 points. The real test has 66 questions, and 10 of them are tryout questions that do not count. This practice test has 56.`; },
+      tips: {
+        pl: 'On a clear evening, find the Moon and draw its shape. Do it again a week later and ask "Where is the Sun now, and which side of the Moon is lit?"',
+        sy: 'Pick up a rock outdoors and ask "Is it made of grains, crystals or layers? How could it have formed?" On a rainy day, follow the water and ask where it will go next.',
+        hu: 'Read the water bill or the electric bill together and ask "What could our family change to use less next month, and how would we know it worked?"' } },
+    /* Grade 4 (standards 4.PS.1 to 4.ES.17): two 45-minute sessions, no calculator. Points by reporting category: Energy 16-18,
+       Waves and Their Applications in Technologies for Information Transfer 10-12, From Molecules to Organisms: Structures and
+       Processes 10-12, Earth's Systems 20-21. Ours: 16 / 10 / 10 / 20 questions with one two-point question in each category
+       = 17 / 11 / 11 / 21 points. The pool is the stand-alone questions of the grade 4 bank plus grade 5 bank questions that
+       sit on Alabama's grade 4 standards (AL4X): circuits and forms of energy, renewable and nonrenewable resources, light
+       that reflects or is blocked, human organs, plant and animal structures, fossils, and how wind, water and ice shape land. */
+    4: { len: 56, mix: { en: 16, wv: 10, lf: 10, ea: 20 }, minutes: 90, timeNote: '90 minutes, like the two 45-minute sessions of the real test', slack: 0,
+      lenNote: 'The real test has 66 questions in two sessions, and 10 of them are tryout questions that do not count. This practice test has the 56 that count. It is fine to stop halfway, as the real test does.',
+      cats: { en: 'Energy', wv: 'Waves and Their Applications in Technologies for Information Transfer', lf: 'From Molecules to Organisms: Structures and Processes', ea: 'Earth\'s Systems' },
+      cat: al4Cat, onTest: al4On,
+      cap: ['en', 'wv', 'lf', 'ea'].map(c => ({ n: 1, test: al4Two(c) })),
+      quota: [['ea', 6], ['en', 16], ['wv', 26], ['lf', 34]].map(([c, from]) => ({ cat: c, n: 1, from, test: al4Two(c) })),
+      about(g){ return `Built like Alabama's Grade ${g} ACAP Summative science test. Earth's Systems has the most questions (fossils and rock layers, soil, weathering and erosion, maps of Earth's features, natural hazards), then Energy, then Waves (waves, light and codes) and Structures and Processes (the parts of plants and animals, body systems, the senses). Most questions are multiple choice, and some are choose-two, two-part, drag-and-drop or drop-down questions. Like the real test, 52 questions are worth one point and 4 are worth two points, for 60 points. The real test has 66 questions, and 10 of them are tryout questions that do not count. This practice test has 56.`; },
+      tips: {
+        en: 'Roll a ball slowly and then fast into a row of blocks. Ask "Which roll had more energy, and how can you tell?" At a light switch, ask where the energy comes from and what it turns into.',
+        wv: 'Drop a pebble in a puddle with a leaf floating on it. Ask "Did the leaf travel with the wave, or just bob up and down?" Make up a flashlight code together.',
+        lf: 'Look closely at a houseplant or a pet and name three body parts. For each one ask "What job does it do, and what would happen without it?"',
+        ea: 'After rain, look for a place where water has carried soil away and a place where it dropped it. Ask "What slowed the water down here?"' } } },
   note: 'Practice scores show strengths and next steps. They are not official ACAP scores and do not predict a proficiency level. Owlmark is not affiliated with the Alabama State Department of Education.'
 };
 if (ST) { const baseA = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'AL' && sciAL.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
-    ? { key: 'AL', name: 'Alabama', grade, ...sciAL, ...sciAL.grades[grade], extra: [], grades: undefined } : baseA(state, subject, grade); }
+    ? { key: 'AL', name: 'Alabama', grade, ...sciAL, ...sciAL.grades[grade], extra: +grade === 6 ? AL6X() : +grade === 4 ? AL4X() : [], grades: undefined } : baseA(state, subject, grade); }
 /* Helpers shared by the states whose science tests report Physical, Life and Earth and Space Science over a grade band
    (California, Alaska): the grade 5 bank's four categories fold into the three sciences, and questions written only for one
    state's own standards stay off (Massachusetts tasks; Florida nature-of-science questions; Georgia's classification, cells and
@@ -380,11 +431,13 @@ if (ST) { const baseZ = ST.profile; ST.profile = (state, subject, grade) => subj
    grade 5 = 4 / 2 / 4, grade 6 = 2 / 4 / 4, grade 7 = 3 / 4 / 3, grade 8 = 4 / 4 / 2. Each grade tests only its own
    grade's standards (grade 6 = PS3, LS1, LS3, ESS2-4 to 6, ESS3; grade 7 = PS1, LS1-6 and 7, LS2, ESS2-1 to 3, ESS3-1 and 2;
    grade 8 = PS2, PS3-1 and 2, PS4, LS3-1, LS4, ESS1), which is how our grade 3, 4, 6, 7 and 8 banks are organized. The blueprint
-   does not say how many questions a cluster has. Ours: 10 stand-alone questions and 6 investigation sets of 5 questions (the
+   does not say how many questions a cluster has; the state's two training tests (Cambium practice site, captured by Nick
+   2026-12-24) each show one cluster as one item with a stimulus (text, tables, a figure) and Parts A to D (multiple choice,
+   a click-the-boxes table, choose two, drag). Ours: 10 stand-alone questions and 6 investigation sets of 5 questions (the
    set's written question is left out) = 40 questions, 5 stand-alone questions before each group of three sets.
    Built for grades 3, 4, 7 and 8. Grade 5 and grade 6 wait for investigation sets on their own grade's standards. */
 const AR8 = /^MS-(PS2|PS4|LS4|ESS1)-|^MS-PS3-[12]$|^MS-LS3-1$|^S8P4|^S8P5/;
-const arSolo = it => !it.psg && !it.ma && !it.nos && !it.rev && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
+const arSolo = it => !it.psg && !it.ma && !it.nos && !it.rev && (it.points || 1) === 1 && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
 const arSet = c => it => !!it.psg && !it.ma && sci3Cat(it) === c;
 const sciAR = {
   short: 'ATLAS Science', test: 'ATLAS Science practice', minutes: 0, timeNote: 'no timer here; Arkansas estimates about 75 minutes for the real test', slack: 0, nonMC: .3,
@@ -394,7 +447,7 @@ const sciAR = {
   cat: sci3Cat, onTest: it => arSolo(it) || (!!it.psg && !it.ma && it.type !== 'write'),
   cap: [...['ps', 'ls', 'es'].map(c => ({ n: 10, test: arSet(c) })), { n: 3, test: it => it.type === 'ebsr' && !it.psg }],
   quota: [[5, 5], [10, 25]].flatMap(([n, from]) => ['ps', 'ls', 'es'].map(c => ({ n, from, force: true, test: arSet(c) }))),
-  about(g){ return `Built like Arkansas's Grade ${g} ATLAS science test: 10 stand-alone questions and 6 clusters, two each for physical science, life science, and Earth and space science. Like the real test, it covers the Grade ${g} science standards only. Each cluster here is a short account of an investigation or a real-world event with data and 5 questions. Arkansas does not publish how many questions a cluster has, so the total of 40 questions is Owlmark's estimate.`; },
+  about(g){ return `Built like Arkansas's Grade ${g} ATLAS science test: 10 stand-alone questions and 6 clusters, two each for physical science, life science, and Earth and space science. Like the real test, it covers the Grade ${g} science standards only. Each cluster here is a short account of an investigation or a real-world event with data and 5 questions. On Arkansas's own training test, a cluster is one question with about four parts, so 5 questions per cluster is close to the real thing. Arkansas does not publish an exact count.`; },
   lenNote: 'The real test has 10 stand-alone questions and 6 clusters. This practice test has 10 stand-alone questions and 6 sets of 5 questions, 40 in all.',
   tips: {
     ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',

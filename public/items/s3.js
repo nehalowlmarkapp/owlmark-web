@@ -33,7 +33,7 @@ const A = code => ({ 'FL-BEST': code, TEKS: code });
 const write = (id, cat, code, psg, stem, plan, rubric, model) => ({ id, cat, psg, type: 'write', scr: true, points: 3, align: A(code), stem, plan, rubric, model, len: 'Write two or three sentences.', diff: 3, md: cat, pe: code });
 const tbl = (h, rows) => ({ k: 'tbl', h, rows });
 const FO = '3-PS2-1', MO = '3-PS2-2', MA = '3-PS2-3', LC = '3-LS1-1', GR = '3-LS2-1';
-const B = window.OWL_BANK.S3 = { style: 'sci', passages: {
+const B = window.OWL_BANK.S3 = { style: 'sci', shuffle: true, passages: {
   g3rope: { title: 'The Rope Pull', paras: [
     'A class plays a rope-pull game on the grass. A red flag is tied to the middle of the rope. Each team pulls on one end.',
     'The teacher uses a pull meter to measure how hard each team pulls. Then the class watches which way the flag moves.',
