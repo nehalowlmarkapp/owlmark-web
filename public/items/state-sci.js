@@ -460,7 +460,6 @@ const sciAR = {
   quota: [[5, 5], [10, 25]].flatMap(([n, from]) => ['ps', 'ls', 'es'].map(c => ({ n, from, force: true, test: arSet(c) }))),
   about(g){ return `Built like Arkansas's Grade ${g} ATLAS science test: 10 stand-alone questions and 6 clusters, two each for physical science, life science, and Earth and space science. Like the real test, it covers the Grade ${g} science standards only. Each cluster here is a short account of an investigation or a real-world event with data and 5 questions. On Arkansas's own training test, a cluster is one question with about four parts, so 5 questions per cluster is close to the real thing. Arkansas does not publish an exact count.`; },
   lenNote: 'The real test has 10 stand-alone questions and 6 clusters. This practice test has 10 stand-alone questions and 6 sets of 5 questions, 40 in all.',
-  scoreNote: 'Every question on this practice test is worth 1 point.',
   tips: {
     ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
     ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
@@ -544,71 +543,6 @@ const sciCO = {
 };
 if (ST) { const baseO = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'CO' && sciCO.grades[grade] && coX(+grade).length && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'CO', name: 'Colorado', grade, ...sciCO, ...sciCO.grades[grade], extra: coX(+grade), grades: undefined } : baseO(state, subject, grade); }
-/* CONNECTICUT: Connecticut NGSS Assessment, grades 5 and 8 (grade 11 is outside Owlmark's grades). Sources: CSDE "Standard
-   NGSS Assessment Overview" (2022-23, the overview on the CSDE NGSS documents page): six item clusters and 12 stand-alone
-   items; a cluster takes about 6 to 12 minutes and a stand-alone item 1 to 3; untimed, estimated 90 minutes; grade 5 covers
-   the grades 3-5 standards and grade 8 covers grades 6-8; selected response, multi-select, table match, edit in-line choice,
-   graphs and simulations; a calculator, and a periodic table in grade 8; an overall score and Life, Physical and Earth/Space
-   scores; some field-test items are added (not counted here). Connecticut NGSS Assessment Technical Report 2020-2021,
-   Volume 2, Tables 12 and 13 (test blueprint): each science has exactly 2 clusters and 4 stand-alone items; a performance
-   expectation is tested at most once; a core idea (such as PS1 or LS2) gets at most 1 cluster and 2 stand-alone items, and
-   Earth's Place in the Universe (ESS1) and Earth and Human Activity (ESS3) at most 1 stand-alone item; every student gets a
-   different set of items, with the sciences in mixed order. The documents do not say how many questions a cluster has
-   (Connecticut scores a cluster through several scoring assertions). AIR and CSDE "Item Types" (2019): a cluster shows a
-   real-world phenomenon beside its questions; a stand-alone item has a short stimulus and 1 or 2 interactions.
-   OURS: 12 stand-alone questions and 6 investigation sets of 5 questions (the set's written question is left out, since the
-   state test is scored by machine) = 42 questions: two stand-alone questions, then a set, six times; sets in the order
-   physical, life, Earth and space, twice. The two sets of a science come from different core ideas, and the stand-alone
-   questions follow the core idea limits above. Grade 8 also keeps each performance expectation to one stand-alone question
-   or one set. Grade 5 questions carry Texas, Florida, Georgia and NGSS codes, so the core idea comes from the NGSS code when
-   there is one and from the Owlmark topic when there is not. Left out of grade 5: planets and galaxies, Moon phases and
-   density (not in the grades 3-5 standards), cells, classification and microbes, and questions that name another state. */
-const CT5T = { matter: 'PS1', mix: 'PS1', part: 'PS1', states: 'PS1', force: 'PS2', static: 'PS2', circuit: 'PS3', energy: 'PS3', light: 'PS4', sky: 'ESS1', stars: 'ESS1',
-  water: 'ESS2', spheres: 'ESS2', wx: 'ESS2', land: 'ESS2', rocks: 'ESS2', eco: 'LS2', grow: 'LS1', adapt: 'LS1', organs: 'LS1', plants: 'LS1', traits: 'LS3' };
-const CT5SET = { mdsugar: 'PS1', mdpowder: 'PS1', mdmagnet: 'PS2', mdswing: 'PS2', mdmarble: 'PS3', mdalarm: 'PS3', mdbox: 'PS4', mdlog: 'LS2', mdjar: 'LS2', mdfrog: 'LS1', mdradish: 'LS1',
-  mdcactus: 'LS4', mdbeak: 'LS4', mdpups: 'LS3', mdrocks: 'ESS2', mdcity: 'ESS2', mdwater: 'ESS2', mdcliff: 'ESS1', mdshadow: 'ESS1', mdnight: 'ESS1' };
-// Earth and Human Activity (ESS3) in the grade 5 bank: natural resources by code, and these questions on natural hazards and on protecting the land.
-const CT5E3 = /^5-ESS3-|^4\.11A$|^SC\.4\.E\.6\.3$/, CT5HAZ = new Set(['s5-0032', 's5-0461', 's5-0463', 's5-0465', 's5-0613', 's5-0622', 's5-0623', 's5-0626']);
-const CT5DCI = {}, ctText = it => [it.stem, ...(it.choices || [])].join(' ');
-const ct5Dci = it => { if (CT5DCI[it.id] === undefined){ const c = gaCode(it) || '', n = /^[345]-(PS|LS|ESS)(\d)-\d$/.exec(c), TP = window.OWL_TOPICS, t = TP && (TP.S5 || []).find(x => TP.match(x, it));
-  CT5DCI[it.id] = n ? n[1] + n[2] : CT5E3.test(c) || CT5HAZ.has(it.id) ? 'ESS3' : (t && CT5T[t.id]) || ''; } return CT5DCI[it.id]; };
-const ct8Dci = it => { const n = /^MS-(PS|LS|ESS)(\d)-\d$/.exec(gaCode(it) || ''); return n ? n[1] + n[2] : ''; };
-const CT8SET = {}, ct8SetDci = it => { const k = psgKey(it); if (CT8SET[k] === undefined){ const f = ((window.OWL_BANK.S8 || {}).items || []).find(x => x.psg && psgKey(x) === k); CT8SET[k] = f && f.md && !f.ma ? ct8Dci(f) : ''; } return CT8SET[k]; };
-const ctSci = d => ({ P: 'ps', L: 'ls', E: 'es' })[(d || '')[0]];
-const ctOut = it => /\bdens|planet|galax|solar system|full moon|new moon|crescent|\bphases?\b|tilted axis|Everglades|\b(Alabama|Alaska|Arizona|Arkansas|California|Colorado|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Wisconsin|Wyoming)\b/.test(ctText(it).replace(/\bPhase\b/g, 'phase').replace(/Full Moon|New Moon/gi, 'full moon'));
-const ct1 = it => !it.psg && !it.ma && !it.nos && !it.fl && !/^S5L[134]/.test(gaCode(it) || '') && (it.points || 1) === 1 && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
-const ct5Cat = it => it.psg ? ctSci(CT5SET[psgKey(it)]) || setCat(it) : ctSci(ct5Dci(it)) || sci3Own(it);
-const ct8Cat = it => it.psg ? ctSci(ct8SetDci(it)) || sci3Cat(it) : ctSci(ct8Dci(it)) || sci3Own(it);
-const ct5On = it => it.psg ? !!CT5SET[psgKey(it)] && !it.ma && it.type !== 'write' : ct1(it) && !!ct5Dci(it) && !ctOut(it);
-const ct8On = it => it.psg ? !!ct8SetDci(it) && it.type !== 'write' : ct1(it) && !!ct8Dci(it);
-// These tests see the question after the profile has set its category (it.cat).
-const ctSet = c => it => !!it.psg && it.cat === c, ctOne = c => it => !it.psg && it.cat === c;
-const CTDCI = ['PS1', 'PS2', 'PS3', 'PS4', 'LS1', 'LS2', 'LS3', 'LS4', 'ESS1', 'ESS2', 'ESS3'];
-const ctCaps = (dci, setDci) => [...['ps', 'ls', 'es'].flatMap(c => [{ n: 4, test: ctOne(c) }, { n: 10, test: ctSet(c) }]),
-  ...CTDCI.flatMap(d => [{ n: /^ESS[13]$/.test(d) ? 1 : 2, test: it => !it.psg && dci(it) === d }, { n: 5, test: it => !!it.psg && setDci(it) === d }]),
-  { n: 3, test: it => it.type === 'ebsr' && !it.psg }];
-// Grade 8: a performance expectation is tested once, by one stand-alone question or by one set.
-const CT8PE = { PS1: 6, PS2: 5, PS3: 5, PS4: 3, LS1: 8, LS2: 5, LS3: 2, LS4: 6, ESS1: 4, ESS2: 6, ESS3: 5 };
-const ct8PeCaps = Object.entries(CT8PE).flatMap(([d, n]) => Array.from({ length: n }, (_, k) => `MS-${d}-${k + 1}`)).map(pe => ({ n: 1, test: it => (gaCode(it) || '') === pe }));
-const sciCT = {
-  short: 'NGSS Assessment', test: 'Connecticut NGSS science practice', minutes: 0, timeNote: 'no time limit, like the real test (Connecticut estimates about 90 minutes)', slack: 0, nonMC: .35, sciCalc: true,
-  grades: { 5: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct5Cat, onTest: ct5On, cap: ctCaps(ct5Dci, it => CT5SET[psgKey(it)]) },
-    8: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct8Cat, onTest: ct8On, cap: ctCaps(ct8Dci, ct8SetDci).concat(ct8PeCaps),
-      sciRef: { formulas: [], note: 'A periodic table like the one students can open on the real Grade 8 test. Practice finding an element and reading its box.' } } },
-  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
-  // Two stand-alone questions, then a set, six times. The sets go physical, life, Earth and space, twice.
-  quota: [[5, 2, 'ps'], [5, 9, 'ls'], [5, 16, 'es'], [10, 23, 'ps'], [10, 30, 'ls'], [10, 37, 'es']].map(([n, from, c]) => ({ n, from, force: true, test: ctSet(c) })),
-  about(g){ return `Built like Connecticut's Grade ${g} NGSS science test: 12 stand-alone questions and 6 clusters, with 4 stand-alone questions and 2 clusters each for physical science, life science, and Earth and space science. Like the real test, it draws on ${+g === 8 ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}, and the two clusters of a science are about different big ideas. Each cluster here is a short account of an investigation or a real-world event with data and 5 questions. Connecticut does not publish how many questions a cluster has. The real test is taken on a computer and has no written answers, and neither does this one. Owlmark does not have on-screen simulations, so the data are given in tables.`; },
-  lenNote: 'The real test has 12 stand-alone questions and 6 clusters that count, plus a few tryout questions that do not. This practice test has 12 stand-alone questions and 6 sets of 5 questions, 42 in all.',
-  scoreNote: 'Every question on this practice test is worth 1 point.',
-  tips: {
-    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
-    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
-    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
-  note: 'Practice scores show strengths and next steps. They are not official Connecticut NGSS Assessment scores and do not predict a performance level. Owlmark is not affiliated with the Connecticut State Department of Education.'
-};
-if (ST) { const baseT = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'CT' && sciCT.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
-    ? { key: 'CT', name: 'Connecticut', grade, ...sciCT, ...sciCT.grades[grade], extra: [], grades: undefined } : baseT(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }

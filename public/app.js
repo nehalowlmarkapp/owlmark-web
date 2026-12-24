@@ -3737,6 +3737,9 @@ function route(){
   // A kid sign-in only ever sees its own page: stickers, progress and practice.
   document.body.classList.toggle('kidmode', fam.state === 'in' && !!fam.kidMode);
   document.body.classList.toggle('signedin', fam.state === 'in');
+  // The code on a printed worksheet: the answers open over the page the visitor would see anyway.
+  const ws = /^ws\/([A-Za-z0-9]{8})$/.exec(h0);
+  if (ws && ['in', 'out'].includes(fam.state)){ history.replaceState(null, '', fam.state === 'in' ? '#family' : '#'); setTimeout(() => wsAnswers(ws[1].toUpperCase()), 50); route(); return; }
   if (fam.state === 'in' && fam.kidMode && fam.kids[0]){
     const first = pageAt !== 'kid', k = fam.kids[0];
     pageAt = 'kid'; famChild = k.id; document.body.dataset.view = 'family';
@@ -4316,6 +4319,151 @@ function dailyCard(k, subj){
     <div class="row-b"><button class="${done ? 'ghost' : 'sun'}" type="button" data-do="daily" data-id="${esc(k.id)}" data-s="${subj}">${done ? 'Do another 10' : `Start ${kidV ? 'my' : 'today’s'} 10 minutes`}</button></div>
     <p class="note"><small>About ${DAILY_N} ${SUBJ[subj].name.toLowerCase()} questions picked for ${kidV ? 'you' : esc(k.nick)}, with a hint and a second try on each.</small></p></div>`;
 }
+/* Printable worksheets (Nehal 2026-12-24): paid plans, math, grades 3 to 8. Finishing the Daily 10 unlocks one worksheet for
+   that child that day; one "anytime" sheet a week needs no practice first. The server keeps the count (src/worksheet.js).
+   A sheet has up to 10 new questions on two pages at most. The answers are not on it: the code on the sheet opens them here,
+   in the account it was made for. There is no download button on purpose. */
+const WS_G = ['3', '4', '5', '6', '7', '8'], WS_N = 10, wsGot = {}, wsAsked = {}; // wsGot: child -> { now, used } from the server
+const wsFor = k => family('math') && WS_G.includes(k.grade);
+const wsTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){ return ''; } };
+const wsLoad = async (k, again) => { if (!again && wsGot[k.id] && wsGot[k.id].day === dToday()) return wsGot[k.id];
+  const d = await apiCall(`/api/worksheet?kid=${encodeURIComponent(k.id)}&tz=${encodeURIComponent(wsTz())}`); return wsGot[k.id] = { now: d.now, used: d.used, day: dToday() }; };
+function wsCard(k){
+  if (!wsFor(k)) return '';
+  // What was already printed today or this week comes from the server, once a day for each child.
+  if (wsAsked[k.id] !== dToday()){ wsAsked[k.id] = dToday(); wsLoad(k).then(d => { if (d.now.length && curView() === 'family') renderFamily(); }).catch(() => {}); }
+  const g = wsGot[k.id], ok = g && g.day === dToday(), kidV = !!fam.kidMode, has = kd => ok && g.now.find(x => x.kind === kd), done = dailyDone(k), day = has('day'), any = has('any'), nk = esc(k.nick);
+  const btn = (kd, label, cls) => `<button class="${cls}" type="button" data-ws="${kd}" data-id="${esc(k.id)}">${label}</button>`;
+  return `<div class="asec wscard"><h3>🖨️ ${kidV ? 'Your worksheet' : 'Printable worksheet'}</h3>
+    <p class="note">${day ? `Today's worksheet is ready. You can print it again until the end of today.` : done ? (kidV ? 'You finished your 10 minutes, so today\'s worksheet is unlocked!' : `${nk} finished 10 minutes today, so today's worksheet is unlocked. It has up to 10 new questions, picked from today's practice.`)
+      : `🔒 ${kidV ? 'Finish your 10 minutes today to unlock a paper worksheet.' : `Unlocks when ${nk} finishes 10 minutes of practice today. One new worksheet each day.`}`}</p>
+    <div class="row-b">${day ? btn('day', 'Open today\'s worksheet', 'sun') : done ? btn('day', 'Make today\'s worksheet', 'sun') : ''}${kidV ? '' : any ? btn('any', 'Open this week\'s anytime sheet', 'ghost') : btn('any', 'Use this week\'s anytime sheet', 'ghost')}</div>
+    <p class="err" role="alert"></p>
+    ${kidV ? '' : `<p class="note"><small>The anytime sheet needs no practice first: one a week for each child, for a trip or a day without screens. Answers are not on the paper. Scan the code on the sheet to open them in your account.</small></p>`}</div>`;
+}
+// Questions that work on paper: no passage, no "click" or "drag", and an answer you can write, circle or check.
+const WS_T = new Set(['mc', 'multi', 'entry', 'ebsr', 'match']);
+const wsOk = it => WS_T.has(it.type || 'mc') && !it.psg && !it.reason && !it.pt && !it.say && (!it.fig || !!figs[it.fig.k]) && !/\b(click|drag|tap|type|drop-?down|menu|on-?screen|keyboard|listen)\b/i.test([it.stem, ...(it.parts || []).map(x => x.stem)].join(' '));
+const wsItem = (key, it) => mix({ type: 'mc', ...it }, BANK[key].shuffle);
+function wsPick(k, kind, used){
+  const p = dailyParts(k, 'math'); if (!p) return null;
+  const ts = TOPICS[p.key] || [], all = BANK[p.key].items.filter(wsOk), pool = t => all.filter(it => TOPICS.match(t, it));
+  // Today's sheet starts with the skills missed in today's 10 minutes; then what the Daily 10 would pick: fix, new, review.
+  const today = kind === 'day' ? (fam.hist[k.id] || []).filter(x => x.mode === 'daily' && subjOfResult(x) === 'math' && dayKey(x.t1 || x.t0) === dToday()) : [];
+  const miss = {}; for (const x of today) for (const [id, v] of Object.entries(x.tops || {})) if (v[1] > v[0]) miss[id] = (miss[id] || 0) + v[1] - v[0];
+  const list = [...Object.keys(miss).sort((a, b) => miss[b] - miss[a]).map(id => ts.find(t => t.id === id)), ...p.fix, ...p.now, ...p.fresh].filter((t, i, a) => t && a.indexOf(t) === i && pool(t).length >= 4).slice(0, 4);
+  if (!list.length) list.push(...ts.filter(t => pool(t).length >= 4).slice(0, 3));
+  let seen = new Set(); try { seen = new Set(JSON.parse(localStorage.getItem(`owl.seen.${k.id}.${BANK[p.key].short}.${p.g}`) || '[]')); } catch(e){}
+  const old = new Set(used), h = Date.now() | 0, j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
+  const told = [], fams = {}, types = {};
+  for (let i = 0; told.length < WS_N && i < WS_N * 4; i++){
+    const at = i % list.length, fc = x => fams[stemFam(x)] || 0, tc = x => types[x.type || 'mc'] || 0;
+    const it = pool(list[at]).filter(x => !told.includes(x)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => old.has(a.id) - old.has(b.id) || seen.has(a.id) - seen.has(b.id) || ra - rb || fc(a) - fc(b) || isRich(b) - isRich(a) || Math.abs((a.diff || 2) - 2) - Math.abs((b.diff || 2) - 2) || tc(a) - tc(b) || j(a.id) - j(b.id)).map(x => x[0])[0];
+    if (it){ told.push(it); fams[stemFam(it)] = fc(it) + 1; types[it.type || 'mc'] = tc(it) + 1; }
+  }
+  return { key: p.key, qs: told.map(x => x.id) };
+}
+// How a question looks on paper.
+function wsBody(it){
+  if (it.type === 'mc' || it.type === 'multi') return `${it.type === 'multi' ? `<p class="wsn">${it.n ? `Choose ${NUMW[it.n] || it.n} answers.` : 'Check all the right answers.'}</p>` : ''}<ul class="wsc${it.choices.every(c => String(c).length < 26) ? ' two' : ''}">${it.choices.map((c, i) => `<li><i class="${it.type === 'multi' ? 'sq' : ''}"></i><b>${String.fromCharCode(65 + i)}.</b> <span>${esc(c)}</span></li>`).join('')}</ul>`;
+  if (it.type === 'ebsr') return it.parts.map((p, i) => `<p class="wsp"><b>Part ${'AB'[i]}.</b> ${esc(p.stem)}</p>${wsBody(p)}`).join('');
+  if (it.type === 'entry') return `<p class="wsa">Answer: <u></u> ${esc(it.unit || '')}</p>`;
+  if (it.type === 'match'){ if (!it.opts) return `<ul class="wsc two">${it.rows.map(r => `<li><span>${r[0]}</span> <i class="big"></i> <span>${r[1]}</span></li>`).join('')}</ul><p class="wsn">Write &lt;, &gt; or = in each circle.</p>`;
+    return `<table class="wst"><thead><tr><th></th>${it.opts.map(o => `<th>${esc(o)}</th>`).join('')}</tr></thead><tbody>${it.rows.map(r => `<tr><th>${esc(r[0])}</th>${it.opts.map(() => '<td><i></i></td>').join('')}</tr>`).join('')}</tbody></table>`; }
+  return '';
+}
+const wsQ = (it, n) => `<section class="wsq q-${it.type}"><b class="wsnum">${n}</b><div><p class="wss">${esc(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}${wsBody(it)}</div></section>`;
+/* The code on the sheet: a QR code (version 3, error level M, up to 42 letters), made here so that no other service learns
+   which sheet was printed. */
+function qrSvg(text){
+  const N = 29, D = 44, E = 26, exp = [], log = []; for (let i = 0, x = 1; i < 255; i++){ exp[i] = x; log[x] = i; x <<= 1; if (x > 255) x ^= 285; }
+  const mul = (a, b) => a && b ? exp[(log[a] + log[b]) % 255] : 0, by = [...new TextEncoder().encode(text)]; if (by.length > 42) return '';
+  let bits = '0100' + by.length.toString(2).padStart(8, '0') + by.map(b => b.toString(2).padStart(8, '0')).join('') + '0000'; bits = bits.padEnd(Math.ceil(bits.length / 8) * 8, '0');
+  const data = bits.match(/.{8}/g).map(b => parseInt(b, 2)); for (let i = 0; data.length < D; i++) data.push(i % 2 ? 17 : 236);
+  let gen = [1]; for (let i = 0; i < E; i++){ const g = [...gen, 0]; gen.forEach((c, j) => { g[j + 1] ^= mul(c, exp[i]); }); gen = g; }
+  const rem = [...data, ...Array(E).fill(0)]; for (let i = 0; i < D; i++){ const f = rem[i]; if (f) gen.forEach((c, j) => { rem[i + j] ^= mul(c, f); }); }
+  const stream = [...data, ...rem.slice(D)].map(b => b.toString(2).padStart(8, '0')).join(''), M = Array.from({ length: N }, () => Array(N).fill(null));
+  const eye = (r, c) => { for (let i = -1; i < 8; i++) for (let j = -1; j < 8; j++) if (M[r + i] && r + i >= 0 && c + j >= 0 && c + j < N) M[r + i][c + j] = i >= 0 && i < 7 && j >= 0 && j < 7 && (i % 6 === 0 || j % 6 === 0 || (i > 1 && i < 5 && j > 1 && j < 5)) ? 1 : 0; };
+  eye(0, 0); eye(0, N - 7); eye(N - 7, 0);
+  for (let i = 8; i < N - 8; i++) M[6][i] = M[i][6] = i % 2 ? 0 : 1;
+  for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) M[22 + i][22 + j] = Math.max(Math.abs(i), Math.abs(j)) === 1 ? 0 : 1;
+  // Level M with mask 0 (rows + columns even).
+  const fmt = '101010000010010'; for (let i = 0; i < 15; i++){ const v = +fmt[i];
+    if (i < 6) M[8][i] = v; else if (i < 8) M[8][i + 1] = v; else if (i === 8) M[7][8] = v; else M[14 - i][8] = v;
+    if (i < 7) M[N - 1 - i][8] = v; else M[8][N - 15 + i] = v; }
+  M[N - 8][8] = 1;
+  let n = 0; for (let c = N - 1, up = true; c > 0; c -= 2, up = !up){ if (c === 6) c--; for (let q = 0; q < N; q++){ const r = up ? N - 1 - q : q; for (const x of [c, c - 1]) if (M[r][x] === null) M[r][x] = +(stream[n++] || 0) ^ ((r + x) % 2 === 0 ? 1 : 0); } }
+  return `<svg viewBox="-3 -3 35 35" role="img" aria-label="Code that opens the answers" shape-rendering="crispEdges"><rect x="-3" y="-3" width="35" height="35" fill="#fff"/><path fill="#000" d="${M.flatMap((l, r) => l.map((v, c) => v ? `M${c} ${r}h1v1h-1z` : '')).join('')}"/></svg>`;
+}
+// The pages are measured, so the site's letters must be there first; a font that arrives later would change every height.
+const wsFonts = async () => { try { await Promise.all(['400 15px Nunito', 'italic 400 13px Nunito', '700 15px Nunito', '600 24px Fredoka'].map(f => document.fonts.load(f, 'Aa1÷−√²'))); } catch(e){} };
+const wsUrl = id => `https://owlmarkapp.com/#ws/${id}`;
+// Lays the questions out on pages of a fixed size, so the name and the sheet number are on every page in every browser.
+function wsLay(box, k, key, ids, id, max){
+  const its = ids.map(q => BANK[key].items.find(x => x.id === q)).filter(Boolean).map(x => wsItem(key, x)), g = key.slice(-1);
+  const names = [...new Set(its.map(it => (TOPICS[key].find(t => TOPICS.match(t, it)) || {}).name).filter(Boolean))].slice(0, 4);
+  const page = first => { const d = document.createElement('div'); d.className = 'wspage';
+    d.innerHTML = `${first ? `<header><img src="/logo-owl.svg" alt="" width="52" height="52"><div><h1>${gname(g)} math worksheet</h1><p>${names.map(esc).join(' · ')}</p><p class="wsname"><b>Name:</b> ${esc(k.nick)} <b>Date:</b> <u></u></p></div><div class="wsqr"><span class="qr"></span><small>Scan for answers<br>(parent sign-in)</small></div></header>` : ''}<main></main><footer>&nbsp;</footer>`; box.appendChild(d); return d; };
+  box.innerHTML = ''; let pg = page(true), used = [];
+  its.forEach(it => { const w = document.createElement('div'); w.innerHTML = wsQ(it, used.length + 1); const q = w.firstChild;
+    const fits = () => { const m = pg.querySelector('main'); m.appendChild(q); return m.scrollHeight <= m.clientHeight + 1; };
+    if (!fits()){ q.remove(); if (max && box.children.length >= max) return; pg = page(false); fits(); } used.push(it.id); });
+  const n = box.children.length; [...box.children].forEach((d, i) => { d.querySelector('footer').innerHTML = `<span>Made for ${esc(k.nick)}'s family only. Please do not copy or post.</span><span>owlmarkapp.com · Sheet <b class="wsid"></b> · Page ${i + 1} of ${n}</span>`; });
+  if (id) wsStamp(box, id);
+  return used;
+}
+const wsStamp = (box, id) => { box.querySelectorAll('.wsid').forEach(x => { x.textContent = id; }); const q = box.querySelector('.qr'); if (q) q.innerHTML = qrSvg(wsUrl(id)); };
+function wsView(){
+  let v = document.getElementById('wsview'); if (v) v.remove(); v = document.createElement('div'); v.id = 'wsview'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Worksheet');
+  v.innerHTML = '<div class="wsbar"><button class="sun" type="button" id="wsprint" disabled>🖨️ Print</button><span>Print on both sides to use one sheet of paper.</span><button class="ghost" type="button" id="wsclose">Close</button></div><div class="wspages"></div>';
+  const esc1 = e => { if (e.key === 'Escape') shut(); }, back = document.activeElement, shut = () => { v.remove(); document.body.classList.remove('wson'); document.removeEventListener('keydown', esc1); if (back && back.isConnected) back.focus(); };
+  document.body.appendChild(v); document.body.classList.add('wson'); document.addEventListener('keydown', esc1);
+  v.querySelector('#wsclose').onclick = shut; v.querySelector('#wsprint').onclick = () => window.print(); return { v, shut, box: v.querySelector('.wspages') };
+}
+async function wsOpen(k, kind, btn){
+  const err = btn.closest('.asec').querySelector('.err'), say = t => { if (err && err.isConnected) err.textContent = t; };
+  say(''); btn.disabled = true; let view = null;
+  try {
+    const g = await wsLoad(k, true), key = SUBJ.math.pre + nearG('math', k.grade); let s = g.now.find(x => x.kind === kind);
+    if (!need(s ? s.grade : key, k.state || '')) throw new Error('The questions did not load. Check your internet connection and try again.');
+    view = wsView(); await wsFonts();
+    if (s) wsLay(view.box, k, s.grade, s.qs, s.id);
+    else {
+      const p = wsPick(k, kind, g.used), qs = p && wsLay(view.box, k, p.key, p.qs, '', 2); if (!qs || qs.length < 4) throw new Error('We could not make this worksheet. Please try again.');
+      s = (await apiCall('/api/worksheet', 'POST', { kid: k.id, kind, tz: wsTz(), qs })).sheet;
+      // Another device may have made today's sheet a moment ago: then that one is shown.
+      wsLay(view.box, k, s.grade, s.qs, s.id); g.now = g.now.filter(x => x.kind !== kind).concat(s); g.used = g.used.concat(s.qs);
+      // Printed questions count as seen, so practice on the screen brings other ones first.
+      try { const sk = `owl.seen.${k.id}.${BANK[s.grade].short}.${s.grade}`, l = JSON.parse(localStorage.getItem(sk) || '[]'); localStorage.setItem(sk, JSON.stringify([...new Set([...l, ...s.qs])].slice(-3000))); syncMark(sk); } catch(e){}
+      renderFamily();
+    }
+    view.v.querySelector('#wsprint').disabled = false; view.v.querySelector('#wsprint').focus();
+  } catch(x){ if (view) view.shut(); say(x.message); }
+  btn.disabled = false;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ws]'); if (!b) return; const k = kidById(b.dataset.id); if (!k) return;
+  if (b.dataset.ws === 'any' && !((wsGot[k.id] || {}).now || []).some(x => x.kind === 'any')) return askYes('Use this week\'s anytime sheet?', `${k.nick} gets one anytime worksheet a week. The next one is ready on Monday.`, 'Yes, make it', 'Not now', () => wsOpen(k, 'any', b));
+  wsOpen(k, b.dataset.ws, b); });
+/* The answers: owlmarkapp.com/#ws/<sheet number>, the address in the code on the sheet. */
+async function wsAnswers(id){
+  let d = document.getElementById('wsans'); if (d) d.remove(); d = document.createElement('div'); d.id = 'wsans'; d.className = 'whoask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Worksheet answers');
+  const show = (h, foot) => { d.innerHTML = `<div class="whobox wsabox"><div class="wsain">${h}</div><div class="row-b">${foot || ''}<button class="ghost" type="button" data-x="1">Close</button></div></div>`; d.querySelector('[data-x]').onclick = () => { d.remove(); document.body.classList.remove('skopen'); }; };
+  document.body.appendChild(d); document.body.classList.add('skopen');
+  if (fam.state !== 'in'){ show('<h3>Worksheet answers</h3><p>The answers and step-by-step explanations open in the Owlmark account this worksheet was made for.</p><p class="note">Got this sheet from someone else? You can try free practice for your own child.</p>', '<button class="sun" type="button" id="wsin">Sign in</button><a class="btn ghost" href="#practice" id="wsfree">Try free practice</a>');
+    d.querySelector('#wsin').onclick = () => { d.remove(); document.body.classList.remove('skopen'); signNext = 'ws/' + id; signMode = 'in'; location.hash = '#signin'; };
+    d.querySelector('#wsfree').onclick = () => { d.remove(); document.body.classList.remove('skopen'); }; return; }
+  show('<h3>Worksheet answers</h3><p class="note">Loading…</p>');
+  try {
+    const s = (await apiCall('/api/worksheet?id=' + encodeURIComponent(id))).sheet, k = kidById(s.kid) || { nick: 'your child', state: '' };
+    if (!need(s.grade, k.state || '')) throw new Error('The questions did not load. Check your internet connection and try again.');
+    // A grade the child has since left comes as a sample, so some of its questions may be missing.
+    const its = s.qs.map(q => BANK[s.grade].items.find(x => x.id === q)), gone = its.filter(x => !x).length;
+    show(`<h3>Answers for ${esc(k.nick)}'s worksheet</h3><p class="note">${gname(s.grade)} math · made ${fmtDate(s.t)} · sheet ${esc(s.id)}</p><p class="note">Tap a question to see how to solve it.</p><div class="review">${its.map((x, i) => { if (!x) return ''; const it = wsItem(s.grade, x);
+      return `<details class="rv"><summary><h3><span>${i + 1}.</span> ${esc(wsKey(it))}</h3></summary><p><b>Question:</b> ${esc(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}<div class="wbox"><b>How to solve it:</b> ${colWork(it) || whyHtml(it.why)}</div></details>`; }).join('')}</div>${gone ? `<p class="note">${gone} question${gone > 1 ? 's are' : ' is'} no longer available here.</p>` : ''}`);
+  } catch(x){ show(`<h3>Worksheet answers</h3><p>${esc(x.message)}</p>`); }
+}
+// On paper the choices have letters, so the answer says which letter to look for.
+const wsKey = it => it.type === 'mc' ? `${String.fromCharCode(65 + it.answer)}. ${key(it)}` : it.type === 'multi' ? it.answer.slice().sort((a, b) => a - b).map(j => `${String.fromCharCode(65 + j)}. ${it.choices[j]}`).join('; ') : it.type === 'ebsr' ? it.parts.map((p, i) => `Part ${'AB'[i]}: ${wsKey(p)}`).join(' · ') : String(key(it)).trim();
 // This week's plan on the child page, right under the daily 10 (Nick 2026-12-16): the kid sees the next plan day
 // and can start it in one tap. The yellow "do this next" border moves here once today's 10 minutes are done.
 // Progress charts on the child page, per subject (Nick 2026-12-16: the weekly email's charts, in the app).
@@ -4532,7 +4680,7 @@ function childPage(k){
     ${!family(subj) && !kidV ? upsell('The weekly plan, daily practice and full-length tests', subj) : ''}
     <div class="cgrid">
       <div class="ccol">
-        ${family(subj) ? dailyCard(k, subj) + planCard(k, subj) + lpCard(k, subj) + pathCard(k, subj, mine) : ''}
+        ${family(subj) ? dailyCard(k, subj) + (subj === 'math' ? wsCard(k) : '') + planCard(k, subj) + lpCard(k, subj) + pathCard(k, subj, mine) : ''}
         ${kidV && !all.length ? `<div class="asec"><h3>Your progress shows up here</h3><p class="note">After your first practice you will see your skills, scores and ${stkW(k, 2)} on this page.</p></div><div hidden>` : '<div>'}
         <div class="asec"><h3>Skills in ${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}</h3>
           ${kidV ? grp('h', 'to work on next', '💪', 'These are your best skills to practice next. Tap one to start with a short lesson.') : grp('h', 'may need help', '🚩', 'Under 60% right over at least 5 questions, counting all practice. Tap one to see what it means and practice it.')}
