@@ -35,6 +35,12 @@ const TOP = { 3: 'multiplication, fractions and measurement', 4: 'multiplication
   R5: 'central idea, inferences, theme and vocabulary', R6: 'text evidence, theme, arguments and vocabulary', R7: 'text evidence, theme, arguments and vocabulary', R8: 'text evidence, theme, arguments and vocabulary',
   S3: 'physical, life and Earth science', S4: 'physical, life and Earth science', S5: 'matter, energy, ecosystems and space', S6: 'life, Earth and physical science', S7: 'physical, life and Earth science',
   S8: 'physical, life and Earth science', H8: 'the Revolution, the Constitution and the Civil War', V8: 'the Constitution, the three branches and citizens\' rights' };
+// A note's page title leads with the grade and the skill ("7th Grade Inequalities Study Guide & Printable Notes | Owlmark").
+// Long skill names fall back to shorter endings so the title stays within about 65 characters where the name allows.
+const SMALL = new Set(['and', 'or', 'of', 'the', 'a', 'an', 'in', 'on', 'to', 'for', 'with', 'from', 'by', 'as', 'at']);
+const tcase = s => String(s).split(' ').map((w, i) => i && SMALL.has(w) ? w : w.replace(/(^|-)([a-z])/g, (x, h, c) => h + c.toUpperCase())).join(' ');
+const noteTitle = (name, g) => { const o = `${ord(R.gnum(g))} Grade`, nm = tcase(name), S = GROUPS[g].subject || 'Math';
+  return [`${o} ${nm} Study Guide & Printable Notes | Owlmark`, `${o} ${nm} Study Guide | Owlmark`, `${o} ${nm} Study Guide`].find(x => x.length <= 65) || `${nm}: ${o} Study Guide`; };
 const ord = n => n + (['th', 'st', 'nd', 'rd'][+n] || 'th'), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const page = ({ url, title, desc, g, k, html, index = true, ld = null }) => `<!DOCTYPE html>
@@ -77,7 +83,7 @@ for (const g of Object.keys(pub)){
     ld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Owl Notes', '/owl-notes/'], [R.label(g), gp]].map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + u })) } }));
   urls.push(gp);
   for (const k of R.order(g)){ const x = pub[g][k], np = R.npath(g, k);
-    fs.writeFileSync(path.join(ROOT, 'public' + np + '.html'), page({ url: np, g, k, html: R.note(g, k), title: `${x.name}: ${ord(R.gnum(g))} Grade ${cap(R.subj(g))} Study Guide | Owlmark`,
+    fs.writeFileSync(path.join(ROOT, 'public' + np + '.html'), page({ url: np, g, k, html: R.note(g, k), title: noteTitle(x.name, g),
       desc: `${x.name}, ${R.label(g)}. ${x.big}`.slice(0, 155),
       // Structured data: a study guide. Plan-only notes say they are not free in full (their locked part is never sent to visitors).
       ld: { '@context': 'https://schema.org', '@type': ['Article', 'LearningResource'], headline: `${x.name}: ${ord(R.gnum(g))} Grade ${cap(R.subj(g))} Study Guide`,

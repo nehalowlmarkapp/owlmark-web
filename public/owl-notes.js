@@ -50,7 +50,7 @@ function note(g, k){
     return `<div class="on-bar"><a href="${gpath(g)}">← All ${esc(label(g))} Owl Notes</a></div>
       <article class="owl-note"><section class="owl-note-free">
       <span class="on-tag">Owl Notes · ${esc(label(g))} study guide</span>
-      <h1>${esc(n.name)}</h1>
+      <h1>${esc(n.name)} <span class="on-h1s">(${esc(ordn(gnum(g)))} Grade ${esc((GROUPS[g] || {}).subject || 'Math')} Study Guide)</span></h1>
       <section class="on-card on-big"><h2>💡 The big idea</h2><p>${esc(n.big)}</p></section>
       ${n.pic ? `<section class="on-card on-pic"><h2>👀 See it</h2><div class="on-fig">${bar(n.pic)}</div>${n.cap ? `<p class="on-cap">${esc(n.cap)}</p>` : ''}</section>` : ''}
       ${n.words ? `<section class="on-card"><h2>📖 Words to know</h2><dl class="on-words">${n.words.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></section>` : ''}
@@ -69,7 +69,7 @@ function note(g, k){
   return `<div class="on-bar"><a href="${gpath(g)}">← All ${esc(label(g))} Owl Notes</a><button type="button" id="onprint">Print this page</button></div>
     <p class="on-print-brand">Owlmark · owlmarkapp.com</p>
     <span class="on-tag">Owl Notes · ${esc(label(g))}</span>
-    <h1>${esc(n.name)}</h1>
+    <h1>${esc(n.name)} <span class="on-h1s">(${esc(ordn(gnum(g)))} Grade ${esc((GROUPS[g] || {}).subject || 'Math')} Study Guide)</span></h1>
     <section class="on-card on-big"><h2>💡 The big idea</h2><p>${esc(n.big)}</p></section>
     ${n.pic ? `<section class="on-card on-pic"><h2>👀 See it</h2><div class="on-fig">${bar(n.pic)}</div>${n.cap ? `<p class="on-cap">${esc(n.cap)}</p>` : ''}</section>` : ''}
     <section class="on-card"><h2>📖 Words to know</h2><dl class="on-words">${n.words.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></section>
