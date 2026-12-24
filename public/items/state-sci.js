@@ -813,6 +813,42 @@ const sciIL = {
 };
 if (ST) { const baseL = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'IL' && sciIL.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'IL', name: 'Illinois', grade, ...sciIL, ...sciIL.grades[grade], extra: [], grades: undefined } : baseL(state, subject, grade); }
+/* INDIANA: ILEARN Science, grade 4 (grade 6 waits for questions on Indiana's grade 6 standards). Read 2026-12-24:
+   - Indiana Department of Education, Indiana Assessment Framework: Science and Computer Science (Grade 4 and Grade 6 test
+     blueprints, published Summer 2023), from Nick's folder: /mnt/project-files/test-site-reference/indiana-ilearn/
+   - ILEARN Science Released Items Repository directory, August 2026 (standards and question kinds only), same folder.
+   Facts used. Grade 4: 23 items count, where a cluster is one item: Physical Science about 30% (2 clusters, 4 stand-alone
+   items; 4-PS3-1 to 4, 4-PS4-1 to 3), Life Science about 26% (2 clusters, 2 stand-alone; 4-LS1-1 and 2), Earth and Space
+   Science about 28% (2 clusters, 3 stand-alone; 4-ESS1-1, 4-ESS2-1 and 2, 4-ESS3-1 and 2), Computer Science about 16% (8
+   stand-alone items on the grade 3 to 5 computer science standards). Essential expectations (4-PS3-1, 4-PS3-4, 4-LS1-1,
+   4-ESS2-1, 4-ESS3-1, 4-ESS3-2) get 1 or 2 items (4-LS1-1: 2 or 3) and every student gets at least one; the others get 0 or 1
+   (4-LS1-2: 1 or 2). Computer-adaptive. No performance task. A four-function calculator is on every item.
+   Grade 6 (22 items): MS-PS4-1 to 3, MS-LS1-6, MS-LS2-1 to 5, MS-ESS1-1 to 3, plus 8 computer science items.
+   Ours: the science part only. 6 sets of 5 questions (the set's written question is left out) and 9 stand-alone questions,
+   39 in all. NO computer science questions yet, and the start screen says so. */
+const IN4PE = { '4-PS3-1': 6, '4-PS3-2': 1, '4-PS3-3': 1, '4-PS3-4': 6, '4-PS4-1': 1, '4-PS4-2': 1, '4-PS4-3': 1, '4-LS1-1': 7, '4-LS1-2': 6, '4-ESS1-1': 1, '4-ESS2-1': 6, '4-ESS2-2': 1, '4-ESS3-1': 6, '4-ESS3-2': 6 };
+const inOne = pe => it => !it.psg && gaCode(it) === pe, inSolo = c => it => !it.psg && sci3Cat(it) === c;
+const sciIN = {
+  short: 'ILEARN Science', test: 'ILEARN Science practice', minutes: 0, timeNote: 'no timer', slack: 0, nonMC: .35, sciCalc: true,
+  grades: { 4: { len: 39, mix: { ps: 14, ls: 12, es: 13 } } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  cat: sci3Cat, onTest: it => !!IN4PE[gaCode(it)] && (arSolo(it) || (!!it.psg && !!it.md && !it.ma && it.type !== 'write')),
+  cap: [{ n: 4, test: inSolo('ps') }, { n: 2, test: inSolo('ls') }, { n: 3, test: inSolo('es') }, ...['ps', 'ls', 'es'].map(c => ({ n: 10, test: arSet(c) })),
+    ...Object.entries(IN4PE).flatMap(([pe, n]) => [{ n, test: it => gaCode(it) === pe }, { n: pe === '4-LS1-1' ? 2 : 1, test: inOne(pe) }])],
+  // Stand-alone questions on the essential expectations are placed first; each science has two sets.
+  quota: [coF(1, 0, inOne('4-PS3-1')), coF(1, 1, inOne('4-PS3-4')), coF(5, 2, arSet('ps')), coF(5, 8, arSet('ls')), coF(1, 13, inOne('4-ESS2-1')), coF(1, 14, inOne('4-ESS3-1')),
+    coF(5, 15, arSet('es')), coF(10, 21, arSet('ps')), coF(10, 27, arSet('ls')), coF(1, 32, inOne('4-ESS3-2')), coF(10, 34, arSet('es'))],
+  about(g){ return `Built like the science part of Indiana's Grade ${g} ILEARN Science test: 6 clusters and 9 stand-alone questions, with 2 clusters each for physical science, life science, and Earth and space science, all on the Grade ${g} science standards. Every expectation Indiana marks as essential has at least one question. Each cluster here is a short account of an investigation or a real-world event with data and 5 questions; on the real test a cluster counts as one item. The real test also has 8 computer science questions, which this practice test does not have yet. The real test is taken on a computer and picks each next question from how the student is doing; this practice test does not adapt.`; },
+  lenNote: 'The real test has 23 items that count: 6 clusters, 9 stand-alone science questions and 8 computer science questions. This practice test has the science part: 6 sets of 5 questions and 9 stand-alone questions, 39 in all. Computer science questions are not included yet.',
+  scoreNote: 'Every question on this practice test is worth 1 point.',
+  tips: {
+    ps: 'Roll a ball down ramps of different heights or pluck a rubber band stretched tight and loose. Ask "What changed, and where did the energy go?"',
+    ls: 'Pick one plant or animal and ask "Which parts help it grow, stay safe and find what it needs? What do its senses tell it?"',
+    es: 'Look at a road cut, a creek bank or a map of mountains and earthquakes. Ask "What pattern do you see, and what could have caused it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official ILEARN scores and do not predict a proficiency level. Owlmark is not affiliated with the Indiana Department of Education.'
+};
+if (ST) { const baseN = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'IN' && sciIN.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'IN', name: 'Indiana', grade, ...sciIN, ...sciIN.grades[grade], extra: [], grades: undefined } : baseN(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
