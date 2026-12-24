@@ -513,22 +513,26 @@ function topicSeq(t){
 // Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included,
 // and from earlier weeks when those four hold fewer than 5 topics.
 // The current week gets the biggest share; unseen questions come first. Empty if the bank has no plan.
-function weeklyTopics(){
-  const pl = planOf(); if (!pl || !pl.weeks) return [];
-  const sv = plGet(), n = sv ? planNow(sv, pl).n : PLANS.current(PLANS.schoolStart(), pl.weeks.length).n;
+function weeklyTopics(pl = planOf(), sv = pl && plGet()){
+  if (!pl || !pl.weeks) return [];
+  const n = sv ? planNow(sv, pl).n : PLANS.current(PLANS.schoolStart(), pl.weeks.length).n;
   const out = [];
   // Fewer than 5 topics in those weeks (two units can fill a month) would make 20 near-alike questions, so older plan weeks add review.
   for (let w = n; w >= 1 && (w > n - 4 || out.length < 5); w--) for (const d of (pl.weeks[w - 1] || {}).days || []) if (d.topic && !d.review && !out.some(o => o.id === d.topic)) out.push({ id: d.topic, cur: w === n });
   return out;
+}
+// Share out the 20: the current week's topics count double.
+function weeklyShare(ts, N){
+  const wt = ts.map(o => o.cur ? 2 : 1), tot = wt.reduce((a, b) => a + b, 0), want = ts.map((_, i) => Math.floor(N * wt[i] / tot));
+  for (let i = 0; want.reduce((a, b) => a + b, 0) < N; i = (i + 1) % ts.length) want[i]++;
+  return want;
 }
 function weeklySeq(N = WEEKLY_N){
   const ts = weeklyTopics().map(o => ({ ...o, t: topicsFor().find(t => t.id === o.id) })).filter(o => o.t);
   if (!ts.length) return [];
   const seen = seenGet(), h = st.t0 | 0, j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
   const pools = ts.map(o => topicPool(o.t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)));
-  // Share out the 20: the current week's topics count double.
-  const wt = ts.map(o => o.cur ? 2 : 1), tot = wt.reduce((a, b) => a + b, 0), want = ts.map((_, i) => Math.floor(N * wt[i] / tot));
-  for (let i = 0; want.reduce((a, b) => a + b, 0) < N; i = (i + 1) % ts.length) want[i]++;
+  const want = weeklyShare(ts, N);
   const used = new Set(), told = [], lists = pools.map((p, i) => pickFresh(p, want[i], seen, told, used, 3));
   // Top up from any topic with questions left, then interleave so topics are mixed.
   for (const cap of [3, 99]) for (let i = 0, k = 0; lists.reduce((a, l) => a + l.length, 0) < N && k < ts.length * N; k++, i = (i + 1) % ts.length){ const [it] = pickFresh(pools[i], 1, seen, told, used, cap); if (it) lists[i].push(it); }
@@ -4330,9 +4334,9 @@ function dailyCard(k, subj){
 }
 /* Printable worksheets (Nehal 2026-12-24): paid plans, math, grades 3 to 8. Finishing the Daily 10 unlocks one worksheet for
    that child that day; one "weekly" sheet (kind "any") needs no practice first. The server keeps the count (src/worksheet.js).
-   A sheet has up to 10 new questions on two pages at most. The answers are not on it: the code on the sheet opens them here,
+   The daily sheet has up to 10 new questions on two pages at most. The weekly one has 20, like the weekly practice test. The answers are not on it: the code on the sheet opens them here,
    in the account it was made for. There is no download button on purpose. */
-const WS_G = ['3', '4', '5', '6', '7', '8'], WS_N = 10, wsGot = {}, wsAsked = {}; // wsGot: child -> { now, used } from the server
+const WS_G = ['3', '4', '5', '6', '7', '8'], WS_N = 10, WS_PAGES = 8, wsGot = {}, wsAsked = {}; // wsGot: child -> { now, used } from the server
 const wsFor = k => family('math') && WS_G.includes(k.grade);
 const wsTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){ return ''; } };
 const wsLoad = async (k, again) => { if (!again && wsGot[k.id] && wsGot[k.id].day === dToday()) return wsGot[k.id];
@@ -4350,7 +4354,7 @@ function wsCard(k){
       : `🔒 ${kidV ? 'Finish your 10 minutes today to unlock a paper worksheet.' : `Unlocks when ${nk} finishes 10 minutes of practice today. One new worksheet each day.`}`}</p>
     <div class="row-b">${day ? btn('day', 'Open today\'s worksheet', 'sun') : done ? btn('day', 'Make today\'s worksheet', 'sun') : ''}${kidV ? '' : any ? btn('any', 'Open this week\'s worksheet', 'ghost') : btn('any', 'Make this week\'s worksheet', 'ghost')}</div>
     <p class="err" role="alert"></p>
-    ${kidV ? '' : `<p class="note"><small>${any ? `You can print this week's worksheet again until the end of ${wsDay(6)}. A new one is ready on ${wsDay(7)}.` : 'The weekly worksheet needs no practice first. Each child gets one a week, for a trip or a day without screens. You can print it again until the end of ' + wsDay(6) + '.'} Answers are not on the paper. Scan the code on the sheet to open them in your account.</small></p>`}</div>`;
+    ${kidV ? '' : `<p class="note"><small>${any ? `You can print this week's worksheet again until the end of ${wsDay(6)}. A new one is ready on ${wsDay(7)}.` : 'The weekly worksheet needs no practice first. Each child gets one a week, with ' + WEEKLY_N + ' questions on the same topics as the weekly practice test. You can print it again until the end of ' + wsDay(6) + '.'} Answers are not on the paper. Scan the code on the sheet to open them in your account.</small></p>`}</div>`;
 }
 // Questions that work on paper: no passage, no "click" or "drag", and an answer you can write, circle or check.
 const WS_T = new Set(['mc', 'multi', 'entry', 'ebsr', 'match']);
@@ -4364,12 +4368,19 @@ function wsPick(k, kind, used){
   const miss = {}; for (const x of today) for (const [id, v] of Object.entries(x.tops || {})) if (v[1] > v[0]) miss[id] = (miss[id] || 0) + v[1] - v[0];
   const list = [...Object.keys(miss).sort((a, b) => miss[b] - miss[a]).map(id => ts.find(t => t.id === id)), ...p.fix, ...p.now, ...p.fresh].filter((t, i, a) => t && a.indexOf(t) === i && pool(t).length >= 4).slice(0, 4);
   if (!list.length) list.push(...ts.filter(t => pool(t).length >= 4).slice(0, 3));
+  // The weekly sheet is the weekly practice test on paper: as many questions, from the same topics in the same shares (Nehal 2026-12-24).
+  const N = kind === 'any' ? WEEKLY_N : WS_N; let turns = list;
+  if (kind === 'any'){
+    let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${p.key}`)); } catch(e){}
+    const wt = weeklyTopics(PLANS[p.key], sv && sv.done ? sv : null).map(o => ({ ...o, t: ts.find(t => t.id === o.id) })).filter(o => o.t && pool(o.t).length >= 4);
+    if (wt.length){ const want = weeklyShare(wt, N); turns = []; for (let r = 0; turns.length < N; r++) wt.forEach((o, i) => { if (r < want[i]) turns.push(o.t); }); }
+  }
   let seen = new Set(); try { seen = new Set(JSON.parse(localStorage.getItem(`owl.seen.${k.id}.${BANK[p.key].short}.${p.g}`) || '[]')); } catch(e){}
   const old = new Set(used), h = Date.now() | 0, j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
   const told = [], fams = {}, types = {};
-  for (let i = 0; told.length < WS_N && i < WS_N * 4; i++){
-    const at = i % list.length, fc = x => fams[stemFam(x)] || 0, tc = x => types[x.type || 'mc'] || 0;
-    const it = pool(list[at]).filter(x => !told.includes(x)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => old.has(a.id) - old.has(b.id) || seen.has(a.id) - seen.has(b.id) || ra - rb || fc(a) - fc(b) || isRich(b) - isRich(a) || Math.abs((a.diff || 2) - 2) - Math.abs((b.diff || 2) - 2) || tc(a) - tc(b) || j(a.id) - j(b.id)).map(x => x[0])[0];
+  for (let i = 0; told.length < N && i < N * 4; i++){
+    const fc = x => fams[stemFam(x)] || 0, tc = x => types[x.type || 'mc'] || 0;
+    const it = pool(turns[i % turns.length]).filter(x => !told.includes(x)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => old.has(a.id) - old.has(b.id) || seen.has(a.id) - seen.has(b.id) || ra - rb || fc(a) - fc(b) || isRich(b) - isRich(a) || Math.abs((a.diff || 2) - 2) - Math.abs((b.diff || 2) - 2) || tc(a) - tc(b) || j(a.id) - j(b.id)).map(x => x[0])[0];
     if (it){ told.push(it); fams[stemFam(it)] = fc(it) + 1; types[it.type || 'mc'] = tc(it) + 1; }
   }
   return { key: p.key, qs: told.map(x => x.id) };
@@ -4412,9 +4423,9 @@ const wsUrl = id => `https://owlmarkapp.com/#ws/${id}`;
 // Lays the questions out on pages of a fixed size, so the name and the sheet number are on every page in every browser.
 function wsLay(box, k, key, ids, id, max){
   const its = ids.map(q => BANK[key].items.find(x => x.id === q)).filter(Boolean).map(x => wsItem(key, x)), g = key.slice(-1);
-  const names = [...new Set(its.map(it => (TOPICS[key].find(t => TOPICS.match(t, it)) || {}).name).filter(Boolean))].slice(0, 4);
+  const names = [...new Set(its.map(it => (TOPICS[key].find(t => TOPICS.match(t, it)) || {}).name).filter(Boolean))].slice(0, its.length > WS_N ? 8 : 4);
   const page = first => { const d = document.createElement('div'); d.className = 'wspage';
-    d.innerHTML = `${first ? `<header><img src="/logo-owl.svg" alt="" width="52" height="52"><div><h1>${gname(g)} math worksheet</h1><p>${names.map(esc).join(' · ')}</p><p class="wsname"><b>Name:</b> ${esc(k.nick)} <b>Date:</b> <u></u></p></div><div class="wsqr"><span class="qr"></span><small>Scan for answers<br>(parent sign-in)</small></div></header>` : ''}<main></main><footer>&nbsp;</footer>`; box.appendChild(d); return d; };
+    d.innerHTML = `${first ? `<header><img src="/logo-owl.svg" alt="" width="52" height="52"><div><h1>${gname(g)} ${its.length > WS_N ? 'weekly ' : ''}math worksheet</h1><p>${names.map(esc).join(' · ')}</p><p class="wsname"><b>Name:</b> ${esc(k.nick)} <b>Date:</b> <u></u></p></div><div class="wsqr"><span class="qr"></span><small>Scan for answers<br>(parent sign-in)</small></div></header>` : ''}<main></main><footer>&nbsp;</footer>`; box.appendChild(d); return d; };
   box.innerHTML = ''; let pg = page(true), used = [];
   its.forEach(it => { const w = document.createElement('div'); w.innerHTML = wsQ(it, used.length + 1); const q = w.firstChild;
     const fits = () => { const m = pg.querySelector('main'); m.appendChild(q); return m.scrollHeight <= m.clientHeight + 1; };
@@ -4430,7 +4441,7 @@ function wsFit(){ const b = document.querySelector('#wsview .wspages'); if (!b) 
   b.style.transform = z < 1 ? `translateX(${(b.parentNode.clientWidth - w * z) / 2 - b.offsetLeft}px) scale(${z})` : ''; b.style.marginBottom = z < 1 ? `${-b.offsetHeight * (1 - z)}px` : ''; }
 function wsView(){
   let v = document.getElementById('wsview'); if (v) v.remove(); v = document.createElement('div'); v.id = 'wsview'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Worksheet');
-  v.innerHTML = '<div class="wsbar"><button class="sun" type="button" id="wsprint" disabled>🖨️ Print</button><span>Print on both sides to use one sheet of paper.</span><button class="ghost" type="button" id="wsclose">Close</button></div><div class="wspages"></div>';
+  v.innerHTML = '<div class="wsbar"><button class="sun" type="button" id="wsprint" disabled>🖨️ Print</button><span></span><button class="ghost" type="button" id="wsclose">Close</button></div><div class="wspages"></div>';
   const esc1 = e => { if (e.key === 'Escape') shut(); }, back = document.activeElement, shut = () => { v.remove(); removeEventListener('resize', wsFit); document.body.classList.remove('wson'); document.removeEventListener('keydown', esc1); if (back && back.isConnected) back.focus(); };
   v.shut = shut; addEventListener('resize', wsFit); document.body.appendChild(v); document.body.classList.add('wson'); document.addEventListener('keydown', esc1);
   v.querySelector('#wsclose').onclick = shut; v.querySelector('#wsprint').onclick = () => window.print(); return { v, shut, box: v.querySelector('.wspages') };
@@ -4444,7 +4455,7 @@ async function wsOpen(k, kind, btn){
     view = wsView(); await wsFonts();
     if (s) wsLay(view.box, k, s.grade, s.qs, s.id);
     else {
-      const p = wsPick(k, kind, g.used), qs = p && wsLay(view.box, k, p.key, p.qs, '', 2); if (!qs || qs.length < 4) throw new Error('We could not make this worksheet. Please try again.');
+      const p = wsPick(k, kind, g.used), qs = p && wsLay(view.box, k, p.key, p.qs, '', kind === 'any' ? WS_PAGES : 2); if (!qs || qs.length < 4) throw new Error('We could not make this worksheet. Please try again.');
       s = (await apiCall('/api/worksheet', 'POST', { kid: k.id, kind, tz: wsTz(), qs })).sheet;
       // Another device may have made today's sheet a moment ago: then that one is shown.
       wsLay(view.box, k, s.grade, s.qs, s.id); g.now = g.now.filter(x => x.kind !== kind).concat(s); g.used = g.used.concat(s.qs);
@@ -4452,12 +4463,13 @@ async function wsOpen(k, kind, btn){
       try { const sk = `owl.seen.${k.id}.${BANK[s.grade].short}.${s.grade}`, l = JSON.parse(localStorage.getItem(sk) || '[]'); localStorage.setItem(sk, JSON.stringify([...new Set([...l, ...s.qs])].slice(-3000))); syncMark(sk); } catch(e){}
       renderFamily();
     }
+    const paper = Math.ceil(view.box.children.length / 2); view.v.querySelector('.wsbar span').textContent = `Print on both sides to use ${paper === 1 ? 'one sheet' : `${NUMW[paper] || paper} sheets`} of paper.`;
     wsFit(); view.v.querySelector('#wsprint').disabled = false; view.v.querySelector('#wsprint').focus();
   } catch(x){ if (view) view.shut(); say(x.message); }
   btn.disabled = false;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ws]'); if (!b) return; const k = kidById(b.dataset.id); if (!k) return;
-  if (b.dataset.ws === 'any' && !((wsGot[k.id] || {}).now || []).some(x => x.kind === 'any')) return askYes('Make this week\'s worksheet?', `${k.nick} gets one weekly worksheet, with no practice needed first. You can print it again until the end of ${wsDay(6)}, and the next one is ready on ${wsDay(7)}.`, 'Yes, make it', 'Not now', () => wsOpen(k, 'any', b));
+  if (b.dataset.ws === 'any' && !((wsGot[k.id] || {}).now || []).some(x => x.kind === 'any')) return askYes('Make this week\'s worksheet?', `${k.nick} gets one weekly worksheet: ${WEEKLY_N} questions on the same topics as the weekly practice test. You can print it again until the end of ${wsDay(6)}, and the next one is ready on ${wsDay(7)}.`, 'Yes, make it', 'Not now', () => wsOpen(k, 'any', b));
   wsOpen(k, b.dataset.ws, b); });
 /* The answers: owlmarkapp.com/#ws/<sheet number>, the address in the code on the sheet. */
 async function wsAnswers(id){

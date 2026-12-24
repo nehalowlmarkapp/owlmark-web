@@ -4,7 +4,7 @@
 // child), and hands that list back for a reprint or for the answer page behind the code on the sheet.
 import { planOf } from './billing.js';
 
-const DAY = 86400000, GRADES = new Set(['3', '4', '5', '6', '7', '8']), MIN_Q = 4, MAX_Q = 12;
+const DAY = 86400000, GRADES = new Set(['3', '4', '5', '6', '7', '8']), MIN_Q = 4, MAX_Q = { day: 12, any: 20 }; // the weekly sheet is as long as the weekly practice test
 export const KEEP_DAYS = 90;
 const ZONES = new Set(['America/New_York', 'America/Detroit', 'America/Indiana/Indianapolis', 'America/Chicago', 'America/Denver', 'America/Boise',
   'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'Pacific/Honolulu']);
@@ -42,7 +42,7 @@ export async function worksheet(p, env, url, req, json, fail) {
   const kind = d.kind === 'any' ? 'any' : 'day';
   const qs = Array.isArray(d.qs) ? [...new Set(d.qs.map(String))] : [];
   if (!GRADES.has(kid.grade)) return fail(400, 'Worksheets are ready for grades 3 to 8.');
-  if (qs.length < MIN_Q || qs.length > MAX_Q || !qs.every(q => /^[A-Za-z0-9_-]{1,40}$/.test(q))) return fail(400, 'Please try again.');
+  if (qs.length < MIN_Q || qs.length > MAX_Q[kind] || !qs.every(q => /^[A-Za-z0-9_-]{1,40}$/.test(q))) return fail(400, 'Please try again.');
   if (kind === 'any' && p.kid_id) return fail(403, 'Ask your grown-up for this one.');
   if (kind === 'day') {
     const done = (await env.DB.prepare(`SELECT COALESCE(t1, t0) AS t FROM results WHERE kid_id = ? AND mode = 'daily' AND n >= 5 AND COALESCE(t1, t0) > ?`).bind(kid.id, Date.now() - 2 * DAY).all()).results;
