@@ -1311,7 +1311,8 @@ const MS8 = { ls: /^(MS-LS3-[12]|MS-LS1-5|8\.MS-LS3-4\(MA\)|MS-LS4-[23456])$/, p
 const MSSET = { 5: { mdsugar: 'ps', mdpowder: 'ps', mdbottle: 'ps', mdcup: 'ps', mdspoon: 'ps', mdmagnet: 'ps', mdswing: 'ps', mdmarble: 'ps',
     mdlog: 'ls', mdjar: 'ls', mdworm: 'ls', mdowl: 'ls', mdduck: 'ls', mdradish: 'ls', mdshadow: 'es', mdnight: 'es', mdstars: 'es', mdgarden: 'es' },
   8: { g8snails: 'ls', g8limbs: 'ls', g8petal: 'ls', g8cliff: 'es', g7quarry: 'es', g7ridge: 'es', g7mines: 'es' } };
-const msSolo = (it, g) => { const c = gaCode(it) || ''; return (g === 5 ? MS5 : MS8).ls.test(c) ? 'ls' : (g === 5 ? MS5 : MS8).ps.test(c) ? 'ps' : (g === 5 ? MS5 : MS8).es.test(c) || (g === 5 && MS5HAZ.has(it.id)) ? 'es'
+const msSolo = (it, g) => { const c = gaCode(it) || '', own = /^([LPE])\.[58]\./.exec(c); if (own) return { L: 'ls', P: 'ps', E: 'es' }[own[1]]; // Mississippi's own objective codes (s5-ms.js)
+  return (g === 5 ? MS5 : MS8).ls.test(c) ? 'ls' : (g === 5 ? MS5 : MS8).ps.test(c) ? 'ps' : (g === 5 ? MS5 : MS8).es.test(c) || (g === 5 && MS5HAZ.has(it.id)) ? 'es'
   : g === 8 && c === 'MS-ESS2-4' && /groundwater|under the ground|aquifer/i.test(ctText(it)) ? 'es' : ''; }; // E.8.9A.7: surface water and groundwater
 const msCat = g => it => it.psg ? MSSET[g][psgKey(it)] || setCat(it) : msSolo(it, g) || sci3Own(it);
 const msOn = g => it => it.psg ? !!it.md && !it.ma && !!MSSET[g][psgKey(it)] && it.type !== 'write' && laKept(it, g, 3)
