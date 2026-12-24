@@ -31,7 +31,7 @@ const sciTX = {
       sciRef: { formulas: [['Average speed', 'total distance ÷ total time'], ['Net force', 'mass × acceleration'], ['Acceleration', 'net force ÷ mass']],
         note: 'Owlmark\'s reference sheet for Grade 8 science, with the same three formulas and a periodic table like the reference materials students get on test day. Practice using it.' },
       cat: it => TX8[sciCode(it)] || ({ ps: 'fme', ls: 'oe', es: 'es' })[it.cat] || 'fme',
-      onTest: it => !!TX8[sciCode(it)] && !it.nos && !it.ma,
+      onTest: it => !!TX8[sciCode(it)] && !it.nos && !it.ma && !it.ga,
       cap: [{ n: 1, test: it => !!it.psg }, { n: 1, test: it => it.type === 'write' }, { n: 3, test: sciRich }],
       quota: [{ cat: 'es', n: 1, from: 3, force: true, test: it => !!it.psg }, { cat: 'fme', n: 1, test: sciRich }, { cat: 'es', n: 2, test: sciRich }, { cat: 'oe', n: 3, test: sciRich }, { cat: 'me', n: 3, test: sciRich }], // the set comes early; the other two-point questions are spread over the categories
       about(g){ return `Built like the Texas STAAR Grade ${g} science test: 29 questions in the four STAAR reporting categories, covering topics from grades 6, 7 and 8 as the real test does. Most questions are multiple choice about an investigation, a model or a data table. Each test also has one investigation set with a data table and a short written answer, and a few two-part, drag-and-drop, drop-down or choose-two questions, like the STAAR question types. Like test day, the toolbar has a calculator and a Reference button with a periodic table and three formulas.`; },
@@ -132,7 +132,7 @@ const sciFL = {
   grades: { 5: { len: 45, mix: { n: 8, e: 13, p: 13, l: 11 } },
     8: { len: 45, mix: { n: 9, e: 12, p: 12, l: 12 }, sciCalc: true, sciRef: { formulas: [] }, // fact sheet 2026-27: grade 8 students get a four-function calculator and a periodic table
       cat: it => it.fl || ({ ps: 'p', ls: 'l', es: 'e' })[it.cat] || 'p',
-      onTest: it => it.type === 'mc' && !it.psg && !it.ma,
+      onTest: it => it.type === 'mc' && !it.psg && !it.ma && !it.ga,
       about(g){ return `Built like Florida's Grade ${g} Statewide Science Assessment: every question is multiple choice with four choices, in Florida's four reporting categories. Earth and Space Science, Physical Science and Life Science have equal shares, and Nature of Science has a little less. The questions cover grades 6, 7 and 8, as the real test does. The real test has 48 to 54 questions, and 8 to 10 of them are tryout questions that do not count. This practice test has 45. On test day students may use a four-function calculator and a periodic table. Both are in the toolbar of this practice test.`; },
       tips: {
         n: 'When your child reads a science claim online, ask "What did they change? What did they measure? Did anyone else get the same result?"',
@@ -211,10 +211,34 @@ if (ST) { const baseD = ST.profile; ST.profile = (state, subject, grade) => subj
    that do not count. Ours: the 38 questions that count (9 / 13 / 16), 8 of them two-point types. */
 const GAE = ['5.10C', '3.10C'], GAP = ['5.6B', '5.6C', '5-PS1-2', '5-PS1-4', 'SC.5.P.9.1', 'SC.5.P.8.1', '5.8B', '4.8A'];
 const gaCode = it => it.align && it.align.TEKS, gaRich = it => ['ebsr', 'multi', 'drag', 'drop'].includes(it.type);
+// Georgia grade 8: the skill codes of bank S8 that belong to each Georgia domain (S8P1 Matter, S8P2 Energy, S8P3 Motion, S8P4 Waves, S8P5 Force).
+const GA8 = { 'MS-PS1-1': 'mt', 'MS-PS1-2': 'mt', 'MS-PS1-4': 'mt', 'MS-PS1-5': 'mt', 'SC.8.P.8.4': 'mt', 'SC.8.P.8.5': 'mt',
+  'MS-PS3-1': 'en', 'MS-PS3-2': 'en', 'MS-PS3-3': 'en', 'MS-PS3-4': 'en', 'MS-PS3-5': 'en', 'SC.7.P.11.2': 'en',
+  'SC.6.P.12.1': 'mo', 'MS-PS2-1': 'mo', 'MS-PS2-2': 'mo',
+  'MS-PS4-1': 'wv', 'MS-PS4-2': 'wv', 'MS-PS4-3': 'wv', 'SC.7.P.10.1': 'wv', 'S8P4.e': 'wv', 'S8P4.g': 'wv', 'S8P4.c': 'wv',
+  'MS-PS2-3': 'fc', 'MS-PS2-4': 'fc', 'MS-PS2-5': 'fc', 'S8P5.b': 'fc' };
+const ga8Two = it => gaRich(it) && (it.points || 1) > 1, ga8One = it => gaRich(it) && (it.points || 1) === 1;
 const sciGA = {
   short: 'Georgia Milestones Science', test: 'Georgia Milestones Science practice', minutes: 0, timeNote: 'no timer on this practice test',
   lenNote: 'The real test has 42 questions, and 4 of them are tryout questions that do not count. This practice test has the 38 that count.',
-  grades: { 5: { len: 38, mix: { e: 9, p: 13, l: 16 } } },
+  grades: { 5: { len: 38, mix: { e: 9, p: 13, l: 16 } },
+    // Grade 8 is physical science only (blueprint, July 2025): Matter 28%, Energy 18%, Motion 15%, Waves 24%, Force 15% of 46 points;
+    // 30 one-point questions + 8 two-point technology-enhanced questions (+ 4 field-test questions, left out). Question counts below
+    // give 13 / 8 / 7 / 11 / 7 points when the two-point questions fall 2 / 2 / 1 / 2 / 1. Only questions that carry 2 points count
+    // as the two-point kind; up to 5 one-point drag, drop-down, choose-two or two-part questions may appear too (the blueprint allows 0-5).
+    8: { len: 38, mix: { mt: 11, en: 6, mo: 6, wv: 9, fc: 6 },
+      cats: { mt: 'Matter', en: 'Energy', mo: 'Motion', wv: 'Waves', fc: 'Force' },
+      cat: it => it.ga || GA8[gaCode(it)] || 'mt',
+      onTest: it => !it.psg && !it.ma && !it.nos && !!(it.ga || GA8[gaCode(it)]) && ['mc', 'ebsr', 'multi', 'drag', 'drop'].includes(it.type),
+      cap: [{ n: 8, test: ga8Two }, { n: 5, test: ga8One }],
+      quota: [4, 8, 12, 17, 21, 25, 29, 33].map((from, j) => ({ n: j + 1, from, force: true, test: ga8Two })),
+      about(g){ return `Built like the Georgia Milestones Grade ${g} science test, which covers physical science only. Matter has the most questions, then Waves, then Energy, Motion and Force. Most questions are multiple choice, and 8 are two-point questions such as two-part, choose-two, drag-and-drop and drop-down questions. The real test has 42 questions, and 4 of them are tryout questions that do not count. This practice test has 38. Our questions follow Georgia's standards and test blueprint. They were not compared with Georgia's own sample questions.`; },
+      tips: {
+        mt: 'In the kitchen, ask "Is this a pure substance or a mixture? Did it only change state, or did it become something new?"',
+        en: 'On a slide or a swing, ask "Where is the energy stored, and where is it motion?" Touch a spoon left in hot soup and ask how the heat got there.',
+        mo: 'In the car, ask "Are we speeding up, slowing down or steady? Which of those are acceleration?" Push an empty and a full cart and compare.',
+        wv: 'Clap in a tiled bathroom and in a room with carpet and curtains. Ask "Where is the echo, and what soaked up the sound?" Look through a magnifying glass together.',
+        fc: 'Rub a balloon on a sweater and stick it to a wall. Ask "What moved, and why does it stick?" Wrap wire around a nail with a battery and count the paper clips it lifts.' } } },
   cats: { e: 'Earth Science', p: 'Physical Science', l: 'Life Science' },
   cat: it => it.ga || (GAE.includes(gaCode(it)) ? 'e' : GAP.includes(gaCode(it)) ? 'p' : ({ es: 'e', oe: 'l' })[it.cat] || 'p'),
   onTest: it => !it.psg && (!!it.ga || GAE.includes(gaCode(it)) || GAP.includes(gaCode(it))) && ['mc', 'ebsr', 'multi', 'drag', 'drop'].includes(it.type),
