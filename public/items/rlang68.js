@@ -37,7 +37,7 @@ const APPEALS = [
   ['The American Red Cross, which has trained swimmers for over a century, recommends lessons by age four.', 'e'],
   ['If the park closes, where will our little brothers and sisters play?', 'p'],
   ['The new bus route would save each family about 40 minutes a week.', 'l'],
-  ['Our town has a proud history of helping neighbors in hard times; let\'s live up to it.', 'p'],
+  ['Picture your grandmother sitting alone in the dark because nobody came to help after the storm.', 'p'],
   ['Dr. Lena Park, a scientist who has studied coral reefs for thirty years, agrees.', 'e'],
   ['Since every class that tried the program improved, the program likely helps students.', 'l'],
   ['Think of the joy on a child\'s face when she opens her very first library card.', 'p'],
