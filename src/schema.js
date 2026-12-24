@@ -92,5 +92,7 @@ migrations.push(`ALTER TABLE kids ADD COLUMN tts INTEGER NOT NULL DEFAULT 0`);
 // "Report a problem" on a question: counts only (question id, fixed reason, state-grade-subject, day). No account,
 // child, device or free text is stored, so children and guests can use it.
 schema.push(`CREATE TABLE IF NOT EXISTS qreports (qid TEXT NOT NULL, why TEXT NOT NULL, ctx TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (qid, why, ctx, day))`);
+// Which grades' full question banks a paying family opened in the last 30 days (src/bank.js), so one plan cannot copy them all.
+schema.push(`CREATE TABLE IF NOT EXISTS bank_use (parent_id TEXT NOT NULL, grade TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (parent_id, grade))`);
 // One row that records which schema version this database has, so a new worker instance can skip the setup statements.
 schema.push(`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)`);

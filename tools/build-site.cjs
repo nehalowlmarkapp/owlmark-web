@@ -1,0 +1,150 @@
+/* Builds the published site: public/ -> dist/ (runs by itself before every deploy, see "build" in wrangler.jsonc).
+   Why: public/items holds every question with its answer. Those files must never be published, because anyone could
+   save them. So the published site gets
+     dist/              everything in public/ except the question files; index.html loads engine.js in their place
+     dist/engine.js     test rules, topic names, plans and drawings (no questions)
+     dist/_bank/<secret>/<tier>/  the questions, one file per bank. The Worker never serves this folder to visitors: it
+                        hands the questions out at /api/bank after checking the account (src/bank.js). The secret part
+                        changes with the questions and is written only to src/bank-index.json, which the Worker reads.
+   Tiers: guest (a small sample), free (signed in, no plan: a larger sample and the lessons), full (paid plan).
+   Nothing changes for whoever writes questions: add the file to public/items and a script tag to public/index.html.
+   The build stops, and nothing is deployed, if a question would end up in a public file.
+   Usage: node tools/build-site.cjs */
+const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
+const ROOT = path.join(__dirname, '..'), PUB = path.join(ROOT, 'public'), OUT = path.join(ROOT, 'dist');
+const GUEST_N = 60, FREE_N = 180, POOL_GUEST = 8, POOL_FREE = 24, NEXT_N = 24;
+const stop = m => { console.error('BUILD STOPPED: ' + m); process.exit(1); };
+
+/* ---------- 1. Run the question files the way a browser does ---------- */
+const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'), TAG = /<script src="(items\/[^"]+)"><\/script>\n?/g;
+const files = [...html.matchAll(TAG)].map(m => m[1]);
+if (files.length < 50) stop('the question files were not found in index.html');
+const quiet = { log() {}, warn() {}, error() {}, info() {} };
+const page = () => { const w = { console: quiet, document: { createElement: () => ({ style: {} }), addEventListener() {} } }; w.window = w; return vm.createContext(w); };
+const W = page(), src = {}, fnKey = new Map();
+const flat = x => JSON.stringify(x, (k, v) => typeof v === 'function' ? (fnKey.has(v) || fnKey.set(v, fnKey.size), 'fn' + fnKey.get(v)) : v) || '';
+const nItems = w => Object.values(w.OWL_BANK || {}).reduce((n, b) => n + (b.items || []).length + Object.keys(b.passages || {}).length, 0)
+  + (w.OWL_STATE ? Object.values(w.OWL_STATE.items).reduce((n, l) => n + l.length, 0) + Object.keys(w.OWL_STATE.passages).length : 0)
+  + Object.values(w.OWL_LESSONS || {}).reduce((n, l) => n + Object.keys(l).length, 0);
+// What the app calls while it runs: state test rules, plan calendar, topic matching, drawings.
+const rules = w => { const S = w.OWL_STATE || {}, o = {};
+  for (const k in S) if (!/^(items|passages)$/.test(k) && k[0] !== '_') o['s' + k] = flat(S[k]);
+  for (const [n, k] of [['p', 'OWL_PLANS'], ['t', 'OWL_TOPICS'], ['f', 'OWL_FIGS']]) for (const x in w[k] || {}) if (typeof w[k][x] === 'function') o[n + x] = flat(w[k][x]);
+  o.ref = flat(w.OWL_SCI_REF); return o; };
+let engine = [], n0 = 0, r0 = {}; const loose = [];
+for (const f of files) {
+  src[f] = fs.readFileSync(path.join(PUB, f), 'utf8'); vm.runInContext(src[f], W, { filename: f });
+  const n1 = nItems(W), r1 = rules(W), ch = Object.keys(r1).filter(k => r1[k] !== r0[k]);
+  if (ch.length) { if (n1 === n0) engine.push(f); else loose.push([f, ch]); }
+  n0 = n1; r0 = r1;
+}
+const B = W.OWL_BANK, ST = W.OWL_STATE, TP = W.OWL_TOPICS, CC = W.OWL_CCSS, PL = W.OWL_PLANS, LS = W.OWL_LESSONS;
+// A question file may also define a drawing (a plain function): the function alone is copied. Anything else would need its file.
+let extra = '';
+for (const [f, ch] of loose) for (const k of ch) {
+  if (k[0] !== 'f') stop(`${f} holds questions and also test rules (${k}). Move the rules to a file of their own.`);
+  extra += `OWL_FIGS[${JSON.stringify(k.slice(1))}] = ${W.OWL_FIGS[k.slice(1)].toString()};\n`;
+}
+
+/* ---------- 2. Facts the app needs before any question is loaded ---------- */
+const plain = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => typeof v !== 'function'));
+const meta = {}, ccOn = [], catOf = {}, lessonIds = {}, lazyKeys = Object.keys(ST.lazy);
+for (const k in B) {
+  const { items, passages, ...m } = B[k]; meta[k] = { ...m, items: [], ...(passages ? { passages: {} } : {}) };
+  if (items.some(it => (it.align && it.align.CCSS) || (CC[k] && TP[k] && (t => t && CC[k][t.id])(TP[k].find(t => TP.match(t, it)))))) ccOn.push(k);
+  const c = catOf[k] = {}; for (const it of items) { const a = it.align && (it.align['FL-BEST'] || it.align.BEST); if (a && !c[a]) c[a] = it.cat; }
+}
+for (const k in LS) lessonIds[k] = Object.keys(LS[k]);
+
+/* ---------- 3. Samples: a fixed mix of every area, level and question type ---------- */
+// Topic rules hold patterns (RegExp), which JSON would lose, so the engine's data is written as code.
+const kind = v => Object.prototype.toString.call(v).slice(8, -1);
+const code = v => { const t = kind(v); if (t === 'RegExp') return String(v); if (t === 'Array') return '[' + v.map(code).join(',') + ']';
+  if (t === 'Object') return '{' + Object.keys(v).filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + code(v[k])).join(',') + '}';
+  if (v === undefined) return 'null'; if (['String', 'Number', 'Boolean', 'Null'].includes(t)) return JSON.stringify(v); return stop(`${t} in the topic data`); };
+const hash = s => crypto.createHash('sha1').update('owl-sample-' + s).digest('hex');
+const unitOf = it => it.psg ? [].concat(it.psg).join('+') : it.id;
+function sample(items, n) {
+  const units = {}; for (const it of items) (units[unitOf(it)] = units[unitOf(it)] || []).push(it);
+  const groups = {}; for (const [u, l] of Object.entries(units)) { const a = l[0], g = [l.some(i => i.sample) ? 0 : l.every(i => i.practice || i.topicOnly || i.explain) ? 2 : 1, a.cat, a.diff || 2, (a.type || 'mc') === 'mc' ? 'mc' : 'x'].join('|'); (groups[g] = groups[g] || []).push(u); }
+  for (const g in groups) groups[g].sort((a, b) => hash(a) < hash(b) ? -1 : 1);
+  const ids = new Set(); let left = n;
+  for (const rank of ['0', '1']) { const gs = Object.keys(groups).filter(g => g[0] === rank).sort(); let any = true;
+    for (let i = 0; any && left > 0; i++) { any = false; for (const g of gs) { const u = groups[g][i]; if (!u) continue; any = true; if (left <= 0) break; units[u].forEach(it => ids.add(it.id)); left -= units[u].length; } } }
+  return items.filter(it => ids.has(it.id));
+}
+const used = (items, all) => { const o = {}; for (const it of items) for (const p of [].concat(it.psg || [])) if (all[p]) o[p] = all[p]; return o; };
+
+/* ---------- 4. Write dist/ ---------- */
+fs.rmSync(OUT, { recursive: true, force: true });
+const keep = new Set(['items/skills.json', 'items/owl-notes-data.js']); // names of skills, and the free Owl Notes
+fs.cpSync(PUB, OUT, { recursive: true, filter: p => { const r = path.relative(PUB, p).split(path.sep).join('/'); return !r.startsWith('items/') || keep.has(r); } });
+// Some practice questions use a passage that is kept with the state tests (the writing drafts): it travels with them.
+const stateOnly = (k, q) => !(B[k].passages && B[k].passages[q]) && !!ST.passages[q];
+const put = (f, o) => { const p = path.join(OUT, '_bank', '_new', f), s = JSON.stringify(o, (k, v) => { if (!['String', 'Number', 'Boolean', 'Null', 'Undefined', 'Array', 'Object'].includes(kind(v)) || (typeof v === 'number' && !isFinite(v))) stop(`${kind(v)} inside the questions of ${f} (${k})`); return v; }); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); return s; };
+const ver = crypto.createHash('sha1'), ORDER = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
+for (const k in B) {
+  // Bonus questions come from the next grade (math, app.js setup): a few easy and medium ones travel with this grade.
+  const nx = /^[K0-9]$/.test(k) && B[ORDER[ORDER.indexOf(k) + 1]], full = !nx ? [] : nx.items.filter(i => !i.psg && (i.diff || 2) <= 2);
+  const tier = (items, bonus, les) => ({ items, ...(B[k].passages ? { passages: les === 'full' ? B[k].passages : used(items, B[k].passages) } : {}), ...(items.some(i => [].concat(i.psg || []).some(q => stateOnly(k, q))) ? { shared: Object.fromEntries(Object.entries(used(items, ST.passages)).filter(([q]) => stateOnly(k, q))) } : {}), ...(bonus.length ? { nx: bonus } : {}), ...(les ? { lessons: LS[k] || {} } : {}) });
+  ver.update(put(`full/${k}.json`, tier(B[k].items, sample(full, NEXT_N * 4), 'full')));
+  ver.update(put(`free/${k}.json`, tier(sample(B[k].items, FREE_N), sample(full, NEXT_N), 'free')));
+  ver.update(put(`guest/${k}.json`, tier(sample(B[k].items, GUEST_N), sample(full, NEXT_N), '')));
+}
+// State-only questions: which lists each state's test uses. Lists the app works out from the bank itself (ST.lazy) are not stored.
+const real = Object.keys(ST.items).filter(p => !lazyKeys.includes(p.slice(0, p.lastIndexOf('-')))), pools = {};
+const SUBJ = { math: '', read: 'R', sci: 'S', soc: 'H', civ: 'V' };
+for (const code of Object.keys(ST.tests)) for (const s in SUBJ) for (const g of ORDER) {
+  const T = ST.tests[code][s], k = SUBJ[s] + g; if (!T || !T.grades || !T.grades[g] || !B[k]) continue;
+  const from = [code].concat(T.pools || []); let l = from.map(p => `${p}-${k}`).filter(p => real.includes(p));
+  if (from.some(p => lazyKeys.includes(p))) l = [...new Set(l.concat(lazyNeeds(from, k)))];
+  if (l.length) pools[`${code}|${k}`] = l;
+}
+// A worked-out list can itself read other state-only lists (Indiana's IREAD reads the phonics list): ask it.
+function lazyNeeds(from, k) { const seen = new Set(), keepItems = ST.items;
+  ST.items = new Proxy({ ...keepItems }, { get: (o, p) => { if (typeof p === 'string' && real.includes(p)) seen.add(p); return o[p]; } });
+  try { for (const p of from) if (ST.lazy[p]) ST.lazy[p](k); } finally { ST.items = keepItems; }
+  return [...seen]; }
+for (const p of real) for (const [t, n] of [['full', 0], ['free', POOL_FREE], ['guest', POOL_GUEST]]) {
+  const items = n ? sample(ST.items[p], n) : ST.items[p]; ver.update(put(`${t}/p/${p}.json`, { items, passages: used(items, ST.passages) })); }
+const sum = ver.digest('hex'), v = sum.slice(0, 12), dir = crypto.createHash('sha256').update('owl-bank-folder-' + sum).digest('hex').slice(0, 40);
+fs.renameSync(path.join(OUT, '_bank', '_new'), path.join(OUT, '_bank', dir));
+fs.writeFileSync(path.join(ROOT, 'src', 'bank-index.json'), JSON.stringify({ v, dir, banks: Object.keys(B), pools }));
+
+const data = { meta, topics: plain(TP), ccss: plain(CC), plans: plain(PL) };
+const eng = `/* Built by tools/build-site.cjs. Test rules, topic names and drawings; the questions come from /api/bank. */
+window.OWL_PACKS = ${JSON.stringify({ v, ccOn, catOf, lessonIds, pools })};
+window.OWL_DATA = ${code(data)};
+window.OWL_BANK = OWL_DATA.meta; window.OWL_TOPICS = {}; window.OWL_CCSS = {}; window.OWL_PLANS = {}; window.OWL_FIGS = {}; window.OWL_LESSONS = {};
+Object.assign(OWL_TOPICS, OWL_DATA.topics); Object.assign(OWL_CCSS, OWL_DATA.ccss);
+${engine.map(f => `/* ${f} */\n${src[f]}`).join('\n')}
+${extra}Object.assign(OWL_TOPICS, OWL_DATA.topics); Object.assign(OWL_CCSS, OWL_DATA.ccss); Object.assign(OWL_PLANS, OWL_DATA.plans);
+OWL_STATE.items = {}; delete window.OWL_DATA;
+`;
+fs.writeFileSync(path.join(OUT, 'engine.js'), eng);
+let first = true;
+fs.writeFileSync(path.join(OUT, 'index.html'), html.replace(TAG, () => first ? (first = false, '<script src="engine.js"></script>\n') : ''));
+
+for (const k in B) for (const it of B[k].items) for (const q of [].concat(it.psg || [])) if (!(B[k].passages && B[k].passages[q]) && !ST.passages[q]) stop(`${it.id} has no passage (${q})`);
+
+/* ---------- 5. Checks: the engine runs, and no question is in a public file ---------- */
+const E = page(); try { vm.runInContext(eng, E, { filename: 'engine.js' }); } catch (e) { stop('engine.js does not run: ' + e.stack); }
+if (nItems(E)) stop('engine.js holds questions, passages or lessons');
+for (const [n, k] of [['topics', 'OWL_TOPICS'], ['plans', 'OWL_PLANS'], ['drawings', 'OWL_FIGS'], ['state tests', 'OWL_STATE'], ['standards', 'OWL_CCSS']]) {
+  const a = Object.keys(k === 'OWL_STATE' ? W[k].tests : W[k]).sort().join(), b = Object.keys(k === 'OWL_STATE' ? E[k].tests : E[k]).sort().join(); if (a !== b) stop(`${n} are missing in engine.js`); }
+// Every run of 14 words in the public files is compared with every question, explanation and passage.
+const norm = s => (String(s == null ? '' : s).replace(/<[^>]+>/g, ' ').replace(/\\[nt]/g, ' ').toLowerCase().match(/[a-z0-9]+/g) || []), RUN = 14;
+const runs = f => { const o = new Set(), w = norm(fs.readFileSync(path.join(OUT, f), 'utf8')); for (let i = 0; i + RUN <= w.length; i++) o.add(w.slice(i, i + RUN).join(' ')); return o; };
+// The app's own hints share general advice with explanations ("line up the numbers by place"), so there only the question itself counts.
+const E1 = runs('engine.js'), A1 = new Set([...runs('app.js'), ...runs('index.html')]), left = [];
+const seenIn = (t, pub = E1) => { const w = norm(t); for (let i = 0; i + RUN <= w.length; i++) { const r = w.slice(i, i + RUN).join(' '); if (pub.has(r)) return r; } return ''; };
+const all = Object.values(B).flatMap(b => b.items).concat(Object.values(ST.items).flat());
+// Words that several questions share are a pattern ("answer Part A, then Part B"), not a question.
+const often = new Map(); for (const it of all) for (const r of new Set([it.stem, it.why].flatMap(t => { const w = norm(t); return w.map((_, i) => w.slice(i, i + RUN)).filter(x => x.length === RUN).map(x => x.join(' ')); }))) if (E1.has(r) || A1.has(r)) often.set(r, (often.get(r) || 0) + 1);
+for (const [r, n] of often) if (n > 2) { E1.delete(r); A1.delete(r); }
+for (const it of all) { const r = seenIn(it.stem) || seenIn(it.why) || seenIn(it.stem, A1); if (r) left.push(`${it.id} ("${r}")`); }
+for (const o of Object.values(B).map(b => b.passages).concat(ST.passages)) for (const [id, x] of Object.entries(o || {})) { const r = [].concat(x.paras || []).map(q => seenIn(typeof q === 'string' ? q : JSON.stringify(q))).find(Boolean); if (r) left.push(`${id} ("${r}")`); }
+if (left.length) stop(`${left.length} questions or passages are in a public file, for example ${left.slice(0, 12).join(', ')}`);
+if (['engine.js', 'index.html'].some(f => fs.readFileSync(path.join(OUT, f), 'utf8').includes(dir))) stop('the secret folder name is in a public file');
+if (fs.readdirSync(path.join(OUT, 'items')).some(f => !keep.has('items/' + f))) stop('a question file is still in dist/items');
+console.log(`dist/ ready: ${Object.keys(B).length} banks, ${all.length} questions behind /api/bank, engine ${Math.round(eng.length / 1024)} KB from ${engine.length} of ${files.length} files, version ${v}`);
