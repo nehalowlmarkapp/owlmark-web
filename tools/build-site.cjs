@@ -105,6 +105,19 @@ function lazyNeeds(from, k) { const seen = new Set(), keepItems = ST.items;
   ST.items = new Proxy({ ...keepItems }, { get: (o, p) => { if (typeof p === 'string' && real.includes(p)) seen.add(p); return o[p]; } });
   try { for (const p of from) if (ST.lazy[p]) ST.lazy[p](k); } finally { ST.items = keepItems; }
   return [...seen]; }
+// A test can also keep its own questions in a list by itself (window.OWL_CO_SCI[5], Colorado science). Every state's test is
+// asked which lists it reads; each becomes a pool named "OWL_CO_SCI~5", which the app puts back in the same place.
+const KNOWN = ['OWL_BANK', 'OWL_STATE', 'OWL_TOPICS', 'OWL_CCSS', 'OWL_PLANS', 'OWL_FIGS', 'OWL_LESSONS'], side = {};
+const isList = l => Array.isArray(l) && l.length > 0 && l.every(i => i && typeof i === 'object' && i.id && i.stem);
+let reads = new Set();
+const own = Object.keys(W).filter(n => /^OWL_/.test(n) && !KNOWN.includes(n) && kind(W[n]) === 'Object').map(n => [n, W[n]]);
+for (const [n, o] of own) W[n] = new Proxy(o, { get: (t, x) => { if (typeof x === 'string' && isList(t[x])) { side[`${n}~${x}`] = t[x]; reads.add(`${n}~${x}`); } return t[x]; } });
+const eachTest = f => { for (const code of new Set(['FL', ...Object.keys(ST.tests)])) for (const s in SUBJ) for (const g of ORDER) if (B[SUBJ[s] + g]) f(code, s, g, `${code}|${SUBJ[s] + g}`); };
+eachTest((code, s, g, at) => { reads = new Set(); ST.profile(code, s, g); if (reads.size) pools[at] = [...new Set((pools[at] || []).concat(...reads))]; });
+for (const [n, o] of own) W[n] = o;
+const everyPsg = Object.assign({}, ...Object.values(B).map(b => b.passages || {}), ST.passages);
+for (const p in side) for (const [t, n] of [['full', 0], ['free', POOL_FREE], ['guest', POOL_GUEST]]) {
+  const items = n ? sample(side[p], n) : side[p]; ver.update(put(`${t}/p/${p}.json`, { items, passages: used(items, everyPsg) })); }
 for (const p of real) for (const [t, n] of [['full', 0], ['free', POOL_FREE], ['guest', POOL_GUEST]]) {
   const items = n ? sample(ST.items[p], n) : ST.items[p]; ver.update(put(`${t}/p/${p}.json`, { items, passages: used(items, ST.passages) })); }
 const sum = ver.digest('hex'), v = sum.slice(0, 12), dir = crypto.createHash('sha256').update('owl-bank-folder-' + sum).digest('hex').slice(0, 40);
@@ -132,13 +145,21 @@ const E = page(); try { vm.runInContext(eng, E, { filename: 'engine.js' }); } ca
 if (nItems(E)) stop('engine.js holds questions, passages or lessons');
 for (const [n, k] of [['topics', 'OWL_TOPICS'], ['plans', 'OWL_PLANS'], ['drawings', 'OWL_FIGS'], ['state tests', 'OWL_STATE'], ['standards', 'OWL_CCSS']]) {
   const a = Object.keys(k === 'OWL_STATE' ? W[k].tests : W[k]).sort().join(), b = Object.keys(k === 'OWL_STATE' ? E[k].tests : E[k]).sort().join(); if (a !== b) stop(`${n} are missing in engine.js`); }
+// Each state's test must find the same questions of its own as it does straight from public/.
+for (const k in B) { E.OWL_BANK[k].items = B[k].items; E.OWL_BANK[k].passages = B[k].passages; } E.OWL_STATE.passages = ST.passages;
+eachTest((code, s, g, at) => {
+  E.OWL_STATE.items = {}; for (const p in side) { const [n, x] = p.split('~'); if (E[n]) delete E[n][x]; }
+  for (const p of pools[at] || []) { const [n, x] = p.split('~'); if (x) (E[n] = E[n] || {})[x] = side[p]; else E.OWL_STATE.items[p] = ST.items[p]; }
+  const of = w => { const q = w.OWL_STATE.profile(code, s, g); return q ? [q.key, q.test, q.len, ...(q.extra || []).map(i => i.id)].join() : ''; };
+  if (of(W) !== of(E)) stop(`the ${code} ${s} grade ${g} test does not find its own questions. Keep them in OWL_STATE.items or in a list like window.OWL_CO_SCI[5].`);
+});
 // Every run of 14 words in the public files is compared with every question, explanation and passage.
 const norm = s => (String(s == null ? '' : s).replace(/<[^>]+>/g, ' ').replace(/\\[nt]/g, ' ').toLowerCase().match(/[a-z0-9]+/g) || []), RUN = 14;
 const runs = f => { const o = new Set(), w = norm(fs.readFileSync(path.join(OUT, f), 'utf8')); for (let i = 0; i + RUN <= w.length; i++) o.add(w.slice(i, i + RUN).join(' ')); return o; };
 // The app's own hints share general advice with explanations ("line up the numbers by place"), so there only the question itself counts.
 const E1 = runs('engine.js'), A1 = new Set([...runs('app.js'), ...runs('index.html')]), left = [];
 const seenIn = (t, pub = E1) => { const w = norm(t); for (let i = 0; i + RUN <= w.length; i++) { const r = w.slice(i, i + RUN).join(' '); if (pub.has(r)) return r; } return ''; };
-const all = Object.values(B).flatMap(b => b.items).concat(Object.values(ST.items).flat());
+const all = Object.values(B).flatMap(b => b.items).concat(real.flatMap(p => ST.items[p]), Object.values(side).flat());
 // Words that several questions share are a pattern ("answer Part A, then Part B"), not a question.
 const often = new Map(); for (const it of all) for (const r of new Set([it.stem, it.why].flatMap(t => { const w = norm(t); return w.map((_, i) => w.slice(i, i + RUN)).filter(x => x.length === RUN).map(x => x.join(' ')); }))) if (E1.has(r) || A1.has(r)) often.set(r, (often.get(r) || 0) + 1);
 for (const [r, n] of often) if (n > 2) { E1.delete(r); A1.delete(r); }

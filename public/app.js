@@ -388,16 +388,18 @@ const packHas = (k, s) => !!packGot[k] && (!packPoolKey(k, s) || !!packPools[pac
 // Lists a state test works out from the bank (ST.lazy) are made again when questions arrive or leave.
 const packLazy = () => { for (const p of Object.keys(STATE.lazy)) for (const x of Object.keys(STATE.items)) if (x.startsWith(p + '-') && !packKept.has(x)) delete STATE.items[x]; };
 const lessonHold = k => { LESSONS[k] = Object.fromEntries((PACKS.lessonIds[k] || []).map(id => [id, { hold: true }])); };
+// "TX-3" is a list in OWL_STATE.items; "OWL_CO_SCI~5" is a test's own list, window.OWL_CO_SCI[5].
+const packPut = (p, l) => { const [n, x] = p.split('~'), o = x ? (window[n] = window[n] || {}) : STATE.items; if (l) o[x || p] = l; else delete o[x || p]; };
 function packIn(k, s, d){
   if (d.bank){ BANK[k].items = d.bank.items; if (d.bank.passages) BANK[k].passages = d.bank.passages; BANK[k].nx = d.bank.nx || []; Object.assign(STATE.passages, d.bank.shared);
     if (d.bank.lessons) LESSONS[k] = d.bank.lessons; ccTag(k, d.bank.items); packGot[k] = d.tier; }
-  for (const [p, x] of Object.entries(d.pools || {})){ STATE.items[p] = x.items; Object.assign(STATE.passages, x.passages); packKept.add(p); ccTagState(x.items); }
+  for (const [p, x] of Object.entries(d.pools || {})){ packPut(p, x.items); Object.assign(STATE.passages, x.passages); packKept.add(p); ccTagState(x.items); }
   if (packPoolKey(k, s)) packPools[packPoolKey(k, s)] = d.tier;
   packLazy();
 }
 function packDrop(k){
   delete packGot[k]; BANK[k].items = []; BANK[k].nx = []; if (BANK[k].passages) BANK[k].passages = {}; lessonHold(k);
-  for (const x of Object.keys(packPools)) if (x.endsWith('|' + k)){ PACKS.pools[x].forEach(p => { delete STATE.items[p]; packKept.delete(p); }); delete packPools[x]; }
+  for (const x of Object.keys(packPools)) if (x.endsWith('|' + k)){ PACKS.pools[x].forEach(p => { packPut(p, null); packKept.delete(p); }); delete packPools[x]; }
   packLazy();
 }
 function need(k, s){
