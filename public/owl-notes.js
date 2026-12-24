@@ -27,7 +27,7 @@ function list(g){
   const G = GROUPS[g], N = NOTES[g], n = gnum(g), og = `${ordn(n)} grade ${subj(g)}`, total = Object.keys(N).length, free = (FREE[g] || []).filter(k => N[k]);
   const others = [n, 'R' + n, 'S' + n].filter(o => o !== g && NOTES[o] && /^[RS]?\d$/.test(g));
   // One line under each group heading that names its skills (groups with a single note need no line).
-  const blurb = ids => { const a = ids.filter(k => N[k]).map(k => short(N[k].name)); return a.length < 2 ? '' : `<p class="on-grpd">Core ${esc(og)} skills, including ${esc(listOf(a.slice(0, 6)))}${a.length > 6 ? ' and more' : ''}.</p>`; };
+  const blurb = ids => { const a = ids.filter(k => N[k]).map(k => short(N[k].name)); return a.length < 2 ? '' : `<p class="on-grpd">Core ${esc(og)} skills, including ${esc(listOf(a.slice(0, 6)))}${a.length > 6 ? ', and more' : ''}.</p>`; };
   return `<div class="on-bar"><div class="on-crumb" role="navigation" aria-label="Breadcrumb"><a href="/" id="onback">Home</a> / <a href="/owl-notes/">Owl Notes</a> / <span>${esc(label(g))}</span></div><span class="on-cross">${others.map(o => `<a href="${gpath(o)}">${esc(label(o))} notes →</a>`).join('')}</span></div>
     <h1>${esc(ordn(n))} Grade ${esc(G.subject || 'Math')} Study Guides (Owl Notes)</h1>
     <p class="on-sub">One-page, binder-ready study sheets for every ${esc(og)} skill, built for state test prep and homework help. Each sheet covers the big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, test tips and five quick checks.</p>
