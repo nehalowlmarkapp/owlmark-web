@@ -2408,7 +2408,7 @@ const calcOffAt = i => { const p = calcPlan(); if (p) return p.last ? i >= p.at 
 const minQ = () => { const p = st && st.part2 ? calcPlan() : null; return p ? p.at : 0; };
 function calcKind(at = st.i){
   if (st.subject === 'soc' || st.subject === 'civ') return null; // no calculator on a social studies or civics test
-  if (st.subject === 'sci') return prof && prof.sciCalc ? 'basic' : null; // states that give a four-function calculator on the science test (items/state-sci.js)
+  if (st.subject === 'sci') return prof && prof.sciCalc ? (prof.sciCalc === 'sci' ? 'sci' : 'basic') : null; // states that give a calculator on the science test: four-function, or scientific where sciCalc is 'sci' (items/state-sci.js)
   if (st.subject !== 'math' || (tlOn() && calcOffAt(at))) return null;
   if (prof && prof.calc !== undefined){ const c = prof.calc && prof.calc[st.grade]; return c ? (c === 'basic' ? 'basic' : 'sci') : null; }
   return st.grade === '6' ? 'basic' : st.grade === '7' || st.grade === '8' ? 'sci' : null;

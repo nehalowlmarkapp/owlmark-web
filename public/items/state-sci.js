@@ -255,6 +255,155 @@ if (ST) { const baseG = ST.profile; ST.profile = (state, subject, grade) => subj
     ? { key: 'GA', name: 'Georgia', grade, ...sciGA, ...sciGA.grades[grade], extra: [], grades: undefined } : baseG(state, subject, grade); }
 if (ST) { const base0 = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'FL' && sciFL.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'FL', name: 'Florida', grade, ...sciFL, ...sciFL.grades[grade], extra: [], grades: undefined } : base0(state, subject, grade); }
+/* ALABAMA: ACAP Summative Science, grades 4, 6 and 8 (ALSDE "2024 Summative Test Blueprints - Science" and the ACAP Summative
+   2024 Technical Report, Table 2.14 and Figure 4). Each grade: 56 questions that count (52 one-point multiple-choice, multi-select
+   or technology-enhanced questions and 4 two-point technology-enhanced questions) = 60 points, plus 10 field-test questions, in
+   two sessions. Grade 8 (physical science only; two 50-minute sessions with a calculator), points by reporting category: Matter
+   and Its Interactions 21-23, Motion and Stability: Forces and Interactions 15-17, Energy 12-14, Waves and Their Applications in
+   Technologies for Information Transfer 8-10. Ours: 21 / 15 / 12 / 8 questions with one two-point question in each category,
+   which gives 22 / 16 / 13 / 9 points. The pool is the physical science pool of the Georgia grade 8 test (table GA8). */
+const AL8 = { mt: 'mt', mo: 'fr', fc: 'fr', en: 'en', wv: 'wv' }, al8Cat = it => AL8[it.ga || GA8[gaCode(it)]] || 'mt';
+const al8Two = c => it => ga8Two(it) && al8Cat(it) === c;
+const sciAL = {
+  short: 'ACAP Science', test: 'ACAP Summative Science practice',
+  grades: {
+    8: { len: 56, mix: { mt: 21, fr: 15, en: 12, wv: 8 }, minutes: 100, timeNote: '100 minutes, like the two 50-minute sessions of the real test', sciCalc: true, slack: 0,
+      lenNote: 'The real test has 66 questions in two sessions, and 10 of them are tryout questions that do not count. This practice test has the 56 that count. It is fine to stop halfway, as the real test does.',
+      cats: { mt: 'Matter and Its Interactions', fr: 'Motion and Stability: Forces and Interactions', en: 'Energy', wv: 'Waves and Their Applications in Technologies for Information Transfer' },
+      cat: al8Cat,
+      onTest: it => !it.psg && !it.ma && !it.nos && !!(it.ga || GA8[gaCode(it)]) && ['mc', 'ebsr', 'multi', 'drag', 'drop'].includes(it.type),
+      cap: ['mt', 'fr', 'en', 'wv'].map(c => ({ n: 1, test: al8Two(c) })),
+      // One two-point question in each category, spread over the test: each waits for its place, then is the next question of its category.
+      quota: [['mt', 6], ['fr', 16], ['en', 26], ['wv', 34]].map(([c, from]) => ({ cat: c, n: 1, from, test: al8Two(c) })),
+      about(g){ return `Built like Alabama's Grade ${g} ACAP Summative science test, which covers physical science only. Matter and Its Interactions has the most questions, then Forces and Interactions, then Energy, then Waves. Most questions are multiple choice, and some are choose-two, two-part, drag-and-drop or drop-down questions. Like the real test, 52 questions are worth one point and 4 are worth two points, for 60 points. The real test has 66 questions, and 10 of them are tryout questions that do not count. This practice test has 56.`; },
+      tips: {
+        mt: 'In the kitchen, ask "Is this a pure substance or a mixture? Did it only change state, or did it become something new?"',
+        fr: 'Push an empty cart and a full cart with the same push and compare. Rub a balloon on a sweater, stick it to a wall and ask "What moved, and why does it stick?"',
+        en: 'On a slide or a swing, ask "Where is the energy stored, and where is it motion?" Touch a spoon left in hot soup and ask how the heat got there.',
+        wv: 'Clap in a tiled bathroom and in a room with carpet and curtains. Ask "Where is the echo, and what soaked up the sound?"' } } },
+  note: 'Practice scores show strengths and next steps. They are not official ACAP scores and do not predict a proficiency level. Owlmark is not affiliated with the Alabama State Department of Education.'
+};
+if (ST) { const baseA = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'AL' && sciAL.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'AL', name: 'Alabama', grade, ...sciAL, ...sciAL.grades[grade], extra: [], grades: undefined } : baseA(state, subject, grade); }
+/* Helpers shared by the states whose science tests report Physical, Life and Earth and Space Science over a grade band
+   (California, Alaska): the grade 5 bank's four categories fold into the three sciences, and questions written only for one
+   state's own standards stay off (Massachusetts tasks; Florida nature-of-science questions; Georgia's classification, cells and
+   microbes, which are not in the grade 3-5 NGSS-style standards). */
+const SCI3 = { me: 'ps', fme: 'ps', es: 'es', oe: 'ls', ps: 'ps', ls: 'ls' };
+const sci3Own = it => (typeof it.md === 'string' && SCI3[it.md]) || SCI3[it.cat] || 'ps';
+// A whole investigation set counts in one science: the science of its first question (one Maryland set mixes life and physical questions).
+const SETCAT = {}, psgKey = it => [].concat(it.psg)[0];
+const setCat = it => { const k = psgKey(it); if (SETCAT[k] === undefined){ let f = null; for (const b of Object.values(window.OWL_BANK || {})){ f = b && b.items && b.items.find(x => x.psg && psgKey(x) === k); if (f) break; } SETCAT[k] = sci3Own(f || it); } return SETCAT[k]; };
+const sci3Cat = it => it.psg && !it.ma ? setCat(it) : sci3Own(it);
+const sci3Solo = it => !it.psg && !it.ma && !it.nos && !it.fl && !/^S5L[134]/.test(gaCode(it) || '') && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
+const sci3Set = c => it => !!it.psg && !!it.md && sci3Cat(it) === c;
+/* CALIFORNIA: California Science Test (CAST), grades 5 and 8 (CDE revised CAST blueprint, January 2020, used from 2021-22, and
+   "Organization of the California Science Test", May 2026). Untimed, about two hours. Stand-alone questions first: 26 in grade 5
+   and 28 in grade 8 (two segments), then three performance tasks of 4 to 6 questions each, one each for Physical, Life, and
+   Earth and Space Sciences; one more segment is a field test that does not count. CAST practice test scoring guides (grades 5
+   and 8, read for structure only): 41 and 46 questions; about 4 in 10 are multiple choice, the rest drop-down, table, choose-two,
+   two-part and written answers worth 2 points; each task ends with a written answer. The three sciences are one third of the test
+   each. The grade 5 test draws on the grades 3-5 standards and the grade 8 test on grades 6-8. Ours: the stand-alone questions,
+   then three investigation sets (a story with data and 6 questions, one of them written), one per science. */
+const sciCA = {
+  short: 'CAST', test: 'California Science Test (CAST) practice', minutes: 0, timeNote: 'no time limit, like the real test (it takes about two hours)', slack: 0, nonMC: .4,
+  grades: { 5: { len: 44, mix: { ps: 15, ls: 15, es: 14 }, solo: 26 }, 8: { len: 46, mix: { ps: 16, ls: 15, es: 15 }, solo: 28, sciCalc: true } },
+  cats: { ps: 'Physical Sciences', ls: 'Life Sciences', es: 'Earth and Space Sciences' },
+  cat: sci3Cat, onTest: it => sci3Solo(it) || (!!it.psg && !!it.md),
+  cap: [...['ps', 'ls', 'es'].map(c => ({ n: 1, test: sci3Set(c) })), { n: 6, test: it => it.type === 'ebsr' && !it.psg }],
+  about(g){ const n = +g === 8 ? 28 : 26; return `Built like the Grade ${g} California Science Test (CAST): ${n} stand-alone questions first, then three performance tasks, one each for physical, life, and Earth and space sciences. The three sciences get an equal share of the test. Like the real test, it draws on ${+g === 8 ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}. Each task here is a short account of an investigation with data and 6 questions, one of them a written answer. On the real test, tasks have 4 to 6 questions, a few stand-alone questions also need a written answer, and some questions use on-screen simulations. Owlmark does not have simulations, so the data is given in tables, and its written answers are inside the tasks. The real test also has one more section of tryout questions that do not count, which is left out here.`; },
+  lenNote: 'This practice test has the stand-alone questions and the three performance tasks that count on the real test. The real test has no time limit and takes about two hours, so it is fine to do it in two sittings.',
+  writeNote: 'On the real test, a written answer is worth up to 2 points and is scored by trained readers. Read the answer together and check it against the points listed.',
+  tips: {
+    ps: 'Roll a toy car down a ramp and change one thing at a time, such as the height. Ask "What did we change? What did we keep the same? What does the pattern tell us?"',
+    ls: 'On a walk, pick one plant or animal and ask "Where does it get its energy and its matter? What would change here if it disappeared?"',
+    es: 'After rain, look at where water ran and what it moved. Ask "What evidence shows how this land was shaped, and what would you measure to be sure?"' },
+  note: 'Practice scores show strengths and next steps. They are not official CAASPP scores and do not predict an achievement level. Owlmark is not affiliated with the California Department of Education.'
+};
+// The three tasks come after the stand-alone questions, one per science; until then they are held back.
+[5, 8].forEach(g => { sciCA.grades[g].quota = ['ps', 'ls', 'es'].map(c => ({ n: 1, from: sciCA.grades[g].solo, force: true, test: sci3Set(c) })); });
+if (ST) { const baseC = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'CA' && sciCA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'CA', name: 'California', grade, ...sciCA, ...sciCA.grades[grade], extra: [], grades: undefined } : baseC(state, subject, grade); }
+/* ALASKA: Alaska Science Assessment, grades 5 and 8 (DEED "Alaska Science Assessment Blueprint"; Educator Guide to Assessment
+   Reports; Test Administration Directions, spring 2025). 40 questions and 40 points in each grade: multiple-choice, multi-select
+   and technology-enhanced questions, every one worth one point; three parts of about 40 minutes, untimed; a basic calculator in
+   every part. Points by domain, both grades: Physical Science 12-14, Life Science 12-14, Earth and Space Science 12-14. Grade 5
+   draws on the grades 3-5 standards and grade 8 on grades 6-8. Ours: 13 / 13 / 14, stand-alone questions only, no written
+   answers, and no question worth two points. Strand targets inside each domain are not enforced. */
+const sciAK = {
+  short: 'Alaska Science Assessment', test: 'Alaska Science Assessment practice', minutes: 0, timeNote: 'no time limit, like the real test (about 120 minutes in three parts)', slack: 0, nonMC: .2, sciCalc: true,
+  grades: { 5: { len: 40, mix: { ps: 13, ls: 13, es: 14 } }, 8: { len: 40, mix: { ps: 13, ls: 13, es: 14 } } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  cat: sci3Cat, onTest: it => sci3Solo(it) && (it.points || 1) === 1,
+  cap: [{ n: 6, test: it => it.type === 'ebsr' }], // the directions say most questions have four choices and one answer; two-part questions are one kind among several
+  about(g){ return `Built like the Grade ${g} Alaska Science Assessment: 40 questions worth one point each, shared almost equally among physical science, life science, and Earth and space science. Like the real test, it draws on ${+g === 8 ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}. Most questions are multiple choice, and some are choose-two, two-part, drag-and-drop or drop-down questions. The real test is given in three parts of about 40 minutes each with no time limit.`; },
+  lenNote: 'This practice test has 40 questions, like the real test. The real test is given in three parts, so it is fine to stop after every 13 or 14 questions.',
+  tips: {
+    ps: 'Roll a toy car down a ramp and change one thing at a time, such as the height. Ask "What did we change? What did we keep the same? What does the pattern tell us?"',
+    ls: 'Pick an animal or a plant that lives near you and ask "What does it eat, and what eats it? Which of its traits help it get through the winter?"',
+    es: 'Write down the temperature, the sky and the hours of daylight once a week. Ask "What pattern do you see, and what causes it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official Alaska Science Assessment scores and do not predict an achievement level. Owlmark is not affiliated with the Alaska Department of Education and Early Development.'
+};
+if (ST) { const baseK = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'AK' && sciAK.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'AK', name: 'Alaska', grade, ...sciAK, ...sciAK.grades[grade], extra: [], grades: undefined } : baseK(state, subject, grade); }
+/* ARIZONA: Arizona's Science Test (AzSCI), grades 5 and 8 (ADE AzSCI Blueprints, February 2026; AzSCI 2025 Technical Report,
+   test design and Table 2.5; Item Specifications; Spring 2027 Test Coordinator's Manual). 50 questions that count, 55 points,
+   plus 10 field-test questions, in three untimed units of 60-90 minutes: 15 questions in short independent sets, then 35
+   questions in 7 cluster sets of 5 questions about one phenomenon. Multiple-choice, technology-enhanced and two-part questions;
+   most are worth 1 point and two-part questions with independent parts are worth 2 (55 points means about 5 of them). No
+   written answers. Shares: grade 5 Physical 40-48%, Life 28-36%, Earth and Space 20-28%; grade 8 Physical 36-44%, Life 30-38%,
+   Earth and Space 22-30%. Grade 5 covers the grades 3-5 standards and grade 8 the grades 6-8 standards (60% from the tested
+   grade, 20% from each earlier grade; that split is not enforced here). Ours: 15 stand-alone questions, then 7 investigation
+   sets with their written question left out (5 questions each): 3 physical, 2 life, 2 Earth and space. */
+const azTwo = it => !it.psg && (it.points || 1) > 1;
+const sciAZ = {
+  short: 'AzSCI', test: 'Arizona Science Test (AzSCI) practice', minutes: 0, timeNote: 'no time limit, like the real test', slack: 0, nonMC: .3, solo: 15,
+  grades: { 5: { len: 50, mix: { ps: 22, ls: 16, es: 12 }, sciCalc: true }, 8: { len: 50, mix: { ps: 21, ls: 16, es: 13 }, sciCalc: 'sci', sciRef: { formulas: [], note: 'A periodic table like the one students can open on the real Grade 8 test. Practice finding an element and reading its box.' } } },
+  cats: { ps: 'Physical Science', es: 'Earth and Space Science', ls: 'Life Science' },
+  cat: sci3Cat, onTest: it => sci3Solo(it) || (!!it.psg && !!it.md && it.type !== 'write'),
+  cap: [{ n: 15, test: sci3Set('ps') }, { n: 10, test: sci3Set('ls') }, { n: 10, test: sci3Set('es') }, { n: 5, test: azTwo }, { n: 4, test: it => it.type === 'ebsr' && !it.psg }],
+  // The seven sets come after the 15 stand-alone questions, in turn: physical, life, Earth and space, and so on.
+  quota: [[5, 'ps', 15], [5, 'ls', 15], [5, 'es', 15], [10, 'ps', 30], [10, 'ls', 30], [10, 'es', 30], [15, 'ps', 45]].map(([n, c, from]) => ({ n, from, force: true, test: sci3Set(c) })),
+  about(g){ return `Built like Arizona's Grade ${g} science test (AzSCI): 50 questions, with 15 stand-alone questions first and then 7 sets of 5 questions, each set about one investigation or real-world event. Physical science has the largest share, then life science, then Earth and space science. Like the real test, it draws on ${+g === 8 ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}, and it has no written answers: questions are multiple choice, choose-two, two-part, drag-and-drop, drop-down or table questions. The real test also has 10 tryout questions that do not count, which are left out here.`; },
+  lenNote: 'This practice test has the 50 questions that count on the real test. The real test is given in three units with no time limit, so it is fine to stop after the first 15 questions and again after three sets.',
+  tips: {
+    ps: 'Roll a toy car down a ramp and change one thing at a time, such as the height. Ask "What did we change? What did we keep the same? What does the pattern tell us?"',
+    es: 'After a monsoon storm or a long dry spell, look at a wash or a bare slope. Ask "What moved, what caused it, and what evidence shows it?"',
+    ls: 'Pick a desert plant or animal and ask "Which of its traits help it live with little water? Where does it get its energy and its matter?"' },
+  note: 'Practice scores show strengths and next steps. They are not official AzSCI scores and do not predict a performance level. Owlmark is not affiliated with the Arizona Department of Education.'
+};
+if (ST) { const baseZ = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'AZ' && sciAZ.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'AZ', name: 'Arizona', grade, ...sciAZ, ...sciAZ.grades[grade], extra: [], grades: undefined } : baseZ(state, subject, grade); }
+/* ARKANSAS: ATLAS Science, grades 3-8 (Arkansas DESE "Science Grade 3-8 Interim and Summative Blueprint", updated July 28,
+   2025). Every grade: 6 clusters (2 each for Physical, Life, and Earth and Space Science) and 10 stand-alone questions; estimated
+   average test time 75 minutes; DOK 1-3. Stand-alone questions by science: grade 3 = 3 / 4 / 3, grade 4 = 4 / 2 / 4,
+   grade 5 = 4 / 2 / 4, grade 6 = 2 / 4 / 4, grade 7 = 3 / 4 / 3, grade 8 = 4 / 4 / 2. Each grade tests only its own
+   grade's standards (grade 6 = PS3, LS1, LS3, ESS2-4 to 6, ESS3; grade 7 = PS1, LS1-6 and 7, LS2, ESS2-1 to 3, ESS3-1 and 2;
+   grade 8 = PS2, PS3-1 and 2, PS4, LS3-1, LS4, ESS1), which is how our grade 3, 4, 6, 7 and 8 banks are organized. The blueprint
+   does not say how many questions a cluster has. Ours: 10 stand-alone questions and 6 investigation sets of 5 questions (the
+   set's written question is left out) = 40 questions, 5 stand-alone questions before each group of three sets.
+   Built for grades 3, 4, 7 and 8. Grade 5 and grade 6 wait for investigation sets on their own grade's standards. */
+const AR8 = /^MS-(PS2|PS4|LS4|ESS1)-|^MS-PS3-[12]$|^MS-LS3-1$|^S8P4|^S8P5/;
+const arSolo = it => !it.psg && !it.ma && !it.nos && !it.rev && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
+const arSet = c => it => !!it.psg && !it.ma && sci3Cat(it) === c;
+const sciAR = {
+  short: 'ATLAS Science', test: 'ATLAS Science practice', minutes: 0, timeNote: 'no timer here; Arkansas estimates about 75 minutes for the real test', slack: 0, nonMC: .3,
+  grades: { 3: { len: 40, mix: { ps: 13, ls: 14, es: 13 } }, 4: { len: 40, mix: { ps: 14, ls: 12, es: 14 } }, 7: { len: 40, mix: { ps: 13, ls: 14, es: 13 } },
+    8: { len: 40, mix: { ps: 14, ls: 14, es: 12 }, onTest: it => AR8.test(gaCode(it) || '') && !it.rev && ((arSolo(it) && (it.points || 1) === 1) || (!!it.psg && !!it.md && it.type !== 'write')) } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  cat: sci3Cat, onTest: it => arSolo(it) || (!!it.psg && !it.ma && it.type !== 'write'),
+  cap: [...['ps', 'ls', 'es'].map(c => ({ n: 10, test: arSet(c) })), { n: 3, test: it => it.type === 'ebsr' && !it.psg }],
+  quota: [[5, 5], [10, 25]].flatMap(([n, from]) => ['ps', 'ls', 'es'].map(c => ({ n, from, force: true, test: arSet(c) }))),
+  about(g){ return `Built like Arkansas's Grade ${g} ATLAS science test: 10 stand-alone questions and 6 clusters, two each for physical science, life science, and Earth and space science. Like the real test, it covers the Grade ${g} science standards only. Each cluster here is a short account of an investigation or a real-world event with data and 5 questions. Arkansas does not publish how many questions a cluster has, so the total of 40 questions is Owlmark's estimate.`; },
+  lenNote: 'The real test has 10 stand-alone questions and 6 clusters. This practice test has 10 stand-alone questions and 6 sets of 5 questions, 40 in all.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a creek bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official ATLAS scores and do not predict an achievement level. Owlmark is not affiliated with the Arkansas Department of Education.'
+};
+if (ST) { const baseR = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'AR' && sciAR.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'AR', name: 'Arkansas', grade, ...sciAR, ...sciAR.grades[grade], extra: [], grades: undefined } : baseR(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
