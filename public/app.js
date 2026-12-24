@@ -4329,7 +4329,7 @@ function dailyCard(k, subj){
     <p class="note"><small>About ${DAILY_N} ${SUBJ[subj].name.toLowerCase()} questions picked for ${kidV ? 'you' : esc(k.nick)}, with a hint and a second try on each.</small></p></div>`;
 }
 /* Printable worksheets (Nehal 2026-12-24): paid plans, math, grades 3 to 8. Finishing the Daily 10 unlocks one worksheet for
-   that child that day; one "anytime" sheet a week needs no practice first. The server keeps the count (src/worksheet.js).
+   that child that day; one "weekly" sheet (kind "any") needs no practice first. The server keeps the count (src/worksheet.js).
    A sheet has up to 10 new questions on two pages at most. The answers are not on it: the code on the sheet opens them here,
    in the account it was made for. There is no download button on purpose. */
 const WS_G = ['3', '4', '5', '6', '7', '8'], WS_N = 10, wsGot = {}, wsAsked = {}; // wsGot: child -> { now, used } from the server
@@ -4348,9 +4348,9 @@ function wsCard(k){
   return `<div class="asec wscard"><h3>🖨️ ${kidV ? 'Your worksheet' : 'Printable worksheet'}</h3>
     <p class="note">${day ? `Today's worksheet is ready. You can print it again until the end of today.` : done ? (kidV ? 'You finished your 10 minutes, so today\'s worksheet is unlocked!' : `${nk} finished 10 minutes today, so today's worksheet is unlocked. It has up to 10 new questions, picked from today's practice.`)
       : `🔒 ${kidV ? 'Finish your 10 minutes today to unlock a paper worksheet.' : `Unlocks when ${nk} finishes 10 minutes of practice today. One new worksheet each day.`}`}</p>
-    <div class="row-b">${day ? btn('day', 'Open today\'s worksheet', 'sun') : done ? btn('day', 'Make today\'s worksheet', 'sun') : ''}${kidV ? '' : any ? btn('any', 'Open this week\'s anytime sheet', 'ghost') : btn('any', 'Use this week\'s anytime sheet', 'ghost')}</div>
+    <div class="row-b">${day ? btn('day', 'Open today\'s worksheet', 'sun') : done ? btn('day', 'Make today\'s worksheet', 'sun') : ''}${kidV ? '' : any ? btn('any', 'Open this week\'s worksheet', 'ghost') : btn('any', 'Make this week\'s worksheet', 'ghost')}</div>
     <p class="err" role="alert"></p>
-    ${kidV ? '' : `<p class="note"><small>${any ? `You can print this week's anytime sheet again until the end of ${wsDay(6)}. A new one is ready on ${wsDay(7)}.` : 'The anytime sheet needs no practice first: one a week for each child, for a trip or a day without screens. You can print it again until the end of ' + wsDay(6) + '.'} Answers are not on the paper. Scan the code on the sheet to open them in your account.</small></p>`}</div>`;
+    ${kidV ? '' : `<p class="note"><small>${any ? `You can print this week's worksheet again until the end of ${wsDay(6)}. A new one is ready on ${wsDay(7)}.` : 'The weekly worksheet needs no practice first. Each child gets one a week, for a trip or a day without screens. You can print it again until the end of ' + wsDay(6) + '.'} Answers are not on the paper. Scan the code on the sheet to open them in your account.</small></p>`}</div>`;
 }
 // Questions that work on paper: no passage, no "click" or "drag", and an answer you can write, circle or check.
 const WS_T = new Set(['mc', 'multi', 'entry', 'ebsr', 'match']);
@@ -4457,7 +4457,7 @@ async function wsOpen(k, kind, btn){
   btn.disabled = false;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ws]'); if (!b) return; const k = kidById(b.dataset.id); if (!k) return;
-  if (b.dataset.ws === 'any' && !((wsGot[k.id] || {}).now || []).some(x => x.kind === 'any')) return askYes('Use this week\'s anytime sheet?', `${k.nick} gets one anytime worksheet a week. You can print it again until the end of ${wsDay(6)}, and the next one is ready on ${wsDay(7)}.`, 'Yes, make it', 'Not now', () => wsOpen(k, 'any', b));
+  if (b.dataset.ws === 'any' && !((wsGot[k.id] || {}).now || []).some(x => x.kind === 'any')) return askYes('Make this week\'s worksheet?', `${k.nick} gets one weekly worksheet, with no practice needed first. You can print it again until the end of ${wsDay(6)}, and the next one is ready on ${wsDay(7)}.`, 'Yes, make it', 'Not now', () => wsOpen(k, 'any', b));
   wsOpen(k, b.dataset.ws, b); });
 /* The answers: owlmarkapp.com/#ws/<sheet number>, the address in the code on the sheet. */
 async function wsAnswers(id){

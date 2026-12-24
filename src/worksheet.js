@@ -1,5 +1,5 @@
 // Printable worksheets (paid plans, math, grades 3 to 8). A child earns one a day by finishing the Daily 10, and each child
-// has one "anytime" sheet a week that needs no practice first (Nehal 2026-12-24). The app picks the questions and draws the
+// has one "weekly" sheet (kind "any") that needs no practice first (Nehal 2026-12-24). The app picks the questions and draws the
 // pages; this file decides whether a sheet may be made, remembers which questions are on it (never any answers of the
 // child), and hands that list back for a reprint or for the answer page behind the code on the sheet.
 import { planOf } from './billing.js';
