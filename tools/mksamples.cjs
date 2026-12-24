@@ -6,12 +6,16 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
 const F = path.join(__dirname, 'state-samples.json'), list = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), out = process.argv.includes('--merge') && fs.existsSync(F) ? JSON.parse(fs.readFileSync(F, 'utf8')) : {}, PAR = 4;
 const pick = ([key, n]) => {
   const D = OWL_DEBUG(), pr = D.prof || null, hash = s => { let h = 7; for (const c of s) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; return h >>> 0; };
-  if (pr && pr.key !== key.split('-')[0]) return null;
+  const sci = key.endsWith('-sci');
+  if (sci ? !pr || D.st.subject !== 'sci' || (pr.key !== key.split('-')[0] && pr.key !== 'SCI') : pr && pr.key !== key.split('-')[0]) return null;
   const plain = v => typeof v === 'string' && !/[<>]/.test(v);
-  const pool = Object.values(D.byId).filter(it => (pr ? it.onT && !it.topicOnly : !it.practice) && !it.fig && !it.say && !it.psg && !it.explain && !it.eqn && !it.rule && !it.expr && !it.frac && !it.points
+  const usable = onTest => Object.values(D.byId).filter(it => (pr && onTest ? it.onT && !it.topicOnly : !it.practice) && !it.fig && !it.say && !it.psg && !it.explain && !it.eqn && !it.rule && !it.expr && !it.frac && !it.points
     && (it.type === 'mc' ? Array.isArray(it.choices) && it.choices.every(plain) && Number.isInteger(it.answer) : it.type === 'entry' && ['string', 'number'].includes(typeof it.answer))
     && plain(it.stem) && it.stem.length >= 50 && it.stem.length <= 420 && plain(it.why) && it.why.length > 80 && !/table|graph|shown|picture|diagram|below|above|model/i.test(it.stem))
     .sort((a, b) => hash(key + a.id) - hash(key + b.id));
+  // Science tests made only of investigation sets (Massachusetts, Maryland) have no stand-alone questions to show, so
+  // their samples come from the same grade's practice by topic. The page says "from the grade N practice", which is true.
+  let pool = usable(true); if (sci && pool.length < 4) pool = usable(false);
   const names = pr && pr.cats || {}, q = [], skills = new Set(), per = {}, want = [1, 2, 2, 3, 3, 4];
   const cats = [...new Set(pool.map(i => i.cat))];
   for (let i = 0; q.length < n && i < n * 4; i++){
@@ -32,7 +36,9 @@ const pick = ([key, n]) => {
       const three = by[k].sort((a, b) => (a.diff || 2) - (b.diff || 2)).filter((it, i, arr) => i === 0 || i === Math.floor(arr.length / 2) || i === arr.length - 1).slice(0, 3);
       q.unshift(...three.map(it => ({ cat: names[it.cat] || '', stem: it.stem, choices: it.choices, ans: 'ABCDEF'[it.answer] + '. ' + it.choices[it.answer], why: it.why, p: 1 }))); q.length = Math.min(q.length, 4); }
   }
-  return { psg, cats: pr ? pr.cats : null, mix: pr ? pr.mix : null, tips: pr ? pr.tips : null, note: pr ? pr.note : null, q };
+  // Science pages take their test facts from the app too (mkstate.cjs does not load the science profiles).
+  const facts = sci ? { test: pr.test, short: pr.short, len: pr.len, minutes: pr.minutes || 0, timeNote: pr.timeNote || '', general: !!pr.general, about: typeof pr.about === 'function' ? pr.about.call(pr, D.st.grade, pr) : pr.about || '' } : undefined;
+  return { psg, cats: pr ? pr.cats : null, mix: pr ? pr.mix : null, tips: pr ? pr.tips : null, note: pr ? pr.note : null, q, facts };
 };
 (async () => {
   const b = await chromium.launch(); let i = 0;

@@ -13,7 +13,7 @@ const NAMES = 'AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colo
   .split('|').map(x => [x.slice(0, 2), x.slice(3)]);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const slug = n => n.toLowerCase().replace(/[^a-z]+/g, '-');
-const SUBJ = { math: 'Math', read: 'Reading and writing' };
+const SUBJ = { math: 'Math', read: 'Reading and writing', sci: 'Science' };
 const span = gs => { const n = gs.map(gn).sort((a, b) => a - b); if (!n.length) return ''; const runs = []; for (const g of n){ const r = runs[runs.length - 1]; if (r && g === r[1] + 1) r[1] = g; else runs.push([g, g]); } const f = x => x === 0 ? 'K' : x; return runs.map(([a, b]) => a === b ? `${f(a)}` : `${f(a)}–${b}`).join(', '); };
 const gn = g => g === 'K' ? 0 : +g, GL = g => g === 'K' ? 'Kindergarten' : 'Grade ' + g, GS = g => g === 'K' ? 'kindergarten' : 'grade-' + g;
 // "52 questions, including 2 written answers", as in the app's test chooser.
@@ -27,7 +27,17 @@ const FL = { name: 'FAST', subj: {
   read: { test: 'FAST ELA Reading practice', grades: Object.fromEntries(['3', '4', '5', '6', '7', '8'].map(g => [g, { len: '36–40', minutes: 90,
     about: `Built like the Florida FAST Grade ${g} ELA Reading test (B.E.S.T. standards): stories, poems and articles with questions on reading prose and poetry, informational text, and vocabulary. The full practice test is timed at 90 minutes, the time allowed in the fall and winter checks.` }])) } } };
 
-function data(code){
+// Science (grades 3-8 in every state). The science profiles need the question banks, so their facts are collected from
+// the running app by tools/mksamples.cjs (the `facts` of each "<state>-<grade>-sci" entry in tools/state-samples.json).
+// `general` marks general science practice that is not shaped to the state's science test: pages must say so.
+function withSci(code, d){
+  const gs = {};
+  for (const g of SCI_GRADES){ const f = (SAMPLES[`${code}-${g}-sci`] || {}).facts; if (f) gs[g] = { len: f.len, wr: 0, minutes: f.minutes, timeNote: f.timeNote, about: f.about, general: !!f.general, short: f.short }; }
+  return Object.keys(gs).length ? { ...d, subj: { ...d.subj, sci: { test: 'Science practice', grades: gs } } } : d;
+}
+const SCI_GRADES = ['3', '4', '5', '6', '7', '8'];
+function data(code){ const d = data0(code); return d && Object.keys(d.subj).length ? withSci(code, d) : d; }
+function data0(code){
   if (code === 'FL') return FL;
   const t = T[code]; if (!t) return null;
   const out = { name: t.name, subj: {} };
@@ -76,6 +86,11 @@ details{border-top:1px solid var(--teal2);padding:8px 0}details summary{cursor:p
 .shbox select{font:inherit;font-weight:700;padding:10px 12px;border:2px solid #cfdde0;border-radius:12px;background:#fff;color:#10262d}
 .shbox .cta{border:0;font:800 18px 'Nunito Sans',sans-serif;cursor:pointer;margin:4px 0 0;text-align:center;min-height:50px}.shbox .note{margin:0;font-size:14px;color:#4a5f66}.shbox .note a{color:#0f4c5c}
 @media(max-width:760px){.shero{grid-template-columns:1fr;padding:22px 18px}}@media(min-width:1040px){.shero{margin:0 -150px 22px;padding:36px 40px;grid-template-columns:1.35fr 1fr}}
+.gt{width:100%;border-collapse:collapse;margin:12px 0 8px}.gt th,.gt td{border:1px solid var(--teal2);padding:8px 10px;text-align:left;vertical-align:top;font-size:15px;line-height:1.4}
+.gt thead th{background:var(--teal);color:#fff;font:600 16px Fredoka,sans-serif}.gt th[scope=row]{white-space:nowrap;font:600 16px Fredoka,sans-serif}
+.gt small{display:block;color:var(--soft);font-size:14px}.gt b{display:block;font-size:14px}.gt a{font-weight:800;white-space:nowrap;margin-right:8px}.gt a.sm{font-weight:600}
+@media(max-width:700px){.gt thead{display:none}.gt,.gt tbody,.gt tr,.gt th,.gt td{display:block}.gt tr{border:2px solid var(--teal2);border-radius:14px;margin:0 0 10px;padding:8px 12px}.gt th,.gt td{border:0;padding:3px 0}
+.gt th[scope=row]{font-size:19px}.gt td{display:grid;grid-template-columns:5.5em 1fr;column-gap:8px}.gt td::before{content:attr(data-l);font-weight:800;grid-row:span 3}.gt td>*{grid-column:2}}
 .note{color:var(--soft);font-size:15px}.trust{color:var(--soft);font-size:15px;font-weight:700;margin:10px 0 0}
 </style>
 </head>
@@ -97,7 +112,7 @@ function statePage(code, name, d){
   // Title and H1 pattern Nick asked for (2026-12-21): "Free ACAP Practice Test & Sample Questions – Alabama State Test".
   const short = d.name.replace(/ Tests$/, ''), h1 = / Tests$/.test(d.name) ? `Free ${short} Test Practice & Sample Questions` : d.name.startsWith(name) ? `Free ${short} Practice Test & Sample Questions` : `Free ${short} Practice Test & Sample Questions – ${code === 'DC' ? 'Washington, DC' : name + ' State'} Test`;
   const title = `${h1} | Owlmark`;
-  const desc = `Free ${d.name} practice for ${name}: ${subs.map(([s, x]) => `${SUBJ[s].toLowerCase()} grades ${span(Object.keys(x.grades))}`).join(', ')}. Original questions with step-by-step explanations, lessons and a parent report.`;
+  const desc = `Free ${d.name} practice for ${name}: ${subs.filter(([s]) => s !== 'sci').map(([s, x]) => `${SUBJ[s].toLowerCase()} grades ${span(Object.keys(x.grades))}`).join(', ')}${d.subj.sci ? `, plus science practice for grades ${span(Object.keys(d.subj.sci.grades))}` : ''}. Original questions with step-by-step explanations, lessons and a parent report.`;
   let h = head(title, desc, url);
   // Top of the page: our own quick-start box (pick a grade and subject, start with no email or sign-up).
   const gmap = Object.fromEntries(subs.map(([s, x]) => [s, Object.keys(x.grades).sort((a, b) => gn(a) - gn(b))]));
@@ -120,20 +135,25 @@ f.addEventListener('submit',function(e){e.preventDefault();location.href='/?stat
 <p class="meta">${subs.map(([s, x]) => `${SUBJ[s]}, grades ${span(Object.keys(x.grades))}`).join(' · ')}</p>
 <p>Practice tests built to match the ${esc(full(name, d.name))}: the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar. A talking owl teacher opens every skill with a short lesson, every question has a step-by-step explanation, and parents get a plain-English report with a mistake fingerprint that shows which kinds of mistakes keep coming back.</p>
 `;
-  for (const [s, x] of subs){
-    const gs = Object.entries(x.grades).sort((a, b) => gn(a[0]) - gn(b[0]));
-    h += `<h2>${esc(d.name)} ${SUBJ[s].toLowerCase()}</h2>
-<div class="gcards">${gs.map(([g, o]) => `<div class="gcard"><b>${GL(g)}${o.nm ? ' · ' + esc(o.nm) : ''}</b><span>${lenOf(o)} · ${esc(timeOf(o))}</span><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice">Practice ${GL(g)} →</a><br><a href="${gurl(name, g, s)}">Sample questions and test facts</a></div>`).join('')}</div>
-${gs.map(([g, o]) => `<details><summary>About the ${GL(g)} practice test</summary><p>${esc(o.about)}</p></details>`).join('\n')}
-`;
-  }
-  if (code === 'FL') h += `<h2>Kindergarten to grade 2 in Florida</h2>
-<p>Florida's FAST progress monitoring starts in kindergarten. Kindergarten to grade 2 use Star Early Literacy, Star Reading and Star Math three times a year. Owlmark has practice built like those checks: short questions the owl reads aloud, no timer, 27 questions for early literacy and 34 for reading and math.</p>
-<div class="gcards">${[['K', 'Kindergarten'], ['1', 'Grade 1'], ['2', 'Grade 2']].map(([g, n]) => `<div class="gcard"><b>${n}</b><span>Star-style reading and math practice</span><br><a class="go" href="/?state=FL&amp;grade=${g}&amp;subject=read#practice">Reading practice →</a><br><a class="go" href="/?state=FL&amp;grade=${g}&amp;subject=math#practice">Math practice →</a></div>`).join('')}</div>
-`;
-  if (code !== 'FL') h += `<h2>Kindergarten to grade 2 in ${esc(name)}</h2>
-<p>The ${esc(d.name)} practice tests above cover the grades listed there. For kindergarten, grade 1 and grade 2, Owlmark has early reading and math practice built for young children: short questions the owl reads aloud, no timer, and a practice test of 27 to 34 questions. Reading covers letters and sounds, word reading, vocabulary and short passages. Math covers counting, place value, addition and subtraction, measurement and shapes. Many schools check these skills a few times a year with a short screener chosen by the school or district. This practice builds the same skills and is not tied to any one screener.</p>
-<div class="gcards">${[['K', 'Kindergarten'], ['1', 'Grade 1'], ['2', 'Grade 2']].map(([g, n]) => `<div class="gcard"><b>${n}</b><span>Early reading and math skills</span><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=read#practice">Reading practice →</a><br><a class="go" href="/?state=${code}&amp;grade=${g}&amp;subject=math#practice">Math practice →</a></div>`).join('')}</div>
+  // One table of grades and subjects (Nick 2026-12-23: shorten the state page). Each cell gives the practice test's
+  // length and time, a link to practice and a link to the grade page with sample questions and the longer test facts.
+  const cols = ['math', 'read', 'sci'].filter(s => d.subj[s]);
+  const rows = [...new Set(['K', '1', '2', ...allG])].sort((a, b) => gn(a) - gn(b));
+  const tmin = o => o.minutes ? `${o.minutes} min` : 'untimed';
+  const cell = (s, g) => {
+    const o = d.subj[s].grades[g], app = `/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice`;
+    if (o) return `${s === 'sci' ? `<b>${o.general ? 'General science practice' : esc(o.short)}</b>` : o.nm ? `<b>${esc(o.nm)}</b>` : ''}<small>${o.len} questions${o.wr ? ` (${o.wr} written)` : ''} · ${tmin(o)}</small><span class="ln"><a href="${app}">Practice →</a> <a class="sm" href="${gurl(name, g, s)}">Sample questions</a></span>`;
+    if (s === 'sci') return gn(g) < 3 ? '<small>Starts in grade 3</small>' : '<small>Not yet</small>';
+    return `<small>${gn(g) < 3 ? (code === 'FL' ? 'Star-style practice' : `Early ${SUBU[s]} skills`) : 'Grade-level practice'}</small><a href="${app}">Practice →</a>`;
+  };
+  const sg = d.subj.sci ? Object.entries(d.subj.sci.grades) : [], shaped = sg.filter(([, o]) => !o.general), M = SCI[code];
+  h += `<h2>${esc(name)} practice by grade and subject</h2>
+<table class="gt"><thead><tr><th scope="col">Grade</th>${cols.map(s => `<th scope="col">${SUBJ[s]}</th>`).join('')}</tr></thead>
+<tbody>${rows.map(g => `<tr><th scope="row">${GL(g)}</th>${cols.map(s => `<td data-l="${SUBJ[s]}">${cell(s, g)}</td>`).join('')}</tr>`).join('\n')}</tbody></table>
+<p class="note">Each line shows the length and timing of the full practice test. “Sample questions” opens a page with test facts, what the test covers and worked examples.</p>
+${sg.length ? `<p class="note"><b>Science:</b> ${shaped.length ? `the ${shaped.map(([g]) => 'grade ' + g).join(' and ')} practice test${shaped.length > 1 ? 's are' : ' is'} built like the state science test (${esc(shaped[0][1].short)}). ${shaped.length < sg.length ? 'The other grades have general science practice, which is not shaped to a state test.' : ''}` : `${M && M.confirmed ? `${esc(name)} tests science in ${gradesText(M.grades)} (${esc(M.test)}). ` : ''}Owlmark's science practice for grades 3 to 8 is general practice on grade-level topics, with lessons and Owl Notes. It is not yet shaped to the state science test.`}</p>` : ''}
+${EXTRA[code] ? `<p class="note"><b>${EXTRA[code][0]}:</b> ${EXTRA[code][1]} <a href="/?state=${code}&amp;grade=8&amp;subject=${EXTRA[code][2]}#practice">Practice →</a></p>
+` : ''}<p class="note"><b>Kindergarten to grade 2:</b> ${code === 'FL' ? 'practice built like the Star Early Literacy, Star Reading and Star Math checks that Florida uses three times a year: short questions the owl reads aloud, no timer, 27 questions for early literacy and 34 for reading and math.' : 'short questions the owl reads aloud, no timer, and a practice test of 27 to 34 questions. Many schools check these skills with a short screener chosen by the school or district. This practice builds the same skills and is not tied to any one screener.'}</p>
 `;
   h += `<h2>How Owlmark helps your child get ready</h2>
 <ul>
@@ -155,20 +175,38 @@ ${gs.map(([g, o]) => `<details><summary>About the ${GL(g)} practice test</summar
 // questions with worked answers, and parent FAQs. Samples come from tools/state-samples.json, which tools/mksamples.cjs
 // collects from the app itself (so each page shows questions that really are on that state's practice test).
 const SAMPLES = fs.existsSync(path.join(__dirname, 'state-samples.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'state-samples.json'), 'utf8')) : {};
-const SUBW = { math: 'Math', read: 'Reading' }, SUBU = { math: 'math', read: 'reading' };
+const SUBW = { math: 'Math', read: 'Reading', sci: 'Science' }, SUBU = { math: 'math', read: 'reading', sci: 'science' };
+// Which grades each state tests in science (tools/state-science.json, from the coverage sheet). Only confirmed rows are stated on pages.
+const SCI = JSON.parse(fs.readFileSync(path.join(__dirname, 'state-science.json'), 'utf8')).states;
+// One-state subjects that have no grade pages yet: a line under the table (facts from public/items/state-soc.js and state-civ.js).
+const EXTRA = { TX: ['Social studies', 'a STAAR Social Studies practice test for grade 8, with 40 questions on U.S. history to 1877.', 'soc'], MA: ['Civics', 'an MCAS Civics practice test for grade 8, with one source task and 36 more questions (47 in all).', 'civ'] };
+const gradesText = gs => { const n = [...gs].sort((a, b) => a - b); return n.length > 2 && n[n.length - 1] - n[0] === n.length - 1 ? `grades ${n[0]} to ${n[n.length - 1]}` : n.length === 1 ? `grade ${n[0]}` : `grades ${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`; };
+// The honest line for a general science page: what the state tests, and that this practice is not shaped to it.
+const sciState = (code, name, g) => { const M = SCI[code];
+  if (!M || !M.confirmed) return '';
+  return M.grades.includes(+g) ? `${name} tests science in ${gradesText(M.grades)} (${M.test}). This grade ${g} practice covers grade-level science topics. It is general practice and is not yet shaped to that test.`
+    : `${name} tests science in ${gradesText(M.grades)} (${M.test}), so there is no state science test in grade ${g}. This practice builds grade ${g} science skills on the way to it.`; };
 const gurl = (name, g, s) => `/state-tests/${slug(name)}/${GS(g)}-${SUBU[s]}`;
 const para = t => esc(t).replace(/\n/g, '<br>');
 function gradePage(code, name, d, s, g, o){
   if (o.nm) d = { ...d, name: o.nm }; // a grade with its own test name (Indiana grade 2 reading: IREAD)
-  const tn = `${d.name.startsWith(name) ? '' : name + ' '}${d.name.replace(/ Tests$/, '')}`, url = SITE + gurl(name, g, s), sm = SAMPLES[`${code}-${g}-${s}`] || {};
-  const title = `${tn} ${GL(g)} ${SUBW[s]} practice test and sample questions | Owlmark`; // Nick 2026-12-21: grade page titles and H1s stay as they are
-  const desc = `Free ${tn} ${GL(g).toLowerCase()} ${SUBU[s]} practice: ${o.len} questions, ${timeOf(o)}. Original sample questions with step-by-step answers, what the test covers, and tips for parents.`;
+  // Science: a state-shaped practice test is named for the state's science test ("Texas STAAR Science"); general
+  // science practice names only the state and says plainly that it is not shaped to a state test.
+  const sci = s === 'sci', gen = sci && o.general, sciT = sci && !gen ? `${o.short.startsWith(name) ? '' : name + ' '}${o.short}${/science/i.test(o.short) ? '' : ' Science'}` : '';
+  const tn = gen ? name : sci ? sciT : `${d.name.startsWith(name) ? '' : name + ' '}${d.name.replace(/ Tests$/, '')}`, url = SITE + gurl(name, g, s), sm = SAMPLES[`${code}-${g}-${s}`] || {};
+  const h1 = gen ? `${name} ${GL(g)} science practice` : sci ? `${sciT} ${GL(g)} practice test` : `${tn} ${GL(g)} ${SUBW[s]} practice test`;
+  const title = gen ? `${name} ${GL(g)} science practice and sample questions | Owlmark` : sci ? `${sciT} ${GL(g)} practice test and sample questions | Owlmark` : `${tn} ${GL(g)} ${SUBW[s]} practice test and sample questions | Owlmark`; // Nick 2026-12-21: grade page titles and H1s stay as they are
+  const tname = sci ? (gen ? '' : sciT + ' ') : tn + ' ', real = sci ? o.short : d.name; // names used in sentences
+  const desc = gen ? `Free ${GL(g).toLowerCase()} science practice for ${name}: ${o.len} questions, ${timeOf(o)}. Original sample questions with step-by-step answers, the topics covered, and tips for parents.`
+    : `Free ${sci ? sciT : tn} ${GL(g).toLowerCase()} ${sci ? '' : SUBU[s] + ' '}practice: ${o.len} questions, ${timeOf(o)}. Original sample questions with step-by-step answers, what the test covers, and tips for parents.`;
   const cats = sm.cats ? Object.entries(sm.cats).filter(([k]) => !sm.mix || sm.mix[k]) : [];
   const app = `/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice`;
   const faq = [
-    [`How long is the ${tn} grade ${g} ${SUBU[s]} practice test?`, `The Owlmark practice test has ${o.len} questions and is ${timeOf(o)}. It follows the length and timing the state publishes for the grade ${g} ${SUBU[s]} test.`],
-    [`Are these real ${d.name} questions?`, `No. Every Owlmark question is original and written to practice the same skills and question types. Owlmark is independent and is not affiliated with or endorsed by any state education agency or test publisher. Practice scores are not official scores.`],
-    cats.length ? [`What does the grade ${g} ${SUBU[s]} test cover?`, `The practice test covers ${cats.map(([, n]) => n).join(', ')}, in the same balance as the state's test design.`] : null,
+    gen ? [`How long is the grade ${g} science practice test?`, `The Owlmark practice test has ${o.len} questions and has ${timeOf(o)}. It is general science practice, so its length does not follow a state test.`]
+      : [`How long is the ${tname}grade ${g} ${sci ? '' : SUBU[s] + ' '}practice test?`, `The Owlmark practice test has ${o.len} questions${!sci || /^\d/.test(timeOf(o)) ? ` and is ${timeOf(o)}` : `, ${timeOf(o)}`}. It follows the length and timing the state publishes for the grade ${g} ${SUBU[s]} test.`],
+    gen ? [`Is this the ${name} state science test?`, `No. ${sciState(code, name, g) || 'This is general science practice. It is not built to match a state science test.'} Every Owlmark question is original. Owlmark is independent and is not affiliated with or endorsed by any state education agency or test publisher. Practice scores are not official scores.`]
+      : [`Are these real ${real} questions?`, `No. Every Owlmark question is original and written to practice the same skills and question types. Owlmark is independent and is not affiliated with or endorsed by any state education agency or test publisher. Practice scores are not official scores.`],
+    cats.length ? [gen ? `What does the grade ${g} science practice cover?` : `What does the grade ${g} ${SUBU[s]} test cover?`, `The practice test covers ${cats.map(([, n]) => n).join(', ')}${gen ? '.' : `, in the same balance as the state's test design.`}`] : null,
     [`Is the practice free?`, `Yes, your child can try practice questions free with no sign-up or credit card. Full-length practice tests, practice by topic, lessons and the weekly plan are part of the paid Family plan.`],
     [`How should my child use the practice test?`, `Start with a short practice set to see the question types. Then take a full practice test, read the step-by-step explanation for each missed question, practice the weakest skills by topic, and take another test. Each full test uses a new mix of questions.`]
   ].filter(Boolean);
@@ -177,13 +215,13 @@ function gradePage(code, name, d, s, g, o){
 </style>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }).replace(/</g, '\\u003c')}</script>`);
   h += `<p class="note"><a href="/state-tests/">State tests</a> › <a href="/state-tests/${slug(name)}">${esc(name)}</a> › ${GL(g)} ${SUBU[s]}</p>
-<h1>${esc(tn)} ${GL(g)} ${SUBW[s]} practice test</h1>
-<p>${esc(o.about)}</p>
-<table class="facts"><tr><td>Test</td><td>${esc(full(name, d.name))}, ${GL(g).toLowerCase()} ${SUBU[s]}</td></tr><tr><td>Practice test length</td><td>${lenOf(o)}</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
+<h1>${esc(h1)}</h1>
+<p>${esc(o.about)}</p>${gen ? `\n<p>${esc(sciState(code, name, g))}${sciState(code, name, g) ? ' ' : ''}Topics may differ in places from ${esc(name)}'s own science standards.</p>` : ''}
+<table class="facts"><tr><td>Test</td><td>${gen ? `General science practice, ${GL(g).toLowerCase()}` : sci ? `${esc(sciT)}, ${GL(g).toLowerCase()}` : `${esc(full(name, d.name))}, ${GL(g).toLowerCase()} ${SUBU[s]}`}</td></tr><tr><td>Practice test length</td><td>${lenOf(o)}</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
 <p><a class="cta" href="${app}">Start grade ${g} ${SUBU[s]} practice free</a><a class="cta ghost" href="/#pricing">See plans</a></p>
 <p class="trust">No sign-up or credit card needed to try · No ads · Children never give an email address</p>
 `;
-  if (cats.length) h += `<h2>What the grade ${g} ${SUBU[s]} test covers</h2>
+  if (cats.length) h += `<h2>What the grade ${g} ${gen ? 'science practice' : SUBU[s] + ' test'} covers</h2>
 <ul>${cats.map(([k, n]) => `<li><b>${esc(n)}</b>${sm.mix && sm.mix[k] ? `: about ${sm.mix[k]} of ${o.len} questions on the practice test.` : '.'}${sm.tips && sm.tips[k] ? ` <span class="note">At home: ${esc(sm.tips[k])}</span>` : ''}</li>`).join('\n')}</ul>
 `;
   if (sm.q && sm.q.length) h += `<h2>${GL(g)} ${SUBU[s]} sample questions</h2>
@@ -201,7 +239,7 @@ ${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}
   return h + foot;
 }
 if (process.argv.includes('--list')){
-  const L = []; for (const [code, name] of NAMES){ const d = data(code); if (!d) continue; for (const [s, x] of Object.entries(d.subj)) for (const g of Object.keys(x.grades)) L.push([code, g, s]); }
+  const L = []; for (const [code, name] of NAMES){ const d = data(code); if (!d) continue; for (const [s, x] of Object.entries(d.subj)) if (s !== 'sci') for (const g of Object.keys(x.grades)) L.push([code, g, s]); for (const g of SCI_GRADES) L.push([code, g, 'sci']); }
   console.log(JSON.stringify(L)); process.exit(0);
 }
 fs.mkdirSync(OUT, { recursive: true });
@@ -214,7 +252,7 @@ for (const [code, name] of NAMES){
 }
 let idx = head('State test practice for all 50 states and DC | Owlmark', 'Practice tests matched to each state\'s grade 3–8 math and ELA reading tests: STAAR, CAASPP, FAST, NYSTP, PSSA, Georgia Milestones and more. Original questions with explanations.', `${SITE}/state-tests/`);
 idx += `<h1>State test practice</h1>
-<p class="meta">All 50 states and DC · grades 3–8 math and ELA reading</p>
+<p class="meta">All 50 states and DC · grades 3–8 math and ELA reading · science practice for grades 3–8</p>
 <p>Pick your state to see its test and start practicing. Each practice test matches its state test's length, question types and timing.</p>
 <ul class="slist">${pages.map(([c, n, d]) => `<li><a href="/state-tests/${slug(n)}">${esc(n)}</a><br><small>${esc(d.name)}</small></li>`).join('')}</ul>
 <p class="note">${INDEP}</p>

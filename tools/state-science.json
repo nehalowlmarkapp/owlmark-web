@@ -1,0 +1,429 @@
+{
+ "_note": "Which K-8 grades each state tests in science, from the coverage sheet tab \"Science and social studies\" (2026-12-23). confirmed=false means not yet confirmed from an official document: pages do not state those.",
+ "states": {
+  "AL": {
+   "test": "ACAP Summative Science",
+   "grades": [
+    4,
+    6,
+    8
+   ],
+   "confirmed": true
+  },
+  "AK": {
+   "test": "Alaska Science Assessment",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "AZ": {
+   "test": "AzSCI",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "AR": {
+   "test": "ATLAS Science",
+   "grades": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "confirmed": false
+  },
+  "CA": {
+   "test": "CAST (California Science Test)",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "CO": {
+   "test": "CMAS Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "CT": {
+   "test": "NGSS Assessment",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "DE": {
+   "test": "DeSSA Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "DC": {
+   "test": "DC Science Assessment",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "FL": {
+   "test": "Statewide Science Assessment",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "GA": {
+   "test": "Georgia Milestones Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": false
+  },
+  "HI": {
+   "test": "Hawaii State Science Assessment",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "ID": {
+   "test": "ISAT Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "IL": {
+   "test": "Illinois Science Assessment",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "IN": {
+   "test": "ILEARN Science",
+   "grades": [
+    4,
+    6
+   ],
+   "confirmed": true
+  },
+  "IA": {
+   "test": "ISASP Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "KS": {
+   "test": "KAP Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "KY": {
+   "test": "KSA Science",
+   "grades": [
+    4,
+    7
+   ],
+   "confirmed": true
+  },
+  "LA": {
+   "test": "LEAP 2025 Science",
+   "grades": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "confirmed": true
+  },
+  "ME": {
+   "test": "Maine Science Assessment",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "MD": {
+   "test": "MISA (Maryland Integrated Science Assessment)",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "MA": {
+   "test": "MCAS Science and Technology/Engineering",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "MI": {
+   "test": "M-STEP Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "MN": {
+   "test": "MCA Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "MS": {
+   "test": "MAAP Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": false
+  },
+  "MO": {
+   "test": "MAP Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "MT": {
+   "test": "Montana Science Assessment",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "NE": {
+   "test": "NSCAS Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "NV": {
+   "test": "Nevada Science Assessment",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "NH": {
+   "test": "NH SAS Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "NJ": {
+   "test": "NJSLA Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "NM": {
+   "test": "NM-ASR",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "NY": {
+   "test": "New York State Science Test",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "NC": {
+   "test": "End-of-Grade Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "ND": {
+   "test": "ND A+ Science",
+   "grades": [
+    4,
+    8
+   ],
+   "confirmed": true
+  },
+  "OH": {
+   "test": "Ohio's State Tests Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "OK": {
+   "test": "OSTP Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "OR": {
+   "test": "OSAS Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "PA": {
+   "test": "PSSA Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "RI": {
+   "test": "NGSA",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "SC": {
+   "test": "SC READY Science",
+   "grades": [
+    4,
+    6
+   ],
+   "confirmed": true
+  },
+  "SD": {
+   "test": "South Dakota Science Assessment",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "TN": {
+   "test": "TCAP Science",
+   "grades": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "confirmed": true
+  },
+  "TX": {
+   "test": "STAAR Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "UT": {
+   "test": "RISE Science",
+   "grades": [
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "confirmed": true
+  },
+  "VT": {
+   "test": "VTCAP Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "VA": {
+   "test": "SOL Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "WA": {
+   "test": "WCAS",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "WV": {
+   "test": "WVGSA Science",
+   "grades": [
+    5,
+    8
+   ],
+   "confirmed": true
+  },
+  "WI": {
+   "test": "Forward Exam Science",
+   "grades": [
+    4,
+    8
+   ],
+   "confirmed": true
+  },
+  "WY": {
+   "test": "WY-TOPP Science",
+   "grades": [
+    4,
+    8
+   ],
+   "confirmed": true
+  }
+ }
+}
