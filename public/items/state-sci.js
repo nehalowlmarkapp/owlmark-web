@@ -1238,6 +1238,50 @@ const sciMI = {
 };
 if (ST) { const baseMI = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MI' && sciMI.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'MI', name: 'Michigan', grade, ...sciMI, ...sciMI.grades[grade], extra: [], grades: undefined } : baseMI(state, subject, grade); }
+/* Minnesota: Science MCA (MCA-IV), grades 5 and 8.
+   Sources (read 2026-12-24):
+   - "Science MCA-IV 2025 Standard Setting Report" (Pearson for MDE, September 2025, education.mn.gov), Tables 1.2 and
+     1.3: fixed form, online; 41 to 43 questions that count, in 12 to 15 phenomena (item sets) of 3 to 7 questions;
+     45 points; 39 to 42 one-point multiple-choice or technology-enhanced questions and 1 or 2 three-point
+     constructed-response questions; each 2025 form had one written answer and one interactive simulation. Three
+     reporting categories (physical, life, Earth), each 13 to 15 questions and 15 points, with at most one three-point
+     question. "Grade 5 assesses the grades 3-5 standards, and grade 8 assesses the grades 6-8 standards." Untimed.
+   - "2024-25 Technical Manual for Minnesota's Statewide Assessments" (lrl.mn.gov): phenomenon-based fixed form;
+     strands "Practices in Physical Science", "Practices in Earth and Space Science", "Practices in Life Science".
+   - "Comparison of the Science MCA-III and MCA-IV" (education.mn.gov): two sections; 1 or 2 written answers that count.
+   - "Procedures Manual for Minnesota Statewide Assessments 2025-26" (MDE; a district's copy was read): every question
+     sits in a phenomenon; an online calculator is available "when it is applicable for an item".
+   - MDE 2026-27 Testing Calendar: Science MCA window March 8 to May 14, 2027.
+   NOT read: MDE's test specifications document itself, the planned testing time, the kind of calculator.
+   Owlmark: 14 phenomena of 3 questions (a set's first multiple-choice question, its choose-two question and its drag
+   or drop-down question), and one Earth science set keeps its three-point written answer: 43 questions. Physical and
+   life science have 15 questions each; Earth science has 12 and the written answer. No simulation. */
+const MN_W = new Set(['mdshadow', 'mdcliff', 'mdgarden', 'g8cliff', 'g7ridge']);
+const mnW = it => MN_W.has(psgKey(it));
+const mnSlot = s => it => !!it.psg && it.cat === s.slice(0, 2) && mnW(it) === (s.length > 2);
+const mnPlan = order => { const seen = {}, mix = {}, quota = []; let at = 0;
+  for (const s of order){ const n = s.length > 2 ? 4 : 3, c = s.slice(0, 2); seen[s] = (seen[s] || 0) + n; mix[c] = (mix[c] || 0) + n; quota.push(coF(seen[s], at, mnSlot(s))); at += n; }
+  return { len: at, mix, quota, cap: Object.entries(seen).map(([s, n]) => ({ n, test: mnSlot(s) })) }; };
+const MN_ORDER = ['ps', 'ls', 'es', 'ps', 'ls', 'es', 'ps', 'ls', 'es', 'ps', 'ls', 'esW', 'ps', 'ls'];
+const sciMN = {
+  short: 'Science MCA', test: 'Science MCA practice', minutes: 0, slack: 0, writeN: 1, sciCalc: true,
+  timeNote: 'no timer, like the real test',
+  grades: {
+    5: { ...mnPlan(MN_ORDER), cat: ct5Cat, onTest: it => !!it.psg && !!it.md && !it.ma && !!CT5SET[psgKey(it)] && (it.type === 'write' ? mnW(it) : laKept(it, 5, 3)) },
+    8: { ...mnPlan(MN_ORDER), cat: ct8Cat, onTest: it => !!it.psg && !!ct8SetDci(it) && (it.type === 'write' ? mnW(it) : laKept(it, 8, 3)) } },
+  cats: { ps: 'Practices in Physical Science', ls: 'Practices in Life Science', es: 'Practices in Earth and Space Science' },
+  about(g){ return `Built like Minnesota's Grade ${g} science test (Science MCA): 14 phenomena and 43 questions, inside the ranges of test day, which has 12 to 15 phenomena and 41 to 43 questions that count. A phenomenon is something that happens in the real world. Here it is a short account of an investigation or an event with data, followed by 3 questions. Like the real test, every question belongs to a phenomenon, physical science, life science, and Earth and space science are tested about equally, one question is a written answer worth 3 points, and it draws on the science of grades ${+g === 8 ? '6, 7 and 8' : '3, 4 and 5'}. The real test also has one interactive simulation, which this practice test does not have. On the real test a calculator appears on the questions that need one; here it is always there.`; },
+  lenNote: 'The real test has two sections and no time limit. Schools that test over two days stop after the first section. To practice the same way, stop after question 21 and finish the rest the next day.',
+  scoreNote: 'Every question is worth 1 point.',
+  writeNote: 'Minnesota scores its written science answer from 0 to 3 points with trained readers. Read the answer together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the amount of salt stirred into water. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official MCA scores and do not predict an achievement level. Owlmark is not affiliated with the Minnesota Department of Education.'
+};
+if (ST) { const baseMN = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MN' && sciMN.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'MN', name: 'Minnesota', grade, ...sciMN, ...sciMN.grades[grade], extra: [], grades: undefined } : baseMN(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
