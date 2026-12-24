@@ -262,6 +262,11 @@ if (ST) { const base0 = ST.profile; ST.profile = (state, subject, grade) => subj
    and Its Interactions 21-23, Motion and Stability: Forces and Interactions 15-17, Energy 12-14, Waves and Their Applications in
    Technologies for Information Transfer 8-10. Ours: 21 / 15 / 12 / 8 questions with one two-point question in each category,
    which gives 22 / 16 / 13 / 9 points. The pool is the physical science pool of the Georgia grade 8 test (table GA8). */
+/* Alabama's own sample items (DRC INSIGHT item samplers for grades 4, 6 and 8, captured by Nick 2026-12-24; 15, 11 and 18 items;
+   read for question types only): about 40 to 50 percent are plain multiple choice. The rest are drop-down sentences, drag-and-drop
+   (labels into a model, steps into order), two-part questions, choose-two and click-the-boxes tables, and almost every item has
+   a graph, table, diagram or model. So each grade asks for a share of richer question types (nonMC) as large as its pool can
+   give without repeating them on every test. */
 const AL8 = { mt: 'mt', mo: 'fr', fc: 'fr', en: 'en', wv: 'wv' }, al8Cat = it => AL8[it.ga || GA8[gaCode(it)]] || 'mt';
 const al8Two = c => it => ga8Two(it) && al8Cat(it) === c;
 // Grade 6: questions borrowed from the grade 7 and grade 8 banks (their own questions only, not the review copies).
@@ -281,7 +286,7 @@ const al4Two = c => it => (it.points || 1) > 1 && al4Cat(it) === c;
 const sciAL = {
   short: 'ACAP Science', test: 'ACAP Summative Science practice',
   grades: {
-    8: { len: 56, mix: { mt: 21, fr: 15, en: 12, wv: 8 }, minutes: 100, timeNote: '100 minutes, like the two 50-minute sessions of the real test', sciCalc: true, slack: 0,
+    8: { len: 56, mix: { mt: 21, fr: 15, en: 12, wv: 8 }, minutes: 100, timeNote: '100 minutes, like the two 50-minute sessions of the real test', sciCalc: true, slack: 0, nonMC: .45,
       lenNote: 'The real test has 66 questions in two sessions, and 10 of them are tryout questions that do not count. This practice test has the 56 that count. It is fine to stop halfway, as the real test does.',
       cats: { mt: 'Matter and Its Interactions', fr: 'Motion and Stability: Forces and Interactions', en: 'Energy', wv: 'Waves and Their Applications in Technologies for Information Transfer' },
       cat: al8Cat,
@@ -301,7 +306,7 @@ const sciAL = {
        grades 6 to 8, so the pool is the Earth questions of the grade 6 bank plus the stand-alone Earth and space questions
        of the grade 7 and grade 8 banks (AL6X). Inside Earth's Systems, at most 20 questions are about water, weather and
        climate, so at least 18 are about rocks, plates and Earth's history. */
-    6: { len: 56, mix: { pl: 10, sy: 38, hu: 8 }, minutes: 90, timeNote: '90 minutes, like the two 45-minute sessions of the real test', slack: 0,
+    6: { len: 56, mix: { pl: 10, sy: 38, hu: 8 }, minutes: 90, timeNote: '90 minutes, like the two 45-minute sessions of the real test', slack: 0, nonMC: .35,
       lenNote: 'The real test has 66 questions in two sessions, and 10 of them are tryout questions that do not count. This practice test has the 56 that count. It is fine to stop halfway, as the real test does.',
       cats: { pl: 'Earth\'s Place in the Universe', sy: 'Earth\'s Systems', hu: 'Earth and Human Activity' },
       cat: al6Cat, onTest: al6On,
@@ -320,7 +325,7 @@ const sciAL = {
        = 17 / 11 / 11 / 21 points. The pool is the stand-alone questions of the grade 4 bank plus grade 5 bank questions that
        sit on Alabama's grade 4 standards (AL4X): circuits and forms of energy, renewable and nonrenewable resources, light
        that reflects or is blocked, human organs, plant and animal structures, fossils, and how wind, water and ice shape land. */
-    4: { len: 56, mix: { en: 16, wv: 10, lf: 10, ea: 20 }, minutes: 90, timeNote: '90 minutes, like the two 45-minute sessions of the real test', slack: 0,
+    4: { len: 56, mix: { en: 16, wv: 10, lf: 10, ea: 20 }, minutes: 90, timeNote: '90 minutes, like the two 45-minute sessions of the real test', slack: 0, nonMC: .35,
       lenNote: 'The real test has 66 questions in two sessions, and 10 of them are tryout questions that do not count. This practice test has the 56 that count. It is fine to stop halfway, as the real test does.',
       cats: { en: 'Energy', wv: 'Waves and Their Applications in Technologies for Information Transfer', lf: 'From Molecules to Organisms: Structures and Processes', ea: 'Earth\'s Systems' },
       cat: al4Cat, onTest: al4On,
@@ -439,9 +444,15 @@ if (ST) { const baseZ = ST.profile; ST.profile = (state, subject, grade) => subj
 const AR8 = /^MS-(PS2|PS4|LS4|ESS1)-|^MS-PS3-[12]$|^MS-LS3-1$|^S8P4|^S8P5/;
 const arSolo = it => !it.psg && !it.ma && !it.nos && !it.rev && (it.points || 1) === 1 && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
 const arSet = c => it => !!it.psg && !it.ma && sci3Cat(it) === c;
+// Grade 5: only questions and sets on the grade 5 standards. Arkansas counts gravity (5-PS2-1) and energy from the Sun in food
+// (5-PS3-1) as physical science, so stand-alone questions are sorted by standard, not by the bank's own category.
+const AR5 = /^5-(PS[123]|LS[12]|ESS[123])-|^5\.6[ABC]$|^5\.9A$|^5\.10A$|^5\.12A$|^SC\.5\.P\.[89]\.1$/, AR5SETS = new Set(['mdwater', 'mdshadow', 'mdnight', 'mdlog', 'mdsugar', 'mdpowder', 'mdradish', 'mdjar']);
+const ar5Cat = it => { if (it.psg) return setCat(it); const c = gaCode(it) || ''; return /^5-PS|^5\.6|^SC\.5\.P\./.test(c) ? 'ps' : /^5-LS|^5\.12A/.test(c) ? 'ls' : 'es'; };
 const sciAR = {
   short: 'ATLAS Science', test: 'ATLAS Science practice', minutes: 0, timeNote: 'no timer here; Arkansas estimates about 75 minutes for the real test', slack: 0, nonMC: .3,
-  grades: { 3: { len: 40, mix: { ps: 13, ls: 14, es: 13 } }, 4: { len: 40, mix: { ps: 14, ls: 12, es: 14 } }, 7: { len: 40, mix: { ps: 13, ls: 14, es: 13 } },
+  grades: { 3: { len: 40, mix: { ps: 13, ls: 14, es: 13 } }, 4: { len: 40, mix: { ps: 14, ls: 12, es: 14 } },
+    5: { len: 40, mix: { ps: 14, ls: 12, es: 14 }, cat: ar5Cat, onTest: it => it.psg ? AR5SETS.has(psgKey(it)) && it.type !== 'write' : arSolo(it) && !it.ga && !it.fl && AR5.test(gaCode(it) || '') },
+    6: { len: 40, mix: { ps: 12, ls: 14, es: 14 } }, 7: { len: 40, mix: { ps: 13, ls: 14, es: 13 } },
     8: { len: 40, mix: { ps: 14, ls: 14, es: 12 }, onTest: it => AR8.test(gaCode(it) || '') && !it.rev && ((arSolo(it) && (it.points || 1) === 1) || (!!it.psg && !!it.md && it.type !== 'write')) } },
   cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
   cat: sci3Cat, onTest: it => arSolo(it) || (!!it.psg && !it.ma && it.type !== 'write'),
