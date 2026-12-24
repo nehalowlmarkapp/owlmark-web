@@ -1198,6 +1198,46 @@ const sciME = {
 };
 if (ST) { const baseM2 = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'ME' && sciME.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'ME', name: 'Maine', grade, ...sciME, ...sciME.grades[grade], extra: [], grades: undefined } : baseM2(state, subject, grade); }
+/* Michigan: M-STEP Science, grades 5 and 8.
+   Sources (michigan.gov, read 2026-12-24):
+   - "Sample M-STEP Science Blueprint" (April 2025): 7 clusters on a form, 6 that count (2 physical, 2 life, 2 Earth) and
+     1 field-test cluster; the blueprint is a matrix sample across the topic bundles of each grade's test.
+   - Spring 2023 M-STEP Technical Report, main report: science is a fixed form of item clusters with no stand-alone
+     questions and no constructed-response questions; questions that count per form: 34 to 38 in grade 5 and 39 to 40
+     in grade 8 (Table 3-6: grade 5 Earth 12-16, life 11-14, physical 9-12; grade 8 Earth 12-14, life 12-14,
+     physical 11-15); 5 to 9 field-test questions on top; the grade 5 test covers the standards of grades 3 to 5;
+     multiple-choice and technology-enhanced questions.
+   - "Guide to State Assessments" 2026-27: one session, planned for 90 minutes, untimed; grade 5 has a four-function
+     calculator; grade 8 has a scientific calculator and a periodic table; window April 5 to May 14, 2027.
+   NOT published in what was read: how many questions each cluster has. 34 to 40 questions in 6 clusters means 6 or 7
+   a cluster. Owlmark's sets have 5 one-point questions, so a practice test uses 7 clusters in grade 5 (35 questions)
+   and 8 in grade 8 (40 questions) to reach the number of questions that count. The written answer of each set is left
+   out, because Michigan's science test has none. */
+const miPlan = order => { const seen = {}; const quota = order.map((c, i) => { seen[c] = (seen[c] || 0) + 5; return coF(seen[c], i * 5, ctSet(c)); });
+  return { len: order.length * 5, mix: { ...seen }, quota, cap: Object.entries(seen).map(([c, n]) => ({ n, test: ctSet(c) })) }; };
+const sciMI = {
+  short: 'M-STEP Science', test: 'M-STEP Science practice', minutes: 0, slack: 0,
+  timeNote: 'no timer, like the real test (Michigan schools plan about 90 minutes)',
+  grades: {
+    5: { ...miPlan(['es', 'ps', 'ls', 'es', 'ps', 'ls', 'es']), cat: ct5Cat, sciCalc: true,
+      onTest: it => !!it.psg && !!it.md && !it.ma && !!CT5SET[psgKey(it)] && it.type !== 'write' },
+    8: { ...miPlan(['ls', 'es', 'ps', 'ls', 'es', 'ps', 'ls', 'es']), cat: ct8Cat, sciCalc: 'sci',
+      sciRef: { formulas: [], note: 'A periodic table like the one students can open on the real Grade 8 test. Practice finding an element and reading its box.' },
+      onTest: it => !!it.psg && !!ct8SetDci(it) && it.type !== 'write' } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ return +g === 8
+    ? 'Built like Michigan\'s Grade 8 science test (M-STEP): every question belongs to a cluster, and there are no stand-alone questions and no written answers. A cluster is an account of an investigation or a real-world event with data, followed by its questions. Like the real test, it draws on the science of grades 6, 7 and 8 and mixes physical science, life science, and Earth and space science. On the real test, 6 clusters of 6 or 7 questions count, 39 or 40 questions in all. A cluster here has 5 questions, so this practice test has 8 clusters to reach 40 questions.'
+    : 'Built like Michigan\'s Grade 5 science test (M-STEP): every question belongs to a cluster, and there are no stand-alone questions and no written answers. A cluster is an account of an investigation or a real-world event with data, followed by its questions. Like the real test, it draws on the science of grades 3, 4 and 5 and mixes physical science, life science, and Earth and space science. On the real test, 6 clusters count, 34 to 38 questions in all, and a seventh cluster is a tryout. A cluster here has 5 questions, so this practice test has 7 clusters, 35 questions.'; },
+  lenNote: 'The real test is one session with no time limit. Plan a short stretch break about halfway through.',
+  scoreNote: 'Every question is worth 1 point.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official M-STEP scores and do not predict a performance level. Owlmark is not affiliated with the Michigan Department of Education.'
+};
+if (ST) { const baseMI = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MI' && sciMI.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'MI', name: 'Michigan', grade, ...sciMI, ...sciMI.grades[grade], extra: [], grades: undefined } : baseMI(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
