@@ -184,8 +184,7 @@ const NEW = [
     "Step 1: Picture the country in 1783: the thirteen states along the Atlantic and the land behind them.\nStep 2: That land stretched west across the Appalachian Mountains to a great river.\nStep 3: The Treaty of Paris of 1783 set the western boundary at the Mississippi River. The Rio Grande became a border much later, in 1848.\nWhy: Knowing where the boundaries were helps explain why New Orleans and the Mississippi mattered so much to the new nation.")
 ];
 for (const it of NEW) B.items.push(it);
-window.OWL_SCI.finish('H8');
-}
+} // OWL_SCI.finish('H8') is called at the end of h8d.js, after the last questions are added
 
 /* Practice topics for grade 8 social studies. Every standard code belongs to exactly one topic. */
 (window.OWL_TOPICS = window.OWL_TOPICS || {}).H8 = [
@@ -201,7 +200,7 @@ window.OWL_SCI.finish('H8');
   { id: 'sectional', name: 'Slavery and the road to war', codes: ['8.7C', '8.7D', '8.8B', '8.18C', '8.21C'] },
   { id: 'civilwar', name: 'The Civil War', codes: ['8.8A', '8.8C', '8.8D'] },
   { id: 'recon', name: 'Reconstruction', codes: ['8.9A', '8.9B', '8.9C', '8.16B'] },
-  { id: 'reform', name: 'Reform movements', codes: ['8.22B', '8.23E', '8.24A', '8.24B', '8.25B'] },
+  { id: 'reform', name: 'Reform movements', codes: ['8.22B', '8.23E', '8.24A', '8.24B'] },
   { id: 'inventions', name: 'Inventions and transportation', codes: ['8.27A', '8.27B', '8.27C', '8.28B'] },
   { id: 'economy', name: 'The economies of the North and the South', codes: ['8.12A', '8.12B', '8.12C', '8.13B'] },
   { id: 'geo', name: 'Geography and history', codes: ['8.10A', '8.10B', '8.10C', '8.11A', '8.11B'] }
