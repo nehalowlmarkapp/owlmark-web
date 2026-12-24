@@ -774,6 +774,45 @@ const sciID = {
 };
 if (ST) { const baseI = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'ID' && sciID.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'ID', name: 'Idaho', grade, ...sciID, ...sciID.grades[grade], extra: [], grades: undefined } : baseI(state, subject, grade); }
+/* ILLINOIS: Illinois Science Assessment (ISA), grades 5 and 8. Read 2026-12-24 (isbe.net):
+   - ISBE, Illinois Science Assessment Grade 5 Blueprint and Grade 8 Blueprint: isbe.net/Documents/Grade5-ISA-Blueprint.pdf, Grade-8-ISA-Blueprint.pdf
+   - ISBE, Illinois Science Assessment Technical Report 2024-2025 (sections 2.3, 2.4, 5; Tables 2.1 to 2.3): isbe.net/Documents/ISA-2024-2025-Technical-Report.pdf
+   Facts used. Three sections. A section has 4 clusters that count (6 or 7 questions each, 25 in all: 24 multiple choice and
+   1 constructed response scored 0 to 3) and one tryout cluster. So 12 clusters, 75 questions, 81 points count; 4 clusters and
+   27 points for each of physical, life, and Earth and space science; every section has clusters from all three. No
+   stand-alone questions. Grade 5 lists the grade 3 to 5 expectations, grade 8 the middle school ones (NGSS). A section takes
+   about 45 minutes and may take up to 2 hours. In 2025 the questions that count were multiple choice and constructed
+   response only; other question kinds were being tried out. Pearson TestNav. Levels 1 to 4.
+   NOT in these documents: calculator and reference rules.
+   Ours: existing sets only. 12 sets of 5 one-point questions; one set in each section keeps its written answer (three-point
+   parent checklist). 63 questions. No timer, because the state's time is a guide and not a limit. */
+const IL_W = ['mdsugar', 'mdmagnet', 'mdjar', 'mdradish', 'mdwater', 'mdshadow', 'g8ramp', 'g7models', 'g7elodea', 'g8snails', 'g8cliff', 'g6towns'];
+const ilW = it => IL_W.includes(psgKey(it));
+const il5On = it => dc5On(it) && (it.type !== 'write' || ilW(it)), il8On = it => dc8On(it) && (it.type !== 'write' || ilW(it));
+const ilSetW = c => it => !!it.psg && it.cat === c && ilW(it), ilSetN = c => it => !!it.psg && it.cat === c && !ilW(it);
+// Section 1: physical (with the written answer), life, Earth, physical. Section 2: life (written), Earth, physical, life.
+// Section 3: Earth (written), physical, life, Earth. A section is 6 + 5 + 5 + 5 = 21 questions.
+const ilQuota = [coF(6, 0, ilSetW('ps')), coF(5, 6, ilSetN('ls')), coF(5, 11, ilSetN('es')), coF(5, 16, ilSetN('ps')),
+  coF(6, 21, ilSetW('ls')), coF(10, 27, ilSetN('es')), coF(10, 32, ilSetN('ps')), coF(10, 37, ilSetN('ls')),
+  coF(6, 42, ilSetW('es')), coF(15, 48, ilSetN('ps')), coF(15, 53, ilSetN('ls')), coF(15, 58, ilSetN('es'))];
+const ilCaps = dci => [...['ps', 'ls', 'es'].flatMap(c => [{ n: 6, test: ilSetW(c) }, { n: 15, test: ilSetN(c) }]), ...CTDCI.map(d => ({ n: 10, test: it => dci(it) === d }))];
+const sciIL = {
+  short: 'ISA', test: 'Illinois Science Assessment practice', minutes: 0, timeNote: 'no timer: on the real test each of the three sections takes about 45 minutes, and students may use up to 2 hours for a section', slack: 0,
+  grades: { 5: { len: 63, writeN: 3, mix: { ps: 21, ls: 21, es: 21 }, cat: ct5Cat, onTest: il5On, cap: ilCaps(dcDci5), quota: ilQuota },
+    8: { len: 63, writeN: 3, mix: { ps: 21, ls: 21, es: 21 }, cat: ct8Cat, onTest: il8On, cap: ilCaps(ct8SetDci), quota: ilQuota } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ return `Built like the Grade ${g} Illinois Science Assessment: 12 clusters and no stand-alone questions, with 4 clusters each for physical science, life science, and Earth and space science. Each cluster is an account of an investigation or a real-world event with data. Like the real test, it draws on ${+g === 8 ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}, every section has all three sciences, and each section has one written answer. On the real test a cluster has 6 or 7 questions, so 75 questions count; here a cluster has 5 questions, and one cluster in each section adds a written answer. In 2025 the questions that counted on the real test were multiple choice plus the written answers; some questions here use other kinds, such as choosing two answers or filling a sentence from a menu.`; },
+  lenNote: 'The real test has three sections. Each has 4 clusters that count and one tryout cluster, which is left out here. This practice test has the 12 clusters that count: 63 questions. Take a break after every four clusters, as students do between sections.',
+  scoreNote: 'Every question answered on screen is worth 1 point.',
+  writeNote: 'On the real test, each written answer is worth up to 3 points. Read the answer together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official Illinois Science Assessment scores and do not predict a performance level. Owlmark is not affiliated with the Illinois State Board of Education.'
+};
+if (ST) { const baseL = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'IL' && sciIL.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'IL', name: 'Illinois', grade, ...sciIL, ...sciIL.grades[grade], extra: [], grades: undefined } : baseL(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
