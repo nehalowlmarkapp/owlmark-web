@@ -128,5 +128,5 @@ N.practice = { name: 'Science practices',
 const G = window.OWL_NOTE_GROUPS.S8.groups;
 G[0][1].push('motion', 'density', 'ptable', 'etrans', 'light'); G[1][1].push('cellorg'); G[2][1].push('stars');
 G.push(['How science works', ['practice']]);
-window.OWL_NOTE_FREE.S8.push('practice');
+window.OWL_NOTE_FREE.S8.push('practice', 'waves', 'genes'); // Nick 2026-12-23: about one third of the science notes are free
 })();

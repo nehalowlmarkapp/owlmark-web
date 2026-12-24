@@ -169,5 +169,5 @@ N.resources = { name: 'Natural resources and where they are found',
 (window.OWL_NOTE_GROUPS = window.OWL_NOTE_GROUPS || {}).S7 = { subject: 'Science', groups: [
   ['Physical science', ['atoms', 'react', 'conserve', 'states']], ['Life science', ['photo', 'popul', 'cycles', 'biodiv']],
   ['Earth and space science', ['rocks', 'plates', 'resources']]] };
-(window.OWL_NOTE_FREE = window.OWL_NOTE_FREE || {}).S7 = ['atoms', 'photo', 'plates'];
+(window.OWL_NOTE_FREE = window.OWL_NOTE_FREE || {}).S7 = ['atoms', 'photo', 'plates', 'react']; // Nick 2026-12-23: about one third of the science notes are free
 })();
