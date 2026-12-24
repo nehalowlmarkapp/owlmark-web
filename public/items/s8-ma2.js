@@ -138,7 +138,7 @@ const NEW = [
 
   // ===== Task 7: The Kelp Forest Survey (Life Science) =====
   drag('s8-0358', 'ls', 'ls', FLOW, 'm8kelp', 'Drag each organism to its role in the kelp forest.', ['Kelp', 'Sea urchin', 'Sea otter'],
-    ['Producer', 'Consumer that eats producers', 'Consumer that eats other consumers'], [0, 1, 2],
+    ['Consumer that eats other consumers', 'Producer', 'Consumer that eats producers'], [1, 2, 0],
     'Step 1: Use the passage to find how each organism gets its food.\nStep 2: Kelp use sunlight to make their own food, so kelp are producers.\nStep 3: Sea urchins graze on kelp, so they eat producers. Sea otters eat sea urchins, so they eat other consumers.\nWhy: Matter and energy pass from producers to the animals that eat them and then to the animals that eat those animals.', { one: true }),
   mc('s8-0359', 'ls', 'ls', FLOW, 'm8kelp', 'Where does the energy that sea otters get from their food first come from?',
     ['From the sea urchins, which make their own food', 'From sunlight, which kelp use to make food', 'From the cold water, which gives energy to kelp', 'From the sea floor, which feeds the sea urchins'], 1,
@@ -169,7 +169,7 @@ const NEW = [
     ['Iron filings dissolve in water.', 'Iron filings float on water.', 'Iron filings are larger than the other grains.', 'Iron filings are attracted to a magnet.'], 3,
     'Step 1: Reread Step 1 in the passage: the students pass a magnet through the dry mixture.\nStep 2: In Table 1, look for the material that is attracted to a magnet.\nStep 3: Only the iron filings are attracted to a magnet, so the magnet lifts them out and leaves the other three behind.\nWhy: A mixture can be separated when one of its parts has a property the others do not have.'),
   drag('s8-0367', 'ps', 'ps', MATTER, 'm8mix', 'Drag each step to the material it removes from the mixture.', ['Step 1: Passing a magnet through the dry mixture', 'Step 2: Skimming the top of the water', 'Step 3: Pouring through filter paper', 'Step 4: Letting the water evaporate'],
-    ['Iron filings', 'Sawdust', 'Sand', 'Table salt'], [0, 1, 2, 3],
+    ['Sand', 'Table salt', 'Iron filings', 'Sawdust'], [2, 3, 0, 1],
     'Step 1: Match each step with a property in Table 1.\nStep 2: The magnet removes the iron filings. Sawdust floats, so skimming the top of the water removes it.\nStep 3: Sand does not dissolve, so it stays on the filter paper. Salt dissolves and passes through, and it is left behind when the water evaporates.\nWhy: The order matters. Each step removes one material and leaves a simpler mixture for the next step.', { one: true }),
   mc('s8-0368', 'ps', 'ps', MATTER, 'm8mix', 'In Step 3, why does the salt pass through the filter paper while the sand does not?',
     ['Dissolved salt particles fit through the holes in the paper, and sand grains do not.', 'The salt is attracted to the paper and pulled through it, and the sand is pushed away.', 'The salt has changed into water, and the sand has stayed a solid that cannot change.', 'The sand is less dense than the salt, so it floats above the paper and never reaches it.'], 0,
@@ -194,7 +194,7 @@ const NEW = [
 
   // ===== Task 9: The Trail Alert System (Technology/Engineering) =====
   drag('s8-0374', 'ps', 'te', SYS, 'm8radio', 'Drag each step from Table 2 to the part of a communication system that it shows.', ['Step 2: The computer changes the words into a digital signal.', 'Step 3: A cell tower sends the signal out as radio waves.', 'Step 4: A hiker\'s phone picks up the radio waves.', 'Step 5: The phone changes the signal back into words.'],
-    ['Encoder', 'Transmitter', 'Receiver', 'Decoder'], [0, 1, 2, 3],
+    ['Receiver', 'Encoder', 'Decoder', 'Transmitter'], [1, 3, 0, 2],
     'Step 1: Read each step in Table 2 and ask what job it does for the message.\nStep 2: Changing words into a signal is encoding. Sending the signal out is transmitting.\nStep 3: Picking the signal up is receiving. Changing the signal back into words is decoding.\nWhy: Every communication system has the same basic parts, whether it is a phone, a radio or a letter.', { one: true }),
   mc('s8-0375', 'ps', 'te', SYS, 'm8radio', 'Which step in Table 2 is an example of storage?',
     ['Step 1', 'Step 3', 'Step 5', 'Step 6'], 3,
@@ -251,7 +251,7 @@ const NEW = [
 
   // ===== Extra task: Groceries on Three Wheels (Technology/Engineering: transportation) =====
   drag('s8-0390', 'ps', 'te', TRN, 'm8trike', 'Drag each group of parts from Table 2 to its subsystem.', ['Steel frame and cargo box', 'Battery, electric motor and pedals', 'Handlebars and brake levers', 'Tires and spring fork'],
-    ['Structural', 'Propulsion', 'Control', 'Suspension'], [0, 1, 2, 3],
+    ['Control', 'Suspension', 'Structural', 'Propulsion'], [2, 3, 0, 1],
     'Step 1: In Table 2, read what each group of parts does. The job tells you the subsystem.\nStep 2: The frame and cargo box give the trike its shape and hold the load, so they are structural. The battery, motor and pedals supply the force that moves the trike, so they are propulsion.\nStep 3: The handlebars and brake levers change direction and speed, so they are control. The tires and spring fork hold up the weight of the trike as it rolls, so they are suspension.\nWhy: Every vehicle, from a car to a sailboat, has subsystems that do these same jobs with different parts.', { one: true }),
   mc('s8-0391', 'ps', 'te', TRN, 'm8trike', 'Which subsystem does the phone with a map app belong to?',
     ['Propulsion, because the phone has a battery', 'Suspension, because the phone is held up by the handlebars', 'Guidance, because it tells the rider where to go', 'Structural, because it is attached to the frame'], 2,

@@ -261,7 +261,11 @@ function extend(){
   const left = target - (st.seq.length - extra) - owed, wrote = x => st.seq.filter(id => byId[id] && x.test(byId[id])).length;
   const wq = owed && left <= 0 ? ((prof && prof.quota) || []).find(x => free.some(u => isW(byId[u.ids[0]]) && x.test(byId[u.ids[0]])) && wrote(x) < x.n) || { test: isW } : null;
   const fq = wq || (prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.force && st.seq.length >= (x.from || 0) && wrote(x) < x.n));
-  if (fq){ const c = pairPref(prefer(free.filter(u => fq.test(byId[u.ids[0]])), seenGet())); if (c.length){ st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; } }
+  // A forced quota marked inMix (Georgia grade 8 science two-point questions) takes its question from a category that still has
+  // room in the blueprint mix, so a forced question never pushes one category over its count.
+  if (fq){ let fc = free.filter(u => fq.test(byId[u.ids[0]]));
+    if (fq.inMix){ const a0 = {}; st.seq.forEach(id => { const c0 = byId[id].cat; a0[c0] = (a0[c0] || 0) + 1; }); const ok = fc.filter(u => (a0[u.cat] || 0) < (share[u.cat] || 0)); if (ok.length) fc = ok; }
+    const c = pairPref(prefer(fc, seenGet())); if (c.length){ st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; } }
   // Written "explain your reasoning" math questions, in states whose test has them (prof.explain per full test): spread
   // through the middle and end of the test. Not scored by the app; shown on the report with a checklist.
   if (prof && prof.explain && st.mode === 'full' && st.subject === 'math'){

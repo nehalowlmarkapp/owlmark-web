@@ -71,7 +71,7 @@ add('l', [
     ['Which feature is the best evidence for the answer to Part A?', ['It has a backbone.', 'Its young have gills and its adults have lungs.', 'It lives near water.', 'It is small.'], 1],
     'Step 1: Moist skin without scales rules out fish and reptiles.\nStep 2: Young that breathe with gills in water and adults that breathe with lungs on land is the pattern of amphibians.\nStep 3: Having a backbone is true of all five groups, so it does not tell them apart.\nWhy: The best evidence for a classification is a feature that only that group has.'),
   drag('s5-0410', O, 'S5L1a', 'Drag each animal to its group.', ['Bass', 'Tree frog', 'Alligator', 'Deer', 'Spider'],
-    ['Fish', 'Amphibian', 'Reptile', 'Mammal', 'Invertebrate'], [0, 1, 2, 3, 4],
+    ['Reptile', 'Invertebrate', 'Fish', 'Mammal', 'Amphibian'], [2, 4, 0, 3, 1],
     'Step 1: A bass has scales and gills: fish. A tree frog has moist skin and begins life in water: amphibian.\nStep 2: An alligator has dry scales and lays shelled eggs: reptile. A deer has fur and feeds its young milk: mammal.\nStep 3: A spider has no backbone: invertebrate.\nWhy: Vertebrates are sorted into fish, amphibians, reptiles, birds and mammals. Animals without a backbone are invertebrates.'),
   multi('s5-0411', O, 'S5L1a', 'Select the TWO features that all mammals share.', ['They live on land.', 'They have hair or fur.', 'They lay eggs with shells.', 'Mothers make milk for their young.', 'They have four legs.'], [1, 3],
     'Step 1: Test each feature against mammals you know.\nStep 2: Whales and dolphins are mammals that live in water and have no legs, so living on land and having four legs are not shared by all.\nStep 3: All mammals have hair or fur at some time in their lives, and mothers make milk.\nWhy: A feature used to define a group must be true for every member of the group.')
@@ -145,7 +145,7 @@ add('l', [
     ['Which two parts of the model are the evidence?', ['The bag and the gelatin', 'The grape and the gelatin', 'The box and the green beads', 'The bag and the grape'], 2],
     'Step 1: Match each model part: box = cell wall, bag = cell membrane, gelatin = cytoplasm, grape = nucleus, green beads = chloroplasts.\nStep 2: A cell wall and chloroplasts are found only in plant cells.\nStep 3: So the box and the green beads show that this is a plant cell.\nWhy: A model uses everyday objects to stand for the parts of a system.'),
   drag('s5-0432', O, 'S5L3b', 'Drag each cell part to its job.', ['Nucleus', 'Chloroplast', 'Cell wall', 'Cell membrane'],
-    ['Controls the cell', 'Makes food using sunlight', 'Gives rigid support', 'Controls what enters and leaves'], [0, 1, 2, 3],
+    ['Gives rigid support', 'Controls the cell', 'Controls what enters and leaves', 'Makes food using sunlight'], [1, 3, 0, 2],
     'Step 1: The nucleus is the control center.\nStep 2: Chloroplasts make food using sunlight. The cell wall is rigid and supports the cell.\nStep 3: The cell membrane controls what goes in and out.\nWhy: The structure of each cell part fits its function.'),
   multi('s5-0433', O, 'S5L3c', 'Select the TWO parts found in plant cells but not in animal cells.', ['Nucleus', 'Cell wall', 'Cytoplasm', 'Chloroplasts', 'Cell membrane'], [1, 3],
     'Step 1: List what both kinds of cells have: nucleus, cytoplasm and cell membrane.\nStep 2: Cross those out.\nStep 3: The cell wall and the chloroplasts are left.\nWhy: Plant cells have a cell wall for support and chloroplasts for making food.')

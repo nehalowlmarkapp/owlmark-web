@@ -231,7 +231,7 @@ const sciGA = {
       cat: it => it.ga || GA8[gaCode(it)] || 'mt',
       onTest: it => !it.psg && !it.ma && !it.nos && !!(it.ga || GA8[gaCode(it)]) && ['mc', 'ebsr', 'multi', 'drag', 'drop'].includes(it.type),
       cap: [{ n: 8, test: ga8Two }, { n: 5, test: ga8One }],
-      quota: [4, 8, 12, 17, 21, 25, 29, 33].map((from, j) => ({ n: j + 1, from, force: true, test: ga8Two })),
+      quota: [4, 8, 12, 17, 21, 25, 29, 33].map((from, j) => ({ n: j + 1, from, force: true, inMix: true, test: ga8Two })),
       about(g){ return `Built like the Georgia Milestones Grade ${g} science test, which covers physical science only. Matter has the most questions, then Waves, then Energy, Motion and Force. Most questions are multiple choice, and 8 are two-point questions such as two-part, choose-two, drag-and-drop and drop-down questions. The real test has 42 questions, and 4 of them are tryout questions that do not count. This practice test has 38. Our questions follow Georgia's standards and test blueprint. They were not compared with Georgia's own sample questions.`; },
       tips: {
         mt: 'In the kitchen, ask "Is this a pure substance or a mixture? Did it only change state, or did it become something new?"',

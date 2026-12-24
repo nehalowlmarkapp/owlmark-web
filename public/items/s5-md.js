@@ -95,7 +95,7 @@ const NEW = [
     ['Rocks far downstream are smooth and round.', 'The river begins near the top of a hill.', 'The bank downstream is covered with sand.', 'The river is cold.', 'The students went on a field trip.'], [0, 2],
     'Step 1: Look at what happened in Jar 3: the pieces became smooth and round, and powder collected at the bottom.\nStep 2: Round pieces match the smooth, round rocks downstream.\nStep 3: The powder matches the sand on the bank.\nWhy: Rocks that travel far in a river are worn smooth, and the small bits broken off become sand.'),
   drag('s5-0343', E, 'es', '4-ESS2-1', 'mdrocks', 'Drag each event to the process it shows.', ['Rocks bump together and small bits break off', 'The river carries the small bits downstream', 'Sand settles on the bank where the river slows down'],
-    ['Weathering', 'Erosion', 'Deposition'], [0, 1, 2],
+    ['Deposition', 'Weathering', 'Erosion'], [1, 2, 0],
     'Step 1: Breaking rock into smaller pieces is weathering.\nStep 2: Moving the pieces to a new place is erosion.\nStep 3: Dropping the pieces in a new place is deposition.\nWhy: Weathering breaks, erosion moves, deposition drops.'),
   mc('s5-0344', E, 'es', '4-ESS2-1', 'mdrocks', 'A student wants to find out whether faster water wears rocks down more quickly. Which change to the investigation would test this?',
     ['Shake two jars for the same time, one gently and one hard, and compare the mass left.', 'Use more water in every jar.', 'Use a bigger screen.', 'Shake one jar for 1 minute and another for 10 minutes at the same speed.'], 0,
