@@ -173,6 +173,7 @@ const sciMA = {
         te: 'Pick something to build or buy. List what it must do and its limits, then score two or three choices in a small table. Ask "Which rule knocks a choice out?"' } } },
   cats: { es: 'Earth and Space Science', ls: 'Life Science', ps: 'Physical Science', te: 'Technology/Engineering' },
   cat: it => it.ma || ({ me: 'ps', fme: 'ps', es: 'es', oe: 'ls' })[it.cat] || 'ps', onTest: it => !!it.ma,
+  sampleLen: 8, // a quick sample is one whole task (8 questions), not a task and part of another
   about(g){ return `Built like the Grade ${g} MCAS Science and Technology/Engineering test design that starts in spring 2027: five tasks, each with a short story about an investigation or a design problem, a data table and 8 questions (6 one-point questions, 1 two-part question and 1 written answer). On the real test, students collect the data themselves in an on-screen simulation. Owlmark does not have simulations, so each task gives the data in a table.`; },
   writeNote: 'On the real test, a written answer is worth up to 3 points and is scored by trained readers. Read the answer together and check it against the three points listed.',
   tips: {
