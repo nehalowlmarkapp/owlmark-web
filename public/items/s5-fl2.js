@@ -44,7 +44,7 @@ const NEW = [
   // ----- How plants respond (plants topic) -----
   mc('s5-0475', O, 'SC.3.L.14.1', 'A potted plant sits beside a window. After two weeks, its stem leans toward the window. What is the plant responding to?',
     ['Light', 'Sound', 'Gravity', 'Wind'],
-    'Step 1: The window is where the light comes from.\nStep 2: The stem bent toward that side.\nStep 3: Stems grow toward light.\nWhy: Plants respond to light by growing toward it, which helps their leaves make food.'),
+    'Step 1: Think about what is different on the window side of the plant.\nStep 2: The window is where the light comes from.\nStep 3: The stem bent toward that side.\nStep 4: Stems grow toward light.\nWhy: Plants respond to light by growing toward it, which helps their leaves make food.'),
   mc('s5-0476', O, 'SC.3.L.14.1', 'Wind tips a flowerpot onto its side, and it is left that way. How will the plant most likely grow over the next few weeks?',
     ['The stem will bend and grow upward, and the roots will grow downward.', 'The stem will keep growing sideways.', 'The stem will grow down into the ground.', 'The roots will grow up into the air.'],
     'Step 1: Plants respond to gravity.\nStep 2: Stems grow up, away from the pull of gravity.\nStep 3: Roots grow down, toward the pull of gravity.\nWhy: Even when a plant is turned, its new growth follows gravity and light.'),
