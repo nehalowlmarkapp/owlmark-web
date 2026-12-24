@@ -446,7 +446,8 @@ const arSolo = it => !it.psg && !it.ma && !it.nos && !it.rev && (it.points || 1)
 const arSet = c => it => !!it.psg && !it.ma && sci3Cat(it) === c;
 // Grade 5: only questions and sets on the grade 5 standards. Arkansas counts gravity (5-PS2-1) and energy from the Sun in food
 // (5-PS3-1) as physical science, so stand-alone questions are sorted by standard, not by the bank's own category.
-const AR5 = /^5-(PS[123]|LS[12]|ESS[123])-|^5\.6[ABC]$|^5\.9A$|^5\.10A$|^5\.12A$|^SC\.5\.P\.[89]\.1$/, AR5SETS = new Set(['mdwater', 'mdshadow', 'mdnight', 'mdlog', 'mdsugar', 'mdpowder', 'mdradish', 'mdjar']);
+const AR5 = /^5-(PS[123]|LS[12]|ESS[123])-|^5\.6[ABC]$|^5\.9A$|^5\.10A$|^5\.12A$|^SC\.5\.P\.[89]\.1$/, AR5SETS = new Set(['mdwater', 'mdshadow', 'mdnight', 'mdlog', 'mdsugar', 'mdpowder', 'mdradish', 'mdjar',
+  'mdbottle', 'mdspoon', 'mdcup', 'mdworm', 'mdowl', 'mdduck', 'mdmount', 'mdstars', 'mdgarden']); // the second line: s5-md4.js
 const ar5Cat = it => { if (it.psg) return setCat(it); const c = gaCode(it) || ''; return /^5-PS|^5\.6|^SC\.5\.P\./.test(c) ? 'ps' : /^5-LS|^5\.12A/.test(c) ? 'ls' : 'es'; };
 const sciAR = {
   short: 'ATLAS Science', test: 'ATLAS Science practice', minutes: 0, timeNote: 'no timer here; Arkansas estimates about 75 minutes for the real test', slack: 0, nonMC: .3,
@@ -566,7 +567,8 @@ if (ST) { const baseO = ST.profile; ST.profile = (state, subject, grade) => subj
 const CT5T = { matter: 'PS1', mix: 'PS1', part: 'PS1', states: 'PS1', force: 'PS2', static: 'PS2', circuit: 'PS3', energy: 'PS3', light: 'PS4', sky: 'ESS1', stars: 'ESS1',
   water: 'ESS2', spheres: 'ESS2', wx: 'ESS2', land: 'ESS2', rocks: 'ESS2', eco: 'LS2', grow: 'LS1', adapt: 'LS1', organs: 'LS1', plants: 'LS1', traits: 'LS3' };
 const CT5SET = { mdsugar: 'PS1', mdpowder: 'PS1', mdmagnet: 'PS2', mdswing: 'PS2', mdmarble: 'PS3', mdalarm: 'PS3', mdbox: 'PS4', mdlog: 'LS2', mdjar: 'LS2', mdfrog: 'LS1', mdradish: 'LS1',
-  mdcactus: 'LS4', mdbeak: 'LS4', mdpups: 'LS3', mdrocks: 'ESS2', mdcity: 'ESS2', mdwater: 'ESS2', mdcliff: 'ESS1', mdshadow: 'ESS1', mdnight: 'ESS1' };
+  mdcactus: 'LS4', mdbeak: 'LS4', mdpups: 'LS3', mdrocks: 'ESS2', mdcity: 'ESS2', mdwater: 'ESS2', mdcliff: 'ESS1', mdshadow: 'ESS1', mdnight: 'ESS1',
+  mdbottle: 'PS1', mdspoon: 'PS1', mdcup: 'PS1', mdworm: 'LS2', mdowl: 'LS2', mdduck: 'LS1', mdmount: 'ESS2', mdstars: 'ESS1', mdgarden: 'ESS3' };
 // Earth and Human Activity (ESS3) in the grade 5 bank: natural resources by code, and these questions on natural hazards and on protecting the land.
 const CT5E3 = /^5-ESS3-|^4\.11A$|^SC\.4\.E\.6\.3$/, CT5HAZ = new Set(['s5-0032', 's5-0461', 's5-0463', 's5-0465', 's5-0613', 's5-0622', 's5-0623', 's5-0626']);
 const CT5DCI = {}, ctText = it => [it.stem, ...(it.choices || [])].join(' ');
@@ -627,7 +629,7 @@ if (ST) { const baseT = ST.profile; ST.profile = (state, subject, grade) => subj
    Owlmark's three-point parent checklist. */
 const DE8 = /^MS-(PS3-[1-5]|PS4-[12]|ESS2-[1456]|ESS3-[2-5]|LS1-[67]|LS2-[1-5])$/;
 const DE8SETS = new Set(['g8ramp', 'g8rope', 'g6cup', 'g6heat', 'g6towns', 'g6pans', 'g7quarry', 'g7elodea', 'g7deer', 'g7compost', 'g7lake']);
-const DEIIC = new Set(['mdsugar', 'mdpowder', 'g8ramp', 'g6heat']); // sets used whole, as the integrative cluster
+const DEIIC = new Set(['mdsugar', 'mdpowder', 'mdbottle', 'g8ramp', 'g6heat']); // sets used whole, as the integrative cluster
 const deSolo = it => !it.psg && !it.ma && !it.nos && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
 // The question a regular cluster leaves out: the one Colorado's clusters also leave out where that was chosen by hand, else the fifth.
 const DEOUT = {};
@@ -786,7 +788,7 @@ if (ST) { const baseI = ST.profile; ST.profile = (state, subject, grade) => subj
    NOT in these documents: calculator and reference rules.
    Ours: existing sets only. 12 sets of 5 one-point questions; one set in each section keeps its written answer (three-point
    parent checklist). 63 questions. No timer, because the state's time is a guide and not a limit. */
-const IL_W = ['mdsugar', 'mdmagnet', 'mdjar', 'mdradish', 'mdwater', 'mdshadow', 'g8ramp', 'g7models', 'g7elodea', 'g8snails', 'g8cliff', 'g6towns'];
+const IL_W = ['mdsugar', 'mdmagnet', 'mdjar', 'mdradish', 'mdwater', 'mdshadow', 'mdbottle', 'mdworm', 'mdgarden', 'g8ramp', 'g7models', 'g7elodea', 'g8snails', 'g8cliff', 'g6towns'];
 const ilW = it => IL_W.includes(psgKey(it));
 const il5On = it => dc5On(it) && (it.type !== 'write' || ilW(it)), il8On = it => dc8On(it) && (it.type !== 'write' || ilW(it));
 const ilSetW = c => it => !!it.psg && it.cat === c && ilW(it), ilSetN = c => it => !!it.psg && it.cat === c && !ilW(it);
@@ -911,7 +913,7 @@ if (ST) { const baseN = ST.profile; ST.profile = (state, subject, grade) => {
    items; in 4 of the sets the fourth item is the written answer (48). The practice tests Iowa publishes have about
    one written answer in every 11 or 12 questions, which is where "4" comes from (our reading, not a published rule).
    Written answers are not in the score (parent checklist). The two stages are not locked. */
-const IA_W = ['mdsugar', 'mdmarble', 'mdbox', 'mdradish', 'mdbeak', 'mdwater', 'mdshadow', 'mdcliff', 'mdnight',
+const IA_W = ['mdsugar', 'mdmarble', 'mdbox', 'mdradish', 'mdbeak', 'mdwater', 'mdshadow', 'mdcliff', 'mdnight', 'mdcup', 'mdowl', 'mdmount',
   'g8ramp', 'g7models', 'g8carts', 'g8snails', 'g7elodea', 'g7deer', 'g8petal', 'g8cliff', 'g6towns', 'g7ridge'];
 const iaW = it => IA_W.includes(psgKey(it));
 // The questions of a set that stay: the four Delaware keeps, and in a grade 8 set with a written answer the first three of those.
@@ -1020,9 +1022,9 @@ const kyX = g => (window.OWL_KY_SCI || {})[g] || [];
 const KYSET = { g4marble: 'psE', g4tank: 'psE', g3swing: 'psE', g4oven: 'psS', g4box: 'psS', g3rope: 'psS', g3clips: 'psS',
   g4celery: 'lsS', g4catch: 'lsS', g3monarch: 'lsS', g3wolves: 'lsS', g3pups: 'lsS', g3cliff: 'lsS', g3beetles: 'lsS',
   g4canyon: 'esS', g4ring: 'esS', g3town: 'esS', g4tray: 'esN', g4town: 'esN', g3places: 'esN',
-  g7ice: 'psE', g8ramp: 'psE', g6heat: 'psE', mdsugar: 'psE', g7models: 'psS', g7bags: 'psS', g7burn: 'psS', g8carts: 'psS', g8coil: 'psS', g8rope: 'psS', g6cup: 'psS', mdpowder: 'psS',
-  g7elodea: 'lsS', g7deer: 'lsS', g7compost: 'lsS', g6race: 'lsS', mdlog: 'lsS', mdradish: 'lsS', mdjar: 'lsS',
-  g7quarry: 'esS', g7ridge: 'esS', g8lamp: 'esS', g8planets: 'esS', g6towns: 'esS', g6pans: 'esS', mdwater: 'esS', mdshadow: 'esS', mdnight: 'esS' };
+  g7ice: 'psE', g8ramp: 'psE', g6heat: 'psE', mdsugar: 'psE', g7models: 'psS', g7bags: 'psS', g7burn: 'psS', g8carts: 'psS', g8coil: 'psS', g8rope: 'psS', g6cup: 'psS', mdpowder: 'psS', mdbottle: 'psS', mdspoon: 'psS', mdcup: 'psS',
+  g7elodea: 'lsS', g7deer: 'lsS', g7compost: 'lsS', g6race: 'lsS', mdlog: 'lsS', mdradish: 'lsS', mdjar: 'lsS', mdworm: 'lsS', mdowl: 'lsS', mdduck: 'lsS',
+  g7quarry: 'esS', g7ridge: 'esS', g8lamp: 'esS', g8planets: 'esS', g6towns: 'esS', g6pans: 'esS', mdwater: 'esS', mdshadow: 'esS', mdnight: 'esS', mdmount: 'esS', mdstars: 'esS', mdgarden: 'esS' };
 const kyRole = it => KYSET[psgKey(it)] || '';
 // The three questions a short cluster keeps: its first multiple-choice question, its choose-more-than-one question and its
 // drag or drop-down question where the set has them, in the set's own order.
@@ -1097,7 +1099,8 @@ const laX = g => (window.OWL_LA_SCI || {})[g] || [];
 const LASET = {
   3: { g3rope: 'psN', g3swing: 'psN', g3clips: 'psC', g3monarch: 'lsC', g3pups: 'lsC', g3wolves: 'lsN', g3cliff: 'lsN', g3beetles: 'lsN', g3town: 'esC', g3places: 'esC' },
   4: { g4marble: 'psN', g4tank: 'psN', g4oven: 'psC', g4box: 'psC', g4celery: 'lsC', g4catch: 'lsC', g4canyon: 'esC', g4ring: 'esC', g4tray: 'esN', g4town: 'esN' },
-  5: { mdlog: 'lsN', mdradish: 'lsN', mdjar: 'lsC', mdwater: 'esC', mdnight: 'esC', mdshadow: 'esN', mdpowder: 'psN', mdsugar: 'psT' },
+  5: { mdlog: 'lsN', mdradish: 'lsN', mdjar: 'lsC', mdwater: 'esC', mdnight: 'esC', mdshadow: 'esN', mdpowder: 'psN', mdsugar: 'psT',
+    mdspoon: 'psN', mdcup: 'psN', mdbottle: 'psT', mdowl: 'lsN', mdworm: 'lsC', mdduck: 'lsC', mdmount: 'esN', mdstars: 'esN', mdgarden: 'esC' },
   6: { g8carts: 'psN', g8coil: 'psN', g8ramp: 'psT', g7models: 'psT', g8rope: 'psC', g7deer: 'lsN', g7compost: 'lsN', g8lamp: 'esC', g8planets: 'esN' },
   7: { g6race: 'lsN', g8snails: 'lsN', g7lake: 'lsT', g7elodea: 'lsC', g7bags: 'psC', g7burn: 'psC', g7ice: 'psN', g6heat: 'psN', g6towns: 'esN', g6pans: 'esN' },
   8: { g7quarry: 'esN', g7mines: 'esN', g8cliff: 'esT', g7ridge: 'esT', g8petal: 'lsC', g6squash: 'lsN', g8limbs: 'lsN', g7models: 'psN', g6cup: 'psC' } };
@@ -1165,7 +1168,8 @@ if (ST) { const baseL = ST.profile; ST.profile = (state, subject, grade) => subj
    Ours: a cluster is an Owlmark investigation set with four of its questions, or three and its written answer. Written
    answers keep Owlmark's three-point parent checklist. Tryout questions are left out. */
 Object.assign(LASET, {
-  ME5: { mdlog: 'lsN', mdradish: 'lsN', mdjar: 'lsN', mdsugar: 'psC', mdpowder: 'psN', mdwater: 'esC', mdshadow: 'esN', mdnight: 'esN' },
+  ME5: { mdlog: 'lsN', mdradish: 'lsN', mdjar: 'lsN', mdsugar: 'psC', mdpowder: 'psN', mdwater: 'esC', mdshadow: 'esN', mdnight: 'esN',
+    mdworm: 'lsN', mdowl: 'lsN', mdduck: 'lsN', mdbottle: 'psC', mdspoon: 'psN', mdcup: 'psN', mdgarden: 'esC', mdmount: 'esN', mdstars: 'esN' },
   ME8: { g8ramp: 'psC', g7models: 'psC', g8carts: 'psC', g8coil: 'psN', g6cup: 'psN', g6heat: 'psN', g8rope: 'psN', g7bags: 'psN', g7burn: 'psN', g7ice: 'psN',
     g8snails: 'lsC', g7elodea: 'lsC', g7deer: 'lsC', g8petal: 'lsC', g8limbs: 'lsN', g6squash: 'lsN', g6race: 'lsN', g7compost: 'lsN', g7lake: 'lsN',
     g8cliff: 'esC', g6towns: 'esC', g7ridge: 'esC', g8lamp: 'esN', g8planets: 'esN', g6pans: 'esN', g7quarry: 'esN', g7mines: 'esN' } });

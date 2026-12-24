@@ -45,9 +45,10 @@ const KY7SETS8 = new Set(['g8carts', 'g8coil', 'g8ramp', 'g8rope', 'g8lamp', 'g8
 const G8 = items(8).filter(it => plain(it) && !/^s8-7\d{3}$/.test(it.id) && (it.psg ? KY7SETS8.has([].concat(it.psg)[0]) : KY67.test(code(it))));
 pass(8, G8);
 // Grade 7 test, from the grade 5 bank: questions on grade 5 standards (matter, gravity, energy in food, plants, food webs,
-// Earth's systems, water, the Sun and stars, shadows and the night sky) and the eight sets on those standards.
+// Earth's systems, water, the Sun and stars, shadows and the night sky) and the seventeen sets on those standards.
 const KY5 = /^5-(PS[123]|LS[12]|ESS[123])-|^5\.6[ABC]$|^5\.9A$|^5\.10A$|^5\.12A$|^SC\.5\.P\.[89]\.1$/;
-const KY7SETS5 = new Set(['mdwater', 'mdshadow', 'mdnight', 'mdlog', 'mdsugar', 'mdpowder', 'mdradish', 'mdjar']);
+const KY7SETS5 = new Set(['mdwater', 'mdshadow', 'mdnight', 'mdlog', 'mdsugar', 'mdpowder', 'mdradish', 'mdjar',
+  'mdbottle', 'mdspoon', 'mdcup', 'mdworm', 'mdowl', 'mdduck', 'mdmount', 'mdstars', 'mdgarden']);
 const dens = it => /\bdens/i.test([it.stem, ...(it.choices || [])].join(' '));
 const G5 = items(5).filter(it => plain(it) && !it.rev && (it.psg ? !!it.md && KY7SETS5.has([].concat(it.psg)[0]) : KY5.test(code(it)) && !dens(it)));
 pass(5, G5);
