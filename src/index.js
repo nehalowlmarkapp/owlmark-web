@@ -561,6 +561,11 @@ async function notesFull(p, env, url) {
   if (!Object.prototype.hasOwnProperty.call(NOTES_FULL, g)) return fail(404, 'No notes for that grade yet.');
   const pl = await planOf(p, env);
   if (!pl || !pl.active) return fail(402, 'These notes come with an Owlmark plan.');
+  // A one-subject plan opens the notes of its own subject and of science; the Family plan opens every note
+  // (Nick's decision 2026-12-24). Keys: "5" math, "R5" reading, "S5" science, anything else (H8, V8) is Family only.
+  const ns = /^\d/.test(g) ? 'math' : g[0] === 'R' ? 'read' : g[0] === 'S' ? 'sci' : 'other';
+  if (pl.subject && ns !== pl.subject && ns !== 'sci')
+    return fail(402, ns === 'math' ? 'These notes come with the Math plan or the Family plan.' : ns === 'read' ? 'These notes come with the Reading plan or the Family plan.' : 'These notes come with the Family plan.');
   return json({ ok: true, grade: g, notes: NOTES_FULL[g] });
 }
 

@@ -824,15 +824,28 @@ if (ST) { const baseL = ST.profile; ST.profile = (state, subject, grade) => subj
    4-ESS2-1, 4-ESS3-1, 4-ESS3-2) get 1 or 2 items (4-LS1-1: 2 or 3) and every student gets at least one; the others get 0 or 1
    (4-LS1-2: 1 or 2). Computer-adaptive. No performance task. A four-function calculator is on every item.
    Grade 6 (22 items): MS-PS4-1 to 3, MS-LS1-6, MS-LS2-1 to 5, MS-ESS1-1 to 3, plus 8 computer science items.
-   Ours: the science part only. 6 sets of 5 questions (the set's written question is left out) and 9 stand-alone questions,
-   39 in all. NO computer science questions yet, and the start screen says so. */
+   Ours, grade 4: 6 sets of 5 questions (the set's written question is left out), 9 stand-alone science questions, then 8
+   computer science questions from items/s4-in.js (window.OWL_IN_SCI[4]): one on each of the five essential computer science
+   standards and three on three different standard-level ones. 47 questions. If that file is missing, the test falls back
+   to the 39-question science part and says so. */
 const IN4PE = { '4-PS3-1': 6, '4-PS3-2': 1, '4-PS3-3': 1, '4-PS3-4': 6, '4-PS4-1': 1, '4-PS4-2': 1, '4-PS4-3': 1, '4-LS1-1': 7, '4-LS1-2': 6, '4-ESS1-1': 1, '4-ESS2-1': 6, '4-ESS2-2': 1, '4-ESS3-1': 6, '4-ESS3-2': 6 };
-const inOne = pe => it => !it.psg && gaCode(it) === pe, inSolo = c => it => !it.psg && sci3Cat(it) === c;
+const inOne = pe => it => !it.psg && gaCode(it) === pe, inSolo = c => it => !it.psg && !it.cs && sci3Cat(it) === c;
+const inX = g => (window.OWL_IN_SCI || {})[g] || [];
+const IN4CSE = ['3-5.DI.1', '3-5.DI.5', '3-5.CD.2', '3-5.PA.2', '3-5.IC.1'], IN4CSS = ['3-5.DI.2', '3-5.DI.3', '3-5.DI.4', '3-5.CD.3', '3-5.CD.4', '3-5.PA.3'];
+const inCsStd = it => !!it.cs && IN4CSS.includes(gaCode(it));
+// The computer science part comes after the science part: three standard-level questions, then the five essential ones.
+const IN4CS = {
+  len: 47, mix: { ps: 14, ls: 12, es: 13, cs: 8 },
+  cap: [{ n: 3, test: inCsStd }, ...IN4CSE.concat(IN4CSS).map(c => ({ n: 1, test: it => gaCode(it) === c }))],
+  quota: [coF(3, 39, inCsStd), ...IN4CSE.map((c, i) => coF(1, 42 + i, inOne(c)))],
+  about(g){ return `Built like Indiana's Grade ${g} ILEARN Science test: 6 clusters, 9 stand-alone science questions and 8 computer science questions. Physical science, life science, and Earth and space science each have 2 clusters, all on the Grade ${g} science standards, and every expectation Indiana marks as essential has at least one question. The computer science questions cover breaking a problem into parts, using data, fixing simple computer problems, programs with loops and conditions, and how technology affects people. Each cluster here is a short account of an investigation or a real-world event with data and 5 questions; on the real test a cluster counts as one item. The real test is taken on a computer, mixes the subjects together and picks each next question from how the student is doing; this practice test does not adapt and puts the computer science questions last.`; },
+  lenNote: 'The real test has 23 items that count: 6 clusters, 9 stand-alone science questions and 8 computer science questions. This practice test has the same parts: 6 sets of 5 questions, 9 stand-alone science questions and 8 computer science questions, 47 in all.'
+};
 const sciIN = {
   short: 'ILEARN Science', test: 'ILEARN Science practice', minutes: 0, timeNote: 'no timer', slack: 0, nonMC: .35, sciCalc: true,
   grades: { 4: { len: 39, mix: { ps: 14, ls: 12, es: 13 } } },
-  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
-  cat: sci3Cat, onTest: it => !!IN4PE[gaCode(it)] && (arSolo(it) || (!!it.psg && !!it.md && !it.ma && it.type !== 'write')),
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science', cs: 'Computer Science' },
+  cat: it => it.cs ? 'cs' : sci3Cat(it), onTest: it => !!it.cs || (!!IN4PE[gaCode(it)] && (arSolo(it) || (!!it.psg && !!it.md && !it.ma && it.type !== 'write'))),
   cap: [{ n: 4, test: inSolo('ps') }, { n: 2, test: inSolo('ls') }, { n: 3, test: inSolo('es') }, ...['ps', 'ls', 'es'].map(c => ({ n: 10, test: arSet(c) })),
     ...Object.entries(IN4PE).flatMap(([pe, n]) => [{ n, test: it => gaCode(it) === pe }, { n: pe === '4-LS1-1' ? 2 : 1, test: inOne(pe) }])],
   // Stand-alone questions on the essential expectations are placed first; each science has two sets.
@@ -844,11 +857,14 @@ const sciIN = {
   tips: {
     ps: 'Roll a ball down ramps of different heights or pluck a rubber band stretched tight and loose. Ask "What changed, and where did the energy go?"',
     ls: 'Pick one plant or animal and ask "Which parts help it grow, stay safe and find what it needs? What do its senses tell it?"',
-    es: 'Look at a road cut, a creek bank or a map of mountains and earthquakes. Ask "What pattern do you see, and what could have caused it?"' },
+    es: 'Look at a road cut, a creek bank or a map of mountains and earthquakes. Ask "What pattern do you see, and what could have caused it?"',
+    cs: 'Write the steps for an everyday job, such as making a sandwich, as if a robot had to follow them. Ask "Which steps repeat? What should the robot do if something goes wrong?"' },
   note: 'Practice scores show strengths and next steps. They are not official ILEARN scores and do not predict a proficiency level. Owlmark is not affiliated with the Indiana Department of Education.'
 };
 if (ST) { const baseN = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'IN' && sciIN.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
-    ? { key: 'IN', name: 'Indiana', grade, ...sciIN, ...sciIN.grades[grade], extra: [], grades: undefined } : baseN(state, subject, grade); }
+    ? (x => x.length && +grade === 4
+      ? { key: 'IN', name: 'Indiana', grade, ...sciIN, ...IN4CS, cap: sciIN.cap.concat(IN4CS.cap), quota: sciIN.quota.concat(IN4CS.quota), extra: x, grades: undefined }
+      : { key: 'IN', name: 'Indiana', grade, ...sciIN, ...sciIN.grades[grade], extra: [], grades: undefined })(inX(+grade)) : baseN(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
