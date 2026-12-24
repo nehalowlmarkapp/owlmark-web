@@ -103,9 +103,11 @@ add('RK', 'pa', 'ELA.K.F.1.2', 2, 'syl', 20, () => { const n = pick([1, 2, 3]), 
   return { s: `Clap the parts in the word ${w}. How many parts do you hear?`, a: String(n), d: ['1', '2', '3', '4'].filter(x => x !== String(n)), w: `${w} has ${n} part${n > 1 ? 's' : ''} (syllable${n > 1 ? 's' : ''}). Clap once for each part.` }; });
 add('RK', 'pa', 'ELA.K.F.1.2', 1, 'blend', 15, () => { const [p, q] = pick(COMPOUND), o = pickN(COMPOUND.filter(c => c[0] !== p && c[1] !== q), 3);
   return { s: `Put these word parts together: ${p} ... ${q}. What word do you hear?`, a: p + q, d: [p + o[0][1], o[1][0] + q, o[2][0] + o[2][1]], w: `${p} plus ${q} makes ${p + q}.` }; });
-add('RK', 'ph', 'ELA.K.F.1.3', 1, 'first', 30, () => { const w = pick(CVC), sim = { b: 'dp', d: 'bp', p: 'bd', m: 'nw', n: 'mh', w: 'mv', h: 'nl', t: 'fl', f: 't', s: 'z', r: 'n', l: 't', g: 'j', j: 'g', v: 'w', z: 's', y: 'v' };
-  const d = [...(sim[w[0]] || '') + 'bdfghjlmnprstvwz'].filter(x => x !== w[0]);
-  return { s: `Which letter makes the first sound in ${w}?`, a: w[0], d: [...new Set(d)].slice(0, 6).sort(() => R() - .5), w: `${w} starts with the /${w[0]}/ sound. The letter ${w[0]} makes that sound.`, x: quiet }; });
+// word:wrong letters. A fixed list: these were once shuffled with a sort that every browser runs differently, so Safari
+// and Chrome had different questions, and only Chrome's match the voice recordings.
+const FIRST = 'lip:hdf net:gmh pop:bdf lap:dfh set:dbh mud:gdn hip:bng gum:fbl bud:gjh wig:mdg dim:pgj sad:fhz mop:gdn win:gdb sun:zgb bib:djp wag:bdg rat:nhb lid:hbf rib:fdg fig:tjb but:dgp dug:gfh log:fth bin:jph men:dgw pod:dgj hog:gfn gun:bjh red:dfn'.split(' ');
+add('RK', 'ph', 'ELA.K.F.1.3', 1, 'first', FIRST.length, () => { const [w, d] = (FIRST.shift() || ':').split(':'); if (!w) return null;
+  return { s: `Which letter makes the first sound in ${w}?`, a: w[0], d: [...d], w: `${w} starts with the /${w[0]}/ sound. The letter ${w[0]} makes that sound.`, x: quiet }; });
 add('RK', 'ph', 'ELA.K.F.1.3', 2, 'last', 20, () => { const w = pick(CVC);
   return { s: `Which letter makes the last sound in ${w}?`, a: w[2], d: pickN([...'bdgmnpt'].filter(x => x !== w[2]), 3), w: `${w} ends with the /${w[2]}/ sound, spelled with the letter ${w[2]}.`, x: quiet }; });
 add('RK', 'ph', 'ELA.K.F.1.3', 2, 'readcvc', 25, () => { const w = pick(CVC), d = pickN(CVC.filter(x => x !== w && (x[0] === w[0] || x[2] === w[2] || x[1] === w[1])), 3);

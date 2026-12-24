@@ -86,10 +86,13 @@ function stateProf(g){
   if (p && typeof p.about === 'function') p.about = p.about(g);
   return p;
 }
+// The length of a full-length test as named to visitors: with only a sample here (no plan), the test itself is longer than what we have.
+const fullN = () => PACKS && packGot[bankKey()] !== 'full' ? (prof && prof.len) || (bank.len && bank.len.full) || sets.full.length : sets.full.length;
 const psgOf = id => (bank && bank.passages && bank.passages[id]) || (STATE && STATE.passages && STATE.passages[id]); // state-only passages live in OWL_STATE
 const tinfo = k => prof && prof[k] !== undefined ? prof[k] : bank[k]; // test name, length and timing: the state's test if there is one
 function setup(g){
   if (st && SUBJ[st.subject] && SUBJ[st.subject].only && !hasSubj(st.subject, curState(), g)) st.subject = 'math'; // e.g. the state was changed to one without a science test
+  need(BANK[bkey(g)] ? bkey(g) : '3', curState());
   bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries(prof ? prof.cats : bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
   // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
   // Alternates (items/rich-lr.js): a profile with alt: true gets the richer version of a question and not its plain twin; other states the reverse.
@@ -128,7 +131,7 @@ function setup(g){
   const order = ALLG, nx = order[order.indexOf(g) + 1], map = STRETCH[g];
   if (!prof && st.subject === 'math' && nx && BANK[nx] && map && !bank.items.some(i => i.psg)){
     stretchGrade = nx;
-    for (const it of BANK[nx].items){
+    for (const it of PACKS ? bank.nx || [] : BANK[nx].items){
       const to = Object.keys(map).filter(c => map[c] === it.cat);
       if (!to.length || it.psg || (it.diff || 2) > 2 || byId[it.id]) continue;
       const c = to[sunits.filter(u => to.includes(u.cat)).length % to.length]; // share one next-grade area between two areas
@@ -366,10 +369,63 @@ const TOPICS = window.OWL_TOPICS || {};
 const CCSS = window.OWL_CCSS || {};
 let STD = (() => { try { return localStorage.getItem('owl.std') === 'cc' ? 'cc' : 'fl'; } catch(e){ return 'fl'; } })();
 const CCID = {}, CCBANK = new Set();
-for (const k of Object.keys(BANK)) for (const it of BANK[k].items){
+const ccTag = (k, l) => { for (const it of l){
   if (it.align && it.align.CCSS){ CCID[it.id] = it.align.CCSS; CCBANK.add(k); continue; }   // item-level tag (reading)
-  const t = CCSS[k] && TOPICS[k] && TOPICS[k].find(t => TOPICS.match(t, it)); if (t && CCSS[k][t.id]){ CCID[it.id] = CCSS[k][t.id].cc.join(', ') || 'Extra practice'; CCBANK.add(k); } }
-if (STATE) for (const L of Object.values(STATE.items)) for (const it of L) if (it.align && it.align.CCSS) CCID[it.id] = it.align.CCSS; // state-only questions carry their own Common Core codes
+  const t = CCSS[k] && TOPICS[k] && TOPICS[k].find(t => TOPICS.match(t, it)); if (t && CCSS[k][t.id]){ CCID[it.id] = CCSS[k][t.id].cc.join(', ') || 'Extra practice'; CCBANK.add(k); } } };
+const ccTagState = l => { for (const it of l) if (it.align && it.align.CCSS) CCID[it.id] = it.align.CCSS; }; // state-only questions carry their own Common Core codes
+/* Where the questions come from. On the published site they are not in the page: the build (tools/build-site.cjs) leaves
+   window.OWL_PACKS, and need(bank, state) gets one bank ('3', 'R5', 'S8') from our server the first time it is used. The
+   server decides how much this visitor gets (src/bank.js). Straight from public/ (the nightly check, local work) all
+   questions are already here and need() does nothing.
+   need() waits for the answer, because everything after it (picking questions, building a test) reads the bank at once.
+   packSoon() gets a bank ahead of time in the background, so there is rarely anything to wait for. */
+const LESSONS = window.OWL_LESSONS || {};
+const PACKS = window.OWL_PACKS || null, packGot = {}, packPools = {}, packKept = new Set();   // got: bank -> tier; pools: 'TX|3' -> tier
+let packErr = false;
+const packUrl = (k, s, p) => `/api/bank?k=${encodeURIComponent(k)}&s=${encodeURIComponent(s)}${p ? '&only=p' : ''}`;
+const packPoolKey = (k, s) => PACKS.pools[s + '|' + k] ? s + '|' + k : '';
+const packHas = (k, s) => !!packGot[k] && (!packPoolKey(k, s) || !!packPools[packPoolKey(k, s)]);
+// Lists a state test works out from the bank (ST.lazy) are made again when questions arrive or leave.
+const packLazy = () => { for (const p of Object.keys(STATE.lazy)) for (const x of Object.keys(STATE.items)) if (x.startsWith(p + '-') && !packKept.has(x)) delete STATE.items[x]; };
+const lessonHold = k => { LESSONS[k] = Object.fromEntries((PACKS.lessonIds[k] || []).map(id => [id, { hold: true }])); };
+// "TX-3" is a list in OWL_STATE.items; "OWL_CO_SCI~5" is a test's own list, window.OWL_CO_SCI[5].
+const packPut = (p, l) => { const [n, x] = p.split('~'), o = x ? (window[n] = window[n] || {}) : STATE.items; if (l) o[x || p] = l; else delete o[x || p]; };
+function packIn(k, s, d){
+  if (d.bank){ BANK[k].items = d.bank.items; if (d.bank.passages) BANK[k].passages = d.bank.passages; BANK[k].nx = d.bank.nx || []; Object.assign(STATE.passages, d.bank.shared);
+    if (d.bank.lessons) LESSONS[k] = d.bank.lessons; ccTag(k, d.bank.items); packGot[k] = d.tier; }
+  for (const [p, x] of Object.entries(d.pools || {})){ packPut(p, x.items); Object.assign(STATE.passages, x.passages); packKept.add(p); ccTagState(x.items); }
+  if (packPoolKey(k, s)) packPools[packPoolKey(k, s)] = d.tier;
+  packLazy();
+}
+function packDrop(k){
+  delete packGot[k]; BANK[k].items = []; BANK[k].nx = []; if (BANK[k].passages) BANK[k].passages = {}; lessonHold(k);
+  for (const x of Object.keys(packPools)) if (x.endsWith('|' + k)){ PACKS.pools[x].forEach(p => { packPut(p, null); packKept.delete(p); }); delete packPools[x]; }
+  packLazy();
+}
+function need(k, s){
+  if (!PACKS || !BANK[k] || packHas(k, s || '')) return true;
+  try {
+    const x = new XMLHttpRequest(); x.open('GET', packUrl(k, s || '', packGot[k]), false); x.send();
+    const d = x.status === 200 && JSON.parse(x.responseText); if (!d || !d.ok) throw new Error('questions: ' + x.status);
+    packIn(k, s || '', d); packErr = false; return true;
+  } catch(e){ packErr = true; return false; }
+}
+async function packSoon(k, s){
+  if (!PACKS || !BANK[k] || packHas(k, s || '')) return;
+  const only = !!packGot[k];
+  try { const r = await fetch(packUrl(k, s || '', only), { credentials: 'same-origin' }), d = r.ok && await r.json(); if (d && d.ok && !packHas(k, s || '') && only === !!packGot[k]) packIn(k, s || '', d); } catch(e){}
+}
+// After signing in or out, buying a plan or changing a child's grade, a bank that no longer fits this visitor is let go.
+function packCheck(){
+  if (!PACKS || !['in', 'out'].includes(fam.state)) return false;
+  let n = 0;
+  for (const k of Object.keys(packGot)){ const s = Object.keys(SUBJ).find(x => SUBJ[x].pre === k.slice(0, -1)), g = k.slice(-1);
+    const want = fam.state === 'out' ? 'guest' : family(s) && fam.kids.some(c => nearG(s, c.grade) === g) ? 'full' : 'free';
+    if (packGot[k] !== want){ packDrop(k); n++; } }
+  return n > 0;
+}
+if (PACKS){ PACKS.ccOn.forEach(k => CCBANK.add(k)); Object.keys(BANK).forEach(lessonHold); }
+else { for (const k of Object.keys(BANK)) ccTag(k, BANK[k].items); if (STATE) Object.values(STATE.items).forEach(ccTagState); }
 const ccMode = () => STD === 'cc' && CCBANK.has(Object.keys(BANK).find(x => BANK[x] === bank));
 const stdCode = it => ccMode() ? (CCID[it.id] || 'Extra practice') : it.align['FL-BEST'];
 const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return (k && TOPICS[k]) || []; };
@@ -481,8 +537,7 @@ function weeklySeq(N = WEEKLY_N){
 }
 /* Mini-lessons (items/lessons.js): a short Learn it page with a real-life example and a picture, shown before
    the first plan day of a topic, or any time from the Lesson button. */
-const LESSONS = window.OWL_LESSONS || {};
-const lessonOf = id => (LESSONS[bankKey()] || {})[id];
+const lessonOf = id => { const L = (LESSONS[bankKey()] || {})[id]; return L && !L.hold ? L : undefined; };
 /* The owl teacher on lesson page 1: an animated owl reads the hook, the picture's caption, each step and the tip,
    lighting up each part as it speaks and showing the words in a speech bubble. Uses the device's voice; without one,
    it shows the words one part at a time. */
@@ -986,6 +1041,7 @@ async function loadFam(){
   try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; inHint(true); try { d && d.plan && d.plan.active ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} }
   catch(e){ if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
   if (fam.state === 'out') inHint(false); else if (fam.state === 'in') lpClean();
+  const packNew = packCheck();
   document.documentElement.classList.remove('maybein');
   if (fam.kidMode && fam.kids[0] && (st.kid !== fam.kids[0].id || (!st.started && st.grade !== fam.kids[0].grade && BANK[bkey(fam.kids[0].grade)]))){ const k = fam.kids[0]; st = fresh(BANK[bkey(k.grade)] ? k.grade : st.grade, k.id); save(); }
   if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
@@ -994,7 +1050,9 @@ async function loadFam(){
   syncPricing();
   if (firstLoad && fam.state === 'in' && !fam.kidMode && (!location.hash || location.hash === '#')) history.replaceState(null, '', location.pathname + location.search + '#family');
   firstLoad = false;
-  route(); if (!st.started || (st.done && st.kid && st.saved !== st.t0)) render();
+  route(); if (!st.started || packNew || (st.done && st.kid && st.saved !== st.t0)) render();
+  // The practice bank of each child on this page, ahead of the first tap.
+  if (fam.state === 'in') setTimeout(async () => { for (const k of (kidById(famChild) ? [kidById(famChild)] : fam.kids)) for (const s of ['math', 'read']) if (family(s)) await packSoon(SUBJ[s].pre + nearG(s, k.grade), k.state || ''); }, 1500);
   syncPull();
 }
 const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -1664,7 +1722,7 @@ function intro(){
     <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <div class="opts" role="radiogroup" style="margin-bottom:18px">
       ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from recent plan weeks' : ''}</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
-      <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${sets.full.length} questions${wrN()}${timed ? `, ${tinfo('minutes')}-minute timer${prof ? ' like test day' : ccMode() ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${esc(prof.timeNote)}` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Paid plan</em>'}</span></label>
+      <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${fullN()} questions${wrN()}${timed ? `, ${tinfo('minutes')}-minute timer${prof ? ' like test day' : ccMode() ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${esc(prof.timeNote)}` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Paid plan</em>'}</span></label>
     </div>
     ${star ? `<p class="note">${kidTalk() ? 'Tap Read to me on any question to hear it.' : kidVoice(esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.'))}</p>` : ''}
     ${family() ? ttsNote() : ''}
@@ -2195,7 +2253,7 @@ function practiceHead(tp){
   const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
   const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn from practice questions']
     : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from recent plan weeks' : ''}`]
-    : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${Math.max((st.started && st.seq ? st.seq.filter(id => !(byId[id] && byId[id].stretch)).length : 0), (sets.full || items).length)} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
+    : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${Math.max((st.started && st.seq ? st.seq.filter(id => !(byId[id] && byId[id].stretch)).length : 0), sets.full ? fullN() : items.length)} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
     : st.mode === 'recheck' ? ['Re-check', 'Show what you know', `${items.length} questions, no timer, not scored`]
     : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
   const topic = tp && topicOf();
@@ -3604,11 +3662,19 @@ function partScreen(){
   document.getElementById('p2go').onclick = () => { st.partAsk = 0; st.part2 = 1; st.i = p.at; save(); render(); goPractice(); };
   tlPanel(); if (timed()){ clock(); tick = setInterval(clock, 1000); }
 }
+function packOops(){
+  clearInterval(tick); tick = null;
+  document.getElementById('app').innerHTML = `<div class="gstart"><h3>The questions did not load</h3><p>Please check the internet connection and try again. ${st.started ? 'Your answers so far are safe on this device.' : ''}</p><div class="row-b"><button class="sun" type="button" id="packre">Try again</button></div></div>`;
+  document.getElementById('packre').onclick = () => { render(); };
+}
 function render(){
   sigFlush();
   if (!BANK[bkey(st.grade)]) st = fresh(gradesFor(st.subject)[0] || '3', st.kid);
   setup(st.grade);
+  if (packErr) return packOops(); // before anything looks at the saved place in a test, so that place is kept
   if (st.started && !Array.isArray(st.seq)){ st = fresh(st.grade, st.kid); save(); }
+  // A saved test can name questions this visitor no longer gets (the plan ended, or the sample changed): go on with the others.
+  if (PACKS && st.started && st.seq.some(id => !byId[id])){ const l = st.seq.filter(id => byId[id]); if (st.done || !l.length) st = fresh(st.grade, st.kid); else { st.i = l.indexOf(st.seq.slice(st.i).find(id => byId[id]) || l[l.length - 1]); st.seq = l; } save(); }
   if (st.started && !st.seq.length) extend();
   if (resumeAsk && st.started && !st.done && !st.kid && curView() !== 'family') return resumeCard();
   items = st.started ? st.seq.map(id => byId[id]).filter(Boolean) : (sets[st.mode] || sets.sample);
@@ -4103,7 +4169,7 @@ function readiness(k, subj, mine){
   const test = prof ? (prof.short || STATE.tests[k.state].name) : k.state === 'FL' || !k.state ? bk.short : null;
   const miss = {}; rows.forEach(x => (x.missed || []).forEach(c => miss[c] = (miss[c] || 0) + 1));
   // Skills to practice first: missed most often, in the weakest skill areas.
-  const catOf = {}; for (const it of bk.items) { const c = it.align && (it.align['FL-BEST'] || it.align.BEST); if (c && !catOf[c]) catOf[c] = it.cat; }
+  const catOf = PACKS ? PACKS.catOf[pre + k.grade] || {} : {}; for (const it of PACKS ? [] : bk.items) { const c = it.align && (it.align['FL-BEST'] || it.align.BEST); if (c && !catOf[c]) catOf[c] = it.cat; }
   const pOf = c => { const x = cats.find(y => y.c === catOf[c]); return x && x.p != null ? x.p : 70; };
   const codes = Object.keys(miss).sort((a, b) => miss[b] * (101 - pOf(b)) - miss[a] * (101 - pOf(a)));
   if (total < READY_MIN || ready.length < Math.ceil(cats.length / 2)) return { test, cats, total, codes, open: false };
@@ -4275,7 +4341,7 @@ const topicNamed = (subj, grade, name) => { const P = SUBJ[subj].pre, gs = [grad
 const skName = (k, subj, at, name) => fam.kidMode || !at || !(LESSONS[SUBJ[subj].pre + at.g] || {})[at.t.id] ? `<b>${esc(name)}</b>`
   : `<button type="button" class="linkish skn" data-skc="1" aria-haspopup="dialog" data-id="${esc(k.id)}" data-s="${subj}" data-g="${esc(at.g)}" data-t="${esc(at.t.id)}">${esc(name)}</button>`;
 function skillCard(from, k, root){
-  const { s: subj, g, t: tid } = from.dataset, key = SUBJ[subj].pre + g, t = (TOPICS[key] || []).find(x => x.id === tid), L = (LESSONS[key] || {})[tid]; if (!t || !L || !k) return;
+  const { s: subj, g, t: tid } = from.dataset, key = SUBJ[subj].pre + g, t = (TOPICS[key] || []).find(x => x.id === tid); need(key, k ? k.state || '' : ''); const L = (LESSONS[key] || {})[tid]; if (!t || !L || L.hold || !k) return;
   const W = [].concat(L.watch || [])[0], ex = L.ex, note = (OWL_NOTE_IDS[`${subj}-${g}`] || new Set()).has(tid), li = a => `<ol class="lsteps">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
   const r = g === k.grade ? skillStatus(k, subj, fam.hist[k.id] || []).find(x => x.t.id === tid) : null, nk = esc(k.nick);
   const how = !r || !r.n ? `${nk} has not practiced this skill yet.` : `<b>${r.ok} of ${r.n} right</b> in all practice${r.n >= 5 ? ` (${r.pct}%)` : ''}. ${r.s === 'm' ? '🎓 Mastered.' : r.s === 'h' ? 'May need help.' : r.n < 5 ? 'Too few questions to judge yet.' : 'Practicing.'}`;

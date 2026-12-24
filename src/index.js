@@ -11,6 +11,7 @@ import { schema, migrations } from './schema.js';
 import { weekly, reportState, reportApi, reportPublic, reportCleanup } from './reports.js';
 import { voiceGet, voicePut } from './voice.js';
 import { NOTES_FULL } from './notes-full.js';
+import { bank } from './bank.js';
 import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './billing.js';
 
 const SITE = 'https://owlmarkapp.com';
@@ -466,6 +467,7 @@ async function deleteAccount(p, env) {
     env.DB.prepare('DELETE FROM report_recipients WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM receipts WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM feedback WHERE parent_id = ?').bind(p.id),
+    env.DB.prepare('DELETE FROM bank_use WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM login_tokens WHERE email = ?').bind(p.email),
     env.DB.prepare('DELETE FROM parents WHERE id = ?').bind(p.id)
   ]);
@@ -598,6 +600,7 @@ async function daily(env) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM login_tokens WHERE expires_at < ?').bind(now() - DAY),
     env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now()),
+    env.DB.prepare('DELETE FROM bank_use WHERE t < ?').bind(now() - 30 * DAY),
     env.DB.prepare('DELETE FROM contact_messages WHERE created_at < ?').bind(now() - 365 * DAY),
     env.DB.prepare('DELETE FROM feedback WHERE created_at < ?').bind(now() - 365 * DAY),
     env.DB.prepare('DELETE FROM qreports WHERE day < ?').bind(dayOf(now() - 365 * DAY)),
@@ -635,6 +638,7 @@ async function api(req, env, url) {
   if ((path === '/api/report/confirm' || path === '/api/report/stop') && m === 'POST') return reportPublic(req, env, H, path);
 
   const p = await parentFrom(req, env);
+  if (path === '/api/bank' && m === 'GET') return bank(p, env, url, req, fail); // visitors get a small sample
   if (!p) return fail(401, 'Please sign in.');
   if (p.kid_id) {
     // A kid sign-in can only see its own practice and save its own results.
@@ -701,6 +705,10 @@ export default {
         return fail(500, e && /Email|email|Payments/.test(e.message) ? e.message : 'Something went wrong. Please try again later.');
       }
     }
+    // The questions live in the published files under /_bank, for src/bank.js only. Decoded and in any letter case, so no
+    // other spelling of the address gets through.
+    let ap = url.pathname; try { ap = decodeURIComponent(ap); } catch (e) { /* leave it as it is */ }
+    if (/_bank/i.test(ap)) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
     return env.ASSETS.fetch(req);
   },
   async scheduled(event, env, ctx) { ctx.waitUntil(daily(env)); }
