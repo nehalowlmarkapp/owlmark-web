@@ -995,6 +995,78 @@ const sciKS = {
 };
 if (ST) { const baseK = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'KS' && sciKS.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'KS', name: 'Kansas', grade, ...sciKS, ...sciKS.grades[grade], extra: [], grades: undefined } : baseK(state, subject, grade); }
+/* KENTUCKY: Kentucky Summative Assessment (KSA) Science, grades 4 and 7.
+   Sources read 2026-12-24 (education.ky.gov, public):
+   - 2025-2026 Kentucky Summative Assessments Testing Items and Times Chart: grade 4 science = one part, 90 minutes, 31
+     questions; its four forms have 12 to 15 passages, 13 to 16 multiple-choice, 8 or 9 multiple-select, 3 to 5
+     technology-enhanced, 3 short-answer and 1 extended-response questions. Grade 7 = one part, 90 minutes, 34 or 35
+     questions; 15 to 17 passages, 14 to 18 multiple-choice, 6 to 8 multiple-select, 4 to 6 technology-enhanced, 5 or 6
+     short-answer and 1 extended-response.
+   - Science Assessment Blueprint (KDE:OAA:07/2023): grade 4 Physical 30 to 45%, Life 20 to 35%, Earth and Space 25 to
+     40%, Engineering Design 5 to 15%; grade 7 Physical 35 to 50%, Life 15 to 30%, Earth and Space 20 to 30%, Engineering
+     Design 5 to 15%; items are "organized around phenomena".
+   - KSA technical report, spring 2025: short answers are worth 2 points and extended responses 4.
+   - KSA Performance Level Descriptors, Grades 4 and 7 (9/2025): core ideas "for grades K-4" and "for grades 5-7".
+   - Kentucky Academic Standards for Science by grade: see the header of items/s-ky.js.
+   - The KSA page says the 2026-2027 science test stays the same.
+   NOT published in what could be read: how many questions share one passage, the points of the on-screen question
+   kinds, a science calculator rule for grades 4 and 7 (the calculator policy names science only for grade 11).
+   Ours: sets and questions from our banks (items/s-ky.js adds the other grades of the band). A short-answer cluster is
+   an investigation set with three of its questions and its written answer; the extended-response cluster is a whole set
+   (five questions and its written answer). Written answers keep Owlmark's three-point parent checklist. No questions
+   are written to the engineering design standards alone. */
+const kyX = g => (window.OWL_KY_SCI || {})[g] || [];
+// set: science + role. E = whole set with the extended response, S = three questions and a short answer, N = three questions.
+const KYSET = { g4marble: 'psE', g4tank: 'psE', g3swing: 'psE', g4oven: 'psS', g4box: 'psS', g3rope: 'psS', g3clips: 'psS',
+  g4celery: 'lsS', g4catch: 'lsS', g3monarch: 'lsS', g3wolves: 'lsS', g3pups: 'lsS', g3cliff: 'lsS', g3beetles: 'lsS',
+  g4canyon: 'esS', g4ring: 'esS', g3town: 'esS', g4tray: 'esN', g4town: 'esN', g3places: 'esN',
+  g7ice: 'psE', g8ramp: 'psE', g6heat: 'psE', mdsugar: 'psE', g7models: 'psS', g7bags: 'psS', g7burn: 'psS', g8carts: 'psS', g8coil: 'psS', g8rope: 'psS', g6cup: 'psS', mdpowder: 'psS',
+  g7elodea: 'lsS', g7deer: 'lsS', g7compost: 'lsS', g6race: 'lsS', mdlog: 'lsS', mdradish: 'lsS', mdjar: 'lsS',
+  g7quarry: 'esS', g7ridge: 'esS', g8lamp: 'esS', g8planets: 'esS', g6towns: 'esS', g6pans: 'esS', mdwater: 'esS', mdshadow: 'esS', mdnight: 'esS' };
+const kyRole = it => KYSET[psgKey(it)] || '';
+// The three questions a short cluster keeps: its first multiple-choice question, its choose-more-than-one question and its
+// drag or drop-down question where the set has them, in the set's own order.
+const KYQ = {};
+const kyKept = (it, g) => { const k = g + ' ' + psgKey(it); if (!KYQ[k]){ const all = ((window.OWL_BANK['S' + g] || {}).items || []).concat(kyX(g)).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write');
+    const pick = [all.find(x => x.type === 'mc'), all.find(x => x.type === 'multi'), all.find(x => ['drop', 'drag', 'ebsr', 'match', 'hot'].includes(x.type))].filter(Boolean);
+    for (const x of all) if (pick.length < 3 && !pick.includes(x)) pick.push(x);
+    KYQ[k] = new Set(pick.map(x => x.id)); } return KYQ[k].has(it.id); };
+const kySet = (it, g) => { const r = kyRole(it); return !!r && (it.type === 'write' ? r[2] !== 'N' : r[2] === 'E' || kyKept(it, g)); };
+const kySolo = it => deSolo(it) && (it.points || 1) === 1 && !it.ga && !it.fl;
+const KY67 = /^MS-(PS1-[12456]|PS2-[1-5]|PS3-[1-5]|PS4-[123]|LS1-[123678]|LS2-[123]|ESS1-[123]|ESS2-[1-6])$/;
+const ky4On = it => it.psg ? /^g[34]/.test(psgKey(it)) && kySet(it, 4) : kySolo(it) && /^[34]-(PS|LS|ESS)\d-\d$/.test(gaCode(it) || '');
+const ky7On = it => it.psg ? !/^g[34]/.test(psgKey(it)) && kySet(it, 7) : kySolo(it) && (it.ky5 ? !it.rev : KY67.test(gaCode(it) || ''));
+const kyCat = it => { if (it.psg) return kyRole(it).slice(0, 2) || setCat(it); const m = /(?:^|-)(PS|LS|ESS)\d/.exec(gaCode(it) || ''); return m ? { PS: 'ps', LS: 'ls', ESS: 'es' }[m[1]] : ar5Cat(it); };
+const kyR = r => it => !!it.psg && kyRole(it) === r;
+const sciKY = {
+  short: 'KSA Science', test: 'Kentucky Summative Assessment science practice', minutes: 90, timeNote: '90 minutes, like the real test', slack: 0,
+  grades: {
+    // 2 stand-alone, physical short cluster, 2, life short cluster, 2, Earth cluster without writing, 2, Earth short cluster, 2, physical extended cluster
+    4: { len: 31, writeN: 4, mix: { ps: 12, ls: 8, es: 11 }, cat: kyCat, onTest: ky4On,
+      quota: [coF(4, 2, kyR('psS')), coF(4, 8, kyR('lsS')), coF(3, 14, kyR('esN')), coF(4, 19, kyR('esS')), coF(6, 25, kyR('psE'))],
+      cap: [{ n: 4, test: kyR('psS') }, { n: 4, test: kyR('lsS') }, { n: 3, test: kyR('esN') }, { n: 4, test: kyR('esS') }, { n: 6, test: kyR('psE') },
+        { n: 2, test: ctOne('ps') }, { n: 4, test: ctOne('ls') }, { n: 4, test: ctOne('es') },
+        { n: 7, test: it => !!it.psg && /^g3/.test(psgKey(it)) }, { n: 5, test: it => !it.psg && /^3-/.test(gaCode(it) || '') }] },
+    // 2 stand-alone, physical short cluster, 1, life, 2, Earth, 1, life, 2, Earth, 1, physical extended cluster
+    7: { len: 35, writeN: 6, mix: { ps: 15, ls: 10, es: 10 }, cat: kyCat, onTest: ky7On,
+      quota: [coF(4, 2, kyR('psS')), coF(4, 7, kyR('lsS')), coF(4, 13, kyR('esS')), coF(8, 18, kyR('lsS')), coF(8, 24, kyR('esS')), coF(6, 29, kyR('psE'))],
+      cap: [{ n: 4, test: kyR('psS') }, { n: 8, test: kyR('lsS') }, { n: 8, test: kyR('esS') }, { n: 6, test: kyR('psE') },
+        { n: 5, test: ctOne('ps') }, { n: 2, test: ctOne('ls') }, { n: 2, test: ctOne('es') },
+        { n: 8, test: it => !!it.psg && /^md/.test(psgKey(it)) }, { n: 3, test: it => !it.psg && !!it.ky5 }] } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ return +g === 7
+    ? 'Built like Kentucky\'s Grade 7 science test (Kentucky Summative Assessment): 35 questions in one 90-minute part. Like the real test, it has multiple-choice, choose-more-than-one and on-screen questions, five short written answers and one longer written answer, and most questions come in small groups about one real-world event or investigation. Kentucky\'s grade 7 test reaches back over grades 5, 6 and 7, and so does this one. Physical science is a little over 4 questions in 10, and life science and Earth and space science are a little under 3 in 10 each, inside the ranges Kentucky publishes. On the real test a short answer is worth 2 points and the extended response 4, scored by trained readers; here every written answer has a three-point checklist for a parent and is not in the score.'
+    : 'Built like Kentucky\'s Grade 4 science test (Kentucky Summative Assessment): 31 questions in one 90-minute part, the same as test day. Like the real test, it has multiple-choice, choose-more-than-one and on-screen questions, three short written answers and one longer written answer, and most questions come in small groups about one real-world event or investigation. Kentucky\'s grade 4 test reaches back over the earlier grades; this one covers the science of grades 3 and 4. Physical science is about 4 questions in 10, Earth and space science about a third and life science about a quarter, inside the ranges Kentucky publishes. On the real test a short answer is worth 2 points and the extended response 4, scored by trained readers; here every written answer has a three-point checklist for a parent and is not in the score.'; },
+  scoreNote: 'Every question answered on screen is worth 1 point.',
+  writeNote: 'On the real test, a short answer is worth up to 2 points and the extended response up to 4, scored by trained readers. Read the answer together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official Kentucky Summative Assessment scores and do not predict a performance level. Owlmark is not affiliated with the Kentucky Department of Education.'
+};
+if (ST) { const baseY = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'KY' && sciKY.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade] && kyX(+grade).length
+    ? { key: 'KY', name: 'Kentucky', grade, ...sciKY, ...sciKY.grades[grade], extra: kyX(+grade), grades: undefined } : baseY(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
