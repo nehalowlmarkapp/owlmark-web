@@ -1413,6 +1413,42 @@ const sciMO = {
 };
 if (ST) { const baseMO = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MO' && sciMO.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'MO', name: 'Missouri', grade, ...sciMO, ...sciMO.grades[grade], extra: [], grades: undefined } : baseMO(state, subject, grade); }
+/* Montana: Montana Science Assessment (MSA), grades 5 and 8.
+   Sources (read 2026-12-24):
+   - OPI, Montana Science Assessment FAQ (opi.mt.gov): grades 5 and 8; test time 1.5 to 2 hours; 2027 window March 1 to
+     May 21; aligned to the Montana Content Standards in Science (2016); given in the Montana Testing Portal.
+   - OPI, "Assessment Profile for the Montana Science Assessment" (August 2025): adaptive; online; the questions come
+     from a collaborative of states whose standards follow the same national framework.
+   - OPI's "Montana Balanced Assessment System for Science" site, Required Tests page: grade 5 measures the grades 3-5
+     standards and grade 8 the middle school standards; computer-adaptive; 18 items that count = 6 clusters (10 to 15
+     minutes each) and 12 stand-alone items (1 to 3 minutes each), plus unscored field-test items; 80 to 100 minutes in
+     grade 5 and 90 to 120 minutes in grade 8, breaks allowed; scored automatically (so no hand-scored writing).
+   - OPI, MAST Science page: a through-year science test for grades 6-8 is in a pilot; grade 8 students still take the
+     Montana Science Assessment in 2026-2027.
+   NOT read (the files did not open or sit on the vendor's portal): the MSA test specifications, the technical report,
+   the test administration manual. So NOT confirmed: how the 6 clusters and 12 stand-alone items are shared among the
+   three sciences, the calculator rule, and whether grade 8 has a periodic table.
+   Owlmark: the same build as Idaho and Hawaii, whose tests have the same 6 clusters and 12 stand-alone items: two
+   stand-alone questions and then a set of 5 questions, six times; sets go physical, life, Earth and space, twice; 42
+   questions; each science gets 4 stand-alone questions and 2 sets (our choice, the split those states publish). */
+const sciMT = {
+  short: 'Montana Science Assessment', test: 'Montana Science Assessment practice', minutes: 0, slack: 0, nonMC: .35,
+  grades: { 5: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct5Cat, onTest: ct5On, cap: hiCaps(ct5Dci, it => CT5SET[psgKey(it)]), timeNote: 'no timer: Montana schools plan 80 to 100 minutes for the real test, with breaks allowed' },
+    8: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct8Cat, onTest: ct8On, cap: hiCaps(ct8Dci, ct8SetDci).concat(ct8PeCaps), timeNote: 'no timer: Montana schools plan 90 to 120 minutes for the real test, with breaks allowed' } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  // Two stand-alone questions, then a set, six times. The sets go physical, life, Earth and space, twice.
+  quota: [[5, 2, 'ps'], [5, 9, 'ls'], [5, 16, 'es'], [10, 23, 'ps'], [10, 30, 'ls'], [10, 37, 'es']].map(([n, from, c]) => ({ n, from, force: true, test: ctSet(c) })),
+  about(g){ return `Built like Montana's Grade ${g} science test (Montana Science Assessment): 12 stand-alone questions and 6 clusters, the numbers Montana gives for the questions that count. A cluster here is a short account of an investigation or a real-world event with data and 5 questions. Montana does not publish how many questions a cluster has. Like the real test, it draws on ${+g === 8 ? 'the middle school science standards (grades 6, 7 and 8)' : 'the science of grades 3, 4 and 5'} and has no written answers. Montana's public pages do not say how the questions are shared among the sciences, so this practice test gives physical science, life science, and Earth and space science 4 stand-alone questions and 2 clusters each. The real test is taken on a computer and picks each next question from how the student is doing; this practice test does not adapt. Owlmark does not have on-screen simulations, so the data are given in tables.`; },
+  lenNote: 'The real test has 12 stand-alone questions and 6 clusters that count, plus a few tryout questions that do not. This practice test has 12 stand-alone questions and 6 sets of 5 questions, 42 in all.',
+  scoreNote: 'Every question on this practice test is worth 1 point.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official Montana Science Assessment scores and do not predict a performance level. Owlmark is not affiliated with the Montana Office of Public Instruction.'
+};
+if (ST) { const baseMT = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MT' && sciMT.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'MT', name: 'Montana', grade, ...sciMT, ...sciMT.grades[grade], extra: [], grades: undefined } : baseMT(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
