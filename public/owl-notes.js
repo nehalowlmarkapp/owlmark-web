@@ -37,7 +37,7 @@ function list(g){
     ${S.paid ? '' : `<section class="on-card on-end"><div><h2>Ready to print all ${total} ${esc(og)} study sheets?</h2>
       <p>Every Owlmark plan includes the complete printable Owl Notes library for grades 3 to 8, plus talking owl lessons, mistake fingerprints and full-length state practice tests, all ad-free.</p>
       <ul><li><b>Free:</b> ${free.length} full ${esc(label(g))} notes and 3 quick sample tests a day in each subject</li>
-      <li><b>One subject ($6.99/mo or $59/yr):</b> every Owl Note, plus unlimited math, reading or science practice</li>
+      <li><b>One subject ($6.99/mo or $59/yr):</b> every Owl Note, plus unlimited math or reading practice, with science included</li>
       <li><b>Family ($9.99/mo or $79/yr):</b> every Owl Note, plus unlimited math, science and ELA reading practice for up to 3 kids</li></ul>
       <p class="on-gate-btns"><a class="on-btn" href="/#pricing">Unlock all notes from $6.99 a month</a><a class="on-btn on-btn2" href="/#signin">Sign in</a></p></div>
       ${free[0] ? `<a class="on-thumb" href="${npath(g, free[0])}"><img src="/notes-img/${slugOf(g)}.jpg" width="450" height="582" loading="lazy" alt="A printable ${esc(label(g))} Owl Note: ${esc(N[free[0]].name)}"><span>See a free note: ${esc(N[free[0]].name)}</span></a>` : ''}</section>`}

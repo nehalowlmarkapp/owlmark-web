@@ -10,7 +10,8 @@
 //   STRIPE_WEBHOOK_SECRET  whsec_... from the webhook endpoint for /api/stripe/webhook
 // STRIPE_API_BASE is only for local tests against a mock server.
 
-// Family covers every subject. One-subject plans cover math, reading or science only ($6.99/month or $59/year).
+// Family covers every subject. A Math or Reading plan covers that subject and science ($6.99/month or $59/year).
+// Science comes with them at no extra cost (Nick, 2026-12-24); src/bank.js and family() in app.js hold the same rule.
 export const PLANS = {
   month: { lookup: 'owlmark_family_monthly', amount: 999, label: '$9.99 per month', interval: 'month', subject: null, name: 'Family plan' },
   year: { lookup: 'owlmark_family_yearly', amount: 7900, label: '$79 per year', interval: 'year', subject: null, name: 'Family plan' },
@@ -18,13 +19,14 @@ export const PLANS = {
   read: { lookup: 'owlmark_reading_monthly', amount: 699, label: '$6.99 per month', interval: 'month', subject: 'read', name: 'Reading plan' },
   math_year: { lookup: 'owlmark_math_yearly_59', amount: 5900, label: '$59 per year', interval: 'year', subject: 'math', name: 'Math plan' },
   read_year: { lookup: 'owlmark_reading_yearly_59', amount: 5900, label: '$59 per year', interval: 'year', subject: 'read', name: 'Reading plan' },
-  // Science as a one-subject plan (Nick, 2026-12-24). Science is grades 3 to 8 and has no 36-week plan yet (see hasPlan in app.js).
+  // Science-only plans: added and then withdrawn from sale on 2026-12-24, when science became part of the Math and Reading
+  // plans. They stay here so that an account or a saved choice that has one keeps working.
   sci: { lookup: 'owlmark_science_monthly', amount: 699, label: '$6.99 per month', interval: 'month', subject: 'sci', name: 'Science plan' },
   sci_year: { lookup: 'owlmark_science_yearly_59', amount: 5900, label: '$59 per year', interval: 'year', subject: 'sci', name: 'Science plan' }
 };
 const PRODUCTS = {
   family: { name: 'Owlmark Family', description: 'Weekly plans, full-length practice tests, topic sets, progress tracking and stickers in math and reading for up to 3 children.' },
-  subject: { name: 'Owlmark One Subject', description: 'Weekly plans, full-length practice tests, topic sets, progress tracking and stickers in one subject (math, reading or science) for up to 3 children.' }
+  subject: { name: 'Owlmark One Subject', description: 'Weekly plans, full-length practice tests, topic sets, progress tracking and stickers in one subject (math or reading), with science for grades 3 to 8 included, for up to 3 children.' }
 };
 // Earlier $49/year test-mode prices keep their subject.
 const LEGACY_SUBJECT = { owlmark_math_yearly: 'math', owlmark_reading_yearly: 'read' };
@@ -208,7 +210,7 @@ const money = (cents, cur) => (cur && cur !== 'usd' ? cur.toUpperCase() + ' ' : 
 const day = sec => new Date(sec * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
 const planFor = lookup => Object.values(PLANS).find(p => p.lookup === lookup)
   || (LEGACY_SUBJECT[lookup] ? { name: LEGACY_SUBJECT[lookup] === 'math' ? 'Math plan' : 'Reading plan', subject: LEGACY_SUBJECT[lookup] } : null);
-const covers = p => !p ? '' : p.subject === 'math' ? 'Math for up to 3 children' : p.subject === 'read' ? 'Reading for up to 3 children' : p.subject === 'sci' ? 'Science (grades 3 to 8) for up to 3 children' : 'Math and reading for up to 3 children';
+const covers = p => !p ? '' : p.subject === 'math' ? 'Math and science for up to 3 children' : p.subject === 'read' ? 'Reading and science for up to 3 children' : p.subject === 'sci' ? 'Science (grades 3 to 8) for up to 3 children' : 'Math and reading for up to 3 children';
 const WHY = { subscription_create: 'Your new plan', subscription_cycle: 'Your plan renewal', subscription_update: 'Your plan change' };
 
 async function sendReceipt(env, inv, mail) {

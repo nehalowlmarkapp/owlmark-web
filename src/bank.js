@@ -4,6 +4,7 @@
 //   guest  no account: a small sample
 //   free   signed in: a larger sample and the lessons
 //   full   a paid plan that covers the subject, for the grade of a child on the account
+//          (a Math or Reading plan also covers science)
 // A family can open at most MAX_GRADES different grades in 30 days, so one plan cannot be used to copy every grade.
 import { planOf } from './billing.js';
 import ix from './bank-index.json';
@@ -19,7 +20,8 @@ function nearest(pre, g) {
 async function tierFor(p, env, pre, grade) {
   if (!p) return { tier: 'guest' };
   const pl = await planOf(p, env);
-  if (!pl.active || (pl.subject && pl.subject !== SUBJECT[pre])) return { tier: 'free' };
+  // A one-subject plan covers its own subject and science (science comes with the Math and Reading plans, Nick 2026-12-24).
+  if (!pl.active || (pl.subject && pl.subject !== SUBJECT[pre] && SUBJECT[pre] !== 'sci')) return { tier: 'free' };
   const kids = (await env.DB.prepare('SELECT id, grade, state FROM kids WHERE parent_id = ?').bind(p.id).all()).results
     .filter(k => (!p.kid_id || k.id === p.kid_id) && nearest(pre, k.grade) === grade);
   if (!kids.length) return { tier: 'free' };
