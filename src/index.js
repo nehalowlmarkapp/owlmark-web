@@ -253,7 +253,7 @@ async function logout(req, env) {
 const GRADE_MAX = 3, GRADE_WIN = 365 * 86400000;
 const gradeLog = s => { try { return (JSON.parse(s || '[]') || []).filter(t => now() - t < GRADE_WIN); } catch (e) { return []; } };
 async function me(p, env) {
-  const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal, pgoal AS pg, grade_log, reward FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
+  const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal, pgoal AS pg, tts, grade_log, reward FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
     .map(({ grade_log, reward, ...k }) => { const l = gradeLog(grade_log); return { ...k, reward: rewardOf(reward), gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
   const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {};
@@ -312,7 +312,7 @@ async function kidSignIn(req, env) {
 }
 
 async function kidMe(p, env) {
-  const k = await env.DB.prepare('SELECT id, nick, grade, color AS c, state, goal, pgoal AS pg, picked, reward FROM kids WHERE id = ? AND parent_id = ?').bind(p.kid_id, p.id).first();
+  const k = await env.DB.prepare('SELECT id, nick, grade, color AS c, state, goal, pgoal AS pg, tts, picked, reward FROM kids WHERE id = ? AND parent_id = ?').bind(p.kid_id, p.id).first();
   if (!k) return fail(401, 'Please sign in.');
   k.reward = rewardOf(k.reward);
   const res = (await env.DB.prepare('SELECT t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE kid_id = ? ORDER BY t0').bind(k.id).all()).results
@@ -363,6 +363,7 @@ async function editKid(req, p, env, id) {
   if (!GRADES.has(grade)) return fail(400, 'Please choose a grade.');
   if (d.goal !== undefined) await env.DB.prepare('UPDATE kids SET goal = ? WHERE id = ? AND parent_id = ?').bind(goalOf(d.goal), id, p.id).run();
   if (d.pgoal !== undefined) await env.DB.prepare('UPDATE kids SET pgoal = ? WHERE id = ? AND parent_id = ?').bind(pgoalOf(d.pgoal), id, p.id).run();
+  if (d.tts !== undefined) await env.DB.prepare('UPDATE kids SET tts = ? WHERE id = ? AND parent_id = ?').bind(d.tts === true ? 1 : 0, id, p.id).run();
   const cur = await env.DB.prepare('SELECT grade, grade_log FROM kids WHERE id = ? AND parent_id = ?').bind(id, p.id).first();
   if (!cur) return fail(404, 'Not found.');
   if (cur.grade !== grade) {
@@ -445,7 +446,7 @@ async function exportData(p, env) {
   const data = {
     exported_at: new Date().toISOString(),
     parent: await env.DB.prepare('SELECT email, created_at, consent_version, consent_at FROM parents WHERE id = ?').bind(p.id).first(),
-    children: await q('SELECT id, nick, grade, state, reward, created_at FROM kids WHERE parent_id = ?'),
+    children: await q('SELECT id, nick, grade, state, reward, tts, created_at FROM kids WHERE parent_id = ?'),
     results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ?'),
     progress: await q('SELECT kid_id, k, v, t FROM kid_state WHERE parent_id = ?'),
     feedback: await q('SELECT rating, good, fix, page, extra, created_at FROM feedback WHERE parent_id = ?'),
