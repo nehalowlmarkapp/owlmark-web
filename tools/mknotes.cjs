@@ -5,7 +5,14 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'notes-src');
 const win = {}; const ctx = vm.createContext({ window: win, console });
-fs.readdirSync(SRC).filter(f => f.endsWith('.js')).sort().forEach(f => vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: f }));
+// Each note remembers the source file that first wrote it, so its page can give true "published" and "updated" dates (from git).
+const BORN = {}, seen = new Set();
+fs.readdirSync(SRC).filter(f => f.endsWith('.js')).sort().forEach(f => { vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: f });
+  for (const g of Object.keys(win.OWL_NOTES || {})) for (const k of Object.keys(win.OWL_NOTES[g])) if (!seen.has(g + ' ' + k)){ seen.add(g + ' ' + k); BORN[g + ' ' + k] = f; } });
+// PAGE_REV is the day the note pages themselves last changed (layout, preview, structured data). Move it on when they change again.
+const PAGE_REV = '2026-12-24', gitDates = {};
+const dates = f => { if (!gitDates[f]){ let d = []; try { d = require('child_process').execFileSync('git', ['log', '--format=%cs', '--', 'notes-src/' + f], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort(); } catch (e){}
+  gitDates[f] = d.length ? [d[0], d[d.length - 1] > PAGE_REV ? d[d.length - 1] : PAGE_REV] : [PAGE_REV, PAGE_REV]; } return gitDates[f]; };
 const NOTES = win.OWL_NOTES || {}, GROUPS = win.OWL_NOTE_GROUPS || {}, FREE = win.OWL_NOTE_FREE || {};
 const pub = {}, full = {}; let nFree = 0, nLock = 0;
 for (const g of Object.keys(NOTES)){
@@ -88,7 +95,7 @@ for (const g of Object.keys(pub)){
       // Structured data: a study guide. Plan-only notes say they are not free in full (their locked part is never sent to visitors).
       ld: { '@context': 'https://schema.org', '@type': ['Article', 'LearningResource'], headline: `${x.name}: ${ord(R.gnum(g))} Grade ${cap(R.subj(g))} Study Guide`,
         description: `${x.name}, ${R.label(g)}. ${x.big}`.slice(0, 200), educationalLevel: `Grade ${R.gnum(g)}`, learningResourceType: 'Study guide', inLanguage: 'en',
-        url: SITE + np, author: { '@type': 'Organization', name: 'Owlmark', url: SITE }, publisher: { '@type': 'Organization', name: 'Owlmark', url: SITE }, isAccessibleForFree: !x.locked,
+        url: SITE + np, image: SITE + '/og.png', datePublished: dates(BORN[g + ' ' + k])[0], dateModified: dates(BORN[g + ' ' + k])[1], author: { '@type': 'Organization', name: 'Owlmark', url: SITE }, publisher: { '@type': 'Organization', name: 'Owlmark', url: SITE }, isAccessibleForFree: !x.locked,
         ...(x.locked ? { hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.owl-paywall' } } : {}) } }));
     urls.push(np); }
 }
