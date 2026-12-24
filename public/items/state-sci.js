@@ -668,6 +668,40 @@ const sciDE = {
 };
 if (ST) { const baseD = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'DE' && sciDE.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'DE', name: 'Delaware', grade, ...sciDE, ...sciDE.grades[grade], extra: [], grades: undefined } : baseD(state, subject, grade); }
+/* DISTRICT OF COLUMBIA: DC Science Assessment, grades 5 and 8 (Nick, 2026-12-24). Read 2026-12-24:
+   - OSSE, "DC Science Assessment Design and Blueprints", Grade 5 and Grade 8 (December 2019; still the documents on OSSE's
+     publication page osse.dc.gov/publication/dc-science-assessment-design-and-blueprints)
+   - OSSE, DC Science Assessment page (osse.dc.gov/science): NGSS, grades 5, 8 and high school biology, Pearson TestNav.
+   Facts used. The whole test is item clusters, no stand-alone questions. Four units of three clusters, 45 minutes a unit
+   (180 minutes); three units count (9 clusters, 54 questions, 81 points) and three clusters are tryouts. A cluster has 6
+   questions and 9 points: four 1-point questions, one 2-point question and one constructed response worth 3 points, scored
+   by hand. Grade 5 covers the grades 3 to 5 standards, grade 8 the grades 6 to 8 standards. Share of standards on the test:
+   grade 5 physical 35 to 45%, life 25 to 35%, Earth and space 25 to 35%; grade 8 physical 30 to 40%, life 35 to 45%, Earth
+   and space 20 to 30%. NOT published here: calculator and reference-sheet rules.
+   Ours: 9 Owlmark investigation sets (5 one-point questions and a written answer with a three-point checklist), in three
+   groups of three, 135 minutes. Grade 5: three sets each for physical, life and Earth; grade 8: 3 physical, 4 life, 2 Earth. */
+const dcDci5 = it => CT5SET[psgKey(it)] || '', dc5On = it => !!it.psg && !!it.md && !it.ma && !!dcDci5(it), dc8On = it => !!it.psg && !!ct8SetDci(it);
+const dcCaps = (dci, two) => CTDCI.map(d => ({ n: two.test(d) ? 12 : 6, test: it => dci(it) === d }));
+// One forced set per slot: the k-th set of a science starts at question 6 × (its place in the order).
+const dcQuota = order => { const seen = {}; return order.map((c, i) => coF(6 * (seen[c] = (seen[c] || 0) + 1), 6 * i, ctSet(c))); };
+const sciDC = {
+  short: 'DC Science', test: 'DC Science Assessment practice', minutes: 135, timeNote: '135 minutes: three 45-minute units, as on the real test', slack: 0, nonMC: .4,
+  grades: {
+    5: { len: 54, writeN: 9, mix: { ps: 18, ls: 18, es: 18 }, cat: ct5Cat, onTest: dc5On, cap: dcCaps(dcDci5, /^ESS/), quota: dcQuota(['ps', 'ls', 'es', 'ls', 'es', 'ps', 'es', 'ps', 'ls']) },
+    8: { len: 54, writeN: 9, mix: { ps: 18, ls: 24, es: 12 }, cat: ct8Cat, onTest: dc8On, cap: dcCaps(ct8SetDci, /^LS/), quota: dcQuota(['ps', 'ls', 'es', 'ls', 'ps', 'ls', 'es', 'ls', 'ps']) } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ return `Built like the Grade ${g} DC Science Assessment: 9 item clusters with 6 questions each, 54 questions in all, and no stand-alone questions. Each cluster is an account of an investigation or a real-world event with data, and it ends with a written answer. Like the real test, it draws on ${+g === 8 ? 'the science of grades 6, 7 and 8, with a little more life science than physical science and the least Earth and space science' : 'the science of grades 3, 4 and 5, shared between physical science, life science, and Earth and space science'}. On the real test a cluster is worth 9 points: four 1-point questions, one 2-point question and a written answer worth 3 points that trained readers score. Here a cluster has five 1-point questions and a written answer with a three-point checklist for a parent.`; },
+  lenNote: 'The real test has four 45-minute units of three clusters. Three units count and one holds tryout clusters, which are left out here. Take a break after every three clusters, as students do between units.',
+  scoreNote: 'Every question answered on screen is worth 1 point.',
+  writeNote: 'On the real test, each written answer is worth up to 3 points and is scored by trained readers. Read the answer together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official DC Science Assessment scores and do not predict a performance level. Owlmark is not affiliated with the Office of the State Superintendent of Education.'
+};
+if (ST) { const baseC = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'DC' && sciDC.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'DC', name: 'District of Columbia', grade, ...sciDC, ...sciDC.grades[grade], extra: [], grades: undefined } : baseC(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
