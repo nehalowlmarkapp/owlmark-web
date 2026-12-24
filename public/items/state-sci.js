@@ -897,6 +897,54 @@ if (ST) { const baseN = ST.profile; ST.profile = (state, subject, grade) => {
     if (+grade === 4) return x.length ? { ...head, ...IN4CS, cap: sciIN.cap.concat(IN4CS.cap), quota: sciIN.quota.concat(IN4CS.quota), extra: x } : { ...head, ...sciIN.grades[4], extra: [] };
     if (+grade === 6 && x.length) return { ...head, ...IN6, extra: x };
     return baseN(state, subject, grade); }; }
+/* ---------- Iowa: Iowa LEAD Science, grades 5 and 8 (2026-12-24) ----------
+   Sources, from the folder Nick downloaded from Iowa's test site (/mnt/project-files/test-site-reference/iowa-lead/):
+   Iowa LEAD Science Blueprints (2027), the 2026-27 Test Administrator Manual (Table 4 and the directions for science),
+   the Iowa LEAD Calculator Policy (2026-11-09). The Iowa Department of Education's science assessment page was read too.
+   Facts: science is tested in grades 5, 8 and 11. Grade 5: 10 passages (sets of science materials), 44 items, about 75
+   minutes recommended. Grade 8: 12 passages, 48 items, about 70 minutes. Every question belongs to a set. Life science,
+   physical science, and Earth and space sciences are each 25% to 45% of the test. Some questions are written answers.
+   Two stages; a student must answer each question to go on and cannot go back to the first stage. A calculator is on
+   every question (four-function in grade 5, scientific in grade 8). Not in the documents: how many written answers
+   there are, and whether a grade's test draws on that grade's standards only.
+   Ours: grade 5 = 10 sets of 4 questions, and 4 of the sets add their written answer (44). Grade 8 = 12 sets of 4
+   items; in 4 of the sets the fourth item is the written answer (48). The practice tests Iowa publishes have about
+   one written answer in every 11 or 12 questions, which is where "4" comes from (our reading, not a published rule).
+   Written answers are not in the score (parent checklist). The two stages are not locked. */
+const IA_W = ['mdsugar', 'mdmarble', 'mdbox', 'mdradish', 'mdbeak', 'mdwater', 'mdshadow', 'mdcliff', 'mdnight',
+  'g8ramp', 'g7models', 'g8carts', 'g8snails', 'g7elodea', 'g7deer', 'g8petal', 'g8cliff', 'g6towns', 'g7ridge'];
+const iaW = it => IA_W.includes(psgKey(it));
+// The questions of a set that stay: the four Delaware keeps, and in a grade 8 set with a written answer the first three of those.
+const IAKEEP = {};
+const iaKeep = (it, bank, n) => { const k = bank + ' ' + psgKey(it); if (!IAKEEP[k]) IAKEEP[k] = ((window.OWL_BANK[bank] || {}).items || []).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write' && !deOut(x, bank)).map(x => x.id);
+  return IAKEEP[k].indexOf(it.id) > -1 && IAKEEP[k].indexOf(it.id) < n; };
+const ia5On = it => dc5On(it) && (it.type === 'write' ? iaW(it) : iaKeep(it, 'S5', 4));
+const ia8On = it => dc8On(it) && (it.type === 'write' ? iaW(it) : iaKeep(it, 'S8', iaW(it) ? 3 : 4));
+const iaSetW = c => it => !!it.psg && it.cat === c && iaW(it), iaSetN = c => it => !!it.psg && it.cat === c && !iaW(it);
+const iaPlan = plan => { const seen = {}, quota = [], total = {}; let at = 0;
+  for (const [c, w, n] of plan){ const k = c + (w ? 'W' : 'N'); seen[k] = (seen[k] || 0) + n; quota.push(coF(seen[k], at, (w ? iaSetW : iaSetN)(c))); at += n; }
+  for (const [c, w, n] of plan){ const k = c + (w ? 'W' : 'N'); total[k] = (total[k] || 0) + n; }
+  return { quota, cap: Object.entries(total).map(([k, n]) => ({ n, test: (k.endsWith('W') ? iaSetW : iaSetN)(k.slice(0, 2)) })) }; };
+// [science, has a written answer, items]. The first half is stage 1 and the second half stage 2.
+const IA5 = iaPlan([['ps', 0, 4], ['ls', 1, 5], ['es', 0, 4], ['ls', 0, 4], ['es', 1, 5], ['ps', 1, 5], ['ls', 0, 4], ['es', 1, 5], ['ps', 0, 4], ['ls', 0, 4]]);
+const IA8 = iaPlan([['ps', 0, 4], ['ls', 1, 4], ['es', 0, 4], ['ps', 0, 4], ['ls', 0, 4], ['es', 1, 4], ['ps', 1, 4], ['ls', 0, 4], ['es', 0, 4], ['ps', 0, 4], ['ls', 1, 4], ['es', 0, 4]]);
+const sciIA = {
+  short: 'Iowa LEAD Science', test: 'Iowa LEAD Science practice', minutes: 0, slack: 0, writeN: 4, sciCalc: true,
+  grades: { 5: { len: 44, mix: { ps: 13, ls: 17, es: 14 }, cat: ct5Cat, onTest: ia5On, cap: IA5.cap, quota: IA5.quota, timeNote: 'no timer: Iowa schools plan about 75 minutes for the real test' },
+    8: { len: 48, mix: { ps: 16, ls: 16, es: 16 }, cat: ct8Cat, onTest: ia8On, cap: IA8.cap, quota: IA8.quota, sciCalc: 'sci', timeNote: 'no timer: Iowa schools plan about 70 minutes for the real test' } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Sciences' },
+  about(g){ return `Built like the Grade ${g} Iowa LEAD Science test: ${+g === 8 ? '12 sets of science materials and 48 questions' : '10 sets of science materials and 44 questions'}, the same numbers as test day. Like the real test, every question belongs to a set, a calculator is on every question, and physical science, life science, and Earth and space sciences each make up between a quarter and just under half of the test. Each set is a short account of an investigation or a real-world event with data. Four of the sets end with a written answer; Iowa does not publish how many written answers the real test has. The real test has two stages, and students cannot go back to the first stage after they leave it; here you can go back to any question.`; },
+  lenNote: 'The real test has two stages. To practice the same way, finish the first half of the sets, check those answers, and do not go back to them after you start the second half.',
+  scoreNote: 'Every question answered on screen is worth 1 point.',
+  writeNote: 'On the real test, written answers are scored by trained readers. Read the answer together and check it against the points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official Iowa LEAD scores and do not predict an achievement level. Owlmark is not affiliated with the Iowa Department of Education.'
+};
+if (ST) { const baseA = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'IA' && sciIA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'IA', name: 'Iowa', grade, ...sciIA, ...sciIA.grades[grade], extra: [], grades: undefined } : baseA(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
