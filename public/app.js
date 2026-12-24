@@ -99,7 +99,7 @@ function setup(g){
   const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
   const flagged = all.filter(i => i.sample);
-  const lenS = (bank.len && bank.len.sample) || (flagged.length || 10), lenF = Math.min(all.length, (prof && prof.len) || (bank.len && bank.len.full) || all.length);
+  const lenS = (prof && prof.sampleLen) || (bank.len && bank.len.sample) || (flagged.length || 10), lenF = Math.min(all.length, (prof && prof.len) || (bank.len && bank.len.full) || all.length);
   sets = { sample: full.slice(0, lenS), weekly: full.slice(0, Math.min(WEEKLY_N, lenF)), full: full.slice(0, lenF) };
   byId = Object.fromEntries(every.map(i => [i.id, i]));
   // Adaptive units: a standalone question, or all questions that share a reading passage (kept in order).
@@ -281,7 +281,10 @@ function extend(){
   const catsFree = [...new Set((fits.length ? fits : pool0).map(u => u.cat))];
   // The no-calculator part of a two-part math test: some states ask only certain categories there.
   const cp = calcPlan(), offNow = calcOffAt(st.seq.length) && !!cp, cOnly = offNow && cp.cats ? catsFree.filter(c => cp.cats.includes(c)) : [];
-  const cat = (cOnly.length ? cOnly : catsFree).sort((a, b) => (asked[a] || 0) / share[a] - (asked[b] || 0) / share[b] || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
+  // One-task samples (prof.sampleLen; Massachusetts science): start with the category the child has seen least, so samples rotate
+  // through Earth, Life, Physical and Technology/Engineering tasks and do not always open with the first category.
+  const sn0 = prof && prof.sampleLen && st.mode === 'sample' ? seenGet() : null, seenIn = c => sn0 ? units.filter(u => u.cat === c).reduce((n, u) => n + u.ids.filter(id => sn0.has(id)).length, 0) : 0;
+  const cat = (cOnly.length ? cOnly : catsFree).sort((a, b) => (asked[a] || 0) / share[a] - (asked[b] || 0) / share[b] || seenIn(a) - seenIn(b) || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
   const want = lv._all;
   const last = byId[st.seq[st.seq.length - 1]];
   if (want === 4 && stretchOk() && extra < Math.ceil(target / 6) && !(last && last.stretch)){
