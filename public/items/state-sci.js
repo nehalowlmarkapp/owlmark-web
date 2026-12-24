@@ -451,7 +451,7 @@ const ar5Cat = it => { if (it.psg) return setCat(it); const c = gaCode(it) || ''
 const sciAR = {
   short: 'ATLAS Science', test: 'ATLAS Science practice', minutes: 0, timeNote: 'no timer here; Arkansas estimates about 75 minutes for the real test', slack: 0, nonMC: .3,
   grades: { 3: { len: 40, mix: { ps: 13, ls: 14, es: 13 } }, 4: { len: 40, mix: { ps: 14, ls: 12, es: 14 } },
-    5: { len: 40, mix: { ps: 14, ls: 12, es: 14 }, cat: ar5Cat, onTest: it => it.psg ? AR5SETS.has(psgKey(it)) && it.type !== 'write' : arSolo(it) && !it.ga && !it.fl && AR5.test(gaCode(it) || '') },
+    5: { len: 40, mix: { ps: 14, ls: 12, es: 14 }, cat: ar5Cat, onTest: it => it.psg ? AR5SETS.has(psgKey(it)) && it.type !== 'write' : arSolo(it) && !it.ga && !it.fl && AR5.test(gaCode(it) || '') && !/\bdens/i.test([it.stem, ...(it.choices || [])].join(' ')) },
     6: { len: 40, mix: { ps: 12, ls: 14, es: 14 } }, 7: { len: 40, mix: { ps: 13, ls: 14, es: 13 } },
     8: { len: 40, mix: { ps: 14, ls: 14, es: 12 }, onTest: it => AR8.test(gaCode(it) || '') && !it.rev && ((arSolo(it) && (it.points || 1) === 1) || (!!it.psg && !!it.md && it.type !== 'write')) } },
   cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
@@ -468,6 +468,73 @@ const sciAR = {
 };
 if (ST) { const baseR = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'AR' && sciAR.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'AR', name: 'Arkansas', grade, ...sciAR, ...sciAR.grades[grade], extra: [], grades: undefined } : baseR(state, subject, grade); }
+/* COLORADO: CMAS Science, grades 5 and 8 (Colorado Department of Education: "CMAS Science Grade 5 Assessment Framework",
+   September 2024; "CMAS Science Middle School Assessment Framework"; 2024-25 CMAS Technical Report, Appendix A test
+   blueprints, Appendix H points and Appendix K form counts; 2027 CMAS Science Paper Practice Resources, read for structure
+   only). Vendor: Pearson (TestNav).
+   GRADE 5 (grade 5 standards only): 51 points. Physical Science 35% (5-PS1-1 to 4, 5-PS2-1), Physical/Life Science 24%
+   (5-PS3-1, 5-LS1-1, 5-LS2-1), Earth and Space Science 41%. Clusters 24 to 26 points (7 to 9 each, one per category), mini
+   clusters 10 to 12 points (6 each), stand-alone 15 points. Spring 2025 form: 39 questions, 12 of them constructed response
+   (2 points each, 47% of the points).
+   GRADE 8 (all middle school standards): 61 points. Physical 34%, Life 36%, Earth and Space 30%. Three clusters of 7 points,
+   four mini clusters of 6 points, stand-alone 16 points. Spring 2025 form: 47 questions, 14 constructed response.
+   A design that fits both forms exactly, used here: grade 5 = 3 clusters (4 one-point questions + 2 written answers), 2 mini
+   clusters (2 + 2), 13 stand-alone (11 one-point + 2 written). Grade 8 = 3 clusters (3 + 2), 4 mini clusters (2 + 2),
+   16 one-point stand-alone questions. Points by category come out as the blueprint's: grade 5 = 18 / 12 / 21, grade 8 =
+   21 / 22 / 18.
+   The clusters are Owlmark investigation sets with some one-point questions left out (COKEEP) and two Colorado written
+   answers added; mini clusters and the written answers are in items/s5-co.js and items/s8-co.js and reach the test only
+   through prof.extra. Written answers are scored by a parent with a two-line checklist and are not in the app's score.
+   TIME: three units of 80 minutes in 2025; 3 hours 15 minutes in 2025-26 (CDE fact sheet); CDE is cutting sessions and time for
+   spring 2027 and the per-session minutes are not in what was read, so there is no timer here. */
+const CO5SET = { mdsugar: 'ps', mdpowder: 'ps', co5ball: 'ps', co5drop: 'ps', mdlog: 'pl', mdradish: 'pl', mdjar: 'pl', mdwater: 'es', mdshadow: 'es', mdnight: 'es', co5snow: 'es', co5day: 'es' };
+const CO8SET = { g8carts: 'ps', g7burn: 'ps', g6cup: 'ps', co8skate: 'ps', co8signal: 'ps', g8snails: 'ls', g7deer: 'ls', g6squash: 'ls', co8yeast: 'ls', co8cells: 'ls', co8fossil: 'ls', g8lamp: 'es', g7ridge: 'es', g6towns: 'es', co8burn: 'es', co8well: 'es' };
+const COKEEP = new Set(['s5-0630', 's5-0631', 's5-0633', 's5-0634', 's5-0636', 's5-0637', 's5-0639', 's5-0640', 's5-0358', 's5-0359', 's5-0361', 's5-0362', 's5-0642', 's5-0644', 's5-0645', 's5-0646',
+  's5-0648', 's5-0649', 's5-0651', 's5-0652', 's5-0346', 's5-0348', 's5-0349', 's5-0350', 's5-0352', 's5-0354', 's5-0355', 's5-0356', 's5-0552', 's5-0553', 's5-0554', 's5-0556',
+  's8-0001', 's8-0002', 's8-0004', 's8-7023', 's8-7025', 's8-7026', 's8-6126', 's8-6127', 's8-6128', 's8-0056', 's8-0059', 's8-0060', 's8-7056', 's8-7057', 's8-7060', 's8-6138', 's8-6139', 's8-6141',
+  's8-0078', 's8-0079', 's8-0082', 's8-7100', 's8-7103', 's8-7104', 's8-6149', 's8-6152', 's8-6153']);
+const coX = g => (window.OWL_CO_SCI || {})[g] || [];
+const coSolo1 = it => !it.psg && !it.ma && !it.nos && !it.ga && !it.fl && (it.points || 1) === 1 && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
+const co5Cat = it => { if (it.psg) return CO5SET[psgKey(it)] || 'es'; const c = gaCode(it) || ''; return /^5-PS3-1$|^5-LS|^5\.12A/.test(c) ? 'pl' : /^5-PS|^5\.6|^SC\.5\.P\./.test(c) ? 'ps' : 'es'; };
+const co8Cat = it => { if (it.psg) return CO8SET[psgKey(it)] || 'ps'; const c = gaCode(it) || ''; return /^MS-LS/.test(c) ? 'ls' : /^MS-ESS/.test(c) ? 'es' : 'ps'; };
+// NGSS leaves density out of grade 5 (5-PS1-3 assessment boundary), so questions about density stay out.
+const coDens = it => /\bdens/i.test([it.stem, ...(it.choices || [])].join(' '));
+const co5On = it => it.co ? true : it.psg ? COKEEP.has(it.id) : coSolo1(it) && !it.rev && AR5.test(gaCode(it) || '') && !coDens(it);
+const co8On = it => it.co ? true : it.psg ? COKEEP.has(it.id) : coSolo1(it) && /^MS-(PS|LS|ESS)\d-\d$/.test(gaCode(it) || '');
+// These tests see the question after the profile has set its category (it.cat).
+const coMiniKey = it => /^co\d/.test(psgKey(it) || ''), coCl = c => it => !!it.psg && !coMiniKey(it) && it.cat === c, coMini = c => it => !!it.psg && coMiniKey(it) && it.cat === c;
+const coW = c => it => !it.psg && it.type === 'write' && it.cat === c, coOne = c => it => !it.psg && it.type !== 'write' && it.cat === c;
+const coF = (n, from, test) => ({ n, from, force: true, test });
+const sciCO = {
+  short: 'CMAS Science', test: 'CMAS Science practice', minutes: 0, timeNote: 'no timer here; the real test is given in timed sessions on different days', slack: 0, nonMC: .3,
+  grades: {
+    5: { len: 39, writeN: 12, mix: { ps: 13, pl: 10, es: 16 }, cat: co5Cat, onTest: co5On, cats: { ps: 'Physical Science', pl: 'Physical/Life Science', es: 'Earth and Space Science' },
+      cap: [coCl('ps'), coCl('pl'), coCl('es')].map(test => ({ n: 6, test })).concat([{ n: 4, test: coMini('ps') }, { n: 0, test: coMini('pl') }, { n: 4, test: coMini('es') },
+        { n: 1, test: coW('ps') }, { n: 0, test: coW('pl') }, { n: 1, test: coW('es') }, { n: 2, test: coOne('ps') }, { n: 4, test: coOne('pl') }, { n: 5, test: coOne('es') }]),
+      // 4 stand-alone, the physical cluster, 3 stand-alone (the third a written answer), an Earth mini cluster, the physical/life
+      // cluster, 3 stand-alone, a physical mini cluster, the Earth cluster, 3 stand-alone.
+      quota: [coF(6, 4, coCl('ps')), coF(1, 12, coW('es')), coF(4, 13, coMini('es')), coF(6, 17, coCl('pl')), coF(1, 25, coW('ps')), coF(4, 26, coMini('ps')), coF(6, 30, coCl('es'))] },
+    8: { len: 47, writeN: 14, mix: { ps: 17, ls: 16, es: 14 }, cat: co8Cat, onTest: co8On, cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+      cap: [coCl('ps'), coCl('ls'), coCl('es')].map(test => ({ n: 5, test })).concat([{ n: 4, test: coMini('ps') }, { n: 8, test: coMini('ls') }, { n: 4, test: coMini('es') },
+        { n: 8, test: coOne('ps') }, { n: 3, test: coOne('ls') }, { n: 5, test: coOne('es') }]),
+      // 4 stand-alone, the physical cluster, 2 stand-alone, a life mini cluster, 2 stand-alone, an Earth mini cluster, the life
+      // cluster, 3 stand-alone, a physical mini cluster, 2 stand-alone, a second life mini cluster, the Earth cluster, 3 stand-alone.
+      quota: [coF(5, 4, coCl('ps')), coF(4, 11, coMini('ls')), coF(4, 17, coMini('es')), coF(5, 21, coCl('ls')), coF(4, 29, coMini('ps')), coF(8, 35, coMini('ls')), coF(5, 39, coCl('es'))] } },
+  about(g){ return +g === 8
+    ? 'Built like Colorado\'s Grade 8 CMAS science test: 47 questions worth 61 points. There are three clusters (a longer account of an investigation with 5 questions), four mini clusters (a short account with 4 questions) and 16 stand-alone questions. Physical science, life science, and Earth and space science each get about a third of the points, and the test draws on the science of grades 6, 7 and 8. Like the real test, almost half of the points come from written answers worth 2 points each: there are 14 of them, all inside the clusters and mini clusters. Owlmark does not have on-screen simulations, so the data are given in tables.'
+    : 'Built like Colorado\'s Grade 5 CMAS science test: 39 questions worth 51 points. There are three clusters (a longer account of an investigation with 6 questions), two mini clusters (a short account with 4 questions) and 13 stand-alone questions. Like the real test, it covers the Grade 5 science standards only, with Earth and space science the largest part. Almost half of the points come from written answers worth 2 points each: there are 12 of them. Owlmark does not have on-screen simulations, so the data are given in tables.'; },
+  lenNote: 'This practice test has the questions that count on the real test. Colorado gives the real test in separate sessions on different days, so it is fine to stop after a cluster and come back. Written answers take the most time.',
+  scoreNote: 'Every question the app scores is worth 1 point. On the real test each written answer is worth 2 points, almost half of the total.',
+  writeNote: 'On the real test, each written answer is worth up to 2 points and is scored by trained readers. Read the answer together and tick each line that the answer really does. Each line is 1 point.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp. Ask your child to say what happened and then to write two sentences that explain why.',
+    pl: 'Grow a bean in a cup on a windowsill. Ask "Where is the new material in the plant coming from? Where does an animal that eats plants get its energy?" Have your child write the answer in two sentences.',
+    ls: 'Pick one plant or animal on a walk. Ask "Which of its traits help it live here? What would change if its food ran short?" Have your child write the answer with one piece of evidence.',
+    es: 'Watch the snow line on the mountains or the level of a creek through the spring. Ask "What pattern do you see, and what explains it?" Practice writing a claim and the evidence for it.' },
+  note: 'Practice scores show strengths and next steps. They are not official CMAS scores and do not predict a performance level. Owlmark is not affiliated with the Colorado Department of Education.'
+};
+if (ST) { const baseO = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'CO' && sciCO.grades[grade] && coX(+grade).length && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'CO', name: 'Colorado', grade, ...sciCO, ...sciCO.grades[grade], extra: coX(+grade), grades: undefined } : baseO(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }

@@ -3559,7 +3559,7 @@ function preTest(){
       <li>↩️ You can go back and change an answer inside the part you are working on.</li>`)(calcPlan()) : '<li>↩️ You can go back and change an answer before you finish.</li>'}
       ${m !== 'sample' && st.subject === 'math' && +st.grade >= 6 ? '<li>⌨️ <b>Some answers are typed.</b> <button type="button" class="linkbtn" id="prewarm">Try the answer box first</button> (about 2 minutes, not scored).</li>' : ''}
       ${m === 'full' && tasks.length ? `<li>🧩 <b>The last ${tasks[0].ids.length} questions are a performance task.</b> They are all about one real-life situation. Some ask your child to explain in writing; a parent can score those with a checklist.</li>` : ''}
-      ${m === 'full' ? `<li>🔢 <b>How the score works.</b> Some questions are worth 2 points, so the score can be out of more points than there are questions.${writeN() ? ` The ${writeN() === 1 ? 'written answer is' : `${writeTxt()} written answers are`} not in the score; a parent can score ${writeN() === 1 ? 'it' : 'them'} with a checklist.` : ''}</li>` : ''}
+      ${m === 'full' ? `<li>🔢 <b>How the score works.</b> ${prof && prof.scoreNote ? esc(prof.scoreNote) : 'Some questions are worth 2 points, so the score can be out of more points than there are questions.'}${writeN() ? ` The ${writeN() === 1 ? 'written answer is' : `${writeTxt()} written answers are`} not in the score; a parent can score ${writeN() === 1 ? 'it' : 'them'} with a checklist.` : ''}</li>` : ''}
       <li>💡 A test has no hints. At the end you see your score and how to solve every question.</li>
     </ul>
     <div class="row-b"><button class="sun" type="button" id="prego">Start</button><button class="ghost" type="button" id="preno">Not now</button></div></div>`;
@@ -3707,7 +3707,8 @@ document.addEventListener('click', e => { const a = e.target.closest('a[href^="#
 function goPractice(at){ if (curView() === 'family'){ practiceOn(true); prOpen(); } if (document.body.classList.contains('plat-drc')){ window.scrollTo({ top: 0, behavior: 'instant' }); return; } (document.getElementById(at || 'practice') || document.getElementById('practice')).scrollIntoView({ block: 'start' }); }
 // "including 2 written answers": the chooser's total then adds up with the test description, which counts them apart.
 // Counted from the state profile: the written questions of a full test, and a performance task's own ("2 or 3" when tasks differ).
-const writeN = () => { if (!prof) return 0; if (st.subject === 'math') return prof.explain || (fullTasks.length ? Math.max(...fullTasks.map(taskW)) : 0);
+const writeN = () => { if (!prof) return 0; if (prof.writeN) return prof.writeN; // a profile whose written answers sit inside its sets states the count (Colorado science)
+  if (st.subject === 'math') return prof.explain || (fullTasks.length ? Math.max(...fullTasks.map(taskW)) : 0);
   const W = fullLead.filter(i => i.type === 'write'); if (!W.length) return 0;
   // Quotas about the same questions (1 by question 12, 2 by question 26) count once; quotas about different ones add up.
   const by = {}; (prof.quota || []).forEach(x => { const m = fullLead.filter(x.test); if (m.length && m.every(i => i.type === 'write')){ const k = m.map(i => i.id).join(); by[k] = Math.max(by[k] || 0, x.n); } });
