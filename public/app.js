@@ -659,7 +659,8 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'sci-6': 'cells body repro growth wcycle airmass climate impact thermal kinetic',
   'sci-7': 'atoms react conserve states photo popul cycles biodiv rocks plates resources',
   'sci-8': 'forces fields energy waves genes natsel evid moon solar strata motion density ptable etrans light stars cellorg practice',
-  'soc-8': 'colonies revcause revwar constitution principles republic courts jackson west sectional civilwar recon reform immigration religion arts inventions economy enterprise geo'
+  'soc-8': 'colonies revcause revwar constitution principles republic courts jackson west sectional civilwar recon reform immigration religion arts inventions economy enterprise geo',
+  'civ-8': 'origins ideas independence framing branches elections citizens participate amend court powers mass press media'
 }).map(([k, v]) => [k, new Set(v.split(' '))]));
 const owlNote = id => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`]; return !!s && s.has(id); };
 const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt || (!o.mono && o.pic.some(l => /[A-Za-z]{3}/.test(l)) && !o.pic.some(l => /\p{Extended_Pictographic}/u.test(l))) ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
