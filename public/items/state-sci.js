@@ -1115,10 +1115,10 @@ const laKept = (it, g, n) => { const k = g + ' ' + n + ' ' + psgKey(it); if (!LA
     LAQ[k] = new Set(pick.slice(0, n).map(x => x.id)); } return LAQ[k].has(it.id); };
 const laCodeCat = it => { const m = /(?:^|-)(PS|LS|ESS)\d/.exec(gaCode(it) || ''); return m ? { PS: 'ps', LS: 'ls', ESS: 'es' }[m[1]] : ar5Cat(it); };
 // layout = a number (that many stand-alone questions) or a set slot such as 'psN'; solo = stand-alone questions [ps, ls, es]
-const laGrade = (g, layout, solo, x) => { const role = it => LASET[g][psgKey(it)] || '', R = r => it => !!it.psg && role(it) === r, got = {}, quota = []; let at = 0;
+const laGrade = (g, layout, solo, x, key = g) => { const role = it => LASET[key][psgKey(it)] || '', R = r => it => !!it.psg && role(it) === r, got = {}, quota = []; let at = 0;
   for (const s of layout){ if (typeof s === 'number'){ at += s; continue; } got[s] = (got[s] || 0) + LASZ[s[2]]; quota.push(coF(got[s], at, R(s))); at += LASZ[s[2]]; }
   const sets = Object.entries(got), mix = {}; ['ps', 'ls', 'es'].forEach((c, i) => { mix[c] = solo[i] + sets.filter(([r]) => r.slice(0, 2) === c).reduce((a, [, n]) => a + n, 0); });
-  const soloOk = it => deSolo(it) && !it.ga && !it.fl && LACODE[g].test(gaCode(it) || '') && (+g !== 5 || (!it.rev && !coDens(it))) && (+g > 4 || (it.points || 1) === 1);
+  const soloOk = it => deSolo(it) && !it.ga && !it.fl && LACODE[key].test(gaCode(it) || '') && (+g !== 5 || (!it.rev && !coDens(it))) && (+g > 4 || (it.points || 1) === 1);
   return { len: at, mix, quota, writeN: 3,
     cat: it => it.psg ? role(it).slice(0, 2) || setCat(it) : laCodeCat(it),
     onTest: it => { if (!it.psg) return soloOk(it); const r = role(it); return !!r && (it.type === 'write' ? r[2] !== 'N' : laKept(it, g, r[2] === 'C' ? 3 : 4)); },
@@ -1147,6 +1147,52 @@ const sciLA = {
 };
 if (ST) { const baseL = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'LA' && sciLA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade] && (!/^[67]$/.test(grade) || laX(+grade).length)
     ? { key: 'LA', name: 'Louisiana', grade, ...sciLA, ...sciLA.grades[grade], extra: laX(+grade), grades: undefined } : baseL(state, subject, grade); }
+/* MAINE: Maine Science Assessment, grades 5 and 8.
+   Sources read 2026-12-24 (maine.gov/doe, public):
+   - Approved Maine Science Assessment Blueprints, Grade 5 and Grade 8. Grade 5: three 60-minute sessions; questions that
+     count = 8 clusters of 4 items and 4 standalone items (36 items, 45 points): session 1 = 3 clusters and 3 standalone,
+     session 2 = 3 clusters, session 3 = 2 clusters and 1 standalone. Topics: Matter and Energy in Organisms and Ecosystems
+     30% (5-PS3-1, 5-LS1-1, 5-LS2-1), Structure and Properties of Matter 30% (5-PS1-1 to 5-PS1-4), Earth's Systems and
+     Space Systems 40% (5-PS2-1, 5-ESS1-1, 5-ESS1-2, 5-ESS2-1, 5-ESS2-2, 5-ESS3-1): grade 5 expectations only.
+     Grade 8: three 60-minute sessions; 9 clusters of 4 items and 4 standalone items (40 items, 50 points): session 1 = 3
+     clusters and 4 standalone, sessions 2 and 3 = 3 clusters each; Physical, Life, and Earth and Space Science 33% each;
+     the middle school expectations. Tryout questions (2 clusters and 2 standalone items) are in sessions 2 and 3.
+   - Maine DOE, "ME Science Assessment Structure & Reports" (11.26.2024): constructed responses are scored 0 to 2 by
+     readers; grade 5 had two of them and grade 8 three; other kinds are multiple choice, multiple select, drag-and-drop,
+     hot spot and inline choice.
+   - Maine Science Assessment page: 2027 window for grades 5 and 8 is May 10 to 19; three 60-minute sessions.
+   NOT published in what could be read: a calculator rule; which clusters hold the written answers.
+   Ours: a cluster is an Owlmark investigation set with four of its questions, or three and its written answer. Written
+   answers keep Owlmark's three-point parent checklist. Tryout questions are left out. */
+Object.assign(LASET, {
+  ME5: { mdlog: 'lsN', mdradish: 'lsN', mdjar: 'lsN', mdsugar: 'psC', mdpowder: 'psN', mdwater: 'esC', mdshadow: 'esN', mdnight: 'esN' },
+  ME8: { g8ramp: 'psC', g7models: 'psC', g8carts: 'psC', g8coil: 'psN', g6cup: 'psN', g6heat: 'psN', g8rope: 'psN', g7bags: 'psN', g7burn: 'psN', g7ice: 'psN',
+    g8snails: 'lsC', g7elodea: 'lsC', g7deer: 'lsC', g8petal: 'lsC', g8limbs: 'lsN', g6squash: 'lsN', g6race: 'lsN', g7compost: 'lsN', g7lake: 'lsN',
+    g8cliff: 'esC', g6towns: 'esC', g7ridge: 'esC', g8lamp: 'esN', g8planets: 'esN', g6pans: 'esN', g7quarry: 'esN', g7mines: 'esN' } });
+Object.assign(LACODE, { ME5: AR5, ME8: /^MS-(PS|LS|ESS)\d-\d$/ });
+const ME_X = { minutes: 180, timeNote: '180 minutes, like the three 60-minute sessions of the real test', scoreNote: 'Most questions are worth 1 point and a few can be worth 2.' };
+const sciME = {
+  short: 'Maine Science Assessment', test: 'Maine Science Assessment practice', slack: 0,
+  grades: {
+    5: laGrade(5, [1, 'lsN', 1, 'psC', 1, 'esN', 'esC', 'lsN', 'psN', 'esN', 1, 'lsN'], [3, 0, 1], { ...ME_X, writeN: 2,
+      cat: it => it.psg ? (LASET.ME5[psgKey(it)] || '').slice(0, 2) || setCat(it) : ks5Cat(it),
+      cats: { ls: 'Matter and Energy in Organisms and Ecosystems', ps: 'Structure and Properties of Matter', es: 'Earth\'s Systems and Space Systems' } }, 'ME5'),
+    8: laGrade(8, [1, 'psN', 1, 'lsC', 1, 'esN', 1, 'lsN', 'esC', 'psN', 'esN', 'psC', 'lsN'], [1, 1, 2], { ...ME_X, writeN: 3 }, 'ME8') },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ return +g === 8
+    ? 'Built like Maine\'s Grade 8 science test (Maine Science Assessment): 9 clusters of 4 questions and 4 stand-alone questions, 40 in all, in three 60-minute sessions, the same as the questions that count on test day. A cluster is a short account of an investigation or a real-world event with data. Like the real test, physical science, life science, and Earth and space science each make up a third, it draws on the science of grades 6, 7 and 8, and three questions are written answers. On the real test a written answer is worth up to 2 points, scored by trained readers; here each has a three-point checklist for a parent and is not in the score.'
+    : 'Built like Maine\'s Grade 5 science test (Maine Science Assessment): 8 clusters of 4 questions and 4 stand-alone questions, 36 in all, in three 60-minute sessions, the same as the questions that count on test day. A cluster is a short account of an investigation or a real-world event with data. Like the real test, it covers grade 5 science only, in Maine\'s three topics: matter and energy in living things and ecosystems (about 3 questions in 10), the structure and properties of matter (about 3 in 10), and Earth\'s systems and space (about 4 in 10). Two questions are written answers. On the real test a written answer is worth up to 2 points, scored by trained readers; here each has a three-point checklist for a parent and is not in the score.'; },
+  lenNote: 'The real test also has tryout questions that do not count. They are left out here.',
+  scoreNote: 'Most questions are worth 1 point and a few can be worth 2.',
+  writeNote: 'On the real test, a written answer is worth up to 2 points and is scored by trained readers. Read the answer together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the amount of sugar stirred into water or the height of a ramp. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "Where does it get its matter and its energy? What would change if one part of this ecosystem were gone?"',
+    es: 'Mark the tip of a shadow at three times in one day, or keep a one-week weather log. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official Maine Science Assessment scores and do not predict an achievement level. Owlmark is not affiliated with the Maine Department of Education.'
+};
+if (ST) { const baseM2 = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'ME' && sciME.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'ME', name: 'Maine', grade, ...sciME, ...sciME.grades[grade], extra: [], grades: undefined } : baseM2(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
