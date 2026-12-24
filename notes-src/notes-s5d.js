@@ -80,5 +80,5 @@ N.static = { name: 'Static electricity and electromagnets',
 
 const G = window.OWL_NOTE_GROUPS.S5.groups;
 G[1][1].push('static'); G[3][1].push('classify', 'traits', 'gcells', 'microbes');
-window.OWL_NOTE_FREE.S5.push('gcells', 'states', 'water'); // Nick 2026-12-23: about one third of the science notes are free
+window.OWL_NOTE_FREE.S5.push('gcells'); // Nick's card 2026-12-23: science stays at about one quarter free, like math and reading
 })();
