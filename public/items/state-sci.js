@@ -738,6 +738,42 @@ const sciHI = {
 };
 if (ST) { const baseH = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'HI' && sciHI.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'HI', name: 'Hawaii', grade, ...sciHI, ...sciHI.grades[grade], extra: [], grades: undefined } : baseH(state, subject, grade); }
+/* IDAHO: ISAT Science, grades 5 and 8. Read 2026-12-24 (all on sde.idaho.gov):
+   - Elementary Science ISAT Blueprint 2023-2024 and Middle School Science ISAT Blueprint 2023-2024 (updated 09/19/2023):
+     /assessment/isat-cas/files/summative-assessments/Elementary-Science-ISAT-Blueprint-2023-2024.pdf and Middle-School-...
+   - ISAT Science Technical Report 2023-2024, Volume 2 (blueprint tables, Table 15): /assessment/isat-cas/files/general/ISAT-Science-Technical-Report-2023-2024-V2.pdf
+   - Elementary and Middle School Science ISAT Specifications (updated 10/09/2024) and the 2022 science standards reference:
+     /academic/standards/files/standards-review/science/Science-Standards-Reference-2022.pdf
+   Facts used. Six clusters and 12 stand-alone questions count: 2 clusters and 4 stand-alone questions each for physical,
+   life, and Earth and space science. A core idea gets at most 1 cluster and 2 stand-alone questions; a standard is tested at
+   most once. Grade 5 draws on the grade 3 to 5 standards, grade 8 on the middle school standards (2022 Idaho science
+   standards). Adaptive, sciences in mixed order. Tryout questions (one cluster or four stand-alone questions) do not count.
+   Not timed; in 2023-24, 85 of 100 students finished within about 124 minutes (grade 5) and 101 minutes (grade 8).
+   Idaho's middle school standards differ from NGSS: no standard on animal behaviors and plant structures for reproduction
+   (MS-LS1-4), on factors that affect growth (MS-LS1-5) or on sense receptors (MS-LS1-8); MS-ESS-3.5 is about what has made
+   climate vary over Earth's history, so questions about present-day warming are left out. (Idaho adds MS-LS-1.4, what counts
+   as living, and MS-LS-2.4, energy through trophic levels; we have no questions written to those codes.)
+   NOT read: calculator and periodic table rules (the Science ISAT Guide did not open). None is offered.
+   Ours: the Connecticut and Hawaii build (same shared design), existing banks only. */
+const ID8NO = /^MS-LS1-[458]$/, ID8WARM = /global warming|greenhouse|climate change|carbon dioxide|rising temperature|global temperature|warming/i;
+const id8On = it => ct8On(it) && !ID8NO.test(gaCode(it) || '') && !(gaCode(it) === 'MS-ESS3-5' && ID8WARM.test(ctText(it)));
+const sciID = {
+  short: 'ISAT Science', test: 'Idaho ISAT Science practice', minutes: 0, timeNote: 'no time limit, like the real test (most students finish within about 2 hours)', slack: 0, nonMC: .35,
+  grades: { 5: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct5Cat, onTest: ct5On, cap: hiCaps(ct5Dci, it => CT5SET[psgKey(it)]) },
+    8: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct8Cat, onTest: id8On, cap: hiCaps(ct8Dci, ct8SetDci).concat(ct8PeCaps) } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  quota: [[5, 2, 'ps'], [5, 9, 'ls'], [5, 16, 'es'], [10, 23, 'ps'], [10, 30, 'ls'], [10, 37, 'es']].map(([n, from, c]) => ({ n, from, force: true, test: ctSet(c) })),
+  about(g){ return `Built like Idaho's Grade ${g} ISAT Science test: 12 stand-alone questions and 6 clusters, with 4 stand-alone questions and 2 clusters each for physical science, life science, and Earth and space science. Like the real test, it draws on ${+g === 8 ? 'the middle school science standards (grades 6, 7 and 8)' : 'the science of grades 3, 4 and 5'}, the sciences come in mixed order, and the two clusters of a science are about different big ideas. Each cluster here is a short account of an investigation or a real-world event with data and 5 questions. Idaho does not publish how many questions a cluster has. The real test is taken on a computer and picks each next question from how the student is doing; this practice test does not adapt. Owlmark does not have on-screen simulations, so the data are given in tables.`; },
+  lenNote: 'The real test has 12 stand-alone questions and 6 clusters that count, plus a few tryout questions that do not. This practice test has 12 stand-alone questions and 6 sets of 5 questions, 42 in all.',
+  scoreNote: 'Every question on this practice test is worth 1 point.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official ISAT Science scores and do not predict a performance level. Owlmark is not affiliated with the Idaho Department of Education.'
+};
+if (ST) { const baseI = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'ID' && sciID.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'ID', name: 'Idaho', grade, ...sciID, ...sciID.grades[grade], extra: [], grades: undefined } : baseI(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
