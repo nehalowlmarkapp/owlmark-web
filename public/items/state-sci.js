@@ -1067,6 +1067,86 @@ const sciKY = {
 };
 if (ST) { const baseY = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'KY' && sciKY.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade] && kyX(+grade).length
     ? { key: 'KY', name: 'Kentucky', grade, ...sciKY, ...sciKY.grades[grade], extra: kyX(+grade), grades: undefined } : baseY(state, subject, grade); }
+/* LOUISIANA: LEAP 2025 Science, grades 3 to 8.
+   Sources read 2026-12-24: Louisiana Department of Education, LEAP Assessment Guides for Grade 3, 4, 5, 6, 7 and 8 Science
+   (each dated July 2026, for the spring 2027 test window of April 1 to May 12), linked from
+   doe.louisiana.gov/school-system-leaders/measuring-results/assessment-guidance.
+   Facts used.
+   - Grade 3: session 1 = 2 item sets and 5 standalone items, session 2 = 4 item sets and 7 standalone items; 70 minutes
+     each (140); 6 item sets (36 points) and 12 standalone items (14 points) = 50 points. No task.
+   - Grade 4: session 1 = 3 item sets and 8 standalone items, session 2 = 4 item sets; 80 minutes each (160); 7 item sets
+     (42 points) and 8 standalone items (10 points) = 52 points. No task.
+   - Grades 5 to 8: session 1 = 3 item sets and 3 standalone items; session 2 = 1 task, 1 item set and 3 standalone items;
+     session 3 = 1 item set and 6 standalone items; 65 minutes each (195); 5 item sets (30 points), 1 task (12 points) and
+     12 standalone items (16 points) = 58 points.
+   - An item set is worth 6 points; the sample item sets have 4 questions, and "some item sets culminate with a short
+     constructed-response" (2 points). The task ends with an extended response (6-point rubric); the sample tasks have 5
+     questions. Multiple choice and multiple select are worth 1 point; technology-enhanced and two-part questions up to 2.
+   - All LEAP tests are timed. Tryout questions (one more set and four standalone items) do not count.
+   - Each grade is tested on its own standards (the lists are in the guides' reporting-category tables; see items/s-la.js
+     for grades 6 to 8). Louisiana reports three categories of science work (Investigate, Evaluate, Reason Scientifically),
+     not physical, life and Earth science, and publishes no shares by science.
+   - From 2027-2028, grades 3, 5, 6 and 8 no longer take a LEAP science test; grades 4 and 7 continue.
+   NOT published: how many item sets end with a written answer, the order inside a session, a calculator rule.
+   Ours: an item set is an Owlmark investigation set with four of its questions, or three and its written answer; the task
+   is a set with four questions and its written answer. Three written answers a test (grades 5 to 8: two short and the
+   task's long one). Written answers keep Owlmark's three-point parent checklist. Each science's share follows its share
+   of the grade's standards. The report groups questions by physical, life and Earth science. */
+const laX = g => (window.OWL_LA_SCI || {})[g] || [];
+// set: science + role. N = item set of four questions, C = item set of three questions and a written answer, T = the task.
+const LASET = {
+  3: { g3rope: 'psN', g3swing: 'psN', g3clips: 'psC', g3monarch: 'lsC', g3pups: 'lsC', g3wolves: 'lsN', g3cliff: 'lsN', g3beetles: 'lsN', g3town: 'esC', g3places: 'esC' },
+  4: { g4marble: 'psN', g4tank: 'psN', g4oven: 'psC', g4box: 'psC', g4celery: 'lsC', g4catch: 'lsC', g4canyon: 'esC', g4ring: 'esC', g4tray: 'esN', g4town: 'esN' },
+  5: { mdlog: 'lsN', mdradish: 'lsN', mdjar: 'lsC', mdwater: 'esC', mdnight: 'esC', mdshadow: 'esN', mdpowder: 'psN', mdsugar: 'psT' },
+  6: { g8carts: 'psN', g8coil: 'psN', g8ramp: 'psT', g7models: 'psT', g8rope: 'psC', g7deer: 'lsN', g7compost: 'lsN', g8lamp: 'esC', g8planets: 'esN' },
+  7: { g6race: 'lsN', g8snails: 'lsN', g7lake: 'lsT', g7elodea: 'lsC', g7bags: 'psC', g7burn: 'psC', g7ice: 'psN', g6heat: 'psN', g6towns: 'esN', g6pans: 'esN' },
+  8: { g7quarry: 'esN', g7mines: 'esN', g8cliff: 'esT', g7ridge: 'esT', g8petal: 'lsC', g6squash: 'lsN', g8limbs: 'lsN', g7models: 'psN', g6cup: 'psC' } };
+const LACODE = {
+  3: /^3-(PS2-[1-4]|LS1-1|LS2-1|LS3-[12]|LS4-[1-4]|ESS2-[12]|ESS3-1)$/, 4: /^4-(PS3-[1-4]|PS4-[12]|LS1-[12]|ESS1-1|ESS2-[12]|ESS3-[12])$/, 5: AR5,
+  6: /^MS-(PS1-1|PS2-[1-5]|PS3-[12]|PS4-[12]|ESS1-[123]|ESS3-4|LS1-[12]|LS2-[123])$/,
+  7: /^MS-(PS1-[245]|PS3-4|ESS2-[456]|ESS3-5|LS1-[367]|LS2-[45]|LS3-2|LS4-[45])$/,
+  8: /^MS-(PS1-[136]|PS3-[35]|ESS1-4|ESS2-[123]|ESS3-[123]|LS1-[45]|LS3-1|LS4-[1236])$/ };
+const LASZ = { N: 4, C: 4, T: 5 }, LAQ = {};
+// The questions a set keeps: its first multiple-choice question, its choose-more-than-one question and its drag or
+// drop-down question where the set has them, then the next ones in the set's own order.
+const laKept = (it, g, n) => { const k = g + ' ' + n + ' ' + psgKey(it); if (!LAQ[k]){ const all = ((window.OWL_BANK['S' + g] || {}).items || []).concat(laX(g)).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write');
+    const pick = [all.find(x => x.type === 'mc'), all.find(x => x.type === 'multi'), all.find(x => ['drop', 'drag', 'ebsr', 'match', 'hot'].includes(x.type))].filter(Boolean);
+    for (const x of all) if (pick.length < n && !pick.includes(x)) pick.push(x);
+    LAQ[k] = new Set(pick.slice(0, n).map(x => x.id)); } return LAQ[k].has(it.id); };
+const laCodeCat = it => { const m = /(?:^|-)(PS|LS|ESS)\d/.exec(gaCode(it) || ''); return m ? { PS: 'ps', LS: 'ls', ESS: 'es' }[m[1]] : ar5Cat(it); };
+// layout = a number (that many stand-alone questions) or a set slot such as 'psN'; solo = stand-alone questions [ps, ls, es]
+const laGrade = (g, layout, solo, x) => { const role = it => LASET[g][psgKey(it)] || '', R = r => it => !!it.psg && role(it) === r, got = {}, quota = []; let at = 0;
+  for (const s of layout){ if (typeof s === 'number'){ at += s; continue; } got[s] = (got[s] || 0) + LASZ[s[2]]; quota.push(coF(got[s], at, R(s))); at += LASZ[s[2]]; }
+  const sets = Object.entries(got), mix = {}; ['ps', 'ls', 'es'].forEach((c, i) => { mix[c] = solo[i] + sets.filter(([r]) => r.slice(0, 2) === c).reduce((a, [, n]) => a + n, 0); });
+  const soloOk = it => deSolo(it) && !it.ga && !it.fl && LACODE[g].test(gaCode(it) || '') && (+g !== 5 || (!it.rev && !coDens(it))) && (+g > 4 || (it.points || 1) === 1);
+  return { len: at, mix, quota, writeN: 3,
+    cat: it => it.psg ? role(it).slice(0, 2) || setCat(it) : laCodeCat(it),
+    onTest: it => { if (!it.psg) return soloOk(it); const r = role(it); return !!r && (it.type === 'write' ? r[2] !== 'N' : laKept(it, g, r[2] === 'C' ? 3 : 4)); },
+    cap: sets.map(([r, n]) => ({ n, test: R(r) })).concat(['ps', 'ls', 'es'].map((c, i) => ({ n: solo[i], test: ctOne(c) })), [{ n: 4, test: it => !it.psg && (it.points || 1) > 1 }]), ...x }; };
+const LA58 = { minutes: 195, timeNote: '195 minutes, like the three 65-minute sessions of the real test', scoreNote: 'Most questions are worth 1 point and a few can be worth 2.' };
+const sciLA = {
+  short: 'LEAP 2025 Science', test: 'LEAP 2025 Science practice', slack: 0,
+  grades: {
+    3: laGrade(3, [2, 'lsC', 3, 'psN', 2, 'lsN', 2, 'esC', 2, 'psC', 1, 'lsN'], [3, 6, 3], { minutes: 140, timeNote: '140 minutes, like the two 70-minute sessions of the real test' }),
+    4: laGrade(4, [3, 'psN', 3, 'esC', 2, 'lsC', 'psC', 'esN', 'psN', 'esN'], [3, 2, 3], { minutes: 160, timeNote: '160 minutes, like the two 80-minute sessions of the real test' }),
+    5: laGrade(5, [1, 'lsN', 1, 'esC', 1, 'psN', 1, 'psT', 1, 'esN', 1, 3, 'lsC', 3], [6, 2, 4], LA58),
+    6: laGrade(6, [1, 'psN', 1, 'lsN', 1, 'esC', 1, 'psT', 1, 'esN', 1, 3, 'psC', 3], [6, 5, 1], LA58),
+    7: laGrade(7, [1, 'lsN', 1, 'psC', 1, 'esN', 1, 'lsT', 1, 'psN', 1, 3, 'lsC', 3], [1, 6, 5], LA58),
+    8: laGrade(8, [1, 'esN', 1, 'lsC', 1, 'psN', 1, 'esT', 1, 'lsN', 1, 3, 'psC', 3], [2, 5, 5], LA58) },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ const big = +g > 4, d = +g === 3 ? '6 item sets and 12 stand-alone questions in two sessions' : +g === 4 ? '7 item sets and 8 stand-alone questions in two sessions' : '5 item sets, 1 task and 12 stand-alone questions in three sessions';
+    return `Built like the Grade ${g} LEAP 2025 Science test: ${d}, the same parts and the same total time as test day. An item set here is a short account of an investigation or a real-world event with data and 4 questions, as in Louisiana's sample sets${big ? ', and the task is a set that ends with a longer written answer' : ''}. Like the real test, it covers grade ${g} science only, and some item sets end with a short written answer. Louisiana does not publish how many sets end that way; here ${big ? 'two do, and the task adds the long one' : 'three do'}. On the real test a short written answer is worth 2 points${big ? ' and the task\'s extended response 6' : ''}, scored by trained readers; here every written answer has a three-point checklist for a parent and is not in the score. Louisiana reports scores by three kinds of science work (Investigate, Evaluate, Reason Scientifically); this report groups questions by physical, life, and Earth and space science.`; },
+  lenNote: 'The real test also has a few tryout questions that do not count. They are left out here.',
+  scoreNote: 'Every question answered on screen is worth 1 point.',
+  writeNote: 'On the real test, written answers are scored by trained readers. Read the answer together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official LEAP 2025 scores and do not predict an achievement level. Owlmark is not affiliated with the Louisiana Department of Education.'
+};
+if (ST) { const baseL = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'LA' && sciLA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade] && (!/^[67]$/.test(grade) || laX(+grade).length)
+    ? { key: 'LA', name: 'Louisiana', grade, ...sciLA, ...sciLA.grades[grade], extra: laX(+grade), grades: undefined } : baseL(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
