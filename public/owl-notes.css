@@ -65,4 +65,24 @@ main .on-ghost{background:transparent;border:2px solid var(--teal2);color:var(--
 .on-print-brand{display:none}
 
 /* A family whose plan was active last time: hide the Free and lock labels, the plans note and the gate until the plan check answers (owl.notes.paid, set by owl-notes.js and app.js) */
-.on-paid .on-free,.on-paid .on-lock,.on-paid .on-plan,.on-paid .on-gate{display:none}
+.on-paid .on-free,.on-paid .on-lock,.on-paid .on-plan,.on-paid .on-gate,.on-paid .on-pay,.on-paid .on-end,.on-paid .owl-paywall{display:none}
+.on-desc{display:block;font-weight:400;font-size:14px;line-height:1.4;color:var(--soft);margin-top:6px}
+.on-cta{margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.on-cta span{color:var(--soft)}
+@media print{.on-cta{display:none}}
+
+/* Hub pages: breadcrumb, group lines and the closing block */
+.on-crumb{font-weight:700}.on-crumb span{font-weight:400}
+.on-cross{display:flex;flex-wrap:wrap;gap:6px 16px}
+.on-grpd{margin:-4px 0 10px;color:var(--mut,#55707a);font-size:15px}
+.on-cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.on-end{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;margin-top:30px;border-color:var(--sun);background:light-dark(#fff9e6,#2a2613)}
+.on-end p{margin:0 0 10px!important}.on-end ul{margin:0 0 14px!important}.on-end li{margin:4px 0}
+.on-thumb{display:block;text-align:center;font-size:14px;font-weight:700;max-width:220px}
+.on-thumb img{display:block;width:100%;height:auto;border:1px solid #c9d6da;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);margin:0 0 8px;background:#fff}
+.on-locked{list-style:none;padding:0!important}.on-locked li{margin:6px 0}
+.owl-paywall{border-style:dashed}
+@media (max-width:640px){.on-end{grid-template-columns:1fr}.on-thumb{margin:0 auto}}
+@media print{.on-end,.owl-paywall,.owl-paywall-cta{display:none!important}}
+.on-h1s{display:block;font-size:.5em;font-weight:700;color:var(--mut,#55707a);margin-top:4px}
+@media print{.on-h1s{display:none}}
