@@ -1282,6 +1282,72 @@ const sciMN = {
 };
 if (ST) { const baseMN = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MN' && sciMN.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'MN', name: 'Minnesota', grade, ...sciMN, ...sciMN.grades[grade], extra: [], grades: undefined } : baseMN(state, subject, grade); }
+/* Mississippi: MAAP Science, grades 5 and 8.
+   Sources (read 2026-12-24):
+   - MDE Office of Student Assessment, "MAAP Science Blueprints" (August 2026; from mdek12.org, in Nick's MS MAAP folder):
+     one session of 180 minutes; 40 operational questions and 10 field-test questions; 45 points; multiple choice
+     (one answer of four, or multi-select), and technology-enhanced questions scored 0-1 or 0-2; no written answers.
+     Share of points, grade 5: Life Science 18-22% (L.5.3A, L.5.3B), Physical Science 42-58% (P.5.5A-C, P.5.6),
+     Earth and Space Science 22-31% (E.5.8A, E.5.8B, E.5.10). Grade 8: Life Science 26-44% (L.8.2A-C, L.8.4A-B),
+     Physical Science 12-20% (P.8.6, waves), Earth and Space Science 26-50% (E.8.7, E.8.9A-B, E.8.10).
+   - The objectives of the Mississippi College- and Career-Readiness Standards for Science, as quoted in the answer
+     keys of MDE's MAAP science practice tests (2019-20 to 2022-23, same folder) and listed in two district pacing
+     guides. The practice tests were used only for their shape: 25 questions, nearly all stand-alone, one or two
+     short scenarios with two questions each, about 4 in 10 questions technology-enhanced, several in two parts.
+   NOT read: a calculator rule for the science test (MDE's calculator policy in the folder is about mathematics).
+   Owlmark: 40 questions, 45 points: 34 stand-alone questions, five of them worth 2 points, and two investigation
+   sets of three questions. Only questions that fit Mississippi's objectives are used. Grade 5 life science:
+   photosynthesis, ecosystems, food chains and food webs. Physical science: atoms and states of matter, properties,
+   mixtures and solutions, physical and chemical changes, gravity, forces and motion. Earth and space: the solar
+   system, the Sun and stars, constellations, day and night, seasons, the Moon, natural resources and preparing for
+   natural disasters. Grade 8 life science: reproduction, heredity, mutations, natural selection, common ancestry.
+   Physical science: waves, sound and light. Earth and space: Earth's history, plate tectonics, soil and water,
+   natural hazards, resources and human impact. */
+const MS5 = { ls: /^(5\.12A|4\.12B|3\.12B|5-PS3-1|5-LS1-1|5-LS2-1)$/, ps: /^(5\.6[ABC]|3\.6C|5-PS1-[124]|SC\.5\.P\.[89]\.1|5\.7[AB]|3\.7A|5-PS2-1)$/,
+  es: /^(5\.9A|4\.9[AB]|3\.9B|SC\.5\.E\.5\.[13]|5-ESS1-[12]|5-ESS3-1|4\.11A|SC\.4\.E\.6\.3)$/ };
+const MS5HAZ = new Set(['s5-0461', 's5-0463', 's5-0622', 's5-0623', 's5-0626']); // preparing for floods, eruptions, earthquakes and tsunamis (E.5.10.2)
+const MS8 = { ls: /^(MS-LS3-[12]|MS-LS1-5|8\.MS-LS3-4\(MA\)|MS-LS4-[23456])$/, ps: /^(MS-PS4-[123]|S8P4\.[egc]|SC\.7\.P\.10\.1)$/,
+  es: /^(MS-ESS1-4|MS-LS4-1|MS-ESS2-[123]|MS-ESS3-[12345])$/ };
+const MSSET = { 5: { mdsugar: 'ps', mdpowder: 'ps', mdbottle: 'ps', mdcup: 'ps', mdspoon: 'ps', mdmagnet: 'ps', mdswing: 'ps', mdmarble: 'ps',
+    mdlog: 'ls', mdjar: 'ls', mdworm: 'ls', mdowl: 'ls', mdduck: 'ls', mdradish: 'ls', mdshadow: 'es', mdnight: 'es', mdstars: 'es', mdgarden: 'es' },
+  8: { g8snails: 'ls', g8limbs: 'ls', g8petal: 'ls', g8cliff: 'es', g7quarry: 'es', g7ridge: 'es', g7mines: 'es' } };
+const msSolo = (it, g) => { const c = gaCode(it) || ''; return (g === 5 ? MS5 : MS8).ls.test(c) ? 'ls' : (g === 5 ? MS5 : MS8).ps.test(c) ? 'ps' : (g === 5 ? MS5 : MS8).es.test(c) || (g === 5 && MS5HAZ.has(it.id)) ? 'es'
+  : g === 8 && c === 'MS-ESS2-4' && /groundwater|under the ground|aquifer/i.test(ctText(it)) ? 'es' : ''; }; // E.8.9A.7: surface water and groundwater
+const msCat = g => it => it.psg ? MSSET[g][psgKey(it)] || setCat(it) : msSolo(it, g) || sci3Own(it);
+const msOn = g => it => it.psg ? !!it.md && !it.ma && !!MSSET[g][psgKey(it)] && it.type !== 'write' && laKept(it, g, 3)
+  : deSolo(it) && !!msSolo(it, g) && !/\b(Texas|Florida|Georgia)\b/.test(ctText(it));
+const msTwo = it => !it.psg && (it.points || 1) > 1, msCode = re => it => !it.psg && re.test(gaCode(it) || '');
+// setA and setB: which sets fill the two set slots. Two-point questions are spread through the test.
+const msPlan = (setA, setB) => ({ len: 40,
+  quota: [coF(3, 8, setA), coF(3, 24, setB)].concat([2, 13, 19, 29, 35].map((from, j) => ({ n: j + 1, from, force: true, inMix: true, test: msTwo }))),
+  cap: [{ n: 3, test: setA }, { n: 3, test: setB }, { n: 5, test: msTwo }] });
+const sciMS = {
+  short: 'MAAP Science', test: 'MAAP Science practice', minutes: 180, slack: 0,
+  timeNote: '180 minutes, like the one 3-hour session of the real test',
+  grades: {
+    5: (p => ({ ...p, mix: { ls: 8, ps: 20, es: 12 }, nonMC: .3, cat: msCat(5), onTest: msOn(5),
+      cap: p.cap.concat([{ n: 8, test: msCode(/^(5\.7[AB]|3\.7A|5-PS2-1)$/) }, { n: 3, test: it => !it.psg && (MS5HAZ.has(it.id) || /^(5-ESS3-1|4\.11A|SC\.4\.E\.6\.3)$/.test(gaCode(it) || '')) }],
+        ['5.12A', '4.12B', '5.6A', '5.6C', '5.9A', 'SC.5.P.9.1', '5.7B', 'SC.5.E.5.3'].map(c => ({ n: 4, test: it => !it.psg && gaCode(it) === c }))) }))(
+      msPlan(it => !!it.psg && it.cat === 'ps', it => !!it.psg && it.cat !== 'ps')),
+    8: (p => ({ ...p, mix: { ls: 15, ps: 7, es: 18 }, nonMC: .35, cat: msCat(8), onTest: msOn(8),
+      cap: p.cap.concat([{ n: 3, test: msCode(/^MS-LS1-5$/) }, { n: 5, test: msCode(/^MS-ESS3-[1345]$/) }, { n: 6, test: msCode(/^(MS-ESS1-4|MS-LS4-1|MS-ESS2-1)$/) }, { n: 5, test: msCode(/^MS-ESS2-3$/) }],
+        ['MS-PS4-1', 'MS-PS4-2', 'S8P4.e', 'S8P4.g', 'S8P4.c', 'SC.7.P.10.1'].map(c => ({ n: 2, test: it => !it.psg && gaCode(it) === c })),
+        ['MS-LS3-2', '8.MS-LS3-4(MA)', 'MS-LS3-1', 'MS-ESS2-2', 'MS-ESS3-3'].map(c => ({ n: 4, test: it => !it.psg && gaCode(it) === c }))) }))(
+      msPlan(it => !!it.psg && it.cat === 'ls', it => !!it.psg && it.cat === 'es')) },
+  cats: { ls: 'Life Science', ps: 'Physical Science', es: 'Earth and Space Science' },
+  about(g){ return +g === 8
+    ? 'Built like Mississippi\'s Grade 8 science test (MAAP): 40 questions worth 45 points, the same as the questions that count on test day. Like the real test, it follows Mississippi\'s own Grade 8 science standards: reproduction, heredity and natural selection in life science; waves, sound and light in physical science; and Earth\'s history, plate tectonics, natural hazards and natural resources in Earth and space science. Earth and space science and life science carry most of the points. Most questions stand alone, five are worth 2 points, and two short investigations have three questions each. There are no written answers.'
+    : 'Built like Mississippi\'s Grade 5 science test (MAAP): 40 questions worth 45 points, the same as the questions that count on test day. Like the real test, it follows Mississippi\'s own Grade 5 science standards: photosynthesis, ecosystems and food webs in life science; matter, mixtures, changes, forces and motion in physical science; and the solar system, the Sun, Moon and stars, and Earth\'s resources in Earth and space science. Physical science carries about half of the points. Most questions stand alone, five are worth 2 points, and two short investigations have three questions each. There are no written answers.'; },
+  lenNote: 'The real test also has 10 tryout questions that do not count, so students see 50 questions in the same 3 hours.',
+  scoreNote: 'Most questions are worth 1 point, and five are worth 2 points, so the score is out of 45.',
+  tips: {
+    ls: 'Draw a food web for a pond, a forest or your yard. Ask "Where does each living thing get its energy? What would happen if one of them were gone?"',
+    ps: 'Stir salt or sugar into water, or roll a ball down a ramp. Ask "What changed? What stayed the same? What force made it move or stop?"',
+    es: 'Look at the Moon on three nights in one week and sketch its shape. Ask "What pattern do you see, and what causes it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official MAAP scores and do not predict a performance level. Owlmark is not affiliated with the Mississippi Department of Education.'
+};
+if (ST) { const baseMS = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MS' && sciMS.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'MS', name: 'Mississippi', grade, ...sciMS, ...sciMS.grades[grade], extra: [], grades: undefined } : baseMS(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
