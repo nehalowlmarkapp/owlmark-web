@@ -95,4 +95,6 @@ schema.push(`CREATE TABLE IF NOT EXISTS qreports (qid TEXT NOT NULL, why TEXT NO
 // Which grades' full question banks a paying family opened in the last 30 days (src/bank.js), so one plan cannot copy them all.
 schema.push(`CREATE TABLE IF NOT EXISTS bank_use (parent_id TEXT NOT NULL, grade TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (parent_id, grade))`);
 // One row that records which schema version this database has, so a new worker instance can skip the setup statements.
+// Printed worksheets: which questions are on each sheet. One per child and day ('day') or week ('any'); deleted after 90 days.
+schema.push(`CREATE TABLE IF NOT EXISTS worksheets (id TEXT PRIMARY KEY, parent_id TEXT NOT NULL, kid_id TEXT NOT NULL, kind TEXT NOT NULL, slot TEXT NOT NULL, grade TEXT NOT NULL, qs TEXT NOT NULL, created_at INTEGER NOT NULL, UNIQUE (kid_id, kind, slot))`);
 schema.push(`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)`);

@@ -12,6 +12,7 @@ import { weekly, reportState, reportApi, reportPublic, reportCleanup } from './r
 import { voiceGet, voicePut } from './voice.js';
 import { NOTES_FULL } from './notes-full.js';
 import { bank } from './bank.js';
+import { worksheet, KEEP_DAYS as SHEET_DAYS } from './worksheet.js';
 import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './billing.js';
 
 const SITE = 'https://owlmarkapp.com';
@@ -384,6 +385,7 @@ async function delKid(p, env, id) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM results WHERE kid_id = ? AND parent_id = ?').bind(id, p.id),
     env.DB.prepare('DELETE FROM kid_state WHERE kid_id = ? AND parent_id = ?').bind(id, p.id),
+    env.DB.prepare('DELETE FROM worksheets WHERE kid_id = ? AND parent_id = ?').bind(id, p.id),
     env.DB.prepare('DELETE FROM sessions WHERE kid_id = ? AND parent_id = ?').bind(id, p.id),   // sign the child out everywhere
     env.DB.prepare('DELETE FROM kids WHERE id = ? AND parent_id = ?').bind(id, p.id)
   ]);
@@ -449,6 +451,7 @@ async function exportData(p, env) {
     parent: await env.DB.prepare('SELECT email, created_at, consent_version, consent_at FROM parents WHERE id = ?').bind(p.id).first(),
     children: await q('SELECT id, nick, grade, state, reward, tts, created_at FROM kids WHERE parent_id = ?'),
     results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ?'),
+    worksheets: await q('SELECT id, kid_id, kind, slot, grade, qs, created_at FROM worksheets WHERE parent_id = ?'),
     progress: await q('SELECT kid_id, k, v, t FROM kid_state WHERE parent_id = ?'),
     feedback: await q('SELECT rating, good, fix, page, extra, created_at FROM feedback WHERE parent_id = ?'),
     subscription: await env.DB.prepare('SELECT status, interval, period_end, cancel_at_period_end FROM subscriptions WHERE parent_id = ?').bind(p.id).first()
@@ -462,6 +465,7 @@ async function deleteAccount(p, env) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM results WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM kid_state WHERE parent_id = ?').bind(p.id),
+    env.DB.prepare('DELETE FROM worksheets WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM kids WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM sessions WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM report_recipients WHERE parent_id = ?').bind(p.id),
@@ -479,6 +483,7 @@ async function revokeConsent(req, p, env) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM results WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM kid_state WHERE parent_id = ?').bind(p.id),
+    env.DB.prepare('DELETE FROM worksheets WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM kids WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('UPDATE parents SET consent_version = NULL, consent_at = NULL WHERE id = ?').bind(p.id)
   ]);
@@ -601,6 +606,7 @@ async function daily(env) {
     env.DB.prepare('DELETE FROM login_tokens WHERE expires_at < ?').bind(now() - DAY),
     env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now()),
     env.DB.prepare('DELETE FROM bank_use WHERE t < ?').bind(now() - 30 * DAY),
+    env.DB.prepare('DELETE FROM worksheets WHERE created_at < ?').bind(now() - SHEET_DAYS * DAY),
     env.DB.prepare('DELETE FROM contact_messages WHERE created_at < ?').bind(now() - 365 * DAY),
     env.DB.prepare('DELETE FROM feedback WHERE created_at < ?').bind(now() - 365 * DAY),
     env.DB.prepare('DELETE FROM qreports WHERE day < ?').bind(dayOf(now() - 365 * DAY)),
@@ -640,6 +646,7 @@ async function api(req, env, url) {
   const p = await parentFrom(req, env);
   if (path === '/api/bank' && m === 'GET') return bank(p, env, url, req, fail); // visitors get a small sample
   if (!p) return fail(401, 'Please sign in.');
+  if (path === '/api/worksheet' && (m === 'GET' || m === 'POST')) return worksheet(p, env, url, req, json, fail); // checks a child's own sign-in itself
   if (p.kid_id) {
     // A kid sign-in can only see its own practice and save its own results.
     if (path === '/api/me' && m === 'GET') return kidMe(p, env);
