@@ -559,12 +559,12 @@ async function clipPlay(units, live, done, fail, begun){
 /* Read a list of texts aloud. The same button stops it, and changes back when the reading ends or the page changes. */
 let rdNow = null; // { btn, label, us }: us keeps the utterances alive (Chrome drops their end events otherwise)
 function readStop(){ const r = rdNow; rdNow = null; if (r && r.clips) clipPlayer().pause(); try { speechSynthesis.cancel(); } catch(e){} if (r && r.btn && r.btn.isConnected) r.btn.textContent = r.label; }
-function readOut(texts, btn, rate = qRate()){
+function readOut(texts, btn, rate = qRate(), device = false){
   const again = rdNow && btn && rdNow.btn === btn; readStop(); if (again) return true;
-  const units = voiceOn() ? voiceUnits(texts) : [];
+  const units = !device && voiceOn() ? voiceUnits(texts) : [];
   if (!units.length) return deviceOut(texts, btn, rate);
   const label = btn ? btn.textContent : '', r = rdNow = { btn, label, clips: true };
-  if (btn) btn.textContent = '⏹ Stop reading';
+  if (btn) btn.textContent = btn.dataset.stop || '⏹ Stop reading';
   clipOpen();
   clipPlay(units, () => rdNow === r, readStop, () => { readStop(); if (!deviceOut(texts, btn, rate) && btn) btn.textContent = 'Read-aloud is not available right now'; });
   return true;
@@ -580,7 +580,7 @@ function deviceOut(texts, btn, rate){
     r.us[r.us.length - 1].onend = end; r.us.forEach(u => { u.onerror = end; u.onstart = () => { r.on = true; }; });
     // A device with no voice at all never starts: say so instead of leaving a Stop button.
     setTimeout(() => { if (rdNow === r && !r.on && !voiceList.length){ readStop(); if (btn) btn.textContent = 'This device has no voice for reading aloud'; } }, 4000);
-    if (btn) btn.textContent = '⏹ Stop reading';
+    if (btn) btn.textContent = btn.dataset.stop || '⏹ Stop reading';
     speechSynthesis.resume(); r.us.forEach(u => speechSynthesis.speak(u)); return true;
   } catch(e){ readStop(); return false; }
 }
@@ -1645,6 +1645,7 @@ function intro(){
       <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${sets.full.length} questions${wrN()}${timed ? `, ${tinfo('minutes')}-minute timer${prof ? ' like test day' : ccMode() ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${esc(prof.timeNote)}` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Paid plan</em>'}</span></label>
     </div>
     ${star ? `<p class="note">${kidTalk() ? 'Tap Read to me on any question to hear it.' : kidVoice(esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.'))}</p>` : ''}
+    ${family() ? ttsNote() : ''}
     <p class="note">${kidTalk() ? 'This is practice, not the real test. Your score shows what you know and what to work on next.' : prof && prof.note ? kidVoice(esc(prof.note)) : ccMode() ? 'Practice scores show strengths and next steps. They are not official state test scores and do not predict a state test result.' : 'Practice scores show strengths and next steps. They are not official FAST scores and do not predict a FAST result.'}</p>
     ${!family() && st.mode !== 'full' ? (sampleCapped() ? `<div class="upsell"><p><b>That's ${SAMPLE_CAP} quick samples today${st.kid && kidById(st.kid) ? ' for ' + esc(kidById(st.kid).nick) : ''}. Great work!</b> Free practice resets tomorrow. A paid plan adds a weekly plan for the school year, unlimited practice, full-length tests and topic sets.</p><p><a href="#pricing">See plans and prices</a></p></div>` : kidTalk() ? `<p class="note">You can do ${SAMPLE_CAP} quick samples a day in each subject. You have ${SAMPLE_CAP - samplesToday()} left today in ${SUBJ[st.subject].name.toLowerCase()}.</p>` : `<p class="note">Free plan: ${SAMPLE_CAP} quick samples a day in each subject${st.kid && kidById(st.kid) ? ', per child' : ' on this device (per child with a free account)'}. Starting this one uses 1; you have ${SAMPLE_CAP - samplesToday()} left today in ${SUBJ[st.subject].name.toLowerCase()}.</p>`) : ''}
     <button class="sun" id="go" type="button" ${!family() && st.mode !== 'full' && sampleCapped() ? 'disabled' : ''}>Start the test</button></div>`;
@@ -2576,6 +2577,7 @@ function tlPanel(){
         <li><b>Cross out:</b> turn it on, then tap answer choices you know are wrong. Tap again to bring one back. With a mouse you can also right-click a choice.</li>`}
         <li><b>Highlight:</b> select words in the passage or question, then pick a color. Select highlighted words and press Remove to take it off.</li>
         <li><b>Line reader:</b> shows one line at a time. Move it with the mouse, tap where you are reading, or use the ▲ ▼ buttons or arrow keys.</li>
+        ${ttsHelp()}
         <li><b>Zoom:</b> make the words and pictures bigger or smaller.</li><li><b>${tnOn() ? 'Contrast' : 'Display'}:</b> change the colors or use easier-to-read text with more spacing.</li>
         ${nk ? `<li><b>${tnOn() ? 'Notepad' : 'Notes'}:</b> ${nk === 'test' ? 'a notepad for the whole test.' : 'scratch notes for each question.'}</li>` : ''}
         ${calcKind() ? `<li><b>Calculator:</b> a ${calcKind() === 'sci' ? 'scientific' : 'four-function'} calculator, like the one on test day for this grade.</li>` : ''}
@@ -2606,6 +2608,51 @@ function tlPanel(){
   const df = p.querySelector('#dictf'); if (df){ df.onsubmit = e => { e.preventDefault(); TL.dq = df.querySelector('input').value; dictLookup(TL.dq).then(r => { TL.dr = r; tlPanel(); const i = document.querySelector('#dictf input'); if (i) i.focus(); }); }; if (TL.panel === 'dict' && !TL.dr) df.querySelector('input').focus(); }
   const ta = p.querySelector('#tlnote'); if (ta) ta.oninput = () => { if (nk === 'test') T.gn = ta.value; else T.nt[it.id] = ta.value; save(); };
 }
+/* Read aloud (full-length tests, grades 3-8): follows the child's state (items/state-tts.js). Where any student can have it
+   the button is always there; where a school decides, a parent turns it on for the child (kids.tts). It reads the question and
+   the answers with the device's voice. A reading passage is never read; in the other subjects the shared task or
+   information box has a button of its own. */
+const ttsRule = () => STATE && STATE.tts ? STATE.tts(curState(), st.subject, st.grade) : '';
+const ttsKid = () => { const k = st.kid && kidById(st.kid); return !!(k && k.tts); };
+const ttsHas = () => { const r = ttsRule(); return r === 'on' || (r === 'ask' && ttsKid()); };
+// The line under the test choices: says the button is there, or (parents only) where to turn it on.
+function ttsNote(){
+  const r = ttsRule(), k = st.kid && kidById(st.kid), rd = st.subject === 'read' ? ' The passage is not read.' : '';
+  if (ttsHas()) return `<p class="note">🔊 Full-length practice has a Read aloud button for the questions and answers.${rd}</p>`;
+  return r === 'ask' && k && !kidTalk() ? `<p class="note">🔊 Does ${esc(k.nick)} have test questions read aloud at school? You can <a href="#account" data-capto="1">turn on Read aloud</a> for full-length practice: press Edit next to ${esc(k.nick)}.</p>` : '';
+}
+const ttsOn = () => tlOn() && st.mode === 'full' && ttsHas();
+// One tool button for all three toolbar styles. The small label is the part that turns into "Stop".
+const ttsTool = () => ttsOn() ? '<button type="button" class="tb" id="tlsay"><span aria-hidden="true">🔊</span><small data-stop="Stop">Read aloud</small></button>' : '';
+const ttsHelp = () => ttsOn() ? `<li><b>Read aloud:</b> hear the question and the answers. Tap it again to stop.${st.subject === 'read' ? ' It does not read the passage.' : ''}</li>` : '';
+// Text of a table or a box on the page, line by line, one line per table row.
+function ttsDom(el){
+  const c = el.cloneNode(true); c.querySelectorAll('.pn,.sr').forEach(x => x.remove());
+  c.querySelectorAll('tr').forEach(r => { const p = document.createElement('p'); p.textContent = [...r.children].map(x => x.textContent.trim()).filter(Boolean).join(', ') + '.'; r.replaceWith(p); });
+  c.querySelectorAll('h4,h5,caption').forEach(x => { x.before('\n'); x.after('\n'); });
+  return boxTexts(c);
+}
+// What is read for one question, by question type. Answers are always read (sayChoices is for K-2 word reading). Parts of a two-part question come through here one at a time.
+function ttsTexts(it){
+  const L = [it.stem], list = (h, a) => L.push(`${h}: ${a.join(', ')}.`), abc = a => a.forEach((c, j) => L.push(`${String.fromCharCode(65 + j)}. ${c}`));
+  if (it.type === 'multi' && !/(choose|select) (all|two|three|four|\d)\b/i.test(String(it.stem).replace(/<[^>]+>/g, ''))) L.push(it.n ? `Choose ${NUMW[it.n] || it.n} answers.` : 'Select all that apply.');
+  if (it.type === 'mc' || it.type === 'multi') abc(it.choices);
+  // In reading these are sentences of the passage, which stays silent.
+  else if (it.type === 'hot' && it.opts && st.subject !== 'read') L.push(...[it.lead].filter(Boolean), ...it.opts);
+  else if (it.type === 'ebsr') it.parts.forEach((p, k) => L.push(`Part ${'AB'[k]}.`, ...ttsTexts(p)));
+  else if (it.type === 'write') L.push(...(it.plan || []));
+  else if (it.type === 'drop'){ L.push(it.text.replace(/\{\d\}/g, ' blank ')); it.opts.forEach((o, k) => list(it.opts.length > 1 ? `Choices for blank ${k + 1}` : 'Choices', o)); }
+  else if (it.type === 'match'){ if (it.opts){ it.rows.forEach(r => L.push(r[0])); list('Choices', it.opts); } else it.rows.forEach(r => L.push(`${r[0]} blank ${r[1]}`)); }
+  else if (it.type === 'drag'){ list('Labels', it.tiles); list('Boxes', it.bins); }
+  else if (it.type === 'fill'){ L.push(it.head.filter(Boolean).join(', ') + '.'); it.rows.forEach(r => L.push(r.map(c => c === null ? 'blank' : c).join(', ') + '.')); }
+  return L.filter(Boolean).map(String);
+}
+function ttsBind(it){
+  const none = 'Not available here', b = document.getElementById('tlsay'), lab = b && b.querySelector('small'), box = document.getElementById('tlsayp');
+  if (b) b.onclick = () => { const L = ttsTexts(it), f = app.querySelector('.stem + .fig table'); if (f) L.splice(1, 0, ...ttsDom(f.closest('.fig')));
+    if (!readOut(L, lab, undefined, true)) lab.textContent = none; };
+  if (box) box.onclick = () => { if (!readOut(ttsDom(app.querySelector('.psg-box')), box, undefined, true)) box.textContent = none; };
+}
 function tlBarSync(){ document.querySelectorAll('#app [data-tt]').forEach(b => { const t = b.dataset.tt, d = drOn() ? drPressed(t) : null; b.setAttribute('aria-pressed', String(d !== null ? !!d : t === 'x' ? TL.x : t === 'ptr' ? !TL.x && !TL.lr : t === 'ru' || t === 'gd' || t === 'pr' ? !!TL[t] : t === 'lr' ? TL.lr : t === 'mk' ? !!tl().mk[items[st.i].id] : TL.panel === t)); }); }
 function tlBar(it){
   if (drOn()) return drBar(it);
@@ -2614,12 +2661,12 @@ function tlBar(it){
   const P = toolOn('protractor') ? B('pr', '◓', 'Protractor') : '';
   if (tnOn()) return `<div class="tbar tn" role="toolbar" aria-label="Test tools">
     <div class="tg">${B('items', '☰', 'Review')}${B('mk', mk ? '🚩' : '🔖', mk ? 'Bookmarked' : 'Bookmark')}</div>
-    <div class="tg mid">${B('ptr', '➤', 'Pointer')}${canX ? B('x', '✕', 'Eliminator') : ''}${nk ? B('notes', '✎', 'Notepad') : ''}${B('lr', '▭', 'Line reader')}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${P}${ck ? B('calc', '🧮', 'Calculator') : ''}</div>
+    <div class="tg mid">${B('ptr', '➤', 'Pointer')}${canX ? B('x', '✕', 'Eliminator') : ''}${nk ? B('notes', '✎', 'Notepad') : ''}${B('lr', '▭', 'Line reader')}${ttsTool()}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${P}${ck ? B('calc', '🧮', 'Calculator') : ''}</div>
     <div class="tg">${refOn() ? B('ref', '📐', 'Exhibits') : ''}${B('disp', 'Aa', 'Contrast')}${B('zo', '−', 'Zoom out', tz ? '' : 'disabled')}${B('zi', '+', 'Zoom in', tz < TZ.length - 1 ? '' : 'disabled')}${B('help', '?', 'Help')}</div></div>
     ${TL.x && canX ? '<p class="xnote" role="status">The answer eliminator is on: tap a choice to put an ✕ on it or take it off. Tap <b>Pointer</b> to choose answers.</p>' : ''}`;
   return `<div class="tbar" role="toolbar" aria-label="Test tools">
     <div class="tg">${B('items', '☰', 'Questions')}${B('mk', mk ? '🚩' : '⚐', mk ? 'Marked' : 'Mark')}${canX ? B('x', '<s>ab</s>', 'Cross out') : ''}</div>
-    <div class="tg">${B('lr', '▭', 'Line reader')}${nk ? B('notes', '✎', 'Notes') : ''}${ck ? B('calc', '🧮', 'Calculator') : ''}${refOn() ? B('ref', '📐', 'Reference') : ''}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${P}${toolOn('dict') ? B('dict', '📖', 'Dictionary') : ''}${toolOn('draw') ? B('gd', '▦', 'Graph/Draw') : ''}
+    <div class="tg">${B('lr', '▭', 'Line reader')}${ttsTool()}${nk ? B('notes', '✎', 'Notes') : ''}${ck ? B('calc', '🧮', 'Calculator') : ''}${refOn() ? B('ref', '📐', 'Reference') : ''}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${P}${toolOn('dict') ? B('dict', '📖', 'Dictionary') : ''}${toolOn('draw') ? B('gd', '▦', 'Graph/Draw') : ''}
       ${B('disp', 'Aa', 'Display')}${B('zo', '−', 'Zoom out', tz ? '' : 'disabled')}${B('zi', '+', 'Zoom in', tz < TZ.length - 1 ? '' : 'disabled')}${B('help', '?', 'Help')}</div></div>
     ${TL.x && canX ? '<p class="xnote" role="status">Cross out is on: tap a choice to cross it out or bring it back. Tap <b>Cross out</b> again to choose answers.</p>' : ''}`;
 }
@@ -2650,7 +2697,7 @@ function tlBind(it, finish){
     if (t === 'ru' || t === 'gd' || t === 'pr'){ TL[t] = !TL[t]; question(); return; }
     if (t === 'zi' || t === 'zo'){ tzSet(tzGet() + (t === 'zi' ? 1 : -1)); question(); return; }
     TL.panel = TL.panel === t ? null : t; tlPanel(); tlBarSync(); });
-  tlBarSync();
+  tlBarSync(); ttsBind(it);
   // Line reader
   if (TL.lr){ const b = document.createElement('div'); b.id = 'lr'; b.setAttribute('aria-hidden', 'true'); b.style.height = (2.3 * tzv()) + 'em';
     const ctl = document.createElement('div'); ctl.className = 'lrbtn'; ctl.innerHTML = '<button type="button" data-lr="-1" aria-label="Line reader up">▲</button><button type="button" data-lr="1" aria-label="Line reader down">▼</button><button type="button" data-lr="0" aria-label="Turn off the line reader">✕</button>';
@@ -2855,7 +2902,7 @@ function drBar(it){
   return `<div class="tbar dr" role="toolbar" aria-label="Test tools">
     <div class="drtop"><button type="button" class="drq" data-tt="items" aria-pressed="false">Question ${st.i + 1} <span aria-hidden="true">▾</span><span class="sr">, open the question list</span></button>
       <div class="tg">${B('disp', '⚙', 'Options')}${B('help', '?', 'Help')}</div></div>
-    <div class="tg drtools">${B('ptr', '➤', 'Pointer')}${canX ? B('x', '✕', 'Cross-off') : ''}${B('hi', '🖍', 'Highlighter')}${notesKind() ? B('notes', '🗒', 'Notepad') : ''}${B('mag', '🔍', TL.mag > 1 ? `Zoom ${TL.mag}×` : 'Magnifier')}${B('lg', '☰', 'Line guide')}${B('mask', '◧', 'Masking')}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${toolOn('protractor') ? B('pr', '◓', 'Protractor') : ''}${refOn() ? B('ref', '📐', 'References') : ''}${calcKind() ? B('calc', '🧮', 'Calculator') : ''}</div></div>${note}
+    <div class="tg drtools">${B('ptr', '➤', 'Pointer')}${ttsTool()}${canX ? B('x', '✕', 'Cross-off') : ''}${B('hi', '🖍', 'Highlighter')}${notesKind() ? B('notes', '🗒', 'Notepad') : ''}${B('mag', '🔍', TL.mag > 1 ? `Zoom ${TL.mag}×` : 'Magnifier')}${B('lg', '☰', 'Line guide')}${B('mask', '◧', 'Masking')}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${toolOn('protractor') ? B('pr', '◓', 'Protractor') : ''}${refOn() ? B('ref', '📐', 'References') : ''}${calcKind() ? B('calc', '🧮', 'Calculator') : ''}</div></div>${note}
     ${TL.mk ? `<p class="xnote" role="status">Masking is on. <button type="button" class="linkbtn" data-ma="add">Add a mask</button> <button type="button" class="linkbtn" data-ma="hide">${TL.mkHide ? 'Show' : 'Hide'} masks</button> <button type="button" class="linkbtn" data-ma="off">Close masking</button></p>` : ''}`;
 }
 function drNav(it){
@@ -2990,7 +3037,7 @@ function drStopPage(){
 }
 const drHelp = () => `<ul class="thelp"><li><b>Question ▾:</b> open the list and jump to any question.</li>
   <li><b>Pointer:</b> the normal arrow for choosing answers. Tap it to leave Cross-off or the Highlighter.</li>
-  <li><b>Cross-off:</b> put an ✕ on choices you know are wrong.</li>
+  ${ttsHelp()}<li><b>Cross-off:</b> put an ✕ on choices you know are wrong.</li>
   <li><b>Highlighter:</b> select words to color them. Tap a highlight to remove it.</li>
   ${notesKind() ? `<li><b>Notepad:</b> ${notesKind() === 'test' ? 'notes for the whole test.' : 'scratch notes for each question.'}</li>` : ''}
   <li><b>Magnifier:</b> make everything bigger. The other tools still work.</li>
@@ -3010,6 +3057,7 @@ let skipAsk = null, psgOpen = false;
 // "You have not answered this yet": under the buttons, or just above the bottom bar in the DRC style.
 const flowPut = m => { const nav = document.getElementById('next').closest('.nav2'); if (nav.classList.contains('drnav')) nav.prepend(m); else nav.after(m); };
 function question(){
+  if (rdNow) readStop(); // the button that says Stop is about to be drawn again
   if (drPage()) return; // paused, or on the review page (DRC style)
   const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
   // Bonus (next-grade challenge) questions are extra: the count stays "of 10" and they are labeled as a bonus.
@@ -3019,7 +3067,7 @@ function question(){
   const canRetry = it.type === 'mc' || it.type === 'entry', hintOn = tp && !chk && retry, ltid = st.daily ? (st.dtop || {})[it.id] : st.topic, L = tp && ltid && lessonOf(ltid);
   const qa = `${it.say ? '<button class="btn" id="say" type="button" style="margin-bottom:12px">🔊 Listen</button>' : bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px" aria-label="Read to me">🔊 Read to me</button>' : ''}
     ${it.stretch ? `<p class="stretch">⭐ Bonus question! You are doing so well that here is one from ${gname(it.stretch)}. It is extra: it does not count in your score, right or wrong.</p>` : ''}
-    ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"` : ''}>${esc(it.stem)}</div>
+    ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}${it.psg && st.subject !== 'read' && ttsOn() ? `<button type="button" class="ghost small" id="tlsayp" style="margin-bottom:12px">🔊 Read the ${it.pt ? 'task' : 'information'} aloud</button>` : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"` : ''}>${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
     ${hintOn ? `<div class="fb h" role="status" data-rdbox><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}<p>${rdBtn()}</p></div>` : ''}
@@ -3673,6 +3721,7 @@ const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
     <div><label for="kg">Grade</label><select id="kg" ${k.gradeLeft === 0 ? 'disabled' : ''}>${gradeOpts(k.grade)}</select><small>${k.gradeLeft === 0 ? `Grade changes are used up for this year. The next one opens on ${fmtDate(k.gradeNext)}.` : `Changing the grade starts that grade's plan and skills list; earlier results stay in the history. You can change the grade ${k.gradeLeft == null ? 3 : k.gradeLeft} more time${k.gradeLeft === 1 ? '' : 's'} this year (3 a year).`}</small></div>
     <fieldset class="gr pgoals"><legend>Plan goals (paid plans)</legend><label><input type="checkbox" name="kpg" value="1" ${pgOf(k) & 1 ? 'checked' : ''}> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" ${pgOf(k) & 2 ? 'checked' : ''}> Take the weekly practice</label><label><input type="checkbox" name="kpg" value="4" ${pgOf(k) & 4 ? 'checked' : ''}> Do the daily 10 minutes ${DAILY_GOAL} days a week</label></fieldset>
     <div><label for="kgoal">Correct answers goal</label><select id="kgoal">${[[0,'No goal'],[10,'10 correct answers a week'],[25,'25 correct answers a week'],[50,'50 correct answers a week'],[100,'100 correct answers a week']].map(([v, t]) => `<option value="${v}" ${v === (k.goal || 0) ? 'selected' : ''}>${t}</option>`).join('')}</select><small>Optional, on top of the plan goals. It counts every correct answer in the week, from all practice. 25 is about three 10-question sessions.</small></div>
+    <fieldset class="gr pgoals"><legend>Read aloud on full practice tests</legend><label><input type="checkbox" id="ktts" ${k.tts ? 'checked' : ''}> Read the questions and answers aloud</label><small>For grades 3 to 8. Turn it on if ${esc(k.nick)} has test questions read aloud at school. The button shows on the subjects where your state's test can offer it. Reading passages are not read aloud.</small></fieldset>
     <fieldset class="gr"><legend>Profile sticker or icon</legend>${stickerPick(k)}</fieldset>
     <p class="err" id="kerr" role="alert"></p>
     <div class="row-b"><button class="sun" type="submit" id="kbtn">Save</button><button class="ghost" type="button" id="kcancel">Cancel</button></div>
@@ -3710,7 +3759,7 @@ function bindKidForm(rerender){
         f.dataset.ok = sig; let c = document.getElementById('kconf'); if (!c){ c = document.createElement('div'); c.id = 'kconf'; c.className = 'confirm'; c.setAttribute('role', 'alert'); kerr.before(c); }
         c.innerHTML = `<p><b>${esc(stCh ? `Switch ${nick} from ${tn(was.state)} to ${tn(state)}?` : `Move ${nick} from ${gname(was.grade)} to ${gname(grade)}?`)}</b></p><ul style="margin:6px 0 6px 18px;padding:0"><li>Practice tests and topics follow the new ${stCh ? 'state test' : 'grade'}.</li><li>The readiness estimate starts over, because it is worked out for one test and grade.</li><li>The weekly plan may show different topics for this week.</li></ul><p style="margin:0">Past scores, ${stkW(was, 2)}, streak and goals are kept. Press <b>Yes, save this change</b> to go ahead.</p>`;
         busy(btn, false, 'Yes, save this change'); c.scrollIntoView({ block: 'center' }); return; }
-      if (f.dataset.f){ await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal, pgoal });
+      if (f.dataset.f){ await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal, pgoal, tts: document.getElementById('ktts').checked });
         savedNote = stCh ? `Saved. ${nick} now practices for ${tn(state)}.` : grCh ? `Saved. ${nick} is now in ${gname(grade)}.` : `Saved ${nick}'s changes.`; setTimeout(() => { savedNote = ''; }, 20000); }
       else { const r = await apiCall('/api/kids', 'POST', { nick, grade, sticker, state, goal, pgoal, consent: cons ? fam.consentVersion : undefined }); try { localStorage.setItem('owl.child', r.id); } catch(e){} famDone = { id: r.id, nick, login: r.login, password: r.password, state, goal, step: 1 }; }
       famEdit = null; await loadFam(); if (famDone && location.hash !== '#family') location.hash = '#family'; window.scrollTo(0, 0); // the new login card must be on screen

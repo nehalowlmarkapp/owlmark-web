@@ -86,6 +86,8 @@ schema.push(`CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINC
 migrations.push(`ALTER TABLE feedback ADD COLUMN extra TEXT`);
 // Family reward a parent sets for a child (JSON {t: text, n: sticker target, b: stickers when set, at}); shown on the child page.
 migrations.push(`ALTER TABLE kids ADD COLUMN reward TEXT`);
+// Read aloud on full-length practice tests, turned on by a parent (0/1). Only the choice is kept; we never ask for a reason.
+migrations.push(`ALTER TABLE kids ADD COLUMN tts INTEGER NOT NULL DEFAULT 0`);
 
 // "Report a problem" on a question: counts only (question id, fixed reason, state-grade-subject, day). No account,
 // child, device or free text is stored, so children and guests can use it.
