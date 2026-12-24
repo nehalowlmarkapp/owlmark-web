@@ -4337,6 +4337,8 @@ const wsFor = k => family('math') && WS_G.includes(k.grade);
 const wsTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){ return ''; } };
 const wsLoad = async (k, again) => { if (!again && wsGot[k.id] && wsGot[k.id].day === dToday()) return wsGot[k.id];
   const d = await apiCall(`/api/worksheet?kid=${encodeURIComponent(k.id)}&tz=${encodeURIComponent(wsTz())}`); return wsGot[k.id] = { now: d.now, used: d.used, day: dToday() }; };
+// "Sunday, December 27": day n of this week, counted from Monday (the server's week, too).
+const wsDay = n => { const d = new Date(weekStart()); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); };
 function wsCard(k){
   if (!wsFor(k)) return '';
   // What was already printed today or this week comes from the server, once a day for each child.
@@ -4348,7 +4350,7 @@ function wsCard(k){
       : `🔒 ${kidV ? 'Finish your 10 minutes today to unlock a paper worksheet.' : `Unlocks when ${nk} finishes 10 minutes of practice today. One new worksheet each day.`}`}</p>
     <div class="row-b">${day ? btn('day', 'Open today\'s worksheet', 'sun') : done ? btn('day', 'Make today\'s worksheet', 'sun') : ''}${kidV ? '' : any ? btn('any', 'Open this week\'s anytime sheet', 'ghost') : btn('any', 'Use this week\'s anytime sheet', 'ghost')}</div>
     <p class="err" role="alert"></p>
-    ${kidV ? '' : `<p class="note"><small>The anytime sheet needs no practice first: one a week for each child, for a trip or a day without screens. Answers are not on the paper. Scan the code on the sheet to open them in your account.</small></p>`}</div>`;
+    ${kidV ? '' : `<p class="note"><small>${any ? `You can print this week's anytime sheet again until the end of ${wsDay(6)}. A new one is ready on ${wsDay(7)}.` : 'The anytime sheet needs no practice first: one a week for each child, for a trip or a day without screens. You can print it again until the end of ' + wsDay(6) + '.'} Answers are not on the paper. Scan the code on the sheet to open them in your account.</small></p>`}</div>`;
 }
 // Questions that work on paper: no passage, no "click" or "drag", and an answer you can write, circle or check.
 const WS_T = new Set(['mc', 'multi', 'entry', 'ebsr', 'match']);
@@ -4422,11 +4424,15 @@ function wsLay(box, k, key, ids, id, max){
   return used;
 }
 const wsStamp = (box, id) => { box.querySelectorAll('.wsid').forEach(x => { x.textContent = id; }); const q = box.querySelector('.qr'); if (q) q.innerHTML = qrSvg(wsUrl(id)); };
+// On a screen narrower than the paper the whole page is shown smaller, so nothing (the code, a choice) is off to the side.
+// Only the preview shrinks: the pages are laid out at full size, and print ignores this (index.html, @media print).
+function wsFit(){ const b = document.querySelector('#wsview .wspages'); if (!b) return; const w = b.offsetWidth, z = Math.min(1, b.parentNode.clientWidth / (w + 16));
+  b.style.transform = z < 1 ? `translateX(${(b.parentNode.clientWidth - w * z) / 2 - b.offsetLeft}px) scale(${z})` : ''; b.style.marginBottom = z < 1 ? `${-b.offsetHeight * (1 - z)}px` : ''; }
 function wsView(){
   let v = document.getElementById('wsview'); if (v) v.remove(); v = document.createElement('div'); v.id = 'wsview'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Worksheet');
   v.innerHTML = '<div class="wsbar"><button class="sun" type="button" id="wsprint" disabled>🖨️ Print</button><span>Print on both sides to use one sheet of paper.</span><button class="ghost" type="button" id="wsclose">Close</button></div><div class="wspages"></div>';
-  const esc1 = e => { if (e.key === 'Escape') shut(); }, back = document.activeElement, shut = () => { v.remove(); document.body.classList.remove('wson'); document.removeEventListener('keydown', esc1); if (back && back.isConnected) back.focus(); };
-  document.body.appendChild(v); document.body.classList.add('wson'); document.addEventListener('keydown', esc1);
+  const esc1 = e => { if (e.key === 'Escape') shut(); }, back = document.activeElement, shut = () => { v.remove(); removeEventListener('resize', wsFit); document.body.classList.remove('wson'); document.removeEventListener('keydown', esc1); if (back && back.isConnected) back.focus(); };
+  v.shut = shut; addEventListener('resize', wsFit); document.body.appendChild(v); document.body.classList.add('wson'); document.addEventListener('keydown', esc1);
   v.querySelector('#wsclose').onclick = shut; v.querySelector('#wsprint').onclick = () => window.print(); return { v, shut, box: v.querySelector('.wspages') };
 }
 async function wsOpen(k, kind, btn){
@@ -4446,15 +4452,16 @@ async function wsOpen(k, kind, btn){
       try { const sk = `owl.seen.${k.id}.${BANK[s.grade].short}.${s.grade}`, l = JSON.parse(localStorage.getItem(sk) || '[]'); localStorage.setItem(sk, JSON.stringify([...new Set([...l, ...s.qs])].slice(-3000))); syncMark(sk); } catch(e){}
       renderFamily();
     }
-    view.v.querySelector('#wsprint').disabled = false; view.v.querySelector('#wsprint').focus();
+    wsFit(); view.v.querySelector('#wsprint').disabled = false; view.v.querySelector('#wsprint').focus();
   } catch(x){ if (view) view.shut(); say(x.message); }
   btn.disabled = false;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ws]'); if (!b) return; const k = kidById(b.dataset.id); if (!k) return;
-  if (b.dataset.ws === 'any' && !((wsGot[k.id] || {}).now || []).some(x => x.kind === 'any')) return askYes('Use this week\'s anytime sheet?', `${k.nick} gets one anytime worksheet a week. The next one is ready on Monday.`, 'Yes, make it', 'Not now', () => wsOpen(k, 'any', b));
+  if (b.dataset.ws === 'any' && !((wsGot[k.id] || {}).now || []).some(x => x.kind === 'any')) return askYes('Use this week\'s anytime sheet?', `${k.nick} gets one anytime worksheet a week. You can print it again until the end of ${wsDay(6)}, and the next one is ready on ${wsDay(7)}.`, 'Yes, make it', 'Not now', () => wsOpen(k, 'any', b));
   wsOpen(k, b.dataset.ws, b); });
 /* The answers: owlmarkapp.com/#ws/<sheet number>, the address in the code on the sheet. */
 async function wsAnswers(id){
+  const pv = document.getElementById('wsview'); if (pv && pv.shut) pv.shut(); // the answers never open behind a worksheet preview
   let d = document.getElementById('wsans'); if (d) d.remove(); d = document.createElement('div'); d.id = 'wsans'; d.className = 'whoask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Worksheet answers');
   const show = (h, foot) => { d.innerHTML = `<div class="whobox wsabox"><div class="wsain">${h}</div><div class="row-b">${foot || ''}<button class="ghost" type="button" data-x="1">Close</button></div></div>`; d.querySelector('[data-x]').onclick = () => { d.remove(); document.body.classList.remove('skopen'); }; };
   document.body.appendChild(d); document.body.classList.add('skopen');
