@@ -213,7 +213,7 @@ function askFrom(u, n){
   return u.ids.filter(id => out.includes(id)); // asked in the order they were written
 }
 function extend(){
-  if (st.mode === 'topic') return false;
+  if (st.mode === 'topic' || st.mode === 'recheck') return false;
   const target = st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length;
   const extra = st.seq.filter(id => byId[id] && byId[id].stretch).length; // challenge questions are extra, not part of the scored length
   if (st.seq.length - extra >= target) return false;
@@ -887,7 +887,7 @@ async function apiCall(path, method = 'GET', body){
 /* Cross-device progress: per-child seen questions, weekly plan checkmarks and today's free samples live in
    localStorage for speed and are copied to the parent's account, so a child can switch tablet, phone and laptop.
    Merges never lose work: seen lists are joined, plan checkmarks are joined (newest start/shift wins), sample counts take the max. */
-const SYNC_RE = /^owl\.(seen|plan|samples|goal|wp)\.(k_[A-Za-z0-9_-]+)\.(.+)$/;
+const SYNC_RE = /^owl\.(seen|plan|samples|goal|wp|lp)\.(k_[A-Za-z0-9_-]+)\.(.+)$/;
 /* Written answers scored at home: a parent ticks the checklist on the report, 1 point a line. Only the points are saved
    (by test start time: [points, points possible, answers checked, written answers, saved at]), never the child's writing. They
    stay apart from the test score, skill levels and readiness. */
@@ -910,6 +910,7 @@ function syncMerge(kind, local, remote){
     if (kind === 'samples') return String(Math.max(+local || 0, +remote || 0));
     if (kind === 'goal') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}; return (b.wk || 0) > (a.wk || 0) || ((b.wk || 0) === (a.wk || 0) && (b.done || 0) > (a.done || 0)) ? remote : local; }
     if (kind === 'wp') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}, o = { ...a }; for (const [t, v] of Object.entries(b)) if (!o[t] || (v[4] || 0) > (o[t][4] || 0)) o[t] = v; return JSON.stringify(wpTrim(o)); }
+    if (kind === 'lp') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}, o = { ...a }; for (const [t, v] of Object.entries(b)) if (!o[t] || (v.at || 0) > (o[t].at || 0)) o[t] = v; return JSON.stringify(lpTrim(o)); }
     if (kind === 'seen') { const r = JSON.parse(remote) || [], l = JSON.parse(local) || []; return JSON.stringify([...new Set([...r, ...l])].slice(-3000)); }
     const a = JSON.parse(local), b = JSON.parse(remote); if (!a) return remote; if (!b) return local;
     const top = (b.at || 0) > (a.at || 0) ? b : a;
@@ -963,7 +964,7 @@ async function loadFam(){
   try { billing = !!(await apiCall('/api/config')).billing; billingKnown = true; } catch(e){}
   try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; inHint(true); try { d && d.plan && d.plan.active ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} }
   catch(e){ if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
-  if (fam.state === 'out') inHint(false);
+  if (fam.state === 'out') inHint(false); else if (fam.state === 'in') lpClean();
   document.documentElement.classList.remove('maybein');
   if (fam.kidMode && fam.kids[0] && (st.kid !== fam.kids[0].id || (!st.started && st.grade !== fam.kids[0].grade && BANK[bkey(fam.kids[0].grade)]))){ const k = fam.kids[0]; st = fresh(BANK[bkey(k.grade)] ? k.grade : st.grade, k.id); save(); }
   if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
@@ -2174,6 +2175,7 @@ function practiceHead(tp){
   const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn from practice questions']
     : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from recent plan weeks' : ''}`]
     : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${Math.max((st.started && st.seq ? st.seq.filter(id => !(byId[id] && byId[id].stretch)).length : 0), (sets.full || items).length)} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
+    : st.mode === 'recheck' ? ['Re-check', 'Show what you know', `${items.length} questions, no timer, not scored`]
     : ['Practice test', 'Quick sample', `${(sets.sample || items).length} questions, no timer`];
   const topic = tp && topicOf();
   return `<div class="phwrap"><h2 class="phead">${esc(title)}</h2><p class="psub">${esc(sub)} · ${where}</p></div>`;
@@ -2621,7 +2623,8 @@ function ttsNote(){
   if (ttsHas()) return `<p class="note">🔊 Full-length practice has a Read aloud button for the questions and answers.${rd}</p>`;
   return r === 'ask' && k && !kidTalk() ? `<p class="note">🔊 Does ${esc(k.nick)} have test questions read aloud at school? You can <a href="#account" data-capto="1">turn on Read aloud</a> for full-length practice: press Edit next to ${esc(k.nick)}.</p>` : '';
 }
-const ttsOn = () => tlOn() && st.mode === 'full' && ttsHas();
+// The re-check after a full test has it too, so both are taken the same way.
+const ttsOn = () => tlOn() && (st.mode === 'full' || st.mode === 'recheck') && ttsHas();
 // One tool button for all three toolbar styles. The small label is the part that turns into "Stop".
 const ttsTool = () => ttsOn() ? '<button type="button" class="tb" id="tlsay"><span aria-hidden="true">🔊</span><small data-stop="Stop">Read aloud</small></button>' : '';
 const ttsHelp = () => ttsOn() ? `<li><b>Read aloud:</b> hear the question and the answers. Tap it again to stop.${st.subject === 'read' ? ' It does not read the passage.' : ''}</li>` : '';
@@ -3057,9 +3060,11 @@ let skipAsk = null, psgOpen = false;
 // "You have not answered this yet": under the buttons, or just above the bottom bar in the DRC style.
 const flowPut = m => { const nav = document.getElementById('next').closest('.nav2'); if (nav.classList.contains('drnav')) nav.prepend(m); else nav.after(m); };
 function question(){
+  sigFlush();
   if (rdNow) readStop(); // the button that says Stop is about to be drawn again
   if (drPage()) return; // paused, or on the review page (DRC style)
-  const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
+  sigStart(items[st.i]);
+  const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp || st.mode === 'recheck' ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
   // Bonus (next-grade challenge) questions are extra: the count stays "of 10" and they are labeled as a bonus.
   const nS = tp ? 0 : items.filter(x => x.stretch).length, qBase = Math.max(1, n - nS), qCur = tp ? st.i + 1 : items.slice(0, st.i + 1).filter(x => !x.stretch).length;
   const qLabel = it.stretch ? '⭐ Bonus question' : `Question ${qCur} of ${qBase}`, qPct = Math.min(100, ((it.stretch ? qCur : qCur - 1) / qBase) * 100);
@@ -3089,7 +3094,7 @@ function question(){
     </div>`}`;
 
   app.querySelectorAll('input[name=q]').forEach(el => el.onchange = () => {
-    if (it.type === 'mc') st.ans[it.id] = +el.value;
+    if (it.type === 'mc'){ st.ans[it.id] = +el.value; sigAns(it); }
     else { if (it.n && app.querySelectorAll('input[name=q]:checked').length > it.n) el.checked = false; // "Choose two": no more than two
       st.ans[it.id] = [...app.querySelectorAll('input[name=q]:checked')].map(x => +x.value); }
     save();
@@ -3201,7 +3206,7 @@ function qrepMount(it){
 }
 
 function go(d){
-  readStop();
+  readStop(); sigFlush();
   // Moving from Part 1 to Part 2 of a two-part math test: show the changeover screen first. Part 1 cannot be reopened after it.
   const cp = calcPlan(); if (cp && !st.part2 && d > 0 && st.i < cp.at && st.i + d >= cp.at){ st.partAsk = 1; if (st.seq.length <= cp.at) extend(); TL.panel = null; save(); render(); goPractice(); return; }
   st.i = Math.max(minQ(), st.i + d);
@@ -3271,6 +3276,138 @@ function wpBind(list){
     const op = f.querySelector('[data-wpopen]'); if (op) op.onclick = () => { st.wpOpen = 1; const y = f.getBoundingClientRect().top; report(); const g = [...app.querySelectorAll('[data-wp]')].find(x => x.dataset.wp === id); if (g){ window.scrollBy(0, g.getBoundingClientRect().top - y); const c = g.querySelector('input:not(:disabled)'); if (c) c.focus({ preventScroll: true }); } }; });
   paint();
 }
+/* ===== Lost Points Report (Nick, 2026-12-23): why each point was lost on a full-length state-style test =====
+   1. During the test the device notes, per question: time on screen, whether the answer was changed, and whether an
+      earlier answer was right. These notes (st.sig) stay on the device.
+   2. When the test ends, each lost point gets one possible reason (blank, changed, fast, format, late, slip) and each of
+      the most-missed skills gets two new, plain, untimed questions: the re-check.
+   3. Only a skill answered right twice on the re-check counts as known, and only then is the reason used. Two misses =
+      not learned yet, one of each = not sure. So the reason is tested, not guessed from the clock alone.
+   The account gets totals per reason and skill plus the re-check question ids (owl.lp.<kid>.s), never answers or times.
+   Pilot: math, grades 3-8, Florida, Texas and Massachusetts, on a paid plan. */
+const LP_STATES = ['FL', 'TX', 'MA'], LP_SKILLS = 5, LP_DAYS = 7, LP_IDLE = 180000;
+const LP_WHY = {
+  learn: ['Not learned yet', 'Start with the lesson, then a practice set. Extra tests will not fix these.'],
+  fast: ['Knew it, but answered very fast', 'Before pressing Next, read the question once more and ask, "Did I answer what it asked?"'],
+  chg: ['Knew it, but changed a right answer', 'Change an answer only after finding the mistake in the first one.'],
+  slip: ['Knew it, but slipped', 'Nothing else stood out. Write the steps on scratch paper and check the last one.'],
+  fmt: ['Knew it, but lost it on the question format', 'Practice questions with tables, drop-downs, several answers and two parts.'],
+  late: ['Knew it, but lost it near the end', 'Scores dipped in the last part of the test. Take a short stretch break, and build up to full-length tests.'],
+  blank: ['Knew it, but left it blank', 'Watch the clock, use Review before finishing, and answer every question, even with a best guess.'],
+  unsure: ['Not sure yet', 'One re-check question right and one wrong. A practice set will show which it is.'],
+  nc: ['Not checked', 'The re-check covers the skills that lost the most points.']
+};
+const LP_CARE = ['fast', 'chg', 'slip'];
+const lpPts = n => `${n} point${n === 1 ? '' : 's'}`;
+const lpOn = (k, subj = st.subject, g = st.grade) => !!k && subj === 'math' && +g >= 3 && +g <= 8 && LP_STATES.includes(k.state || 'FL') && family(subj);
+const lpAll = kid => { try { return JSON.parse(localStorage.getItem(`owl.lp.${kid}.s`)) || {}; } catch(e){ return {}; } };
+const lpTrim = o => Object.fromEntries(Object.keys(o).sort((a, b) => a - b).slice(-12).map(t => [t, o[t]]));
+function lpPut(kid, t0, r){ const o = lpAll(kid), key = `owl.lp.${kid}.s`; o[t0] = { ...r, at: Date.now() }; try { localStorage.setItem(key, JSON.stringify(lpTrim(o))); syncMark(key); } catch(e){} }
+// What the child did on each question. Time counts only while the question is on screen, 3 minutes at most per look.
+let sigNow = null;
+const sigOn = () => !!st && st.started && !st.done && !st.pre && !st.preview && st.mode === 'full' && lpOn(kidById(st.kid));
+const sigOf = id => { const s = st.sig = st.sig || {}; return s[id] = s[id] || { ms: 0 }; };
+function sigAns(it){
+  if (!it || !sigOn()) return; const a = st.ans[it.id]; if (!hasAns(it, a)) return;
+  const g = sigOf(it.id), v = JSON.stringify(a); if (g.l === v) return;
+  if (g.l !== undefined) g.c = (g.c || 0) + 1;
+  g.l = v; if (credit(it, a)[0] === (it.points || 1)) g.r = 1; else g.w = 1;
+}
+function sigFlush(){ const s = sigNow; sigNow = null; if (!s || s.st !== st || !byId[s.id]) return; sigAns(byId[s.id]); sigOf(s.id).ms += Math.min(LP_IDLE, Date.now() - s.t); }
+function sigStart(it){ if (sigOn() && !document.hidden) sigNow = { st, id: it.id, t: Date.now() }; }
+document.addEventListener('visibilitychange', () => { if (document.hidden){ if (sigNow){ sigFlush(); save(); } } else if (sigOn() && !st.partAsk && !st.pz && items && items[st.i] && document.querySelector('#app .tq')) sigStart(items[st.i]); });
+const lpPlain = it => it.type === 'mc' || (it.type === 'entry' && !it.eqn && !it.rule && !it.expr);
+const lpTopic = it => topicsFor().find(t => TOPICS.match(t, it));
+// Very fast = less time than a quick read of the question takes, or far under the child's own usual time.
+const lpFast = (it, ms, med) => ms > 0 && (ms < 3000 + String(it.stem || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length * 250 || (ms < med * .3 && ms < 20000));
+function lpBuild(k, res){
+  if (!lpOn(k) || st.mode !== 'full' || st.preview || !st.sig || lpAll(k.id)[st.t0]) return;
+  const S = st.sig, ms = res.map(r => (S[r.it.id] || {}).ms || 0).filter(Boolean).sort((a, b) => a - b), med = ms[ms.length >> 1] || 0;
+  const cut = Math.floor(res.length * .75), share = l => l.reduce((s, r) => s + r.pt, 0) / Math.max(1, l.reduce((s, r) => s + r.mx, 0));
+  const dip = res.length >= 20 && share(res.slice(0, cut)) - share(res.slice(cut)) >= .15;
+  const tag = (r, i) => { const g = S[r.it.id] || {}; return !hasAns(r.it, r.a) ? 'blank' : g.r && g.c ? 'chg' : lpFast(r.it, g.ms || 0, med) ? 'fast' : !lpPlain(r.it) ? 'fmt' : dip && i >= cut ? 'late' : 'slip'; };
+  const by = {}, ch = [0, 0]; let lost = 0, nc = 0, fast = 0;
+  res.forEach((r, i) => { const g = S[r.it.id] || {}; if (r.ok){ if (g.c && g.w) ch[1]++; return; }
+    const w = tag(r, i), n = r.mx - r.pt, t = lpTopic(r.it); lost += n; if (g.r && g.c) ch[0]++; if (w === 'fast') fast++;
+    if (!t){ nc += n; return; } const x = by[t.id] = by[t.id] || { t, n: 0, p: {}, m: [] }; x.n += n; x.p[w] = (x.p[w] || 0) + n; x.m.push(r.it); });
+  const used = new Set(st.seq), sk = {};
+  for (const x of Object.values(by).sort((a, b) => b.n - a.n)){ const q = Object.keys(sk).length < LP_SKILLS ? lpPick(x, used) : [];
+    if (q.length < 2) nc += x.n; else { q.forEach(id => used.add(id)); sk[x.t.id] = { n: x.n, p: x.p, q }; } }
+  if (!Object.keys(sk).length) return;
+  lpPut(k.id, st.t0, { b: bankKey(), t1: st.t1, lost, nc, sk, ch, fast });
+  try { localStorage.setItem(`owl.lprv.${k.id}`, JSON.stringify(st)); } catch(e){}   // this device only: reopens the test's explanations after the re-check
+}
+// Two new plain questions on the same skill: same standard and close in difficulty to the missed ones, one typed and one multiple choice when possible.
+function lpPick(x, used){
+  const code = it => (it.align || {})['FL-BEST'] || Object.values(it.align || {})[0], codes = new Set(x.m.map(code)), d = x.m.reduce((s, i) => s + (i.diff || 2), 0) / x.m.length, seen = seenGet();
+  const pool = topicPool(x.t).filter(it => lpPlain(it) && !used.has(it.id) && !x.m.some(m => sameStory(m, it))), out = [];
+  const cost = it => (seen.has(it.id) ? 40 : 0) + (codes.has(code(it)) ? 0 : 10) + Math.abs((it.diff || 2) - d) * 3 + (out[0] ? (out[0].type === it.type ? 2 : 0) + (stemFam(out[0]) === stemFam(it) || sameStory(out[0], it) ? 5 : 0) : 0);
+  while (out.length < 2){ const c = pool.filter(it => !out.includes(it)).map(it => [cost(it), Math.random(), it]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; if (!c) break; out.push(c[2]); }
+  return out.map(it => it.id);
+}
+// A skill practiced since the test can no longer show what the child knew on test day, so the re-check leaves it out.
+const lpLive = (kid, r) => Object.keys(r.sk).filter(id => !(fam.hist[kid] || []).some(x => x.t0 > r.t1 && (x.mode === 'topic:' + id || (x.mode === 'daily' && x.tops && x.tops[id]))));
+const lpOpen = (kid, r) => !!r && !r.done && Date.now() - r.t1 < LP_DAYS * 864e5 && lpLive(kid, r).length > 0;
+const lpLast = (k, subj) => { const o = lpAll(k.id), t = Object.keys(o).filter(t => o[t].b === SUBJ[subj].pre + k.grade).sort((a, b) => b - a)[0]; return t ? { t0: +t, r: o[t] } : null; };
+function startRecheck(kid, t0){
+  const r = lpAll(kid)[t0], b = r && Object.keys(SUBJ).find(s => SUBJ[s].pre + r.b.slice(SUBJ[s].pre.length) === r.b && s === 'math'); if (!b || !lpOpen(kid, r)) return;
+  resumeAsk = false; st = fresh(r.b.slice(SUBJ[b].pre.length), kid, b); st.mode = 'recheck'; setup(st.grade);
+  const ids = lpLive(kid, r).filter(id => r.sk[id].q.every(q => byId[q])); if (!ids.length) return;
+  st.preview = pvFor(kid); st.started = true; st.lp = t0; st.t0 = Date.now(); st.tl = null; tlReset();
+  st.seq = [0, 1].flatMap(j => ids.map(id => r.sk[id].q[j])); save();
+  if (curView() === 'family') practiceOn(true); render(); goPractice();
+}
+function lpSum(r){
+  const o = {}, add = (w, n) => { if (n) o[w] = (o[w] || 0) + n; }; add('nc', r.nc);
+  for (const [id, s] of Object.entries(r.sk)){ const v = (r.res || {})[id];
+    if (v === undefined) add('nc', s.n); else if (v === 0) add('learn', s.n); else if (v === 1) add('unsure', s.n);
+    else for (const [w, n] of Object.entries(s.p)) add(w === 'late' && r.rest === 0 ? 'slip' : w, n); }   // no rest before the re-check: it can't show that tiredness was the reason
+  return o;
+}
+const lpNames = (r, v) => Object.keys(r.sk).filter(id => (r.res || {})[id] === v).map(id => (TOPICS[r.b] || []).find(t => t.id === id)).filter(Boolean);
+function lpHtml(k, r){
+  const o = lpSum(r), knew = Object.keys(o).filter(w => !['learn', 'unsure', 'nc'].includes(w)), kn = knew.reduce((s, w) => s + o[w], 0), care = LP_CARE.reduce((s, w) => s + (o[w] || 0), 0), chk = r.lost - (o.nc || 0), nk = esc(k.nick);
+  const order = ['learn', ...knew.sort((a, b) => o[b] - o[a]), 'unsure', 'nc'].filter(w => o[w]), learn = lpNames(r, 0);
+  return `<p>${kn ? `<b>${kn} of the ${lpPts(chk)} we checked</b> ${kn === 1 ? 'was' : 'were'} on skills ${nk} already knows.` : `None of the ${lpPts(chk)} we checked ${chk === 1 ? 'was' : 'were'} on a skill ${nk} already knows, so lessons will help most.`}</p>
+    <ul class="lprows">${order.map(w => `<li class="${w === 'learn' ? 'lo' : w === 'unsure' || w === 'nc' ? 'gr' : 'kn'}"><b class="lpn">${o[w]}</b><span><b>${LP_WHY[w][0]}</b><small>${LP_WHY[w][1]}</small></span></li>`).join('')}</ul>
+    ${care ? `<p class="note"><b>Signs of carelessness: ${lpPts(care)}.</b> These are points on known skills that were answered very fast, changed from right to wrong, or slipped.${r.ch[1] ? ` Changing answers is not bad: ${r.ch[1]} change${r.ch[1] === 1 ? '' : 's'} turned a wrong answer into a right one.` : ''}</p>` : ''}
+    ${learn.length ? `<div class="lpfix"><p class="plab">Teach these first</p>${learn.map(t => `<button type="button" class="ghost small" data-do="topic" data-id="${esc(k.id)}" data-s="math" data-g="${esc(r.b)}" data-t="${esc(t.id)}">📘 ${esc(t.name)}</button>`).join('')}</div>` : ''}
+    <p class="note"><small>An Owlmark estimate from two questions per skill, not an official score. Two right answers can still be luck, so use this as a guide.</small></p>`;
+}
+// Kids see what they showed they can do and what to learn next, not the list of slips.
+function lpKid(r){ const y = lpNames(r, 2), n = [...lpNames(r, 0), ...lpNames(r, 1)], li = l => l.map(t => esc(t.name)).join(', ');
+  return `${y.length ? `<p>⭐ <b>You know this:</b> ${li(y)}. Next time, slow down and check your answer.</p>` : ''}${n.length ? `<p>💪 <b>Work on next:</b> ${li(n)}.</p>` : ''}`; }
+function lpAsk(k, r, btn){
+  const n = lpLive(k.id, r).length, kv = !!fam.kidMode;
+  return `<h3>${kv ? 'Quick re-check' : 'Why were points lost?'}</h3>
+    <p>${kv ? `Try ${n * 2} new questions on skills you missed. No clock and no score. Show what you know!` : `${esc(k.nick)} lost ${lpPts(r.lost)} on the full test. A ${n * 2}-question re-check, with no timer, shows which were on skills ${esc(k.nick)} already knows and which still need teaching.`}</p>
+    ${kv ? '' : `<p class="note"><b>Noticed during the test:</b> ${r.fast ? `${r.fast} missed question${r.fast === 1 ? ' was' : 's were'} answered very fast` : 'no missed question was answered very fast'}, and ${r.ch[0] ? `${r.ch[0]} right answer${r.ch[0] === 1 ? ' was changed to a wrong one' : 's were changed to wrong ones'}` : 'no right answer was changed to a wrong one'}.</p>`}
+    <p class="note">${kv ? 'Take a break first. Tomorrow is a good day for it.' : `Best after a break, later today or tomorrow, and before practicing these skills. Open until ${fmtDate(r.t1 + LP_DAYS * 864e5)}.`}</p>
+    <div class="row-b">${btn}</div>`;
+}
+function lpCard(k, subj){
+  if (!lpOn(k, subj, k.grade)) return ''; const l = lpLast(k, subj); if (!l) return '';
+  if (l.r.done === 1) return `<div class="asec lp"><h3>${fam.kidMode ? 'What your re-check showed' : 'Lost Points Report'}</h3>${fam.kidMode ? lpKid(l.r) : `<p class="note">Full test on ${fmtDate(l.r.t1)}, ${lpPts(l.r.lost)} lost</p>${lpHtml(k, l.r)}`}</div>`;
+  return lpOpen(k.id, l.r) ? `<div class="asec lp">${lpAsk(k, l.r, `<button class="sun" type="button" data-do="recheck" data-id="${esc(k.id)}" data-s="${subj}" data-t="${l.t0}">🔎 Start the re-check</button>`)}</div>` : '';
+}
+function lpReport(){
+  const k = kidById(st.kid), r0 = k && lpAll(k.id)[st.lp], app = document.getElementById('app'); if (!r0){ st = fresh(st.grade, st.kid); save(); render(); return; }
+  const ok = id => correct(byId[id], st.ans[id]); let r = r0;
+  if (!r.done){ const res = {}; for (const [id, s] of Object.entries(r.sk)) if (s.q.every(q => st.seq.includes(q))) res[id] = s.q.filter(ok).length;
+    r = { ...r, res, done: 1, rest: st.t0 - r.t1 >= 18e5 ? 1 : 0 };
+    if (!st.preview){ lpPut(k.id, st.lp, r); seenAdd(st.seq); } }
+  let old = null; try { old = JSON.parse(localStorage.getItem(`owl.lprv.${k.id}`)); } catch(e){} if (!old || old.t0 !== st.lp || st.preview) old = null;
+  const home = `<a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(k.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(k.nick)}'s progress`}</a>`;
+  app.innerHTML = `<h3>${fam.kidMode ? 'Re-check done!' : `Lost Points Report · ${gname(st.grade)} math`}</h3><section class="rbox lp">${fam.kidMode ? lpKid(r) : lpHtml(k, r)}</section>
+    <section class="rbox"><h3>Re-check questions</h3><p class="note" style="margin-top:-4px">Tap a question to see how to solve it.</p><div class="review">${st.seq.map((id, j) => { const it = byId[id], y = ok(id);
+      return `<details class="rv"><summary><h3><span>${j + 1}.</span> <span class="tag ${y ? 'y' : 'n'}">${y ? 'Correct' : 'Not yet'}</span> <small>${esc((lpTopic(it) || {}).name || itemSkill(it))}</small></h3></summary><p><b>Question:</b> ${esc(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}<p><b>${fam.kidMode ? 'Your answer' : 'Answer given'}:</b> ${esc(shown(it, st.ans[id]))}</p>${y ? '' : `<p><b>Correct answer:</b> ${esc(key(it))}</p>`}<div class="wbox" data-rdbox><b>How to solve it:</b> ${colWork(it) || whyHtml(it.why)}<p class="rdrow">${rdBtn()}</p></div></details>`; }).join('')}</div></section>
+    <div class="nav2">${old ? '<button class="ghost" id="lpold" type="button">See the explanations from the full test</button>' : ''}${home}</div>`;
+  const b = document.getElementById('lpold'); if (b) b.onclick = () => { st = old; save(); render(); goPractice(); };
+  app.querySelectorAll('[data-do=topic]').forEach(b => b.onclick = () => { const g = st.grade; st = fresh(g, k.id, 'math'); save(); setup(g); const id = b.dataset.t; lessonOf(id) ? showLesson(id, () => startTopic(id)) : startTopic(id); });
+}
+// Test results of a child who is no longer on this device are not kept.
+function lpClean(all){ try { Object.keys(localStorage).filter(x => /^owl\.lprv\./.test(x) && (all || !kidById(x.slice(9)))).forEach(x => localStorage.removeItem(x)); } catch(e){} }
+
 // One set of words for a test score, on the report and on the test-ready path, in every subject.
 const bandOf = p => p >= 80 ? 'Ready' : p >= 60 ? 'On track' : p >= 40 ? 'Getting there' : 'Needs support';
 function report(){
@@ -3302,7 +3439,7 @@ function report(){
   const kid = kidById(st.kid);
   if (st.seenAt !== st.t0 && !st.preview){ st.seenAt = st.t0; seenAdd(st.seq); if (st.planDay){ const sv = plGet(); if (sv){ sv.done[st.planDay] = Date.now(); plSet(sv); } } save(); }
   if (kid && st.saved !== st.t0 && !st.preview){
-    st.saved = st.t0; save();
+    lpBuild(kid, res); st.saved = st.t0; save();
     apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot,
       cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), mk: mistakeKinds(miss), tops: (ts => res.reduce((o, r) => { const t = ts.find(t => TOPICS.match(t, r.it)); if (t){ const v = o[t.id] = o[t.id] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}))(topicsFor()), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort(),
       skills: res.reduce((o, r) => { const c = (r.it.align || {})['FL-BEST'] || Object.values(r.it.align || {})[0]; if (c) { const v = o[c] = o[c] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}) })
@@ -3310,6 +3447,8 @@ function report(){
   }
 
   // Analysis: skill-area levels, benchmark breakdown, comparison with the last try, pacing, earned stickers.
+  // Skills waiting for a re-check keep their answers closed until it is done, so the re-check stays fair.
+  const lpR = kid && !st.preview && st.mode === 'full' ? lpAll(kid.id)[st.t0] : null, lpWait = !!lpR && lpOpen(kid.id, lpR), held = r => lpWait && !r.ok && !!lpR.sk[(lpTopic(r.it) || {}).id];
   const prevH = kid ? (fam.hist[kid.id] || []).filter(x => x.t0 !== st.t0) : [];
   const prev = prevH.filter(x => x.grade === st.grade && x.test === bank.short && x.mode === modeKey()).pop();
   const ranked = byCat.filter(b => b.n).map(b => ({ ...b, p: Math.round(b.ok / b.n * 100) })).sort((a, b) => a.p - b.p);
@@ -3333,6 +3472,7 @@ function report(){
       </div>
     </div>
     ${newBadges.length && family() ? `<div class="newstk"><h3>New ${stkW(kid, newBadges.length)} for ${fam.kidMode ? 'you' : esc(kid.nick)}!</h3><div class="stks">${newBadges.map(b => stickerChip(b, true)).join('')}</div></div>` : ''}
+    ${lpWait ? `<section class="rbox lp">${lpAsk(kid, lpR, '<button class="sun" type="button" id="lpgo">🔎 Start the re-check</button><button class="linkbtn" type="button" id="lpskip">Skip it and show every explanation</button>')}</section>` : lpR && lpR.done === 1 ? `<section class="rbox lp"><h3>${fam.kidMode ? 'What your re-check showed' : 'Lost Points Report'}</h3>${fam.kidMode ? lpKid(lpR) : lpHtml(kid, lpR)}</section>` : ''}
     <section class="rbox"><h3>What this means</h3>
     <ul class="insights">
       ${ranked.length && ranked[ranked.length-1].p >= 80 ? `<li><b>Strongest area:</b> ${esc(cats[ranked[ranked.length-1].c])} (${ranked[ranked.length-1].p}%).</li>` : ''}
@@ -3352,16 +3492,19 @@ function report(){
       ${r.it.psg && psgOf([].concat(r.it.psg)[0]) ? `<p><b>${r.it.pt ? 'Performance task' : 'Passage'}:</b> ${[].concat(r.it.psg).map(id => esc(psgOf(id).title)).join(' and ')}</p>` : ''}
       <p><b>Question:</b> ${esc(r.it.type === 'ebsr' ? (r.it.stem.replace(/\s*This question has two parts\..*$/, '') + ' ' + r.it.parts.map((p, k) => `Part ${'AB'[k]}: ${p.stem}`).join(' ')).trim() : r.it.stem)}</p>
       ${st.try1 && st.try1[r.it.id] !== undefined ? `<p><b>${fam.kidMode ? 'Your first answer' : 'First answer'}:</b> ${esc(shown(r.it, st.try1[r.it.id]))} · <b>Second try:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>` : `<p><b>${fam.kidMode ? 'Your answer' : "Your child's answer"}:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>`}
-      ${r.ok || r.it.type === 'write' || correct(r.it, st.ans[r.it.id]) ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
-      ${!r.ok && pickNote(r.it, st.ans[r.it.id]) ? `<p>${esc(pickNote(r.it, st.ans[r.it.id]).replace(/ (A select-all question|The whole question) is right only.*$/, r.pt ? '' : '$&'))}</p>` : ''}
-      ${r.it.type === 'write' ? '<p class="note">The checklist and a sample answer are above, under Written response.</p>' : `<div class="wbox" data-rdbox><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}<p class="rdrow">${rdBtn()}</p></div>`}
-      ${!r.ok && r.it.traps && st.ans[r.it.id] != null && r.it.traps[st.ans[r.it.id]] ? `<p><b>About that choice:</b> ${esc(r.it.traps[st.ans[r.it.id]])}</p>` : ''}
+      ${r.ok || held(r) || r.it.type === 'write' || correct(r.it, st.ans[r.it.id]) ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
+      ${!r.ok && !held(r) && pickNote(r.it, st.ans[r.it.id]) ? `<p>${esc(pickNote(r.it, st.ans[r.it.id]).replace(/ (A select-all question|The whole question) is right only.*$/, r.pt ? '' : '$&'))}</p>` : ''}
+      ${r.it.type === 'write' ? '<p class="note">The checklist and a sample answer are above, under Written response.</p>' : held(r) ? '<p class="note">🔒 The answer and steps open after the re-check.</p>' : `<div class="wbox" data-rdbox><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}<p class="rdrow">${rdBtn()}</p></div>`}
+      ${!r.ok && !held(r) && r.it.traps && st.ans[r.it.id] != null && r.it.traps[st.ans[r.it.id]] ? `<p><b>About that choice:</b> ${esc(r.it.traps[st.ans[r.it.id]])}</p>` : ''}
       </details>`).join('')}</div></section>
     ${bank.style==='star' ? '<p class="note">The real test is adaptive (it gets harder or easier as you answer) and reports a scale score. This practice shows percent correct by skill area instead.</p>' : ''}
     ${timed() && st.t1 - st.t0 >= testMinutes()*60000 ? '<p class="note">Time ran out. Unanswered questions count as not yet.</p>' : ''}
     <p class="note" style="margin-top:18px">${prof && prof.note ? kidVoice(esc(prof.note)) : ccMode() ? 'Practice results are not official state test scores and do not predict a state test result.' : 'Practice results are not official FAST scores and do not predict a FAST achievement level.'}</p>
     <div class="nav2">${st.mode === 'topic' && !st.planDay && !st.daily ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another topic</button></span>` : !st.planDay && (st.mode === 'weekly' || st.mode === 'full') ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another test</button></span>` : st.daily ? '<button class="ghost" id="again" type="button">More practice</button>' : `<button class="ghost" id="again" type="button">Try again or pick another ${kid ? 'test' : 'grade'}</button>`}${kid ? `<a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a>` : `<a class="btn sun" href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
   wpBind(wchk);
+  const lg = document.getElementById('lpgo'); if (lg) lg.onclick = () => startRecheck(kid.id, st.t0);
+  const ls = document.getElementById('lpskip'); if (ls) ls.onclick = () => askYes('Skip the re-check?', 'You will see every answer now. Owlmark then cannot tell why these points were lost.', 'Skip it', 'Keep the re-check', () => { lpPut(kid.id, st.t0, { ...lpR, done: 2 }); render(); goPractice(); });
+  app.querySelectorAll('.lp [data-do=topic]').forEach(b => b.onclick = () => { const id = b.dataset.t; st = fresh(st.grade, kid.id, 'math'); save(); setup(st.grade); lessonOf(id) ? showLesson(id, () => startTopic(id)) : startTopic(id); });
   const tagain = document.getElementById('tagain');
   if (tagain && st.mode !== 'topic'){ const m = st.mode; tagain.onclick = () => { st = fresh(st.grade, st.kid, st.subject); startTest(m); }; document.getElementById('again').onclick = () => { pane = 'test'; reset(); goPractice(); }; }
   else if (tagain){ const tid = st.topic; tagain.onclick = () => startTopic(tid); document.getElementById('again').onclick = () => { reset(); const ts = document.getElementById('tsearch'); if (ts) ts.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; }
@@ -3375,7 +3518,7 @@ function reset(e){
 let resumeAsk = hadOpen;
 function resumeCard(){
   const app = document.getElementById('app'), tp = st.mode === 'topic', done = Object.keys(st.ans || {}).length, tot = (st.seq || []).length;
-  const what = st.daily ? 'daily 10 minutes' : tp ? 'topic practice' : st.mode === 'full' ? 'full-length practice test' : st.mode === 'weekly' ? 'weekly practice' : 'quick sample';
+  const what = st.daily ? 'daily 10 minutes' : tp ? 'topic practice' : st.mode === 'full' ? 'full-length practice test' : st.mode === 'weekly' ? 'weekly practice' : st.mode === 'recheck' ? 're-check' : 'quick sample';
   app.innerHTML = `<div class="gstart"><h3>You have practice in progress</h3><p>${gname(st.grade)} ${SUBJ[st.subject] ? SUBJ[st.subject].name.toLowerCase() : ''} ${what}: ${done} question${done === 1 ? '' : 's'} answered so far.</p>
     <div class="row-b"><button class="sun" type="button" id="rsgo">Keep going</button><button class="ghost" type="button" id="rsnew">Start something new</button></div><p class="note">Starting something new erases the answers from this one.</p></div>`;
   document.getElementById('rsgo').onclick = () => { resumeAsk = false; render(); };
@@ -3440,6 +3583,7 @@ function partScreen(){
   tlPanel(); if (timed()){ clock(); tick = setInterval(clock, 1000); }
 }
 function render(){
+  sigFlush();
   if (!BANK[bkey(st.grade)]) st = fresh(gradesFor(st.subject)[0] || '3', st.kid);
   setup(st.grade);
   if (st.started && !Array.isArray(st.seq)){ st = fresh(st.grade, st.kid); save(); }
@@ -3450,7 +3594,7 @@ function render(){
   clearInterval(tick); tick = null;
   if (!tlOn()) tlReset();
   if (!st.started) intro();
-  else if (st.done) report();
+  else if (st.done) st.mode === 'recheck' ? lpReport() : report();
   else if (st.pre) preTest();
   else if (st.partAsk && calcPlan()) partScreen();
   else { question(); if (timed()){ clock(); tick = setInterval(clock, 1000); } }
@@ -3572,7 +3716,7 @@ const kidTalk = () => !!fam.kidMode || (curView() === 'family' && !!st.kid && wh
 function kidVoice(t){ if (!kidTalk()) { const k = kidById(st.kid); return k ? t.replace(/\b[Yy]our child\b/g, () => esc(k.nick)) : t; }
   return splitSents(t).map(x => x.replace(/Your child reads on their own/g, 'You read on your own').replace(/\b([Yy])our child can\b/g, (m, y) => y + 'ou can').replace(/let your child work/g, 'let you work'))
     .filter(x => !/your child|sit nearby|grown-?up|parent/i.test(x)).join(' '); }
-function goneClean(flash){ st = fresh('3', null, 'math'); save(); famDone = null; kidCred = null; try { localStorage.removeItem('owl.gstate'); if (flash) sessionStorage.setItem('owl.flash', flash); } catch(e){} }
+function goneClean(flash){ lpClean(true); st = fresh('3', null, 'math'); save(); famDone = null; kidCred = null; try { localStorage.removeItem('owl.gstate'); if (flash) sessionStorage.setItem('owl.flash', flash); } catch(e){} }
 async function signOut(){
   // Show right away that the tap worked: the server call can take a moment on a slow connection.
   document.querySelectorAll('#navout, [data-a=logout]').forEach(x => { x.disabled = true; x.textContent = 'Signing out…'; });
@@ -4257,7 +4401,7 @@ function childPage(k){
   // One unfinished activity at a time, always shown the same way: what it is, how far, Keep going or Discard.
   const wip = st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on'), wn = Object.keys(st.ans || {}).length;
   let wname = ''; if (wip){ let tp = null; try { tp = st.mode === 'topic' && !st.daily ? ((TOPICS[SUBJ[st.subject].pre + st.grade] || []).find(t => t.id === st.topic) || null) : null; } catch(e){}
-    wname = (st.daily ? 'Daily 10 minutes' : st.mode === 'topic' ? 'Topic practice' + (tp ? ': ' + tp.name : '') : st.mode === 'full' ? 'Full-length practice test' : st.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'); }
+    wname = (st.daily ? 'Daily 10 minutes' : st.mode === 'topic' ? 'Topic practice' + (tp ? ': ' + tp.name : '') : st.mode === 'full' ? 'Full-length practice test' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'recheck' ? 'Re-check' : 'Quick sample'); }
   const wsub = wip && SUBJ[st.subject] ? SUBJ[st.subject].name : '', wprog = wip ? (st.pre ? 'not started yet' : st.mode === 'topic' ? `${wn} of ${(st.seq || []).length} questions answered` : `${wn} question${wn === 1 ? '' : 's'} answered so far`) : '';
   const wipCard = wip ? `<div class="asec wip"><h3>${kidV ? 'You have practice in progress' : 'Practice in progress'}${st.preview ? ' (parent preview)' : ''}</h3><p style="margin:0 0 10px"><b>${esc(wsub)} · ${esc(wname)}</b><br>${wprog}. ${st.preview ? 'This preview is kept on this device only. Nothing is added to ' + esc(k.nick) + '\'s progress.' : (kidV ? 'Your' : 'The') + ' answers are saved on this device.'}</p><div class="row-b"><button class="sun" type="button" data-do="resume">▶ Keep going</button><button class="ghost" type="button" data-do="discard">Discard it</button></div></div>` : '';
   const khelp = kidV ? `<details class="kidhelp khelp"><summary>❓ <b>Help</b></summary>
@@ -4275,6 +4419,7 @@ function childPage(k){
     <p><b>Percentages</b> on a few questions swing a lot. Under about 20 questions, treat a number as a first look, not a level.</p>
     <p><b>Ready for the test?</b> After 30 answers Owlmark shows an estimate by skill area: on track (75% or more correct lately), close (60 to 74%) or needs work. Recent practice counts more. It is Owlmark's estimate, not an official score, and it gets steadier every week.</p>
     <p><b>Mistake fingerprint.</b> The kind of mistake that keeps coming back, such as a regrouping slip or stopping one step early, with a tip for home. It needs the same kind of mistake 3 times in 2 sessions.</p>
+    ${lpOn(k, 'math', k.grade) ? `<p><b>Lost Points Report.</b> After a full-length math test, a short re-check asks two new questions on each skill that lost the most points. Two right means ${esc(k.nick)} knows the skill, so the report looks at how the point was lost: answered very fast, changed from a right answer, an unfamiliar question format, near the end, or left blank. It is an estimate, not an official score.</p>` : ''}
     <p><b>Goals</b> reset every Monday. Change them, the grade or the state with Edit. Questions? Write to admin@owlmarkapp.com.</p></details>`;
   const html = `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${avBg(c.c)}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>${fam.kids.length >= 3 ? `<p class="note capn"><small>${KID_CAP}</small></p>` : ''}`}
     <div class="chead"><span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${esc(kidWhere(k))}`}${kidV ? (b => b && family(subj) ? `<br>${esc(b)}: no plan days this week. Do your 10 minutes, then try your test-ready path. The yellow button shows what to do next.` : '<br>Do your 10 minutes first, then the next day of your plan. The yellow button shows what to do next.')(planBreak(k, subj)) : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
@@ -4287,7 +4432,7 @@ function childPage(k){
     ${!family(subj) && !kidV ? upsell('The weekly plan, daily practice and full-length tests', subj) : ''}
     <div class="cgrid">
       <div class="ccol">
-        ${family(subj) ? dailyCard(k, subj) + planCard(k, subj) + pathCard(k, subj, mine) : ''}
+        ${family(subj) ? dailyCard(k, subj) + planCard(k, subj) + lpCard(k, subj) + pathCard(k, subj, mine) : ''}
         ${kidV && !all.length ? `<div class="asec"><h3>Your progress shows up here</h3><p class="note">After your first practice you will see your skills, scores and ${stkW(k, 2)} on this page.</p></div><div hidden>` : '<div>'}
         <div class="asec"><h3>Skills in ${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}</h3>
           ${kidV ? grp('h', 'to work on next', '💪', 'These are your best skills to practice next. Tap one to start with a short lesson.') : grp('h', 'may need help', '🚩', 'Under 60% right over at least 5 questions, counting all practice. Tap one to see what it means and practice it.')}
@@ -4540,13 +4685,14 @@ function renderFamily(){
       if (b.dataset.do === 'edit'){ e.preventDefault(); famEdit = id; acctTab = 'kids'; location.hash = 'account'; return; }
       if (b.dataset.do === 'addkid'){ famEdit = 'new'; renderFamily(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
       if (b.dataset.do === 'who'){ whoSet(id, b.dataset.w); renderFamily(); return; }
-      if (['daily', 'pday', 'pathtest', 'practice', 'topics', 'test', 'topic'].includes(b.dataset.do) && whoAsk(k, () => b.click())) return;
+      if (['daily', 'pday', 'pathtest', 'recheck', 'practice', 'topics', 'test', 'topic'].includes(b.dataset.do) && whoAsk(k, () => b.click())) return;
       if (b.dataset.do === 'discard'){ const n = Object.keys(st.ans || {}).length; if (n && !askOk){ askYes('Discard this practice?', `${n} answer${n === 1 ? '' : 's'} will be erased.`, 'Yes, discard it', 'Keep it', () => b.click()); return; } st = fresh(st.grade, st.kid, st.subject); save(); renderFamily(); return; }
       // Starting something new replaces unfinished practice: ask first, so work is never lost by surprise.
-      if (['daily', 'pday', 'pathtest', 'practice', 'topics', 'test', 'topic'].includes(b.dataset.do) && st.started && !st.done && !st.pre && st.kid === (k ? k.id : st.kid) && Object.keys(st.ans || {}).length && !askOk){ askYes('Start something new?', `You have unfinished practice with ${Object.keys(st.ans).length} answer${Object.keys(st.ans).length === 1 ? '' : 's'} saved. Starting something new erases it.`, 'Yes, start something new', 'Keep my unfinished practice', () => b.click()); return; }
+      if (['daily', 'pday', 'pathtest', 'recheck', 'practice', 'topics', 'test', 'topic'].includes(b.dataset.do) && st.started && !st.done && !st.pre && st.kid === (k ? k.id : st.kid) && Object.keys(st.ans || {}).length && !askOk){ askYes('Start something new?', `You have unfinished practice with ${Object.keys(st.ans).length} answer${Object.keys(st.ans).length === 1 ? '' : 's'} saved. Starting something new erases it.`, 'Yes, start something new', 'Keep my unfinished practice', () => b.click()); return; }
       if (b.dataset.do === 'daily'){ startDaily(id, b.dataset.s); return; }
       if (b.dataset.do === 'pday'){ pane = 'plan'; planWeek = null; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); practiceOn(true); render(); goPractice();
         const go = document.querySelector(`#app [data-pday="${b.dataset.day}"]`); if (go) go.click(); return; }
+      if (b.dataset.do === 'recheck'){ startRecheck(k.id, +b.dataset.t); return; }
       if (b.dataset.do === 'pathtest'){ pane = 'test'; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); practiceOn(true); startTest('full'); return; }
       if (b.dataset.do === 'resume'){ famSubj = st.subject || famSubj; practiceOn(true); renderFamily(); goPractice(); return; }
       if (['practice', 'topics', 'test'].includes(b.dataset.do)){ pane = { practice: 'plan', topics: 'topic', test: 'test' }[b.dataset.do];   // yellow follows the open section
