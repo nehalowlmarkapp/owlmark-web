@@ -162,7 +162,10 @@ const sciMA = {
   grades: { 5: { len: 40, mix: { te: 8, es: 8, ls: 8, ps: 16 } },
     // Grade 8 (items/s8-ma.js): the same design. The test covers the grade 6, 7 and 8 standards. One task is Earth and Space, one Life,
     // one Physical, one Technology/Engineering, and one design task draws on all four (it opens with a Technology/Engineering question).
+    // With two sets of tasks (s8-ma.js, s8-ma2.js) the quota keeps the shape: the four one-category tasks come first, and the test
+    // ends with exactly one design task that draws on all four categories (passage flag all4).
     8: { len: 40, mix: { te: 10, es: 10, ls: 10, ps: 10 },
+      quota: [{ force: true, from: 32, n: 1, test: it => !!(it.psg && !Array.isArray(it.psg) && ((((window.OWL_BANK || {}).S8 || {}).passages || {})[it.psg] || {}).all4) }],
       tips: {
         es: 'Compare the forecast for a town on the coast and a town far inland on the same day. Ask "Which one changes more from day to night, and why?"',
         ls: 'Look at a photo of a litter of puppies or kittens and ask "Why do brothers and sisters look different? What did each one get from each parent?"',
