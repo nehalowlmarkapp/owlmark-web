@@ -31,7 +31,7 @@ const sciTX = {
       sciRef: { formulas: [['Average speed', 'total distance ÷ total time'], ['Net force', 'mass × acceleration'], ['Acceleration', 'net force ÷ mass']],
         note: 'Owlmark\'s reference sheet for Grade 8 science, with the same three formulas and a periodic table like the reference materials students get on test day. Practice using it.' },
       cat: it => TX8[sciCode(it)] || ({ ps: 'fme', ls: 'oe', es: 'es' })[it.cat] || 'fme',
-      onTest: it => !!TX8[sciCode(it)] && !it.nos,
+      onTest: it => !!TX8[sciCode(it)] && !it.nos && !it.ma,
       cap: [{ n: 1, test: it => !!it.psg }, { n: 1, test: it => it.type === 'write' }, { n: 3, test: sciRich }],
       quota: [{ cat: 'es', n: 1, from: 3, force: true, test: it => !!it.psg }, { cat: 'fme', n: 1, test: sciRich }, { cat: 'es', n: 2, test: sciRich }, { cat: 'oe', n: 3, test: sciRich }, { cat: 'me', n: 3, test: sciRich }], // the set comes early; the other two-point questions are spread over the categories
       about(g){ return `Built like the Texas STAAR Grade ${g} science test: 29 questions in the four STAAR reporting categories, covering topics from grades 6, 7 and 8 as the real test does. Most questions are multiple choice about an investigation, a model or a data table. Each test also has one investigation set with a data table and a short written answer, and a few two-part, drag-and-drop, drop-down or choose-two questions, like the STAAR question types. Like test day, the toolbar has a calculator and a Reference button with a periodic table and three formulas.`; },
@@ -101,7 +101,7 @@ const sciGen = {
         es: 'Look at a world map of earthquakes and volcanoes and ask "What pattern do you see? What does it tell us about where plates meet?"' } },
     // Grade 8 (California's integrated sequence): forces, fields, energy and waves; genes and natural selection; Earth, Sun and Moon, gravity and geologic time.
     8: { len: 20, mix: { ps: 8, ls: 6, es: 6 }, cats: { ls: 'Life science', es: 'Earth and space science', ps: 'Physical science' },
-      onTest: it => !it.rev && !it.nos && !(it.type === 'write' && !it.psg), // grade 6 and 7 review questions and the science-practice questions are for the state tests that cover them
+      onTest: it => !it.rev && !it.nos && !it.ma && !(it.type === 'write' && !it.psg), // Massachusetts tasks stay on that state's test; grade 6 and 7 review questions and the science-practice questions are for the state tests that cover them
       about(g){ return `A mixed science practice test for Grade ${g}: 20 questions across physical science, life science, and Earth and space science. Each test includes one investigation set: a short account of an investigation with a data table, 5 questions that use the data and 1 written answer. This is general science practice. It is not built to match one state's science test.`; },
       tips: {
         ps: 'Roll a toy car down a ramp from two heights and ask "Where did its energy come from? Why is it faster from the higher start?"',
@@ -132,7 +132,7 @@ const sciFL = {
   grades: { 5: { len: 45, mix: { n: 8, e: 13, p: 13, l: 11 } },
     8: { len: 45, mix: { n: 9, e: 12, p: 12, l: 12 }, sciCalc: true, sciRef: { formulas: [] }, // fact sheet 2026-27: grade 8 students get a four-function calculator and a periodic table
       cat: it => it.fl || ({ ps: 'p', ls: 'l', es: 'e' })[it.cat] || 'p',
-      onTest: it => it.type === 'mc' && !it.psg,
+      onTest: it => it.type === 'mc' && !it.psg && !it.ma,
       about(g){ return `Built like Florida's Grade ${g} Statewide Science Assessment: every question is multiple choice with four choices, in Florida's four reporting categories. Earth and Space Science, Physical Science and Life Science have equal shares, and Nature of Science has a little less. The questions cover grades 6, 7 and 8, as the real test does. The real test has 48 to 54 questions, and 8 to 10 of them are tryout questions that do not count. This practice test has 45. On test day students may use a four-function calculator and a periodic table. Both are in the toolbar of this practice test.`; },
       tips: {
         n: 'When your child reads a science claim online, ask "What did they change? What did they measure? Did anyone else get the same result?"',
@@ -154,11 +154,20 @@ const sciFL = {
    six performance tasks (five count), each a storyline with an interactive simulation and 8 questions = 6 one-point
    selected-response questions, 1 two-point two-part question and 1 constructed response worth 3 points; two sessions;
    reporting categories Earth and Space Science, Life Science, Physical Science, Technology/Engineering, 25% each.
-   Our practice test = five tasks (items/s5-ma.js), 40 questions, 55 points. We have no simulations: data come in tables. */
+   Our practice test = five tasks (items/s5-ma.js), 40 questions, 55 points. We have no simulations: data come in tables.
+   Grade 8 has the same design (same DESE document); its five tasks are in items/s8-ma.js. */
 const sciMA = {
   short: 'MCAS Science', test: 'MCAS Science and Technology/Engineering practice', timeNote: 'five tasks, like the five that count on test day',
   lenNote: 'This practice test has five tasks of 8 questions each, like the five tasks that count on the real test. It takes a while, and it is fine to do it in two sittings.',
-  grades: { 5: { len: 40, mix: { te: 8, es: 8, ls: 8, ps: 16 } } },
+  grades: { 5: { len: 40, mix: { te: 8, es: 8, ls: 8, ps: 16 } },
+    // Grade 8 (items/s8-ma.js): the same design. The test covers the grade 6, 7 and 8 standards. One task is Earth and Space, one Life,
+    // one Physical, one Technology/Engineering, and one design task draws on all four (it opens with a Technology/Engineering question).
+    8: { len: 40, mix: { te: 10, es: 10, ls: 10, ps: 10 },
+      tips: {
+        es: 'Compare the forecast for a town on the coast and a town far inland on the same day. Ask "Which one changes more from day to night, and why?"',
+        ls: 'Look at a photo of a litter of puppies or kittens and ask "Why do brothers and sisters look different? What did each one get from each parent?"',
+        ps: 'Leave a metal spoon and a wooden spoon in the same bowl of warm soup. Ask "Which one feels hotter, and what does that say about the material?"',
+        te: 'Pick something to build or buy. List what it must do and its limits, then score two or three choices in a small table. Ask "Which rule knocks a choice out?"' } } },
   cats: { es: 'Earth and Space Science', ls: 'Life Science', ps: 'Physical Science', te: 'Technology/Engineering' },
   cat: it => it.ma || ({ me: 'ps', fme: 'ps', es: 'es', oe: 'ls' })[it.cat] || 'ps', onTest: it => !!it.ma,
   about(g){ return `Built like the Grade ${g} MCAS Science and Technology/Engineering test design that starts in spring 2027: five tasks, each with a short story about an investigation or a design problem, a data table and 8 questions (6 one-point questions, 1 two-part question and 1 written answer). On the real test, students collect the data themselves in an on-screen simulation. Owlmark does not have simulations, so each task gives the data in a table.`; },

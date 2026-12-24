@@ -658,7 +658,7 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'sci-5': 'matter mix force circuit light sky water land eco adapt part grow spheres stars nos organs plants solar rocks energy states wx design classify traits gcells microbes static',
   'sci-6': 'cells body repro growth wcycle airmass climate impact thermal kinetic',
   'sci-7': 'atoms react conserve states photo popul cycles biodiv rocks plates resources',
-  'sci-8': 'forces fields energy waves genes natsel evid moon solar strata motion density ptable etrans light stars cellorg practice',
+  'sci-8': 'forces fields energy waves genes natsel evid moon solar strata motion density ptable etrans light stars cellorg practice heredity engineer',
   'soc-8': 'colonies revcause revwar constitution principles republic courts jackson west sectional civilwar recon reform immigration religion arts inventions economy enterprise geo',
   'civ-8': 'origins ideas independence framing branches elections citizens participate amend court powers mass press media'
 }).map(([k, v]) => [k, new Set(v.split(' '))]));
