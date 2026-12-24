@@ -44,7 +44,10 @@ function kidWeek(nm, kid, rows, t) {
   const skillsOf = list => { const sk = {};
   const addSk = (name, g, m) => { if (!name || !m) return; const a = sk[name] = sk[name] || { g: 0, n: 0, miss: 0 }; a.g += g; a.n += m; };
   for (const r of list) {
-    const s = J(r.skills, {});
+    // By skill when the result says which one: two skills can share a standard (commas and grammar).
+    const s = J(r.skills, {}), k0 = bankOf(nm, r) || ({ Reading: 'R', Science: 'S', 'Social Studies': 'H', Civics: 'V' }[subjectOf(nm, r)] || '') + r.grade, tn = (k0 && nm.topics[k0]) || {}, tp = Object.entries(J(r.tops, {})).filter(([id]) => tn[id]), one = String(r.mode).startsWith('topic:') && tn[r.mode.slice(6)];
+    if (one) { addSk(one, r.got, r.n); continue; }
+    if (tp.length) { for (const [id, v] of tp) addSk(tn[id], v[0], v[1]); continue; }
     if (Object.keys(s).length) for (const [c, v] of Object.entries(s)) addSk(nm.codes[c], v[0], v[1]);
     else if (String(r.mode).startsWith('topic:')) { const k = bankOf(nm, r); addSk(k && nm.topics[k] && nm.topics[k][r.mode.slice(6)], r.got, r.n); }
     for (const c of J(r.missed, [])) { const name = nm.codes[c]; if (name) { (sk[name] = sk[name] || { g: 0, n: 0, miss: 0 }).miss++; } }
@@ -234,7 +237,7 @@ async function familyWeeks(env, p, t) {
     try { const v = JSON.parse(r.v); if (v && v.wk > t - 8 * DAY) sums[r.kid_id] = v; } catch (e) {}
   }
   if (!kids.length) return { weeks: [], all: [] };
-  const all = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, missed, cats, skills FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, t - 8 * WEEK).all()).results;
+  const all = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, missed, cats, skills, tops FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, t - 8 * WEEK).all()).results;
   const weeks = kids.map(k => { const mine = all.filter(r => r.kid_id === k.id), by = (sums[k.id] || {}).by || {};
     // Science and social studies join the report only for a child who has practiced it in the last 8 weeks (most states and grades have no science test).
     const subj = Object.fromEntries([['Math', 'math'], ['Reading', 'read'], ['Science', 'sci'], ['Social Studies', 'soc'], ['Civics', 'civ']].filter(([S]) => (S !== 'Science' && S !== 'Social Studies' && S !== 'Civics') || mine.some(r => subjectOf(nm, r) === S)).map(([S, s]) => [S, { ...kidWeek(nm, k, mine.filter(r => subjectOf(nm, r) === S), t), plan: by[s] }]));
