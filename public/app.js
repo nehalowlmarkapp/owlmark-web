@@ -897,7 +897,7 @@ let billing = false, billingKnown = false;
 // family(s) says whether subject s (default: the open subject) is unlocked; family('any') whether any paid plan is on.
 const family = (s) => { if (!billing) return true; const pl = fam.plan || {}; if (!pl.active) return false;
   return s === 'any' || !pl.subject || pl.subject === (s || st.subject); };
-const PLAN_NAME = { math: 'Math plan', read: 'Reading plan' };
+const PLAN_NAME = { math: 'Math plan', read: 'Reading plan', sci: 'Science plan' };
 const planName = pl => PLAN_NAME[pl.subject] || 'Family plan';
 // Buy buttons for subject s: Family monthly/yearly, plus that subject alone unless a paid plan is already on.
 const buyBtns = (s = st.subject) => `<button class="sun" type="button" data-buy="month">Family, $9.99/month</button><button class="ghost" type="button" data-buy="year">Family, $79/year</button>${family('any') || !PLAN_NAME[s] ? '' : `<button class="ghost" type="button" data-buy="${s}">${SUBJ[s].name} only, $6.99/month</button>`}`;
@@ -905,9 +905,9 @@ const upsell = (what, s = st.subject) => fam.kidMode ? `<div class="upsell"><p>�
 // Parents must agree to the no-refund policy before every checkout or plan switch. The server checks the version too.
 const REFUND_TERMS = 'norefund-2026-12-16';
 const PLAN_LABEL = { month: 'Family plan, $9.99 per month', year: 'Family plan, $79 per year', math: 'Math plan, $6.99 per month', read: 'Reading plan, $6.99 per month',
-  math_year: 'Math plan, $59 per year', read_year: 'Reading plan, $59 per year' };
+  math_year: 'Math plan, $59 per year', read_year: 'Reading plan, $59 per year', sci: 'Science plan, $6.99 per month', sci_year: 'Science plan, $59 per year' };
 // Upgrades a paying parent can pick (mirrors canUpgrade in src/billing.js): same or longer period, same subject or Family.
-const PLAN_KEYS = { month: [null, 'month'], year: [null, 'year'], math: ['math', 'month'], read: ['read', 'month'], math_year: ['math', 'year'], read_year: ['read', 'year'] };
+const PLAN_KEYS = { month: [null, 'month'], year: [null, 'year'], math: ['math', 'month'], read: ['read', 'month'], math_year: ['math', 'year'], read_year: ['read', 'year'], sci: ['sci', 'month'], sci_year: ['sci', 'year'] };
 function upgrades(pl){
   const cur = Object.keys(PLAN_KEYS).find(k => PLAN_KEYS[k][0] === (pl.subject || null) && PLAN_KEYS[k][1] === (pl.interval || 'month'));
   if (!cur) return [];
@@ -915,7 +915,7 @@ function upgrades(pl){
   return Object.keys(PLAN_KEYS).filter(k => { const [s, i] = PLAN_KEYS[k];
     return k !== cur && (i === 'year' || ci === 'month') && (cs ? (!s || s === cs) : !s); });
 }
-const UP_BTN = { year: 'Family yearly, $79/year', month: 'Family monthly, $9.99/month', math_year: 'Math yearly, $59/year', read_year: 'Reading yearly, $59/year' };
+const UP_BTN = { year: 'Family yearly, $79/year', month: 'Family monthly, $9.99/month', math_year: 'Math yearly, $59/year', read_year: 'Reading yearly, $59/year', sci_year: 'Science yearly, $59/year' };
 function agreeRefund(plan){
   return new Promise(done => {
     const sw = family('any');
@@ -938,12 +938,17 @@ function agreeRefund(plan){
     ok.focus();
   });
 }
+// A plan picked on the pricing cards before signing in is kept for two days, so the parent does not have to pick it again
+// after creating the account: the family page then offers "Continue to checkout" for that plan.
+const wantPlan = () => { try { const w = JSON.parse(localStorage.getItem('owl.wantplan') || 'null'); return w && /^[a-z_]{3,12}$/.test(w.plan) && Date.now() - w.at < 2 * 864e5 ? w : null; } catch(e){ return null; } };
+const setWant = (plan, label) => { try { plan ? localStorage.setItem('owl.wantplan', JSON.stringify({ plan, label: String(label || '').slice(0, 40), at: Date.now() })) : localStorage.removeItem('owl.wantplan'); } catch(e){} };
 async function buy(plan, btn){
   if (fam.state === 'loading'){ // tapped before the page knows who is signed in: wait for that answer (6 seconds at most)
     const was = btn.textContent; busy(btn, true, 'One moment...');
     for (let i = 0; i < 60 && fam.state === 'loading'; i++) await new Promise(r => setTimeout(r, 100));
     busy(btn, false, was); }
-  if (fam.state !== 'in'){ famNote = 'Create your free parent account first (or sign in), then choose a plan.'; location.hash = 'create'; renderSign(); return; }
+  if (fam.state !== 'in'){ const lab = (btn.textContent || '').replace(/^(Start|Switch to)\s+/, '').trim(); setWant(plan, lab);
+    famNote = `Create your free parent account first (or sign in). Your choice (${lab}) is saved for the next step.`; location.hash = 'create'; renderSign(); return; }
   if (!(await agreeRefund(plan))) return;
   const label = btn.textContent;
   busy(btn, true, family('any') ? 'Switching plan...' : 'Opening checkout...');
@@ -3705,7 +3710,8 @@ function paidBox(){
   if (!paidNote) return '';
   const pl = fam.plan || {};
   return `<div class="panel done" style="margin-bottom:18px" role="status"><h3>Thank you!</h3><p>${pl.active
-    ? `Your ${planName(pl)} is active. The weekly plan, daily 10 minutes, full-length tests and topic lessons are unlocked${pl.subject ? ' in ' + SUBJ[pl.subject].name.toLowerCase() : ''}.`
+    ? pl.subject === 'sci' ? 'Your Science plan is active. Daily 10 minutes, full-length tests, topic lessons and Owl Notes are unlocked in science (grades 3 to 8).'
+    : `Your ${planName(pl)} is active. The weekly plan, daily 10 minutes, full-length tests and topic lessons are unlocked${pl.subject ? ' in ' + SUBJ[pl.subject].name.toLowerCase() : ''}.`
     : paidLate ? 'Your payment is still being confirmed. This can take a minute or two. Refresh this page shortly, and your plan will show here. You will not be charged twice.'
     : 'We are confirming your payment. This usually takes a few seconds, and this page updates by itself.'}</p></div>`;
 }
@@ -3868,7 +3874,9 @@ function renderSign(){
          <div class="row-b"><button class="sun" type="submit" id="aubtn">Sign in</button><a href="#forgot">Forgot password?</a></div></form>
        <p class="note">New to Owlmark? <a href="#create">Create a free account</a>. On your child's tablet, sign in once with your email and password and it stays signed in for 30 days.</p>
        <p class="note">Used an email sign-in link before? Choose <a href="#forgot">Forgot password?</a> to set a password for your account.</p>`;
-  el.innerHTML = `<div class="authbox panel">${body}</div>`;
+  // A plan picked on the home page before signing in is kept (see buy()); say so here, so the parent knows it was not lost.
+  const wp = m !== 'kid' ? wantPlan() : null;
+  el.innerHTML = `<div class="authbox panel">${wp ? `<p class="note" id="auwant" style="margin:0 0 12px"><b>Your choice is saved: ${esc(wp.label)}.</b> ${m === 'create' ? 'Create your free parent account' : 'Sign in'} and you can continue to checkout from your family page.</p>` : ''}${body}</div>`;
   bindShow(el);
   const f = document.getElementById('auf'), er = document.getElementById('auerr'), btn = document.getElementById('aubtn'), label = btn.textContent;
   f.onsubmit = async e => {
@@ -4038,7 +4046,7 @@ function bindKidForm(rerender){
 function planLine(){
   const pl = fam.plan || {}, renew = pl.renews ? fmtDate(pl.renews) : '', ended = pl.hasCustomer && pl.status && pl.status !== 'none';
   return !billing ? '' : pl.active
-    ? `<div class="planbar"><span><b>${planName(pl)}</b> (${pl.interval === 'year' ? 'yearly' : 'monthly'}) · ${pl.subject ? (pl.interval === 'year' ? '$59 a year' : '$6.99 a month') : (pl.interval === 'year' ? '$79 a year' : '$9.99 a month')}${pl.subject ? ` · ${SUBJ[pl.subject === 'math' ? 'read' : 'math'].name.toLowerCase()} is on the free plan` : ''}${pl.status === 'past_due' ? ' · <b>payment failed, please update your card</b>' : renew ? (pl.canceling ? ` · ends ${renew}` : ` · renews ${renew}${pl.discount ? ' · a discount is on your plan, so the next charge can be lower than the list price (Manage billing shows the exact amount)' : ''}`) : ''}</span><span class="row-b">${pl.canceling ? '' : upgrades(pl).map((k, i) => `<button class="${i ? 'ghost' : 'sun'}" type="button" data-buy="${k}">${i ? '' : 'Upgrade: '}${UP_BTN[k]}</button>`).join('')}<button class="ghost" type="button" data-a="portal">Manage billing</button>${pl.canceling ? '' : '<button class="ghost" type="button" data-a="portal">Cancel plan</button>'}</span></div><p class="note"><small>The price shown is the regular price, before any coupon or older rate. Your card, receipts and the exact amount of the next payment are on the secure billing page (Manage billing).</small></p>${pl.canceling || !upgrades(pl).length ? '' : `<p class="note">Upgrading charges the difference today: the unused part of your current plan is taken off the new price.${pl.interval === 'year' ? '' : ' A yearly plan saves about a third.'}</p>`}`
+    ? `<div class="planbar"><span><b>${planName(pl)}</b> (${pl.interval === 'year' ? 'yearly' : 'monthly'}) · ${pl.subject ? (pl.interval === 'year' ? '$59 a year' : '$6.99 a month') : (pl.interval === 'year' ? '$79 a year' : '$9.99 a month')}${pl.subject ? ` · ${['math', 'read', 'sci'].filter(x => x !== pl.subject).map(x => SUBJ[x].name.toLowerCase()).join(' and ')} are on the free plan` : ''}${pl.status === 'past_due' ? ' · <b>payment failed, please update your card</b>' : renew ? (pl.canceling ? ` · ends ${renew}` : ` · renews ${renew}${pl.discount ? ' · a discount is on your plan, so the next charge can be lower than the list price (Manage billing shows the exact amount)' : ''}`) : ''}</span><span class="row-b">${pl.canceling ? '' : upgrades(pl).map((k, i) => `<button class="${i ? 'ghost' : 'sun'}" type="button" data-buy="${k}">${i ? '' : 'Upgrade: '}${UP_BTN[k]}</button>`).join('')}<button class="ghost" type="button" data-a="portal">Manage billing</button>${pl.canceling ? '' : '<button class="ghost" type="button" data-a="portal">Cancel plan</button>'}</span></div><p class="note"><small>The price shown is the regular price, before any coupon or older rate. Your card, receipts and the exact amount of the next payment are on the secure billing page (Manage billing).</small></p>${pl.canceling || !upgrades(pl).length ? '' : `<p class="note">Upgrading charges the difference today: the unused part of your current plan is taken off the new price.${pl.interval === 'year' ? '' : ' A yearly plan saves about a third.'}</p>`}`
     : `<div class="planbar"><span>You're on the <b>Free plan</b>: 3 quick samples a day in each subject for each child, up to 3 children.${ended ? ` Your ${pl.subject || pl.interval ? planName(pl) : 'paid plan'} ${pl.status === 'canceled' ? 'has ended' : 'is not active'}.` : ''}</span><span class="row-b"><button class="sun" type="button" data-buy="month">Family, $9.99/month</button><button class="ghost" type="button" data-buy="year">or $79/year</button><button class="ghost" type="button" data-buy="math">Math only, $6.99/month</button><button class="ghost" type="button" data-buy="read">Reading only, $6.99/month</button>${ended ? '<button class="ghost" type="button" data-a="portal">Billing history</button>' : ''}</span></div>`;
 }
 // The line under the plan names only the buttons that planLine() shows in the same state.
@@ -4068,7 +4076,8 @@ function bindActions(root, rerender){
     if (a === 'logout') return signOut();
     if (a === 'pwopen'){ pwOpen = true; pwDone = false; rerender(); const c = document.getElementById('pwcur') || document.getElementById('pwnew'); if (c) c.focus(); return; }
     if (a === 'pwclose'){ pwOpen = false; rerender(); return; }
-    if (a === 'free'){ planPicked = true; try { localStorage.setItem('owl.plan.picked', '1'); } catch(e){} rerender(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
+    if (a === 'nowant'){ setWant(null); rerender(); return; }
+    if (a === 'free'){ setWant(null); planPicked = true; try { localStorage.setItem('owl.plan.picked', '1'); } catch(e){} rerender(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
     if (a === 'portal'){ busy(b, true); try { location.href = (await apiCall('/api/billing/portal', 'POST', {})).url; } catch(x){ famNote = x.message; rerender(); } return; }
     busy(b, true);
     try {
@@ -4746,9 +4755,12 @@ function renderFamily(){
   const chooser = `<div class="welcome"><h3>Welcome to Owlmark!</h3><p>Three quick steps and your child is practicing. Start with a plan. You can upgrade or cancel at any time.</p>${steps(0)}
     <div class="plans pick">
       <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>3 quick samples a day in each subject, per child, K to 8</li><li>Score report with answer explanations</li><li>Up to 3 child profiles</li></ul><button class="sun" type="button" data-a="free">Start free</button></div>
-      <div class="plan"><h3>One subject</h3><div class="price">$6.99<small> / month</small></div><ul><li>Weekly plan that follows the school year, in math or reading</li><li>Topic lessons with practice sets for every skill</li><li>Bi-weekly practice tests</li><li>Unlimited full-length practice tests</li><li>Daily 10 minutes and a test-readiness estimate</li><li>Up to 3 children included</li><li style="font-weight:800;font-size:calc(1em + 8pt);color:#e8492e">Or $59 per year (save 30%)</li></ul><div class="row-b two"><button class="sun" type="button" data-buy="math">Math, $6.99/mo</button><button class="sun" type="button" data-buy="read">Reading, $6.99/mo</button><button class="ghost" type="button" data-buy="math_year">Math, $59/yr</button><button class="ghost" type="button" data-buy="read_year">Reading, $59/yr</button></div></div>
+      <div class="plan"><h3>One subject</h3><div class="price">$6.99<small> / month</small></div><ul><li>One subject: math, reading or science (science is grades 3 to 8)</li><li>Weekly plan that follows the school year, in math or reading</li><li>Topic lessons with practice sets for every skill</li><li>Bi-weekly practice tests</li><li>Unlimited full-length practice tests</li><li>Daily 10 minutes and a test-readiness estimate</li><li>Up to 3 children included</li><li style="font-weight:800;font-size:calc(1em + 8pt);color:#e8492e">Or $59 per year (save 30%)</li></ul><div class="row-b two"><button class="sun" type="button" data-buy="math">Math, $6.99/mo</button><button class="ghost" type="button" data-buy="math_year">Math, $59/yr</button><button class="sun" type="button" data-buy="read">Reading, $6.99/mo</button><button class="ghost" type="button" data-buy="read_year">Reading, $59/yr</button><button class="sun" type="button" data-buy="sci">Science, $6.99/mo</button><button class="ghost" type="button" data-buy="sci_year">Science, $59/yr</button></div></div>
       <div class="plan main"><h3>Family</h3><div class="price">$9.99<small> / month</small></div><ul><li>Weekly plan that follows the school year, in math and reading</li><li>Topic lessons with practice sets for every skill</li><li>Bi-weekly practice tests</li><li>Unlimited full-length practice tests</li><li>Daily 10 minutes and a test-readiness estimate</li><li>Up to 3 children included</li><li style="font-weight:800;font-size:calc(1em + 8pt);color:#e8492e">Or $79 per year (save 34%)</li></ul><div class="row-b"><button class="sun" type="button" data-buy="month">Monthly, $9.99</button><button class="ghost onteal" type="button" data-buy="year">Yearly, $79</button></div></div>
     </div></div>`;
+  if (pl.active) setWant(null);
+  const want = billing && !pl.active ? wantPlan() : null;
+  const wantBanner = want ? `<div class="banner"><span>You picked <b>${esc(want.label || 'a paid plan')}</b> before you signed in. Continue when you are ready${choosing ? ', or choose another plan below' : ''}.</span><span><button class="sun" type="button" data-buy="${want.plan}">Continue to checkout</button> <button class="ghost" type="button" data-a="nowant">Not now</button></span></div>` : '';
   const pwBanner = !fam.hasPw && !choosing ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device, like your child's tablet, without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : '';
   if (famDone){
     const d = famDone, std = d.state === 'FL' ? 'Florida\'s B.E.S.T. Standards (Benchmarks for Excellent Student Thinking), the skills Florida schools teach in each grade' : 'the Common Core State Standards, the grade-by-grade skills most US states share';
@@ -4806,7 +4818,7 @@ function renderFamily(){
   }
   document.getElementById('famh').hidden = false;
   const adding = famEdit === 'new' || !fam.kids.length;
-  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${pwBanner}
+  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${pwBanner}${wantBanner}
     ${choosing ? chooser : adding && !fam.verified ? `${steps(1)}<div class="panel" style="max-width:600px"><h3>Confirm your email</h3><p>We sent a link to <b id="vmail"></b>. Open it on any device to confirm your email, then come back here to add your child. Not there? Check spam.</p><p class="err" id="verr" role="alert"></p><div class="row-b"><button class="ghost" type="button" id="vagain">Send the link again</button><button class="ghost" type="button" id="vdone">I confirmed it</button></div></div>`
     : adding ? `${!fam.kids.length ? steps(1) : ''}<div class="panel" style="max-width:600px"><h3>${fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${kidForm(null)}</div>`
     : `${!pl.active && billing ? planLine() : ''}${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: press <b>Practice</b> on ${esc(fam.kids[0].nick)}'s card to start a test. Results are saved here automatically.</p>` : ''}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 3 ? `<p class="note" style="margin-top:18px">${KID_CAP}</p>` : '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>'}${fbStrip()}`}`;
@@ -4954,7 +4966,7 @@ function syncPricing(){
   const one = document.getElementById('planbtns1');
   if (one) one.innerHTML = !on ? '<a class="btn ghost" href="#signup">Get notified</a>'
     : pl.active ? `<a class="btn ghost" href="#account">${pl.subject ? '✓ You have the ' + planName(pl) : 'Included in Family'}</a>`
-    : `<button class="ghost" type="button" data-buy="${yr ? 'math_year' : 'math'}">Math, ${yr ? '$59/yr' : '$6.99/mo'}</button><button class="ghost" type="button" data-buy="${yr ? 'read_year' : 'read'}">Reading, ${yr ? '$59/yr' : '$6.99/mo'}</button>`;
+    : `<button class="ghost" type="button" data-buy="${yr ? 'math_year' : 'math'}">Math, ${yr ? '$59/yr' : '$6.99/mo'}</button><button class="ghost" type="button" data-buy="${yr ? 'read_year' : 'read'}">Reading, ${yr ? '$59/yr' : '$6.99/mo'}</button><button class="ghost" type="button" data-buy="${yr ? 'sci_year' : 'sci'}">Science, ${yr ? '$59/yr' : '$6.99/mo'}</button>`;
   if (one) one.classList.toggle('two', on && !pl.active);
   document.documentElement.classList.remove('paidhint');
 }

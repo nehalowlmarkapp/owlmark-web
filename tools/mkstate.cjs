@@ -14,6 +14,17 @@ const NAMES = 'AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colo
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const slug = n => n.toLowerCase().replace(/[^a-z]+/g, '-');
 const SUBJ = { math: 'Math', read: 'Reading and writing', sci: 'Science' };
+// Florida's FAST is "ELA Reading" only (writing is a separate state test), so its column and labels say so.
+const SJ = (code, s) => s === 'read' && code === 'FL' ? 'ELA Reading' : SUBJ[s];
+// Extra parent questions for a state page, each fact checked against the state's own documents (sources in the comment).
+// Florida: FLDOE "2026-27 FAST 3-10 Reading and 3-8 Mathematics Fact Sheet" (fldoe.org/file/20102/2627FASTGrd310FS.pdf) and
+// "Florida Statewide Assessment Program 2026-2027 Schedule" (fldoe.org/core/fileparse.php/5663/urlt/2627StatewideAssessmentSched.pdf), read 2026-12-24.
+const STATEFAQ = { FL: { src: 'Dates, session times and level rules are from the Florida Department of Education’s 2026–27 FAST fact sheet and statewide assessment schedule. Ask your school for the exact test day.', qa: [
+  ['When are FAST PM1, PM2 and PM3 in 2026–27?', 'For grades 3–10 ELA Reading and grades 3–8 Mathematics, PM1 runs August 10 to September 25, 2026, PM2 runs November 30, 2026 to January 22, 2027, and PM3 runs May 3 to May 28, 2027. PM stands for progress monitoring: the same test is given three times a year.'],
+  ['Which FAST score counts?', 'PM1 gives a starting score and PM2 a mid-year score, and both are for information only. PM3, in May, is the end-of-year score and the only one used for school accountability.'],
+  ['What do FAST Achievement Levels 1 to 5 mean?', 'Scores are reported in five achievement levels, from Level 1 (lowest) to Level 5 (highest). Level 3 means on grade level. To move on to grade 4, a third grader needs Level 2 or higher on the PM3 grade 3 ELA Reading test, unless a good-cause exemption applies. Owlmark shows which skills to practice next; it does not predict an official level.'],
+  ['How long is each FAST test?', 'Each test is one session on one day, and it is computer-adaptive, so questions get harder or easier as your child answers. ELA Reading is 90 minutes for PM1 and PM2 and 120 minutes for PM3. Mathematics is 80 minutes in grades 3–5 and 100 minutes in grades 6–8 for PM1 and PM2, and 100 and 120 minutes for PM3.'],
+  ['Does FAST include writing?', 'No. FAST ELA Reading has no essay. Florida gives a separate Writing test in grades 4–10 (March 29 to April 9, 2027). Owlmark’s Florida practice covers reading, math and science now; writing practice is coming soon.']] } };
 const span = gs => { const n = gs.map(gn).sort((a, b) => a - b); if (!n.length) return ''; const runs = []; for (const g of n){ const r = runs[runs.length - 1]; if (r && g === r[1] + 1) r[1] = g; else runs.push([g, g]); } const f = x => x === 0 ? 'K' : x; return runs.map(([a, b]) => a === b ? `${f(a)}` : `${f(a)}–${b}`).join(', '); };
 const gn = g => g === 'K' ? 0 : +g, GL = g => g === 'K' ? 'Kindergarten' : 'Grade ' + g, GS = g => g === 'K' ? 'kindergarten' : 'grade-' + g;
 // "52 questions, including 2 written answers", as in the app's test chooser.
@@ -127,12 +138,12 @@ function statePage(code, name, d){
 <fieldset><legend>Subject</legend>${subs.map(([s], i) => `<label><input type="radio" name="subject" value="${s}"${i ? '' : ' checked'}> ${SUBW[s]}</label>`).join('')}</fieldset>
 <label for="shg">Grade</label><select id="shg" name="grade">${gmap[subs[0][0]].map(g => `<option value="${g}">${GL(g)}</option>`).join('')}</select>
 <button class="cta" type="submit">Start free practice</button>
-<p class="note">A free practice set of 10 questions. Full-length practice tests are part of the paid plans. <a href="/#pricing">See plans</a></p></form></section>
+<p class="note">A free practice set of 10 questions. Full-length practice tests are part of the paid plans, which start at $6.99 a month. <a href="/#pricing">See plans</a></p></form></section>
 <script>(function(){var f=document.getElementById('shform');if(!f)return;var G=JSON.parse(f.dataset.grades),sel=f.querySelector('select');
 function fill(){var s=f.querySelector('input[name=subject]:checked').value,cur=sel.value;sel.innerHTML='';G[s].forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=g==='K'?'Kindergarten':'Grade '+g;sel.appendChild(o)});if(G[s].indexOf(cur)>=0)sel.value=cur}
 f.addEventListener('change',function(e){if(e.target.name==='subject')fill()});
 f.addEventListener('submit',function(e){e.preventDefault();location.href='/?state=${code}&grade='+encodeURIComponent(sel.value)+'&subject='+f.querySelector('input[name=subject]:checked').value+'#practice'})})();</script>
-<p class="meta">${subs.map(([s, x]) => `${SUBJ[s]}, grades ${span(Object.keys(x.grades))}`).join(' · ')}</p>
+<p class="meta">${subs.map(([s, x]) => `${SJ(code, s)}, grades ${span(Object.keys(x.grades))}`).join(' · ')}</p>
 <p>Practice tests built to match the ${esc(full(name, d.name))}: the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar. A talking owl teacher opens every skill with a short lesson, every question has a step-by-step explanation, and parents get a plain-English report with a mistake fingerprint that shows which kinds of mistakes keep coming back.</p>
 `;
   // One table of grades and subjects (Nick 2026-12-23: shorten the state page). Each cell gives the practice test's
@@ -148,12 +159,22 @@ f.addEventListener('submit',function(e){e.preventDefault();location.href='/?stat
   };
   const sg = d.subj.sci ? Object.entries(d.subj.sci.grades) : [], shaped = sg.filter(([, o]) => !o.general), M = SCI[code];
   h += `<h2>${esc(name)} practice by grade and subject</h2>
-<table class="gt"><thead><tr><th scope="col">Grade</th>${cols.map(s => `<th scope="col">${SUBJ[s]}</th>`).join('')}</tr></thead>
-<tbody>${rows.map(g => `<tr><th scope="row">${GL(g)}</th>${cols.map(s => `<td data-l="${SUBJ[s]}">${cell(s, g)}</td>`).join('')}</tr>`).join('\n')}</tbody></table>
+<table class="gt"><thead><tr><th scope="col">Grade</th>${cols.map(s => `<th scope="col">${SJ(code, s)}</th>`).join('')}</tr></thead>
+<tbody>${rows.map(g => `<tr><th scope="row">${GL(g)}</th>${cols.map(s => `<td data-l="${SJ(code, s)}">${cell(s, g)}</td>`).join('')}</tr>`).join('\n')}</tbody></table>
 <p class="note">Each line shows the length and timing of the full practice test. “Sample questions” opens a page with test facts, what the test covers and worked examples.</p>
 ${sg.length ? `<p class="note"><b>Science:</b> ${shaped.length ? `the ${(shaped.length > 1 ? 'grade ' + shaped.slice(0, -1).map(([g]) => g).join(', ') + ' and ' + shaped[shaped.length - 1][0] : 'grade ' + shaped[0][0])} practice test${shaped.length > 1 ? 's are' : ' is'} built like the state science test (${esc(shaped[0][1].short)}). ${shaped.length < sg.length ? 'The other grades have general science practice, which is not shaped to a state test.' : ''}` : `${M && M.confirmed ? `${esc(name)} tests science in ${gradesText(M.grades)} (${esc(M.test)}). ` : ''}Owlmark's science practice for grades 3 to 8 is general practice on grade-level topics, with lessons and Owl Notes. It is not yet shaped to the state science test.`}</p>` : ''}
 ${EXTRA[code] ? `<p class="note"><b>${EXTRA[code][0]}:</b> ${EXTRA[code][1]} <a href="/?state=${code}&amp;grade=8&amp;subject=${EXTRA[code][2]}#practice">Practice →</a></p>
 ` : ''}<p class="note"><b>Kindergarten to grade 2:</b> ${code === 'FL' ? 'practice built like the Star Early Literacy, Star Reading and Star Math checks that Florida uses three times a year: short questions the owl reads aloud, no timer, 27 questions for early literacy and 34 for reading and math.' : 'short questions the owl reads aloud, no timer, and a practice test of 27 to 34 questions. Many schools check these skills with a short screener chosen by the school or district. This practice builds the same skills and is not tied to any one screener.'}</p>
+`;
+  // Printable study guides for the same grades (Owl Notes), one link per grade and subject.
+  const ON = [['math', 'Math'], ['reading', 'Reading'], ['science', 'Science']];
+  h += `<p class="note"><b>Printable study guides:</b> <a href="/owl-notes/">Owl Notes</a> are one-page notes for every grade 3–8 skill, several free in each grade. ${ON.map(([u, n]) => `${n}: ${[3, 4, 5, 6, 7, 8].map(g => `<a href="/owl-notes/grade-${g}-${u}">${g === 3 ? 'Grade 3' : g}</a>`).join(' · ')}`).join('. ')}.</p>
+`;
+  const SF = STATEFAQ[code];
+  if (SF) h += `<h2>${esc(d.name)} questions parents ask</h2>
+${SF.qa.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}
+<p class="note">${esc(SF.src)}</p>
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SF.qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }).replace(/</g, '\\u003c')}</script>
 `;
   h += `<h2>How Owlmark helps your child get ready</h2>
 <ul>
@@ -207,7 +228,7 @@ function gradePage(code, name, d, s, g, o){
     gen ? [`Is this the ${name} state science test?`, `No. ${sciState(code, name, g) || 'This is general science practice. It is not built to match a state science test.'} Every Owlmark question is original. Owlmark is independent and is not affiliated with or endorsed by any state education agency or test publisher. Practice scores are not official scores.`]
       : [`Are these real ${real} questions?`, `No. Every Owlmark question is original and written to practice the same skills and question types. Owlmark is independent and is not affiliated with or endorsed by any state education agency or test publisher. Practice scores are not official scores.`],
     cats.length ? [gen ? `What does the grade ${g} science practice cover?` : `What does the grade ${g} ${SUBU[s]} test cover?`, `The practice test covers ${cats.map(([, n]) => n).join(', ')}${gen ? '.' : `, in the same balance as the state's test design.`}`] : null,
-    [`Is the practice free?`, `Yes, your child can try practice questions free with no sign-up or credit card. Full-length practice tests, practice by topic, lessons and the weekly plan are part of the paid Family plan.`],
+    [`Is the practice free?`, `Yes, your child can try practice questions free with no sign-up or credit card. Full-length practice tests, practice by topic, lessons and the weekly plan are part of the paid plans, which start at $6.99 a month.`],
     [`How should my child use the practice test?`, `Start with a short practice set to see the question types. Then take a full practice test, read the step-by-step explanation for each missed question, practice the weakest skills by topic, and take another test. Each full test uses a new mix of questions.`]
   ].filter(Boolean);
   let h = head(title, desc, url).replace('</style>', `.facts{border-collapse:collapse;margin:8px 0 14px}.facts td{border:1px solid var(--teal2);padding:8px 12px}.facts td:first-child{font-weight:700}
