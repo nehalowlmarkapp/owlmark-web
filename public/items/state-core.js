@@ -142,7 +142,7 @@ ST.lib = { maker, add, put, rng, ri, pick, pickN, fix, N, $, $2, NAMES, rand: ()
 ST.profile = (state, subject, grade) => {
   const T = ST.tests[state]; if (!T || !T[subject]) return null;
   const s = T[subject], g = s.grades && s.grades[grade]; if (!g) return null;
-  const gk = `${subject === 'read' ? 'R' : subject === 'sci' ? 'S' : subject === 'soc' ? 'H' : ''}${grade}`;
+  const gk = `${subject === 'read' ? 'R' : subject === 'sci' ? 'S' : subject === 'soc' ? 'H' : subject === 'civ' ? 'V' : ''}${grade}`;
   for (const p of s.pools || []) if (!ST.items[`${p}-${gk}`] && ST.lazy[p]) ST.items[`${p}-${gk}`] = ST.lazy[p](gk) || []; // pools built from the banks on first use
   const extra = [state].concat(s.pools || []).flatMap(p => ST.items[`${p}-${gk}`] || []); // the state's own questions plus shared pools (W = writing)
   return { key: state, name: T.name, grade, ...s, ...g, extra, grades: undefined };

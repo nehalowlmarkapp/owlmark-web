@@ -1,8 +1,9 @@
 {
 const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5','6','7','8'];
 // Subjects share one player. Math banks are keyed by grade ('3'); reading banks by 'R' + grade ('R3').
-const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: ['TX'] } };
+const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: ['TX'] }, civ: { name: 'Civics', pre: 'V', only: true, states: ['MA'] } };
 // Social studies shows only in the states listed in `states` (Nick 2026-12-23: Texas only at first; grade 8, bank H8).
+// Civics is a subject of its own because Texas grade 8 social studies already owns bank H8: Massachusetts grade 8 (MCAS Civics), bank V8.
 // Math and reading are for every child. Science shows in every state for the grades Owlmark has built (Nick 2026-12-23: topics and Owl Notes for all, state-named tests only where the state has one).
 const CORE = ['math', 'read'];
 const hasSubj = (s, state, g) => !!SUBJ[s] && (!SUBJ[s].only || (!!window.OWL_BANK[SUBJ[s].pre + g] && (!SUBJ[s].states || SUBJ[s].states.includes(state))));
@@ -106,7 +107,8 @@ function setup(g){
   // What a full test is made from, whatever mode is open now: the chooser names its written answers before a test starts.
   fullLead = all.filter(i => { const k = i.psg ? [].concat(i.psg).join('+') + (i.solo ? '#' + i.id : '') : i.id; return !lead.has(k) && lead.add(k); });
   // Passage banks: the quick sample adapts over the sample-flagged questions only, so it stays about 10 long.
-  const pool = bank.ordered && st.mode === 'sample' && flagged.length ? flagged : all;
+  // prof.fullOnly: questions kept for full-length tests (a Civics task set of 11 questions would swallow a quick sample).
+  const pool0 = bank.ordered && st.mode === 'sample' && flagged.length ? flagged : all, pool = st.mode !== 'full' && prof && prof.fullOnly ? pool0.filter(i => !prof.fullOnly(i)) : pool0;
   for (const it of pool){
     if (it.psg){ const key = [].concat(it.psg).join('+') + (it.solo ? '#' + it.id : ''), p0 = [].concat(it.psg)[0];
       if (!seen[key]){ seen[key] = { ids: [], cat: it.cat, diff: (psgOf(p0) && psgOf(p0).diff) || it.diff || 2, words: psgWords(it.psg) }; units.push(seen[key]); }
@@ -2380,7 +2382,7 @@ const calcOffAt = i => { const p = calcPlan(); if (p) return p.last ? i >= p.at 
 // After Part 2 starts, Part 1 is closed, like test day. minQ() = the first question that can still be opened.
 const minQ = () => { const p = st && st.part2 ? calcPlan() : null; return p ? p.at : 0; };
 function calcKind(at = st.i){
-  if (st.subject === 'soc') return null; // no calculator on a social studies test
+  if (st.subject === 'soc' || st.subject === 'civ') return null; // no calculator on a social studies or civics test
   if (st.subject === 'sci') return prof && prof.sciCalc ? 'basic' : null; // states that give a four-function calculator on the science test (items/state-sci.js)
   if (st.subject !== 'math' || (tlOn() && calcOffAt(at))) return null;
   if (prof && prof.calc !== undefined){ const c = prof.calc && prof.calc[st.grade]; return c ? (c === 'basic' ? 'basic' : 'sci') : null; }
@@ -3838,7 +3840,7 @@ function printCard(nick, login, password){
 /* A child's own page: switcher, Math / Reading tabs, skills by status, goal, recent activity, scores, stickers. */
 // Bank short names miss grades or state-named tests (STAAR Reading, CAASPP ELA...), so fall back to the test name.
 const READ_TEST = /Reading|ELA|Literacy|English/i;
-const subjOfResult = x => { if (/Social Studies/i.test(x.test || '')) return 'soc'; if (/Science/i.test(x.test || '')) return 'sci'; const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
+const subjOfResult = x => { if (/Civics/i.test(x.test || '')) return 'civ'; if (/Social Studies/i.test(x.test || '')) return 'soc'; if (/Science/i.test(x.test || '')) return 'sci'; const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
 function skillStatus(k, subj, all){
   const key = SUBJ[subj].pre + k.grade, ts = TOPICS[key] || [];
   // One cumulative percentage per skill (Nick 2026-12-17): every question answered on that skill, from topic sets,
@@ -4226,7 +4228,7 @@ function childPage(k){
     <p><b>Goals</b> reset every Monday. Change them, the grade or the state with Edit. Questions? Write to admin@owlmarkapp.com.</p></details>`;
   const html = `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${avBg(c.c)}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>${fam.kids.length >= 3 ? `<p class="note capn"><small>${KID_CAP}</small></p>` : ''}`}
     <div class="chead"><span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${esc(kidWhere(k))}`}${kidV ? (b => b && family(subj) ? `<br>${esc(b)}: no plan days this week. Do your 10 minutes, then try your test-ready path. The yellow button shows what to do next.` : '<br>Do your 10 minutes first, then the next day of your plan. The yellow button shows what to do next.')(planBreak(k, subj)) : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div>
-      <span class="row-b">${[['practice', 'plan'], ['topics', 'topic'], ['test', 'test']].filter(([d]) => d !== 'practice' || hasPlan(subj, k.grade)).map(([d, pn]) => `<button class="${pane === pn && document.getElementById('practice').classList.contains('on') ? 'sun' : 'ghost'}" type="button" data-do="${d}" data-id="${esc(k.id)}" data-s="${subj}">${PANES[pn][1]}</button>${pn === 'topic' && OWL_NOTE_IDS[`${subj}-${k.grade}`] ? `<a class="btn ghost notesbtn" href="/owl-notes/grade-${k.grade}-${subj === 'math' ? 'math' : subj === 'sci' ? 'science' : subj === 'soc' ? 'social-studies' : 'reading'}">📒 Owl Notes</a>` : ''}`).join('')}</span></div>
+      <span class="row-b">${[['practice', 'plan'], ['topics', 'topic'], ['test', 'test']].filter(([d]) => d !== 'practice' || hasPlan(subj, k.grade)).map(([d, pn]) => `<button class="${pane === pn && document.getElementById('practice').classList.contains('on') ? 'sun' : 'ghost'}" type="button" data-do="${d}" data-id="${esc(k.id)}" data-s="${subj}">${PANES[pn][1]}</button>${pn === 'topic' && OWL_NOTE_IDS[`${subj}-${k.grade}`] ? `<a class="btn ghost notesbtn" href="/owl-notes/grade-${k.grade}-${subj === 'math' ? 'math' : subj === 'sci' ? 'science' : subj === 'soc' ? 'social-studies' : subj === 'civ' ? 'civics' : 'reading'}">📒 Owl Notes</a>` : ''}`).join('')}</span></div>
     ${kidV ? '' : fbStrip(true)}
     ${kidV ? '' : (w => `<p class="wholine who-${w || 'ask'}">${w === 'kid' ? `🧒 <b>${esc(k.nick)} is practicing.</b> Practice started here is saved to ${esc(k.nick)}'s progress.` : w === 'me' ? `👀 <b>Parent preview.</b> Practice you start here is not saved and does not change ${esc(k.nick)}'s scores, plan or skills.` : `The Start buttons below count as <b>${esc(k.nick)}'s work</b>. We'll ask who is practicing before the first one.`} ${w ? `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="${w === 'kid' ? 'me' : 'kid'}">${w === 'kid' ? "Switch to parent preview" : `${esc(k.nick)} is practicing now`}</button>` : `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="me">I'm just looking</button>`}</p>`)(whoIs(k.id))}
     ${kidV ? '' : guide}
