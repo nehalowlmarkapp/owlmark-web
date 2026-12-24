@@ -609,6 +609,65 @@ const sciCT = {
 };
 if (ST) { const baseT = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'CT' && sciCT.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'CT', name: 'Connecticut', grade, ...sciCT, ...sciCT.grades[grade], extra: [], grades: undefined } : baseT(state, subject, grade); }
+/* DELAWARE: DeSSA Science, grades 5 and 8 (Nick, 2026-12-24). Read 2026-12-24:
+   - Delaware Department of Education, science assessment blueprint (public, December 2019):
+     education.delaware.gov/wp-content/uploads/2024/06/de_science_test_final_blueprint_public_dec_2019.pdf
+   - Delaware Department of Education, NGSS item specifications (May 2019), with Appendix A (standards by grade):
+     education.delaware.gov/wp-content/uploads/2024/06/de_ngss_item_specifications_5919.pdf
+   Facts used. Grade 5: 26 questions that count = 1 integrative item cluster (6 questions, one extended response worth 4 points),
+   2 regular item clusters (5 questions each, one constructed response worth 2 points) and 10 stand-alone questions; grade 5
+   standards only (13 of them); points Physical 46% (38 to 54), Earth and Space 38% (30 to 46), Life 15% (10 to 28).
+   Grade 8: 35 questions = 1 integrative cluster, 3 regular clusters, 14 stand-alone; only the standards Delaware teaches in
+   grade 8 (MS-PS3-1 to 5, MS-PS4-1 and 2, MS-ESS2-1, 4, 5, 6, MS-ESS3-2 to 5, MS-LS1-6 and 7, MS-LS2-1 to 5); points Earth 35%
+   (27 to 43), Life 30% (20 to 35), Physical 35% (27 to 43). Plus 6 or 8 tryout questions that do not count. Other questions are
+   worth 1 or 2 points. Estimated time: 20 to 24 minutes for the integrative cluster, 13 to 16 for a regular cluster, 1 to 3 for a
+   stand-alone question. NOT published: a time limit, a calculator rule.
+   Ours: existing banks only. The integrative cluster is one whole Owlmark investigation set (5 questions and its written
+   answer). A regular cluster is a set with one question left out (4 questions and its written answer). Written answers keep
+   Owlmark's three-point parent checklist. */
+const DE8 = /^MS-(PS3-[1-5]|PS4-[12]|ESS2-[1456]|ESS3-[2-5]|LS1-[67]|LS2-[1-5])$/;
+const DE8SETS = new Set(['g8ramp', 'g8rope', 'g6cup', 'g6heat', 'g6towns', 'g6pans', 'g7quarry', 'g7elodea', 'g7deer', 'g7compost', 'g7lake']);
+const DEIIC = new Set(['mdsugar', 'mdpowder', 'g8ramp', 'g6heat']); // sets used whole, as the integrative cluster
+const deSolo = it => !it.psg && !it.ma && !it.nos && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
+// The question a regular cluster leaves out: the one Colorado's clusters also leave out where that was chosen by hand, else the fifth.
+const DEOUT = {};
+const deOut = (it, bank) => { const k = bank + ' ' + psgKey(it); if (!DEOUT[k]){ const all = ((window.OWL_BANK[bank] || {}).items || []).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write');
+  const kept = all.filter(x => COKEEP.has(x.id)); DEOUT[k] = new Set((kept.length === 4 ? all.filter(x => !COKEEP.has(x.id)) : all.slice(4)).map(x => x.id)); } return DEOUT[k].has(it.id); };
+const de5On = it => it.psg ? AR5SETS.has(psgKey(it)) && (DEIIC.has(psgKey(it)) || !deOut(it, 'S5')) : deSolo(it) && !it.rev && !it.ga && !it.fl && AR5.test(gaCode(it) || '') && !coDens(it);
+const de8On = it => it.psg ? DE8SETS.has(psgKey(it)) && (DEIIC.has(psgKey(it)) || !deOut(it, 'S8')) : deSolo(it) && DE8.test(gaCode(it) || '');
+const deIic = c => it => !!it.psg && it.cat === c && DEIIC.has(psgKey(it)), deRic = c => it => !!it.psg && it.cat === c && !DEIIC.has(psgKey(it)), deOne = c => it => !it.psg && it.cat === c;
+const deTwo = { n: 3, test: it => !it.psg && (it.points || 1) > 1 };
+const sciDE = {
+  short: 'DeSSA Science', test: 'DeSSA Science practice', minutes: 0, slack: 0, nonMC: .4,
+  grades: {
+    // 3 stand-alone, the integrative cluster (physical), 3 stand-alone, an Earth cluster, 4 stand-alone, a life cluster.
+    5: { len: 26, writeN: 3, mix: { ps: 12, ls: 5, es: 9 }, cat: ar5Cat, onTest: de5On, timeNote: 'no time limit here (Delaware\'s own estimates add up to about 60 to 85 minutes)',
+      cap: [{ n: 6, test: deIic('ps') }, { n: 0, test: deRic('ps') }, { n: 5, test: deRic('es') }, { n: 5, test: deRic('ls') }, { n: 0, test: deIic('es') }, { n: 0, test: deIic('ls') },
+        { n: 6, test: deOne('ps') }, { n: 4, test: deOne('es') }, { n: 0, test: deOne('ls') }, deTwo],
+      quota: [coF(6, 3, deIic('ps')), coF(5, 12, deRic('es')), coF(5, 21, deRic('ls'))] },
+    // 3 stand-alone, the integrative cluster (physical), 3 stand-alone, a life cluster, 4 stand-alone, an Earth cluster, 4 stand-alone, a physical cluster.
+    8: { len: 35, writeN: 4, mix: { ps: 13, ls: 9, es: 13 }, cat: ct8Cat, onTest: de8On, timeNote: 'no time limit here (Delaware\'s own estimates add up to about 75 to 115 minutes)',
+      cap: [{ n: 6, test: deIic('ps') }, { n: 5, test: deRic('ps') }, { n: 5, test: deRic('ls') }, { n: 5, test: deRic('es') }, { n: 0, test: deIic('ls') }, { n: 0, test: deIic('es') },
+        { n: 2, test: deOne('ps') }, { n: 4, test: deOne('ls') }, { n: 8, test: deOne('es') }, deTwo,
+        // a standard gets at most two stand-alone questions
+        ...['PS3-1', 'PS3-2', 'PS3-3', 'PS3-4', 'PS3-5', 'PS4-1', 'PS4-2', 'ESS2-1', 'ESS2-4', 'ESS2-5', 'ESS2-6', 'ESS3-2', 'ESS3-3', 'ESS3-4', 'ESS3-5', 'LS1-6', 'LS1-7', 'LS2-1', 'LS2-2', 'LS2-3', 'LS2-4', 'LS2-5']
+          .map(pe => ({ n: 2, test: it => !it.psg && gaCode(it) === 'MS-' + pe }))],
+      quota: [coF(6, 3, deIic('ps')), coF(5, 12, deRic('ls')), coF(5, 21, deRic('es')), coF(5, 30, deRic('ps'))] } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ return +g === 8
+    ? 'Built like Delaware\'s Grade 8 DeSSA Science test: 35 questions that count. There is one integrative item cluster (a longer investigation with 6 questions, one of them a written answer), three regular item clusters (an investigation with 5 questions, one of them a written answer) and 14 stand-alone questions. Like the real test, it covers only the science Delaware teaches in grade 8: energy and waves; weather, climate and how people affect Earth; and ecosystems and how living things use matter and energy. Earth and space science and physical science get a little more weight than life science. On the real test the integrative cluster follows a storyline with several sources and its long written answer is worth 4 points, and the short written answers are worth 2 points. Here each cluster is one investigation with data, and every written answer has a three-point checklist for a parent.'
+    : 'Built like Delaware\'s Grade 5 DeSSA Science test: 26 questions that count. There is one integrative item cluster (a longer investigation with 6 questions, one of them a written answer), two regular item clusters (an investigation with 5 questions, one of them a written answer) and 10 stand-alone questions. Like the real test, it covers grade 5 science only, with the most weight on physical science, then Earth and space science, then life science. On the real test the integrative cluster follows a storyline with several sources and its long written answer is worth 4 points, and the short written answers are worth 2 points. Here each cluster is one investigation with data, and every written answer has a three-point checklist for a parent.'; },
+  lenNote: 'The real test also has 6 or 8 tryout questions that do not count. They are left out here.',
+  scoreNote: 'Most questions are worth 1 point and a few are worth 2.',
+  writeNote: 'On the real test, the long written answer is worth up to 4 points and a short one up to 2, scored by trained readers. Read the answer together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the amount of sugar in water. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "Where does it get its matter and its energy? What would change if one part of this ecosystem were gone?"',
+    es: 'Keep a one-week weather log, or follow one water drop from a puddle to a cloud and back. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official DeSSA scores and do not predict a performance level. Owlmark is not affiliated with the Delaware Department of Education.'
+};
+if (ST) { const baseD = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'DE' && sciDE.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'DE', name: 'Delaware', grade, ...sciDE, ...sciDE.grades[grade], extra: [], grades: undefined } : baseD(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }

@@ -96,10 +96,10 @@ for (const g of Object.keys(pub)){
     fs.writeFileSync(path.join(ROOT, 'public' + np + '.html'), page({ url: np, g, k, html: R.note(g, k), title: noteTitle(x.name, g),
       desc: clip(`${x.name}, ${R.label(g)}. ${x.big}`, 155),
       // Structured data: a study guide. Plan-only notes say they are not free in full (their locked part is never sent to visitors).
+      // No hasPart/cssSelector (Nick, 2026-12-24): that markup is for pages that send the locked text to Google, and these never do.
       ld: [{ '@context': 'https://schema.org', '@type': ['Article', 'LearningResource'], headline: `${x.name}: ${ord(R.gnum(g))} Grade ${cap(R.subj(g))} Study Guide`,
         description: `${x.name}, ${R.label(g)}. ${x.big}`.slice(0, 200), educationalLevel: `Grade ${R.gnum(g)}`, learningResourceType: 'Study guide', inLanguage: 'en',
-        url: SITE + np, image: SITE + '/og.png', datePublished: dates(BORN[g + ' ' + k])[0], dateModified: dates(BORN[g + ' ' + k])[1], author: { '@type': 'Organization', name: 'Owlmark', url: SITE }, publisher: { '@type': 'Organization', name: 'Owlmark', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, mainEntityOfPage: SITE + np, isAccessibleForFree: !x.locked,
-        ...(x.locked ? { hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.owl-paywall' } } : {}) },
+        url: SITE + np, image: SITE + '/og.png', datePublished: dates(BORN[g + ' ' + k])[0], dateModified: dates(BORN[g + ' ' + k])[1], author: { '@type': 'Organization', name: 'Owlmark', url: SITE }, publisher: { '@type': 'Organization', name: 'Owlmark', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, mainEntityOfPage: SITE + np, isAccessibleForFree: !x.locked },
         crumbs([['Home', '/'], ['Owl Notes', '/owl-notes/'], [R.label(g), gp], [x.name, np]])] }));
     urls.push(np); }
 }
