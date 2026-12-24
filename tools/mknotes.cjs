@@ -48,6 +48,9 @@ const SMALL = new Set(['and', 'or', 'of', 'the', 'a', 'an', 'in', 'on', 'to', 'f
 const tcase = s => String(s).split(' ').map((w, i) => i && SMALL.has(w) ? w : w.replace(/(^|-)([a-z])/g, (x, h, c) => h + c.toUpperCase())).join(' ');
 const noteTitle = (name, g) => { const o = `${ord(R.gnum(g))} Grade`, nm = tcase(name), S = GROUPS[g].subject || 'Math';
   return [`${o} ${nm} Study Guide & Printable Notes | Owlmark`, `${o} ${nm} Study Guide | Owlmark`, `${o} ${nm} Study Guide`].find(x => x.length <= 65) || `${nm}: ${o} Study Guide`; };
+const crumbs = list => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: 'https://owlmarkapp.com' + u })) });
+// A description that fits the limit and still ends cleanly: at the last full sentence, else at a word with "…".
+const clip = (s, n) => { if (s.length <= n) return s; const c = s.slice(0, n), e = Math.max(c.lastIndexOf('. '), c.lastIndexOf('? ')); return e > 70 ? c.slice(0, e + 1) : c.slice(0, c.lastIndexOf(' ', n - 2)).replace(/[,;:]$/, '') + '…'; };
 const ord = n => n + (['th', 'st', 'nd', 'rd'][+n] || 'th'), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const page = ({ url, title, desc, g, k, html, index = true, ld = null }) => `<!DOCTYPE html>
@@ -87,16 +90,17 @@ for (const g of Object.keys(pub)){
   const desc = [', with worked examples and quick checks.', ', with examples and quick checks.', '.'].map(x => d0 + x).find(x => x.length <= 155) || d0 + '.';
   if (title.length > 60 || desc.length > 155) console.log('LONG', g, title.length, desc.length);
   fs.writeFileSync(path.join(ROOT, 'public' + gp + '.html'), page({ url: gp, g, html: R.list(g), title, desc,
-    ld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Owl Notes', '/owl-notes/'], [R.label(g), gp]].map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + u })) } }));
+    ld: crumbs([['Home', '/'], ['Owl Notes', '/owl-notes/'], [R.label(g), gp]]) }));
   urls.push(gp);
   for (const k of R.order(g)){ const x = pub[g][k], np = R.npath(g, k);
     fs.writeFileSync(path.join(ROOT, 'public' + np + '.html'), page({ url: np, g, k, html: R.note(g, k), title: noteTitle(x.name, g),
-      desc: `${x.name}, ${R.label(g)}. ${x.big}`.slice(0, 155),
+      desc: clip(`${x.name}, ${R.label(g)}. ${x.big}`, 155),
       // Structured data: a study guide. Plan-only notes say they are not free in full (their locked part is never sent to visitors).
-      ld: { '@context': 'https://schema.org', '@type': ['Article', 'LearningResource'], headline: `${x.name}: ${ord(R.gnum(g))} Grade ${cap(R.subj(g))} Study Guide`,
+      ld: [{ '@context': 'https://schema.org', '@type': ['Article', 'LearningResource'], headline: `${x.name}: ${ord(R.gnum(g))} Grade ${cap(R.subj(g))} Study Guide`,
         description: `${x.name}, ${R.label(g)}. ${x.big}`.slice(0, 200), educationalLevel: `Grade ${R.gnum(g)}`, learningResourceType: 'Study guide', inLanguage: 'en',
-        url: SITE + np, image: SITE + '/og.png', datePublished: dates(BORN[g + ' ' + k])[0], dateModified: dates(BORN[g + ' ' + k])[1], author: { '@type': 'Organization', name: 'Owlmark', url: SITE }, publisher: { '@type': 'Organization', name: 'Owlmark', url: SITE }, isAccessibleForFree: !x.locked,
-        ...(x.locked ? { hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.owl-paywall' } } : {}) } }));
+        url: SITE + np, image: SITE + '/og.png', datePublished: dates(BORN[g + ' ' + k])[0], dateModified: dates(BORN[g + ' ' + k])[1], author: { '@type': 'Organization', name: 'Owlmark', url: SITE }, publisher: { '@type': 'Organization', name: 'Owlmark', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, mainEntityOfPage: SITE + np, isAccessibleForFree: !x.locked,
+        ...(x.locked ? { hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.owl-paywall' } } : {}) },
+        crumbs([['Home', '/'], ['Owl Notes', '/owl-notes/'], [R.label(g), gp], [x.name, np]])] }));
     urls.push(np); }
 }
 // The index lists every set. With one set it is that set's list; with more, a short menu of sets.
