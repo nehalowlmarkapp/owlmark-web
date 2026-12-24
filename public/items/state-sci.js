@@ -1349,6 +1349,65 @@ const sciMS = {
 };
 if (ST) { const baseMS = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MS' && sciMS.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'MS', name: 'Mississippi', grade, ...sciMS, ...sciMS.grades[grade], extra: [], grades: undefined } : baseMS(state, subject, grade); }
+/* Missouri: MAP Grade-Level Science, grades 5 and 8.
+   Sources (read 2026-12-24, from DESE's Grade-Level Assessment page, dese.mo.gov; files downloaded by Nick):
+   - "MAP Grade-Level Assessment Blueprints": science is reported as Physical Science, Life Science, and Earth and Space
+     Sciences; 60 points. Grade 5: physical 17-26 points (33-40%), life 15-22 (30-33%), Earth and space 15-22 (30-33%).
+     Grade 8: 15-23 points (30-35%) each. The blueprint gives points, not a number of questions.
+   - "MAP Grade-Level Assessments Examiner's Manual 2025-2026" and the 2026-2027 training slides: two sessions; both hold
+     constructed-response, multiple-choice and technology-enhanced questions; timing guidelines (estimates, not limits)
+     of 60-80 minutes a session in grade 5 and 55-75 minutes in grade 8; calculators allowed in both sessions
+     (four-function in grade 5, scientific in grade 8); an interactive periodic table; "scenario" sets of questions.
+   - Parent Guide to Interpreting Results (June 2025): constructed responses are scored by trained readers.
+   - DESE Science Practice Forms, grades 5 and 8, with scoring guides (format only): 42 questions, 21 a session; a
+     session opens with three stand-alone questions and four stand-alone constructed responses (2 to 4 points each) and
+     ends with two scenarios of six to eight questions; about half the questions are multiple choice. The grade 5 form
+     is coded to Missouri Learning Standards of grades 3, 4 and 5, the grade 8 form to the grades 6-8 standards.
+   - DESE Science Item Specifications, grades 3, 4, 5 and 6-8: the standards. They follow the national framework
+     closely. Grades 3-5 add organ systems, simple machines and separating mixtures and have no cells, classification,
+     microbes, planets or Moon phases. Grades 6-8 have no separate heredity standards (mutations, Punnett squares), no
+     digital signals, no sense receptors and no comparative anatomy.
+   NOT published: the number of questions on the real test.
+   Owlmark: 42 questions in two halves of 21, like the practice form: nine stand-alone questions and then two whole
+   investigations of six questions (five questions and a three-point written answer). Sets run physical, life | Earth,
+   physical. Some stand-alone questions are worth 2 points. The stand-alone written answers of the state form are not
+   here yet. */
+const moAny = it => !it.ms && ct1(Object.assign({}, it, { points: 1 })); // a stand-alone question worth 1 or 2 points
+const MO8OUT = /^MS-(PS4-3|LS1-8|LS3-[12]|LS4-[23])$/, MO8SETOUT = new Set(['g8petal', 'g8limbs']);
+const mo5On = it => it.psg ? !!it.md && !it.ma && !!CT5SET[psgKey(it)] : moAny(it) && !!ct5Dci(it) && !ctOut(it);
+const mo8On = it => it.psg ? !!ct8SetDci(it) && !MO8SETOUT.has(psgKey(it)) : moAny(it) && !!ct8Dci(it) && !MO8OUT.test(gaCode(it) || '');
+const moTwo = it => !it.psg && (it.points || 1) > 1;
+// two: where the two-point stand-alone questions go. Sets: physical and life end the first half, Earth and physical the second.
+const moPlan = (mix, two, dci, setDci) => ({ len: 42, mix, writeN: 4, nonMC: .45,
+  quota: [coF(6, 9, ctSet('ps')), coF(6, 15, ctSet('ls')), coF(6, 30, ctSet('es')), coF(12, 36, ctSet('ps'))]
+    .concat(two.map((from, j) => ({ n: j + 1, from, force: true, inMix: true, test: moTwo }))),
+  cap: [{ n: 12, test: ctSet('ps') }, { n: 6, test: ctSet('ls') }, { n: 6, test: ctSet('es') }, { n: two.length, test: moTwo }, { n: mix.ps - 12, test: ctOne('ps') }, { n: mix.ls - 6, test: ctOne('ls') }, { n: mix.es - 6, test: ctOne('es') }]
+    .concat(CTDCI.flatMap(d => [{ n: 4, test: it => !it.psg && dci(it) === d }, { n: 6, test: it => !!it.psg && setDci(it) === d }])) });
+const sciMO = {
+  short: 'MAP Science', test: 'MAP Science practice', minutes: 0, slack: 0,
+  grades: {
+    5: (p => ({ ...p, cat: ct5Cat, onTest: mo5On, sciCalc: true, // no more than two stand-alone questions on one skill
+      cap: p.cap.concat(['5.10C', '5.9A', '5.13A', '5.8B', '5.8C', '5.6A', '5.6C', '5.12A', '5.7B', '4.12B', 'SC.5.E.7.3', 'SC.5.L.14.1', 'SC.3.L.14.1', 'SC.5.P.10.1', 'SC.5.N.1.1'].map(c => ({ n: 2, test: it => !it.psg && gaCode(it) === c }))),
+      timeNote: 'no timer, like the real test: Missouri schools plan 60 to 80 minutes for each of the two sessions' }))(
+      moPlan({ ps: 16, ls: 13, es: 13 }, [1, 4, 7, 22, 25, 28], ct5Dci, it => CT5SET[psgKey(it)])),
+    8: (p => ({ ...p, cat: ct8Cat, onTest: mo8On, sciCalc: 'sci',
+      cap: p.cap.concat(Object.keys(CT8PE).flatMap(d => Array.from({ length: CT8PE[d] }, (_, k) => `MS-${d}-${k + 1}`)).map(pe => ({ n: 2, test: it => !it.psg && gaCode(it) === pe }))),
+      sciRef: { formulas: [], note: 'A periodic table like the one students can open on the real Grade 8 test. Practice finding an element and reading its box.' },
+      timeNote: 'no timer, like the real test: Missouri schools plan 55 to 75 minutes for each of the two sessions' }))(
+      moPlan({ ps: 14, ls: 14, es: 14 }, [1, 3, 5, 7, 22, 24, 26, 28], ct8Dci, ct8SetDci)) },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Sciences' },
+  about(g){ const g8 = +g === 8; return `Built like Missouri's Grade ${g} science test (MAP Science): two sessions that mix stand-alone questions with sets of questions about one investigation, and multiple-choice, technology-style and written answers. Like the real test, it draws on the science of grades ${g8 ? '6, 7 and 8' : '3, 4 and 5'} and reports physical science, life science, and Earth and space sciences${g8 ? ' about equally' : ', with a little more physical science'}. Missouri's blueprint sets the points (60) but not the number of questions. The state's practice form has 42 questions, 21 in each session, and this practice test follows it: in each half, nine stand-alone questions and then two investigations of six questions that each end with a written answer. The real test has more written answers than this one: on the state's practice form about 1 question in 4 is written, and several of those stand alone.`; },
+  lenNote: 'The real test has two sessions, given at different times, and no time limit. To practice the same way, stop after question 21 and finish the rest another day.',
+  scoreNote: 'Most questions are worth 1 point. Some stand-alone questions are worth 2 points, and each written answer is worth 3.',
+  writeNote: 'Missouri scores its written science answers with trained readers, 2 to 4 points each. Here each written answer is worth 3 points: read the answer together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the amount of salt stirred into water. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official MAP scores and do not predict an achievement level. Owlmark is not affiliated with the Missouri Department of Elementary and Secondary Education.'
+};
+if (ST) { const baseMO = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MO' && sciMO.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'MO', name: 'Missouri', grade, ...sciMO, ...sciMO.grades[grade], extra: [], grades: undefined } : baseMO(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
