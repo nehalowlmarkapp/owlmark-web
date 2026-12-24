@@ -1449,6 +1449,62 @@ const sciMT = {
 };
 if (ST) { const baseMT = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'MT' && sciMT.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'MT', name: 'Montana', grade, ...sciMT, ...sciMT.grades[grade], extra: [], grades: undefined } : baseMT(state, subject, grade); }
+/* Nebraska: NSCAS Science, grades 5 and 8.
+   Sources (read 2026-12-24):
+   - NDE, "NSCAS Science General Assessment Blueprint" (education.ne.gov, October 2025). Grade 5: physical sciences
+     (SC.5.3.1 Structure and Properties of Matter) 1 to 2 tasks, 6 to 10 questions; life sciences (SC.5.8.2 Matter and
+     Energy in Organisms and Ecosystems) 1 task, 5 to 8 questions; Earth and space sciences (SC.5.11.3 Space Systems,
+     SC.5.13.4 Earth's Systems) 2 to 3 tasks, 10 to 16 questions; 4 to 6 tasks and 26 to 30 questions that count.
+     Grade 8: physical sciences (SC.8.1.1 Forces and Interactions, SC.8.2.2 Waves and Electromagnetic Radiation,
+     SC.8.4.3 Energy) 2 to 3 tasks, 10 to 18 questions; life sciences (SC.8.9.4 Heredity, SC.8.10.5 Natural Selection
+     and Adaptations) 1 to 2 tasks, 6 to 10 questions; Earth and space science (SC.8.11.6 Space Systems, SC.8.14.7
+     History of Earth) 1 task, 5 to 8 questions; 4 to 6 tasks and 30 to 36 questions that count.
+   - NDE, Nebraska's College and Career Ready Standards for Science (2017): the grade 5 and grade 8 indicators. They
+     match the national grade 5 expectations and these middle school ones: forces and interactions, kinetic and
+     potential energy, waves, gene mutations, technologies that change inherited traits, the fossil record, natural
+     selection, the Earth-Sun-Moon system, gravity in the solar system, scale of solar system objects, rock strata.
+   - "Spring 2025 NSCAS Growth Technical Report" (NWEA for NDE; Nick's upload): science is a fixed form, online,
+     untimed, one session; every question (prompt) belongs to a task built on a phenomenon; spring 2025 forms had 6
+     tasks that count in grade 5 and 5 in grade 8, plus one field-test task of 5 to 8 questions; 31 questions that
+     count, worth 35 points in grade 5 and 41 in grade 8 (some questions are worth 2 points); question types are
+     multiple choice, multi-select, hot text, text entry, drag and drop, gap match and composite; median testing time
+     45 minutes in grade 5 and 44 in grade 8.
+   - NDE 2026-2027 testing dates (Nick's upload): NSCAS window March 29 to May 7, 2027.
+   NOT read: NWEA's practice tests and item type samplers (vendor portal). NOT found: a calculator rule for science.
+   Owlmark: 6 tasks of 5 questions, 30 questions. A task is an Owlmark investigation set without its written answer.
+   Grade 5 uses the 17 sets on grade 5 standards: 2 physical, 1 life, 3 Earth and space. Grade 8 uses the 11 sets on
+   Nebraska's grade 8 topics: 3 physical (forces, energy, waves), 2 life (heredity, natural selection), 1 Earth and
+   space. Only one set is on energy and one on heredity, so those two return in every test until more are written. */
+const NE5 = { mdsugar: 'ps', mdpowder: 'ps', mdbottle: 'ps', mdspoon: 'ps', mdcup: 'ps', mdlog: 'ls', mdradish: 'ls', mdjar: 'ls', mdworm: 'ls', mdowl: 'ls', mdduck: 'ls',
+  mdshadow: 'es', mdnight: 'es', mdstars: 'es', mdwater: 'es', mdmount: 'es', mdgarden: 'es' };
+const NE5SPACE = new Set(['mdshadow', 'mdnight', 'mdstars']);
+const NE8 = { g8carts: 'ps', g8coil: 'ps', g8ramp: 'ps', g8rope: 'ps', g8lightbox: 'ps', g8petal: 'ls', g8snails: 'ls', g8limbs: 'ls', g8lamp: 'es', g8planets: 'es', g8cliff: 'es' };
+// Grade 8 topics: one task each on forces, energy and waves; one on heredity and one on natural selection.
+const NE8T = { g8carts: 'f', g8coil: 'f', g8ramp: 'e', g8rope: 'w', g8lightbox: 'w', g8petal: 'h', g8snails: 'n', g8limbs: 'n' };
+const neOn = M => it => !!it.psg && !!M[psgKey(it)] && !!it.md && !it.ma && it.type !== 'write';
+const sciNE = {
+  short: 'NSCAS Science', test: 'NSCAS Science practice', minutes: 0, slack: 0,
+  grades: {
+    5: { ...miPlan(['es', 'ps', 'ls', 'es', 'ps', 'es']), cat: it => NE5[psgKey(it)] || ct5Cat(it), onTest: neOn(NE5),
+      timeNote: 'no timer, like the real test: in spring 2025 half of Nebraska\'s fifth graders finished within about 45 minutes' },
+    8: { ...miPlan(['ps', 'ls', 'es', 'ps', 'ls', 'ps']), cat: it => NE8[psgKey(it)] || ct8Cat(it), onTest: neOn(NE8),
+      timeNote: 'no timer, like the real test: in spring 2025 half of Nebraska\'s eighth graders finished within about 44 minutes' } },
+  cats: { ps: 'Physical Sciences', ls: 'Life Sciences', es: 'Earth and Space Sciences' },
+  about(g){ return +g === 8
+    ? 'Built like Nebraska\'s Grade 8 science test (NSCAS Science): every question belongs to a task, and there are no stand-alone questions. A task tells about something real that happened or an investigation, gives the data, and asks a set of questions about it. Like the real test, it covers Nebraska\'s grade 8 science only: forces, energy and waves; heredity and natural selection; and space systems and the history of Earth. Nebraska\'s blueprint calls for 4 to 6 tasks and 30 to 36 questions that count: 2 or 3 physical science tasks, 1 or 2 life science tasks and 1 Earth and space science task. This practice test has 6 tasks of 5 questions, 30 in all: 3 physical, 2 life, and 1 Earth and space.'
+    : 'Built like Nebraska\'s Grade 5 science test (NSCAS Science): every question belongs to a task, and there are no stand-alone questions. A task tells about something real that happened or an investigation, gives the data, and asks a set of questions about it. Like the real test, it covers Nebraska\'s grade 5 science only: the structure and properties of matter; matter and energy in living things and ecosystems; and space systems and Earth\'s systems. Nebraska\'s blueprint calls for 4 to 6 tasks and 26 to 30 questions that count: 1 or 2 physical science tasks, 1 life science task and 2 or 3 Earth and space science tasks. This practice test has 6 tasks of 5 questions, 30 in all: 2 physical, 1 life, and 3 Earth and space.'; },
+  lenNote: 'The real test is one session with no time limit, and it also has one tryout task that does not count. That task is left out here.',
+  scoreNote: 'Every question on this practice test is worth 1 point. On the real test a few questions are worth 2 points.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "Where does it get its matter and energy? Which of its traits help it survive here?"',
+    es: 'Watch the sky for a week: where the Sun sets, how shadows change, which stars come out. Ask "What pattern do you see, and what explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official NSCAS scores and do not predict an achievement level. Owlmark is not affiliated with the Nebraska Department of Education.'
+};
+sciNE.grades[5].cap.push({ n: 10, test: it => !!it.psg && NE5SPACE.has(psgKey(it)) }, { n: 10, test: it => !!it.psg && NE5[psgKey(it)] === 'es' && !NE5SPACE.has(psgKey(it)) });
+sciNE.grades[8].cap.push(...['f', 'e', 'w', 'h', 'n'].map(t => ({ n: 5, test: it => !!it.psg && NE8T[psgKey(it)] === t })));
+if (ST) { const baseNE = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NE' && sciNE.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'NE', name: 'Nebraska', grade, ...sciNE, ...sciNE.grades[grade], extra: [], grades: undefined } : baseNE(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
