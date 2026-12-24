@@ -584,8 +584,8 @@ const ct8On = it => it.psg ? !!ct8SetDci(it) && it.type !== 'write' : ct1(it) &&
 // These tests see the question after the profile has set its category (it.cat).
 const ctSet = c => it => !!it.psg && it.cat === c, ctOne = c => it => !it.psg && it.cat === c;
 const CTDCI = ['PS1', 'PS2', 'PS3', 'PS4', 'LS1', 'LS2', 'LS3', 'LS4', 'ESS1', 'ESS2', 'ESS3'];
-const ctCaps = (dci, setDci) => [...['ps', 'ls', 'es'].flatMap(c => [{ n: 4, test: ctOne(c) }, { n: 10, test: ctSet(c) }]),
-  ...CTDCI.flatMap(d => [{ n: /^ESS[13]$/.test(d) ? 1 : 2, test: it => !it.psg && dci(it) === d }, { n: 5, test: it => !!it.psg && setDci(it) === d }]),
+const ctCaps = (dci, setDci, one = /^ESS[13]$/) => [...['ps', 'ls', 'es'].flatMap(c => [{ n: 4, test: ctOne(c) }, { n: 10, test: ctSet(c) }]),
+  ...CTDCI.flatMap(d => [{ n: one.test(d) ? 1 : 2, test: it => !it.psg && dci(it) === d }, { n: 5, test: it => !!it.psg && setDci(it) === d }]),
   { n: 3, test: it => it.type === 'ebsr' && !it.psg }];
 // Grade 8: a performance expectation is tested once, by one stand-alone question or by one set.
 const CT8PE = { PS1: 6, PS2: 5, PS3: 5, PS4: 3, LS1: 8, LS2: 5, LS3: 2, LS4: 6, ESS1: 4, ESS2: 6, ESS3: 5 };
@@ -702,6 +702,42 @@ const sciDC = {
 };
 if (ST) { const baseC = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'DC' && sciDC.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'DC', name: 'District of Columbia', grade, ...sciDC, ...sciDC.grades[grade], extra: [], grades: undefined } : baseC(state, subject, grade); }
+/* HAWAII: Hawaii State Assessment (HSA) Science, grades 5 and 8. Read 2026-12-24:
+   - Hawaii State Department of Education, "Other Assessments" page (science section): hawaiipublicschools.org/academics/other-assessments/
+   - HSA Science and Biology 1 EOC Exam 2024-2025 Technical Report, Volume 1 (annual report), Volume 2 (test development,
+     Tables 12, 13 and 15) and Volume 5 (test administration), linked from hawaiipublicschools.org/academics/types-of-testing/
+     (the state's public Google Drive folder "2024-25 HSA NGSS Science and Biology 1 EOC Technical Report").
+   Facts used. Six item clusters and 12 stand-alone questions count: 2 clusters and 4 stand-alone questions each for physical
+   science, life science, and Earth and space science. A core idea (PS1, LS2 ...) gets at most 1 cluster and 2 stand-alone
+   questions; a performance expectation is tested at most once. Grade 5 draws on grades 3 to 5 (42 expectations), grade 8 on
+   grades 6 to 8 (55). Adaptive; the sciences come in mixed order (no fixed sections). Tryout questions that do not count: one
+   cluster or four stand-alone questions. No time limit; in spring 2025, 85 of 100 students finished within about 118 minutes
+   (grade 5) and 116 minutes (grade 8). The state page estimates 6 to 12 minutes a cluster and 2 to 3 minutes a stand-alone
+   question. Two opportunities a year in grades 5 and 8; the higher score is reported. Four performance levels.
+   NOT in these documents: questions per cluster, score points, calculator and periodic table rules (the test administration
+   manuals are on alohahsap.org, which does not allow automated reading).
+   Ours: the Connecticut build (same shared design), existing banks only, except that every core idea may have 2 stand-alone
+   questions (Connecticut allows 1 for two Earth and space ideas). No calculator or periodic table is offered because the rule
+   was not read. */
+const hiCaps = (dci, setDci) => ctCaps(dci, setDci, /^$/);
+const sciHI = {
+  short: 'HSA Science', test: 'Hawaii HSA Science practice', minutes: 0, timeNote: 'no time limit, like the real test (most students finish within about 2 hours)', slack: 0, nonMC: .35,
+  grades: { 5: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct5Cat, onTest: ct5On, cap: hiCaps(ct5Dci, it => CT5SET[psgKey(it)]) },
+    8: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct8Cat, onTest: ct8On, cap: hiCaps(ct8Dci, ct8SetDci).concat(ct8PeCaps) } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  // Two stand-alone questions, then a set, six times. The sets go physical, life, Earth and space, twice.
+  quota: [[5, 2, 'ps'], [5, 9, 'ls'], [5, 16, 'es'], [10, 23, 'ps'], [10, 30, 'ls'], [10, 37, 'es']].map(([n, from, c]) => ({ n, from, force: true, test: ctSet(c) })),
+  about(g){ return `Built like Hawaii's Grade ${g} HSA Science test: 12 stand-alone questions and 6 clusters, with 4 stand-alone questions and 2 clusters each for physical science, life science, and Earth and space science. Like the real test, it draws on ${+g === 8 ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}, the sciences come in mixed order, and the two clusters of a science are about different big ideas. Each cluster here is a short account of an investigation or a real-world event with data and 5 questions. Hawaii does not publish how many questions a cluster has. The real test is taken on a computer and picks each next question from how the student is doing; this practice test does not adapt. Owlmark does not have on-screen simulations, so the data are given in tables.`; },
+  lenNote: 'The real test has 12 stand-alone questions and 6 clusters that count, plus a few tryout questions that do not. This practice test has 12 stand-alone questions and 6 sets of 5 questions, 42 in all.',
+  scoreNote: 'Every question on this practice test is worth 1 point.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk or at the beach, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week log of rain, wind and clouds, or look at a stream bank or a rocky shore. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official HSA Science scores and do not predict a performance level. Owlmark is not affiliated with the Hawaii State Department of Education.'
+};
+if (ST) { const baseH = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'HI' && sciHI.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'HI', name: 'Hawaii', grade, ...sciHI, ...sciHI.grades[grade], extra: [], grades: undefined } : baseH(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
