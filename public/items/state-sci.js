@@ -1369,36 +1369,41 @@ if (ST) { const baseMS = ST.profile; ST.profile = (state, subject, grade) => sub
      digital signals, no sense receptors and no comparative anatomy.
    NOT published: the number of questions on the real test.
    Owlmark: 42 questions in two halves of 21, like the practice form: nine stand-alone questions and then two whole
-   investigations of six questions (five questions and a three-point written answer). Sets run physical, life | Earth,
-   physical. Some stand-alone questions are worth 2 points. The stand-alone written answers of the state form are not
-   here yet. */
+   investigations of six questions (five questions and a written answer). Sets run physical, life | Earth, physical.
+   In each half two of the stand-alone questions are written answers (items/s5-mo.js and s8-mo.js, written for
+   Missouri) and two are worth 2 points. That gives 8 written answers; the state form has about 11. */
 const moAny = it => !it.ms && ct1(Object.assign({}, it, { points: 1 })); // a stand-alone question worth 1 or 2 points
 const MO8OUT = /^MS-(PS4-3|LS1-8|LS3-[12]|LS4-[23])$/, MO8SETOUT = new Set(['g8petal', 'g8limbs']);
-const mo5On = it => it.psg ? !!it.md && !it.ma && !!CT5SET[psgKey(it)] : moAny(it) && !!ct5Dci(it) && !ctOut(it);
-const mo8On = it => it.psg ? !!ct8SetDci(it) && !MO8SETOUT.has(psgKey(it)) : moAny(it) && !!ct8Dci(it) && !MO8OUT.test(gaCode(it) || '');
-const moTwo = it => !it.psg && (it.points || 1) > 1;
-// two: where the two-point stand-alone questions go. Sets: physical and life end the first half, Earth and physical the second.
-const moPlan = (mix, two, dci, setDci) => ({ len: 42, mix, writeN: 4, nonMC: .45,
+const moOwn = it => { const m = /^(?:[345]|6-8)\.(PS|LS|ESS)(\d)\./.exec(gaCode(it) || ''); return m ? m[1] + m[2] : ''; }; // Missouri's own codes (s5-mo.js, s8-mo.js)
+const mo5On = it => it.psg ? !!it.md && !it.ma && !!CT5SET[psgKey(it)] : !!it.mo || (moAny(it) && !!ct5Dci(it) && !ctOut(it));
+const mo8Dci = it => it.mo ? moOwn(it) : ct8Dci(it), mo8Cat = it => it.mo ? ctSci(moOwn(it)) : ct8Cat(it);
+const mo8On = it => it.psg ? !!ct8SetDci(it) && !MO8SETOUT.has(psgKey(it)) : !!it.mo || (moAny(it) && !!ct8Dci(it) && !MO8OUT.test(gaCode(it) || '') && (ct8Dci(it)[0] !== 'P' || (it.points || 1) > 1));
+const moW = it => !it.psg && it.type === 'write', moTwo = it => !it.psg && it.type !== 'write' && (it.points || 1) > 1;
+// Where the stand-alone written answers and the two-point questions go. The first three written answers are one from each science, and the fourth is from any, so three tests use twelve different ones.
+// Grade 8 has room for only two stand-alone physical science questions: they are that written answer and one two-point question.
+// Where the stand-alone written answers and the two-point questions go. Sets: physical and life end the first half, Earth and physical the second.
+const MOW = [3, 5, 24, 26], MOTWO = [1, 7, 22, 28];
+const moPlan = (mix, dci, setDci) => ({ len: 42, mix, writeN: 8, nonMC: .45,
   quota: [coF(6, 9, ctSet('ps')), coF(6, 15, ctSet('ls')), coF(6, 30, ctSet('es')), coF(12, 36, ctSet('ps'))]
-    .concat(two.map((from, j) => ({ n: j + 1, from, force: true, inMix: true, test: moTwo }))),
-  cap: [{ n: 12, test: ctSet('ps') }, { n: 6, test: ctSet('ls') }, { n: 6, test: ctSet('es') }, { n: two.length, test: moTwo }, { n: mix.ps - 12, test: ctOne('ps') }, { n: mix.ls - 6, test: ctOne('ls') }, { n: mix.es - 6, test: ctOne('es') }]
-    .concat(CTDCI.flatMap(d => [{ n: 4, test: it => !it.psg && dci(it) === d }, { n: 6, test: it => !!it.psg && setDci(it) === d }])) });
+    .concat(MOW.map((from, j) => ({ n: j + 1, from, force: true, inMix: true, test: j < 3 ? (c => it => moW(it) && it.cat === c)(['ps', 'ls', 'es'][j]) : moW })).map((q, j) => ({ ...q, n: j < 3 ? 1 : 4 })), MOTWO.map((from, j) => ({ n: j + 1, from, force: true, inMix: true, test: moTwo }))),
+  cap: [{ n: 12, test: ctSet('ps') }, { n: 6, test: ctSet('ls') }, { n: 6, test: ctSet('es') }, { n: MOW.length, test: moW }, { n: MOTWO.length, test: moTwo }, { n: mix.ps - 12, test: ctOne('ps') }, { n: mix.ls - 6, test: ctOne('ls') }, { n: mix.es - 6, test: ctOne('es') }]
+    .concat(CTDCI.flatMap(d => [{ n: 4, test: it => !it.psg && !moW(it) && dci(it) === d }, { n: 6, test: it => !!it.psg && setDci(it) === d }])) });
 const sciMO = {
   short: 'MAP Science', test: 'MAP Science practice', minutes: 0, slack: 0,
   grades: {
     5: (p => ({ ...p, cat: ct5Cat, onTest: mo5On, sciCalc: true, // no more than two stand-alone questions on one skill
       cap: p.cap.concat(['5.10C', '5.9A', '5.13A', '5.8B', '5.8C', '5.6A', '5.6C', '5.12A', '5.7B', '4.12B', 'SC.5.E.7.3', 'SC.5.L.14.1', 'SC.3.L.14.1', 'SC.5.P.10.1', 'SC.5.N.1.1'].map(c => ({ n: 2, test: it => !it.psg && gaCode(it) === c }))),
       timeNote: 'no timer, like the real test: Missouri schools plan 60 to 80 minutes for each of the two sessions' }))(
-      moPlan({ ps: 16, ls: 13, es: 13 }, [1, 4, 7, 22, 25, 28], ct5Dci, it => CT5SET[psgKey(it)])),
-    8: (p => ({ ...p, cat: ct8Cat, onTest: mo8On, sciCalc: 'sci',
-      cap: p.cap.concat(Object.keys(CT8PE).flatMap(d => Array.from({ length: CT8PE[d] }, (_, k) => `MS-${d}-${k + 1}`)).map(pe => ({ n: 2, test: it => !it.psg && gaCode(it) === pe }))),
+      moPlan({ ps: 16, ls: 13, es: 13 }, ct5Dci, it => CT5SET[psgKey(it)])),
+    8: (p => ({ ...p, cat: mo8Cat, onTest: mo8On, sciCalc: 'sci',
+      cap: p.cap.concat([{ n: 1, test: it => moTwo(it) && it.cat === 'ps' }], Object.keys(CT8PE).flatMap(d => Array.from({ length: CT8PE[d] }, (_, k) => `MS-${d}-${k + 1}`)).map(pe => ({ n: 2, test: it => !it.psg && gaCode(it) === pe }))),
       sciRef: { formulas: [], note: 'A periodic table like the one students can open on the real Grade 8 test. Practice finding an element and reading its box.' },
       timeNote: 'no timer, like the real test: Missouri schools plan 55 to 75 minutes for each of the two sessions' }))(
-      moPlan({ ps: 14, ls: 14, es: 14 }, [1, 3, 5, 7, 22, 24, 26, 28], ct8Dci, ct8SetDci)) },
+      moPlan({ ps: 14, ls: 14, es: 14 }, mo8Dci, ct8SetDci)) },
   cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Sciences' },
-  about(g){ const g8 = +g === 8; return `Built like Missouri's Grade ${g} science test (MAP Science): two sessions that mix stand-alone questions with sets of questions about one investigation, and multiple-choice, technology-style and written answers. Like the real test, it draws on the science of grades ${g8 ? '6, 7 and 8' : '3, 4 and 5'} and reports physical science, life science, and Earth and space sciences${g8 ? ' about equally' : ', with a little more physical science'}. Missouri's blueprint sets the points (60) but not the number of questions. The state's practice form has 42 questions, 21 in each session, and this practice test follows it: in each half, nine stand-alone questions and then two investigations of six questions that each end with a written answer. The real test has more written answers than this one: on the state's practice form about 1 question in 4 is written, and several of those stand alone.`; },
+  about(g){ const g8 = +g === 8; return `Built like Missouri's Grade ${g} science test (MAP Science): two sessions that mix stand-alone questions with sets of questions about one investigation, and multiple-choice, technology-style and written answers. Like the real test, it draws on the science of grades ${g8 ? '6, 7 and 8' : '3, 4 and 5'} and reports physical science, life science, and Earth and space sciences${g8 ? ' about equally' : ', with a little more physical science'}. Missouri's blueprint sets the points (60) but not the number of questions. The state's practice form has 42 questions, 21 in each session, and this practice test follows it: in each half, nine stand-alone questions, two of them written answers, and then two investigations of six questions that each end with a written answer. That makes 8 written answers. The state's practice form has about ${g8 ? 12 : 11}.`; },
   lenNote: 'The real test has two sessions, given at different times, and no time limit. To practice the same way, stop after question 21 and finish the rest another day.',
-  scoreNote: 'Most questions are worth 1 point. Some stand-alone questions are worth 2 points, and each written answer is worth 3.',
+  scoreNote: 'Most questions are worth 1 point, and four stand-alone questions are worth 2 points.',
   writeNote: 'Missouri scores its written science answers with trained readers, 2 to 4 points each. Here each written answer is worth 3 points: read the answer together and check it against the three points listed.',
   tips: {
     ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the amount of salt stirred into water. Ask "What did we change? What did we keep the same?"',
