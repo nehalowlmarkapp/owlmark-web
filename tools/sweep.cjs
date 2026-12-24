@@ -1,5 +1,8 @@
 /* Owlmark nightly sweep: plays through the site like a student and reports problems.
-   Usage: node tools/sweep.cjs [--all] [--out report.md]
+   Usage: node tools/sweep.cjs [--all] [--out report.md] [--jobs N]
+     The work is split into independent jobs (the question bank, the page layout, and one job per state) that run side by
+     side, one browser for each processor core (--jobs changes that). Each job starts as a new visitor. A job that crashes
+     or hangs is listed under "Checks that did not finish" and the others carry on.
      Serves public/ on a local port (no network needed), then for every grade and subject:
        - checks every question in the bank (4+ distinct choices, valid answer key, explanation present,
          numeric answer shown in its explanation, a step-1 hint present and not giving the answer away)
@@ -11,30 +14,33 @@
        - math lessons: steps and opening line must use the numbers in the page's picture (reviewed
          exceptions are listed in tools/sweep-ok.json as "key steps", "key opening", "key picture" or "question-id figure")
      Any page error is reported. Exit code 0 always; read the report. */
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..', 'public'), ALL = process.argv.includes('--all');
 const outI = process.argv.indexOf('--out'), OUT = outI > 0 ? process.argv[outI + 1] : 'sweep-report.md';
+const jobI = process.argv.indexOf('--jobs'), JOBS = Math.max(1, (jobI > 0 && +process.argv[jobI + 1]) || Math.min(8, os.availableParallelism())), JOB_MIN = 8;   // a normal job takes 2 minutes or less
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html';
-  fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
+  fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': f.endsWith('.html') ? 'no-store' : 'max-age=86400' }); r.end(d); }); });
 // One regex lookbehind anywhere in a script makes Safari before 16.4 refuse the whole file (beta family on an iPad could not
 // sign in, 2026-12-23). Chromium reads it fine, so nothing else in this sweep would notice.
 function oldSafari(){ const bad = [], walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => { const f = path.join(d, e.name); if (e.isDirectory()) return walk(f); if (!/\.(js|html)$/.test(f)) return;
     fs.readFileSync(f, 'utf8').split('\n').forEach((l, i) => { const m = l.match(/\(\?<[=!]|\bstatic\s*\{|\bstructuredClone\(|\.(?:toSorted|toReversed|toSpliced|findLast|findLastIndex)\(|\b(?:Object|Map)\.groupBy\(|\bObject\.hasOwn\(/); if (m) bad.push(`${path.relative(ROOT, f)} line ${i + 1}: ${m[0]}`); }); });
   walk(ROOT); return bad; }
 const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
-(async () => {
+(async () => { const T0 = Date.now();
   await new Promise(res => srv.listen(0, res)); const base = `http://localhost:${srv.address().port}`;
-  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 420, height: 900 } });
-  await p.route(/^https?:\/\/(?!localhost)/, r => r.abort());          // the app must work offline; /api calls just fail
-  const errs = []; let where = '';
-  p.on('pageerror', e => errs.push(`${where}: ${e.message}`));
-  const found = { items: [], lessons: [], topics: [], tests: [], teach: [] }; let OK = []; try { OK = JSON.parse(fs.readFileSync(path.join(__dirname, 'sweep-ok.json'), 'utf8')); } catch (e) {} const stats = { items: 0, lessons: 0, tests: 0 };
+  let OK = []; try { OK = JSON.parse(fs.readFileSync(path.join(__dirname, 'sweep-ok.json'), 'utf8')); } catch (e) {}
+  // The app must work offline, so every other host fails to resolve; /api calls just fail. (Not page.route: it turns the
+  // browser cache off, and every practice test would load all the scripts again.)
+  const launch = () => chromium.launch({ args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost'] });
+  // Each job gets a new page (own storage) and its own results, which are joined in job order at the end.
+  const newJob = () => ({ errs: [], where: '', found: { items: [], lessons: [], topics: [], tests: [], teach: [] }, stats: { items: 0, lessons: 0, tests: 0 } });
+  const bank = async (p, J) => { const { found, stats } = J; let where;
   await p.goto(base + '/'); await p.waitForTimeout(2500);
   await p.evaluate(() => { window.speechSynthesis && (speechSynthesis.speak = () => {}); window.print = () => {}; });
   for (const subj of ['math', 'read', 'sci', 'soc', 'civ']) for (const g of GR) {
-    where = `${subj} ${g}`;
+    J.where = where = `${subj} ${g}`;
     const r = await p.evaluate(([subj, g]) => {
       // Science exists only in some states: look at it as a Texas guest, then put the guest state back.
       try { if (subj === 'sci' || subj === 'soc') localStorage.setItem('owl.gstate', 'TX'); else if (subj === 'civ') localStorage.setItem('owl.gstate', 'MA'); else localStorage.removeItem('owl.gstate'); } catch (e) {}
@@ -87,11 +93,11 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
     stats.items += r.n; stats.lessons += r.nl;
     r.items.forEach(x => found.items.push(`${where} · ${x}`)); r.lessons.forEach(x => found.lessons.push(`${where} · ${x}`)); r.topics.forEach(x => found.topics.push(`${where} · ${x}`)); r.teach.filter(x => !OK.includes(x.split(' ').slice(0, 2).join(' ').replace(/:$/, ''))).forEach(x => found.teach.push(`${/^\S+\|/.test(x) ? 'lesson' : 'question'} ${x}`));
   }
-  // Full practice tests through each state's profile.
-  const states = await p.evaluate(() => Object.keys((window.OWL_STATE || {}).tests || {}));
-  const day = Math.floor(Date.now() / 864e5), rot = states.filter(s => !['TX', 'MA'].includes(s)).filter((s, i) => ALL || i % 10 === day % 10);
-  for (const st of ['FL', 'TX', 'MA', ...rot]) for (const subj of ['math', 'read', 'sci', 'soc', 'civ']) for (const g of GR) {
-    where = `test ${st} ${subj} ${g}`;
+  };
+  // Full practice tests through one state's profile.
+  const stateTests = st => async (p, J) => { const { found, stats } = J; let where;
+  for (const subj of ['math', 'read', 'sci', 'soc', 'civ']) for (const g of GR) {
+    J.where = where = `test ${st} ${subj} ${g}`;
     await p.goto(`${base}/?state=${st}&grade=${g}&subject=${subj}`); await p.waitForTimeout(400);
     const r = await p.evaluate(subj => {
       const D0 = OWL_DEBUG(); if (!D0.st || D0.st.grade == null || ((subj === 'sci' || subj === 'soc' || subj === 'civ') && D0.st.subject !== subj)) return { skip: 1 }; // science exists only for some states and grades
@@ -111,8 +117,11 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
     if (r.skip) continue; stats.tests++;
     if (r.err) found.tests.push(`${where}: ${r.err}`); else r.bad.forEach(x => found.tests.push(`${where} (${r.short}): ${x}`));
   }
+  };
   // Layout: on computers and tablets the question must sit BESIDE the passage (as on test day), never below it.
+  const layout = async (p, J) => { const { found } = J;
   for (const [vw, vh] of [[1280, 800], [820, 1180]]) for (const g of ['3', '6']) {
+    J.where = `layout FL read ${g} at ${vw}px`;
     await p.setViewportSize({ width: vw, height: vh }); await p.goto(`${base}/?state=FL&grade=${g}&subject=read`); await p.waitForTimeout(400);
     const r = await p.evaluate(() => { try { startTest('full'); const D = OWL_DEBUG(), s = D.st; s.pre = 0;
       for (let k = 0; k < 40; k++) { D.render(); const g = document.querySelector('.psg'); if (g) { const kids = [...g.children].filter(x => x.getBoundingClientRect().height > 0), box = g.querySelector('.psg-box').getBoundingClientRect(), q = kids.find(x => !x.classList.contains('psg-box')).getBoundingClientRect(); return { n: kids.length, side: q.left >= box.right - 2 }; } s.i++; }
@@ -120,10 +129,28 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
     if (r.err || r.none) found.tests.push(`layout FL read ${g} at ${vw}px: ${r.err || 'no passage question found'}`);
     else if (!r.side || r.n !== 2) found.tests.push(`layout FL read ${g} at ${vw}px: question is not beside the passage (${r.n} visible parts in the passage row)`);
   }
-  await b.close(); srv.close();
+  };
+  const b0 = await launch(), p0 = await b0.newPage(); await p0.goto(base + '/'); await p0.waitForTimeout(2500);
+  const states = await p0.evaluate(() => Object.keys((window.OWL_STATE || {}).tests || {})); await b0.close();
+  const day = Math.floor(Date.now() / 864e5), rot = states.filter(s => !['TX', 'MA'].includes(s)).filter((s, i) => ALL || i % 10 === day % 10);
+  const jobs = [['question bank', bank], ['page layout', layout], ...['FL', 'TX', 'MA', ...rot].map(st => ['state ' + st, stateTests(st)])], done = [];
+  let next = 0;
+  const worker = async () => { let b = null;
+    while (next < jobs.length) { const i = next++, [name, run] = jobs[i], J = done[i] = newJob();
+      try { if (!b || !b.isConnected()) b = await launch();
+        const p = await b.newPage({ viewport: { width: 420, height: 900 } }); p.on('pageerror', e => J.errs.push(`${J.where}: ${e.message}`));
+        let timer; const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(`no result after ${JOB_MIN} minutes`)), JOB_MIN * 6e4); });
+        try { await Promise.race([run(p, J), late]); } finally { clearTimeout(timer); } await p.close();
+      } catch (e) { J.failed = `${name} stopped at "${J.where || 'start'}": ${String(e.message).split('\n')[0]}`; if (b) await b.close().catch(() => {}); b = null; }
+      console.log(`${i + 1}/${jobs.length} ${name}${J.failed ? ' FAILED' : ''} (${Math.round((Date.now() - T0) / 1000)}s)`); }
+    if (b) await b.close(); };
+  await Promise.all(Array.from({ length: Math.min(JOBS, jobs.length) }, worker)); srv.close();
+  const errs = done.flatMap(J => J.errs), failed = done.map(J => J.failed).filter(Boolean), found = {}, stats = {};
+  for (const k of ['items', 'lessons', 'topics', 'tests', 'teach']) found[k] = done.flatMap(J => J.found[k]);
+  for (const k of ['items', 'lessons', 'tests']) stats[k] = done.reduce((n, J) => n + J.stats[k], 0);
   const sec = (h, a, max = 60) => `\n## ${h} (${a.length})\n` + (a.length ? a.slice(0, max).map(x => `- ${x}`).join('\n') + (a.length > max ? `\n- ...and ${a.length - max} more` : '') : '- none');
   const pe = [...new Set(errs)], old = oldSafari();
   const md = `# Owlmark sweep ${new Date().toISOString().slice(0, 16)}Z\n\nChecked ${stats.items} questions, ${stats.lessons} lesson pages, ${stats.tests} full practice tests (states: FL, TX, MA${ALL ? ' and all others' : ' + ' + rot.join(', ')}).\n`
-    + sec('Page errors', pe) + sec('Code that Safari before 16.4 cannot read or run', old) + sec('Question problems', found.items) + sec('Lesson problems', found.lessons) + sec('Lessons and questions that may not explain their picture', found.teach) + sec('Topics with fewer than 10 questions', found.topics) + sec('Practice test problems', found.tests) + '\n';
+    + (failed.length ? sec('Checks that did not finish', failed) : '') + sec('Page errors', pe) + sec('Code that Safari before 16.4 cannot read or run', old) + sec('Question problems', found.items) + sec('Lesson problems', found.lessons) + sec('Lessons and questions that may not explain their picture', found.teach) + sec('Topics with fewer than 10 questions', found.topics) + sec('Practice test problems', found.tests) + '\n';
   fs.writeFileSync(OUT, md); console.log(md.slice(0, 4000));
 })();
