@@ -2451,6 +2451,63 @@ const sciVA = {
 };
 if (ST) { const baseVA = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'VA' && sciVA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'VA', name: 'Virginia', grade, ...sciVA, ...sciVA.grades[grade], extra: vaX(grade), grades: undefined } : baseVA(state, subject, grade); }
+/* Washington: Washington Comprehensive Assessment of Science (WCAS), grades 5 and 8.
+   Sources (read 2026-12-25): Office of Superintendent of Public Instruction (ospi.k12.wa.us), WCAS Test Design and
+   Item Specifications for grade 5 and grade 8 (April 2026): an operational form has five item clusters and six to
+   twelve standalone items; 35 points in grade 5 and 40 points in grade 8; points by reporting area: grade 5 physical
+   sciences 12-16, life sciences 8-12, Earth and space sciences 9-13; grade 8 physical 12-16, life 13-17, Earth and
+   space 9-13; a cluster is built on one phenomenon and bundles two or three related performance expectations; a
+   standalone item addresses one performance expectation; engineering has no cluster or points of its own; grade 5
+   draws on the grades 3-5 standards and grade 8 on the middle school standards; most item types are worth 1 point,
+   short answer items are worth 1 or 2 points and are scored by people with a rubric; fixed form, one to three
+   sessions, embedded field-test items; calculator on all items, four-function in grade 5 and scientific in grade 8;
+   a periodic table on all grade 8 items. WCAS frequently asked questions (2024): not timed (schools plan about 90
+   minutes in grade 5 and 105 in grade 8), not adaptive. Questions and answers from the 2020 test design webinars:
+   every item is worth 1 or 2 points; a two-part item is worth 1 point when its parts depend on each other and 2
+   when they do not.
+   NOT FOUND: how many items a cluster has, how many short answer items a form has, which sciences the five clusters
+   are in.
+   Owlmark: five clusters of five on-screen questions, a short written answer after two of them in grade 5 and three
+   in grade 8 (it counts toward its science, as a short answer item does on the real test), and stand-alone
+   questions: 8 in grade 5 and 12 in grade 8. Questions by science: grade 5 physical 14, life 9, Earth and space 12;
+   grade 8 physical 14, life 15, Earth and space 11. Which sciences get two clusters is our choice. */
+const waKeep = (it, bank) => { const k = bank + ' ' + psgKey(it); if (!NVKEEP[k]) NVKEEP[k] = ((window.OWL_BANK[bank] || {}).items || []).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write').map(x => x.id);
+  return it.type === 'write' ? nvW(it) : NVKEEP[k].indexOf(it.id) > -1 && NVKEEP[k].indexOf(it.id) < 5; };
+const wa5On = it => it.psg ? !!CT5SET[psgKey(it)] && !!it.md && !it.ma && waKeep(it, 'S5') : ct1(it) && !!ct5Dci(it) && !ctOut(it);
+const wa8On = it => it.psg ? !!ct8SetDci(it) && waKeep(it, 'S8') : ct1(it) && !!ct8Dci(it);
+// Caps: the stand-alone questions each science gets, and its set questions, counted apart for sets with a written
+// answer (six questions) and sets without one (five), so that no extra set can start between the planned ones. A
+// core idea has at most two stand-alone questions and one set (its written answer is not counted).
+const waCaps = (solo, plain, wr, dci, setDci) => [...['ps', 'ls', 'es'].flatMap(c => [{ n: solo[c], test: ctOne(c) }, { n: plain[c] || 0, test: nvSetN(c) }, { n: wr[c] || 0, test: nvSetW(c) }]),
+  ...CTDCI.flatMap(d => [{ n: 2, test: it => !it.psg && dci(it) === d }, { n: 5, test: it => !!it.psg && it.type !== 'write' && setDci(it) === d }]),
+  { n: 3, test: it => it.type === 'ebsr' && !it.psg }];
+const WA_PT = { formulas: [], note: 'A periodic table is on every question, as on the real test. Practice finding an element and reading its box.' };
+const sciWA = {
+  short: 'WCAS', test: 'WCAS science practice', minutes: 0, slack: 0, nonMC: .35,
+  timeNote: 'no timer, like the real test',
+  grades: {
+    // 2 stand-alone, physical set, 2, Earth set with writing, 1, life set with writing, 1, physical set, 2, Earth set.
+    5: { len: 35, mix: { ps: 14, ls: 9, es: 12 }, cat: ct5Cat, onTest: wa5On, sciCalc: true, writeN: 2,
+      cap: waCaps({ ps: 4, ls: 3, es: 1 }, { ps: 10, es: 5 }, { ls: 6, es: 6 }, ct5Dci, it => CT5SET[psgKey(it)]),
+      quota: [coF(5, 2, nvSetN('ps')), coF(6, 9, nvSetW('es')), coF(6, 16, nvSetW('ls')), coF(10, 23, nvSetN('ps')), coF(5, 30, nvSetN('es'))],
+      lenNote: 'The real test adds tryout questions that do not count. They are left out here. Schools may give the test in one to three sittings.' },
+    // 3 stand-alone, physical set, 2, life set with writing, 2, Earth set with writing, 2, physical set, 3, life set with writing.
+    8: { len: 40, mix: { ps: 14, ls: 15, es: 11 }, cat: ct8Cat, onTest: wa8On, sciCalc: 'sci', sciRef: WA_PT, writeN: 3,
+      cap: waCaps({ ps: 4, ls: 3, es: 5 }, { ps: 10 }, { ls: 12, es: 6 }, ct8Dci, ct8SetDci).concat(ct8PeCaps),
+      quota: [coF(5, 3, nvSetN('ps')), coF(6, 10, nvSetW('ls')), coF(6, 18, nvSetW('es')), coF(10, 26, nvSetN('ps')), coF(12, 34, nvSetW('ls'))],
+      lenNote: 'The real test adds tryout questions that do not count. They are left out here. Schools may give the test in one to three sittings.' } },
+  cats: { ps: 'Physical Sciences', ls: 'Life Sciences', es: 'Earth and Space Sciences' },
+  about(g){ const e = +g === 8; return `Built like Washington's Grade ${g} science test (WCAS), following the state's test design: five item clusters and ${e ? 12 : 8} standalone questions. A cluster is a group of questions about one real-world event or investigation. The real test has ${e ? 40 : 35} points, and this practice test has ${e ? 40 : 35} questions: five clusters of five questions, ${e ? 'three' : 'two'} short written answers that each follow a cluster, and the standalone questions. The questions are shared among the sciences inside the ranges of Washington's test design: physical sciences ${e ? 14 : 14}, life sciences ${e ? 15 : 9}, and Earth and space sciences ${e ? 11 : 12}. It draws on ${e ? 'the middle school science standards (grades 6, 7 and 8)' : 'the science standards of grades 3, 4 and 5'}. Washington does not publish how many questions a cluster has or how many short answers a test has, so those numbers are Owlmark's choice. Like the real test, there is no timer and ${e ? 'a scientific calculator and a periodic table are' : 'a basic calculator is'} on every question.`; },
+  scoreNote: 'Every question answered on screen is worth 1 point. On the real test some two-part questions and short answers are worth 2 points.',
+  writeNote: 'On the real test a short answer is worth 1 or 2 points and trained scorers read it. Here, read the answer together and check it against the points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a stream bank after rain. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official WCAS scores and do not predict a level. Owlmark is not affiliated with the Washington Office of Superintendent of Public Instruction.'
+};
+if (ST) { const baseWA = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'WA' && sciWA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'WA', name: 'Washington', grade, ...sciWA, ...sciWA.grades[grade], extra: [], grades: undefined } : baseWA(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
