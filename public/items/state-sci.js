@@ -1593,6 +1593,53 @@ const sciNH = {
 };
 if (ST) { const baseNH = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NH' && sciNH.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'NH', name: 'New Hampshire', grade, ...sciNH, ...sciNH.grades[grade], extra: [], grades: undefined } : baseNH(state, subject, grade); }
+/* New Jersey: NJSLA Science, grades 5 and 8.
+   Sources (read 2026-12-25):
+   - NJSLA-Science 2025 Technical Report (nj.gov/education/assessment/resources/docs/NJSLA-ScienceTechnicalReport2025.pdf):
+     four units, three that count and one field-test unit; fixed form; a unit has 4 to 7 machine-scored scenarios with 3 to 6
+     items each (at most half multiple choice) and one performance-based scenario with 2 to 4 technology-enhanced items and
+     1 constructed response worth 3 or 4 points, scored by readers; other items are worth 1 point. Blueprint, per science:
+     3 to 5 performance-based items; 11 to 13 (grade 5) or 14 to 18 (grade 8) machine-scored items. Spring 2025 forms:
+     grade 5 = 53 items, 60 points (12 multiple choice, 38 technology-enhanced, 3 constructed response; Earth and space 18,
+     life 16, physical 19 items); grade 8 = 63 items, 72 points (16, 44, 3; 21 items and 24 points per science).
+     45 minutes a unit. Paper copies of the periodic table are among the test materials (grade not stated).
+   - NJDOE "NJSLA-S Overview" presentation: 4 units of 45 minutes; items in clusters on a phenomenon; item types; the test
+     measures the grade band standards.
+   - NJDOE broadcast of January 14, 2026: the science test stays a fixed form; blueprint, units and times unchanged.
+   - NJDOE Statewide Assessment Testing Schedule 2026-27: April 19 to May 21, 2027.
+   NOT found: a calculator rule for science, the order of scenarios inside a unit.
+   Owlmark: three units; a unit = 4 short scenarios (3 questions in grade 5, 4 in grade 8) and then one longer task that keeps
+   4 questions and its written answer. Sets in NJ_W are always the longer task. Science order by unit:
+   physical, life, Earth, physical, LIFE TASK / life, Earth, physical, life, EARTH TASK / Earth, physical, life, Earth, PHYSICAL TASK. */
+const NJ_W = new Set(['mdbottle', 'mdspoon', 'mdowl', 'mdworm', 'mdmount', 'mdgarden', 'g8ramp', 'g8magnet', 'g7burn', 'g8snails', 'g7deer', 'g8horses', 'g8cliff', 'g7ridge']);
+const njW = it => NJ_W.has(psgKey(it));
+const njSlot = s => it => !!it.psg && it.cat === s.slice(0, 2) && njW(it) === (s.length > 2);
+const njPlan = k => { const seen = {}, mix = {}, quota = []; let at = 0;
+  for (const s of ['ps', 'ls', 'es', 'ps', 'lsW', 'ls', 'es', 'ps', 'ls', 'esW', 'es', 'ps', 'ls', 'es', 'psW']){ const n = s.length > 2 ? 5 : k, c = s.slice(0, 2);
+    seen[s] = (seen[s] || 0) + n; mix[c] = (mix[c] || 0) + n; quota.push(coF(seen[s], at, njSlot(s))); at += n; }
+  return { len: at, mix, quota, cap: Object.entries(seen).map(([s, n]) => ({ n, test: njSlot(s) })) }; };
+const njKeep = (g, k) => it => it.type === 'write' ? njW(it) : laKept(it, g, njW(it) ? 4 : k);
+const sciNJ = {
+  short: 'NJSLA Science', test: 'NJSLA Science practice', minutes: 135, slack: 0, writeN: 3,
+  timeNote: '135 minutes: the real test gives 45 minutes for each of its three units that count',
+  grades: {
+    5: { ...njPlan(3), cat: ct5Cat, onTest: it => !!it.psg && !!it.md && !it.ma && !!CT5SET[psgKey(it)] && njKeep(5, 3)(it),
+      lenNote: 'The real test is given one unit at a time. To practice the same way, stop after question 17 and after question 34, and give each part 45 minutes.' },
+    8: { ...njPlan(4), cat: ct8Cat, onTest: it => !!it.psg && !!ct8SetDci(it) && njKeep(8, 4)(it),
+      sciRef: { formulas: [], note: 'New Jersey\'s test materials include a periodic table. Practice finding an element and reading its box.' },
+      lenNote: 'The real test is given one unit at a time. To practice the same way, stop after question 21 and after question 42, and give each part 45 minutes.' } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ const e = +g === 8; return `Built like New Jersey's Grade ${g} science test (NJSLA Science): three units, and every question belongs to a scenario about something that happens in the real world. Each unit here has 4 short scenarios with ${e ? 4 : 3} questions each and then one longer task that ends with a written answer. That is the smallest unit New Jersey's design allows: 4 to 7 scenarios and one task with a written answer. Like the real test, physical science, life science, and Earth and space science get equal shares, and it draws on the science of grades ${e ? '6, 7 and 8' : '3, 4 and 5'}. The spring 2025 test had ${e ? '63 questions worth 72' : '53 questions worth 60'} points; this practice test has ${e ? 63 : 51} questions. About ${e ? 'half' : 'a third'} of the questions here are multiple choice. On the real test about a quarter are, and most of the rest are drag-and-drop, drop-down, choose-several, graphing and short typed answers. Students also take a fourth unit of tryout questions that does not count, which is left out here.`; },
+  scoreNote: 'Every question on this practice test is worth 1 point. On the real test each of the three written answers is worth 3 or 4 points.',
+  writeNote: 'New Jersey scores each written science answer with trained readers, for up to 3 or 4 points. Read the answer together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the amount of salt stirred into water. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official NJSLA scores and do not predict a performance level. Owlmark is not affiliated with the New Jersey Department of Education.'
+};
+if (ST) { const baseNJ = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NJ' && sciNJ.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'NJ', name: 'New Jersey', grade, ...sciNJ, ...sciNJ.grades[grade], extra: [], grades: undefined } : baseNJ(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
