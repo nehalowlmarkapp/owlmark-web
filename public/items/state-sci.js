@@ -1658,8 +1658,9 @@ if (ST) { const baseNJ = ST.profile; ST.profile = (state, subject, grade) => sub
    Part 1 = 2 stand-alone, physical set, 1 stand-alone, life set + written. Part 2 = 2 stand-alone, Earth set, 1 stand-alone,
    physical set + written. Part 3 = 1 stand-alone, life set, 1 stand-alone, Earth set + written. */
 const nmTwo = c => it => !it.psg && it.cat === c;
-const nmPlan = solo => { const seen = {}, mix = {}, quota = []; let at = 0, j = 0;
-  for (const s of ['1', '1', 'ps', '1', 'lsW', '1', '1', 'es', '1', 'psW', '1', 'ls', '1', 'esW']){ const c = s === '1' ? solo[j++] : s.slice(0, 2), k = s === '1' ? 'one ' + c : s, n = s === '1' ? 1 : s.length > 2 ? 5 : 4;
+const NM_SEQ = ['1', '1', 'ps', '1', 'lsW', '1', '1', 'es', '1', 'psW', '1', 'ls', '1', 'esW'];
+const nmPlan = (solo, seq = NM_SEQ) => { const seen = {}, mix = {}, quota = []; let at = 0, j = 0;
+  for (const s of seq){ const c = s === '1' ? solo[j++] : s.slice(0, 2), k = s === '1' ? 'one ' + c : s, n = s === '1' ? 1 : s.length > 2 ? 5 : 4;
     seen[k] = (seen[k] || 0) + n; mix[c] = (mix[c] || 0) + n; quota.push(coF(seen[k], at, s === '1' ? nmTwo(c) : njSlot(s))); at += n; }
   return { len: at, mix, quota, cap: Object.entries(seen).map(([k, n]) => ({ n, test: k.startsWith('one ') ? nmTwo(k.slice(4)) : njSlot(k) })) }; };
 const nmSolo = it => !it.mo && moAny(it) && (it.points || 1) === 2;
@@ -2361,6 +2362,44 @@ const sciUT = {
 };
 if (ST) { const baseUT = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'UT' && sciUT.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'UT', name: 'Utah', grade, ...sciUT, ...sciUT.grades[grade], extra: utX(grade), grades: undefined } : baseUT(state, subject, grade); }
+/* Vermont: VTCAP Science, grades 5 and 8.
+   Sources (read 2026-12-25, all on Cognia's public Vermont help site, vermont.onlinehelp.cognia.org):
+   - "VTCAP Public Test Specifications 2025-26": adaptive, two sessions of about 70 to 75 minutes (three sessions of 50
+     to 55 minutes on the fixed and paper forms); 35 items that count, 64 points = 6 cluster stimuli with 24 items (12
+     worth 1 point and 12 two-part items worth 2 points), 8 stand-alone two-part items worth 2 points and 3 stand-alone
+     open-ended items scored 0 to 4 by people; 13 more tryout items, so students see 48; points by science: grade 5
+     physical 24-28, life 18-22, Earth and space 18-22; grade 8 physical 20-24, life 20-24, Earth and space 18-22;
+     engineering items are reported inside the science of their context; grade 5 = any standard of grades 3 to 5,
+     grade 8 = any middle school standard.
+   - "VTCAP Stimulus Specifications 2025-26": a cluster is one phenomenon or design problem with four items.
+   - "Test Administrator's Manual 2024-25": sessions are not timed; a calculator is turned on for some items (paper
+     form: four-function with square root and percent); on the adaptive form a student cannot go back after Next.
+   NOT FOUND: the calculator type on the computer form, whether a periodic table is given, clusters per science.
+   Owlmark: the same counts as New Mexico's test from the same vendor (nmPlan), in two parts. Part 1 = 2 stand-alone,
+   physical set, 1 stand-alone, life set + written, 1 stand-alone, Earth set (17 questions). Part 2 = 1 stand-alone,
+   physical set + written, 1 stand-alone, life set, 2 stand-alone, Earth set + written (18 questions). */
+const VT_SEQ = ['1', '1', 'ps', '1', 'lsW', '1', 'es', '1', 'psW', '1', 'ls', '1', '1', 'esW'];
+const sciVT = {
+  short: 'VTCAP Science', test: 'VTCAP Science practice', minutes: 0, slack: 0, writeN: 3, sciCalc: true,
+  timeNote: 'no timer, like the real test: Vermont plans about 70 to 75 minutes for each of its two sessions',
+  grades: {
+    5: { ...nmPlan(['ps', 'ls', 'es', 'ps', 'es', 'ls', 'ps', 'ps'], VT_SEQ), cat: ct5Cat,
+      onTest: it => it.psg ? !!it.md && !it.ma && !!CT5SET[psgKey(it)] && njKeep(5, 4)(it) : nmSolo(it) && !!ct5Dci(it) && !ctOut(it) },
+    8: { ...nmPlan(['ps', 'ls', 'es', 'ps', 'es', 'ls', 'ls', 'ps'], VT_SEQ), cat: ct8Cat,
+      onTest: it => it.psg ? !!ct8SetDci(it) && njKeep(8, 4)(it) : nmSolo(it) && !!ct8Dci(it) } },
+  cats: { ps: 'Physical Sciences', ls: 'Life Sciences', es: 'Earth and Space Sciences' },
+  about(g){ const e = +g === 8; return `Built like Vermont's Grade ${g} science test (VTCAP Science), following the state's public test specifications: 6 clusters of 4 questions about something that happens in the real world, 8 stand-alone questions worth 2 points, and 3 open-ended written answers. That is 35 questions. The real test also mixes in 13 tryout questions that do not count, so students see 48. Like the real test, ${e ? 'physical and life sciences get slightly larger shares than Earth and space sciences' : 'physical sciences get the largest share'}, and it draws on the science of grades ${e ? '6, 7 and 8' : '3, 4 and 5'}. A basic calculator is on every question; on the real test it is turned on only for the questions that need it. The real test is adaptive, and a student cannot go back to a question after moving on. Here the Back button works. On the real test the open-ended questions stand alone. Here each one follows a cluster and is about the same investigation, one each for physical, life, and Earth and space science.`; },
+  lenNote: 'The real test has two sessions. To practice the same way, stop after question 17.',
+  scoreNote: 'On this practice test a stand-alone question is worth 2 points and a question in a cluster is worth 1 point. On the real test half of the questions in a cluster are also worth 2 points, and each open-ended answer is worth up to 4 points.',
+  writeNote: 'Vermont scores each open-ended science answer from 0 to 4 points with trained scorers. Read the answer together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the amount of salt stirred into water. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a brook or a road cut after rain. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official VTCAP scores and do not predict a performance level. Owlmark is not affiliated with the Vermont Agency of Education.'
+};
+if (ST) { const baseVT = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'VT' && sciVT.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'VT', name: 'Vermont', grade, ...sciVT, ...sciVT.grades[grade], extra: [], grades: undefined } : baseVT(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
