@@ -1789,6 +1789,58 @@ const sciNC = {
 };
 if (ST) { const baseNC = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NC' && sciNC.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'NC', name: 'North Carolina', grade, ...sciNC, ...sciNC.grades[grade], extra: [], grades: undefined } : baseNC(state, subject, grade); }
+/* North Dakota: ND A+ Summative Science, grades 4 and 8 (grade 10 is outside Owlmark's grades).
+   Sources (read 2026-12-25, from the state's ND A+ resources page, ndaplus.mypearsonsupport.com/summative-resources.html,
+   which NDDPI's ND A+ page links to):
+   - "ND A+ Science Grade 4, 8, and 10 Blueprint" (dated 6/11/24): 48 items in each grade; Physical Science, Earth and
+     Space Science, and Life Science are each 28-38% of the test. Grade 4 lists these standards: 3-PS2-1 to 3-PS2-4,
+     4-PS3-1 to 4-PS3-4, 4-PS4-1, 4-PS4-3; 3-ESS2-1, 3-ESS2-2, 3-ESS3-1, 4-ESS1-1, 4-ESS2-1, 4-ESS2-2, 4-ESS3-1, 4-ESS3-2;
+     3-LS1-1, 3-LS2-1, 3-LS3-1, 3-LS3-2, 3-LS4-1 to 3-LS4-3, 4-LS1-1, 4-LS1-2 (not 4-PS4-2 or 3-LS4-4). Grade 8 lists every
+     middle school standard: MS-PS1-1 to PS4-3, MS-ESS1-1 to ESS3-5, MS-LS1-1 to LS4-6. Footnote: at least 75% of the
+     standards in each reporting category are assessed every year, and every standard within two years.
+   - "ND A+ Summative Assessment Test Administration Manual" (2026): untimed; 2025 science completion times: grade 4
+     average 81 minutes (56 to 97 for the middle half), grade 8 average 66 minutes (46 to 80); window March 16 to May 8,
+     2026; on-screen calculators in science: four-function in grade 4, four- and five-function in grade 8, no handheld
+     calculators; a periodic table "provided within the testing platform for any items that require its use"; a digital
+     ruler for grade 4 science items that need one; text to speech is on for every student in science.
+   NOT PUBLISHED: question types, points, whether questions come in sets, and whether the science test adapts. So the
+   shape here is Owlmark's choice and the test page says so: 16 questions per science = 11 stand-alone questions and one
+   investigation set of 5, every question worth 1 point. Stand-alone questions spread over the standards (grade 8: at most
+   one per standard; grade 4: at most two), in the spirit of the 75% footnote.
+   Grade 4 borrows the grade 3 questions and sets from the Kentucky grade 4 list (items/s-ky.js, copies of the grade 3
+   bank), because North Dakota's grade 4 blueprint includes grade 3 standards. */
+const ND4PE = ['3-PS2-1', '3-PS2-2', '3-PS2-3', '3-PS2-4', '4-PS3-1', '4-PS3-2', '4-PS3-3', '4-PS3-4', '4-PS4-1', '4-PS4-3',
+  '3-ESS2-1', '3-ESS2-2', '3-ESS3-1', '4-ESS1-1', '4-ESS2-1', '4-ESS2-2', '4-ESS3-1', '4-ESS3-2',
+  '3-LS1-1', '3-LS2-1', '3-LS3-1', '3-LS3-2', '3-LS4-1', '3-LS4-2', '3-LS4-3', '4-LS1-1', '4-LS1-2'];
+const nd4Sci = it => { const m = /^[34]-(PS|LS|ESS)\d-\d$/.exec(gaCode(it) || ''); return m ? { PS: 'ps', LS: 'ls', ESS: 'es' }[m[1]] : ''; };
+const nd4Cat = it => it.psg ? (KYSET[psgKey(it)] || '').slice(0, 2) || setCat(it) : nd4Sci(it) || sci3Own(it);
+// Sets: every grade 3 and grade 4 investigation set except the one on a standard North Dakota leaves out (g4box, 4-PS4-2).
+const nd4On = it => it.psg ? /^g[34]/.test(psgKey(it)) && psgKey(it) !== 'g4box' && !!KYSET[psgKey(it)] && it.type !== 'write'
+  : kySolo(it) && ND4PE.includes(gaCode(it) || '');
+const ND8PE = Object.entries(CT8PE).flatMap(([d, n]) => Array.from({ length: n }, (_, k) => `MS-${d}-${k + 1}`));
+const ndPeCaps = (list, n) => list.map(pe => ({ n, test: it => !it.psg && (gaCode(it) || '') === pe }));
+// 48 questions: each science has 11 stand-alone questions and one set of 5 (the sets start at questions 9, 25 and 41).
+const ndPlan = (cat, onTest, peCaps) => ({ len: 48, mix: { ps: 16, ls: 16, es: 16 }, cat, onTest,
+  quota: [coF(5, 8, ctSet('ps')), coF(5, 24, ctSet('ls')), coF(5, 40, ctSet('es'))],
+  cap: ['ps', 'ls', 'es'].flatMap(c => [{ n: 5, test: ctSet(c) }, { n: 11, test: ctOne(c) }]).concat(peCaps) });
+const sciND = {
+  short: 'ND A+ Science', test: 'ND A+ Science practice', minutes: 0, slack: 0, nonMC: .3, sciCalc: true,
+  grades: { 4: { ...ndPlan(nd4Cat, nd4On, ndPeCaps(ND4PE, 2)), timeNote: 'no timer, like the real test: in 2025 North Dakota fourth graders took about 81 minutes on average' },
+    8: { ...ndPlan(ct8Cat, ct8On, ndPeCaps(ND8PE, 1)), timeNote: 'no timer, like the real test: in 2025 North Dakota eighth graders took about 66 minutes on average',
+      sciRef: { formulas: [], note: 'A periodic table like the one the real Grade 8 test shows on questions that need it. Practice finding an element and reading its box.' } } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ const e = +g === 8; return `Built like North Dakota's Grade ${g} ND A+ Science test: 48 questions, split evenly among physical science, life science, and Earth and space science (16 each; North Dakota's blueprint gives each science 28 to 38 percent of the test). ${e ? 'Like the real test, it draws on all of the middle school science standards, and almost every stand-alone question is on a different standard' : 'Like the real test, it covers the grade 3 and grade 4 standards on North Dakota\'s blueprint, with no more than two stand-alone questions on any one standard'}. There is no timer and a calculator is on every question${e ? ', with a periodic table to open' : ''}, as on the real test. North Dakota does not publish which kinds of questions its science test uses or whether they come in groups, so that part is Owlmark's choice: each science has 11 stand-alone questions and one set of 5 questions about an investigation.`; },
+  lenNote: 'The real test has 48 questions.',
+  scoreNote: 'Every question on this practice test is worth 1 point. North Dakota does not publish the points for its science questions.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official ND A+ scores and do not predict a performance level. Owlmark is not affiliated with the North Dakota Department of Public Instruction.'
+};
+if (ST) { const baseND = ST.profile;
+  ST.profile = (state, subject, grade) => subject === 'sci' && state === 'ND' && sciND.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'ND', name: 'North Dakota', grade, ...sciND, ...sciND.grades[grade], extra: +grade === 4 ? kyX(4) : [], grades: undefined } : baseND(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
