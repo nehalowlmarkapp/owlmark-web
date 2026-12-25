@@ -1729,6 +1729,60 @@ const sciNY = {
 };
 if (ST) { const baseNY = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NY' && sciNY.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'NY', name: 'New York', grade, ...sciNY, ...sciNY.grades[grade], extra: [], grades: undefined } : baseNY(state, subject, grade); }
+/* North Carolina: End-of-Grade (EOG) Science, grades 5 and 8.
+   Sources (read 2026-12-25):
+   - NCDPI, "EOG Science Grades 5 and 8 Test Specifications" (April 2026;
+     dpi.nc.gov/documents/accountability/testing/eog/eog-science-grades-5-and-8-test-specifications/open): 2023 Standard
+     Course of Study; multistage adaptive; 44 items that count = 34 stand-alone + 10 in two item sets, plus 8 field-test
+     items; four-option multiple choice and technology-enhanced items, 1 point each; about 120 minutes, 180 at most;
+     grade 5 physical 30-37% (13-16 items), life 44-52% (19-23), Earth and space 18-25% (8-11); grade 8 physical 16-22%
+     (7-10), life 33-41% (15-18), Earth and space 42-50% (18-22); online periodic table in grade 8.
+   - NCDPI crosswalks of the 2023 grade 5 and grade 8 science standards (the objective texts, PS.5.1.1 to ESS.5.1.4 and
+     PS.8.1.1 to ESS.8.4.4).
+   North Carolina's standards are its own and are tested grade by grade. Each objective below lists the bank codes that
+   teach the same idea. NOT YET COVERED by stand-alone questions: PS.5.2.2 (position, direction, speed), LS.5.1.1 (cells
+   to systems), LS.5.2.1 (comparing ecosystems), ESS.5.1.2 (severe storms); PS.8.1.2 (parts of the atom), LS.8.1.1 and
+   LS.8.1.2 (disease agents, epidemics), ESS.8.3.1 (water quality data), ESS.8.4.4. */
+const NC = {
+  5: { 'PS.5.1.1': /^(5-PS1-2|5\.6C)$/, 'PS.5.1.2': /^(5-PS1-4|SC\.5\.P\.9\.1|5\.6B)$/, 'PS.5.1.3': /^SC\.5\.P\.8\.1$/, 'PS.5.2.1': /^(5\.7[AB]|3\.7A|5-PS2-1)$/,
+    'LS.5.1.2': /^SC\.5\.L\.14\.1$/, 'LS.5.2.2': /^(5-LS2-1|4\.12B|3\.12B)$/, 'LS.5.2.3': /^5\.12A$/, 'LS.5.3.1': /^S5L2a$/, 'LS.5.3.2': /^S5L2b$/,
+    'ESS.5.1.1': /^(SC\.5\.E\.7\.3|4\.10C)$/, 'ESS.5.1.3': /^5-ESS2-1$/, 'ESS.5.1.4': /^(5\.10A|4\.10A)$/ },
+  8: { 'PS.8.1.1': /^(SC\.8\.P\.8\.5|MS-PS1-1)$/, 'PS.8.1.4': /^MS-PS1-[24]$/, 'PS.8.1.5': /^MS-PS1-5$/,
+    'LS.8.2.1': /^MS-LS2-[14]$/, 'LS.8.2.2': /^MS-LS2-2$/, 'LS.8.2.3': /^MS-LS1-[67]$/, 'LS.8.2.4': /^MS-LS2-3$/, 'LS.8.3.1': /^MS-LS4-[123]$/, 'LS.8.3.2': /^MS-LS4-[46]$/,
+    'ESS.8.1.1': /^MS-ESS1-4$/, 'ESS.8.2.1': /^MS-ESS2-4$/, 'ESS.8.2.2': /^MS-ESS2-6$/, 'ESS.8.3.2': /^MS-ESS3-[34]$/, 'ESS.8.4.1': /^MS-ESS3-1$/, 'ESS.8.4.3': /^MS-ESS3-5$/ } };
+const NCMAX = { 5: { 'PS.5.1.1': 4, 'PS.5.1.2': 4, 'PS.5.1.3': 3, 'PS.5.2.1': 4, 'LS.5.1.2': 4, 'LS.5.2.2': 5, 'LS.5.2.3': 4, 'LS.5.3.1': 3, 'LS.5.3.2': 3, 'ESS.5.1.1': 5, 'ESS.5.1.3': 3, 'ESS.5.1.4': 4 },
+  8: { 'PS.8.1.1': 4, 'PS.8.1.4': 4, 'PS.8.1.5': 3, 'LS.8.2.1': 3, 'LS.8.2.2': 3, 'LS.8.2.3': 3, 'LS.8.2.4': 3, 'LS.8.3.1': 3, 'LS.8.3.2': 3, 'ESS.8.1.1': 5, 'ESS.8.2.1': 4, 'ESS.8.2.2': 4, 'ESS.8.3.2': 5, 'ESS.8.4.1': 3, 'ESS.8.4.3': 4 } };
+const NCSET = { 5: { mdsugar: 'ps', mdbottle: 'ps', mdpowder: 'ps', mdswing: 'ps', mdspoon: 'ps', mdlog: 'ls', mdjar: 'ls', mdworm: 'ls', mdowl: 'ls', mdpups: 'ls' },
+  8: { g7deer: 'ls', g7compost: 'ls', g7lake: 'ls', g7elodea: 'ls', g8snails: 'ls', g8limbs: 'ls', g8horses: 'ls',
+    g8cliff: 'es', g6towns: 'es', g6pans: 'es', g7mines: 'es' } };
+const NCOBJ = {}, ncObj = (it, g) => { if (NCOBJ[it.id] === undefined){ const c = gaCode(it) || ''; let o = Object.keys(NC[g]).find(k => NC[g][k].test(c)) || '';
+    if (o === 'ESS.5.1.3' && !/ocean|sea\b|coast|climate|weather|rain|storm/i.test(ctText(it))) o = ''; NCOBJ[it.id] = o; } return NCOBJ[it.id]; };
+const ncSci = o => ({ P: 'ps', L: 'ls', E: 'es' })[(o || '')[0]];
+const ncCat = g => it => it.psg ? NCSET[g][psgKey(it)] || setCat(it) : ncSci(ncObj(it, g)) || sci3Own(it);
+const ncOn = g => it => it.psg ? !!it.md && !it.ma && !!NCSET[g][psgKey(it)] && it.type !== 'write'
+  : deSolo(it) && (it.points || 1) === 1 && !it.ms && !it.mo && !it.fl && !!ncObj(it, g) && !/\b(Texas|Florida|Georgia|Mississippi|Missouri)\b/.test(ctText(it));
+// Two sets of 5: a life science set, then a set from the science named in `second`. Caps on the stand-alone questions of each science keep the mix exact.
+const ncPlan = (g, mix, second) => ({ len: 44, mix, cat: ncCat(g), onTest: ncOn(g), nonMC: .3,
+  quota: [coF(5, 12, ctSet('ls')), coF(5, 30, ctSet(second))],
+  cap: [{ n: 5, test: ctSet('ls') }, { n: 5, test: ctSet(second) }, { n: 0, test: ctSet(second === 'ps' ? 'es' : 'ps') }]
+    .concat(['ps', 'ls', 'es'].map(c => ({ n: mix[c] - (c === 'ls' || c === second ? 5 : 0), test: ctOne(c) })), Object.entries(NCMAX[g]).map(([o, n]) => ({ n, test: it => !it.psg && ncObj(it, g) === o }))) });
+const sciNC = {
+  short: 'EOG Science', test: 'NC EOG Science practice', minutes: 180, slack: 0,
+  timeNote: '180 minutes at most, as on the real test: North Carolina says most students need about 120 minutes',
+  grades: { 5: ncPlan(5, { ps: 14, ls: 20, es: 10 }, 'ps'),
+    8: { ...ncPlan(8, { ps: 8, ls: 16, es: 20 }, 'es'), sciRef: { formulas: [], note: 'A periodic table like the one students can open on the real Grade 8 test. Practice finding an element and reading its box.' } } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ const e = +g === 8; return `Built like North Carolina's Grade ${g} End-of-Grade (EOG) Science test: 44 questions worth 1 point each, with 34 stand-alone questions and 10 questions in two sets about one investigation, the same numbers as North Carolina's test specifications. The shares follow the state's blueprint: ${e ? 'Earth and space science is the largest part (20 questions), then life science (16) and physical science (8)' : 'life science is the largest part (20 questions), then physical science (14) and Earth and space science (10)'}. The questions are matched to North Carolina's own Grade ${g} standards. Owlmark does not yet have stand-alone questions for a few of them: ${e ? 'the parts of the atom, germs and how diseases spread, and reading water-quality data' : 'working out speed and position, how cells build up to body systems, comparing ecosystems, and severe storms'}. The real test also adjusts to the student and adds 8 tryout questions that do not count. This practice test is one fixed set of questions.`; },
+  lenNote: 'The real test has 44 questions that count and 8 tryout questions that do not.',
+  scoreNote: 'Every question is worth 1 point, as on the real test.',
+  tips: {
+    ps: 'In the kitchen, ask "Did we make something new, or is it the same stuff in a new form?" when you melt, freeze, mix or cook.',
+    ls: 'On a walk, pick one plant or animal and ask "What does it eat, what eats it, and what would change if it disappeared?"',
+    es: 'Keep a one-week weather log, or look up where your tap water comes from. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official EOG scores and do not predict an achievement level. Owlmark is not affiliated with the North Carolina Department of Public Instruction.'
+};
+if (ST) { const baseNC = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NC' && sciNC.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'NC', name: 'North Carolina', grade, ...sciNC, ...sciNC.grades[grade], extra: [], grades: undefined } : baseNC(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
