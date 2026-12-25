@@ -1684,6 +1684,51 @@ const sciNM = {
 };
 if (ST) { const baseNM = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NM' && sciNM.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'NM', name: 'New Mexico', grade, ...sciNM, ...sciNM.grades[grade], extra: [], grades: undefined } : baseNM(state, subject, grade); }
+/* New York: Elementary-level (Grade 5) and Intermediate-level (Grade 8) Science Tests.
+   Sources (read 2026-12-25):
+   - NYSED, "Educator Guide to the Elementary-level (Grade 5) and Intermediate-level (Grade 8) Science Tests" (updated
+     November 2025; nysed.gov/sites/default/files/programs/state-assessment/5-8-educator-guide-science.pdf): one
+     session in one day, computer-based, untimed (plan at least 90 minutes in grade 5 and 120 in grade 8); every
+     question belongs to a cluster; grade 5 = 7 to 9 clusters and 34 to 41 questions, grade 8 = 10 to 12 clusters and 51
+     to 57 questions, embedded field-test questions included; about 60% multiple choice and about 40% constructed
+     response (which includes technology-enhanced questions); every question is worth 1 credit. Blueprint: grade 5
+     physical 34-40%, life 23-30%, Earth and space 27-33%, engineering 3-7%; grade 8 physical 32-38%, life 31-37%,
+     Earth and space 21-27%, engineering 2-6%. Grade 5 covers grades 3 to 5 and grade 8 covers grades 6 to 8.
+     Four-function calculator in grade 5, scientific calculator in grade 8. Required hands-on investigations are
+     done in class and are not part of the score.
+   - NYSED question sampler rating guides (Nick's NY NYSTP folder; structure only): a cluster has 5 or 6 questions
+     worth 1 credit each, about two of them written constructed responses, and spans several performance expectations.
+   Owlmark: all questions in sets. Grade 5 = 8 sets, 40 questions: physical 5, 5 and 4 + written; life two sets of
+   5 + written; Earth 4, 4 and 4 + written (15, 12, 13 questions = 37.5%, 30%, 32.5%). Grade 8 = 11 sets of 5, 55
+   questions: 4 physical, 4 life, 3 Earth, and in each science one set is 4 + written (20, 20, 15). The sets in NJ_W
+   are the ones that keep 4 questions and the written answer. */
+const nySlot = (c, w) => it => !!it.psg && it.cat === c && (w == null || njW(it) === w);
+const nyPlan = slots => { const seen = {}, mix = {}, quota = [], tests = {}; let at = 0;
+  for (const [c, w, n] of slots){ const k = c + ' ' + w; tests[k] = tests[k] || nySlot(c, w); seen[k] = (seen[k] || 0) + n; mix[c] = (mix[c] || 0) + n; quota.push(coF(seen[k], at, tests[k])); at += n; }
+  return { len: at, mix, quota, cap: Object.entries(seen).map(([k, n]) => ({ n, test: tests[k] })) }; };
+const ny5On = it => { if (!it.psg || !it.md || it.ma || !CT5SET[psgKey(it)]) return false; const c = ctSci(CT5SET[psgKey(it)]), w = njW(it);
+  return it.type === 'write' ? c === 'ls' || w : laKept(it, 5, c === 'ls' ? 5 : c === 'es' || w ? 4 : 5); };
+const ny8On = it => !!it.psg && !!ct8SetDci(it) && (it.type === 'write' ? njW(it) : laKept(it, 8, njW(it) ? 4 : 5));
+const sciNY = {
+  short: 'NYS Science Test', test: 'New York State Science Test practice', minutes: 0, slack: 0,
+  grades: {
+    5: { ...nyPlan([['ps', false, 5], ['ls', null, 6], ['es', false, 4], ['ps', true, 5], ['es', true, 5], ['ls', null, 6], ['ps', false, 5], ['es', false, 4]]), cat: ct5Cat, onTest: ny5On, writeN: 4, sciCalc: true,
+      timeNote: 'no timer, like the real test: New York tells schools to plan at least 90 minutes' },
+    8: { ...nyPlan([['ps', false, 5], ['ls', false, 5], ['es', false, 5], ['ps', true, 5], ['ls', false, 5], ['es', true, 5], ['ps', false, 5], ['ls', true, 5], ['ps', false, 5], ['ls', false, 5], ['es', false, 5]]), cat: ct8Cat, onTest: ny8On, writeN: 3, sciCalc: 'sci',
+      timeNote: 'no timer, like the real test: New York tells schools to plan at least 120 minutes' } },
+  cats: { ps: 'Physical Sciences', ls: 'Life Sciences', es: 'Earth and Space Sciences' },
+  about(g){ const e = +g === 8; return `Built like New York's Grade ${g} science test (the ${e ? 'Intermediate-level' : 'Elementary-level'} Science Test): one session, and every question belongs to a cluster about one real-world event or investigation. This practice test has ${e ? '11 clusters and 55' : '8 clusters and 40'} questions, inside New York's ranges of ${e ? '10 to 12 clusters and 51 to 57' : '7 to 9 clusters and 34 to 41'} questions. Like the real test, ${e ? 'physical and life sciences get the largest shares' : 'physical sciences get the largest share'}, it draws on the science of grades ${e ? '6, 7 and 8' : '3, 4 and 5'}, and a ${e ? 'scientific' : 'four-function'} calculator is there to use. About half of the questions are multiple choice. On the real test about 60 out of 100 are, and the rest are constructed-response questions: technology-style questions and short typed answers worth 1 credit each. Here ${e ? 3 : 4} clusters end with a longer written answer for an adult to check. New York also requires hands-on investigations in class, which no online test can replace.`; },
+  lenNote: 'The real test is given in one session on one day. Its question count includes a few tryout questions that do not count.',
+  scoreNote: 'Every question on this practice test is worth 1 point, as every question on the real test is worth 1 credit.',
+  writeNote: 'On the real test a written science answer is short and worth 1 credit, scored by teachers with a rating guide. The written answers here are longer. Read each one together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the amount of salt stirred into water. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official New York State test scores and do not predict a performance level. Owlmark is not affiliated with the New York State Education Department.'
+};
+if (ST) { const baseNY = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NY' && sciNY.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'NY', name: 'New York', grade, ...sciNY, ...sciNY.grades[grade], extra: [], grades: undefined } : baseNY(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
