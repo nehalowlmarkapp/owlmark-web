@@ -1640,6 +1640,50 @@ const sciNJ = {
 };
 if (ST) { const baseNJ = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NJ' && sciNJ.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'NJ', name: 'New Jersey', grade, ...sciNJ, ...sciNJ.grades[grade], extra: [], grades: undefined } : baseNJ(state, subject, grade); }
+/* New Mexico: NM-ASR (New Mexico Assessment of Science Readiness), grades 5 and 8.
+   Sources (read 2026-12-25):
+   - "NM-ASR Test Blueprint" and "NM-ASR Fact Sheet 2026-27" (PED; from Nick's NM NMPED folder): fixed form, online, three
+     untimed sessions of about 50 minutes; 64 points that count = 52 machine-scored + 12 open-ended (one open-ended item,
+     worth up to 4 points and scored by people, for each of life, physical, and Earth and space science); stimulus blocks of
+     2 to 6 machine-scored items and stand-alone items, each worth 1 or 2 points; points by science: grade 5 Earth 18-22,
+     life 18-22, physical 24-28; grade 8 Earth 18-22, life 20-24, physical 20-24; field-test items are embedded; questions
+     per session with them: grade 5 = 19, 20-21, 15; grade 8 = 19-20, 17, 17; no calculator; periodic table in grade 11 only.
+   - "NM-ASR Summative Test Specifications" (public version, copyright 2023, on the earlier vendor's help site,
+     newmexico.onlinehelp.cognia.org): 35 items that count = 6 clusters of 4 items (2 one-point and 2 two-point), 8
+     stand-alone two-part items worth 2 points, 3 stand-alone open-ended items; about 2 clusters per science; stand-alone
+     two-point items: grade 5 physical 4-6, life 1-3, Earth 1-3; grade 8 physical 2-4, life 2-4, Earth 1-3; grade 5 = all
+     standards of grades 3, 4 and 5; grade 8 = all middle school standards.
+   Owlmark: 35 questions in three parts. Stand-alone questions are two-point questions; a set keeps 4 questions; the sets
+   in NJ_W also keep their written answer (New Mexico's open-ended items stand alone; ours follow a set).
+   Part 1 = 2 stand-alone, physical set, 1 stand-alone, life set + written. Part 2 = 2 stand-alone, Earth set, 1 stand-alone,
+   physical set + written. Part 3 = 1 stand-alone, life set, 1 stand-alone, Earth set + written. */
+const nmTwo = c => it => !it.psg && it.cat === c;
+const nmPlan = solo => { const seen = {}, mix = {}, quota = []; let at = 0, j = 0;
+  for (const s of ['1', '1', 'ps', '1', 'lsW', '1', '1', 'es', '1', 'psW', '1', 'ls', '1', 'esW']){ const c = s === '1' ? solo[j++] : s.slice(0, 2), k = s === '1' ? 'one ' + c : s, n = s === '1' ? 1 : s.length > 2 ? 5 : 4;
+    seen[k] = (seen[k] || 0) + n; mix[c] = (mix[c] || 0) + n; quota.push(coF(seen[k], at, s === '1' ? nmTwo(c) : njSlot(s))); at += n; }
+  return { len: at, mix, quota, cap: Object.entries(seen).map(([k, n]) => ({ n, test: k.startsWith('one ') ? nmTwo(k.slice(4)) : njSlot(k) })) }; };
+const nmSolo = it => !it.mo && moAny(it) && (it.points || 1) === 2;
+const sciNM = {
+  short: 'NM-ASR', test: 'NM-ASR science practice', minutes: 0, slack: 0, writeN: 3,
+  timeNote: 'no timer, like the real test: New Mexico estimates about 50 minutes for each of its three sessions',
+  grades: {
+    5: { ...nmPlan(['ps', 'ls', 'es', 'ps', 'es', 'ls', 'ps', 'ps']), cat: ct5Cat,
+      onTest: it => it.psg ? !!it.md && !it.ma && !!CT5SET[psgKey(it)] && njKeep(5, 4)(it) : nmSolo(it) && !!ct5Dci(it) && !ctOut(it) },
+    8: { ...nmPlan(['ps', 'ls', 'es', 'ps', 'es', 'ls', 'ls', 'ps']), cat: ct8Cat,
+      onTest: it => it.psg ? !!ct8SetDci(it) && njKeep(8, 4)(it) : nmSolo(it) && !!ct8Dci(it) } },
+  cats: { ps: 'Physical Sciences', ls: 'Life Sciences', es: 'Earth and Space Sciences' },
+  about(g){ const e = +g === 8; return `Built like New Mexico's Grade ${g} science test (NM-ASR), following the state's test specifications: 6 sets of 4 questions about something that happens in the real world, 8 stand-alone questions worth 2 points, and 3 open-ended written answers, one each for physical, life, and Earth and space science. That is 35 questions. The real test also mixes in tryout questions that do not count, so students see 53 to 55 questions. Like the real test, ${e ? 'physical and life sciences get slightly larger shares than Earth and space sciences' : 'physical sciences get the largest share'}, there is no calculator, and it draws on the science of grades ${e ? '6, 7 and 8' : '3, 4 and 5'}. On the real test the open-ended questions stand alone. Here each one follows a set and is about the same investigation.`; },
+  lenNote: 'The real test has three sessions. To practice the same way, stop after question 12 and after question 24.',
+  scoreNote: 'On this practice test a stand-alone question is worth 2 points and a question in a set is worth 1 point. On the real test some questions in a set are also worth 2 points, and each open-ended answer is worth up to 4 points.',
+  writeNote: 'New Mexico scores each open-ended science answer from 0 to 4 points with trained scorers. Read the answer together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the amount of salt stirred into water. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or an arroyo after rain. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official NM-ASR scores and do not predict a performance level. Owlmark is not affiliated with the New Mexico Public Education Department.'
+};
+if (ST) { const baseNM = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NM' && sciNM.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'NM', name: 'New Mexico', grade, ...sciNM, ...sciNM.grades[grade], extra: [], grades: undefined } : baseNM(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
