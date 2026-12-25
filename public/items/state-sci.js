@@ -2508,6 +2508,60 @@ const sciWA = {
 };
 if (ST) { const baseWA = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'WA' && sciWA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'WA', name: 'Washington', grade, ...sciWA, ...sciWA.grades[grade], extra: [], grades: undefined } : baseWA(state, subject, grade); }
+/* West Virginia: West Virginia General Summative Assessment (WVGSA) Science, grades 5 and 8.
+   Sources (read 2026-12-25, all on wvde.us):
+   - General Summative Assessment page and the WVGSA Informational Guide: science in grades 5 and 8; the grade 5
+     test covers the science of grades 3, 4 and 5 and the grade 8 test the science of grades 6, 7 and 8; multiple
+     choice and computer-enabled questions plus embedded tryout questions; a matrix design, so a student sees part
+     of the standards.
+   - WVGSA 2021-22 Annual Technical Report (the newest one on the state's page), Volume 2 Part 2, Test Development,
+     Science, blueprint tables 12 and 13: 6 item clusters and 12 stand-alone items count; exactly 2 clusters and 4
+     stand-alone items for each of physical science, life science, and Earth and space science; a performance
+     expectation at most once; a core idea at most 1 cluster, 2 stand-alone items and 3 in all (grade 5 Earth's
+     Systems: up to 3 stand-alone); within a science, at most 1 cluster and 3 stand-alone items from the
+     expectations of one grade (grade 5 test: up to 2 clusters from grade 3 life science). Grade 5 lists all 42
+     expectations of grades 3 to 5 and grade 8 all 55 middle school expectations, each with West Virginia's grade
+     (for example 8-MS-PS1, 7-MS-PS2, 7-MS-PS3, 6-MS-PS4). Adaptive, not segmented: the sciences come mixed. Each
+     student also gets one tryout cluster or four tryout stand-alone items. Items come from a bank shared among
+     states.
+   - Volume 5, Test Administration: untimed, with 2 hours suggested for scheduling; given in two sessions; after a
+     pause of more than 20 minutes earlier answers are closed.
+   - Participation Guidelines for West Virginia State Assessments 2024-2025: an on-screen calculator in grades 6 to
+     8 on the items that allow one.
+   NOT FOUND: how many questions a cluster has, whether science items allow the calculator and which kind it is, a
+   periodic table, anything newer than 2021-22 on the blueprint.
+   BUILD: the pools of New Hampshire and South Dakota (same blueprint numbers) with the sciences mixed as in South
+   Dakota, plus West Virginia's limits by grade: two stand-alone questions and then a set of 5 questions, six times;
+   42 questions. The grade of a grade 5 set is set by hand below from its topic; the grade of a grade 8 question
+   comes from its expectation. Grade 5 stand-alone questions count toward a grade when it is known. */
+const WV5SETG = { mdsugar: 5, mdpowder: 5, mdbottle: 5, mdspoon: 5, mdcup: 5, mdmagnet: 3, mdswing: 3, mdmarble: 4, mdalarm: 4, mdbox: 4,
+  mdlog: 5, mdjar: 5, mdworm: 5, mdowl: 5, mdradish: 5, mdduck: 5, mdfrog: 3, mdcactus: 3, mdbeak: 3, mdpups: 3,
+  mdrocks: 4, mdcliff: 4, mdcity: 3, mdwater: 5, mdmount: 5, mdshadow: 5, mdnight: 5, mdstars: 5, mdgarden: 5 };
+const WV5DG = { PS1: 5, PS3: 4, PS4: 4, LS3: 3, LS4: 3 };
+const wv5G = it => { if (it.psg) return WV5SETG[psgKey(it)] || 0; const n = /^([345])-(PS|LS|ESS)\d-\d$/.exec(gaCode(it) || ''); return n ? +n[1] : WV5DG[ct5Dci(it)] || 0; };
+// West Virginia's grade for each middle school expectation (blueprint table 13).
+const WV8G = { 6: /^MS-(PS4-\d|LS1-[67]|LS2-\d|ESS1-[123]|ESS2-[56]|ESS3-[25])$/, 7: /^MS-(PS2-\d|PS3-\d|LS1-[1238]|ESS1-4|ESS2-[1234]|ESS3-[13])$/, 8: /^MS-(PS1-\d|LS1-[45]|LS3-\d|LS4-\d|ESS3-4)$/ }, WV8SETG = {};
+const wv8Pe = pe => [6, 7, 8].find(g => WV8G[g].test(pe || '')) || 0;
+const wv8G = it => { if (!it.psg) return wv8Pe(gaCode(it)); const k = psgKey(it); if (WV8SETG[k] === undefined){ const f = ((window.OWL_BANK.S8 || {}).items || []).find(x => x.psg && psgKey(x) === k); WV8SETG[k] = f ? wv8Pe(gaCode(f)) : 0; } return WV8SETG[k]; };
+const wvCaps = (grades, gr, two) => ['ps', 'ls', 'es'].flatMap(c => grades.flatMap(g => [{ n: c + g === two ? 10 : 5, test: it => !!it.psg && it.cat === c && gr(it) === g }, { n: 3, test: it => !it.psg && it.cat === c && gr(it) === g }]));
+const sciWV = {
+  short: 'WVGSA Science', test: 'WVGSA Science practice', minutes: 0, slack: 0, nonMC: .35,
+  timeNote: 'no timer, like the real test: West Virginia suggests planning about 2 hours',
+  grades: { 5: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct5Cat, onTest: ct5On, cap: hiCaps(ct5Dci, it => CT5SET[psgKey(it)]).concat(wvCaps([3, 4, 5], wv5G, 'ls3')) },
+    8: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct8Cat, onTest: ct8On, cap: hiCaps(ct8Dci, ct8SetDci).concat(ct8PeCaps, wvCaps([6, 7, 8], wv8G, '')), sciCalc: true } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  quota: [[5, 2, 'ls'], [5, 9, 'es'], [5, 16, 'ps'], [10, 23, 'ls'], [10, 30, 'es'], [10, 37, 'ps']].map(([n, from, c]) => coF(n, from, ctSet(c))),
+  about(g){ const e = +g === 8; return `Built like West Virginia's Grade ${g} science test (WVGSA): 12 stand-alone questions and 6 clusters that count, with 4 stand-alone questions and 2 clusters each for physical science, life science, and Earth and space science, the same numbers as the blueprint in West Virginia's technical report. The three sciences are mixed through the test, as on the real one. A cluster here is a short account of an investigation or a real-world event with data and 5 questions. West Virginia does not publish how many questions a cluster has. The test draws on ${e ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}. As the blueprint requires, the two clusters of a science are about different big ideas and come from different grades${e ? '' : ' (life science may use two from grade 3)'}. ${e ? 'West Virginia lists an on-screen calculator in grades 6 to 8 on the questions that allow one, so a basic calculator is on this test. The state does not say which kind science uses.' : 'West Virginia lists an on-screen calculator only for grades 6 to 8, so this test has none.'} The real test is adaptive: it picks each next question from how the student is doing. Owlmark does not have on-screen simulations, so the data are given in tables.`; },
+  lenNote: 'The real test has 12 stand-alone questions and 6 clusters that count, plus tryout questions that do not. This practice test has 12 stand-alone questions and 6 sets of 5 questions, 42 in all. Schools give the real test in two sittings.',
+  scoreNote: 'Every question on this practice test is worth 1 point.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official WVGSA scores and do not predict a performance level. Owlmark is not affiliated with the West Virginia Department of Education.'
+};
+if (ST) { const baseWV = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'WV' && sciWV.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'WV', name: 'West Virginia', grade, ...sciWV, ...sciWV.grades[grade], cap: sciWV.grades[grade].cap.concat(paCodeCaps(grade)), extra: [], grades: undefined } : baseWV(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
