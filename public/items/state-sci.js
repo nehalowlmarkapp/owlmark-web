@@ -1558,6 +1558,41 @@ const sciNV = {
 };
 if (ST) { const baseNV = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NV' && sciNV.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'NV', name: 'Nevada', grade, ...sciNV, ...sciNV.grades[grade], extra: [], grades: undefined } : baseNV(state, subject, grade); }
+/* New Hampshire: NH SAS Science, grades 5 and 8.
+   Sources (Nick's NH SAS folder, downloaded from the state's assessment portal on 2026-12-20; read 2026-12-25):
+   - "NH ES Science Blueprints" and "NH MS Science Blueprints" (version as of 08/14/2019): 6 clusters and 12
+     stand-alone items that count; each of physical science, life science, and Earth and space science has exactly 2
+     clusters and 4 stand-alone items; within a science, a core idea (such as Energy or Ecosystems) has at most 1
+     cluster and 2 stand-alone items; a performance expectation is tested at most once. Grade 5 lists the 42
+     expectations of grades 3 to 5, and grade 8 the 55 middle school expectations.
+   - NH SAS Test Administration Manual 2025-2026 (February 13, 2026): science is tested in grades 5, 8 and the third
+     year of high school; "The grade 5 science test assesses content from grades 3-5, and the grade 8 science test
+     assesses content from grades 6-8"; a student must answer every item on a page to go on.
+   - "NH SAS Estimated Testing Times": science summative about 2 hours; the tests are untimed.
+   - The grade 5 and grade 8 Science Sample Tests on the state's practice site (Nick's captures; used for the tools
+     only): the toolbar has a calculator in both grades and a periodic table in grade 8.
+   NOT found in these documents: how many questions a cluster has, and which type of calculator each grade gets.
+   Owlmark: the same build as Idaho, Hawaii and Montana, whose blueprints have the same numbers: two stand-alone
+   questions and then a set of 5 questions, six times; sets go physical, life, Earth and space, twice; 42 questions. */
+const sciNH = {
+  short: 'NH SAS Science', test: 'NH SAS Science practice', minutes: 0, slack: 0, nonMC: .35, sciCalc: true,
+  timeNote: 'no timer, like the real test: New Hampshire schools plan about 2 hours',
+  grades: { 5: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct5Cat, onTest: ct5On, cap: hiCaps(ct5Dci, it => CT5SET[psgKey(it)]) },
+    8: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct8Cat, onTest: ct8On, cap: hiCaps(ct8Dci, ct8SetDci).concat(ct8PeCaps),
+      sciRef: { formulas: [], note: 'A periodic table like the one students can open on the real Grade 8 test. Practice finding an element and reading its box.' } } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  quota: [[5, 2, 'ps'], [5, 9, 'ls'], [5, 16, 'es'], [10, 23, 'ps'], [10, 30, 'ls'], [10, 37, 'es']].map(([n, from, c]) => ({ n, from, force: true, test: ctSet(c) })),
+  about(g){ return `Built like New Hampshire's Grade ${g} science test (NH SAS): 12 stand-alone questions and 6 clusters, with 4 stand-alone questions and 2 clusters each for physical science, life science, and Earth and space science, the same numbers as New Hampshire's blueprint. A cluster here is a short account of an investigation or a real-world event with data and 5 questions. New Hampshire does not publish how many questions a cluster has. Like the real test, it draws on ${+g === 8 ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}, the two clusters of a science are about different big ideas, and a calculator is on every question${+g === 8 ? ', with a periodic table to open' : ''}. Owlmark does not have on-screen simulations, so the data are given in tables.`; },
+  lenNote: 'The real test has 12 stand-alone questions and 6 clusters that count. This practice test has 12 stand-alone questions and 6 sets of 5 questions, 42 in all.',
+  scoreNote: 'Every question on this practice test is worth 1 point.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official NH SAS scores and do not predict an achievement level. Owlmark is not affiliated with the New Hampshire Department of Education.'
+};
+if (ST) { const baseNH = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NH' && sciNH.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'NH', name: 'New Hampshire', grade, ...sciNH, ...sciNH.grades[grade], extra: [], grades: undefined } : baseNH(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
