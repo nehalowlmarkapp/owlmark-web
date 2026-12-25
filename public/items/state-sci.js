@@ -2189,6 +2189,47 @@ const sciSC = {
 };
 if (ST) { const baseSC = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'SC' && sciSC.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SC', name: 'South Carolina', grade, ...sciSC, ...sciSC.grades[grade], extra: scX(grade), grades: undefined } : baseSC(state, subject, grade); }
+/* South Dakota: South Dakota Science Assessment (SDSA), grades 5 and 8.
+   Sources (read 2026-12-25, all on doe.sd.gov):
+   - Assessments: Science page: grades 5, 8 and 11, covering grade spans 3-5, 6-8 and high school; completely online;
+     questions drawn about equally from life, physical and Earth sciences.
+   - 2024-25 Science Technical Report, Volume 2 (Test Development), blueprint tables: 6 item clusters and 12
+     stand-alone items count; exactly 2 clusters and 4 stand-alone items for each of physical science, life science,
+     and Earth and space science; each performance expectation at most once; a core idea has at most 1 cluster,
+     2 stand-alone items and 3 items in all. Grade 5 lists all 42 expectations of grades 3-5. Grade 8 lists 52:
+     MS-LS1-8, MS-LS4-3 and MS-ESS1-4 are not on it. Each student also gets one tryout cluster or four tryout
+     stand-alone items. "While tests are not timed, the SDDOE published estimated testing times."
+   - Volume 1 (Annual Technical Report): adaptive; not segmented since 2021, items from the three sciences come in
+     random order; a test can be paused, and after a pause of more than 20 minutes earlier answers are closed.
+   - Volume 5 (Test Administration): the Desmos calculator is an embedded universal tool in grades 5, 8 and 11; an
+     embedded periodic table is there when an item needs one; schools may split the test into several sessions.
+   NOT found in these documents: how many questions a cluster has, which type of Desmos calculator each grade gets,
+   and the estimated testing times themselves.
+   BUILD: the same pools and caps as New Hampshire (same blueprint numbers), with the sciences mixed: two stand-alone
+   questions and then a set of 5 questions, six times; sets go life, Earth and space, physical, twice; 42 questions.
+   Grade 8 leaves out questions and sets on the three expectations that are not on South Dakota's blueprint. */
+const SD_NOT = /^MS-(LS1-8|LS4-3|ESS1-4)$/, SDSET = {};
+const sdSetOut = it => { const k = psgKey(it); if (SDSET[k] === undefined){ const f = ((window.OWL_BANK.S8 || {}).items || []).find(x => x.psg && psgKey(x) === k); SDSET[k] = !!f && SD_NOT.test(gaCode(f) || ''); } return SDSET[k]; };
+const sd8On = it => ct8On(it) && !(it.psg ? sdSetOut(it) : SD_NOT.test(gaCode(it) || ''));
+const sciSD = {
+  short: 'SDSA Science', test: 'South Dakota Science Assessment practice', minutes: 0, slack: 0, nonMC: .35,
+  timeNote: 'no timer, like the real test',
+  grades: { 5: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct5Cat, onTest: ct5On, cap: hiCaps(ct5Dci, it => CT5SET[psgKey(it)]), sciCalc: true },
+    8: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct8Cat, onTest: sd8On, cap: hiCaps(ct8Dci, ct8SetDci).concat(ct8PeCaps), sciCalc: 'sci',
+      sciRef: { formulas: [], note: 'A periodic table like the one students can open on the real Grade 8 test when a question needs it. Practice finding an element and reading its box.' } } },
+  cats: { ps: 'Physical Sciences', ls: 'Life Sciences', es: 'Earth and Space Sciences' },
+  quota: [[5, 2, 'ls'], [5, 9, 'es'], [5, 16, 'ps'], [10, 23, 'ls'], [10, 30, 'es'], [10, 37, 'ps']].map(([n, from, c]) => coF(n, from, ctSet(c))),
+  about(g){ return `Built like South Dakota's Grade ${g} science test (the South Dakota Science Assessment): 12 stand-alone questions and 6 clusters that count, with 4 stand-alone questions and 2 clusters each for physical sciences, life sciences, and Earth and space sciences, the same numbers as South Dakota's blueprint. Like the real test, the three sciences are mixed through the test instead of coming in separate parts. A cluster here is a short account of an investigation or a real-world event with data and 5 questions. South Dakota does not publish how many questions a cluster has. The test draws on ${+g === 8 ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}, the two clusters of a science are about different big ideas, and a calculator is on every question${+g === 8 ? ', with a periodic table to open' : ''}. The real test is adaptive: it picks each next question from how the student is doing. Owlmark does not have on-screen simulations, so the data are given in tables.`; },
+  lenNote: 'The real test has 12 stand-alone questions and 6 clusters that count, plus one tryout cluster or four tryout questions that do not count. This practice test has 12 stand-alone questions and 6 sets of 5 questions, 42 in all. Schools may split the real test into more than one sitting: to do the same, stop after question 21.',
+  scoreNote: 'Every question on this practice test is worth 1 point.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a creek bank after a storm. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official South Dakota Science Assessment scores and do not predict an achievement level. Owlmark is not affiliated with the South Dakota Department of Education.'
+};
+if (ST) { const baseSD = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'SD' && sciSD.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'SD', name: 'South Dakota', grade, ...sciSD, ...sciSD.grades[grade], cap: sciSD.grades[grade].cap.concat(paCodeCaps(grade)), extra: [], grades: undefined } : baseSD(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
