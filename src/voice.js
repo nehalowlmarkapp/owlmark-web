@@ -2,7 +2,7 @@
    GET  /api/voice/D/<hash>.mp3   a clip; <hash> is made from the spoken text (clipId in public/app.js), nothing about the child.
    POST /api/voice/put            adds clips: { clips: { "<hash>": "<base64 mp3>" } }, signed with the private key that belongs to PUB.
    A missing clip is a plain 404: the app then uses the device's own voice. */
-const PUB = '7dFLb6JMtlUFPB30+w9sqCgsyCAfZBMAPo3SJ2PkqRQ=';
+const PUB = 'Y1vROEw27j8LXarmXA8Ts1gP/0k28/Mmc+yZFoy49PA=';
 const KEY = /^[0-9a-f]{14}$/, MAX = 30e6;
 const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 

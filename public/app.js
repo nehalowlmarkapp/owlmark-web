@@ -233,6 +233,9 @@ function extend(){
     free = free.filter(u => { const s = slot[u.cat], it = byId[u.ids[0]]; return it.type === 'write' ? u.cat === 'write' : s && u.ids.length >= s.n && !!it.psg === s.n > 1 && (!s.kind || setKind(u) === s.kind) && !isXlSet(u); });
   }
   const size = u => slots && slot[u.cat] ? Math.min(u.ids.length, slot[u.cat].n) : u.ids.length;
+  // K-2 word questions (items/k2-words.js): one question can show the spelling another one asks for, so each word comes up once.
+  const words = new Set(st.seq.map(id => byId[id] && byId[id].word).filter(Boolean)), newW0 = words.size ? free.filter(u => !words.has(byId[u.ids[0]].word)) : free;
+  if (newW0.length) free = newW0;
   if (!free.length) return false;
   // State reading shape (prof.shape; Texas STAAR blueprint: two single reading passages + one paired passage, and a constant
   // maximum reading load for the whole test). Once the shape is filled, another passage set is allowed only while the reading
@@ -280,7 +283,8 @@ function extend(){
   if (left < 3 && !slots){ const alone = free.filter(u => u.ids.length === 1 && !byId[u.ids[0]].psg && byId[u.ids[0]].type !== 'write' && share[u.cat]); if (alone.length) free = alone; }
   const asked = {}; st.seq.forEach(id => { const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; });
   // Near the end, prefer a passage short enough to keep the test within 4 questions of its length (FAST: 36-40).
-  const room = target - (st.seq.length - extra) + (prof && prof.slack != null && st.mode === 'full' ? prof.slack : 4), over = u => Math.max(0, size(u) - room);
+  const room = target - (st.seq.length - extra) + (prof && prof.slack != null && st.mode === 'full' ? prof.slack : 4), // prof.exact (Arkansas K-2): a passage must also fit in what its own category still has to ask, so every part keeps its length.
+    exact = prof && prof.exact && st.mode === 'full', over = u => Math.max(0, size(u) - (exact ? Math.min(room, (share[u.cat] || 0) - (asked[u.cat] || 0)) : room));
   // Units held for later by a state quota (an essay that waits for the end) do not make their category eligible yet.
   const held0 = prof && prof.quota && st.mode === 'full' ? prof.quota.filter(x => x.from && st.seq.length < x.from) : [];
   const avail = free.filter(u => !held0.some(x => x.test(byId[u.ids[0]]))), pool0 = avail.length ? avail : free;
@@ -466,6 +470,7 @@ function storyWords(it){
 }
 function sameStory(a, b){
   if (a.passage || b.passage) return false; // questions about one text belong together
+  if (a.word && b.word) return a.word === b.word; // K-2 word questions (items/k2-words.js): never the same word twice in a set
   const A = storyWords(a), B = storyWords(b); if (!A || !B) return false;
   let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return n / (A.size + B.size - n) >= .6;
 }
@@ -1809,7 +1814,7 @@ function body(it, a, nm = 'q'){
     const multi = it.type === 'multi';
     return `${multi ? `<p class="note">${it.n ? `Choose ${NUMW[it.n] || it.n} answers.` : 'Select all that apply.'}</p>` : ''}<div class="opts" role="${multi?'group':'radiogroup'}">${it.choices.map((c,j) => {
       const on = multi ? (a||[]).includes(j) : a === j;
-      return `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="${nm}" value="${j}" ${on?'checked':''}> <b class="ltr">${String.fromCharCode(65+j)}.</b><span>${esc(c)}</span></label>`;
+      return `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="${nm}" value="${j}" ${on?'checked':''}> <b class="ltr">${String.fromCharCode(65+j)}.</b><span${/^\p{Extended_Pictographic}\uFE0F?$/u.test(c) ? ' class="bigpic"' : ''}>${esc(c)}</span></label>`;
     }).join('')}</div>`;
   }
   // Click-the-sentence (like FAST's selectable hot text): sentences from the passage; the child clicks the one(s) asked for.

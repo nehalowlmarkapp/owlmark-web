@@ -11,7 +11,7 @@ const rng = seed => { let h = 2166136261; for (const c of seed) h = Math.imul(h 
 let R;
 const pick = a => a[Math.floor(R() * a.length)];
 const pickN = (a, n) => { const c = a.slice(), o = []; while (o.length < n && c.length) o.push(c.splice(Math.floor(R() * c.length), 1)[0]); return o; };
-const quiet = { sayChoices: false };
+const quiet = { sayChoices: false }, aan = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
 
 // Adds up to `count` distinct items made by fn() to bank g. fn returns { s, a, d: [distractors], w, x? }.
 function add(g, cat, code, diff, key, count, fn){
@@ -40,7 +40,7 @@ const CVC = ('bag bat dad fan fat gap ham hat jam lab lap man map mat nap pan pa
   'bed beg den fed hen jet led leg men met net pen pet red set ten vet web wet ' +
   'bib big bin dig dim fig fin fit hid him hip hit lid lip pig pin pit rib rip sip sit tin tip wig win zip ' +
   'dog dot fog hog hop hot job jog log lot mop nod not pod pop pot rod rot top ' +
-  'bud bug bun but dug fun gum gun hug hum hut jug mud mug nut pup rug run rub sum sun tub tug').split(' ');
+  'bud bug bun but dug fun gum sub hug hum hut jug mud mug nut pup rug run rub sum sun tub tug').split(' ');
 const VOW = { a: 'short a', e: 'short e', i: 'short i', o: 'short o', u: 'short u' };
 const SYL = { 1: ['cat', 'dog', 'tree', 'house', 'fish', 'book', 'chair', 'ball', 'frog', 'milk', 'bread', 'shoe', 'boat', 'cake'],
   2: ['rabbit', 'apple', 'pencil', 'tiger', 'monkey', 'window', 'garden', 'muffin', 'basket', 'kitten', 'rainbow', 'turtle', 'pizza', 'rocket'],
@@ -105,7 +105,7 @@ add('RK', 'pa', 'ELA.K.F.1.2', 1, 'blend', 15, () => { const [p, q] = pick(COMPO
   return { s: `Put these word parts together: ${p} ... ${q}. What word do you hear?`, a: p + q, d: [p + o[0][1], o[1][0] + q, o[2][0] + o[2][1]], w: `${p} plus ${q} makes ${p + q}.` }; });
 // word:wrong letters. A fixed list: these were once shuffled with a sort that every browser runs differently, so Safari
 // and Chrome had different questions, and only Chrome's match the voice recordings.
-const FIRST = 'lip:hdf net:gmh pop:bdf lap:dfh set:dbh mud:gdn hip:bng gum:fbl bud:gjh wig:mdg dim:pgj sad:fhz mop:gdn win:gdb sun:zgb bib:djp wag:bdg rat:nhb lid:hbf rib:fdg fig:tjb but:dgp dug:gfh log:fth bin:jph men:dgw pod:dgj hog:gfn gun:bjh red:dfn'.split(' ');
+const FIRST = 'lip:hdf net:gmh pop:bdf lap:dfh set:dbh mud:gdn hip:bng gum:fbl bud:gjh wig:mdg dim:pgj sad:fhz mop:gdn win:gdb sun:zgb bib:djp wag:bdg rat:nhb lid:hbf rib:fdg fig:tjb but:dgp dug:gfh log:fth bin:jph men:dgw pod:dgj hog:gfn gap:bjh red:dfn'.split(' ');
 add('RK', 'ph', 'ELA.K.F.1.3', 1, 'first', FIRST.length, () => { const [w, d] = (FIRST.shift() || ':').split(':'); if (!w) return null;
   return { s: `Which letter makes the first sound in ${w}?`, a: w[0], d: [...d], w: `${w} starts with the /${w[0]}/ sound. The letter ${w[0]} makes that sound.`, x: quiet }; });
 add('RK', 'ph', 'ELA.K.F.1.3', 2, 'last', 20, () => { const w = pick(CVC);
@@ -115,7 +115,7 @@ add('RK', 'ph', 'ELA.K.F.1.3', 2, 'readcvc', 25, () => { const w = pick(CVC), d 
 add('RK', 'ph', 'ELA.K.F.1.4', 2, 'sight', 30, () => { const w = pick(SIGHT_K);
   return { s: `Find the word ${w}.`, a: w, d: pickN(look(w, SIGHT_K), 3), w: `"${w}" is a word we see often in books. It is spelled ${w.split('').join('-')}.`, x: quiet }; });
 add('RK', 'voc', 'ELA.K.V.1.3', 1, 'group', 25, () => { const g = pick(Object.keys(GROUPS)), a = pick(GROUPS[g]), o = Object.keys(GROUPS).filter(x => x !== g);
-  return { s: `Which one is a ${g}?`, a, d: pickN(o.map(x => pick(GROUPS[x])).filter(x => !GROUPS[g].includes(x)), 3), w: `A ${a} is a ${g}.` }; });
+  return { s: `Which one is ${aan(g)}?`, a, d: pickN(o.map(x => pick(GROUPS[x])).filter(x => !GROUPS[g].includes(x)), 3), w: `${(g === 'color' ? a : aan(a)).replace(/^./, c => c.toUpperCase())} is ${aan(g)}.` }; });
 add('RK', 'voc', 'ELA.K.V.1.3', 2, 'odd', 25, () => { const g = pick(Object.keys(GROUPS)), [p, q, r] = pickN(GROUPS[g], 3), og = pick(Object.keys(GROUPS).filter(x => x !== g)), a = pick(GROUPS[og].filter(x => !GROUPS[g].includes(x)));
   return { s: `${p}, ${q}, ${r}, ${a}. Which word does not belong with the others?`, a, d: [p, q, r], w: `${p}, ${q} and ${r} are ${GROUP_PL[g]}. ${a} is not, so it does not belong.` }; });
 
