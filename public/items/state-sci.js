@@ -2077,6 +2077,47 @@ const sciPA = {
 };
 if (ST) { const basePA = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'PA' && sciPA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'PA', name: 'Pennsylvania', grade, ...sciPA, ...sciPA.grades[grade], cap: sciPA.grades[grade].cap.concat(paCodeCaps(grade)), extra: [], grades: undefined } : basePA(state, subject, grade); }
+/* Rhode Island: NGSA (Next Generation Science Assessment), grades 5 and 8.
+   Sources (read 2026-12-25, ride.ri.gov):
+   - RIDE's NGSA page: grades 5, 8 and 11; grade 5 covers the standards of grades 3 to 5 and grade 8 those of grades 6
+     to 8; not adaptive; two sessions; a cluster starts from a real-world phenomenon and has two or more items on one
+     performance expectation; the average student sees about 8 clusters and 16 stand-alone items (field test included).
+   - "The Rhode Island Next Generation Science Assessment 2022-2023, Volume 2: Test Development" (technical report):
+     6 clusters and 12 stand-alone items count, exactly 2 clusters and 4 stand-alone items for each of physical, life,
+     and Earth and space sciences; linear-on-the-fly; given over two days; not timed (85th percentile of testing time in
+     spring 2023: grade 5 about 139 minutes, grade 8 about 124).
+   - 2019 Multi-State Science Assessment technical report, volume 1 (the same blueprint): four segments, one for each
+     science and one field-test segment (2 clusters and 4 stand-alone items in 2019), in random order; each performance
+     expectation at most once; a core idea has at most 1 cluster, 2 stand-alone items and 3 items in all.
+   - RISAP Accommodations and Accessibility Features Manual 2025-26: "A Desmos calculator is available in the test
+     delivery platform for any item requiring a calculator"; schools may hand out scientific calculators (four-function
+     and graphing calculators are acceptable); approved periodic tables are used in grades 8 and 11.
+   NOT published where readable: how many questions a cluster has; the type of the on-screen calculator.
+   BUILD: the same pools and caps as New Hampshire (same blueprint), laid out in Rhode Island's segments: three parts of
+   14 questions, one science each (physical, life, Earth and space). A part = 2 stand-alone questions, a set of 5,
+   2 stand-alone questions, a set of 5. 42 questions. Grade 5 also allows one stand-alone question per standard code
+   (paCodeCaps), like grade 8's rule of one per performance expectation. */
+const riPlan = () => ['ps', 'ls', 'es'].flatMap((c, i) => [coF(2, 14 * i, ctOne(c)), coF(5, 14 * i + 2, ctSet(c)), coF(4, 14 * i + 7, ctOne(c)), coF(10, 14 * i + 9, ctSet(c))]);
+const sciRI = {
+  short: 'NGSA Science', test: 'Rhode Island NGSA science practice', minutes: 0, slack: 0, nonMC: .35,
+  grades: { 5: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct5Cat, onTest: ct5On, cap: hiCaps(ct5Dci, it => CT5SET[psgKey(it)]), sciCalc: true,
+      timeNote: 'no timer, like the real test: most Rhode Island students finish the whole test within about 2 hours 20 minutes' },
+    8: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct8Cat, onTest: ct8On, cap: hiCaps(ct8Dci, ct8SetDci).concat(ct8PeCaps), sciCalc: 'sci',
+      timeNote: 'no timer, like the real test: most Rhode Island students finish the whole test within about 2 hours 5 minutes',
+      sciRef: { formulas: [], note: 'A periodic table like the approved one students use on the real Grade 8 test. Practice finding an element and reading its box.' } } },
+  cats: { ps: 'Physical Sciences', ls: 'Life Sciences', es: 'Earth and Space Sciences' },
+  quota: riPlan(),
+  about(g){ return `Built like Rhode Island's Grade ${g} science test (NGSA): 12 stand-alone questions and 6 clusters that count, with 4 stand-alone questions and 2 clusters each for physical sciences, life sciences, and Earth and space sciences, the same numbers as Rhode Island's blueprint. Like the real test, it comes in parts with one science each: physical sciences first, then life sciences, then Earth and space sciences (the real test mixes the order). A cluster here is a short account of an investigation or a real-world event with data and 5 questions. Rhode Island does not publish how many questions a cluster has. The test draws on ${+g === 8 ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}, the two clusters of a science are about different big ideas, and a calculator is there for questions that need one${+g === 8 ? ', with a periodic table to open' : ''}. Owlmark does not have on-screen simulations, so the data are given in tables.`; },
+  lenNote: 'The real test is given over two days and adds a tryout part that does not count, so students see about 8 clusters and 16 stand-alone questions. This practice test has three parts of 14 questions. To practice over two days, stop after question 28.',
+  scoreNote: 'Every question on this practice test is worth 1 point.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a beach or a stream bank after a storm. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official NGSA scores and do not predict an achievement level. Owlmark is not affiliated with the Rhode Island Department of Education.'
+};
+if (ST) { const baseRI = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'RI' && sciRI.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'RI', name: 'Rhode Island', grade, ...sciRI, ...sciRI.grades[grade], cap: sciRI.grades[grade].cap.concat(paCodeCaps(grade)), extra: [], grades: undefined } : baseRI(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
