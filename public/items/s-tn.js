@@ -132,9 +132,10 @@ const SETS = {
   5: { mdcup: ['S5', '5.PS1.1'], mdsugar: ['S5', '5.PS1.2'], mdbottle: ['S5', '5.PS1.2'], mdpowder: ['S5', '5.PS1.3'], mdswing: ['S5', '5.PS2.1'], g3rope: ['S3', '5.PS2.1'],
     g3swing: ['S3', '5.PS2.2'], mdpups: ['S5', '5.LS3.1'], g3pups: ['S3', '5.LS3.2'], g3beetles: ['S3', '5.LS4.1'], mdnight: ['S5', '5.ESS1.1'], mdshadow: ['S5', '5.ESS1.3'], mdstars: ['S5', '5.ESS1.6'] },
   6: { g8ramp: ['S8', '6.PS3.1'], g8ball: ['S8', '6.PS3.1'], g6cup: ['S8', '6.PS3.2'], g6heat: ['S8', '6.PS3.2'], m8metal: ['S8', '6.PS3.2'], g7deer: ['S8', '6.LS2.1'], g7compost: ['S8', '6.LS2.3'],
-    g7lake: ['S8', '6.LS2.4'], m8kelp: ['S8', '6.LS2.4'], g6towns: ['S8', '6.ESS2.3'], m8coast: ['S8', '6.ESS2.3'], g6pans: ['S8', '6.ESS2.4'], m8front: ['S8', '6.ESS2.7'], g7mines: ['S8', '6.ESS3.1'] },
+    g7lake: ['S8', '6.LS2.4'], m8kelp: ['S8', '6.LS2.4'], g6towns: ['S8', '6.ESS2.3'], m8coast: ['S8', '6.ESS2.3'], g6pans: ['S8', '6.ESS2.4'], m8front: ['S8', '6.ESS2.7'], g7mines: ['S8', '6.ESS3.1'],
+    g6mix: ['S8', '6.PS3.2'], g6tube: ['S8', '6.PS3.1'], g6roof: ['S8', '6.ESS2.7'], g6idle: ['S8', '6.ESS3.3'] },
   7: { g7models: ['S8', '7.PS1.1'], g8elements: ['S8', '7.PS1.1'], g7bags: ['S8', '7.PS1.2'], g7ice: ['S8', '7.PS1.3'], g7burn: ['S8', '7.PS1.4'], g6race: ['S8', '7.LS1.3'], ok8sunflower: ['S8', '7.LS1.4'],
-    ok8bud: ['S8', '7.LS1.6'], g7elodea: ['S8', '7.LS1.7'], g7compost: ['S8', '7.LS2.1'], g8petal: ['S8', '7.LS3.2'], m8peas: ['S8', '7.LS3.3'] },
+    ok8bud: ['S8', '7.LS1.6'], g7elodea: ['S8', '7.LS1.7'], g7compost: ['S8', '7.LS2.1'], g8petal: ['S8', '7.LS3.2'], m8peas: ['S8', '7.LS3.3'], g6egg: ['S8', '7.LS1.1'], g6touch: ['S8', '7.LS1.5'] },
   8: { ok8clip: ['S8', '8.PS2.1'], g8coil: ['S8', '8.PS2.2'], ok8rover: ['S8', '8.PS2.3'], g8carts: ['S8', '8.PS2.5'], g8bumper: ['S8', '8.PS2.6'], g8rope: ['S8', '8.PS4.1'], g8lightbox: ['S8', '8.PS4.2'],
     g8signal: ['S8', '8.PS4.3'], g8horses: ['S8', '8.LS4.1'], g8limbs: ['S8', '8.LS4.2'], ok8embryo: ['S8', '8.LS4.2'], g8snails: ['S8', '8.LS4.4'], g8breed: ['S8', '8.LS4.5'], g7ridge: ['S8', '8.ESS2.4'] }
 };
