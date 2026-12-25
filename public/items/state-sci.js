@@ -2014,15 +2014,79 @@ const sciOR = {
 };
 if (ST) { const baseOR = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'OR' && sciOR.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'OR', name: 'Oregon', grade, ...sciOR, ...sciOR.grades[grade], extra: [], grades: undefined } : baseOR(state, subject, grade); }
+/* Pennsylvania: PSSA Science, grades 5 and 8 (STEELS standards).
+   Sources (read 2026-12-25, pa.gov):
+   - "PSSA Science Test Design" (2025): two sections; the core of both grades = 39 autoscored items worth 1 point
+     (multiple choice and technology-enhanced) + 3 open-ended items worth 3 points = 42 items, 48 points; field-test
+     items are added (grade 5: 7 autoscored + 1 open-ended, grade 8: 9 + 1); a section takes about 41 minutes in grade 5
+     and 44 in grade 8; scenario sets may be used; four reporting categories, each 20 to 30 percent of the core (6 to 14
+     items, 10 to 14 points): Life Sciences and Environmental Literacy and Sustainability, Physical Sciences, Earth and
+     Space Sciences, Technology and Engineering. The counts of standards per category show that grade 5 covers the
+     grades 3 to 5 band and grade 8 the grades 6 to 8 band.
+   - 2025 PSSA Science Item and Scoring Samplers, grades 5 and 8 (structure only): multiple choice with four choices
+     (1 point) and open-ended items with parts A to C (0 to 3 points); online tools include a calculator (type not
+     named); no time limit, about 1 minute per multiple-choice item and 5 per open-ended item.
+   - K-12 STEELS Standards (2023): the science standards (3.1 life, 3.2 physical, 3.3 Earth and space) follow the same
+     performance expectations as the other states built here; 3.4 = Environmental Literacy and Sustainability; 3.5 =
+     Technology and Engineering.
+   NOT found: a reference sheet or periodic table; how many items of a section sit in scenario sets.
+   BUILD: 42 questions = 39 one-point questions + 3 written answers. Each science = 5 stand-alone questions + one
+   investigation set that keeps 4 one-point questions and its written answer (the NJ_W sets). The life category has two
+   of its stand-alone questions from Pennsylvania's environment standards. Technology and engineering = 8 stand-alone
+   questions from items/s5-pa.js or s8-pa.js (one per standard) + one design set that keeps 4 one-point questions.
+   Order: physical set at question 4, design set at 16, life set at 24, Earth set at 34. */
+const PA_TE = { 5: new Set(['cooler', 'bumper', 'bridge', 'mdalarm']), 8: new Set(['m8bat', 'm8radio', 'm8trike', 'm8bridge']) };
+const PAQ = {};
+// A set keeps four one-point questions: its first multiple-choice question, its first choose-more-than-one question,
+// its first other question type, then the next ones in order.
+const paKept = (it, g) => { const k = g + ' ' + psgKey(it); if (!PAQ[k]){ const all = ((window.OWL_BANK['S' + g] || {}).items || []).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write' && (x.points || 1) === 1);
+    const keep = new Set(), add = x => { if (x && keep.size < 4) keep.add(x.id); };
+    add(all.find(x => x.type === 'mc')); add(all.find(x => x.type === 'multi')); add(all.find(x => x.type !== 'mc' && x.type !== 'multi')); all.forEach(add); PAQ[k] = keep; }
+  return PAQ[k].has(it.id); };
+const paTE = it => /^3\.5\./.test(gaCode(it) || ''), paEL = it => !!it.pa && !paTE(it);
+const paCat = (g, cat) => it => it.pa ? (paTE(it) ? 'te' : 'ls') : it.psg && PA_TE[g].has(psgKey(it)) ? 'te' : cat(it);
+const paOn = (g, sets, solo) => it => it.pa ? true : !it.psg ? solo(it) : PA_TE[g].has(psgKey(it)) ? it.type !== 'write' && paKept(it, g) : NJ_W.has(psgKey(it)) && sets(it) && (it.type === 'write' || paKept(it, g));
+const PA_LET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat('ABCDEFGHIJKL'.split('').map(c => c + c));
+const paPlan = (g, dci, more) => ({ len: 42, mix: { ps: 10, ls: 10, es: 10, te: 12 },
+  quota: [coF(5, 3, ctSet('ps')), coF(1, 10, paEL), coF(4, 15, ctSet('te')), coF(2, 19, paEL), coF(5, 23, ctSet('ls')), coF(5, 33, ctSet('es'))],
+  cap: ['ps', 'ls', 'es'].flatMap(c => [{ n: 5, test: ctSet(c) }, { n: 5, test: ctOne(c) }]).concat([{ n: 4, test: ctSet('te') }, { n: 8, test: ctOne('te') }, { n: 2, test: paEL }])
+    .concat(['3.4.', '3.5.'].flatMap(p => PA_LET.map(l => ({ n: 1, test: it => !!it.pa && gaCode(it) === p + (g === 5 ? '3-5.' : '6-8.') + l }))))
+    .concat(CTDCI.map(d => ({ n: 2, test: it => !it.psg && !it.pa && dci(it) === d }))).concat(more || []) });
+// Grade 5: at most one stand-alone science question per standard code (grade 8 has the same rule in ct8PeCaps). The
+// codes are read from the bank when the test is built.
+const PAC = {}, paCodeCaps = g => PAC[g] || (PAC[g] = +g !== 5 ? [] : [...new Set(window.OWL_BANK.S5.items.filter(x => !x.psg && !x.pa).map(x => gaCode(x) || ''))].filter(Boolean).map(c => ({ n: 1, test: it => !it.psg && !it.pa && gaCode(it) === c })));
+const sciPA = {
+  short: 'PSSA Science', test: 'PSSA Science practice', minutes: 0, slack: 0, writeN: 3, sciCalc: true,
+  grades: {
+    5: { ...paPlan(5, ct5Dci), cat: paCat(5, ct5Cat), onTest: paOn(5, it => !!CT5SET[psgKey(it)] && !it.ma, ct5On),
+      timeNote: 'no timer, like the real test: Pennsylvania estimates about 41 minutes for each of its two sections',
+      lenNote: 'The real test has two sections and adds 8 tryout questions that do not count, so students see 50 questions. To practice in two sections, stop after question 21.' },
+    8: { ...paPlan(8, ct8Dci, ct8PeCaps.map(c => ({ n: 1, test: it => !it.psg && c.test(it) }))), cat: paCat(8, ct8Cat), onTest: paOn(8, it => !!ct8SetDci(it), ct8On),
+      timeNote: 'no timer, like the real test: Pennsylvania estimates about 44 minutes for each of its two sections',
+      lenNote: 'The real test has two sections and adds 10 tryout questions that do not count, so students see 52 questions. To practice in two sections, stop after question 21.' } },
+  cats: { ls: 'Life Sciences and Environmental Literacy and Sustainability', ps: 'Physical Sciences', es: 'Earth and Space Sciences', te: 'Technology and Engineering' },
+  about(g){ const e = +g === 8; return `Built like the part of Pennsylvania's Grade ${g} science test (PSSA Science) that counts: 39 questions worth 1 point and 3 open-ended questions with written answers, 42 in all. Like the real test, it has four parts of about equal weight: life sciences with environmental literacy and sustainability, physical sciences, Earth and space sciences, and technology and engineering. The technology and engineering questions and the environment questions are written to Pennsylvania's own standards. ${e ? 'The test covers the standards of grades 6 to 8.' : 'The test covers the standards of grades 3 to 5.'} Each science has one investigation set that ends with a written answer, and the technology and engineering part has one design set. The real test is taken online with a calculator tool, and so is this one.`; },
+  scoreNote: 'The 39 questions that the computer scores are worth 1 point each, like the real test. On the real test each of the three open-ended answers is worth up to 3 points, for 48 points in all.',
+  writeNote: 'Pennsylvania scores each open-ended science answer from 0 to 3 points with trained scorers. Read the answer together and check it against the three points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the amount of salt stirred into water. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, follow where rain would run from your street, or pick one plant or animal and ask "What does it need to live here, and how do people change this place?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"',
+    te: 'Pick something to build or fix at home. List what it must do and its limits, try two ideas, and ask "What did each idea give up? What would you change after the test?"' },
+  note: 'Practice scores show strengths and next steps. They are not official PSSA scores and do not predict a performance level. Owlmark is not affiliated with the Pennsylvania Department of Education.'
+};
+if (ST) { const basePA = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'PA' && sciPA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'PA', name: 'Pennsylvania', grade, ...sciPA, ...sciPA.grades[grade], cap: sciPA.grades[grade].cap.concat(paCodeCaps(grade)), extra: [], grades: undefined } : basePA(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
 // Questions written only for one state's own standards stay on that state's test and in topic practice: flag nc = North
 // Carolina (items/s5-nc.js, items/s8-nc.js), flag oh = Ohio (items/s5-oh.js, items/s8-oh.js), flag ok = Oklahoma's
-// three-question clusters (items/s5-ok.js, items/s8-ok.js). Every other state's science test leaves them out. One
+// three-question clusters (items/s5-ok.js, items/s8-ok.js), flag pa = Pennsylvania's technology, engineering and
+// environment questions (items/s5-pa.js, items/s8-pa.js). Every other state's science test leaves them out. One
 // exception: Ohio also uses North Carolina's speed-and-position questions (PS.5.2.2).
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
-    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : true;
+    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' : true;
     return { ...P, onTest: it => mine(it) && (!on || on(it)) }; }; }
 }
