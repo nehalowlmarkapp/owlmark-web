@@ -2230,16 +2230,96 @@ const sciSD = {
 };
 if (ST) { const baseSD = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'SD' && sciSD.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SD', name: 'South Dakota', grade, ...sciSD, ...sciSD.grades[grade], cap: sciSD.grades[grade].cap.concat(paCodeCaps(grade)), extra: [], grades: undefined } : baseSD(state, subject, grade); }
+/* Tennessee: TCAP Science, grades 3 to 8.
+   Sources (read 2026-12-25, all on tn.gov):
+   - TCAP Science Assessment Blueprints 2026-27, grades 3 to 8 (Grade_N_SCI_Blueprint_2026-27.pdf): 25 to 26 operational
+     items in grades 3 and 4 and 39 to 40 in grades 5 to 8, plus embedded field test items. Percent of items by reporting
+     category: grade 3 physical 31-40, life 23-28, Earth and space 27-36; grade 4 27-36, 23-28, 31-40; grade 5 39-44,
+     22-26, 34-38; grade 6 15-18, 29-36, 51-62; grade 7 physical and life only; grade 8 44-56, 22-28, 24-33.
+     Engineering standards are reported inside the three sciences. Each blueprint lists the standards of its grade.
+   - Science Assessment Overviews (June 2026) for grades 3-4, 5 and 6-8: grades 3 and 4 are on paper, one subpart of 60
+     minutes, stand-alone items only (multiple choice worth 1 point; multiple select worth 2 points with partial
+     credit), no calculator. Grade 5 is on paper, two subparts of 45 minutes, with item clusters (several
+     multiple-choice items on one stimulus), stand-alone multiple choice and multiple select, no calculator. Grades 6
+     to 8 are online, two subparts of 45 minutes, with clusters, multiple choice, multiple select, two-part composite
+     items worth 2 points and technology-enhanced items; a calculator is allowed (the type is in a guidance document
+     we have not read).
+   - Tennessee Academic Standards for Science (State Board attachment of October 28, 2022).
+   Tennessee's standards are its own and sit in different grades than our banks, so each grade's questions are copies
+   chosen standard by standard (items/s-tn.js, used through prof.extra) plus questions written for Tennessee
+   (items/s3-tn.js to items/s8-tn.js, flag tn). Not published where we could read it: how many clusters a test has. */
+const tnX = g => (window.OWL_TN_SCI || {})[g] || [];
+const TNSTD = { 3: 'PS1.1 PS1.2 PS1.3 PS2.1 PS3.1 PS3.2 PS3.3 LS1.1 LS1.2 LS2.1 LS4.1 LS4.2 ESS1.1 ESS2.1 ESS2.2 ESS2.3 ESS2.4 ESS3.1',
+  4: 'PS3.1 PS3.2 PS3.3 PS4.1 PS4.2 PS4.3 LS2.1 LS2.2 LS2.3 LS2.4 LS4.1 ESS1.1 ESS1.2 ESS2.1 ESS2.2 ESS2.3 ESS3.1 ESS3.2',
+  5: 'PS1.1 PS1.2 PS1.3 PS2.1 PS2.2 PS2.3 PS2.4 LS1.1 LS3.1 LS3.2 LS4.1 ESS1.1 ESS1.2 ESS1.3 ESS1.4 ESS1.5 ESS1.6',
+  6: 'PS3.1 PS3.2 LS2.1 LS2.2 LS2.3 LS2.4 LS2.5 LS4.1 ESS2.1 ESS2.2 ESS2.3 ESS2.4 ESS2.5 ESS2.6 ESS2.7 ESS3.1 ESS3.2 ESS3.3',
+  7: 'PS1.1 PS1.2 PS1.3 PS1.4 PS3.1 PS3.2 LS1.1 LS1.2 LS1.3 LS1.4 LS1.5 LS1.6 LS1.7 LS2.1 LS3.1 LS3.2 LS3.3',
+  8: 'PS1.1 PS1.2 PS2.1 PS2.2 PS2.3 PS2.4 PS2.5 PS2.6 PS4.1 PS4.2 PS4.3 LS4.1 LS4.2 LS4.3 LS4.4 LS4.5 ESS1.1 ESS2.1 ESS2.2 ESS2.3 ESS2.4 ESS3.1' };
+// A question's Tennessee standard: copies carry it in tnc, questions written for Tennessee in their code.
+const tnCode = (g, it) => { const c = it.tnc || (it.tn ? gaCode(it) || '' : ''); return c.slice(0, 2) === g + '.' && TNSTD[g].split(' ').includes(c.slice(2)) ? c : ''; };
+const tnSci = c => ({ P: 'ps', L: 'ls', E: 'es' })[c[2]];
+const TNQ = {};
+// A cluster keeps K questions: its first multiple-choice question, its first choose-more-than-one question and its
+// first other question type, then the next ones in order. A set with fewer than K questions is left out.
+const tnKept = (g, K, it) => { const k = g + ' ' + psgKey(it); if (!TNQ[k]){ const all = tnX(g).filter(x => x.psg && psgKey(x) === psgKey(it));
+    const keep = new Set(), add = x => { if (x && keep.size < K) keep.add(x.id); };
+    add(all.find(x => x.type === 'mc')); add(all.find(x => x.type === 'multi')); add(all.find(x => x.type !== 'mc' && x.type !== 'multi')); all.forEach(add); TNQ[k] = all.length >= K ? keep : new Set(); }
+  return TNQ[k].has(it.id); };
+// The plan: one stand-alone question on every standard of the grade, the sciences taking turns, with the clusters
+// spaced between them; the rest of the test fills by the mix. At most two stand-alone questions and one cluster per
+// standard.
+const tnPlan = (g, mix, sets, K) => { const code = it => tnCode(g, it), cat = it => { const c = code(it); return c ? tnSci(c) : ''; };
+  const all = TNSTD[g].split(' ').map(s => g + '.' + s), by = {}; all.forEach(c => (by[tnSci(c)] = by[tnSci(c)] || []).push(c));
+  const ord = all.map(c => [c, (by[tnSci(c)].indexOf(c) + .5) / by[tnSci(c)].length]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  const solo = c => it => !it.psg && code(it) === c, inSet = c => it => !!it.psg && cat(it) === c, nSet = c => sets.filter(x => x === c).length;
+  const quota = [], step = Math.ceil(ord.length / (sets.length + 1)), done = {}; let pos = 0, s = 0;
+  ord.forEach((c, i) => { if (i && i % step === 0 && s < sets.length){ const k = sets[s++]; done[k] = (done[k] || 0) + 1; quota.push(coF(K * done[k], pos, inSet(k))); pos += K; }
+    quota.push(coF(1, pos, solo(c))); pos++; });
+  // A science whose share needs two stand-alone questions on every standard gets a forced second round.
+  ord.filter(c => (mix[tnSci(c)] - K * nSet(tnSci(c))) / by[tnSci(c)].length >= 1.8).forEach(c => { quota.push(coF(2, pos, solo(c))); pos++; });
+  return { len: Object.values(mix).reduce((a, b) => a + b, 0), mix, quota, cat,
+    onTest: it => { const c = code(it); return !!c && (!it.psg || (nSet(tnSci(c)) > 0 && tnKept(g, K, it))); },
+    cap: Object.keys(mix).filter(c => nSet(c)).map(c => ({ n: K * nSet(c), test: inSet(c) }))
+      .concat(K ? ord.map(c => ({ n: K, test: it => !!it.psg && code(it) === c })) : [], ord.map(c => ({ n: 2, test: solo(c) }))) }; };
+const TN_PT = { formulas: [], note: 'A periodic table for the questions that need one. Practice finding an element and reading its box.' };
+const TN_S1 = 'Multiple-choice questions are worth 1 point. Questions that ask for more than one answer are worth 2 points, with 1 point for a partly right answer, like the real test.';
+const TN_S2 = TN_S1 + ' Two-part questions are worth 2 points, and a right Part A alone earns 1 point. On this practice test a table with three or more rows to fill in is also worth 2 points.';
+const TN_L1 = 'The real test has 25 to 26 questions that count plus a few tryout questions that do not count, so students see 30 to 31 questions. The tryout questions are left out here.';
+const TN_L2 = 'The real test has 39 to 40 questions that count plus tryout questions that do not count, so students see 48 to 49 questions in two parts of 45 minutes. This practice test has 40 questions: to take it in two parts, stop after question 20.';
+const sciTN = {
+  short: 'TCAP Science', test: 'TCAP Science practice', slack: 0, scoring: 'staar',
+  grades: {
+    3: { ...tnPlan(3, { ps: 10, ls: 7, es: 9 }, [], 0), minutes: 60, nonMC: .12, timeNote: '60 minutes, like the real test', lenNote: TN_L1, scoreNote: TN_S1 },
+    4: { ...tnPlan(4, { ps: 9, ls: 7, es: 10 }, [], 0), minutes: 60, nonMC: .12, timeNote: '60 minutes, like the real test', lenNote: TN_L1, scoreNote: TN_S1 },
+    5: { ...tnPlan(5, { ps: 16, ls: 10, es: 14 }, ['ps', 'ls', 'es', 'ps'], 4), minutes: 90, nonMC: .1, timeNote: '90 minutes: the real test has two parts of 45 minutes', lenNote: TN_L2, scoreNote: TN_S1 },
+    6: { ...tnPlan(6, { ps: 7, ls: 12, es: 21 }, ['es', 'ls', 'ps', 'es'], 5), minutes: 90, nonMC: .3, timeNote: '90 minutes: the real test has two parts of 45 minutes', lenNote: TN_L2, scoreNote: TN_S2, sciCalc: true },
+    7: { ...tnPlan(7, { ps: 15, ls: 25 }, ['ls', 'ps', 'ls'], 5), minutes: 90, nonMC: .3, timeNote: '90 minutes: the real test has two parts of 45 minutes', lenNote: TN_L2, scoreNote: TN_S2, sciCalc: true, sciRef: TN_PT },
+    8: { ...tnPlan(8, { ps: 18, ls: 10, es: 12 }, ['ps', 'ls'], 5), minutes: 90, nonMC: .3, timeNote: '90 minutes: the real test has two parts of 45 minutes', lenNote: TN_L2, scoreNote: TN_S2, sciCalc: true, sciRef: TN_PT } },
+  cats: { ps: 'Physical Sciences', ls: 'Life Sciences', es: 'Earth and Space Sciences' },
+  about(g){ g = +g; const m = sciTN.grades[g].mix, n = TNSTD[g].split(' ').length, split = `physical sciences ${m.ps}, life sciences ${m.ls}${m.es ? `, and Earth and space sciences ${m.es}` : ''}`;
+    const own = `It covers Tennessee's own grade ${g} science standards, which differ from the national ones, and every one of the ${n} standards on the blueprint appears at least once.`;
+    if (g < 5) return `Built like Tennessee's Grade ${g} science test (TCAP Science), following the state's 2026-27 blueprint: 26 questions that count, in one part of 60 minutes. Every question stands alone. Most are multiple choice, and a few ask for more than one answer. The questions are spread over the blueprint's categories inside its ranges: ${split}. ${own} There is no calculator, as on the real test. The real test is taken on paper.`;
+    if (g === 5) return `Built like Tennessee's Grade 5 science test (TCAP Science), following the state's 2026-27 blueprint: 40 questions that count, in two parts of 45 minutes. Like the real test, it has clusters (several multiple-choice questions about one investigation or event) along with stand-alone multiple-choice questions and a few that ask for more than one answer. Here there are 4 clusters of 4 questions and 24 stand-alone questions. Tennessee does not publish how many clusters a test has. The questions are spread over the blueprint's categories inside its ranges: ${split}. ${own} There is no calculator, as on the real test. The real test is taken on paper.`;
+    return `Built like Tennessee's Grade ${g} science test (TCAP Science), following the state's 2026-27 blueprint: 40 questions that count, in two parts of 45 minutes. Like the real test, it mixes clusters (a short account of an investigation or event with data and several questions) with stand-alone questions: multiple choice, questions that ask for more than one answer, two-part questions and other computer-scored types. Here there are ${g === 6 ? 4 : g === 7 ? 3 : 2} clusters of 5 questions and ${g === 6 ? 20 : g === 7 ? 25 : 30} stand-alone questions. Tennessee does not publish how many clusters a test has. The questions are spread over the blueprint's categories inside its ranges: ${split}. ${own} A calculator is allowed, as on the real test.`; },
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a creek bank after a storm. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official TCAP scores and do not predict a performance level. Owlmark is not affiliated with the Tennessee Department of Education.'
+};
+if (ST) { const baseTN = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'TN' && sciTN.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'TN', name: 'Tennessee', grade, ...sciTN, ...sciTN.grades[grade], extra: tnX(grade), grades: undefined } : baseTN(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
 // Questions written only for one state's own standards stay on that state's test and in topic practice: flag nc = North
 // Carolina (items/s5-nc.js, items/s8-nc.js), flag oh = Ohio (items/s5-oh.js, items/s8-oh.js), flag ok = Oklahoma's
 // three-question clusters (items/s5-ok.js, items/s8-ok.js), flag pa = Pennsylvania's technology, engineering and
-// environment questions (items/s5-pa.js, items/s8-pa.js). Every other state's science test leaves them out. One
+// environment questions (items/s5-pa.js, items/s8-pa.js), flag tn = Tennessee (items/s3-tn.js to items/s8-tn.js).
+// Every other state's science test leaves them out. One
 // exception: Ohio also uses North Carolina's speed-and-position questions (PS.5.2.2).
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
-    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' : true;
+    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' : it.tn ? state === 'TN' : true;
     return { ...P, onTest: it => mine(it) && (!on || on(it)) }; }; }
 }
