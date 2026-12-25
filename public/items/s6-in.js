@@ -62,10 +62,12 @@ const P = 'ps', L = 'ls', E = 'es', C = 'cs';
 const DI3 = '6-8.DI.3', DI4 = '6-8.DI.4', CD3 = '6-8.CD.3', CD4 = '6-8.CD.4', PA4 = '6-8.PA.4', NI1 = '6-8.NI.1', IC2 = '6-8.IC.2', IC4 = '6-8.IC.4';
 
 // 1. Copies from the grade 8 bank (one-point questions; written, two-point and Massachusetts-module questions stay out).
-const copies = (B8.items || []).filter(it => IN6.test(code(it) || '') && !it.ma && !it.nos && (it.points || 1) === 1 && it.type !== 'write')
+// A set is copied only when its passage is copied too (the list below); newer grade 8 sets stay out.
+const IN6PSG = ['g8rope', 'g8lamp', 'g8planets', 'g7elodea', 'g7deer', 'g7compost', 'g7lake'];
+const copies = (B8.items || []).filter(it => IN6.test(code(it) || '') && !it.ma && !it.nos && (it.points || 1) === 1 && it.type !== 'write' && (!it.psg || IN6PSG.includes([].concat(it.psg)[0])))
   .map(it => { const { rev, nat, ...c } = it; return { ...c, id: 'in6-' + it.id, in6: true, skill: SK[code(it)] }; });
 // The passages of the copied sets, so that a grade 6 test can show them.
-if (ST) for (const k of ['g8rope', 'g8lamp', 'g8planets', 'g7elodea', 'g7deer', 'g7compost', 'g7lake']) { const p = (B8.passages || {})[k] || (B7.passages || {})[k]; if (p && !ST.passages[k]) ST.passages[k] = p; }
+if (ST) for (const k of IN6PSG) { const p = (B8.passages || {})[k] || (B7.passages || {})[k]; if (p && !ST.passages[k]) ST.passages[k] = p; }
 
 // 2. New for Indiana.
 if (ST) ST.passages.in6film = { title: 'Testing Window Materials', paras: [

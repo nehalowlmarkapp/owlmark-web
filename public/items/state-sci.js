@@ -1373,7 +1373,7 @@ if (ST) { const baseMS = ST.profile; ST.profile = (state, subject, grade) => sub
    In each half two of the stand-alone questions are written answers (items/s5-mo.js and s8-mo.js, written for
    Missouri) and two are worth 2 points. That gives 8 written answers; the state form has about 11. */
 const moAny = it => !it.ms && ct1(Object.assign({}, it, { points: 1 })); // a stand-alone question worth 1 or 2 points
-const MO8OUT = /^MS-(PS4-3|LS1-8|LS3-[12]|LS4-[23])$/, MO8SETOUT = new Set(['g8petal', 'g8limbs']);
+const MO8OUT = /^MS-(PS4-3|LS1-8|LS3-[12]|LS4-[23])$/, MO8SETOUT = new Set(['g8petal', 'g8limbs', 'g8signal']);
 const moOwn = it => { const m = /^(?:[345]|6-8)\.(PS|LS|ESS)(\d)\./.exec(gaCode(it) || ''); return m ? m[1] + m[2] : ''; }; // Missouri's own codes (s5-mo.js, s8-mo.js)
 const mo5On = it => it.psg ? !!it.md && !it.ma && !!CT5SET[psgKey(it)] : !!it.mo || (moAny(it) && !!ct5Dci(it) && !ctOut(it));
 const mo8Dci = it => it.mo ? moOwn(it) : ct8Dci(it), mo8Cat = it => it.mo ? ctSci(moOwn(it)) : ct8Cat(it);
@@ -1472,15 +1472,16 @@ if (ST) { const baseMT = ST.profile; ST.profile = (state, subject, grade) => sub
    - NDE 2026-2027 testing dates (Nick's upload): NSCAS window March 29 to May 7, 2027.
    NOT read: NWEA's practice tests and item type samplers (vendor portal). NOT found: a calculator rule for science.
    Owlmark: 6 tasks of 5 questions, 30 questions. A task is an Owlmark investigation set without its written answer.
-   Grade 5 uses the 17 sets on grade 5 standards: 2 physical, 1 life, 3 Earth and space. Grade 8 uses the 11 sets on
-   Nebraska's grade 8 topics: 3 physical (forces, energy, waves), 2 life (heredity, natural selection), 1 Earth and
-   space. Only one set is on energy and one on heredity, so those two return in every test until more are written. */
+   Grade 5 uses the 17 sets on grade 5 standards: 2 physical, 1 life, 3 Earth and space. Grade 8 uses the 16 sets on
+   Nebraska's grade 8 topics (five of them written for this in items/s8g.js): 3 physical (forces, energy, waves),
+   2 life (heredity, natural selection), 1 Earth and space. */
 const NE5 = { mdsugar: 'ps', mdpowder: 'ps', mdbottle: 'ps', mdspoon: 'ps', mdcup: 'ps', mdlog: 'ls', mdradish: 'ls', mdjar: 'ls', mdworm: 'ls', mdowl: 'ls', mdduck: 'ls',
   mdshadow: 'es', mdnight: 'es', mdstars: 'es', mdwater: 'es', mdmount: 'es', mdgarden: 'es' };
 const NE5SPACE = new Set(['mdshadow', 'mdnight', 'mdstars']);
-const NE8 = { g8carts: 'ps', g8coil: 'ps', g8ramp: 'ps', g8rope: 'ps', g8lightbox: 'ps', g8petal: 'ls', g8snails: 'ls', g8limbs: 'ls', g8lamp: 'es', g8planets: 'es', g8cliff: 'es' };
+const NE8 = { g8carts: 'ps', g8coil: 'ps', g8bumper: 'ps', g8ramp: 'ps', g8magnet: 'ps', g8rope: 'ps', g8lightbox: 'ps', g8signal: 'ps',
+  g8petal: 'ls', g8breed: 'ls', g8snails: 'ls', g8limbs: 'ls', g8horses: 'ls', g8lamp: 'es', g8planets: 'es', g8cliff: 'es' };
 // Grade 8 topics: one task each on forces, energy and waves; one on heredity and one on natural selection.
-const NE8T = { g8carts: 'f', g8coil: 'f', g8ramp: 'e', g8rope: 'w', g8lightbox: 'w', g8petal: 'h', g8snails: 'n', g8limbs: 'n' };
+const NE8T = { g8carts: 'f', g8coil: 'f', g8bumper: 'f', g8ramp: 'e', g8magnet: 'e', g8rope: 'w', g8lightbox: 'w', g8signal: 'w', g8petal: 'h', g8breed: 'h', g8snails: 'n', g8limbs: 'n', g8horses: 'n' };
 const neOn = M => it => !!it.psg && !!M[psgKey(it)] && !!it.md && !it.ma && it.type !== 'write';
 const sciNE = {
   short: 'NSCAS Science', test: 'NSCAS Science practice', minutes: 0, slack: 0,
