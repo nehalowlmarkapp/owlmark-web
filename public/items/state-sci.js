@@ -2400,17 +2400,68 @@ const sciVT = {
 };
 if (ST) { const baseVT = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'VT' && sciVT.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'VT', name: 'Vermont', grade, ...sciVT, ...sciVT.grades[grade], extra: [], grades: undefined } : baseVT(state, subject, grade); }
+/* Virginia: Standards of Learning (SOL) Science, grades 5 and 8.
+   Sources (read 2026-12-25): Virginia Department of Education, Grade 5 Science and Grade 8 Science Standards of
+   Learning Test Blueprints for the 2018 Science Standards of Learning (grade 5: 40 operational items, 10 in each of
+   four reporting categories, plus 10 field-test items; grade 8: 45 operational items in three reporting categories,
+   19, 15 and 11, plus 10 field-test items; each blueprint lists the standards in each category; item types are
+   multiple choice and technology-enhanced; a Desmos four-function calculator in grade 5 and a Desmos scientific
+   calculator in grade 8); the 2018 Science Standards of Learning and curriculum frameworks (what each standard covers).
+   The Grade 5 test covers the grade 4 and grade 5 standards. The Grade 8 test covers grade 6, Life Science and
+   Physical Science. Every question stands alone.
+   NOT FOUND: how many questions each standard gets (the blueprint gives totals per category only, so the split
+   below is our choice), and whether a periodic table is given in grade 8.
+   BUILD: items/s-va.js copies the bank questions that fit a Virginia standard (prof.extra); items/s5-va.js and
+   items/s8-va.js hold questions written for Virginia (flag va). Each row below is a standard on the blueprint, its
+   reporting category and how many questions it gets. The whole test is planned: the categories take turns. */
+const vaX = g => (window.OWL_VA_SCI || {})[g] || [];
+const VA_SLOT = {
+  5: [['5.3', 'fm', 4], ['5.7', 'fm', 4], ['5.2', 'fm', 2],
+    ['5.4', 'el', 4], ['5.6', 'el', 3], ['5.5', 'el', 3],
+    ['4.3', 'lv', 4], ['4.2', 'lv', 4], ['4.7c', 'lv', 1], ['4.4b', 'lv', 1],
+    ['5.8', 'er', 3], ['4.6', 'er', 2], ['4.7', 'er', 1], ['4.8', 'er', 1], ['4.4', 'er', 1], ['4.5', 'er', 1], ['5.9', 'er', 1]],
+  8: [['PS.8', 'fm', 3], ['PS.2', 'fm', 3], ['PS.5', 'fm', 3], ['PS.3', 'fm', 3], ['PS.9', 'fm', 2], ['PS.6', 'fm', 2], ['PS.7', 'fm', 2], ['6.6', 'fm', 1],
+    ['LS.2', 'ls', 2], ['6.8', 'ls', 2], ['LS.10', 'ls', 2], ['LS.5', 'ls', 2], ['LS.4', 'ls', 1], ['LS.6', 'ls', 1], ['LS.11', 'ls', 1], ['LS.3', 'ls', 1], ['LS.8', 'ls', 1], ['LS.7', 'ls', 1], ['LS.9', 'ls', 1],
+    ['6.7', 'es', 3], ['6.9', 'es', 3], ['6.3', 'es', 2], ['6.2', 'es', 2], ['6.4', 'es', 1]] };
+// A question's Virginia standard: copies carry it in vac, questions written for Virginia in their code.
+const vaCode = (g, it) => { const c = it.vac || (it.va ? gaCode(it) || '' : ''); return VA_SLOT[g].some(s => s[0] === c) ? c : ''; };
+const vaPlan = g => { const S = VA_SLOT[g], catOf = {}, mix = {}, by = {}; S.forEach(s => { catOf[s[0]] = s[1]; mix[s[1]] = (mix[s[1]] || 0) + s[2]; (by[s[1]] = by[s[1]] || []).push(s); });
+  const code = it => vaCode(g, it), solo = c => it => !it.psg && code(it) === c, quota = []; let pos = 0;
+  for (let r = 1; r <= Math.max(...S.map(s => s[2])); r++) for (let i = 0; i < S.length; i++) for (const k of Object.keys(by)) { const s = by[k].filter(x => x[2] >= r)[i]; if (s) quota.push(coF(r, pos++, solo(s[0]))); }
+  return { len: pos, mix, quota, cat: it => catOf[code(it)] || '', onTest: it => !it.psg && !!code(it), cap: S.map(s => ({ n: s[2], test: solo(s[0]) })) }; };
+const VA_TIP = {
+  fm: 'Change one thing at a time in a small test at home, such as the height of a ramp or the amount of salt stirred into water. Ask "What did we change? What did we keep the same?"',
+  el: 'Build a simple circuit with a battery and a bulb, pluck a rubber band, or shine a flashlight through a glass of water. Ask "Where does the energy go, and how can you tell?"',
+  lv: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? What eats it, and what does it eat?"',
+  ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits were passed down from its parents?"',
+  er: 'Find your home on a map of Virginia\'s watersheds and follow the water downstream. Ask "Where does our rain end up, and what does it carry with it?"',
+  es: 'Find your home on a map of Virginia\'s watersheds, or keep a one-week weather log. Ask "What pattern do you see, and what evidence explains it?"' };
+const sciVA = {
+  short: 'SOL Science', test: 'SOL Science practice', minutes: 0, slack: 0, nonMC: .15,
+  timeNote: 'no timer, like the real test',
+  grades: { 5: { ...vaPlan(5), sciCalc: true, lenNote: 'The real test has 40 questions that count plus 10 tryout questions that do not count, so students see 50. The tryout questions are left out here.' },
+    8: { ...vaPlan(8), sciCalc: 'sci', lenNote: 'The real test has 45 questions that count plus 10 tryout questions that do not count, so students see 55. The tryout questions are left out here.' } },
+  cats: { fm: 'Force, Motion, Energy, and Matter', el: 'Electricity, Sound, and Light', lv: 'Living Systems and Ecosystem Interactions', er: 'Earth/Space Systems and Earth Resources', ls: 'Living Systems and Ecosystems', es: 'Earth and Space Systems' },
+  tips: VA_TIP,
+  scoreNote: 'On this practice test multiple-choice questions are worth 1 point. Two-part questions and some drag-and-drop, drop-down and choose-two questions are worth 2 points.',
+  about(g){ g = +g; const m = sciVA.grades[g].mix, n = VA_SLOT[g].length;
+    const split = Object.keys(m).map(k => `${sciVA.cats[k]} (${m[k]})`).join('; ');
+    return `Built like Virginia's Grade ${g} Science test (Standards of Learning), following the state's test blueprint: ${g === 5 ? 40 : 45} questions that count, split over the blueprint's reporting categories in the same numbers: ${split}. Every question stands alone, as on the real test. Most are multiple choice, and some are other computer-scored types such as drag and drop, drop-down menus and choose-two questions. Like the real test, it covers Virginia's own standards for ${g === 5 ? 'grades 4 and 5, including the ocean, Virginia\'s watersheds and natural resources, sound, light and electricity' : 'grade 6 science, Life Science and Physical Science, including watersheds and the Chesapeake Bay, water, air, cells, heredity, atoms, waves and electricity'}. Virginia's blueprint does not say how many questions each standard gets. Here all ${n} groups of standards on the blueprint appear on every test. There is no timer, and ${g === 5 ? 'a basic calculator' : 'a scientific calculator'} is on every question, as on the real test.`; },
+  note: 'Practice scores show strengths and next steps. They are not official SOL scores and do not predict a performance level. Owlmark is not affiliated with the Virginia Department of Education.'
+};
+if (ST) { const baseVA = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'VA' && sciVA.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'VA', name: 'Virginia', grade, ...sciVA, ...sciVA.grades[grade], extra: vaX(grade), grades: undefined } : baseVA(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
 // Questions written only for one state's own standards stay on that state's test and in topic practice: flag nc = North
 // Carolina (items/s5-nc.js, items/s8-nc.js), flag oh = Ohio (items/s5-oh.js, items/s8-oh.js), flag ok = Oklahoma's
 // three-question clusters (items/s5-ok.js, items/s8-ok.js), flag pa = Pennsylvania's technology, engineering and
-// environment questions (items/s5-pa.js, items/s8-pa.js), flag tn = Tennessee (items/s3-tn.js to items/s8-tn.js), flag ut = Utah's clusters (items/s5-ut.js, items/s8-ut.js).
+// environment questions (items/s5-pa.js, items/s8-pa.js), flag tn = Tennessee (items/s3-tn.js to items/s8-tn.js), flag ut = Utah's clusters (items/s5-ut.js, items/s8-ut.js), flag va = Virginia (items/s5-va.js, items/s8-va.js).
 // Every other state's science test leaves them out. One
 // exception: Ohio also uses North Carolina's speed-and-position questions (PS.5.2.2).
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
-    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' : it.tn ? state === 'TN' : it.ut ? state === 'UT' : true;
+    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' : it.tn ? state === 'TN' : it.ut ? state === 'UT' : it.va ? state === 'VA' : true;
     return { ...P, onTest: it => mine(it) && (!on || on(it)) }; }; }
 }
