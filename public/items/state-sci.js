@@ -1506,6 +1506,58 @@ sciNE.grades[5].cap.push({ n: 10, test: it => !!it.psg && NE5SPACE.has(psgKey(it
 sciNE.grades[8].cap.push(...['f', 'e', 'w', 'h', 'n'].map(t => ({ n: 5, test: it => !!it.psg && NE8T[psgKey(it)] === t })));
 if (ST) { const baseNE = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NE' && sciNE.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'NE', name: 'Nebraska', grade, ...sciNE, ...sciNE.grades[grade], extra: [], grades: undefined } : baseNE(state, subject, grade); }
+/* Nevada: Nevada Science assessment (Science CRT), grades 5 and 8.
+   Sources (read 2026-12-25):
+   - Nevada Department of Education, "Nevada's Science Assessments" overview and the science assessment page
+     (doe.nv.gov): grades 5, 8 and high school; computer-based; "both multiple choice and constructed response item
+     types", some enhanced by online technology; in grades 5 and 8 the items are "a blending of Life, Physical, Earth
+     Sciences" with science practices; Nevada Academic Content Standards for Science (based on the national framework,
+     adopted 2014); about two hours; scored and reported by the state's testing vendor; four achievement levels.
+   - "Nevada Student Assessments 2026-2027" usability, accessibility and accommodations manual (district copy): the
+     science test is untimed; embedded calculator, basic in grade 5 and scientific in grade 8.
+   - Washoe County School District, spring 2025 training notes for testing staff (district page): science is a fixed
+     form (not adaptive) in two parts; Part 1 has 21 to 26 questions and Part 2 has 20 to 24, each planned for about
+     one hour; each part is finished in one day; within a part students can go back; question types are multiple
+     choice, multiple select, technology-enhanced (drag and drop, graphing, drop-down, matching) and written response;
+     a few tryout questions that do not count are mixed in.
+   - Clark County School District, District Plan for Test Administration 2026-2027: science window March 30 to April 30.
+   NOT published in what could be read: a blueprint. So NOT confirmed: how many questions sit in clusters and how many
+   stand alone, how the questions are shared among the three sciences, how many written answers there are, whether
+   grade 5 draws on grades 3 to 5, and whether grade 8 has a periodic table.
+   Owlmark: 42 questions in two halves of 21 (the low end of the two parts, since tryout questions are left out). Each
+   half is 6 stand-alone questions and 3 sets of 5 (one physical, one life, one Earth and space); one set in each half
+   ends with its written answer in place of its fifth question. Each science gets 4 stand-alone questions and 2 sets.
+   These splits are our choices. */
+const NV_W = new Set(['mdradish', 'mdbeak', 'mdowl', 'mdjar', 'mdfrog', 'mdwater', 'mdshadow', 'mdcliff', 'mdmount',
+  'g8snails', 'g7elodea', 'g7deer', 'g8petal', 'g8horses', 'g8cliff', 'g6towns', 'g7ridge', 'g7mines']);
+const nvW = it => NV_W.has(psgKey(it));
+// The questions of a set that stay: all five on-screen questions, or the first four and the written answer.
+const NVKEEP = {};
+const nvKeep = (it, bank) => { const k = bank + ' ' + psgKey(it); if (!NVKEEP[k]) NVKEEP[k] = ((window.OWL_BANK[bank] || {}).items || []).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write').map(x => x.id);
+  return it.type === 'write' ? nvW(it) : NVKEEP[k].indexOf(it.id) > -1 && NVKEEP[k].indexOf(it.id) < (nvW(it) ? 4 : 5); };
+const nv5On = it => it.psg ? !!CT5SET[psgKey(it)] && !!it.md && !it.ma && nvKeep(it, 'S5') : ct1(it) && !!ct5Dci(it) && !ctOut(it);
+const nv8On = it => it.psg ? !!ct8SetDci(it) && nvKeep(it, 'S8') : ct1(it) && !!ct8Dci(it);
+const nvSetW = c => it => !!it.psg && it.cat === c && nvW(it), nvSetN = c => it => !!it.psg && it.cat === c && !nvW(it);
+const sciNV = {
+  short: 'Nevada Science', test: 'Nevada Science practice', minutes: 0, slack: 0, nonMC: .35, writeN: 2,
+  timeNote: 'no timer, like the real test: Nevada schools plan about one hour for each of the two parts',
+  grades: { 5: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct5Cat, onTest: nv5On, sciCalc: true, cap: hiCaps(ct5Dci, it => CT5SET[psgKey(it)]) },
+    8: { len: 42, mix: { ps: 14, ls: 14, es: 14 }, cat: ct8Cat, onTest: nv8On, sciCalc: 'sci', cap: hiCaps(ct8Dci, ct8SetDci).concat(ct8PeCaps) } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  // Each half: two stand-alone questions, then a set, three times. The life set of the first half and the Earth set of the second end in writing.
+  quota: [coF(5, 2, nvSetN('ps')), coF(5, 9, nvSetW('ls')), coF(5, 16, nvSetN('es')), coF(5, 23, nvSetN('ls')), coF(5, 30, nvSetW('es')), coF(10, 37, nvSetN('ps'))],
+  about(g){ return `Built like Nevada's Grade ${g} science test: a fixed test in two parts that mixes physical science, life science, and Earth and space science, with multiple-choice questions, drag-and-drop, drop-down and matching questions, and written answers. Nevada's public pages give the size of the real test (21 to 26 questions in Part 1 and 20 to 24 in Part 2, about an hour each, with a few tryout questions that do not count) but not its blueprint. So the rest is Owlmark's choice: 42 questions in two halves of 21, each half with 6 stand-alone questions and 3 sets of 5 questions about an investigation or a real-world event, an even share for each science, ${+g === 8 ? 'the middle school science standards (grades 6, 7 and 8)' : 'the science of grades 3, 4 and 5'}, and one written answer in each half. Like the real test, a ${+g === 8 ? 'scientific' : 'basic'} calculator is on every question.`; },
+  lenNote: 'The real test has two parts, each finished in one sitting. To practice the same way, stop after question 21 and do the second half another day.',
+  scoreNote: 'Every question answered on screen is worth 1 point.',
+  writeNote: 'Nevada does not publish how its written answers are scored. Read the answer together and check it against the points listed.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a dry wash. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official Nevada science scores and do not predict an achievement level. Owlmark is not affiliated with the Nevada Department of Education.'
+};
+if (ST) { const baseNV = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NV' && sciNV.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'NV', name: 'Nevada', grade, ...sciNV, ...sciNV.grades[grade], extra: [], grades: undefined } : baseNV(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
