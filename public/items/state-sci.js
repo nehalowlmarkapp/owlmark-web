@@ -1841,12 +1841,78 @@ const sciND = {
 if (ST) { const baseND = ST.profile;
   ST.profile = (state, subject, grade) => subject === 'sci' && state === 'ND' && sciND.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'ND', name: 'North Dakota', grade, ...sciND, ...sciND.grades[grade], extra: +grade === 4 ? kyX(4) : [], grades: undefined } : baseND(state, subject, grade); }
+/* Ohio: Ohio's State Tests in Science, grades 5 and 8.
+   Sources (read 2026-12-25):
+   - ODEW, "Testing Times for Ohio's State Tests" (education.ohio.gov): science grades 5 and 8 = Part 1 75 minutes + Part 2
+     75 minutes, 150 minutes in all.
+   - ODEW, Spring 2026 Statistical Summary and Spring 2026 Subscale Ranges: maximum raw score grade 5 = 56 (Earth Science
+     17, Life Science 20, Physical Science 19), grade 8 = 55 (Earth 21, Life 17, Physical 17). Spring 2025: 54 (16, 19,
+     19) and 56 (23, 17, 16). Ohio publishes points, not the number of questions.
+   - ODEW, "Test Blueprints" and "Test Specifications" explainers (updated 2026): science uses Cognitive Demand, with
+     about 17-21 points recalling, 6-11 demonstrating, 6-11 designing solutions and 28-32 interpreting and communicating.
+     The grade blueprints and item specifications sit on the test portal, which cannot be read from here.
+   - ODEW, Ohio's Learning Standards for Science (2018) and the Extended Standards document (statement texts): grade 5 =
+     5.ESS.1 solar system, 5.ESS.2 the Sun is one of many stars, 5.ESS.3 cycles and patterns of Earth and Sun, 5.LS.1 roles
+     in an ecosystem, 5.LS.2 energy in organisms, 5.PS.1 mass, force and motion, 5.PS.2 light and sound; grade 8 = 8.ESS.1
+     Earth's interior and seismic waves, 8.ESS.2 plate tectonics, 8.ESS.3 constructive and destructive processes, 8.ESS.4
+     the geologic record, 8.LS.1 diversity of species, evolution and the fossil record, 8.LS.2 reproduction, 8.LS.3
+     inherited traits, 8.PS.1 forces from fields, 8.PS.2 forces and motion.
+   - From Nick's OH OST folder (test portal downloads): the Spring 2026 released-item crosswalk (released science items sit
+     at online positions up to 49 in grade 5 and 47 in grade 8, field-test items included, and every one is coded to that
+     grade's statements, so each test covers its own grade only); the online practice site guidance (text to speech on
+     by default; some items use simulations); the grade 5 and grade 8 science practice tests (26-27 questions; read for
+     question types only: many two-part questions, select-two, click-in-a-table, a few typed answers and simulations;
+     no calculator on the toolbar).
+   BUILD: 44 questions worth the spring 2026 points. Two-point questions (two-part questions and a few drag questions)
+   make up the difference: grade 5 = 32 one-point + 12 two-point = 56; grade 8 = 33 + 11 = 55. The number of questions
+   is Owlmark's estimate and the test page says so. Each Ohio statement lists the bank codes that teach the same idea;
+   questions written for Ohio carry the statement code itself (flag oh: items/s5-oh.js, items/s8-oh.js). North
+   Carolina's speed-and-position questions (PS.5.2.2) fit 5.PS.1 and are used here too. */
+const OH = {
+  5: { '5.ESS.1': /^(SC\.5\.E\.5\.3|3\.9B)$/, '5.ESS.2': /^(5-ESS1-1|SC\.5\.E\.5\.1)$/, '5.ESS.3': /^(5-ESS1-2|5\.9A|4\.9A)$/,
+    '5.LS.1': /^(5\.12A|4\.12B|3\.12B|5-LS2-1)$/, '5.LS.2': /^(5-PS3-1|5-LS1-1)$/, '5.PS.1': /^(5\.7[AB]|3\.7A|PS\.5\.2\.2)$/, '5.PS.2': /^5\.8C$/ },
+  8: { '8.ESS.2': /^MS-ESS2-3$/, '8.ESS.3': /^MS-ESS2-2$/, '8.ESS.4': /^MS-ESS1-4$/, '8.LS.1': /^MS-LS4-[12346]$/, '8.LS.2': /^MS-LS3-2$/, '8.LS.3': /^(MS-LS3-1|8\.MS-LS3-4\(MA\))$/,
+    '8.PS.1': /^(MS-PS2-[345]|S8P5\.b)$/, '8.PS.2': /^MS-PS2-[12]$/ } };
+const OHOBJ = {}, ohObj = (it, g) => { if (OHOBJ[it.id] === undefined){ const c = gaCode(it) || ''; let o = it.oh ? (c[0] === String(g) ? c : '') : Object.keys(OH[g]).find(k => OH[g][k].test(c)) || '';
+    if (!o && g === 5 && c === 'SC.5.P.10.1' && /\b(sound|pitch|vibrat)/i.test(ctText(it))) o = '5.PS.2'; OHOBJ[it.id] = o; } return OHOBJ[it.id]; };
+const ohSci = o => ({ E: 'es', L: 'ls', P: 'ps' })[((o || '').split('.')[1] || '')[0]];
+const ohCat = g => it => ohSci(ohObj(it, g)) || sci3Own(it);
+const ohOn = g => it => !it.psg && !it.ma && !it.nos && !it.fl && !it.ms && !it.mo && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type) && !!ohObj(it, g)
+  && (!!it.oh || !!it.nc || !/\b(Texas|Florida|Georgia|Mississippi|Missouri|Massachusetts|Maryland)\b/.test(ctText(it)));
+const ohPts = (c, two) => it => it.cat === c && ((it.points || 1) > 1) === two;
+// one = one-point questions per science, two = two-point questions per science, max = most questions per statement.
+const ohPlan = (g, one, two, max) => { const S = ['es', 'ls', 'ps'], len = S.reduce((n, c) => n + one[c] + two[c], 0), quota = [];
+  S.forEach((c, i) => { for (let k = 1; k <= two[c]; k++) quota.push(coF(k, Math.round((k - .85 + i / 3) * len / two[c]), ohPts(c, true))); });
+  quota.sort((a, b) => a.from - b.from);
+  return { len, mix: Object.fromEntries(S.map(c => [c, one[c] + two[c]])), cat: ohCat(g), onTest: ohOn(g), quota,
+    cap: S.flatMap(c => [{ n: two[c], test: ohPts(c, true) }, { n: one[c], test: ohPts(c, false) }]).concat(Object.entries(max).map(([o, n]) => ({ n, test: it => ohObj(it, g) === o }))) }; };
+const sciOH = {
+  short: 'OST Science', test: 'Ohio\'s State Test science practice', minutes: 150, slack: 0, nonMC: .35,
+  timeNote: '150 minutes: the real test has two parts of 75 minutes each',
+  grades: { 5: { ...ohPlan(5, { es: 9, ls: 12, ps: 11 }, { es: 4, ls: 4, ps: 4 }, { '5.ESS.1': 5, '5.ESS.2': 5, '5.ESS.3': 6, '5.LS.1': 11, '5.LS.2': 7, '5.PS.1': 8, '5.PS.2': 8 }),
+      lenNote: 'Ohio publishes the points on its test, not the number of questions. This practice test has 44 questions worth 56 points, the points of the spring 2026 test.' },
+    8: { ...ohPlan(8, { es: 13, ls: 11, ps: 9 }, { es: 4, ls: 3, ps: 4 }, { '8.ESS.1': 5, '8.ESS.2': 6, '8.ESS.3': 5, '8.ESS.4': 5, '8.LS.1': 6, '8.LS.2': 5, '8.LS.3': 6, '8.PS.1': 7, '8.PS.2': 7 }),
+      lenNote: 'Ohio publishes the points on its test, not the number of questions. This practice test has 44 questions worth 55 points, the points of the spring 2026 test.' } },
+  cats: { es: 'Earth and Space Science', ls: 'Life Science', ps: 'Physical Science' },
+  about(g){ const e = +g === 8; return `Built like Ohio's Grade ${g} Science test. The points match Ohio's spring 2026 test: ${e ? '55 points, with 21 for Earth and space science, 17 for life science and 17 for physical science' : '56 points, with 17 for Earth and space science, 20 for life science and 19 for physical science'}. Every question is on Ohio's own Grade ${g} science standards: ${e ? 'Earth\'s interior and seismic waves, plate tectonics, how Earth\'s surface is built up and worn down, the rock and fossil record, how species change over time, reproduction, inherited traits, and forces, including forces from magnetic, electric and gravitational fields' : 'the solar system, the Sun and other stars, day and night, shadows and seasons, the roles of living things in an ecosystem, how energy moves through living things, force, mass and speed, and light and sound'}. Like Ohio's practice test, it has many two-part questions, choose-two questions and questions that use a table or a model. Ohio does not publish how many questions its test has, so the 44 questions here are Owlmark's estimate. Some real questions use an on-screen simulation. Owlmark gives the same kind of data in a table instead.`; },
+  scoreNote: 'Ohio\'s test has more points than questions, so some questions are worth more than 1 point. Here two-part questions and a few drag-and-drop questions are worth 2 points, and the rest are worth 1.',
+  tips: {
+    es: 'Look at the sky or the ground together. Ask "What pattern do you see, and what evidence explains it?" about shadows, seasons, rock layers or a map of earthquakes.',
+    ls: 'Pick one plant or animal and ask "Where does its energy come from? Which traits did it get from its parents, and how do they help it survive?"',
+    ps: 'Push or roll things at home and change one thing at a time, such as the mass or the push. Ask "What changed in the motion, and why?"' },
+  note: 'Practice scores show strengths and next steps. They are not official Ohio\'s State Tests scores and do not predict a performance level. Owlmark is not affiliated with the Ohio Department of Education and Workforce.'
+};
+if (ST) { const baseOH = ST.profile;
+  ST.profile = (state, subject, grade) => subject === 'sci' && state === 'OH' && sciOH.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'OH', name: 'Ohio', grade, ...sciOH, ...sciOH.grades[grade], extra: [], grades: undefined } : baseOH(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
-// Questions written only for North Carolina's own objectives (flag nc: items/s5-nc.js, items/s8-nc.js) stay on North Carolina's
-// test and in topic practice. Every other state's science test leaves them out.
+// Questions written only for one state's own standards stay on that state's test and in topic practice: flag nc = North
+// Carolina (items/s5-nc.js, items/s8-nc.js), flag oh = Ohio (items/s5-oh.js, items/s8-oh.js). Every other state's science
+// test leaves them out. One exception: Ohio also uses North Carolina's speed-and-position questions (PS.5.2.2).
 if (ST) { const baseX = ST.profile;
-  ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci' || state === 'NC') return P;
-    const on = P.onTest; return { ...P, onTest: it => !it.nc && (!on || on(it)) }; }; }
+  ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
+    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : true;
+    return { ...P, onTest: it => mine(it) && (!on || on(it)) }; }; }
 }
