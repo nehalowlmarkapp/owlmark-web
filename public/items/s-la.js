@@ -30,7 +30,7 @@ const key = it => [].concat(it.psg)[0];
 
 // Grade 6: everything on Louisiana's grade 6 standards except the review copies of our own grade 6 questions (s8-6...).
 const LA6 = /^MS-(PS1-1|PS2-[1-5]|PS3-[12]|PS4-[12]|ESS1-[123]|ESS3-4|LS1-[12]|LS2-[123])$/;
-const LA6SETS = new Set(['g8carts', 'g8coil', 'g8ramp', 'g8rope', 'g7models', 'g8lamp', 'g8planets', 'g7deer', 'g7compost', 'g7aphid']);
+const LA6SETS = new Set(['g8carts', 'g8coil', 'g8ramp', 'g8rope', 'g7models', 'g8lamp', 'g8planets', 'g7deer', 'g7compost', 'g7aphid', 'g8moons', 'g8water']);
 const G6 = B8.filter(it => plain(it) && !/^s8-6\d{3}$/.test(it.id) && (it.psg ? LA6SETS.has(key(it)) : LA6.test(code(it))));
 // Grade 7: everything on Louisiana's grade 7 standards except the review copies of our own grade 7 questions (s8-7...).
 const LA7 = /^MS-(PS1-[245]|PS3-4|ESS2-[456]|ESS3-5|LS1-[367]|LS2-[45]|LS3-2|LS4-[45])$/;
