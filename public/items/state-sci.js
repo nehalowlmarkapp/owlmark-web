@@ -1968,6 +1968,52 @@ const sciOK = {
 if (ST) { const baseOK = ST.profile;
   ST.profile = (state, subject, grade) => subject === 'sci' && state === 'OK' && sciOK.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'OK', name: 'Oklahoma', grade, ...sciOK, ...sciOK.grades[grade], extra: [], grades: undefined } : baseOK(state, subject, grade); }
+/* Oregon: Oregon Statewide Assessment System (OSAS) Science, grades 5 and 8.
+   Sources (oregon.gov/ode, read 2026-12-25):
+   - "Oregon Science Assessment Blueprint Summary" (2022 Oregon Science Standards, which are the NGSS): grade 5 = 4
+     clusters and 14 stand-alone items that count; grade 8 = 5 clusters and 13 stand-alone items; in each grade every
+     science (physical, life, Earth) has 1 to 2 clusters and 4 to 5 stand-alone items; each cluster on a test comes from
+     a different disciplinary core idea; no more than two stand-alone items come from the same core idea; no more than
+     one cluster or stand-alone item comes from the same performance expectation; one cluster or five stand-alone
+     field-test items are added; all items appear in random order.
+   - "OSAS Science Test Overview" for parents and the OSAS Science Educator Guide: computer adaptive; not timed; about
+     75 to 85 minutes in grades 5 and 8; multiple choice, multiple select, simulations and other item types.
+   - Grade 5 and Grade 8 Item Specifications (2022 standards): the grade 5 document covers the performance expectations
+     of grades 3, 4 and 5; the grade 8 document covers the middle school expectations.
+   - Oregon Accessibility Manual, 2026-27: a calculator is an embedded universal tool on the Science test "regardless
+     of whether the item requires calculation" (the type is not named); a periodic table is embedded for grade 8 and
+     high school.
+   NOT published: how many questions a cluster has.
+   BUILD: the same question pools as Idaho, Hawaii, Montana and New Hampshire (ct5On / ct8On, ct8PeCaps) with Oregon's
+   numbers and core-idea rules (orDci). Grade 5 = 14 stand-alone questions + 4 sets of 5 = 34 questions (physical 4 + two sets, life 5 + one set,
+   Earth 5 + one set). Grade 8 = 13 stand-alone + 5 sets of 5 = 38 questions (physical 4 + two sets, life 4 + two
+   sets, Earth 5 + one set). */
+const orPlan = (sets, solo) => { const n = {}, quota = sets.map(([c, from]) => (n[c] = (n[c] || 0) + 5, coF(n[c], from, ctSet(c)))), mix = {};
+  for (const c of ['ps', 'ls', 'es']) mix[c] = (n[c] || 0) + solo[c];
+  return { len: mix.ps + mix.ls + mix.es, mix, quota, setCaps: ['ps', 'ls', 'es'].flatMap(c => [{ n: n[c] || 0, test: ctSet(c) }, { n: solo[c], test: ctOne(c) }]) }; };
+// At most two stand-alone questions and one set from the same core idea (Oregon's blueprint rules).
+const orDci = (dci, setDci) => CTDCI.flatMap(d => [{ n: 2, test: it => !it.psg && dci(it) === d }, { n: 5, test: it => !!it.psg && setDci(it) === d }]).concat([{ n: 3, test: it => it.type === 'ebsr' && !it.psg }]);
+const or5 = orPlan([['ps', 3], ['ls', 12], ['es', 21], ['ps', 29]], { ps: 4, ls: 5, es: 5 });
+const or8 = orPlan([['ps', 3], ['ls', 11], ['es', 18], ['ps', 26], ['ls', 33]], { ps: 4, ls: 4, es: 5 });
+const sciOR = {
+  short: 'OSAS Science', test: 'Oregon OSAS Science practice', minutes: 0, slack: 0, nonMC: .35, sciCalc: true,
+  timeNote: 'no timer, like the real test: most students take about 75 to 85 minutes',
+  grades: { 5: { len: or5.len, mix: or5.mix, quota: or5.quota, cat: ct5Cat, onTest: ct5On, cap: or5.setCaps.concat(orDci(ct5Dci, it => CT5SET[psgKey(it)])),
+      lenNote: 'The real test has 14 stand-alone questions and 4 clusters that count. This practice test has 14 stand-alone questions and 4 sets of 5 questions, 34 in all.' },
+    8: { len: or8.len, mix: or8.mix, quota: or8.quota, cat: ct8Cat, onTest: ct8On, cap: or8.setCaps.concat(orDci(ct8Dci, ct8SetDci)).concat(ct8PeCaps),
+      lenNote: 'The real test has 13 stand-alone questions and 5 clusters that count. This practice test has 13 stand-alone questions and 5 sets of 5 questions, 38 in all.',
+      sciRef: { formulas: [], note: 'A periodic table like the one students can open on the real Grade 8 test. Practice finding an element and reading its box.' } } },
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ const e = +g === 8; return `Built like Oregon's Grade ${g} science test (OSAS Science): ${e ? '13 stand-alone questions and 5 clusters' : '14 stand-alone questions and 4 clusters'}, the same numbers as Oregon's blueprint, with 4 or 5 stand-alone questions and 1 or 2 clusters for each of physical science, life science, and Earth and space science. A cluster here is a short account of an investigation or a real-world event with data and 5 questions. Oregon does not publish how many questions a cluster has. Like the real test, it draws on ${e ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}, every cluster is about a different big idea, and a calculator is on every question${e ? ', with a periodic table to open' : ''}. The real test is adaptive, which means the computer chooses each next question from how the student is doing. This practice test has a fixed set of questions. Owlmark does not have on-screen simulations, so the data are given in tables.`; },
+  scoreNote: 'Every question on this practice test is worth 1 point.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+    es: 'Keep a one-week weather log or look at a road cut or a stream bank. Ask "What pattern do you see, and what evidence explains it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official OSAS scores and do not predict an achievement level. Owlmark is not affiliated with the Oregon Department of Education.'
+};
+if (ST) { const baseOR = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'OR' && sciOR.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'OR', name: 'Oregon', grade, ...sciOR, ...sciOR.grades[grade], extra: [], grades: undefined } : baseOR(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
