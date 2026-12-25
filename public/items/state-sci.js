@@ -2118,6 +2118,77 @@ const sciRI = {
 };
 if (ST) { const baseRI = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'RI' && sciRI.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'RI', name: 'Rhode Island', grade, ...sciRI, ...sciRI.grades[grade], cap: sciRI.grades[grade].cap.concat(paCodeCaps(grade)), extra: [], grades: undefined } : baseRI(state, subject, grade); }
+/* South Carolina: SC READY Science, grades 4 and 6 (South Carolina College- and Career-Ready Science Standards 2021).
+   Sources (read 2026-12-25, ed.sc.gov):
+   - "SC READY Science Grade 4 Test Blueprint 2026-27": 45 items in one section; not timed; three stimulus sets, each
+     with three related items; seven field-test items are added; items by reporting category: Energy (4-PS3-1 to
+     4-PS3-4) 12 to 16, Waves (4-PS4-1 to 4-PS4-3) 9 to 12, Organisms and the Environment (4-LS1-1, 4-LS1-2, 4-ESS1-1,
+     4-ESS3-1) 12 to 16, Earth Processes and Features (4-ESS2-1, 4-ESS2-2, 4-ESS3-2) 9 to 12.
+   - "SC READY Science Grade 6 Test Blueprint 2026-27": 48 items in one section; not timed; three stimulus sets of three
+     items; seven field-test items; all machine scored; Energy and Waves (6-PS1-4, 6-PS3-3, 6-PS3-4, 6-PS4-2) 12 to 16,
+     Life Science (6-LS1-1, 6-LS1-2, 6-LS1-3, 6-LS1-8) 9 to 12, History of Earth (6-ESS1-4, 6-ESS2-2, 6-ESS2-3) 9 to 12,
+     Earth and the Atmosphere (6-ESS2-1, 6-ESS2-4, 6-ESS2-5, 6-ESS2-6, 6-ESS3-2) 12 to 16.
+   - Item type descriptions for grades 4 and 6: every item is worth 1 point (selected response, multi-select, two-part
+     evidence-based, drag and drop, hot spot, highlighting, match table, bar graph, short text, drop-down).
+   - SC READY page: online on DRC INSIGHT; estimated time 90 minutes; grade 8 science is suspended.
+   NOT found: a calculator rule or reference sheet for science; how many items each expectation gets.
+   BUILD: every expectation gets two stand-alone questions (one in the first round, one in the second), then the
+   remaining stand-alone questions fill each category to its count. Three sets keep three one-point questions each.
+   Grade 4 = 36 stand-alone + 9 in sets = 45: Energy 13, Waves 10, Organisms and the Environment 12, Earth Processes
+   and Features 10. Grade 6 = 39 + 9 = 48: Energy and Waves 13, Life Science 11, History of Earth 10, Earth and the
+   Atmosphere 14. Grade 6 borrows the expectations our grade 6 bank lacks from the grade 8 bank (items/s-sc.js). */
+const scX = g => (window.OWL_SC_SCI || {})[g] || [];
+const SCPE = {
+  4: { en: ['PS3-1', 'PS3-2', 'PS3-3', 'PS3-4'], wv: ['PS4-1', 'PS4-2', 'PS4-3'], oe: ['LS1-1', 'LS1-2', 'ESS1-1', 'ESS3-1'], ep: ['ESS2-1', 'ESS2-2', 'ESS3-2'] },
+  6: { ew: ['PS1-4', 'PS3-3', 'PS3-4', 'PS4-2'], ls: ['LS1-1', 'LS1-2', 'LS1-3', 'LS1-8'], he: ['ESS1-4', 'ESS2-2', 'ESS2-3'], ea: ['ESS2-1', 'ESS2-4', 'ESS2-5', 'ESS2-6', 'ESS3-2'] } };
+const SCSETS = {
+  4: { g4marble: 'en', g4oven: 'en', g4circuit: 'en', g4tank: 'wv', g4box: 'wv', g4code: 'wv', g4celery: 'oe', g4seed: 'oe', g4pulse: 'oe', g4catch: 'oe', g4turtle: 'oe',
+    g4canyon: 'oe', g4town: 'oe', g4tray: 'ep', g4ice: 'ep', g4ring: 'ep', g4shake: 'ep' },
+  6: { g7ice: 'ew', g6cup: 'ew', g6heat: 'ew', g6race: 'ls', g8cliff: 'he', g7ridge: 'he', g7quarry: 'ea', g6pans: 'ea', g6towns: 'ea' } };
+// The order in which the expectations come up in each round (the categories take turns).
+const SCORD = { 4: ['PS3-1', 'LS1-1', 'PS4-1', 'ESS2-1', 'PS3-2', 'ESS1-1', 'PS4-2', 'ESS2-2', 'PS3-3', 'LS1-2', 'PS4-3', 'ESS3-2', 'PS3-4', 'ESS3-1'],
+  6: ['PS1-4', 'LS1-1', 'ESS1-4', 'ESS2-1', 'PS3-3', 'LS1-2', 'ESS2-2', 'ESS2-4', 'PS3-4', 'LS1-3', 'ESS2-3', 'ESS2-5', 'PS4-2', 'LS1-8', 'ESS2-6', 'ESS3-2'] };
+const scPe = (g, it) => { const m = /^(?:4|MS)-((?:PS|LS|ESS)\d-\d)$/.exec(gaCode(it) || ''); return m && (+g === 4) === /^4-/.test(gaCode(it)) ? m[1] : ''; };
+const scCat = g => it => { if (it.psg) return SCSETS[g][psgKey(it)] || ''; const pe = scPe(g, it); return Object.keys(SCPE[g]).find(c => SCPE[g][c].includes(pe)) || ''; };
+const SCQ = {};
+// A set keeps three one-point questions: its first multiple-choice question, its first choose-more-than-one question
+// and its first other question type, then the next ones in order.
+const scKept = (it, g) => { const k = g + ' ' + psgKey(it); if (!SCQ[k]){ const all = ((window.OWL_BANK['S' + g] || {}).items || []).concat(scX(g)).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write' && (x.points || 1) === 1);
+    const keep = new Set(), add = x => { if (x && keep.size < 3) keep.add(x.id); };
+    add(all.find(x => x.type === 'mc')); add(all.find(x => x.type === 'multi')); add(all.find(x => x.type !== 'mc' && x.type !== 'multi')); all.forEach(add); SCQ[k] = keep; }
+  return SCQ[k].has(it.id); };
+const scOn = g => it => it.psg ? !!SCSETS[g][psgKey(it)] && it.type !== 'write' && scKept(it, g) : ct1(it) && !it.ga && !it.rev && !!scCat(g)(it);
+const scPlan = (g, mix, slots) => { const ord = SCORD[g], n = ord.length, h = n / 2, solo = pe => it => !it.psg && scPe(g, it) === pe, inSet = cs => it => !!it.psg && cs.includes(it.cat);
+  const quota = ord.map((pe, i) => coF(1, i, solo(pe))).concat([coF(3, n, inSet(slots[0]))], ord.slice(0, h).map((pe, i) => coF(2, n + 3 + i, solo(pe))), [coF(3, n + 3 + h, inSet(slots[1]))],
+    ord.slice(h).map((pe, i) => coF(2, n + 6 + h + i, solo(pe))), [coF(3, 2 * n + 6, inSet(slots[2]))]);
+  return { len: Object.values(mix).reduce((a, b) => a + b, 0), mix, quota, cat: scCat(g), onTest: scOn(g),
+    cap: slots.map(cs => ({ n: 3, test: inSet(cs) })).concat(ord.map(pe => ({ n: 4, test: solo(pe) }))) }; };
+const sciSC = {
+  short: 'SC READY Science', test: 'SC READY Science practice', minutes: 0, slack: 0,
+  timeNote: 'no timer, like the real test: South Carolina estimates about 90 minutes',
+  grades: {
+    4: { ...scPlan(4, { en: 13, wv: 10, oe: 12, ep: 10 }, [['en', 'wv'], ['oe'], ['ep']]),
+      cats: { en: 'Energy', wv: 'Waves', oe: 'Organisms and the Environment', ep: 'Earth Processes and Features' },
+      lenNote: 'The real test adds 7 tryout questions that do not count, so students see 52 questions. They are left out here.' },
+    6: { ...scPlan(6, { ew: 13, ls: 11, he: 10, ea: 14 }, [['ew'], ['ls', 'he'], ['ea']]),
+      cats: { ew: 'Energy and Waves', ls: 'Life Science', he: 'History of Earth', ea: 'Earth and the Atmosphere' },
+      lenNote: 'The real test adds 7 tryout questions that do not count, so students see 55 questions. They are left out here.' } },
+  cats: { en: 'Energy', wv: 'Waves', oe: 'Organisms and the Environment', ep: 'Earth Processes and Features', ew: 'Energy and Waves', ls: 'Life Science', he: 'History of Earth', ea: 'Earth and the Atmosphere' },
+  about(g){ const s = +g === 6; return `Built like South Carolina's Grade ${g} science test (SC READY Science), following the state's 2026-27 blueprint: ${s ? 48 : 45} questions worth 1 point each in one section, with three sets of three questions about an investigation or a real-world event and the rest stand-alone. The questions are spread over the blueprint's four categories in its ranges: ${s ? 'Energy and Waves 13, Life Science 11, History of Earth 10, and Earth and the Atmosphere 14' : 'Energy 13, Waves 10, Organisms and the Environment 12, and Earth Processes and Features 10'}. Like the real test, it covers grade ${g} science only, and every one of the ${s ? 16 : 14} standards on the blueprint gets at least two questions. All questions are scored by the computer, as on the real test.`; },
+  scoreNote: 'Every question is worth 1 point, like the real test. A two-part question earns its point only when both parts are right.',
+  tips: {
+    en: 'Roll a ball slowly and then fast into a row of blocks, or feel a spoon warm up in hot water. Ask "Where did the energy come from, and where did it go?"',
+    wv: 'Make waves in a tub with one finger, slow and then fast, or use a mirror to look around a corner. Ask "What path did the wave or the light take?"',
+    oe: 'On a walk, pick one plant or animal and name three of its parts. Ask "What job does each part do to help it live and grow?"',
+    ep: 'Look at a stream bank, a road cut or a puddle after rain. Ask "What moved the soil or rock here, and how could people protect this place?"',
+    ew: 'Hold a warm cup and a cold cup, or shine a flashlight on glass, paper and foil. Ask "Where is the energy going, and what happens to the light?"',
+    ls: 'Look at an onion skin or a leaf with a magnifier, or test how fast you catch a dropped ruler. Ask "Which parts are working together here?"',
+    he: 'Look at layers in a road cut or a photo of a canyon. Ask "Which layer formed first, and what evidence tells you?"',
+    ea: 'Keep a one-week weather log with temperature, clouds and wind. Ask "What pattern do you see, and what is driving it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official SC READY scores and do not predict a performance level. Owlmark is not affiliated with the South Carolina Department of Education.'
+};
+if (ST) { const baseSC = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'SC' && sciSC.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'SC', name: 'South Carolina', grade, ...sciSC, ...sciSC.grades[grade], extra: scX(grade), grades: undefined } : baseSC(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
