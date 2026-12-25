@@ -2309,17 +2309,69 @@ const sciTN = {
 };
 if (ST) { const baseTN = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'TN' && sciTN.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'TN', name: 'Tennessee', grade, ...sciTN, ...sciTN.grades[grade], extra: tnX(grade), grades: undefined } : baseTN(state, subject, grade); }
+/* Utah: RISE Science, grades 4 to 8.
+   Sources (read 2026-12-25): Utah State Board of Education, RISE Science Grades 4-5 and Grades 6-8 Public-Facing
+   Blueprints (clusters per strand: grade 4 = 2, 2, 2, 2; grade 5 = 3, 3, 2; grade 6 = 2, 2, 2, 2; grade 7 = 2 in each
+   of five strands; grade 8 = 3, 3, 2, 2; a matrix design, so a student meets a subset of each strand's standards);
+   RISE Science educator one-pager (the test is made only of clusters: a phenomenon with several linked questions,
+   scored by assertions); RISE Test Administration Manual 2026-2027 (adaptive, not timed, on-screen calculator: basic
+   four-function in grades 4 to 6 and scientific in grades 7 and 8; the periodic table is for high school tests only);
+   Utah SEEd Standards (what each strand covers).
+   NOT FOUND: how many questions a cluster has, and how long the test takes. Five questions per cluster is our choice.
+   BUILD: every question is a cluster question. items/s-ut.js lists each grade's clusters with their Utah strand; the
+   plan below gives each strand the blueprint's number of clusters, the strands taking turns. */
+const utX = g => (window.OWL_UT_SCI || {})[g] || [];
+const UTQ = {}, UTK = 5;
+// A cluster keeps five questions: its first multiple-choice question, its first choose-more-than-one question and its
+// first other question type, then the next ones in order.
+const utKept = (g, it) => { const k = g + ' ' + psgKey(it); if (!UTQ[k]){ const all = utX(g).filter(x => psgKey(x) === psgKey(it));
+    const keep = new Set(), add = x => { if (x && keep.size < UTK) keep.add(x.id); };
+    add(all.find(x => x.type === 'mc')); add(all.find(x => x.type === 'multi')); add(all.find(x => x.type !== 'mc' && x.type !== 'multi')); all.forEach(add); UTQ[k] = all.length >= UTK ? keep : new Set(); }
+  return UTQ[k].has(it.id); };
+const utCat = it => it.utc ? 's' + it.utc.replace('.', '') : '';
+const utPlan = (g, n) => { const strands = n.map((_, i) => 's' + g + (i + 1)), mix = {}, order = [], done = {}; strands.forEach((s, i) => { mix[s] = UTK * n[i]; });
+  for (let r = 0; r < Math.max(...n); r++) strands.forEach((s, i) => { if (n[i] > r) order.push(s); });
+  const quota = order.map((s, i) => { done[s] = (done[s] || 0) + 1; return coF(UTK * done[s], UTK * i, it => utCat(it) === s); });
+  return { len: UTK * order.length, mix, quota, cat: utCat, onTest: it => !!it.utc && it.utc[0] === String(g) && utKept(g, it), cap: strands.map(s => ({ n: mix[s], test: it => utCat(it) === s })) }; };
+const UT_N = { 4: [2, 2, 2, 2], 5: [3, 3, 2], 6: [2, 2, 2, 2], 7: [2, 2, 2, 2, 2], 8: [3, 3, 2, 2] };
+const UT_NAMES = { s41: 'Living things and their environment', s42: 'Energy transfer', s43: 'Waves', s44: 'Patterns in the sky',
+  s51: "Earth's systems", s52: 'Matter and its changes', s53: 'Matter and energy in ecosystems',
+  s61: 'The solar system', s62: 'Energy and matter', s63: 'Weather and climate', s64: 'Ecosystems',
+  s71: 'Forces', s72: 'Earth over time', s73: 'Cells and body systems', s74: 'Reproduction and inheritance', s75: 'Species over time',
+  s81: 'Matter and its interactions', s82: 'Energy', s83: 'Matter and energy in living things', s84: 'Natural resources and hazards' };
+const UT_KIND = { s41: 'ls', s42: 'ps', s43: 'ps', s44: 'es', s51: 'es', s52: 'ps', s53: 'ls', s61: 'es', s62: 'ps', s63: 'es', s64: 'ls', s71: 'ps', s72: 'es', s73: 'ls', s74: 'ls', s75: 'ls', s81: 'ps', s82: 'ps', s83: 'ls', s84: 'es' };
+const UT_TIP = {
+  ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+  ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its traits help it survive?"',
+  es: 'Keep a one-week weather log, watch where the Sun sets for a few evenings or look at a creek bank after a storm. Ask "What pattern do you see, and what evidence explains it?"' };
+const utGrade = g => { const n = UT_N[g], c = n.reduce((a, b) => a + b, 0), q = UTK * c;
+  return { ...utPlan(g, n), sciCalc: g < 7 ? true : 'sci',
+    lenNote: `The real test has ${c} clusters that count: ${n.join(', ')} for the ${n.length} strands of Utah's grade ${g} science standards. Utah does not publish how many questions a cluster has. This practice test has ${c} clusters of 5 questions, ${q} in all. The real test has no time limit, and schools may give it in more than one sitting: to do the same, stop after question ${q / 2}.` }; };
+const sciUT = {
+  short: 'RISE Science', test: 'RISE Science practice', minutes: 0, slack: 0, nonMC: .4, scoring: 'staar',
+  timeNote: 'no timer, like the real test',
+  grades: { 4: utGrade(4), 5: utGrade(5), 6: utGrade(6), 7: utGrade(7), 8: utGrade(8) },
+  cats: Object.fromEntries(Object.keys(UT_NAMES).map(k => [k, 'Strand ' + k[2] + ': ' + UT_NAMES[k]])),
+  tips: Object.fromEntries(Object.keys(UT_KIND).map(k => [k, UT_TIP[UT_KIND[k]]])),
+  scoreNote: 'Multiple-choice questions are worth 1 point. Questions that ask for more than one answer and two-part questions are worth 2 points, with 1 point for a partly right answer. The real test scores each cluster by a list of scoring statements instead of points per question.',
+  about(g){ g = +g; const n = UT_N[g], c = n.reduce((a, b) => a + b, 0);
+    const names = n.map((x, i) => `${UT_NAMES['s' + g + (i + 1)].replace(/^(?!Earth)[A-Z](?=[a-z])/, m => m.toLowerCase())} (${x})`).join(', ');
+    return `Built like Utah's Grade ${g} science test (RISE Science). The real test is made only of clusters: each one presents something to explain, such as an investigation or a real-world event, with data and several linked questions. This practice test has ${c} clusters, split over the strands of Utah's own grade ${g} science standards the same way as Utah's blueprint: ${names}. Each cluster here has 5 questions, ${UTK * c} in all. Utah does not publish how many questions a cluster has. Like the real test, there is no timer, and ${g < 7 ? 'a basic calculator' : 'a scientific calculator'} is on every question. The real test is adaptive: it picks each next cluster from how the student is doing. Owlmark does not have on-screen simulations, so the data are given in tables.`; },
+  note: 'Practice scores show strengths and next steps. They are not official RISE scores and do not predict a proficiency level. Owlmark is not affiliated with the Utah State Board of Education.'
+};
+if (ST) { const baseUT = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'UT' && sciUT.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'UT', name: 'Utah', grade, ...sciUT, ...sciUT.grades[grade], extra: utX(grade), grades: undefined } : baseUT(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
 // Questions written only for one state's own standards stay on that state's test and in topic practice: flag nc = North
 // Carolina (items/s5-nc.js, items/s8-nc.js), flag oh = Ohio (items/s5-oh.js, items/s8-oh.js), flag ok = Oklahoma's
 // three-question clusters (items/s5-ok.js, items/s8-ok.js), flag pa = Pennsylvania's technology, engineering and
-// environment questions (items/s5-pa.js, items/s8-pa.js), flag tn = Tennessee (items/s3-tn.js to items/s8-tn.js).
+// environment questions (items/s5-pa.js, items/s8-pa.js), flag tn = Tennessee (items/s3-tn.js to items/s8-tn.js), flag ut = Utah's clusters (items/s5-ut.js, items/s8-ut.js).
 // Every other state's science test leaves them out. One
 // exception: Ohio also uses North Carolina's speed-and-position questions (PS.5.2.2).
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
-    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' : it.tn ? state === 'TN' : true;
+    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' : it.tn ? state === 'TN' : it.ut ? state === 'UT' : true;
     return { ...P, onTest: it => mine(it) && (!on || on(it)) }; }; }
 }
