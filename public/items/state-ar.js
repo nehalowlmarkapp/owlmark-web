@@ -57,6 +57,48 @@ const read = ST.readCC({ nm: 'ATLAS', agency: 'the Arkansas Department of Educat
   writeNote: 'On ATLAS, the text-based writing is scored in two areas: Production and Style, and Conventions and Structure. Read it together and check each line.',
   about: (g, p) => `Built like the Arkansas ATLAS Grade ${g} English language arts test: ${p.len} questions in the categories of the official Arkansas blueprint. That is 11 on vocabulary and reading fundamentals, 11 on stories and poems, 11 on articles, 7 editing questions, and one written response to a text at the end. The app does not score the writing; you will see it on the report with a checklist. The state estimates 45 to 50 minutes for reading and language and 50 to 60 minutes for writing, so the timer is set to ${p.minutes} minutes.` });
 for (const g of Object.keys(read.grades)) read.grades[g].minutes = 110;
+
+/* ===== ATLAS K-2 literacy (added 2026-12-25) =====
+   ADE "ATLAS K-2 Assessment Blueprints", English Language Arts Standards 2023, dated Aug 5 2024. Points on the full assessment:
+     K   alphabet knowledge 2, phonemic awareness 10, sound-symbol 1, decoding 10, encoding 10, language comprehension 10 (43)
+     G1  phonemic awareness 10, sound-symbol 1, decoding 10, encoding 10, oral reading fluency 1, language comprehension 10 (42)
+     G2  decoding 10, encoding 10, oral reading fluency 1, language comprehension 15 (36)
+   The one-item parts (letter sounds, reading aloud) and rapid naming are given and scored by a teacher, so they are left out here:
+   42, 40 and 35 questions. The blueprint gives no testing time, so practice is untimed.
+   Decoding, encoding and most sound questions are the practice-only ones in items/k2-words.js (field wk). Rules below use the
+   question's own fields (wk, id, benchmark), because the app rewrites it.cat to the profile's category. */
+const K2C = { alf: 'Alphabet Knowledge', pa: 'Phonemic Awareness', dec: 'Decoding: Reading Words', enc: 'Encoding: Spelling Words', lc: 'Language Comprehension' };
+const isLC = it => it.psg != null || /\.(R\.\d|V\.1)\.\d$/.test((it.align && it.align['FL-BEST']) || ''); // stories, articles and word meaning
+const k2Cat = it => {
+  if (it.wk) return { let: 'alf', snd: 'pa', dec: 'dec', enc: 'enc' }[it.wk];
+  const c = (it.align && it.align['FL-BEST']) || '';
+  if (isLC(it)) return 'lc';
+  if (/F\.1\.1$/.test(c)) return 'alf';
+  if (/F\.1\.2$/.test(c)) return 'pa';
+  return 'dec';
+};
+// Single sounds only (the blueprint's phonemic awareness): first, last and middle sounds. Rhymes and word parts stay in topic practice.
+const oneSound = it => /begins with|ends with|middle sound|same vowel sound/i.test(it.stem);
+const readsWord = it => /^(Read this word|Find the word)/i.test(it.stem);
+const k2Test = (it, g) => {
+  if (it.type === 'write' || it.type && it.type !== 'mc') return false;
+  if (it.wk) return true;
+  if (it.practice) return false;
+  const k = k2Cat(it); return k === 'lc' || k === 'alf' && g === 'K' || k === 'pa' && g !== '2' && oneSound(it) || k === 'dec' && g !== '2' && readsWord(it);
+};
+const k2g = (len, keys, mix, minDec, vocMax) => ({ len, minutes: 0, timeNote: 'untimed practice', nonMC: 0, exact: true, scoreNote: 'Each question is worth 1 point.', cats: Object.fromEntries(keys.map(k => [k, K2C[k]])), mix,
+  // At least half of the word-reading questions are printed words with pictures and sentences, not only "find the word".
+  quota: minDec ? [{ cat: 'dec', n: minDec, test: it => it.wk === 'dec' }] : [],
+  // Comprehension is mostly about a story or article; single-word meaning questions are the smaller part.
+  cap: [{ n: 0, test: it => it.type === 'write' }, { n: vocMax, test: it => k2Cat(it) === 'lc' && it.psg == null }],
+  onTest: (it, x) => k2Test(it, String(x)), cat: it => k2Cat(it),
+  tips: { alf: 'Point to capital letters on signs and ask your child to draw the small partner.', pa: 'Play sound games in the car: "Say mat. Now say it without the m."',
+    dec: 'Have your child read a short, easy book aloud every day. Give time to sound out a word before you help.', enc: 'Say a word, have your child tap out each sound, then write the letters.',
+    lc: 'Read aloud together every day. Stop and ask "Who? Where? What happened? Why?"' },
+  about(x){ const K = String(x) === 'K', two = String(x) === '2'; return `Built like the Arkansas ATLAS ${K ? 'Kindergarten' : 'Grade ' + x} literacy assessment: ${this.len} questions in the same balance as the official Arkansas K-2 blueprint. That is ${K ? '2 on capital and small letters, and about ' : 'about '}${two ? '' : '10 on the sounds in spoken words, '}10 on reading words, 10 on spelling and ${two ? 15 : 10} on understanding stories, articles and words. ${two ? 'For spelling questions, tap Listen to hear the word.' : 'The owl reads the questions aloud, but not the words your child is asked to read.'} The parts a teacher gives one on one, such as reading aloud and naming things quickly, are not included. This practice is untimed.`; } });
+read.grades.K = k2g(42, ['alf', 'pa', 'dec', 'enc', 'lc'], { alf: 2, pa: 10, dec: 10, enc: 10, lc: 10 }, 5, 3);
+read.grades[1] = k2g(40, ['pa', 'dec', 'enc', 'lc'], { pa: 10, dec: 10, enc: 10, lc: 10 }, 6, 4);
+read.grades[2] = k2g(35, ['dec', 'enc', 'lc'], { dec: 10, enc: 10, lc: 15 }, 0, 5);
 read.nonMC = .3;
 read.slack = 1;
 ST.tests.AR = { ...ST.tests.AR, math, read };
