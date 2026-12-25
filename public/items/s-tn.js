@@ -130,7 +130,7 @@ const MAP = {
 // Investigation sets (Tennessee calls them clusters), grades 5 to 8: set -> [bank, Tennessee standard].
 const SETS = {
   5: { mdcup: ['S5', '5.PS1.1'], mdsugar: ['S5', '5.PS1.2'], mdbottle: ['S5', '5.PS1.2'], mdpowder: ['S5', '5.PS1.3'], mdswing: ['S5', '5.PS2.1'], g3rope: ['S3', '5.PS2.1'],
-    g3swing: ['S3', '5.PS2.2'], mdpups: ['S5', '5.LS3.1'], g3pups: ['S3', '5.LS3.2'], g3beetles: ['S3', '5.LS4.1'], mdnight: ['S5', '5.ESS1.1'], mdshadow: ['S5', '5.ESS1.3'], mdstars: ['S5', '5.ESS1.6'] },
+    g3swing: ['S3', '5.PS2.2'], mdpups: ['S5', '5.LS3.1'], g3sun: ['S3', '5.LS3.1'], g3pups: ['S3', '5.LS3.2'], g3beetles: ['S3', '5.LS4.1'], mdnight: ['S5', '5.ESS1.1'], mdshadow: ['S5', '5.ESS1.3'], mdstars: ['S5', '5.ESS1.6'] },
   6: { g8ramp: ['S8', '6.PS3.1'], g8ball: ['S8', '6.PS3.1'], g6cup: ['S8', '6.PS3.2'], g6heat: ['S8', '6.PS3.2'], m8metal: ['S8', '6.PS3.2'], g7deer: ['S8', '6.LS2.1'], g7compost: ['S8', '6.LS2.3'],
     g7lake: ['S8', '6.LS2.4'], m8kelp: ['S8', '6.LS2.4'], g6towns: ['S8', '6.ESS2.3'], m8coast: ['S8', '6.ESS2.3'], g6pans: ['S8', '6.ESS2.4'], m8front: ['S8', '6.ESS2.7'], g7mines: ['S8', '6.ESS3.1'],
     g6mix: ['S8', '6.PS3.2'], g6tube: ['S8', '6.PS3.1'], g6roof: ['S8', '6.ESS2.7'], g6idle: ['S8', '6.ESS3.3'], g7aphid: ['S8', '6.LS2.2'], g8water: ['S8', '6.ESS3.1'] },
