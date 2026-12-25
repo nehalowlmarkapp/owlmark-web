@@ -2562,17 +2562,83 @@ const sciWV = {
 };
 if (ST) { const baseWV = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'WV' && sciWV.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'WV', name: 'West Virginia', grade, ...sciWV, ...sciWV.grades[grade], cap: sciWV.grades[grade].cap.concat(paCodeCaps(grade)), extra: [], grades: undefined } : baseWV(state, subject, grade); }
+/* Wisconsin: Forward Exam science, grades 4 and 8.
+   Sources (read 2026-12-25, all on dpi.wi.gov):
+   - Science Forward Exam blueprint: 40 points; 8 to 10 item sets and 6 to 13 stand-alone items; four reporting
+     categories of 8 to 12 points each: life science, physical science, Earth and space science (each 2 to 4 item
+     sets and 0 to 6 stand-alone items) and engineering (no item sets of its own: embedded in 3 to 4 item sets of
+     the other categories, plus 0 to 6 stand-alone items); depth of knowledge 2 to 3.
+   - 2027 Forward Test Designs: grades 4 and 8 have three sessions of 15 questions; grade 4 has 3 scenarios in each
+     session and grade 8 has 3, 3 and 4, each scenario with 3 to 4 questions; 40 scored questions and 5 field-test
+     questions; 40 core points; multiple choice, technology-enhanced and two-part evidence-based questions.
+   - 2027 Test Times and the Test Administration Manual 2025-26: untimed; about 35 minutes for each science
+     session; DRC INSIGHT; text-to-speech for all students; the manual's calculator table covers mathematics only.
+   - Overview of Science Forward Exam (2019): grade 4 is aligned to the grade 4 standards and grade 8 to the
+     standards of grades 6 to 8; a set has a reading in the left column and 3 to 5 questions in the right column.
+   - Forward Science Practice Test, Grade 4 (structure and codes only): the core ideas all carry grade 4 codes;
+     engineering questions (ETS1.A, ETS2.B) sit inside sets and also stand alone.
+   NOT FOUND: a calculator or reference sheet for science, the number of item sets per session that count, how many
+   points a set carries.
+   Owlmark: 40 questions worth 1 point each: 8 sets of 4 questions and 8 stand-alone questions. Three of the sets
+   (one per science) end with an engineering question; six stand-alone questions are engineering. Grade 4:
+   physical 11, life 9, Earth and space 11, engineering 9. Grade 8: physical 11, life 11, Earth and space 9,
+   engineering 9. A set here keeps four of its questions; which four is listed by wiKept. Engineering questions:
+   the ones written for Wisconsin (flag wi, items/s4-wi.js and items/s8-wi.js), hand-picked design questions of
+   the bank, in grade 4 the stand-alone questions on the three design standards, and in grade 8 Pennsylvania's
+   technology and engineering questions. */
+const WI_EN = { g4oven: 's4-0016', g4code: 's4-0157', g4shake: 's4-0164', g4ring: 's4-0093', g4turtle: 's4-0139', g4seed: 's4-0225', g4pulse: 's4-0226',
+  g8bumper: 's8-0550', g6cup: 's8-6128', g7lake: 's8-7082', g8coil: 's8-0016', g8breed: 's8-0562', g6pans: 's8-0847', g7mines: 's8-0848', g7compost: 's8-0849' };
+const WI_ENQ = new Set(Object.values(WI_EN)), WI4_ENC = /^4-(PS3-4|PS4-3|ESS3-2)$/, WI4_NOT = new Set(['s4-0096']), WIKEEP = {};
+const WI8_ENS = new Set(['s8-6081', 's8-6082', 's8-6083', 's8-6086', 's8-6090', 's8-6091', 's8-6118', 's8-6124', 's8-7087', 's8-0463', 's8-6119', 's8-6120', 's8-6123']);
+const wiPa = it => !!it.pa && /^3\.5\./.test(gaCode(it) || '') && !/Pennsylvania/.test(ctText(it));
+const wiEn = g => it => it.psg ? WI_ENQ.has(it.id) : !!it.wi || (g === 4 ? WI4_ENC.test(gaCode(it) || '') && !WI4_NOT.has(it.id) : WI8_ENS.has(it.id) || wiPa(it));
+// A set keeps four questions: its first four, or its first three and its engineering question.
+const wiKept = (it, bank) => { const k = psgKey(it), key = bank + ' ' + k; if (!WIKEEP[key]){ const a = ((window.OWL_BANK[bank] || {}).items || []).filter(x => x.psg && psgKey(x) === k && x.type !== 'write' && !x.wi).map(x => x.id), e = WI_EN[k];
+    WIKEEP[key] = e ? a.filter(id => id !== e).slice(0, 3).concat(e) : a.slice(0, 4); } return WIKEEP[key].includes(it.id); };
+// The science of a set is the science of its first question (the engine files an engineering question under 'en').
+const WISCI = {}, wiSci = it => { const k = psgKey(it); if (WISCI[k] === undefined){ const f = ['S4', 'S8'].map(b => ((window.OWL_BANK[b] || {}).items || []).find(x => x.psg && psgKey(x) === k)).find(Boolean); WISCI[k] = f ? (f.cat === 'en' ? '' : f.cat) : ''; } return WISCI[k]; };
+const wiEnSet = c => it => !!it.psg && wiSci(it) === c && !!WI_EN[psgKey(it)], wiSet = c => it => !!it.psg && wiSci(it) === c && !WI_EN[psgKey(it)];
+const wiPlan = (g, rows) => { const en = wiEn(g), n = {}, quota = [], mix = { ps: 0, ls: 0, es: 0, en: 0 }; let pos = 0;
+  const add = (key, test, size) => { n[key] = (n[key] || 0) + size; quota.push(coF(n[key], pos, test)); pos += size; };
+  for (const r of rows) { const c = r.slice(-2); if (r === 'en') { add('en', it => !it.psg && en(it), 1); mix.en++; } else if (r.length === 2) { add(r, it => !it.psg && !en(it) && it.cat === r, 1); mix[r]++; }
+    else if (r[0] === 'E') { add(r, wiEnSet(c), 4); mix[c] += 3; mix.en++; } else { add(r, wiSet(c), 4); mix[c] += 4; } }
+  return { len: pos, mix, quota, cat: it => en(it) ? 'en' : it.cat }; };
+// At most two stand-alone engineering questions and one other stand-alone question on one standard, two of Pennsylvania's
+// and four written for Wisconsin.
+const wiCaps = g => { const en = wiEn(g), codes = {}; ((window.OWL_BANK['S' + g] || {}).items || []).forEach(it => { if (!it.psg) codes[gaCode(it)] = 1; });
+  return Object.keys(codes).flatMap(c => [{ n: 2, test: it => !it.psg && en(it) && gaCode(it) === c }, { n: 1, test: it => !it.psg && !en(it) && gaCode(it) === c }]).concat([{ n: 2, test: it => !it.psg && !!it.pa }, { n: 4, test: it => !it.psg && !!it.wi }]); };
+const wi4On = it => it.psg ? /^g4/.test(psgKey(it)) && wiKept(it, 'S4') : ct1(it) && (!!it.wi || /^4-(PS|LS|ESS)\d-\d$/.test(gaCode(it) || ''));
+const wi8On = it => it.psg ? !!ct8SetDci(it) && wiKept(it, 'S8') : ct1(it) && (wiEn(8)(it) || !!ct8Dci(it));
+const WI_ROWS = { 4: ['en', 'ls', 'Eps', 'en', 'Pls', 'en', 'Ees', 'ls', 'Pps', 'en', 'Pes', 'en', 'Els', 'Pps', 'en', 'Pes'],
+  8: ['en', 'es', 'Eps', 'en', 'Pls', 'en', 'Ees', 'es', 'Pps', 'en', 'Els', 'en', 'Pes', 'Pps', 'en', 'Pls'] };
+const sciWI = {
+  short: 'Forward Exam Science', test: 'Forward Exam science practice', minutes: 0, slack: 0, nonMC: .35,
+  timeNote: 'no timer, like the real test: Wisconsin plans about 35 minutes for each of three sessions',
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science', en: 'Engineering' },
+  about(g){ const e = +g === 8; return `Built like Wisconsin's Grade ${g} science test (the Forward Exam), following the state's blueprint and test design: 40 questions that count, 1 point each, in item sets and stand-alone questions. An item set is a short reading about an investigation or a real-world problem with data, followed by a few questions. This practice test has 8 sets of 4 questions and 8 stand-alone questions. Wisconsin reports four areas of 8 to 12 points each, and this test has ${e ? 'physical science 11, life science 11, Earth and space science 9' : 'physical science 11, life science 9, Earth and space science 11'} and engineering 9. As in Wisconsin's blueprint, engineering has no sets of its own: three sets end with an engineering question, and six stand-alone questions are about engineering design and how technology affects people and the environment. The test draws on ${e ? 'the science of grades 6, 7 and 8' : 'grade 4 science'}. Wisconsin's blueprint allows 8 to 10 sets with 3 to 4 questions each, so the exact numbers here are Owlmark's choice. Like the real test, there is no timer. Wisconsin's manual lists a calculator for mathematics only, so this test has none.`; },
+  lenNote: 'The real test has 45 questions in three sessions of 15. Five of them are tryout questions that do not count. This practice test has 40 questions, the number that count.',
+  scoreNote: 'Every question is worth 1 point: 40 questions and 40 points, like the questions that count on the real test.',
+  tips: {
+    ps: 'Change one thing at a time in a small test at home, such as the height of a ramp or the number of ice cubes. Ask "What did we change? What did we keep the same?"',
+    ls: 'On a walk, pick one plant or animal and ask "What does it need to live and grow here? Which of its parts help it survive?"',
+    es: 'Look at a stream bank, a road cut or the sky after a storm. Ask "What pattern do you see, and what evidence explains it?"',
+    en: 'Pick something at home that could work better, such as a bag that tips over. Ask "What must it do? What limits us? How could we test two ideas fairly?"' },
+  note: 'Practice scores show strengths and next steps. They are not official Forward Exam scores and do not predict a performance level. Owlmark is not affiliated with the Wisconsin Department of Public Instruction.'
+};
+if (ST) { const baseWI = ST.profile; ST.profile = (state, subject, grade) => { if (!(subject === 'sci' && state === 'WI' && WI_ROWS[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade])) return baseWI(state, subject, grade);
+    const P = wiPlan(+grade, WI_ROWS[grade]); return { key: 'WI', name: 'Wisconsin', grade, ...sciWI, ...P, onTest: +grade === 8 ? wi8On : wi4On, cap: wiCaps(+grade), extra: [] }; }; }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
 // Questions written only for one state's own standards stay on that state's test and in topic practice: flag nc = North
 // Carolina (items/s5-nc.js, items/s8-nc.js), flag oh = Ohio (items/s5-oh.js, items/s8-oh.js), flag ok = Oklahoma's
 // three-question clusters (items/s5-ok.js, items/s8-ok.js), flag pa = Pennsylvania's technology, engineering and
-// environment questions (items/s5-pa.js, items/s8-pa.js), flag tn = Tennessee (items/s3-tn.js to items/s8-tn.js), flag ut = Utah's clusters (items/s5-ut.js, items/s8-ut.js), flag va = Virginia (items/s5-va.js, items/s8-va.js).
-// Every other state's science test leaves them out. One
-// exception: Ohio also uses North Carolina's speed-and-position questions (PS.5.2.2).
+// environment questions (items/s5-pa.js, items/s8-pa.js), flag tn = Tennessee (items/s3-tn.js to items/s8-tn.js), flag ut = Utah's clusters (items/s5-ut.js, items/s8-ut.js), flag va = Virginia (items/s5-va.js, items/s8-va.js), flag wi = Wisconsin's
+// engineering questions (items/s4-wi.js, items/s8-wi.js).
+// Every other state's science test leaves them out. Two exceptions: Ohio also uses North Carolina's
+// speed-and-position questions (PS.5.2.2), and Wisconsin grade 8 also uses Pennsylvania's technology and engineering questions.
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
-    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' : it.tn ? state === 'TN' : it.ut ? state === 'UT' : it.va ? state === 'VA' : true;
+    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' || (state === 'WI' && +grade === 8) : it.tn ? state === 'TN' : it.ut ? state === 'UT' : it.va ? state === 'VA' : it.wi ? state === 'WI' : true;
     return { ...P, onTest: it => mine(it) && (!on || on(it)) }; }; }
 }
