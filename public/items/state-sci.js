@@ -1905,14 +1905,78 @@ const sciOH = {
 if (ST) { const baseOH = ST.profile;
   ST.profile = (state, subject, grade) => subject === 'sci' && state === 'OH' && sciOH.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'OH', name: 'Ohio', grade, ...sciOH, ...sciOH.grades[grade], extra: [], grades: undefined } : baseOH(state, subject, grade); }
+/* Oklahoma: Oklahoma School Testing Program (OSTP) Science, grades 5 and 8.
+   Sources (read 2026-12-25; Nick's Oklahoma files, published by the Oklahoma State Department of Education):
+   - OSTP Test Blueprint, Science Grade 5 and Grade 8 (revised 23-24): each test has 15 clusters. A cluster is a
+     common stimulus with three multiple-choice items, or two multiple-choice items and one technology-enhanced item.
+     Some clusters are all multiple choice. Each cluster aligns to a single standard. Grade 5: Physical Sciences
+     27-33% (5.PS1.1 to 5.PS1.4), Life Sciences 27-33% (5.LS1.1, 5.LS2.1, 5.LS2.2 and 5.PS3.1), Earth and Space Sciences
+     33-40% (5.ESS1.1, 5.ESS1.2, 5.ESS2.1, 5.ESS2.2, 5.ESS3.1 and 5.PS2.1). Grade 8: Physical Sciences 33-40% (8.PS2.1 to
+     8.PS2.5, 8.PS4.1, 8.PS4.3), Life Sciences 40-46% (8.LS1.4, 8.LS1.5, 8.LS3.1, 8.LS3.2, 8.LS4.1 to 8.LS4.6), Earth and
+     Space Sciences 21-27% (8.ESS1.1 to 8.ESS1.3).
+   - Test Administration Manuals, grades 3-5 and 6-8 (2026): two sections; grade 5 about 45 to 55 minutes each
+     (suggested maximum 250 minutes in all), grade 8 about 50 to 60 minutes each (suggested maximum 270).
+   - OSTP Calculator Policy and the grade 8 Parent, Student, and Teacher Guide: no calculator in grade 5 science
+     (accommodation only); a scientific calculator in grade 8 science.
+   BUILD: 15 clusters of 3 questions = 45 questions, each worth 1 point. Grade 5 = 4 physical, 5 life, 6 Earth and
+   space clusters (27%, 33%, 40%); grade 8 = 5 physical, 6 life, 4 Earth and space (33%, 40%, 27%). A cluster is one
+   of Owlmark's investigation sets cut to three questions (okKept: two multiple-choice questions and one
+   technology-style question), or a three-question cluster written for Oklahoma (flag ok: items/s5-ok.js,
+   items/s8-ok.js). OKSET[grade] = set -> Oklahoma standard. One cluster per standard, except where a science has
+   more slots than standards (5.LS2.1 and 8.ESS1.1 can have two). */
+const OKSET = {
+  5: { mdcup: '5.PS1.1', mdsugar: '5.PS1.2', mdbottle: '5.PS1.2', mdspoon: '5.PS1.3', ok5solids: '5.PS1.3', mdpowder: '5.PS1.4',
+    mdradish: '5.LS1.1', mdduck: '5.LS1.1', mdlog: '5.LS2.1', mdjar: '5.LS2.1', mdworm: '5.LS2.1', ok5pond: '5.LS2.2', ok5dry: '5.LS2.2', mdowl: '5.PS3.1', ok5lunch: '5.PS3.1',
+    mdnight: '5.ESS1.1', mdshadow: '5.ESS1.2', mdstars: '5.ESS1.2', mdmount: '5.ESS2.1', mdwater: '5.ESS2.2', mdgarden: '5.ESS3.1', ok5water: '5.ESS3.1', ok5plumb: '5.PS2.1' },
+  8: { g8bumper: '8.PS2.1', g8carts: '8.PS2.2', g8coil: '8.PS2.3', ok8rover: '8.PS2.4', ok8clip: '8.PS2.5', g8rope: '8.PS4.1', g8signal: '8.PS4.3',
+    g6squash: '8.LS1.4', ok8sunflower: '8.LS1.5', g8petal: '8.LS3.1', ok8bud: '8.LS3.2', g8horses: '8.LS4.1', g8limbs: '8.LS4.2', ok8embryo: '8.LS4.3', g8snails: '8.LS4.4', g8breed: '8.LS4.5',
+    g8lamp: '8.ESS1.1', ok8eclipse: '8.ESS1.1', ok8season: '8.ESS1.1', ok8string: '8.ESS1.2', g8planets: '8.ESS1.3' } };
+// Oklahoma reports 5.PS3.1 with Life Sciences and 5.PS2.1 with Earth and Space Sciences.
+const okSci = s => s === '5.PS3.1' ? 'ls' : s === '5.PS2.1' ? 'es' : ({ P: 'ps', L: 'ls', E: 'es' })[((s || '').split('.')[1] || '')[0]];
+const okStd = g => it => (it.psg && OKSET[g][psgKey(it)]) || '';
+// The three questions a cluster keeps: two multiple-choice questions and one technology-style question, taking the
+// questions written to the cluster's own standard first.
+const OKQ = {}, okKept = (it, g) => { const k = psgKey(it); if (!OKQ[k]){ const all = window.OWL_BANK['S' + g].items.filter(x => x.psg && psgKey(x) === k && x.type !== 'write');
+    const code = (g === 5 ? '5-' : 'MS-') + OKSET[g][k].slice(2).replace('.', '-'), pref = all.filter(x => gaCode(x) === code).concat(all.filter(x => gaCode(x) !== code));
+    const mcs = pref.filter(x => x.type === 'mc'), tei = pref.filter(x => x.type !== 'mc'), pick = [mcs[0], tei[0], mcs[1]].filter(Boolean);
+    for (const x of pref) if (pick.length < 3 && !pick.includes(x)) pick.push(x);
+    OKQ[k] = new Set(pick.map(x => x.id)); } return OKQ[k].has(it.id); };
+const okOn = g => it => !!okStd(g)(it) && it.type !== 'write' && okKept(it, g);
+// order = the science of each of the 15 clusters; two = the standards that may have two clusters on one test.
+const okPlan = (g, order, two) => { const quota = [], n = {}; order.forEach((c, i) => { n[c] = (n[c] || 0) + 3; quota.push(coF(n[c], i * 3, ctSet(c))); });
+  const stds = [...new Set(Object.values(OKSET[g]))];
+  return { len: order.length * 3, mix: n, quota, cat: it => okSci(okStd(g)(it)) || sci3Own(it), onTest: okOn(g),
+    cap: Object.entries(n).map(([c, k]) => ({ n: k, test: ctSet(c) })).concat(stds.map(s => ({ n: two.includes(s) ? 6 : 3, test: it => okStd(g)(it) === s }))) }; };
+const sciOK = {
+  short: 'OSTP Science', test: 'Oklahoma OSTP Science practice', minutes: 0, slack: 0,
+  grades: {
+    5: { ...okPlan(5, ['es', 'ps', 'ls', 'es', 'ls', 'ps', 'es', 'ls', 'es', 'ps', 'ls', 'es', 'ps', 'ls', 'es'], ['5.LS2.1']),
+      timeNote: 'no timer, like the real test: Oklahoma plans about 45 to 55 minutes for each of the two sections',
+      lenNote: 'The real test is given in two sections. To practice the same way, stop after question 24 and finish on another day.' },
+    8: { ...okPlan(8, ['ls', 'ps', 'es', 'ls', 'ps', 'ls', 'es', 'ps', 'ls', 'ps', 'es', 'ls', 'ps', 'ls', 'es'], ['8.ESS1.1']), sciCalc: 'sci',
+      timeNote: 'no timer, like the real test: Oklahoma plans about 50 to 60 minutes for each of the two sections',
+      lenNote: 'The real test is given in two sections. To practice the same way, stop after question 24 and finish on another day.' } },
+  cats: { ps: 'Physical Sciences', ls: 'Life Sciences', es: 'Earth and Space Sciences' },
+  about(g){ const e = +g === 8; return `Built like Oklahoma's Grade ${g} science test in the Oklahoma School Testing Program. The real test has 15 clusters. Each cluster gives a short reading with a table, a model or data, and asks three questions about it: three multiple-choice questions, or two multiple-choice questions and one technology-style question. This practice test is built the same way: 15 clusters and 45 questions, with ${e ? '5 physical science, 6 life science and 4 Earth and space science clusters' : '4 physical science, 5 life science and 6 Earth and space science clusters'}, which is inside the share Oklahoma gives each science. Each cluster is on one of Oklahoma's Grade ${g} standards, such as ${e ? 'forces and collisions, gravity, magnetic fields, waves, reproduction, genes and growth, the fossil record, natural selection, and the Earth, Sun and Moon system' : 'the particles of matter, mixing substances, what plants need, how matter moves in an ecosystem, the Sun and other stars, shadows, Earth\'s water, and protecting resources'}. ${e ? 'A scientific calculator is there to use, as on the real test.' : 'There is no calculator, as on the real test.'}`; },
+  scoreNote: 'Every question on this practice test is worth 1 point.',
+  tips: {
+    ps: 'Try a small test at home and change one thing at a time, such as how far a magnet is from a paper clip. Ask "What did we change? What stayed the same? What is the evidence?"',
+    ls: 'Pick one plant or animal and ask "Where does it get its energy and materials? What would happen to it if one part of its home changed?"',
+    es: 'Watch the sky for a month. Track shadows, the shape of the Moon or the time of sunset, and ask "What pattern do you see, and what causes it?"' },
+  note: 'Practice scores show strengths and next steps. They are not official OSTP scores and do not predict a performance level. Owlmark is not affiliated with the Oklahoma State Department of Education.'
+};
+if (ST) { const baseOK = ST.profile;
+  ST.profile = (state, subject, grade) => subject === 'sci' && state === 'OK' && sciOK.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'OK', name: 'Oklahoma', grade, ...sciOK, ...sciOK.grades[grade], extra: [], grades: undefined } : baseOK(state, subject, grade); }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
 // Questions written only for one state's own standards stay on that state's test and in topic practice: flag nc = North
-// Carolina (items/s5-nc.js, items/s8-nc.js), flag oh = Ohio (items/s5-oh.js, items/s8-oh.js). Every other state's science
-// test leaves them out. One exception: Ohio also uses North Carolina's speed-and-position questions (PS.5.2.2).
+// Carolina (items/s5-nc.js, items/s8-nc.js), flag oh = Ohio (items/s5-oh.js, items/s8-oh.js), flag ok = Oklahoma's
+// three-question clusters (items/s5-ok.js, items/s8-ok.js). Every other state's science test leaves them out. One
+// exception: Ohio also uses North Carolina's speed-and-position questions (PS.5.2.2).
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
-    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : true;
+    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : true;
     return { ...P, onTest: it => mine(it) && (!on || on(it)) }; }; }
 }
