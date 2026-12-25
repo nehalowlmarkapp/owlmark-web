@@ -44,6 +44,7 @@ const stateOf = v => US_STATES.has(String(v || '').toUpperCase()) ? String(v).to
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nickOk = n => n && !/@|\d{3,}|https?:/i.test(n);
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 let ready = false;
 // The setup statements (about 50, one at a time) took around 4 seconds on every new worker instance. The database now
 // remembers the version it was set up with, so a new instance checks one row and skips them when nothing changed.
@@ -63,12 +64,15 @@ async function sendEmail(env, to, subject, text, html, replyTo) {
     if (env.DEV_MAIL === '1') { console.log(`DEV MAIL to ${to}: ${subject}\n${text}`); if (env.DEV_MAIL_HTML === '1' && html) console.log(`DEV HTML START\n${html}\nDEV HTML END`); return true; }
     throw new Error('Email is not set up yet.');
   }
-  const r = await fetch('https://api.resend.com/emails', {
+  const post = () => fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
     body: JSON.stringify({ from: env.MAIL_FROM || 'Owlmark <hello@owlmarkapp.com>', to: [to], subject, text, html,
       reply_to: replyTo || 'admin@owlmarkapp.com' })
   });
+  let r = await post();
+  // 429 = too many emails this second (many families joining at once): wait a moment and try again, up to twice.
+  for (let i = 0; i < 2 && r.status === 429; i++) { await sleep(1000 * (i + 1)); r = await post(); }
   if (!r.ok) { console.error('email failed', r.status); throw new Error('We could not send the email. Please try again later.'); }
   return true;
 }
@@ -593,9 +597,10 @@ async function qreportDigest(env) {
 /* ---------- delayed consent confirmation ("email plus") and cleanup, run by a daily cron ---------- */
 async function daily(env) {
   await init(env);
-  const due = (await env.DB.prepare('SELECT id, email FROM parents WHERE consent_version IS NOT NULL AND consent_confirm_sent_at IS NULL AND consent_at < ? LIMIT 50')
+  const due = (await env.DB.prepare('SELECT id, email FROM parents WHERE consent_version IS NOT NULL AND consent_confirm_sent_at IS NULL AND consent_at < ? ORDER BY consent_at LIMIT 500')
     .bind(now() - DAY).all()).results;
   for (const p of due) {
+    await sleep(150); // stay under the email provider's rate limit
     try {
       await sendEmail(env, p.email, 'Please confirm: you allowed Owlmark to save your child\'s practice',
         `Hello,\n\nYesterday someone using this email address created a child profile on Owlmark and gave parental consent for us to save a nickname, grade and practice results for that child.\n\nWe use this only to show you your child's progress. We never sell it or share it for advertising.\n\nIf this was you, there is nothing to do.\nIf it was not you, or you changed your mind, sign in at ${SITE}/#family and choose "Withdraw consent", or reply to privacy@owlmarkapp.com, and we will delete the child data.\n\nPrivacy notice: ${SITE}/privacy`,

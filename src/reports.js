@@ -266,11 +266,11 @@ async function sendFamily(env, h, p, onlyParent) {
   const rs = onlyParent ? [] : (await env.DB.prepare('SELECT email, token FROM report_recipients WHERE parent_id = ? AND confirmed_at IS NOT NULL').bind(p.id).all()).results;
   let sent = 0;
   for (const w of due) {
-    if (sent) await sleep(600);
+    if (sent) await sleep(200);
     const e = reportEmail([w], pf, ph, h.mailWrap, h.button);
     await h.sendEmail(env, p.email, e.subject, e.text, e.html); sent++;
     for (const r of rs) {
-      await sleep(600);
+      await sleep(200);
       const s2 = SITE + '/report.html#u=' + r.token;
       const e2 = reportEmail([w], `${p.email} asked Owlmark to send you this report. Stop getting it: ${s2}`,
         `${escH(p.email)} asked Owlmark to send you this report. <a href="${s2}">Stop getting it</a>.`, h.mailWrap, h.button);
@@ -285,12 +285,12 @@ export async function weekly(env, h) {
   if (new Date().getUTCDay() !== 0 && env.REPORT_ANY_DAY !== '1') return; // REPORT_ANY_DAY: local testing only
   const t = Date.now();
   const due = (await env.DB.prepare(`SELECT id, email, unsub_token FROM parents p WHERE weekly_report = 1 AND email_verified_at IS NOT NULL
-      AND (report_sent_at IS NULL OR report_sent_at < ?) AND EXISTS (SELECT 1 FROM results r WHERE r.parent_id = p.id AND r.t0 >= ?) LIMIT 300`)
+      AND (report_sent_at IS NULL OR report_sent_at < ?) AND EXISTS (SELECT 1 FROM results r WHERE r.parent_id = p.id AND r.t0 >= ?) ORDER BY report_sent_at LIMIT 600`)
     .bind(t - 6 * DAY, t - 2 * WEEK).all()).results;
   for (const p of due) {
     try { await sendFamily(env, h, p, false); } catch (e) { console.error('weekly report failed'); }
     await env.DB.prepare('UPDATE parents SET report_sent_at = ? WHERE id = ?').bind(t, p.id).run();
-    await sleep(600); // stay under the email provider's rate limit
+    await sleep(200); // stay under the email provider's rate limit
   }
 }
 
