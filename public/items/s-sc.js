@@ -21,7 +21,7 @@ const pass = list => { if (!ST) return; const P = (BK.S8 || {}).passages || {}; 
 const plain = it => !it.ma && !it.nos && !it.ga && !it.fl && !it.nc && !it.oh && !it.ok && !it.pa;
 const key = it => [].concat(it.psg)[0];
 const SC6 = /^MS-(PS1-4|PS3-[34]|PS4-2|LS1-[1238]|ESS1-4|ESS2-[1-6]|ESS3-2)$/;
-const SC6SETS = new Set(['g7ice', 'g8cliff', 'g7ridge', 'g7quarry']);
+const SC6SETS = new Set(['g7ice', 'g8cliff', 'g7ridge', 'g7quarry', 'g7balloon', 'g7bend', 'g7gauge']);
 const G6 = B8.filter(it => plain(it) && !/^s8-6\d{3}$/.test(it.id) && (it.psg ? SC6SETS.has(key(it)) : SC6.test(code(it))));
 pass(G6);
 window.OWL_SC_SCI = { 6: G6.map(copy('sc6-')) };
