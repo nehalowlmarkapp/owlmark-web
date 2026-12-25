@@ -2627,6 +2627,66 @@ const sciWI = {
 };
 if (ST) { const baseWI = ST.profile; ST.profile = (state, subject, grade) => { if (!(subject === 'sci' && state === 'WI' && WI_ROWS[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade])) return baseWI(state, subject, grade);
     const P = wiPlan(+grade, WI_ROWS[grade]); return { key: 'WI', name: 'Wisconsin', grade, ...sciWI, ...P, onTest: +grade === 8 ? wi8On : wi4On, cap: wiCaps(+grade), extra: [] }; }; }
+/* ===== Wyoming: WY-TOPP Science, grades 4 and 8 =====
+   Sources read 2026-12-25: 2026+ Science Summative Assessment Blueprint (Wyoming Department of Education, approved
+   2024-09-19 for the 2023 science standards, first used in 2025-26), the WDE memos of 2025-05-19 and 2025-07-28 on
+   the new standards and blueprints, the 2024 WY-TOPP FAQ (the summative tests are adaptive, science has item
+   clusters, only the tools built into the test platform are allowed) and WY-TOPP Testing Times 2019-2020 (science
+   grades 4 and 8: 40 items, untimed, 1.5 to 2.5 hours). Wyoming has not published the number of questions for the
+   2026+ blueprint, the number of clusters, or a calculator rule for science, so 40 questions, the number and size of
+   the sets and the calculator are Owlmark's choices and the profile says so.
+   Blueprint: grade 4 tests five standards only: Physical Science 58-64% (4-PS3-4, 4-PS4-1, 4-PS4-3, with
+   3-5-ETS1-2 embedded), Life Science 22-28% (4-LS1-1), Earth and Space Science 10-15% (4-ESS1-1). Grade 8 tests 24
+   standards: Physical Science 33-38%, Life Science 33-38%, Earth and Space Science 28-33%.
+   Grade 4 here: physical 24, life 10, Earth and space 6. Four sets of 5 questions (two physical, one life, one
+   Earth and space) and 20 stand-alone questions (4-PS3-4 six, 4-PS4-1 four, 4-PS4-3 four, 4-LS1-1 five, 4-ESS1-1
+   one). The pool is the grade 4 bank on the five standards plus the copies in items/s-wy.js (window.OWL_WY_SCI[4]).
+   Grade 8 here: physical 14, life 14, Earth and space 12. Six sets (two per science) that each keep their first four
+   questions on Wyoming's standards, and 16 stand-alone questions (6, 6, 4), at most one per standard. */
+const wyX = g => (window.OWL_WY_SCI || {})[g] || [];
+const WY4 = /^4-(PS3-4|PS4-1|PS4-3|LS1-1|ESS1-1)$/;
+const WY8 = /^MS-(PS1-[145]|PS2-[12]|PS3-[24]|PS4-1|LS1-[236]|LS2-[35]|LS3-[12]|LS4-[16]|ESS1-[12]|ESS2-[1346]|ESS3-3)$/;
+const WY_SET = { 4: { g4tank: 'ps', g4rope: 'ps', g4code: 'ps', g4pixel: 'ps', g4oven: 'ps', mdalarm: 'ps', g4celery: 'ls', g4seed: 'ls', g4pulse: 'ls', mdbeak: 'ls', g4canyon: 'es', mdcliff: 'es', g3cliff: 'es' },
+  8: { g8carts: 'ps', g8rope: 'ps', g6heat: 'ps', g7models: 'ps', g7burn: 'ps', g7ice: 'ps', g8magnet: 'ps', g8bumper: 'ps', g8petal: 'ls', g6race: 'ls', g7elodea: 'ls', g7compost: 'ls', g8horses: 'ls',
+    g8lamp: 'es', g6towns: 'es', g6pans: 'es', g7quarry: 'es', g7ridge: 'es' } };
+const wyCode = it => it.wyc || gaCode(it) || '', wySci = c => /-PS/.test(c) ? 'ps' : /-LS/.test(c) ? 'ls' : 'es';
+const WY_NAMES = /\b(Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Wisconsin|Everglades)\b/;
+// Grade 8: a set keeps its first four on-screen questions that are on Wyoming's standards.
+const WYKEEP = {};
+const wyKept = it => { const k = psgKey(it); if (!WYKEEP[k]) WYKEEP[k] = ((window.OWL_BANK.S8 || {}).items || []).filter(x => x.psg && psgKey(x) === k && x.type !== 'write' && !x.wi && WY8.test(gaCode(x) || '')).slice(0, 4).map(x => x.id);
+  return WYKEEP[k].includes(it.id); };
+const wy4On = it => it.psg ? !!WY_SET[4][psgKey(it)] && it.type !== 'write' && !it.wi : ct1(it) && WY4.test(wyCode(it)) && !WY_NAMES.test(ctText(it));
+const wy8On = it => it.psg ? !!WY_SET[8][psgKey(it)] && wyKept(it) : ct1(it) && WY8.test(gaCode(it) || '') && !WY_NAMES.test(ctText(it));
+// The plan forces every position. A row is a standard (one stand-alone question on it), a science (one stand-alone
+// question of that science) or 'S' + a science (a set). Caps keep each row's total and, where a row is a science, one
+// stand-alone question per standard.
+const wyPlan = (g, rows, size) => { const n = {}, quota = [], cap = [], mix = { ps: 0, ls: 0, es: 0 }; let pos = 0;
+  const cat = it => it.psg ? WY_SET[g][psgKey(it)] || '' : wySci(wyCode(it));
+  const test = r => r[0] === 'S' ? it => !!it.psg && it.cat === r.slice(1) : r.length === 2 ? it => !it.psg && it.cat === r : it => !it.psg && wyCode(it) === r;
+  for (const r of rows) { const k = r[0] === 'S' ? size : 1; n[r] = (n[r] || 0) + k; quota.push(coF(n[r], pos, test(r))); pos += k; mix[r[0] === 'S' ? r.slice(1) : r.length === 2 ? r : wySci(r)] += k; }
+  Object.keys(n).forEach(r => cap.push({ n: n[r], test: test(r) }));
+  if (g === 8) { const codes = {}; ((window.OWL_BANK.S8 || {}).items || []).forEach(it => { const c = gaCode(it) || ''; if (!it.psg && WY8.test(c)) codes[c] = 1; }); Object.keys(codes).forEach(c => cap.push({ n: 1, test: it => !it.psg && gaCode(it) === c })); }
+  return { len: pos, mix, quota, cap, cat }; };
+const WY_ROWS = { 4: ['4-PS3-4', '4-PS4-1', '4-PS4-3', '4-LS1-1', 'Sps', '4-PS3-4', '4-PS4-1', '4-LS1-1', '4-PS4-3', 'Sls', '4-PS3-4', '4-ESS1-1', '4-PS4-1', '4-PS4-3', '4-LS1-1', 'Sps',
+    '4-PS3-4', '4-LS1-1', '4-PS4-1', '4-PS3-4', 'Ses', '4-PS4-3', '4-LS1-1', '4-PS3-4'],
+  8: ['ps', 'ls', 'es', 'Sps', 'ls', 'ps', 'Sls', 'es', 'ps', 'ls', 'Ses', 'ps', 'ls', 'Sps', 'es', 'ls', 'ps', 'Sls', 'ps', 'ls', 'Ses', 'es'] };
+const sciWY = {
+  short: 'WY-TOPP Science', test: 'WY-TOPP Science practice', minutes: 0, slack: 0, nonMC: .35,
+  timeNote: 'no timer, like the real test: WY-TOPP is not timed',
+  cats: { ps: 'Physical Science', ls: 'Life Science', es: 'Earth and Space Science' },
+  about(g){ const e = +g === 8; return `Built from Wyoming's science blueprint for Grade ${g} (the 2026+ blueprint for Wyoming's 2023 science standards). ${e
+    ? 'The blueprint lists 24 standards from middle school science and gives physical science 33 to 38 percent of the test, life science 33 to 38 percent, and Earth and space science 28 to 33 percent. This practice test has 14 physical science, 14 life science and 12 Earth and space science questions, and every question is on one of the 24 standards.'
+    : 'The blueprint tests only five standards, and it gives physical science 58 to 64 percent of the test, life science 22 to 28 percent, and Earth and space science 10 to 15 percent. This practice test has 24 physical science questions (devices that change energy from one form to another, waves, and sending information with patterns), 10 life science questions (the parts of plants and animals and the jobs they do) and 6 Earth and space science questions (rock layers and fossils as evidence that a place has changed). Comparing design solutions, which the blueprint places inside physical science, comes up in the device and code questions.'} WY-TOPP science has stand-alone questions and item clusters. A cluster here is a short account of an investigation with data, followed by ${e ? '4' : '5'} questions, and this test has ${e ? '6 clusters and 16' : '4 clusters and 20'} stand-alone questions. Wyoming has not published the number of questions or clusters for the new blueprint. The 40 questions here match the last length the state published, and the number and size of the clusters are Owlmark's choice. Like the real test, there is no timer. ${e ? 'Wyoming allows only the tools built into the test and has not said whether science has a calculator, so this test offers a basic one.' : 'Wyoming allows only the tools built into the test and has not said whether science has a calculator, so this test has none.'} The real test is adaptive: it picks each next question from how the student is doing.`; },
+  lenNote: 'Wyoming has not published the number of questions for its new science blueprint. This practice test has 40 questions, the last length the state published for WY-TOPP science.',
+  scoreNote: 'Every question on this practice test is worth 1 point.',
+  tips: {
+    ps: 'Make waves in a tub or on a jump rope, or invent a flashlight code together. Ask "What pattern do you see? What happens when we change one thing?"',
+    ls: 'On a walk, pick one plant or animal and ask "Which of its parts help it live and grow here, and what does each part do?"',
+    es: 'Look at a road cut, a stream bank or a stone wall. Ask "Which layer formed first? What could a fossil here tell us about this place long ago?"' },
+  note: 'Practice scores show strengths and next steps. They are not official WY-TOPP scores and do not predict a performance level. Owlmark is not affiliated with the Wyoming Department of Education.'
+};
+if (ST) { const baseWY = ST.profile; ST.profile = (state, subject, grade) => { if (!(subject === 'sci' && state === 'WY' && WY_ROWS[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade])) return baseWY(state, subject, grade);
+    const e = +grade === 8, P = wyPlan(+grade, WY_ROWS[grade], e ? 4 : 5); return { key: 'WY', name: 'Wyoming', grade, ...sciWY, ...P, onTest: e ? wy8On : wy4On, ...(e ? { sciCalc: true } : {}), extra: e ? [] : wyX(4) }; }; }
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
