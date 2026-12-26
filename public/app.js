@@ -1422,7 +1422,7 @@ const figs = {
   }
 };
 // Grade 6-8 figures (items/figs68.js) and science diagrams (items/sci-figs.js) join the same table.
-for (const [k, fn] of Object.entries(window.OWL_FIGS || {})) if (!figs[k]) figs[k] = f => fn(f, { svg, T, esc });
+for (const [k, fn] of Object.entries(window.OWL_FIGS || {})) if (!figs[k]) figs[k] = f => fn(f, { svg, T, esc, mem: () => (st ? (st.sim || (st.sim = {})) : null), save: () => { if (st) save(); } }); // mem and save: a simulation keeps its trials with the test (items/sci-sim.js)
 
 // Typed answers: whole numbers, decimals, negatives, fractions (3/4) and mixed numbers (1 3/4), like FAST's equation editor.
 function typedNum(a){

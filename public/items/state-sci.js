@@ -2706,9 +2706,16 @@ if (ST) { const base = ST.profile;
    Connecticut ("graphs and simulations"), Nevada ("graphing") and South Carolina ("bar graph"); see the notes on
    those states above. New Jersey lists graphing too, but its test here is built only from scenario sets. */
 const GRAPH_OK = new Set(['CT', 'NV', 'SC']);
+/* Simulation questions (fig k 'sim', items/sci-sim.js, added 2026-12-26: the child runs trials and collects the data)
+   follow the same rule: general science practice in every state, and a state-named test only where the state's own
+   documents list simulations: Massachusetts (every task in the 2027 design), Minnesota (one on each 2025 form),
+   Connecticut ("graphs and simulations"), Ohio (practice site and practice tests) and Oregon (OSAS Science Test
+   Overview); see the notes on those states above. */
+const SIM_OK = new Set(['MA', 'MN', 'CT', 'OH', 'OR']);
+const isSim = it => !!it.fig && it.fig.k === 'sim';
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
-    const noBars = P.key !== 'SCI' && !GRAPH_OK.has(state);
+    const noBars = P.key !== 'SCI' && !GRAPH_OK.has(state), noSim = P.key !== 'SCI' && !SIM_OK.has(state);
     const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' || (state === 'WI' && +grade === 8) : it.tn ? state === 'TN' : it.ut ? state === 'UT' : it.va ? state === 'VA' : it.wi ? state === 'WI' : true;
-    return { ...P, onTest: it => mine(it) && !(noBars && it.type === 'bars') && (!on || on(it)) }; }; }
+    return { ...P, onTest: it => mine(it) && !(noBars && it.type === 'bars') && !(noSim && isSim(it)) && (!on || on(it)) }; }; }
 }
