@@ -1,3 +1,14 @@
 # no-transform stops Cloudflare from injecting scripts (such as the Web Analytics beacon) into our pages.
+# Security headers (added 2026-12-25 after Nick's question on protecting parent and child data).
+# nosniff: browsers must not guess a file's type. X-Frame-Options and frame-ancestors: no other site may show
+# our pages inside a frame (stops click-jacking of the sign-in and account pages). Referrer-Policy: outside sites
+# learn only our domain, never the page a family was on. HSTS: browsers use HTTPS only (6 months, this host only).
+# Permissions-Policy: the site never uses the camera, microphone or location, so the browser blocks them outright.
 /*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=15552000
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'

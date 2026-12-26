@@ -23,7 +23,7 @@ const DAY = 86400000;
 const SESSION_DAYS = 30, LINK_MINUTES = 60;
 
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
-  status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers }
+  status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers }
 });
 const fail = (status, error) => json({ ok: false, error }, status);
 const now = () => Date.now();
