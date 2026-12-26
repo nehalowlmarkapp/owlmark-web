@@ -174,7 +174,7 @@ const sciMA = {
   cats: { es: 'Earth and Space Science', ls: 'Life Science', ps: 'Physical Science', te: 'Technology/Engineering' },
   cat: it => it.ma || ({ me: 'ps', fme: 'ps', es: 'es', oe: 'ls' })[it.cat] || 'ps', onTest: it => !!it.ma,
   sampleLen: 8, // a quick sample is one whole task (8 questions), not a task and part of another
-  about(g){ return `Built like the Grade ${g} MCAS Science and Technology/Engineering test design that starts in spring 2027: five tasks, each with a short story about an investigation or a design problem, a data table and 8 questions (6 one-point questions, 1 two-part question and 1 written answer). On the real test, students collect the data themselves in an on-screen simulation. Owlmark does not have simulations, so each task gives the data in a table.`; },
+  about(g){ return `Built like the Grade ${g} MCAS Science and Technology/Engineering test design that starts in spring 2027: five tasks, each with a short story about an investigation or a design problem, a data table and 8 questions (6 one-point questions, 1 two-part question and 1 written answer). On the real test, students collect the data themselves in an on-screen simulation. Some Owlmark tasks have a simulation too: your child chooses the settings, runs each trial and fills in the data table. The other tasks give the data in a finished table.`; },
   writeNote: 'On the real test, a written answer is worth up to 3 points and is scored by trained readers. Read the answer together and check it against the three points listed.',
   tips: {
     es: 'After rain, look at where water ran and what it moved. Ask "Why did the soil wash away here and not there?"',
@@ -367,7 +367,7 @@ const sciCA = {
   cats: { ps: 'Physical Sciences', ls: 'Life Sciences', es: 'Earth and Space Sciences' },
   cat: sci3Cat, onTest: it => sci3Solo(it) || (!!it.psg && !!it.md),
   cap: [...['ps', 'ls', 'es'].map(c => ({ n: 1, test: sci3Set(c) })), { n: 6, test: it => it.type === 'ebsr' && !it.psg }],
-  about(g){ const n = +g === 8 ? 28 : 26; return `Built like the Grade ${g} California Science Test (CAST): ${n} stand-alone questions first, then three performance tasks, one each for physical, life, and Earth and space sciences. The three sciences get an equal share of the test. Like the real test, it draws on ${+g === 8 ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}. Each task here is a short account of an investigation with data and 6 questions, one of them a written answer. On the real test, tasks have 4 to 6 questions, a few stand-alone questions also need a written answer, and some questions use on-screen simulations. Owlmark does not have simulations, so the data is given in tables, and its written answers are inside the tasks. The real test also has one more section of tryout questions that do not count, which is left out here.`; },
+  about(g){ const n = +g === 8 ? 28 : 26; return `Built like the Grade ${g} California Science Test (CAST): ${n} stand-alone questions first, then three performance tasks, one each for physical, life, and Earth and space sciences. The three sciences get an equal share of the test. Like the real test, it draws on ${+g === 8 ? 'the science of grades 6, 7 and 8' : 'the science of grades 3, 4 and 5'}. Each task here is a short account of an investigation with data and 6 questions, one of them a written answer. On the real test, tasks have 4 to 6 questions, a few stand-alone questions also need a written answer, and some questions use on-screen simulations. Owlmark's California tasks do not have simulations yet, so the data is given in tables, and the written answers are inside the tasks. The real test also has one more section of tryout questions that do not count, which is left out here.`; },
   lenNote: 'This practice test has the stand-alone questions and the three performance tasks that count on the real test. The real test has no time limit and takes about two hours, so it is fine to do it in two sittings.',
   writeNote: 'On the real test, a written answer is worth up to 2 points and is scored by trained readers. Read the answer together and check it against the points listed.',
   tips: {
@@ -2710,12 +2710,16 @@ const GRAPH_OK = new Set(['CT', 'NV', 'SC']);
    follow the same rule: general science practice in every state, and a state-named test only where the state's own
    documents list simulations: Massachusetts (every task in the 2027 design), Minnesota (one on each 2025 form),
    Connecticut ("graphs and simulations"), Ohio (practice site and practice tests) and Oregon (OSAS Science Test
-   Overview); see the notes on those states above. */
+   Overview); see the notes on those states above.
+   A simulation with a PLAN (a task's own list of trials, e.g. the Massachusetts tasks that Tennessee and Utah also
+   use) stays on every state's test: where simulations are off, the profile flag simFixed makes the same figure a
+   finished data table of the planned trials (items/sci-sim.js), so the questions read the same data either way. */
 const SIM_OK = new Set(['MA', 'MN', 'CT', 'OH', 'OR']);
 const isSim = it => !!it.fig && it.fig.k === 'sim';
+const simPlan = it => !!(window.OWL_SIM && window.OWL_SIM.plan && window.OWL_SIM.plan(it.fig.id));
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
     const noBars = P.key !== 'SCI' && !GRAPH_OK.has(state), noSim = P.key !== 'SCI' && !SIM_OK.has(state);
     const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' || (state === 'WI' && +grade === 8) : it.tn ? state === 'TN' : it.ut ? state === 'UT' : it.va ? state === 'VA' : it.wi ? state === 'WI' : true;
-    return { ...P, onTest: it => mine(it) && !(noBars && it.type === 'bars') && !(noSim && isSim(it)) && (!on || on(it)) }; }; }
+    return { ...P, simFixed: noSim, onTest: it => mine(it) && !(noBars && it.type === 'bars') && !(noSim && isSim(it) && !simPlan(it)) && (!on || on(it)) }; }; }
 }

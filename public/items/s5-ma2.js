@@ -14,6 +14,9 @@
    - USGS Water Science School, evaporation (checked for s5.js: heat speeds evaporation; water vapor is a gas)
    - National Geographic Education, food webs (checked for s5.js: producers, consumers, a change in one population
      affects others)
+   Since 2026-12-26 "The Disappearing Puddle" has a simulation (items/sci-sim.js, model 'puddle'; the SIMOF list at the
+   end of this file): the child runs the four dishes and fills in the data table under each question. Its sources
+   (two USGS Water Science School pages, read 2026-12-26) are in the header of sci-sim.js.
    Flags: ma = Massachusetts reporting category; nat keeps these off the Texas test; form: 2 marks the second set. */
 {
 const B = window.OWL_BANK.S5;
@@ -37,8 +40,7 @@ Object.assign(B.passages, {
   puddle: { title: 'Task: The Disappearing Puddle', paras: [
     'After a morning rain, students see a large puddle on the blacktop. By the end of the school day it is gone. A puddle in the shade of the building is still there. The students wonder where the water went and why one puddle lasted longer.',
     'They build a model. They pour 100 milliliters of water into each of four identical dishes at 9:00 a.m. Dish 1 sits in the sun. Dish 2 sits in the shade. Dish 3 sits in the sun with a small fan blowing across it. Dish 4 sits in the sun with clear plastic wrap sealed over the top.',
-    'At 3:00 p.m. they measure the water left in each dish. They also notice small drops of water on the underside of the plastic wrap on Dish 4. The table shows their data.'],
-    fig: { k: 'tbl', h: ['Dish', 'Where it sat', 'Water at 9:00 a.m.', 'Water at 3:00 p.m.'], rows: [['1', 'Sun', '100 mL', '62 mL'], ['2', 'Shade', '100 mL', '85 mL'], ['3', 'Sun, with a fan', '100 mL', '41 mL'], ['4', 'Sun, sealed with plastic wrap', '100 mL', '100 mL']] } },
+    'At 3:00 p.m. they measure the water left in each dish. They also notice small drops of water on the underside of the plastic wrap on Dish 4. The data table for the four dishes is with each question. It shows the water left in each dish at 3:00 p.m.'] },
   powders: { title: 'Task: The Mystery Powder', paras: [
     'A teacher sets out four white powders from the kitchen: baking soda, cornstarch, cream of tartar and baking powder. They all look alike. Then she holds up a fifth jar with no label and asks, "Which of the four is this?"',
     'The students may not taste anything. Instead they test a small scoop of each known powder with three liquids: water, vinegar and iodine solution. They use a clean spoon and a clean cup for every test and write down what they see.',
@@ -88,26 +90,26 @@ const NEW = [
   // ===== Task 7: The Disappearing Puddle (Earth and Space Science) =====
   mc('s5-0508', E, 'es', '5.10A', 'puddle', 'What happened to the water that was missing from Dish 1 at 3:00 p.m.?',
     ['It soaked into the dish.', 'It was destroyed by sunlight.', 'It changed into water vapor and moved into the air.', 'It changed into ice.'], 2,
-    'Step 1: Dish 1 lost 38 milliliters while sitting in the sun.\nStep 2: Energy from the Sun warmed the water.\nStep 3: Liquid water at the surface changed into water vapor, a gas that cannot be seen, and mixed into the air.\nWhy: Evaporation moves water from Earth\'s surface into the air. The water is not destroyed.'),
+    'Step 1: In the data table, Dish 1 has 62 milliliters left. It started with 100 milliliters, so 38 milliliters are missing.\nStep 2: Dish 1 sat in the sun. Energy from the Sun warmed the water.\nStep 3: Liquid water at the surface changed into water vapor, a gas that cannot be seen, and mixed into the air.\nWhy: Evaporation moves water from Earth\'s surface into the air. The water is not destroyed.'),
   mc('s5-0509', E, 'es', '5.10A', 'puddle', 'How much water evaporated from Dish 2, and how does this compare with Dish 1?',
     ['15 mL, which is less than Dish 1', '85 mL, which is more than Dish 1', '15 mL, which is more than Dish 1', '38 mL, the same as Dish 1'], 0,
-    'Step 1: Dish 2 lost 100 − 85 = 15 milliliters.\nStep 2: Dish 1 lost 100 − 62 = 38 milliliters.\nStep 3: 15 is less than 38.\nWhy: Water in the shade receives less energy from the Sun, so it evaporates more slowly.'),
+    'Step 1: Read the data table: Dish 2 has 85 milliliters left and Dish 1 has 62 milliliters left. Each dish started with 100 milliliters.\nStep 2: Dish 2 lost 100 − 85 = 15 milliliters. Dish 1 lost 100 − 62 = 38 milliliters.\nStep 3: 15 is less than 38, so less water evaporated from Dish 2.\nWhy: Water in the shade receives less energy from the Sun, so it evaporates more slowly.'),
   drop('s5-0510', E, 'es', '5.10A', 'puddle', 'Complete the sentences about the model.', 'In this model, the dishes of water stand for {0}. The energy that causes the water to evaporate comes from {1}.',
     [['clouds', 'puddles'], ['the Sun', 'the dish']], ['puddles', 'the Sun'],
-    'Step 1: The students want to explain the puddles on the blacktop.\nStep 2: Each dish of water stands for a puddle.\nStep 3: The dishes in the sun lost the most water, so the Sun supplies the energy.\nWhy: A model uses simple objects to stand for parts of a real system.'),
+    'Step 1: The students want to explain the puddles on the blacktop.\nStep 2: Each dish of water stands for a puddle.\nStep 3: In the data table, the open dishes in the sun have the least water left, so the Sun supplies the energy.\nWhy: A model uses simple objects to stand for parts of a real system.'),
   mc('s5-0511', E, 'es', '5.10A', 'puddle', 'Which variable did the students change between Dish 1 and Dish 3?',
     ['The amount of water at the start', 'The size of the dish', 'The time of day', 'Whether air was blowing across the water'], 3,
-    'Step 1: Both dishes sat in the sun, started with 100 milliliters and were measured at the same times.\nStep 2: Only Dish 3 had a fan.\nStep 3: So moving air is the variable that changed.\nWhy: Comparing two setups that differ in one way shows the effect of that one variable.'),
+    'Step 1: Read the rows for Dish 1 and Dish 3 in the data table. Both dishes sat in the sun with an open top, and both started with 100 milliliters.\nStep 2: Only Dish 3 had the fan on.\nStep 3: So moving air is the variable that changed.\nWhy: Comparing two setups that differ in one way shows the effect of that one variable.'),
   multi('s5-0512', E, 'es', '5.10A', 'puddle', 'Select the TWO conditions that made water evaporate faster in this investigation.',
     ['Shade', 'Sunlight', 'Plastic wrap', 'Moving air', 'A larger starting amount of water'], [1, 3],
-    'Step 1: Compare Dish 1 (sun, lost 38 mL) with Dish 2 (shade, lost 15 mL): sunlight sped up evaporation.\nStep 2: Compare Dish 3 (fan, lost 59 mL) with Dish 1 (no fan, lost 38 mL): moving air sped it up.\nStep 3: Plastic wrap stopped the loss, and the starting amounts were all the same.\nWhy: Evaporation is faster when water is warmer and when wind carries water vapor away.'),
+    'Step 1: In the data table, compare Dish 1 (sun, 62 mL left, so it lost 38 mL) with Dish 2 (shade, 85 mL left, so it lost 15 mL): sunlight sped up evaporation.\nStep 2: Compare Dish 3 (fan on, 41 mL left, so it lost 59 mL) with Dish 1 (fan off, lost 38 mL): moving air sped it up.\nStep 3: The sealed dish lost no water, and the starting amounts were all the same.\nWhy: Evaporation is faster when water is warmer and when wind carries water vapor away.'),
   drag('s5-0513', E, 'es', '5-ESS2-1', 'puddle', 'Drag each observation to the water cycle process it shows.', ['Dish 3 has only 41 mL left', 'Small drops form on the underside of the plastic wrap', 'The puddle on the sunny blacktop is gone by the end of the day', 'A cold window fogs up on a damp morning'],
     ['Evaporation', 'Condensation'], [0, 1, 0, 1],
-    'Step 1: Evaporation is liquid water changing into water vapor. It explains water that seems to disappear.\nStep 2: Condensation is water vapor changing back into liquid drops on a cooler surface.\nStep 3: Missing water shows evaporation. New drops show condensation.\nWhy: The same two changes move water between Earth\'s surface and the air everywhere on Earth.'),
+    'Step 1: Evaporation is liquid water changing into water vapor. It explains water that seems to disappear.\nStep 2: Condensation is water vapor changing back into liquid drops on a cooler surface.\nStep 3: Missing water shows evaporation, like the 59 milliliters gone from Dish 3 in the data table. New drops show condensation.\nWhy: The same two changes move water between Earth\'s surface and the air everywhere on Earth.'),
   two('s5-0514', E, 'es', '5-ESS2-1', 'puddle',
     ['Dish 4 still had 100 mL at 3:00 p.m. Which statement best explains this?', ['No water evaporated in Dish 4.', 'Water evaporated, condensed on the plastic wrap and dripped back into the dish.', 'The plastic wrap blocked all of the sunlight.', 'Water moved into Dish 4 from the air outside.'], 1],
     ['Which observation supports this explanation?', ['Dish 4 sat in the sun.', 'Dish 2 lost 15 mL.', 'All dishes started with 100 mL.', 'Small drops of water were on the underside of the plastic wrap.'], 3],
-    'Step 1: Dish 4 sat in the sun like Dish 1, so its water was warmed and some evaporated.\nStep 2: The drops under the wrap show that water vapor condensed there.\nStep 3: The wrap was sealed, so the water could not leave. It dripped back, and the total stayed 100 mL.\nWhy: In a closed system water changes state and moves, but the amount stays the same.'),
+    'Step 1: Dish 4 sat in the sun like Dish 1, so its water was warmed and some evaporated.\nStep 2: The drops under the wrap show that water vapor condensed there.\nStep 3: The wrap was sealed, so the water could not leave. It dripped back, and the total stayed 100 mL, as the row for Dish 4 in the data table shows.\nWhy: In a closed system water changes state and moves, but the amount stays the same.'),
   write('s5-0515', E, 'es', '5-ESS2-1', 'puddle', 'Explain why the puddle on the sunny blacktop was gone by the end of the day while the puddle in the shade was still there. Then tell where the water from the sunny puddle is now. Use data from the investigation.',
     ['Which dishes stand for the two puddles?', 'What do their numbers show?', 'Where does water go when it evaporates?'],
     ['Says water evaporates faster in the sun than in the shade', 'Uses data: the dish in the sun lost 38 mL and the dish in the shade lost 15 mL', 'Says the water is now water vapor in the air (it may later condense into clouds and fall as rain)'],
@@ -198,4 +200,8 @@ const NEW = [
     'The telephone will not work well. When the tight string was free, the listener heard 9 words, but she heard only 4 when it touched a doorframe and 1 when it was pinched. The wall would take away the vibrations in the same way. They could move so that the string runs straight through the doorway without touching anything.')
 ];
 for (const it of NEW) B.items.push(it);
+// Tasks with a simulation (items/sci-sim.js): every question of the task shows it between the question and the answers.
+// On a state test that does not use simulations the same figure is the finished data table of the planned trials.
+const SIMOF = { puddle: 'puddle' };
+for (const it of B.items) if (it.ma && SIMOF[it.psg] && !it.fig) it.fig = { k: 'sim', id: SIMOF[it.psg] };
 }
