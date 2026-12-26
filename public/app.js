@@ -271,7 +271,11 @@ function extend(){
   // room in the blueprint mix, so a forced question never pushes one category over its count.
   if (fq){ let fc = free.filter(u => fq.test(byId[u.ids[0]]));
     if (fq.inMix){ const a0 = {}; st.seq.forEach(id => { const c0 = byId[id].cat; a0[c0] = (a0[c0] || 0) + 1; }); const ok = fc.filter(u => (a0[u.cat] || 0) < (share[u.cat] || 0)); if (ok.length) fc = ok; }
-    const c = pairPref(prefer(fc, seenGet())); if (c.length){ st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; } }
+    // prof.wantSet (science sets with a simulation in Connecticut, Minnesota and Oregon, whose sets all come from forced
+    // quotas): until the test has such a set, a forced set is one of that kind the child has not seen, when one fits.
+    const sn1 = seenGet(); let c = pairPref(prefer(fc, sn1));
+    if (prof.wantSet && !st.seq.some(id => byId[id] && prof.wantSet(byId[id]))){ const isNew = u => !u.ids.some(id => sn1.has(id)), anyNew = c.some(isNew), w = c.filter(u => (isNew(u) || !anyNew) && prof.wantSet(byId[u.ids[0]])); if (w.length) c = w; }
+    if (c.length){ st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; } }
   // Written "explain your reasoning" math questions, in states whose test has them (prof.explain per full test): spread
   // through the middle and end of the test. Not scored by the app; shown on the report with a checklist.
   if (prof && prof.explain && st.mode === 'full' && st.subject === 'math'){

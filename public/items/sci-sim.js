@@ -128,6 +128,22 @@
      second = force / mass, from rest, with no friction.
    - peas: the cross model again with a neutral caption and three planned crosses (Tt x Tt, Tt x tt, TT x tt).
    The Ohio questions also use box, shadow, duck, worm, magnet and gully.
+   THE SHARED GRADE 6 TO 8 SETS (items/s6b.js, s6c.js, s7.js, s8.js, s8b.js; copied into grade 8 by s8e.js):
+   - coil: a nail electromagnet. Read: OpenStax College Physics 2e 22.9
+     (https://openstax.org/books/college-physics-2e/pages/22-9-magnetic-fields-produced-by-currents-amperes-law):
+     B = mu0 n I inside a solenoid, n = loops per unit length. calc: clips = turns x batteries x 0.217, rounded, which
+     gives the set's own 4, 9, 13, 17 and 0; the clip scale is an example value, the proportions are the formula's.
+   - fancart: a fan cart on a level track, acceleration = net force / mass (OpenStax Physics 4.3, read for push).
+   - heater: the same heater in water or cooking oil for 3 minutes. Read: OpenStax Chemistry 2e 5.1 (specific heat; water
+     4.184 J/g C). calc: rise = energy / (mass x specific heat) with 5,021 J and oil at half of water's specific heat
+     (2.09 J/g C, the set's own example value), which gives the set's 12, 6, 3 and 12 degrees.
+   - pans: four pans of water, as the puddle model (the two USGS pages above); grams lost are example values.
+   - lampball: a lamp, a head and a ball as the Sun, Earth and Moon. Read: NASA Science "Moon Phases"
+     (https://science.nasa.gov/moon/moon-phases/): "The Moon is always half-lit by the Sun"; full Moon is opposite the Sun.
+     NASA Science "Eclipses and the Moon" (https://science.nasa.gov/moon/eclipses/): "During a lunar eclipse, Earth's
+     shadow obscures the Moon"; "During a solar eclipse, the Moon blocks the Sun from view"; the orbit is tilted about 5 degrees.
+   - tube, elodea, egg: these replay the sets' own tables (the tube adds 150 flips on the same steady rate of 1 degree
+     for every 100 flips). Their science was checked when the sets were written.
 
    A PLAN (model.plan): a task can list the trials of its investigation. Those rows are drawn in the table from the
    start with an empty result, keep their numbers ("Trial 1" is always the same trial, whatever order the child
@@ -628,6 +644,137 @@ SIMS.push = {
 };
 // The pea plant cross model (SIMS.cross) with a caption that stands alone and three planned crosses.
 SIMS.peas = { ...SIMS.cross, cap: 'My data (200 offspring from each cross)', data: 'Data from three crosses (200 offspring each)', plan: [{ a: 'Tt', b: 'Tt' }, { a: 'Tt', b: 'tt' }, { a: 'TT', b: 'tt' }] };
+
+// ----- The shared grade 6 to 8 sets -----
+// An electromagnet: insulated wire wound on an iron nail and joined to batteries. Strength grows with turns and with current.
+SIMS.coil = {
+  title: 'Simulation: a nail electromagnet', run: 'Lift paper clips (3 tries)', row: 'Test', data: 'Data from the five tests',
+  ctl: [{ key: 'n', label: 'Turns of wire on the nail', head: 'Turns of wire', opts: [[20, '20'], [40, '40'], [60, '60']] },
+    { key: 'b', label: 'Batteries', head: 'Batteries', opts: [[0, '0 (wire disconnected)'], [1, '1'], [2, '2']] }],
+  out: [{ key: 'c', head: 'Paper clips lifted (average of 3 tries)', unit: '' }],
+  plan: [{ n: 20, b: 1 }, { n: 40, b: 1 }, { n: 60, b: 1 }, { n: 40, b: 2 }, { n: 40, b: 0 }],
+  calc(s){ return { c: String(Math.round(s.n * s.b * 0.217)) }; },
+  scene(s, res, go, h){ const n = res ? +res.c : 0, loops = s.n / 5, move = !!res && go && !calm(); let coil = '', clips = '', bat = '';
+    for (let i = 0; i < loops; i++) coil += `<ellipse cx="${112 + i * (120 / loops)}" cy="62" rx="3.2" ry="13" fill="none" stroke="#b3402a" stroke-width="2"/>`;
+    for (let i = 0; i < Math.min(n, 26); i++) clips += `<rect x="${248 + (i % 6) * 8 - 3}" y="${72 + Math.floor(i / 6) * 12}" width="6" height="14" rx="3" fill="none" stroke="#5b6b73" stroke-width="1.8"/>`;
+    for (let i = 0; i < s.b; i++) bat += `<rect x="${130 + i * 52}" y="122" width="44" height="20" rx="3" fill="#ffc93c" stroke="#10262d" stroke-width="1.5"/><rect x="${174 + i * 52}" y="128" width="5" height="8" fill="#10262d"/>` + h.T(152 + i * 52, 137, '+   −', 'font-size="13" font-weight="700"');
+    return h.svg(360, 172, `An iron nail wrapped with ${s.n} turns of wire, ${s.b === 0 ? 'with the wire disconnected' : `joined to ${s.b} ${s.b === 1 ? 'battery' : 'batteries'}`}.${res ? ` On average the nail lifts ${res.c} paper clips.` : ''}`,
+      `<rect x="96" y="56" width="160" height="12" rx="3" fill="#9aa6ad" stroke="#10262d" stroke-width="1.5"/><rect x="88" y="50" width="9" height="24" rx="2" fill="#9aa6ad" stroke="#10262d" stroke-width="1.5"/>${coil}`
+      + (s.b ? `<path d="M110 76 L110 132 L130 132 M${130 + s.b * 52 - 3} 132 L230 132 L230 76" fill="none" stroke="#b3402a" stroke-width="2"/>` : `<path d="M110 76 L110 120 M230 76 L230 120" fill="none" stroke="#b3402a" stroke-width="2"/>` + h.T(174, 140, 'wire disconnected', 'font-size="14"')) + bat
+      + (n ? `<g${move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.15s" dur="0.6s" fill="freeze"/>` : '>'}${clips}</g>` : '')
+      + h.T(60, 30, `${s.n} turns`, 'font-size="16" font-weight="700"') + (res ? h.T(306, 34, `${res.c}`, 'font-size="26" font-weight="700"') + h.T(306, 54, res.c === '1' ? 'clip lifted' : 'clips lifted', 'font-size="14"') : '')); }
+};
+// A cart with a fan on a smooth, level track: acceleration = net force / mass.
+SIMS.fancart = {
+  title: 'Simulation: a fan cart on a level track', run: 'Switch on and measure', wrap: true, data: 'Data from the five trials',
+  ctl: [{ key: 'f', label: 'Force from the fan or fans', head: 'Force', opts: [[2, '2 N forward'], [4, '4 N forward'], [0, '2 N forward and 2 N backward']] },
+    { key: 'm', label: 'Mass of the cart', head: 'Mass', opts: [[0.5, '0.5 kg'], [1, '1.0 kg']] }],
+  out: [{ key: 'a', head: 'Acceleration', unit: 'm/s each second' }],
+  plan: [{ f: 2, m: 0.5 }, { f: 4, m: 0.5 }, { f: 2, m: 1 }, { f: 4, m: 1 }, { f: 0, m: 0.5 }],
+  calc(s){ return { a: s.f === 0 ? '0 (the cart stays at rest)' : String(s.f / s.m) }; },
+  scene(s, res, go, h){ const base = 126, x0 = 110, a = s.f / s.m, dx = res ? a * 22 : 0, move = !!res && go && !calm() && a > 0;
+    const arrow = (x, dir, n) => `<line x1="${x}" y1="-40" x2="${x + dir * (10 + n * 6)}" y2="-40" stroke="#b3402a" stroke-width="4"/><polygon points="${x + dir * (18 + n * 6)},-40 ${x + dir * (9 + n * 6)},-46 ${x + dir * (9 + n * 6)},-34" fill="#b3402a"/>`;
+    const cart = `<rect x="-26" y="-19" width="52" height="12" rx="2" fill="#0f4c5c" stroke="#eaf3f4" stroke-width="1"/>${s.m === 1 ? `<rect x="-22" y="-30" width="20" height="11" rx="2" fill="#8a949a" stroke="#10262d" stroke-width="1.2"/><rect x="2" y="-30" width="20" height="11" rx="2" fill="#8a949a" stroke="#10262d" stroke-width="1.2"/>` : ''}<circle cx="-14" cy="-5" r="5" fill="#10262d" stroke="#eaf3f4" stroke-width="1"/><circle cx="14" cy="-5" r="5" fill="#10262d" stroke="#eaf3f4" stroke-width="1"/>`
+      + (s.f === 0 ? arrow(6, 1, 2) + arrow(-6, -1, 2) : arrow(0, 1, s.f));
+    return h.svg(360, 172, `A cart with a mass of ${s.m === 1 ? '1.0 kilogram' : '0.5 kilogram'} on a smooth, level track. ${s.f === 0 ? 'Two fans push on it with 2 newtons each, one forward and one backward.' : `A fan pushes it forward with ${s.f} newtons.`}${res ? (a ? ` The acceleration is ${res.a} meters per second each second.` : ' The cart stays at rest.') : ''}`,
+      `<line x1="8" y1="${base}" x2="352" y2="${base}" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`
+      + (move ? `<g transform="translate(${x0},${base})">${cart}<animateTransform attributeName="transform" type="translate" from="${x0} ${base}" to="${x0 + dx} ${base}" dur="${(1.5 - a * 0.1).toFixed(2)}s" calcMode="spline" keyTimes="0;1" keySplines="0.6 0 1 1" fill="freeze"/></g>` : `<g transform="translate(${x0 + dx},${base})">${cart}</g>`)
+      + h.T(180, 28, res ? (a ? `Acceleration: ${res.a} m/s each second` : 'The cart stays at rest') : `${s.m === 1 ? '1.0' : '0.5'} kg cart, at rest`, `font-size="${res ? 17 : 16}" font-weight="700"`) + h.T(180, 156, 'smooth, level track', 'font-size="14"')); }
+};
+// The same small heater runs for 3 minutes in a beaker of water or cooking oil. Every liquid starts at 20 degrees Celsius.
+SIMS.heater = {
+  title: 'Simulation: the same heater in different liquids', run: 'Heat for 3 minutes', row: 'Sample', data: 'Heating four samples for 3 minutes',
+  ctl: [{ key: 'k', label: 'Liquid', head: 'Liquid', opts: [['water', 'Water'], ['oil', 'Cooking oil']] },
+    { key: 'm', label: 'Mass of the liquid', head: 'Mass', opts: [[100, '100 g'], [200, '200 g'], [400, '400 g']] }],
+  out: [{ key: 'r', head: 'Rise in temperature after 3 minutes', unit: '°C' }],
+  plan: [{ k: 'water', m: 100 }, { k: 'water', m: 200 }, { k: 'water', m: 400 }, { k: 'oil', m: 200 }],
+  calc(s){ return { r: String(Math.round(5021 / (s.m * (s.k === 'water' ? 4.184 : 2.092)) * 10) / 10) }; },
+  scene(s, res, go, h){ const lvl = { 100: 30, 200: 50, 400: 80 }[s.m], col = s.k === 'water' ? '#9fd0e6' : '#f2d675', T = res ? 20 + +res.r : 20, move = !!res && go && !calm();
+    return h.svg(360, 172, `A beaker with ${s.m} grams of ${s.k === 'water' ? 'water' : 'cooking oil'} at 20 degrees Celsius and a small electric heater in it.${res ? ` After 3 minutes the temperature has risen ${res.r} degrees, to ${T} degrees Celsius.` : ''}`,
+      `<rect x="132" y="${150 - lvl}" width="96" height="${lvl}" fill="${col}"/><path d="M130 50 L130 152 L230 152 L230 50" fill="none" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/><rect x="172" y="36" width="8" height="${110 - 4}" fill="#5b6b73"/><rect x="166" y="128" width="20" height="16" rx="3" fill="${res ? '#e0452f' : '#8a949a'}" stroke="#10262d" stroke-width="1.5">${move ? `<animate attributeName="fill" values="#8a949a;#e0452f" dur="0.8s" fill="freeze"/>` : ''}</rect>`
+      + `<rect x="204" y="30" width="7" height="112" rx="3.5" fill="#fff" stroke="#10262d" stroke-width="1.2"/><rect x="205.5" y="${140 - 20 - (T - 20) * 2.6}" width="4" height="${20 + (T - 20) * 2.6}" fill="#e0452f"/>`
+      + h.T(60, 60, s.k === 'water' ? 'Water' : 'Cooking oil', 'font-size="16" font-weight="700"') + h.T(60, 84, `${s.m} g`, 'font-size="18"') + h.T(60, 108, 'starts at 20°C', 'font-size="14"')
+      + (res ? h.T(298, 56, 'Rise', 'font-size="16" font-weight="700"') + h.T(298, 84, `${res.r}°C`, 'font-size="22" font-weight="700"') + h.T(298, 106, `now ${T}°C`, 'font-size="14"') : h.T(298, 70, 'heater off', 'font-size="14"'))); }
+};
+// 500 grams of dry sand in a capped tube one meter long. Each flip lets the sand fall the length of the tube.
+SIMS.tube = {
+  title: 'Simulation: the falling sand tube', run: 'Read the thermometer', row: 'Reading', wrap: true, data: 'Temperature of the sand (both tubes start at 21.0 °C)', cap: 'My data (both tubes start at 21.0 °C)',
+  ctl: [{ key: 'k', label: 'Which tube', head: 'Tube', opts: [['flip', 'Flipped tube'], ['rest', 'Tube on the table']] },
+    { key: 'n', label: 'When the reading is taken', head: 'After', opts: [[50, '50 flips'], [100, '100 flips'], [150, '150 flips'], [200, '200 flips']] }],
+  out: [{ key: 't', head: 'Sand temperature', unit: '°C' }],
+  plan: [{ k: 'flip', n: 50 }, { k: 'flip', n: 100 }, { k: 'flip', n: 200 }, { k: 'rest', n: 50 }, { k: 'rest', n: 100 }, { k: 'rest', n: 200 }],
+  calc(s){ return { t: (21 + (s.k === 'flip' ? s.n / 100 : 0)).toFixed(1) }; },
+  scene(s, res, go, h){ const flip = s.k === 'flip', move = !!res && go && !calm() && flip;
+    const tube = flip ? `<g>${move ? `<animateTransform attributeName="transform" type="rotate" values="0 150 86;180 150 86;360 150 86" dur="1.1s" fill="freeze"/>` : ''}<rect x="138" y="22" width="24" height="128" rx="4" fill="#e8d9b5" stroke="#8a6a2f" stroke-width="2"/><rect x="141" y="112" width="18" height="35" fill="#d9b36a"/><rect x="134" y="16" width="32" height="9" rx="2" fill="#5b6b73"/><rect x="134" y="147" width="32" height="9" rx="2" fill="#5b6b73"/></g>` + `<path d="M186 60 q22 26 0 52" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="186,112 196,108 188,100" fill="currentColor"/>`
+      : `<line x1="60" y1="140" x2="250" y2="140" stroke="currentColor" stroke-width="3"/><rect x="86" y="114" width="128" height="24" rx="4" fill="#e8d9b5" stroke="#8a6a2f" stroke-width="2"/><rect x="90" y="126" width="120" height="10" fill="#d9b36a"/><rect x="80" y="110" width="9" height="32" rx="2" fill="#5b6b73"/><rect x="211" y="110" width="9" height="32" rx="2" fill="#5b6b73"/>` + h.T(150, 160, 'resting on the table', 'font-size="14"');
+    return h.svg(360, 172, `A capped cardboard tube one meter long with 500 grams of dry sand. ${flip ? 'Two students flip it over again and again.' : 'This tube rests on the table the whole time.'}${res ? (flip ? ` After ${s.n} flips the sand is at ${res.t} degrees Celsius.` : ` After the other tube has been flipped ${s.n} times, the sand in this tube is at ${res.t} degrees Celsius.`) : ''}`,
+      tube + h.T(60, 40, flip ? 'Flipped tube' : 'Tube on table', 'font-size="15" font-weight="700"') + h.T(60, 62, 'start: 21.0°C', 'font-size="14"')
+      + (res ? h.T(296, 50, `After ${s.n} flips`, 'font-size="15" font-weight="700"') + h.T(296, 80, `${res.t}°C`, 'font-size="22" font-weight="700"') : '')); }
+};
+// Four sealed test tubes of green indicator water (blue = little carbon dioxide, yellow = a lot), with or without a water plant, in light or dark.
+SIMS.elodea = {
+  title: 'Simulation: a sealed tube of indicator water', run: 'Wait 24 hours', row: 'Tube', data: 'Data from the four tubes',
+  ctl: [{ key: 'p', label: 'Sprig of the water plant in the tube', head: 'Plant', opts: [['yes', 'Yes'], ['no', 'No']] },
+    { key: 'l', label: 'Light', head: 'Light', opts: [['bright', 'Bright light'], ['dark', 'Dark']] }],
+  out: [{ key: 'c0', head: 'Color at start', unit: '' }, { key: 'c1', head: 'Color after 24 hours', unit: '' }],
+  plan: [{ p: 'yes', l: 'bright' }, { p: 'yes', l: 'dark' }, { p: 'no', l: 'bright' }, { p: 'no', l: 'dark' }],
+  calc(s){ return { c0: 'Green', c1: s.p === 'no' ? 'Green' : s.l === 'bright' ? 'Blue' : 'Yellow' }; },
+  scene(s, res, go, h){ const colOf = { Green: '#7fc98a', Blue: '#6fa8e8', Yellow: '#f0dc5a' }, c = res ? colOf[res.c1] : colOf.Green, move = !!res && go && !calm(), dark = s.l === 'dark';
+    return h.svg(360, 172, `A sealed test tube of ${res ? res.c1.toLowerCase() : 'green'} indicator water ${s.p === 'yes' ? 'with a sprig of a water plant' : 'with no plant'}, ${dark ? 'wrapped in foil so that no light gets in' : 'under a bright lamp'}.${res ? ` After 24 hours the water is ${res.c1.toLowerCase()}.` : ''}`,
+      (dark ? `<rect x="136" y="22" width="68" height="136" rx="10" fill="#c9d3d8" stroke="#8a949a" stroke-width="2" stroke-dasharray="6 4"/>` + h.T(68, 96, 'foil wrap', 'font-size="14"') : `<circle cx="60" cy="40" r="14" fill="#ffc93c" stroke="#e0a800" stroke-width="2"/><path d="M78 50 L132 78 M80 40 L132 60 M72 58 L132 98" stroke="#ffc93c" stroke-width="2.5"/>` + h.T(60, 76, 'lamp', 'font-size="14"'))
+      + `<path d="M150 30 L150 134 a20 20 0 0 0 40 0 L190 30 Z" fill="${c}" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round">${move && res.c1 !== 'Green' ? `<animate attributeName="fill" values="${colOf.Green};${c}" dur="1s" fill="freeze"/>` : ''}</path><rect x="146" y="22" width="48" height="10" rx="3" fill="#5b6b73"/>`
+      + (s.p === 'yes' ? `<path d="M170 144 L170 60" stroke="#1d5c3a" stroke-width="2.5"/>${[70, 84, 98, 112, 126].map((y, i) => `<ellipse cx="${170 + (i % 2 ? 8 : -8)}" cy="${y}" rx="8" ry="3.5" transform="rotate(${i % 2 ? -25 : 25} ${170 + (i % 2 ? 8 : -8)} ${y})" fill="#2e8b57" stroke="#1d5c3a" stroke-width="0.8"/>`).join('')}` : '')
+      + h.T(292, 50, res ? 'After 24 hours' : 'At the start', 'font-size="15" font-weight="700"') + h.T(292, 80, res ? res.c1.toLowerCase() : 'green', 'font-size="22" font-weight="700"') + h.T(292, 104, 'water', 'font-size="14"')); }
+};
+// A hen's egg with its shell removed by vinegar, as a model of a cell and its membrane.
+SIMS.egg = {
+  title: 'Simulation: an egg without a shell', run: 'Wait 24 hours and find the mass', row: 'Step', wrap: true, data: 'Mass of each egg',
+  ctl: [{ key: 'k', label: 'Egg and liquid', head: 'Egg and liquid', opts: [['A', 'Egg A in water'], ['B1', 'Egg B in corn syrup'], ['B2', 'Egg B moved to water']] }],
+  out: [{ key: 'm0', head: 'Start', unit: 'g' }, { key: 'm1', head: 'After 24 hours', unit: 'g' }],
+  plan: [{ k: 'A' }, { k: 'B1' }, { k: 'B2' }],
+  calc(s){ const r = { A: [86, 97], B1: [85, 51], B2: [51, 83] }[s.k]; return { m0: String(r[0]), m1: String(r[1]) }; },
+  scene(s, res, go, h){ const r = { A: [86, 97], B1: [85, 51], B2: [51, 83] }[s.k], m = res ? r[1] : r[0], syrup = s.k === 'B1', rx = 14 + m * 0.2, ry = 10 + m * 0.15, r0x = 14 + r[0] * 0.2, r0y = 10 + r[0] * 0.15, move = !!res && go && !calm();
+    return h.svg(360, 172, `${s.k === 'A' ? 'Egg A' : 'Egg B'}, with its shell removed, in a cup of ${syrup ? 'corn syrup' : 'water'}. At the start its mass is ${r[0]} grams.${res ? ` After 24 hours its mass is ${r[1]} grams.` : ''}`,
+      `<path d="M100 48 L110 152 L226 152 L236 48 Z" fill="${syrup ? '#f0c27a' : '#bfe1ee'}" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/><ellipse cx="168" cy="${150 - ry - 4}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#fdf6e3" stroke="#10262d" stroke-width="1.8">${move ? `<animate attributeName="rx" from="${r0x.toFixed(1)}" to="${rx.toFixed(1)}" dur="1s" fill="freeze"/><animate attributeName="ry" from="${r0y.toFixed(1)}" to="${ry.toFixed(1)}" dur="1s" fill="freeze"/>` : ''}</ellipse>`
+      + h.T(50, 60, s.k === 'A' ? 'Egg A' : 'Egg B', 'font-size="16" font-weight="700"') + h.T(50, 82, syrup ? 'in corn syrup' : 'in water', 'font-size="15"') + h.T(50, 108, `start: ${r[0]} g`, 'font-size="14"')
+      + (res ? h.T(302, 60, 'After 24 hours', 'font-size="14" font-weight="700"') + h.T(302, 88, `${r[1]} g`, 'font-size="22" font-weight="700"') : '')); }
+};
+// Four matching pans, each with 500 grams of water, left for four hours.
+SIMS.pans = {
+  title: 'Simulation: a pan with 500 grams of water', run: 'Wait 4 hours', row: 'Pan', wrap: true, data: 'Water left in four pans (each began with 500 grams)', cap: 'My data (each pan begins with 500 grams of water)',
+  ctl: [{ key: 'p', label: 'Where the pan sits', head: 'Place', opts: [['sun', 'Sun'], ['shade', 'Shade']] },
+    { key: 'f', label: 'Fan', head: 'Fan', opts: [['on', 'Fan'], ['off', 'No fan']] },
+    { key: 'c', label: 'Top of the pan (open, or sealed with plastic wrap)', head: 'Top', opts: [['open', 'Open'], ['sealed', 'Sealed']] }],
+  out: [{ key: 'w', head: 'Water left', unit: 'g' }],
+  plan: [{ p: 'sun', f: 'on', c: 'open' }, { p: 'sun', f: 'off', c: 'open' }, { p: 'shade', f: 'off', c: 'open' }, { p: 'sun', f: 'off', c: 'sealed' }],
+  calc(s){ const lost = s.c === 'sealed' ? 0 : Math.floor((s.p === 'sun' ? 40 : 15) * (s.f === 'on' ? 1.5 : 1)); return { w: String(500 - lost) }; },
+  scene(s, res, go, h){ const sun = s.p === 'sun', lost = res ? 500 - +res.w : 0, lvl = 22 - lost * 0.2, sealed = s.c === 'sealed', move = !!res && go && !calm();
+    return h.svg(360, 172, `A pan of water in the ${sun ? 'Sun' : 'shade'}${s.f === 'on' ? ', in front of a fan' : ', with no fan'}${sealed ? ', sealed with clear plastic wrap' : ''}.${res ? ` After 4 hours ${res.w} grams of water are left.${sealed ? ' Drops of water hang under the plastic wrap.' : ''}` : ' It holds 500 grams of water.'}`,
+      (sun ? `<circle cx="44" cy="36" r="16" fill="#ffc93c" stroke="#e0a800" stroke-width="2"/>` : `<path d="M8 8 L150 8 L120 58 L8 58 Z" fill="#8a949a" opacity="0.55"/>` + h.T(62, 38, 'shade', 'font-size="14"'))
+      + (s.f === 'on' ? `<circle cx="300" cy="104" r="20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M300 104 L300 86 M300 104 L316 113 M300 104 L284 113" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><line x1="300" y1="124" x2="300" y2="140" stroke="currentColor" stroke-width="3"/><path d="M272 96 h-22 M272 108 h-26 M272 120 h-22" stroke="#4a90b8" stroke-width="2" stroke-linecap="round"/>` : '')
+      + `<line x1="60" y1="142" x2="330" y2="142" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="104" y="${140 - lvl}" width="132" height="${lvl}" fill="#9fd0e6">${move && lost ? `<animate attributeName="height" from="22" to="${lvl}" dur="1s" fill="freeze"/><animate attributeName="y" from="118" to="${140 - lvl}" dur="1s" fill="freeze"/>` : ''}</rect><path d="M100 110 L104 140 L236 140 L240 110" fill="none" stroke="#5b6b73" stroke-width="3" stroke-linejoin="round"/>`
+      + (sealed ? `<line x1="98" y1="109" x2="242" y2="109" stroke="#7fc4de" stroke-width="3"/>` + (res ? [124, 150, 176, 202].map(x => `<circle cx="${x}" cy="113" r="2.4" fill="#4a90b8"/>`).join('') : '') : '')
+      + h.T(170, 84, res ? `${res.w} g of water left` : '500 g of water', 'font-size="19" font-weight="700"')); }
+};
+// A lamp (the Sun), the student's head (Earth) and a white ball held at arm's length (the Moon), seen from above, with what she sees.
+SIMS.lampball = {
+  title: 'Simulation: the lamp, the head and the ball', run: 'Look at the ball', row: 'Position', wrap: true, data: 'Data from the five positions',
+  ctl: [{ key: 't', label: 'How far she has turned to her left', head: 'Turn', opts: [[0, 'Facing the lamp'], [1, 'Quarter turn'], [2, 'Half turn'], [3, 'Three-quarter turn']] },
+    { key: 'y', label: 'How she holds the ball', head: 'Ball held', opts: [['above', 'A little above her head'], ['level', 'Level with her head']] }],
+  out: [{ key: 'saw', head: 'What she sees', unit: '' }],
+  plan: [{ t: 0, y: 'above' }, { t: 1, y: 'above' }, { t: 2, y: 'above' }, { t: 3, y: 'above' }, { t: 2, y: 'level' }],
+  calc(s){ return { saw: s.t === 2 && s.y === 'level' ? 'The ball is in the shadow of her head' : s.t === 0 ? (s.y === 'level' ? 'The ball hides the lamp, and the side facing her is dark' : 'The side of the ball facing her is dark') : s.t === 1 ? 'The right half of the ball is lit' : s.t === 2 ? 'The whole side facing her is lit' : 'The left half of the ball is lit' }; },
+  scene(s, res, go, h){ const hx = 120, hy = 92, R = 42, ang = [-90, 180, 90, 0][s.t] * Math.PI / 180, bx = hx + R * Math.cos(ang), by = hy + R * Math.sin(ang), ecl = s.t === 2 && s.y === 'level', move = !!res && go && !calm();
+    // what she sees: a disc at the right with the lit part drawn
+    const vx = 296, vy = 96, vr = 26, lit = ecl ? 'none' : ['none', 'right', 'full', 'left'][s.t];
+    const view = `<circle cx="${vx}" cy="${vy}" r="${vr}" fill="${lit === 'full' ? '#fdf6e3' : ecl ? '#3d3030' : '#2a3a40'}" stroke="#10262d" stroke-width="2"/>` + (lit === 'right' ? `<path d="M${vx} ${vy - vr} A${vr} ${vr} 0 0 1 ${vx} ${vy + vr} Z" fill="#fdf6e3"/>` : lit === 'left' ? `<path d="M${vx} ${vy - vr} A${vr} ${vr} 0 0 0 ${vx} ${vy + vr} Z" fill="#fdf6e3"/>` : '');
+    return h.svg(360, 172, `Seen from above: a lamp at the top, the student's head in the middle and a white ball at arm's length. She has ${['not turned and faces the lamp', 'made a quarter turn to her left', 'made a half turn, with her back to the lamp', 'made a three-quarter turn'][s.t]}. She holds the ball ${s.y === 'above' ? 'a little above her head' : 'level with her head'}.${res ? ` ${res.saw}.` : ''}`,
+      `<circle cx="${hx}" cy="20" r="12" fill="#ffc93c" stroke="#e0a800" stroke-width="2"/>` + h.T(hx + 40, 25, 'lamp', 'font-size="14"') + `<circle cx="${hx}" cy="${hy}" r="${R}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 5" opacity="0.5"/>`
+      + `<circle cx="${hx}" cy="${hy}" r="15" fill="#c9a56b" stroke="#10262d" stroke-width="1.5"/><line x1="${hx}" y1="${hy}" x2="${(hx + 22 * Math.cos(ang)).toFixed(1)}" y2="${(hy + 22 * Math.sin(ang)).toFixed(1)}" stroke="#10262d" stroke-width="3" stroke-linecap="round"/>`
+      + `<g><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="9" fill="${ecl ? '#3d3030' : '#2a3a40'}" stroke="#10262d" stroke-width="1.5"/>${ecl ? '' : `<path d="M${(bx - 9).toFixed(1)} ${by.toFixed(1)} A9 9 0 0 1 ${(bx + 9).toFixed(1)} ${by.toFixed(1)} Z" fill="#fdf6e3" stroke="#10262d" stroke-width="1"/>`}</g>`
+      + h.T(hx, 166, s.y === 'above' ? 'ball a little above her head' : 'ball level with her head', 'font-size="14"')
+      + h.T(vx, 40, 'What she sees', 'font-size="14" font-weight="700"') + (res ? `<g${move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.1s" dur="0.7s" fill="freeze"/>` : '>'}${view}</g>` + h.T(vx, 144, ecl ? 'in her shadow' : lit === 'none' ? 'dark side' : lit === 'full' ? 'all lit' : lit + ' half lit', 'font-size="14"') : `<circle cx="${vx}" cy="${vy}" r="${vr}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>` + h.T(vx, vy + 6, '?', 'font-size="20"'))); }
+};
 
 // The rows of the table in the order they are shown: the planned trials first (at = -1 until the child runs one), then the child's other trials.
 const shown = (M, S) => { const P = M.plan || [], list = P.map(p => ({ s: p, at: S.rows.findIndex(r => same(r, p, M)) })); S.rows.forEach((r, i) => { if (!P.some(p => same(p, r, M))) list.push({ s: r, at: i }); }); return list; };

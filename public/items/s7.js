@@ -62,8 +62,7 @@ window.OWL_BANK['S7'] = {
     g7elodea: { title: 'The Water Plant Tubes', paras: [
       'A class studies a water plant. The students add a few drops of an indicator to water. The indicator is blue when the water holds little carbon dioxide and turns yellow when the water holds a lot of carbon dioxide. The students blow gently through a straw into the water until it turns green, which shows a medium amount.',
       'They fill four test tubes with the green water and seal them. Tubes 1 and 2 each hold a sprig of the water plant. Tubes 3 and 4 hold only water. Tubes 1 and 3 sit under a bright lamp. Tubes 2 and 4 are wrapped in foil so that no light gets in.',
-      'After 24 hours the students record the color of the water in each tube.'],
-      fig: tbl(['Tube', 'Plant', 'Light', 'Color at start', 'Color after 24 hours'], [['1', 'Yes', 'Bright light', 'Green', 'Blue'], ['2', 'Yes', 'Dark', 'Green', 'Yellow'], ['3', 'No', 'Bright light', 'Green', 'Green'], ['4', 'No', 'Dark', 'Green', 'Green']]) }
+      'After 24 hours the students record the color of the water in each tube. The data table for the four tubes is with the questions that use it.'] }
   },
   items: [
     // ===== Atoms and molecules (MS-PS1-1) =====
@@ -180,18 +179,18 @@ window.OWL_BANK['S7'] = {
 
     // ===== Photosynthesis and food (MS-LS1-6, MS-LS1-7) =====
     mc('s7-0045', L, 'MS-LS1-6', 'The water in Tube 1 turned from green to blue. What does this show about the carbon dioxide in the water?', ['The amount of carbon dioxide went down.', 'The amount of carbon dioxide went up.', 'The amount of carbon dioxide did not change.', 'Carbon dioxide turned into indicator.'],
-      'Step 1: Use the color key: blue means little carbon dioxide, and yellow means a lot.\nStep 2: Green to blue is a change toward less carbon dioxide.\nStep 3: Something in Tube 1 removed carbon dioxide from the water.\nWhy: An indicator lets us track a substance we cannot see.', { psg: 'g7elodea' }),
+      'Step 1: Use the color key: blue means little carbon dioxide, and yellow means a lot.\nStep 2: In the data table, Tube 1 went from green to blue. That is a change toward less carbon dioxide.\nStep 3: Something in Tube 1 removed carbon dioxide from the water.\nWhy: An indicator lets us track a substance we cannot see.', { psg: 'g7elodea' }),
     mc('s7-0046', L, 'MS-LS1-6', 'Which process best explains the result in Tube 1?', ['The plant used carbon dioxide for photosynthesis.', 'The lamp destroyed the carbon dioxide.', 'The plant gave off carbon dioxide.', 'The indicator used up the carbon dioxide.'],
-      'Step 1: Tube 1 had a plant and light, and the carbon dioxide went down.\nStep 2: Tube 3 had light but no plant, and nothing changed, so the lamp alone did not cause it.\nStep 3: In light, plants take in carbon dioxide and water to make sugar.\nWhy: Photosynthesis uses carbon dioxide, water and the energy of light to make sugar and release oxygen.', { psg: 'g7elodea' }),
+      'Step 1: In the data table, Tube 1 had a plant and light, and the carbon dioxide went down.\nStep 2: Tube 3 had light but no plant, and nothing changed, so the lamp alone did not cause it.\nStep 3: In light, plants take in carbon dioxide and water to make sugar.\nWhy: Photosynthesis uses carbon dioxide, water and the energy of light to make sugar and release oxygen.', { psg: 'g7elodea' }),
     mc('s7-0047', L, 'MS-LS1-7', 'The water in Tube 2 turned yellow. What does this show about the plant in the dark?', ['It released carbon dioxide as it used its stored food for energy.', 'It carried out photosynthesis faster.', 'It stopped all life processes.', 'It took in carbon dioxide.'],
-      'Step 1: Yellow means more carbon dioxide than at the start.\nStep 2: Tube 4, with no plant, stayed green, so the plant caused the change.\nStep 3: Plant cells break down sugar to get energy all the time, and this releases carbon dioxide. Without light there is no photosynthesis to use it up.\nWhy: Plants, like animals, carry out cellular respiration: food and oxygen react, releasing energy, carbon dioxide and water.', { psg: 'g7elodea' }),
+      'Step 1: Yellow means more carbon dioxide than at the start.\nStep 2: In the data table, Tube 4, with no plant, stayed green, so the plant caused the change.\nStep 3: Plant cells break down sugar to get energy all the time, and this releases carbon dioxide. Without light there is no photosynthesis to use it up.\nWhy: Plants, like animals, carry out cellular respiration: food and oxygen react, releasing energy, carbon dioxide and water.', { psg: 'g7elodea' }),
     drop('s7-0048', L, 'MS-LS1-6', 'Complete the sentences about the design of the investigation.', 'Tubes 3 and 4 are {0}. They show that the color changes in Tubes 1 and 2 were caused by the {1}.',
       [['controls', 'mistakes'], ['plant', 'test tube']], ['controls', 'plant'],
-      'Step 1: Tubes 3 and 4 had everything except the plant.\nStep 2: Their color did not change.\nStep 3: So light or darkness alone does not change the color. The plant does.\nWhy: A control shows what happens without the thing being tested, so the cause of a change can be identified.', { psg: 'g7elodea' }),
+      'Step 1: In the data table, Tubes 3 and 4 had everything except the plant.\nStep 2: Their color did not change.\nStep 3: So light or darkness alone does not change the color. The plant does.\nWhy: A control shows what happens without the thing being tested, so the cause of a change can be identified.', { psg: 'g7elodea' }),
     multi('s7-0049', L, 'MS-LS1-6', 'Select the TWO things a plant must take in to carry out photosynthesis, besides light.', ['Carbon dioxide', 'Oxygen', 'Water', 'Sugar', 'Soil'], [0, 2],
       'Step 1: Photosynthesis builds sugar from simple materials.\nStep 2: The materials are carbon dioxide, from air or water, and water.\nStep 3: Sugar and oxygen are what the process makes.\nWhy: Most of the matter in a plant comes from carbon dioxide and water, not from soil.', { psg: 'g7elodea' }),
     write('s7-0050', L, 'MS-LS1-6', 'g7elodea', 'A student says, "Plants do photosynthesis, and animals do respiration. Plants never give off carbon dioxide." Use the results from the tubes to explain why this is not correct.',
-      ['What happened in the tube with a plant in the dark?', 'What does yellow mean?', 'What do Tubes 3 and 4 tell you?'],
+      ['In the data table, what happened in the tube with a plant in the dark?', 'What does yellow mean?', 'What do Tubes 3 and 4 tell you?'],
       ['Uses Tube 2: with a plant in the dark, the water turned yellow, which means more carbon dioxide', 'Explains that the plant released carbon dioxide by breaking down food for energy (cellular respiration)', 'Uses a control or Tube 1: Tube 4 stayed green, so the plant caused the change; in light, photosynthesis used up carbon dioxide (blue)'],
       'This is not correct. In Tube 2 the plant was in the dark and the water turned yellow, which means carbon dioxide was added. Tube 4 had no plant and stayed green, so the plant gave off the carbon dioxide. Plants break down food for energy all the time, just as animals do. In light, as in Tube 1, photosynthesis uses up more carbon dioxide than the plant gives off.'),
     mc('s7-0051', L, 'MS-LS1-6', 'A tree grows from a seed that weighs less than a gram into a trunk that weighs hundreds of kilograms. Where does most of the matter in the wood come from?', ['Carbon dioxide from the air and water', 'Minerals in the soil', 'Sunlight', 'Oxygen from the air'],
@@ -208,3 +207,7 @@ window.OWL_BANK['S7'] = {
   ]
 };
 }
+// Simulations (items/sci-sim.js): these questions show the set's data as a simulation the child runs. On a state test
+// without simulations the same figure is a finished data table. Sources are in the header of sci-sim.js.
+{ const SIMQ = { 's7-0045': 'elodea', 's7-0046': 'elodea', 's7-0047': 'elodea', 's7-0048': 'elodea', 's7-0050': 'elodea' };
+  for (const it of window.OWL_BANK.S7.items) if (SIMQ[it.id] && !it.fig) it.fig = { k: 'sim', id: SIMQ[it.id] }; }
