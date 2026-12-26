@@ -78,6 +78,13 @@
      data those tasks always had. The extra trials a child can run follow the same DIRECTIONS; all the NUMBERS are
      Owlmark's own example values, not measurements.
 
+   - powder: American Chemical Society, Middle School Chemistry, chapter 6 lesson 6 testing chart (listed in
+     items/s5-ma2.js, read when that task was written): the results of baking soda, cornstarch, cream of tartar and
+     baking powder with water, vinegar and iodine solution. The model repeats that chart.
+   - lamp: the sand-and-water model of items/s8-ma.js (its header lists the sources for the high heat capacity of
+     water and for coastal climates). The DIRECTION (water warms less and cools more slowly than the same mass of
+     sand) is that science; the temperatures are Owlmark's own example values.
+
    A PLAN (model.plan): a task can list the trials of its investigation. Those rows are drawn in the table from the
    start with an empty result, keep their numbers ("Trial 1" is always the same trial, whatever order the child
    runs them in) and fill in when the child runs them; other trials are added below. When a state test that does not
@@ -315,6 +322,43 @@ SIMS.bridge = {
       + h.T(180, 24, res ? `held ${res.p} pennies` : 'gap: 20 cm', 'font-size="19" font-weight="700"') + (res ? h.T(180, 166, `tape used: ${res.tape} cm`, 'font-size="15"') : h.T(180, 166, 'cup for the pennies', 'font-size="15"'))); }
 };
 
+// ----- Model 12: a scoop of a white kitchen powder tested with a liquid. Each powder has its own set of results (American Chemical
+// Society testing chart, listed in items/s5-ma2.js). The mystery powder is baking soda.
+SIMS.powder = {
+  title: 'Simulation: testing a powder', run: 'Add the liquid', row: 'Test', wrap: true, data: 'Tests of the mystery powder',
+  ctl: [{ key: 'p', label: 'Powder', head: 'Powder', opts: [['x', 'Mystery'], ['soda', 'Baking soda'], ['starch', 'Cornstarch'], ['tartar', 'Cream of tartar'], ['bp', 'Baking powder']] },
+    { key: 'l', label: 'Liquid', head: 'Liquid', opts: [['water', 'Water'], ['vinegar', 'Vinegar'], ['iodine', 'Iodine']] }],
+  out: [{ key: 'r', head: 'What happens', unit: '' }],
+  plan: [{ p: 'x', l: 'water' }, { p: 'x', l: 'vinegar' }, { p: 'x', l: 'iodine' }],
+  calc(s){ const T = { soda: ['No change', 'Lots of bubbles', 'No change'], starch: ['No change', 'No change', 'Turns dark purple'], tartar: ['No change', 'No change', 'Stays orange'], bp: ['Bubbles', 'Bubbles', 'Bubbles and turns purple'] }; T.x = T.soda;
+    return { r: T[s.p][['water', 'vinegar', 'iodine'].indexOf(s.l)] }; },
+  scene(s, res, go, h){ const r = res ? res.r : '', bub = /ubbles/.test(r), purple = /purple/.test(r), move = !!res && go && !calm(), liq = s.l === 'iodine' ? (purple ? '#4b2a7a' : '#d98a2b') : s.l === 'vinegar' ? '#f3ecd2' : '#bfe0ef'; let dots = '';
+    if (bub) for (let i = 0; i < (/Lots/.test(r) ? 12 : 6); i++) dots += `<circle cx="${150 + (i * 29) % 60}" cy="${92 + (i * 17) % 30}" r="${3 + i % 3}" fill="#fff" stroke="#0f4c5c" stroke-width="1"${move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="${(0.1 + i * 0.07).toFixed(2)}s" dur="0.2s" fill="freeze"/></circle>` : '/>'}`;
+    return h.svg(360, 172, `A cup with a scoop of ${s.p === 'x' ? 'the mystery powder' : lab(this.ctl[0], s.p).toLowerCase()} and a dropper of ${s.l === 'iodine' ? 'iodine solution' : s.l}.${res ? ` Result: ${r.toLowerCase()}.` : ''}`,
+      `<line x1="8" y1="148" x2="352" y2="148" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M136 78 L144 146 L216 146 L224 78" fill="#fff" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/>`
+      + (res ? `<path d="M140 104 L144.500 144.500 L215.500 144.500 L220 104 Z" fill="${liq}"/>` + dots : `<path d="M150 144.500 Q180 118 210 144.500 Z" fill="#f4f4f4" stroke="#8a949a" stroke-width="1.5"/>`)
+      + `<rect x="244" y="30" width="14" height="46" rx="3" fill="${s.l === 'iodine' ? '#d98a2b' : s.l === 'vinegar' ? '#f3ecd2' : '#bfe0ef'}" stroke="#10262d" stroke-width="1.5" transform="rotate(35 251 53)"/><circle cx="268" cy="30" r="9" fill="#10262d"/>`
+      + h.T(66, 40, s.p === 'x' ? 'Mystery' : lab(this.ctl[0], s.p), 'font-size="17" font-weight="700"') + h.T(66, 60, 'powder', 'font-size="15"') + h.T(300, 96, s.l === 'iodine' ? 'iodine' : s.l, 'font-size="16" font-weight="700"') + h.T(300, 114, s.l === 'iodine' ? 'solution' : '', 'font-size="15"')
+      + h.T(180, 167, res ? r : 'one scoop of powder', 'font-size="16" font-weight="700"')); }
+};
+
+// ----- Model 13: a tray of dry sand or of water (same mass, both at 20.0 C) under a lamp that is on for 12 minutes and then off. Water has
+// a much higher heat capacity than sand, so the same energy warms it less, and it cools more slowly. The temperatures are Owlmark's
+// own example values (see the header).
+SIMS.lamp = {
+  title: 'Simulation: a tray under a lamp', run: 'Lamp on for 12 minutes, then off', row: 'Tray', cap: 'Table 1: The model (°C)', data: 'Table 1: The model (°C)',
+  ctl: [{ key: 'k', label: 'What is in the tray (it starts at 20.0°C)', head: 'In the tray', opts: [['sand', 'Sand'], ['water', 'Water']] }],
+  out: [{ key: 'a', head: '6 min, lamp on', unit: '' }, { key: 'b', head: '12 min, lamp on', unit: '' }, { key: 'c', head: '18 min, lamp off', unit: '' }, { key: 'd', head: '24 min, lamp off', unit: '' }],
+  plan: [{ k: 'sand' }, { k: 'water' }],
+  calc(s){ const T = s.k === 'sand' ? ['27.5', '34.0', '28.0', '24.0'] : ['21.5', '23.0', '22.5', '22.0']; return { a: T[0], b: T[1], c: T[2], d: T[3] }; },
+  scene(s, res, go, h){ const sand = s.k === 'sand', move = !!res && go && !calm(), fade = move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.3s" dur="0.8s" fill="freeze"/>` : '>';
+    return h.svg(360, 172, `A tray of ${sand ? 'dry sand' : 'water'} at 20.0 degrees Celsius under a lamp.${res ? ` After 12 minutes with the lamp on it is at ${res.b} degrees. Twelve minutes after the lamp is switched off it is at ${res.d} degrees.` : ''}`,
+      `<line x1="8" y1="148" x2="352" y2="148" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M84 20 L60 54 L132 54 L108 20 Z" fill="#8a949a" stroke="#10262d" stroke-width="1.5"/><line x1="96" y1="8" x2="96" y2="20" stroke="currentColor" stroke-width="3"/>`
+      + (res ? '' : [0, 1, 2, 3].map(i => `<line x1="${68 + i * 18}" y1="60" x2="${62 + i * 22}" y2="104" stroke="#e0a800" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 5"/>`).join(''))
+      + `<path d="M30 112 L38 146 L154 146 L162 112" fill="none" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/><path d="M33.500 122 L39.200 144.500 L152.800 144.500 L158.500 122 Z" fill="${sand ? '#d8b878' : '#9fd0e6'}"/>` + h.T(96, 166, sand ? 'dry sand' : 'water', 'font-size="15"')
+      + (res ? `<g${fade}${h.T(262, 24, 'lamp on', 'font-size="15" font-weight="700"')}${h.T(262, 44, `6 min: ${res.a}°C`, 'font-size="16"')}${h.T(262, 64, `12 min: ${res.b}°C`, 'font-size="16"')}${h.T(262, 90, 'lamp off', 'font-size="15" font-weight="700"')}${h.T(262, 110, `18 min: ${res.c}°C`, 'font-size="16"')}${h.T(262, 130, `24 min: ${res.d}°C`, 'font-size="16"')}</g>` : h.T(262, 60, 'Start: 20.0°C', 'font-size="18" font-weight="700"') + h.T(262, 84, 'lamp ready', 'font-size="15"'))); }
+};
+
 // The rows of the table in the order they are shown: the planned trials first (at = -1 until the child runs one), then the child's other trials.
 const shown = (M, S) => { const P = M.plan || [], list = P.map(p => ({ s: p, at: S.rows.findIndex(r => same(r, p, M)) })); S.rows.forEach((r, i) => { if (!P.some(p => same(p, r, M))) list.push({ s: r, at: i }); }); return list; };
 const nameAt = (M, i) => (M.names && M.names[i]) || i + 1; // planned rows can be lettered (Pot A, B, C, D)
@@ -328,12 +372,12 @@ const inner = (id, h, flash) => { const M = SIMS[id], S = stateOf(id), e = h.esc
     + M.ctl.map(c => `<div class="simctl"><span class="siml" id="siml-${id}-${c.key}">${e(c.label)}</span><div class="simopts" role="radiogroup" aria-labelledby="siml-${id}-${c.key}">${c.opts.map(o => `<button type="button" class="simo" role="radio" aria-checked="${S.set[c.key] === o[0]}" data-simk="${c.key}" data-simv="${o[0]}">${e(o[1])}</button>`).join('')}</div></div>`).join('')
     + `<p class="simgo"><button type="button" class="sun simrun" data-simrun="1">▶ ${e(M.run)}</button></p>`
     + `<p class="simmsg" role="status" aria-live="polite">${flash && flash.msg ? e(flash.msg) : S.rows.length ? (left ? `${left} of the planned ${(M.row || 'Trial').toLowerCase()}${(M.plan || []).length === 1 ? ' is' : 's are'} not run yet.` : '') : start}</p>`
-    + `<table class="sl tbl simdata"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.cap || 'My data')}</caption>${thead(M, e)}<tbody>`
+    + `<table class="sl tbl simdata${M.wrap ? ' simwrap' : ''}"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.cap || 'My data')}</caption>${thead(M, e)}<tbody>`
     + (list.length ? list.map((x, i) => `<tr${flash && flash.row != null && flash.row === x.at ? ' class="simnew"' : ''}><td>${nameAt(M, i)}</td>${cells(M, x.s, e, x.at >= 0)}</tr>`).join('')
       : `<tr><td colspan="${1 + M.ctl.length + M.out.length}">No trials yet.</td></tr>`)
     + `</tbody></table>` + (S.rows.length ? `<p class="simclr"><button type="button" class="linkbtn" data-simclr="1">Clear my data and start over</button></p>` : ''); };
 // The finished data table of the planned trials, for a state test that does not use simulations.
-const fixed = (id, h) => { const M = SIMS[id], e = h.esc; return `<table class="sl tbl simdata simfixed"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.data || 'Data from the investigation')}</caption>${thead(M, e)}<tbody>${M.plan.map((r, i) => `<tr><td>${nameAt(M, i)}</td>${cells(M, r, e, true)}</tr>`).join('')}</tbody></table>`; };
+const fixed = (id, h) => { const M = SIMS[id], e = h.esc; return `<table class="sl tbl simdata simfixed${M.wrap ? ' simwrap' : ''}"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.data || 'Data from the investigation')}</caption>${thead(M, e)}<tbody>${M.plan.map((r, i) => `<tr><td>${nameAt(M, i)}</td>${cells(M, r, e, true)}</tr>`).join('')}</tbody></table>`; };
 
 window.OWL_FIGS = window.OWL_FIGS || {};
 window.OWL_FIGS.sim = (f, h) => { if (h && h.mem) H = h; else if (!H) H = h; const M = SIMS[f.id]; if (!M) return '';
@@ -347,7 +391,7 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
     + '.simscene svg{max-width:100%;height:auto;display:block;margin:0 auto}.simctl{margin:10px 0}.siml{display:block;font-weight:700;margin-bottom:6px}.simopts{display:flex;flex-wrap:wrap;gap:6px}'
     + '.simo{min-height:44px;min-width:50px;padding:6px 5px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}'
     + '.simo[aria-checked="true"]{border-color:#e0a800;background:#ffc93c;color:#10262d}.simgo{margin:12px 0 4px}.simrun{min-height:48px;padding:8px 22px}.simmsg{min-height:1.4em;margin:6px 0;font-weight:700}'
-    + '.simbox table.simdata{width:100%;max-width:none;margin:6px 0 8px;font-size:15px;line-height:1.3}.simbox table.simdata td,.simbox table.simdata th,.simbox table.simdata td:first-child{text-align:center;padding:6px 3px}.simbox .simdata td{white-space:nowrap}.simnew td{background:rgba(255,201,60,.4)}.simclr{margin:0 0 6px}';
+    + '.simbox table.simdata{width:100%;max-width:none;margin:6px 0 8px;font-size:15px;line-height:1.3}.simbox table.simdata td,.simbox table.simdata th,.simbox table.simdata td:first-child{text-align:center;padding:6px 3px}.simbox .simdata td{white-space:nowrap}.simbox .simwrap td{white-space:normal}.simnew td{background:rgba(255,201,60,.4)}.simclr{margin:0 0 6px}';
   const put = () => { try { if (document.getElementById('simcss') || !document.head) return; const el = document.createElement('style'); el.id = 'simcss'; el.textContent = css; document.head.appendChild(el); } catch (e) {} };
   put();
   document.addEventListener('click', ev => { const t = ev.target && ev.target.closest ? ev.target.closest('[data-simk],[data-simrun],[data-simclr]') : null; if (!t) return;

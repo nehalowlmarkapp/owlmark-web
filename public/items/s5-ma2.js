@@ -43,8 +43,8 @@ Object.assign(B.passages, {
   powders: { title: 'Task: The Mystery Powder', paras: [
     'A teacher sets out four white powders from the kitchen: baking soda, cornstarch, cream of tartar and baking powder. They all look alike. Then she holds up a fifth jar with no label and asks, "Which of the four is this?"',
     'The students may not taste anything. Instead they test a small scoop of each known powder with three liquids: water, vinegar and iodine solution. They use a clean spoon and a clean cup for every test and write down what they see.',
-    'Last, they run the same three tests on the mystery powder. The table shows all of their observations.'],
-    fig: { k: 'tbl', h: ['Powder', 'With water', 'With vinegar', 'With iodine solution'], rows: [['Baking soda', 'No change', 'Lots of bubbles', 'No change'], ['Cornstarch', 'No change', 'No change', 'Turns dark purple'], ['Cream of tartar', 'No change', 'No change', 'Stays orange'], ['Baking powder', 'Bubbles', 'Bubbles', 'Bubbles and turns purple'], ['Mystery powder', 'No change', 'Lots of bubbles', 'No change']] } },
+    'The table shows their observations of the four known powders. Last, they run the same three tests on the mystery powder. The data table for the mystery powder is with the questions that use it.'],
+    fig: { k: 'tbl', h: ['Powder', 'With water', 'With vinegar', 'With iodine solution'], rows: [['Baking soda', 'No change', 'Lots of bubbles', 'No change'], ['Cornstarch', 'No change', 'No change', 'Turns dark purple'], ['Cream of tartar', 'No change', 'No change', 'Stays orange'], ['Baking powder', 'Bubbles', 'Bubbles', 'Bubbles and turns purple']], title: 'The four known powders' } },
   phone: { title: 'Task: The Cup Telephone', paras: [
     'Two students make a telephone from two plastic cups and 5 meters of kite string. One student whispers into a cup, and the other holds the second cup to her ear. They wonder how a whisper can travel so far.',
     'They plan a test. The speaker whispers a list of 10 words, always just as softly, and the listener writes down each word she hears correctly. They try it five ways: with no telephone, with the string pulled tight, with the string hanging loose, with the string tight while a third student pinches the middle, and with the tight string touching a doorframe. The speaker and the listener stand 5 meters apart every time.',
@@ -153,10 +153,10 @@ const NEW = [
     'Step 1: Compare the two rows of the table.\nStep 2: With water and with vinegar, both show no change.\nStep 3: With iodine, cornstarch turns dark purple and cream of tartar stays orange.\nWhy: A useful test gives different results for the substances being compared.'),
   drop('s5-0527', M, 'ps', '5.6A', 'powders', 'Complete the conclusion.', 'The mystery powder is most likely {0} because it {1} with vinegar and did not change with water or iodine.',
     [['baking soda', 'cornstarch', 'cream of tartar'], ['bubbled', 'turned purple']], ['baking soda', 'bubbled'],
-    'Step 1: Read the mystery row: no change, lots of bubbles, no change.\nStep 2: Find the known powder with the same three results.\nStep 3: Only baking soda matches all three.\nWhy: An unknown substance is identified by matching its properties with those of a known substance.'),
+    'Step 1: Read the three tests of the mystery powder in the data table: no change with water, lots of bubbles with vinegar, no change with iodine.\nStep 2: In the table of known powders, find the powder with the same three results.\nStep 3: Only baking soda matches all three.\nWhy: An unknown substance is identified by matching its properties with those of a known substance.'),
   multi('s5-0528', M, 'ps', '5.6A', 'powders', 'A student guesses that the mystery powder is baking powder. Select the TWO observations that show the guess is wrong.',
     ['The mystery powder is white.', 'The mystery powder did not bubble with water.', 'The mystery powder bubbled with vinegar.', 'The mystery powder did not turn purple with iodine.', 'The mystery powder is a solid.'], [1, 3],
-    'Step 1: Read the baking powder row: it bubbles with water, and it bubbles and turns purple with iodine.\nStep 2: The mystery powder did neither of those things.\nStep 3: Bubbling with vinegar is true of both, so it does not rule baking powder out.\nWhy: One result that does not match is enough to rule a substance out.'),
+    'Step 1: Read the baking powder row of the table of known powders: it bubbles with water, and it bubbles and turns purple with iodine.\nStep 2: In the data table, the mystery powder did neither of those things.\nStep 3: Bubbling with vinegar is true of both, so it does not rule baking powder out.\nWhy: One result that does not match is enough to rule a substance out.'),
   mc('s5-0529', F, 'ps', '5.6A', 'powders', 'Why did the students use a clean spoon and a clean cup for every test?',
     ['To make the powders dissolve', 'To keep a bit of one powder or liquid from mixing into another test and changing the result', 'To use up more spoons', 'To make the bubbles larger'], 1,
     'Step 1: A used spoon may carry a little of another powder or liquid.\nStep 2: That leftover bit could react and give a false result.\nStep 3: Clean tools keep each test separate.\nWhy: Careful methods make sure a result is caused only by the substances being tested.'),
@@ -167,7 +167,7 @@ const NEW = [
   write('s5-0531', M, 'ps', '5.6A', 'powders', 'A student tests the mystery powder only with water, sees no change, and says, "It must be cornstarch." Explain why one test is not enough. Then tell what the mystery powder is and give the evidence.',
     ['Which known powders show no change with water?', 'Which tests give different results for those powders?', 'Which row matches the mystery row?'],
     ['Says three known powders (baking soda, cornstarch, cream of tartar) show no change with water, so the water test cannot tell them apart', 'Identifies the mystery powder as baking soda', 'Gives evidence: it bubbled with vinegar and did not change with iodine, which matches only baking soda'],
-    'One test is not enough because baking soda, cornstarch and cream of tartar all show no change with water. The mystery powder is baking soda. It made lots of bubbles with vinegar and did not change with iodine. Cornstarch would have turned dark purple with iodine and would not have bubbled with vinegar.'),
+    'One test is not enough because baking soda, cornstarch and cream of tartar all show no change with water. The mystery powder is baking soda. In the data table, it made lots of bubbles with vinegar and did not change with iodine. Cornstarch would have turned dark purple with iodine and would not have bubbled with vinegar.'),
 
   // ===== Task 10: The Cup Telephone (Physical Science) =====
   mc('s5-0532', F, 'ps', 'SC.5.P.10.1', 'phone', 'What does the buzzing of the cup against the listener\'s fingers show?',
@@ -202,6 +202,7 @@ for (const it of NEW) B.items.push(it);
 // On a state test that does not use simulations the same figure is the finished data table of the planned trials.
 // SIMQ lists single questions, for tasks where only some questions use the data.
 const SIMOF = { puddle: 'puddle' }, SIMQ = { 's5-0534': 'phone', 's5-0535': 'phone', 's5-0536': 'phone', 's5-0538': 'phone', 's5-0539': 'phone',
+  's5-0527': 'powder', 's5-0528': 'powder', 's5-0531': 'powder',
   's5-0502': 'bridge', 's5-0503': 'bridge', 's5-0504': 'bridge', 's5-0506': 'bridge', 's5-0507': 'bridge' };
 for (const it of B.items) { const id = it.ma && (SIMQ[it.id] || SIMOF[it.psg]); if (id && !it.fig) it.fig = { k: 'sim', id }; }
 }
