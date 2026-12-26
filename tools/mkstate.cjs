@@ -25,17 +25,40 @@ const STATEFAQ = { FL: { src: 'Dates, session times and level rules are from the
   ['What do FAST Achievement Levels 1 to 5 mean?', 'Scores are reported in five achievement levels, from Level 1 (lowest) to Level 5 (highest). Level 3 means on grade level. To move on to grade 4, a third grader needs Level 2 or higher on the PM3 grade 3 ELA Reading test, unless a good-cause exemption applies. Owlmark shows which skills to practice next; it does not predict an official level.'],
   ['How long is each FAST test?', 'Each test is one session on one day, and it is computer-adaptive, so questions get harder or easier as your child answers. ELA Reading is 90 minutes for PM1 and PM2 and 120 minutes for PM3. Mathematics is 80 minutes in grades 3–5 and 100 minutes in grades 6–8 for PM1 and PM2, and 100 and 120 minutes for PM3.'],
   ['Does FAST include writing?', 'No. FAST ELA Reading has no essay. Florida gives a separate Writing test in grades 4–10 (March 29 to April 9, 2027). Owlmark’s Florida practice covers reading, math and science now; writing practice is coming soon.']] } };
-// Kindergarten to grade 2, by state: what the state's own education department (or its law or rules) says, read 2026-12-25.
-// States not listed gave no clear answer on their own pages, so their page makes no claim. Products are not named: Owlmark's
+// Kindergarten to grade 2, by state: what the state's own education department (or its law or rules) says, read 2026-12-25;
+// the last 18 states (GA HI IL IA MA ME MT NE NV NH NY SD TX VT DE MI MO WY) read 2026-12-26 from: Ga. rule 160-4-2-.40; HRS
+// 302A-1165; ISBE KIDS FAQ and 2026-27 assessment dates; Iowa DoE early literacy guidance and House File 784 page; 603 CMR 28.03
+// (DESE screening page); 20-A MRS 4710-B and the 2026-27 MECAS guidelines; Montana OPI assessment page and BPE early literacy page;
+// Neb. Rev. Stat. 79-2603; Nevada DOE kindergarten page and its 2025-26 Read by Grade 3 guide; RSA 200:59; 8 NYCRR 100.3 (NYSED);
+// SD DOE assessment page; TEA key assessment dates 2026-27; 16 V.S.A. 2907; 14 Del. C. 158; MDE Guide to State Assessments
+// 2026-27; RSMo 167.645; Wyo. rules 206-56 section 3. Products are not named: Owlmark's
 // practice is its own and is not shaped to any vendor's screener.
 // K2OWN = states where Owlmark has a practice test shaped to the state's own K-2 or grade 2 test.
 const K2OWN = {
+  MI: 'practice tests built from the blueprint of Michigan’s own Early Literacy and Mathematics Benchmark, with the same number of questions in each area. The state offers this check in kindergarten to grade 2 in fall, winter and spring, and each district decides whether to use it or another one. There is no timer, and in kindergarten and grade 1 the owl reads the questions aloud.',
   AR: 'practice tests built like the state’s own ATLAS K–2 tests in math and in reading, spelling and word sounds. There is no timer, and the owl reads most questions aloud.',
   AL: 'second graders in Alabama take the ACAP Summative in math and English language arts, and our grade 2 practice tests are built like it. Kindergarten and grade 1 have short questions the owl reads aloud, with no timer.',
   TN: 'districts in Tennessee may choose to give a grade 2 TCAP test, and our grade 2 practice tests in math and reading follow the state’s grade 2 blueprints. Kindergarten and grade 1 have short questions the owl reads aloud, with no timer.',
   IN: 'second graders in Indiana take IREAD each spring, and our grade 2 reading practice test is built like it. IREAD uses the same test design in grades 2 and 3 and measures reading through the grade 3 standards. The other K–2 practice has short questions the owl reads aloud, with no timer.' };
 const three = 'at the beginning, middle and end of the year';
 const K2 = {
+  DE: `Delaware schools screen reading in kindergarten to grade 3 three times a year, and districts choose the tool from a state list.`,
+  GA: `Georgia schools screen reading in kindergarten to grade 3 three times a year, and kindergarten teachers do a state readiness check in the first six weeks.`,
+  HI: `Hawaii gives a kindergarten entry assessment in a child's first 30 days of kindergarten. The state reading and math tests start in grade 3.`,
+  IL: `Illinois kindergarten teachers complete the state's KIDS observation in the first 40 days of school. It is not a sit-down test. The state reading and math tests start in grade 3.`,
+  IA: `Iowa schools screen reading in kindergarten to grade 3, and math in kindergarten to grade 6, three times a year.`,
+  MA: `Massachusetts schools screen reading at least twice a year from kindergarten to grade 3 with a state-approved tool.`,
+  ME: `Maine's state reading and math tests start in grade 3. In kindergarten to grade 2, a child is screened for reading difficulties when a teacher sees signs of one.`,
+  MO: `Missouri schools check reading in kindergarten to grade 3 at the beginning and end of each year with a state-approved tool.`,
+  MT: `Montana's state reading and math tests start in grade 3. Younger children are checked for the state's early literacy programs only when a parent asks.`,
+  NE: `Nebraska schools check reading in kindergarten to grade 3 three times a year with a state-approved tool.`,
+  NV: `Nevada schools check reading in kindergarten to grade 3 during the year, and teachers do a state kindergarten entry assessment in the fall.`,
+  NH: `New Hampshire schools screen reading at least twice a year from kindergarten to grade 3.`,
+  NY: `New York does not allow traditional standardized tests in kindergarten to grade 2. The state reading and math tests start in grade 3. Schools may still use short checks to guide teaching.`,
+  SD: `South Dakota's state reading and math tests start in grade 3.`,
+  TX: `Texas schools check reading readiness in the first 60 school days of kindergarten, and screen for dyslexia in kindergarten and grade 1. New state-approved reading and math checks for kindergarten to grade 3 start in 2027–28.`,
+  VT: `Vermont schools screen reading at least once a year in kindergarten to grade 3.`,
+  WY: `Wyoming schools screen reading in kindergarten to grade 3 three times a year with a state-approved tool.`,
   AK: `Alaska schools check early reading skills in kindergarten to grade 3 three times a year.`,
   AZ: 'Arizona schools screen early reading skills, and districts choose the tool.', CA: 'California schools screen for reading difficulties in kindergarten to grade 2, and districts choose the tool from a state list.',
   CO: 'Colorado schools check early reading skills with a state-approved reading check.', CT: 'Connecticut schools check early reading skills three times a year with a state-approved tool.',
