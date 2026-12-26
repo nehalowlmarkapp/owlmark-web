@@ -578,7 +578,7 @@ const ct8Dci = it => { const n = /^MS-(PS|LS|ESS)(\d)-\d$/.exec(gaCode(it) || ''
 const CT8SET = {}, ct8SetDci = it => { const k = psgKey(it); if (CT8SET[k] === undefined){ const f = ((window.OWL_BANK.S8 || {}).items || []).find(x => x.psg && psgKey(x) === k); CT8SET[k] = f && f.md && !f.ma ? ct8Dci(f) : ''; } return CT8SET[k]; };
 const ctSci = d => ({ P: 'ps', L: 'ls', E: 'es' })[(d || '')[0]];
 const ctOut = it => /\bdens|planet|galax|solar system|full moon|new moon|crescent|\bphases?\b|tilted axis|Everglades|\b(Alabama|Alaska|Arizona|Arkansas|California|Colorado|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Wisconsin|Wyoming)\b/.test(ctText(it).replace(/\bPhase\b/g, 'phase').replace(/Full Moon|New Moon/gi, 'full moon'));
-const ct1 = it => !it.psg && !it.ma && !it.nos && !it.fl && !/^S5L[134]/.test(gaCode(it) || '') && (it.points || 1) === 1 && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
+const ct1 = it => !it.psg && !it.ma && !it.nos && !it.fl && !/^S5L[134]/.test(gaCode(it) || '') && (it.points || 1) === 1 && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot', 'bars'].includes(it.type); // 'bars' (build a bar graph) stays only in the states listed in GRAPH_OK at the end of this file
 const ct5Cat = it => it.psg ? ctSci(CT5SET[psgKey(it)]) || setCat(it) : ctSci(ct5Dci(it)) || sci3Own(it);
 const ct8Cat = it => it.psg ? ctSci(ct8SetDci(it)) || sci3Cat(it) : ctSci(ct8Dci(it)) || sci3Own(it);
 const ct5On = it => it.psg ? !!CT5SET[psgKey(it)] && !it.ma && it.type !== 'write' : ct1(it) && !!ct5Dci(it) && !ctOut(it);
@@ -2699,8 +2699,14 @@ if (ST) { const base = ST.profile;
 // engineering questions (items/s4-wi.js, items/s8-wi.js).
 // Every other state's science test leaves them out. Two exceptions: Ohio also uses North Carolina's
 // speed-and-position questions (PS.5.2.2), and Wisconsin grade 8 also uses Pennsylvania's technology and engineering questions.
+/* Build-a-bar-graph questions (type 'bars', added to science 2026-12-26) appear in the general science practice of
+   every state, and on a state-named science test only where the state's own documents list a graphing item:
+   Connecticut ("graphs and simulations"), Nevada ("graphing") and South Carolina ("bar graph"); see the notes on
+   those states above. New Jersey lists graphing too, but its test here is built only from scenario sets. */
+const GRAPH_OK = new Set(['CT', 'NV', 'SC']);
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
+    const noBars = P.key !== 'SCI' && !GRAPH_OK.has(state);
     const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' || (state === 'WI' && +grade === 8) : it.tn ? state === 'TN' : it.ut ? state === 'UT' : it.va ? state === 'VA' : it.wi ? state === 'WI' : true;
-    return { ...P, onTest: it => mine(it) && (!on || on(it)) }; }; }
+    return { ...P, onTest: it => mine(it) && !(noBars && it.type === 'bars') && (!on || on(it)) }; }; }
 }

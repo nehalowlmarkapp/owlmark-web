@@ -127,9 +127,10 @@ const make = ({ svg, esc, T }) => {
     : k === 'fern' ? line(x - 12, y + 5, x + 12, y - 5, 'stroke-width="1.5"') + [-8, -2, 4, 10].map(d => line(x + d, y - d * 0.4, x + d - 2, y - d * 0.4 - 7, 'stroke-width="1"') + line(x + d, y - d * 0.4, x + d + 3, y - d * 0.4 + 6, 'stroke-width="1"')).join('')
     : k === 'bone' ? line(x - 9, y, x + 9, y, 'stroke-width="3"') + [[-10, -3], [-10, 3], [10, -3], [10, 3]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="3" fill="currentColor"/>`).join('') : '';
   const layers = f => { const h = 40, tones = ['#efe3c2', '#d9c08a', '#c9d3cf', '#b99b6b', '#e4d6b0', '#a9b7b3'];
-    let c = f.top ? T(150, 16, f.top, 'font-size="13"') : '';
+    // The stack is narrow so that a label of about 27 letters fits beside it on a phone.
+    let c = f.top ? T(105, 16, f.top, 'font-size="13"') : '';
     f.layers.forEach((l, i) => { const y = 24 + i * h;
-      c += hot(f, i, l.label, 18, y + 2, 264, h - 4, `<rect x="20" y="${y}" width="260" height="${h}" fill="${tones[i % tones.length]}" ${S} stroke-width="1.5"/>` + (l.fossil ? [70, 150, 230].map((x, k) => fossil(l.fossil, x, y + h / 2 + (k % 2 ? 4 : -3))).join('') : '')) + T(292, y + h / 2 + 5, l.label, 'font-size="14" text-anchor="start"'); });
+      c += hot(f, i, l.label, 18, y + 2, 378, h - 4, `<rect x="20" y="${y}" width="170" height="${h}" fill="${tones[i % tones.length]}" ${S} stroke-width="1.5"/>` + (l.fossil ? [55, 105, 155].map((x, k) => fossil(l.fossil, x, y + h / 2 + (k % 2 ? 4 : -3))).join('') : '') + T(200, y + h / 2 + 5, l.label, 'font-size="14" text-anchor="start"')); });
     return title(f) + `<div style="color:#10262d">${svg(400, 30 + f.layers.length * h, f.alt || 'Layers of rock in a cliff, one on top of another', c)}</div>`;
   };
 
