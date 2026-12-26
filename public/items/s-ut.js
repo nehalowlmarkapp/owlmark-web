@@ -28,18 +28,18 @@ const SETS = {
     mdcup: ['S5', '5.2'], mdsugar: ['S5', '5.2'], mdbottle: ['S5', '5.2'], mdpowder: ['S5', '5.2'], mdspoon: ['S5', '5.2'], fizz: ['S5', '5.2'], powders: ['S5', '5.2'],
     mdradish: ['S5', '5.3'], mdduck: ['S5', '5.3'], mdowl: ['S5', '5.3'], mdlog: ['S5', '5.3'], mdjar: ['S5', '5.3'], mdworm: ['S5', '5.3'], mdgarden: ['S5', '5.3'], radish: ['S5', '5.3'], newpond: ['S5', '5.3'] },
   6: { g8lamp: ['S8', '6.1'], g8planets: ['S8', '6.1'], g8moons: ['S8', '6.1'], ok8eclipse: ['S8', '6.1'], ok8string: ['S8', '6.1'],
-    g7models: ['S8', '6.2'], g7ice: ['S8', '6.2'], g6cup: ['S8', '6.2'], g6heat: ['S8', '6.2'], m8metal: ['S8', '6.2'], g8blocks: ['S8', '6.2'], g6mix: ['S8', '6.2'], g7balloon: ['S8', '6.2'], g6oven: ['S8', '6.2'],
+    g7models: ['S8', '6.2'], g7ice: ['S8', '6.2'], g6cup: ['S8', '6.2'], g6heat: ['S8', '6.2'], m8metal: ['S8', '6.2'], g8blocks: ['S8', '6.2'], g6mix: ['S8', '6.2'], g7balloon: ['S8', '6.2'], g6oven: ['S8', '6.2'], g7wax: ['S8', '6.2'],
     g6pans: ['S8', '6.3'], m8front: ['S8', '6.3'], g6towns: ['S8', '6.3'], m8coast: ['S8', '6.3'], ut6green: ['S8', '6.3'], g6roof: ['S8', '6.3'], g6breeze: ['S8', '6.3'],
-    g7deer: ['S8', '6.4'], m8kelp: ['S8', '6.4'], g7compost: ['S8', '6.4'], g7lake: ['S8', '6.4'], g7aphid: ['S8', '6.4'] },
+    g7deer: ['S8', '6.4'], m8kelp: ['S8', '6.4'], g7compost: ['S8', '6.4'], g7lake: ['S8', '6.4'], g7aphid: ['S8', '6.4'], g7turtle: ['S8', '6.4'] },
   7: { g8bumper: ['S8', '7.1'], g8carts: ['S8', '7.1'], g8coil: ['S8', '7.1'], g8magnet: ['S8', '7.1'],
-    g7quarry: ['S8', '7.2'], g7ridge: ['S8', '7.2'], g8cliff: ['S8', '7.2'], ut7rock: ['S8', '7.2'], g7bend: ['S8', '7.2'], g8canyon: ['S8', '7.2'],
+    g7quarry: ['S8', '7.2'], g7ridge: ['S8', '7.2'], g8cliff: ['S8', '7.2'], ut7rock: ['S8', '7.2'], g7bend: ['S8', '7.2'], g8canyon: ['S8', '7.2'], g7crystal: ['S8', '7.2'],
     g6race: ['S8', '7.3'], ut7cells: ['S8', '7.3'], ut7parts: ['S8', '7.3'], ut7levels: ['S8', '7.3'], g6egg: ['S8', '7.3'], g6scope: ['S8', '7.3'],
     g8petal: ['S8', '7.4'], g8breed: ['S8', '7.4'], g6squash: ['S8', '7.4'], m8peas: ['S8', '7.4'], g6runner: ['S8', '7.4'],
     g8horses: ['S8', '7.5'], g8limbs: ['S8', '7.5'], g8snails: ['S8', '7.5'], ok8embryo: ['S8', '7.5'] },
-  8: { g7models: ['S8', '8.1'], g7bags: ['S8', '8.1'], g7ice: ['S8', '8.1'], g7burn: ['S8', '8.1'], g8elements: ['S8', '8.1'], g8blocks: ['S8', '8.1'], m8mix: ['S8', '8.1'],
+  8: { g7models: ['S8', '8.1'], g7bags: ['S8', '8.1'], g7ice: ['S8', '8.1'], g7burn: ['S8', '8.1'], g8elements: ['S8', '8.1'], g8blocks: ['S8', '8.1'], m8mix: ['S8', '8.1'], g7cabbage: ['S8', '8.1'],
     g8ramp: ['S8', '8.2'], g8magnet: ['S8', '8.2'], g8ball: ['S8', '8.2'], g8rope: ['S8', '8.2'], g8lightbox: ['S8', '8.2'], g8signal: ['S8', '8.2'], g6tube: ['S8', '8.2'], g6bounce: ['S8', '8.2'],
-    g7elodea: ['S8', '8.3'], g7compost: ['S8', '8.3'], ut8seeds: ['S8', '8.3'], ut8carbon: ['S8', '8.3'], g7meal: ['S8', '8.3'],
-    g7mines: ['S8', '8.4'], ut8temp: ['S8', '8.4'], ut8hazard: ['S8', '8.4'], ut8drip: ['S8', '8.4'], g6idle: ['S8', '8.4'], g7gauge: ['S8', '8.4'], g8water: ['S8', '8.4'], g6co2: ['S8', '8.4'] }
+    g7elodea: ['S8', '8.3'], g7compost: ['S8', '8.3'], ut8seeds: ['S8', '8.3'], ut8carbon: ['S8', '8.3'], g7meal: ['S8', '8.3'], g7yeast: ['S8', '8.3'],
+    g7mines: ['S8', '8.4'], ut8temp: ['S8', '8.4'], ut8hazard: ['S8', '8.4'], ut8drip: ['S8', '8.4'], g6idle: ['S8', '8.4'], g7gauge: ['S8', '8.4'], g8water: ['S8', '8.4'], g6co2: ['S8', '8.4'], g7volcano: ['S8', '8.4'] }
 };
 // A passage that names another state's place only as its setting is retold without the place.
 const RETELL = { mdshadow: [' in Maryland', ''] };

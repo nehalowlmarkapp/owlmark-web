@@ -144,6 +144,34 @@
      shadow obscures the Moon"; "During a solar eclipse, the Moon blocks the Sun from view"; the orbit is tilted about 5 degrees.
    - tube, elodea, egg: these replay the sets' own tables (the tube adds 150 flips on the same steady rate of 1 degree
      for every 100 flips). Their science was checked when the sets were written.
+   THE GRADE 7 SETS OF items/s7d.js (read 2026-12-26):
+   - cabbage: red cabbage juice as an indicator. Read: American Chemical Society, "Red Cabbage Indicator"
+     (https://www.acs.org/content/dam/acsorg/education/outreach/activities/red-cabbage-indicator/red-cabbage-indicator-home.pdf):
+     red or pink in an acid, green or yellow in a base, purple or blue if neutral; lemon juice and vinegar are acids, baking
+     soda is a base. ACS Middle School Chemistry chapter 6 lesson 9 (adding a base to an acid neutralizes it and moves the
+     indicator back toward its neutral color; https://www.acs.org/content/dam/acsorg/msc/downloads/chapter-6/lesson-9/ch6-l9-lesson-plan.pdf).
+     Baking soda and vinegar give off a gas: ACS chapter 6 reading (see items/s7.js).
+   - wax: a cooling curve. Read: OpenStax Chemistry, 10.3 Phase Transitions (https://openstax.org/books/chemistry/pages/10-3-phase-transitions):
+     "While a substance is undergoing a change in state, its temperature remains constant"; one temperature is both the melting
+     point and the freezing point. NIST Chemistry WebBook, dodecanoic acid (lauric acid): melting point 317 K, plus or minus 2
+     (https://webbook.nist.gov/cgi/cbook.cgi?ID=C143077&Mask=4), so 44 degrees Celsius. calc: steady cooling toward the
+     22 degree water bath, flat at 44.0 while the liquid freezes, then cooling again; twice the mass cools half as fast and
+     takes twice as long to freeze. The times are example values; the shape is the science.
+   - yeast: Read: OpenStax Biology 2e 7.5 (yeast fermentation produces ethanol and releases carbon dioxide as a gas;
+     https://openstax.org/books/biology-2e/pages/7-5-metabolism-without-oxygen) and 6.5 (raising the temperature generally
+     raises reaction rates; high temperatures denature enzymes; https://openstax.org/books/biology-2e/pages/6-5-enzymes).
+     Penn State "Fermentation balloons" (yeast cells are alive; warm water, sugar, a balloon over the flask;
+     https://aese.psu.edu/teachag/curriculum/modules/fermentation/experiment-fermentation-balloons/intermediate).
+     The balloon widths are example values that follow those directions.
+   - tunnel: Read: Massachusetts Department of Transportation research report "Tunnel and Fencing Options for Reducing Road
+     Mortalities of Freshwater Turtles" (https://www.mass.gov/doc/tunnel-and-fencing-options-for-reducing-road-mortalities-of-freshwater-turtles/download):
+     turtle populations are very vulnerable to road deaths; passage rates were 80 to 100 percent in bright tunnels and 31 to 70
+     percent in dark ones; painted turtles moved faster through wider tunnels; species differ. Our counts and costs are example
+     values inside those ranges.
+   - crystal: Read: The Geological Society, "Salol experiment" (salol melts at 42 degrees Celsius; cooled rapidly: small
+     crystals, cooled slowly: large crystals; https://www.geolsoc.org.uk/Ks3/gsl/education/resources/rockcycle/page3656.html)
+     and Earthlearningidea "Salol" (crystals form first on the cold slide; the largest crystals form from the slowest cooling
+     melt; https://www.earthlearningidea.com/PDF/94_Salol.pdf). Times and sizes are example values.
 
    A PLAN (model.plan): a task can list the trials of its investigation. Those rows are drawn in the table from the
    start with an empty result, keep their numbers ("Trial 1" is always the same trial, whatever order the child
@@ -776,6 +804,98 @@ SIMS.lampball = {
       + h.T(vx, 40, 'What she sees', 'font-size="14" font-weight="700"') + (res ? `<g${move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.1s" dur="0.7s" fill="freeze"/>` : '>'}${view}</g>` + h.T(vx, 144, ecl ? 'in her shadow' : lit === 'none' ? 'dark side' : lit === 'full' ? 'all lit' : lit + ' half lit', 'font-size="14"') : `<circle cx="${vx}" cy="${vy}" r="${vr}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>` + h.T(vx, vy + 6, '?', 'font-size="20"'))); }
 };
 
+// ----- Grade 7 sets (items/s7d.js) -----
+// Red cabbage juice in a cup: pink in an acid, purple in water, green in a base. Baking soda water added to an acid makes a gas.
+SIMS.cabbage = {
+  title: 'Simulation: testing liquids with cabbage juice', run: 'Mix and watch', row: 'Test', wrap: true, data: 'Data from the six tests',
+  ctl: [{ key: 'a', label: 'Liquid stirred into the purple cabbage juice', head: 'In the cup', opts: [['water', 'Water'], ['vinegar', 'Vinegar'], ['lemon', 'Lemon juice'], ['soda', 'Baking soda water']] },
+    { key: 'b', label: 'Added next, one spoonful at a time', head: 'Added next', opts: [['none', 'Nothing'], ['soda', 'Baking soda water']] }],
+  out: [{ key: 'col', head: 'Color', unit: '' }, { key: 'gas', head: 'Bubbles', unit: '' }],
+  plan: [{ a: 'water', b: 'none' }, { a: 'vinegar', b: 'none' }, { a: 'lemon', b: 'none' }, { a: 'soda', b: 'none' }, { a: 'vinegar', b: 'soda' }, { a: 'water', b: 'soda' }],
+  calc(s){ const acid = s.a === 'vinegar' || s.a === 'lemon';
+    if (s.b === 'none') return { col: acid ? 'Pink' : s.a === 'soda' ? 'Green' : 'Purple', gas: 'None' };
+    return acid ? { col: 'Pink, then purple', gas: 'Many bubbles of gas' } : { col: 'Green', gas: 'None' }; },
+  scene(s, res, go, h){ const acid = s.a === 'vinegar' || s.a === 'lemon', C = { Purple: '#8a5fb5', Pink: '#ea6fa6', Green: '#62b06f' }, start = acid ? C.Pink : s.a === 'soda' ? C.Green : C.Purple;
+    const end = !res ? C.Purple : res.col === 'Pink, then purple' ? C.Purple : C[res.col], gas = !!res && res.gas !== 'None', move = !!res && go && !calm();
+    const bub = gas ? [[150, 118, 4], [168, 100, 5], [186, 122, 3.5], [204, 104, 4.5], [176, 132, 3], [196, 86, 4], [158, 84, 3.5], [212, 128, 3]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity="0.75" stroke="#5b3f7a" stroke-width="1">${move ? `<animate attributeName="cy" values="${y + 16};${y - 10};${y}" dur="${(1 + i * 0.12).toFixed(2)}s" fill="freeze"/>` : ''}</circle>`).join('') : '';
+    return h.svg(360, 172, `A clear cup of cabbage juice with ${lab(SIMS.cabbage.ctl[0], s.a).toLowerCase()} stirred in${s.b === 'soda' ? ', and baking soda water added a spoonful at a time' : ''}.${res ? ` The color is ${res.col.toLowerCase()}. Bubbles: ${res.gas.toLowerCase()}.` : ' The cabbage juice starts out purple.'}`,
+      `<path d="M128 46 L138 152 L222 152 L232 46 Z" fill="${end}" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round">${move ? `<animate attributeName="fill" values="${C.Purple};${start};${res.col === 'Pink, then purple' ? start + ';' : ''}${end}" dur="1.4s" fill="freeze"/>` : ''}</path>${bub}`
+      + h.T(62, 50, 'In the cup:', 'font-size="14"') + (s.a === 'soda' ? h.T(62, 70, 'Baking soda', 'font-size="14" font-weight="700"') + h.T(62, 88, 'water', 'font-size="14" font-weight="700"') : h.T(62, 70, lab(SIMS.cabbage.ctl[0], s.a), 'font-size="14" font-weight="700"')) + (s.b === 'soda' ? h.T(62, 116, 'then baking', 'font-size="14"') + h.T(62, 134, 'soda water', 'font-size="14"') : '')
+      + (res ? h.T(296, 60, 'Color', 'font-size="14"') + h.T(296, 82, res.col === 'Pink, then purple' ? 'pink, then' : res.col.toLowerCase(), 'font-size="17" font-weight="700"') + (res.col === 'Pink, then purple' ? h.T(296, 102, 'purple', 'font-size="17" font-weight="700"') : '') + h.T(296, 132, gas ? 'gas bubbles' : 'no bubbles', 'font-size="14"') : h.T(296, 82, 'purple juice', 'font-size="14"'))); }
+};
+// A test tube of melted lauric acid at 60 degrees Celsius stands in a beaker of water at 22 degrees. It freezes at 44 degrees.
+const waxAt = s => { const k = 0.182 * 10 / s.m, tF = 0.5465 / k, pl = 0.7 * s.m, t = s.t;
+  if (t < tF) return { T: 22 + 38 * Math.exp(-k * t), f: 0 };
+  if (t < tF + pl) return { T: 44, f: (t - tF) / pl };
+  return { T: 22 + 22 * Math.exp(-k * (t - tF - pl)), f: 1 }; };
+SIMS.wax = {
+  title: 'Simulation: a tube of melted lauric acid in cool water', run: 'Read the thermometer', row: 'Reading', wrap: true, data: 'Lauric acid cooling in water at 22 °C', cap: 'My data (each tube starts at 60.0 °C)',
+  ctl: [{ key: 'm', label: 'Mass of lauric acid in the tube', head: 'Mass', opts: [[10, '10 g'], [20, '20 g']] },
+    { key: 't', label: 'Time since the tube went into the cool water', head: 'Time', opts: [[0, '0 min'], [4, '4 min'], [8, '8 min'], [12, '12 min'], [16, '16 min']] }],
+  out: [{ key: 'T', head: 'Temperature', unit: '°C' }, { key: 'st', head: 'In the tube', unit: '' }],
+  plan: [{ m: 10, t: 0 }, { m: 10, t: 4 }, { m: 10, t: 8 }, { m: 10, t: 12 }, { m: 10, t: 16 }, { m: 20, t: 8 }, { m: 20, t: 16 }],
+  calc(s){ const r = waxAt(s); return { T: r.T.toFixed(1), st: r.f === 0 ? 'Clear liquid' : r.f === 1 ? 'White solid' : r.f < 0.34 ? 'Liquid with a little solid' : 'Liquid and solid' }; },
+  scene(s, res, go, h){ const r = waxAt(s), T = res ? r.T : 60, f = res ? r.f : 0, big = s.m === 20, hgt = big ? 78 : 46, top = 136 - hgt, sol = Math.round(hgt * f);
+    return h.svg(360, 172, `A test tube with ${s.m} grams of lauric acid stands in a beaker of water at 22 degrees Celsius.${res ? ` After ${s.t} minutes the thermometer reads ${res.T} degrees Celsius. In the tube: ${res.st.toLowerCase()}.` : ' The lauric acid starts as a clear liquid at 60 degrees Celsius.'}`,
+      `<rect x="112" y="66" width="136" height="84" fill="#cfe8f2"/><path d="M110 50 L110 152 L250 152 L250 50" fill="none" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/>`
+      + `<rect x="166" y="${top}" width="28" height="${hgt - sol}" fill="#f6eec2"/><rect x="166" y="${136 - sol}" width="28" height="${sol}" fill="#fbfbf6"/>${sol ? `<path d="M166 ${136 - sol} h28" stroke="#b9b39a" stroke-width="1.5" stroke-dasharray="3 2"/>` : ''}<path d="M164 20 L164 132 a16 16 0 0 0 32 0 L196 20" fill="none" stroke="#10262d" stroke-width="2.5"/>`
+      + `<rect x="177" y="10" width="6" height="118" rx="3" fill="#fff" stroke="#10262d" stroke-width="1.2"/><rect x="178.5" y="${(126 - (T - 20) * 2.2).toFixed(1)}" width="3" height="${((T - 20) * 2.2).toFixed(1)}" fill="#e0452f"/>`
+      + h.T(56, 60, `${s.m} g`, 'font-size="18" font-weight="700"') + h.T(56, 82, 'lauric acid', 'font-size="14"') + h.T(56, 112, 'water bath', 'font-size="14"') + h.T(56, 130, '22°C', 'font-size="14"')
+      + (res ? h.T(304, 50, `${s.t} min`, 'font-size="15" font-weight="700"') + h.T(304, 80, `${res.T}°C`, 'font-size="21" font-weight="700"') + (f === 0 ? h.T(304, 108, 'clear liquid', 'font-size="14"') : f === 1 ? h.T(304, 108, 'white solid', 'font-size="14"') : h.T(304, 106, 'liquid', 'font-size="14"') + h.T(304, 124, 'and solid', 'font-size="14"')) : h.T(304, 70, 'starts at', 'font-size="14"') + h.T(304, 94, '60.0°C', 'font-size="19" font-weight="700"'))); }
+};
+// A bottle of water with or without baker's yeast and sugar, and a balloon stretched over its mouth.
+SIMS.yeast = {
+  title: 'Simulation: a bottle with a balloon on top', run: 'Wait 30 minutes', row: 'Bottle', names: ['A', 'B', 'C', 'D', 'E'], wrap: true, data: 'Data from the five bottles',
+  ctl: [{ key: 'y', label: 'Dry yeast in the bottle', head: 'Yeast', opts: [['yes', 'Yeast'], ['no', 'No yeast']] },
+    { key: 's', label: 'Sugar', head: 'Sugar', opts: [[0, '0 g'], [5, '5 g'], [10, '10 g']] },
+    { key: 'w', label: 'Water in the bottle', head: 'Water', opts: [['cold', 'Cold (5 °C)'], ['warm', 'Warm (35 °C)'], ['hot', 'Hot (75 °C)']] }],
+  out: [{ key: 'b', head: 'Balloon after 30 minutes', unit: '' }],
+  plan: [{ y: 'yes', s: 10, w: 'warm' }, { y: 'yes', s: 0, w: 'warm' }, { y: 'no', s: 10, w: 'warm' }, { y: 'yes', s: 10, w: 'cold' }, { y: 'yes', s: 10, w: 'hot' }],
+  calc(s){ const w = s.y === 'no' || s.s === 0 || s.w === 'hot' ? 0 : s.w === 'warm' ? (s.s === 10 ? 10 : 6) : (s.s === 10 ? 2 : 1); return { b: w ? `${w} cm wide` : 'Flat' }; },
+  scene(s, res, go, h){ const w = res ? parseInt(res.b, 10) || 0 : 0, r = Math.max(3.5, w * 2), move = !!res && go && !calm(), wc = { cold: '#bfe1ee', warm: '#f3dfb4', hot: '#f6c9a6' }[s.w];
+    const foam = res && w ? [[168, 104], [180, 100], [192, 105], [174, 96], [188, 95]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff" stroke="#b79a5a" stroke-width="0.8"/>`).join('') : '';
+    return h.svg(360, 172, `A bottle of ${lab(SIMS.yeast.ctl[2], s.w).toLowerCase()} water with ${s.y === 'yes' ? 'dry yeast' : 'no yeast'} and ${s.s} grams of sugar. A balloon covers the mouth of the bottle.${res ? (w ? ` After 30 minutes the balloon has filled with gas and is ${w} centimeters wide.` : ' After 30 minutes the balloon is still flat.') : ''}`,
+      `<path d="M158 74 L158 68 L170 60 L170 44 L190 44 L190 60 L202 68 L202 74 L202 152 L158 152 Z" fill="none" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/><rect x="160" y="100" width="40" height="50" fill="${wc}"/>${s.y === 'yes' ? [[168, 142], [178, 146], [188, 140], [194, 146], [172, 134]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#a8763a"/>`).join('') : ''}${foam}`
+      + (w ? `<ellipse cx="180" cy="${40 - r}" rx="${(r * 0.85).toFixed(1)}" ry="${r}" fill="#e0452f" stroke="#8f2415" stroke-width="1.5">${move ? `<animate attributeName="ry" from="3" to="${r}" dur="1.2s" fill="freeze"/><animate attributeName="rx" from="5" to="${(r * 0.85).toFixed(1)}" dur="1.2s" fill="freeze"/><animate attributeName="cy" from="38" to="${40 - r}" dur="1.2s" fill="freeze"/>` : ''}</ellipse>` : `<path d="M172 44 q-8 -10 -20 -6 q8 6 14 10 Z" fill="#e0452f" stroke="#8f2415" stroke-width="1.5"/>`)
+      + h.T(66, 70, s.y === 'yes' ? 'Yeast' : 'No yeast', 'font-size="15" font-weight="700"') + h.T(66, 92, `Sugar: ${s.s} g`, 'font-size="14"') + h.T(66, 114, lab(SIMS.yeast.ctl[2], s.w), 'font-size="14"')
+      + (res ? h.T(298, 76, 'Balloon', 'font-size="14"') + h.T(298, 100, res.b.toLowerCase(), 'font-size="18" font-weight="700"') : h.T(298, 88, 'balloon flat', 'font-size="14"'))); }
+};
+// A tunnel under a road for turtles, tested in an outdoor pen with 20 painted turtles, one at a time.
+const TUNNEL = { '0.6|solid': [7, 30], '1.2|solid': [10, 45], '0.6|half': [13, 36], '1.2|half': [15, 51], '0.6|full': [17, 42], '1.2|full': [18, 57] };
+SIMS.tunnel = {
+  title: 'Simulation: testing a turtle tunnel', run: 'Test with 20 turtles', row: 'Design', wrap: true, data: 'Data from the five designs',
+  ctl: [{ key: 'w', label: 'Width of the tunnel', head: 'Width', opts: [[0.6, '0.6 m'], [1.2, '1.2 m']] },
+    { key: 'top', label: 'Top of the tunnel (a grate lets daylight in)', head: 'Top', opts: [['solid', 'Solid'], ['half', 'Half grate'], ['full', 'Full grate']] }],
+  out: [{ key: 'n', head: 'Turtles that walked through (of 20)', unit: '' }, { key: 'cost', head: 'Cost', unit: '' }],
+  plan: [{ w: 0.6, top: 'solid' }, { w: 1.2, top: 'solid' }, { w: 0.6, top: 'half' }, { w: 0.6, top: 'full' }, { w: 1.2, top: 'full' }],
+  calc(s){ const r = TUNNEL[s.w + '|' + s.top]; return { n: String(r[0]), cost: '$' + r[1] + ',000' }; },
+  scene(s, res, go, h){ const wide = s.w === 1.2, tw = wide ? 150 : 96, x0 = 125 - tw / 2, n = res ? +res.n : 0, move = !!res && go && !calm(), lit = s.top === 'solid' ? 0 : s.top === 'half' ? 0.5 : 1;
+    const turtle = (x, y, o) => `<g opacity="${o}"><ellipse cx="${x}" cy="${y}" rx="7" ry="4.5" fill="#3f7d4f" stroke="#1d4a2a" stroke-width="1"/><circle cx="${x + 8}" cy="${y}" r="2.2" fill="#3f7d4f" stroke="#1d4a2a" stroke-width="0.8"/></g>`;
+    let dots = ''; for (let i = 0; i < 20; i++) dots += `<circle cx="${262 + (i % 5) * 18}" cy="${92 + Math.floor(i / 5) * 16}" r="6" fill="${res && i < n ? '#3f7d4f' : 'none'}" stroke="#1d4a2a" stroke-width="1.5"/>`;
+    const slots = lit ? Array.from({ length: lit === 1 ? 6 : 3 }, (_, i) => `<rect x="${(x0 + 8 + i * (tw - 16) / (lit === 1 ? 6 : 3)).toFixed(1)}" y="60" width="${lit === 1 ? (tw - 16) / 6 - 4 : (tw - 16) / 3 - 14}" height="8" fill="#fdf6c8" stroke="#10262d" stroke-width="1"/>`).join('') : '';
+    return h.svg(360, 172, `A tunnel under a road, seen from the side. It is ${s.w} meters wide. Its top is ${s.top === 'solid' ? 'solid, so the tunnel is dark inside' : s.top === 'half' ? 'a grate over half its length, which lets in some daylight' : 'a grate all along, which lets in full daylight'}.${res ? ` ${res.n} of 20 turtles walked through. The design costs ${res.cost}.` : ''}`,
+      `<rect x="14" y="56" width="222" height="14" fill="#5b6b73"/><rect x="14" y="70" width="222" height="84" fill="#c9b58c"/><rect x="${x0}" y="70" width="${tw}" height="50" fill="${lit === 0 ? '#2a3238' : lit === 1 ? '#efe6c0' : '#8f8b74'}" stroke="#10262d" stroke-width="2"/>${slots}`
+      + (res ? turtle(x0 + tw / 2 - 8, 112, 1) : turtle(x0 - 22, 112, 1)) + h.T(125, 48, 'road', 'font-size="14"') + h.T(125, 144, `${s.w} m wide`, 'font-size="14" font-weight="700"')
+      + h.T(298, 40, res ? `${res.n} of 20` : '20 turtles', 'font-size="17" font-weight="700"') + h.T(298, 60, res ? 'walked through' : 'to test', 'font-size="14"') + `<g${move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.2s" dur="0.8s" fill="freeze"/>` : '>'}${dots}</g>` + (res ? h.T(298, 166, res.cost, 'font-size="15" font-weight="700"') : '')); }
+};
+// A drop of melted salol between two glass slides kept at one temperature, seen through a hand lens.
+const CRYSTAL = { chilled: ['20 seconds', 'Less than 1 mm'], room: ['2 minutes', '3 mm'], warm: ['9 minutes', '8 mm'], hot: ['Still liquid after 15 minutes', 'None'] };
+SIMS.crystal = {
+  title: 'Simulation: melted salol between two glass slides', run: 'Watch through the hand lens', row: 'Test', wrap: true, data: 'Data from the four tests',
+  ctl: [{ key: 's', label: 'Temperature of the glass slides', head: 'Slides', opts: [['chilled', 'Chilled (5 °C)'], ['room', 'Room (20 °C)'], ['warm', 'Warm (35 °C)'], ['hot', 'Hot (45 °C)']] }],
+  out: [{ key: 't', head: 'Time until all solid', unit: '' }, { key: 'c', head: 'Largest crystals', unit: '' }],
+  plan: [{ s: 'chilled' }, { s: 'room' }, { s: 'warm' }, { s: 'hot' }],
+  calc(s){ const r = CRYSTAL[s.s]; return { t: r[0], c: r[1] }; },
+  scene(s, res, go, h){ const move = !!res && go && !calm(), cx = 150, cy = 88, R = 62; let inside = '';
+    if (res && s.s !== 'hot'){ const n = { chilled: 150, room: 30, warm: 12 }[s.s], sz = { chilled: 3.2, room: 12, warm: 27 }[s.s]; let seed = 7;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      for (let i = 0; i < n; i++){ const a = rnd() * 6.283, d = Math.sqrt(rnd()) * (R - sz * 0.6), x = cx + d * Math.cos(a), y = cy + d * Math.sin(a), rot = Math.round(rnd() * 90);
+        inside += `<rect x="${(x - sz / 2).toFixed(1)}" y="${(y - sz / 2).toFixed(1)}" width="${sz}" height="${(sz * 0.8).toFixed(1)}" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#fbfbf3" stroke="#8a949a" stroke-width="${sz > 10 ? 1.2 : 0.5}"/>`; } }
+    return h.svg(360, 172, `The view through a hand lens of a drop of salol between two ${lab(SIMS.crystal.ctl[0], s.s).toLowerCase()} glass slides.${res ? (s.s === 'hot' ? ' After 15 minutes the salol is still a clear liquid with no crystals.' : ` The salol is all solid after ${res.t}. The largest crystals are ${res.c.toLowerCase()} across.`) : ' The salol is a clear liquid.'}`,
+      `<defs><clipPath id="simlens"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${R}" fill="${res && s.s !== 'hot' ? '#dfe6ea' : '#eaf6fb'}"/><g clip-path="url(#simlens)"${move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" dur="1.1s" fill="freeze"/>` : '>'}${inside}</g><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#10262d" stroke-width="4"/><line x1="${cx + 44}" y1="${cy + 44}" x2="${cx + 62}" y2="${cy + 62}" stroke="#10262d" stroke-width="7" stroke-linecap="round"/>`
+      + h.T(112, 168, 'through a hand lens', 'font-size="14"') + h.T(292, 40, lab(SIMS.crystal.ctl[0], s.s).replace(/ \(.*/, '') + ' slides', 'font-size="15" font-weight="700"')
+      + (res ? (s.s === 'hot' ? h.T(292, 76, 'still liquid', 'font-size="16" font-weight="700"') + h.T(292, 98, 'no crystals', 'font-size="14"') : h.T(292, 70, 'solid after', 'font-size="14"') + h.T(292, 90, res.t, 'font-size="16" font-weight="700"') + h.T(292, 118, 'crystals', 'font-size="14"') + h.T(292, 138, res.c.toLowerCase(), 'font-size="15" font-weight="700"')) : h.T(292, 80, 'clear liquid', 'font-size="14"'))); }
+};
 // The rows of the table in the order they are shown: the planned trials first (at = -1 until the child runs one), then the child's other trials.
 const shown = (M, S) => { const P = M.plan || [], list = P.map(p => ({ s: p, at: S.rows.findIndex(r => same(r, p, M)) })); S.rows.forEach((r, i) => { if (!P.some(p => same(p, r, M))) list.push({ s: r, at: i }); }); return list; };
 const nameAt = (M, i) => (M.names && M.names[i]) || i + 1; // planned rows can be lettered (Pot A, B, C, D)
