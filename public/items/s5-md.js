@@ -39,8 +39,7 @@ Object.assign(B.passages, {
   mdrocks: { title: 'The Rounded Rocks', paras: [
     'On a field trip, a class visits a river. Near the top of the hill, where the river begins, the rocks beside the water are large and have sharp edges. Far downstream, where the river is wide and slow, the rocks are small, smooth and round, and the bank is covered with sand.',
     'The students wonder how the same river can have such different rocks. Back at school they build a model. They put 100 grams of jagged chalk pieces and 2 cups of water into each of three jars with tight lids. They shake Jar 1 for 1 minute, Jar 2 for 3 minutes and Jar 3 for 5 minutes.',
-    'Then they pour each jar through a screen. They dry the pieces left on the screen and measure their mass. They also look at the bottom of each jar. The table shows what they found.'],
-    fig: { k: 'tbl', h: ['Jar', 'Time shaken', 'Mass of pieces left', 'Shape of pieces', 'Bottom of the jar'], rows: [['1', '1 minute', '96 grams', 'Sharp edges', 'A little fine powder'], ['2', '3 minutes', '88 grams', 'Edges partly worn', 'A thin layer of powder'], ['3', '5 minutes', '79 grams', 'Smooth and rounded', 'A thick layer of powder']] } },
+    'Then they pour each jar through a screen. They dry the pieces left on the screen and measure their mass. They also look at the bottom of each jar. The data table for the three jars is with the questions that use it.'] },
   mdwater: { title: 'Every Drop Counts', paras: [
     'A class makes a poster about Earth\'s water. Students are surprised by what they learn: nearly all of the water on Earth is salt water in the ocean. Only a small part is fresh water, and most of that fresh water is frozen or under the ground.',
     'The first two tables show where Earth\'s water is found.',
@@ -50,9 +49,8 @@ Object.assign(B.passages, {
       { k: 'tbl', title: 'The rain barrel', h: ['Week', 'Rain collected', 'Water the garden used'], rows: [['1', '30 gallons', '20 gallons'], ['2', '0 gallons', '20 gallons'], ['3', '45 gallons', '20 gallons'], ['4', '10 gallons', '20 gallons']] }] },
   mdshadow: { title: 'The Flagpole Shadow', paras: [
     'On a sunny day in Maryland, a class notices that the shadow of the school flagpole is not where it was in the morning. The students decide to track it. Every hour or two they mark the tip of the shadow with chalk, measure its length and write down the direction it points.',
-    'The table shows their data for one day in October.',
-    'A student says, "The Sun moved across the sky, so the shadow moved." The teacher asks the class to explain what is really moving. She also asks them to compare the stars they can see on an October evening with the stars they saw on an evening in April.'],
-    fig: { k: 'tbl', h: ['Time', 'Length of shadow', 'Shadow points toward'], rows: [['8:00 a.m.', '14 meters', 'West'], ['10:00 a.m.', '8 meters', 'Northwest'], ['1:00 p.m.', '6 meters', 'North'], ['3:00 p.m.', '9 meters', 'Northeast'], ['5:00 p.m.', '16 meters', 'East']] } },
+    'The data table for one day in October is with the questions that use it.',
+    'A student says, "The Sun moved across the sky, so the shadow moved." The teacher asks the class to explain what is really moving. She also asks them to compare the stars they can see on an October evening with the stars they saw on an evening in April.'] },
   mdlog: { title: 'The Fallen Log', paras: [
     'A storm knocks down an oak tree at the edge of the schoolyard. The principal leaves the log where it fell so that classes can study it. Each fall for four years, a fifth-grade class visits the log and records what it sees.',
     'In the first year the wood is hard and the bark is whole. Later classes find mushrooms growing from the log, and beetles and earthworms under it. The wood turns soft and crumbly. Small plants begin to grow in the dark soil beside the log. A robin is seen pulling an earthworm from that soil.',
@@ -77,10 +75,8 @@ Object.assign(B.passages, {
   mdmagnet: { title: 'The Cabinet Latch', paras: [
     'The door of a classroom cabinet keeps swinging open. The class decides to design a magnetic latch: a magnet on the cabinet frame and a small metal plate on the door.',
     'First the students test what a bar magnet attracts. Then they test how distance changes the pull. They hold the magnet above a pile of steel paper clips at different heights and count how many clips jump up to it. Last, they slide sheets of cardboard between the magnet and the clips.',
-    'The three tables show their results.'],
-    fig: [{ k: 'tbl', h: ['Object', 'Attracted to the magnet?'], rows: [['Steel paper clip', 'Yes'], ['Iron nail', 'Yes'], ['Aluminum can', 'No'], ['Copper wire', 'No'], ['Plastic button', 'No']] },
-      { k: 'tbl', h: ['Height of magnet above the clips', 'Clips that jump up'], rows: [['1 centimeter', '9'], ['2 centimeters', '5'], ['4 centimeters', '1'], ['6 centimeters', '0']] },
-      { k: 'tbl', h: ['Magnet at 1 centimeter, with cardboard between', 'Clips that jump up'], rows: [['1 sheet', '9'], ['3 sheets', '9']] }] },
+    'The table shows what the bar magnet attracted. The data table for the distance and cardboard tests is with the questions that use it.'],
+    fig: [{ k: 'tbl', h: ['Object', 'Attracted to the magnet?'], rows: [['Steel paper clip', 'Yes'], ['Iron nail', 'Yes'], ['Aluminum can', 'No'], ['Copper wire', 'No'], ['Plastic button', 'No']] }] },
 });
 
 const NEW = [
@@ -88,12 +84,12 @@ const NEW = [
   mc('s5-0340', E, 'es', '4-ESS2-1', 'mdrocks', 'In the model, what does shaking the jar represent?',
     ['Rain falling on the hill', 'The moving water of the river tumbling rocks against one another', 'The Sun heating the rocks', 'Sand settling on the river bank'], 1,
     'Step 1: Match the parts of the model to the river: chalk pieces are rocks, and the water in the jar is river water.\nStep 2: Shaking makes the water and the pieces move and bump together.\nStep 3: That is what a flowing river does to its rocks.\nWhy: Each part of a model stands for a part of the real system.'),
-  mc('s5-0341', E, 'es', '4-ESS2-1', 'mdrocks', 'Which statement is supported by the data in the table?',
+  mc('s5-0341', E, 'es', '4-ESS2-1', 'mdrocks', 'Which statement is supported by the data table?',
     ['The longer the pieces were shaken, the more mass they lost.', 'The pieces gained mass as they were shaken.', 'Shaking time did not change the pieces.', 'The pieces lost the most mass in the first minute.'], 0,
-    'Step 1: Read the mass column: 96 grams, 88 grams, 79 grams.\nStep 2: Each started at 100 grams, so the losses are 4, 12 and 21 grams.\nStep 3: More shaking time, more mass lost.\nWhy: The more rocks are tumbled by moving water, the more they are worn down.'),
+    'Step 1: In the data table, read the mass of the pieces left in Jars 1, 2 and 3: 96 grams, 88 grams, 79 grams.\nStep 2: Each started at 100 grams, so the losses are 4, 12 and 21 grams.\nStep 3: More shaking time, more mass lost.\nWhy: The more rocks are tumbled by moving water, the more they are worn down.'),
   multi('s5-0342', E, 'es', '4-ESS2-1', 'mdrocks', 'Select the TWO observations from the river that the model helps to explain.',
     ['Rocks far downstream are smooth and round.', 'The river begins near the top of a hill.', 'The bank downstream is covered with sand.', 'The river is cold.', 'The students went on a field trip.'], [0, 2],
-    'Step 1: Look at what happened in Jar 3: the pieces became smooth and round, and powder collected at the bottom.\nStep 2: Round pieces match the smooth, round rocks downstream.\nStep 3: The powder matches the sand on the bank.\nWhy: Rocks that travel far in a river are worn smooth, and the small bits broken off become sand.'),
+    'Step 1: Look at Jar 3 in the data table: the pieces became smooth and round, and powder collected at the bottom.\nStep 2: Round pieces match the smooth, round rocks downstream.\nStep 3: The powder matches the sand on the bank.\nWhy: Rocks that travel far in a river are worn smooth, and the small bits broken off become sand.'),
   drag('s5-0343', E, 'es', '4-ESS2-1', 'mdrocks', 'Drag each event to the process it shows.', ['Rocks bump together and small bits break off', 'The river carries the small bits downstream', 'Sand settles on the bank where the river slows down'],
     ['Deposition', 'Weathering', 'Erosion'], [1, 2, 0],
     'Step 1: Breaking rock into smaller pieces is weathering.\nStep 2: Moving the pieces to a new place is erosion.\nStep 3: Dropping the pieces in a new place is deposition.\nWhy: Weathering breaks, erosion moves, deposition drops.'),
@@ -102,7 +98,7 @@ const NEW = [
     'Step 1: The new question is about the speed of the water.\nStep 2: So speed must be the only thing that changes: gentle shaking and hard shaking.\nStep 3: The shaking time, the chalk and the water stay the same.\nWhy: To test one variable, change only that variable and keep the others the same.'),
   write('s5-0345', E, 'es', '4-ESS2-1', 'mdrocks', 'Explain why the rocks far downstream are small, smooth and round while the rocks near the start of the river are large and sharp. Use evidence from the investigation in your answer.',
     ['What happened to the pieces in Jar 3?', 'Which rocks in the river have been tumbled the longest?', 'Where did the bits that broke off go?'],
-    ['Says that moving water tumbles rocks against each other and wears them down (weathering)', 'Uses evidence from the table, such as 79 grams left and rounded pieces after 5 minutes compared with 96 grams and sharp edges after 1 minute', 'Connects the model to the river: rocks downstream have traveled farther or longer, so they are smaller and rounder (the bits become sand)'],
+    ['Says that moving water tumbles rocks against each other and wears them down (weathering)', 'Uses evidence from the data table, such as 79 grams left and rounded pieces after 5 minutes compared with 96 grams and sharp edges after 1 minute', 'Connects the model to the river: rocks downstream have traveled farther or longer, so they are smaller and rounder (the bits become sand)'],
     'One good answer: The river tumbles rocks against each other, and bits break off. In our model, pieces shaken for 5 minutes were smooth and had only 79 grams left, but pieces shaken for 1 minute still had sharp edges and 96 grams. Rocks far downstream have been carried and tumbled much longer than rocks near the start, so they are smaller and rounder, and the bits that broke off became the sand on the bank.\n\nWhy: Water breaks rock into smaller pieces and carries the pieces away.'),
   // ===== Set 2: Every Drop Counts (Earth and Space) =====
   mc('s5-0346', E, 'es', '5-ESS2-2', 'mdwater', 'According to the tables, where is most of Earth\'s water found?',
@@ -127,10 +123,10 @@ const NEW = [
   // ===== Set 3: The Flagpole Shadow (Earth and Space) =====
   mc('s5-0352', E, 'es', '5-ESS1-2', 'mdshadow', 'At which time was the shadow of the flagpole the shortest?',
     ['8:00 a.m.', '10:00 a.m.', '1:00 p.m.', '5:00 p.m.'], 2,
-    'Step 1: Read the length column: 14, 8, 6, 9 and 16 meters.\nStep 2: The smallest number is 6 meters.\nStep 3: That was at 1:00 p.m.\nWhy: Shadows are shortest near the middle of the day, when the Sun is highest in the sky.'),
+    'Step 1: In the data table, read the lengths of the shadow: 14, 8, 6, 9 and 16 meters.\nStep 2: The smallest number is 6 meters.\nStep 3: That was at 1:00 p.m.\nWhy: Shadows are shortest near the middle of the day, when the Sun is highest in the sky.'),
   mc('s5-0353', E, 'es', '5-ESS1-2', 'mdshadow', 'What pattern do the data show?',
     ['The shadow gets shorter until about midday and then gets longer.', 'The shadow gets longer all day.', 'The shadow stays the same length.', 'The shadow gets shorter all day.'], 0,
-    'Step 1: Follow the lengths in order: 14, 8, 6, 9, 16.\nStep 2: They go down until 1:00 p.m. and then up.\nStep 3: So the shadow shortens toward midday and lengthens afterward.\nWhy: As the Sun appears higher in the sky, shadows get shorter. As it appears lower, they get longer.'),
+    'Step 1: In the data table, follow the lengths in order of time: 14, 8, 6, 9, 16.\nStep 2: They go down until 1:00 p.m. and then up.\nStep 3: So the shadow shortens toward midday and lengthens afterward.\nWhy: As the Sun appears higher in the sky, shadows get shorter. As it appears lower, they get longer.'),
   mc('s5-0354', E, 'es', '5-ESS1-2', 'mdshadow', 'At 8:00 a.m. the shadow pointed toward the west. In which part of the sky was the Sun?',
     ['The west', 'The east', 'The north', 'Straight overhead'], 1,
     'Step 1: A shadow falls on the side of an object away from the light.\nStep 2: The shadow pointed west.\nStep 3: So the Sun was on the opposite side: the east.\nWhy: The Sun appears in the east in the morning, so morning shadows point west.'),
@@ -140,7 +136,7 @@ const NEW = [
   multi('s5-0356', E, 'es', '5-ESS1-2', 'mdshadow', 'Select the TWO predictions that fit the patterns described.',
     ['Tomorrow at 1:00 p.m. the shadow will again be close to its shortest length.', 'Tomorrow morning the shadow will point east.', 'At 6:00 p.m. the shadow will be shorter than at 1:00 p.m.', 'Some stars seen on October evenings will be different from the stars seen on April evenings.', 'The shadow will stop moving on cloudy days because Earth stops turning.'], [0, 3],
     'Step 1: Daily patterns repeat, so tomorrow\'s midday shadow will be short again.\nStep 2: Morning shadows point west, not east, and late shadows are long.\nStep 3: As Earth orbits the Sun during the year, the night side faces different stars, so the evening stars change with the seasons.\nWhy: Shadows change in a daily pattern, and the stars seen at night change in a yearly pattern.'),
-  write('s5-0357', E, 'es', '5-ESS1-2', 'mdshadow', 'The student said, "The Sun moved across the sky, so the shadow moved." Explain what is really happening. Use data from the table to describe how the shadow changed during the day.',
+  write('s5-0357', E, 'es', '5-ESS1-2', 'mdshadow', 'The student said, "The Sun moved across the sky, so the shadow moved." Explain what is really happening. Use data from the data table to describe how the shadow changed during the day.',
     ['What is actually moving?', 'How did the direction of the shadow change?', 'How did its length change?'],
     ['Explains that Earth rotates on its axis, so the Sun only appears to move across the sky', 'Uses direction data: the shadow pointed west in the morning, north near midday and east in the late afternoon', 'Uses length data: the shadow was long in the morning (14 m), shortest at 1:00 p.m. (6 m) and long again at 5:00 p.m. (16 m)'],
     'One good answer: The Sun only appears to move. Earth rotates on its axis, so our view of the Sun changes during the day. In the morning the Sun was in the east and the shadow was 14 meters long and pointed west. At 1:00 p.m. the Sun was highest, so the shadow was only 6 meters long and pointed north. By 5:00 p.m. the shadow was 16 meters long and pointed east.\n\nWhy: Earth\'s rotation causes the daily pattern in the length and direction of shadows.'),
@@ -230,20 +226,25 @@ const NEW = [
     'Step 1: List the metals tested: steel, iron, aluminum and copper.\nStep 2: Steel and iron were attracted. Aluminum and copper were not.\nStep 3: So the magnet attracts only some metals.\nWhy: Magnets attract materials that contain iron, nickel or cobalt. Steel is made with iron.'),
   mc('s5-0383', F, 'ps', '3-PS2-3', 'mdmagnet', 'What happened to the pull of the magnet as it was held farther from the paper clips?',
     ['The pull became weaker.', 'The pull became stronger.', 'The pull stayed the same.', 'The pull changed direction.'], 0,
-    'Step 1: Read the second table: 9 clips at 1 centimeter, 5 at 2, 1 at 4 and 0 at 6.\nStep 2: Fewer clips jumped up as the distance grew.\nStep 3: So the pull was weaker farther away.\nWhy: The force of a magnet gets weaker as the distance from the magnet increases.'),
+    'Step 1: In the data table, read Tests 1 to 4: 9 clips at 1 centimeter, 5 at 2, 1 at 4 and 0 at 6.\nStep 2: Fewer clips jumped up as the distance grew.\nStep 3: So the pull was weaker farther away.\nWhy: The force of a magnet gets weaker as the distance from the magnet increases.'),
   multi('s5-0384', F, 'ps', '3-PS2-3', 'mdmagnet', 'Select the TWO results that show a magnet can pull on an object without touching it.',
     ['Clips jumped up to the magnet from 2 centimeters away.', 'The plastic button was not attracted.', 'The magnet lifted 9 clips with 3 sheets of cardboard in between.', 'The aluminum can was not attracted.', 'No clips jumped up from 6 centimeters away.'], [0, 2],
-    'Step 1: Look for results where there was space or something else between the magnet and the clips.\nStep 2: At 2 centimeters the clips crossed an air gap.\nStep 3: With cardboard in between, the magnet still lifted 9 clips.\nWhy: Magnetic force acts at a distance. The objects do not need to touch.'),
+    'Step 1: In the data table, look for results where there was space or something else between the magnet and the clips.\nStep 2: At 2 centimeters the clips crossed an air gap.\nStep 3: With cardboard in between, the magnet still lifted 9 clips.\nWhy: Magnetic force acts at a distance. The objects do not need to touch.'),
   mc('s5-0385', F, 'ps', '3-PS2-4', 'mdmagnet', 'For the latch, the class must choose a plate to put on the cabinet door. Which plate should they choose?',
     ['A steel plate', 'An aluminum plate', 'A copper plate', 'A plastic plate'], 0,
     'Step 1: The plate must be attracted by the magnet on the frame.\nStep 2: In the test, steel was attracted. Aluminum, copper and plastic were not.\nStep 3: So the plate should be steel.\nWhy: A design problem can be solved by applying what is known about magnets.'),
   mc('s5-0386', F, 'ps', '3-PS2-3', 'mdmagnet', 'A student suggests putting a second magnet on the door instead of a plate. When the door is closed, the door pushes back open. What is the most likely cause?',
     ['The two magnets have like poles facing each other, so they repel.', 'The two magnets have opposite poles facing each other.', 'Magnets do not work on doors.', 'The second magnet is made of plastic.'], 0,
     'Step 1: A push between two magnets means they are repelling.\nStep 2: Magnets repel when like poles face each other: north to north or south to south.\nStep 3: Turning one magnet around puts opposite poles together, and they attract.\nWhy: Opposite poles attract and like poles repel.'),
-  write('s5-0387', F, 'ps', '3-PS2-4', 'mdmagnet', 'The class installs the latch, but the door still swings open. The students measure a gap of 4 centimeters between the magnet and the steel plate when the door is closed. Use data from the tables to explain why the latch does not hold, and describe a change that would fix it.',
+  write('s5-0387', F, 'ps', '3-PS2-4', 'mdmagnet', 'The class installs the latch, but the door still swings open. The students measure a gap of 4 centimeters between the magnet and the steel plate when the door is closed. Use data from the data table to explain why the latch does not hold, and describe a change that would fix it.',
     ['How strong was the pull at 4 cm?', 'How strong was it at 1 cm?', 'What should change?'],
     ['Uses the data: at 4 centimeters the magnet lifted only 1 clip (compared with 9 clips at 1 centimeter)', 'Explains that the force of a magnet gets weaker with distance, so the pull across a 4-centimeter gap is too weak to hold the door', 'Gives a fix that reduces the distance (move the magnet or plate so they are 1 centimeter apart or touching) or uses a stronger magnet'],
     'One good answer: The latch does not hold because the magnet is too far from the plate. In the test, the magnet lifted 9 clips at 1 centimeter but only 1 clip at 4 centimeters, so its pull is weak across a 4-centimeter gap. The class should move the magnet or the plate so that they are 1 centimeter apart or touching when the door is closed.\n\nWhy: Magnetic force is stronger when the objects are closer together.')
 ];
+// Simulations (items/sci-sim.js): these questions show the set's data as a simulation the child runs. On a state test
+// without simulations the same figure is a finished data table. Sources are in the header of sci-sim.js.
+const SIMQ = { 's5-0341': 'rocks', 's5-0342': 'rocks', 's5-0345': 'rocks',
+  's5-0383': 'magnet', 's5-0384': 'magnet', 's5-0387': 'magnet', 's5-0352': 'shadow', 's5-0353': 'shadow', 's5-0357': 'shadow' };
+for (const it of NEW) if (SIMQ[it.id] && !it.fig) it.fig = { k: 'sim', id: SIMQ[it.id] };
 for (const it of NEW) B.items.push(it);
 }
