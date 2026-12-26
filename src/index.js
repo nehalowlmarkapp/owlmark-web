@@ -82,26 +82,64 @@ const mailWrap = (title, body, width = 520) => `<!doctype html><html><body style
 <p style="font-size:12px;color:#4c6168;margin-top:16px">Owlmark, OwlMark Technologies, 2811 Safe Harbor Dr, Tampa, FL 33618. Questions: privacy@owlmarkapp.com</p></div></body></html>`;
 const button = (href, label) => `<p><a href="${href}" style="display:inline-block;background:#ffc93c;color:#10262d;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">${label}</a></p>`;
 
-/* ---------- passwords (PBKDF2-SHA256, salted; only the hash is stored) ---------- */
-const PW_ITER = 100000, PW_MIN = 8, MAX_FAILS = 5, LOCK_MIN = 15;
+/* ---------- passwords (PBKDF2-SHA256, salted; only the hash is stored) ----------
+   Strength: 600,000 rounds, the figure OWASP's Password Storage Cheat Sheet gives for PBKDF2-HMAC-SHA256 (raised from
+   100,000 on 2026-12-26; Nick's card "Raise it now"). One call stays at 100,000 rounds, the size the live site has always
+   run (Cloudflare's hosted runtime is reported to refuse larger single calls; the local runtime does not, tested
+   2026-12-26), so the rounds run as PW_PASSES passes of PW_ITER: the first pass takes the password, every later pass takes the
+   output of the pass before it, all with the same salt. Someone guessing passwords must do all 600,000 rounds per guess.
+   Stored forms:
+     pbkdf2c$<passes>$<rounds per pass>$<salt>$<hash>   current
+     pbkdf2$<rounds>$<salt>$<hash>                      made before 2026-12-26 (one pass)
+   An old hash IS the output of the first pass, so strongerPw() finishes the remaining passes from the stored value
+   alone, without the password. That happens at the next sign-in and in the daily job, so nobody has to reset. */
+const PW_ITER = 100000, PW_PASSES = 6, PW_MIN = 8, MAX_FAILS = 5, LOCK_MIN = 15;
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function pbkdf2(pw, salt, iter) {
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+async function pbkdf2(input, salt, iter) {
+  const key = await crypto.subtle.importKey('raw', typeof input === 'string' ? new TextEncoder().encode(input) : input, 'PBKDF2', false, ['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
 }
+// Runs `passes` more passes on top of `input` (the password for a new hash, or the output of an earlier pass).
+async function stretch(input, salt, passes, iter = PW_ITER) {
+  let k = input; for (let i = 0; i < passes; i++) k = await pbkdf2(k, salt, iter);
+  return k;
+}
 const b64 = u8 => btoa(String.fromCharCode(...u8));
+const pwForm = (salt, hash) => `pbkdf2c$${PW_PASSES}$${PW_ITER}$${b64(salt)}$${b64(hash)}`;
 async function hashPw(pw) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  return `pbkdf2$${PW_ITER}$${b64(salt)}$${b64(await pbkdf2(pw, salt, PW_ITER))}`;
+  return pwForm(salt, await stretch(pw, salt, PW_PASSES));
+}
+// The parts of a stored hash, or null when it is not one of ours.
+function pwParts(stored) {
+  const f = String(stored || '').split('$');
+  if (f[0] === 'pbkdf2c' && f.length === 5) return { passes: Number(f[1]), iter: Number(f[2]), salt: f[3], hash: f[4] };
+  if (f[0] === 'pbkdf2' && f.length === 4) return { passes: 1, iter: Number(f[1]), salt: f[2], hash: f[3] };
+  return null;
 }
 async function checkPw(pw, stored) {
-  const [kind, iter, salt, hash] = String(stored || '').split('$');
-  if (kind !== 'pbkdf2' || !hash) return false;
-  const a = await pbkdf2(pw, unb64(salt), Number(iter)), b = unb64(hash);
+  const s = pwParts(stored);
+  if (!s || !s.hash || !(s.passes >= 1 && s.passes <= 20) || !(s.iter >= 1 && s.iter <= PW_ITER)) return false;
+  const a = await stretch(pw, unb64(s.salt), s.passes, s.iter), b = unb64(s.hash);
   if (a.length !== b.length) return false;
   let diff = 0; for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
 }
+// A weaker stored hash brought up to today's strength, or null when it is already there (or cannot be upgraded).
+async function strongerPw(stored) {
+  const s = pwParts(stored);
+  if (!s || !s.hash || s.iter !== PW_ITER || !(s.passes >= 1 && s.passes < PW_PASSES)) return null;
+  const salt = unb64(s.salt);
+  return pwForm(salt, await stretch(unb64(s.hash), salt, PW_PASSES - s.passes));
+}
+// Stores the stronger form of a hash, but only if the stored hash is still the one we read (a password change wins).
+async function upgradePw(env, table, col, id, stored) {
+  const next = await strongerPw(stored); if (!next) return false;
+  await env.DB.prepare(`UPDATE ${table} SET ${col} = ? WHERE id = ? AND ${col} = ?`).bind(next, id, stored).run();
+  return true;
+}
+// Sign-in for an unknown account does the same amount of work as a real check, so timing does not reveal who has an account.
+const fakeCheck = pw => stretch(pw, new Uint8Array(16), PW_PASSES);
 const pwProblem = pw => typeof pw !== 'string' || pw.length < PW_MIN ? `Please use a password of at least ${PW_MIN} characters.`
   : pw.length > 200 ? 'That password is too long.' : null;
 
@@ -219,7 +257,7 @@ async function login(req, env) {
   const wrong = () => fail(400, 'That email and password do not match. Try again, or use "Forgot password?".');
   if (!validEmail(email) || !pw) return wrong();
   const p = await env.DB.prepare('SELECT id, pw, failed_logins, locked_until FROM parents WHERE email = ?').bind(email).first();
-  if (!p) { await pbkdf2(pw, new Uint8Array(16), PW_ITER); return wrong(); }
+  if (!p) { await fakeCheck(pw); return wrong(); }
   if (p.locked_until && p.locked_until > now()) return fail(429, `Too many tries. Please wait ${LOCK_MIN} minutes, or use "Forgot password?".`);
   if (!p.pw) return fail(400, 'This account does not have a password yet. Use "Forgot password?" and we will email you a link to set one.');
   if (!(await checkPw(pw, p.pw))) {
@@ -228,6 +266,7 @@ async function login(req, env) {
       .bind(n >= MAX_FAILS ? 0 : n, n >= MAX_FAILS ? now() + LOCK_MIN * 60000 : null, p.id).run();
     return n >= MAX_FAILS ? fail(429, `Too many tries. Please wait ${LOCK_MIN} minutes, or use "Forgot password?".`) : wrong();
   }
+  await upgradePw(env, 'parents', 'pw', p.id, p.pw); // a hash from before 2026-12-26 gets its remaining passes now
   return startSession(env, p.id, 'pw');
 }
 
@@ -306,7 +345,7 @@ async function kidSignIn(req, env) {
   const wrong = () => fail(400, 'That username and password do not match. Ask your grown-up to check them.');
   if (!login || !pw) return wrong();
   const k = await env.DB.prepare('SELECT id, parent_id, kpw, kfail, klocked FROM kids WHERE login = ?').bind(login).first();
-  if (!k || !k.kpw) { await pbkdf2(pw, new Uint8Array(16), PW_ITER); return wrong(); }
+  if (!k || !k.kpw) { await fakeCheck(pw); return wrong(); }
   if (k.klocked && k.klocked > now()) return fail(429, 'Too many tries. Please wait 15 minutes or ask your grown-up.');
   if (!(await checkPw(pw, k.kpw))) {
     const n = (k.kfail || 0) + 1;
@@ -314,6 +353,7 @@ async function kidSignIn(req, env) {
     return wrong();
   }
   await env.DB.prepare('UPDATE kids SET kfail = 0, klocked = NULL WHERE id = ?').bind(k.id).run();
+  await upgradePw(env, 'kids', 'kpw', k.id, k.kpw);
   return startSession(env, k.parent_id, 'kid', k.id);
 }
 
@@ -607,6 +647,12 @@ async function daily(env) {
         mailWrap('Confirming your parental consent', `<p>Yesterday someone using this email address created a child profile on Owlmark and gave parental consent for us to save a <b>nickname, grade and practice results</b> for that child.</p><p>We use this only to show you your child's progress. We never sell it or share it for advertising.</p><p><b>If this was you, there is nothing to do.</b> If it was not you, or you changed your mind, sign in and choose "Withdraw consent", or email privacy@owlmarkapp.com, and we will delete the child data.</p>${button(SITE + '/#family', 'Open my account')}<p style="font-size:13px"><a href="${SITE}/privacy">Privacy notice</a></p>`));
       await env.DB.prepare('UPDATE parents SET consent_confirm_sent_at = ? WHERE id = ?').bind(now(), p.id).run();
     } catch (e) { console.error('confirm email failed'); }
+  }
+  // Password hashes from before 2026-12-26 get their remaining passes (see hashPw), 60 of each kind a day, so
+  // accounts that do not sign in are brought up to strength too. Stops by itself once none are left.
+  for (const [table, col] of [['parents', 'pw'], ['kids', 'kpw']]) {
+    const weak = (await env.DB.prepare(`SELECT id, ${col} AS h FROM ${table} WHERE ${col} LIKE 'pbkdf2$%' LIMIT 60`).all()).results;
+    for (const r of weak) { try { await upgradePw(env, table, col, r.id, r.h); } catch (e) { console.error('password upgrade failed'); } }
   }
   // Retention: accounts with no sign-in for 24 months are deleted with all child data.
   const stale = (await env.DB.prepare(`SELECT id, email FROM parents WHERE COALESCE(last_login_at, created_at) < ?
