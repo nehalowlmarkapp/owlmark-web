@@ -9,8 +9,8 @@
    (3 points) = 11 points. Reporting categories: Earth and Space Science, Life Science, Physical Science and
    Technology/Engineering, 25% each (plus or minus 5%). The grade 8 test covers the grade 6, 7 and 8 standards.
    Since 2026-12-26 a task can have a simulation (items/sci-sim.js): the child runs the planned trials and fills in
-   the data table under each question. The first is "Hot Metal, Cool Water" (model 'metal'; the SIMOF list at the end
-   of this file). The other tasks still give the data in tables. Storylines, data and questions are Owlmark's own.
+   the data table under each question. "Hot Metal, Cool Water" (model 'metal') and Investigation 1 of "Tall and Dwarf Pea Plants"
+   (model 'cross') have one; see the SIMOF and SIMQ lists at the end of this file. The other tasks still give the data in tables. Storylines, data and questions are Owlmark's own.
    The towns, the classes and all measurements are made up for practice. The skill list of the state's released
    grade 8 questions (item catalog, Nick's copy) was used only to see which skills and standards the state tests.
 
@@ -78,10 +78,9 @@ Object.assign(B.passages, {
       tbl(['Month', 'Harbor Point (coast)', 'Prairie Junction (inland)'], [['January', '4°C', '−8°C'], ['April', '9°C', '10°C'], ['July', '19°C', '26°C'], ['October', '13°C', '11°C']], 'Table 2: Average temperature')] },
   m8peas: { title: 'Task: Tall and Dwarf Pea Plants', paras: [
     'A class grows garden pea plants to find out what controls how tall a plant grows. In pea plants, one gene affects the height of the stem. The gene has two alleles, or versions, written T and t. A plant with at least one T allele is tall. A plant with two t alleles is dwarf. So T is the dominant allele and t is the recessive allele. Every pea plant has two alleles of this gene, one from each parent.',
-    'Investigation 1. The class crosses two tall plants. Each parent has the alleles Tt. The students plant 200 of the seeds in the same soil with the same light and water, and count how many offspring are tall and how many are dwarf. Table 1 shows the result.',
+    'Investigation 1. The class crosses two tall plants. Each parent has the alleles Tt. The students plant 200 of the seeds in the same soil with the same light and water, and count how many offspring are tall and how many are dwarf. Table 1, the data table for this cross, is with the questions about Investigation 1.',
     'Investigation 2. The class plants 40 seeds of a tall variety in which every plant is TT, and 40 seeds of a dwarf variety in which every plant is tt. Half of each group gets regular water. The other half gets one third as much water. Light and soil are the same for all the plants. After six weeks the students find the average height of each group. Table 2 shows the result.'],
-    fig: [tbl(['Offspring of Tt × Tt', 'Number of plants'], [['Tall', '152'], ['Dwarf', '48'], ['Total', '200']], 'Table 1: Investigation 1'),
-      tbl(['Variety', 'Alleles', 'Water', 'Average height after 6 weeks'], [['Tall', 'TT', 'Regular', '150 cm'], ['Tall', 'TT', 'One third as much', '95 cm'], ['Dwarf', 'tt', 'Regular', '45 cm'], ['Dwarf', 'tt', 'One third as much', '30 cm']], 'Table 2: Investigation 2')] },
+    fig: [tbl(['Variety', 'Alleles', 'Water', 'Average height after 6 weeks'], [['Tall', 'TT', 'Regular', '150 cm'], ['Tall', 'TT', 'One third as much', '95 cm'], ['Dwarf', 'tt', 'Regular', '45 cm'], ['Dwarf', 'tt', 'One third as much', '30 cm']], 'Table 2: Investigation 2')] },
   m8metal: { title: 'Task: Hot Metal, Cool Water', paras: [
     'A class wants to know what decides how much a hot object can warm the water around it. The students have solid cylinders made of three metals: aluminum, iron and copper.',
     'The students heat the cylinders in boiling water until each cylinder is at 100°C. Then they quickly move one cylinder into a foam cup that holds 200 grams of water at 20.0°C. They put a lid on the cup, stir gently, and record the highest temperature the water reaches. At that moment the metal and the water are at the same temperature.',
@@ -135,10 +134,10 @@ const NEW = [
     'Step 1: Reread the rule in the passage: a plant with at least one T allele is tall.\nStep 2: The plant has one T and one t. Both alleles stay in its cells.\nStep 3: T is dominant, so its trait shows even when only one copy is present. The plant is tall.\nWhy: A recessive allele such as t shows its trait only when a plant has two copies of it.'),
   drop('s8-0309', 'ls', 'ls', HER, 'm8peas', 'Complete the sentences about the cross in Investigation 1.', 'Each parent passes on {0} of its two alleles to an offspring. For the cross Tt × Tt, a Punnett square has one TT box, two Tt boxes and one tt box. So about {1} of the offspring are expected to be dwarf.',
     [['one', 'both'], ['one fourth', 'one half', 'three fourths']], ['one', 'one fourth'],
-    'Step 1: The passage says every pea plant has two alleles, one from each parent. So each parent gives one of its two.\nStep 2: Count the boxes of the Punnett square: TT, Tt, Tt and tt.\nStep 3: Only tt plants are dwarf. That is 1 box out of 4, so about one fourth of the offspring are expected to be dwarf.\nWhy: A Punnett square lists every way the alleles from two parents can pair up, and each box is equally likely.'),
+    'Step 1: The passage says every pea plant has two alleles, one from each parent. So each parent gives one of its two.\nStep 2: Count the boxes of the Punnett square: TT, Tt, Tt and tt.\nStep 3: Only tt plants are dwarf. That is 1 box out of 4, so about one fourth of the offspring are expected to be dwarf. Table 1 agrees: 48 of the 200 offspring, close to one fourth, are dwarf.\nWhy: A Punnett square lists every way the alleles from two parents can pair up, and each box is equally likely.'),
   mc('s8-0310', 'ls', 'ls', HER, 'm8peas', 'How well does the result in Table 1 match what a Punnett square predicts for 200 offspring?',
     ['Closely: about 50 dwarf plants were expected, and 48 grew.', 'Poorly: about 100 dwarf plants were expected, and 48 grew.', 'Poorly: no dwarf plants were expected, because both parents were tall.', 'Exactly: 152 dwarf plants were expected, and 152 grew.'], 0,
-    'Step 1: The Punnett square for Tt × Tt predicts that one fourth of the offspring are dwarf.\nStep 2: One fourth of 200 is 50.\nStep 3: Table 1 shows 48 dwarf plants, which is close to 50. So the result matches closely.\nWhy: A Punnett square gives the chance for each offspring, so real counts are usually close to the prediction, not exactly equal to it.'),
+    'Step 1: The Punnett square for Tt × Tt predicts that one fourth of the offspring are dwarf.\nStep 2: One fourth of 200 is 50.\nStep 3: Table 1 shows 152 tall plants and 48 dwarf plants for the cross Tt × Tt. 48 is close to 50, so the result matches closely.\nWhy: A Punnett square gives the chance for each offspring, so real counts are usually close to the prediction, not exactly equal to it.'),
   mc('s8-0311', 'ls', 'ls', HER, 'm8peas', 'Two dwarf pea plants are crossed. Which offspring are expected?',
     ['All tall', 'Half tall and half dwarf', 'Three fourths tall and one fourth dwarf', 'All dwarf'], 3,
     'Step 1: Find the alleles of a dwarf plant in the passage: tt.\nStep 2: Each dwarf parent can pass on only a t allele.\nStep 3: Every offspring gets t from one parent and t from the other, so every offspring is tt. All are dwarf.\nWhy: Two parents that both show a recessive trait have no dominant allele to pass on.'),
@@ -153,9 +152,9 @@ const NEW = [
     ['What do the data show about what controls the growth of these plants?', ['Both genes and the environment affect growth.', 'Only the environment affects growth.', 'Only genes affect growth.', 'Neither genes nor the environment affects growth.'], 0],
     'Step 1: In Table 2, find the tallest dwarf group and the shortest tall group.\nStep 2: Dwarf plants with regular water reached 45 cm. Tall plants with less water still reached 95 cm. So the claim is not supported.\nStep 3: Water changed the height of each variety, and the alleles changed it too. Both genes and the environment affect growth, and extra water cannot replace alleles a plant does not have.\nWhy: The environment changes how well an organism grows, but only within limits set by its genes.'),
   write('s8-0315', 'ls', 'ls', HER, 'm8peas', 'Pea flowers usually pollinate themselves, so one plant can be both parents of its seeds. A gardener saves the seeds of one tall pea plant and plants them. Some of the offspring are dwarf. Explain how a tall plant can have dwarf offspring. Give the alleles of the parent plant and of the dwarf offspring, and tell what fraction of the offspring you expect to be dwarf.',
-    ['Which alleles can a tall plant have?', 'Which alleles must a dwarf plant have, and where did they come from?', 'What does a Punnett square show for this cross?'],
+    ['Which alleles can a tall plant have?', 'Which alleles must a dwarf plant have, and where did they come from?', 'What does a Punnett square show for this cross? Does Table 1 agree?'],
     ['Says the tall parent has the alleles Tt (it carries a hidden recessive t allele)', 'Says the dwarf offspring are tt, with one t allele from the egg cell and one t allele from the pollen', 'Says about one fourth (1 out of 4, or 25%) of the offspring are expected to be dwarf'],
-    'The tall parent must have the alleles Tt. It is tall because T is dominant, but it also carries a t allele that does not show. When the plant pollinates itself, an egg cell with t can join with pollen that carries t. That offspring is tt, so it is dwarf. A Punnett square for Tt × Tt has one tt box out of four, so about one fourth of the offspring should be dwarf.'),
+    'The tall parent must have the alleles Tt. It is tall because T is dominant, but it also carries a t allele that does not show. When the plant pollinates itself, an egg cell with t can join with pollen that carries t. That offspring is tt, so it is dwarf. A Punnett square for Tt × Tt has one tt box out of four, so about one fourth of the offspring should be dwarf. Table 1 shows the same thing: when two Tt plants were crossed, 48 of the 200 offspring were dwarf.'),
 
   // ===== Task 3: Hot Metal, Cool Water (Physical Science) =====
   mc('s8-0316', 'ps', 'ps', HEAT, 'm8metal', 'In Trial 1, how did thermal energy move after the aluminum was placed in the water?',
@@ -284,6 +283,7 @@ window.OWL_LESSONS.S8.engineer = L({ emoji: '🛠️', hook: 'Engineers define a
   tip: 'In a design question, check the constraints first. A choice that breaks one is out, however well it works.' });
 // Tasks with a simulation (items/sci-sim.js): every question of the task shows it between the question and the answers.
 // On a state test that does not use simulations the same figure is the finished data table of the planned trials.
-const SIMOF = { m8metal: 'metal' };
-for (const it of B.items) if (it.ma && SIMOF[it.psg] && !it.fig) it.fig = { k: 'sim', id: SIMOF[it.psg] };
+// SIMQ lists single questions: in "Tall and Dwarf Pea Plants" only the questions about Investigation 1 use Table 1 (model 'cross').
+const SIMOF = { m8metal: 'metal' }, SIMQ = { 's8-0309': 'cross', 's8-0310': 'cross', 's8-0315': 'cross' };
+for (const it of B.items) { const id = it.ma && (SIMQ[it.id] || SIMOF[it.psg]); if (id && !it.fig) it.fig = { k: 'sim', id }; }
 }

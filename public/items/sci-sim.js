@@ -46,6 +46,27 @@
      science. The SIZES (38 mL in the sun and 15 mL in the shade in six hours, a fan multiplying the loss by 1.55)
      are Owlmark's own example values, not measurements.
 
+   - cross: OpenStax, Concepts of Biology, 8.2 "Laws of Inheritance"
+     (https://openstax.org/books/concepts-biology/pages/8-2-laws-of-inheritance): the recessive trait shows only in
+     offspring with two copies of that allele; each box of a Punnett square is a genotype and "each possibility is
+     equally likely"; offspring "have an equal likelihood of inheriting either factor"; two heterozygous parents give
+     25 percent, 50 percent, 25 percent and a 3 to 1 ratio of traits; these are the ratios expected "with a large
+     enough sample size". The model draws 200 offspring by chance from those odds, once, with a fixed seed.
+   - fizz: American Chemical Society, Middle School Chemistry, chapter 6 lesson 4, NGSS alignment sheet
+     (https://www.acs.org/content/dam/acsorg/msc/downloads/chapter-6/lesson-4/ch6-l4-ngss.pdf, (c) 2023): "using warmer
+     reactants makes the chemical reaction happen faster than using colder reactants". (The lesson's web page and
+     ACS's tablet activity page came back empty on 2026-12-26 and were not used.) That mass is conserved in a closed
+     container is the standard 5-PS1-2 and was checked for the task itself (header of items/s5-ma.js). The DIRECTION
+     (faster when warmer, same mass before and after) is that science; the TIMES (140, 60, 38 and 25 seconds) are
+     Owlmark's own example values.
+   - gully: USGS Water Science School, "Infiltration and the Water Cycle"
+     (https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle): "Vegetation can slow the
+     movement of runoff, allowing more time for it to seep into the ground"; "Water falling on steeply sloped land
+     runs off quicker and infiltrates less than water falling on flat land." USGS, "Runoff: Surface and Overland Water
+     Runoff" (https://www.usgs.gov/water-science-school/science/runoff-surface-and-overland-water-runoff, stored
+     copy): vegetation, soil type and slope affect runoff; running water erodes the land and carries sediment. The
+     DIRECTIONS are that science; the AMOUNTS of soil and water are Owlmark's own example values.
+
    A PLAN (model.plan): a task can list the trials of its investigation. Those rows are drawn in the table from the
    start with an empty result, keep their numbers ("Trial 1" is always the same trial, whatever order the child
    runs them in) and fill in when the child runs them; other trials are added below. When a state test that does not
@@ -143,6 +164,70 @@ SIMS.puddle = {
       + h.T(206, 48, s.w === 'wrap' ? (res ? 'drops under the wrap' : 'sealed with plastic wrap') : s.f === 'on' ? 'fan on' : '', 'font-size="15"')); }
 };
 
+// ----- Model 5: a cross of two pea plants, 200 offspring. The chance of a dwarf (tt) offspring is the share of t alleles from one parent
+// times the share from the other (a Punnett square). The 200 offspring are drawn by chance from those odds ONCE, with a fixed seed for
+// each cross, so a cross always gives the same counts and the counts are close to the Punnett-square prediction, not equal to it.
+SIMS.cross = {
+  title: 'Simulation: crossing two pea plants', run: 'Grow 200 offspring', row: 'Cross', cap: 'Table 1: Investigation 1 (200 offspring)', data: 'Table 1: Investigation 1 (200 offspring)',
+  ctl: [{ key: 'a', label: 'Alleles of parent 1', head: 'Parent 1', opts: [['TT', 'TT'], ['Tt', 'Tt'], ['tt', 'tt']] },
+    { key: 'b', label: 'Alleles of parent 2', head: 'Parent 2', opts: [['TT', 'TT'], ['Tt', 'Tt'], ['tt', 'tt']] }],
+  out: [{ key: 'tall', head: 'Tall', unit: '' }, { key: 'dwarf', head: 'Dwarf', unit: '' }],
+  plan: [{ a: 'Tt', b: 'Tt' }],
+  calc(s){ const G = { TT: 0, Tt: 0.5, tt: 1 }, K = ['TT', 'Tt', 'tt'], p = G[s.a] * G[s.b]; let n = p === 1 ? 200 : 0;
+    if (p > 0 && p < 1) { let seed = 39 + K.indexOf(s.a) * 3 + K.indexOf(s.b); const r = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      for (let i = 0; i < 200; i++) if (r() < p) n++; }
+    return { tall: String(200 - n), dwarf: String(n) }; },
+  scene(s, res, go, h){ const move = !!res && go && !calm();
+    const plant = (x, base, tall, sc) => { const ht = (tall ? 62 : 24) * sc, w = 9 * sc; return `<line x1="${x}" y1="${base}" x2="${x}" y2="${(base - ht).toFixed(1)}" stroke="#2e8b57" stroke-width="${(3 * sc).toFixed(1)}" stroke-linecap="round"/>`
+      + Array.from({ length: tall ? 3 : 2 }, (_, i) => { const y = base - ht * (i + 1) / (tall ? 3.4 : 2.4), d = i % 2 ? 1 : -1; return `<ellipse cx="${(x + d * w * 0.7).toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w * 0.75).toFixed(1)}" ry="${(w * 0.38).toFixed(1)}" fill="#3fa46a" stroke="#1d5c3a" stroke-width="0.8"/>`; }).join(''); };
+    const isTall = a => a !== 'tt', nd = res ? Math.round(+res.dwarf / 10) : 0; let kids = '';
+    if (res) for (let i = 0; i < 20; i++) { const x = 150 + (i % 10) * 21, base = i < 10 ? 86 : 146, g = plant(x, base, i < 20 - nd, 0.62); kids += move ? `<g opacity="0">${g}<animate attributeName="opacity" from="0" to="1" begin="${(0.1 + i * 0.05).toFixed(2)}s" dur="0.2s" fill="freeze"/></g>` : g; }
+    return h.svg(360, 172, `Two parent pea plants with the alleles ${s.a} and ${s.b}.${res ? ` Of their 200 offspring, ${res.tall} are tall and ${res.dwarf} are dwarf.` : ''}`,
+      plant(34, 120, isTall(s.a), 1) + plant(96, 120, isTall(s.b), 1) + `<line x1="10" y1="121" x2="122" y2="121" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>`
+      + h.T(34, 142, s.a, 'font-size="19" font-weight="700"') + h.T(65, 142, '×', 'font-size="18"') + h.T(96, 142, s.b, 'font-size="19" font-weight="700"') + h.T(65, 163, 'parents', 'font-size="15"')
+      + (res ? kids + `<line x1="140" y1="87" x2="350" y2="87" stroke="currentColor" stroke-width="1.5"/><line x1="140" y1="147" x2="350" y2="147" stroke="currentColor" stroke-width="1.5"/>` + h.T(245, 18, `${res.tall} tall, ${res.dwarf} dwarf`, 'font-size="19" font-weight="700"') + h.T(245, 165, 'One plant is drawn for every 10.', 'font-size="14"')
+        : h.T(245, 80, '200 seeds', 'font-size="19" font-weight="700"') + h.T(245, 102, 'not planted yet', 'font-size="15"'))); }
+};
+
+// ----- Model 6: a fizzing tablet in a sealed bag on a balance. Nothing can enter or leave the bag, so the mass stays the same; the change is
+// faster in warmer water. The fizzing times are Owlmark's own example values (see the header).
+SIMS.fizz = {
+  title: 'Simulation: a fizzing tablet in a sealed bag', run: 'Drop in the tablet and seal the bag', data: 'Data from the three trials',
+  ctl: [{ key: 't', label: 'Temperature of the water', head: 'Water', opts: [[5, '5°C'], [20, '20°C'], [30, '30°C'], [40, '40°C']] }],
+  out: [{ key: 'm0', head: 'Mass before', unit: 'g' }, { key: 'm1', head: 'Mass after', unit: 'g' }, { key: 's', head: 'Fizzing time', unit: 's' }],
+  plan: [{ t: 20 }, { t: 40 }, { t: 5 }],
+  calc(s){ const mass = 3 + 100 + 5; return { m0: String(mass), m1: String(mass), s: String({ 5: 140, 20: 60, 30: 38, 40: 25 }[s.t]) }; },
+  scene(s, res, go, h){ const move = !!res && go && !calm(), puff = res ? 16 : 0; let bub = '';
+    if (res) for (let i = 0; i < 9; i++) { const x = 122 + (i * 37) % 100, y = 70 + (i * 23) % 34; bub += `<circle cx="${x}" cy="${y}" r="${3 + i % 3}" fill="#fff" stroke="#0f4c5c" stroke-width="1"${move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="${(0.1 + i * 0.1).toFixed(1)}s" dur="0.2s" fill="freeze"/></circle>` : '/>'}`; }
+    return h.svg(360, 172, `A sealed zip bag with 100 grams of water at ${s.t} degrees Celsius and a 5-gram tablet, on a balance that reads 108 grams.${res ? ` The tablet fizzes for ${res.s} seconds and the bag puffs up. The balance still reads 108 grams.` : ''}`,
+      `<path d="M112 ${58 - puff} Q172 ${44 - puff * 1.6} 232 ${58 - puff} L236 118 L108 118 Z" fill="#eaf6fb" stroke="#0f4c5c" stroke-width="2.5" stroke-linejoin="round"/><rect x="110" y="92" width="124" height="25" fill="#9fd0e6"/>`
+      + (res ? bub : `<rect x="160" y="100" width="24" height="10" rx="4" fill="#fff" stroke="#10262d" stroke-width="1.5"/>`)
+      + `<rect x="86" y="118" width="172" height="12" rx="3" fill="#8a949a" stroke="#10262d" stroke-width="1.5"/><rect x="100" y="130" width="144" height="30" rx="6" fill="#10262d"/>` + h.T(172, 152, '108 g', 'font-size="19" font-weight="700" fill="#ffc93c"')
+      + h.T(50, 60, 'Water', 'font-size="16" font-weight="700"') + h.T(50, 82, lab(this.ctl[0], s.t), 'font-size="18"')
+      + (res ? h.T(306, 60, 'Fizzing', 'font-size="16" font-weight="700"') + h.T(306, 84, `${res.s} s`, 'font-size="21" font-weight="700"') + h.T(306, 106, 'bag puffed up', 'font-size="14"') : h.T(306, 70, 'tablet: 5 g', 'font-size="15"') + h.T(306, 90, 'bag: 3 g', 'font-size="15"'))); }
+};
+
+// ----- Model 7: a tilted tray of soil with 1 liter of water poured over it. Plants and dead leaves slow the water, so more soaks in and less
+// soil is carried off; on a steeper tray water runs off quicker and soaks in less. The amounts are Owlmark's own example values (see the header).
+SIMS.gully = {
+  title: 'Simulation: water on a tray of soil', run: 'Pour 1 liter of water', row: 'Tray', data: 'Data from the three trays',
+  ctl: [{ key: 's', label: 'Surface of the soil', head: 'Surface', opts: [['bare', 'Bare soil'], ['leaves', 'Leaves'], ['grass', 'Grass']] },
+    { key: 'a', label: 'Tilt of the tray', head: 'Tilt', opts: [['gentle', 'Gentle'], ['steep', 'Steep']] }],
+  out: [{ key: 'soil', head: 'Soil washed off', unit: 'g' }, { key: 'water', head: 'Water that ran off', unit: 'mL' }],
+  plan: [{ s: 'bare', a: 'gentle' }, { s: 'leaves', a: 'gentle' }, { s: 'grass', a: 'gentle' }],
+  calc(s){ const T = { bare: { gentle: [120, 800], steep: [192, 900] }, leaves: { gentle: [35, 550], steep: [56, 700] }, grass: { gentle: [10, 300], steep: [16, 450] } }[s.s][s.a]; return { soil: String(T[0]), water: String(T[1]) }; },
+  scene(s, res, go, h){ const move = !!res && go && !calm(), rise = s.a === 'steep' ? 62 : 30, x0 = 70, x1 = 236, y1 = 128, y0 = y1 - rise, ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, len = Math.hypot(x1 - x0, y1 - y0); let top = '';
+    for (let i = 0; i < 11; i++) { const x = 8 + i * (len - 16) / 10; top += s.s === 'grass' ? `<path d="M${x.toFixed(0)} 0 l-3 -11 M${x.toFixed(0)} 0 l0 -13 M${x.toFixed(0)} 0 l3 -11" stroke="#2e8b57" stroke-width="2" stroke-linecap="round" fill="none"/>` : s.s === 'leaves' ? `<ellipse cx="${x.toFixed(0)}" cy="-3" rx="7" ry="3.2" fill="${i % 2 ? '#c7773a' : '#a8642c'}" stroke="#6b4220" stroke-width="0.8"/>` : ''; }
+    const cup = res ? +res.water / 1000 * 34 : 0, mud = res ? Math.min(1, +res.soil / 192) : 0;
+    return h.svg(360, 172, `A tray of soil with ${s.s === 'bare' ? 'a bare surface' : s.s === 'leaves' ? 'a layer of dead leaves' : 'growing grass'}, tilted at a ${s.a} angle.${res ? ` After 1 liter of water is poured on, ${res.soil} grams of soil wash off and ${res.water} milliliters of water run off.` : ''}`,
+      `<g transform="translate(${x0},${y0}) rotate(${ang.toFixed(1)})"><rect x="0" y="0" width="${len.toFixed(0)}" height="16" fill="#8a5a33" stroke="#10262d" stroke-width="1.5"/>${top}</g>`
+      + `<line x1="8" y1="150" x2="352" y2="150" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><line x1="${x0}" y1="${y0 + 14}" x2="${x0}" y2="150" stroke="currentColor" stroke-width="2"/>`
+      + `<path d="M246 112 L250 148 L290 148 L294 112" fill="none" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/>`
+      + (res ? `<rect x="250" y="${(147 - cup).toFixed(1)}" width="40" height="${cup.toFixed(1)}" fill="rgb(${Math.round(159 - 60 * mud)},${Math.round(208 - 100 * mud)},${Math.round(230 - 150 * mud)})">${move ? `<animate attributeName="height" from="0" to="${cup.toFixed(1)}" dur="1.1s" fill="freeze"/><animate attributeName="y" from="147" to="${(147 - cup).toFixed(1)}" dur="1.1s" fill="freeze"/>` : ''}</rect>` : '')
+      + `<path d="M22 ${y0 - 34} l26 0 l0 20 l-26 0 Z M48 ${y0 - 28} l16 8" fill="#cfe4e7" stroke="#0f4c5c" stroke-width="2" stroke-linejoin="round"/>` + (res ? '' : [0, 1, 2].map(i => `<line x1="${66 + i * 4}" y1="${y0 - 16}" x2="${68 + i * 5}" y2="${y0 - 6}" stroke="#6db7dc" stroke-width="2" stroke-linecap="round"/>`).join(''))
+      + (res ? h.T(270, 30, `Soil: ${res.soil} g`, 'font-size="18" font-weight="700"') + h.T(270, 54, `Water: ${res.water} mL`, 'font-size="18" font-weight="700"') + h.T(270, 76, 'in the cup', 'font-size="14"') : h.T(270, 40, '1 liter of water', 'font-size="16"') + h.T(270, 60, 'is ready', 'font-size="16"')) + h.T(270, 167, 'cup', 'font-size="14"')); }
+};
+
 // The rows of the table in the order they are shown: the planned trials first (at = -1 until the child runs one), then the child's other trials.
 const shown = (M, S) => { const P = M.plan || [], list = P.map(p => ({ s: p, at: S.rows.findIndex(r => same(r, p, M)) })); S.rows.forEach((r, i) => { if (!P.some(p => same(p, r, M))) list.push({ s: r, at: i }); }); return list; };
 const numOf = (M, S, at) => shown(M, S).findIndex(x => x.at === at) + 1;
@@ -155,7 +240,7 @@ const inner = (id, h, flash) => { const M = SIMS[id], S = stateOf(id), e = h.esc
     + M.ctl.map(c => `<div class="simctl"><span class="siml" id="siml-${id}-${c.key}">${e(c.label)}</span><div class="simopts" role="radiogroup" aria-labelledby="siml-${id}-${c.key}">${c.opts.map(o => `<button type="button" class="simo" role="radio" aria-checked="${S.set[c.key] === o[0]}" data-simk="${c.key}" data-simv="${o[0]}">${e(o[1])}</button>`).join('')}</div></div>`).join('')
     + `<p class="simgo"><button type="button" class="sun simrun" data-simrun="1">▶ ${e(M.run)}</button></p>`
     + `<p class="simmsg" role="status" aria-live="polite">${flash && flash.msg ? e(flash.msg) : S.rows.length ? (left ? `${left} of the planned ${(M.row || 'Trial').toLowerCase()}${(M.plan || []).length === 1 ? ' is' : 's are'} not run yet.` : '') : start}</p>`
-    + `<table class="sl tbl simdata"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">My data</caption>${thead(M, e)}<tbody>`
+    + `<table class="sl tbl simdata"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.cap || 'My data')}</caption>${thead(M, e)}<tbody>`
     + (list.length ? list.map((x, i) => `<tr${flash && flash.row != null && flash.row === x.at ? ' class="simnew"' : ''}><td>${i + 1}</td>${cells(M, x.s, e, x.at >= 0)}</tr>`).join('')
       : `<tr><td colspan="${1 + M.ctl.length + M.out.length}">No trials yet.</td></tr>`)
     + `</tbody></table>` + (S.rows.length ? `<p class="simclr"><button type="button" class="linkbtn" data-simclr="1">Clear my data and start over</button></p>` : ''); };
