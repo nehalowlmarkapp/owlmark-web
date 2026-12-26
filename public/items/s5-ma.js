@@ -13,7 +13,7 @@
 
    Each task below follows that shape. Since 2026-12-26 most tasks have a simulation (items/sci-sim.js; the SIMQ
    list at the end of this file): the child runs the planned trials and fills in the data table under the questions
-   that use it. The egg car task still gives its data in a table. Every storyline, data set and question is Owlmark's own; the data are made up for practice.
+   that use it. Every storyline, data set and question is Owlmark's own; the data are made up for practice.
    Science facts used are the ones already checked for s5.js, s5-fl.js and s6.js (see their headers).
    Flags: ma = Massachusetts reporting category (es, ls, ps, te); nat keeps these off the Texas test. */
 {
@@ -49,8 +49,7 @@ Object.assign(B.passages, {
   bumper: { title: 'Task: The Egg Car', paras: [
     'For a class challenge, each team must send a small cart down a ramp into a wall without cracking the raw egg that rides in it. Teams may add a bumper to the front of the cart, but the bumper must be shorter than 10 centimeters and the whole cart must have a mass of less than 400 grams.',
     'One team first studies the cart with no egg and no bumper. They release it from three heights on the ramp and measure its speed at the bottom. They also press a ball of clay onto the wall and measure how deep a dent the cart makes.',
-    'Then the team builds three bumper prototypes and tests each one with an egg, releasing the cart from the 60-centimeter mark every time. The two tables show their data.'],
-    fig: { k: 'tbl', h: ['Test', 'What changed', 'Result 1', 'Result 2'], rows: [['Release at 20 cm', 'height', 'speed: slow', 'dent: 2 mm'], ['Release at 40 cm', 'height', 'speed: medium', 'dent: 5 mm'], ['Release at 60 cm', 'height', 'speed: fast', 'dent: 9 mm'], ['Bumper 1: craft sticks, 6 cm', 'bumper', 'cart mass: 350 g', 'egg cracked'], ['Bumper 2: sponge, 8 cm', 'bumper', 'cart mass: 330 g', 'egg did not crack'], ['Bumper 3: sponge, 14 cm', 'bumper', 'cart mass: 345 g', 'egg did not crack']] } }
+    'Then the team builds three bumper prototypes and tests each one with an egg, releasing the cart from the 60-centimeter mark every time. Bumper 1 is made of craft sticks and is 6 centimeters long. With it the cart has a mass of 350 grams. Bumper 2 is a sponge 8 centimeters long, and the cart has a mass of 330 grams. Bumper 3 is a sponge 14 centimeters long, and the cart has a mass of 345 grams. The data table for the six tests is with the questions that use it.'] }
 });
 
 const NEW = [
@@ -165,30 +164,30 @@ const NEW = [
   // ===== Task 5: The Egg Car (Physical Science and Technology/Engineering) =====
   mc('s5-0332', F, 'ps', '5.7B', 'bumper', 'What pattern do the first three tests show?',
     ['The higher the release point, the faster the cart moved and the deeper the dent.', 'The higher the release point, the slower the cart moved.', 'The dent was the same at every height.', 'The cart did not move from 20 centimeters.'], 0,
-    'Step 1: Read the three height tests in order.\nStep 2: Speed goes slow, medium, fast. The dent goes 2, 5, then 9 millimeters.\nStep 3: Both increase as the height increases.\nWhy: A faster object has more energy, so it can cause a bigger change when it hits something.'),
+    'Step 1: Read the three tests with no bumper (Tests 1, 2 and 3) in the data table in order.\nStep 2: Speed goes slow, medium, fast. The dent goes 2, 5, then 9 millimeters.\nStep 3: Both increase as the height increases.\nWhy: A faster object has more energy, so it can cause a bigger change when it hits something.'),
   mc('s5-0333', F, 'ps', '5.7B', 'bumper', 'When the cart hits the clay on the wall, the cart stops and the clay is dented. What happened to the energy of motion of the cart?',
     ['It was destroyed.', 'It was transferred to the clay and the wall, changing the shape of the clay.', 'It went back up the ramp.', 'It stayed in the cart.'], 1,
     'Step 1: The cart had energy because it was moving.\nStep 2: After the hit, the cart is still and the clay has a new shape.\nStep 3: The energy passed from the cart to the clay and the wall.\nWhy: When objects collide, energy is transferred from one object to another.'),
   drop('s5-0334', F, 'ps', '5.7B', 'bumper', 'Complete the sentences.', 'A cart released from a higher point reaches the wall moving {0}. A cart that is moving faster has {1} energy to transfer when it hits the wall.',
     [['faster', 'slower'], ['less', 'more']], ['faster', 'more'],
-    'Step 1: Use the table: 60 centimeters gave the fastest speed.\nStep 2: Higher release, faster cart.\nStep 3: The fastest cart made the deepest dent, so it had the most energy.\nWhy: The faster an object moves, the more energy it has.'),
+    'Step 1: Use the data table: the release from 60 centimeters gave the fastest speed.\nStep 2: Higher release, faster cart.\nStep 3: The fastest cart made the deepest dent, so it had the most energy.\nWhy: The faster an object moves, the more energy it has.'),
   mc('s5-0335', F, 'ps', '5.7B', 'bumper', 'Why did the egg crack with the craft-stick bumper but not with the sponge bumpers?',
     ['The sponge squashes and takes in energy over a longer time, so less is passed to the egg at once.', 'The craft sticks made the cart slower.', 'The sponge made the ramp shorter.', 'The craft sticks were heavier than the egg.'], 0,
-    'Step 1: Compare the materials: craft sticks are stiff, and a sponge is soft and can be squeezed.\nStep 2: A stiff bumper stops the cart suddenly, so the egg takes a hard hit.\nStep 3: A soft bumper squashes, so the stop is gentler and the bumper takes in much of the energy.\nWhy: The properties of a material, such as flexibility, decide how well it protects in a collision.'),
+    'Step 1: In the data table, the egg cracked with Bumper 1 and did not crack with Bumpers 2 and 3. Compare the materials: craft sticks are stiff, and a sponge is soft and can be squeezed.\nStep 2: A stiff bumper stops the cart suddenly, so the egg takes a hard hit.\nStep 3: A soft bumper squashes, so the stop is gentler and the bumper takes in much of the energy.\nWhy: The properties of a material, such as flexibility, decide how well it protects in a collision.'),
   mc('s5-0336', F, 'te', '3.3-5-ETS1-2', 'bumper', 'Which bumper meets all the criteria and constraints of the challenge?',
     ['Bumper 1', 'Bumper 2', 'Bumper 3', 'Bumpers 2 and 3'], 1,
-    'Step 1: List the rules: the egg must not crack, the bumper must be shorter than 10 centimeters, and the cart must be under 400 grams.\nStep 2: Bumper 1: the egg cracked. Bumper 3: it is 14 centimeters long, which is too long.\nStep 3: Bumper 2 is 8 centimeters, the cart is 330 grams, and the egg did not crack.\nWhy: A successful design must meet every criterion and stay within every constraint.'),
+    'Step 1: List the rules: the egg must not crack, the bumper must be shorter than 10 centimeters, and the cart must be under 400 grams.\nStep 2: In the data table, the egg cracked with Bumper 1. Bumper 3 is 14 centimeters long, which is too long.\nStep 3: Bumper 2 is 8 centimeters, the cart is 330 grams, and the egg did not crack.\nWhy: A successful design must meet every criterion and stay within every constraint.'),
   multi('s5-0337', F, 'te', '4.3-5-ETS1-3', 'bumper', 'Select the TWO things the team did that made the bumper tests fair.',
     ['They released the cart from 60 centimeters every time.', 'They used a different ramp for each bumper.', 'They used an egg in every bumper test.', 'They changed the wall for each test.', 'They tested each bumper on a different day at a different height.'], [0, 2],
     'Step 1: The feature being tested is the bumper.\nStep 2: Everything else must stay the same.\nStep 3: The same release height and an egg in every test are controlled.\nWhy: When one feature of a prototype is tested, the other variables are controlled.'),
   two('s5-0338', F, 'te', '4.3-5-ETS1-3', 'bumper',
     ['The team wants to improve Bumper 1 instead of throwing it away. What was its failure point?', ['It was too long.', 'It made the cart too heavy.', 'It was too stiff to soften the hit.', 'It was the wrong color.'], 2],
     ['Which redesign best addresses that failure point and still follows the rules?', ['Add 10 more craft sticks.', 'Make the craft-stick bumper 15 centimeters long.', 'Add a layer of sponge in front of the craft sticks, keeping the bumper under 10 centimeters.', 'Remove the bumper.'], 2],
-    'Step 1: Check Bumper 1 against the rules: 6 centimeters and 350 grams are fine, but the egg cracked.\nStep 2: So the problem is how it handled the hit: craft sticks are stiff.\nStep 3: Adding a soft layer fixes the stiffness, and keeping it under 10 centimeters follows the constraint.\nWhy: Engineers use test results to find failure points and redesign only what needs to change.'),
-  write('s5-0339', F, 'te', '3.3-5-ETS1-2', 'bumper', 'Another team suggests a new rule: carts must be released from the 20-centimeter mark instead of the 60-centimeter mark. Explain how this change would affect the collision, using data from the first table. Then say whether Bumper 1 might work under the new rule and how the team could find out.',
+    'Step 1: Check Bumper 1 against the rules: 6 centimeters and 350 grams are fine, but the data table shows that the egg cracked.\nStep 2: So the problem is how it handled the hit: craft sticks are stiff.\nStep 3: Adding a soft layer fixes the stiffness, and keeping it under 10 centimeters follows the constraint.\nWhy: Engineers use test results to find failure points and redesign only what needs to change.'),
+  write('s5-0339', F, 'te', '3.3-5-ETS1-2', 'bumper', 'Another team suggests a new rule: carts must be released from the 20-centimeter mark instead of the 60-centimeter mark. Explain how this change would affect the collision, using data from the three tests with no bumper. Then say whether Bumper 1 might work under the new rule and how the team could find out.',
     ['What does the table show about 20 cm and 60 cm?', 'What does that mean for the egg?', 'How could the team check?'],
     ['Uses the data: from 20 cm the cart is slow and the dent is 2 mm, compared with fast and 9 mm from 60 cm', 'Explains that a slower cart has less energy to transfer, so the hit on the egg is weaker', 'Says Bumper 1 might work but must be tested (release from 20 cm with an egg, keeping everything else the same)'],
-    'One good answer: From 20 centimeters the cart is slow and dents the clay only 2 millimeters, but from 60 centimeters it is fast and dents the clay 9 millimeters. A slower cart has less energy to transfer, so the egg is hit less hard. Bumper 1 might work then, but the team would have to test it by releasing the cart with an egg from 20 centimeters.\n\nWhy: A prediction about a design should be checked with a controlled test.')
+    'One good answer: In the data table, from 20 centimeters the cart is slow and dents the clay only 2 millimeters, but from 60 centimeters it is fast and dents the clay 9 millimeters. A slower cart has less energy to transfer, so the egg is hit less hard. Bumper 1 might work then, but the team would have to test it by releasing the cart with an egg from 20 centimeters.\n\nWhy: A prediction about a design should be checked with a controlled test.')
 ];
 for (const it of NEW) B.items.push(it);
 
@@ -206,6 +205,7 @@ window.OWL_LESSONS.S5.design = L({ emoji: '🛠️', hook: 'Engineers solve prob
 const SIMQ = { 's5-0325': 'fizz', 's5-0327': 'fizz', 's5-0328': 'fizz', 's5-0329': 'fizz', 's5-0330': 'fizz', 's5-0331': 'fizz',
   's5-0310': 'gully', 's5-0311': 'gully', 's5-0312': 'gully', 's5-0314': 'gully', 's5-0315': 'gully',
   's5-0317': 'radish', 's5-0318': 'radish', 's5-0319': 'radish', 's5-0322': 'radish', 's5-0323': 'radish',
-  's5-0302': 'cooler', 's5-0303': 'cooler', 's5-0304': 'cooler', 's5-0307': 'cooler' };
+  's5-0302': 'cooler', 's5-0303': 'cooler', 's5-0304': 'cooler', 's5-0307': 'cooler',
+  's5-0332': 'eggcar', 's5-0334': 'eggcar', 's5-0335': 'eggcar', 's5-0336': 'eggcar', 's5-0338': 'eggcar', 's5-0339': 'eggcar' };
 for (const it of B.items) if (it.ma && SIMQ[it.id] && !it.fig) it.fig = { k: 'sim', id: SIMQ[it.id] };
 }

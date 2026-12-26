@@ -85,6 +85,11 @@
      water and for coastal climates). The DIRECTION (water warms less and cools more slowly than the same mass of
      sand) is that science; the temperatures are Owlmark's own example values.
 
+   - eggcar: the Grade 5 egg car task of items/s5-ma.js (energy facts checked for the grade 5 bank: a faster object
+     has more energy, and energy is transferred in a collision). The planned rows are the task's own six tests. The
+     extra trials (a bumper tested from 20 or 40 centimeters) follow the same DIRECTION; all results are Owlmark's
+     own example values.
+
    A PLAN (model.plan): a task can list the trials of its investigation. Those rows are drawn in the table from the
    start with an empty result, keep their numbers ("Trial 1" is always the same trial, whatever order the child
    runs them in) and fill in when the child runs them; other trials are added below. When a state test that does not
@@ -357,6 +362,26 @@ SIMS.lamp = {
       + (res ? '' : [0, 1, 2, 3].map(i => `<line x1="${68 + i * 18}" y1="60" x2="${62 + i * 22}" y2="104" stroke="#e0a800" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 5"/>`).join(''))
       + `<path d="M30 112 L38 146 L154 146 L162 112" fill="none" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/><path d="M33.500 122 L39.200 144.500 L152.800 144.500 L158.500 122 Z" fill="${sand ? '#d8b878' : '#9fd0e6'}"/>` + h.T(96, 166, sand ? 'dry sand' : 'water', 'font-size="15"')
       + (res ? `<g${fade}${h.T(262, 24, 'lamp on', 'font-size="15" font-weight="700"')}${h.T(262, 44, `6 min: ${res.a}°C`, 'font-size="16"')}${h.T(262, 64, `12 min: ${res.b}°C`, 'font-size="16"')}${h.T(262, 90, 'lamp off', 'font-size="15" font-weight="700"')}${h.T(262, 110, `18 min: ${res.c}°C`, 'font-size="16"')}${h.T(262, 130, `24 min: ${res.d}°C`, 'font-size="16"')}</g>` : h.T(262, 60, 'Start: 20.0°C', 'font-size="18" font-weight="700"') + h.T(262, 84, 'lamp ready', 'font-size="15"'))); }
+};
+
+// ----- Model 14: a cart rolls down a ramp into a wall. Released from higher up it is faster and has more energy to transfer. With no bumper
+// it dents a ball of clay; with a bumper it carries an egg. A stiff bumper stops the cart suddenly, a soft one more gently. The dents and
+// the egg results are Owlmark's own example values (see the header).
+SIMS.eggcar = {
+  title: 'Simulation: a cart, a ramp and a wall', run: 'Release the cart', row: 'Test', wrap: true, data: 'Data from the six tests',
+  ctl: [{ key: 'h', label: 'Release height on the ramp', head: 'Height', opts: [[20, '20 cm'], [40, '40 cm'], [60, '60 cm']] },
+    { key: 'b', label: 'Front of the cart', head: 'Front of cart', opts: [[0, 'No bumper'], [1, 'Bumper 1'], [2, 'Bumper 2'], [3, 'Bumper 3']] }],
+  out: [{ key: 'v', head: 'Speed at the wall', unit: '' }, { key: 'r', head: 'What happened', unit: '' }],
+  plan: [{ h: 20, b: 0 }, { h: 40, b: 0 }, { h: 60, b: 0 }, { h: 60, b: 1 }, { h: 60, b: 2 }, { h: 60, b: 3 }],
+  calc(s){ const v = { 20: 'Slow', 40: 'Medium', 60: 'Fast' }[s.h]; return { v, r: s.b === 0 ? `Clay dented ${{ 20: 2, 40: 5, 60: 9 }[s.h]} mm` : s.b === 1 && s.h >= 40 ? 'Egg cracked' : 'Egg did not crack' }; },
+  scene(s, res, go, h){ const top = { 20: 112, 40: 92, 60: 70 }[s.h], base = 132, x0 = 40, x1 = 190, end = 286 - (s.b ? 14 : 0), move = !!res && go && !calm(), ang = Math.atan2(base - top, x1 - x0) * 180 / Math.PI, sy = (top + (base - top) * 20 / (x1 - x0)).toFixed(1);
+    const bump = s.b === 0 ? '' : `<rect x="19" y="-17" width="${s.b === 3 ? 20 : s.b === 2 ? 13 : 10}" height="11" rx="${s.b === 1 ? 1 : 4}" fill="${s.b === 1 ? '#c9a56b' : '#ffd95e'}" stroke="#10262d" stroke-width="1"/>`;
+    const cart = `<g><rect x="-19" y="-18" width="38" height="12" rx="2" fill="#0f4c5c" stroke="#eaf3f4" stroke-width="1"/>${s.b ? `<ellipse cx="0" cy="-25" rx="9" ry="7" fill="#fff" stroke="#10262d" stroke-width="1.2"/>` : ''}${bump}<circle cx="-11" cy="-5" r="5" fill="#10262d" stroke="#eaf3f4" stroke-width="1"/><circle cx="11" cy="-5" r="5" fill="#10262d" stroke="#eaf3f4" stroke-width="1"/></g>`;
+    const moving = !res ? `<g transform="translate(${x0 + 20},${sy}) rotate(${ang.toFixed(1)})">${cart}</g>` : move ? `<g>${cart}<animateMotion dur="1.2s" fill="freeze" rotate="auto" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines="0.45 0 1 1" path="M${x0 + 20},${sy} L${x1},${base} L${end},${base}"/></g>` : `<g transform="translate(${end},${base})">${cart}</g>`;
+    return h.svg(360, 172, `A cart ${s.b ? `with bumper ${s.b} and an egg` : 'with no bumper'} released from ${s.h} centimeters up a ramp toward a wall${s.b ? '' : ' with a ball of clay on it'}.${res ? ` Speed at the wall: ${res.v.toLowerCase()}. ${res.r}.` : ''}`,
+      `<polygon points="${x0},${top} ${x0},${base} ${x1},${base}" fill="#cfe4e7" stroke="#0f4c5c" stroke-width="2"/><line x1="8" y1="${base}" x2="352" y2="${base}" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="312" y="58" width="14" height="${base - 58}" fill="#8a949a" stroke="#10262d" stroke-width="1.5"/>`
+      + (s.b ? '' : `<ellipse cx="308" cy="${base - 14}" rx="6" ry="11" fill="#c7773a" stroke="#10262d" stroke-width="1"/>`) + h.T(319, 50, 'wall', 'font-size="14"') + h.T(x0 + 10, top - 8, `${s.h} cm`, 'font-size="16" font-weight="700"')
+      + moving + (res ? h.T(200, 24, res.r, 'font-size="19" font-weight="700"') + h.T(200, 46, `speed: ${res.v.toLowerCase()}`, 'font-size="16"') : h.T(200, 30, s.b ? `Bumper ${s.b}, with an egg` : 'No bumper, no egg', 'font-size="17" font-weight="700"')) + h.T(180, 160, s.b ? '' : 'a ball of clay is on the wall', 'font-size="14"')); }
 };
 
 // The rows of the table in the order they are shown: the planned trials first (at = -1 until the child runs one), then the child's other trials.
