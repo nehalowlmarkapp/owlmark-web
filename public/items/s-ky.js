@@ -41,7 +41,7 @@ pass(3, G3);
 // Grade 7 test, from the grade 8 bank: Kentucky's grade 6 and 7 standards, except the review copies of grade 7 questions
 // (ids s8-7...), which the grade 7 bank already holds.
 const KY67 = /^MS-(PS1-[12456]|PS2-[1-5]|PS3-[1-5]|PS4-[123]|LS1-[123678]|LS2-[123]|ESS1-[123]|ESS2-[1-6])$/;
-const KY7SETS8 = new Set(['g8carts', 'g8coil', 'g8ramp', 'g8rope', 'g8lamp', 'g8planets', 'g6cup', 'g6heat', 'g6race', 'g6towns', 'g6pans', 'g6mix', 'g6tube', 'g6touch', 'g6egg', 'g6roof', 'g8moons']);
+const KY7SETS8 = new Set(['g8carts', 'g8coil', 'g8ramp', 'g8rope', 'g8lamp', 'g8planets', 'g6cup', 'g6heat', 'g6race', 'g6towns', 'g6pans', 'g6mix', 'g6tube', 'g6touch', 'g6egg', 'g6roof', 'g8moons', 'g6oven', 'g6bounce', 'g6scope', 'g6breeze']);
 const G8 = items(8).filter(it => plain(it) && !/^s8-7\d{3}$/.test(it.id) && (it.psg ? KY7SETS8.has([].concat(it.psg)[0]) : KY67.test(code(it))));
 pass(8, G8);
 // Grade 7 test, from the grade 5 bank: questions on grade 5 standards (matter, gravity, energy in food, plants, food webs,
