@@ -11,8 +11,9 @@
    failure points, controlled tests, drawings that show how parts relate) and the released-item catalog for grade 5
    (format and level only).
 
-   Each task below follows that shape. HONEST LIMIT: Owlmark has no interactive simulation yet, so each task gives its
-   data in a table. Every storyline, data set and question is Owlmark's own; the data are made up for practice.
+   Each task below follows that shape. Since 2026-12-26 most tasks have a simulation (items/sci-sim.js; the SIMQ
+   list at the end of this file): the child runs the planned trials and fills in the data table under the questions
+   that use it. The egg car task still gives its data in a table. Every storyline, data set and question is Owlmark's own; the data are made up for practice.
    Science facts used are the ones already checked for s5.js, s5-fl.js and s6.js (see their headers).
    Flags: ma = Massachusetts reporting category (es, ls, ps, te); nat keeps these off the Texas test. */
 {
@@ -32,8 +33,7 @@ Object.assign(B.passages, {
   cooler: { title: 'Task: The Lunch Cooler', paras: [
     'A fifth-grade class eats lunch outside on field day. By noon the lunches are warm. The class decides to design a lunch cooler: a box that keeps lunches cold from 8:00 a.m. until noon.',
     'The class agrees on what the cooler must do. It must keep the inside below 10°C for four hours. It must hold 25 lunches. It must cost less than $20 to build, and two students must be able to carry it.',
-    'Three teams each build a small test box from a different wall material. Each team puts the same bag of ice and the same thermometer inside, closes the lid and sets the box in the sun. The table shows the temperature inside each box.'],
-    fig: { k: 'tbl', h: ['Wall material', 'Cost for a full-size box', 'Inside at 8:00', 'Inside at 10:00', 'Inside at noon'], rows: [['Cardboard (one layer)', '$4', '2°C', '9°C', '17°C'], ['Thin metal sheet', '$15', '2°C', '14°C', '24°C'], ['Foam board', '$12', '2°C', '4°C', '7°C']] } },
+    'Three teams each build a small test box from a different wall material. Each team puts the same bag of ice and the same thermometer inside, closes the lid and sets the box in the sun at 8:00 a.m. The inside of every box starts at 2°C. The data table is with the questions that use it. It shows the temperature inside each box at 10:00 and at noon, and what a full-size box of that material would cost.'] },
   gully: { title: 'Task: The Schoolyard Gully', paras: [
     'After a week of heavy rain, students notice a new channel cut into the bare hill behind their school. Soil from the hill has washed onto the sidewalk below. A grassy hill next to it has no channel at all.',
     'The students wonder why one hill washed away and the other did not. They build a model. They fill three trays with the same soil. They leave Tray 1 bare, cover Tray 2 with a layer of dead leaves, and use a tray of soil with grass growing in it for Tray 3. They tilt each tray at the same gentle angle and pour 1 liter of water over the top of each from the same watering can.',
@@ -41,8 +41,7 @@ Object.assign(B.passages, {
   radish: { title: 'Task: The Radish Jars', paras: [
     'A class grows radish plants in clear jars. One student asks, "Where does the stuff that makes up a plant come from? Does the plant eat the soil?"',
     'To find out, the class weighs dry soil and puts exactly 500 grams into each of four pots. They plant one radish seed in each pot. Pots A and B sit on a sunny windowsill. Pots C and D sit in a dark closet. All four pots get the same amount of water each day.',
-    'After 30 days the students pull out the plants, dry them and measure their mass. They also dry the soil from each pot and measure it again. The table shows the results.'],
-    fig: { k: 'tbl', h: ['Pot', 'Place', 'Dry mass of plant', 'Dry soil at start', 'Dry soil at end'], rows: [['A', 'Sunny window', '14 grams', '500 grams', '499 grams'], ['B', 'Sunny window', '15 grams', '500 grams', '499 grams'], ['C', 'Dark closet', '1 gram', '500 grams', '500 grams'], ['D', 'Dark closet', '1 gram', '500 grams', '500 grams']] } },
+    'After 30 days the students pull out the plants, dry them and measure their mass. They also dry the soil from each pot and measure it again. The data table for the four pots is with the questions that use it. Pot A is the first pot on the windowsill and Pot B is the second. Pot C is the first pot in the closet and Pot D is the second.'] },
   fizz: { title: 'Task: The Fizzing Bag', paras: [
     'A student drops a white tablet into a cup of water. The tablet fizzes and seems to disappear. She wonders whether the matter in the tablet is gone.',
     'Her group plans a test. They put 100 grams of water into a zip bag. They add a 5-gram tablet, quickly squeeze out the air and seal the bag. The bag sits on a balance the whole time. The tablet fizzes, bubbles form, and the bag puffs up like a pillow. The bag also feels cooler than before.',
@@ -62,15 +61,15 @@ const NEW = [
   mc('s5-0301', F, 'te', '4.3-5-ETS1-3', 'cooler', 'Why did every team use the same bag of ice and the same kind of thermometer, and set the boxes in the same sunny place?',
     ['So the test would be finished faster', 'So the only thing that differed between the boxes was the wall material', 'So that every box would have the same result', 'So the boxes would cost the same'], 1,
     'Step 1: Ask what the teams wanted to find out: which wall material works best.\nStep 2: If the ice or the place were different too, they could not tell what caused a difference.\nStep 3: Keeping everything else the same makes the material the only variable.\nWhy: In a controlled test, one feature is changed and all the others are kept the same.'),
-  mc('s5-0302', F, 'te', '3.3-5-ETS1-2', 'cooler', 'Based on the table, which material best meets the criterion of keeping the inside below 10°C until noon?',
+  mc('s5-0302', F, 'te', '3.3-5-ETS1-2', 'cooler', 'Based on the data table, which material best meets the criterion of keeping the inside below 10°C until noon?',
     ['Cardboard', 'Thin metal sheet', 'Foam board', 'None of the materials'], 2,
-    'Step 1: Read the "Inside at noon" column.\nStep 2: Cardboard: 17°C. Metal: 24°C. Foam board: 7°C.\nStep 3: Only 7°C is below 10°C.\nWhy: A solution is judged by whether it meets the criteria, using test data.'),
+    'Step 1: Read the "Inside at noon" column of the data table.\nStep 2: Cardboard: 17°C. Metal: 24°C. Foam board: 7°C.\nStep 3: Only 7°C is below 10°C.\nWhy: A solution is judged by whether it meets the criteria, using test data.'),
   drop('s5-0303', M, 'te', '3.3-5-ETS1-2', 'cooler', 'Complete the explanation of the test results.', 'The metal box warmed the fastest because metal is a good {0} of heat. The foam board worked best because it is a good {1}.',
     [['conductor', 'insulator'], ['conductor', 'insulator']], ['conductor', 'insulator'],
-    'Step 1: Compare how fast heat got into each box.\nStep 2: Heat moved through the metal quickly, so metal conducts heat well.\nStep 3: Heat moved through the foam slowly, so foam insulates well.\nWhy: The properties of a material, such as how well it conducts heat, decide whether it fits a design.'),
+    'Step 1: In the data table, compare how much each box warmed from 2°C at 8:00 to its temperature at noon.\nStep 2: Heat moved through the metal quickly, so metal conducts heat well.\nStep 3: Heat moved through the foam slowly, so foam insulates well.\nWhy: The properties of a material, such as how well it conducts heat, decide whether it fits a design.'),
   multi('s5-0304', F, 'te', '3.3-5-ETS1-2', 'cooler', 'A full-size foam board cooler is built. Select the TWO criteria or constraints that the test data show it meets.',
     ['It can be carried by two students.', 'It costs less than $20.', 'It holds 25 lunches.', 'It keeps the inside below 10°C for four hours.', 'It will last for many years.'], [1, 3],
-    'Step 1: Use only what the table shows.\nStep 2: The foam board box costs $12, which is less than $20. Its inside stayed at 7°C at noon, which is below 10°C.\nStep 3: The table says nothing about carrying, the number of lunches or how long the box lasts.\nWhy: A claim that a design meets a criterion needs evidence from a test.'),
+    'Step 1: Use only what the data table shows.\nStep 2: The foam board box costs $12, which is less than $20. Its inside stayed at 7°C at noon, which is below 10°C.\nStep 3: The data table says nothing about carrying, the number of lunches or how long the box lasts.\nWhy: A claim that a design meets a criterion needs evidence from a test.'),
   mc('s5-0305', F, 'te', '5.3-5-ETS3-2', 'cooler', 'The class wants to show how the lid, the walls, the handles and the ice shelf of the cooler fit together. Which would be the best way to show this?',
     ['A list of the materials and their costs', 'A labeled drawing of the cooler with the lid open, showing each part', 'A graph of temperature over time', 'A paragraph about why lunches get warm'], 1,
     'Step 1: Ask what needs to be shown: where each part is and how the parts connect.\nStep 2: A list or a graph does not show positions.\nStep 3: A labeled drawing shows each part and how it relates to the others.\nWhy: Engineers use sketches and drawings to show how the parts of a product fit and work together.'),
@@ -81,7 +80,7 @@ const NEW = [
   write('s5-0307', F, 'te', '4.3-5-ETS1-3', 'cooler', 'One student says, "Thin metal is stronger than foam, so we should build the cooler from metal." Use the test data to explain whether metal is a good choice for the walls. Then describe one way the class could use metal in the design and still keep lunches cold.',
     ['What did the metal box do in the test?', 'Why did that happen?', 'How could metal be used along with another material?'],
     ['Uses the data: the metal box reached 24°C by noon (or warmed the fastest), so it does not meet the temperature criterion', 'Explains why: metal conducts heat well, so heat from outside moves in quickly', 'Gives a workable idea, such as a thin metal shell or corners for strength with foam inside as the insulator'],
-    'One good answer: Metal alone is not a good choice. In the test, the metal box was 24°C at noon, far above the 10°C limit, because metal is a good conductor and lets heat in quickly. The class could use a thin metal shell on the outside to make the cooler strong and line the inside with foam board, which is a good insulator.\n\nWhy: A design can combine materials so that each one does the job its properties fit.'),
+    'One good answer: Metal alone is not a good choice. In the data table, the metal box was 24°C at noon, far above the 10°C limit, because metal is a good conductor and lets heat in quickly. The class could use a thin metal shell on the outside to make the cooler strong and line the inside with foam board, which is a good insulator.\n\nWhy: A design can combine materials so that each one does the job its properties fit.'),
   // ===== Task 2: The Schoolyard Gully (Earth and Space Science) =====
   mc('s5-0308', E, 'es', '5.10C', 'gully', 'Which process moved the soil from the bare hill onto the sidewalk?',
     ['Erosion by running water', 'Weathering by ice', 'Deposition by wind', 'Evaporation of rain'], 0,
@@ -115,13 +114,13 @@ const NEW = [
     'Step 1: Look at what the students measured: the mass of the plants and the mass of the soil, before and after.\nStep 2: Measuring the soil shows whether the plant took its matter from it.\nStep 3: That matches the student\'s question, "Does the plant eat the soil?"\nWhy: An investigation is planned so that its measurements can answer the question asked.'),
   mc('s5-0317', O, 'ls', '5-LS1-1', 'radish', 'The plant in Pot A gained 14 grams of dry mass. How much mass did the soil in Pot A lose?',
     ['14 grams', '1 gram', '499 grams', '0 grams'], 1,
-    'Step 1: Find the soil at the start and at the end for Pot A.\nStep 2: Start: 500 grams. End: 499 grams.\nStep 3: 500 − 499 = 1 gram.\nWhy: The soil lost far less mass than the plant gained, so the soil cannot be the main source of the matter in the plant.'),
+    'Step 1: In the data table, find the dry soil at the end for Pot A. Every pot started with 500 grams of dry soil.\nStep 2: Start: 500 grams. End: 499 grams.\nStep 3: 500 − 499 = 1 gram.\nWhy: The soil lost far less mass than the plant gained, so the soil cannot be the main source of the matter in the plant.'),
   mc('s5-0318', O, 'ls', '5-LS1-1', 'radish', 'Which claim is best supported by the data from Pots A and B?',
     ['Plants get most of the matter they need to grow from the soil.', 'Plants get most of the matter they need to grow from air and water.', 'Plants do not need water.', 'Plants lose mass as they grow.'], 1,
-    'Step 1: Compare the gain of the plant with the loss of the soil.\nStep 2: Each plant gained about 14 or 15 grams, and the soil lost only 1 gram.\nStep 3: The rest of the matter must have come from the other things the plant took in: air and water.\nWhy: Plants get the materials they need for growth chiefly from air and water.'),
+    'Step 1: In the data table, compare the dry mass of each plant with the loss of its soil.\nStep 2: Each plant gained about 14 or 15 grams, and the soil lost only 1 gram.\nStep 3: The rest of the matter must have come from the other things the plant took in: air and water.\nWhy: Plants get the materials they need for growth chiefly from air and water.'),
   drop('s5-0319', O, 'ls', '5-PS3-1', 'radish', 'Complete the explanation of the results for the closet pots.', 'The plants in the closet got water and air but no {0}. Without it, they could not make {1}, so they gained almost no mass.',
     [['light', 'soil'], ['food', 'seeds']], ['light', 'food'],
-    'Step 1: Find what the closet pots were missing.\nStep 2: They had the same soil, water and air. They had no light.\nStep 3: Plants need the energy of sunlight to make food from air and water.\nWhy: The energy that plants use to make food comes from the Sun.'),
+    'Step 1: In the data table, the plants in Pots C and D have a dry mass of only 1 gram. Find what the closet pots were missing.\nStep 2: They had the same soil, water and air. They had no light.\nStep 3: Plants need the energy of sunlight to make food from air and water.\nWhy: The energy that plants use to make food comes from the Sun.'),
   multi('s5-0320', O, 'ls', '5-LS1-1', 'radish', 'Select the TWO parts of the plan that made this a fair test.',
     ['Every pot started with exactly 500 grams of dry soil.', 'Two pots were put in the closet.', 'The students were curious.', 'Every pot got the same amount of water each day.', 'The jars were clear.'], [0, 3],
     'Step 1: A fair test keeps everything the same except the thing being tested.\nStep 2: The thing tested was the place: sun or dark.\nStep 3: The same soil mass and the same water in every pot are controlled variables.\nWhy: Controlling variables lets you say what caused the result.'),
@@ -131,10 +130,10 @@ const NEW = [
   two('s5-0322', O, 'ls', '5-LS1-1', 'radish',
     ['A student says, "We used two pots in each place, but one pot in each place would have been enough." Why was using two pots in each place the better plan?', ['It used up more seeds.', 'It showed that the result happened more than once, so the result is more reliable.', 'It made the plants grow faster.', 'It kept the soil from drying.'], 1],
     ['Which data show this?', ['Pots A and B gave nearly the same result, and so did Pots C and D.', 'Pot A was on the windowsill.', 'All pots got water.', 'The soil was dry when it was weighed.'], 0],
-    'Step 1: With one pot, a strange result could be an accident.\nStep 2: With two pots, the students can see whether the result repeats.\nStep 3: A and B both gained about 14 to 15 grams, and C and D both gained 1 gram.\nWhy: Repeated trials that agree make evidence stronger.'),
-  write('s5-0323', O, 'ls', '5-LS1-1', 'radish', 'At the start, a student asked, "Does the plant eat the soil?" Write an answer to her question. Use data from the table as evidence, and say where most of the matter in the plant came from.',
+    'Step 1: With one pot, a strange result could be an accident.\nStep 2: With two pots, the students can see whether the result repeats.\nStep 3: In the data table, the plants in A and B both gained about 14 to 15 grams, and the plants in C and D both gained 1 gram.\nWhy: Repeated trials that agree make evidence stronger.'),
+  write('s5-0323', O, 'ls', '5-LS1-1', 'radish', 'At the start, a student asked, "Does the plant eat the soil?" Write an answer to her question. Use data from the data table as evidence, and say where most of the matter in the plant came from.',
     ['How much did the plants in the sun gain?', 'How much did their soil lose?', 'So where did the matter come from?'],
-    ['States the claim: the plant does not get most of its matter from the soil', 'Gives evidence from the table: plants in the sun gained about 14 to 15 grams while the soil lost only 1 gram', 'Says that most of the matter came from air and water (made into food using light)'],
+    ['States the claim: the plant does not get most of its matter from the soil', 'Gives evidence from the data table: plants in the sun gained about 14 to 15 grams while the soil lost only 1 gram', 'Says that most of the matter came from air and water (made into food using light)'],
     'One good answer: No, the plant does not eat the soil. The plants on the windowsill gained 14 and 15 grams, but their soil lost only 1 gram. So most of the matter in the plant came from air and water, which the plant used to make food with the energy of light.\n\nWhy: A scientific answer makes a claim, gives evidence and explains how the evidence supports the claim.'),
   // ===== Task 4: The Fizzing Bag (Physical Science) =====
   mc('s5-0324', M, 'ps', '5-PS1-4', 'fizz', 'Which observation is the best evidence that a new substance formed in the bag?',
@@ -203,8 +202,10 @@ window.OWL_LESSONS.S5.design = L({ emoji: '🛠️', hook: 'Engineers solve prob
   tip: 'A labeled drawing is the best way to show how the parts of a device fit together.' });
 // Tasks with a simulation (items/sci-sim.js, since 2026-12-26): the questions that use the data show it between the question and the
 // answers; the child runs the planned trials and fills in the data table. On a state test that does not use simulations (Utah uses
-// these two tasks) the same figure is the finished data table of the planned trials. Sources are in the header of sci-sim.js.
+// some of these tasks) the same figure is the finished data table of the planned trials. Sources are in the header of sci-sim.js.
 const SIMQ = { 's5-0325': 'fizz', 's5-0327': 'fizz', 's5-0328': 'fizz', 's5-0329': 'fizz', 's5-0330': 'fizz', 's5-0331': 'fizz',
-  's5-0310': 'gully', 's5-0311': 'gully', 's5-0312': 'gully', 's5-0314': 'gully', 's5-0315': 'gully' };
+  's5-0310': 'gully', 's5-0311': 'gully', 's5-0312': 'gully', 's5-0314': 'gully', 's5-0315': 'gully',
+  's5-0317': 'radish', 's5-0318': 'radish', 's5-0319': 'radish', 's5-0322': 'radish', 's5-0323': 'radish',
+  's5-0302': 'cooler', 's5-0303': 'cooler', 's5-0304': 'cooler', 's5-0307': 'cooler' };
 for (const it of B.items) if (it.ma && SIMQ[it.id] && !it.fig) it.fig = { k: 'sim', id: SIMQ[it.id] };
 }

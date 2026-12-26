@@ -67,6 +67,17 @@
      copy): vegetation, soil type and slope affect runoff; running water erodes the land and carries sediment. The
      DIRECTIONS are that science; the AMOUNTS of soil and water are Owlmark's own example values.
 
+   - radish, cooler, phone, bridge (Grade 5 Massachusetts tasks): radish and cooler use science facts checked when
+     the grade 5 bank was written (headers of items/s5.js, s5-fl.js and s6.js: plants get the materials for growth
+     chiefly from air and water, with light as the energy source; conductors and insulators). phone: NSTA, "Exploring
+     Sound With Plastic Cup Telephones" (listed in items/s5-ma2.js: the vibration travels along a string that must be
+     stretched tight; pinching the string stops it). bridge: WGBH "Building Big", paper bridge activity
+     (https://www.pbs.org/wgbh/buildingbig/educator/act_paper_ei.html, stored copy read 2026-12-26): a flat sheet
+     holds only a few pennies; "Changing the shape of a material can change the way it resists forces"; "Folding
+     the paper helps it to resist bending forces"; rolling is another solution. The planned rows give exactly the
+     data those tasks always had. The extra trials a child can run follow the same DIRECTIONS; all the NUMBERS are
+     Owlmark's own example values, not measurements.
+
    A PLAN (model.plan): a task can list the trials of its investigation. Those rows are drawn in the table from the
    start with an empty result, keep their numbers ("Trial 1" is always the same trial, whatever order the child
    runs them in) and fill in when the child runs them; other trials are added below. When a state test that does not
@@ -228,9 +239,86 @@ SIMS.gully = {
       + (res ? h.T(270, 30, `Soil: ${res.soil} g`, 'font-size="18" font-weight="700"') + h.T(270, 54, `Water: ${res.water} mL`, 'font-size="18" font-weight="700"') + h.T(270, 76, 'in the cup', 'font-size="14"') : h.T(270, 40, '1 liter of water', 'font-size="16"') + h.T(270, 60, 'is ready', 'font-size="16"')) + h.T(270, 167, 'cup', 'font-size="14"')); }
 };
 
+// ----- Model 8: a radish seed in a pot of 500 g of dry soil for 30 days. A plant makes its food from air and water with the energy of
+// light, so it gains mass in the light and almost none in the dark, and the soil loses almost nothing. Two pots in each place: the
+// second pot stands for natural variation. The masses are Owlmark's own example values (see the header).
+SIMS.radish = {
+  title: 'Simulation: a radish seed in a pot', run: 'Grow for 30 days', row: 'Pot', names: ['A', 'B', 'C', 'D'], data: 'Data from the four pots',
+  ctl: [{ key: 'p', label: 'Where the pot sits', head: 'Place', opts: [['sun', 'Sunny window'], ['dark', 'Dark closet']] },
+    { key: 'n', label: 'Which pot in that place', head: 'Pot there', opts: [[1, 'First'], [2, 'Second']] }],
+  out: [{ key: 'plant', head: 'Dry mass of plant', unit: 'g' }, { key: 'soil', head: 'Dry soil at end', unit: 'g' }],
+  plan: [{ p: 'sun', n: 1 }, { p: 'sun', n: 2 }, { p: 'dark', n: 1 }, { p: 'dark', n: 2 }],
+  calc(s){ return s.p === 'sun' ? { plant: s.n === 1 ? '14' : '15', soil: '499' } : { plant: '1', soil: '500' }; },
+  scene(s, res, go, h){ const sun = s.p === 'sun', big = !!res && sun, move = !!res && go && !calm(), fade = move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.2s" dur="0.9s" fill="freeze"/>` : '>';
+    const plant = !res ? `<ellipse cx="180" cy="112" rx="4" ry="3" fill="#c7a26a" stroke="#6b4220" stroke-width="1"/>`
+      : big ? `<g${fade}<line x1="180" y1="110" x2="180" y2="78" stroke="#2e8b57" stroke-width="4"/>${[[-22, 70, -30], [22, 70, 30], [-14, 54, -60], [14, 54, 60], [0, 46, 0]].map(([dx, y, r]) => `<ellipse cx="${180 + dx}" cy="${y}" rx="15" ry="8" transform="rotate(${r} ${180 + dx} ${y})" fill="#3fa46a" stroke="#1d5c3a" stroke-width="1"/>`).join('')}</g>`
+      : `<g${fade}<line x1="180" y1="110" x2="180" y2="94" stroke="#cfd8a0" stroke-width="2.5"/><ellipse cx="184" cy="92" rx="5" ry="2.6" fill="#e2e6b8" stroke="#8a8f5c" stroke-width="0.8"/></g>`;
+    return h.svg(360, 172, `A pot with 500 grams of dry soil ${sun ? 'on a sunny windowsill' : 'in a dark closet'}.${res ? ` After 30 days the dried plant has a mass of ${res.plant} ${res.plant === '1' ? 'gram' : 'grams'} and the dried soil has a mass of ${res.soil} grams.` : ' A radish seed has just been planted.'}`,
+      (sun ? `<rect x="8" y="8" width="96" height="112" fill="#d6ecf3" stroke="#0f4c5c" stroke-width="3"/><line x1="56" y1="8" x2="56" y2="120" stroke="#0f4c5c" stroke-width="2"/><circle cx="34" cy="36" r="14" fill="#ffc93c" stroke="#e0a800" stroke-width="2"/>` : `<rect x="8" y="8" width="230" height="140" fill="#10262d" opacity="0.55"/>` + h.T(56, 40, 'closet', 'font-size="15" fill="#fff"') + h.T(56, 58, 'door shut', 'font-size="14" fill="#fff"'))
+      + `<line x1="8" y1="148" x2="352" y2="148" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><polygon points="150,110 210,110 202,147 158,147" fill="#c7773a" stroke="#10262d" stroke-width="1.5"/><rect x="152" y="108" width="56" height="7" fill="#5b3a1e"/>` + plant
+      + h.T(296, 30, res ? 'Day 30' : 'Day 0', 'font-size="19" font-weight="700"') + (res ? h.T(296, 56, `plant: ${res.plant} g`, 'font-size="17"') + h.T(296, 78, `soil: ${res.soil} g`, 'font-size="17"') + h.T(296, 98, '(both dried)', 'font-size="14"') : h.T(296, 56, 'soil: 500 g', 'font-size="17"') + h.T(296, 78, 'one seed', 'font-size="17"'))); }
+};
+
+// ----- Model 9: a small test box with a bag of ice, closed and set in the sun from 8:00 a.m. to noon. Heat passes quickly through a
+// conductor (metal) and slowly through an insulator (foam). The temperatures and costs are Owlmark's own example values (see the header).
+SIMS.cooler = {
+  title: 'Simulation: a test box in the sun', run: 'Wait until noon', row: 'Box', data: 'Data from the three test boxes',
+  ctl: [{ key: 'w', label: 'Wall material', head: 'Walls', opts: [['card', 'Cardboard'], ['metal', 'Thin metal'], ['foam', 'Foam board']] }],
+  out: [{ key: 'cost', head: 'Cost, full size', unit: '$' }, { key: 't10', head: 'Inside at 10:00', unit: '°C' }, { key: 't12', head: 'Inside at noon', unit: '°C' }],
+  plan: [{ w: 'card' }, { w: 'metal' }, { w: 'foam' }],
+  calc(s){ const T = { card: [4, 9, 17], metal: [15, 14, 24], foam: [12, 4, 7] }[s.w]; return { cost: String(T[0]), t10: String(T[1]), t12: String(T[2]) }; },
+  scene(s, res, go, h){ const col = { card: '#c9a56b', metal: '#aeb7bd', foam: '#f4f1e8' }[s.w], move = !!res && go && !calm(), fade = move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.3s" dur="0.8s" fill="freeze"/>` : '>';
+    return h.svg(360, 172, `A closed test box with walls of ${lab(this.ctl[0], s.w).toLowerCase()} in the sun, with a bag of ice inside. At 8:00 the inside is at 2 degrees Celsius.${res ? ` At 10:00 the inside is at ${res.t10} degrees and at noon it is at ${res.t12} degrees.` : ''}`,
+      `<circle cx="40" cy="36" r="20" fill="#ffc93c" stroke="#e0a800" stroke-width="2"/>` + [0, 1, 2].map(i => `<line x1="${64 + i * 6}" y1="${48 + i * 12}" x2="${92 + i * 8}" y2="${66 + i * 14}" stroke="#e0a800" stroke-width="3" stroke-linecap="round"/>`).join('')
+      + `<line x1="8" y1="148" x2="352" y2="148" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="118" y="70" width="124" height="77" rx="4" fill="${col}" stroke="#10262d" stroke-width="2"/><rect x="112" y="60" width="136" height="12" rx="3" fill="${col}" stroke="#10262d" stroke-width="2"/>`
+      + `<rect x="132" y="84" width="96" height="52" rx="3" fill="#eaf6fb" stroke="#10262d" stroke-width="1"/><rect x="142" y="${res ? 118 : 104}" width="34" height="${res ? 14 : 28}" rx="5" fill="#9fd0e6" stroke="#0f4c5c" stroke-width="1.5"/>` + h.T(159, 100, 'ice', 'font-size="14" fill="#10262d"')
+      + h.T(205, 118, res ? `${res.t12}°C` : '2°C', 'font-size="18" font-weight="700" fill="#10262d"')
+      + h.T(300, 30, res ? 'Noon' : '8:00 a.m.', 'font-size="19" font-weight="700"') + (res ? `<g${fade}${h.T(300, 56, `10:00: ${res.t10}°C`, 'font-size="16"')}${h.T(300, 78, `noon: ${res.t12}°C`, 'font-size="16"')}</g>` : h.T(300, 56, 'inside: 2°C', 'font-size="16"')) + h.T(180, 166, lab(this.ctl[0], s.w) + ' walls', 'font-size="15"')); }
+};
+
+// ----- Model 10: a cup-and-string telephone. Sound travels as vibrations along a tight string; a loose string does not pass them on,
+// and anything that touches the string takes vibration away. The word counts are Owlmark's own example values (see the header).
+SIMS.phone = {
+  title: 'Simulation: a cup telephone', run: 'Whisper 10 words', row: 'Test', data: 'Data from the five tests',
+  ctl: [{ key: 's', label: 'The string', head: 'String', opts: [['none', 'No telephone'], ['tight', 'Tight'], ['loose', 'Loose']] },
+    { key: 't', label: 'What touches the string', head: 'Touching it', opts: [['no', 'Nothing'], ['pinch', 'Fingers pinch it'], ['door', 'A doorframe']] }],
+  out: [{ key: 'w', head: 'Words heard (of 10)', unit: '' }],
+  plan: [{ s: 'none', t: 'no' }, { s: 'tight', t: 'no' }, { s: 'loose', t: 'no' }, { s: 'tight', t: 'pinch' }, { s: 'tight', t: 'door' }],
+  calc(s){ return { w: String(s.s === 'none' ? 1 : s.s === 'loose' ? (s.t === 'no' ? 2 : 1) : { no: 9, pinch: 1, door: 4 }[s.t]) }; },
+  scene(s, res, go, h){ const cup = (x, flip) => `<polygon points="${x - 13 * flip},88 ${x - 13 * flip},118 ${x + 13 * flip},112 ${x + 13 * flip},94" fill="#f4f1e8" stroke="#0f4c5c" stroke-width="2.5" stroke-linejoin="round"/>`, has = s.s !== 'none';
+    const str = !has ? '' : s.s === 'tight' ? `<line x1="75" y1="103" x2="285" y2="103" stroke="currentColor" stroke-width="2"/>` : `<path d="M75 103 Q180 150 285 103" fill="none" stroke="currentColor" stroke-width="2"/>`, midY = s.s === 'loose' ? 126 : 103;
+    const touch = !has || s.t === 'no' ? '' : s.t === 'pinch' ? `<circle cx="180" cy="${midY - 7}" r="8" fill="#e8b48a" stroke="#10262d" stroke-width="1.5"/><circle cx="180" cy="${midY + 7}" r="8" fill="#e8b48a" stroke="#10262d" stroke-width="1.5"/>` + h.T(180, midY - 22, 'pinch', 'font-size="14"')
+      : `<rect x="214" y="${midY - 45}" width="12" height="${148 - midY + 45}" fill="#8a5a33" stroke="#10262d" stroke-width="1.5"/>` + h.T(220, midY - 52, 'doorframe', 'font-size="14"');
+    return h.svg(360, 172, `${has ? `Two cups joined by a ${s.s} string${s.t === 'pinch' ? ' that a student pinches in the middle' : s.t === 'door' ? ' that touches a doorframe' : ''}` : 'A speaker and a listener 5 meters apart with no telephone'}.${res ? ` The listener hears ${res.w} of the 10 whispered words correctly.` : ''}`,
+      `<line x1="8" y1="148" x2="352" y2="148" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="100" r="16" fill="#cfe4e7" stroke="#0f4c5c" stroke-width="2"/><circle cx="326" cy="100" r="16" fill="#cfe4e7" stroke="#0f4c5c" stroke-width="2"/>`
+      + (has ? cup(62, 1) + cup(298, -1) : [0, 1, 2].map(i => `<path d="M${62 + i * 12} 88 q8 12 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`).join('')) + str + touch
+      + h.T(34, 138, 'speaker', 'font-size="14"') + h.T(326, 138, 'listener', 'font-size="14"') + h.T(180, 26, res ? `${res.w} of 10 words heard` : '5 meters apart', 'font-size="19" font-weight="700"') + (has ? '' : h.T(180, 84, 'whisper through the air', 'font-size="15"'))); }
+};
+
+// ----- Model 11: a paper bridge across a 20 cm gap, loaded with pennies at the middle. Folded and rolled paper is much stiffer than a flat
+// sheet, and more sheets hold more. The numbers of pennies and the tape used are Owlmark's own example values (see the header).
+SIMS.bridge = {
+  title: 'Simulation: a paper bridge', run: 'Add pennies until it bends', row: 'Prototype', data: 'Data from the four prototypes',
+  ctl: [{ key: 'k', label: 'How the paper is shaped', head: 'Shape', opts: [['flat', 'Flat'], ['fan', 'Fan fold'], ['tube', 'Tubes']] },
+    { key: 'n', label: 'Sheets of paper', head: 'Sheets', opts: [[1, '1'], [2, '2'], [3, '3']] }],
+  out: [{ key: 'tape', head: 'Tape', unit: 'cm' }, { key: 'p', head: 'Pennies held', unit: '' }],
+  plan: [{ k: 'flat', n: 1 }, { k: 'fan', n: 1 }, { k: 'tube', n: 2 }, { k: 'fan', n: 3 }],
+  calc(s){ const P = { flat: [3, 6, 9], fan: [28, 50, 70], tube: [26, 55, 85] }[s.k][s.n - 1], tape = s.k === 'flat' ? 0 : s.k === 'fan' ? (s.n - 1) * 5 : s.n * 12; return { tape: String(tape), p: String(P) }; },
+  scene(s, res, go, h){ const y = 78; let deck = '';
+    for (let j = 0; j < s.n; j++) { const yy = y - j * (s.k === 'tube' ? 0 : 7); if (s.k === 'flat') deck += `<line x1="96" y1="${yy}" x2="264" y2="${yy}" stroke="#0f4c5c" stroke-width="3"/>`;
+      else if (s.k === 'fan') deck += `<polyline points="${Array.from({ length: 22 }, (_, i) => `${96 + i * 8},${yy + (i % 2 ? -5 : 3)}`).join(' ')}" fill="none" stroke="#0f4c5c" stroke-width="2.5" stroke-linejoin="round"/>`;
+      else deck += `<rect x="96" y="${y - 6 - j * 11}" width="168" height="10" rx="5" fill="#eaf3f4" stroke="#0f4c5c" stroke-width="2.5"/>`; }
+    const topY = s.k === 'tube' ? y - 6 - (s.n - 1) * 11 : y - (s.n - 1) * 7 - 6;
+    return h.svg(360, 172, `A paper bridge across a 20 centimeter gap between two stacks of books: ${s.n} ${s.n === 1 ? 'sheet' : 'sheets'}, ${s.k === 'flat' ? 'flat' : s.k === 'fan' ? 'folded like a fan' : 'rolled into tubes'}.${res ? ` It uses ${res.tape} centimeters of tape and holds ${res.p} pennies before it bends to the table.` : ''}`,
+      `<line x1="8" y1="148" x2="352" y2="148" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>` + [0, 1, 2].map(i => `<rect x="52" y="${86 + i * 20}" width="62" height="19" rx="2" fill="${['#c7773a', '#0f4c5c', '#8a949a'][i]}" stroke="#10262d" stroke-width="1"/><rect x="246" y="${86 + i * 20}" width="62" height="19" rx="2" fill="${['#8a949a', '#c7773a', '#0f4c5c'][i]}" stroke="#10262d" stroke-width="1"/>`).join('')
+      + deck + `<path d="M166 ${topY - 24} L170 ${topY} L190 ${topY} L194 ${topY - 24}" fill="#fff" stroke="#10262d" stroke-width="1.5" stroke-linejoin="round"/>` + (res ? `<rect x="169" y="${topY - 14}" width="22" height="13" fill="#c7773a"/>` : '')
+      + h.T(180, 24, res ? `held ${res.p} pennies` : 'gap: 20 cm', 'font-size="19" font-weight="700"') + (res ? h.T(180, 166, `tape used: ${res.tape} cm`, 'font-size="15"') : h.T(180, 166, 'cup for the pennies', 'font-size="15"'))); }
+};
+
 // The rows of the table in the order they are shown: the planned trials first (at = -1 until the child runs one), then the child's other trials.
 const shown = (M, S) => { const P = M.plan || [], list = P.map(p => ({ s: p, at: S.rows.findIndex(r => same(r, p, M)) })); S.rows.forEach((r, i) => { if (!P.some(p => same(p, r, M))) list.push({ s: r, at: i }); }); return list; };
-const numOf = (M, S, at) => shown(M, S).findIndex(x => x.at === at) + 1;
+const nameAt = (M, i) => (M.names && M.names[i]) || i + 1; // planned rows can be lettered (Pot A, B, C, D)
+const numOf = (M, S, at) => nameAt(M, shown(M, S).findIndex(x => x.at === at));
 const thead = (M, e) => `<thead><tr><th>${e(M.row || 'Trial')}</th>${M.ctl.map(c => `<th>${e(c.head)}</th>`).join('')}${M.out.map(o => `<th>${e(o.head + (o.unit ? ' (' + o.unit + ')' : ''))}</th>`).join('')}</tr></thead>`;
 const cells = (M, r, e, done) => { const o = done ? M.calc(r) : null; return M.ctl.map(c => `<td>${e(lab(c, r[c.key]))}</td>`).join('') + M.out.map(x => `<td>${o ? e(o[x.key]) : '?'}</td>`).join(''); };
 const inner = (id, h, flash) => { const M = SIMS[id], S = stateOf(id), e = h.esc; const last = flash && flash.row != null ? S.rows[flash.row] : null;
@@ -241,11 +329,11 @@ const inner = (id, h, flash) => { const M = SIMS[id], S = stateOf(id), e = h.esc
     + `<p class="simgo"><button type="button" class="sun simrun" data-simrun="1">▶ ${e(M.run)}</button></p>`
     + `<p class="simmsg" role="status" aria-live="polite">${flash && flash.msg ? e(flash.msg) : S.rows.length ? (left ? `${left} of the planned ${(M.row || 'Trial').toLowerCase()}${(M.plan || []).length === 1 ? ' is' : 's are'} not run yet.` : '') : start}</p>`
     + `<table class="sl tbl simdata"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.cap || 'My data')}</caption>${thead(M, e)}<tbody>`
-    + (list.length ? list.map((x, i) => `<tr${flash && flash.row != null && flash.row === x.at ? ' class="simnew"' : ''}><td>${i + 1}</td>${cells(M, x.s, e, x.at >= 0)}</tr>`).join('')
+    + (list.length ? list.map((x, i) => `<tr${flash && flash.row != null && flash.row === x.at ? ' class="simnew"' : ''}><td>${nameAt(M, i)}</td>${cells(M, x.s, e, x.at >= 0)}</tr>`).join('')
       : `<tr><td colspan="${1 + M.ctl.length + M.out.length}">No trials yet.</td></tr>`)
     + `</tbody></table>` + (S.rows.length ? `<p class="simclr"><button type="button" class="linkbtn" data-simclr="1">Clear my data and start over</button></p>` : ''); };
 // The finished data table of the planned trials, for a state test that does not use simulations.
-const fixed = (id, h) => { const M = SIMS[id], e = h.esc; return `<table class="sl tbl simdata simfixed"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.data || 'Data from the investigation')}</caption>${thead(M, e)}<tbody>${M.plan.map((r, i) => `<tr><td>${i + 1}</td>${cells(M, r, e, true)}</tr>`).join('')}</tbody></table>`; };
+const fixed = (id, h) => { const M = SIMS[id], e = h.esc; return `<table class="sl tbl simdata simfixed"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.data || 'Data from the investigation')}</caption>${thead(M, e)}<tbody>${M.plan.map((r, i) => `<tr><td>${nameAt(M, i)}</td>${cells(M, r, e, true)}</tr>`).join('')}</tbody></table>`; };
 
 window.OWL_FIGS = window.OWL_FIGS || {};
 window.OWL_FIGS.sim = (f, h) => { if (h && h.mem) H = h; else if (!H) H = h; const M = SIMS[f.id]; if (!M) return '';
