@@ -374,6 +374,49 @@ ST.tests.MI = { name: 'M-STEP', state: 'Michigan',
       : { len: 40, mix: { lit: 7, inf: 7, write: 10, listen: 8, research: 7, resp: 1 }, quota: [draftQ('write', 5), ...essayQ(1, [30])] }])),
     about: (g, p) => `Built like the Michigan M-STEP Grade ${g} English language arts test: ${p.len} questions in the areas it reports: reading, writing (fixing and improving drafts), listening (your child presses Play to hear a short talk, story or speech, then answers) and research, plus one passage-based essay, like the M-STEP Passage-based Writing prompt. The essay is not scored by the app; you will see it on the report with a checklist. The real test adapts to each student, so its length varies. M-STEP is untimed, so this practice is too. Schools plan about two hours.` }) };
 ST.tests.MI.read.pools = ST.tests.MI.read.pools.concat(['RX']); // research sets for grades 6-8 (items/research-x.js)
+/* ----- Michigan K-2: Early Literacy and Mathematics Benchmark Assessments (added 2026-12-26) -----
+   MDE's own test for kindergarten to grade 2, offered to districts free in fall, winter and spring (MDE Guide to State
+   Assessments 2026-27, updated December 2026). It is not a required state test, and many districts use another one.
+   Item counts are from the MDE blueprint page "Mathematics & ELA Blueprints" (updated April 2022, still posted 2026-12):
+     Math  K  Counting and Cardinality 8, Operations 5, Base Ten 2, Measurement and Data 4, Geometry 7 (26)
+           G1 Operations 13, Base Ten 9, Measurement and Data 7, Geometry 5 (34)
+           G2 Operations 5, Base Ten 10, Measurement and Data 16, Geometry 5 (36)
+     ELA   K  Literary 6, Informational 6, Foundational 10, Writing 6, Language 8 (36)
+           G1 6, 6, 9, 6, 9 (36)     G2 7, 8, 6, 8, 10 (39)
+   Untimed, two parts per subject; a recorded voice reads the test in kindergarten and grade 1 (Test Administration Manual
+   2026-27). The blueprint names no standards or question types, so the choice of skills inside each part is ours. */
+{
+const note = `Practice scores show strengths and next steps. They are not official scores and do not predict a result on the Michigan benchmark. Owlmark is not affiliated with the Michigan Department of Education.`;
+const MD5 = { CC: 'Counting and Cardinality', OA: 'Operations and Algebraic Thinking', NBT: 'Number and Operations in Base Ten', MD: 'Measurement and Data', G: 'Geometry' };
+const gn = g => g === 'K' ? 'Kindergarten' : 'Grade ' + g, voice = g => String(g) === '2' ? '' : ' The owl reads each question aloud, as a recorded voice does on the real test.';
+const optional = 'Districts choose whether to give this state benchmark, so ask your school if it uses it.';
+// Common Core domain of a K-2 math question, through its practice topic (items/ccss.js). Fraction words are Geometry in Common Core.
+const dom = (it, g) => { const T = window.OWL_TOPICS, C = window.OWL_CCSS, t = T && T[g] && T[g].find(x => T.match(x, it)), e = t && C && C[g] && C[g][t.id], c = String((it.align && it.align.CCSS) || (e && e.cc[0]) || '').split(',')[0].trim(), m = /^\w\.([A-Z]+)\./.exec(c); return m ? m[1] : null; };
+const M = ST.tests.MI.math, RD = ST.tests.MI.read, base = { minutes: 0, timeNote: 'untimed, like test day', nonMC: 0, note };
+const mg = (len, mix) => ({ ...base, name: 'Early Mathematics Benchmark', short: 'MI Benchmark Math', test: 'Michigan Early Mathematics Benchmark practice', len, mix, cats: Object.fromEntries(Object.keys(mix).map(k => [k, MD5[k]])), of: {}, quota: [], pools: [],
+  onTest: (it, g) => !it.practice && !it.reason && it.type !== 'write' && dom(it, String(g)) in mix, cat: (it, g) => dom(it, String(g)) || 'OA',
+  tips: { CC: 'Count real things together: stairs, crackers, toy cars. Ask "Which group has more?"', OA: 'Tell quick adding and taking-away stories at dinner.', NBT: 'Bundle straws or sticks into tens and ones, then name the number.', MD: 'Compare lengths, read a clock, and count coins together.', G: 'Hunt for circles, squares, cones and boxes around the house.' },
+  about(g){ return `Built from the Michigan Department of Education's blueprint for its ${gn(g)} Early Mathematics Benchmark: ${len} questions with the same number in each area as the state lists.${voice(g)} Like the real test, this practice is untimed. ${optional}`; } });
+Object.assign(M.grades, { K: mg(26, { CC: 8, OA: 5, NBT: 2, MD: 4, G: 7 }), 1: mg(34, { OA: 13, NBT: 9, MD: 7, G: 5 }), 2: mg(36, { OA: 5, NBT: 10, MD: 16, G: 5 }) });
+
+const RN = { lit: 'Reading: Stories and Poems', inf: 'Reading: Articles', found: 'Reading: Foundational Skills', write: 'Writing', lang: 'Language' };
+// A passage is an article when any of its questions uses an informational-text benchmark (R.2.x).
+const INF = {}, isInf = (it, g) => { const m = INF[g] = INF[g] || new Set(window.OWL_BANK['R' + g].items.filter(x => x.psg && /\.R\.2\.\d$/.test((x.align && x.align['FL-BEST']) || '')).flatMap(x => [].concat(x.psg))); return [].concat(it.psg).some(p => m.has(p)); };
+const rcat = (it, g) => { if (it.own === true) return it.cat; // the writing questions in items/mi-k2.js and the grade 2 phonics questions
+  if (it.psg) return isInf(it, g) ? 'inf' : 'lit';
+  if (it.wk) return it.wk === 'enc' ? 'lang' : 'found';           // spelling is a language standard (L.2); word reading and sounds are foundational
+  return /\.F\.1\.\d$/.test((it.align && it.align['FL-BEST']) || '') ? 'found' : 'lang'; };
+const rTest = it => { if (it.type && it.type !== 'mc') return false; if (it.own === true || it.wk) return true;
+  // By benchmark, not it.cat: the app rewrites it.cat to this profile's category. C.3.1 = grammar and punctuation, V.1 = word meaning, F.1 = letters and sounds.
+  const c = (it.align && it.align['FL-BEST']) || ''; return it.psg ? !it.practice : /\.(C\.3|V\.1|F\.1)\.\d$/.test(c); };
+// slots: how many questions each passage gets, so every part has exactly the blueprint's count.
+const one = n => Array.from({ length: n }, () => ({ n: 1 })), sl = (lit, inf, f, w, l) => ({ lit: lit.map(n => ({ n })), inf: inf.map(n => ({ n })), found: one(f), write: one(w), lang: one(l) });
+const rgr = (g, len, slots) => ({ ...base, name: 'Early Literacy Benchmark', short: 'MI Benchmark ELA', test: 'Michigan Early Literacy Benchmark practice', len, slots: { [g]: slots }, mix: Object.fromEntries(Object.entries(slots).map(([k, a]) => [k, a.reduce((t, x) => t + x.n, 0)])), cats: RN, quota: [{ cat: 'lang', n: Math.floor(slots.lang.length / 3), test: it => it.wk === 'enc' }], cap: [{ n: Math.ceil(slots.lang.length / 3), test: it => it.wk === 'enc' }], pools: [], alt: false,
+  onTest: it => rTest(it), cat: (it, x) => rcat(it, String(x)), scoreNote: 'Each question is worth 1 point.',
+  tips: { lit: 'After a story, ask "Who was in it? What was the problem? How did it end?"', inf: 'After an article, ask "What did we learn? What part told us?"', found: 'Play sound games in the car, and have your child read a short, easy book aloud every day.', write: 'Have your child tell you a true story in order: first, next, last. Then write it down together.', lang: 'Point out capitals and end marks on signs, and talk about what new words mean.' },
+  about(){ return `Built from the Michigan Department of Education's blueprint for its ${gn(g)} Early Literacy Benchmark: ${len} questions with the same number in each area as the state lists. That is ${this.mix.lit} on stories and poems, ${this.mix.inf} on articles, ${this.mix.found} on ${g === '2' ? 'phonics and word reading' : 'letters, sounds and word reading'}, ${this.mix.write} on writing and ${this.mix.lang} on language.${g === '2' ? '' : ' The owl reads the questions aloud, but not the words your child is asked to read.'} The blueprint does not list question types, so the writing questions are our own kind. Like the real test, this practice is untimed. ${optional}`; } });
+Object.assign(RD.grades, { K: rgr('K', 36, sl([3, 3], [3, 3], 10, 6, 8)), 1: rgr('1', 36, sl([3, 3], [3, 3], 9, 6, 9)), 2: rgr('2', 39, sl([4, 3], [4, 4], 6, 8, 10)) });
+}
 /* ===== Arizona: AASA (Arizona's Academic Standards Assessment) =====
    Checked 2026-12-16 against the ADE AASA 2025 technical report and the 2025-26 AASA test information. Math: 45
    operational items in grades 3-5 and 47 in grades 6-8, 1 point each, two untimed units; calculators only in part of
