@@ -16,7 +16,7 @@ window.OWL_LESSONS['3'] = {
     steps: ["3 × 4 means 3 rows (groups) with 4 cupcakes in each row.", "Skip-count by 4, once for each row: 4, 8, 12.", "You said 3 numbers, one for each row, and stopped at 12. So 3 × 4 = 12 cupcakes.", "Check by adding the rows: 4 + 4 + 4 = 12. Multiplying is a fast way to add equal groups."],
     ex: { q: 'A tray has 4 rows of 5 muffins. How many muffins?', a: '4 × 5 = 20', why: "4 × 5 means 4 rows with 5 muffins in each row.\nSkip-count by 5, four times: 5, 10, 15, 20.\nSo 4 × 5 = 20 muffins.\nWhy skip-count by 5? Each row has 5 muffins, and there are 4 rows." },
     tip: 'Multiplying is adding equal groups really fast.' },
-  div: { emoji: '🍪', hook: 'You have 12 cookies to share equally with 3 friends. Division tells you how many each friend gets.',
+  div: { emoji: '🍪', hook: 'You pack 12 cookies into bags for 3 friends, the same number in each bag. Division tells you how many each friend gets.',
     pic: ['🍪🍪🍪🍪 | 🍪🍪🍪🍪 | 🍪🍪🍪🍪'],
     steps: ["12 ÷ 3 means: share 12 cookies into 3 equal groups.", "Deal them out one at a time, like cards: 1 to each friend, then again, until none are left.", "Each friend ends up with 4 cookies. So 12 ÷ 3 = 4.", "Check with multiplying: 3 groups × 4 cookies = 12. It matches the total."],
     ex: { q: '15 crayons shared equally by 5 kids. How many each? (15 ÷ 5)', a: '3', why: "15 ÷ 5 means: share 15 crayons into 5 equal groups.\nThink of the times fact: 5 × ? = 15.\nCount by 5s: 5, 10, 15. That is 3 fives, so 5 × 3 = 15.\nSo 15 ÷ 5 = 3 crayons each.\nWhy use multiplying? Division is multiplying backward: groups × each = total." },

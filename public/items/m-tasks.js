@@ -169,8 +169,8 @@ function T(g, code, diff, setup, A, B, why){
     `Step 1: Find the amount of the discount, then subtract it from the regular price.\nStep 2: ${d}% of $${p} = ${d / 100} × ${p} = ${usd(off)}, so the sale price is $${p} − ${usd(off)} = ${usd(sale)}.\nStep 3: Tax: ${t}% of ${usd(sale)} = ${usd(tax)}.\nStep 4: Final price: ${usd(sale)} + ${usd(tax)} = ${usd(fin)}.\nWhy is tax figured on the sale price? Tax is charged on what the buyer actually pays for the item, after the discount.`); });
 [[-8, 5, 3, 'At 6 a.m.', 'noon', '9 p.m.', '°F'], [-12, 9, 6, 'On Monday', 'Tuesday', 'Wednesday', '°C'], [-5, 11, 14, 'At sunrise', 'mid-afternoon', 'midnight', '°F']].forEach(([s, up, dn, w0, w1, w2, u]) => { const a = s + up, b = a - dn;
   T(6, 'NSO.4.1', 3, `${w0} the temperature was ${s}${u}. By ${w1} it had risen ${up} degrees. By ${w2} it had dropped ${dn} degrees from the ${w1} temperature.`,
-    [`What was the temperature at ${w1}?`, [`${a}${u}`, `${s - up}${u}`, `${-a || 1}${u}`, `${up - s}${u}`]],
-    [`What was the temperature at ${w2}?`, [`${b}${u}`, `${a + dn}${u}`, `${-b || 2}${u}`, `${s - dn}${u}`]],
+    [`What was the temperature ${/day$/.test(w1) ? 'on' : 'at'} ${w1}?`, [`${a}${u}`, `${s - up}${u}`, `${-a || 1}${u}`, `${up - s}${u}`]],
+    [`What was the temperature ${/day$/.test(w2) ? 'on' : 'at'} ${w2}?`, [`${b}${u}`, `${a + dn}${u}`, `${-b || 2}${u}`, `${s - dn}${u}`]],
     `Step 1: A rise means add and a drop means subtract. Start at the first temperature.\nStep 2: ${s} + ${up} = ${a}.\nStep 3: ${a} − ${dn} = ${b}.\nWhy picture a number line? Rising moves right (up) and dropping moves left (down), which helps keep the signs straight when crossing zero.`); });
 [[12, 3.5, 47, 'a membership fee', 'each class', 'classes', 'A community center'], [25, 4, 61, 'a sign-up fee', 'each lesson', 'lessons', 'A swim school'], [8, 2.25, 35, 'a delivery fee', 'each plant', 'plants', 'A garden shop']].forEach(([fee, per, tot, f, e, th, who]) => { const n = (tot - fee) / per;
   T(6, 'AR.2.3', 3, `${who} charges ${usd(fee)} as ${f} plus ${usd(per)} for ${e}. Ana paid a total of ${usd(tot)}. Let n stand for the number of ${th}.`,

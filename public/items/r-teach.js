@@ -105,12 +105,18 @@ function psgFacts(P){
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]), hero = top[0] && top[0][1] >= 3 && (!top[1] || top[0][1] >= 1.5 * top[1][1]) ? top[0] : null;
   return { body, heads: [...new Set(heads)], hero: hero ? hero[0] : '' };
 }
+// The word or phrase the question quotes (its first six words).
+const qwOf = s => ((/(?:word|phrase|words) "([^"]{2,40})"/i.exec(s) || /"([^"]{2,60})"/.exec(s.replace(/^Part [AB]:\s*/, '').replace(/^(Read|In) (Text \d, )?"[^"]+"[.,]?\s*/, '')) || [])[1] || '').replace(/[.,!?;:]+$/, '').split(' ').slice(0, 6).join(' ');
 function firstStep(it, P){
   const s = String(it.stem).replace(/<[^>]+>/g, ''), c = String(it.align && it.align['FL-BEST'] || '');
   const pm = /paragraphs? (\d+)(?: and (\d+))?/i.exec(s), sm = /stanza (\d+)/i.exec(s), unit = P && P.poem ? 'stanza' : 'paragraph';
   const F = P ? psgFacts(P) : { body: [], heads: [], hero: '' }, T = P && P.title ? `"${P.title}"` : 'the text';
+  // Two texts side by side: a quoted phrase sits in one of them, so the step names that text only.
+  const homeOf = q => { let h = ''; for (const p of P.paras){ if (/^## /.test(p)) h = p.slice(3); else if (p.toLowerCase().includes(q.toLowerCase())) return h; } return ''; };
+  const named = P && P.pair ? P.paras.filter(p => /^## /.test(p)).map(p => p.slice(3)).filter(h => s.toLowerCase().includes(h.replace(/^Text \d: /, '').toLowerCase())) : [];
+  const TITLED = named.length === 1 && named[0].replace(/^Text \d: /, '').toLowerCase() === qwOf(s).toLowerCase() ? named[0] : '';
   const starts = n => P && !P.pair && F.body[n - 1] ? ` (it starts "${clip(F.body[n - 1], 6)}")` : '';
-  const qw = ((/(?:word|phrase|words) "([^"]{2,40})"/i.exec(s) || /"([^"]{2,60})"/.exec(s.replace(/^Part [AB]:\s*/, '').replace(/^(Read|In) (Text \d, )?"[^"]+"[.,]?\s*/, '')) || [])[1] || '').replace(/[.,!?;:]+$/, '').split(' ').slice(0, 6).join(' ');
+  const qw = qwOf(s);
   if (pm) return `Go back to paragraph${pm[2] ? 's ' + pm[1] + ' and ' + pm[2] : ' ' + pm[1] + starts(+pm[1])} and reread ${pm[2] ? 'them' : 'it'} carefully${qw ? `. Find "${qw}" and read the whole sentence around it` : ''}.`;
   if (sm) return `Go back to stanza ${sm[1]}${starts(+sm[1])} and reread it${qw ? `. Find "${qw}" in it` : ''}.`;
   if (!P) return null;
@@ -122,10 +128,16 @@ function firstStep(it, P){
     const hs = F.heads.map(h => [h, score(h)]).sort((a, b) => b[1] - a[1]); if (hs[0] && hs[0][1] >= 1 && F.heads.length >= 2 && (!hs[1] || hs[1][1] < hs[0][1])) return `Look at the section "${hs[0][0]}" in ${T} and reread it`;
     const ps = F.body.map((q, i) => [i, score(q)]).sort((a, b) => b[1] - a[1]); if (!P.pair && ps[0] && ps[0][1] >= 2 && (!ps[1] || ps[1][1] < ps[0][1])) return `Go back to ${unit} ${ps[0][0] + 1}${starts(ps[0][0] + 1)} in ${T} and reread it`;
     return ''; };
+  if (TITLED){ // the quoted words are one text's own title: read that text, not a phrase in it
+    const q2 = (/begins, "([^"]{2,60})"/.exec(s) || [])[1];
+    return q2 ? `Find "${q2.replace(/[.,!?;:]+$/, '')}" in "${TITLED}". Read the lines after it, and picture what is happening.` : `Reread "${TITLED}"${/second stanza/i.test(s) ? ', and stop at the second stanza. Say in your own words what it asks or tells' : ' and look for the part the question names'}.`;
+  }
   if (qw && /V\.1\.3|R\.3\.1|mean|word|phrase/i.test(c + ' ' + s)){
     const at = F.body.findIndex(q => q.toLowerCase().includes(qw.toLowerCase()));
-    return `Find "${qw}" in ${T}${at >= 0 && !P.pair ? `. It is in ${unit} ${at + 1}` : ''}. Read the whole sentence it is in, and the sentence after it, and look for clue words.`;
+    return `Find "${qw}" in ${(P.pair && homeOf(qw) && `"${homeOf(qw)}"`) || T}${at >= 0 && !P.pair ? `. It is in ${unit} ${at + 1}` : ''}. Read the whole sentence it is in, and the sentence after it, and look for clue words.`;
   }
+  const only = /appears? only in Text (\d)|only in Text (\d)/i.exec(s);
+  if (only){ const other = (only[1] || only[2]) === '1' ? 2 : 1; return `Check each choice against Text ${other} first. Cross out any detail that you find there.`; }
   if (/part a|which (sentence|detail|evidence|line|lines|quotation|quote)|best supports?|supports? (the|your) answer|shows that|evidence/i.test(s) && /part b|supports?|evidence|shows/i.test(s))
     return /part b/i.test(s) ? `Look at your answer to Part A. Then find the sentence in ${T} that proves it best: it should say the same idea in the text's own words.`
       : `Say the idea the question names in your own words. Then find the sentences in ${T} that prove it best: they should say the same idea in the text's own words.`;
@@ -177,6 +189,8 @@ const psgOf = (b, it) => { if (!it.psg || !b.passages) return null; if (!Array.i
 // Steps by question type, checked before the skill code (weekly review 2026-12-20): a detail question coded as
 // central idea, an evidence question, or a "why this part" question coded as rhetoric got another skill's steps.
 const TYPE_RULES = [
+  S((it, c) => /only in Text \d/i.test(it.stem),
+    ['Check each choice against the other text first. Cross out any detail that you find there.', 'Look at the choices that are left. Find the one that the text in the question does tell about.', 'Reread that part of the text to be sure the detail is really there.']),
   S((it, c) => /best support|support the (idea|claim)|which (two )?(details?|sentences?|evidence)|shows? that|proves?/i.test(it.stem) && !/central idea|main idea|theme/i.test(it.stem),
     ['Say the idea the question names in your own words.', 'Find the sentences in the text that prove that idea. They should say the same idea in the text\'s own words.', 'Skip details that are only about the same topic but do not prove the idea.']),
   S((it, c) => c === 'R.3.4' && !/appeal|ethos|pathos|logos|persua|convinc|rhetorical|device|audience/i.test(it.stem),

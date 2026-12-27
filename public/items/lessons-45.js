@@ -154,7 +154,7 @@ window.OWL_LESSONS['4'] = {
 
 window.OWL_LESSONS['5'] = {
   pv: { emoji: '⏱️', hook: 'A runner finishes in 4.275 seconds. Decimal places split one whole into tenths, hundredths and thousandths, so even tiny differences count.',
-    pic: ['4 . 2 7 5', '4 →     4      ones', '2 → 0.2       tenths', '7 → 0.07      hundredths', '5 → 0.005     thousandths'], mono: true,
+    pic: ['4.275', '4 ones → 4', '2 tenths → 0.2', '7 hundredths → 0.07', '5 thousandths → 0.005'], mono: true,
     steps: ['Places after the decimal point: tenths, hundredths, thousandths.', 'Each place is 10 times the place to its right, the same as with whole numbers.', 'Expanded form writes each digit\'s value: 4.275 = 4 + 0.2 + 0.07 + 0.005.', 'A zero holds a place: 4.07 has 0 tenths and 7 hundredths.'],
     tip: 'Tenths, hundredths, thousandths: each is 10 times smaller than the last.',
     ex: { q: 'What is the value of the 8 in 3.482?', a: '0.08', why: 'Count the places after the point: 4 is tenths, 8 is hundredths, 2 is thousandths.\nThe 8 is in the hundredths place.\n8 hundredths = 0.08.' }, wrong: ['0.8', '8', '0.008'],
@@ -230,7 +230,7 @@ window.OWL_LESSONS['5'] = {
     steps: ['Read the problem twice. Find the question: how far does Mia walk in all?', 'Write what each number means: 2.5 = km per walk, 4 and 3 = walks.', 'Plan the steps in order, then solve one at a time. Step 1: how many walks? 4 + 3 = 7. Step 2: how far? 7 × 2.5 = 17.5.', 'Label your answer with units and check that it makes sense: 17.5 km is between 7 × 2 = 14 and 7 × 3 = 21.'],
     tip: 'Label every number. Most mistakes come from using a number in the wrong step.',
     ex: { q: 'You buy 3 notebooks at $2.45 each and pay with $10. How much change?', a: '$2.65', why: 'Step 1, the cost: 3 × $2.45.\n3 × $2 = $6 and 3 × $0.45 = $1.35. $6 + $1.35 = $7.35.\nStep 2, the change: $10.00 − $7.35.\nCount up: $7.35 → $7.40 (5¢) → $8.00 (60¢) → $10.00 ($2). That is $2.65.' }, wrong: ['$7.35', '$7.55', '$2.55'],
-    watch: [{ q: 'Mia walks a 2.5 km trail 4 times on Monday and 3 times on Tuesday. How far does she walk?', steps: ['Step 1: total walks = 4 + 3 = 7.', 'Step 2: distance = 7 × 2.5 km.', '7 × 2 = 14 and 7 × 0.5 = 3.5. 14 + 3.5 = 17.5.', 'She walks 17.5 km. Check: about 7 × 2.5 is between 7 × 2 = 14 and 7 × 3 = 21. ✓'], a: '17.5 km', careful: 'Don\'t multiply every number you see. 2.5 × 4 × 3 = 30 would mean 4 walks on each of 3 days.' }] },
+    watch: [{ q: 'A class sells 48 muffins at $1.25 each. The supplies cost $18.50. How much money is left after paying for the supplies?', steps: ['Step 1: find the money from the sale. 48 × $1.25: 48 × $1 = $48 and 48 × $0.25 = $12. $48 + $12 = $60.', 'Step 2: take away the cost of the supplies: $60.00 − $18.50 = $41.50.', 'Check by adding back: $41.50 + $18.50 = $60.00. ✓'], a: '$41.50', careful: 'Do not stop after step 1. $60 is all the money from the sale, not the money that is left.' }] },
 
   ooo: { emoji: '🧮', hook: 'Is 8 + 4 × 3 equal to 36 or 20? Everyone needs to get the same answer, so math has an order of operations.',
     pic: ['1. ( ) parentheses', '2. × and ÷, left to right', '3. + and −, left to right'], mono: true,

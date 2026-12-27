@@ -12,7 +12,7 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 if (window.OWL_BANK['6']){ const g = '6', U = 'nso', A = 'ar', G = 'gdp';
   // Integers: add and subtract in context (two steps)
   add(g, U, 'MA.6.NSO.4.1', 2, 'rx-temp', 8, () => { const t0 = -ri(3, 12), up = ri(10, 25), dn = ri(8, 20), r = t0 + up - dn, c = pick(['Fargo', 'Duluth', 'a mountain town', 'Bismarck']);
-    return { s: `At 6 a.m. in ${c}, the temperature was ${N(t0)}°F. By noon it had risen ${up}°F. By midnight it had fallen ${dn}°F from the noon temperature. What was the temperature at midnight?`, a: r, d: [t0 + up + dn, -t0 + up - dn, t0 - up + dn, t0 + up], neg: true, noTop: true,
+    return { s: `At 6 a.m. in ${c}, the temperature was ${N(t0)}°F. By noon it had risen ${up}°F. By midnight it had fallen ${dn}°F from the noon temperature. What was the temperature at midnight?`, a: r, f: x => N(x) + '°F', d: [t0 + up + dn, -t0 + up - dn, t0 - up + dn, t0 + up], neg: true, noTop: true,
       w: `Rising means add, falling means subtract. Start with the noon temperature: ${N(t0)} + ${up}.\n${N(t0)} + ${up} = ${N(t0 + up)}°F at noon.\nThen ${N(t0 + up)} − ${dn} = ${N(r)}°F at midnight.\nWhy: each change starts from the temperature before it.` }; });
   add(g, U, 'MA.6.NSO.4.1', 2, 'rx-dive', 8, () => { const d0 = ri(20, 60), up = ri(5, 15), dn = ri(10, 30), r = -d0 + up - dn;
     return { s: `A diver is ${d0} feet below sea level. She swims up ${up} feet to look at a reef, then dives down ${dn} feet to the sand. What is her final position, compared with sea level?`, a: r, d: [-d0 - up + dn, d0 + up - dn, -d0 + up + dn, -(d0 + up + dn)], neg: true, noTop: true, f: x => `${N(x)} feet`,
@@ -143,8 +143,8 @@ if (window.OWL_BANK['7']){ const g = '7';
     return { s: `${ppl} friends order ${n} pizzas at $${pp} each. They add a ${tipP}% tip to the total and split the bill equally. About how much does each friend pay, to the nearest cent?`, a: each, f: x => $(x), d: [fix(Math.round(sub / ppl * 100) / 100), fix(Math.round(tot * 100) / 100), fix(Math.round((sub + tipP) / ppl * 100) / 100)],
       w: `Find the cost of the pizzas first: ${n} × ${pp}.\n${n} × ${pp} = ${$(sub)}. Tip: ${tipP}% of ${$(sub)} = ${$(fix(sub * tipP / 100))}, so the total is about ${$(tot)}.\nSplit ${ppl} ways: ${$(tot)} ÷ ${ppl} ≈ ${$(each)} each.` }; });
   A7('MA.7.NSO.1.1', 3, 'rx-law', 8, () => { const b = pick([2, 3, 5, 10]), m = ri(2, 4), n = ri(2, 3), k = ri(1, m);
-    return { s: `Which value is equal to (${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[m]} × ${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[n]}) ÷ ${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[k]}?`, a: b ** (m + n - k), d: [b ** (m * n - k), b ** (m + n + k), b ** ((m + n) / k) || b ** (m + n), (b * b) ** (m + n - k)],
-      w: `When you multiply powers with the same base, add the exponents: ${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[m]} × ${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[n]} = ${b} to the power ${m + n}.\nWhen you divide powers with the same base, subtract: ${m + n} − ${k} = ${m + n - k}.\n${b} to the power ${m + n - k} = ${N(b ** (m + n - k))}.` }; });
+    return { s: `Which value is equal to (${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[m]} × ${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[n]}) ÷ ${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[k]}?`, a: b ** (m + n - k), d: [b ** (m * n - k), b ** (m + n + k), b ** Math.floor((m + n) / k), (b * b) ** (m + n - k)],
+      w: `When you multiply powers with the same base, add the exponents: ${m} + ${n} = ${m + n}.\nSo ${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[m]} × ${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[n]} = ${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[m + n]}.\nWhen you divide powers with the same base, subtract: ${m + n} − ${k} = ${m + n - k}.\n${b} to the power ${m + n - k} = ${N(b ** (m + n - k))}.` }; });
   A7('MA.7.AR.1.2', 3, 'rx-rect', 8, () => { const a = ri(2, 5), b = ri(1, 6), c = ri(1, 4);
     return { s: `A rectangle is (${a}x + ${b}) feet long and (x + ${c}) feet wide. Which expression gives its perimeter in simplest form?`, a: `${2 * a + 2}x + ${2 * (b + c)}`, d: [`${a + 1}x + ${b + c}`, `${2 * a + 2}x + ${b + c}`, `${a}x + ${2 * (b + c)}`],
       w: `Perimeter of a rectangle = 2 × length + 2 × width.\n2(${a}x + ${b}) + 2(x + ${c}) = ${2 * a}x + ${2 * b} + 2x + ${2 * c}.\nCombine like terms: ${2 * a + 2}x + ${2 * (b + c)}.` }; });
@@ -209,8 +209,8 @@ if (window.OWL_BANK['8']){ const g = '8';
       w: `Find perfect squares just below and above ${a}.\n${lo}² = ${lo * lo} and ${lo + 1}² = ${(lo + 1) ** 2}, and ${lo * lo} < ${a} < ${(lo + 1) ** 2}.\nSo √${a} is between ${lo} and ${lo + 1}.` }; });
   A8('MA.8.NSO.1.3', 3, 'rx-neg', 8, () => { const b = pick([2, 3, 5, 10]), m = -ri(1, 4), n = ri(3, 6), e = m + n;
     if (e < 1) return null;
-    return { s: `Simplify: ${b}${sup(m)} × ${b}${sup(n)}`, a: b ** e, d: [b ** (n - m), b ** (m * n) || 0.5, fix(b ** m) * n, b ** (e + 1)].filter(x => x > 0),
-      w: `Same base, so add the exponents: ${m} + ${n}.\n${m} + ${n} = ${e}, so the product is ${b}${sup(e)}.\n${b}${sup(e)} = ${N(b ** e)}.` }; });
+    return { s: `Simplify: ${b}${sup(m)} × ${b}${sup(n)}`, a: b ** e, d: [b ** (n - m), b ** n, b * e, b ** (e + 1), b ** (e + 2)].filter(x => x > 0),
+      w: `Same base, so add the exponents: ${N(m)} + ${n}.\n${N(m)} + ${n} = ${e}, so the product is ${b}${sup(e)}.\n${b}${sup(e)} = ${N(b ** e)}.\nWhy add? ${b}${sup(m)} means divide by ${b} ${['one time', 'two times', 'three times', 'four times'][-m - 1]}, so it cancels ${-m === 1 ? 'one' : -m} of the ${n} factors in ${b}${sup(n)}.` }; });
   A8('MA.8.NSO.1.5', 3, 'rx-light', 8, () => { const pairs = [[1.5, 8, 3, 5, 'The Sun is about', 'kilometers from Earth. Light travels about', 'kilometers per second. About how many seconds does sunlight take to reach Earth?'], [3.6, 6, 1.2, 3, 'A stadium sold', 'tickets this season. Each game sold about', 'tickets. About how many games were played?'], [8.4, 9, 2.1, 5, 'A country has about', 'people. A city has about', 'people. About how many times larger is the country than the city?']];
     const [a, p, b, q, t1, t2, t3] = pick(pairs), ans = fix(a / b * 10 ** (p - q));
     return { s: `${t1} ${a} × 10${sup(p)} ${t2} ${b} × 10${sup(q)} ${t3}`, a: ans, d: [fix(a / b * 10 ** (p + q)), fix(a * b * 10 ** (p - q)), fix(a / b * 10 ** (p - q - 1))],

@@ -294,7 +294,7 @@ const VT_PRE = { re: b => `${b} again`, pre: b => `${b} before`, mis: b => `${b}
 const afxWrong = (k, b, m) => {
   if (k in VT_PRE) return Object.keys(VT_PRE).filter(x => x !== k).map(x => VT_PRE[x](b));
   if (k === 'ful') return [`without ${b}`, `a little ${b}`, `not enough ${b}`];
-  if (k === 'less') return [`full of ${b}`, `a lot of ${b}`, `a little ${b}`];
+  if (k === 'less') return b === 'spot' ? ['full of spots', 'a lot of spots', 'a few spots'] : [`full of ${b}`, `a lot of ${b}`, `a little ${b}`];
   if (['un', 'dis', 'in', 'im', 'non'].includes(k) && !m.startsWith('a ') && !m.startsWith('writing') && !m.startsWith('without')) return [`very ${b}`, `${b} again`, `${b} before`];
   return pickN(AFW.filter(x => x[1] !== k && x[3] !== m), 3).map(x => x[3]); };
 ['R3', 'R4', 'R5'].forEach(g => {
