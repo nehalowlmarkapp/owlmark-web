@@ -173,6 +173,26 @@
      and Earthlearningidea "Salol" (crystals form first on the cold slide; the largest crystals form from the slowest cooling
      melt; https://www.earthlearningidea.com/PDF/94_Salol.pdf). Times and sizes are example values.
 
+   ADDED 2026-12-27 (read that day unless a set's own header lists the source):
+   - batwall, dive, mixtest, alert, trike, span, bass and front give the data of Massachusetts tasks; the sources for the
+     science are in the headers of s8-ma.js, s8-ma2.js and s5-ma2.js. The numbers are those tasks' own example values.
+     alert uses a speed of sound of about 340 meters per second (about 343 in air at 20 degrees Celsius).
+   - turbine: Penn State AERSP 583 (wind power grows with the cube of the wind speed; cut-in, rated and cut-out speeds)
+     https://www.e-education.psu.edu/aersp583/node/470
+   - ramp: the relationship of the model cart, with g = 10 m/s2 as in the set. launcher: the set's own stored-energy values.
+   - rope: OpenStax University Physics 1, 16.1 (wave speed = wavelength x frequency; the amplitude does not change the speed)
+     https://openstax.org/books/university-physics-volume-1/pages/16-1-traveling-waves
+   - crash: OpenStax College Physics 2e, 8.2 (change in momentum = average force x time)
+     https://openstax.org/books/college-physics-2e/pages/8-2-impulse
+   - wire, breed: the values and sources of the sets in s8g.js. warmer: the values and sources of the set in s7c.js.
+   - wrapcup, mixwater, oven: heat lost by the warm part = heat gained by the cool part; a body cools at a rate
+     proportional to the difference in temperature (Newton's law of cooling, https://en.wikipedia.org/wiki/Newton_cooling).
+     Temperatures are the sets' own example values (s6b.js, s6c.js, s6d.js).
+   - balloon: Charles's law, the volume of a fixed amount of gas at constant pressure is proportional to its kelvin
+     temperature (https://chem-textbook.ucalgary.ca/?p=8790).
+   - resist, pull, sunlight, charge, pane: the five sets in s8k.js; its header lists every source and says which numbers
+     are example values.
+
    A PLAN (model.plan): a task can list the trials of its investigation. Those rows are drawn in the table from the
    start with an empty result, keep their numbers ("Trial 1" is always the same trial, whatever order the child
    runs them in) and fill in when the child runs them; other trials are added below. When a state test that does not
@@ -676,7 +696,7 @@ SIMS.peas = { ...SIMS.cross, cap: 'My data (200 offspring from each cross)', dat
 // ----- The shared grade 6 to 8 sets -----
 // An electromagnet: insulated wire wound on an iron nail and joined to batteries. Strength grows with turns and with current.
 SIMS.coil = {
-  title: 'Simulation: a nail electromagnet', run: 'Lift paper clips (3 tries)', row: 'Test', data: 'Data from the five tests',
+  title: 'Simulation: a nail electromagnet', run: 'Lift paper clips (3 tries)', row: 'Test', wrap: true, data: 'Data from the five tests',
   ctl: [{ key: 'n', label: 'Turns of wire on the nail', head: 'Turns of wire', opts: [[20, '20'], [40, '40'], [60, '60']] },
     { key: 'b', label: 'Batteries', head: 'Batteries', opts: [[0, '0 (wire disconnected)'], [1, '1'], [2, '2']] }],
   out: [{ key: 'c', head: 'Paper clips lifted (average of 3 tries)', unit: '' }],
@@ -896,12 +916,420 @@ SIMS.crystal = {
       + h.T(112, 168, 'through a hand lens', 'font-size="14"') + h.T(292, 40, lab(SIMS.crystal.ctl[0], s.s).replace(/ \(.*/, '') + ' slides', 'font-size="15" font-weight="700"')
       + (res ? (s.s === 'hot' ? h.T(292, 76, 'still liquid', 'font-size="16" font-weight="700"') + h.T(292, 98, 'no crystals', 'font-size="14"') : h.T(292, 70, 'solid after', 'font-size="14"') + h.T(292, 90, res.t, 'font-size="16" font-weight="700"') + h.T(292, 118, 'crystals', 'font-size="14"') + h.T(292, 138, res.c.toLowerCase(), 'font-size="15" font-weight="700"')) : h.T(292, 80, 'clear liquid', 'font-size="14"'))); }
 };
+// ----- Massachusetts grade 8 tasks and the grade 5 pond task (2026-12-27) -----
+// A small closed box warmed 20 degrees above the room, with walls of one material. Newton's law of cooling: the difference from the room
+// shrinks by the same factor in equal times, faster for a conductor. The 30-minute drops are the task's own example values.
+const BATK = { cedar: 4, ply: 5, alu: 14, plas: 6 };
+SIMS.batwall = {
+  title: 'Simulation: the heat test for bat house walls', run: 'Start the heat test', row: 'Test', wrap: true, cap: 'Table 3: Heat test (my data)', data: 'Table 3: Heat test',
+  ctl: [{ key: 'm', label: 'Material of the walls', head: 'Material', opts: [['cedar', 'Cedar boards'], ['ply', 'Indoor plywood'], ['alu', 'Sheet aluminum'], ['plas', 'Recycled plastic board']] },
+    { key: 't', label: 'How long the box cools', head: 'Time', opts: [[15, '15 min'], [30, '30 min'], [60, '60 min']] }],
+  out: [{ key: 'd', head: 'Temperature drop inside', unit: '°C' }],
+  plan: [{ m: 'cedar', t: 30 }, { m: 'ply', t: 30 }, { m: 'alu', t: 30 }, { m: 'plas', t: 30 }],
+  calc(s){ return { d: String(+(20 * (1 - Math.pow(1 - BATK[s.m] / 20, s.t / 30))).toFixed(1)) }; },
+  scene(s, res, go, h){ const col = { cedar: '#b9784a', ply: '#dcc08f', alu: '#c9d1d6', plas: '#5f8a72' }[s.m], d = res ? +res.d : 0, move = !!res && go && !calm(), n = res ? Math.round(d / 2) : 0, name = lab(this.ctl[0], s.m);
+    const heat = Array.from({ length: n }, (_, i) => { const a = -2.9 + i * (n > 1 ? 2.66 / (n - 1) : 0), x = 130 + 74 * Math.cos(a), y = 96 + 62 * Math.sin(a); return `<path d="M${x.toFixed(0)} ${y.toFixed(0)} q5 -6 0 -12 q-5 -6 0 -12" fill="none" stroke="#e0452f" stroke-width="2.5" stroke-linecap="round"/>`; }).join('');
+    return h.svg(360, 172, `A small closed box with walls of ${name.toLowerCase()}. The air inside starts 20 degrees Celsius warmer than the room.${res ? ` After ${s.t} minutes the temperature inside has fallen by ${res.d} degrees Celsius.` : ''}`,
+      `<line x1="20" y1="154" x2="240" y2="154" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="80" y="66" width="100" height="86" fill="#ffd9b0" stroke="${col}" stroke-width="13"/><rect x="73" y="59" width="114" height="100" fill="none" stroke="#10262d" stroke-width="1.5"/>`
+      + `<rect x="126" y="80" width="8" height="58" rx="4" fill="#fff" stroke="#10262d" stroke-width="1.3"/><rect x="128" y="${(86 + d * 2.3).toFixed(1)}" width="4" height="${(50 - d * 2.3).toFixed(1)}" fill="#e0452f"/>`
+      + (heat ? `<g${move ? ' opacity="0"><animate attributeName="opacity" from="0" to="1" dur="1.1s" fill="freeze"/>' : '>'}${heat}</g>` : '')
+      + h.T(292, 44, name.split(' ').slice(0, 2).join(' '), 'font-size="16" font-weight="700"') + (res ? h.T(292, 78, `after ${s.t} min`, 'font-size="14"') + h.T(292, 108, `−${res.d}°C`, 'font-size="24" font-weight="700"') + h.T(292, 130, 'inside the box', 'font-size="14"') : h.T(292, 84, 'warmed to', 'font-size="14"') + h.T(292, 104, '20°C above', 'font-size="15" font-weight="700"') + h.T(292, 124, 'the room', 'font-size="14"'))); }
+};
+// A wind turbine and its controller. Below 12 km/h and above 90 km/h the blades are stopped. In between, power = 1/2 x air density x area x
+// speed cubed x 0.40, up to the most the generator can give (2,000 kilowatts). Blades 45 m long.
+SIMS.turbine = {
+  title: 'Simulation: the turbine and its controller', run: 'Turn on the wind', row: 'Test', wrap: true, cap: 'Table 3: Turbine tests (my data)', data: 'Table 3: Turbine tests',
+  ctl: [{ key: 'v', label: 'Wind speed (kilometers per hour)', head: 'Wind speed (km/h)', opts: [[8, '8'], [18, '18'], [27, '27'], [36, '36'], [54, '54'], [95, '95']] }],
+  out: [{ key: 'b', head: 'Blades', unit: '' }, { key: 'p', head: 'Electric power', unit: 'kilowatts' }],
+  plan: [{ v: 8 }, { v: 18 }, { v: 27 }, { v: 54 }, { v: 95 }],
+  calc(s){ const on = s.v >= 12 && s.v <= 90, p = on ? Math.min(2000, 0.5 * 1.225 * Math.PI * 45 * 45 * 0.4 * Math.pow(s.v / 3.6, 3) / 1000) : 0; return { b: on ? 'Turning' : 'Stopped', p: Math.round(p).toLocaleString('en-US') }; },
+  scene(s, res, go, h){ const on = !!res && res.b === 'Turning', n = s.v < 12 ? 1 : s.v < 30 ? 2 : s.v < 60 ? 3 : 4, dur = Math.max(0.9, 60 / s.v).toFixed(1);
+    const blade = a => `<path d="M0 0 L5 -14 L1 -50 L-3 -14 Z" transform="rotate(${a})" fill="#eaf3f4" stroke="#0f4c5c" stroke-width="1.5"/>`;
+    const wind = Array.from({ length: n }, (_, i) => `<path d="M14 ${46 + i * 20} h${28 + n * 9} m-7 -5 l8 5 l-8 5" fill="none" stroke="#4a90b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+    return h.svg(360, 172, `A wind turbine in wind of ${s.v} kilometers per hour.${res ? ` The blades are ${res.b.toLowerCase()} and the turbine produces ${res.p} kilowatts.` : ''}`,
+      `<path d="M10 158 h240" stroke="#5d8a54" stroke-width="5" stroke-linecap="round"/><path d="M158 62 L166 62 L170 157 L154 157 Z" fill="#dfe8ea" stroke="#0f4c5c" stroke-width="2"/>${wind}`
+      + `<g transform="translate(162,62)"><g>${blade(0)}${blade(120)}${blade(240)}${on && !calm() ? `<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${dur}s" repeatCount="4"/>` : ''}</g><circle r="6" fill="#0f4c5c"/></g>`
+      + h.T(292, 38, `${s.v} km/h`, 'font-size="18" font-weight="700"') + h.T(292, 56, 'wind', 'font-size="14"') + (res ? h.T(292, 92, `blades ${res.b.toLowerCase()}`, 'font-size="14"') + h.T(292, 122, res.p, 'font-size="22" font-weight="700"') + h.T(292, 142, 'kilowatts', 'font-size="14"') : '')); }
+};
+// A cold front crosses two towns 100 km apart at 50 km/h, so the town to the west has every reading two hours earlier.
+const FRONT = [['27', '80', '1008', 'S', 'Some clouds'], ['28', '82', '1005', 'S', 'Cloudy'], ['27', '85', '1002', 'SW', 'Storm'], ['19', '60', '1006', 'NW', 'Light rain'], ['16', '45', '1010', 'NW', 'Clear'], ['14', '42', '1013', 'NW', 'Clear']];
+SIMS.front = {
+  title: 'Simulation: weather stations and a line of storms', run: 'Read the weather station', row: 'Reading', wrap: true, small: true, cap: 'Table 1: Cedar Falls (my data)', data: 'Table 1: Weather station at Cedar Falls',
+  tag: s => (s.w ? 'Westbrook ' : '') + ['Noon', '2 p.m.', '4 p.m.', '6 p.m.', '8 p.m.'][s.t],
+  ctl: [{ key: 'w', label: 'Weather station', head: 'Town', opts: [[0, 'Cedar Falls'], [1, 'Westbrook (100 km west)']] },
+    { key: 't', label: 'Time', head: 'Time', opts: [[0, 'Noon'], [1, '2 p.m.'], [2, '4 p.m.'], [3, '6 p.m.'], [4, '8 p.m.']] }],
+  out: [{ key: 'c', head: 'Temp.', unit: '°C' }, { key: 'u', head: 'Humid- ity', unit: '%' }, { key: 'p', head: 'Air pres- sure', unit: 'mb' }, { key: 'd', head: 'Wind from', unit: '' }, { key: 'k', head: 'Sky', unit: '' }],
+  plan: [0, 1, 2, 3, 4].map(t => ({ w: 0, t })),
+  calc(s){ const r = FRONT[s.t + s.w]; return { c: r[0], u: r[1], p: r[2], d: r[3], k: r[4] }; },
+  scene(s, res, go, h){ const i = s.t + s.w, x = 96 + (i - 2) * 55, sky = res ? FRONT[i][4] : '', move = !!res && go && !calm(); // x: where the front meets the ground; the station stands at 96
+    const cloud = (cx, cy, r, f) => `<path d="M${cx - r * 1.6} ${cy} a${r * 0.7} ${r * 0.7} 0 0 1 ${r * 0.6} ${-r * 0.8} a${r} ${r} 0 0 1 ${r * 1.8} 0 a${r * 0.7} ${r * 0.7} 0 0 1 ${r * 0.6} ${r * 0.8} Z" fill="${f}" stroke="#5b6b73" stroke-width="1.5"/>`;
+    const rain = sky === 'Storm' || sky === 'Light rain' ? Array.from({ length: sky === 'Storm' ? 9 : 4 }, (_, j) => `<path d="M${62 + j * (sky === 'Storm' ? 8 : 18)} 66 l-5 16" stroke="#4a90b8" stroke-width="2.2" stroke-linecap="round"/>`).join('') : '';
+    const pic = !res ? '' : (sky === 'Clear' ? `<circle cx="96" cy="38" r="15" fill="#ffc93c" stroke="#b98500" stroke-width="1.5"/>` : cloud(96, 58, sky === 'Storm' ? 26 : 18, sky === 'Storm' ? '#7c8a92' : sky === 'Cloudy' ? '#b4c0c6' : '#eef3f5')) + rain + (sky === 'Storm' ? '<path d="M100 60 l-8 18 h9 l-6 18" fill="none" stroke="#e0a800" stroke-width="3" stroke-linejoin="round"/>' : '');
+    const cold = i >= 3 ? `<rect x="8" y="118" width="${Math.min(224, x - 8)}" height="32" fill="#bcdcf0"/>` : '';
+    return h.svg(360, 172, `A weather station in ${s.w ? 'Westbrook' : 'Cedar Falls'} at ${lab(this.ctl[1], s.t)}.${res ? ` Temperature ${res.c} degrees Celsius, humidity ${res.u} percent, air pressure ${res.p} millibars, wind from the ${{ S: 'south', SW: 'southwest', NW: 'northwest' }[res.d]}. Sky: ${res.k.toLowerCase()}.` : ''}`,
+      `<rect x="8" y="118" width="224" height="32" fill="#f6dcb0"/>${res ? cold : ''}<line x1="8" y1="150" x2="232" y2="150" stroke="#5d8a54" stroke-width="5" stroke-linecap="round"/><g${move ? ' opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.8s" fill="freeze"/>' : '>'}${pic}</g>`
+      + `<path d="M96 148 V108 M84 108 H108 M84 103 v10 M108 103 v10" stroke="#10262d" stroke-width="2.5" fill="none"/><rect x="88" y="120" width="16" height="14" fill="#fff" stroke="#10262d" stroke-width="1.5"/>`
+      + h.T(292, 24, s.w ? 'Westbrook' : 'Cedar Falls', 'font-size="16" font-weight="700"') + h.T(292, 43, lab(this.ctl[1], s.t), 'font-size="15"')
+      + (res ? h.T(292, 72, `${res.c}°C`, 'font-size="21" font-weight="700"') + h.T(292, 94, `${res.u}% humidity`, 'font-size="14"') + h.T(292, 114, `${res.p} millibars`, 'font-size="14"') + h.T(292, 134, `wind from ${res.d}`, 'font-size="14"') + h.T(292, 154, res.k.toLowerCase(), 'font-size="14" font-weight="700"') + h.T(120, 168, i >= 3 ? 'cool, dry air' : 'warm, humid air', 'font-size="14"') : '')); }
+};
+// Divers count square plots on the sea floor of three bays. Every plot has its own fixed counts; an average of more plots is closer to the bay's
+// true average, and more plots turn up more kinds of fish. The counts are the task's own example values.
+const DIVE = { 1: { o: 'For many years', u: [1, 3, 2, 0, 4, 2, 3, 1, 2, 2], k: [12, 17, 15, 9, 16, 14, 18, 13, 11, 15], f: { 1: 6, 5: 16, 10: 21 } },
+  2: { o: 'Back for 10 years', u: [8, 3, 5, 7, 4, 6, 2, 5, 4, 6], k: [5, 12, 8, 7, 10, 9, 13, 8, 11, 7], f: { 1: 4, 5: 11, 10: 15 } },
+  3: { o: 'None', u: [45, 31, 40, 36, 44, 35, 29, 42, 38, 40], k: [0, 2, 0, 1, 3, 1, 0, 2, 1, 0], f: { 1: 2, 5: 5, 10: 6 } } };
+SIMS.dive = {
+  title: 'Simulation: a dive survey', run: 'Dive and count', row: 'Bay', wrap: true, cap: 'My data (averages for one plot)', data: 'Data from the survey (averages for one plot)',
+  tag: s => `Bay ${s.b}` + (s.n === 10 ? '' : s.n === 1 ? ', 1 plot' : `, ${s.n} plots`),
+  ctl: [{ key: 'b', label: 'Where the divers go', head: 'Bay', opts: [[1, 'Bay 1'], [2, 'Bay 2'], [3, 'Bay 3']] },
+    { key: 'n', label: 'Plots counted', head: 'Plots', opts: [[1, '1 plot'], [5, '5 plots'], [10, '10 plots']] }],
+  out: [{ key: 'o', head: 'Sea otters', unit: '' }, { key: 'u', head: 'Sea urchins', unit: '' }, { key: 'k', head: 'Kelp plants', unit: '' }, { key: 'f', head: 'Kinds of fish', unit: '' }],
+  plan: [{ b: 1, n: 10 }, { b: 2, n: 10 }, { b: 3, n: 10 }],
+  calc(s){ const D = DIVE[s.b], av = a => String(+(a.slice(0, s.n).reduce((x, y) => x + y, 0) / s.n).toFixed(1)); return { o: D.o, u: av(D.u), k: av(D.k), f: String(D.f[s.n]) }; },
+  scene(s, res, go, h){ const D = DIVE[s.b], move = !!res && go && !calm(); let seed = 5 + s.b, out = ''; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    if (res){ for (let i = 0; i < Math.round(+res.k); i++) { const x = 26 + i * 13 + rnd() * 6, t = 52 + rnd() * 22; out += `<path d="M${x.toFixed(0)} 148 q-7 ${((t - 148) / 4).toFixed(0)} 0 ${((t - 148) / 2).toFixed(0)} t0 ${((t - 148) / 2).toFixed(0)}" fill="none" stroke="#7a7a1f" stroke-width="5" stroke-linecap="round"/>`; }
+      for (let i = 0; i < Math.round(+res.u); i++) { const x = 24 + rnd() * 196, y = 140 + rnd() * 10; out += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="4.5" fill="#6b2f73" stroke="#2f1233" stroke-width="1.5" stroke-dasharray="1.6 1.4"/>`; }
+      if (s.b !== 3) out += '<path d="M96 40 q14 -9 32 -2 q10 -6 14 1 q-2 8 -14 6 q-16 8 -32 -5 Z" fill="#7b5636" stroke="#3a2614" stroke-width="1.3"/>'; }
+    return h.svg(360, 172, `The sea floor of Bay ${s.b}.${res ? ` In ${s.n} plot${s.n > 1 ? 's' : ''} the divers find an average of ${res.u} sea urchins and ${res.k} kelp plants, and they see ${res.f} kinds of fish.` : ''}`,
+      `<rect x="10" y="30" width="224" height="124" rx="8" fill="#cfe8f2" stroke="#0f4c5c" stroke-width="2"/><rect x="11" y="144" width="222" height="9" fill="#d9c08a"/><g${move ? ' opacity="0"><animate attributeName="opacity" from="0" to="1" dur="1s" fill="freeze"/>' : '>'}${out}</g>` + h.T(120, 21, `Bay ${s.b}: one plot`, 'font-size="16" font-weight="700"')
+      + (res ? h.T(298, 46, `${res.u} urchins`, 'font-size="16" font-weight="700"') + h.T(298, 72, `${res.k} kelp plants`, 'font-size="16" font-weight="700"') + h.T(298, 94, s.n > 1 ? 'average of' : 'in', 'font-size="14"') + h.T(298, 111, s.n > 1 ? `${s.n} plots` : '1 plot', 'font-size="14"') + h.T(298, 142, `${res.f} kinds of fish`, 'font-size="14"') : h.T(298, 80, `${s.n} plot${s.n > 1 ? 's' : ''}`, 'font-size="16" font-weight="700"') + h.T(298, 98, 'to count', 'font-size="14"'))); }
+};
+// One pure material and one test. The results are the properties in the task's own Table 1.
+const MIXT = { fe: ['Sticks to the magnet', 'Sinks, does not dissolve'], sand: ['Not attracted', 'Sinks, does not dissolve'], salt: ['Not attracted', 'Dissolves'], dust: ['Not attracted', 'Floats, does not dissolve'] };
+SIMS.mixtest = {
+  title: 'Simulation: testing the pure materials', run: 'Run the test', row: 'Test', wrap: true, cap: 'Table 1: Tests of the pure materials (my data)', data: 'Table 1: Tests of the pure materials',
+  ctl: [{ key: 'm', label: 'Material', head: 'Material', opts: [['fe', 'Iron filings'], ['sand', 'Sand'], ['salt', 'Table salt'], ['dust', 'Sawdust']] },
+    { key: 'q', label: 'Test', head: 'Test used', opts: [['mag', 'Magnet'], ['wat', 'Stir into water']] }],
+  out: [{ key: 'r', head: 'Result', unit: '' }],
+  plan: ['mag', 'wat'].flatMap(q => ['fe', 'sand', 'salt', 'dust'].map(m => ({ m, q }))),
+  calc(s){ return { r: MIXT[s.m][s.q === 'mag' ? 0 : 1] }; },
+  scene(s, res, go, h){ const col = { fe: '#4a5257', sand: '#d8b56a', salt: '#ffffff', dust: '#b98552' }[s.m], move = !!res && go && !calm(), wat = s.q === 'wat', name = lab(this.ctl[0], s.m); let seed = 11, g = ''; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const up = !!res && s.m === 'fe' && !wat, gone = !!res && s.m === 'salt' && wat, fl = !!res && s.m === 'dust' && wat;
+    for (let i = 0; i < 44; i++) { const x = 96 + rnd() * 68, y = wat ? (fl ? 78 + rnd() * 5 : 138 + rnd() * 10) : up ? 70 + rnd() * 12 : 134 + rnd() * 12; g += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="3" fill="${col}" stroke="#10262d" stroke-width="0.7"/>`; }
+    const fade = move ? (gone ? `<animate attributeName="opacity" from="1" to="0" dur="1s" fill="freeze"/>` : `<animate attributeName="opacity" from="0" to="1" dur="0.8s" fill="freeze"/>`) : '';
+    return h.svg(360, 172, `${name} ${wat ? 'in a beaker of water' : 'in a dish under a magnet'}.${res ? ` Result: ${res.r.toLowerCase()}.` : ''}`,
+      (wat ? `<rect x="82" y="80" width="96" height="70" fill="#cfe8f2"/><path d="M80 56 V152 H180 V56" fill="none" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/>` : `<path d="M100 66 V44 a30 26 0 0 1 60 0 V66 H143 V46 a13 12 0 0 0 -26 0 V66 Z" fill="#d6402b" stroke="#10262d" stroke-width="1.5"/><path d="M100 56 h17 v10 h-17 Z M143 56 h17 v10 h-17 Z" fill="#dfe6ea" stroke="#10262d" stroke-width="1.5"/><path d="M74 134 q4 18 20 18 h72 q16 0 20 -18" fill="none" stroke="#0f4c5c" stroke-width="3"/>`)
+      + `<g opacity="${gone ? 0 : 1}">${fade}${g}</g>` + h.T(276, 46, name, 'font-size="17" font-weight="700"') + h.T(276, 66, wat ? 'stirred into water' : 'under a magnet', 'font-size="14"') + (res ? res.r.split(', ').map((x, i) => h.T(276, 100 + i * 21, x.toLowerCase(), 'font-size="15" font-weight="700"')).join('') : '')); }
+};
+// A practice warning is sent to a helper who stands on a trail. The siren's delay is distance / speed of sound (340 m/s); radio waves arrive at
+// once, so the delays of the text and the radio are the time the devices take (example values).
+SIMS.alert = {
+  title: 'Simulation: a practice warning', run: 'Send the warning', row: 'Test', wrap: true, cap: 'Table 3: Practice warnings (my data)', data: 'Table 3: Practice warnings to a helper on a trail',
+  ctl: [{ key: 'y', label: 'Warning system', head: 'System', opts: [['note', 'Printed notice'], ['siren', 'Siren'], ['text', 'Text alert'], ['radio', 'Two-way radio']] },
+    { key: 'p', label: 'Where the helper stands (distance from the station)', head: 'Helper', opts: [[1, '1 km, phone signal'], [2, '2 km, no phone signal']] }],
+  out: [{ key: 'r', head: 'Time until the helper got the warning', unit: '' }],
+  plan: ['note', 'siren', 'text', 'radio'].flatMap(y => [1, 2].map(p => ({ y, p }))),
+  calc(s){ return { r: s.y === 'note' ? 'Did not get it' : s.y === 'siren' ? `${Math.round(s.p * 1000 / 340)} seconds` : s.y === 'radio' ? '2 seconds' : s.p === 1 ? '5 seconds' : 'Did not get it' }; },
+  scene(s, res, go, h){ const far = s.p === 2, x = far ? 306 : 196, ok = res && res.r !== 'Did not get it', move = !!res && go && !calm(), wave = s.y === 'note' ? 0 : s.y === 'text' && far ? 3 : far ? 6 : 3; const col = s.y === 'siren' ? '#e08a00' : '#4a90b8';
+    const arcs = res ? Array.from({ length: wave }, (_, i) => `<path d="M${74 + i * 34} 72 q14 22 0 44" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"${move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="${(i * 0.18).toFixed(2)}s" dur="0.2s" fill="freeze"/></path>` : '/>'}`).join('') : '';
+    const icon = s.y === 'note' ? '<rect x="70" y="98" width="24" height="26" fill="#fff" stroke="#10262d" stroke-width="1.5"/><path d="M74 105 h16 M74 111 h16 M74 117 h10 M82 124 V146" stroke="#10262d" stroke-width="1.5"/>' : s.y === 'siren' ? '<path d="M42 60 L62 50 V76 L42 68 Z" fill="#e08a00" stroke="#10262d" stroke-width="1.5"/>' : '<path d="M46 72 V46 M40 46 h12 M42 52 h8" stroke="#10262d" stroke-width="2.5"/>';
+    return h.svg(360, 172, `A ranger station and a helper on a trail ${s.p} kilometer${far ? 's' : ''} away, where a phone gets ${far ? 'no signal' : 'a signal'}. System: ${lab(this.ctl[0], s.y).toLowerCase()}.${res ? ` Result: ${res.r.toLowerCase()}.` : ''}`,
+      `<path d="M8 148 Q90 140 180 148 T352 146" fill="none" stroke="#5d8a54" stroke-width="5" stroke-linecap="round"/><path d="M20 146 V98 L46 74 L72 98 V146 Z" fill="#cfe4e7" stroke="#0f4c5c" stroke-width="2"/>${icon}${arcs}`
+      + `<g transform="translate(${x},0)"><circle cx="0" cy="98" r="9" fill="#f0c9a0" stroke="#10262d" stroke-width="1.5"/><path d="M0 107 V130 M0 130 L-8 146 M0 130 L8 146 M-11 116 H11" stroke="#10262d" stroke-width="3" stroke-linecap="round" fill="none"/>${res ? (ok ? '<path d="M-9 76 l6 7 l12 -14" fill="none" stroke="#2e8b57" stroke-width="4" stroke-linecap="round"/>' : '<path d="M-7 68 l14 14 M7 68 l-14 14" stroke="#e0452f" stroke-width="4" stroke-linecap="round"/>') : ''}</g>`
+      + h.T(46, 167, 'station', 'font-size="14"') + h.T(x, 167, `${s.p} km`, 'font-size="14" font-weight="700"') + h.T(180, 24, `${lab(this.ctl[0], s.y)}${res ? ': ' + res.r.toLowerCase() : ''}`, 'font-size="17" font-weight="700"')); }
+};
+// One round trip of the cargo trike with 8 boxes: riding time = 6 km / average speed (18 km/h among cars, 24 km/h in the bike lane), plus
+// the time to load and unload (10 minutes, or 6 when the next boxes wait on a rolling rack). Example values.
+SIMS.trike = {
+  title: 'Simulation: one round trip of the cargo trike', run: 'Make the trip', row: 'Trip', wrap: true, cap: 'Table 3: Test trips (my data)', data: 'Table 3: Test trips with the cargo trike (8 boxes)',
+  ctl: [{ key: 'r', label: 'At the loading area', head: 'Loading', opts: [['no', 'Boxes on the floor'], ['yes', 'Boxes on a rolling rack']] },
+    { key: 'l', label: 'On the street', head: 'Lane', opts: [['car', 'Car lane'], ['bike', 'Bike lane']] }],
+  out: [{ key: 'a', head: 'Load and unload', unit: 'min' }, { key: 'b', head: 'Ride', unit: 'min' }, { key: 'c', head: 'Round trip', unit: 'min' }],
+  plan: [{ r: 'no', l: 'car' }, { r: 'yes', l: 'car' }, { r: 'no', l: 'bike' }, { r: 'yes', l: 'bike' }],
+  calc(s){ const a = s.r === 'yes' ? 6 : 10, b = Math.round(6 / (s.l === 'bike' ? 24 : 18) * 60); return { a: String(a), b: String(b), c: String(a + b) }; },
+  scene(s, res, go, h){ const move = !!res && go && !calm(), bike = s.l === 'bike', y = bike ? 122 : 92;
+    const box = (x, yy) => `<rect x="${x}" y="${yy}" width="11" height="9" fill="#c99a5b" stroke="#5a3d17" stroke-width="1"/>`, car = x => `<rect x="${x}" y="78" width="34" height="15" rx="5" fill="#8fa3ad" stroke="#10262d" stroke-width="1.3"/>`;
+    const t = `<g><rect x="-20" y="-16" width="26" height="15" fill="#ffc93c" stroke="#10262d" stroke-width="1.5"/><path d="M6 -4 H20 L15 -17" fill="none" stroke="#10262d" stroke-width="2.5"/><circle cx="-13" cy="1" r="5" fill="#10262d"/><circle cx="20" cy="1" r="5" fill="#10262d"/></g>`;
+    return h.svg(360, 172, `The cargo trike rides from the pantry to the community center in the ${bike ? 'bike lane' : 'car lane, behind cars'}. At the pantry the boxes wait on ${s.r === 'yes' ? 'a rolling rack' : 'the floor'}.${res ? ` Loading and unloading take ${res.a} minutes, riding takes ${res.b} minutes, and the round trip takes ${res.c} minutes.` : ''}`,
+      `<rect x="70" y="70" width="222" height="62" fill="#6b7880"/><path d="M70 104 H292" stroke="#fff" stroke-width="2.5"/><rect x="70" y="105" width="222" height="27" fill="#5a9a78"/>${car(168)}${car(212)}${car(254)}`
+      + `<rect x="6" y="62" width="60" height="40" fill="#cfe4e7" stroke="#0f4c5c" stroke-width="2"/><rect x="296" y="62" width="58" height="72" fill="#cfe4e7" stroke="#0f4c5c" stroke-width="2"/>${s.r === 'yes' ? box(14, 112) + box(26, 112) + box(38, 112) + box(14, 102) + box(26, 102) + box(38, 102) + '<path d="M10 122 H54" stroke="#10262d" stroke-width="2.5"/><circle cx="16" cy="127" r="3" fill="#10262d"/><circle cx="48" cy="127" r="3" fill="#10262d"/>' : box(8, 124) + box(24, 118) + box(38, 125) + box(52, 118) + box(14, 108) + box(44, 106)}`
+      + `<g transform="translate(${res && bike ? 262 : res ? 136 : 96},${y})">${t}${move ? `<animateTransform attributeName="transform" type="translate" from="96 ${y}" to="${bike ? 262 : 136} ${y}" dur="${bike ? 1 : 1.3}s" fill="freeze"/>` : ''}</g>`
+      + h.T(38, 54, 'pantry', 'font-size="14"') + h.T(318, 48, 'community', 'font-size="14"') + h.T(326, 60, 'center', 'font-size="14"') + (res ? h.T(180, 26, `Round trip: ${res.c} minutes`, 'font-size="19" font-weight="700"') + h.T(180, 158, `load and unload ${res.a} min + ride ${res.b} min`, 'font-size="15"') : h.T(180, 26, '3 kilometers each way', 'font-size="17" font-weight="700"'))); }
+};
+// A load is added to a computer model of each bridge design. A deck sags in proportion to its load (elastic) until the load is more than the design can
+// hold (6,000, 5,000 and 4,500 kg). Stiffness and limits are the task's own example values.
+const SPAN = { beam: [6000, 0.5], truss: [5000, 0.4], susp: [4500, 1.2] };
+SIMS.span = {
+  title: 'Simulation: load tests of three bridge designs', run: 'Add the load', row: 'Test', wrap: true, cap: 'Table 3: Load tests (my data)', data: 'Table 3: Load tests',
+  ctl: [{ key: 'd', label: 'Design', head: 'Design', opts: [['beam', 'Beam bridge'], ['truss', 'Truss bridge'], ['susp', 'Suspension bridge']] },
+    { key: 'w', label: 'Load of people and bicycles', head: 'Load', opts: [[3000, '3,000 kg'], [4000, '4,000 kg'], [5000, '5,000 kg'], [6000, '6,000 kg']] }],
+  out: [{ key: 'h', head: 'Result', unit: '' }, { key: 's', head: 'Deck sags', unit: 'cm' }],
+  plan: [{ d: 'beam', w: 4000 }, { d: 'beam', w: 6000 }, { d: 'truss', w: 4000 }, { d: 'truss', w: 5000 }, { d: 'truss', w: 6000 }, { d: 'susp', w: 4000 }, { d: 'susp', w: 5000 }],
+  calc(s){ const [mx, k] = SPAN[s.d], ok = s.w <= mx; return { h: ok ? 'Holds' : 'Fails', s: ok ? (k * s.w / 1000).toFixed(1) : '–' }; },
+  scene(s, res, go, h){ const ok = !res || res.h === 'Holds', sag = res ? (ok ? +res.s * 1.6 : 17) : 0, y = 104, Q = `M34 ${y} Q180 ${y + sag * 2} 326 ${y}`, n = s.w / 1000, move = !!res && go && !calm(); const at = x => { const t = (x - 34) / 292; return y + 4 * sag * t * (1 - t); };
+    let str = ''; if (s.d === 'beam') str = [128, 232].map(x => `<rect x="${x - 6}" y="${at(x).toFixed(0)}" width="12" height="${(152 - at(x)).toFixed(0)}" fill="#a9b4b9" stroke="#10262d" stroke-width="1.5"/>`).join('');
+    else if (s.d === 'truss') { let d = ''; for (let x = 34; x < 320; x += 48.67) d += `M${x.toFixed(0)} ${at(x).toFixed(0)} L${(x + 24.3).toFixed(0)} ${(at(x + 24.3) - 30).toFixed(0)} L${(x + 48.67).toFixed(0)} ${at(x + 48.67).toFixed(0)} `; str = `<path d="${d}" fill="none" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/><path d="M58 ${(at(58) - 30).toFixed(0)} Q180 ${(y - 30 + sag * 2).toFixed(0)} 302 ${(at(302) - 30).toFixed(0)}" fill="none" stroke="#0f4c5c" stroke-width="3"/>`; }
+    else { let d = ''; for (let x = 104; x <= 256; x += 19) { const u = (x - 90) / 180, c = 46 + 4 * 44 * u * (1 - u) + sag * 4 * u * (1 - u); d += `M${x} ${c.toFixed(0)} V${at(x).toFixed(0)} `; } str = `<rect x="86" y="42" width="8" height="110" fill="#a9b4b9" stroke="#10262d" stroke-width="1.3"/><rect x="266" y="42" width="8" height="110" fill="#a9b4b9" stroke="#10262d" stroke-width="1.3"/><path d="M34 ${y} L90 46 Q180 ${(134 + sag * 2).toFixed(0)} 270 46 L326 ${y}" fill="none" stroke="#0f4c5c" stroke-width="3"/><path d="${d}" stroke="#0f4c5c" stroke-width="1.5"/>`; }
+    const load = res ? Array.from({ length: n }, (_, i) => { const x = 180 + (i - (n - 1) / 2) * 26; return `<rect x="${x - 11}" y="${(at(x) - 21).toFixed(0)}" width="22" height="18" rx="2" fill="#ffc93c" stroke="#10262d" stroke-width="1.3"/>`; }).join('') : '';
+    return h.svg(360, 172, `A ${lab(this.ctl[0], s.d).toLowerCase()} over a brook with a load of ${lab(this.ctl[1], s.w)}.${res ? (ok ? ` The bridge holds. Its deck sags ${res.s} centimeters.` : ' The load is too great and the bridge fails.') : ''}`,
+      `<path d="M4 ${y + 4} H34 V154 H4 Z M326 ${y + 4} H356 V154 H326 Z" fill="#c9b58c"/><rect x="34" y="134" width="292" height="20" fill="#bcdcf0"/>${str}<path d="${Q}" fill="none" stroke="${ok ? '#5b6b73' : '#e0452f'}" stroke-width="7"/><g${move ? ' opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.7s" fill="freeze"/>' : '>'}${load}</g>${ok ? '' : `<path d="M174 ${(at(180) - 8).toFixed(0)} l8 6 l-5 5 l8 7" fill="none" stroke="#10262d" stroke-width="2.5"/>`}`
+      + h.T(180, 24, res ? `${lab(this.ctl[1], s.w)}: ${ok ? 'the bridge holds' : 'the bridge fails'}` : lab(this.ctl[0], s.d), 'font-size="18" font-weight="700"') + (res && ok ? h.T(180, 169, `deck sags ${res.s} cm (drawn larger)`, 'font-size="14"') : '')); }
+};
+// A school pond one year after bass are added: bass eat dragonfly young; more minnows then eat more water fleas; fewer water fleas leave more algae.
+// 0 and 5 bass are the class's own counts; 2 bass lies between them. Example values.
+const SPOND = { 0: [20, 900, 40, 30], 2: [34, 520, 64, 18], 5: [60, 150, 95, 6] };
+SIMS.bass = {
+  title: 'Simulation: bass in the school pond', run: 'Let one year pass', row: 'Pond', wrap: true, cap: 'Table 2: Living things in the pond (my data)', data: 'Table 2: Living things in the pond',
+  tag: s => ({ 0: 'No bass (last year)', 5: '5 bass (this year)', 2: '2 bass' }[s.b]),
+  ctl: [{ key: 'b', label: 'Largemouth bass in the pond', head: 'Bass', opts: [[0, 'No bass'], [2, '2 bass'], [5, '5 bass']] }],
+  out: [{ key: 'd', head: 'Dragonfly young', unit: '' }, { key: 'm', head: 'Min- nows', unit: '' }, { key: 'w', head: 'Water fleas in a scoop', unit: '' }, { key: 'a', head: 'Algae cover', unit: '' }],
+  plan: [{ b: 0 }, { b: 5 }],
+  calc(s){ const r = SPOND[s.b]; return { d: String(r[3]), m: String(r[2]), w: `About ${r[1]}`, a: `${r[0]}%` }; },
+  scene(s, res, go, h){ const r = SPOND[res ? s.b : 0], move = !!res && go && !calm(); let seed = 9, o = ''; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const fish = (x, y, k, f) => `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${k})"><path d="M-10 0 Q0 -8 11 0 Q0 8 -10 0 L-17 -6 V6 Z" fill="${f}" stroke="#10262d" stroke-width="${(1 / k).toFixed(1)}"/><circle cx="6" cy="-1.5" r="1.3" fill="#10262d"/></g>`;
+    if (res){ for (let i = 0; i < Math.round(r[2] / 5); i++) o += fish(30 + rnd() * 190, 62 + rnd() * 78, 0.55, '#b9c7cf'); for (let i = 0; i < Math.round(r[1] / 15); i++) o += `<circle cx="${(18 + rnd() * 212).toFixed(0)}" cy="${(56 + rnd() * 88).toFixed(0)}" r="1.8" fill="#c0562f"/>`;
+      for (let i = 0; i < Math.round(r[3] / 3); i++) o += `<path d="M${(26 + rnd() * 196).toFixed(0)} ${(132 + rnd() * 14).toFixed(0)} h9 m-7 -3 v6 m4 -6 v6" stroke="#5a3d17" stroke-width="2.2"/>`; }
+    for (let i = 0; i < s.b; i++) o += fish(52 + i * 40, 84 + (i % 2) * 26, 1.5, '#6f8f4a');
+    return h.svg(360, 172, `A pond seen from the side with ${s.b === 0 ? 'no bass' : s.b + ' bass'}.${res ? ` After one year: ${res.d} dragonfly young, ${res.m} minnows, ${res.w.toLowerCase()} water fleas in a scoop, and algae cover ${r[0]} percent of the surface.` : ''}`,
+      `<path d="M8 44 H240 V140 Q240 154 226 154 H22 Q8 154 8 140 Z" fill="#cfe8f2" stroke="#0f4c5c" stroke-width="2.5"/><g${move ? ' opacity="0.2"><animate attributeName="opacity" from="0.2" to="1" dur="1s" fill="freeze"/>' : '>'}${o}</g>${res ? `<rect x="9" y="39" width="${(2.3 * r[0]).toFixed(0)}" height="9" rx="4" fill="#4f9a3a"/>` : ''}`
+      + h.T(124, 25, s.b === 0 ? 'No bass' : `${s.b} bass`, 'font-size="17" font-weight="700"') + (res ? h.T(300, 50, `${res.d} dragonflies`, 'font-size="14"') + h.T(300, 76, `${res.m} minnows`, 'font-size="14"') + h.T(300, 102, `${r[1]} water fleas`, 'font-size="14"') + h.T(300, 128, `algae: ${res.a}`, 'font-size="16" font-weight="700"') + h.T(300, 146, 'of the surface', 'font-size="14"') : h.T(300, 92, 'one year', 'font-size="15"') + h.T(300, 110, 'to go', 'font-size="15"'))); }
+};
+// ----- More shared grade 6 to 8 sets (2026-12-27) -----
+// A cart with a light-gate at the bottom of a smooth ramp: v = sqrt(2 g h), KE = m g h, with g rounded to 10 m/s2 so that the speeds are whole numbers.
+SIMS.ramp = {
+  title: 'Simulation: a cart and a speed gate', run: 'Release the cart', wrap: true, data: 'Data from the four trials',
+  ctl: [{ key: 'm', label: 'Mass of the cart', head: 'Mass', opts: [[0.5, '0.5 kg'], [1, '1.0 kg']] },
+    { key: 'h', label: 'Release height', head: 'Height', opts: [[0.05, '0.05 m'], [0.2, '0.20 m'], [0.45, '0.45 m'], [0.8, '0.80 m']] }],
+  out: [{ key: 'v', head: 'Speed at the bottom', unit: 'm/s' }, { key: 'k', head: 'Kinetic energy', unit: 'J' }],
+  plan: [{ m: 0.5, h: 0.2 }, { m: 0.5, h: 0.45 }, { m: 0.5, h: 0.8 }, { m: 1, h: 0.2 }],
+  calc(s){ return { v: String(+Math.sqrt(20 * s.h).toFixed(2)), k: String(+(s.m * 10 * s.h).toFixed(2)) }; },
+  scene(s, res, go, h){ const H = s.h * 130, y0 = 146 - H, x0 = 20 + (0.8 - s.h) * 60, move = !!res && go && !calm(), blk = s.m === 1, x1 = 190;
+    const a = Math.atan2(H, x1 - x0) * 180 / Math.PI, cart = `<rect x="-14" y="-15" width="28" height="9" rx="2" fill="#e0452f" stroke="#10262d" stroke-width="1.3"/>${blk ? '<rect x="-8" y="-26" width="16" height="11" fill="#5b6b73" stroke="#10262d" stroke-width="1.3"/>' : ''}<circle cx="-8" cy="-4" r="4" fill="#10262d"/><circle cx="8" cy="-4" r="4" fill="#10262d"/>`;
+    return h.svg(360, 172, `A cart with a mass of ${lab(this.ctl[0], s.m)} on a smooth ramp, released from a height of ${lab(this.ctl[1], s.h)}.${res ? ` At the bottom the speed gate reads ${res.v} meters per second. The kinetic energy is ${res.k} joules.` : ''}`,
+      `<path d="M${x0} ${y0} L${x1} 146 H${x0} Z" fill="#cfe4e7" stroke="#0f4c5c" stroke-width="2"/><path d="M8 148 H248" stroke="#5b6b73" stroke-width="4"/><path d="M212 146 V104 H230 V146" fill="none" stroke="#2e8b57" stroke-width="4"/>`
+      + (move ? `<g>${cart}<animateMotion dur="1.2s" fill="freeze" rotate="auto" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines="0.45 0 1 1" path="M${x0 + 12} ${(y0 + 12 * H / (x1 - x0)).toFixed(1)} L${x1} 146 L221 146"/></g>` : `<g transform="${res ? 'translate(221,146)' : `translate(${x0 + 12},${(y0 + 12 * H / (x1 - x0)).toFixed(1)}) rotate(${a.toFixed(1)})`}">${cart}</g>`)
+      + h.T(120, 168, `released from ${lab(this.ctl[1], s.h)}`, 'font-size="14"') + (res ? h.T(302, 60, `${res.v} m/s`, 'font-size="21" font-weight="700"') + h.T(302, 78, 'speed', 'font-size="14"') + h.T(302, 112, `${res.k} J`, 'font-size="21" font-weight="700"') + h.T(302, 130, 'kinetic energy', 'font-size="14"') : h.T(302, 90, lab(this.ctl[0], s.m), 'font-size="18" font-weight="700"'))); }
+};
+// Waves on a stretched rope: wave speed (4 m/s on this rope) = frequency x wavelength; the amplitude changes neither.
+SIMS.rope = {
+  title: 'Simulation: waves on a rope', run: 'Shake the rope', wrap: true, data: 'Data from the four trials',
+  ctl: [{ key: 'f', label: 'Frequency (waves each second)', head: 'Frequency', opts: [[1, '1 Hz'], [2, '2 Hz'], [4, '4 Hz']] },
+    { key: 'a', label: 'Amplitude', head: 'Amplitude', opts: [[10, '10 cm'], [20, '20 cm'], [30, '30 cm']] }],
+  out: [{ key: 'w', head: 'Wavelength', unit: '' }],
+  plan: [{ f: 1, a: 10 }, { f: 2, a: 10 }, { f: 4, a: 10 }, { f: 2, a: 20 }],
+  calc(s){ const w = 4 / s.f; return { w: `${w} meter${w === 1 ? '' : 's'}` }; },
+  scene(s, res, go, h){ const px = 36, w = 4 / s.f * px, A = s.a * 1.3, move = !!res && go && !calm(); let d = ''; for (let x = 0; x <= 288 + 144; x += 3) d += `${x ? 'L' : 'M'}${36 + x - 144} ${(86 - (res ? A * Math.sin(2 * Math.PI * x / w) : 0)).toFixed(1)}`;
+    const c1 = 36 + w / 4, dim = res && (w + c1) < 330 ? `<path d="M${c1} ${86 - A - 6} v-8 M${c1 + w} ${86 - A - 6} v-8 M${c1} ${86 - A - 10} H${c1 + w}" stroke="#e0452f" stroke-width="2.2" fill="none"/>` : '';
+    return h.svg(360, 172, `A long rope seen from above, shaken ${s.f} time${s.f > 1 ? 's' : ''} each second with an amplitude of ${s.a} centimeters.${res ? ` The distance from one crest to the next is ${res.w}.` : ' The rope is still.'}`,
+      `<defs><clipPath id="simrope"><rect x="36" y="20" width="288" height="130"/></clipPath></defs><path d="M36 86 H324" stroke="#9fb0b6" stroke-width="1.5" stroke-dasharray="5 4"/><g clip-path="url(#simrope)"><path d="${d}" fill="none" stroke="#b9783a" stroke-width="5" stroke-linejoin="round">${move ? '<animateTransform attributeName="transform" type="translate" from="0 0" to="144 0" dur="1.6s" fill="freeze"/>' : ''}</path></g><circle cx="28" cy="86" r="9" fill="#0f4c5c"/><circle cx="332" cy="86" r="9" fill="#5b6b73"/>${dim}`
+      + h.T(180, 17, res ? `crest to crest: ${res.w}` : 'the rope at rest', 'font-size="17" font-weight="700"') + h.T(180, 166, `${s.f} hertz, amplitude ${s.a} cm`, 'font-size="15"')); }
+};
+// Two magnets with like poles facing store energy when they are pushed together: 0.16, 0.09, 0.04 and 0.01 joule at gaps of 1, 2, 4 and 8 cm (the set's
+// own example values). All of it becomes kinetic energy, so v = sqrt(2 E / m).
+const GAPE = { 1: 0.16, 2: 0.09, 4: 0.04, 8: 0.01 };
+SIMS.launcher = {
+  title: 'Simulation: the magnet launcher', run: 'Let go of the cart', wrap: true, data: 'Data from the five trials',
+  ctl: [{ key: 'g', label: 'Starting gap between the magnets', head: 'Gap', opts: [[1, '1 cm'], [2, '2 cm'], [4, '4 cm'], [8, '8 cm']] }, { key: 'm', label: 'Mass of the cart', head: 'Mass', opts: [[0.5, '0.5 kg'], [2, '2 kg']] }],
+  out: [{ key: 'v', head: 'Top speed', unit: 'm/s' }, { key: 'k', head: 'Kinetic energy', unit: 'J' }],
+  plan: [{ g: 1, m: 0.5 }, { g: 2, m: 0.5 }, { g: 4, m: 0.5 }, { g: 8, m: 0.5 }, { g: 1, m: 2 }],
+  calc(s){ return { v: Math.sqrt(2 * GAPE[s.g] / s.m).toFixed(1), k: GAPE[s.g].toFixed(2) }; },
+  scene(s, res, go, h){ const x = 62 + s.g * 9, move = !!res && go && !calm(), dur = res ? (0.5 / +res.v + 0.5).toFixed(1) : 1; const mag = (X, l, r) => `<rect x="${X}" y="98" width="14" height="22" fill="${l === 'N' ? '#d6402b' : '#4a7fb8'}" stroke="#10262d"/><rect x="${X + 14}" y="98" width="14" height="22" fill="${r === 'N' ? '#d6402b' : '#4a7fb8'}" stroke="#10262d"/>` + `<g fill="#fff" color="#fff">${h.T(X + 7, 114, l, 'font-size="13" font-weight="700"')}${h.T(X + 21, 114, r, 'font-size="13" font-weight="700"')}</g>`;
+    const cart = `${mag(0, 'N', 'S')}<rect x="28" y="98" width="46" height="22" rx="3" fill="#ffc93c" stroke="#10262d" stroke-width="1.5"/>${s.m === 2 ? '<rect x="34" y="82" width="34" height="16" fill="#5b6b73" stroke="#10262d" stroke-width="1.3"/>' : ''}<circle cx="36" cy="126" r="6" fill="#10262d"/><circle cx="66" cy="126" r="6" fill="#10262d"/>`;
+    return h.svg(360, 172, `A magnet fixed to a track and a cart of ${lab(this.ctl[1], s.m)} with a magnet on its front. The two north poles face each other with a starting gap of ${s.g} centimeter${s.g > 1 ? 's' : ''}.${res ? ` After the cart is let go, its top speed is ${res.v} meters per second and its kinetic energy is ${res.k} joule.` : ''}`,
+      `<path d="M10 134 H350" stroke="#5b6b73" stroke-width="5"/><rect x="18" y="90" width="12" height="42" fill="#5b6b73"/>${mag(30, 'S', 'N')}<g transform="translate(${res ? 262 : x},0)">${cart}${move ? `<animateTransform attributeName="transform" type="translate" from="${x} 0" to="262 0" dur="${dur}s" fill="freeze"/>` : ''}</g>`
+      + (res ? h.T(180, 30, `top speed ${res.v} m/s`, 'font-size="19" font-weight="700"') + h.T(180, 54, `kinetic energy ${res.k} J`, 'font-size="17"') : h.T(180, 30, 'held still', 'font-size="17" font-weight="700"')) + h.T(120, 160, `starting gap ${lab(this.ctl[0], s.g)} (drawn larger)`, 'font-size="14"')); }
+};
+// Cart A always arrives with the same momentum. Average force = change in momentum / time: 0.8 kg m/s when it is stopped by a clamped cart, three
+// fourths of that when Cart B (three times the mass) is free to roll and the two move off together. The pair of forces is always equal.
+SIMS.crash = {
+  title: 'Simulation: the bumper test', run: 'Crash the carts', wrap: true, small: true, data: 'Data from the five trials',
+  ctl: [{ key: 'b', label: 'Bumper on Cart A', head: 'Bumper', opts: [[0.02, 'No bumper'], [0.04, 'Cardboard tube'], [0.08, 'Thin foam'], [0.16, 'Thick foam']] },
+    { key: 'c', label: 'Cart B', head: 'Cart B', opts: [['yes', 'Clamped'], ['no', 'Free to roll']] }],
+  out: [{ key: 't', head: 'Time (s)', unit: '' }, { key: 'a', head: 'Force on Cart A', unit: 'N' }, { key: 'f', head: 'Force on Cart B', unit: 'N' }],
+  plan: [{ b: 0.02, c: 'yes' }, { b: 0.04, c: 'yes' }, { b: 0.08, c: 'yes' }, { b: 0.16, c: 'yes' }, { b: 0.08, c: 'no' }],
+  calc(s){ const F = String(+((s.c === 'yes' ? 0.8 : 0.6) / s.b).toFixed(2)); return { t: String(s.b), a: F, f: F }; },
+  scene(s, res, go, h){ const w = { 0.02: 0, 0.04: 8, 0.08: 14, 0.16: 26 }[s.b], cr = res ? Math.round(w * 0.5) : w, col = { 0.04: '#c99a5b', 0.08: '#f0b8c8', 0.16: '#f0b8c8' }[s.b], xb = 214, xa = res ? xb - cr - 76 : 24, L = res ? Math.max(9, Math.min(62, +res.a * 1.5)) : 0, move = !!res && go && !calm();
+    const ar = (x, dir, y) => `<path d="M${x} ${y} h${dir * L} m${-dir * 8} -6 l${dir * 8} 6 l${-dir * 8} 6" fill="none" stroke="#e0452f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return h.svg(360, 172, `Cart A with ${s.b === 0.02 ? 'no bumper' : 'a bumper of ' + lab(this.ctl[0], s.b).toLowerCase()} hits Cart B, which is ${s.c === 'yes' ? 'clamped' : 'free to roll'}.${res ? ` The collision lasts ${res.t} second. The average force on Cart A is ${res.a} newtons and the force on Cart B is ${res.f} newtons, in opposite directions.` : ''}`,
+      `<path d="M10 138 H350" stroke="#5b6b73" stroke-width="5"/><g transform="translate(${xa},0)"><rect x="0" y="100" width="76" height="24" rx="4" fill="#4a90b8" stroke="#10262d" stroke-width="1.5"/>${cr ? `<rect x="76" y="101" width="${cr}" height="22" rx="3" fill="${col}" stroke="#10262d" stroke-width="1.2"/>` : ''}<circle cx="16" cy="129" r="6.5" fill="#10262d"/><circle cx="60" cy="129" r="6.5" fill="#10262d"/>${h.T(38, 118, 'A', 'font-size="17" font-weight="700"')}${move ? `<animateTransform attributeName="transform" type="translate" from="24 0" to="${xa} 0" dur="0.7s" fill="freeze"/>` : ''}</g>`
+      + `<rect x="${xb}" y="84" width="100" height="40" rx="4" fill="#ffc93c" stroke="#10262d" stroke-width="1.5"/><circle cx="${xb + 20}" cy="129" r="6.5" fill="#10262d"/><circle cx="${xb + 80}" cy="129" r="6.5" fill="#10262d"/>${s.c === 'yes' ? `<path d="M${xb + 100} 96 h14 v42" fill="none" stroke="#10262d" stroke-width="6"/>` : ''}<g color="#10262d">${h.T(xb + 50, 110, 'B', 'font-size="18" font-weight="700" style="color:#10262d"')}</g>`
+      + (res ? ar(xb - 8, -1, 74) + ar(xb + 8, 1, 74) + h.T(118, 60, `on A: ${res.a} N`, 'font-size="16" font-weight="700"') + h.T(290, 60, `on B: ${res.f} N`, 'font-size="16" font-weight="700"') + h.T(180, 26, `the collision lasts ${res.t} second`, 'font-size="16"') : '') + h.T(180, 164, lab(this.ctl[0], s.b).toLowerCase() + (s.c === 'yes' ? ', Cart B clamped' : ', Cart B free to roll'), 'font-size="14"')); }
+};
+// A voltage pulse on a wire with noise added. The analog receiver keeps the value that arrives; the digital receiver sorts it by the 2.5 volt line.
+SIMS.wire = {
+  title: 'Simulation: signals on a noisy wire', run: 'Send the signal', row: 'Signal', wrap: true, data: 'Data from the five signals',
+  ctl: [{ key: 's', label: 'Signal sent', head: 'Sent', opts: [['a3.2', 'Analog 3.2 V'], ['a1.7', 'Analog 1.7 V'], ['d5', 'Digital 5 V (a 1)'], ['d0', 'Digital 0 V (a 0)']] },
+    { key: 'n', label: 'Noise on the wire', head: 'Noise', opts: [[-0.4, '−0.4 V'], [0.3, '+0.3 V'], [0.4, '+0.4 V']] }],
+  out: [{ key: 'v', head: 'Arrived', unit: 'V' }, { key: 'r', head: 'Receiver recorded', unit: '' }],
+  plan: [{ s: 'a3.2', n: 0.4 }, { s: 'a1.7', n: -0.4 }, { s: 'd5', n: -0.4 }, { s: 'd0', n: 0.4 }, { s: 'd5', n: 0.3 }],
+  calc(s){ const v = (+s.s.slice(1) + s.n).toFixed(1).replace('-', '−'), x = +s.s.slice(1) + s.n; return { v, r: s.s[0] === 'a' ? v + ' V' : x > 2.5 ? '1' : '0' }; },
+  scene(s, res, go, h){ const v0 = +s.s.slice(1), v1 = v0 + s.n, Y = v => 128 - v * 15, dig = s.s[0] === 'd', move = !!res && go && !calm(); let j = '', seed = 3; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+    for (let x = 0; x <= 60; x += 4) j += `${x ? 'L' : 'M'}${148 + x} ${(Y(v0 + (v1 - v0) * x / 60) + (x && x < 60 ? rnd() * 12 : 0)).toFixed(1)}`;
+    return h.svg(360, 172, `${lab(this.ctl[0], s.s)} is sent along a wire with noise of ${lab(this.ctl[1], s.n)}.${res ? ` It arrives as ${res.v} volts and the receiver records ${res.r}.` : ''}`,
+      `<path d="M44 40 V136 H330" fill="none" stroke="#5b6b73" stroke-width="2"/>${dig ? `<path d="M44 ${Y(2.5)} H330" stroke="#2e8b57" stroke-width="2" stroke-dasharray="6 4"/>` : ''}<path d="M50 ${Y(v0)} H148" stroke="#0f4c5c" stroke-width="5" stroke-linecap="round"/>`
+      + (res ? `<g${move ? ' opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.9s" fill="freeze"/>' : '>'}<path d="${j}" fill="none" stroke="#e08a00" stroke-width="3"/><path d="M208 ${Y(v1)} H320" stroke="#e0452f" stroke-width="5" stroke-linecap="round"/></g>` : '')
+      + h.T(32, Y(5) + 5, '5', 'font-size="14"') + h.T(32, Y(0) + 5, '0', 'font-size="14"') + (dig ? h.T(26, Y(2.5) + 5, '2.5', 'font-size="14"') : '') + h.T(28, 34, 'volts', 'font-size="14"') + h.T(100, 156, `sent: ${v0} V`, 'font-size="15" font-weight="700"') + h.T(178, 156, 'noise', 'font-size="14"') + (res ? h.T(266, 156, `arrived: ${res.v} V`, 'font-size="15" font-weight="700"') + h.T(200, 24, `The receiver records ${res.r}`, 'font-size="17" font-weight="700"') : '')); }
+};
+// Selective breeding of mustard plants by leaf hairs. Generation 1 averages 8 hairs. The averages of the first two lines are the set's own; the third line follows the same direction.
+const HAIR = { most: [8, 12, 17, 21], any: [8, 8, 9, 8], few: [8, 5, 3, 2] };
+SIMS.breed = {
+  title: 'Simulation: choosing the parent plants', run: 'Grow the plants', row: 'Test', wrap: true, data: 'Average number of hairs on a leaf',
+  ctl: [{ key: 'p', label: 'Plants chosen as parents in each generation', head: 'Parents chosen', opts: [['most', 'Line A: most hairs'], ['any', 'Line B: by chance'], ['few', 'Line C: fewest hairs']] },
+    { key: 'g', label: 'Generation to measure', head: 'Gener- ation', opts: [[1, '1'], [2, '2'], [3, '3'], [4, '4']] }],
+  out: [{ key: 'n', head: 'Average hairs', unit: '' }],
+  plan: ['most', 'any'].flatMap(p => [1, 2, 3, 4].map(g => ({ p, g }))),
+  calc(s){ return { n: String(HAIR[s.p][s.g - 1]) }; },
+  scene(s, res, go, h){ const avg = HAIR[s.p][s.g - 1], move = !!res && go && !calm(); let out = '', seed = 4 + s.g; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+    for (let i = 0; i < 4; i++) { const cx = 40 + i * 58, n = res ? Math.max(0, Math.round(avg + rnd() * 5)) : 0; let hr = ''; for (let k = 0; k < n; k++) { const a = Math.PI * (0.12 + 1.76 * (k + 0.5) / n) + Math.PI / 2, x = 19 * Math.cos(a), y = 34 * Math.sin(a); hr += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(6 * Math.cos(a)).toFixed(1)} ${(6 * Math.sin(a)).toFixed(1)}" stroke="#10262d" stroke-width="1.5"/>`; }
+      out += `<g transform="translate(${cx},92)"><path d="M0 34 V52" stroke="#3f7d4f" stroke-width="4"/><ellipse rx="19" ry="34" fill="#6fb06a" stroke="#1d5c3a" stroke-width="1.5"/><path d="M0 34 V-24" stroke="#1d5c3a" stroke-width="1.3"/>${hr}</g>`; }
+    return h.svg(360, 172, `Leaves of mustard plants in generation ${s.g}, ${{ most: 'Line A, with parents that have the most hairs', any: 'Line B, with parents picked by chance', few: 'Line C, with parents that have the fewest hairs' }[s.p]}.${res ? ` The average is ${res.n} hairs on a leaf.` : ''}`,
+      `<g${move ? ' opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.9s" fill="freeze"/>' : '>'}${out}</g>` + h.T(126, 26, lab(this.ctl[0], s.p), 'font-size="16" font-weight="700"') + h.T(126, 166, 'four of the 100 plants', 'font-size="14"') + h.T(302, 60, `Generation ${s.g}`, 'font-size="15" font-weight="700"') + (res ? h.T(302, 98, res.n, 'font-size="28" font-weight="700"') + h.T(302, 120, 'hairs on a leaf', 'font-size="14"') + h.T(302, 138, '(average)', 'font-size="14"') : '')); }
+};
+// Hot water (60 C) in a wrapped cup in a 20 C room: Newton's law of cooling, with the set's own temperatures after 20 minutes.
+const WRAPT = { none: 38, paper: 42, wool: 47, foam: 53 };
+SIMS.wrapcup = {
+  title: 'Simulation: four cups of hot water', run: 'Wait and read the thermometer', row: 'Test', wrap: true, data: 'Four cups of hot water (all started at 60 °C)', cap: 'My data (every cup starts at 60 °C)',
+  ctl: [{ key: 'w', label: 'Wrap around the cup', head: 'Wrap', opts: [['none', 'None'], ['paper', 'Paper'], ['wool', 'Wool cloth'], ['foam', 'Plastic foam']] }, { key: 't', label: 'Time on the table', head: 'Time', opts: [[10, '10 min'], [20, '20 min'], [40, '40 min']] }],
+  out: [{ key: 'T', head: 'Water temperature', unit: '°C' }],
+  plan: ['none', 'paper', 'wool', 'foam'].map(w => ({ w, t: 20 })),
+  calc(s){ return { T: String(Math.round(20 + 40 * Math.pow((WRAPT[s.w] - 20) / 40, s.t / 20))) }; },
+  scene(s, res, go, h){ const T = res ? +res.T : 60, col = { none: 'none', paper: '#e9dcc0', wool: '#8d6aa8', foam: '#9cc7d8' }[s.w], y = 140 - T * 1.35, move = !!res && go && !calm(), name = lab(this.ctl[0], s.w);
+    return h.svg(360, 172, `A cup of water with ${s.w === 'none' ? 'no wrap' : 'a wrap of ' + name.toLowerCase()} in a room at 20 degrees Celsius.${res ? ` After ${s.t} minutes the water is at ${res.T} degrees Celsius.` : ' The water starts at 60 degrees Celsius.'}`,
+      `<path d="M20 154 H250" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>${s.w === 'none' ? '' : `<path d="M70 56 L160 56 L150 152 L80 152 Z" fill="${col}" stroke="#10262d" stroke-width="1.5"/>`}<path d="M80 50 L150 50 L142 152 L88 152 Z" fill="#fff" stroke="#10262d" stroke-width="2"/><path d="M82 66 L148 66 L141 150 L89 150 Z" fill="${T > 50 ? '#f6b26b' : T > 42 ? '#f3d19c' : '#dfe6d8'}"/><rect x="74" y="42" width="82" height="9" rx="3" fill="#5b6b73"/>`
+      + `<rect x="206" y="50" width="12" height="96" rx="6" fill="#fff" stroke="#10262d" stroke-width="1.5"/><rect x="209" y="${y.toFixed(1)}" width="6" height="${(142 - y).toFixed(1)}" fill="#e0452f">${move ? `<animate attributeName="y" from="59" to="${y.toFixed(1)}" dur="1.2s" fill="freeze"/><animate attributeName="height" from="83" to="${(142 - y).toFixed(1)}" dur="1.2s" fill="freeze"/>` : ''}</rect>`
+      + h.T(115, 30, name === 'None' ? 'No wrap' : name, 'font-size="17" font-weight="700"') + h.T(300, 60, res ? `after ${s.t} min` : 'at the start', 'font-size="15"') + h.T(300, 94, `${res ? res.T : 60}°C`, 'font-size="25" font-weight="700"') + h.T(300, 126, 'room: 20°C', 'font-size="14"')); }
+};
+// Cold and warm water mixed in a foam cup: energy lost = energy gained, so the mix is the average of 20 C and 60 C weighted by mass.
+SIMS.mixwater = {
+  title: 'Simulation: mixing warm and cold water', run: 'Mix the water', wrap: true, data: 'Cold water at 20 °C mixed with warm water at 60 °C',
+  ctl: [{ key: 'c', label: 'Cold water, 20 °C', head: 'Cold, 20 °C', opts: [[100, '100 g'], [200, '200 g'], [300, '300 g']] }, { key: 'w', label: 'Warm water, 60 °C', head: 'Warm, 60 °C', opts: [[100, '100 g'], [200, '200 g'], [300, '300 g']] }],
+  out: [{ key: 'T', head: 'Mix', unit: '°C' }],
+  plan: [{ c: 100, w: 100 }, { c: 100, w: 300 }, { c: 300, w: 100 }, { c: 200, w: 200 }],
+  calc(s){ return { T: String(+((s.c * 20 + s.w * 60) / (s.c + s.w)).toFixed(0)) }; },
+  scene(s, res, go, h){ const hc = s.c / 10, hw = s.w / 10, T = res ? +res.T : 0, move = !!res && go && !calm(), f = (T - 20) / 40, mixc = `rgb(${Math.round(120 + 126 * f)},${Math.round(180 - 10 * f)},${Math.round(220 - 120 * f)})`;
+    const cup = (x, hh, c, w) => `<rect x="${x}" y="${150 - hh}" width="${w}" height="${hh}" fill="${c}"/><path d="M${x - 1} 82 V151 H${x + w + 1} V82" fill="none" stroke="#10262d" stroke-width="2.5"/>`;
+    return h.svg(360, 172, `${s.c} grams of cold water at 20 degrees Celsius and ${s.w} grams of warm water at 60 degrees Celsius.${res ? ` The mix ends at ${res.T} degrees Celsius.` : ''}`,
+      cup(24, hc, '#78b4dc', 52) + cup(104, hw, '#f6aa64', 52) + `<path d="M172 118 h28 m-9 -7 l9 7 l-9 7" fill="none" stroke="currentColor" stroke-width="3"/>` + `<g${move ? ' opacity="0.15"><animate attributeName="opacity" from="0.15" to="1" dur="1s" fill="freeze"/>' : '>'}${cup(222, res ? hc + hw : 0, mixc, 70)}</g>`
+      + h.T(50, 62, '20°C', 'font-size="17" font-weight="700"') + h.T(130, 62, '60°C', 'font-size="17" font-weight="700"') + h.T(257, 50, res ? `${res.T}°C` : 'mix', 'font-size="24" font-weight="700"') + h.T(50, 167, `${s.c} g`, 'font-size="15"') + h.T(130, 167, `${s.w} g`, 'font-size="15"') + h.T(257, 167, `${s.c + s.w} g`, 'font-size="15"')); }
+};
+// A pizza box solar oven after 30 minutes in the same sunlight. Each feature multiplies the rise above 24 C: a black floor takes in more light, a foil
+// flap sends in more light, and newspaper walls slow the loss. The factors are set so that the four planned ovens give the set's own data.
+SIMS.oven = {
+  title: 'Simulation: building a solar oven', run: 'Leave it in the sun', row: 'Oven', names: ['A', 'B', 'C', 'D'], wrap: true, data: 'Temperature inside each oven after 30 minutes (all started at 24 °C)', cap: 'My data (every oven starts at 24 °C)',
+  ctl: [{ key: 'b', label: 'Black paper on the floor', head: 'Black floor', opts: [[0, 'No'], [1, 'Yes']] }, { key: 'f', label: 'Foil flap', head: 'Foil flap', opts: [[0, 'No'], [1, 'Yes']] }, { key: 'n', label: 'Newspaper in the walls', head: 'News- paper walls', opts: [[0, 'No'], [1, 'Yes']] }],
+  out: [{ key: 'T', head: 'After 30 minutes', unit: '°C' }],
+  plan: [{ b: 0, f: 0, n: 0 }, { b: 1, f: 0, n: 0 }, { b: 1, f: 1, n: 0 }, { b: 1, f: 1, n: 1 }],
+  calc(s){ return { T: String(Math.round(24 + 14 * (s.b ? 22 / 14 : 1) * (s.f ? 1.5 : 1) * (s.n ? 39 / 33 : 1))) }; },
+  scene(s, res, go, h){ const move = !!res && go && !calm(), T = res ? +res.T : 24;
+    return h.svg(360, 172, `A pizza box oven with a plastic window${s.b ? ', a black floor' : ''}${s.f ? ', a foil flap' : ''}${s.n ? ', newspaper in the walls' : ''}.${res ? ` After 30 minutes in the sun it is ${res.T} degrees Celsius inside.` : ' It starts at 24 degrees Celsius.'}`,
+      `<circle cx="38" cy="34" r="18" fill="#ffc93c" stroke="#b98500" stroke-width="1.5"/><path d="M62 48 L110 92 M56 58 L96 96${s.f ? ' M64 38 L206 58 L168 96' : ''}" fill="none" stroke="#e0a800" stroke-width="3"${move ? ' stroke-dasharray="7 5"><animate attributeName="stroke-dashoffset" from="48" to="0" dur="1.2s" fill="freeze"/></path>' : '/>'}`
+      + `<rect x="60" y="98" width="150" height="52" fill="${T > 55 ? '#ffc79a' : T > 42 ? '#ffe0bd' : '#fff4e2'}" stroke="#a9763f" stroke-width="5"/><path d="M80 98 H190" stroke="#8fd0e6" stroke-width="6"/>${s.b ? '<rect x="63" y="141" width="144" height="7" fill="#10262d"/>' : ''}${s.f ? '<path d="M210 98 L198 44" stroke="#aeb9bf" stroke-width="7" stroke-linecap="round"/>' : ''}${s.n ? '<g fill="#d8d8cc" stroke="#5b6b73"><circle cx="70" cy="108" r="6"/><circle cx="70" cy="121" r="6"/><circle cx="70" cy="134" r="6"/><circle cx="200" cy="108" r="6"/><circle cx="200" cy="121" r="6"/><circle cx="200" cy="134" r="6"/></g>' : ''}`
+      + h.T(135, 128, `${T}°C`, 'font-size="24" font-weight="700" style="color:#10262d"') + h.T(135, 168, res ? 'after 30 minutes' : 'at the start', 'font-size="14"') + ['plastic window', s.b ? 'black floor' : '', s.f ? 'foil flap' : '', s.n ? 'newspaper walls' : ''].filter(Boolean).map((x, i) => h.T(292, 74 + i * 21, x, 'font-size="14"')).join('')); }
+};
+// A solid dissolved in 100 mL of water at 22 C. Calcium chloride releases thermal energy; potassium chloride takes it in. Example values.
+const SOLID = { ca: { 5: 29, 10: 36, 15: 42, 20: 47 }, k: { 5: 20, 10: 18, 15: 16, 20: 14 } };
+SIMS.warmer = {
+  title: 'Simulation: dissolving a solid', run: 'Stir for one minute', row: 'Cup', wrap: true, data: 'Each cup held 100 milliliters of water at 22 °C', cap: 'My data (100 mL of water at 22 °C)',
+  ctl: [{ key: 's', label: 'Solid stirred into the water', head: 'Solid', opts: [['ca', 'Calcium chloride'], ['k', 'Potassium chloride']] }, { key: 'g', label: 'Mass of the solid', head: 'Mass', opts: [[5, '5 g'], [10, '10 g'], [15, '15 g'], [20, '20 g']] }],
+  out: [{ key: 'T', head: 'After 1 minute', unit: '°C' }],
+  plan: [{ s: 'ca', g: 5 }, { s: 'ca', g: 10 }, { s: 'ca', g: 15 }, { s: 'ca', g: 20 }, { s: 'k', g: 10 }],
+  calc(s){ return { T: String(SOLID[s.s][s.g]) }; },
+  scene(s, res, go, h){ const T = res ? +res.T : 22, move = !!res && go && !calm(), y = 142 - T * 1.8;
+    return h.svg(360, 172, `${s.g} grams of ${lab(this.ctl[0], s.s).toLowerCase()} and a foam cup with 100 milliliters of water at 22 degrees Celsius.${res ? ` After one minute the water is at ${res.T} degrees Celsius.` : ''}`,
+      `<path d="M66 60 L166 60 L154 152 L78 152 Z" fill="#fff" stroke="#10262d" stroke-width="2.5"/><path d="M71 84 L161 84 L153 150 L79 150 Z" fill="${T > 40 ? '#f6b98f' : T > 24 ? '#f3dcb4' : T < 21 ? '#a9d3ec' : '#cfe8f2'}"/>${res ? '' : Array.from({ length: s.g }, (_, i) => `<rect x="${92 + (i % 10) * 5}" y="${34 - Math.floor(i / 10) * 6}" width="4.5" height="4.5" fill="#fff" stroke="#5b6b73"/>`).join('') + '<path d="M84 42 H150" stroke="#5b6b73" stroke-width="4" stroke-linecap="round"/>'}`
+      + `<path d="M140 40 L116 138" stroke="#5b6b73" stroke-width="4" stroke-linecap="round"${res ? '' : ' opacity="0"'}>${move ? '<animateTransform attributeName="transform" type="translate" values="0 0;-12 0;10 0;0 0" dur="0.8s" repeatCount="2"/>' : ''}</path><rect x="206" y="42" width="12" height="104" rx="6" fill="#fff" stroke="#10262d" stroke-width="1.5"/><rect x="209" y="${y.toFixed(1)}" width="6" height="${(142 - y).toFixed(1)}" fill="#e0452f"/>`
+      + h.T(296, 56, res ? 'after 1 minute' : 'at the start', 'font-size="14"') + h.T(296, 90, `${T}°C`, 'font-size="25" font-weight="700"') + h.T(296, 124, `${s.g} g`, 'font-size="15" font-weight="700"') + h.T(296, 143, lab(this.ctl[0], s.s).toLowerCase(), 'font-size="14"')); }
+};
+// A tied balloon at steady pressure: volume in proportion to the temperature in kelvins (Charles's law), so the distance around it goes as the cube root.
+SIMS.balloon = {
+  title: 'Simulation: one balloon, warm and cold', run: 'Wait 20 minutes and measure', row: 'Test', wrap: true, data: 'One balloon in four places',
+  ctl: [{ key: 'T', label: 'Where the balloon is left', head: 'Place', opts: [[-18, 'Freezer (−18 °C)'], [4, 'Refrigerator (4 °C)'], [10, 'Cool porch (10 °C)'], [20, 'Classroom (20 °C)'], [60, 'Warm water (60 °C)']] }],
+  out: [{ key: 'c', head: 'Distance around the balloon', unit: 'cm' }, { key: 'm', head: 'Mass', unit: 'g' }],
+  plan: [{ T: -18 }, { T: 4 }, { T: 20 }, { T: 60 }],
+  calc(s){ return { c: (60 * Math.cbrt((s.T + 273.15) / 293.15)).toFixed(1), m: '3.1' }; },
+  scene(s, res, go, h){ const c = res ? +res.c : 60, r = 40 + (c - 60) * 3, move = !!res && go && !calm(), bg = { '-18': '#cfe3f5', 4: '#dcebf5', 20: '#f2efe6', 10: '#e6ecec', 60: '#f8d3b4' }[s.T], name = lab(this.ctl[0], s.T); let d = '', seed = 21; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; const v = 3 + (s.T + 18) / 14;
+    for (let i = 0; i < 16; i++) { const a = rnd() * 6.283, q = Math.sqrt(rnd()) * (r - 9), x = 120 + q * Math.cos(a), y = 84 + q * Math.sin(a), b = rnd() * 6.283; d += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(-v * Math.cos(b)).toFixed(1)} ${(-v * Math.sin(b)).toFixed(1)}" stroke="#fff" stroke-width="1.5"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="#fff"/>`; }
+    return h.svg(360, 172, `A tied balloon. Place: ${name}.${res ? ` After 20 minutes the distance around it is ${res.c} centimeters. Its mass is still 3.1 grams.` : ' At the start the distance around it is 60.0 centimeters.'}`,
+      `<rect x="24" y="16" width="192" height="138" rx="10" fill="${bg}" stroke="#5b6b73" stroke-width="2"/><circle cx="120" cy="84" r="${r.toFixed(1)}" fill="#d6402b" stroke="#8f2415" stroke-width="1.5">${move ? `<animate attributeName="r" from="40" to="${r.toFixed(1)}" dur="1.2s" fill="freeze"/>` : ''}</circle><path d="M116 ${(84 + r + 6).toFixed(1)} L120 ${(84 + r).toFixed(1)} L124 ${(84 + r + 6).toFixed(1)} Z" fill="#8f2415"/><path d="M${(120 - r).toFixed(1)} 84 q${r.toFixed(1)} 12 ${(2 * r).toFixed(1)} 0" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>${res ? d : ''}`
+      + h.T(288, 52, name.replace(/ \(.*/, ''), 'font-size="16" font-weight="700"') + h.T(288, 71, name.replace(/.*\(|\)/g, ''), 'font-size="14"') + h.T(288, 104, `${c.toFixed(1)} cm`, 'font-size="20" font-weight="700"') + h.T(288, 122, 'around', 'font-size="14"') + h.T(120, 169, 'size change drawn larger', 'font-size="13"')); }
+};
+// Selection for antibiotic resistance. At the start 1 of every 1,000 bacteria is resistant. The antibiotic kills 99 of every 100 that are not; the
+// survivors then multiply back to the full number without changing their shares, so the resistant share follows R / (R + N x 0.01) each round.
+SIMS.resist = {
+  title: 'Simulation: bacteria and an antibiotic', run: 'Test 1,000 bacteria', row: 'Test', wrap: true, small: true, data: 'Samples of 1,000 bacteria',
+  ctl: [{ key: 'a', label: 'Broth', head: 'Broth', opts: [['yes', 'With antibiotic'], ['no', 'No antibiotic']] },
+    { key: 'r', label: 'Rounds finished', head: 'Rounds', opts: [[1, '1'], [2, '2'], [3, '3']] }],
+  out: [{ key: 'y', head: 'Resistant', unit: '' }, { key: 'n', head: 'Not resistant', unit: '' }],
+  plan: ['yes', 'no'].flatMap(a => [1, 2, 3].map(r => ({ a, r }))),
+  calc(s){ const y = s.a === 'yes' ? Math.round(1000 / (1 + 999 * Math.pow(0.01, s.r))) : 1; return { y: String(y), n: String(1000 - y) }; },
+  scene(s, res, go, h){ const move = !!res && go && !calm(), k = res ? Math.round(+res.y / 10) : 0, dot = i => (i * 37) % 100 < k; let d = '';
+    for (let i = 0; i < 100; i++) { const x = 18 + (i % 20) * 11.4, y = 48 + Math.floor(i / 20) * 19, on = dot(i); d += `<rect x="${x.toFixed(1)}" y="${y}" width="9" height="13" rx="4.5" fill="${res ? (on ? '#e0452f' : '#8fc1cf') : '#cfd8dc'}" stroke="#10262d" stroke-width="${on ? 1.6 : 0.8}"/>`; }
+    return h.svg(360, 172, `A sample of bacteria after ${s.r} round${s.r > 1 ? 's' : ''} in broth ${s.a === 'yes' ? 'with' : 'without'} the antibiotic.${res ? ` Of 1,000 bacteria, ${res.y} ${res.y === '1' ? 'is' : 'are'} resistant and ${res.n} are not.` : ' The sample has not been tested yet.'}`,
+      `<rect x="8" y="36" width="246" height="106" rx="14" fill="${s.a === 'yes' ? '#fff3d6' : '#eaf4f6'}" stroke="#5b6b73" stroke-width="2"/><g${move ? ' opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.8s" fill="freeze"/>' : '>'}${d}</g>`
+      + h.T(131, 24, `${s.a === 'yes' ? 'with' : 'no'} antibiotic, round ${s.r}`, 'font-size="16" font-weight="700"') + h.T(131, 162, 'each shape stands for 10 bacteria', 'font-size="14"')
+      + (res ? h.T(306, 72, res.y, 'font-size="26" font-weight="700"') + h.T(306, 92, 'resistant (red)', 'font-size="14"') + h.T(306, 112, 'in 1,000', 'font-size="14"') : h.T(306, 90, 'not tested', 'font-size="15"'))); }
+};
+// Gravity: F = G M m / r^2 for a 100 kg probe, with Earth's G M = 3.986 x 10^14 m^3/s^2 (399, 100, 25 N at 10,000, 20,000 and 40,000 km), given to two figures.
+SIMS.pull = {
+  title: 'Simulation: the pull on a space probe', run: 'Measure the pull', row: 'Test', wrap: true, data: 'Pull on a 100 kg probe',
+  ctl: [{ key: 'm', label: 'Mass of the planet', head: 'Planet mass', opts: [[1, 'Same as Earth'], [2, '2 times Earth'], [4, '4 times Earth']] },
+    { key: 'd', label: 'Distance from the center of the planet', head: 'Distance (km)', opts: [[10000, '10,000'], [20000, '20,000'], [40000, '40,000']] }],
+  out: [{ key: 'f', head: 'Pull of gravity', unit: 'N' }],
+  plan: [{ m: 1, d: 10000 }, { m: 2, d: 10000 }, { m: 4, d: 10000 }, { m: 1, d: 20000 }, { m: 1, d: 40000 }],
+  calc(s){ const F = 3.986e14 * s.m * 100 / Math.pow(s.d * 1000, 2); return { f: Number(F.toPrecision(2)).toLocaleString('en-US') }; },
+  scene(s, res, go, h){ const R = 21 + s.m * 4.5, x = { 10000: 118, 20000: 186, 40000: 310 }[s.d], n = res ? +res.f.replace(/,/g, '') : 0, L = res ? 9 + 4 * Math.log2(n / 25) : 0, move = !!res && go && !calm();
+    return h.svg(360, 172, `A space probe ${lab(this.ctl[1], s.d)} kilometers from the center of a planet with ${s.m === 1 ? 'the same mass as Earth' : `${s.m} times the mass of Earth`}.${res ? ` The planet pulls on the probe with a force of ${res.f} newtons.` : ''}`,
+      `<rect x="0" y="0" width="360" height="172" rx="10" fill="#0d2230"/><g fill="#fff" color="#fff"><circle cx="90" cy="22" r="1.4"/><circle cx="250" cy="38" r="1.4"/><circle cx="338" cy="60" r="1.4"/><circle cx="160" cy="118" r="1.2"/><circle cx="46" cy="90" r="${R}" fill="#4a90b8" stroke="#bfe0ee" stroke-width="2"/><path d="M46 90 H${x}" stroke="#9fb0b6" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="${x - 7}" y="81" width="14" height="18" rx="2" fill="#d7dee1"/><path d="M${x - 21} 90 h13 M${x + 8} 90 h13" stroke="#ffc93c" stroke-width="9"/>`
+      + (res ? `<path d="M${x} 66 h${-L} m8 -6 l-8 6 l8 6" fill="none" stroke="#ff8a6b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${move ? '<animate attributeName="opacity" values="0;1;0.3;1" dur="1.2s" fill="freeze"/>' : ''}</path>` : '')
+      + h.T(200, 28, res ? `pull: ${res.f} newtons` : 'not measured yet', 'font-size="19" font-weight="700"') + h.T(180, 142, `planet: ${s.m === 1 ? 'same mass as Earth' : `${s.m} times Earth's mass`}`, 'font-size="15"') + h.T(180, 162, `distance: ${lab(this.ctl[1], s.d)} km (not to scale)`, 'font-size="15"') + '</g>'); }
+};
+// Seasons: height of the noon Sun = 90 - |latitude - declination|, declination 23.4, 0 and -23.4 degrees; hours of daylight for those latitudes and dates (U.S.
+// Naval Observatory lengths, to the nearest hour; 40 degrees south mirrors 40 degrees north); distance to the Sun to the nearest million km.
+const SEAS = { jun: { t: 23.4, d: 152, day: { 40: 15, '-40': 9, 60: 19 } }, mar: { t: 0, d: 149, day: { 40: 12, '-40': 12, 60: 12 } }, dec: { t: -23.4, d: 147, day: { 40: 9, '-40': 15, 60: 6 } } };
+SIMS.sunlight = {
+  title: 'Simulation: sunlight through the year', run: 'Measure the sunlight', row: 'Place, date', wrap: true, data: 'Sunlight at three places',
+  tag: s => `${{ 40: '40° N', '-40': '40° S', 60: '60° N' }[s.p]}, ${{ jun: 'June', dec: 'Dec.', mar: 'March' }[s.t]}`,
+  ctl: [{ key: 'p', label: 'Place (latitude)', head: 'Place', opts: [[40, '40° N'], [-40, '40° S'], [60, '60° N']] },
+    { key: 't', label: 'Date', head: 'Date', opts: [['jun', 'June 21'], ['dec', 'December 21'], ['mar', 'March 21']] }],
+  out: [{ key: 'h', head: 'Noon Sun', unit: '' }, { key: 'l', head: 'Daylight (hours)', unit: '' }, { key: 'd', head: 'Sun\'s distance (million km)', unit: '' }],
+  plan: [40, -40, 60].flatMap(p => ['jun', 'dec'].map(t => ({ p, t }))),
+  calc(s){ const S = SEAS[s.t]; return { h: `${Math.round(90 - Math.abs(s.p - S.t))}°`, l: String(S.day[s.p]), d: String(S.d) }; },
+  scene(s, res, go, h){ const S = SEAS[s.t], el = 90 - Math.abs(s.p - S.t), a = el * Math.PI / 180, gx = 104, gy = 132, w = 20, r = 104, ux = Math.cos(a), uy = -Math.sin(a), half = w / Math.sin(a) / 2, move = !!res && go && !calm();
+    const y2 = gy + uy * r, end = q => `${(gx + ux * r + q * Math.sin(a) * w / 2).toFixed(1)} ${(y2 + q * Math.cos(a) * w / 2).toFixed(1)}`; // the beam is w wide, square to its own direction
+    return h.svg(360, 172, `Noon sunlight at latitude ${lab(this.ctl[0], s.p)} on ${lab(this.ctl[1], s.t)}.${res ? ` The Sun is ${res.h} above the horizon, so a beam of sunlight covers ${el > 60 ? 'a small patch' : el > 45 ? 'a wider patch' : 'a wide patch'} of ground. There are ${res.l} hours of daylight. The Sun is ${res.d} million kilometers away.` : ''}`,
+      `<path d="M8 ${gy} H236" stroke="#3f7d4f" stroke-width="5"/>` + (res ? `<g${move ? ' opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.9s" fill="freeze"/>' : '>'}<path d="M${gx - half} ${gy - 2} L${end(-1)} L${end(1)} L${gx + half} ${gy - 2} Z" fill="#ffd95e" opacity="0.75"/><path d="M${(gx - half).toFixed(1)} ${gy} H${(gx + half).toFixed(1)}" stroke="#e08a00" stroke-width="7"/><circle cx="${(gx + ux * r).toFixed(1)}" cy="${y2.toFixed(1)}" r="14" fill="#ffc93c" stroke="#e08a00" stroke-width="2"/></g>${h.T(120, 156, 'ground lit by one beam', 'font-size="14"')}` : h.T(122, 86, 'noon, not measured yet', 'font-size="15"'))
+      + h.T(298, 26, lab(this.ctl[0], s.p), 'font-size="17" font-weight="700"') + h.T(298, 45, lab(this.ctl[1], s.t), 'font-size="15"')
+      + (res ? h.T(298, 78, `noon Sun ${res.h}`, 'font-size="16" font-weight="700"') + h.T(298, 102, `${res.l} h of daylight`, 'font-size="15"') + h.T(298, 128, 'Sun is', 'font-size="14"') + h.T(298, 146, `${res.d} million km`, 'font-size="15"') + h.T(298, 163, 'away', 'font-size="14"') : '')); }
+};
+// Coulomb's law between two small charged balls: force = 64 x (units of charge on Ball B) / (distance in cm)^2 millinewtons; like charges push, unlike charges pull.
+SIMS.charge = {
+  title: 'Simulation: two charged balls', run: 'Measure the force', row: 'Test', wrap: true, data: 'Force between the balls',
+  ctl: [{ key: 'q', label: 'Charge on Ball B (Ball A is always positive)', head: 'Ball B', opts: [[1, '+1 unit'], [2, '+2 units'], [-1, '−1 unit'], [-2, '−2 units']] },
+    { key: 'd', label: 'Distance between the balls', head: 'Distance', opts: [[2, '2 cm'], [4, '4 cm'], [8, '8 cm']] }],
+  out: [{ key: 'f', head: 'Force (mN)', unit: '' }, { key: 'w', head: 'What the force does', unit: '' }],
+  plan: [{ q: 1, d: 2 }, { q: 1, d: 4 }, { q: 1, d: 8 }, { q: 2, d: 4 }, { q: -1, d: 4 }],
+  calc(s){ return { f: String(64 * Math.abs(s.q) / (s.d * s.d)), w: s.q > 0 ? 'Pushes apart' : 'Pulls together' }; },
+  scene(s, res, go, h){ const ax = 70, bx = ax + 34 + s.d * 22, L = res ? 12 + 6 * Math.log2(+res.f + 1) : 0, out = s.q > 0 ? 1 : -1, move = !!res && go && !calm();
+    const ar = (x, dir) => `<path d="M${x - dir * L / 2} 44 h${dir * L} m${-dir * 8} -6 l${dir * 8} 6 l${-dir * 8} 6" fill="none" stroke="#e0452f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const ball = (x, t, c, n) => `<circle cx="${x}" cy="84" r="17" fill="${c}" stroke="#10262d" stroke-width="1.6"/><g color="#fff">${h.T(x, 90, t, 'font-size="16" font-weight="700"')}</g>${h.T(x, 120, n, 'font-size="15" font-weight="700"')}`;
+    return h.svg(360, 172, `Ball A, positively charged, and Ball B, with a charge of ${lab(this.ctl[0], s.q)}, ${s.d} centimeters apart.${res ? ` Each ball feels a force of ${res.f} millinewtons. The force ${s.q > 0 ? 'pushes the balls apart' : 'pulls the balls together'}.` : ''}`,
+      `<path d="M${ax + 17} 84 H${bx - 17}" stroke="#9fb0b6" stroke-width="1.5" stroke-dasharray="4 4"/>` + ball(ax, '+', '#c0392b', 'Ball A') + ball(bx, s.q > 0 ? '+'.repeat(s.q) : '−'.repeat(-s.q), s.q > 0 ? '#c0392b' : '#2f6ea5', 'Ball B')
+      + (res ? `<g>${ar(ax, -out)}${ar(bx, out)}${move ? '<animate attributeName="opacity" values="0;1;0.3;1" dur="1.2s" fill="freeze"/>' : ''}</g>` + h.T(180, 22, `${res.f} mN, ${s.q > 0 ? 'pushed apart' : 'pulled together'}`, 'font-size="18" font-weight="700"') : h.T(180, 22, 'not measured yet', 'font-size="16"')) + h.T(180, 158, `${s.d} cm apart (drawn larger)`, 'font-size="15"')); }
+};
+// Light that reaches a window is reflected, absorbed or transmitted, and the three shares add up to 100 percent. Example values for four kinds of glass.
+const PANE = { clear: { v: [8, 2], i: [7, 13] }, tint: { v: [5, 50], i: [5, 55] }, coat: { v: [10, 15], i: [65, 20] }, mirror: { v: [55, 25], i: [55, 30] } };
+SIMS.pane = {
+  title: 'Simulation: light meets a window', run: 'Shine the light', row: 'Glass, light', wrap: true, data: 'What happens to 100 units of light',
+  tag: s => `${{ clear: 'Clear', tint: 'Tinted', coat: 'Coated', mirror: 'Mirror film' }[s.g]}, ${s.l === 'v' ? 'visible' : 'infrared'}`,
+  ctl: [{ key: 'g', label: 'Kind of glass', head: 'Glass', opts: [['clear', 'Clear'], ['tint', 'Tinted'], ['coat', 'Coated'], ['mirror', 'Mirror film']] },
+    { key: 'l', label: 'Kind of light', head: 'Light', opts: [['v', 'Visible'], ['i', 'Infrared']] }],
+  out: [{ key: 'r', head: 'Reflected', unit: '' }, { key: 'a', head: 'Absorbed', unit: '' }, { key: 'p', head: 'Passes through', unit: '' }],
+  plan: ['clear', 'tint', 'coat'].flatMap(g => ['v', 'i'].map(l => ({ g, l }))),
+  calc(s){ const [r, a] = PANE[s.g][s.l]; return { r: String(r), a: String(a), p: String(100 - r - a) }; },
+  scene(s, res, go, h){ const c = s.l === 'v' ? '#e0a800' : '#c0392b', col = { clear: '#d9eef5', tint: '#7b8a92', coat: '#bfe3d2', mirror: '#c3c9d6' }[s.g], move = !!res && go && !calm(), W = n => Math.max(1.5, n * 0.2).toFixed(1);
+    const beam = (d, n) => `<path d="${d}" stroke="${c}" stroke-width="${W(n)}" fill="none"/>`;
+    return h.svg(360, 172, `${lab(this.ctl[1], s.l)} light shines on ${s.g === 'mirror' ? 'glass with a mirror film' : lab(this.ctl[0], s.g).toLowerCase() + ' glass'}.${res ? ` Of 100 units, ${res.r} are reflected, ${res.a} are absorbed and ${res.p} pass through.` : ''}`,
+      beam('M20 40 L172 84', 100) + (res ? `<g${move ? ' opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.9s" fill="freeze"/>' : '>'}${beam('M172 84 L50 122', +res.r)}${beam('M186 88 L340 132', +res.p)}</g>` : '') + `<rect x="170" y="24" width="18" height="122" fill="${col}" stroke="#10262d" stroke-width="1.6"/>`
+      + h.T(76, 24, '100 units in', 'font-size="15" font-weight="700"') + h.T(178, 164, `${s.g === 'mirror' ? 'mirror film' : lab(this.ctl[0], s.g).toLowerCase() + ' glass'}, ${s.l === 'v' ? 'visible' : 'infrared'} light`, 'font-size="15"')
+      + (res ? h.T(68, 145, `${res.r} reflected`, 'font-size="15" font-weight="700"') + h.T(276, 40, `${res.a} absorbed`, 'font-size="15" font-weight="700"') + h.T(276, 58, 'by the glass', 'font-size="14"') + h.T(278, 84, `${res.p} pass through`, 'font-size="15" font-weight="700"') : '')); }
+};
 // The rows of the table in the order they are shown: the planned trials first (at = -1 until the child runs one), then the child's other trials.
 const shown = (M, S) => { const P = M.plan || [], list = P.map(p => ({ s: p, at: S.rows.findIndex(r => same(r, p, M)) })); S.rows.forEach((r, i) => { if (!P.some(p => same(p, r, M))) list.push({ s: r, at: i }); }); return list; };
 const nameAt = (M, i) => (M.names && M.names[i]) || i + 1; // planned rows can be lettered (Pot A, B, C, D)
-const numOf = (M, S, at) => nameAt(M, shown(M, S).findIndex(x => x.at === at));
-const thead = (M, e) => `<thead><tr><th>${e(M.row || 'Trial')}</th>${M.ctl.map(c => `<th>${e(c.head)}</th>`).join('')}${M.out.map(o => `<th>${e(o.head + (o.unit ? ' (' + o.unit + ')' : ''))}</th>`).join('')}</tr></thead>`;
-const cells = (M, r, e, done) => { const o = done ? M.calc(r) : null; return M.ctl.map(c => `<td>${e(lab(c, r[c.key]))}</td>`).join('') + M.out.map(x => `<td>${o ? e(o[x.key]) : '?'}</td>`).join(''); };
+const labelOf = (M, s, i) => M.tag ? M.tag(s) : nameAt(M, i); // tag: a row is named by its settings ("Noon", "Bay 1"), and the settings get no columns of their own
+const cols = M => M.tag ? [] : M.ctl;
+const rowOf = (M, S, at) => { const l = shown(M, S), i = l.findIndex(x => x.at === at); return M.tag ? `"${M.tag(l[i].s)}"` : `${M.row || 'Trial'} ${nameAt(M, i)}`; };
+const thead = (M, e) => `<thead><tr><th>${e(M.row || 'Trial')}</th>${cols(M).map(c => `<th>${e(c.head)}</th>`).join('')}${M.out.map(o => `<th>${e(o.head + (o.unit ? ' (' + o.unit + ')' : ''))}</th>`).join('')}</tr></thead>`;
+const cells = (M, r, e, done) => { const o = done ? M.calc(r) : null; return cols(M).map(c => `<td>${e(lab(c, r[c.key]))}</td>`).join('') + M.out.map(x => `<td>${o ? e(o[x.key]) : '?'}</td>`).join(''); };
 const inner = (id, h, flash) => { const M = SIMS[id], S = stateOf(id), e = h.esc; const last = flash && flash.row != null ? S.rows[flash.row] : null;
   const res = last ? M.calc(last) : null, show = last || S.set, list = shown(M, S), left = (M.plan || []).length ? list.filter(x => x.at < 0).length : 0;
   const start = M.plan ? `Run each ${(M.row || 'Trial').toLowerCase()} in the table: choose its settings, then press the button. The result fills in your table.` : 'Choose your settings, then press the button. Each trial is added to your table.';
@@ -909,12 +1337,12 @@ const inner = (id, h, flash) => { const M = SIMS[id], S = stateOf(id), e = h.esc
     + M.ctl.map(c => `<div class="simctl"><span class="siml" id="siml-${id}-${c.key}">${e(c.label)}</span><div class="simopts" role="radiogroup" aria-labelledby="siml-${id}-${c.key}">${c.opts.map(o => `<button type="button" class="simo" role="radio" aria-checked="${S.set[c.key] === o[0]}" data-simk="${c.key}" data-simv="${o[0]}">${e(o[1])}</button>`).join('')}</div></div>`).join('')
     + `<p class="simgo"><button type="button" class="sun simrun" data-simrun="1">▶ ${e(M.run)}</button></p>`
     + `<p class="simmsg" role="status" aria-live="polite">${flash && flash.msg ? e(flash.msg) : S.rows.length ? (left ? `${left} of the planned ${(M.row || 'Trial').toLowerCase()}${(M.plan || []).length === 1 ? ' is' : 's are'} not run yet.` : '') : start}</p>`
-    + `<table class="sl tbl simdata${M.wrap ? ' simwrap' : ''}"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.cap || 'My data')}</caption>${thead(M, e)}<tbody>`
-    + (list.length ? list.map((x, i) => `<tr${flash && flash.row != null && flash.row === x.at ? ' class="simnew"' : ''}><td>${nameAt(M, i)}</td>${cells(M, x.s, e, x.at >= 0)}</tr>`).join('')
+    + `<table class="sl tbl simdata${M.wrap ? ' simwrap' : ''}${M.small ? ' simsmall' : ''}"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.cap || 'My data')}</caption>${thead(M, e)}<tbody>`
+    + (list.length ? list.map((x, i) => `<tr${flash && flash.row != null && flash.row === x.at ? ' class="simnew"' : ''}><td>${e(labelOf(M, x.s, i))}</td>${cells(M, x.s, e, x.at >= 0)}</tr>`).join('')
       : `<tr><td colspan="${1 + M.ctl.length + M.out.length}">No trials yet.</td></tr>`)
     + `</tbody></table>` + (S.rows.length ? `<p class="simclr"><button type="button" class="linkbtn" data-simclr="1">Clear my data and start over</button></p>` : ''); };
 // The finished data table of the planned trials, for a state test that does not use simulations.
-const fixed = (id, h) => { const M = SIMS[id], e = h.esc; return `<table class="sl tbl simdata simfixed${M.wrap ? ' simwrap' : ''}"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.data || 'Data from the investigation')}</caption>${thead(M, e)}<tbody>${M.plan.map((r, i) => `<tr><td>${nameAt(M, i)}</td>${cells(M, r, e, true)}</tr>`).join('')}</tbody></table>`; };
+const fixed = (id, h) => { const M = SIMS[id], e = h.esc; return `<table class="sl tbl simdata simfixed${M.wrap ? ' simwrap' : ''}${M.small ? ' simsmall' : ''}"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.data || 'Data from the investigation')}</caption>${thead(M, e)}<tbody>${M.plan.map((r, i) => `<tr><td>${e(labelOf(M, r, i))}</td>${cells(M, r, e, true)}</tr>`).join('')}</tbody></table>`; };
 
 window.OWL_FIGS = window.OWL_FIGS || {};
 window.OWL_FIGS.sim = (f, h) => { if (h && h.mem) H = h; else if (!H) H = h; const M = SIMS[f.id]; if (!M) return '';
@@ -928,7 +1356,7 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
     + '.simscene svg{max-width:100%;height:auto;display:block;margin:0 auto}.simctl{margin:10px 0}.siml{display:block;font-weight:700;margin-bottom:6px}.simopts{display:flex;flex-wrap:wrap;gap:6px}'
     + '.simo{min-height:44px;min-width:50px;padding:6px 5px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}'
     + '.simo[aria-checked="true"]{border-color:#e0a800;background:#ffc93c;color:#10262d}.simgo{margin:12px 0 4px}.simrun{min-height:48px;padding:8px 22px}.simmsg{min-height:1.4em;margin:6px 0;font-weight:700}'
-    + '.simbox table.simdata{width:100%;max-width:none;margin:6px 0 8px;font-size:15px;line-height:1.3}.simbox table.simdata td,.simbox table.simdata th,.simbox table.simdata td:first-child{text-align:center;padding:6px 3px}.simbox .simdata td{white-space:nowrap}.simbox .simwrap td{white-space:normal}.simnew td{background:rgba(255,201,60,.4)}.simclr{margin:0 0 6px}';
+    + '.simbox table.simdata{width:100%;max-width:none;margin:6px 0 8px;font-size:15px;line-height:1.3}.simbox table.simdata td,.simbox table.simdata th,.simbox table.simdata td:first-child{text-align:center;padding:6px 3px}.simbox .simdata td{white-space:nowrap}.simbox .simwrap td{white-space:normal}.simbox table.simsmall{font-size:13px}.simbox table.simsmall td,.simbox table.simsmall th,.simbox table.simsmall td:first-child{padding:6px 2px}.simnew td{background:rgba(255,201,60,.4)}.simclr{margin:0 0 6px}';
   const put = () => { try { if (document.getElementById('simcss') || !document.head) return; const el = document.createElement('style'); el.id = 'simcss'; el.textContent = css; document.head.appendChild(el); } catch (e) {} };
   put();
   document.addEventListener('click', ev => { const t = ev.target && ev.target.closest ? ev.target.closest('[data-simk],[data-simrun],[data-simclr]') : null; if (!t) return;
@@ -937,8 +1365,8 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
     if (t.hasAttribute('data-simk')) { const c = M.ctl.find(x => x.key === t.getAttribute('data-simk')), o = c && c.opts.find(x => String(x[0]) === t.getAttribute('data-simv')); if (!o) return; S.set[c.key] = o[0]; focus = `[data-simk="${c.key}"][data-simv="${o[0]}"]`; }
     else if (t.hasAttribute('data-simrun')) { let at = S.rows.findIndex(r => same(r, S.set, M)); focus = '[data-simrun]';
       const rw = M.row || 'Trial', rl = rw.toLowerCase();
-      if (at >= 0) flash = { row: at, go: true, msg: `You already ran this ${rl}. It is ${rl} ${numOf(M, S, at)} in your table.` };
-      else { const row = {}; for (const c of M.ctl) row[c.key] = S.set[c.key]; S.rows.push(row); at = S.rows.length - 1; const planned = (M.plan || []).some(p => same(p, row, M)); flash = { row: at, go: true, msg: planned ? `${rw} ${numOf(M, S, at)} is filled in. Look at your table.` : `${rw} ${numOf(M, S, at)} was added to your table.` }; } }
+      if (at >= 0) flash = { row: at, go: true, msg: `You already ran this ${rl}. It is ${M.tag ? 'the row ' : ''}${M.tag ? rowOf(M, S, at) : rowOf(M, S, at).replace(rw, rl)} in your table.` };
+      else { const row = {}; for (const c of M.ctl) row[c.key] = S.set[c.key]; S.rows.push(row); at = S.rows.length - 1; const planned = (M.plan || []).some(p => same(p, row, M)); flash = { row: at, go: true, msg: planned ? `${rowOf(M, S, at)} is filled in. Look at your table.` : `${rowOf(M, S, at)} was added to your table.` }; } }
     else { S.rows = []; flash = { msg: M.plan ? 'Your results are cleared. Run the trials again.' : 'Your table is empty. Run a new trial.' }; focus = '[data-simrun]'; }
     keep();
     document.querySelectorAll(`[data-sim="${id}"]`).forEach(b => { b.innerHTML = inner(id, H, b === box ? flash : (flash && flash.row != null ? { row: flash.row } : null)); });
