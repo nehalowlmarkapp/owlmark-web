@@ -7,7 +7,10 @@
    - National Park Service: monumental earthworks of Poverty Point; 64 Parishes: Watson Brake, Archaic Period
    - The Code of Hammurabi, laws 53, 196, 199, 229 (Yale Law School, Avalon Project)
    - Metropolitan Museum of Art: Qin dynasty; Discovering Tutankhamun
-   - Site of the Pont du Gard (the monument); Lumen Learning, World Civilization: Sparta; HISTORY: Maya */
+   - Site of the Pont du Gard (the monument); Lumen Learning, World Civilization: Sparta, Julius Caesar,
+     Harappan Culture, Roman Society under the Republic; HISTORY: Maya; The Day Julius Caesar Was Killed and the republic
+   - National Geographic: Hatshepsut, Ramses II, Mohenjo-Daro, the Rosetta Stone; World History Encyclopedia: Persian Wars,
+     Pax Romana; National Park Service: early Choctaw history (stickball) */
 {
 const K = window.OWL_SSLA(4), { mc, multi, two, drag, drop, grid, write, tbl, of } = K;
 window.OWL_BANK.HL4 = {
@@ -66,11 +69,11 @@ window.OWL_BANK.HL4 = {
       'An arch is made of stones cut like slices of pie. Each stone pushes on the next one, so an arch can hold a great weight. Romans used arches in bridges, theaters and domes. They also made strong concrete and paved roads. Some are still used today.']},
     hl4caesar: { title: 'How Rome Got an Emperor', paras: [
       'For almost 500 years, Rome was a republic. Citizens chose leaders, and a group called the Senate gave advice and had great power. No one man was supposed to rule alone.',
-      'Julius Caesar was a general who won many wars. His soldiers loved him. In 49 BC the Senate told him to give up his army. He marched toward Rome with it and won a war against his enemies. He gave land to poor people and soldiers and fixed the calendar. In 44 BC he was named dictator for life. Some senators were afraid that he would end the republic, and they killed him.',
+      'Julius Caesar was a general who won many wars. His soldiers loved him. In 49 BC the Senate told him to give up his army. He marched toward Rome with it and won a war against his enemies. He gave land to his old soldiers, made debts smaller and fixed the calendar. In 44 BC he was named dictator for life. Some senators were afraid that he would end the republic, and they killed him.',
       'His adopted son won the next war. In 27 BC he was given the name Augustus. He said that he was saving the republic, but he held the real power. We call him the first Roman emperor. He began about 200 years of peace, called the Pax Romana.'],
       fig: tbl(['Year', 'Event'], [['509 BC', 'The Roman Republic begins'], ['49 BC', 'Caesar marches toward Rome'], ['44 BC', 'Caesar becomes dictator for life and is killed'], ['27 BC', 'Augustus becomes the first emperor']]) },
     hl4persia: { title: 'When Greek Cities Stood Together', paras: [
-      'About 2,500 years ago, Persia had the largest empire in the world. Some Greek cities in its land rose up, and Athens sent ships to help them. The king of Persia was angry.',
+      'About 2,500 years ago, Persia had the largest empire in the world. Some Greek cities in its land rose up, and Athens sent ships to help them. They burned the city of Sardis. The king of Persia did not forget it.',
       'In 490 BC, a Persian army landed at Marathon, near Athens. The army of Athens was smaller, but it ran at the Persians and won.',
       'Ten years later, the Persians came back with a huge army and hundreds of ships. This time, Athens, Sparta and other cities worked together. At a narrow pass called Thermopylae, a small Greek force led by a Spartan king held back the Persians for three days before it was beaten. Then the ships of Athens tricked the Persian ships into a narrow place near the island of Salamis and destroyed many of them. In 479 BC, the Greeks won the last large battle, and the Persians went home.'],
       fig: tbl(['Battle', 'Who led the Greeks', 'Who won'], [['Marathon, 490 BC', 'Athens', 'The Greeks'], ['Thermopylae, 480 BC', 'Sparta', 'The Persians'], ['Salamis, 480 BC', 'Athens', 'The Greeks']]) }
@@ -204,13 +207,13 @@ window.OWL_BANK.HL4 = {
     ['Find the words at the end of the reading.', 'Augustus "began about 200 years of peace, called the Pax Romana."', 'Pax is the Latin word for peace.', 'In peace, trade and cities can grow.'], of('hl4caesar')),
   mc(62, '17.f', 'Which sentence tells how a republic is different from an empire?', ['In a republic, citizens choose leaders.', 'In a republic, one man rules for life and makes every law.', 'In an empire, everyone votes on laws.', 'In an empire, there are no soldiers.'],
     ['Read the first paragraph. In the republic, "citizens chose leaders."', 'In the empire, one man held the real power.', 'The other choices mix the two up or are not true.', 'The United States is a republic, too.'], of('hl4caesar')),
-  two(63, '17.e', ['Why did Caesar have so much power?', ['His army and many poor people liked him.', 'He was the son of a king.', 'The Senate gave him Greece.', 'He was the first emperor.']], ['Which detail best supports your answer to Part A?', ['He gave land to soldiers and the poor.', 'The republic began in 509 BC.', 'The Senate gave advice.', 'Augustus was his adopted son.']],
-    ['Part A: Read the second paragraph. "His soldiers loved him."', 'Part B: People like a leader who helps them. He gave land to soldiers and to poor people.', 'The other details are true, but they do not tell why people followed him.', 'Being loved by the people can give a leader power, even against the rules.'], of('hl4caesar')),
+  two(63, '17.e', ['Why did Caesar have so much power?', ['His army and many common people liked him.', 'He was the son of a king.', 'The Senate gave him Greece.', 'He was the first emperor.']], ['Which detail best supports your answer to Part A?', ['He gave land to his old soldiers and made debts smaller.', 'The republic began in 509 BC.', 'The Senate gave advice to leaders in the time of the republic.', 'Augustus was his adopted son.']],
+    ['Part A: Read the second paragraph. "His soldiers loved him."', 'Part B: People like a leader who helps them. He gave land to his soldiers and made debts smaller.', 'The other details are true, but they do not tell why people followed him.', 'Being loved by the people can give a leader power, even against the rules.'], of('hl4caesar')),
   drag(64, '17.f', 'Drag the events into the order in which they happened.', ['The Roman Republic begins.', 'Caesar marches toward Rome.', 'Caesar is killed.', 'Augustus becomes emperor.'], ['First', 'Second', 'Third', 'Fourth'], [0, 1, 2, 3],
     ['Use the table. These years are BC, so the numbers get smaller as time goes on.', '509 BC is first. Then come 49 BC and 44 BC.', '27 BC is last.', 'BC years count down to year 1. A larger BC number is longer ago.'], of('hl4caesar')),
   /* ---------- Persian Wars ---------- */
   mc(65, '16.f', 'Why was the king of Persia angry with Athens?', ['Athens had helped cities that rose up.', 'Athens had taken all of the gold in Persia.', 'Athens would not trade with Sparta.', 'Athens had built a wall across Persia.'],
-    ['Read the first paragraph.', 'Some Greek cities in the Persian Empire rose up, "and Athens sent ships to help them."', 'So the king wanted to punish Athens.', 'A cause is why something happens. This was one cause of the wars.'], of('hl4persia')),
+    ['Read the first paragraph.', 'Some Greek cities in the Persian Empire rose up, "and Athens sent ships to help them." They burned the city of Sardis.', 'So the king wanted to punish Athens.', 'A cause is why something happens. This was one cause of the wars.'], of('hl4persia')),
   mc(66, '16.f', 'Which battle in the table did the Persians win?', ['Thermopylae', 'Marathon', 'Salamis', 'None of them'],
     ['Look at the column "Who won."', 'Only the row for Thermopylae says "The Persians."', 'The Greeks won at Marathon and Salamis.', 'The Greeks lost at Thermopylae, but the fight became famous for their courage.'], of('hl4persia')),
   mc(67, '16.f', 'How did a narrow place help the Greek ships at Salamis?', ['The many Persian ships could not all fight.', 'The Greek ships had more room to turn away.', 'The Persian ships were hidden from the Greeks.', 'The water there was too cold.'],
