@@ -64,7 +64,8 @@ const TOP = { 3: 'multiplication, fractions and measurement', 4: 'multiplication
   S8: 'physical, life and Earth science', H8: 'the Revolution, the Constitution and the Civil War',
   H7: 'world history, geography, economics and civics', HD4: 'government, rights and early Delaware', HD5: 'economics, maps and regions', HD6: 'maps, climate, culture and borders',
   HD7: 'government, rights and economics', HD8: 'the Constitution, reform and the Civil War',
-  HG8: 'Georgia history, government and economics', V8: 'the Constitution, the three branches and citizens\' rights' };
+  HG8: 'Georgia history, government and economics',
+  HI5: 'early America, the Revolution, civics and maps', V8: 'the Constitution, the three branches and citizens\' rights' };
 // A note's page title leads with the grade and the skill ("7th Grade Inequalities Study Guide & Printable Notes | Owlmark").
 // Long skill names fall back to shorter endings so the title stays within about 65 characters where the name allows.
 const SMALL = new Set(['and', 'or', 'of', 'the', 'a', 'an', 'in', 'on', 'to', 'for', 'with', 'from', 'by', 'as', 'at']);
