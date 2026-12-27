@@ -570,12 +570,12 @@ function topicSeq(t){
 // Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included,
 // and from earlier weeks when those four hold fewer than 5 topics.
 // The current week gets the biggest share; unseen questions come first. Empty if the bank has no plan.
-function weeklyTopics(pl = planOf(), sv = pl && plGet()){
+function weeklyTopics(pl = planOf(), sv = pl && plGet(), min = 5){
   if (!pl || !pl.weeks) return [];
   const n = sv ? planNow(sv, pl).n : PLANS.current(PLANS.schoolStart(), pl.weeks.length).n;
   const out = [];
   // Fewer than 5 topics in those weeks (two units can fill a month) would make 20 near-alike questions, so older plan weeks add review.
-  for (let w = n; w >= 1 && (w > n - 4 || out.length < 5); w--) for (const d of (pl.weeks[w - 1] || {}).days || []) if (d.topic && !d.review && !out.some(o => o.id === d.topic)) out.push({ id: d.topic, cur: w === n });
+  for (let w = n; w >= 1 && (w > n - 4 || out.length < min); w--) for (const d of (pl.weeks[w - 1] || {}).days || []) if (d.topic && !d.review && !out.some(o => o.id === d.topic)) out.push({ id: d.topic, cur: w === n });
   return out;
 }
 // Share out the 20: the current week's topics count double.
@@ -586,13 +586,17 @@ function weeklyShare(ts, N){
 }
 const THEME_MAX = 3, THEMES = [/fossil|trilobite|dinosaur/i, /volcan|\blava\b|magma/i, /earthquake/i, /\bmoons?\b|eclipse/i, /magnet/i, /\bramps?\b|roller coaster/i, /\bpeas?\b/i];
 function weeklySeq(N = WEEKLY_N){
-  const ts = weeklyTopics().map(o => ({ ...o, t: topicsFor().find(t => t.id === o.id) })).filter(o => o.t);
+  // Science: no topic gets more than 3 of the 20 (Beta8 tester, 2026-12-27), which takes at least 7 topics, so older plan weeks add some,
+  // then grade 8's review topics from grades 6 and 7. Never a topic the plan has not reached: with fewer than 7 topics the limit is the smallest that fills the set.
+  const sci = st.subject === 'sci', pl0 = planOf(), least = Math.ceil(N / 3), ts0 = weeklyTopics(pl0, pl0 && plGet(), sci ? least : 5);
+  if (sci && ts0.length && ts0.length < least){ const mix = id => [...id + (st.t0 | 0)].reduce((x, c) => Math.imul(x ^ c.charCodeAt(0), 16777619), 7) >>> 0;
+    for (const t of topicsFor().filter(t => /^Grade \d review/.test(t.name) && !ts0.some(o => o.id === t.id) && topicPool(t).length >= 10).sort((a, b) => mix(a.id) - mix(b.id)).slice(0, least - ts0.length)) ts0.push({ id: t.id, cur: false }); }
+  const ts = ts0.map(o => ({ ...o, t: topicsFor().find(t => t.id === o.id) })).filter(o => o.t), top = Math.max(1, Math.ceil(N / Math.max(1, ts.length)), Math.min(3, N));
   if (!ts.length) return [];
   const seen = seenGet(), h = st.t0 | 0, j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
   const pools = ts.map(o => topicPool(o.t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)));
   const want = weeklyShare(ts, N);
-  // Science: no skill gets more than 5 of the 20 while the others can take the rest (Beta8 tester, 2026-12-27: 7 on common ancestry).
-  if (st.subject === 'sci' && ts.length > 4) for (let i = 0, m = Math.max(1, Math.round(N / 4)); i < want.length; i++) while (want[i] > m){ const k = want.indexOf(Math.min(...want)); if (want[k] >= m) break; want[i]--; want[k]++; }
+  if (sci) for (let i = 0; i < want.length; i++) while (want[i] > top){ const k = want.indexOf(Math.min(...want)); if (want[k] >= top) break; want[i]--; want[k]++; }
   const used = new Set(), told = [], lists = pools.map((p, i) => pickFresh(p, want[i], seen, told, used, 3));
   // Top up from any topic with questions left, then interleave so topics are mixed.
   for (const cap of [3, 99]) for (let i = 0, k = 0; lists.reduce((a, l) => a + l.length, 0) < N && k < ts.length * N; k++, i = (i + 1) % ts.length){ const [it] = pickFresh(pools[i], 1, seen, told, used, cap); if (it) lists[i].push(it); }
@@ -601,19 +605,20 @@ function weeklySeq(N = WEEKLY_N){
   // Science: at most 3 questions about one scene (fossils, volcanoes...) while other questions are left (Beta8 tester, 2026-12-27: 7 of 20 on fossils).
   const themeOf = it => { const x = `${it.stem || ''} ${it.text || ''} ${it.psg ? (psgOf(setKey(it)) || {}).title || '' : ''}`, i = THEMES.findIndex(re => re.test(x)); return i; }, count = {};
   const rest = []; for (let r = 0; pools.some(p => p[r]); r++) pools.forEach(p => { if (p[r] && !used.has(p[r].id)) rest.push(p[r]); });
-  const poolOf = it => pools.findIndex(p => p.includes(it)), top = Math.max(1, Math.round(N / 4)), per = {}; for (const id of seq){ const p = poolOf(byId[id]); per[p] = (per[p] || 0) + 1; }
-  const room = x => ts.length < 5 || (per[poolOf(x)] || 0) < top;
+  const poolOf = it => pools.findIndex(p => p.includes(it)), per = {}; for (const id of seq){ const p = poolOf(byId[id]); per[p] = (per[p] || 0) + 1; }
+  const room = x => (per[poolOf(x)] || 0) < top;
   for (let i = 0; i < seq.length; i++){ const th = themeOf(byId[seq[i]]); if (th < 0) continue; if ((count[th] || 0) < THEME_MAX){ count[th] = (count[th] || 0) + 1; continue; }
     const k = rest.findIndex(x => { const y = themeOf(x); return !seen.has(x.id) && room(x) && (y < 0 || (count[y] || 0) < THEME_MAX) && askedN(told, x) < 3 && !told.some(z => sameStory(z, x)); });
     if (k >= 0){ const [x] = rest.splice(k, 1), y = themeOf(x); if (y >= 0) count[y] = (count[y] || 0) + 1; told.push(x); per[poolOf(byId[seq[i]])]--; per[poolOf(x)] = (per[poolOf(x)] || 0) + 1; seq[i] = x.id; } }
   // One simulation with 3 or 4 of its questions, in the middle of the set, when this week's topics have one.
   if (!seq.some(id => isSimQ(byId[id]) && byId[id].psg) && !(prof && prof.simFixed)){ const x = pools.flat().filter(it => isSimQ(it) && it.psg && it.type !== 'write').sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id))[0]; if (x && seq.length >= 8) seq.splice(seq.length >> 1, 1, x.id); }
-  const out = chainSims(seq, 4, N, rest.sort((a, b) => room(b) - room(a)).map(i => i.id));
-  // The simulation's questions can push their skill over 5 again: trade the skill's other questions for ones on skills with room.
-  if (ts.length > 4){ const by = {}; for (const id of out){ const p = poolOf(byId[id]); by[p] = (by[p] || 0) + 1; }
+  const out = chainSims(seq, 3, N, rest.sort((a, b) => room(b) - room(a)).map(i => i.id));
+  // The simulation's questions can push their topic over the limit again: trade the skill's other questions for ones on skills with room.
+  { const by = {}; for (const id of out){ const p = poolOf(byId[id]); by[p] = (by[p] || 0) + 1; }
     const themes = {}; for (const id of out){ const y = themeOf(byId[id]); if (y >= 0) themes[y] = (themes[y] || 0) + 1; }
-    for (let i = out.length - 1; i >= 0; i--){ const o = byId[out[i]], p = poolOf(o); if (by[p] <= top || (isSimQ(o) && o.psg)) continue;
-      const x = pools.map((l, k) => [l, k]).sort((a, b) => (by[a[1]] || 0) - (by[b[1]] || 0)).filter(([, k]) => (by[k] || 0) < top).map(([l]) => l.find(c => !out.includes(c.id) && !seen.has(c.id) && !isSimQ(c) && !((themes[themeOf(c)] || 0) >= THEME_MAX) && !out.some(id => sameStory(byId[id], c)))).find(Boolean); if (!x) continue;
+    for (let i = out.length - 1; i >= 0; i--){ const o = byId[out[i]], p = poolOf(o); if (by[p] <= top || (o.psg && out.some(id => isSimQ(byId[id]) && setKey(byId[id]) === setKey(o)) && (isSimQ(o) || out.filter(id => setKey(byId[id]) === setKey(o)).length <= 3))) continue;
+      const ok = c => !out.includes(c.id) && !isSimQ(c) && !((themes[themeOf(c)] || 0) >= THEME_MAX) && !out.some(id => sameStory(byId[id], c));
+      const x = pools.map((l, k) => [l, k]).sort((a, b) => (by[a[1]] || 0) - (by[b[1]] || 0)).filter(([, k]) => (by[k] || 0) < top).map(([l]) => l.find(ok) || l.find(c => !out.includes(c.id) && !isSimQ(c))).filter(Boolean).sort((a, b) => seen.has(a.id) - seen.has(b.id))[0]; if (!x) continue;
       const y0 = themeOf(o), y1 = themeOf(x); if (y0 >= 0) themes[y0]--; if (y1 >= 0) themes[y1] = (themes[y1] || 0) + 1; by[p]--; const q = poolOf(x); by[q] = (by[q] || 0) + 1; out[i] = x.id; } }
   return out;
 }
@@ -2580,7 +2585,14 @@ function calcKind(at = st.i){
 // Science: a periodic table (and formulas) where the state's test provides them (prof.sciRef, items/sci-ref.js).
 const refOn = () => st.subject === 'sci' ? !!(prof && prof.sciRef && window.OWL_SCI_REF) : st.subject === 'math' && gnum() <= 8 && (prof && prof.ref !== undefined ? (typeof prof.ref === 'function' ? prof.ref(st.grade).length > 0 : !!prof.ref) : gnum() >= 4);
 const notesKind = () => st.subject === 'read' ? (gnum() >= 3 ? 'test' : null) : gnum() >= 3 ? 'question' : null;
-const hasAns = (it, a) => it && it.type === 'drag' ? Array.isArray(a) && a.filter(x => x != null && x >= 0).length >= it.answer.filter(x => x >= 0).length // as many labels placed as the boxes need
+// A question counts as answered when everything it asks for is there, whatever its type (Beta8 tester, 2026-12-27). A question that says how many
+// to choose needs that many. A plain "Select all" counts from the first choice: saying "not finished" would tell the child how many are right.
+const pickN = it => it.n || (/\b(TWO|THREE|FOUR)\b|\b(select|choose|click|pick|which) (the )?(two|three|four|[234])\b/i.test(String(it.stem || '').replace(/\b(two|three|four)\b(?=.*\bselect all\b)/gi, '')) && !/\bselect all\b/i.test(it.stem || '') ? it.answer.length : 1);
+const begun = a => Array.isArray(a) ? a.some(x => Array.isArray(x) ? begun(x) : x != null && x !== '' && x !== false && x !== -1) : a != null && a !== ''; // something was entered, finished or not
+const hasAns = (it, a) => it && ['multi', 'hot'].includes(it.type) && Array.isArray(it.answer) ? Array.isArray(a) && a.length >= pickN(it)
+  : it && it.type === 'plot' ? Array.isArray(a) && a.length >= (it.n || 1)
+  : it && it.type === 'bars' ? Array.isArray(a) && (open => a.filter((v, j) => open(j) && v > 0).length >= it.answer.filter((v, j) => open(j) && v > 0).length)(j => !(it.given && it.given[j] != null)) // every bar the child has to set
+  : it && it.type === 'drag' ? Array.isArray(a) && a.filter(x => x != null && x >= 0).length >= it.answer.filter(x => x >= 0).length // as many labels placed as the boxes need
   : it && it.type === 'ebsr' ? Array.isArray(a) && it.parts.every((p, k) => hasAns(p, a[k]))
   : it && ['drop', 'match', 'fill'].includes(it.type) ? Array.isArray(a) && Array.from({ length: (it.type === 'drop' ? it.opts : it.type === 'fill' ? it.answer : it.rows).length }, (_, k) => a[k]).every(x => x != null && x !== '') // every blank or row
   : !(a == null || a === '' || (Array.isArray(a) && !a.some(x => x !== undefined && x !== null && x !== '' && x !== false)));
@@ -3359,7 +3371,7 @@ function question(){
     const why = tlOn() && tlBlock(it);
     if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); } m.textContent = why; setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
     if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id){ skipAsk = it.id; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); }
-      m.textContent = 'You have not answered this question yet. Answer it, or press Next again to skip it.'; return; }
+      m.textContent = begun(st.ans[it.id]) ? 'This question is not finished yet. Finish it, or press Next again to go on.' : 'You have not answered this question yet. Answer it, or press Next again to skip it.'; return; }
     skipAsk = null;
     if (tlFinish()) return;
     go(1);
@@ -3512,7 +3524,7 @@ function lpBuild(k, res){
   const S = st.sig, ms = res.map(r => (S[r.it.id] || {}).ms || 0).filter(Boolean).sort((a, b) => a - b), med = ms[ms.length >> 1] || 0;
   const cut = Math.floor(res.length * .75), share = l => l.reduce((s, r) => s + r.pt, 0) / Math.max(1, l.reduce((s, r) => s + r.mx, 0));
   const dip = res.length >= 20 && share(res.slice(0, cut)) - share(res.slice(cut)) >= .15;
-  const tag = (r, i) => { const g = S[r.it.id] || {}; return !hasAns(r.it, r.a) ? 'blank' : g.r && g.c ? 'chg' : lpFast(r.it, g.ms || 0, med) ? 'fast' : !lpPlain(r.it) ? 'fmt' : dip && i >= cut ? 'late' : 'slip'; };
+  const tag = (r, i) => { const g = S[r.it.id] || {}; return !begun(r.a) ? 'blank' : g.r && g.c ? 'chg' : lpFast(r.it, g.ms || 0, med) ? 'fast' : !lpPlain(r.it) ? 'fmt' : dip && i >= cut ? 'late' : 'slip'; };
   const by = {}, ch = [0, 0]; let lost = 0, nc = 0, fast = 0;
   res.forEach((r, i) => { const g = S[r.it.id] || {}; if (r.ok){ if (g.c && g.w) ch[1]++; return; }
     const w = tag(r, i), n = r.mx - r.pt, t = lpTopic(r.it); lost += n; if (g.r && g.c) ch[0]++; if (w === 'fast') fast++;
