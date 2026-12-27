@@ -1,12 +1,12 @@
 {
 const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5','6','7','8'];
 // Subjects share one player. Math banks are keyed by grade ('3'); reading banks by 'R' + grade ('R3').
-const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: ['TX'] }, civ: { name: 'Civics', pre: 'V', only: true, states: ['MA'] } };
-// Social studies shows only in the states listed in `states` (Nick 2026-12-23: Texas only at first; grade 8, bank H8).
+const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: { TX: ['8'], CO: ['7'] } }, civ: { name: 'Civics', pre: 'V', only: true, states: { MA: ['8'] } } };
+// Social studies shows only for the states and grades listed in `states` (Texas grade 8, bank H8; Colorado grade 7, bank H7).
 // Civics is a subject of its own because Texas grade 8 social studies already owns bank H8: Massachusetts grade 8 (MCAS Civics), bank V8.
 // Math and reading are for every child. Science shows in every state for the grades Owlmark has built (Nick 2026-12-23: topics and Owl Notes for all, state-named tests only where the state has one).
 const CORE = ['math', 'read'];
-const hasSubj = (s, state, g) => !!SUBJ[s] && (!SUBJ[s].only || (!!window.OWL_BANK[SUBJ[s].pre + g] && (!SUBJ[s].states || SUBJ[s].states.includes(state))));
+const hasSubj = (s, state, g) => !!SUBJ[s] && (!SUBJ[s].only || (!!window.OWL_BANK[SUBJ[s].pre + g] && (!SUBJ[s].states || (SUBJ[s].states[state] || []).includes(String(g)))));
 // A state-named science test exists only where the state tests science in that grade and Owlmark has built it (Texas grade 5 so far).
 const hasStateTest = (s, state, g) => !SUBJ[s].only || !!(window.OWL_STATE && window.OWL_STATE.tests[state] && window.OWL_STATE.tests[state][s] && window.OWL_STATE.tests[state][s].grades[g]);
 const subjList = (state, g) => Object.keys(SUBJ).filter(s => hasSubj(s, state, g));
@@ -1822,7 +1822,7 @@ function intro(){
     <h3>Choose a subject</h3>
     <div class="grades" role="group" aria-label="Subject">${subjList(curState(), st.grade).map(s => `<button type="button" class="${s===st.subject?'sun':'ghost'}" data-s="${s}" aria-pressed="${s===st.subject}">${SUBJ[s].name}</button>`).join('')}</div>
     ${fam.kidMode || (atEnd && kid) ? '' : `<h3>Choose a grade</h3>
-    <div class="grades" role="group" aria-label="Grade">${gradesFor(st.subject).map(g => `<button type="button" class="${g===st.grade?'sun':'ghost'}" data-g="${g}" aria-pressed="${g===st.grade}">${g==='K'?'K':g}</button>`).join('')}</div>`}
+    <div class="grades" role="group" aria-label="Grade">${gradesFor(st.subject).filter(g => hasSubj(st.subject, curState(), g)).map(g => `<button type="button" class="${g===st.grade?'sun':'ghost'}" data-g="${g}" aria-pressed="${g===st.grade}">${g==='K'?'K':g}</button>`).join('')}</div>`}
     ${atEnd ? '' : testSeg}
     ${pn !== 'test' && pn !== 'topic' && planHtml() ? `<section class="psec" aria-label="Weekly practice plan">${planHtml()}</section>` : ''}
     ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><div class="tsh" style="margin-top:28px">${pn === 'topic' && atEnd ? '<span></span>' : `<h3 class="sech" style="margin:0">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>`}<input type="search" id="tsearch" placeholder="🔍 Search topics" aria-label="Search topics" autocomplete="off"></div>
