@@ -1,6 +1,6 @@
 // The question bank. Questions are not public files: the build (tools/build-site.cjs) puts them in dist/_bank, the router
 // refuses that folder to visitors, and this is the only way to get them. Who gets what, per bank ('3' = Grade 3 math,
-// 'R3' reading, 'S5' science, 'H8' social studies, 'V8' civics, 'HD8' Delaware, 'HG8' Georgia and 'HI5' Indiana social studies):
+// 'R3' reading, 'S5' science, 'H8' social studies, 'V8' civics, 'HD8' Delaware, 'HG8' Georgia, 'HI5' Indiana and 'HK8' Kentucky social studies):
 //   guest  no account: a small sample
 //   free   signed in: a larger sample and the lessons
 //   full   a paid plan that covers the subject, for the grade of a child on the account
@@ -10,7 +10,7 @@ import { planOf } from './billing.js';
 import ix from './bank-index.json';
 
 const MAX_GRADES = 6, DAY = 86400000, ORDER = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
-const SUBJECT = { '': 'math', R: 'read', S: 'sci', H: 'soc', V: 'civ', HD: 'soc', HG: 'soc', HI: 'soc' };
+const SUBJECT = { '': 'math', R: 'read', S: 'sci', H: 'soc', V: 'civ', HD: 'soc', HG: 'soc', HI: 'soc', HK: 'soc' };
 const file = (env, f) => env.ASSETS.fetch(new Request(`https://assets.local/_bank/${ix.dir}/${f}`));
 // The same rule as nearG in app.js: a grade without this subject uses the nearest lower grade that has it, else the first one.
 function nearest(pre, g) {
@@ -36,7 +36,7 @@ async function tierFor(p, env, pre, grade) {
 export async function bank(p, env, url, req, fail) {
   const k = url.searchParams.get('k') || '', s = url.searchParams.get('s') || '', only = url.searchParams.get('only') === 'p';
   if (!ix.banks.includes(k)) return fail(404, 'No questions for that grade yet.');
-  const m = k.match(/^(H[DGI]|[RSHV]?)([K0-9])$/), t = await tierFor(p, env, m[1], m[2]);
+  const m = k.match(/^(H[DGIK]|[RSHV]?)([K0-9])$/), t = await tierFor(p, env, m[1], m[2]);
   const list = Object.prototype.hasOwnProperty.call(ix.pools, `${s}|${k}`) ? ix.pools[`${s}|${k}`] : [];
   // The state's own questions come in full only for a state one of these children lives in.
   const ptier = t.tier === 'full' && !t.states.includes(s) ? 'free' : t.tier;
