@@ -163,7 +163,7 @@ share('HN5', 1000, {
 share('HI5', 8000, { 'Econ3.b': [300, 301, 302, 304, 306, 307, 308] });
 share('HL3', 9000, { 'PS2.a': [137, 1130], 'Hist3.a': [116, 133], 'PS1.b': [136], 'PS2.b': [141], 'Geog2.b': [172] });
 share('HD4', 11000, { 'PS3.b': [133], 'PS4.b': [137], 'PS3.c': [116] });
-share('HV4', 13000, { 'Econ5.a': [199] });
+share('HV4', 13000, { 'Econ5.a': [199] }, { 199: swap('Virginia sells soybeans, ships and computer services', 'Wisconsin sells cheese, machines and ginseng') });
 
 /* ---------- Topics ---------- */
 const T = (id, name, codes) => ({ id, name, codes: codes.split(' ') });
