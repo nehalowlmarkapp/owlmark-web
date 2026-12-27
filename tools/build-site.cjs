@@ -95,7 +95,7 @@ for (const k in B) {
 }
 // State-only questions: which lists each state's test uses. Lists the app works out from the bank itself (ST.lazy) are not stored.
 const real = Object.keys(ST.items).filter(p => !lazyKeys.includes(p.slice(0, p.lastIndexOf('-')))), pools = {};
-const SUBJ = { math: '', read: 'R', sci: 'S', soc: 'H', civ: 'V', socde: 'HD', socga: 'HG', socin: 'HI', socky: 'HK', socla: 'HL', socmd: 'HM', socmi: 'HN', soctn: 'HT' };
+const SUBJ = { math: '', read: 'R', sci: 'S', soc: 'H', civ: 'V', socde: 'HD', socga: 'HG', socin: 'HI', socky: 'HK', socla: 'HL', socmd: 'HM', socmi: 'HN', soctn: 'HT', socva: 'HV' };
 for (const code of Object.keys(ST.tests)) for (const s in SUBJ) for (const g of ORDER) {
   const T = ST.tests[code][s], k = SUBJ[s] + g; if (!T || !T.grades || !T.grades[g] || !B[k]) continue;
   const from = [code].concat(T.pools || []); let l = from.map(p => `${p}-${k}`).filter(p => real.includes(p));
