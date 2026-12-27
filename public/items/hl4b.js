@@ -1,6 +1,6 @@
 /* Louisiana grade 4 social studies, part 2: single questions, shared questions and levels. Sources are in hl4.js and h7.js. */
 {
-const K = window.OWL_SSLA(4), { mc, multi, two, drag, drop, hot, grid, tbl, text } = K, F = fig => ({ fig });
+const K = window.OWL_SSLA(4), { mc, multi, two, drag, drop, hot, grid, tbl, text, of } = K, F = fig => ({ fig });
 const R = K.RIVER, ln = (...ps) => ps.map(p => ({ p, col: R, w: 3 }));
 const NILE = [[32.5, 15.6], [33.8, 17.6], [33.3, 19.4], [31, 18.2], [30.5, 19.6], [31.4, 21.8], [32.9, 24.1], [32.7, 25.8], [31.2, 27.2], [30.8, 28.9], [31.2, 30], [31, 31.4]];
 const TIGRIS = [[40.2, 37.9], [42.4, 37.1], [43.1, 36.3], [44, 34.5], [44.4, 33.3], [46, 32.4], [47.4, 31], [48.4, 30]], EUPH = [[39.2, 38.6], [38.3, 37.2], [38.5, 36], [40.2, 35.2], [41.5, 34.2], [43.6, 33], [45, 31.7], [46.4, 31], [47.4, 31]];
@@ -8,7 +8,22 @@ const HUANG = [[96, 34.5], [101, 35.8], [103.8, 36], [106.5, 38.5], [107.5, 40.7
 const near = x => ({ k: 'map', box: [22, 20, 60, 46], title: 'The Ancient Near East', lines: ln(NILE.slice(5), TIGRIS, EUPH), legend: [[R, 'River', 'line']], ...x });
 const greece = x => ({ k: 'map', box: [16, 33, 32, 43], title: 'Ancient Greece', ...x });
 const china = x => ({ k: 'map', box: [72, 16, 130, 50], title: 'Ancient China', lines: ln(HUANG, YANGTZE), legend: [[R, 'River', 'line']], ...x });
+window.OWL_BANK.HL4.passages.hl4shard = { title: 'A Vote on Broken Pots', paras: [
+  'In Athens citizens met on a hill to talk and vote. They were afraid that one man might become too strong and rule alone. So they made a special vote. Once a year they could send a man away from the city.',
+  'Paper was hard to get, but broken pots were everywhere. Each voter scratched a name on a piece of a pot. The piece was called an ostrakon. The pieces were counted. If there were enough votes, the man with the most votes had to leave for ten years. He kept his land and his money. We get the word ostracize from this. It means to shut someone out.',
+  'Themistocles had led Athens to win at sea against the Persians. About ten years later, the voters sent him away. People have dug up thousands of these pieces. Many have his name on them. On some pieces, the writing is the same. Perhaps a few people wrote them and gave them to others.'],
+  fig: tbl(['Who could vote in Athens?', ''], [['Free men who were citizens', 'Yes'], ['Women', 'No'], ['Enslaved people', 'No'], ['People from other cities', 'No']]) };
 window.OWL_BANK.HL4.items.push(
+  mc(70, '16.b', 'Why did Athens have this special vote?', ['To keep one man from taking all of the power', 'To choose the best runner in the whole city', 'To find out who had broken the pots', 'To pick the man who would be king'],
+    ['Read the first paragraph.', 'The citizens "were afraid that one man might become too strong and rule alone."', 'In a democracy, the power belongs to many people.', 'Today we have other ways to stop a leader, such as elections and courts.'], of('hl4shard')),
+  mc(71, '16.b', 'What happened to a man who was sent away?', ['He had to leave for ten years.', 'He lost all of his land.', 'He had to make new pots.', 'He became the leader of another city.'],
+    ['Look at the second paragraph.', '"The man with the most votes had to leave for ten years."', 'He "kept his land and his money."', 'So it was not a punishment for a crime. It was a way to keep the peace.'], of('hl4shard')),
+  two(72, '6', ['What do the pieces with the same writing suggest?', ['Someone may have planned the vote.', 'Only one person could vote.', 'Pots were made by one man.', 'Themistocles wrote his own name.']], ['Which word in the passage shows that we are not sure?', ['"Perhaps"', '"thousands"', '"Many"', '"ten"']],
+    ['Part A: If a few people wrote many pieces and gave them out, they wanted a certain man to go.', 'Part B: Perhaps means maybe.', 'Historians look closely at objects and then make a careful guess.', 'An object can tell us things that no book tells.'], of('hl4shard')),
+  mc(73, '16.b', 'Look at the table. Why do some people say that Athens was not a full democracy?', ['Most of the people could not vote.', 'All of the people had to vote twice.', 'Votes were not counted in the city.', 'Only people from other cities could vote.'],
+    ['Count the rows with No. There are three.', 'Women, enslaved people and people from other cities had no vote.', 'That was most of the people who lived there.', 'Still, the idea that citizens should rule themselves began to spread from Athens.'], of('hl4shard')),
+  mc(74, '6', 'Why are broken pots a good source for historians?', ['They come from the time of the event.', 'They were made to be put in a museum.', 'They are prettier than books are.', 'They tell what every person was thinking.'],
+    ['The pieces were used in the vote itself. So they are a primary source.', 'Clay does not rot, so it lasts for thousands of years.', 'They were trash to the people of Athens.', 'What one person throws away can be a treasure to someone who studies the past.'], of('hl4shard')),
   /* ---------- First people ---------- */
   mc(100, '10', 'Scientists have found the oldest human bones in Africa. What does this suggest?', ['People first lived in Africa.', 'People first lived in Louisiana and moved to Africa.', 'No one lives in Africa today.', 'Africa has the coldest weather.'],
     ['The oldest bones show where the first people lived.', 'Bones found on other continents are not as old.', 'So people started in Africa and later moved to other places.', 'Scientists use bones, tools and fire pits to follow this long trip.']),
