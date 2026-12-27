@@ -4,7 +4,7 @@ const T = (id, name, codes) => ({ id, name, codes: codes.split(' ').map(c => '7.
 window.OWL_TOPICS.HL7 = [T('presidents', 'The first presidents and parties', '8.a 8.b 8.c 8.d 8.e 8.f 8.g'), T('jefferson', 'Jefferson and the explorers', '8.h'), T('war1812', 'The War of 1812 and New Orleans', '9.a 9.b 9.c 9.d'), T('statehood', 'Louisiana becomes a state', '9.e'),
   T('nation', 'A growing nation: courts, canals and the Monroe Doctrine', '10.a 10.b 10.c'), T('west', 'Moving west and the war with Mexico', '10.d 10.f 10.g 10.h'), T('removal', 'Indian Removal', '10.e'), T('industry', 'Factories, North and South', '10.i 10.l 10.m'), T('laeconomy', 'Sugar, cotton and steamboats in Louisiana', '10.j 10.k'),
   T('reform', 'Reform and the fight against slavery', '11.a 11.b 11.c 11.d 11.e 11.f'), T('sections', 'A nation divided', '12.a 12.b 12.c'), T('uprisings', 'Uprisings against slavery', '12.d'), T('war', 'The Civil War', '12.e 13.a 13.c 13.d 13.g 13.h 13.i 13.j'), T('lawar', 'Louisiana in the Civil War', '13.b 13.e 13.f'),
-  T('recon', 'Reconstruction', '14.a 14.b 14.c 14.e 14.h'), T('larecon', 'Reconstruction in Louisiana', '14.d 14.f 14.g 14.i'), T('skills', 'Sources, claims and causes', '1 3 4 5 6')];
+  T('recon', 'Reconstruction', '14.a 14.b 14.c 14.e 14.h'), T('larecon', 'Reconstruction in Louisiana', '14.d 14.f 14.g 14.i'), T('skills', 'Sources, claims and causes', '1 3 6 7')];
 const L = (emoji, hook, pic, cap, steps, q, qs, a, careful, xq, xa, why, wrong, tip) => ({ emoji, hook, pic, cap, steps, watch: [{ q, steps: qs, a, careful }], ex: { q: xq, a: xa, why: why.join('\n') }, wrong, tip, txt: true });
 window.OWL_LESSONS.HL7 = {
   presidents: L('🎩', 'The Constitution was brand new. No one had ever been president before. How would it work?',

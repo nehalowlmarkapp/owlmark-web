@@ -174,13 +174,13 @@ window.OWL_BANK.HL7.items.push(
   mc(216, '14.i', 'Use the table. What changed between the two constitutions of Louisiana?', ['Black men gained the vote.', 'Slavery became legal again.', 'Public schools were closed.', 'Women gained the vote.'],
     ['Compare the row about voting. In 1864, only white men could vote. In 1868, Black men could, too.', 'Slavery is ended in both.', 'In 1867 Congress had required new constitutions that let Black men vote.', 'In 1898 the state wrote another constitution, and it took the vote away from most Black men.'], F(tbl(['', '1864', '1868'], [['Slavery', 'Ended', 'Ended'], ['Who could vote', 'White men', 'Black and white men'], ['Public schools', 'Planned, but separate', 'Open to all children']]))),
   /* ---------- Skills ---------- */
-  mc(220, '4', 'A historian wants to know how free people of color in New Orleans felt about the War of 1812. Which source would help most?', ['A letter that one of them wrote in January 1815', 'A British map of the battlefield at Chalmette', 'A movie about Jean Laffite', 'A list of the ships in the British fleet'],
+  mc(220, '6', 'A historian wants to know how free people of color in New Orleans felt about the War of 1812. Which source would help most?', ['A letter that one of them wrote in January 1815', 'A British map of the battlefield at Chalmette', 'A movie about Jean Laffite', 'A list of the ships in the British fleet'],
     ['The question is about feelings of one group.', 'So the best source is one in which a member of that group speaks.', 'A map and a list of ships give facts about the battle, not feelings.', 'Match the source to the question, not only to the topic.']),
-  mc(221, '6', 'Which claim could be supported with the table?', ['Louisiana\'s population more than doubled from 1840 to 1860.', 'Louisiana had more people than any other state in 1860.', 'Most people in Louisiana lived in New Orleans in 1860.', 'People moved to Louisiana because of sugar.'],
+  mc(221, '7', 'Which claim could be supported with the table?', ['Louisiana\'s population more than doubled from 1840 to 1860.', 'Louisiana had more people than any other state in 1860.', 'Most people in Louisiana lived in New Orleans in 1860.', 'People moved to Louisiana because of sugar.'],
     ['Check each claim with the numbers.', '352,000 times 2 is 704,000, and 708,000 is a little more.', 'The table has no other states, no cities and no reasons.', 'A claim may be true and still need a different source.'], F(tbl(['Year', 'People in Louisiana (rounded)'], [['1820', '153,000'], ['1840', '352,000'], ['1860', '708,000']]))),
   drag(222, '1', 'Drag the events into the order in which they happened.', ['Louisiana becomes a state.', 'The Missouri Compromise is passed.', 'The Mexican-American War begins.', 'Louisiana secedes.'], ['First', 'Second', 'Third', 'Fourth'], [0, 1, 2, 3],
     ['Statehood came in 1812.', 'The Missouri Compromise was in 1820, and the war with Mexico began in 1846.', 'Louisiana seceded in January 1861.', 'Louisiana was a state for less than 50 years before it tried to leave the Union.']),
-  mc(223, '5', 'Which sentence shows a cause, not only a time order?', ['Because Vicksburg had fallen, Port Hudson surrendered.', 'After Vicksburg fell, it rained.', 'Vicksburg fell on July 4, and Lee left Gettysburg on the same day.', 'First came Shiloh, and then came Antietam.'],
+  mc(223, '7', 'Which sentence shows a cause, not only a time order?', ['Because Vicksburg had fallen, Port Hudson surrendered.', 'After Vicksburg fell, it rained.', 'Vicksburg fell on July 4, and Lee left Gettysburg on the same day.', 'First came Shiloh, and then came Antietam.'],
     ['A cause makes another thing happen.', 'The word because points to a reason.', 'The other sentences only tell what came before or at the same time.', 'Two events that are close in time are not always cause and effect. You need evidence of a link.'])
 );
 /* ---------- Shared sets and questions ---------- */
@@ -190,7 +190,7 @@ K.share('HK8', 1000, {
   '10.k': [66, 1228], '10.j': [1150], '10.l': [1155, 1156, 1157, 1158, 1159, 1160, 1163, 1165], '10.m': [1177, 1178, 1179, 1180, 1181, 1183, 1186],
   '11.a': [111], '11.b': [1136, 1232, 1233, 1234], '11.c': [1133, 1135, 1137, 1139, 1143], '11.d': [1134], '11.e': [1142],
   '12.a': [1084, 1086, 1087, 1088, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1109, 43], '12.c': [46, 113], '13.a': [1110], '13.c': [1117], '13.d': [77, 1112, 1113, 1118], '13.g': [1111, 1114], '13.e': [1115], '13.i': [1119, 1120],
-  '14.c': [1122, 1124, 1125, 1126, 1127, 1130, 1131, 1132], '14.h': [1123], '14.f': [1128], '4': [2001, 2002, 2003, 2004, 2005, 2007, 2008, 2009, 2010, 2011, 2046, 2048], '3': [2056, 2058, 2060]
+  '14.c': [1122, 1124, 1125, 1126, 1127, 1130, 1131, 1132], '14.h': [1123], '14.f': [1128], '6': [2001, 2002, 2003, 2004, 2005, 2007, 2008, 2009, 2010, 2011, 2046, 2048], '3': [2056, 2058, 2060]
 }, { 113: K.swap('The state of Kentucky', 'The state of Illinois') });
 K.share('HG8', 5000, { '14.b': [111, 112], '14.a': [105], '13.e': [101] });
 K.levels([10, 16, 29, 42, 104, 126, 133, 163, 201, 206, 221, 223]);

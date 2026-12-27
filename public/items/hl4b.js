@@ -223,19 +223,19 @@ window.OWL_BANK.HL4.items.push(
   /* ---------- Skills ---------- */
   mc(240, '1', 'Use the timeline table. Which event happened first?', ['Hammurabi\'s laws are carved.', 'Rome becomes a republic.', 'Athens fights at Marathon.', 'Qin joins China.'],
     ['All of these years are BC. A larger BC number is longer ago.', 'The largest number is about 1750 BC.', 'That is the date of Hammurabi\'s laws.', 'Think of BC years like steps down to year 1.'], F(tbl(['Year', 'Event'], [['About 1750 BC', 'Hammurabi\'s laws are carved'], ['509 BC', 'Rome becomes a republic'], ['490 BC', 'Athens fights at Marathon'], ['221 BC', 'Qin joins China']]))),
-  mc(241, '4', 'You want to learn how children in ancient Egypt played. Which is a primary source?', ['A toy found in a tomb', 'A book for children from last year', 'A cartoon about a mummy', 'Your teacher\'s poster of the Nile'],
+  mc(241, '6', 'You want to learn how children in ancient Egypt played. Which is a primary source?', ['A toy found in a tomb', 'A book for children from last year', 'A cartoon about a mummy', 'Your teacher\'s poster of the Nile'],
     ['A primary source comes from the time that you study.', 'A toy from a tomb was made and used by people who lived then.', 'The book, the cartoon and the poster were made in our own time.', 'Real objects let us get close to people from long ago.']),
-  mc(242, '5', 'Use the made-up notes from a dig. What can you conclude?', ['People there fished.', 'People there had a king.', 'People there could write.', 'People there came from Rome.'],
+  mc(242, '7', 'Use the made-up notes from a dig. What can you conclude?', ['People there fished.', 'People there had a king.', 'People there could write.', 'People there came from Rome.'],
     ['Look at each thing: fish bones, hooks and net weights.', 'All three have to do with fishing.', 'Nothing in the notes is about a king, writing or Rome.', 'A good conclusion uses only what the clues show.'], F(tbl(['Found', 'How many'], [['Fish bones', '312'], ['Bone hooks', '9'], ['Stone net weights', '14']]))),
-  mc(243, '6', 'Lena says, "Rivers helped the first civilizations to grow." Which fact supports her best?', ['Egypt, Sumer and China began by rivers.', 'Some rivers are longer than others.', 'Fish live in many rivers and lakes.', 'The Romans built bridges.'],
+  mc(243, '7', 'Lena says, "Rivers helped the first civilizations to grow." Which fact supports her best?', ['Egypt, Sumer and China began by rivers.', 'Some rivers are longer than others.', 'Fish live in many rivers and lakes.', 'The Romans built bridges.'],
     ['Her claim is about rivers and civilizations.', 'So the best fact names civilizations that began by rivers.', 'The length of a river and the fish in it do not tell us about civilizations.', 'One example is good. Three examples are stronger.']),
   mc(244, '3', 'How were the governments of Athens and Egypt different?', ['Athens had voters, and Egypt had a pharaoh.', 'Athens had a pharaoh, and Egypt had voters.', 'Both were ruled by a council of old men.', 'Neither one had any laws for its people to follow.'],
     ['Think of who made the laws in each place.', 'In Athens, citizens voted. In Egypt, the pharaoh ruled.', 'The second choice mixes them up.', 'To compare two governments, ask the same question about each: Who decides?']),
-  drag(245, '4', 'Drag each source to the correct box.', ['A clay tablet from Ur', 'A website about Ur', 'A Roman coin', 'A film about Caesar'], ['Primary source', 'Secondary source'], [0, 1, 0, 1],
+  drag(245, '6', 'Drag each source to the correct box.', ['A clay tablet from Ur', 'A website about Ur', 'A Roman coin', 'A film about Caesar'], ['Primary source', 'Secondary source'], [0, 1, 0, 1],
     ['A primary source was made at that time. A secondary source was made later.', 'The tablet and the coin are from ancient times.', 'The website and the film were made in our time.', 'Coins are tiny sources. They can show a ruler\'s face and name.']),
   two(246, '1', ['The Western Roman Empire fell in 476. In which century was that?', ['The 5th century', 'The 4th century', 'The 6th century', 'The 47th century']], ['Which year is in the same century?', ['410', '395', '510', '1476']],
     ['Part A: The first century is years 1 to 100. The fifth century is years 401 to 500.', 'The year 476 is between 401 and 500.', 'Part B: 410 is also between 401 and 500. In 410, Rome was attacked by the Visigoths.', 'The century number is one more than the hundreds: 4 hundreds, 5th century.'])
 );
-K.share('H7', 1000, { '12': [12, 15], '13.a': [13], '14.a': [14], '13.f': [17], '15.b': [18], '13.e': [20], '18.g': [42, 43, 44], '8': [33, 36, 40], '16.c': [23, 31], '17.b': [30], '4': [2] });
+K.share('H7', 1000, { '12': [12, 15], '13.a': [13], '14.a': [14], '13.f': [17], '15.b': [18], '13.e': [20], '18.g': [42, 43, 44], '8': [33, 36, 40], '16.c': [23, 31], '17.b': [30], '6': [2] });
 K.levels([10, 38, 53, 150, 221, 246]);
 }
