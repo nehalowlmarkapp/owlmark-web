@@ -15,9 +15,11 @@ if (ST && ST.tests.DE){
   // A source set is known by the category of its first question. Each test has one set from each half of the course (A and B).
   // Looked up when a test is built: on the live site the questions arrive after this file has run.
   const FIRST = {}, first = it => FIRST[it.id] || (FIRST[it.id] = (BK['HD' + it.id[2]].items.find(x => x.psg === it.psg) || it).cat);
-  const A = { 5: ['e'], 6: ['g1', 'g2'], 7: ['c'], 8: ['h2', 'h3'] }, half = it => A[it.id[2]].includes(first(it)), setA = it => !!it.psg && half(it), setB = it => !!it.psg && !half(it);
+  const A = { 4: ['c'], 5: ['e'], 6: ['g1', 'g2'], 7: ['c'], 8: ['h2', 'h3'] }, half = it => A[it.id[2]].includes(first(it)), setA = it => !!it.psg && half(it), setB = it => !!it.psg && !half(it);
   const rich = it => !it.psg && it.type !== 'mc', LEN = 30, N = 6;
   const G = {
+    4: { cats: { c: 'Civics', h: 'History' }, mix: { c: 15, h: 15 }, course: 'civics and early history, from the first people of Delaware to the end of the American Revolution', times: 'three', std: 'the civics and history standards',
+      tips: { c: 'When your family makes a rule, ask your child what it is for and if it is fair to everyone.', h: 'Look at an old family photo or object together. Ask "Who made this, when, and what does it tell us?"' } },
     5: { cats: { e: 'Economics', g: 'Geography' }, mix: { e: 15, g: 15 }, course: 'economics and the geography of Delaware and the United States', times: 'two', std: 'the economics and geography standards',
       tips: { e: 'At the store, let your child choose between two things that cost the same. Ask "What did you give up?"', g: 'On a car trip, follow the route on a paper map. Ask which way you are going and what is on each side.' } },
     6: { cats: { g1: 'Maps', g2: 'Environment', g3: 'Places', g4: 'Regions' }, mix: { g1: 8, g2: 7, g3: 7, g4: 8 }, course: 'world geography', times: 'three', std: 'the four geography standards',
