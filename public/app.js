@@ -1,7 +1,10 @@
 {
 const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5','6','7','8'];
 // Subjects share one player. Math banks are keyed by grade ('3'); reading banks by 'R' + grade ('R3').
-const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: { TX: ['8'], CO: ['7'] } }, civ: { name: 'Civics', pre: 'V', only: true, states: { MA: ['8'] } } };
+const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: { TX: ['8'], CO: ['7'] } }, civ: { name: 'Civics', pre: 'V', only: true, states: { MA: ['8'] } },
+  socde: { name: 'Social Studies', pre: 'HD', only: true, states: { DE: ['8'] } } };
+// States teach different social studies in the same grade, so a state can have a subject key and banks of its own under the same name: Delaware is 'socde', banks HD4 to HD8.
+const isSoc = s => /^(soc|civ)/.test(s || ''); // social studies of any state, and civics
 // Social studies shows only for the states and grades listed in `states` (Texas grade 8, bank H8; Colorado grade 7, bank H7).
 // Civics is a subject of its own because Texas grade 8 social studies already owns bank H8: Massachusetts grade 8 (MCAS Civics), bank V8.
 // Math and reading are for every child. Science shows in every state for the grades Owlmark has built (Nick 2026-12-23: topics and Owl Notes for all, state-named tests only where the state has one).
@@ -2568,7 +2571,7 @@ const calcOffAt = i => { const p = calcPlan(); if (p) return p.last ? i >= p.at 
 // After Part 2 starts, Part 1 is closed, like test day. minQ() = the first question that can still be opened.
 const minQ = () => { const p = st && st.part2 ? calcPlan() : null; return p ? p.at : 0; };
 function calcKind(at = st.i){
-  if (st.subject === 'soc' || st.subject === 'civ') return null; // no calculator on a social studies or civics test
+  if (isSoc(st.subject)) return null; // no calculator on a social studies or civics test
   if (st.subject === 'sci') return prof && prof.sciCalc ? (prof.sciCalc === 'sci' ? 'sci' : 'basic') : null; // states that give a calculator on the science test: four-function, or scientific where sciCalc is 'sci' (items/state-sci.js)
   if (st.subject !== 'math' || (tlOn() && calcOffAt(at))) return null;
   if (prof && prof.calc !== undefined){ const c = prof.calc && prof.calc[st.grade]; return c ? (c === 'basic' ? 'basic' : 'sci') : null; }
@@ -4247,7 +4250,7 @@ function printCard(nick, login, password){
 /* A child's own page: switcher, Math / Reading tabs, skills by status, goal, recent activity, scores, stickers. */
 // Bank short names miss grades or state-named tests (STAAR Reading, CAASPP ELA...), so fall back to the test name.
 const READ_TEST = /Reading|ELA|Literacy|English/i;
-const subjOfResult = x => { if (/Civics/i.test(x.test || '')) return 'civ'; if (/Social Studies/i.test(x.test || '')) return 'soc'; if (/Science/i.test(x.test || '')) return 'sci'; const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
+const subjOfResult = x => { if (/Civics/i.test(x.test || '')) return 'civ'; if (/DeSSA Social Studies/i.test(x.test || '')) return 'socde'; if (/Social Studies/i.test(x.test || '')) return 'soc'; if (/Science/i.test(x.test || '')) return 'sci'; const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
 function skillStatus(k, subj, all){
   const key = SUBJ[subj].pre + k.grade, ts = TOPICS[key] || [];
   // One cumulative percentage per skill (Nick 2026-12-17): every question answered on that skill, from topic sets,
@@ -5253,7 +5256,7 @@ if (/[?&]billing=done/.test(location.search)){
   sel.innerHTML = '<option value="">Choose a state</option>' + STATES.filter(x => x[0] !== 'XX').map(([c, n]) => `<option value="${c}">${esc(n)}${STATE && STATE.tests[c] ? ' · ' + esc(STATE.tests[c].name) : c === 'FL' ? ' · FAST' : ''}</option>`).join('');
   sel.value = gState();
   // State test pages link here with ?state=TX&grade=4&subject=read: preselect that state's practice for a guest.
-  const q = new URLSearchParams(location.search), qc = (q.get('state') || '').toUpperCase(), qg = q.get('grade') || '', qs0 = q.get('subject'), qs = SUBJ[qs0] && hasSubj(qs0, qc, qg) ? qs0 : '';
+  const q = new URLSearchParams(location.search), qc = (q.get('state') || '').toUpperCase(), qg = q.get('grade') || '', qs1 = q.get('subject'), qs0 = qs1 === 'soc' ? subjList(qc, qg).find(s => /^soc/.test(s)) || qs1 : qs1, qs = SUBJ[qs0] && hasSubj(qs0, qc, qg) ? qs0 : '';
   if (STATES.some(x => x[0] === qc) && !fam.kids.length){
     try { localStorage.setItem('owl.gstate', qc); } catch(x){}
     sel.value = qc; STD = stdOfState(qc) || STD; if (qg) gsel.value = qg;

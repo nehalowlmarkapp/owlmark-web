@@ -1,0 +1,36 @@
+/* Delaware social studies tests (DeSSA Social Studies). Loaded after state-core.js, the state test files and the hd*.js
+   banks. This file holds test rules only, no questions.
+
+   SOURCES (read 2026-12-27): Delaware Department of Education: family guide to the grade 8 test (2023), through-year
+   assessment overview, assessment summary 2018-24, DeSSA manual (August 2025) and calendar 2026-27; course for each grade
+   from the department's March 2021 curriculum meeting slides; the 2015 request for proposals for the older test.
+   - Grades 4, 6 and 8 take three short tests during the year; grades 5 and 7 take two. Untimed, about one class period.
+   - Single questions and groups of questions about one source.
+   - The state does not publish the number of questions, the points or the share of each standard.
+   Owlmark's practice test (our choice): 30 questions on the whole year: two source sets of six (one short written answer in
+   each, scored by a parent) and 18 single questions, 6 of them drag and drop, choose two, tables or menus. */
+{
+const ST = window.OWL_STATE, BK = window.OWL_BANK;
+if (ST && ST.tests.DE){
+  // A source set is known by the category of its first question. Each test has one set from each half of the course (A and B).
+  // Looked up when a test is built: on the live site the questions arrive after this file has run.
+  const FIRST = {}, first = it => FIRST[it.id] || (FIRST[it.id] = (BK['HD' + it.id[2]].items.find(x => x.psg === it.psg) || it).cat);
+  const A = ['h2', 'h3', 'c', 'e', 'g1', 'g2'], setA = it => !!it.psg && A.includes(first(it)), setB = it => !!it.psg && !A.includes(first(it));
+  const rich = it => !it.psg && it.type !== 'mc', LEN = 30, N = 6;
+  const G = {
+    8: { cats: { h1: 'Chronology, cause and effect', h2: 'Analyzing sources', h3: 'Comparing historians', h4: 'Historical content' }, mix: { h1: 9, h2: 6, h3: 4, h4: 11 }, course: 'United States history from 1783 to 1877, with Delaware\'s part in it', times: 'three', std: 'the four history standards',
+      tips: { h1: 'Pick two events from the 1800s and ask "Which came first? Did one help cause the other?" Saying "because of" out loud helps.', h2: 'Look at an advertisement or a news story together. Ask "Who made this, and what do they want us to think?"', h3: 'After a game or a family trip, have two people tell the story. Ask why the two stories are not the same.', h4: 'Visit New Castle, Dover or Fort Delaware, in person or online, and ask what happened there and why it mattered.' } }
+  };
+  const grades = {}, on = Object.keys(G).filter(g => BK['HD' + g]);
+  for (const g of on) grades[g] = { len: LEN, mix: G[g].mix, cats: G[g].cats, tips: G[g].tips,
+    about: () => `Practice for Delaware's grade ${g} DeSSA social studies test. It covers ${G[g].course}. The real test comes in ${G[g].times} short parts during the school year. This practice covers the whole year in one test: 30 questions, with two sets of questions about a source and 18 single questions. Delaware does not publish how many questions its test has, so the length is our choice. A parent scores the two short written answers with a checklist.` };
+  ST.tests.DE.socde = {
+    short: 'DeSSA Social Studies', test: 'DeSSA Social Studies practice', minutes: 0, slack: 0, timeNote: 'no timer; the state test is untimed',
+    grades, cat: it => it.cat, onTest: () => true,
+    cap: [{ n: 1, test: setA }, { n: 1, test: setB }, { n: N, test: rich }],
+    quota: [{ n: 1, from: 4, force: true, test: setB }, { n: 1, from: 17, force: true, test: setA },
+      ...Array.from({ length: N }, (_, i) => ({ n: i + 1, from: [1, 12, 14, 24, 26, 28][i], force: true, inMix: true, test: rich }))],
+    note: 'Practice scores show strengths and next steps. They are not official DeSSA scores and do not predict a DeSSA result. Owlmark is not affiliated with the Delaware Department of Education.'
+  };
+}
+}
