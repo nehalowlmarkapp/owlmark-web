@@ -17,7 +17,7 @@ async function skillNames(env) {
   return names;
 }
 function bankOf(nm, r) {
-  return Object.keys(nm.shorts).find(k => nm.shorts[k] === r.test && (k === r.grade || k === 'R' + r.grade || k === 'S' + r.grade || k === 'H' + r.grade || k === 'V' + r.grade || k === 'HD' + r.grade));
+  return Object.keys(nm.shorts).find(k => nm.shorts[k] === r.test && (k === r.grade || k === 'R' + r.grade || k === 'S' + r.grade || k === 'H' + r.grade || k === 'V' + r.grade || k === 'HD' + r.grade || k === 'HG' + r.grade));
 }
 // skills.json shorts can miss grades or state-named tests (STAAR Reading, CAASPP ELA...): fall back to the test name.
 const subjectOf = (nm, r) => { if (/Civics/i.test(r.test || '')) return 'Civics'; if (/Social Studies/i.test(r.test || '')) return 'Social Studies'; if (/Science/i.test(r.test || '')) return 'Science'; const k = bankOf(nm, r); return k ? (k[0] === 'R' ? 'Reading' : k[0] === 'S' ? 'Science' : k[0] === 'H' ? 'Social Studies' : k[0] === 'V' ? 'Civics' : 'Math') : /Reading|ELA|Literacy|English/i.test(r.test || '') ? 'Reading' : 'Math'; };
