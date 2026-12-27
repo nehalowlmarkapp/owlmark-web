@@ -8,7 +8,8 @@
                 col, dash, w, arrow }], areas: [{ p: [[lon, lat]...], col, line }], dots: [{ at, l, side: r|l|t|b }], text: [{ at, l, size, it, rot }],
                 marks: [{ at, l }] (lettered circles; the clickable parts of a hot spot), legend: [[col, label, 'line'|'dash'|'dot']],
                 peaks: [[lon, lat]...] (mountain signs), title, alt.
-                set: 'us' (states drawn; fill takes state names) or 'de' (Delaware's counties and the states around it; soc-figs2.js).
+                set: 'us' (states drawn; fill takes state names), 'de' (Delaware's counties and the states around it) or 'ga' (Georgia,
+                its five regions and its neighbors); the shapes are in soc-figs2.js.
    k: 'climate' mm: 12 monthly rainfalls, c: 12 monthly temperatures, title.
    k: 'market'  a supply line and a demand line with a price scale; shift: 'D+'|'D-'|'S+'|'S-' draws a second line. */
 {
@@ -153,7 +154,7 @@ const SHAPES = {
 "eSwatini":"160,-134 -1,-2 -3,0 -3,2 0,2 2,2 0,1 2,1 2,-1 1,-2"
 };
 const PATHS = {};
-const GEO = window.OWL_GEO || {}, SETS = { world: [5, Object.assign(SHAPES, GEO.west)], us: [10, GEO.us || {}], de: [50, GEO.de || {}] }; // points per degree, shapes
+const GEO = window.OWL_GEO || {}, SETS = { world: [5, Object.assign(SHAPES, GEO.west)], us: [10, GEO.us || {}], de: [50, GEO.de || {}], ga: [50, GEO.ga || {}] }; // points per degree, shapes
 const path = (n, set = 'world') => PATHS[set + n] || (PATHS[set + n] = (SETS[set][1][n] || '').split('|').filter(Boolean).map(r => { let x = 0, y = 0; return 'M' + r.split(' ').map((c, i) => { const [a, b] = c.split(',').map(Number); x += a; y += b; return `${i ? 'L' : ''}${x} ${-y}`; }).join('') + 'Z'; }).join(''));
 // The Great Lakes (simplified); the states drawn on top give the southern shores.
 const LAKES = [[[-92.1, 46.7], [-90.5, 47.6], [-89.3, 48.1], [-88.3, 48.7], [-86.3, 48.7], [-85, 47.9], [-84.7, 47], [-84.6, 46.4], [-87.5, 46.3], [-90.8, 46.6]],
@@ -167,10 +168,10 @@ const make = ({ svg, esc, T }) => {
   const map = f => {
     const [w, s, e, n] = f.box, W = 460, kx = W / (e - w), ky = kx / Math.cos((s + n) / 2 * Math.PI / 180), H = Math.round((n - s) * ky);
     const X = lon => (lon - w) * kx, Y = lat => (n - lat) * ky, P = ([a, b]) => `${X(a).toFixed(1)},${Y(b).toFixed(1)}`;
-    // World shapes are stored in fifths of a degree, U.S. states in tenths, the Delaware area in fiftieths.
+    // World shapes are stored in fifths of a degree, U.S. states in tenths, the Delaware and Georgia areas in fiftieths.
     const land = (names, fill, edge, sw, set = 'world') => `<g transform="matrix(${(kx / SETS[set][0]).toFixed(4)} 0 0 ${(ky / SETS[set][0]).toFixed(4)} ${(-w * kx).toFixed(2)} ${(n * ky).toFixed(2)})">${names.map(c => `<path d="${path(c, set)}" fill="${fill}" stroke="${edge}" stroke-width="${sw}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('')}</g>`;
     const all = Object.keys(SHAPES);
-    let c = `<rect width="${W}" height="${H}" fill="${SEA}"/>` + (f.set === 'de' ? land(['Delaware'], LAND, LAND, 4, 'de') + land(Object.keys(SETS.de[1]).filter(n => n !== 'Delaware'), LAND, EDGE, 1, 'de') : land(all, LAND, EDGE, 1.6) + (f.borders ? land(all, LAND, EDGE, 1) : land(all, LAND, LAND, 1)) + (f.set === 'us' ? LAKES.map(l => `<polygon points="${l.map(P).join(' ')}" fill="${SEA}" stroke="${EDGE}" stroke-width="1"/>`).join('') + land(Object.keys(SETS.us[1]), LAND, EDGE, 1, 'us') : ''));
+    let c = `<rect width="${W}" height="${H}" fill="${SEA}"/>` + (f.set === 'ga' ? land(['Alabama', 'Tennessee', 'North Carolina', 'South Carolina', 'Florida', 'Georgia'], LAND, EDGE, 1, 'ga') : f.set === 'de' ? land(['Delaware'], LAND, LAND, 4, 'de') + land(Object.keys(SETS.de[1]).filter(n => n !== 'Delaware'), LAND, EDGE, 1, 'de') : land(all, LAND, EDGE, 1.6) + (f.borders ? land(all, LAND, EDGE, 1) : land(all, LAND, LAND, 1)) + (f.set === 'us' ? LAKES.map(l => `<polygon points="${l.map(P).join(' ')}" fill="${SEA}" stroke="${EDGE}" stroke-width="1"/>`).join('') + land(Object.keys(SETS.us[1]), LAND, EDGE, 1, 'us') : ''));
     for (const g of f.fill || []) c += land(g.c, g.col, f.borders || f.set ? EDGE : g.col, 1, f.set || 'world');
     for (const a of f.areas || []) c += `<polygon points="${a.p.map(P).join(' ')}" fill="${a.col}" fill-opacity=".6" stroke="${a.line || a.col}" stroke-width="1.5" stroke-linejoin="round"/>`;
     for (const l of f.lines || []) { const col = l.col || '#2f6fb0'; c += `<polyline points="${l.p.map(P).join(' ')}" fill="none" stroke="${col}" stroke-width="${l.w || 2.5}" ${l.dash ? 'stroke-dasharray="7 5"' : ''} stroke-linecap="round" stroke-linejoin="round"/>`;
