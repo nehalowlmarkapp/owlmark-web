@@ -117,7 +117,7 @@ add('RK', 'ph', 'ELA.K.F.1.4', 2, 'sight', 30, () => { const w = pick(SIGHT_K);
 add('RK', 'voc', 'ELA.K.V.1.3', 1, 'group', 25, () => { const g = pick(Object.keys(GROUPS)), a = pick(GROUPS[g]), o = Object.keys(GROUPS).filter(x => x !== g);
   return { s: `Which one is ${aan(g)}?`, a, d: pickN(o.map(x => pick(GROUPS[x])).filter(x => !GROUPS[g].includes(x)), 3), w: `${(g === 'color' ? a : aan(a)).replace(/^./, c => c.toUpperCase())} is ${aan(g)}.` }; });
 add('RK', 'voc', 'ELA.K.V.1.3', 2, 'odd', 25, () => { const g = pick(Object.keys(GROUPS)), [p, q, r] = pickN(GROUPS[g], 3), og = pick(Object.keys(GROUPS).filter(x => x !== g)), a = pick(GROUPS[og].filter(x => !GROUPS[g].includes(x)));
-  return { s: `${p}, ${q}, ${r}, ${a}. Which word does not belong with the others?`, a, d: [p, q, r], w: `${p}, ${q} and ${r} are ${GROUP_PL[g]}. ${a} is not, so it does not belong.` }; });
+  return { s: `${p}, ${q}, ${r}, ${a}. Which word does not belong with the others?`, a, d: [p, q, r], w: `${p}, ${q} and ${r} are ${GROUP_PL[g]}. ${a.charAt(0).toUpperCase() + a.slice(1)} is not, so it does not belong.` }; });
 
 /* Grade 1 */
 add('R1', 'pa', 'ELA.1.F.1.2', 1, 'rhyme', 20, () => { const f = pick(Object.keys(FAM)), [w, a] = pickN(FAM[f], 2);

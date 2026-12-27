@@ -13,7 +13,8 @@
    Hot-text (click the sentence) questions for these passages are in r35-long-t.js (after r-types2.js).
    Facts checked 2026-12-18: lightning heats air to about 50,000 F, about 5 times hotter than the sun's surface,
    "When thunder roars, go indoors", wait 30 minutes after the last thunder, 5 seconds per mile (NWS); Florida has
-   the most lightning of any state (NWS). Wheat and milling (USDA, Wheat Foods Council). Bats are the only mammals
+   the most lightning for its size of any state, 305 per square mile in 2025; Texas has the highest total (Vaisala Xweather
+   2025 report, checked 2026-12-27). Wheat and milling (USDA, Wheat Foods Council). Bats are the only mammals
    that truly fly; Florida bats eat insects; bat houses at least 10 feet up, sunny, near water (FWC, Bat
    Conservation International). People, towns and schools in stories are made up. */
 {
@@ -70,7 +71,7 @@ add('R3', {
     `Wren called to Rabbit, and Rabbit called to Beaver, and Beaver called to every animal who had ever been helped by Tortoise. One by one, they came through the storm. Each one carried a gift.`,
     `Beaver brought a flat piece of bark, smooth and strong. Rabbit brought a curved stone from the deepest part of her burrow. Wren brought the hard, shiny shell of a beetle. Armadillo brought one of his own bony plates. Even tiny Snail brought something: a sticky silver trail to hold all the pieces together.`,
     `Working side by side, the animals pressed each gift onto Tortoise's back. Piece by piece, they fitted them together, until her back was covered by a strong, curved roof. The rain drummed against it, but not a drop got through.`,
-    `Tortoise pulled her head and legs inside and found that she was warm and dry for the first time in seven days. "You have built me a home," she said softly, "and I can carry it wherever I go."`,
+    `Tortoise pulled her head and legs inside and found that she was warm and dry for the first time in three days. "You have built me a home," she said softly, "and I can carry it wherever I go."`,
     `When the storm ended, Tortoise went back to building homes for anyone who asked. But now she never had to sleep in the rain.`,
     `And that is why, if you look closely at a tortoise's shell today, you will see that it is made of many pieces fitted together, each one a gift from a friend.`] },
   l3jar: { diff: 2, title: `Text 1: The Shell Jar`, paras: [
@@ -88,7 +89,7 @@ add('R3', {
     `The gulls call out their orders,\nthe bubbles pop and hiss,\nand every puddle holds a sky\nI almost didn't miss.`,
     `I walk with careful footsteps,\nI bend down low to see,\nfor the shore is full of neighbors\nwho were here ahead of me.`] },
   l3light: { diff: 2, title: `Lightning: Nature's Giant Spark`, paras: [
-    `Have you ever been outside on a summer afternoon when the sky suddenly turned dark? First comes a flash of light. Then, a few seconds later, a deep BOOM rolls across the sky. That is a thunderstorm, and in Florida, it happens a lot. Florida has more lightning than any other state in the country, especially from June through September.`,
+    `Have you ever been outside on a summer afternoon when the sky suddenly turned dark? First comes a flash of light. Then, a few seconds later, a deep BOOM rolls across the sky. That is a thunderstorm, and in Florida, it happens a lot. For its size, Florida gets more lightning than any other state, especially from June through September.`,
     `## What Is Lightning?`,
     `Lightning is a giant spark of electricity. Inside a storm cloud, tiny pieces of ice bump into each other as strong winds push them up and down. All that bumping builds up an electric charge, a little like the way your socks can build up a charge when you shuffle across a rug. When the charge gets big enough, it jumps. Sometimes it jumps from one part of a cloud to another. Sometimes it jumps from the cloud all the way to the ground.`,
     `A lightning bolt is very hot. According to the National Weather Service, a bolt can heat the air around it to about 50,000 degrees Fahrenheit. That is about five times hotter than the surface of the sun!`,

@@ -2219,6 +2219,7 @@ const STEP1_MATH = [
   [/[☐?]\s*\/\s*\d|\d\s*\/\s*[☐?]|equivalent fraction|(equivalent|equal) to \d+\s*\/\s*\d/i, 'Look at how the bottom number changed (what it was multiplied by). Do the same to the top number.'],
   [/(equal to|equals?) (1 )?whole|whole number|make (1|a|one) whole/i, 'A fraction is 1 whole when the top and bottom numbers are the same. To find how many wholes, divide the top number by the bottom number.'],
   [/which decimal|as a decimal|to a decimal/i, 'A fraction means division: divide the top number by the bottom number.'],
+  [/which time is half past/i, 'Half past means 30 minutes after the hour.'],
   [/o'clock|clock|what time|half past|quarter (past|to)/i, 'Look at the short hand first: it tells the hour. Then count the long hand by 5s from the 12 to find the minutes.'],
   [/\d:\d\d|a\.m\.|p\.m\./i, 'Find the start time. Jump to the next whole hour first, then add the minutes that are left.'],
   [/number line/i, 'Count the equal jumps between two labeled numbers to find what each jump is worth.'],
@@ -2252,6 +2253,9 @@ const STEP1_MATH = [
   [/how many/i, 'Touch each one as you count, and say one number for each.']
 ];
 const STEP1_READ = [
+  [/right way to spell/i, 'Say the word slowly. Write a letter or a letter team for each sound you hear, and then look for the choice that matches.'],
+  [/run-on|which is a complete sentence|sentence fragment/i, 'For each choice, ask: who or what is it about, and what did they do? Then ask: is it one whole thought, part of a thought, or two thoughts stuck together?'],
+  [/^\s*put [\w ]+ together/i, 'Say each part out loud. Then say the parts again, closer and closer together, until you hear one word.'],
   [/what does (the word )?["“]?(\w+)["”]? mean in this sentence/i, 'Read the whole sentence. Think of the different meanings the word can have, then ask which one fits here.'],
   [/prefix|suffix|root|base word/i, 'Split the word into its parts (prefix, base word, suffix). Think about what each part means.'],
   [/most (positive|negative)|strongest|weakest|shade|stronger|more (formal|exact|precise)/i, 'Think about how strong or how positive each word feels. Line the words up from weakest to strongest, then pick.'],
@@ -2313,14 +2317,17 @@ function stepCalc(it){
   // (stepGeneric), never to step 2 or later. A given from the question ("16 + ? = 36") is never hidden.
   const stemNums = new Set(stem.match(/\d+(\.\d+)?/g) || []);
   for (const l of lines.slice(0, 4)){
+    let given = false; // the number after "=" comes from the question ("16 × width = 208"), so it stays in sight
     if (!lead && /^(do one step at a time|use the rule for this move|undo the steps in reverse order|read each choice slowly|read the sentence and think|read the question)/i.test(l)){ lead = l + ' '; continue; }
     const calc = (l.replace(/,/g, '').match(/[\d.]+\s*[+−×÷-]\s*[\d.]+/) || [''])[0];
     if (/may seem to fit|is not a meaning|is not the answer|is wrong because|\bneeds a\b|\bis missing\b|\binstead of\b/i.test(l)) return ''; // talks about a wrong choice, not a first step
     if (calc && it.type === 'mc' && String(it.choices[it.answer]).replace(/,/g, '').includes(calc)) return '';
     if (calc && stem.includes(calc) && stem.replace(/<[^>]+>/g, '').split(/\s+/).length <= 6) continue;
     // Hide only results: a number after "=" that is not the start of more working ("x = 20 − 16 = 4" hides just the 4).
-    const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, (m0, eq, ...r) => { const off = r[r.length - 2], before = l.slice(0, off).split(/[=:;]|,\s|\.\s/).pop(); return /[+×÷²³]|\d\s*[−-]\s*\d/.test(before) && !(/\?|☐|\bwhat\b|(^|[^A-Za-z\d])[a-z](?![A-Za-z])/.test(before) && stemNums.has(m0.replace(/^=\s*\$?|,/g, '').replace(/^[−-]/, ''))) ? eq + '?' : m0; }).replace(/\?+/g, '?').replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+|step \d+:\s*)/i, '');
-    if (/=\s*\d/.test(m.replace(/,/g, '')) && !/\?/.test(m) && /[+−×÷]/.test(m)) return ''; // a worked line whose result could not be hidden
+    const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, (m0, eq, ...r) => { const off = r[r.length - 2], before = l.slice(0, off).split(/[=:;]|,\s|\.\s|\sand\s/).pop(), known = stemNums.has(m0.replace(/^=\s*\$?|,/g, '').replace(/^[−-]/, '')); if (/[+×÷²³]|\d\s*[−-]\s*\d/.test(before) && !(/\?|☐|\bwhat\b|(^|[^A-Za-z])[a-z](?![A-Za-z])|\b(length|width|height|edge|side)(?![A-Za-z])/.test(before) && known)) return eq + '?'; if (known) given = true; return m0; }).replace(/\?+/g, '?').replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+|step \d+:\s*)/i, '');
+    if (given && /[+−×÷]/.test(m) && stem.includes(m.replace(/[.\s]+$/, ''))) continue; // only the question's own equation again
+    if (given && it.type === 'mc' && it.choices.some(c => /[a-z]\s*[+−×÷=]|\d[a-z]\b/.test(String(c)))) given = false; // the choices are equations, so writing the equation is the answer
+    if (!given && /=\s*\d/.test(m.replace(/,/g, '')) && !/\?/.test(m) && /[+−×÷]/.test(m)) return ''; // a worked line whose result could not be hidden
     if (ans && /\d/.test(ans) && has(m.replace(/,/g, ''), ans) && !has(stem, ans)) return '';
     if (ans && /^\d/.test(ans) && !stemNums.has(ans) && (m.replace(/,/g, '').match(/=\s*[^=?]+/g) || []).some(x => (x.match(/\d+(\.\d+)?/g) || []).includes(ans))) return ''; // "1/4 = 2/8" when the answer is 2
     if (it.type === 'mc'){ // a step that names exactly the numbers of the right choice (but not of the others) points at it

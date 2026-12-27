@@ -20,7 +20,7 @@ window.OWL_LESSONS['K'] = {
   cmp: L({ emoji: '⚖️', hook: 'To compare, line two groups up side by side. The group with things left over has more.',
     pic: ['🍪 🍪 🍪 🍪 🍪', '🧁 🧁 🧁'], cap: 'Match each cupcake with a cookie. 2 cookies have no partner, so there are more cookies.',
     steps: ['Count each group, or line them up one by one.', 'The group with things left over has more.', 'The bigger number means more: 5 is more than 3.', 'If nothing is left over, the groups are equal.'],
-    ex: { q: 'Which number is greater: 4 or 9?', a: '9', why: 'Count up: 1, 2, 3, 4, ... 9.\nYou say 9 after 4, so 9 is greater.\nWhy? Numbers you say later when counting are bigger.' }, wrong: ['4', 'They are the same', '1'],
+    ex: { q: 'Which number is greater: 4 or 9?', a: '9', why: 'Count up: 1, 2, 3, 4, ... 9.\nYou say 9 after 4, so 9 is greater.\nWhy? Numbers you say later when counting are bigger.' }, wrong: ['4', 'They are the same', 'You cannot tell'],
     watch: { q: 'Which group has fewer?', pic: ['🐶 🐶 🐶 🐶', '🐱 🐱'], steps: ['Count the dogs: 4. Count the cats: 2.', 'Match each cat with a dog. 2 dogs have no partner.', 'The cats run out first, so the cats have fewer.'], a: 'The cats (2)' } }),
   teen: L({ emoji: '🖐️', hook: 'Teen numbers are made of one ten and some more ones. 14 is 10 and 4 more.',
     fig: { k: 'blocks', h: 0, t: 1, o: 4 }, cap: '1 ten (a stick of 10) and 4 ones makes 14.',

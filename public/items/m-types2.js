@@ -107,7 +107,7 @@ const R = 8; // versions per template (repeats are dropped)
   }
   // Two-step word problems (AR.1.2): drop-down with the operations.
   for (let v = 0; v < R; v++){
-    const g = ri(3, 8), e = ri(4, 9), u = ri(5, 25), tot = g * e - u;
+    const g = ri(3, 8), e = ri(4, 9), u0 = ri(5, 25), u = u0 < g * e ? u0 : 6 + u0 % (g * e - 7), tot = g * e - u; // never uses more markers than there are
     DD(K, id(), 'MA.3.AR.1.2', 3, `A teacher buys ${g} boxes of markers with ${e} markers in each box. The class uses ${u} markers.`, `To find how many markers are left, first {0}, then {1}. There are {2} markers left.`,
       [[`multiply ${g} × ${e}`, `add ${g} + ${e}`, `divide ${g * e} ÷ ${g}`], [`subtract ${u}`, `add ${u}`, `multiply by ${u}`], [tot, g * e + u, g + e - u > 0 ? g + e + u : g * e, g * e]],
       `Step 1: Find how many markers there were: ${g} equal boxes of ${e} means multiply.\nStep 2: ${g} × ${e} = ${g * e} markers.\nStep 3: The class used some, so subtract: ${g * e} − ${u} = ${tot}.\nWhy multiply first? You need the total before you can take any away.`);
