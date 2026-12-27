@@ -15,14 +15,16 @@ const text = (title, ...lines) => ({ k: 'tbl', txt: true, h: [title], rows: line
 window.OWL_SSDE = (g, catOf) => {
   const id = n => `hd${g}-${String(n).padStart(4, '0')}`, k = c => { const [std, topic] = c.split('.'); return [catOf(std), `DE.${g}.${std}.${topic}`]; };
   const one = { points: 1 };
+  // Labels written in the order of their boxes are mixed, because the screen shows them in the order given here.
+  const mix = (tiles, ans) => { if (ans.some((a, i) => i && a < ans[i - 1])) return [tiles, ans]; const h = Math.ceil(tiles.length / 2), o = []; for (let i = 0; i < h; i++){ if (h + i < tiles.length) o.push(h + i); o.push(i); } return [o.map(i => tiles[i]), o.map(i => ans[i])]; };
   return { tbl, text, of: psg => ({ psg }),
     mc: (n, c, stem, ch, why, x) => S.mc(id(n), ...k(c), stem, ch, w(why), x),
     multi: (n, c, stem, ch, ans, why, x) => S.multi(id(n), ...k(c), stem, ch, ans, w(why), x),
     two: (n, c, A, P, why, x) => S.two(id(n), ...k(c), A, P, w(why), x),
-    drag: (n, c, stem, tiles, bins, ans, why, x) => S.drag(id(n), ...k(c), stem, tiles, bins, ans, w(why), { ...one, ...x }),
+    drag: (n, c, stem, tiles, bins, ans, why, x) => { const [t, a] = mix(tiles, ans); return S.drag(id(n), ...k(c), stem, t, bins, a, w(why), { ...one, ...x }); },
     drop: (n, c, stem, txt, opts, ans, why, x) => S.drop(id(n), ...k(c), stem, txt, opts, ans, w(why), x),
     hot: (n, c, stem, spot, opts, ans, why, x) => ({ ...S.hot(id(n), ...k(c), stem, spot, opts, ans, w(why)), ...(x || {}) }),
-    grid: (n, c, stem, opts, rows, why, x) => { const [cat, code] = k(c); return { id: id(n), cat, type: 'match', grid: true, ...one, align: { 'FL-BEST': code, TEKS: code }, stem, opts, rows: rows.map(r => [r[0]]), answer: rows.map(r => r[1]), why: w(why), ...(x || {}) }; },
+    grid: (n, c, stem, opts, rows, why, x) => { const [cat, code] = k(c); return { id: id(n), cat, type: 'match', grid: true, ...one, align: { 'FL-BEST': code, TEKS: code }, stem, opts, rows: rows.map(r => [r[0]]), answer: rows.map(r => opts[r[1]]), why: w(why), ...(x || {}) }; },
     write: (n, c, psg, stem, plan, rubric, model) => { const [cat, code] = k(c); return { id: id(n), cat, psg, type: 'write', scr: true, points: 2, align: { 'FL-BEST': code, TEKS: code }, stem, plan, rubric, model, len: 'Write three or four sentences.', diff: 3 }; } };
 };
 }

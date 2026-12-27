@@ -15,9 +15,11 @@ if (ST && ST.tests.DE){
   // A source set is known by the category of its first question. Each test has one set from each half of the course (A and B).
   // Looked up when a test is built: on the live site the questions arrive after this file has run.
   const FIRST = {}, first = it => FIRST[it.id] || (FIRST[it.id] = (BK['HD' + it.id[2]].items.find(x => x.psg === it.psg) || it).cat);
-  const A = { 7: ['c'], 8: ['h2', 'h3'] }, half = it => A[it.id[2]].includes(first(it)), setA = it => !!it.psg && half(it), setB = it => !!it.psg && !half(it);
+  const A = { 6: ['g1', 'g2'], 7: ['c'], 8: ['h2', 'h3'] }, half = it => A[it.id[2]].includes(first(it)), setA = it => !!it.psg && half(it), setB = it => !!it.psg && !half(it);
   const rich = it => !it.psg && it.type !== 'mc', LEN = 30, N = 6;
   const G = {
+    6: { cats: { g1: 'Maps', g2: 'Environment', g3: 'Places', g4: 'Regions' }, mix: { g1: 8, g2: 7, g3: 7, g4: 8 }, course: 'world geography', times: 'three', std: 'the four geography standards',
+      tips: { g1: 'Keep a world map or globe near the table. When a country comes up in the news, find it together.', g2: 'On a walk, ask "What did people change here, and what did they leave as it was?"', g3: 'Pick a food your family likes and find out where it first came from and how it got here.', g4: 'Read the labels on clothes and fruit. Ask "Why was this made or grown there?"' } },
     7: { cats: { c: 'Civics', e: 'Economics' }, mix: { c: 16, e: 14 }, course: 'civics and economics', times: 'two', std: 'the civics and economics standards',
       tips: { c: 'Read a news story about a new law together. Ask "Which government made it, who gains, and whose rights does it touch?"', e: 'At the store, pick one price that changed. Ask "Did more people want it, or was there less of it to sell?"' } },
     8: { cats: { h1: 'Chronology, cause and effect', h2: 'Analyzing sources', h3: 'Comparing historians', h4: 'Historical content' }, mix: { h1: 9, h2: 6, h3: 4, h4: 11 }, course: 'United States history from 1783 to 1877, with Delaware\'s part in it', times: 'three', std: 'the four history standards',

@@ -1,4 +1,4 @@
-/* Social studies pictures (2026-12-27): maps of the Eastern Hemisphere, climate graphs and supply-and-demand graphs.
+/* Social studies pictures (2026-12-27): maps of the world, climate graphs and supply-and-demand graphs.
    Coastlines and country shapes: Natural Earth 1:110m (public domain, naturalearthdata.com), rounded to 0.2 degrees.
    Everything drawn on the maps (routes, rivers, shading, labels) is Owlmark's own and simplified for practice. Country
    borders are drawn only where a question needs them (borders: true); history maps show coastlines alone.
@@ -8,6 +8,7 @@
                 col, dash, w, arrow }], areas: [{ p: [[lon, lat]...], col, line }], dots: [{ at, l, side: r|l|t|b }], text: [{ at, l, size, it, rot }],
                 marks: [{ at, l }] (lettered circles; the clickable parts of a hot spot), legend: [[col, label, 'line'|'dash'|'dot']],
                 peaks: [[lon, lat]...] (mountain signs), title, alt.
+                set: 'us' (states drawn; fill takes state names) or 'de' (Delaware's counties and the states around it; soc-figs2.js).
    k: 'climate' mm: 12 monthly rainfalls, c: 12 monthly temperatures, title.
    k: 'market'  a supply line and a demand line with a price scale; shift: 'D+'|'D-'|'S+'|'S-' draws a second line. */
 {
@@ -152,7 +153,13 @@ const SHAPES = {
 "eSwatini":"160,-134 -1,-2 -3,0 -3,2 0,2 2,2 0,1 2,1 2,-1 1,-2"
 };
 const PATHS = {};
-const path = n => PATHS[n] || (PATHS[n] = (SHAPES[n] || '').split('|').filter(Boolean).map(r => { let x = 0, y = 0; return 'M' + r.split(' ').map((c, i) => { const [a, b] = c.split(',').map(Number); x += a; y += b; return `${i ? 'L' : ''}${x} ${-y}`; }).join('') + 'Z'; }).join(''));
+const GEO = window.OWL_GEO || {}, SETS = { world: [5, Object.assign(SHAPES, GEO.west)], us: [10, GEO.us || {}], de: [50, GEO.de || {}] }; // points per degree, shapes
+const path = (n, set = 'world') => PATHS[set + n] || (PATHS[set + n] = (SETS[set][1][n] || '').split('|').filter(Boolean).map(r => { let x = 0, y = 0; return 'M' + r.split(' ').map((c, i) => { const [a, b] = c.split(',').map(Number); x += a; y += b; return `${i ? 'L' : ''}${x} ${-y}`; }).join('') + 'Z'; }).join(''));
+// The Great Lakes (simplified); the states drawn on top give the southern shores.
+const LAKES = [[[-92.1, 46.7], [-90.5, 47.6], [-89.3, 48.1], [-88.3, 48.7], [-86.3, 48.7], [-85, 47.9], [-84.7, 47], [-84.6, 46.4], [-87.5, 46.3], [-90.8, 46.6]],
+  [[-84.4, 46], [-81.7, 46], [-80.7, 45.9], [-79.8, 44.8], [-80.9, 44.6], [-81.3, 45.2], [-81.7, 44.3], [-81.7, 43.4], [-82.4, 43], [-84, 43.5], [-83.6, 45], [-84.8, 45.7]],
+  [[-88, 41.6], [-86, 41.8], [-85.2, 45], [-84.7, 45.8], [-84.7, 46.1], [-87, 46], [-88.1, 44.5]], [[-83.5, 41.6], [-83.1, 42.05], [-82.5, 42], [-81.8, 42.3], [-81.2, 42.65], [-80.1, 42.6], [-79, 42.85], [-78.8, 42.8], [-80, 42], [-82.5, 41.3]],
+  [[-79.8, 43.3], [-79.3, 43.65], [-78, 43.95], [-76.5, 44.2], [-76.1, 43.5], [-79, 43.1]]];
 const make = ({ svg, esc, T }) => {
   const INK = '#10262d', SEA = '#d6eaf2', LAND = '#f3ead2', EDGE = '#8b7f61';
   const title = f => f.title ? `<p style="margin:0 0 4px;font-weight:700">${esc(f.title)}</p>` : '';
@@ -160,11 +167,11 @@ const make = ({ svg, esc, T }) => {
   const map = f => {
     const [w, s, e, n] = f.box, W = 460, kx = W / (e - w), ky = kx / Math.cos((s + n) / 2 * Math.PI / 180), H = Math.round((n - s) * ky);
     const X = lon => (lon - w) * kx, Y = lat => (n - lat) * ky, P = ([a, b]) => `${X(a).toFixed(1)},${Y(b).toFixed(1)}`;
-    // Shapes are stored in fifths of a degree.
-    const land = (names, fill, edge, sw) => `<g transform="matrix(${(kx / 5).toFixed(4)} 0 0 ${(ky / 5).toFixed(4)} ${(-w * kx).toFixed(2)} ${(n * ky).toFixed(2)})">${names.map(c => `<path d="${path(c)}" fill="${fill}" stroke="${edge}" stroke-width="${sw}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('')}</g>`;
+    // World shapes are stored in fifths of a degree, U.S. states in tenths, the Delaware area in fiftieths.
+    const land = (names, fill, edge, sw, set = 'world') => `<g transform="matrix(${(kx / SETS[set][0]).toFixed(4)} 0 0 ${(ky / SETS[set][0]).toFixed(4)} ${(-w * kx).toFixed(2)} ${(n * ky).toFixed(2)})">${names.map(c => `<path d="${path(c, set)}" fill="${fill}" stroke="${edge}" stroke-width="${sw}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('')}</g>`;
     const all = Object.keys(SHAPES);
-    let c = `<rect width="${W}" height="${H}" fill="${SEA}"/>` + land(all, LAND, EDGE, 1.6) + (f.borders ? land(all, LAND, EDGE, 1) : land(all, LAND, LAND, 1));
-    for (const g of f.fill || []) c += land(g.c, g.col, f.borders ? EDGE : g.col, 1);
+    let c = `<rect width="${W}" height="${H}" fill="${SEA}"/>` + (f.set === 'de' ? land(['Delaware'], LAND, LAND, 4, 'de') + land(Object.keys(SETS.de[1]).filter(n => n !== 'Delaware'), LAND, EDGE, 1, 'de') : land(all, LAND, EDGE, 1.6) + (f.borders ? land(all, LAND, EDGE, 1) : land(all, LAND, LAND, 1)) + (f.set === 'us' ? LAKES.map(l => `<polygon points="${l.map(P).join(' ')}" fill="${SEA}" stroke="${EDGE}" stroke-width="1"/>`).join('') + land(Object.keys(SETS.us[1]), LAND, EDGE, 1, 'us') : ''));
+    for (const g of f.fill || []) c += land(g.c, g.col, f.borders || f.set ? EDGE : g.col, 1, f.set || 'world');
     for (const a of f.areas || []) c += `<polygon points="${a.p.map(P).join(' ')}" fill="${a.col}" fill-opacity=".6" stroke="${a.line || a.col}" stroke-width="1.5" stroke-linejoin="round"/>`;
     for (const l of f.lines || []) { const col = l.col || '#2f6fb0'; c += `<polyline points="${l.p.map(P).join(' ')}" fill="none" stroke="${col}" stroke-width="${l.w || 2.5}" ${l.dash ? 'stroke-dasharray="7 5"' : ''} stroke-linecap="round" stroke-linejoin="round"/>`;
       if (l.arrow) { const [a, b] = l.p.slice(-2), x = X(b[0]), y = Y(b[1]), t = Math.atan2(y - Y(a[1]), x - X(a[0])), q = (d, o) => `${(x - d * Math.cos(t) + o * Math.sin(t)).toFixed(1)},${(y - d * Math.sin(t) - o * Math.cos(t)).toFixed(1)}`; c += `<polygon points="${q(-7, 0)} ${q(7, 7)} ${q(7, -7)}" fill="${col}"/>`; } }
