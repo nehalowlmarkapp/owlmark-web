@@ -958,7 +958,7 @@ SIMS.front = {
   tag: s => (s.w ? 'Westbrook ' : '') + ['Noon', '2 p.m.', '4 p.m.', '6 p.m.', '8 p.m.'][s.t],
   ctl: [{ key: 'w', label: 'Weather station', head: 'Town', opts: [[0, 'Cedar Falls'], [1, 'Westbrook (100 km west)']] },
     { key: 't', label: 'Time', head: 'Time', opts: [[0, 'Noon'], [1, '2 p.m.'], [2, '4 p.m.'], [3, '6 p.m.'], [4, '8 p.m.']] }],
-  out: [{ key: 'c', head: 'Temp.', unit: '°C' }, { key: 'u', head: 'Humid- ity', unit: '%' }, { key: 'p', head: 'Air pres- sure', unit: 'mb' }, { key: 'd', head: 'Wind from', unit: '' }, { key: 'k', head: 'Sky', unit: '' }],
+  out: [{ key: 'c', head: 'Temp.', unit: '°C' }, { key: 'u', head: 'Humidity', unit: '%' }, { key: 'p', head: 'Air pressure', unit: 'mb' }, { key: 'd', head: 'Wind from', unit: '' }, { key: 'k', head: 'Sky', unit: '' }],
   plan: [0, 1, 2, 3, 4].map(t => ({ w: 0, t })),
   calc(s){ const r = FRONT[s.t + s.w]; return { c: r[0], u: r[1], p: r[2], d: r[3], k: r[4] }; },
   scene(s, res, go, h){ const i = s.t + s.w, x = 96 + (i - 2) * 55, sky = res ? FRONT[i][4] : '', move = !!res && go && !calm(); // x: where the front meets the ground; the station stands at 96
@@ -989,9 +989,9 @@ SIMS.dive = {
     if (res){ for (let i = 0; i < Math.round(+res.k); i++) { const x = 26 + i * 13 + rnd() * 6, t = 52 + rnd() * 22; out += `<path d="M${x.toFixed(0)} 148 q-7 ${((t - 148) / 4).toFixed(0)} 0 ${((t - 148) / 2).toFixed(0)} t0 ${((t - 148) / 2).toFixed(0)}" fill="none" stroke="#7a7a1f" stroke-width="5" stroke-linecap="round"/>`; }
       for (let i = 0; i < Math.round(+res.u); i++) { const x = 24 + rnd() * 196, y = 140 + rnd() * 10; out += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="4.5" fill="#6b2f73" stroke="#2f1233" stroke-width="1.5" stroke-dasharray="1.6 1.4"/>`; }
       if (s.b !== 3) out += '<path d="M96 40 q14 -9 32 -2 q10 -6 14 1 q-2 8 -14 6 q-16 8 -32 -5 Z" fill="#7b5636" stroke="#3a2614" stroke-width="1.3"/>'; }
-    return h.svg(360, 172, `The sea floor of Bay ${s.b}.${res ? ` In ${s.n} plot${s.n > 1 ? 's' : ''} the divers find an average of ${res.u} sea urchins and ${res.k} kelp plants, and they see ${res.f} kinds of fish.` : ''}`,
+    return h.svg(360, 172, `The sea floor of Bay ${s.b}.${res ? ` In ${s.n} plot${s.n > 1 ? 's' : ''} the divers find an average of ${res.u} sea urchin${res.u === '1' ? '' : 's'} and ${res.k} kelp plant${res.k === '1' ? '' : 's'}, and they see ${res.f} kinds of fish.` : ''}`,
       `<rect x="10" y="30" width="224" height="124" rx="8" fill="#cfe8f2" stroke="#0f4c5c" stroke-width="2"/><rect x="11" y="144" width="222" height="9" fill="#d9c08a"/><g${move ? ' opacity="0"><animate attributeName="opacity" from="0" to="1" dur="1s" fill="freeze"/>' : '>'}${out}</g>` + h.T(120, 21, `Bay ${s.b}: one plot`, 'font-size="16" font-weight="700"')
-      + (res ? h.T(298, 46, `${res.u} urchins`, 'font-size="16" font-weight="700"') + h.T(298, 72, `${res.k} kelp plants`, 'font-size="16" font-weight="700"') + h.T(298, 94, s.n > 1 ? 'average of' : 'in', 'font-size="14"') + h.T(298, 111, s.n > 1 ? `${s.n} plots` : '1 plot', 'font-size="14"') + h.T(298, 142, `${res.f} kinds of fish`, 'font-size="14"') : h.T(298, 80, `${s.n} plot${s.n > 1 ? 's' : ''}`, 'font-size="16" font-weight="700"') + h.T(298, 98, 'to count', 'font-size="14"'))); }
+      + (res ? h.T(298, 46, `${res.u} urchin${res.u === '1' ? '' : 's'}`, 'font-size="16" font-weight="700"') + h.T(298, 72, `${res.k} kelp plant${res.k === '1' ? '' : 's'}`, 'font-size="16" font-weight="700"') + h.T(298, 94, s.n > 1 ? 'average of' : 'in', 'font-size="14"') + h.T(298, 111, s.n > 1 ? `${s.n} plots` : '1 plot', 'font-size="14"') + h.T(298, 142, `${res.f} kinds of fish`, 'font-size="14"') : h.T(298, 80, `${s.n} plot${s.n > 1 ? 's' : ''}`, 'font-size="16" font-weight="700"') + h.T(298, 98, 'to count', 'font-size="14"'))); }
 };
 // One pure material and one test. The results are the properties in the task's own Table 1.
 const MIXT = { fe: ['Sticks to the magnet', 'Sinks, does not dissolve'], sand: ['Not attracted', 'Sinks, does not dissolve'], salt: ['Not attracted', 'Dissolves'], dust: ['Not attracted', 'Floats, does not dissolve'] };
@@ -1071,7 +1071,7 @@ SIMS.bass = {
   title: 'Simulation: bass in the school pond', run: 'Let one year pass', row: 'Pond', wrap: true, cap: 'Table 2: Living things in the pond (my data)', data: 'Table 2: Living things in the pond',
   tag: s => ({ 0: 'No bass (last year)', 5: '5 bass (this year)', 2: '2 bass' }[s.b]),
   ctl: [{ key: 'b', label: 'Largemouth bass in the pond', head: 'Bass', opts: [[0, 'No bass'], [2, '2 bass'], [5, '5 bass']] }],
-  out: [{ key: 'd', head: 'Dragonfly young', unit: '' }, { key: 'm', head: 'Min- nows', unit: '' }, { key: 'w', head: 'Water fleas in a scoop', unit: '' }, { key: 'a', head: 'Algae cover', unit: '' }],
+  out: [{ key: 'd', head: 'Dragonfly young', unit: '' }, { key: 'm', head: 'Minnows', unit: '' }, { key: 'w', head: 'Water fleas in a scoop', unit: '' }, { key: 'a', head: 'Algae cover', unit: '' }],
   plan: [{ b: 0 }, { b: 5 }],
   calc(s){ const r = SPOND[s.b]; return { d: String(r[3]), m: String(r[2]), w: `About ${r[1]}`, a: `${r[0]}%` }; },
   scene(s, res, go, h){ const r = SPOND[res ? s.b : 0], move = !!res && go && !calm(); let seed = 9, o = ''; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -1164,7 +1164,7 @@ const HAIR = { most: [8, 12, 17, 21], any: [8, 8, 9, 8], few: [8, 5, 3, 2] };
 SIMS.breed = {
   title: 'Simulation: choosing the parent plants', run: 'Grow the plants', row: 'Test', wrap: true, data: 'Average number of hairs on a leaf',
   ctl: [{ key: 'p', label: 'Plants chosen as parents in each generation', head: 'Parents chosen', opts: [['most', 'Line A: most hairs'], ['any', 'Line B: by chance'], ['few', 'Line C: fewest hairs']] },
-    { key: 'g', label: 'Generation to measure', head: 'Gener- ation', opts: [[1, '1'], [2, '2'], [3, '3'], [4, '4']] }],
+    { key: 'g', label: 'Generation to measure', head: 'Generation', opts: [[1, '1'], [2, '2'], [3, '3'], [4, '4']] }],
   out: [{ key: 'n', head: 'Average hairs', unit: '' }],
   plan: ['most', 'any'].flatMap(p => [1, 2, 3, 4].map(g => ({ p, g }))),
   calc(s){ return { n: String(HAIR[s.p][s.g - 1]) }; },
@@ -1205,7 +1205,7 @@ SIMS.mixwater = {
 // flap sends in more light, and newspaper walls slow the loss. The factors are set so that the four planned ovens give the set's own data.
 SIMS.oven = {
   title: 'Simulation: building a solar oven', run: 'Leave it in the sun', row: 'Oven', names: ['A', 'B', 'C', 'D'], wrap: true, data: 'Temperature inside each oven after 30 minutes (all started at 24 °C)', cap: 'My data (every oven starts at 24 °C)',
-  ctl: [{ key: 'b', label: 'Black paper on the floor', head: 'Black floor', opts: [[0, 'No'], [1, 'Yes']] }, { key: 'f', label: 'Foil flap', head: 'Foil flap', opts: [[0, 'No'], [1, 'Yes']] }, { key: 'n', label: 'Newspaper in the walls', head: 'News- paper walls', opts: [[0, 'No'], [1, 'Yes']] }],
+  ctl: [{ key: 'b', label: 'Black paper on the floor', head: 'Black floor', opts: [[0, 'No'], [1, 'Yes']] }, { key: 'f', label: 'Foil flap', head: 'Foil flap', opts: [[0, 'No'], [1, 'Yes']] }, { key: 'n', label: 'Newspaper in the walls', head: 'Newspaper walls', opts: [[0, 'No'], [1, 'Yes']] }],
   out: [{ key: 'T', head: 'After 30 minutes', unit: '°C' }],
   plan: [{ b: 0, f: 0, n: 0 }, { b: 1, f: 0, n: 0 }, { b: 1, f: 1, n: 0 }, { b: 1, f: 1, n: 1 }],
   calc(s){ return { T: String(Math.round(24 + 14 * (s.b ? 22 / 14 : 1) * (s.f ? 1.5 : 1) * (s.n ? 39 / 33 : 1))) }; },
@@ -1328,6 +1328,8 @@ const nameAt = (M, i) => (M.names && M.names[i]) || i + 1; // planned rows can b
 const labelOf = (M, s, i) => M.tag ? M.tag(s) : nameAt(M, i); // tag: a row is named by its settings ("Noon", "Bay 1"), and the settings get no columns of their own
 const cols = M => M.tag ? [] : M.ctl;
 const rowOf = (M, S, at) => { const l = shown(M, S), i = l.findIndex(x => x.at === at); return M.tag ? `"${M.tag(l[i].s)}"` : `${M.row || 'Trial'} ${nameAt(M, i)}`; };
+// "1 meters" in a scene's description reads "1 meter" (not 0.1 or 11).
+const one = t => t.replace(/(^|[^\d.,])1 (meter|centimeter|joule|millinewton)s\b/g, '$11 $2');
 const thead = (M, e) => `<thead><tr><th>${e(M.row || 'Trial')}</th>${cols(M).map(c => `<th>${e(c.head)}</th>`).join('')}${M.out.map(o => `<th>${e(o.head + (o.unit ? ' (' + o.unit + ')' : ''))}</th>`).join('')}</tr></thead>`;
 const cells = (M, r, e, done) => { const o = done ? M.calc(r) : null; return cols(M).map(c => `<td>${e(lab(c, r[c.key]))}</td>`).join('') + M.out.map(x => `<td>${o ? e(o[x.key]) : '?'}</td>`).join(''); };
 /* The child's own data as a graph (model.graph = { x: setting on the bottom axis, by: setting that gives each line its color and shape }).
@@ -1349,7 +1351,7 @@ const oneChange = (M, S) => { const n = S.rows.length; if (n < 2 || M.ctl.length
 const inner = (id, h, flash) => { const M = SIMS[id], S = stateOf(id), e = h.esc; const last = flash && flash.row != null ? S.rows[flash.row] : null;
   const res = last ? M.calc(last) : null, show = last || S.set, list = shown(M, S), left = (M.plan || []).length ? list.filter(x => x.at < 0).length : 0;
   const start = M.plan ? `Run each ${(M.row || 'Trial').toLowerCase()} in the table: choose its settings, then press the button. The result fills in your table.` : 'Choose your settings, then press the button. Each trial is added to your table.';
-  return `<h5 class="simt">${e(M.title)}</h5><div class="simscene">${M.scene(show, res, !!(flash && flash.go), h)}</div>`
+  return `<h5 class="simt">${e(M.title)}</h5><div class="simscene">${one(M.scene(show, res, !!(flash && flash.go), h))}</div>`
     + M.ctl.map(c => `<div class="simctl"><span class="siml" id="siml-${id}-${c.key}">${e(c.label)}</span><div class="simopts" role="radiogroup" aria-labelledby="siml-${id}-${c.key}">${c.opts.map(o => `<button type="button" class="simo" role="radio" aria-checked="${S.set[c.key] === o[0]}" data-simk="${c.key}" data-simv="${o[0]}">${e(o[1])}</button>`).join('')}</div></div>`).join('')
     + `<p class="simgo"><button type="button" class="sun simrun" data-simrun="1">▶ ${e(M.run)}</button></p>`
     + `<p class="simmsg" role="status" aria-live="polite">${flash && flash.msg ? e(flash.msg) : S.rows.length ? (left ? `${left} of the planned ${(M.row || 'Trial').toLowerCase()}${(M.plan || []).length === 1 ? ' is' : 's are'} not run yet.` : '') : start}</p>`
@@ -1375,7 +1377,7 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
     + '.simscene svg{max-width:100%;height:auto;display:block;margin:0 auto}.simctl{margin:10px 0}.siml{display:block;font-weight:700;margin-bottom:6px}.simopts{display:flex;flex-wrap:wrap;gap:6px}'
     + '.simo{min-height:44px;min-width:50px;padding:6px 5px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}'
     + '.simo[aria-checked="true"]{border-color:#e0a800;background:#ffc93c;color:#10262d}.simgo{margin:12px 0 4px}.simrun{min-height:48px;padding:8px 22px}.simmsg{min-height:1.4em;margin:6px 0;font-weight:700}'
-    + '.simbox table.simdata{width:100%;max-width:none;margin:6px 0 8px;font-size:15px;line-height:1.3}.simbox table.simdata td,.simbox table.simdata th,.simbox table.simdata td:first-child{text-align:center;padding:6px 3px}.simbox .simdata td{white-space:nowrap}.simbox .simwrap td{white-space:normal}.simbox table.simsmall{font-size:13px}.simbox table.simsmall td,.simbox table.simsmall th,.simbox table.simsmall td:first-child{padding:6px 2px}.simnew td{background:rgba(255,201,60,.4)}.simclr{margin:0 0 6px}.simgr{margin:6px 0}.simgt{margin:8px 0 2px}.simask{margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}';
+    + '.simbox table.simdata{width:100%;max-width:none;margin:6px 0 8px;font-size:15px;line-height:1.3}.simbox table.simdata td,.simbox table.simdata th,.simbox table.simdata td:first-child{text-align:center;padding:6px 3px}.simbox .simdata td{white-space:nowrap}.simbox .simwrap td{white-space:normal}.simbox table.simsmall{font-size:13px}.simbox table.simsmall td,.simbox table.simsmall th,.simbox table.simsmall td:first-child{padding:6px 1px}.simbox table.simsmall th{font-size:12px}.simnew td{background:rgba(255,201,60,.4)}.simclr{margin:0 0 6px}.simgr{margin:6px 0}.simgt{margin:8px 0 2px}.simask{margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}';
   const put = () => { try { if (document.getElementById('simcss') || !document.head) return; const el = document.createElement('style'); el.id = 'simcss'; el.textContent = css; document.head.appendChild(el); } catch (e) {} };
   put();
   document.addEventListener('click', ev => { const t = ev.target && ev.target.closest ? ev.target.closest('[data-simk],[data-simrun],[data-simclr],[data-simgraph]') : null; if (!t) return;
