@@ -53,8 +53,8 @@ Object.assign(B.passages, {
 Object.assign(B.passages, { newpond: { title: 'Task: The School Pond', paras: [
     'A school has a small pond. Every May, fifth graders count the living things in it. They scoop water samples, count what they find, and estimate how much of the surface is covered by green algae.',
     'This year the students find something new: several largemouth bass. Nobody knows who put them in. The students also notice that the pond looks much greener than last year.',
-    'From books, the students learn what each pond organism eats. The table shows this and the counts for both years.'],
-    fig: { k: 'tbl', h: ['Organism', 'What it eats', 'Last year', 'This year'], rows: [['Algae', 'Makes its own food using sunlight', 'Covers 20% of the surface', 'Covers 60% of the surface'], ['Water fleas', 'Algae', 'About 900 per scoop', 'About 150 per scoop'], ['Minnows', 'Algae and water fleas', '40 counted', '95 counted'], ['Dragonfly young', 'Water fleas', '30 counted', '6 counted'], ['Largemouth bass', 'Dragonfly young and small animals on the bottom', '0', '5 counted']] } } });
+    'From books, the students learn what each pond organism eats. Table 1 shows this. The students also put the counts for both years into a computer model of the pond, so that they can test what the bass change. Table 2, the data table for the pond, is with the questions that use it.'],
+    fig: { k: 'tbl', title: 'Table 1: What the pond organisms eat', h: ['Organism', 'What it eats'], rows: [['Algae', 'Makes its own food using sunlight'], ['Water fleas', 'Algae'], ['Minnows', 'Algae and water fleas'], ['Dragonfly young', 'Water fleas'], ['Largemouth bass', 'Dragonfly young and small animals on the bottom']] } } });
 
 const NEW = [
   // ===== Task 6: The Paper Footbridge (Technology/Engineering) =====
@@ -114,32 +114,32 @@ const NEW = [
     'The sunny puddle got more energy from the Sun, so its water evaporated faster. In the model, the dish in the sun lost 38 mL but the dish in the shade lost only 15 mL. The water from the sunny puddle is not gone. It is water vapor in the air, and it can condense into clouds later.'),
 
   // ===== Task 8: The School Pond (Life Science) =====
-  mc('s5-0516', O, 'ls', '5-LS2-1', 'newpond', 'Which organism in the table is a producer?',
+  mc('s5-0516', O, 'ls', '5-LS2-1', 'newpond', 'Which organism in Table 1 is a producer?',
     ['Algae', 'Water fleas', 'Minnows', 'Largemouth bass'], 0,
-    'Step 1: A producer makes its own food.\nStep 2: The table says algae make their own food using sunlight.\nStep 3: Every other organism in the table eats something.\nWhy: Producers bring energy from the Sun into a food web.'),
-  mc('s5-0517', O, 'ls', '5-LS2-1', 'newpond', 'Which food chain is supported by the table?',
+    'Step 1: A producer makes its own food.\nStep 2: Table 1 says algae make their own food using sunlight.\nStep 3: Every other organism in Table 1 eats something.\nWhy: Producers bring energy from the Sun into a food web.'),
+  mc('s5-0517', O, 'ls', '5-LS2-1', 'newpond', 'Which food chain is supported by Table 1?',
     ['Algae → largemouth bass → water fleas', 'Water fleas → algae → minnows', 'Algae → water fleas → dragonfly young → largemouth bass', 'Largemouth bass → dragonfly young → algae'], 2,
     'Step 1: Start with the producer, algae.\nStep 2: Water fleas eat algae. Dragonfly young eat water fleas. Bass eat dragonfly young.\nStep 3: The arrows point from the food to the animal that eats it.\nWhy: A food chain shows how matter and energy pass from one organism to the next.'),
-  drop('s5-0518', O, 'ls', '5-LS2-1', 'newpond', 'Complete the sentences using the table.', 'From last year to this year, the number of dragonfly young went {0}. The most likely cause is that the bass {1} them.',
+  drop('s5-0518', O, 'ls', '5-LS2-1', 'newpond', 'Complete the sentences using Table 1 and Table 2.', 'From last year to this year, the number of dragonfly young went {0}. The most likely cause is that the bass {1} them.',
     [['down', 'up'], ['ate', 'fed']], ['down', 'ate'],
-    'Step 1: Dragonfly young: 30 last year, 6 this year. The number went down.\nStep 2: The table says bass eat dragonfly young.\nStep 3: Bass were new this year, so they are the likely cause.\nWhy: A new predator can quickly lower the number of the animals it eats.'),
-  mc('s5-0519', O, 'ls', '5.12A', 'newpond', 'The number of water fleas fell from about 900 to about 150 per scoop. Which change in the table best explains this?',
+    'Step 1: Read the dragonfly young in Table 2: 30 last year with no bass, 6 this year with 5 bass. The number went down.\nStep 2: Table 1 says bass eat dragonfly young.\nStep 3: Bass were new this year, so they are the likely cause.\nWhy: A new predator can quickly lower the number of the animals it eats.'),
+  mc('s5-0519', O, 'ls', '5.12A', 'newpond', 'The number of water fleas fell from about 900 to about 150 per scoop. Which change in Table 2 best explains this?',
     ['There was less algae for them to eat.', 'Bass ate the water fleas.', 'There were fewer dragonfly young.', 'There were many more minnows, and minnows eat water fleas.'], 3,
-    'Step 1: Find what eats water fleas: minnows and dragonfly young.\nStep 2: Dragonfly young went down, so they ate fewer water fleas, not more.\nStep 3: Minnows went up from 40 to 95, so many more water fleas were eaten.\nWhy: When the number of a consumer rises, the number of its food usually falls.'),
-  multi('s5-0520', O, 'ls', '5.12A', 'newpond', 'Select the TWO statements, supported by the table, that help explain why algae now cover more of the pond.',
+    'Step 1: Use Table 1 to find what eats water fleas: minnows and dragonfly young.\nStep 2: In Table 2, dragonfly young went down, so they ate fewer water fleas, not more.\nStep 3: Minnows went up from 40 to 95, so many more water fleas were eaten.\nWhy: When the number of a consumer rises, the number of its food usually falls.'),
+  multi('s5-0520', O, 'ls', '5.12A', 'newpond', 'Select the TWO statements, supported by the tables, that help explain why algae now cover more of the pond.',
     ['There are far fewer water fleas, and water fleas eat algae.', 'The bass eat algae.', 'Algae make their own food, so they can spread when less of them is eaten.', 'There are more dragonfly young.', 'Minnows stopped eating algae.'], [0, 2],
-    'Step 1: Find what eats algae: water fleas and minnows.\nStep 2: Water fleas fell from about 900 to about 150 per scoop, so much less algae was eaten.\nStep 3: Algae make their own food from sunlight, so they keep growing and spread.\nWhy: When fewer consumers eat a producer, the producer can increase.'),
+    'Step 1: Use Table 1 to find what eats algae: water fleas and minnows.\nStep 2: In Table 2, water fleas fell from about 900 to about 150 per scoop, so much less algae was eaten.\nStep 3: Algae make their own food from sunlight, so they keep growing and spread.\nWhy: When fewer consumers eat a producer, the producer can increase.'),
   drag('s5-0521', O, 'ls', '5-LS2-1', 'newpond', 'Drag each organism to the group that describes it.', ['Algae', 'Water fleas', 'Dragonfly young', 'Largemouth bass'],
     ['Makes its own food', 'Eats only producers', 'Eats other animals'], [0, 1, 2, 2],
-    'Step 1: Use the "What it eats" column.\nStep 2: Algae make their own food. Water fleas eat only algae, which is a producer.\nStep 3: Dragonfly young eat water fleas, and bass eat dragonfly young and other small animals.\nWhy: Organisms in a food web can be grouped by how they get their food.'),
+    'Step 1: Use the "What it eats" column of Table 1.\nStep 2: Algae make their own food. Water fleas eat only algae, which is a producer.\nStep 3: Dragonfly young eat water fleas, and bass eat dragonfly young and other small animals.\nWhy: Organisms in a food web can be grouped by how they get their food.'),
   two('s5-0522', O, 'ls', '5.12A', 'newpond',
     ['Suppose all of the bass are removed from the pond. What will most likely happen to the number of dragonfly young over the next year?', ['It will increase.', 'It will fall to zero.', 'It will stay at 6.', 'It will change into bass.'], 0],
     ['Which evidence supports this prediction?', ['Algae make their own food.', 'There were 30 dragonfly young last year, when no bass lived in the pond.', 'Minnows eat algae.', 'The pond is small.'], 1],
-    'Step 1: The table shows that bass eat dragonfly young.\nStep 2: Without bass, fewer dragonfly young would be eaten.\nStep 3: Last year, with no bass, there were 30, so the number would likely rise toward that again.\nWhy: Removing a predator usually lets the number of its prey grow.'),
-  write('s5-0523', O, 'ls', '5.12A', 'newpond', 'Explain how adding a few bass could have made the pond greener. Describe the chain of changes, using the feeding information and the counts in the table.',
+    'Step 1: Table 1 shows that bass eat dragonfly young.\nStep 2: Without bass, fewer dragonfly young would be eaten.\nStep 3: Table 2 shows that last year, with no bass, there were 30, so the number would likely rise toward that again.\nWhy: Removing a predator usually lets the number of its prey grow.'),
+  write('s5-0523', O, 'ls', '5.12A', 'newpond', 'Explain how adding a few bass could have made the pond greener. Describe the chain of changes, using the feeding information in Table 1 and the counts in Table 2.',
     ['What do bass eat, and what happened to that animal?', 'What happened to the water fleas, and why?', 'What eats algae?'],
     ['Says bass ate dragonfly young (30 down to 6)', 'Says water fleas went down (about 900 to about 150), linked to more minnows or to the changed food web', 'Says fewer water fleas ate less algae, so algae spread (20% to 60%)'],
-    'The bass ate dragonfly young, so their number fell from 30 to 6. The minnows more than doubled, and they eat water fleas, so the water fleas dropped from about 900 to about 150 per scoop. Water fleas eat algae. With far fewer water fleas, more algae survived and now cover 60% of the pond instead of 20%.'),
+    'The bass ate dragonfly young, so in Table 2 their number fell from 30 to 6. The minnows more than doubled, and they eat water fleas, so the water fleas dropped from about 900 to about 150 per scoop. Water fleas eat algae. With far fewer water fleas, more algae survived and now cover 60% of the pond instead of 20%.'),
 
   // ===== Task 9: The Mystery Powder (Physical Science) =====
   mc('s5-0524', M, 'ps', '5.6A', 'powders', 'Why can the students NOT identify the powders just by looking at them?',
@@ -201,7 +201,7 @@ for (const it of NEW) B.items.push(it);
 // Tasks with a simulation (items/sci-sim.js): every question of the task shows it between the question and the answers.
 // On a state test that does not use simulations the same figure is the finished data table of the planned trials.
 // SIMQ lists single questions, for tasks where only some questions use the data.
-const SIMOF = { puddle: 'puddle' }, SIMQ = { 's5-0534': 'phone', 's5-0535': 'phone', 's5-0536': 'phone', 's5-0538': 'phone', 's5-0539': 'phone',
+const SIMOF = { puddle: 'puddle' }, SIMQ = { 's5-0518': 'bass', 's5-0519': 'bass', 's5-0520': 'bass', 's5-0522': 'bass', 's5-0523': 'bass', 's5-0534': 'phone', 's5-0535': 'phone', 's5-0536': 'phone', 's5-0538': 'phone', 's5-0539': 'phone',
   's5-0527': 'powder', 's5-0528': 'powder', 's5-0531': 'powder',
   's5-0502': 'bridge', 's5-0503': 'bridge', 's5-0504': 'bridge', 's5-0506': 'bridge', 's5-0507': 'bridge' };
 for (const it of B.items) { const id = it.ma && (SIMQ[it.id] || SIMOF[it.psg]); if (id && !it.fig) it.fig = { k: 'sim', id }; }
