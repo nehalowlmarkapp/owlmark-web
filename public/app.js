@@ -6,8 +6,9 @@ const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R
   socga: { name: 'Social Studies', pre: 'HG', only: true, states: { GA: ['8'] } },
   socin: { name: 'Social Studies', pre: 'HI', only: true, states: { IN: ['5'] } },
   socky: { name: 'Social Studies', pre: 'HK', only: true, states: { KY: ['5', '8'] } },
-  socla: { name: 'Social Studies', pre: 'HL', only: true, states: { LA: ['3', '4', '5', '6', '7', '8'] } } };
-// States teach different social studies in the same grade, so a state can have a subject key and banks of its own under the same name: Delaware is 'socde', banks HD4 to HD8, Georgia is 'socga', bank HG8, Indiana is 'socin', bank HI5, Kentucky is 'socky', banks HK5 and HK8, and Louisiana is 'socla', banks HL3 to HL8.
+  socla: { name: 'Social Studies', pre: 'HL', only: true, states: { LA: ['3', '4', '5', '6', '7', '8'] } },
+  socmd: { name: 'Social Studies', pre: 'HM', only: true, states: { MD: ['8'] } } };
+// States teach different social studies in the same grade, so a state can have a subject key and banks of its own under the same name: Delaware is 'socde', banks HD4 to HD8, Georgia is 'socga', bank HG8, Indiana is 'socin', bank HI5, Kentucky is 'socky', banks HK5 and HK8, Louisiana is 'socla', banks HL3 to HL8, and Maryland is 'socmd', bank HM8.
 const isSoc = s => /^(soc|civ)/.test(s || ''); // social studies of any state, and civics
 // Social studies shows only for the states and grades listed in `states` (Texas grade 8, bank H8; Colorado grade 7, bank H7).
 // Civics is a subject of its own because Texas grade 8 social studies already owns bank H8: Massachusetts grade 8 (MCAS Civics), bank V8.
@@ -4273,7 +4274,7 @@ function printCard(nick, login, password){
 /* A child's own page: switcher, Math / Reading tabs, skills by status, goal, recent activity, scores, stickers. */
 // Bank short names miss grades or state-named tests (STAAR Reading, CAASPP ELA...), so fall back to the test name.
 const READ_TEST = /Reading|ELA|Literacy|English/i;
-const subjOfResult = x => { if (/Civics/i.test(x.test || '')) return 'civ'; if (/DeSSA Social Studies/i.test(x.test || '')) return 'socde'; if (/Georgia Milestones Social Studies/i.test(x.test || '')) return 'socga'; if (/ILEARN Social Studies/i.test(x.test || '')) return 'socin'; if (/KSA Social Studies/i.test(x.test || '')) return 'socky'; if (/LEAP Social Studies/i.test(x.test || '')) return 'socla'; if (/Social Studies/i.test(x.test || '')) return 'soc'; if (/Science/i.test(x.test || '')) return 'sci'; const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
+const subjOfResult = x => { if (/Civics/i.test(x.test || '')) return 'civ'; if (/DeSSA Social Studies/i.test(x.test || '')) return 'socde'; if (/Georgia Milestones Social Studies/i.test(x.test || '')) return 'socga'; if (/ILEARN Social Studies/i.test(x.test || '')) return 'socin'; if (/KSA Social Studies/i.test(x.test || '')) return 'socky'; if (/LEAP Social Studies/i.test(x.test || '')) return 'socla'; if (/MCAP Social Studies/i.test(x.test || '')) return 'socmd'; if (/Social Studies/i.test(x.test || '')) return 'soc'; if (/Science/i.test(x.test || '')) return 'sci'; const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
 function skillStatus(k, subj, all){
   const key = SUBJ[subj].pre + k.grade, ts = TOPICS[key] || [];
   // One cumulative percentage per skill (Nick 2026-12-17): every question answered on that skill, from topic sets,
