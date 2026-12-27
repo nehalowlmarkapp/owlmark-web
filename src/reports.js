@@ -64,7 +64,7 @@ function kidWeek(nm, kid, rows, t) {
   const heat = Array.from({ length: 4 }, (_, w) => Array.from({ length: 7 }, (_, d) => { const a = ws - (3 - w) * WEEK + d * DAY; return { t: a, n: sum(rows.filter(r => r.t0 >= a && r.t0 < a + DAY), r => r.n) }; }));
   // Last 6 weeks, oldest first.
   const trend = Array.from({ length: 6 }, (_, i) => { const a = ws - (5 - i) * WEEK, b = a + WEEK, w = rows.filter(r => r.t0 >= a && r.t0 < b); const q = sum(w, r => r.n); return q ? pct(sum(w, r => r.got), q) : null; });
-  const what = r => { const m = String(r.mode); if (m.startsWith('topic:')) { const k = bankOf(nm, r); return 'Topic set: ' + ((k && nm.topics[k] && nm.topics[k][m.slice(6)]) || 'practice'); }
+  const what = r => { const m = String(r.mode); if (m.startsWith('topic:')) { const k = bankOf(nm, r); if (m.startsWith('topic:sim-')) return 'Simulation practice'; return 'Topic set: ' + ((k && nm.topics[k] && nm.topics[k][m.slice(6)]) || 'practice'); }
     return { daily: 'Daily 10 minutes', weekly: 'Weekly practice', full: `Full-length ${r.test} practice test`, sample: 'Quick sample' }[m] || 'Practice'; };
   const log = week.slice().sort((a, b) => a.t0 - b.t0).slice(-10).map(r => ({ day: new Date(r.t0).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' }), what: what(r), g: r.got, n: r.n, p: pct(r.got, r.n) }));
   const full = week.filter(r => r.mode === 'full').map(r => `${r.test}: ${pct(r.got, r.n)}%`);
