@@ -2,7 +2,7 @@
 const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5','6','7','8'];
 // Subjects share one player. Math banks are keyed by grade ('3'); reading banks by 'R' + grade ('R3').
 const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: { TX: ['8'], CO: ['7'] } }, civ: { name: 'Civics', pre: 'V', only: true, states: { MA: ['8'] } },
-  socde: { name: 'Social Studies', pre: 'HD', only: true, states: { DE: ['8'] } } };
+  socde: { name: 'Social Studies', pre: 'HD', only: true, states: { DE: ['7', '8'] } } };
 // States teach different social studies in the same grade, so a state can have a subject key and banks of its own under the same name: Delaware is 'socde', banks HD4 to HD8.
 const isSoc = s => /^(soc|civ)/.test(s || ''); // social studies of any state, and civics
 // Social studies shows only for the states and grades listed in `states` (Texas grade 8, bank H8; Colorado grade 7, bank H7).

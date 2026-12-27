@@ -15,9 +15,11 @@ if (ST && ST.tests.DE){
   // A source set is known by the category of its first question. Each test has one set from each half of the course (A and B).
   // Looked up when a test is built: on the live site the questions arrive after this file has run.
   const FIRST = {}, first = it => FIRST[it.id] || (FIRST[it.id] = (BK['HD' + it.id[2]].items.find(x => x.psg === it.psg) || it).cat);
-  const A = ['h2', 'h3', 'c', 'e', 'g1', 'g2'], setA = it => !!it.psg && A.includes(first(it)), setB = it => !!it.psg && !A.includes(first(it));
+  const A = { 7: ['c'], 8: ['h2', 'h3'] }, half = it => A[it.id[2]].includes(first(it)), setA = it => !!it.psg && half(it), setB = it => !!it.psg && !half(it);
   const rich = it => !it.psg && it.type !== 'mc', LEN = 30, N = 6;
   const G = {
+    7: { cats: { c: 'Civics', e: 'Economics' }, mix: { c: 16, e: 14 }, course: 'civics and economics', times: 'two', std: 'the civics and economics standards',
+      tips: { c: 'Read a news story about a new law together. Ask "Which government made it, who gains, and whose rights does it touch?"', e: 'At the store, pick one price that changed. Ask "Did more people want it, or was there less of it to sell?"' } },
     8: { cats: { h1: 'Chronology, cause and effect', h2: 'Analyzing sources', h3: 'Comparing historians', h4: 'Historical content' }, mix: { h1: 9, h2: 6, h3: 4, h4: 11 }, course: 'United States history from 1783 to 1877, with Delaware\'s part in it', times: 'three', std: 'the four history standards',
       tips: { h1: 'Pick two events from the 1800s and ask "Which came first? Did one help cause the other?" Saying "because of" out loud helps.', h2: 'Look at an advertisement or a news story together. Ask "Who made this, and what do they want us to think?"', h3: 'After a game or a family trip, have two people tell the story. Ask why the two stories are not the same.', h4: 'Visit New Castle, Dover or Fort Delaware, in person or online, and ask what happened there and why it mattered.' } }
   };
