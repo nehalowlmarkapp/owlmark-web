@@ -547,7 +547,9 @@ function chainSims(seq, n, len, spare = [], kinds = 1){
   if (!keep.length) return seq;
   const block = new Set(keep.flatMap(b => b.ids)), out = [];
   for (const id of seq){ const b = keep.find(x => x.at === id); if (b) out.push(...b.ids); else if (!has.includes(id) && !block.has(id)) out.push(id); }
-  for (let i = out.length - 1; i >= 0 && out.length > len; i--) if (!block.has(out[i])) out.splice(i, 1);
+  // The places come first from questions on the same skill, so one skill does not fill the set.
+  const tOf = id => (topicsFor().find(t => TOPICS.match(t, byId[id])) || {}).id, bt = new Set([...block].map(tOf));
+  for (const same of [true, false]) for (let i = out.length - 1; i >= 0 && out.length > len; i--) if (!block.has(out[i]) && (!same || bt.has(tOf(out[i])))) out.splice(i, 1);
   for (const id of spare) if (out.length < len && !out.includes(id) && !isSimQ(byId[id])) out.push(id);
   return out;
 }
@@ -586,6 +588,8 @@ function weeklySeq(N = WEEKLY_N){
   const seen = seenGet(), h = st.t0 | 0, j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
   const pools = ts.map(o => topicPool(o.t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)));
   const want = weeklyShare(ts, N);
+  // Science: no skill gets more than 5 of the 20 while the others can take the rest (Beta8 tester, 2026-12-27: 7 on common ancestry).
+  if (st.subject === 'sci' && ts.length > 4) for (let i = 0, m = Math.max(1, Math.round(N / 4)); i < want.length; i++) while (want[i] > m){ const k = want.indexOf(Math.min(...want)); if (want[k] >= m) break; want[i]--; want[k]++; }
   const used = new Set(), told = [], lists = pools.map((p, i) => pickFresh(p, want[i], seen, told, used, 3));
   // Top up from any topic with questions left, then interleave so topics are mixed.
   for (const cap of [3, 99]) for (let i = 0, k = 0; lists.reduce((a, l) => a + l.length, 0) < N && k < ts.length * N; k++, i = (i + 1) % ts.length){ const [it] = pickFresh(pools[i], 1, seen, told, used, cap); if (it) lists[i].push(it); }
@@ -594,12 +598,21 @@ function weeklySeq(N = WEEKLY_N){
   // Science: at most 3 questions about one scene (fossils, volcanoes...) while other questions are left (Beta8 tester, 2026-12-27: 7 of 20 on fossils).
   const themeOf = it => { const x = `${it.stem || ''} ${it.text || ''} ${it.psg ? (psgOf(setKey(it)) || {}).title || '' : ''}`, i = THEMES.findIndex(re => re.test(x)); return i; }, count = {};
   const rest = []; for (let r = 0; pools.some(p => p[r]); r++) pools.forEach(p => { if (p[r] && !used.has(p[r].id)) rest.push(p[r]); });
+  const poolOf = it => pools.findIndex(p => p.includes(it)), top = Math.max(1, Math.round(N / 4)), per = {}; for (const id of seq){ const p = poolOf(byId[id]); per[p] = (per[p] || 0) + 1; }
+  const room = x => ts.length < 5 || (per[poolOf(x)] || 0) < top;
   for (let i = 0; i < seq.length; i++){ const th = themeOf(byId[seq[i]]); if (th < 0) continue; if ((count[th] || 0) < THEME_MAX){ count[th] = (count[th] || 0) + 1; continue; }
-    const k = rest.findIndex(x => { const y = themeOf(x); return !seen.has(x.id) && (y < 0 || (count[y] || 0) < THEME_MAX) && askedN(told, x) < 3 && !told.some(z => sameStory(z, x)); });
-    if (k >= 0){ const [x] = rest.splice(k, 1), y = themeOf(x); if (y >= 0) count[y] = (count[y] || 0) + 1; told.push(x); seq[i] = x.id; } }
+    const k = rest.findIndex(x => { const y = themeOf(x); return !seen.has(x.id) && room(x) && (y < 0 || (count[y] || 0) < THEME_MAX) && askedN(told, x) < 3 && !told.some(z => sameStory(z, x)); });
+    if (k >= 0){ const [x] = rest.splice(k, 1), y = themeOf(x); if (y >= 0) count[y] = (count[y] || 0) + 1; told.push(x); per[poolOf(byId[seq[i]])]--; per[poolOf(x)] = (per[poolOf(x)] || 0) + 1; seq[i] = x.id; } }
   // One simulation with 3 or 4 of its questions, in the middle of the set, when this week's topics have one.
   if (!seq.some(id => isSimQ(byId[id]) && byId[id].psg) && !(prof && prof.simFixed)){ const x = pools.flat().filter(it => isSimQ(it) && it.psg && it.type !== 'write').sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id))[0]; if (x && seq.length >= 8) seq.splice(seq.length >> 1, 1, x.id); }
-  return chainSims(seq, 4, N, rest.map(i => i.id));
+  const out = chainSims(seq, 4, N, rest.sort((a, b) => room(b) - room(a)).map(i => i.id));
+  // The simulation's questions can push their skill over 5 again: trade the skill's other questions for ones on skills with room.
+  if (ts.length > 4){ const by = {}; for (const id of out){ const p = poolOf(byId[id]); by[p] = (by[p] || 0) + 1; }
+    const themes = {}; for (const id of out){ const y = themeOf(byId[id]); if (y >= 0) themes[y] = (themes[y] || 0) + 1; }
+    for (let i = out.length - 1; i >= 0; i--){ const o = byId[out[i]], p = poolOf(o); if (by[p] <= top || (isSimQ(o) && o.psg)) continue;
+      const x = pools.map((l, k) => [l, k]).sort((a, b) => (by[a[1]] || 0) - (by[b[1]] || 0)).filter(([, k]) => (by[k] || 0) < top).map(([l]) => l.find(c => !out.includes(c.id) && !seen.has(c.id) && !isSimQ(c) && !((themes[themeOf(c)] || 0) >= THEME_MAX) && !out.some(id => sameStory(byId[id], c)))).find(Boolean); if (!x) continue;
+      const y0 = themeOf(o), y1 = themeOf(x); if (y0 >= 0) themes[y0]--; if (y1 >= 0) themes[y1] = (themes[y1] || 0) + 1; by[p]--; const q = poolOf(x); by[q] = (by[q] || 0) + 1; out[i] = x.id; } }
+  return out;
 }
 /* Mini-lessons (items/lessons.js): a short Learn it page with a real-life example and a picture, shown before
    the first plan day of a topic, or any time from the Lesson button. */
@@ -949,7 +962,9 @@ const hadOpen = !!(st && st.started && !st.done && !st.kid);
 if (!SUBJ[st.subject]) st.subject = 'math';
 function fresh(g, kid, subject){ return { kid: kid || null, subject: subject || (st && st.subject) || 'math', grade: g || '3', mode:'sample', started:false, i:0, ans:{}, seq:[], done:false, t0:0, t1:0 }; }
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} qaCount(); }
+// The "answered" count above a test question follows every answer as it is given, written ones too.
+function qaCount(){ const c = document.getElementById('qans'); if (c && items) c.textContent = items.filter(x => !x.stretch && hasAns(x, st.ans[x.id])).length + ' answered'; }
 const gname = g => g === 'K' ? 'Kindergarten' : `Grade ${g}`;
 
 /* Parent account and child profiles. Loaded from the server; children never sign in. */
@@ -3244,7 +3259,7 @@ function question(){
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
     ${hintOn ? `<div class="fb h" role="status" data-rdbox><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}<p>${rdBtn()}</p></div>` : ''}
-    ${chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status" data-rdbox><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
+    ${chk && it.type === 'write' ? `<div class="fb y" role="status" data-rdbox><b>Your answer is saved.</b><p>A written answer has no single right wording. Check yours against this list:</p><ul>${(it.rubric || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${it.model ? `<details><summary>See a sample answer</summary><p>${esc(it.model)}</p></details>` : ''}<p class="rdrow">${rdBtn()}</p></div>` : chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status" data-rdbox><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
       ${!ok && pickNote(it, a) ? `<p>${esc(pickNote(it, a))}</p>` : ''}
       ${!ok && diagnose(it, a) ? `<p><span class="bem">🔍</span> ${esc(diagnose(it, a))}</p>` : ''}
       ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
@@ -3253,7 +3268,7 @@ function question(){
   const cPart = cpl ? `<div class="cpart">Part ${st.i < cpl.at ? 1 : 2} of 2 · ${cOff ? 'No calculator' : 'Calculator allowed'}</div>` : cOff ? '<div class="cpart">No calculator on this question</div>' : it.pt ? `<div class="cpart">Performance task · question ${items.filter((x, j) => x.pt && j <= st.i).length} of ${items.filter(x => x.pt).length}</div>` : '';
   if (TL.panel === 'calc' && !calcKind()) TL.panel = null;
   app.innerHTML = `
-    ${practiceHead(tp)}<div class="bar"><span>${qLabel}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${qPct}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${it.psg && (psgOf(setKey(it)) || {}).all4 ? 'Mixed task: ' : ''}${esc(cats[it.cat])}</span>`}${!tp && tlOn() ? `<span class="note">${qAns} answered</span>` : ''}${isSimQ(it) && !(prof && prof.simFixed && ['full', 'sample', 'weekly'].includes(st.mode)) ? '<span class="lv m">🔬 Simulation</span>' : ''}</div>
+    ${practiceHead(tp)}<div class="bar"><span>${qLabel}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${qPct}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${it.psg && (psgOf(setKey(it)) || {}).all4 ? 'Mixed task: ' : ''}${esc(cats[it.cat])}</span>`}${!tp && tlOn() ? `<span class="note" id="qans">${qAns} answered</span>` : ''}${isSimQ(it) && !(prof && prof.simFixed && ['full', 'sample', 'weekly'].includes(st.mode)) ? '<span class="lv m">🔬 Simulation</span>' : ''}</div>
     ${tlOn() ? tlBar(it) : ''}${cPart}<div class="tq${tlOn() && tzv() >= 2 ? ' big' : ''}${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzv() > 1 ? ` style="zoom:${tzv()}"` : ''}>
     ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? `Make the ${it.pt ? 'task' : 'passage'} box smaller` : `Show the whole ${it.pt ? 'task' : 'passage'}`}</button><div>${qa}</div></div>` : qa}
     </div>${drOn() ? drNav(it) : `<div class="nav2">
@@ -3335,7 +3350,7 @@ function question(){
   const rl = document.getElementById('relesson'); if (rl) rl.onclick = () => showLesson(ltid, () => { render(); goPractice(); }, 1, curPart && curPart.id === ltid ? curPart.i : null);
   document.getElementById('back').onclick = () => go(-1);
   document.getElementById('next').onclick = () => {
-    if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
+    if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = it.type === 'write' ? 'Write an answer first' : 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
       if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = v; st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
       st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     const why = tlOn() && tlBlock(it);
