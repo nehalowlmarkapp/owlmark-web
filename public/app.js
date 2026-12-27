@@ -2732,10 +2732,63 @@ let hlT = null;
 document.addEventListener('selectionchange', () => { clearTimeout(hlT); hlT = setTimeout(() => {
   if (!tlOn() || TL.lr) return;
   if (drOn() && !(TL.hi && drPtr !== 'mouse')) return hlPop(null); // DRC style: only with the Highlighter on; a mouse paints on release (drc tools below)
+  if (TL.hi && drPtr === 'mouse') return hlPop(null); // Highlight button on: a mouse paints on release in the chosen color
   const s = window.getSelection(); if (!s || !s.rangeCount || s.isCollapsed){ if (document.getElementById('hlpop') && !document.getElementById('hlpop').matches(':hover')) hlPop(null); return; }
   if (!hlSelect()) return hlPop(null);
   hlPop(s.getRangeAt(0).getBoundingClientRect());
 }, 180); });
+
+/* Highlight button (default and TestNav-style bars; the DRC-style bar has its own Highlighter further down).
+   Florida's real test keeps the highlighter in a right-click menu after selecting words, in four colors, for passages and
+   questions in every subject (Practice Test and Sample Test Materials User Guide). Selecting words and picking a color
+   already worked here, but nothing on the bar showed it, and on a tablet it needed a long press. With the button on:
+   a mouse colors the words when it lets go, a finger or stylus colors them by dragging across (whole words), and a tap
+   on a highlight takes it off. Up-and-down drags still scroll the page (touch-action: pan-y on the text). */
+const hiOn = () => tlOn() && !drOn() && !!TL.hi;
+const hiCol = () => HLC.includes(TL.hc) ? TL.hc : 'y';
+const hiNote = it => !hiOn() ? '' : `<p class="xnote hinote" role="status">Highlight is on: drag across words in the question${it.psg ? ' or passage' : ''} to color them. Tap a highlight to take it off. <span class="hisw">${HLC.map(c => `<button type="button" class="hl-${c}" data-hsw="${c}" aria-pressed="${hiCol() === c}" aria-label="Use ${HLN[c]}" title="${HLN[c]}"></button>`).join('')}<button type="button" class="linkbtn" id="hiclr">Clear all here</button></span></p>`;
+const hiStyle = () => hiOn() ? ' style="touch-action:pan-y"' : '';
+function hiAt(el, x, y){
+  let r = null;
+  try { if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y);
+    else if (document.caretPositionFromPoint){ const p = document.caretPositionFromPoint(x, y); if (p){ r = document.createRange(); r.setStart(p.offsetNode, p.offset); r.collapse(true); } } } catch (e) { r = null; }
+  return r && el.contains(r.startContainer) ? hlOffsets(el, r)[0] : -1;
+}
+// Whole words: a finger is not exact, so the color runs from the start of the first word touched to the end of the last.
+// A word never runs on into the next paragraph, heading or table cell, where the text has no space in between.
+function hiSnap(el, a, b){
+  const own = n => { const q = n.parentElement; return q && q.matches('mark.hl') ? q.parentElement : q; }, cut = new Set(); let t = '', last = null;
+  for (const [n, p] of hlText(el)){ const o = own(n); if (o !== last) cut.add(p); last = o; t += n.data; }
+  let s = Math.min(a, b), e = Math.max(a, b);
+  while (s > 0 && !cut.has(s) && /\S/.test(t[s - 1])) s--;
+  while (e < t.length && !cut.has(e) && /\S/.test(t[e])) e++;
+  return [s, e];
+}
+// While the finger moves, the color is shown as a see-through layer over the words. The text itself is only changed when
+// the finger lifts: redrawing it mid-drag removes the element the touch started on, and its later events are then lost.
+function hiPrev(el, s, t){
+  let box = document.getElementById('hiprev'); if (!el){ if (box) box.remove(); return; }
+  if (!box){ box = document.createElement('div'); box.id = 'hiprev'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
+  const out = [], r = document.createRange();
+  for (const [n, p] of hlText(el)){ const a = Math.max(s, p), b = Math.min(t, p + n.data.length); if (a >= b || !n.data.slice(a - p, b - p).trim()) continue;
+    r.setStart(n, a - p); r.setEnd(n, b - p); for (const q of r.getClientRects()) if (q.width > 1) out.push(`<i class="hl-${hiCol()}" style="left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px"></i>`); }
+  box.innerHTML = out.join('');
+}
+let hiD = null;
+document.addEventListener('pointerdown', e => { hiD = null; hiPrev(null);
+  if (!hiOn() || e.pointerType === 'mouse' || e.isPrimary === false || !(e.target instanceof Element)) return;
+  const el = e.target.closest('[data-hl]'); if (!el || !app.contains(el) || e.target.closest('button,a,input,select,textarea')) return;
+  const a = hiAt(el, e.clientX, e.clientY); if (a < 0) return;
+  hiD = { id: e.pointerId, el, a, b: a, x: e.clientX, y: e.clientY, on: false }; });
+document.addEventListener('pointermove', e => { const d = hiD; if (!d || e.pointerId !== d.id) return;
+  if (!d.on){ if (Math.abs(e.clientX - d.x) < 8 && Math.abs(e.clientY - d.y) < 8) return; d.on = true; hlPop(null); try { window.getSelection().removeAllRanges(); } catch (x) {} }
+  const b = hiAt(d.el, e.clientX, e.clientY); if (b < 0 || b === d.b) return; d.b = b;
+  hiPrev(d.el, ...hiSnap(d.el, d.a, b)); });
+function hiEnd(e, keep){ const d = hiD; if (!d || e.pointerId !== d.id) return; hiD = null; hiPrev(null); if (!d.on || !keep || !tlOn() || !document.contains(d.el)) return;
+  const k = d.el.dataset.hl, T = tl(), [s, t] = hiSnap(d.el, d.a, d.b); if (t <= s) return;
+  T.hl[k] = [...hlCut(T.hl[k] || [], s, t), [s, t, hiCol()]]; save(); hlPaint(d.el, T.hl[k]); }
+document.addEventListener('pointerup', e => hiEnd(e, true));
+document.addEventListener('pointercancel', e => hiEnd(e, false));
 
 // Line reader: a clear band over one line of text, the rest of the page dimmed. Follows the mouse or finger; ▲ ▼ move it a line.
 function lrPlace(){ const b = document.getElementById('lr'); if (!b) return; const h = b.offsetHeight; TL.lrY = Math.max(0, Math.min(innerHeight - h, TL.lrY)); b.style.top = TL.lrY + 'px'; }
@@ -2790,7 +2843,7 @@ function tlPanel(){
         : `<li><b>Questions:</b> see every question, jump to one, and find the ones you skipped (!) or marked (🚩).</li>
         <li><b>Mark:</b> flag a question you want to check again before you finish.</li>
         <li><b>Cross out:</b> turn it on, then tap answer choices you know are wrong. Tap again to bring one back. With a mouse you can also right-click a choice.</li>`}
-        <li><b>Highlight:</b> select words in the passage or question, then pick a color. Select highlighted words and press Remove to take it off.</li>
+        <li><b>Highlight:</b> turn it on, then drag across words in the passage or question to color them. Pick one of four colors in the yellow bar. Tap a highlight to take it off. You can also select words at any time and pick a color.</li>
         <li><b>Line reader:</b> shows one line at a time. Move it with the mouse, tap where you are reading, or use the ▲ ▼ buttons or arrow keys.</li>
         ${ttsHelp()}
         <li><b>Zoom:</b> make the words and pictures bigger or smaller.</li><li><b>${tnOn() ? 'Contrast' : 'Display'}:</b> change the colors or use easier-to-read text with more spacing.</li>
@@ -2870,7 +2923,7 @@ function ttsBind(it){
     if (!readOut(L, lab, undefined, true)) lab.textContent = none; };
   if (box) box.onclick = () => { if (!readOut(ttsDom(app.querySelector('.psg-box')), box, undefined, true)) box.textContent = none; };
 }
-function tlBarSync(){ document.querySelectorAll('#app [data-tt]').forEach(b => { const t = b.dataset.tt, d = drOn() ? drPressed(t) : null; b.setAttribute('aria-pressed', String(d !== null ? !!d : t === 'x' ? TL.x : t === 'ptr' ? !TL.x && !TL.lr : t === 'ru' || t === 'gd' || t === 'pr' ? !!TL[t] : t === 'lr' ? TL.lr : t === 'mk' ? !!tl().mk[items[st.i].id] : TL.panel === t)); }); }
+function tlBarSync(){ document.querySelectorAll('#app [data-tt]').forEach(b => { const t = b.dataset.tt, d = drOn() ? drPressed(t) : null; b.setAttribute('aria-pressed', String(d !== null ? !!d : t === 'x' ? TL.x : t === 'ptr' ? !TL.x && !TL.lr && !TL.hi : t === 'hi' ? !!TL.hi : t === 'ru' || t === 'gd' || t === 'pr' ? !!TL[t] : t === 'lr' ? TL.lr : t === 'mk' ? !!tl().mk[items[st.i].id] : TL.panel === t)); }); }
 function tlBar(it){
   if (drOn()) return drBar(it);
   const tz = tzGet(), mk = !!tl().mk[it.id], nk = notesKind(), ck = calcKind(), canX = it.type === 'mc' || it.type === 'multi' || it.type === 'ebsr';
@@ -2878,14 +2931,14 @@ function tlBar(it){
   const P = toolOn('protractor') ? B('pr', '◓', 'Protractor') : '';
   if (tnOn()) return `<div class="tbar tn" role="toolbar" aria-label="Test tools">
     <div class="tg">${B('items', '☰', 'Review')}${B('mk', mk ? '🚩' : '🔖', mk ? 'Bookmarked' : 'Bookmark')}</div>
-    <div class="tg mid">${B('ptr', '➤', 'Pointer')}${canX ? B('x', '✕', 'Eliminator') : ''}${nk ? B('notes', '✎', 'Notepad') : ''}${B('lr', '▭', 'Line reader')}${ttsTool()}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${P}${ck ? B('calc', '🧮', 'Calculator') : ''}</div>
+    <div class="tg mid">${B('ptr', '➤', 'Pointer')}${canX ? B('x', '✕', 'Eliminator') : ''}${B('hi', '🖍', 'Highlight')}${nk ? B('notes', '✎', 'Notepad') : ''}${B('lr', '▭', 'Line reader')}${ttsTool()}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${P}${ck ? B('calc', '🧮', 'Calculator') : ''}</div>
     <div class="tg">${refOn() ? B('ref', '📐', 'Exhibits') : ''}${B('disp', 'Aa', 'Contrast')}${B('zo', '−', 'Zoom out', tz ? '' : 'disabled')}${B('zi', '+', 'Zoom in', tz < TZ.length - 1 ? '' : 'disabled')}${B('help', '?', 'Help')}</div></div>
-    ${TL.x && canX ? '<p class="xnote" role="status">The answer eliminator is on: tap a choice to put an ✕ on it or take it off. Tap <b>Pointer</b> to choose answers.</p>' : ''}`;
+    ${TL.x && canX ? '<p class="xnote" role="status">The answer eliminator is on: tap a choice to put an ✕ on it or take it off. Tap <b>Pointer</b> to choose answers.</p>' : ''}${hiNote(it)}`;
   return `<div class="tbar" role="toolbar" aria-label="Test tools">
-    <div class="tg">${B('items', '☰', 'Questions')}${B('mk', mk ? '🚩' : '⚐', mk ? 'Marked' : 'Mark')}${canX ? B('x', '<s>ab</s>', 'Cross out') : ''}</div>
+    <div class="tg">${B('items', '☰', 'Questions')}${B('mk', mk ? '🚩' : '⚐', mk ? 'Marked' : 'Mark')}${canX ? B('x', '<s>ab</s>', 'Cross out') : ''}${B('hi', '🖍', 'Highlight')}</div>
     <div class="tg">${B('lr', '▭', 'Line reader')}${ttsTool()}${nk ? B('notes', '✎', 'Notes') : ''}${ck ? B('calc', '🧮', 'Calculator') : ''}${refOn() ? B('ref', '📐', 'Reference') : ''}${toolOn('ruler') ? B('ru', '📏', 'Ruler') : ''}${P}${toolOn('dict') ? B('dict', '📖', 'Dictionary') : ''}${toolOn('draw') ? B('gd', '▦', 'Graph/Draw') : ''}
       ${B('disp', 'Aa', 'Display')}${B('zo', '−', 'Zoom out', tz ? '' : 'disabled')}${B('zi', '+', 'Zoom in', tz < TZ.length - 1 ? '' : 'disabled')}${B('help', '?', 'Help')}</div></div>
-    ${TL.x && canX ? '<p class="xnote" role="status">Cross out is on: tap a choice to cross it out or bring it back. Tap <b>Cross out</b> again to choose answers.</p>' : ''}`;
+    ${TL.x && canX ? '<p class="xnote" role="status">Cross out is on: tap a choice to cross it out or bring it back. Tap <b>Cross out</b> again to choose answers.</p>' : ''}${hiNote(it)}`;
 }
 // Called from question() after it draws the page.
 function tlBind(it, finish){
@@ -2910,10 +2963,14 @@ function tlBind(it, finish){
     if (t === 'mk'){ T.mk[it.id] = !T.mk[it.id]; if (!T.mk[it.id]) delete T.mk[it.id]; save(); question(); return; }
     if (t === 'x'){ TL.x = !TL.x; question(); return; }
     if (t === 'lr'){ TL.lr = !TL.lr; if (TL.lr) hlPop(null); question(); return; }
-    if (t === 'ptr'){ TL.x = false; TL.lr = false; question(); return; }
+    if (t === 'hi'){ TL.hi = !TL.hi; hlPop(null); question(); return; }
+    if (t === 'ptr'){ TL.x = false; TL.lr = false; TL.hi = false; question(); return; }
     if (t === 'ru' || t === 'gd' || t === 'pr'){ TL[t] = !TL[t]; question(); return; }
     if (t === 'zi' || t === 'zo'){ tzSet(tzGet() + (t === 'zi' ? 1 : -1)); question(); return; }
     TL.panel = TL.panel === t ? null : t; tlPanel(); tlBarSync(); });
+  app.querySelectorAll('[data-hsw]').forEach(b => b.onclick = () => { TL.hc = b.dataset.hsw; question(); });
+  const hclr = document.getElementById('hiclr');
+  if (hclr) hclr.onclick = () => { app.querySelectorAll('[data-hl]').forEach(el => { delete tl().hl[el.dataset.hl]; }); save(); question(); };
   tlBarSync(); ttsBind(it);
   // Line reader
   if (TL.lr){ const b = document.createElement('div'); b.id = 'lr'; b.setAttribute('aria-hidden', 'true'); b.style.height = (2.3 * tzv()) + 'em';
@@ -3158,9 +3215,9 @@ const drMagHtml = () => `<p class="note">Make the question and passage bigger.</
 /* ----- highlighter: with a mouse, letting go paints the words; on touch screens the color menu opens ----- */
 let drPtr = 'mouse';
 document.addEventListener('pointerdown', e => { drPtr = e.pointerType || 'mouse'; }, true);
-document.addEventListener('pointerup', () => { if (!drOn() || !TL.hi || drPtr !== 'mouse') return;
-  setTimeout(() => { if (drOn() && TL.hi && hlSelect()) hlApply('y'); }, 0); });
-document.addEventListener('click', e => { if (!drOn() || !TL.hi || !(e.target instanceof Element)) return;
+document.addEventListener('pointerup', () => { if (!tlOn() || !TL.hi || drPtr !== 'mouse') return;
+  setTimeout(() => { if (tlOn() && TL.hi && hlSelect()) hlApply(drOn() ? 'y' : hiCol()); }, 0); });
+document.addEventListener('click', e => { if (!tlOn() || !TL.hi || !(e.target instanceof Element)) return;
   const m = e.target.closest('mark.hl'), el = m && m.closest('[data-hl]'), s = window.getSelection();
   if (!el || !app.contains(el) || (s && !s.isCollapsed)) return;
   const r = document.createRange(); r.selectNodeContents(m);
@@ -3338,7 +3395,7 @@ function question(){
   const canRetry = it.type === 'mc' || it.type === 'entry', hintOn = tp && !chk && retry, ltid = st.daily ? (st.dtop || {})[it.id] : st.topic, L = tp && ltid && lessonOf(ltid);
   const qa = `${it.say ? '<button class="btn" id="say" type="button" style="margin-bottom:12px">🔊 Listen</button>' : bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px" aria-label="Read to me">🔊 Read to me</button>' : ''}
     ${it.stretch ? `<p class="stretch">⭐ Bonus question! You are doing so well that here is one from ${gname(it.stretch)}. It is extra: it does not count in your score, right or wrong.</p>` : ''}
-    ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}${it.psg && st.subject !== 'read' && ttsOn() ? `<button type="button" class="ghost small" id="tlsayp" style="margin-bottom:12px">🔊 Read the ${it.pt ? 'task' : 'information'} aloud</button>` : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"` : ''}>${esc(it.stem)}</div>
+    ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}${it.psg && st.subject !== 'read' && ttsOn() ? `<button type="button" class="ghost small" id="tlsayp" style="margin-bottom:12px">🔊 Read the ${it.pt ? 'task' : 'information'} aloud</button>` : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"${hiStyle()}` : ''}>${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
     ${jotHtml()}
@@ -3354,7 +3411,7 @@ function question(){
   app.innerHTML = `
     ${practiceHead(tp)}<div class="bar"><span>${qLabel}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${qPct}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${it.psg && (psgOf(setKey(it)) || {}).all4 ? 'Mixed task: ' : ''}${esc(cats[it.cat])}</span>`}${!tp && tlOn() ? `<span class="note" id="qans">${qAns} answered</span>` : ''}${isSimQ(it) && !(prof && prof.simFixed && ['full', 'sample', 'weekly'].includes(st.mode)) ? '<span class="lv m">🔬 Simulation</span>' : ''}</div>
     ${tlOn() ? tlBar(it) : ''}${cPart}<div class="tq${tlOn() && tzv() >= 2 ? ' big' : ''}${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzv() > 1 ? ` style="zoom:${tzv()}"` : ''}>
-    ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? `Make the ${it.pt ? 'task' : 'passage'} box smaller` : `Show the whole ${it.pt ? 'task' : 'passage'}`}</button><div>${qa}</div></div>` : qa}
+    ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"${hiStyle()}` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? `Make the ${it.pt ? 'task' : 'passage'} box smaller` : `Show the whole ${it.pt ? 'task' : 'passage'}`}</button><div>${qa}</div></div>` : qa}
     </div>${drOn() ? drNav(it) : `<div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i > minQ() && !tlFlow().noBack ? '' : 'disabled'}>Back</button>
       <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
