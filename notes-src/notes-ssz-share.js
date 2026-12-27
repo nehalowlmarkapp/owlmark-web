@@ -19,4 +19,18 @@ add('HD7', { branches: ['V8.branches', { links: ['purpose', 'levels', 'framing']
 add('HD8', { constitution: ['H8.constitution', { links: ['principles', 'delaware', 'republic'] }], principles: ['H8.principles', { links: ['constitution', 'courts', 'jackson'] }],
   republic: 'H8.republic', courts: 'H8.courts', jackson: 'H8.jackson', west: 'H8.west', reform: 'H8.reform', inventions: 'H8.inventions',
   economy: 'H8.economy', immigration: 'H8.immigration', sectional: 'H8.sectional', civilwar: 'H8.civilwar', recon: 'H8.recon' });
+
+// Kentucky
+add('HK5', { explore: ['HI5.explore', { links: ['settle', 'contact', 'culture'] }], settle: ['HI5.settle', { links: ['explore', 'religion', 'regions'] }],
+  contact: ['HI5.contact', { links: ['settle', 'kyhistory', 'culture'] }], colwork: ['HI5.life', { links: ['regions', 'slavery', 'economy'] }],
+  revcause: ['HI5.resist', { links: ['docs', 'founding', 'selfgov'] }], docs: ['HI5.declare', { links: ['revcause', 'newgov', 'founding'] }],
+  selfgov: ['HI5.roots', { links: ['newgov', 'docs', 'principles'] }], newgov: ['HI5.constitution', { links: ['branches', 'principles', 'rights'] }],
+  branches: ['HI5.branches', { links: ['newgov', 'kygov', 'principles'] }], rights: ['HI5.rights', { links: ['newgov', 'citizens', 'principles'] }],
+  market: ['HI5.price', { links: ['economy', 'special', 'choices'] }], maps: ['HI5.latlong', { links: ['kyplaces', 'regions'] }],
+  regions: ['HI5.thirteen', { links: ['colwork', 'settle', 'maps'] }] });
+add('HK8', { religions: 'H7.religions', colonies: 'H8.colonies', revolution: 'H8.revcause', republic: 'H8.republic', west: 'H8.west', inventions: 'H8.inventions',
+  sectional: 'H8.sectional', civilwar: 'H8.civilwar', constitution: 'H8.constitution', principles: 'H8.principles', enterprise: 'H8.enterprise',
+  movements: 'H8.reform', sources: 'H7.sources', ancient: 'H7.greecerome', govtypes: 'H7.govtypes', branches: ['V8.branches', { links: ['voting', 'constitution', 'principles'] }],
+  systems: 'H7.systems', markets: 'H7.markets', routes: 'H7.routes', maps: 'H7.maps', rivers: 'H7.rivers', sections: 'H8.economy',
+  culture: 'H7.regions', migration: 'H8.immigration', land: 'H8.geo' });
 })();
