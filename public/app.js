@@ -952,7 +952,7 @@ function whoAsk(k, then){
 function startTopic(id, day){
   resumeAsk = false; st.preview = pvFor(st.kid);
   st.mode = 'topic'; st.topic = id; st.daily = 0; st.chk = {}; st.try1 = {}; st.planDay = day || null;
-  st.started = true; st.t0 = Date.now(); st.seq = topicSeq(topicOf()); save(); render();
+  st.started = true; jotReset(); st.t0 = Date.now(); st.seq = topicSeq(topicOf()); save(); render();
   goPractice();
 }
 // Free plan: 3 quick samples per child (or guest device) per subject per day. Family is unlimited.
@@ -970,7 +970,7 @@ function startTest(mode, day){
   resumeAsk = false; st.preview = pvFor(st.kid);
   if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); syncMark(capKey()); } catch(e){} }
   st.mode = mode; st.daily = 0; st.planDay = day || null; st.wn = mode === 'weekly' && day ? PLAN_DAY_N : null;
-  st.started = true; st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); save(); setup(st.grade); if (mode === 'weekly') st.seq = weeklySeq(st.wn || WEEKLY_N); if (!st.seq.length) extend(); save(); render();
+  st.started = true; jotReset(); st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); save(); setup(st.grade); if (mode === 'weekly') st.seq = weeklySeq(st.wn || WEEKLY_N); if (!st.seq.length) extend(); save(); render();
   goPractice();
 }
 let st = null; st = load() || fresh();
@@ -2794,6 +2794,7 @@ function tlPanel(){
         ${ttsHelp()}
         <li><b>Zoom:</b> make the words and pictures bigger or smaller.</li><li><b>${tnOn() ? 'Contrast' : 'Display'}:</b> change the colors or use easier-to-read text with more spacing.</li>
         ${nk ? `<li><b>${tnOn() ? 'Notepad' : 'Notes'}:</b> ${nk === 'test' ? 'a notepad for the whole test.' : 'scratch notes for each question.'}</li>` : ''}
+        ${jotOk() ? '<li><b>Work space:</b> under each question, a page to write your steps with a stylus, a finger or a mouse. It is not scored.</li>' : ''}
         ${calcKind() ? `<li><b>Calculator:</b> a ${calcKind() === 'sci' ? 'scientific' : 'four-function'} calculator, like the one on test day for this grade.</li>` : ''}
         ${refOn() ? '<li><b>' + (tnOn() ? 'Exhibits' : 'Reference sheet') + ':</b> formulas and measurement facts you can look at any time.</li>' : ''}
         ${toolOn('dict') ? '<li><b>Dictionary:</b> type any word to see what it means, like the dictionary on test day.</li>' : ''}
@@ -3255,6 +3256,7 @@ const drHelp = () => `<ul class="thelp"><li><b>Question ▾:</b> open the list a
   ${ttsHelp()}<li><b>Cross-off:</b> put an ✕ on choices you know are wrong.</li>
   <li><b>Highlighter:</b> select words to color them. Tap a highlight to remove it.</li>
   ${notesKind() ? `<li><b>Notepad:</b> ${notesKind() === 'test' ? 'notes for the whole test.' : 'scratch notes for each question.'}</li>` : ''}
+  ${jotOk() ? '<li><b>Work space:</b> under each question, a page to write your steps with a stylus, a finger or a mouse. It is not scored.</li>' : ''}
   <li><b>Magnifier:</b> make everything bigger. The other tools still work.</li>
   <li><b>Line guide:</b> a line you drag down the page to keep your place.</li>
   <li><b>Masking:</b> cover parts of the page so you can focus. Drag the top to move a mask and the corner to resize it.</li>
@@ -3271,6 +3273,56 @@ function tlReset(){ clearInterval(qtick); qtick = null; TL.panel = null; TL.x = 
 let skipAsk = null, psgOpen = false;
 // "You have not answered this yet": under the buttons, or just above the bottom bar in the DRC style.
 const flowPut = m => { const nav = document.getElementById('next').closest('.nav2'); if (nav.classList.contains('drnav')) nav.prepend(m); else nav.after(m); };
+/* ----- Work space: a place to write steps under math and science questions -----
+   A grade 5 student's idea (Nehal, 2026-12-27): write the steps on the screen with a stylus instead of on scratch paper.
+   Drawn with a stylus, a finger or a mouse. Each question keeps its own page until a new practice starts. The strokes stay
+   in this browser tab (sessionStorage): they are never sent anywhere, never saved to the account and never scored.
+   Once a stylus has been used, fingers no longer draw, so a resting hand leaves no marks; a finger tap on Pen turns
+   finger writing back on. */
+const jotOk = () => !!st && (st.subject === 'math' || st.subject === 'sci') && gnum() >= 3;
+let jotOpen = (() => { try { return localStorage.getItem('owl.jot') === '1'; } catch (e) { return false; } })(), jotPen = false, jotTool = 'pen', jotMem = {};
+const jotKey = id => 'owl.jotd.' + id;
+const jotGet = id => { if (!jotMem[id]){ let d = null; try { d = JSON.parse(sessionStorage.getItem(jotKey(id)) || 'null'); } catch (e) {} jotMem[id] = d && Array.isArray(d.s) ? d : { s: [], h: 0 }; } return jotMem[id]; };
+const jotPut = id => { try { sessionStorage.setItem(jotKey(id), JSON.stringify(jotMem[id])); } catch (e) {} };
+function jotReset(){ jotMem = {}; jotTool = 'pen'; try { for (let i = sessionStorage.length - 1; i >= 0; i--){ const k = sessionStorage.key(i); if (k && k.indexOf('owl.jotd.') === 0) sessionStorage.removeItem(k); } } catch (e) {} }
+const jotHtml = () => !jotOk() ? '' : `<div class="jot" id="jot"><button type="button" class="ghost small" data-jot="tog" aria-expanded="${jotOpen}" aria-controls="jotb">${jotOpen ? '✏️ Hide my work space' : '✏️ Open a work space to write your steps'}</button>
+  <div class="jotb" id="jotb"${jotOpen ? '' : ' hidden'}><p class="note">Your scratch paper. Write or draw your steps with a stylus, a finger or a mouse. It is not scored, and it stays with this question until you finish.</p>
+  <div class="jott" role="toolbar" aria-label="Work space tools"><button type="button" data-jot="pen" aria-pressed="${jotTool === 'pen'}">✏️ Pen</button><button type="button" data-jot="eraser" aria-pressed="${jotTool === 'eraser'}">▱ Eraser</button><button type="button" data-jot="undo">↩ Undo</button><button type="button" data-jot="clear">Clear</button><button type="button" data-jot="more">＋ More room</button></div>
+  <canvas id="jotcv" role="img" aria-label="Work space for your steps"></canvas></div></div>`;
+function jotMount(it){
+  const box = document.getElementById('jot'); if (!box) return;
+  const cv = box.querySelector('canvas'), ctx = cv.getContext('2d'), body = box.querySelector('.jotb'), tog = box.querySelector('[data-jot="tog"]'), d = jotGet(it.id);
+  let W = 0, H = 0, cur = null, pid = null;
+  const shown = () => { const c = d.s.map(x => !!x.c).lastIndexOf(true); return d.s.slice(c + 1); };
+  const stroke = s => { const p = s.p; ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over'; ctx.lineWidth = s.e ? 24 : 2.6; ctx.beginPath(); ctx.moveTo(p[0], p[1]); if (p.length < 4) ctx.lineTo(p[0] + .01, p[1]); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]); ctx.stroke(); };
+  const draw = () => { if (!W) return; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H); ctx.strokeStyle = getComputedStyle(cv).color; shown().forEach(stroke); ctx.globalCompositeOperation = 'source-over'; };
+  // The canvas is as wide as the question. Its drawing surface follows the screen's pixel density (and the test's Zoom tool), so ink stays sharp.
+  const fit = () => { H = (innerWidth < 600 ? 240 : 320) + (d.h || 0) * 200; cv.style.height = H + 'px'; W = cv.clientWidth; if (!W) return;
+    const r = cv.getBoundingClientRect(), k = Math.min(4, Math.max(1, r.width / W) * (window.devicePixelRatio || 1)); cv.width = Math.round(W * k); cv.height = Math.round(H * k); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineCap = ctx.lineJoin = 'round'; draw();
+    const m = box.querySelector('[data-jot="more"]'); if (m) m.disabled = (d.h || 0) >= 3; };
+  const at = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * W * 2) / 2, Math.round((e.clientY - r.top) / r.height * H * 2) / 2]; };
+  const end = e => { if (e.pointerId !== pid) return; pid = null; if (cur){ d.s.push(cur); cur = null; if (d.s.length > 1500) d.s.splice(0, d.s.length - 1500); jotPut(it.id); } };
+  cv.onpointerdown = e => { if (pid != null || (e.pointerType === 'mouse' && e.button > 0)) return;
+    if (e.pointerType === 'pen') jotPen = true; else if (jotPen && e.pointerType === 'touch') return; // a hand resting beside the stylus
+    e.preventDefault(); pid = e.pointerId; try { cv.setPointerCapture(pid); } catch (x) {}
+    ctx.strokeStyle = getComputedStyle(cv).color; cur = { p: at(e) }; if (jotTool === 'eraser') cur.e = 1; stroke(cur); };
+  cv.onpointermove = e => { if (e.pointerId !== pid || !cur) return; e.preventDefault(); const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [], all = ev.length ? ev : [e];
+    for (const x of all){ const q = at(x), p = cur.p, n = p.length; if (q[0] === p[n - 2] && q[1] === p[n - 1]) continue; stroke({ e: cur.e, p: [p[n - 2], p[n - 1], q[0], q[1]] }); p.push(q[0], q[1]); } };
+  cv.onpointerup = end; cv.onpointercancel = end;
+  box.querySelectorAll('.jott [data-jot]').forEach(b => b.onclick = () => { const k = b.dataset.jot;
+    if (k === 'pen' || k === 'eraser'){ jotTool = k; box.querySelectorAll('[data-jot="pen"],[data-jot="eraser"]').forEach(x => x.setAttribute('aria-pressed', x.dataset.jot === k)); return; }
+    if (k === 'undo'){ if (!d.s.length) return; d.s.pop(); }
+    else if (k === 'clear'){ if (!shown().length) return; d.s.push({ c: 1 }); } // Undo brings the page back
+    else if (k === 'more') d.h = Math.min(3, (d.h || 0) + 1);
+    jotPut(it.id); if (k === 'more') fit(); else draw(); });
+  // A finger tap on Pen turns finger writing back on after a stylus was used.
+  box.querySelector('[data-jot="pen"]').onpointerdown = e => { if (e.pointerType === 'touch') jotPen = false; };
+  tog.onclick = () => { jotOpen = !jotOpen; try { localStorage.setItem('owl.jot', jotOpen ? '1' : '0'); } catch (e) {} body.hidden = !jotOpen; tog.setAttribute('aria-expanded', jotOpen); tog.textContent = jotOpen ? '✏️ Hide my work space' : '✏️ Open a work space to write your steps'; if (jotOpen) fit(); };
+  jotFit = fit; if (jotOpen) fit();
+}
+let jotFit = null;
+window.addEventListener('resize', () => { if (jotFit && jotOpen && document.getElementById('jotcv')) jotFit(); });
+
 function question(){
   sigFlush();
   if (rdNow) readStop(); // the button that says Stop is about to be drawn again
@@ -3288,6 +3340,7 @@ function question(){
     ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}${it.psg && st.subject !== 'read' && ttsOn() ? `<button type="button" class="ghost small" id="tlsayp" style="margin-bottom:12px">🔊 Read the ${it.pt ? 'task' : 'information'} aloud</button>` : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"` : ''}>${esc(it.stem)}</div>
     ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
     ${body(it, a)}
+    ${jotHtml()}
     ${hintOn ? `<div class="fb h" role="status" data-rdbox><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}<p>${rdBtn()}</p></div>` : ''}
     ${chk && it.type === 'write' ? `<div class="fb y" role="status" data-rdbox><b>Your answer is saved.</b><p>A written answer has no single right wording. Check yours against this list:</p><ul>${(it.rubric || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${it.model ? `<details><summary>See a sample answer</summary><p>${esc(it.model)}</p></details>` : ''}<p class="rdrow">${rdBtn()}</p></div>` : chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status" data-rdbox><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
       ${!ok && pickNote(it, a) ? `<p>${esc(pickNote(it, a))}</p>` : ''}
@@ -3305,6 +3358,7 @@ function question(){
       <button class="ghost" id="back" type="button" ${st.i > minQ() && !tlFlow().noBack ? '' : 'disabled'}>Back</button>
       <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
     </div>${tp && curView() === 'family' ? `<p class="qexit"><button class="linkbtn" id="qexit" type="button">⏸ Take a break (${st.preview ? 'your place is kept' : 'answers are saved'})</button></p>` : ''}`}`;
+  jotMount(it);
   const qx = document.getElementById('qexit'); if (qx) qx.onclick = () => { readStop(); save(); practiceOn(false); renderFamily(); window.scrollTo(0, 0); };
 
   app.querySelectorAll('input[name=q]').forEach(el => el.onchange = () => {
@@ -3567,7 +3621,7 @@ function startRecheck(kid, t0){
   const r = lpAll(kid)[t0], b = r && Object.keys(SUBJ).find(s => SUBJ[s].pre + r.b.slice(SUBJ[s].pre.length) === r.b && s === 'math'); if (!b || !lpOpen(kid, r)) return;
   resumeAsk = false; st = fresh(r.b.slice(SUBJ[b].pre.length), kid, b); st.mode = 'recheck'; setup(st.grade);
   const ids = lpLive(kid, r).filter(id => r.sk[id].q.every(q => byId[q])); if (!ids.length) return;
-  st.preview = pvFor(kid); st.started = true; st.lp = t0; st.t0 = Date.now(); st.tl = null; tlReset();
+  st.preview = pvFor(kid); st.started = true; jotReset(); st.lp = t0; st.t0 = Date.now(); st.tl = null; tlReset();
   st.seq = [0, 1].flatMap(j => ids.map(id => r.sk[id].q[j])); save();
   if (curView() === 'family') practiceOn(true); render(); goPractice();
 }
