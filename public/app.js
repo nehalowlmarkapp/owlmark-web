@@ -90,16 +90,28 @@ function stateProf(g){
 const fullN = () => PACKS && packGot[bankKey()] !== 'full' ? (prof && prof.len) || (bank.len && bank.len.full) || sets.full.length : sets.full.length;
 const psgOf = id => (bank && bank.passages && bank.passages[id]) || (STATE && STATE.passages && STATE.passages[id]); // state-only passages live in OWL_STATE
 const tinfo = k => prof && prof[k] !== undefined ? prof[k] : bank[k]; // test name, length and timing: the state's test if there is one
+/* Science weekly and topic practice also use questions that are not on the child's state test, and a state's own sorting is written for its
+   test questions only (Beta8 tester, 2026-12-27: genes and natural selection were reported under Physical Science in Massachusetts).
+   So a question that is not on the test keeps the state's category only when that category belongs to the question's own science. */
+const SCI_HOME = { me: 'ps', fme: 'ps', ps: 'ps', oe: 'ls', ls: 'ls', es: 'es' }, SCI_NAMES = { ps: 'Physical science', ls: 'Life science', es: 'Earth and space science' };
+const sciOf = name => /life|living|organism/i.test(name) ? 'ls' : /earth|space|universe/i.test(name) ? 'es' : /physical|matter|force|motion|energy|wave|electric/i.test(name) ? 'ps' : '';
+function sciLabel(cats){
+  const names = { ...cats };
+  return (it, c) => { const home = SCI_HOME[it.cat]; if (!home || (names[c] && ['', home].includes(sciOf(names[c])))) return c;
+    const same = Object.keys(names).find(k => sciOf(names[k]) === home && /^(practices in )?(physical|life|earth)/i.test(names[k])); if (same) return same;
+    cats['x' + home] = SCI_NAMES[home]; return 'x' + home; };
+}
 function setup(g){
   if (st && SUBJ[st.subject] && SUBJ[st.subject].only && !hasSubj(st.subject, curState(), g)) st.subject = 'math'; // e.g. the state was changed to one without a science test
   need(BANK[bkey(g)] ? bkey(g) : '3', curState());
   bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries(prof ? prof.cats : bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
+  const sciCat = prof && st.subject === 'sci' ? sciLabel(cats) : null;
   // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
   // Alternates (items/rich-lr.js): a profile with alt: true gets the richer version of a question and not its plain twin; other states the reverse.
-  const every = (prof ? bank.items.concat((prof.extra || []).filter(i => prof.alt ? !i.twin : !i.alt)) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { own: i.cat, cat: prof.cat(i, g), onT: prof.onTest ? !!prof.onTest(i, g) : !i.practice } : {}) }))),
+  const every = (prof ? bank.items.concat((prof.extra || []).filter(i => prof.alt ? !i.twin : !i.alt)) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { own: i.cat, ...(on => ({ cat: sciCat && !on ? sciCat(i, prof.cat(i, g)) : prof.cat(i, g), onT: on }))(prof.onTest ? !!prof.onTest(i, g) : !i.practice) } : {}) }))),
     all = every.filter(i => !i.explain && !i.pt && (prof ? i.onT && !i.topicOnly : !i.practice)); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
-  const grp = Object.keys(cats).map(c => all.filter(i => i.cat === c)), full = [];
+  const grp = Object.keys(cats).filter(c => !SCI_NAMES[c.slice(1)]).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
   const flagged = all.filter(i => i.sample);
   const lenS = (prof && prof.sampleLen) || (bank.len && bank.len.sample) || (flagged.length || 10), lenF = Math.min(all.length, (prof && prof.len) || (bank.len && bank.len.full) || all.length);
@@ -449,9 +461,24 @@ const TOPIC_WORDS = [
   [/place|value|digit/i, 'place value digits hundreds tens ones'], [/pattern|even|odd/i, 'pattern patterns even odd multiples skip count'],
   [/quad|shape|line|symm|angle/i, 'shapes geometry sides corners angles'], [/volume|mass|liquid|length|measure/i, 'measure measurement liters grams kilograms'] ];
 const topicWords = t => TOPIC_WORDS.filter(([re]) => re.test(t.id + ' ' + t.name)).map(x => x[1]).join(' ') + (ccMode() ? ' ' + (ccOf(t) || '') : '');
-const topicOf = () => topicsFor().find(t => t.id === st.topic);
+/* Simulation practice (Beta8 tester, 2026-12-27: nothing on the page said "simulation", and a search for the word found nothing). Every
+   investigation set whose questions use a simulation (items/sci-sim.js) can be practiced on its own: its questions stay together, in order. */
+const isSimQ = it => !!(it && it.fig && it.fig.k === 'sim');
+const setKey = it => String([].concat(it.psg || [])[0] || '');
+let simList = [], simFrom = null;
+function simSets(){
+  if (simFrom === byId) return simList;
+  const by = new Map(), bare = n => n.replace(/^(The|A|An) /, '');
+  if (st.subject === 'sci') for (const it of Object.values(byId)) if (it.psg && !it.stretch && !it.pt){ const k = setKey(it); if (!by.has(k)) by.set(k, []); by.get(k).push(it); }
+  simFrom = byId;
+  return simList = [...by].filter(([k, its]) => psgOf(k) && its.filter(isSimQ).length >= 2)
+    .map(([k, its]) => ({ id: 'sim-' + k, name: String(psgOf(k).title || 'Investigation').replace(/^Task:\s*/, ''), sim: k, codes: [], onT: its.some(i => i.onT) }))
+    .sort((a, b) => b.onT - a.onT || bare(a.name).localeCompare(bare(b.name)));
+}
+const SIM_WORDS = 'simulation simulations simulator interactive virtual lab labs experiment experiments investigation investigations';
+const topicOf = () => topicsFor().find(t => t.id === st.topic) || (String(st.topic).startsWith('sim-') ? simSets().find(t => t.id === st.topic) : undefined);
 const modeKey = () => st.mode === 'topic' ? (st.daily ? 'daily' : `topic:${st.topic}`) : st.mode;
-const topicPool = t => Object.values(byId).filter(it => !it.stretch && !it.reason && !it.pt && TOPICS.match(t, it)); // reasoning questions built for state tests stay on tests
+const topicPool = t => t.sim ? Object.values(byId).filter(it => !it.stretch && !it.pt && setKey(it) === t.sim) : Object.values(byId).filter(it => !it.stretch && !it.reason && !it.pt && TOPICS.match(t, it)); // reasoning questions built for state tests stay on tests
 // Weekly plan days are short: at most 10 questions a day (Nick, 2026-12-15). Full-test days stay full length.
 const PLAN_DAY_N = 10;
 const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try again for more.
@@ -509,7 +536,23 @@ function spread(sorted, n, seen, cnt = {}, told = [], onlyNew = false){
   if (out.length < n && !onlyNew){ fresh = false; pass(sorted); }
   return out;
 }
+/* A simulation is worth opening when several questions use it, as on the state tests (Beta8 tester, 2026-12-27). In mixed practice the
+   first simulation that comes up brings 3 or 4 of its questions, asked one after another in the order they were written. Any other
+   simulation picked for one lone question gives its place up. n = questions kept together, spare = questions that can fill a gap. */
+function chainSims(seq, n, len, spare = [], kinds = 1){
+  const has = seq.filter(id => isSimQ(byId[id]) && byId[id].psg); if (!has.length) return seq;
+  const seen = seenGet(), ok = it => !it.stretch && !it.reason && !it.pt && it.type !== 'write', keep = [];
+  for (const id of has){ const k = setKey(byId[id]); if (keep.length < kinds && !keep.some(b => b.k === k)){ const all = Object.values(byId).filter(it => ok(it) && setKey(it) === k); // the set's simulation questions come first, then others about the same investigation
+    const pick = all.slice().sort((a, b) => isSimQ(b) - isSimQ(a) || seq.includes(b.id) - seq.includes(a.id) || seen.has(a.id) - seen.has(b.id)).slice(0, n); if (pick.length >= 3) keep.push({ k, at: id, ids: all.filter(it => pick.includes(it)).map(it => it.id) }); } }
+  if (!keep.length) return seq;
+  const block = new Set(keep.flatMap(b => b.ids)), out = [];
+  for (const id of seq){ const b = keep.find(x => x.at === id); if (b) out.push(...b.ids); else if (!has.includes(id) && !block.has(id)) out.push(id); }
+  for (let i = out.length - 1; i >= 0 && out.length > len; i--) if (!block.has(out[i])) out.splice(i, 1);
+  for (const id of spare) if (out.length < len && !out.includes(id) && !isSimQ(byId[id])) out.push(id);
+  return out;
+}
 function topicSeq(t){
+  if (t.sim) return topicPool(t).map(i => i.id);
   const want = st.planDay ? PLAN_DAY_N : TOPIC_N, seen = seenGet(), h = st.t0 | 0;
   const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
   // About 6 of every 10 are story or multi-step questions when the topic has them (Nick, 2026-12-16: "too simplistic").
@@ -517,7 +560,7 @@ function topicSeq(t){
   const pr = curPart && curPart.id === t.id && curPart.re, inPart = it => pr && pr.test(it.stem || '') ? 0 : 1, base = topicPool(t), fit = pr ? base.filter(x => !inPart(x)).length : 0;
   const pool = (fit >= want ? base.filter(x => !inPart(x)) : base).sort((a, b) => (fit >= 4 ? inPart(a) - inPart(b) : 0) || seen.has(a.id) - seen.has(b.id) || belowLv(a) - belowLv(b) || j(a.id) - j(b.id)), rich = pool.filter(isRich), cnt = {}, told = [];
   const r1 = spread(rich, Math.min(rich.length, Math.ceil(want * 0.6)), seen, cnt, told, true), pick = r1.concat(spread(pool.filter(x => !r1.includes(x)), want - r1.length, seen, cnt, told));
-  return pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
+  return chainSims(pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id), 4, want, pool.map(i => i.id));
 }
 // Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included,
 // and from earlier weeks when those four hold fewer than 5 topics.
@@ -536,6 +579,7 @@ function weeklyShare(ts, N){
   for (let i = 0; want.reduce((a, b) => a + b, 0) < N; i = (i + 1) % ts.length) want[i]++;
   return want;
 }
+const THEME_MAX = 3, THEMES = [/fossil|trilobite|dinosaur/i, /volcan|\blava\b|magma/i, /earthquake/i, /\bmoons?\b|eclipse/i, /magnet/i, /\bramps?\b|roller coaster/i, /\bpeas?\b/i];
 function weeklySeq(N = WEEKLY_N){
   const ts = weeklyTopics().map(o => ({ ...o, t: topicsFor().find(t => t.id === o.id) })).filter(o => o.t);
   if (!ts.length) return [];
@@ -546,7 +590,16 @@ function weeklySeq(N = WEEKLY_N){
   // Top up from any topic with questions left, then interleave so topics are mixed.
   for (const cap of [3, 99]) for (let i = 0, k = 0; lists.reduce((a, l) => a + l.length, 0) < N && k < ts.length * N; k++, i = (i + 1) % ts.length){ const [it] = pickFresh(pools[i], 1, seen, told, used, cap); if (it) lists[i].push(it); }
   const seq = []; for (let r = 0; seq.length < N && lists.some(l => l[r]); r++) lists.forEach(l => { if (l[r] && seq.length < N) seq.push(l[r].id); });
-  return seq;
+  if (st.subject !== 'sci') return seq;
+  // Science: at most 3 questions about one scene (fossils, volcanoes...) while other questions are left (Beta8 tester, 2026-12-27: 7 of 20 on fossils).
+  const themeOf = it => { const x = `${it.stem || ''} ${it.text || ''} ${it.psg ? (psgOf(setKey(it)) || {}).title || '' : ''}`, i = THEMES.findIndex(re => re.test(x)); return i; }, count = {};
+  const rest = []; for (let r = 0; pools.some(p => p[r]); r++) pools.forEach(p => { if (p[r] && !used.has(p[r].id)) rest.push(p[r]); });
+  for (let i = 0; i < seq.length; i++){ const th = themeOf(byId[seq[i]]); if (th < 0) continue; if ((count[th] || 0) < THEME_MAX){ count[th] = (count[th] || 0) + 1; continue; }
+    const k = rest.findIndex(x => { const y = themeOf(x); return !seen.has(x.id) && (y < 0 || (count[y] || 0) < THEME_MAX) && askedN(told, x) < 3 && !told.some(z => sameStory(z, x)); });
+    if (k >= 0){ const [x] = rest.splice(k, 1), y = themeOf(x); if (y >= 0) count[y] = (count[y] || 0) + 1; told.push(x); seq[i] = x.id; } }
+  // One simulation with 3 or 4 of its questions, in the middle of the set, when this week's topics have one.
+  if (!seq.some(id => isSimQ(byId[id]) && byId[id].psg) && !(prof && prof.simFixed)){ const x = pools.flat().filter(it => isSimQ(it) && it.psg && it.type !== 'write').sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id))[0]; if (x && seq.length >= 8) seq.splice(seq.length >> 1, 1, x.id); }
+  return chainSims(seq, 4, N, rest.map(i => i.id));
 }
 /* Mini-lessons (items/lessons.js): a short Learn it page with a real-life example and a picture, shown before
    the first plan day of a topic, or any time from the Lesson button. */
@@ -825,7 +878,7 @@ function planHtml(){
 function codeTopic(key, code, all){
   const ts = (TOPICS[key] || []).filter(t => (t.codes || []).includes(code)); if (ts.length < 2 || !all) return ts[0];
   const miss = {}; for (const x of all) if (SUBJ[subjOfResult(x)].pre + x.grade === key && x.t0 > Date.now() - 56 * 864e5){ const m = String(x.mode);
-    if (m.startsWith('topic:')) miss[m.slice(6)] = (miss[m.slice(6)] || 0) + (x.n || 0) - (x.got || 0); else for (const [id, v] of Object.entries(x.tops || {})) miss[id] = (miss[id] || 0) + v[1] - v[0]; }
+    if (m.startsWith('topic:') && !m.startsWith('topic:sim-')) miss[m.slice(6)] = (miss[m.slice(6)] || 0) + (x.n || 0) - (x.got || 0); else for (const [id, v] of Object.entries(x.tops || {})) miss[id] = (miss[id] || 0) + v[1] - v[0]; }
   return ts.reduce((a, t) => (miss[t.id] || 0) > (miss[a.id] || 0) ? t : a);
 }
 function skillOf(code, kid){
@@ -1181,7 +1234,7 @@ const HOME_TIPS = [
 const homeTip = (stems, c) => { const t = stems.join(' '); const m = st.subject === 'math' && !(bank && bank.ms) && HOME_TIPS.find(([re]) => re.test(t)); return m ? m[2] : tipFor(c); };
 // Plain-English skill name for a question (shown to parents instead of benchmark codes).
 const itemSkill = it => { if (it.skill) return it.skill; const m = st.subject === 'math' && !(bank && bank.ms) && HOME_TIPS.find(([re]) => re.test(it.stem)); if (m) return m[1];
-  const code = it.align && it.align['FL-BEST'], ts = topicsFor(), tp = st.mode === 'topic' && !st.daily && topicOf(), t = (tp && topicPool(tp).some(x => x.id === it.id) ? tp : null) || ts.find(t => TOPICS.match(t, it)) || ts.find(t => t.codes && t.codes.includes(code)); return t ? t.name : cats[it.cat] || 'Other skills'; };
+  const code = it.align && it.align['FL-BEST'], ts = topicsFor(), tp = st.mode === 'topic' && !st.daily && topicOf(), t = (tp && !tp.sim && topicPool(tp).some(x => x.id === it.id) ? tp : null) || ts.find(t => TOPICS.match(t, it)) || ts.find(t => t.codes && t.codes.includes(code)); return t ? t.name : cats[it.cat] || 'Other skills'; };
 // Official reporting-category names, said simply for parents (including parents learning English).
 const PLAIN_CAT = {
   'Number sense and additive reasoning': 'Numbers, adding and subtracting',
@@ -1635,17 +1688,19 @@ function dragMove(it, j, k){
 }
 function dragBind(it, chk){
   const box = app.querySelector('[data-dnd]'); if (!box) return;
-  const draw = () => { box.innerHTML = dragHtml(it, st.ans[it.id]); if (chk) box.querySelectorAll('button').forEach(b => b.disabled = true); };
+  const draw = () => { box.innerHTML = dragHtml(it, st.ans[it.id]); const m = document.getElementById('flowmsg'); if (m && hasAns(it, st.ans[it.id])) m.remove(); if (chk) box.querySelectorAll('button').forEach(b => b.disabled = true); };
   if (chk){ draw(); return; }
   let drag = null, skip = false; // drag = { j, x0, y0, ghost }
   box.onclick = e => { if (skip){ skip = false; return; }
     const t = e.target.closest('[data-tile]'), b = e.target.closest('[data-bin]');
+    // A tap on a label that is already in a box counts as a tap on that box while another label is waiting to be placed (Beta8 tester, 2026-12-27).
+    const into = t && dragSel != null && +t.dataset.tile !== dragSel && t.closest('.dbin'); if (into){ dragMove(it, dragSel, +into.dataset.bin); draw(); return; }
     if (t){ const j = +t.dataset.tile; dragSel = dragSel === j ? null : j; draw(); const n = box.querySelector(`[data-tile="${j}"]`); if (n) n.focus(); return; }
     if (b && dragSel != null){ dragMove(it, dragSel, +b.dataset.bin); draw(); } };
   box.onkeydown = e => { const b = e.target.closest && e.target.closest('.dbin'); if (b && e.target === b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); if (dragSel != null){ dragMove(it, dragSel, +b.dataset.bin); draw(); const n = box.querySelector(`.dbin[data-bin="${b.dataset.bin}"]`); if (n) n.focus(); } } };
   box.onpointerdown = e => { const t = e.target.closest('[data-tile]'); if (!t || e.button > 0) return; drag = { j: +t.dataset.tile, x0: e.clientX, y0: e.clientY, ghost: null, el: t, id: e.pointerId }; };
   box.onpointermove = e => { if (!drag || e.pointerId !== drag.id) return;
-    if (!drag.ghost){ if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+    if (!drag.ghost){ if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < (e.pointerType === 'mouse' ? 8 : 14)) return; // a finger rolls a little during a tap
       const r = drag.el.getBoundingClientRect(), g = drag.ghost = drag.el.cloneNode(true); g.className = 'dtile dghost'; g.style.width = r.width + 'px'; drag.dx = e.clientX - r.left; drag.dy = e.clientY - r.top;
       document.body.appendChild(g); drag.el.classList.add('lift'); try { box.setPointerCapture(e.pointerId); } catch (x) {} }
     drag.ghost.style.left = (e.clientX - drag.dx) + 'px'; drag.ghost.style.top = (e.clientY - drag.dy) + 'px';
@@ -1730,6 +1785,15 @@ function guestStart(){
   };
   return true;
 }
+// The simulation sets of this grade, above the topic list. The first eight show; the rest open with a button or a search.
+let simAll = false;
+const SIM_SHOW = 8;
+function simPane(){
+  const l = simSets(); if (!l.length) return '';
+  return `<div id="simpane"><h4 class="simh">🔬 Practice with simulations</h4><p class="note">Choose the settings, run the trials and use your own data table. All the questions in a set are about one investigation.</p>
+    <div class="topics">${l.map((t, i) => `<button type="button" class="topic" data-topic="${esc(t.id)}" data-q="${esc((t.name + ' ' + SIM_WORDS + ' ' + [...new Set(topicPool(t).map(it => (topicsFor().find(x => TOPICS.match(x, it)) || {}).name).filter(Boolean))].join(' ')).toLowerCase())}"${i >= SIM_SHOW ? ` data-more${simAll ? '' : ' hidden'}` : ''} ${family() ? '' : 'disabled'}>${esc(t.name)}</button>`).join('')}</div>
+    ${l.length > SIM_SHOW ? `<p><button type="button" class="linkbtn" id="simmore" aria-expanded="${simAll}">${simAll ? 'Show fewer simulations' : `Show all ${l.length} simulations`}</button></p>` : ''}<h4 class="simh">All topics</h4></div>`;
+}
 function intro(){
   if (fam.kidMode && fam.kids[0] && !fam.kids[0].picked) return kidPick();
   if (guestStart()) return;
@@ -1740,10 +1804,10 @@ function intro(){
   const atEnd = curView() === 'family', pn = atEnd ? (pane === 'plan' && !hasPlan(st.subject, st.grade) ? 'topic' : pane) : null; // child page: 'plan' = weekly plan + topics, 'test' = tests only
   const testSeg = `    <div id="testsec" class="testsec psec"><h3 class="sech" ${atEnd ? 'style="margin-top:28px"' : ''}>Practice tests · ${gname(st.grade)}: ${prof ? esc(prof.test) : ccMode() ? (st.subject === 'read' ? 'Reading' : 'Math') + ' skills practice' : esc(bank.test)}</h3>
     <p>${kidVoice(prof ? esc(prof.about) : ccMode() ? `Practice built on the Common Core ${st.subject === 'read' ? 'reading and language' : 'math'} skills taught in most US states. Practice tests mix every skill area for the grade, and topic sets let your child work on one skill at a time.` : esc(bank.about))}</p>
-    <ul>${Object.values(cats).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+    <ul>${Object.entries(cats).filter(([k]) => !SCI_NAMES[k.slice(1)]).map(([, c]) => `<li>${esc(c)}</li>`).join('')}</ul>
     <div class="opts" role="radiogroup" style="margin-bottom:18px">
       ${family() ? `<label class="opt"><input type="radio" name="mode" value="weekly" ${st.mode!=='full'?'checked':''}> <span><b>Weekly practice</b>: ${sets.weekly.length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from recent plan weeks' : ''}</span></label>` : `<label class="opt"><input type="radio" name="mode" value="sample" ${st.mode!=='full'?'checked':''}> <span><b>Quick sample</b>: ${sets.sample.length} questions, no timer</span></label>`}
-      <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${fullN()} questions${wrN()}${timed ? `, ${tinfo('minutes')}-minute timer${prof ? ' like test day' : ccMode() ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${esc(prof.timeNote)}` : ', same length as test day'}${family() ? '' : ' <em class="lv m">Paid plan</em>'}</span></label>
+      <label class="opt${family() ? '' : ' locked'}"><input type="radio" name="mode" value="full" ${st.mode==='full' && family()?'checked':''} ${family() ? '' : 'disabled'}> <span><b>Full-length practice</b>: ${fullN()} questions${wrN()}${timed ? `, ${tinfo('minutes')}-minute timer${prof ? ' like test day' : ccMode() ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${esc(prof.timeNote)}` : ', same length as test day, no timer'}${family() ? '' : ' <em class="lv m">Paid plan</em>'}</span></label>
     </div>
     ${star ? `<p class="note">${kidTalk() ? 'Tap Read to me on any question to hear it.' : kidVoice(esc(bank.ttsNote || 'Every question has a Read to me button, so early readers can listen.'))}</p>` : ''}
     ${family() ? ttsNote() : ''}
@@ -1763,7 +1827,8 @@ function intro(){
     ${pn !== 'test' && pn !== 'topic' && planHtml() ? `<section class="psec" aria-label="Weekly practice plan">${planHtml()}</section>` : ''}
     ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><div class="tsh" style="margin-top:28px">${pn === 'topic' && atEnd ? '<span></span>' : `<h3 class="sech" style="margin:0">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>`}<input type="search" id="tsearch" placeholder="🔍 Search topics" aria-label="Search topics" autocomplete="off"></div>
     <p class="note">Short sets of ${TOPIC_N} questions on one skill, from easy to hard. ${kidTalk() ? 'You see' : kidVoice('Your child sees')} the answer and an explanation after each question.</p>
-    <div class="topics">${topicsFor().map(t => `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t)).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}</button>`).join('')}</div>
+    ${simPane()}
+    <div class="topics">${topicsFor().map(t => { const sm = st.subject === 'sci' && topicPool(t).some(isSimQ); return `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t) + (sm ? ' ' + SIM_WORDS : '')).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${sm ? '<small>🔬 Has a simulation</small>' : ''}</button>`; }).join('')}</div>
     <p class="note" id="tnone" hidden>No topic matches that search. Try a shorter word.</p>
     ${family() ? '' : upsell('Topic practice')}</section>` : ''}
     ${atEnd && pn !== 'plan' && pn !== 'topic' ? testSeg : ''}`;
@@ -1773,8 +1838,10 @@ function intro(){
   app.querySelectorAll('[data-std]').forEach(b => b.onclick = () => { STD = b.dataset.std; try { localStorage.setItem('owl.std', STD); } catch(e){} render(); app.querySelector(`[data-std="${STD}"]`).focus(); });
   const ts = document.getElementById('tsearch');
   if (ts) ts.oninput = () => { const q = ts.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let any = false;
-    app.querySelectorAll('[data-topic]').forEach(b => { const on = q.every(w => b.dataset.q.includes(w)); b.hidden = !on; any = any || on; });
+    app.querySelectorAll('[data-topic]').forEach(b => { const on = q.every(w => b.dataset.q.includes(w)); b.hidden = !on || (!q.length && !simAll && 'more' in b.dataset); any = any || on; });
+    const sp = document.getElementById('simpane'); if (sp){ sp.hidden = ![...sp.querySelectorAll('[data-topic]')].some(b => !b.hidden); const m = document.getElementById('simmore'); if (m) m.hidden = !!q.length; }
     document.getElementById('tnone').hidden = any; };
+  const sm = document.getElementById('simmore'); if (sm) sm.onclick = () => { simAll = !simAll; render(); const m = document.getElementById('simmore'); if (m) m.focus(); };
   app.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => { if (!family()) return; const id = b.dataset.topic;
     // Every topic set starts with its lesson (2 pages) when one exists.
     if (lessonOf(id)){ const go = () => startTopic(id); go.n = TOPIC_N; showLesson(id, go); goPractice(); } else startTopic(id); });
@@ -3168,6 +3235,7 @@ function question(){
   // Bonus (next-grade challenge) questions are extra: the count stays "of 10" and they are labeled as a bonus.
   const nS = tp ? 0 : items.filter(x => x.stretch).length, qBase = Math.max(1, n - nS), qCur = tp ? st.i + 1 : items.slice(0, st.i + 1).filter(x => !x.stretch).length;
   const qLabel = it.stretch ? '⭐ Bonus question' : `Question ${qCur} of ${qBase}`, qPct = Math.min(100, ((it.stretch ? qCur : qCur - 1) / qBase) * 100);
+  const qAns = items.filter(x => !x.stretch && hasAns(x, st.ans[x.id])).length;
   const chk = tp && st.chk && st.chk[it.id], ok = chk && correct(it, a), retry = tp && st.try1 && st.try1[it.id] !== undefined;
   const canRetry = it.type === 'mc' || it.type === 'entry', hintOn = tp && !chk && retry, ltid = st.daily ? (st.dtop || {})[it.id] : st.topic, L = tp && ltid && lessonOf(ltid);
   const qa = `${it.say ? '<button class="btn" id="say" type="button" style="margin-bottom:12px">🔊 Listen</button>' : bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px" aria-label="Read to me">🔊 Read to me</button>' : ''}
@@ -3185,7 +3253,7 @@ function question(){
   const cPart = cpl ? `<div class="cpart">Part ${st.i < cpl.at ? 1 : 2} of 2 · ${cOff ? 'No calculator' : 'Calculator allowed'}</div>` : cOff ? '<div class="cpart">No calculator on this question</div>' : it.pt ? `<div class="cpart">Performance task · question ${items.filter((x, j) => x.pt && j <= st.i).length} of ${items.filter(x => x.pt).length}</div>` : '';
   if (TL.panel === 'calc' && !calcKind()) TL.panel = null;
   app.innerHTML = `
-    ${practiceHead(tp)}<div class="bar"><span>${qLabel}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${qPct}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${esc(cats[it.cat])}</span>`}</div>
+    ${practiceHead(tp)}<div class="bar"><span>${qLabel}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${qPct}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${it.psg && (psgOf(setKey(it)) || {}).all4 ? 'Mixed task: ' : ''}${esc(cats[it.cat])}</span>`}${!tp && tlOn() ? `<span class="note">${qAns} answered</span>` : ''}${isSimQ(it) && !(prof && prof.simFixed && ['full', 'sample', 'weekly'].includes(st.mode)) ? '<span class="lv m">🔬 Simulation</span>' : ''}</div>
     ${tlOn() ? tlBar(it) : ''}${cPart}<div class="tq${tlOn() && tzv() >= 2 ? ' big' : ''}${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzv() > 1 ? ` style="zoom:${tzv()}"` : ''}>
     ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? `Make the ${it.pt ? 'task' : 'passage'} box smaller` : `Show the whole ${it.pt ? 'task' : 'passage'}`}</button><div>${qa}</div></div>` : qa}
     </div>${drOn() ? drNav(it) : `<div class="nav2">
@@ -3519,13 +3587,17 @@ function report(){
     : pct >= 40 ? [bandOf(pct), 'Some skills are clicking. Short daily practice on the skills below will help most.']
     : [bandOf(pct), `Start with the explanations below${fam.kidMode ? '' : ' together'}, then try a few questions a day.`];
   // Topic sets: talk about this one skill, not the whole test.
-  const tpName = st.mode === 'topic' && topicOf() ? topicOf().name : '';
+  const tpName = st.mode === 'topic' && topicOf() ? topicOf().name : '', kid0 = kidById(st.kid) && !fam.kidMode ? kidById(st.kid).nick : '';
   if (st.daily){ const who = kidById(st.kid) && !fam.kidMode ? kidById(st.kid).nick : 'You', tg = who === 'You' ? '' : ' together';
     band.splice(0, 2, ...(pct === 100 ? ['Perfect day', `${who} did today's 10 minutes and got every question right. Come back tomorrow to keep the streak going.`]
       : pct >= 80 ? ['Great day', `${who} did today's 10 minutes and got most of them right. Come back tomorrow to keep the streak going.`]
       : pct >= 50 ? ['Good work', `${who} did today's 10 minutes. Look at the missed questions below${tg}; tomorrow's mix brings those skills back.`]
       : ['Keep going', `Today's skills were tricky. Read the explanations below${tg}. Tomorrow's mix brings them back with easier questions first.`])); }
-  if (tpName){
+  if (tpName && topicOf().sim){ // one investigation covers several skills, so nothing is "mastered" here
+    band.splice(0, 2, ...(pct >= 80 ? ['Great work', `${kid0 ? kid0 + ' used' : 'You used'} the data well. Try another simulation.`]
+      : pct >= 60 ? ['Good work', `Look at the missed questions below${kid0 ? ' together' : ''}. For each one, find the row of the data table that answers it.`]
+      : ['Keep going', `Read the explanations below${kid0 ? ' together' : ''}, then run the trials again and change one setting at a time.`]));
+  } else if (tpName){
     const who = kidById(st.kid) && !fam.kidMode ? kidById(st.kid).nick : 'You', me = who === 'You';
     band.splice(0, 2, ...(pct === 100 ? ['Mastered', `${who} got every question right. ${tpName} is mastered! Pick a new topic or keep going with this week's plan.`]
       : pct >= 90 ? ['Mastered', `${who} ${me ? 'have' : 'has'} ${tpName.toLowerCase()} down. Pick a new topic or keep going with this week's plan.`]
@@ -3563,7 +3635,7 @@ function report(){
 
   app.innerHTML = `
     ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
-    <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(prof || !ccMode() ? tinfo('short') : SUBJ[st.subject].name /* Star is Florida's K-2 test */)} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : 'Topic practice: ' + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
+    <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(prof || !ccMode() ? tinfo('short') : SUBJ[st.subject].name /* Star is Florida's K-2 test */)} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : (topicOf() && topicOf().sim ? 'Simulation practice: ' : 'Topic practice: ') + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
       <div><div class="big">${got}/${tot}</div><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on ${res.length} questions` : ''}`}${wres.length ? `. The other ${wres.length === 1 ? 'question is a written answer' : `${wres.length} questions are written answers`}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>
         ${wchk.length ? '<div class="wpsum" id="wpsum" role="status"></div>' : ''}
@@ -3581,7 +3653,7 @@ function report(){
       ${!focus.length ? (bank.style === 'star' ? `<li>Every skill area is at 80% or higher. ${fam.kidMode ? 'Great work! Come back for another short practice soon.' : 'A short practice a few times a week keeps it that way.'}</li>` : '<li>Every skill area is at 80% or higher. Try a full-length test to build stamina for test day.</li>') : ''}
       ${pace ? `<li><b>Pacing:</b> about ${pace.per.toFixed(1)} minutes per question. The real test allows about ${pace.target.toFixed(1)}. ${pace.per > pace.target ? 'Practice working a little faster on easier questions.' : pace.per < pace.target / 3 && pct < 80 ? (fam.kidMode ? 'You finished quickly. Slow down and check each answer.' : 'Your child finished quickly. Encourage slowing down and checking work.') : 'That is a comfortable pace.'}</li>` : ''}
       ${sres.length ? `<li><b>Challenge questions:</b> ${esc(kid && !fam.kidMode ? kid.nick : 'You')} did so well that the test added ${sres.length} question${sres.length>1?'s':''} from ${gname(sres[0].it.stretch)} and got ${sres.filter(r => r.ok).length} right. These are not part of the score.</li>` : ''}
-      ${st.mode === 'topic' && !st.daily ? `<li>${pct >= 80 ? 'This topic looks strong. Try another topic or a full-length test.' : 'Try another set on this topic in a day or two. Each set has new questions.'}</li>` : ''}
+      ${st.mode === 'topic' && !st.daily ? `<li>${topicOf() && topicOf().sim ? 'Try another simulation, or practice one skill at a time in the topic list.' : pct >= 80 ? 'This topic looks strong. Try another topic or a full-length test.' : 'Try another set on this topic in a day or two. Each set has new questions.'}</li>` : ''}
       ${st.mode === 'sample' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
     </ul></section>
     ${st.mode === 'sample' && !family() && !fam.kidMode ? upsell('Full-length tests') : ''}
@@ -3639,6 +3711,7 @@ function preTest(){
       ${m !== 'sample' && st.subject === 'math' && +st.grade >= 6 ? '<li>⌨️ <b>Some answers are typed.</b> <button type="button" class="linkbtn" id="prewarm">Try the answer box first</button> (about 2 minutes, not scored).</li>' : ''}
       ${m === 'full' && tasks.length ? `<li>🧩 <b>The last ${tasks[0].ids.length} questions are a performance task.</b> They are all about one real-life situation. Some ask your child to explain in writing; a parent can score those with a checklist.</li>` : ''}
       ${m === 'full' ? `<li>🔢 <b>How the score works.</b> ${prof && prof.scoreNote ? esc(prof.scoreNote) : 'Some questions are worth 2 points, so the score can be out of more points than there are questions.'}${writeN() ? ` The ${writeN() === 1 ? 'written answer is' : `${writeTxt()} written answers are`} not in the score; a parent can score ${writeN() === 1 ? 'it' : 'them'} with a checklist.` : ''}</li>` : ''}
+      ${!(prof && prof.simFixed) && (m === 'full' ? simSets().some(t => t.onT) : (st.seq || []).some(id => isSimQ(byId[id]))) ? '<li>🔬 <b>Questions marked Simulation have an investigation to run.</b> Choose the settings, run each trial and use your own data table to answer.</li>' : ''}
       <li>💡 A test has no hints. At the end you see your score and how to solve every question.</li>
     </ul>
     <div class="row-b"><button class="sun" type="button" id="prego">Start</button><button class="ghost" type="button" id="preno">Not now</button></div></div>`;
@@ -4169,7 +4242,7 @@ function skillStatus(k, subj, all){
   const tot = {}; const add = (id, ok, n) => { const v = tot[id] = tot[id] || [0, 0]; v[0] += ok; v[1] += n; };
   for (const x of all){
     if (x.grade !== k.grade || subjOfResult(x) !== subj) continue;
-    const m = String(x.mode); if (m.startsWith('topic:')){ const id = m.slice(6); if (ts.some(t => t.id === id)) add(id, x.got || 0, x.n || 0); continue; }
+    const m = String(x.mode); if (m.startsWith('topic:') && !m.startsWith('topic:sim-')){ const id = m.slice(6); if (ts.some(t => t.id === id)) add(id, x.got || 0, x.n || 0); continue; }
     if (x.tops) for (const [id, v] of Object.entries(x.tops)) add(id, v[0], v[1]);
     else for (const [c, v] of Object.entries(x.skills || {})) if (owners[c] && owners[c].length === 1) add(owners[c][0], v[0], v[1]);
   }
@@ -4630,7 +4703,9 @@ function startDaily(kid, subj){
   };
   for (const part of have) seq.push(...take(part, p[part], want[part]));
   if (seq.length < DAILY_N) seq.push(...take('now', topicsFor(), DAILY_N - seq.length));
-  st.seq = seq.slice(0, DAILY_N); save(); render(); goPractice();
+  st.seq = chainSims(seq.slice(0, DAILY_N), 3, DAILY_N);
+  { const s0 = seq.find(id => isSimQ(byId[id]) && byId[id].psg && st.dpart[id]); st.seq.forEach(id => { if (!st.dpart[id] && s0){ st.dpart[id] = st.dpart[s0]; st.dtop[id] = st.dtop[s0]; } }); }
+  save(); render(); goPractice();
 }
 /* Test-ready path (Nick 2026-12-17): check-up test -> fix-it plan of the weakest skills from that test
    (lesson + topic set each) -> retest with new questions -> before/after, then a new plan from the retest.
@@ -4684,12 +4759,12 @@ function childPage(k){
   const grp = (s, title, icon, note) => { const r = cnt(s); return `<details class="sgrp ${s}"${s === 'h' && r.length ? ' open' : ''}><summary><span class="sic" aria-hidden="true">${icon}</span><span><b>${r.length}</b> ${title}</span></summary>
     ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" ${kidV ? 'data-do="topic"' : 'data-skc="1" aria-haspopup="dialog"'} data-id="${esc(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.n >= 5 ? ` <small title="${x.ok} of ${x.n} right in all practice">${x.pct}%</small>` : x.n ? ' <small title="Fewer than 5 questions so far">new</small>' : ''}</button>${s === 'm' ? `<button type="button" class="certb" data-cert="${esc(x.t.id)}" data-id="${esc(k.id)}" data-s="${subj}" title="Print a certificate" aria-label="Print a certificate for ${esc(x.t.name)}">🎓</button>` : ''}`).join('')}</div>${s === 'm' ? '<p class="note">Tap 🎓 to print a certificate of mastery.</p>' : ''}` : '<p class="note">None yet.</p>'}</details>`; };
   const wk = weekStart(), week = all.filter(x => x.t0 >= wk && subjOfResult(x) === subj), answered = week.reduce((s, x) => s + (x.n || 0), 0);
-  const tname = x => { const key = SUBJ[subjOfResult(x)].pre + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
+  const tname = x => { const key = SUBJ[subjOfResult(x)].pre + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : String(x.mode).startsWith('topic:sim-') ? 'Simulation practice' : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
   const have = earned(all, k), kidV = !!fam.kidMode, pc = progCards(k, subj, mine, last);
   // One unfinished activity at a time, always shown the same way: what it is, how far, Keep going or Discard.
   const wip = st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on'), wn = Object.keys(st.ans || {}).length;
   let wname = ''; if (wip){ let tp = null; try { tp = st.mode === 'topic' && !st.daily ? ((TOPICS[SUBJ[st.subject].pre + st.grade] || []).find(t => t.id === st.topic) || null) : null; } catch(e){}
-    wname = (st.daily ? 'Daily 10 minutes' : st.mode === 'topic' ? 'Topic practice' + (tp ? ': ' + tp.name : '') : st.mode === 'full' ? 'Full-length practice test' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'recheck' ? 'Re-check' : 'Quick sample'); }
+    wname = (st.daily ? 'Daily 10 minutes' : st.mode === 'topic' && String(st.topic).startsWith('sim-') ? 'Simulation practice' : st.mode === 'topic' ? 'Topic practice' + (tp ? ': ' + tp.name : '') : st.mode === 'full' ? 'Full-length practice test' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'recheck' ? 'Re-check' : 'Quick sample'); }
   const wsub = wip && SUBJ[st.subject] ? SUBJ[st.subject].name : '', wprog = wip ? (st.pre ? 'not started yet' : st.mode === 'topic' ? `${wn} of ${(st.seq || []).length} questions answered` : `${wn} question${wn === 1 ? '' : 's'} answered so far`) : '';
   const wipCard = wip ? `<div class="asec wip"><h3>${kidV ? 'You have practice in progress' : 'Practice in progress'}${st.preview ? ' (parent preview)' : ''}</h3><p style="margin:0 0 10px"><b>${esc(wsub)} · ${esc(wname)}</b><br>${wprog}. ${st.preview ? 'This preview is kept on this device only. Nothing is added to ' + esc(k.nick) + '\'s progress.' : (kidV ? 'Your' : 'The') + ' answers are saved on this device.'}</p><div class="row-b"><button class="sun" type="button" data-do="resume">▶ Keep going</button><button class="ghost" type="button" data-do="discard">Discard it</button></div></div>` : '';
   const khelp = kidV ? `<details class="kidhelp khelp"><summary>❓ <b>Help</b></summary>
@@ -4898,7 +4973,7 @@ function renderFamily(){
   };
   const card = k => {
     const all = fam.hist[k.id] || [], h = all.filter(x => !/^(topic|daily)/.test(String(x.mode))), tps = all.filter(x => String(x.mode).startsWith('topic')), last = h[h.length-1], have = earned(all, k);
-    const tname = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k.endsWith(x.grade)) && TOPICS[k]); const t = k && TOPICS[k].find(t => 'topic:' + t.id === x.mode); return t ? t.name : 'Topic practice'; };
+    const tname = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k.endsWith(x.grade)) && TOPICS[k]); const t = k && TOPICS[k].find(t => 'topic:' + t.id === x.mode); return t ? t.name : String(x.mode).startsWith('topic:sim-') ? 'Simulation practice' : 'Topic practice'; };
     const weak = [...new Set(h.slice(-3).flatMap(x => x.missed))].slice(0, 8);
     const open = famView === k.id, av = avatar(k), wip = st.started && !st.done && st.kid === k.id;
     const subs = Object.keys(SUBJ).map(s => { const r = all.filter(x => subjOfResult(x) === s), n = r.reduce((a, x) => a + (x.n || 0), 0); return { s, n, p: pctN(r.reduce((a, x) => a + (x.got || 0), 0), n) }; })

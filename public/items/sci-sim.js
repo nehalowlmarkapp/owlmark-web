@@ -214,9 +214,9 @@ SIMS.cart = {
   title: 'Simulation: a cart on a ramp', run: 'Release the cart',
   ctl: [{ key: 'h', label: 'Height of the ramp', head: 'Height', opts: [[10, '10 cm'], [20, '20 cm'], [40, '40 cm'], [80, '80 cm']] },
     { key: 'm', label: 'Mass of the cart', head: 'Mass', opts: [[0.5, '0.5 kg'], [1, '1 kg'], [2, '2 kg']] }],
-  out: [{ key: 'v', head: 'Speed', unit: 'm/s' }, { key: 'ke', head: 'Kinetic energy', unit: 'J' }],
+  out: [{ key: 'v', head: 'Speed', unit: 'm/s' }, { key: 'ke', head: 'Kinetic energy', unit: 'J' }], graph: { x: 'h', by: 'm', xl: 'Height of the ramp (cm)' },
   calc(s){ const gh = 9.8 * s.h / 100; return { v: Math.sqrt(2 * gh).toFixed(2), ke: (s.m * gh).toFixed(2) }; },
-  scene(s, res, go, h){ const top = { 10: 112, 20: 98, 40: 74, 80: 34 }[s.h] || 98, base = 132, x0 = 62, x1 = 190, end = 308, n = s.m === 2 ? 3 : s.m === 1 ? 2 : 1;
+  scene(s, res, go, h){ const base = 132, top = base - s.h * 1.25, x0 = 62, x1 = 190, end = 308, n = s.m === 2 ? 3 : s.m === 1 ? 2 : 1;
     const ang = Math.atan2(base - top, x1 - x0) * 180 / Math.PI, sy = (top + (base - top) * 16 / (x1 - x0)).toFixed(1);
     const cart = `<g><rect x="-19" y="-18" width="38" height="12" rx="2" fill="#0f4c5c" stroke="#eaf3f4" stroke-width="1"/>${Array.from({ length: n }, (_, i) => `<rect x="-12" y="${-29 - i * 10}" width="24" height="9" rx="1.5" fill="#ffc93c" stroke="#10262d" stroke-width="1"/>`).join('')}<circle cx="-11" cy="-5" r="5" fill="#10262d" stroke="#eaf3f4" stroke-width="1"/><circle cx="11" cy="-5" r="5" fill="#10262d" stroke="#eaf3f4" stroke-width="1"/></g>`;
     const moving = !res ? `<g transform="translate(${x0 + 16},${sy}) rotate(${ang.toFixed(1)})">${cart}</g>`
@@ -235,7 +235,7 @@ SIMS.pond = {
   title: 'Simulation: duckweed in a tank', run: 'Grow the plants',
   ctl: [{ key: 'k', label: 'Food in the water', head: 'Food', opts: [[100, 'Low'], [200, 'Medium'], [400, 'High']] },
     { key: 'd', label: 'Days of growth', head: 'Days', opts: [[5, '5'], [10, '10'], [15, '15'], [20, '20'], [30, '30']] }],
-  out: [{ key: 'n', head: 'Plants', unit: '' }],
+  out: [{ key: 'n', head: 'Plants', unit: '' }], graph: { x: 'd', by: 'k', xl: 'Days of growth' },
   calc(s){ const N0 = 10, r = 0.4; return { n: String(Math.round(s.k / (1 + (s.k - N0) / N0 * Math.exp(-r * s.d)))) }; },
   scene(s, res, go, h){ const n = res ? +res.n : 10, dots = Math.max(2, Math.round(n / 4)); let seed = 7, out = '';
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -459,12 +459,12 @@ SIMS.lamp = {
   out: [{ key: 'a', head: '6 min, lamp on', unit: '' }, { key: 'b', head: '12 min, lamp on', unit: '' }, { key: 'c', head: '18 min, lamp off', unit: '' }, { key: 'd', head: '24 min, lamp off', unit: '' }],
   plan: [{ k: 'sand' }, { k: 'water' }],
   calc(s){ const T = s.k === 'sand' ? ['27.5', '34.0', '28.0', '24.0'] : ['21.5', '23.0', '22.5', '22.0']; return { a: T[0], b: T[1], c: T[2], d: T[3] }; },
-  scene(s, res, go, h){ const sand = s.k === 'sand', move = !!res && go && !calm(), fade = move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.3s" dur="0.8s" fill="freeze"/>` : '>';
+  scene(s, res, go, h){ const sand = s.k === 'sand', move = !!res && go && !calm(), step = (n, t) => `<g${move ? ` opacity="0"><animate attributeName="opacity" from="0" to="1" begin="${(0.5 + n * 0.8).toFixed(1)}s" dur="0.4s" fill="freeze"/>` : '>'}${t}</g>`; // the four readings come in one at a time, and the light goes out after the second
     return h.svg(360, 172, `A tray of ${sand ? 'dry sand' : 'water'} at 20.0 degrees Celsius under a lamp.${res ? ` After 12 minutes with the lamp on it is at ${res.b} degrees. Twelve minutes after the lamp is switched off it is at ${res.d} degrees.` : ''}`,
       `<line x1="8" y1="148" x2="352" y2="148" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M84 20 L60 54 L132 54 L108 20 Z" fill="#8a949a" stroke="#10262d" stroke-width="1.5"/><line x1="96" y1="8" x2="96" y2="20" stroke="currentColor" stroke-width="3"/>`
-      + (res ? '' : [0, 1, 2, 3].map(i => `<line x1="${68 + i * 18}" y1="60" x2="${62 + i * 22}" y2="104" stroke="#e0a800" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 5"/>`).join(''))
+      + (res && !move ? '' : `<g>${move ? '<animate attributeName="opacity" from="1" to="0" begin="1.8s" dur="0.3s" fill="freeze"/>' : ''}${[0, 1, 2, 3].map(i => `<line x1="${68 + i * 18}" y1="60" x2="${62 + i * 22}" y2="104" stroke="#e0a800" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 5"/>`).join('')}</g>`)
       + `<path d="M30 112 L38 146 L154 146 L162 112" fill="none" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/><path d="M33.500 122 L39.200 144.500 L152.800 144.500 L158.500 122 Z" fill="${sand ? '#d8b878' : '#9fd0e6'}"/>` + h.T(96, 166, sand ? 'dry sand' : 'water', 'font-size="15"')
-      + (res ? `<g${fade}${h.T(262, 24, 'lamp on', 'font-size="15" font-weight="700"')}${h.T(262, 44, `6 min: ${res.a}°C`, 'font-size="16"')}${h.T(262, 64, `12 min: ${res.b}°C`, 'font-size="16"')}${h.T(262, 90, 'lamp off', 'font-size="15" font-weight="700"')}${h.T(262, 110, `18 min: ${res.c}°C`, 'font-size="16"')}${h.T(262, 130, `24 min: ${res.d}°C`, 'font-size="16"')}</g>` : h.T(262, 60, 'Start: 20.0°C', 'font-size="18" font-weight="700"') + h.T(262, 84, 'lamp ready', 'font-size="15"'))); }
+      + (res ? step(0, h.T(262, 24, 'lamp on', 'font-size="15" font-weight="700"') + h.T(262, 44, `6 min: ${res.a}°C`, 'font-size="16"')) + step(1, h.T(262, 64, `12 min: ${res.b}°C`, 'font-size="16"')) + step(2, h.T(262, 90, 'lamp off', 'font-size="15" font-weight="700"') + h.T(262, 110, `18 min: ${res.c}°C`, 'font-size="16"')) + step(3, h.T(262, 130, `24 min: ${res.d}°C`, 'font-size="16"')) : h.T(262, 60, 'Start: 20.0°C', 'font-size="18" font-weight="700"') + h.T(262, 84, 'lamp ready', 'font-size="15"'))); }
 };
 
 // ----- Model 14: a cart rolls down a ramp into a wall. Released from higher up it is faster and has more energy to transfer. With no bumper
@@ -1330,6 +1330,22 @@ const cols = M => M.tag ? [] : M.ctl;
 const rowOf = (M, S, at) => { const l = shown(M, S), i = l.findIndex(x => x.at === at); return M.tag ? `"${M.tag(l[i].s)}"` : `${M.row || 'Trial'} ${nameAt(M, i)}`; };
 const thead = (M, e) => `<thead><tr><th>${e(M.row || 'Trial')}</th>${cols(M).map(c => `<th>${e(c.head)}</th>`).join('')}${M.out.map(o => `<th>${e(o.head + (o.unit ? ' (' + o.unit + ')' : ''))}</th>`).join('')}</tr></thead>`;
 const cells = (M, r, e, done) => { const o = done ? M.calc(r) : null; return cols(M).map(c => `<td>${e(lab(c, r[c.key]))}</td>`).join('') + M.out.map(x => `<td>${o ? e(o[x.key]) : '?'}</td>`).join(''); };
+/* The child's own data as a graph (model.graph = { x: setting on the bottom axis, by: setting that gives each line its color and shape }).
+   A model with two results has a button for each. Only trials the child has run are drawn. */
+const MARK = [['#c0392b', (x, y) => `<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="#c0392b" stroke-width="3"/>`], ['#1f6f9c', (x, y) => `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" fill="none" stroke="#1f6f9c" stroke-width="3"/>`], ['#8a6100', (x, y) => `<path d="M${x} ${y - 4} l4 7 h-8 Z" fill="#8a6100" stroke="#8a6100" stroke-width="1.5"/>`]];
+const graphOf = (M, S, h) => { const G = M.graph, cx = M.ctl.find(c => c.key === G.x), cb = M.ctl.find(c => c.key === G.by), o = M.out.find(y => y.key === S.graph), xs = cx.opts.map(p => p[0]);
+  const btn = `<div class="simopts simgr" role="group" aria-label="Graph of my data">${M.out.map(y => `<button type="button" class="simo" data-simgraph="${y.key}" aria-pressed="${S.graph === y.key}">${S.graph === y.key ? 'Hide graph' : `Graph: ${h.esc(y.head.toLowerCase())}`}</button>`).join('')}</div>`; if (!o) return btn;
+  const all = xs.flatMap(x => cb.opts.map(b => +M.calc({ [G.x]: x, [G.by]: b[0] })[o.key])), raw = Math.max(...all) / 4, p10 = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map(k => k * p10).find(k => k >= raw - 1e-9), top = step * 4;
+  const xm = Math.max(...xs), X = x => +(58 + x / xm * 278).toFixed(1), Y = v => +(176 - v / top * 142).toFixed(1); let g = '';
+  for (let i = 0; i <= 4; i++) g += `<path d="M58 ${Y(step * i)} H340" stroke="#9fb0b6" stroke-width="1"/>` + h.T(50, Y(step * i) + 5, String(+(step * i).toFixed(2)), 'font-size="14" text-anchor="end"');
+  for (const x of xs) g += h.T(X(x), 195, String(x), 'font-size="14"');
+  const say = []; cb.opts.forEach((b, i) => { const pts = S.rows.filter(r => r[G.by] === b[0]).sort((a, z) => a[G.x] - z[G.x]).map(r => [r[G.x], +M.calc(r)[o.key]]); if (!pts.length) return;
+    if (pts.length > 1) g += `<path d="M${pts.map(p => `${X(p[0])} ${Y(p[1])}`).join(' L')}" fill="none" stroke="${MARK[i][0]}" stroke-width="2.5"${i ? ` stroke-dasharray="${i * 5} 4"` : ''}/>`;
+    g += pts.map(p => MARK[i][1](X(p[0]), Y(p[1]))).join('') + MARK[i][1](76 + i * 96, 235) + h.T(90 + i * 96, 240, b[1], 'font-size="15" text-anchor="start"'); say.push(`${b[1]}: ${pts.map(p => `${p[1]} at ${p[0]}`).join(', ')}`); });
+  return btn + `<div class="simscene">${h.svg(360, 250, `Graph of ${o.head.toLowerCase()}. Bottom axis: ${G.xl}. ${say.join('. ')}.`, g + `<path d="M58 34 V176 H340" fill="none" stroke="currentColor" stroke-width="2"/>` + h.T(58, 20, o.head + (o.unit ? ` (${o.unit})` : ''), 'font-size="15" font-weight="700" text-anchor="start"') + h.T(199, 215, G.xl, 'font-size="15" font-weight="700"'))}</div>`; };
+// After a trial the child chose alone (not one of the planned ones): how many settings changed since the trial before it.
+const oneChange = (M, S) => { const n = S.rows.length; if (n < 2 || M.ctl.length < 2) return ''; const d = M.ctl.filter(c => S.rows[n - 1][c.key] !== S.rows[n - 2][c.key]);
+  return d.length === 1 ? ` Only one setting changed (${d[0].label.toLowerCase()}), so you can compare it fairly with the trial before.` : ` You changed ${d.length} settings at once. To see what one of them does, change only that one next time.`; };
 const inner = (id, h, flash) => { const M = SIMS[id], S = stateOf(id), e = h.esc; const last = flash && flash.row != null ? S.rows[flash.row] : null;
   const res = last ? M.calc(last) : null, show = last || S.set, list = shown(M, S), left = (M.plan || []).length ? list.filter(x => x.at < 0).length : 0;
   const start = M.plan ? `Run each ${(M.row || 'Trial').toLowerCase()} in the table: choose its settings, then press the button. The result fills in your table.` : 'Choose your settings, then press the button. Each trial is added to your table.';
@@ -1340,7 +1356,9 @@ const inner = (id, h, flash) => { const M = SIMS[id], S = stateOf(id), e = h.esc
     + `<table class="sl tbl simdata${M.wrap ? ' simwrap' : ''}${M.small ? ' simsmall' : ''}"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.cap || 'My data')}</caption>${thead(M, e)}<tbody>`
     + (list.length ? list.map((x, i) => `<tr${flash && flash.row != null && flash.row === x.at ? ' class="simnew"' : ''}><td>${e(labelOf(M, x.s, i))}</td>${cells(M, x.s, e, x.at >= 0)}</tr>`).join('')
       : `<tr><td colspan="${1 + M.ctl.length + M.out.length}">No trials yet.</td></tr>`)
-    + `</tbody></table>` + (S.rows.length ? `<p class="simclr"><button type="button" class="linkbtn" data-simclr="1">Clear my data and start over</button></p>` : ''); };
+    + `</tbody></table>` + (M.graph && S.rows.length > 1 ? graphOf(M, S, h) : '')
+    + (flash && flash.ask ? `<div class="simask" role="group" aria-label="Clear your data?"><b>Clear all ${S.rows.length === 1 ? 'of your data' : `${S.rows.length} results`}?</b> <button type="button" class="simo" data-simclr="yes">Yes, clear</button> <button type="button" class="simo" data-simclr="no">Keep my data</button></div>`
+      : S.rows.length ? `<p class="simclr"><button type="button" class="linkbtn" data-simclr="1">Clear my data and start over</button></p>` : ''); };
 // The finished data table of the planned trials, for a state test that does not use simulations.
 const fixed = (id, h) => { const M = SIMS[id], e = h.esc; return `<table class="sl tbl simdata simfixed${M.wrap ? ' simwrap' : ''}${M.small ? ' simsmall' : ''}"><caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${e(M.data || 'Data from the investigation')}</caption>${thead(M, e)}<tbody>${M.plan.map((r, i) => `<tr><td>${e(labelOf(M, r, i))}</td>${cells(M, r, e, true)}</tr>`).join('')}</tbody></table>`; };
 
@@ -1356,18 +1374,23 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
     + '.simscene svg{max-width:100%;height:auto;display:block;margin:0 auto}.simctl{margin:10px 0}.siml{display:block;font-weight:700;margin-bottom:6px}.simopts{display:flex;flex-wrap:wrap;gap:6px}'
     + '.simo{min-height:44px;min-width:50px;padding:6px 5px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}'
     + '.simo[aria-checked="true"]{border-color:#e0a800;background:#ffc93c;color:#10262d}.simgo{margin:12px 0 4px}.simrun{min-height:48px;padding:8px 22px}.simmsg{min-height:1.4em;margin:6px 0;font-weight:700}'
-    + '.simbox table.simdata{width:100%;max-width:none;margin:6px 0 8px;font-size:15px;line-height:1.3}.simbox table.simdata td,.simbox table.simdata th,.simbox table.simdata td:first-child{text-align:center;padding:6px 3px}.simbox .simdata td{white-space:nowrap}.simbox .simwrap td{white-space:normal}.simbox table.simsmall{font-size:13px}.simbox table.simsmall td,.simbox table.simsmall th,.simbox table.simsmall td:first-child{padding:6px 2px}.simnew td{background:rgba(255,201,60,.4)}.simclr{margin:0 0 6px}';
+    + '.simbox table.simdata{width:100%;max-width:none;margin:6px 0 8px;font-size:15px;line-height:1.3}.simbox table.simdata td,.simbox table.simdata th,.simbox table.simdata td:first-child{text-align:center;padding:6px 3px}.simbox .simdata td{white-space:nowrap}.simbox .simwrap td{white-space:normal}.simbox table.simsmall{font-size:13px}.simbox table.simsmall td,.simbox table.simsmall th,.simbox table.simsmall td:first-child{padding:6px 2px}.simnew td{background:rgba(255,201,60,.4)}.simclr{margin:0 0 6px}.simgr{margin:6px 0}.simask{margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}';
   const put = () => { try { if (document.getElementById('simcss') || !document.head) return; const el = document.createElement('style'); el.id = 'simcss'; el.textContent = css; document.head.appendChild(el); } catch (e) {} };
   put();
-  document.addEventListener('click', ev => { const t = ev.target && ev.target.closest ? ev.target.closest('[data-simk],[data-simrun],[data-simclr]') : null; if (!t) return;
+  document.addEventListener('click', ev => { const t = ev.target && ev.target.closest ? ev.target.closest('[data-simk],[data-simrun],[data-simclr],[data-simgraph]') : null; if (!t) return;
     const box = t.closest('[data-sim]'); if (!box || !H) return; const id = box.getAttribute('data-sim'), M = SIMS[id]; if (!M) return; put();
     const S = stateOf(id); let flash = null, focus = '';
     if (t.hasAttribute('data-simk')) { const c = M.ctl.find(x => x.key === t.getAttribute('data-simk')), o = c && c.opts.find(x => String(x[0]) === t.getAttribute('data-simv')); if (!o) return; S.set[c.key] = o[0]; focus = `[data-simk="${c.key}"][data-simv="${o[0]}"]`; }
     else if (t.hasAttribute('data-simrun')) { let at = S.rows.findIndex(r => same(r, S.set, M)); focus = '[data-simrun]';
       const rw = M.row || 'Trial', rl = rw.toLowerCase();
       if (at >= 0) flash = { row: at, go: true, msg: `You already ran this ${rl}. It is ${M.tag ? 'the row ' : ''}${M.tag ? rowOf(M, S, at) : rowOf(M, S, at).replace(rw, rl)} in your table.` };
-      else { const row = {}; for (const c of M.ctl) row[c.key] = S.set[c.key]; S.rows.push(row); at = S.rows.length - 1; const planned = (M.plan || []).some(p => same(p, row, M)); flash = { row: at, go: true, msg: planned ? `${rowOf(M, S, at)} is filled in. Look at your table.` : `${rowOf(M, S, at)} was added to your table.` }; } }
+      else { const row = {}; for (const c of M.ctl) row[c.key] = S.set[c.key]; S.rows.push(row); at = S.rows.length - 1; const planned = (M.plan || []).some(p => same(p, row, M)); flash = { row: at, go: true, msg: planned ? `${rowOf(M, S, at)} is filled in. Look at your table.` : `${rowOf(M, S, at)} was added to your table.${oneChange(M, S)}` }; } }
+    else if (t.hasAttribute('data-simgraph')) { const y = t.getAttribute('data-simgraph'); S.graph = S.graph === y ? '' : y; focus = `[data-simgraph="${y}"]`; }
+    else if (t.getAttribute('data-simclr') === '1') { flash = { ask: true }; focus = '[data-simclr="no"]'; }
+    else if (t.getAttribute('data-simclr') === 'no') focus = '[data-simclr]';
     else { S.rows = []; flash = { msg: M.plan ? 'Your results are cleared. Run the trials again.' : 'Your table is empty. Run a new trial.' }; focus = '[data-simrun]'; }
+    // Opening the graph or the clear question leaves the picture on the trial that is showing.
+    if (!t.hasAttribute('data-simk') && !(flash && (flash.msg || flash.row != null))) { const at = S.rows.findIndex(r => same(r, S.set, M)); if (at >= 0) flash = { ...flash, row: at }; }
     keep();
     document.querySelectorAll(`[data-sim="${id}"]`).forEach(b => { b.innerHTML = inner(id, H, b === box ? flash : (flash && flash.row != null ? { row: flash.row } : null)); });
     const f = focus && box.querySelector(focus); if (f && f.focus) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } } });
