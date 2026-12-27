@@ -27,12 +27,14 @@ window.OWL_SSKY = g => ({
   },
   // The same question or passage with some words changed: swap('Delaware', 'Kentucky').
   swap: (...pairs) => it => { const { id, points, diff, ...rest } = it; let s = JSON.stringify(rest); for (let i = 0; i < pairs.length; i += 2) s = s.split(pairs[i]).join(pairs[i + 1]); return JSON.parse(s); },
+  // Shorter words for the right answer of a shared question, so that its length does not give it away.
+  right: words => it => ({ choices: it.choices.map((c, i) => i === it.answer ? words : c) }),
   // A longer written answer, worth 4 points on the state's test: four lines in the checklist.
   long: (rubric, model, plan) => it => ({ points: 4, rubric, ...(model ? { model } : {}), ...(plan ? { plan } : {}), len: 'Write one or two paragraphs.' }),
   // Multiple choice that asks for a reason, an effect, a comparison or a conclusion is level 2; a single fact is level 1.
   levels: (key, hard) => {
     const THINK = /\b(why|explains?|shows?|conclusion|effects?|reasons?|purpose|main (difference|cause)|most likely|how (did|does|do|is|was|were|can|could)|supports?|suggest)\b/i;
-    for (const it of window.OWL_BANK[key].items) if (it.type === 'mc') it.diff = THINK.test(it.stem) ? 2 : 1;
+    for (const it of window.OWL_BANK[key].items) { if (it.type === 'mc') it.diff = THINK.test(it.stem) ? 2 : 1; else if (!it.points) it.points = 2; } // two points for every other kind
     for (const n of hard) window.OWL_BANK[key].items.find(x => x.id === `hk${key.slice(2)}-${String(n).padStart(4, '0')}`).diff = 3;
     S.finish(key);
   }

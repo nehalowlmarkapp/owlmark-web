@@ -39,11 +39,11 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   const bank = async (p, J) => { const { found, stats } = J; let where;
   await p.goto(base + '/'); await p.waitForTimeout(2500);
   await p.evaluate(() => { window.speechSynthesis && (speechSynthesis.speak = () => {}); window.print = () => {}; });
-  for (const subj of ['math', 'read', 'sci', 'soc', 'socde', 'socga', 'socin', 'civ']) for (const g of GR) {
+  for (const subj of ['math', 'read', 'sci', 'soc', 'socde', 'socga', 'socin', 'socky', 'civ']) for (const g of GR) {
     J.where = where = `${subj} ${g}`;
     const r = await p.evaluate(([subj, g]) => {
-      // Science exists only in some states: look at it as a Texas guest (Colorado for grade 7 social studies, Delaware, Georgia and Indiana for their own banks), then put the guest state back.
-      try { if (subj === 'sci' || subj === 'soc') localStorage.setItem('owl.gstate', subj === 'soc' && g === '7' ? 'CO' : 'TX'); else if (subj === 'civ' || subj === 'socde' || subj === 'socga' || subj === 'socin') localStorage.setItem('owl.gstate', { civ: 'MA', socde: 'DE', socga: 'GA', socin: 'IN' }[subj]); else localStorage.removeItem('owl.gstate'); } catch (e) {}
+      // Science exists only in some states: look at it as a Texas guest (Colorado for grade 7 social studies, Delaware, Georgia, Indiana and Kentucky for their own banks), then put the guest state back.
+      try { if (subj === 'sci' || subj === 'soc') localStorage.setItem('owl.gstate', subj === 'soc' && g === '7' ? 'CO' : 'TX'); else if (subj === 'civ' || subj === 'socde' || subj === 'socga' || subj === 'socin' || subj === 'socky') localStorage.setItem('owl.gstate', { civ: 'MA', socde: 'DE', socga: 'GA', socin: 'IN', socky: 'KY' }[subj]); else localStorage.removeItem('owl.gstate'); } catch (e) {}
       const D = OWL_DEBUG(); try { D.pick(subj, g); } catch (e) { return { skip: e.message }; }
       if (OWL_DEBUG().st.subject !== subj) return { skip: 'no ' + subj + ' in grade ' + g };
       const out = { items: [], lessons: [], topics: [], teach: [], n: 0, nl: 0 }, items = Object.values(OWL_DEBUG().byId), txt = h => String(h == null ? '' : h).replace(/<[^>]+>/g, '').trim();
@@ -96,11 +96,11 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   };
   // Full practice tests through one state's profile.
   const stateTests = st => async (p, J) => { const { found, stats } = J; let where;
-  for (const subj of ['math', 'read', 'sci', 'soc', 'socde', 'socga', 'socin', 'civ']) for (const g of GR) {
+  for (const subj of ['math', 'read', 'sci', 'soc', 'socde', 'socga', 'socin', 'socky', 'civ']) for (const g of GR) {
     J.where = where = `test ${st} ${subj} ${g}`;
     await p.goto(`${base}/?state=${st}&grade=${g}&subject=${subj}`); await p.waitForTimeout(400);
     const r = await p.evaluate(subj => {
-      const D0 = OWL_DEBUG(); if (!D0.st || D0.st.grade == null || ((subj === 'sci' || subj === 'soc' || subj === 'socde' || subj === 'socga' || subj === 'socin' || subj === 'civ') && D0.st.subject !== subj)) return { skip: 1 }; // science exists only for some states and grades
+      const D0 = OWL_DEBUG(); if (!D0.st || D0.st.grade == null || ((subj === 'sci' || subj === 'soc' || subj === 'socde' || subj === 'socga' || subj === 'socin' || subj === 'socky' || subj === 'civ') && D0.st.subject !== subj)) return { skip: 1 }; // science exists only for some states and grades
       try { startTest('full'); } catch (e) { return { err: 'start: ' + e.message }; }
       const D = OWL_DEBUG(), s = D.st, byId = D.byId; s.pre = 0;   // skip the before-you-start screen so every question is drawn
       const P = typeof D.prof === 'function' ? D.prof() : D.prof;
@@ -132,8 +132,8 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   };
   const b0 = await launch(), p0 = await b0.newPage(); await p0.goto(base + '/'); await p0.waitForTimeout(2500);
   const states = await p0.evaluate(() => Object.keys((window.OWL_STATE || {}).tests || {})); await b0.close();
-  const day = Math.floor(Date.now() / 864e5), rot = states.filter(s => !['TX', 'MA', 'CO', 'DE', 'GA', 'IN'].includes(s)).filter((s, i) => ALL || i % 10 === day % 10);
-  const jobs = [['question bank', bank], ['page layout', layout], ...['FL', 'TX', 'MA', 'CO', 'DE', 'GA', 'IN', ...rot].map(st => ['state ' + st, stateTests(st)])], done = [];
+  const day = Math.floor(Date.now() / 864e5), rot = states.filter(s => !['TX', 'MA', 'CO', 'DE', 'GA', 'IN', 'KY'].includes(s)).filter((s, i) => ALL || i % 10 === day % 10);
+  const jobs = [['question bank', bank], ['page layout', layout], ...['FL', 'TX', 'MA', 'CO', 'DE', 'GA', 'IN', 'KY', ...rot].map(st => ['state ' + st, stateTests(st)])], done = [];
   let next = 0;
   const worker = async () => { let b = null;
     while (next < jobs.length) { const i = next++, [name, run] = jobs[i], J = done[i] = newJob();
@@ -150,7 +150,7 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   for (const k of ['items', 'lessons', 'tests']) stats[k] = done.reduce((n, J) => n + J.stats[k], 0);
   const sec = (h, a, max = 60) => `\n## ${h} (${a.length})\n` + (a.length ? a.slice(0, max).map(x => `- ${x}`).join('\n') + (a.length > max ? `\n- ...and ${a.length - max} more` : '') : '- none');
   const pe = [...new Set(errs)], old = oldSafari();
-  const md = `# Owlmark sweep ${new Date().toISOString().slice(0, 16)}Z\n\nChecked ${stats.items} questions, ${stats.lessons} lesson pages, ${stats.tests} full practice tests (states: FL, TX, MA, CO, DE, GA, IN${ALL ? ' and all others' : ' + ' + rot.join(', ')}).\n`
+  const md = `# Owlmark sweep ${new Date().toISOString().slice(0, 16)}Z\n\nChecked ${stats.items} questions, ${stats.lessons} lesson pages, ${stats.tests} full practice tests (states: FL, TX, MA, CO, DE, GA, IN, KY${ALL ? ' and all others' : ' + ' + rot.join(', ')}).\n`
     + (failed.length ? sec('Checks that did not finish', failed) : '') + sec('Page errors', pe) + sec('Code that Safari before 16.4 cannot read or run', old) + sec('Question problems', found.items) + sec('Lesson problems', found.lessons) + sec('Lessons and questions that may not explain their picture', found.teach) + sec('Topics with fewer than 10 questions', found.topics) + sec('Practice test problems', found.tests) + '\n';
   fs.writeFileSync(OUT, md); console.log(md.slice(0, 4000));
 })();
