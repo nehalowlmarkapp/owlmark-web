@@ -36,7 +36,7 @@ async function tierFor(p, env, pre, grade) {
 export async function bank(p, env, url, req, fail) {
   const k = url.searchParams.get('k') || '', s = url.searchParams.get('s') || '', only = url.searchParams.get('only') === 'p';
   if (!ix.banks.includes(k)) return fail(404, 'No questions for that grade yet.');
-  const m = k.match(/^(H[DGIKLMNTVW]|[RSHV]?)([K0-9])$/), t = await tierFor(p, env, m[1], m[2]);
+  const m = k.match(/^(H[DFGIKLMNTVW]|[RSHV]?)([K0-9])$/), t = await tierFor(p, env, m[1], m[2]);
   const list = Object.prototype.hasOwnProperty.call(ix.pools, `${s}|${k}`) ? ix.pools[`${s}|${k}`] : [];
   // The state's own questions come in full only for a state one of these children lives in.
   const ptier = t.tier === 'full' && !t.states.includes(s) ? 'free' : t.tier;

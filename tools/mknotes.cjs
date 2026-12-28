@@ -62,7 +62,7 @@ const TOP = { 3: 'multiplication, fractions and measurement', 4: 'multiplication
   R5: 'central idea, inferences, theme and vocabulary', R6: 'text evidence, theme, arguments and vocabulary', R7: 'text evidence, theme, arguments and vocabulary', R8: 'text evidence, theme, arguments and vocabulary',
   S3: 'physical, life and Earth science', S4: 'physical, life and Earth science', S5: 'matter, energy, ecosystems and space', S6: 'life, Earth and physical science', S7: 'physical, life and Earth science',
   S8: 'physical, life and Earth science', H8: 'the Revolution, the Constitution and the Civil War',
-  H7: 'world history, geography, economics and civics', HF7: 'the founding, citizens\' rights, elections and how government works in Florida and the nation', HD4: 'government, rights and early Delaware', HD5: 'economics, maps and regions', HD6: 'maps, climate, culture and borders',
+  H7: 'world history, geography, economics and civics', HF7: 'rights, elections, courts and Florida\'s government', HD4: 'government, rights and early Delaware', HD5: 'economics, maps and regions', HD6: 'maps, climate, culture and borders',
   HD7: 'government, rights and economics', HD8: 'the Constitution, reform and the Civil War',
   HG8: 'Georgia history, government and economics',
   HL3: 'people, rules, money and maps', HL4: 'the ancient world', HL5: 'the Middle Ages to the explorers', HL6: 'the colonies to the Constitution',

@@ -23,7 +23,7 @@ function bankOf(nm, r) {
 // What a family reads for a subject. Massachusetts grade 8 keeps its own key ('Civics', bank V8) inside this file, but its
 // subject is social studies; Civics is the name of the state's test (Nehal, 2026-12-27).
 const shown = S => S === 'Civics' ? 'Social Studies' : S;
-const subjectOf = (nm, r) => { if (/Civics/i.test(r.test || '')) return 'Civics'; if (/Social Studies/i.test(r.test || '')) return 'Social Studies'; if (/Science/i.test(r.test || '')) return 'Science'; const k = bankOf(nm, r); return k ? (k[0] === 'R' ? 'Reading' : k[0] === 'S' ? 'Science' : k[0] === 'H' ? 'Social Studies' : k[0] === 'V' ? 'Civics' : 'Math') : /Reading|ELA|Literacy|English/i.test(r.test || '') ? 'Reading' : 'Math'; };
+const subjectOf = (nm, r) => { if (/Civics EOC/i.test(r.test || '')) return 'Social Studies'; if (/Civics/i.test(r.test || '')) return 'Civics'; if (/Social Studies/i.test(r.test || '')) return 'Social Studies'; if (/Science/i.test(r.test || '')) return 'Science'; const k = bankOf(nm, r); return k ? (k[0] === 'R' ? 'Reading' : k[0] === 'S' ? 'Science' : k[0] === 'H' ? 'Social Studies' : k[0] === 'V' ? 'Civics' : 'Math') : /Reading|ELA|Literacy|English/i.test(r.test || '') ? 'Reading' : 'Math'; };
 
 // One child's week, from the results table.
 // Monday 00:00 New York time of the week holding t: the week the app's goals use (they reset every Monday).
