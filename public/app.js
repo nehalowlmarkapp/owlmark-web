@@ -1,7 +1,7 @@
 {
 const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5','6','7','8'];
 // Subjects share one player. Math banks are keyed by grade ('3'); reading banks by 'R' + grade ('R3').
-const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: { TX: ['8'], CO: ['7'] } }, civ: { name: 'Civics', pre: 'V', only: true, states: { MA: ['8'] } },
+const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: { TX: ['8'], CO: ['7'] } }, civ: { name: 'Social Studies', pre: 'V', only: true, states: { MA: ['8'] } },
   socde: { name: 'Social Studies', pre: 'HD', only: true, states: { DE: ['4', '5', '6', '7', '8'] } },
   socga: { name: 'Social Studies', pre: 'HG', only: true, states: { GA: ['8'] } },
   socin: { name: 'Social Studies', pre: 'HI', only: true, states: { IN: ['5'] } },
@@ -15,7 +15,8 @@ const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R
 // States teach different social studies in the same grade, so a state can have a subject key and banks of its own under the same name: Delaware is 'socde', banks HD4 to HD8, Georgia is 'socga', bank HG8, Indiana is 'socin', bank HI5, Kentucky is 'socky', banks HK5 and HK8, Louisiana is 'socla', banks HL3 to HL8, Maryland is 'socmd', bank HM8, Michigan is 'socmi', banks HN5 and HN8, Tennessee is 'soctn', banks HT6 to HT8, Virginia is 'socva', banks HV4 (Virginia Studies) and HV7 (Civics and Economics), and Wisconsin is 'socwi', banks HW4 and HW8.
 const isSoc = s => /^(soc|civ)/.test(s || ''); // social studies of any state, and civics
 // Social studies shows only for the states and grades listed in `states` (Texas grade 8, bank H8; Colorado grade 7, bank H7).
-// Civics is a subject of its own because Texas grade 8 social studies already owns bank H8: Massachusetts grade 8 (MCAS Civics), bank V8.
+// Massachusetts grade 8 (MCAS Civics) has a subject key of its own, 'civ', bank V8, because Texas grade 8 social studies already owns bank H8.
+// Families read it as "Social Studies" (Nehal, 2026-12-27: schools call the subject social studies; civics is a course inside it). "Civics" stays in the test's name.
 // Math and reading are for every child. Science shows in every state for the grades Owlmark has built (Nick 2026-12-23: topics and Owl Notes for all, state-named tests only where the state has one).
 const CORE = ['math', 'read'];
 const hasSubj = (s, state, g) => !!SUBJ[s] && (!SUBJ[s].only || (!!window.OWL_BANK[SUBJ[s].pre + g] && (!SUBJ[s].states || (SUBJ[s].states[state] || []).includes(String(g)))));
