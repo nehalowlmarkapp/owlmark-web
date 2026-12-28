@@ -299,7 +299,7 @@ const GRADE_MAX = 3, GRADE_WIN = 365 * 86400000;
 const gradeLog = s => { try { return (JSON.parse(s || '[]') || []).filter(t => now() - t < GRADE_WIN); } catch (e) { return []; } };
 async function me(p, env) {
   const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal, pgoal AS pg, tts, wsave, grade_log, reward FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
-    .map(({ grade_log, reward, ...k }) => { const l = gradeLog(grade_log); return { ...k, reward: rewardOf(reward), gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
+    .map(({ grade_log, reward, ...k }) => { const l = gradeLog(grade_log); return { ...k, reward: rewardOf(reward), rewards: rewardsOf(reward), gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
   const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {};
   for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: r.mk ? JSON.parse(r.mk) : null, tops: r.tops ? JSON.parse(r.tops) : null });
@@ -360,7 +360,7 @@ async function kidSignIn(req, env) {
 async function kidMe(p, env) {
   const k = await env.DB.prepare('SELECT id, nick, grade, color AS c, state, goal, pgoal AS pg, tts, wsave, picked, reward FROM kids WHERE id = ? AND parent_id = ?').bind(p.kid_id, p.id).first();
   if (!k) return fail(401, 'Please sign in.');
-  k.reward = rewardOf(k.reward);
+  k.rewards = rewardsOf(k.reward); k.reward = k.rewards[0] || null;
   const res = (await env.DB.prepare('SELECT t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE kid_id = ? ORDER BY t0').bind(k.id).all()).results
     .map(r => ({ ...r, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: r.mk ? JSON.parse(r.mk) : null, tops: r.tops ? JSON.parse(r.tops) : null }));
   return json({ ok: true, kidMode: true, consent: true, kids: [k], hist: { [k.id]: res }, plan: await planOf(p, env) });
@@ -388,16 +388,23 @@ async function addKid(req, p, env) {
 }
 
 /* Family reward: a parent-chosen treat for reaching a sticker target. Parents only. */
-const rewardOf = v => { try { const r = JSON.parse(v || 'null'); return r && r.t ? r : null; } catch (e) { return null; } };
+// Stored as one object (one reward, the form used since 2026-12-17) or a list of two. `reward` stays the first one
+// for pages opened before the two-reward change; `rewards` is the whole list.
+const rewardsOf = v => { let a = []; try { const r = JSON.parse(v || 'null'); a = Array.isArray(r) ? r : r ? [r] : []; } catch (e) {} return a.filter(r => r && r.t).slice(0, 2); };
+const rewardOf = v => rewardsOf(v)[0] || null;
 async function setReward(req, p, env, id) {
   const d = await req.json().catch(() => ({}));
-  let v = null;
+  const row = await env.DB.prepare('SELECT reward FROM kids WHERE id = ? AND parent_id = ?').bind(id, p.id).first();
+  if (!row) return fail(404, 'Not found.');
+  const list = rewardsOf(row.reward), slot = parseInt(d.slot, 10) === 1 ? 1 : 0;
   if (d.text) {
     const t = String(d.text).replace(/\s+/g, ' ').trim().slice(0, 80), n = Math.max(1, Math.min(25, parseInt(d.goal, 10) || 0)), b = Math.max(0, Math.min(500, parseInt(d.base, 10) || 0));
     if (t.length < 2 || !n) return fail(400, 'Please write the reward and choose how many stickers.');
     if (/@|https?:|\d{3}[-. ]?\d{3}[-. ]?\d{4}/i.test(t)) return fail(400, 'Please describe the reward only, without emails, links or phone numbers.');
-    v = JSON.stringify({ t, n, b, at: now() });
-  }
+    const r = { t, n, b, at: now() };
+    if (slot < list.length) list[slot] = r; else list.push(r);
+  } else list.splice(slot, 1);
+  const v = !list.length ? null : JSON.stringify(list.length === 1 ? list[0] : list);
   const r = await env.DB.prepare('UPDATE kids SET reward = ? WHERE id = ? AND parent_id = ?').bind(v, id, p.id).run();
   return r.meta.changes ? json({ ok: true }) : fail(404, 'Not found.');
 }

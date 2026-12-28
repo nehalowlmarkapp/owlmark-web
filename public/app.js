@@ -3581,7 +3581,7 @@ function question(){
   document.getElementById('next').onclick = () => {
     if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = it.type === 'write' ? 'Write an answer first' : 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
       if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = v; st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
-      st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
+      st.chk = st.chk || {}; st.chk[it.id] = 1; dailyTune(); save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     const why = tlOn() && tlBlock(it);
     if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); } m.textContent = why; setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
     if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id){ skipAsk = it.id; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); }
@@ -4974,12 +4974,20 @@ function startDaily(kid, subj){
   const W = { fresh: 3, fix: 4, now: 3 }, have = Object.keys(W).filter(x => p[x].length), tot = have.reduce((a, x) => a + W[x], 0), want = {};
   let rest = DAILY_N; have.forEach((x, i) => { want[x] = i === have.length - 1 ? rest : Math.round(DAILY_N * W[x] / tot); rest -= want[x]; });
   const seq = [], told = [];
+  // Start level from the child's last results in this subject and grade (at least 20 answers): a child who gets most
+  // right starts on hard questions, a child who misses most starts on easy ones. No results yet: medium, and
+  // dailyTune() adjusts after four questions. A question family (same question, other numbers) is used at most
+  // twice before the level is looked at, so a set never becomes five look-alike questions.
+  const rec = (fam.hist[k.id] || []).filter(x => subjOfResult(x) === subj && x.grade === p.g && x.n > 0 && x.got >= 0).sort((x, y) => (x.t1 || x.t0 || 0) - (y.t1 || y.t0 || 0)).slice(-6);
+  const recN = rec.reduce((n, x) => n + x.n, 0), acc = recN >= 20 ? rec.reduce((n, x) => n + x.got, 0) / recN : null;
+  const lvOf = part => acc === null ? 2 : acc >= .85 ? 3 : acc >= .7 ? (part === 'now' ? 2 : 3) : acc < .5 ? 1 : 2;
   const take = (part, ts, n) => {
     const out = [];
     for (let i = 0; out.length < n && ts.length && i < n * 3; i++){
-      const t = ts[i % ts.length], lv = part === 'now' ? 1 : 2;
+      const t = ts[i % ts.length], lv = lvOf(part);
       const fc = x => fams[stemFam(x)] || 0;
-      const it = topicPool(t).filter(x => !used.has(x.id)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => ra - rb || seen.has(a.id) - seen.has(b.id) || askedN(told, a) - askedN(told, b) || isRich(b) - isRich(a) || fc(a) - fc(b) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || j(a.id) - j(b.id)).map(x => x[0])[0];
+      const far2 = x => Math.abs((x.diff || 2) - lv) >= 2 ? 1 : 0; // no easy questions for a child on hard, no hard ones for a child on easy
+      const it = topicPool(t).filter(x => !used.has(x.id)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => ra - rb || seen.has(a.id) - seen.has(b.id) || far2(a) - far2(b) || askedN(told, a) - askedN(told, b) || isRich(b) - isRich(a) || (fc(a) >= 2) - (fc(b) >= 2) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || fc(a) - fc(b) || j(a.id) - j(b.id)).map(x => x[0])[0];
       if (it){ used.add(it.id); told.push(it); fams[stemFam(it)] = fc(it) + 1; out.push(it); st.dpart[it.id] = part; st.dtop[it.id] = t.id; }
     }
     return out.sort((a, b) => (a.diff || 2) - (b.diff || 2)).map(x => x.id);
@@ -4989,6 +4997,29 @@ function startDaily(kid, subj){
   st.seq = chainSims(seq.slice(0, DAILY_N), 3, DAILY_N);
   { const s0 = seq.find(id => isSimQ(byId[id]) && byId[id].psg && st.dpart[id]); st.seq.forEach(id => { if (!st.dpart[id] && s0){ st.dpart[id] = st.dpart[s0]; st.dtop[id] = st.dtop[s0]; } }); }
   save(); render(); goPractice();
+}
+/* Daily practice follows the child (Nehal 2026-12-28: a first grader found the set too easy). After the first four
+   questions are checked: four right on the first try swaps the questions still ahead for harder ones on the same
+   skills, and one or none right swaps them for easier ones. No question text changes, only which ones are asked. */
+function dailyTune(){
+  if (!st.daily || st.dtune !== undefined || !st.seq || !st.chk) return;
+  const done = st.seq.filter(id => st.chk[id]); if (done.length !== 4) return;
+  const right = done.filter(id => byId[id] && !(st.try1 && st.try1[id] !== undefined) && correct(byId[id], st.ans[id])).length;
+  st.dtune = right === 4 ? 1 : right <= 1 ? -1 : 0; if (!st.dtune) return;
+  const want = st.dtune > 0 ? 3 : 1, seen = seenGet(), used = new Set(st.seq), ts = topicsFor(), h = st.t0 | 0;
+  const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
+  const told = st.seq.map(id => byId[id]).filter(Boolean), fc = x => told.filter(y => stemFam(y) === stemFam(x)).length;
+  const pk = x => x.passage || x.psg || ''; // a question about a text is only swapped for another one about the same text
+  for (let i = 0; i < st.seq.length; i++){
+    const id = st.seq[i], it = byId[id]; if (!it || st.chk[id] || st.ans[id] != null || i <= st.i) continue;
+    const t = ts.find(x => x.id === (st.dtop || {})[id]), far = Math.abs((it.diff || 2) - want); if (!t || !far) continue;
+    const nx = topicPool(t).filter(x => !used.has(x.id) && pk(x) === pk(it) && (x.type || 'mc') === (it.type || 'mc') && Math.abs((x.diff || 2) - want) < far && fc(x) - (stemFam(x) === stemFam(it) ? 1 : 0) < 2 && !told.some(y => y !== it && sameStory(y, x)))
+      .sort((a, b) => Math.abs((a.diff || 2) - want) - Math.abs((b.diff || 2) - want) || seen.has(a.id) - seen.has(b.id) || fc(a) - fc(b) || j(a.id) - j(b.id))[0];
+    if (!nx) continue;
+    st.seq[i] = nx.id; used.add(nx.id); told[told.indexOf(it)] = nx;
+    if (st.dpart){ st.dpart[nx.id] = st.dpart[id]; delete st.dpart[id]; } if (st.dtop){ st.dtop[nx.id] = st.dtop[id]; delete st.dtop[id]; }
+  }
+  items = st.seq.map(id => byId[id]).filter(Boolean);
 }
 /* Test-ready path (Nick 2026-12-17): check-up test -> fix-it plan of the weakest skills from that test
    (lesson + topic set each) -> retest with new questions -> before/after, then a new plan from the retest.
@@ -5205,11 +5236,11 @@ function waItem(k, w){
 function todoCard(){
   if (fam.kidMode || fam.state !== 'in') return '';
   const rows = fam.kids.filter(k => k.wsave).flatMap(k => waAll(k.id).map(w => ({ k, w, left: waTot(w).left }))), open = rows.filter(r => r.left), done = rows.filter(r => !r.left);
-  const rw = fam.kids.filter(k => k.reward && earned(fam.hist[k.id] || [], k).size - (k.reward.b || 0) >= k.reward.n);
+  const rw = fam.kids.flatMap(k => { const c = earned(fam.hist[k.id] || [], k).size; return rwOf(k).filter(r => c - (r.b || 0) >= r.n).map(r => ({ k, r })); });
   if (!rows.length && !rw.length) return '';
   return `<div class="asec todos" id="todo"><h3>📋 Your to-do list</h3>
     ${open.length || rw.length ? '' : '<p class="note" style="margin:0 0 8px">Nothing is waiting for you.</p>'}
-    ${rw.map(k => `<p class="todo todo-rw"><span><b><span aria-hidden="true">🎁</span> Give ${esc(k.nick)} the reward: ${esc(k.reward.t)}</b><small>${esc(k.nick)} earned it. Then press "Mark as given" on <a href="#child/${esc(k.id)}">${esc(k.nick)}'s page</a>.</small></span></p>`).join('')}
+    ${rw.map(({ k, r }) => `<p class="todo todo-rw"><span><b><span aria-hidden="true">🎁</span> Give ${esc(k.nick)} the reward: ${esc(r.t)}</b><small>${esc(k.nick)} earned it. Then press "Mark as given" on <a href="#child/${esc(k.id)}">${esc(k.nick)}'s page</a>.</small></span></p>`).join('')}
     ${open.map(r => waItem(r.k, r.w)).join('')}
     ${done.length ? `<details class="todo-done"><summary>Written answers scored in the last ${WA_DAYS} days (${done.length})</summary>${done.map(r => waItem(r.k, r.w)).join('')}</details>` : ''}
     ${rows.length ? `<p class="note" style="margin:8px 0 0"><small>Written answers are kept for ${WA_DAYS} days because "Save written answers" is on. You can turn it off for each child under Account, Children, which deletes the saved writing.</small></p>` : ''}</div>`;
@@ -5226,33 +5257,55 @@ document.addEventListener('change', e => {
   const sm = d.querySelector('[data-wasum]'); if (sm) sm.textContent = waLine(waTot(w));
 });
 /* Family reward: a parent picks a real treat earned with new stickers. Kids see it on their page (read only). */
-let rwEdit = null;
+let rwEdit = null; // { id, slot } while a parent is writing or changing a reward
+// Nehal 2026-12-28: the choices are 5 to 25 new stickers, a family can set two rewards per child, and a change asks first.
+const RW_N = [5, 8, 10, 15, 20, 25], RW_MAX = 2;
+const rwOf = k => (Array.isArray(k.rewards) ? k.rewards : k.reward ? [k.reward] : []).filter(r => r && r.t);
 function rewardCard(k, count, kidV){
-  const r = k.reward, nick = esc(k.nick);
-  if (!kidV && rwEdit === k.id) return `<div class="asec rwd"><h3>🎁 Family reward</h3>
+  const list = rwOf(k), nick = esc(k.nick), ed = !kidV && rwEdit && rwEdit.id === k.id ? Math.min(rwEdit.slot, list.length) : -1;
+  if (kidV && !list.length) return '';
+  const form = slot => { const r = list[slot], pick = r ? RW_N.reduce((a, n) => Math.abs(n - r.n) < Math.abs(a - r.n) ? n : a) : RW_N[0];
+    return `<div class="rwrow rwform">
     <label class="note" for="rwt">When ${nick} earns new ${stkW(k)}, ${nick} gets:</label><input id="rwt" maxlength="80" placeholder="Ice cream trip, pick the movie, extra park time..." value="${r ? esc(r.t) : ''}">
-    <label class="note" for="rwn">How many new ${stkW(k)}?</label><select id="rwn">${[1, 2, 3, 5, 8, 10, 15, 20, 25].map(n => `<option${(r ? r.n : 3) === n ? ' selected' : ''}>${n}</option>`).join('')}</select>
+    <label class="note" for="rwn">How many new ${stkW(k)}?</label><select id="rwn">${RW_N.map(n => `<option${pick === n ? ' selected' : ''}>${n}</option>`).join('')}</select>
     <p class="note">${nick} will see this on their page. Counting starts from today's ${count} ${stkW(k, count)}. With steady practice, expect about 2 new ${stkW(k)} a week in the first weeks and about 1 a week after that.</p><p class="err" id="rwerr" role="alert"></p>
-    <div class="row-b"><button class="sun small" type="button" data-rw="save" data-id="${esc(k.id)}">Save reward</button><button class="ghost small" type="button" data-rw="cancel">Cancel</button></div></div>`;
-  if (!r) return kidV ? '' : `<div class="asec rwd"><h3>🎁 Family reward</h3><p class="note">Pick a real treat ${nick} can earn with new ${stkW(k)}, like an ice cream trip or choosing the family movie.</p><button class="ghost small" type="button" data-rw="edit" data-id="${esc(k.id)}">Set a reward</button></div>`;
-  const got = Math.max(0, count - (r.b || 0)), done = got >= r.n;
-  return `<div class="asec rwd${done ? ' won' : ''}"><h3>🎁 ${kidV ? 'Your reward' : 'Family reward'}</h3>
+    <div class="row-b"><button class="sun small" type="button" data-rw="save" data-slot="${slot}" data-id="${esc(k.id)}">Save reward</button><button class="ghost small" type="button" data-rw="cancel">Cancel</button></div></div>`; };
+  const row = (r, slot) => { const got = Math.max(0, count - (r.b || 0)), done = got >= r.n;
+    return `<div class="rwrow${done ? ' won' : ''}">
     ${done ? `<p class="rwbig">🎉 ${kidV ? 'You earned it' : `${nick} earned it`}: <b>${esc(r.t)}</b>!</p><p class="note">${kidV ? `You earned ${r.n} new ${stkW(k, r.n)}. Show your grown-up!` : `${nick} earned the ${r.n} new ${stkW(k, r.n)} this reward was set for.`}</p>`
       : `<p>${Math.min(got, r.n)} of ${r.n} new ${stkW(k)} toward <b>${esc(r.t)}</b></p><span class="sbar big" aria-hidden="true"><s style="width:${Math.round(100 * got / r.n)}%"></s></span>`}
-    ${kidV ? '' : `<div class="row-b">${done ? `<button class="sun small" type="button" data-rw="clear" data-id="${esc(k.id)}">Mark as given</button>` : ''}<button class="ghost small" type="button" data-rw="edit" data-id="${esc(k.id)}">${done ? 'Set a new reward' : 'Change'}</button>${done ? '' : `<button class="linkbtn" type="button" data-rw="clear" data-id="${esc(k.id)}">Remove</button>`}</div>`}</div>`;
+    ${kidV || ed >= 0 ? '' : `<div class="row-b">${done ? `<button class="sun small" type="button" data-rw="clear" data-slot="${slot}" data-id="${esc(k.id)}">Mark as given</button>` : ''}<button class="ghost small" type="button" data-rw="edit" data-slot="${slot}" data-id="${esc(k.id)}">${done ? 'Set a new reward' : 'Change'}</button>${done ? '' : `<button class="linkbtn" type="button" data-rw="clear" data-slot="${slot}" data-id="${esc(k.id)}">Remove</button>`}</div>`}</div>`; };
+  const won = list.some(r => count - (r.b || 0) >= r.n), many = list.length > 1;
+  return `<div class="asec rwd${won ? ' won' : ''}"><h3>🎁 ${kidV ? (many ? 'Your rewards' : 'Your reward') : (many ? 'Family rewards' : 'Family reward')}</h3>
+    ${!list.length && ed < 0 ? `<p class="note">Pick a real treat ${nick} can earn with new ${stkW(k)}, like an ice cream trip or choosing the family movie. You can set up to two rewards, for example a small one and a big one.</p>` : ''}
+    ${list.map((r, i) => ed === i ? form(i) : row(r, i)).join('')}${ed === list.length ? form(ed) : ''}
+    ${!kidV && ed < 0 && list.length < RW_MAX ? `<div class="row-b rwadd"><button class="ghost small" type="button" data-rw="edit" data-slot="${list.length}" data-id="${esc(k.id)}">${list.length ? 'Add a second reward' : 'Set a reward'}</button></div>` : ''}</div>`;
 }
 async function rewardAct(b){
-  const k = kidById(b.dataset.id), a = b.dataset.rw;
+  const k = kidById(b.dataset.id), a = b.dataset.rw, slot = +b.dataset.slot || 0;
   if (a === 'cancel'){ rwEdit = null; renderFamily(); return; }
   if (!k) return;
-  if (a === 'edit'){ rwEdit = k.id; renderFamily(); const t = document.getElementById('rwt'); if (t) t.focus(); return; }
-  const base = earned(fam.hist[k.id] || [], k).size;
-  const body = a === 'save' ? { text: document.getElementById('rwt').value, goal: +document.getElementById('rwn').value, base } : {};
-  busy(b, true);
-  try { await apiCall('/api/kids/' + k.id + '/reward', 'POST', body);
-    k.reward = a === 'save' ? { t: body.text.replace(/\s+/g, ' ').trim().slice(0, 80), n: body.goal, b: base, at: Date.now() } : null; rwEdit = null; renderFamily();
-  } catch(x){ const e = document.getElementById('rwerr'); if (e) e.textContent = x.message; else famNote = x.message; busy(b, false); }
+  if (a === 'edit'){ rwEdit = { id: k.id, slot }; renderFamily(); const t = document.getElementById('rwt'); if (t) t.focus(); return; }
+  const list = rwOf(k).slice(), old = list[slot], base = earned(fam.hist[k.id] || [], k).size;
+  const body = a === 'save' ? { slot, text: document.getElementById('rwt').value, goal: +document.getElementById('rwn').value, base } : { slot };
+  const run = async () => {
+    busy(b, true);
+    try { await apiCall('/api/kids/' + k.id + '/reward', 'POST', body);
+      if (a === 'save'){ const r = { t: body.text.replace(/\s+/g, ' ').trim().slice(0, 80), n: body.goal, b: base, at: Date.now() }; if (old) list[slot] = r; else list.push(r); } else list.splice(slot, 1);
+      k.rewards = list; k.reward = list[0] || null; rwEdit = null; renderFamily();
+    } catch(x){ const e = document.getElementById('rwerr'); if (e) e.textContent = x.message; else famNote = x.message; busy(b, false); }
+  };
+  // A change to a reward that is already set asks first: the child sees it, and the count starts again.
+  if (!old) return run();
+  const got = Math.max(0, base - (old.b || 0)), done = got >= old.n, w = stkW(k);
+  if (a === 'save'){
+    if (body.text.replace(/\s+/g, ' ').trim().length < 2) return run(); // the server answers with what is missing
+    return askYes(done ? 'Replace this reward?' : 'Change this reward?', done ? `${k.nick} already earned "${old.t}". Setting a new reward takes it off ${k.nick}'s page, and the count for the new one starts from today.` : `${k.nick} has ${Math.min(got, old.n)} of ${old.n} new ${w} toward "${old.t}". If you change it, the count starts again from today. ${k.nick} keeps every sticker already earned.`, done ? 'Yes, set the new one' : 'Yes, change it', 'Keep it as it is', run);
+  }
+  if (done) return run(); // "Mark as given" is the planned end of a reward
+  askYes('Remove this reward?', `${k.nick} has ${Math.min(got, old.n)} of ${old.n} new ${w} toward "${old.t}". If you remove it, ${k.nick} will no longer see it.`, 'Yes, remove it', 'Keep it', run);
 }
+
 /* Certificate of mastery: one printable page for a mastered skill. */
 function printCert(k, tid, subj){
   const key = SUBJ[subj].pre + k.grade, t = (TOPICS[key] || []).find(x => x.id === tid); if (!t) return;
