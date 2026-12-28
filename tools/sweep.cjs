@@ -95,8 +95,10 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   }
   };
   // Full practice tests through one state's profile.
+  // These social studies courses exist in one state only, so the other states skip them (each try costs a page load).
+  const OWN = { civ: 'MA', socde: 'DE', socga: 'GA', socin: 'IN', socky: 'KY', socla: 'LA', socmd: 'MD', socmi: 'MI', soctn: 'TN', socva: 'VA', socwi: 'WI' };
   const stateTests = st => async (p, J) => { const { found, stats } = J; let where;
-  for (const subj of ['math', 'read', 'sci', 'soc', 'socde', 'socga', 'socin', 'socky', 'socla', 'socmd', 'socmi', 'soctn', 'socva', 'socwi', 'civ']) for (const g of GR) {
+  for (const subj of ['math', 'read', 'sci', 'soc', 'socde', 'socga', 'socin', 'socky', 'socla', 'socmd', 'socmi', 'soctn', 'socva', 'socwi', 'civ']) if (!OWN[subj] || OWN[subj] === st) for (const g of GR) {
     J.where = where = `test ${st} ${subj} ${g}`;
     await p.goto(`${base}/?state=${st}&grade=${g}&subject=${subj}`); await p.waitForTimeout(400);
     const r = await p.evaluate(subj => {
