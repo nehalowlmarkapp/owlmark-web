@@ -11,8 +11,8 @@ const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
 // A set key is the grade for math ('6'), 'R' + grade for reading ('R6') or 'S' + grade for science ('S5') or 'H' + grade for social studies ('H8') or 'V' + grade for civics ('V8'). The subject name comes from OWL_NOTE_GROUPS[key].subject.
 // A state's own social studies course has a key of its own ('HD4' is Delaware grade 4, 'H7' Colorado grade 7) and names its state
 // in OWL_NOTE_GROUPS[key].state and .code; its address starts with the state (/owl-notes/delaware-grade-4-social-studies).
-// Social studies and civics come with the Family plan; the other subjects start at the One subject price.
-const price = g => /^(social studies|civics)$/.test(subj(g)) ? '$9.99' : '$6.99';
+// Every subject's notes start at the One subject price: science and social studies come with every paid plan (Nehal 2026-12-28).
+const price = () => '$6.99';
 const stateOf = g => (GROUPS[g] || {}).state || '';
 const gnum = g => String(g).replace(/^(H[A-Z]|[RSHV])/, ''), subj = g => ((GROUPS[g] || {}).subject || 'Math').toLowerCase(), label = g => `${stateOf(g) ? stateOf(g) + ' grade' : 'Grade'} ${gnum(g)} ${subj(g)}`;
 const gpath = g => `/owl-notes/${stateOf(g) ? stateOf(g).toLowerCase().replace(/[^a-z]+/g, '-') + '-' : ''}grade-${gnum(g).toLowerCase()}-${subj(g).replace(/[^a-z]+/g, '-')}`, npath = (g, k) => `${gpath(g)}/${slug(NOTES[g][k].name)}`;
@@ -40,10 +40,10 @@ function list(g){
     <p class="on-cta"><a class="on-btn" href="${plink(g)}">Try a free 10-question ${esc(label(g))} practice set →</a>${S.paid ? '' : '<a class="on-btn on-btn2 on-pay" href="/#pricing">See plans and pricing</a>'}</p>
     ${G.groups.map(([h, ids]) => `<h2 class="on-grp">${esc(h)}</h2>${blurb(ids)}<ul class="on-list">${ids.filter(k => N[k]).map(k => `<li><a href="${npath(g, k)}" target="_blank" rel="noopener">${esc(N[k].name)}${S.paid ? '' : open(g, k) ? ' <span class="on-free">Free</span>' : ' <span class="on-lock" aria-label="Included with a plan">🔒</span>'}<span class="on-desc">${esc(lead(N[k].big))}</span></a></li>`).join('')}</ul>`).join('')}
     ${S.paid ? '' : `<section class="on-card on-end"><div><h2>Ready to print all ${total} ${esc(og)} study sheets?</h2>
-      <p>Owlmark plans include the printable Owl Notes for grades 3 to 8 (your subject and science on the One subject plan, every subject on the Family plan), plus talking owl lessons, mistake fingerprints and full-length state practice tests, all ad-free.</p>
+      <p>Owlmark plans include the printable Owl Notes for grades 3 to 8 (your subject, science and social studies on the One subject plan, every subject on the Family plan), plus talking owl lessons, mistake fingerprints and full-length state practice tests, all ad-free.</p>
       <ul><li><b>Free:</b> ${free.length} full ${esc(label(g))} notes and 3 quick sample tests a day in each subject</li>
-      <li><b>One subject ($6.99/mo or $59/yr):</b> every Owl Note in math or ELA reading, and in science, plus unlimited practice in both subjects</li>
-      <li><b>Family ($9.99/mo or $79/yr):</b> every Owl Note in every subject, plus unlimited math, science and ELA reading practice for up to 3 kids</li></ul>
+      <li><b>One subject ($6.99/mo or $59/yr):</b> every Owl Note in math or ELA reading, plus science and social studies, with unlimited practice in those subjects</li>
+      <li><b>Family ($9.99/mo or $79/yr):</b> every Owl Note in every subject, plus unlimited math, science, social studies and ELA reading practice for up to 3 kids</li></ul>
       <p class="on-gate-btns"><a class="on-btn" href="/#pricing">Unlock all notes from ${price(g)} a month</a><a class="on-btn on-btn2" href="/#signin">Sign in</a></p></div>
       ${free[0] ? `<a class="on-thumb" href="${npath(g, free[0])}"><img src="/notes-img/${slugOf(g)}.jpg" width="450" height="582" loading="lazy" alt="A printable ${esc(label(g))} Owl Note: ${esc(N[free[0]].name)}"><span>See a free note: ${esc(N[free[0]].name)}</span></a>` : ''}</section>`}
     <p class="on-foot">Owl Notes are written by Owlmark. They are a study aid, not an official state document.</p>`;
@@ -118,13 +118,13 @@ const J = u => fetch(u, { credentials: 'same-origin' }).then(r => r.ok ? r.json(
 const hint = on => { try { on ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} document.documentElement.classList.toggle('on-paid', !!on); };
 // A signed-in parent goes back to "My kids"; a visitor goes back to the list of all Owl Notes.
 const back = d => { const b = document.getElementById('onback'); if (b && d && d.ok !== false && !d.kidMode){ b.href = '/#family'; b.textContent = 'My kids'; } };
-// A one-subject plan opens the notes of its own subject and of science; the Family plan opens every note.
+// A one-subject plan opens the notes of its own subject, of science and of social studies; the Family plan opens every note.
 const NSUB = /^\d/.test(g) ? 'math' : g[0] === 'R' ? 'read' : g[0] === 'S' ? 'sci' : 'other', PNAME = { math: 'Math', read: 'Reading', sci: 'Science' };
 const other = ps => { if (!PNAME[ps] || document.getElementById('onplan')) return; const p = document.createElement('p'); p.id = 'onplan'; p.className = 'on-sub on-pay';
-  p.innerHTML = `<b>Your ${PNAME[ps]} plan includes ${ps === 'sci' ? 'the science' : ps === 'math' ? 'the math and science' : 'the reading and science'} Owl Notes.</b> The full notes on this page come with the Family plan. <a href="/#account">See your plan</a>`;
+  p.innerHTML = `<b>Your ${PNAME[ps]} plan includes ${ps === 'sci' ? 'the science and social studies' : ps === 'math' ? 'the math, science and social studies' : 'the reading, science and social studies'} Owl Notes.</b> The full notes on this page come with the Family plan. <a href="/#account">See your plan</a>`;
   const h = root.querySelector('h1'); if (h) h.insertAdjacentElement('afterend', p); };
 J('/api/me').then(d => { back(d); if (!(d && d.plan && d.plan.active)) { hint(false); return; }
-  if (d.plan.subject && NSUB !== d.plan.subject && NSUB !== 'sci') { other(d.plan.subject); return; }
+  if (d.plan.subject && NSUB !== d.plan.subject && NSUB !== 'sci' && NSUB !== 'other') { other(d.plan.subject); return; }
   return Promise.all([J('/api/notes?g=' + encodeURIComponent(g)), data(g)]).then(([x]) => { const N = W.OWL_NOTES || {}; if (!(x && x.notes) || !N[g]) { hint(false); return; }
     Object.assign(N[g], x.notes); const R = kit({ paid: Object.values(N[g]).every(n => !n.locked) });
     root.innerHTML = k && N[g][k] ? R.note(g, k) : R.list(g); wire(); back(d); hint(true); });

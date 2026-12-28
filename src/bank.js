@@ -21,7 +21,7 @@ async function tierFor(p, env, pre, grade) {
   if (!p) return { tier: 'guest' };
   const pl = await planOf(p, env);
   // A one-subject plan covers its own subject and science (science comes with the Math and Reading plans, Nick 2026-12-24).
-  if (!pl.active || (pl.subject && pl.subject !== SUBJECT[pre] && SUBJECT[pre] !== 'sci')) return { tier: 'free' };
+  if (!pl.active || (pl.subject && pl.subject !== SUBJECT[pre] && !['sci', 'soc', 'civ'].includes(SUBJECT[pre]))) return { tier: 'free' }; // social studies and civics too (Nehal 2026-12-28)
   const kids = (await env.DB.prepare('SELECT id, grade, state FROM kids WHERE parent_id = ?').bind(p.id).all()).results
     .filter(k => (!p.kid_id || k.id === p.kid_id) && nearest(pre, k.grade) === grade);
   if (!kids.length) return { tier: 'free' };
