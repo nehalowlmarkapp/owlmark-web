@@ -2132,7 +2132,11 @@ function diagnose(it, a){
   if (nums.length >= 3){
     const z = nums[2];
     if (v === x + y && c === x + y - z) return `Good start: ${f(x)} + ${f(y)} = ${f(v)} is step 1. Now do step 2: take away ${f(z)}.`;
-    if (v === x + y + z && c !== v) return `It looks like you added all three numbers. Read the story again: one of the numbers is taken away, not added.`;
+    if (v === x + y + z && c !== v){ // only say "taken away" when the story really is add and subtract (it used to show on volume and equal-groups questions too)
+      if ([x + y - z, x - y + z, y + z - x, x - y - z, y - x - z, z - x - y].includes(c)) return `It looks like you added all three numbers. Read the story again: one of the numbers is taken away, not added.`;
+      if (c === x * y * z) return /volume|cubic/i.test(it.stem) ? `It looks like you added the numbers: ${f(x)} + ${f(y)} + ${f(z)} = ${f(v)}. Volume is length × width × height, so multiply the three numbers.` : `It looks like you added the numbers: ${f(x)} + ${f(y)} + ${f(z)} = ${f(v)}. This question needs multiplying: ${f(x)} × ${f(y)} × ${f(z)}.`;
+      if ([[x, y, z], [x, z, y], [y, z, x]].some(([p, q, r]) => p > 1 && q > 1 && (c === p * q - r || c === p * q + r))) return `It looks like you added the numbers. Look for the equal groups first: that part is multiplying, not adding.`;
+    }
     if ((v === x - z || v === y - z || v === x + z || v === y + z) && c === x + y - z) return `You left out one of the numbers. This story has two steps: first ${f(x)} + ${f(y)}, then take away ${f(z)}.`;
   }
   if (two){
