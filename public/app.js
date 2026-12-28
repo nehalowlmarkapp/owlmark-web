@@ -2385,7 +2385,7 @@ function hintTip(it, L){
 // Header above every practice window: what kind of practice this is, for which grade and subject.
 function practiceHead(tp){
   const where = `${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}`;
-  const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, 'Learn from practice questions']
+  const [, title, sub] = tp && st.daily ? ['Daily practice', 'Today’s 10 minutes', (k => { const L = { fresh: 'a warm-up review', fix: 'a skill to fix', now: 'something new' }, ps = ['fresh', 'fix', 'now'].filter(x => Object.values(st.dpart || {}).includes(x)).map(x => L[x]); return ps.length > 1 ? (ps.slice(0, -1).join(', ') + ', then ' + ps[ps.length - 1]).replace(/^a/, 'A') : 'Questions picked for today'; })()] : tp && topicOf() ? [st.planDay ? 'Weekly plan' : 'Practice by topic', topicOf().name, (w => w ? `Learn from practice questions. ${items.length - w} are scored; the written answer${w > 1 ? 's are' : ' is'} checked with a checklist` : 'Learn from practice questions')(items.filter(x => x.type === 'write').length)]
     : st.mode === 'weekly' ? ['Practice test', 'Weekly practice', `${(sets.weekly || items).length} questions, ${testMinutes('weekly') ? testMinutes('weekly') + '-minute timer' : 'no timer'}${weeklyTopics().length ? ', mixed from recent plan weeks' : ''}`]
     : st.mode === 'full' ? ['Practice test', 'Full-length practice', `${Math.max((st.started && st.seq ? st.seq.filter(id => !(byId[id] && byId[id].stretch)).length : 0), sets.full ? fullN() : items.length)} questions${tinfo('minutes') ? `, ${tinfo('minutes')}-minute timer${ccMode() && !prof ? '' : ' like test day'}` : prof && prof.timeNote ? `, ${prof.timeNote}` : ', same length as test day'}`]
     : st.mode === 'recheck' ? ['Re-check', 'Show what you know', `${items.length} questions, no timer, not scored`]
@@ -3762,12 +3762,18 @@ function report(){
       : pct >= 60 ? ['Good work', `Look at the missed questions below${kid0 ? ' together' : ''}. For each one, find the row of the data table that answers it.`]
       : ['Keep going', `Read the explanations below${kid0 ? ' together' : ''}, then run the trials again and change one setting at a time.`]));
   } else if (tpName){
-    const who = kidById(st.kid) && !fam.kidMode ? kidById(st.kid).nick : 'You', me = who === 'You';
-    band.splice(0, 2, ...(pct === 100 ? ['Mastered', `${who} got every question right. ${tpName} is mastered! Pick a new topic or keep going with this week's plan.`]
-      : pct >= 90 ? ['Mastered', `${who} ${me ? 'have' : 'has'} ${tpName.toLowerCase()} down. Pick a new topic or keep going with this week's plan.`]
-      : pct >= 80 ? ['Almost mastered', `${who} ${me ? 'know' : 'knows'} most of ${tpName.toLowerCase()}. Look at the missed questions below${me ? '' : ' together'}, then pick a new topic.`]
-      : pct >= 60 ? ['Practicing', `${who} ${me ? 'are' : 'is'} learning ${tpName.toLowerCase()}. Review the lesson and try this set again in a day or two.`]
-      : ['Needs help', `${tpName} is still new for ${me ? 'you' : who}. Read the lesson${me ? '' : ' together'}, then try the set again.`]));
+    // The label follows the dashboard's rule (skillStatus): a topic is mastered at 80% or more over ALL of its scored practice,
+    // with at least 8 scored questions. A beta report (2026-12-27) had "Almost mastered" here at 8 of 9 while the dashboard
+    // counted the topic as mastered and offered its certificate. The topic's name is printed as written (it can hold names
+    // such as Athens and Rome), never lowercased.
+    const kT = kidById(st.kid), who = kT && !fam.kidMode ? kT.nick : 'You', me = who === 'You', tg = me ? '' : ' together', nMiss = res.filter(r => !r.ok).length;
+    const row = kT ? skillStatus({ grade: st.grade }, st.subject, (fam.hist[kT.id] || []).filter(x => x.t0 !== st.t0)).find(x => x.t.id === topicOf().id) : null;
+    const cOk = (row ? row.ok : 0) + got, cN = (row ? row.n : 0) + tot, cum = Math.round(cOk / Math.max(1, cN) * 100), mast = pct >= 80 && cum >= 80 && cN >= 8;
+    band.splice(0, 2, ...(pct === 100 && mast ? ['Mastered', `${who} got every question right. ${tpName} is mastered! Pick a new topic or keep going with this week's plan.`]
+      : mast ? ['Mastered', `${who} ${me ? 'have' : 'has'} this topic down: ${tpName}. Look at the missed question${nMiss === 1 ? '' : 's'} below${tg}, then pick a new topic or keep going with this week's plan.`]
+      : pct >= 80 ? ['Almost mastered', `A strong set on this topic: ${tpName}. ${cN < 8 ? 'A topic is marked mastered after at least 8 scored questions with 80% or more right. One more set like this should do it.' : `Over all of the practice on this topic, ${me ? 'you are' : who + ' is'} at ${cum}% (${cOk} of ${cN} points). 80% or more makes it mastered, and sets like this one will get it there.`}`]
+      : pct >= 60 ? ['Practicing', `${who} ${me ? 'are' : 'is'} still learning this topic: ${tpName}. Review the lesson and try this set again in a day or two.`]
+      : ['Needs help', `${tpName} is still new for ${me ? 'you' : who}. Read the lesson${tg}, then try the set again.`]));
   }
   const mins = Math.max(1, Math.round((st.t1 - st.t0) / 60000));
   const lvNow = levels(st.seq, st.ans);
@@ -5084,7 +5090,7 @@ function rewardCard(k, count, kidV){
   if (!r) return kidV ? '' : `<div class="asec rwd"><h3>🎁 Family reward</h3><p class="note">Pick a real treat ${nick} can earn with new ${stkW(k)}, like an ice cream trip or choosing the family movie.</p><button class="ghost small" type="button" data-rw="edit" data-id="${esc(k.id)}">Set a reward</button></div>`;
   const got = Math.max(0, count - (r.b || 0)), done = got >= r.n;
   return `<div class="asec rwd${done ? ' won' : ''}"><h3>🎁 ${kidV ? 'Your reward' : 'Family reward'}</h3>
-    ${done ? `<p class="rwbig">🎉 ${kidV ? 'You earned it' : `${nick} earned it`}: <b>${esc(r.t)}</b>!</p>${kidV ? '<p class="note">Show your grown-up!</p>' : ''}`
+    ${done ? `<p class="rwbig">🎉 ${kidV ? 'You earned it' : `${nick} earned it`}: <b>${esc(r.t)}</b>!</p><p class="note">${kidV ? `You earned ${r.n} new ${stkW(k, r.n)}. Show your grown-up!` : `${nick} earned the ${r.n} new ${stkW(k, r.n)} this reward was set for.`}</p>`
       : `<p>${Math.min(got, r.n)} of ${r.n} new ${stkW(k)} toward <b>${esc(r.t)}</b></p><span class="sbar big" aria-hidden="true"><s style="width:${Math.round(100 * got / r.n)}%"></s></span>`}
     ${kidV ? '' : `<div class="row-b">${done ? `<button class="sun small" type="button" data-rw="clear" data-id="${esc(k.id)}">Mark as given</button>` : ''}<button class="ghost small" type="button" data-rw="edit" data-id="${esc(k.id)}">${done ? 'Set a new reward' : 'Change'}</button>${done ? '' : `<button class="linkbtn" type="button" data-rw="clear" data-id="${esc(k.id)}">Remove</button>`}</div>`}</div>`;
 }
