@@ -69,6 +69,7 @@ const TOP = { 3: 'multiplication, fractions and measurement', 4: 'multiplication
   HL7: 'the United States from 1789 to 1877', HL8: 'the United States since 1877',
   HN5: 'Michigan, early America, civics and economics', HN8: 'world geography, world history and America to 1898',
   HT6: 'the ancient world', HT7: 'the Middle Ages to the age of exploration', HT8: 'America to Reconstruction, with Tennessee history',
+  HV4: 'Virginia\'s land, people and history', HV7: 'government, citizenship and the economy',
   HM8: 'the United States from the 1750s to the late 1800s',
   HK5: 'early America, Kentucky, civics and economics', HK8: 'world history, America to 1877 and Kentucky',
   HI5: 'early America, the Revolution, civics and maps', V8: 'the Constitution, the three branches and citizens\' rights' };
