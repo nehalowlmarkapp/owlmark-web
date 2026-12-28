@@ -80,7 +80,7 @@ body[data-view=family] #practice:not(.on){display:none}
 .subjtabs a:hover{border-color:var(--coral)}
 /* A subject's features, right under its tab */
 .subjtabs:has(+ .fbar){margin-bottom:12px}
-.story{background:var(--teal);color:#fff}.story h2,.story h3{color:#fff}.story p{color:#e9f3f4}.story .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.story .tiles>div{border-top:4px solid var(--sun)}.story .tiles p+p{margin-top:12px}.story .tiles .wide{grid-column:1/-1}.story .tiles .wide p{max-width:95ch}.story .hope{font:600 21px/1.45 Fredoka,sans-serif;color:#fff;max-width:62ch;margin:26px 0 20px}.story .sfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}.story .sfoot p{margin:0}.story .sfoot strong{display:block;font:600 20px Fredoka,sans-serif;color:var(--sun)}
+.story{background:var(--teal);color:#fff}.story h2,.story h3{color:#fff}.story p{color:#e9f3f4}.story .lead2{font-size:20px;line-height:1.5;max-width:68ch;margin:0 0 22px}.story .sfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}.story .sfoot p{margin:0}.story .who{display:flex;align-items:center;gap:14px}.story .who img{border-radius:50%;border:3px solid var(--sun)}.story .sfoot strong{display:block;font:600 20px Fredoka,sans-serif;color:var(--sun)}
 .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px solid var(--coral);border-radius:18px;padding:10px 14px;margin:0 0 22px;background:var(--card)}.fbar b{font:600 19px Fredoka,sans-serif;margin-right:4px}
 .fbar .fbi{margin:0;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:700 16px 'Nunito Sans',sans-serif;text-decoration:none;cursor:pointer}.fbar .fbi:hover{border-color:var(--coral)}
 .fbar .fbi.on{background:var(--teal);border-color:var(--teal);color:#fff}:root[data-theme=dark] .fbar .fbi.on{background:var(--sun);border-color:var(--sun);color:#10262d}
@@ -861,18 +861,8 @@ document.addEventListener("focusin",function(e){if(!x.hidden&&!x.contains(e.targ
 <section class="band story" id="story" aria-labelledby="storyhead">
   <div class="wrap">
     <h2 id="storyhead">Why I built Owlmark</h2>
-    <p>I'm a parent first. Owlmark is what I went looking for to help my own kids, and couldn't find in one place.</p>
-    <div class="tiles">
-      <div><h3>Finding out too late</h3><p>Most parents I know didn't think about the state test until the results came home, in the middle of the year or even at the end. I wanted parents to know early, while there is still time to help.</p></div>
-      <div><h3>Playing catch-up all year</h3><p>Sometimes parents learn that a child is missing a skill weeks after it was taught. Then they have to go back and work on it while keeping up with everything new. Playing catch-up all year long is a lot of stress for a family.</p></div>
-      <div><h3>Practice that is hard to find</h3><p>Some states do publish practice tests, but many are short, and most parents don't know where to look. Practice makes us better at sports, at music, at anything. So I wanted plenty of it, including full-length tests, to get a child used to the questions and to staying focused for that long.</p></div>
-      <div><h3>From paper to a screen</h3><p>Most of my kids' school work was on printed pages and written by hand. Then, all of a sudden, they had to sit through a long test online. They struggled with scrolling up and down, and with a row of tools they didn't know how to use. Many other parents told me the same thing.</p></div>
-      <div><h3>A clear picture for parents</h3><p>I wanted regular updates on what my kids do well and where they need more practice. So Owlmark sends a weekly progress email, shows a "mistake fingerprint" of the kinds of mistakes a child makes, and gives a readiness estimate. Knowing where they stand gives me peace of mind.</p></div>
-      <div><h3>A website I can trust</h3><p>No ads, ever. No child emails. No chat with strangers. I wanted a place my kids could use without me worrying, and I built it that way for your kids too.</p></div>
-      <div class="wide"><h3>Help that costs too much</h3><p>A private tutor can cost $50 to $75 an hour. Tutoring centers often charge $150 to $200 a month for one subject, in a group. That adds up to hundreds or even thousands of dollars a year. I wanted good practice to be within every family's reach, so you can start Owlmark for free, and the Family plan is $9.99 a month for up to 3 kids.</p></div>
-    </div>
-    <p class="hope">My hope is simple: a child who sits down on test day and thinks, "I've done this before."</p>
-    <div class="sfoot"><p><strong>Nehal Patel</strong>Founder of Owlmark, and a parent</p><a class="btn sun" href="#practice">Start free</a></div>
+    <p class="lead2">I'm a parent first. My kids did most of their school work on paper, then had to sit through a long test on a screen. Practice was hard to find, and tutoring was expensive. So I built the help I was looking for.</p>
+    <div class="sfoot"><div class="who"><img src="/img/nehal-patel-small.jpg" width="72" height="72" alt="" loading="lazy"><p><strong>Nehal Patel</strong>Founder of Owlmark, and a parent</p></div><a class="btn sun" href="/our-story">Read our story</a></div>
   </div>
 </section>
 
@@ -916,7 +906,7 @@ document.addEventListener("focusin",function(e){if(!x.hidden&&!x.contains(e.targ
     <a class="logo" href="#top"><img src="logo-owl.svg" width="30" height="30" alt=""> Owlmark</a>
     <p class="tagline">Short practice. Calm, confident test days.</p>
     <p>Owlmark is an independent practice resource. All practice questions are original and written by Owlmark. We are not affiliated with, sponsored by or endorsed by any state education agency or test publisher, including the Florida Department of Education, the Texas Education Agency, Smarter Balanced, Renaissance Learning or Cambium Assessment. Test and standards names (such as FAST, B.E.S.T., STAAR, CAASPP and Star) are used only to describe what our practice is aligned to, and practice scores are not official test scores.</p>
-    <p><a href="#story">Our story</a> · <a href="/state-tests/">State test practice</a> · <a href="/social-studies">Social Studies</a> · <a href="/owl-notes/">Owl Notes</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a> · <a href="#contact">Contact us</a> · <a href="mailto:admin@owlmarkapp.com">admin@owlmarkapp.com</a></p>
+    <p><a href="/our-story">Our story</a> · <a href="/state-tests/">State test practice</a> · <a href="/social-studies">Social Studies</a> · <a href="/owl-notes/">Owl Notes</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a> · <a href="#contact">Contact us</a> · <a href="mailto:admin@owlmarkapp.com">admin@owlmarkapp.com</a></p>
     <p>© 2026 OwlMark Technologies</p>
   </div>
 </footer>
