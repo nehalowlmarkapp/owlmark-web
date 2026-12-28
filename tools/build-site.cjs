@@ -140,6 +140,10 @@ eachTest((code, s, g, at) => {
     const add = []; for (let i = 0, any = true; any && left > 0; i++) { any = false; for (const c of Object.keys(by).sort()) { const u = by[c][i]; if (!u || left <= 0) continue; any = true; add.push(...units[u]); left -= units[u].length; } }
     if (add.length) tops[t] = add;
   }
+  // Nothing is published while a visitor or a free account would get a short quick sample in any state, grade or subject.
+  const want = Math.min(8, P.sampleLen || 8);
+  for (const [t, n] of [['guest', GUEST_N], ['free', FREE_N]]) { const ids = got(n); for (const i of tops[t] || []) ids.add(i.id);
+    const have = all.filter(i => ids.has(i.id) && on(i)).length; if (have < want) stop(`the ${t === 'guest' ? "visitor's" : "free account's"} quick sample for ${code} ${s} grade ${g} has ${have} questions, and it needs at least ${want}`); }
   if (!Object.keys(tops).length) return;
   const name = `TOP.${code}-${k}`; pools[at] = (pools[at] || []).concat(name);
   for (const t of ['full', 'free', 'guest']) { const items = tops[t] || []; ver.update(put(`${t}/p/${name}.json`, { items, passages: used(items, everyPsg) })); }
