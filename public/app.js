@@ -159,7 +159,7 @@ function setup(g){
     stretchGrade = nx;
     for (const it of PACKS ? bank.nx || [] : BANK[nx].items){
       const to = Object.keys(map).filter(c => map[c] === it.cat);
-      if (!to.length || it.psg || (it.diff || 2) > 2 || byId[it.id]) continue;
+      if (!to.length || it.psg || it.topicOnly || (it.diff || 2) > 2 || byId[it.id]) continue;
       const c = to[sunits.filter(u => to.includes(u.cat)).length % to.length]; // share one next-grade area between two areas
       byId[it.id] = { ...mix({ type: 'mc', ...it }, BANK[nx].shuffle), cat: c, stretch: nx };
       // K-2 tests are all multiple choice, so their bonus questions are too: a bare answer box with no choices can look broken to a Grade 2 child (likely cause of a 2026-12-21 family report).
@@ -483,7 +483,7 @@ const TOPIC_WORDS = [
   [/money/i, 'money coins dollars cents'], [/area|perim/i, 'shapes rectangle measure length'], [/graph|plot|data/i, 'graph chart data tally'],
   [/add|sub|regroup|estimat/i, 'add plus subtract minus sum difference carry borrow'], [/round/i, 'round rounding nearest estimate'],
   [/place|value|digit/i, 'place value digits hundreds tens ones'], [/pattern|even|odd/i, 'pattern patterns even odd multiples skip count'],
-  [/quad|shape|line|symm|angle/i, 'shapes geometry sides corners angles'], [/volume|mass|liquid|length|measure/i, 'measure measurement liters grams kilograms'] ];
+  [/quad|shape|line|symm|angle/i, 'shapes geometry sides corners angles'], [/percent|pct/i, 'percent percents percentage percentages % per hundred discount sale tip tax'], [/volume|mass|liquid|length|measure/i, 'measure measurement liters grams kilograms'] ];
 const topicWords = t => TOPIC_WORDS.filter(([re]) => re.test(t.id + ' ' + t.name)).map(x => x[1]).join(' ') + (ccMode() ? ' ' + (ccOf(t) || '') : '');
 /* Simulation practice (Beta8 tester, 2026-12-27: nothing on the page said "simulation", and a search for the word found nothing). Every
    investigation set whose questions use a simulation (items/sci-sim.js) can be practiced on its own: its questions stay together, in order. */
@@ -1513,6 +1513,19 @@ const figs = {
     c += `<line x1="${o}" y1="${10+n*g}" x2="${o+n*g}" y2="${10+n*g}" stroke="#10262d" stroke-width="2"/><line x1="${o}" y1="10" x2="${o}" y2="${10+n*g}" stroke="#10262d" stroke-width="2"/>`;
     (f.pts||[]).forEach(([x,y,l]) => { c += `<circle cx="${o+x*g}" cy="${10+(n-y)*g}" r="6" fill="#e8492e"/><text x="${o+x*g+10}" y="${10+(n-y)*g-8}" font-size="16" font-weight="700" fill="currentColor">${esc(l)}</text>`; });
     return svg(o+n*g+20, n*g+40, 'Coordinate grid with labeled points', c);
+  },
+  // Percents (items/g5-pct.js). hgrid: 100 small squares with f.n shaded, filled one column of 10 at a time.
+  hgrid(f){
+    const u = 22; let c = '';
+    for (let k = 0; k < 100; k++) c += `<rect x="${10 + Math.floor(k / 10) * u}" y="${10 + (k % 10) * u}" width="${u}" height="${u}" fill="${k < f.n ? '#ffc93c' : '#e3f0f1'}" stroke="#0f4c5c" stroke-width="1.5"/>`;
+    return svg(240, 240, `A big square cut into 100 equal small squares, 10 in each column. ${Math.floor(f.n / 10)} full columns${f.n % 10 ? ` and ${f.n % 10} more squares` : ''} are shaded.`, c + `<rect x="10" y="10" width="220" height="220" fill="none" stroke="#0f4c5c" stroke-width="3"/>`);
+  },
+  // pbar: a bar for the whole (f.top, 100%) in f.d equal parts with f.s shaded; f.each is written in every part, percents run below (np: only 0% and 100%, when the percent is the question).
+  pbar(f){
+    const X = 24, W = 400, w = W / f.d; let c = `<path d="M${X} 38 V28 H${X + W} V38" fill="none" stroke="currentColor" stroke-width="2"/>` + T(X + W / 2, 20, f.top, 'font-weight="700" fill="currentColor"');
+    for (let i = 0; i < f.d; i++) c += `<rect x="${X + i * w}" y="42" width="${w}" height="46" fill="${i < f.s ? '#ffc93c' : '#e3f0f1'}" stroke="#0f4c5c" stroke-width="3"/>` + (f.each ? T(X + (i + .5) * w, 71, f.each, 'font-weight="700" fill="#10262d"') : '');
+    for (let i = 0; i <= f.d; i++) if (f.np ? i % f.d === 0 : f.d <= 5 || i % 2 === 0) c += T(X + i * w, 110, `${100 / f.d * i}%`, 'font-size="14" fill="currentColor"');
+    return svg(450, 118, `A bar for ${f.top === '?' ? 'the whole' : f.top}, cut into ${f.d} equal parts. ${f.s} ${f.s === 1 ? 'part is' : 'parts are'} shaded.${f.each ? ` Each part is ${f.each}.` : ''}`, c);
   },
   // Fraction bars for lessons: f.den equal parts with f.shade shaded; optional second bar (f.also parts, f.alsoShade shaded).
   fbar(f){

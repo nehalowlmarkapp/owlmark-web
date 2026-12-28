@@ -87,7 +87,7 @@ const put = (f, o) => { const p = path.join(OUT, '_bank', '_new', f), s = JSON.s
 const ver = crypto.createHash('sha1'), ORDER = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
 for (const k in B) {
   // Bonus questions come from the next grade (math, app.js setup): a few easy and medium ones travel with this grade.
-  const nx = /^[K0-9]$/.test(k) && B[ORDER[ORDER.indexOf(k) + 1]], full = !nx ? [] : nx.items.filter(i => !i.psg && (i.diff || 2) <= 2);
+  const nx = /^[K0-9]$/.test(k) && B[ORDER[ORDER.indexOf(k) + 1]], full = !nx ? [] : nx.items.filter(i => !i.psg && !i.topicOnly && (i.diff || 2) <= 2);
   const tier = (items, bonus, les) => ({ items, ...(B[k].passages ? { passages: les === 'full' ? B[k].passages : used(items, B[k].passages) } : {}), ...(items.some(i => [].concat(i.psg || []).some(q => stateOnly(k, q))) ? { shared: Object.fromEntries(Object.entries(used(items, ST.passages)).filter(([q]) => stateOnly(k, q))) } : {}), ...(bonus.length ? { nx: bonus } : {}), ...(les ? { lessons: LS[k] || {} } : {}) });
   ver.update(put(`full/${k}.json`, tier(B[k].items, sample(full, NEXT_N * 4), 'full')));
   ver.update(put(`free/${k}.json`, tier(sample(B[k].items, FREE_N), sample(full, NEXT_N), 'free')));
