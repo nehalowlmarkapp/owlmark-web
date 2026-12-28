@@ -14,10 +14,13 @@ async function metaOf(env, name) {
   metas.set(name, m); return m;
 }
 const piece = async (env, name, i) => { const r = await asset(env, `${name}/${String(i).padStart(3, '0')}.bin`); if (!r.ok) throw new Error('video piece missing'); return new Uint8Array(await r.arrayBuffer()); };
-// The bytes start..end (both counted in), one piece at a time.
+// The bytes start..end (both counted in), one piece at a time. The next piece is already on its way while one is being sent.
 async function* bytes(env, name, m, start, end) {
-  for (let i = Math.floor(start / m.part); i <= Math.floor(end / m.part); i++) {
-    const p = await piece(env, name, i), at = i * m.part;
+  const last = Math.floor(end / m.part), get = i => { const g = i <= last ? piece(env, name, i) : null; if (g) g.catch(() => {}); return g; };
+  let next = get(Math.floor(start / m.part));
+  for (let i = Math.floor(start / m.part); i <= last; i++) {
+    const now = next; next = get(i + 1);
+    const p = await now, at = i * m.part;
     yield p.subarray(Math.max(0, start - at), Math.min(p.length, end - at + 1));
   }
 }
@@ -37,7 +40,12 @@ export async function videoGet(req, env, ctx, path) {
   // A range that was made for another version of the file (If-Range with an old tag) gets the whole new file.
   const ifr = req.headers.get('if-range'), r = ifr && ifr !== etag ? null : rangeOf(req.headers.get('range'), m.size);
   if (r === false) return new Response(null, { status: 416, headers: { ...head, 'content-range': `bytes */${m.size}` } });
-  const [start, end] = r || [0, m.size - 1], len = end - start + 1;
+  const [start, last] = r || [0, m.size - 1];
+  // "From here to the end" is answered with at most 4 MiB, and the player asks for the next part when it needs it. Otherwise one
+  // connection stays open for the whole film, and the picture stops when it is cut, for example by a new version of the site
+  // going live (Nehal saw pauses on 2026-12-28). Only for browsers built on Chromium (Chrome, Edge), where this was tested: Safari
+  // asks for its own parts, and Firefox could not be tested.
+  const end = r && /-\s*$/.test(req.headers.get('range')) && /Chrom(e|ium)\//.test(req.headers.get('user-agent') || '') ? Math.min(last, start + 4 * 1048576 - 1) : last, len = end - start + 1;
   if (r) head['content-range'] = `bytes ${start}-${end}/${m.size}`;
   head['content-length'] = String(len);
   if (req.method === 'HEAD') return new Response(null, { status: r ? 206 : 200, headers: head });
