@@ -37,7 +37,7 @@ function list(g){
     <h1>${st ? esc(st) + ' ' : ''}${esc(ordn(n))} Grade ${esc(G.subject || 'Math')} Study Guides (Owl Notes)</h1>
     <p class="on-sub">One-page, binder-ready study sheets for every ${esc(og)} skill, built for state test prep and homework help. Each sheet covers the big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, test tips and five quick checks.</p>
     ${S.paid ? '' : `<p class="on-sub on-pay"><b>${free.length} notes below are free to open and print in full.</b> Every other note shows its big idea, rules and first worked example. Unlock all ${total} ${esc(label(g))} notes, plus unlimited practice tests, from <b>${price(g)} a month</b>.</p>`}
-    <p class="on-cta"><a class="on-btn" href="${plink(g)}">Try a free 10-question ${esc(label(g))} practice set →</a>${S.paid ? '' : '<a class="on-btn on-btn2 on-pay" href="/#pricing">See plans and pricing</a>'}</p>
+    <p class="on-cta">${S.paid ? '<a class="on-btn" href="/#family">Go to practice →</a>' : `<a class="on-btn on-pay" href="${plink(g)}">Try a free 10-question ${esc(label(g))} practice set →</a><a class="on-btn on-btn2 on-pay" href="/#pricing">See plans and pricing</a>`}</p>
     ${G.groups.map(([h, ids]) => `<h2 class="on-grp">${esc(h)}</h2>${blurb(ids)}<ul class="on-list">${ids.filter(k => N[k]).map(k => `<li><a href="${npath(g, k)}" target="_blank" rel="noopener">${esc(N[k].name)}${S.paid ? '' : open(g, k) ? ' <span class="on-free">Free</span>' : ' <span class="on-lock" aria-label="Included with a plan">🔒</span>'}<span class="on-desc">${esc(lead(N[k].big))}</span></a></li>`).join('')}</ul>`).join('')}
     ${S.paid ? '' : `<section class="on-card on-end"><div><h2>Ready to print all ${total} ${esc(og)} study sheets?</h2>
       <p>Owlmark plans include the printable Owl Notes for grades 3 to 8 (your subject, science and social studies on the One subject plan, every subject on the Family plan), plus talking owl lessons, mistake fingerprints and full-length state practice tests, all ad-free.</p>
@@ -88,7 +88,7 @@ function note(g, k){
     <section class="on-card"><h2>✅ Quick check</h2><ol class="on-quick" id="onquick">${n.quick.map(([q, a]) => `<li>${esc(q)} <span class="a">${esc(a)}</span></li>`).join('')}</ol>
       <p class="on-noprint" style="margin-top:12px"><button type="button" class="on-ghost" id="onshow" aria-expanded="false">Show answers</button></p></section>
     ${n.links && n.links.length ? `<section class="on-card on-noprint"><h2>🔗 Goes with</h2><p class="on-links">${n.links.filter(l => NOTES[g][l]).map(l => `<a href="${npath(g, l)}">${esc(NOTES[g][l].name)}</a>`).join('')}</p></section>` : ''}
-    <p class="on-noprint"><a href="${plink(g)}"><b>Practice this skill on Owlmark${stateOf(g) ? ` (${esc(label(g))})` : subj(g) === 'social studies' ? ' (Texas grade 8 social studies)' : subj(g) === 'civics' ? ' (Massachusetts grade 8 civics)' : ''} →</b></a></p>
+    <p class="on-noprint"><a href="${S.paid ? '/#family' : plink(g)}"><b>Practice this skill on Owlmark${stateOf(g) ? ` (${esc(label(g))})` : subj(g) === 'social studies' ? ' (Texas grade 8 social studies)' : subj(g) === 'civics' ? ' (Massachusetts grade 8 civics)' : ''} →</b></a></p>
     <div class="on-nav">${prev ? `<a href="${npath(g, prev)}">← ${esc(NOTES[g][prev].name)}</a>` : '<span></span>'}${next ? `<a href="${npath(g, next)}">${esc(NOTES[g][next].name)} →</a>` : ''}</div>`;
 }
 return { list, note, order, gpath, npath, slug, open, label, gnum, subj, stateOf };

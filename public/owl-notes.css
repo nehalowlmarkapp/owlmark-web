@@ -69,7 +69,9 @@ main .on-ghost{background:transparent;border:2px solid var(--teal2);color:var(--
 .on-desc{display:block;font-weight:400;font-size:14px;line-height:1.4;color:var(--soft);margin-top:6px}
 .on-cta{margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .on-cta span{color:var(--soft)}
-@media print{.on-cta{display:none}}
+@media print{.on-cta{display:none!important}
+/* The list of notes: no card is cut in two by the end of a page, and no heading is left alone at the bottom. */
+.on-list li{break-inside:avoid;page-break-inside:avoid}.on-grp,.on-grpd{break-after:avoid;page-break-after:avoid}}
 
 /* Hub pages: breadcrumb, group lines and the closing block */
 .on-crumb{font-weight:700}.on-crumb span{font-weight:400}
