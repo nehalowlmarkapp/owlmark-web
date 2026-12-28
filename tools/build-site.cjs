@@ -126,6 +126,7 @@ for (const p of real) for (const [t, n] of [['full', 0], ['free', POOL_FREE], ['
 // sets, for example) could be left with a very short quick sample, or none (Nebraska and Oklahoma grade 8 science, found
 // 2026-12-28). Such a state gets a small list of its own from the same bank, "TOP.NE-S8", so that a sample is full length and
 // looks like that state's test. A plan has the whole bank already, so its list is empty.
+// The list draws on the shared bank and on the state's own files (Indiana grade 6 science has only questions of its own).
 const TOP_MIN = 20;
 eachTest((code, s, g, at) => {
   const P = ST.profile(code, s, g), k = SUBJ[s] + g; if (!P) return;
@@ -134,14 +135,14 @@ eachTest((code, s, g, at) => {
   const all = [...new Map(B[k].items.concat(P.extra || []).map(i => [i.id, i])).values()], tops = {};
   for (const [t, n] of [['guest', GUEST_N], ['free', FREE_N]]) {
     const ids = got(n); let left = TOP_MIN - all.filter(i => ids.has(i.id) && on(i)).length; if (left <= 0) continue;
-    const units = {}; for (const it of B[k].items) if (on(it)) (units[unitOf(it)] = units[unitOf(it)] || []).push(it);
+    const units = {}; for (const it of all) if (on(it)) (units[unitOf(it)] = units[unitOf(it)] || []).push(it);
     const by = {}; for (const [u, l] of Object.entries(units)) if (l.length <= 10 && l.every(i => !ids.has(i.id))) (by[P.cat(l[0], g)] = by[P.cat(l[0], g)] || []).push(u);
     for (const c in by) by[c].sort((a, b) => hash(a) < hash(b) ? -1 : 1);
     const add = []; for (let i = 0, any = true; any && left > 0; i++) { any = false; for (const c of Object.keys(by).sort()) { const u = by[c][i]; if (!u || left <= 0) continue; any = true; add.push(...units[u]); left -= units[u].length; } }
     if (add.length) tops[t] = add;
   }
   // Nothing is published while a visitor or a free account would get a short quick sample in any state, grade or subject.
-  const want = Math.min(8, P.sampleLen || 8);
+  const want = Math.min(10, P.sampleLen || 10);
   for (const [t, n] of [['guest', GUEST_N], ['free', FREE_N]]) { const ids = got(n); for (const i of tops[t] || []) ids.add(i.id);
     const have = all.filter(i => ids.has(i.id) && on(i)).length; if (have < want) stop(`the ${t === 'guest' ? "visitor's" : "free account's"} quick sample for ${code} ${s} grade ${g} has ${have} questions, and it needs at least ${want}`); }
   if (!Object.keys(tops).length) return;

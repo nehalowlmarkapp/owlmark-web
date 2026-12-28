@@ -75,8 +75,22 @@ N.world = { name: 'Foreign policy and world affairs',
   tip: 'Domestic: at home. Foreign: with other nations.',
   life: 'Foreign policy reaches you through the prices of goods from other countries and through the news of events overseas.',
   test: 'You may see a short description of an event. Name the method that the United States used. You will not be asked how well it worked.',
-  links: ['economy', 'branches', 'media'],
+  links: ['economy', 'sept11', 'branches'],
   quick: [['What is diplomacy?', 'Solving problems between countries by talking'], ['Which organization is a military alliance?', 'NATO'], ['Who approves treaties?', 'The Senate'], ['What is a sanction?', 'A penalty, such as stopping trade, used to pressure a country'], ['Challenge: What is one cost of joining an international organization?', 'A country may be expected to follow group decisions that it disagrees with']] };
+
+N.sept11 = { name: 'September 11, 2001, and its lessons for citizens',
+  big: 'You have probably stood in line while a guard checked bags at an airport. That line has a history. On the morning of September 11, 2001, terrorists used four passenger planes to attack the United States. This page tells what happened, how people helped and what changed.',
+  words: [['Terrorism', 'Using violence to spread fear and force political change.'], ['First responders', 'Firefighters, police officers and paramedics, who arrive first in an emergency.'], ['Civic virtue', 'Putting the good of others ahead of your own interest.'], ['Common good', 'What helps everyone in a community.'], ['Civil liberties', 'Freedoms that the government may not take away.'], ['Alliance', 'An agreement between countries to help each other.']],
+  rules: ['Terrorism was not new. Attacks on Americans in 1993, 1998 and 2000 came before September 11.', 'The attackers belonged to a terrorist group called al-Qaeda. They killed 2,977 people.', 'First responders and ordinary citizens risked their lives to save others.', 'Other countries helped. NATO treated the attack on one member as an attack on all of them.', 'New laws and agencies aimed to keep people safe. Citizens still ask whether those laws respect their liberties.'],
+  pic: tbl(['Time (Eastern)', 'What happened'], [['8:46 a.m.', 'A plane hits the North Tower of the World Trade Center in New York City'], ['9:03 a.m.', 'A second plane hits the South Tower'], ['9:37 a.m.', 'A third plane hits the Pentagon in Virginia'], ['10:03 a.m.', 'United Flight 93 crashes in a field in Pennsylvania']]), cap: 'All four crashes took place in less than an hour and a half.',
+  ex: { q: 'People on Flight 93 learned by phone about the other planes. They voted, and then they fought back. The plane never reached Washington, D.C. Which duty of citizens does this show?', steps: ['Whom did they protect?', 'What did they risk?', 'They put the safety of others ahead of their own.'], a: 'The duty to act for the common good' },
+  ex2: { q: 'Test style. A law lets investigators look at more phone records in order to find terrorists. Which two goals must citizens weigh?', steps: ['What does the law try to protect?', 'Which freedom could it limit?', 'Look at the last rule on this page.'], a: 'Safety and civil liberties' },
+  watch: 'Do not blame a religion or a whole group of people for the attacks. Muslim Americans were among the people who were killed and among the people who helped.',
+  tip: 'Remember, help, protect: remember the people, help others, protect both safety and liberty.',
+  life: 'You can take part each year. September 11 is a National Day of Service and Remembrance, when many people do a kind act for their community.',
+  test: 'You may see a timeline or a short account of someone who helped. Ask which idea it shows, such as civic virtue, the common good or an alliance.',
+  links: ['world', 'citizen', 'rights'],
+  quick: [['What is terrorism?', 'Using violence to spread fear and force political change'], ['Which building was hit in Virginia?', 'The Pentagon'], ['Who are first responders?', 'Firefighters, police officers and paramedics'], ['Which alliance treated the attack as an attack on all its members?', 'NATO'], ['Challenge: Why can safety and civil liberties pull in different directions?', 'More power to search can stop an attack, but it can also reach into the private lives of innocent people']] };
 
 N.forms = { name: 'Forms and systems of government',
   big: 'Every group needs a way to decide things. In some clubs one person decides, and in others the members vote. Countries differ in the same way. To describe any government, ask two questions: who rules, and where is the power kept?',
@@ -137,7 +151,7 @@ N.flconst = { name: 'The Florida Constitution and the U.S. Constitution',
 (window.OWL_NOTE_GROUPS = window.OWL_NOTE_GROUPS || {}).HF7 = { subject: 'Social Studies', state: 'Florida', code: 'FL', groups: [
   ['Origins and purposes of law and government', ['roots', 'documents', 'independence', 'framing', 'rulelaw']],
   ['Citizens, rights and courts', ['citizen', 'rights', 'limits', 'courts']],
-  ['Politics, policy and the world', ['elections', 'media', 'local', 'economy', 'world']],
+  ['Politics, policy and the world', ['elections', 'media', 'local', 'economy', 'world', 'sept11']],
   ['How government is organized', ['forms', 'branches', 'florida', 'flconst']]] };
 (window.OWL_NOTE_FREE = window.OWL_NOTE_FREE || {}).HF7 = ['documents', 'rights', 'elections', 'florida'];
 })();

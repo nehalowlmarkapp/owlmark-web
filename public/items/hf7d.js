@@ -248,11 +248,11 @@ share('HL8', 7500, { '4.3': [222], '4.2': [228] });
 /* ---------- Topics ---------- */
 const T = (id, name, codes) => ({ id, name, codes: codes.split(' ').map(c => 'SS.7.CG.' + c) });
 window.OWL_TOPICS.HF7 = [
-  T('roots', 'Ideas from Greece, Rome and the Enlightenment', '1.1 1.2 1.4'), T('documents', 'From Magna Carta to Common Sense', '1.3'), T('independence', 'British rule and the Declaration of Independence', '1.5 1.6'),
+  T('roots', 'Greek, Roman, Judeo-Christian and Enlightenment ideas', '1.1 1.2 1.4'), T('documents', 'From Magna Carta to Common Sense', '1.3'), T('independence', 'British rule and the Declaration of Independence', '1.5 1.6'),
   T('framing', 'From the Articles of Confederation to the Constitution', '1.7 1.8 1.10'), T('rulelaw', 'Limited government, the rule of law and kinds of law', '1.9 1.11 3.10'),
   T('citizen', 'Citizenship, obligations and responsibilities', '2.1 2.2'), T('rights', 'The Bill of Rights and later amendments', '2.3 3.6'), T('limits', 'Protecting rights and limiting them', '2.4'),
   T('courts', 'Trials, juries and landmark cases', '2.5 3.11'), T('elections', 'Elections, parties and the Electoral College', '2.6 2.7 3.14'), T('media', 'Media, interest groups and public opinion', '2.8 2.9'),
-  T('local', 'Public services and solving local problems', '2.10 3.13'), T('economy', 'Free markets and other economic systems', '3.15'), T('world', 'Foreign policy and world affairs', '4.1 4.2 4.3'),
+  T('local', 'Public services and solving local problems', '2.10 3.13'), T('economy', 'Free markets and other economic systems', '3.15'), T('world', 'Foreign policy and world affairs', '4.1 4.2 4.3'), T('sept11', 'September 11, 2001, and its lessons for citizens', '4.4'),
   T('forms', 'Forms and systems of government', '3.1 3.2'), T('branches', 'Three branches, federalism and amendments', '3.3 3.4 3.5'), T('florida', 'Lawmakers, executives and courts in Florida and the nation', '3.7 3.8 3.9'),
   T('flconst', 'The Florida Constitution and the U.S. Constitution', '3.12')
 ];
