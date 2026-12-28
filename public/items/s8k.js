@@ -39,7 +39,7 @@
 const P = 'ps', L = 'ls', E = 'es', B = window.OWL_BANK.S8;
 const SIMOF = { g8resist: 'resist', g8pull: 'pull', g8season: 'sunlight', g8charge: 'charge', g8pane: 'pane' };
 const SETOF = { g8resist: [L, 'MS-LS4-4'], g8pull: [P, 'MS-PS2-4'], g8season: [E, 'MS-ESS1-1'], g8charge: [P, 'MS-PS2-5'], g8pane: [P, 'MS-PS4-2'] };
-const base = (id, psg) => { const [cat, code] = SETOF[psg]; return { id, cat, psg, md: E, pe: code, align: { 'FL-BEST': code, TEKS: code }, fig: { k: 'sim', id: SIMOF[psg] } }; };
+const base = (id, psg) => { const [cat, code] = SETOF[psg]; return { id, cat, psg, md: cat, pe: code, align: { 'FL-BEST': code, TEKS: code }, fig: { k: 'sim', id: SIMOF[psg] } }; };
 const mc = (id, psg, stem, choices, why) => ({ ...base(id, psg), type: 'mc', stem, choices, answer: 0, why, diff: 2 });
 const multi = (id, psg, stem, choices, answer, why) => ({ ...base(id, psg), type: 'multi', stem, choices, answer, why, diff: 2 });
 const drop = (id, psg, stem, text, opts, answer, why) => ({ ...base(id, psg), type: 'drop', stem, text, opts, answer, why, diff: 2 });
