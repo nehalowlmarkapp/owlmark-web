@@ -122,6 +122,8 @@ body[data-view=family] #practice:not(.on){display:none}
 .tourbox video{display:block;width:auto;height:min(100vh - 84px,(100vw - 24px)*16/9);aspect-ratio:9/16;max-width:100%;border-radius:14px;background:#0a333d}
 .tourbox button{position:absolute;top:10px;right:12px;min-width:48px;min-height:48px;border-radius:999px;border:2px solid #fff;background:#0f4c5c;color:#fff;font:700 16px 'Nunito Sans',sans-serif;padding:0 16px;cursor:pointer}
 @media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .wrap>svg{order:1;max-width:520px;margin:0 auto;align-self:auto}}
+/* Phones: the big owl filled a whole screen, so it is hidden there (Nehal, 2026-12-28). The small owl stays in the header. */
+@media(max-width:600px){.hero .wrap>svg{display:none}}
 
 /* how */
 .hsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;margin-top:28px}@media(min-width:1000px){.hsteps{grid-template-columns:repeat(5,1fr)}}
@@ -280,7 +282,7 @@ body[data-view=kidhome] nav .links,body.kidmode nav .links{visibility:hidden}bod
 [hidden]{display:none!important}
 #printcard{display:none}
 @media print{body.printing>*:not(#printcard){display:none!important}body.printing #printcard{display:block}body.printing{background:#fff}
-.pcard{border:3px dashed #0f4c5c;border-radius:16px;padding:20px 24px;max-width:380px;margin:20px;color:#10262d;font-family:Arial,sans-serif}.pcard h2{margin:0 0 10px;color:#0f4c5c}.pcard p{font-size:20px;margin:6px 0}.pcard .pnote{font-size:14px}}
+#printcard .pcard{border:3px dashed #0f4c5c;border-radius:16px;padding:20px 24px;max-width:380px;margin:20px;color:#10262d;font-family:Arial,sans-serif}#printcard .pcard h2{margin:0 0 10px;color:#0f4c5c}#printcard .pcard p{font-size:20px;margin:6px 0}#printcard .pcard .pnote{font-size:14px}}
 .cswitch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.cpill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border:2px solid var(--line);border-radius:999px;text-decoration:none;font-weight:700;color:inherit;background:var(--card)}
 .cpill[aria-current=page]{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 18%,transparent)}.cpill .av{width:32px;height:32px;font-size:18px}
 .chead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 12px}.chead h2{margin:0}.chead>div{flex:1;min-width:200px}.chead p{margin:4px 0 0}.av.big{width:72px;height:72px;font-size:40px}
@@ -573,6 +575,25 @@ body.plat-drc.tpopen .nav2.drnav{width:auto;justify-content:space-between;bottom
   .ptab tbody{display:grid;gap:0}.ptab tr{border-bottom:2px solid var(--line);padding:6px 0}.ptab tbody th{width:auto;border:0;padding:10px 0 4px}
   .ptab td{border:0;padding:4px 10px;display:grid;grid-template-columns:110px 1fr;gap:8px}.ptab td::before{content:attr(data-l);font-weight:800}.ptab td.best{border-radius:8px}
   .ptab td.dup{display:none}.ptab td[data-m]::before{content:attr(data-m)}.ptab tr.pb th{display:none}.ptab tr.pb td{grid-template-columns:1fr;margin:6px 0}.ptab tr.pb td::before{margin-bottom:2px}}
+/* Printing the page itself (Nehal's iPhone print of the home page, 2026-12-28: printers drop the dark backgrounds, so white text came out pale gray).
+   Dark bands print as dark words on white paper, buttons and labels keep their fill, and cards are not cut in two. Login cards and worksheets have their own rules. */
+@media print{:root,:root[data-theme=dark]{color-scheme:light!important}
+  body:not(.printing):not(.wson){background:#fff;font-size:11pt}
+  body:not(.printing):not(.wson) :is(nav,.hero,.tools,.story,footer){background:#fff!important;color:#10262d!important}
+  body:not(.printing):not(.wson) :is(nav,.hero,.tools,.story,footer) :is(h1,h2,h3,p,small,span,b,strong,li,a:not(.btn)){color:#10262d!important}
+  body:not(.printing):not(.wson) :is(.btn.sun,button.sun,.pctog,.pctog button,.pctog span,.pcbadge,.stats,.step b,.rmiss,.stagx){-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body:not(.printing):not(.wson) .chips span{background:#fff;border:1.5px solid #0f4c5c}
+  body:not(.printing):not(.wson) nav{position:static;padding:0 0 8px;border-bottom:2px solid #0f4c5c}
+  body:not(.printing):not(.wson) nav :is(.links,.btn,button,a:not(.logo)),#tourbtn{display:none!important}
+  body:not(.printing):not(.wson) .band{padding-block:14px;padding-inline:0}body:not(.printing):not(.wson) .stats{padding-inline:12px}
+  body:not(.printing):not(.wson) .hero .wrap>svg{display:none}
+  body:not(.printing):not(.wson) :is(.step,.pcard,.tile,.tiles>*,.asec,.stats .wrap>*,.sfoot,.pcschools,figure,tr,li){break-inside:avoid;page-break-inside:avoid}
+  body:not(.printing):not(.wson) :is(h1,h2,h3){break-after:avoid;page-break-after:avoid}
+  body:not(.printing):not(.wson) #pricing{break-before:page;page-break-before:always}
+  body:not(.printing):not(.wson) .pcgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:none}
+  body:not(.printing):not(.wson) .pcard{padding:18px 12px;box-shadow:none}body:not(.printing):not(.wson) .pcbtn.two{grid-template-columns:1fr}
+  body:not(.printing):not(.wson) .pcard ul{font-size:11px;line-height:1.35;gap:4px}body:not(.printing):not(.wson) .pctog{display:none}body:not(.printing):not(.wson) .pcbtn button{min-height:34px;font-size:13px}body:not(.printing):not(.wson) .pcard :is(.pctag,.pcprice small){font-size:12px;min-height:0;margin-bottom:8px}body:not(.printing):not(.wson) .pcprice{margin-bottom:10px;padding-bottom:10px}body:not(.printing):not(.wson) .pcbtn{margin-bottom:12px}
+  :root[data-theme=dark] :is(.stats b,.pcprice small,.pck,.rscore b){color:#0f4c5c}:root[data-theme=dark] .pcard.best{border-color:#0f4c5c}}
 #signup #contact{padding:0}#signup #contact .two{grid-template-columns:minmax(0,1fr)}
 </style>
 <script>try{if(localStorage.getItem("owl.notes.paid")==="1")document.documentElement.classList.add("paidhint")}catch(e){}</script>
@@ -739,13 +760,13 @@ document.addEventListener("focusin",function(e){if(!x.hidden&&!x.contains(e.targ
     <div>
       <h2>Owl Notes: printable one-page study guides</h2>
       <p>A one-page study sheet for every grade 3–8 skill in math, ELA reading and science. Each note has the big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, test tips and five quick checks.</p>
-      <p><b>83 notes are free to read and print in full.</b> Every other note shows its big idea, rules and first worked example. Paid plans open the rest of the 332 notes: your subject and science on the One subject plan, every subject on the Family plan.</p>
+      <p><b>83 notes are free to read and print in full.</b> Every other note shows its big idea, rules and first worked example. Paid plans open the rest of the 332 notes: your subject and science on the One subject plan, every subject on the Family plan. Social Studies notes for 14 states come with either plan.</p>
       <p class="onrow"><b>Math:</b> <a href="/owl-notes/grade-3-math">Grade 3</a> · <a href="/owl-notes/grade-4-math">4</a> · <a href="/owl-notes/grade-5-math">5</a> · <a href="/owl-notes/grade-6-math">6</a> · <a href="/owl-notes/grade-7-math">7</a> · <a href="/owl-notes/grade-8-math">8</a></p>
       <p class="onrow"><b>Reading:</b> <a href="/owl-notes/grade-3-reading">Grade 3</a> · <a href="/owl-notes/grade-4-reading">4</a> · <a href="/owl-notes/grade-5-reading">5</a> · <a href="/owl-notes/grade-6-reading">6</a> · <a href="/owl-notes/grade-7-reading">7</a> · <a href="/owl-notes/grade-8-reading">8</a></p>
       <p class="onrow"><b>Science:</b> <a href="/owl-notes/grade-3-science">Grade 3</a> · <a href="/owl-notes/grade-4-science">4</a> · <a href="/owl-notes/grade-5-science">5</a> · <a href="/owl-notes/grade-6-science">6</a> · <a href="/owl-notes/grade-7-science">7</a> · <a href="/owl-notes/grade-8-science">8</a></p>
       <p style="margin-top:16px"><a class="btn sun" href="/owl-notes/">See all Owl Notes</a></p>
     </div>
-    <a class="onshot" href="/owl-notes/grade-5-math/volume"><img src="/notes-img/home-grade-5-math.jpg" width="450" height="582" loading="lazy" alt="A printable Grade 5 math Owl Note: Volume"><span>A free Grade 5 math note</span></a>
+    <a class="onshot" href="/owl-notes/grade-5-math/volume"><img src="/notes-img/home-grade-5-math.jpg" width="450" height="582" fetchpriority="low" decoding="async" alt="A printable Grade 5 math Owl Note: Volume"><span>A free Grade 5 math note</span></a>
   </div>
 </section>
 
@@ -877,7 +898,7 @@ document.addEventListener("focusin",function(e){if(!x.hidden&&!x.contains(e.targ
   <div class="wrap">
     <h2 id="storyhead">Why I built Owlmark</h2>
     <p class="lead2">I'm a parent first. My kids did most of their school work on paper, then had to sit through a long test on a screen. Practice was hard to find, and tutoring was expensive. So I built the help I was looking for.</p>
-    <div class="sfoot"><div class="who"><img src="/img/nehal-patel-small.jpg" width="72" height="72" alt="" loading="lazy"><p><strong>Nehal Patel</strong>Founder of Owlmark, and a parent</p></div><a class="btn sun" href="/our-story">Read our story</a></div>
+    <div class="sfoot"><div class="who"><img src="/img/nehal-patel-small.jpg" width="72" height="72" alt="" fetchpriority="low"><p><strong>Nehal Patel</strong>Founder of Owlmark, and a parent</p></div><a class="btn sun" href="/our-story">Read our story</a></div>
   </div>
 </section>
 
