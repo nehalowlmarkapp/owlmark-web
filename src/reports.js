@@ -73,8 +73,15 @@ function kidWeek(nm, kid, rows, t) {
   const full = week.filter(r => r.mode === 'full').map(r => `${r.test}: ${pct(r.got, r.n)}%`);
   const weeklyDone = week.some(r => r.mode === 'weekly');
   const dk = x => new Date(x).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-  const dset = new Set(rows.filter(r => r.mode === 'daily').map(r => dk(r.t1 || r.t0)));
-  const dailyDays = new Set(week.filter(r => r.mode === 'daily').map(r => dk(r.t1 || r.t0))).size;
+  // Days that count as "10 minutes done": a daily mix, or topic practice that adds up to 8 scored points or 10 minutes
+  // that day (20 minutes at most per result). Same rule as tenDays in public/app.js (Nehal 2026-12-27).
+  const tenDays = list => { const out = new Set(), acc = {};
+    for (const r of list) { const m = String(r.mode), d = dk(r.t1 || r.t0);
+      if (m === 'daily') out.add(d);
+      else if (m.startsWith('topic:')) { const a = acc[d] = acc[d] || [0, 0]; a[0] += r.n || 0; a[1] += Math.max(0, Math.min(20 * 60000, (r.t1 || r.t0) - r.t0)); if (a[0] >= 8 || a[1] >= 10 * 60000) out.add(d); } }
+    return out; };
+  const dset = tenDays(rows);
+  const dailyDays = tenDays(week).size;
   let streak = 0; { const d = new Date(t); if (!dset.has(dk(+d))) d.setTime(+d - DAY);
     for (let i = 0; i < 60; i++, d.setTime(+d - DAY)) { const wd = new Date(dk(+d) + 'T12:00:00Z').getUTCDay(); if (dset.has(dk(+d))) streak++; else if (wd !== 0 && wd !== 6) break; } }
   return { kid, goalGot: got, weeklyDone, dailyDays, streak, sets: week.length, n, score: pct(got, n), prev: n >= 10 && pn >= 10 ? pct(pgot, pn) : null, mins,

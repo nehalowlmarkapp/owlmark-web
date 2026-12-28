@@ -1191,8 +1191,14 @@ const pctOf = x => Math.round(x.got / x.n * 100);
 const doneOn = t => { const d = new Date(t); return typeof t === 'number' && t > 1e12 ? `<span class="pdate">Done ${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>` : ''; };
 const dayKey = t => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 const sameTest = (a, b) => a.grade === b.grade && a.test === b.test && a.mode === b.mode;
-/* Sticker book: 13 kinds of sticker, each with bronze, silver and gold levels (39 stickers).
-   Levels reward steady effort and mastery, never speed; early levels come in the first week, gold takes months. */
+/* Sticker book: 13 kinds of sticker, each with five levels: bronze, silver, gold, diamond and crown (65 stickers).
+   Levels reward steady effort and mastery, never speed.
+   Pace (Nehal 2026-12-27: "Stickers are being earned way too quickly so either make them harder to earn or increase the
+   amount of stickers"): both were done. Measured with a child who practices 5 days a week (a daily 10, a plan day and a
+   weekly test): the old 39 gave about 10 stickers in week one and 20 by week four. Now the first comes on day 3, about 2 a
+   week for the first six weeks, then about 1 a week; crown takes a school year or more.
+   Nothing is taken away: practice finished before STK_CUT still earns the bronze, silver and gold levels by the old
+   numbers (STK_OLD), worked out from the saved results, so it is the same on every device. */
 const dayOf = x => new Date(new Date(x.t1 || x.t0).toDateString()).getTime();
 const brkDay = t => { try { const s = PLANS.schoolStart(t), c = PLANS.today(s, 36, t); return !c.n; } catch(e){ return false; } }; // a school break in the plan's calendar
 function streakW(h){   // best run of practice days in a row; weekends and school breaks never break it (same rule as dailyStreak)
@@ -1204,41 +1210,50 @@ function streakW(h){   // best run of practice days in a row; weekends and schoo
   }
   return best;
 }
-const ups = h => h.filter((x, i) => h.slice(0, i).some(y => sameTest(x, y) && pctOf(x) >= pctOf(y) + 10)).length;
+// Level up: a new personal best, 10 points or more above the best earlier score on the same practice. (Until 2026-12-27 it
+// counted every result that beat ANY earlier score, so one low first score made every later set count: upsOld.)
+const upsOld = h => h.filter((x, i) => h.slice(0, i).some(y => sameTest(x, y) && pctOf(x) >= pctOf(y) + 10)).length;
+const ups = h => { const best = {}; let n = 0; h.forEach(x => { if (!x.n) return; const k = x.grade + '|' + x.test + '|' + x.mode, p = pctOf(x); if (k in best && p >= best[k] + 10) n++; if (!(k in best) || p > best[k]) best[k] = p; }); return n; };
 const comebacks = h => { const s = new Set(); h.forEach((x, i) => Object.entries(x.cats || {}).forEach(([c, [o, n]]) => { if (n >= 3 && o / n >= .8 &&
   h.slice(0, i).some(y => y.grade === x.grade && y.cats && y.cats[c] && y.cats[c][1] >= 3 && y.cats[c][0] / y.cats[c][1] < .5)) s.add(x.grade + c); })); return s.size; };
 const isTest = x => !/^(topic|daily)/.test(String(x.mode));
-const STK = [   // key, emoji, name, [bronze, silver, gold], what is counted, value(h, k)
-  ['qs', '🧭', 'Question explorer', [100, 500, 2000], 'questions answered', h => h.reduce((a, x) => a + (x.n || 0), 0)],
-  ['days', '📅', 'Steady learner', [5, 20, 60], 'days of practice', h => new Set(h.map(dayOf)).size],
-  ['streak', '🔥', 'Streak', [3, 10, 30], 'practice days in a row (weekends and school breaks never break it)', streakW],
-  ['daily', '⏰', 'Daily 10 minutes', [5, 25, 75], 'daily 10 minutes done', h => h.filter(x => x.mode === 'daily').length],
-  ['topic', '🧱', 'Skill builder', [3, 15, 40], 'topic sets finished', h => h.filter(x => String(x.mode).startsWith('topic')).length],
-  ['test', '📝', 'Test taker', [1, 10, 30], 'practice tests finished', h => h.filter(isTest).length],
-  ['full', '🏁', 'Finisher', [1, 5, 15], 'full-length tests finished', h => h.filter(x => x.mode === 'full').length],
-  ['star', '⭐', 'Star score', [3, 20, 60], 'scores of 80% or more (5+ questions)', h => h.filter(x => x.n >= 5 && pctOf(x) >= 80).length],
-  ['perfect', '🏆', 'Perfect', [1, 3, 10], 'perfect scores (10+ questions)', h => h.filter(x => x.n >= 10 && x.got === x.n).length],
-  ['master', '🎓', 'Skill master', [1, 5, 15], 'skills mastered', (h, k) => k ? Object.keys(SUBJ).reduce((a, s) => a + skillStatus(k, s, h.filter(x => subjOfResult(x) === s)).filter(r => r.s === 'm').length, 0) : 0],
-  ['up', '🚀', 'Level up', [1, 3, 8], 'times beating an earlier score on the same practice by 10 points', ups],
-  ['comeback', '💪', 'Comeback', [1, 3, 6], 'skill areas lifted from under 50% to 80% or more', comebacks],
-  ['both', '🌈', 'All-rounder', [1, 5, 20], 'days with two or more subjects', h => { const m = {}; h.forEach(x => { const d = dayOf(x); (m[d] = m[d] || new Set()).add(subjOfResult(x)); }); return Object.values(m).filter(v => v.size > 1).length; }]
+const STK = [   // key, emoji, name, [bronze, silver, gold, diamond, crown], what is counted, value(h, k)
+  ['qs', '🧭', 'Question explorer', [200, 1000, 2200, 3500, 5000], 'questions answered', h => h.reduce((a, x) => a + (x.n || 0), 0)],
+  ['days', '📅', 'Steady learner', [3, 30, 70, 120, 180], 'days of practice', h => new Set(h.map(dayOf)).size],
+  ['streak', '🔥', 'Streak', [10, 25, 40, 60, 80], 'practice days in a row (weekends and school breaks never break it)', streakW],
+  ['daily', '⏰', 'Daily 10 minutes', [5, 35, 80, 130, 190], 'daily 10 minutes done', h => { const d = h.filter(x => x.mode === 'daily'), mix = new Set(d.map(x => dayKey(x.t1 || x.t0))); return d.length + [...tenDays(h)].filter(x => !mix.has(x)).length; }],
+  ['topic', '🧱', 'Skill builder', [15, 45, 90, 140, 200], 'topic sets finished', h => h.filter(x => String(x.mode).startsWith('topic')).length],
+  ['test', '📝', 'Test taker', [5, 15, 30, 50, 75], 'practice tests finished', h => h.filter(isTest).length],
+  ['full', '🏁', 'Finisher', [1, 3, 6, 10, 15], 'full-length tests finished', h => h.filter(x => x.mode === 'full').length],
+  ['star', '⭐', 'Star score', [25, 70, 130, 200, 280], 'scores of 80% or more (5+ questions)', h => h.filter(x => x.n >= 5 && pctOf(x) >= 80).length],
+  ['perfect', '🏆', 'Perfect', [5, 12, 22, 35, 50], 'perfect scores (10+ questions)', h => h.filter(x => x.n >= 10 && x.got === x.n).length],
+  ['master', '🎓', 'Skill master', [3, 10, 18, 28, 40], 'skills mastered', (h, k) => k ? Object.keys(SUBJ).reduce((a, s) => a + skillStatus(k, s, h.filter(x => subjOfResult(x) === s)).filter(r => r.s === 'm').length, 0) : 0],
+  ['up', '🚀', 'Level up', [4, 10, 18, 28, 40], 'times beating your best score on the same practice by 10 points', ups],
+  ['comeback', '💪', 'Comeback', [1, 2, 4, 6, 8], 'skill areas lifted from under 50% to 80% or more', comebacks],
+  ['both', '🌈', 'All-rounder', [10, 25, 45, 65, 90], 'days with two or more subjects', h => { const m = {}; h.forEach(x => { const d = dayOf(x); (m[d] = m[d] || new Set()).add(subjOfResult(x)); }); return Object.values(m).filter(v => v.size > 1).length; }]
 ];
-const MEDAL = [['🥉', 'Bronze'], ['🥈', 'Silver'], ['🥇', 'Gold']];
+const MEDAL = [['🥉', 'Bronze'], ['🥈', 'Silver'], ['🥇', 'Gold'], ['💎', 'Diamond'], ['👑', 'Crown']];
+const STK_CUT = Date.UTC(2026, 11, 28, 5), STK_OLD = { qs: [100, 500, 2000], days: [5, 20, 60], streak: [3, 10, 30], daily: [5, 25, 75], topic: [3, 15, 40], test: [1, 10, 30], full: [1, 5, 15], star: [3, 20, 60], perfect: [1, 3, 10], master: [1, 5, 15], up: [1, 3, 8], comeback: [1, 3, 6], both: [1, 5, 20] }; // the numbers before 2026-12-28 (midnight Eastern)
 // Flat list (one entry per level) so "new sticker" checks and counts stay simple.
 // "1 perfect score", not "1 perfect scores".
 const stkWhat = (g, what) => g === 1 ? what.replace(/\b(scores|tests|skills|times|areas|days|sets)\b/, m => m.slice(0, -1)) : what;
 const BADGES = STK.flatMap(([key, em, name, goals, what]) => goals.map((g, i) => [key + (i + 1), em, `${name} · ${MEDAL[i][1]}`, `${g.toLocaleString()} ${stkWhat(g, what)}`]));
 const stkVals = (h, k) => Object.fromEntries(STK.map(s => [s[0], s[5](h, k)]));
-const earned = (h, k) => { const v = stkVals(h, k), out = new Set(); STK.forEach(s => s[3].forEach((g, i) => { if (v[s[0]] >= g) out.add(s[0] + (i + 1)); })); return out; };
+let stkMemo = ['', null];
+const earned = (h, k) => { const v = stkVals(h, k), out = new Set(); STK.forEach(s => s[3].forEach((g, i) => { if (v[s[0]] >= g) out.add(s[0] + (i + 1)); }));
+  const h0 = h.filter(x => (x.t1 || x.t0) < STK_CUT);
+  if (h0.length){ const mk = (k ? k.id + ':' + k.grade : '') + ':' + h0.length + ':' + (h0[h0.length - 1].t1 || h0[h0.length - 1].t0); if (stkMemo[0] !== mk) stkMemo = [mk, { ...stkVals(h0, k), up: upsOld(h0) }];
+    Object.entries(STK_OLD).forEach(([key, gs]) => gs.forEach((g, i) => { if (stkMemo[1][key] >= g) out.add(key + (i + 1)); })); }
+  return out; };
 const stickerChip = (b, on) => `<div class="stk${on ? '' : ' off'}" title="${esc(b[3])}"><span aria-hidden="true">${b[1]}</span><b>${esc(b[2])}</b><small>${on ? 'Earned: ' + esc(b[3]) : esc(b[3])}</small></div>`;
 // One card per kind: its emoji, the level reached as medals, and progress to the next level.
 function stickerBook(h, k){
   const v = stkVals(h, k), have = earned(h, k);
   return `<div class="stks">${STK.map(([key, em, name, goals, what]) => {
-    const lv = goals.filter(g => v[key] >= g).length, next = goals[lv], val = v[key];
+    const lv = goals.filter((g, i) => have.has(key + (i + 1))).length, next = goals[lv], val = v[key];
     return `<div class="stk${lv ? '' : ' off'}" title="${esc(name)}: ${goals.map((g, i) => `${MEDAL[i][1]} ${g.toLocaleString()}`).join(', ')} ${esc(what)}"><span aria-hidden="true">${em}</span><b>${esc(name)}</b>
       <i class="medals" aria-label="${lv ? MEDAL[lv - 1][1] + ' level' : 'Not earned yet'}">${MEDAL.map((m, i) => `<em class="${i < lv ? 'on' : ''}" aria-hidden="true">${m[0]}</em>`).join('')}</i>${lv ? `<small><b>${MEDAL[lv - 1][1]} earned</b></small>` : ''}
-      <small>${next ? `${Math.min(val, next).toLocaleString()} of ${next.toLocaleString()} ${esc(stkWhat(next, what))}` : `Gold! ${val.toLocaleString()} ${esc(what)}`}</small>
+      <small>${next ? `${Math.min(val, next).toLocaleString()} of ${next.toLocaleString()} ${esc(stkWhat(next, what))}` : `${MEDAL[MEDAL.length - 1][1]}! ${val.toLocaleString()} ${esc(what)}`}</small>
       ${next ? `<span class="sbar" aria-hidden="true"><s style="width:${Math.round(100 * Math.min(val, next) / next)}%"></s></span>` : ''}</div>`; }).join('')}</div>`;
 }
 
@@ -3608,9 +3623,10 @@ function key(it){
 function wpBox(it, lock){
   const m = (st.wp || {})[it.id], blank = !String(st.ans[it.id] || '').trim();
   return `<fieldset class="wpbox" data-wp="${esc(it.id)}"><legend>Checklist for a strong answer</legend>
-    <p class="note">${blank ? 'Nothing was written, so there is nothing to score.' : lock ? 'A parent can score this answer with you.' : 'Parent: tick each line the answer really does. Each line is 1 point.'}</p>
+    <p class="note">${blank ? 'Nothing was written, so there is nothing to score.' : lock ? 'A parent scores this answer. Parent: tap the button, then tick each line the answer really does.' : 'Parent: tick each line the answer really does. Each line is 1 point.'}</p>
+    ${!blank && lock ? '<p style="margin:0 0 8px"><button type="button" class="sun small" data-wpopen>A parent is here to score</button></p>' : ''}
     ${it.rubric.map((x, j) => `<label><input type="checkbox" data-j="${j}"${m && m[j] === 1 ? ' checked' : ''}${blank || lock ? ' disabled' : ''}><span>${esc(x)}</span></label>`).join('')}
-    ${blank ? '' : lock ? '<button type="button" class="ghost" data-wpopen>A parent is here to score</button>' : `<label class="wpnone"><input type="checkbox" data-none${m && !m.includes(1) ? ' checked' : ''}><span>None of these yet (0 points)</span></label>`}
+    ${blank || lock ? '' : `<label class="wpnone"><input type="checkbox" data-none${m && !m.includes(1) ? ' checked' : ''}><span>None of these yet (0 points)</span></label>`}
     <p class="wppts" role="status"></p></fieldset>`;
 }
 function wpBind(list){
@@ -3816,6 +3832,8 @@ function report(){
   const lpR = kid && !st.preview && st.mode === 'full' ? lpAll(kid.id)[st.t0] : null, lpWait = !!lpR && lpOpen(kid.id, lpR), held = r => lpWait && !r.ok && !!lpR.sk[(lpTopic(r.it) || {}).id];
   const prevH = kid ? (fam.hist[kid.id] || []).filter(x => x.t0 !== st.t0) : [];
   const prev = prevH.filter(x => x.grade === st.grade && x.test === bank.short && x.mode === modeKey()).pop();
+  // Topic practice counts toward the day's 10 minutes (tenDays); say so when this result is what completes it or adds to it.
+  const tenNow = !!kid && !st.preview && st.mode === 'topic' && !st.daily && family(st.subject) && tenDays([...prevH, { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), n: tot }], st.subject, Date.now() - 2 * 864e5).has(dToday());
   const ranked = byCat.filter(b => b.n).map(b => ({ ...b, p: Math.round(b.ok / b.n * 100) })).sort((a, b) => a.p - b.p);
   const focus = ranked.filter(b => b.p < 80).slice(0, 2);
   const bench = {};
@@ -3829,7 +3847,7 @@ function report(){
     ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
     <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(prof || !ccMode() ? tinfo('short') : SUBJ[st.subject].name /* Star is Florida's K-2 test */)} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : (topicOf() && topicOf().sim ? 'Simulation practice: ' : 'Topic practice: ') + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
-      <div><div class="big">${got}/${tot}</div><p class="bigu">${ptsNote ? 'points' : `question${tot === 1 ? '' : 's'} right`}</p><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on ${res.length} questions` : ''}`}${wres.length ? `. The other ${wres.length === 1 ? 'question is a written answer' : `${wres.length} questions are written answers`}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>
+      <div><div class="big">${got}/${tot}</div><p class="bigu">${ptsNote ? 'points' : `question${tot === 1 ? '' : 's'} right`}</p><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on the ${res.length} question${res.length === 1 ? '' : 's'} scored by Owlmark` : ''}`}${wres.length ? `. Plus ${wres.length === 1 ? '1 written answer' : `${wres.length} written answers`} ${wchk.length ? 'for a parent to score' : 'to read together'}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>
         ${wchk.length ? '<div class="wpsum" id="wpsum" role="status"></div>' : ''}
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
       <div><p>${band[1]}</p>
@@ -3845,6 +3863,7 @@ function report(){
       ${!focus.length ? (bank.style === 'star' ? `<li>Every skill area is at 80% or higher. ${fam.kidMode ? 'Great work! Come back for another short practice soon.' : 'A short practice a few times a week keeps it that way.'}</li>` : '<li>Every skill area is at 80% or higher. Try a full-length test to build stamina for test day.</li>') : ''}
       ${pace ? `<li><b>Pacing:</b> about ${pace.per.toFixed(1)} minutes per question. The real test allows about ${pace.target.toFixed(1)}. ${pace.per > pace.target ? 'Practice working a little faster on easier questions.' : pace.per < pace.target / 3 && pct < 80 ? (fam.kidMode ? 'You finished quickly. Slow down and check each answer.' : 'Your child finished quickly. Encourage slowing down and checking work.') : 'That is a comfortable pace.'}</li>` : ''}
       ${sres.length ? `<li><b>Challenge questions:</b> ${esc(kid && !fam.kidMode ? kid.nick : 'You')} did so well that the test added ${sres.length} question${sres.length>1?'s':''} from ${gname(sres[0].it.stretch)} and got ${sres.filter(r => r.ok).length} right. These are not part of the score.</li>` : ''}
+      ${tenNow ? `<li>✓ This practice counts as ${fam.kidMode ? 'your 10 minutes for today' : 'today’s 10 minutes'}.</li>` : ''}
       ${st.mode === 'topic' && !st.daily ? `<li>${topicOf() && topicOf().sim ? 'Try another simulation, or practice one skill at a time in the topic list.' : pct >= 80 ? 'This topic looks strong. Try another topic or a full-length test.' : 'Try another set on this topic in a day or two. Each set has new questions.'}</li>` : ''}
       ${st.mode === 'sample' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
     </ul></section>
@@ -4377,7 +4396,7 @@ const weekStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDat
 const goalNow = (k, subj) => { const t = weekStart(); return (fam.hist[k.id] || []).filter(x => x.t0 >= t && (!subj || subjOfResult(x) === subj)).reduce((s, x) => s + (x.got || 0), 0); };
 // Plan goals (paid plans; k.pg bits: 1 = finish this week's plan days, 2 = take the weekly practice, 4 = daily 10 minutes on DAILY_GOAL days).
 const DAILY_GOAL = 5;
-const dailyDaysWk = (k, subj) => new Set((fam.hist[k.id] || []).filter(x => x.mode === 'daily' && x.t0 >= weekStart() && (!subj || subjOfResult(x) === subj)).map(x => dayKey(x.t1 || x.t0))).size;
+const dailyDaysWk = (k, subj) => tenDays(fam.hist[k.id] || [], subj, weekStart()).size;
 // This week's required plan days across the child's subjects that have a started plan (light weeks need day 1 only).
 function planGoal(k, only){
   let done = 0, need = 0, brk = null;
@@ -4553,9 +4572,22 @@ function fingerCard(k, subj, mine){
    to every device. */
 const DAILY_N = 10, DPART = { fresh: '🔁 Warm-up review', fix: '🛠️ Fix a mistake', now: '✨ New this week' };
 const dToday = () => dayKey(Date.now());
-const dailyDone = (k, subj) => (fam.hist[k.id] || []).some(x => x.mode === 'daily' && dayKey(x.t1 || x.t0) === dToday() && (!subj || subjOfResult(x) === subj));
+/* Which days count as "10 minutes done" (Nehal 2026-12-27: topic practice counts too, not only the daily mix).
+   A day counts with a finished daily mix, or when that day's topic practice (topic sets, plan days, simulation sets) adds up
+   to DAILY_PTS scored points (about one finished set) or 10 minutes; one result counts for 20 minutes at most. Tests and
+   the weekly practice never count. The same rule is in src/reports.js (tenDays) and src/worksheet.js. */
+const DAILY_PTS = 8, DAILY_MS = 6e5, DAILY_CAP = 12e5;
+function tenDays(h, subj, from){
+  const out = new Set(), acc = {};
+  for (const x of h){ const m = String(x.mode); if ((from && x.t0 < from) || (subj && subjOfResult(x) !== subj)) continue;
+    const d = dayKey(x.t1 || x.t0);
+    if (m === 'daily') out.add(d);
+    else if (m.startsWith('topic:')){ const a = acc[d] = acc[d] || [0, 0]; a[0] += x.n || 0; a[1] += Math.max(0, Math.min(DAILY_CAP, (x.t1 || x.t0) - x.t0)); if (a[0] >= DAILY_PTS || a[1] >= DAILY_MS) out.add(d); } }
+  return out;
+}
+const dailyDone = (k, subj) => tenDays(fam.hist[k.id] || [], subj, Date.now() - 2 * 864e5).has(dToday());
 function dailyStreak(k, subj){
-  const days = new Set((fam.hist[k.id] || []).filter(x => x.mode === 'daily' && (!subj || subjOfResult(x) === subj)).map(x => dayKey(x.t1 || x.t0)));
+  const days = tenDays(fam.hist[k.id] || [], subj);
   const d = new Date(); d.setHours(12, 0, 0, 0); if (!days.has(dayKey(+d))) d.setDate(d.getDate() - 1); // today isn't over yet
   let n = 0;
   for (let i = 0; i < 400; i++, d.setDate(d.getDate() - 1)){
@@ -4595,7 +4627,7 @@ function dailyParts(k, subj){
 function dailyCard(k, subj){
   const p = dailyParts(k, subj); if (!p) return '';
   const done = dailyDone(k, subj), s = dailyStreak(k, subj), kidV = !!fam.kidMode;
-  const ws = weekStart(), days = new Set((fam.hist[k.id] || []).filter(x => x.mode === 'daily' && subjOfResult(x) === subj).map(x => dayKey(x.t1 || x.t0)));
+  const ws = weekStart(), days = tenDays(fam.hist[k.id] || [], subj, ws);
   // Dots are for this subject only, so a math day never shows a ✓ on the reading card (Nick 2026-12-16). The streak counts either subject.
   const other = subjList(k.state, k.grade).find(x => x !== subj && dailyDone(k, x));
   const dots = ['M', 'T', 'W', 'T', 'F'].map((l, i) => { const t = ws + i * 864e5 + 432e5, on = days.has(dayKey(t)), td = dayKey(t) === dToday(); return `<span class="dd${on ? ' on' : ''}${td ? ' td' : ''}" title="${on ? 'Done' : 'Not done'}">${on ? '✓' : l}</span>`; }).join('');
@@ -4607,7 +4639,7 @@ function dailyCard(k, subj){
     ${!done && other ? `<p class="note" style="margin:0 0 8px">✓ ${esc(SUBJ[other].name)} 10 minutes done today. ${esc(SUBJ[subj].name)} is next${kidV ? '!' : '.'}</p>` : ''}
     ${done ? `<p class="ddone">✓ Done for today${kidV ? '! Great job.' : '.'} Come back tomorrow to keep the streak going.</p>` : `<ol class="dparts">${parts}</ol>`}
     <div class="row-b"><button class="${done ? 'ghost' : 'sun'}" type="button" data-do="daily" data-id="${esc(k.id)}" data-s="${subj}">${done ? 'Do another 10' : `Start ${kidV ? 'my' : 'today’s'} 10 minutes`}</button></div>
-    <p class="note"><small>About ${DAILY_N} ${SUBJ[subj].name.toLowerCase()} questions picked for ${kidV ? 'you' : esc(k.nick)}, with a hint and a second try on each.</small></p></div>`;
+    <p class="note"><small>About ${DAILY_N} ${SUBJ[subj].name.toLowerCase()} questions picked for ${kidV ? 'you' : esc(k.nick)}, with a hint and a second try on each. A finished topic set or plan day in ${SUBJ[subj].name.toLowerCase()} counts as the day's 10 minutes too.</small></p></div>`;
 }
 /* Printable worksheets (Nehal 2026-12-24): paid plans, math, grades 3 to 8. Finishing the Daily 10 unlocks one worksheet for
    that child that day; one "weekly" sheet (kind "any") needs no practice first. The server keeps the count (src/worksheet.js).
@@ -5003,7 +5035,7 @@ function childPage(k){
         ${family(subj) && !kidV ? readyCard(k, subj, mine) : ''}
         ${family(subj) && !kidV ? fingerCard(k, subj, mine) : ''}
         ${kidV && !all.length ? '' : pc.week}
-        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${BADGES.length}</h3><p class="note">${stkW(k, 2).replace(/^./, c => c.toUpperCase())} count all subjects together${bySubj(all)}. Every ${stkW(k, 1)} has bronze, silver and gold levels.</p>${stickerBook(all, k)}</div>
+        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${BADGES.length}</h3><p class="note">${stkW(k, 2).replace(/^./, c => c.toUpperCase())} count all subjects together${bySubj(all)}. Every ${stkW(k, 1)} has five levels: bronze, silver, gold, diamond and crown.</p>${stickerBook(all, k)}</div>
       </div>
     </div>${kidV ? '' : fbStrip()}`;
   // Kid view: one yellow button (the next thing to do); every other start button is plain. Unfinished practice comes first.
@@ -5106,8 +5138,8 @@ function rewardCard(k, count, kidV){
   const r = k.reward, nick = esc(k.nick);
   if (!kidV && rwEdit === k.id) return `<div class="asec rwd"><h3>🎁 Family reward</h3>
     <label class="note" for="rwt">When ${nick} earns new ${stkW(k)}, ${nick} gets:</label><input id="rwt" maxlength="80" placeholder="Ice cream trip, pick the movie, extra park time..." value="${r ? esc(r.t) : ''}">
-    <label class="note" for="rwn">How many new ${stkW(k)}?</label><select id="rwn">${[3, 5, 8, 10, 15].map(n => `<option${(r ? r.n : 5) === n ? ' selected' : ''}>${n}</option>`).join('')}</select>
-    <p class="note">${nick} will see this on their page. Counting starts from today's ${count} ${stkW(k, count)}.</p><p class="err" id="rwerr" role="alert"></p>
+    <label class="note" for="rwn">How many new ${stkW(k)}?</label><select id="rwn">${[1, 2, 3, 5, 8, 10, 15].map(n => `<option${(r ? r.n : 3) === n ? ' selected' : ''}>${n}</option>`).join('')}</select>
+    <p class="note">${nick} will see this on their page. Counting starts from today's ${count} ${stkW(k, count)}. With steady practice, expect about 2 new ${stkW(k)} a week in the first weeks and about 1 a week after that.</p><p class="err" id="rwerr" role="alert"></p>
     <div class="row-b"><button class="sun small" type="button" data-rw="save" data-id="${esc(k.id)}">Save reward</button><button class="ghost small" type="button" data-rw="cancel">Cancel</button></div></div>`;
   if (!r) return kidV ? '' : `<div class="asec rwd"><h3>🎁 Family reward</h3><p class="note">Pick a real treat ${nick} can earn with new ${stkW(k)}, like an ice cream trip or choosing the family movie.</p><button class="ghost small" type="button" data-rw="edit" data-id="${esc(k.id)}">Set a reward</button></div>`;
   const got = Math.max(0, count - (r.b || 0)), done = got >= r.n;

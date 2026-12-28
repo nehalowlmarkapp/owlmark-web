@@ -45,8 +45,11 @@ export async function worksheet(p, env, url, req, json, fail) {
   if (qs.length < MIN_Q || qs.length > MAX_Q[kind] || !qs.every(q => /^[A-Za-z0-9_-]{1,40}$/.test(q))) return fail(400, 'Please try again.');
   if (kind === 'any' && p.kid_id) return fail(403, 'Ask your grown-up for this one.');
   if (kind === 'day') {
-    const done = (await env.DB.prepare(`SELECT COALESCE(t1, t0) AS t FROM results WHERE kid_id = ? AND mode = 'daily' AND n >= 5 AND COALESCE(t1, t0) > ?`).bind(kid.id, Date.now() - 2 * DAY).all()).results;
-    if (!done.some(r => dayIn(r.t, tz) === today)) return fail(403, 'Finish today\'s 10 minutes first. Then this worksheet unlocks.');
+    // "10 minutes done" today: a daily mix, or topic practice that adds up to 8 scored points or 10 minutes (20 minutes at
+    // most per result). Same rule as tenDays in public/app.js (Nehal 2026-12-27: topic practice counts toward the daily 10).
+    const done = (await env.DB.prepare(`SELECT COALESCE(t1, t0) AS t, t0, mode, n FROM results WHERE kid_id = ? AND (mode = 'daily' OR mode LIKE 'topic:%') AND COALESCE(t1, t0) > ?`).bind(kid.id, Date.now() - 2 * DAY).all()).results.filter(r => dayIn(r.t, tz) === today);
+    const tp = done.filter(r => r.mode !== 'daily'), pts = tp.reduce((a, r) => a + (r.n || 0), 0), ms = tp.reduce((a, r) => a + Math.max(0, Math.min(20 * 60000, r.t - r.t0)), 0);
+    if (!done.some(r => r.mode === 'daily' && r.n >= 5) && pts < 8 && ms < 10 * 60000) return fail(403, 'Finish today\'s 10 minutes first. Then this worksheet unlocks.');
   }
   // One row per child and day (or week): a second tap, or a second device, gets the sheet that is already there.
   await env.DB.prepare('INSERT OR IGNORE INTO worksheets (id, parent_id, kid_id, kind, slot, grade, qs, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
