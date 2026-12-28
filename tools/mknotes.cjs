@@ -140,8 +140,11 @@ for (const g of Object.keys(pub)){
 const sets = Object.keys(pub);
 const menuList = l => `<ul class="on-list">${l.map(g => `<li><a href="${R.gpath(g)}">${e(R.label(g).replace(/^g/, 'G'))}${{ H8: ' (Texas)', V8: ' (Massachusetts)' }[g] || ''} <span class="on-lock">${Object.keys(pub[g]).length} notes</span></a></li>`).join('')}</ul>`;
 const stateSets = sets.filter(own).sort((a, b) => R.label(a) < R.label(b) ? -1 : 1);
-const menu = `<h1>Owl Notes</h1><p class="on-sub">One-page study notes for every skill. Pick a grade and subject.</p>${menuList(sets.filter(g => !own(g)))}${stateSets.length ? `<h2 class="on-grp">Social studies by state</h2><p class="on-sub">States teach different social studies in the same grade, so these notes follow each state's own course.</p>${menuList(stateSets)}` : ''}`;
+const menu = `<h1>Owl Notes</h1><p class="on-sub">One-page study notes for every skill. Pick a grade and subject, or search every note.</p><div class="on-cta">${R.finder('Search all notes')}</div><p class="on-found" id="onfound" role="status" hidden></p><div id="onmore"></div><div class="on-menu">${menuList(sets.filter(g => !own(g)))}${stateSets.length ? `<h2 class="on-grp">Social studies by state</h2><p class="on-sub">States teach different social studies in the same grade, so these notes follow each state's own course.</p>${menuList(stateSets)}` : ''}</div>`;
 if (first) fs.writeFileSync(path.join(OUT, 'index.html'), page({ url: sets.length > 1 ? '/owl-notes/' : R.gpath(first), g: first, k: sets.length > 1 ? '-menu' : '', html: sets.length > 1 ? menu : R.list(first), title: 'Owl Notes: one-page study notes | Owlmark',
   desc: 'Owl Notes are one-page study notes for each skill: the big idea, a picture, worked examples, test tips and quick checks.' }));
+// What the search box looks through: each note's name, its "Words to know" and the line on its card. All of it is already public on the list pages.
+fs.writeFileSync(path.join(OUT, 'search.json'), JSON.stringify({ sets: sets.map(g => [g, R.label(g).replace(/^g/, 'G') + ({ H8: ' (Texas)', V8: ' (Massachusetts)' }[g] || ''), R.gpath(g)]),
+  notes: sets.flatMap((g, i) => R.order(g).map(k => { const n = pub[g][k]; return [i, n.name, R.slug(n.name), R.terms(n), R.lead(n.big), n.locked ? 0 : 1]; })) }));
 fs.writeFileSync(path.join(ROOT, 'tools/notes-urls.json'), JSON.stringify(urls, null, 1) + '\n');
 console.log(`Owl Notes pages: ${urls.length + 1}`);
