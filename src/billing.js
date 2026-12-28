@@ -20,9 +20,11 @@ export const PLANS = {
   math_year: { lookup: 'owlmark_math_yearly_59', amount: 5900, label: '$59 per year', interval: 'year', subject: 'math', name: 'Math plan' },
   read_year: { lookup: 'owlmark_reading_yearly_59', amount: 5900, label: '$59 per year', interval: 'year', subject: 'read', name: 'Reading plan' },
   // Science-only plans: added and then withdrawn from sale on 2026-12-24, when science became part of the Math and Reading
-  // plans. They stay here so that an account or a saved choice that has one keeps working.
-  sci: { lookup: 'owlmark_science_monthly', amount: 699, label: '$6.99 per month', interval: 'month', subject: 'sci', name: 'Science plan' },
-  sci_year: { lookup: 'owlmark_science_yearly_59', amount: 5900, label: '$59 per year', interval: 'year', subject: 'sci', name: 'Science plan' }
+  // plans. They stay here only so that an account that already has one is still read correctly (its name, what it covers,
+  // which upgrades it may take). "gone" keeps them out of checkout: Nehal removed their two prices from Stripe on 2026-12-28,
+  // so prices() must never look them up or make them again, and nobody can buy or move to them.
+  sci: { lookup: 'owlmark_science_monthly', amount: 699, label: '$6.99 per month', interval: 'month', subject: 'sci', name: 'Science plan', gone: true },
+  sci_year: { lookup: 'owlmark_science_yearly_59', amount: 5900, label: '$59 per year', interval: 'year', subject: 'sci', name: 'Science plan', gone: true }
 };
 const PRODUCTS = {
   family: { name: 'Owlmark Family', description: 'Weekly plans, full-length practice tests, topic sets, progress tracking and stickers in math and reading for up to 3 children.' },
@@ -58,16 +60,17 @@ async function stripe(env, method, path, params, idem) {
 let priceCache = null;  // per Worker instance
 async function prices(env) {
   if (priceCache) return priceCache;
+  const sold = Object.entries(PLANS).filter(([, p]) => !p.gone); // plans on sale; the withdrawn science-only plans have no price in Stripe
   const q = new URLSearchParams({ active: 'true' });
-  for (const p of Object.values(PLANS)) q.append('lookup_keys[]', p.lookup);
+  for (const [, p] of sold) q.append('lookup_keys[]', p.lookup);
   const found = await stripe(env, 'GET', '/prices?' + q.toString());
   const by = Object.fromEntries((found.data || []).map(p => [p.lookup_key, p.id]));
   const products = {};
-  for (const [key, p] of Object.entries(PLANS)) if (!by[p.lookup]) {
+  for (const [key, p] of sold) if (!by[p.lookup]) {
     const g = p.subject ? 'subject' : 'family';
     if (!products[g]) {
       // Reuse a product that already has one of our prices, so a new price joins its group.
-      const sib = Object.values(PLANS).find(o => !!o.subject === !!p.subject && by[o.lookup]);
+      const sib = sold.map(([, o]) => o).find(o => !!o.subject === !!p.subject && by[o.lookup]);
       products[g] = sib ? (await stripe(env, 'GET', '/prices/' + by[sib.lookup])).product
         : (await stripe(env, 'POST', '/products', PRODUCTS[g], 'owlmark-' + g + '-product-v2')).id;
     }
@@ -75,7 +78,7 @@ async function prices(env) {
       'recurring[interval]': p.interval, lookup_key: p.lookup, nickname: p.name + ' ' + p.interval + 'ly' }, 'owlmark-price-' + p.lookup + '-v1');
     by[p.lookup] = pr.id;
   }
-  priceCache = Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, by[p.lookup]]));
+  priceCache = Object.fromEntries(sold.map(([k, p]) => [k, by[p.lookup]]));
   return priceCache;
 }
 
@@ -145,7 +148,7 @@ async function customerFor(p, env) {
 // Upgrade paths: same or longer billing period, and the same subject or Family. Exported for the tests and the client mirror.
 export function canUpgrade(cur, next) {
   const a = PLANS[cur], b = PLANS[next];
-  if (!a || !b || cur === next) return false;
+  if (!a || !b || b.gone || cur === next) return false;
   const longer = (b.interval === 'year') >= (a.interval === 'year');
   const wider = a.subject ? (!b.subject || b.subject === a.subject) : !b.subject;
   return longer && wider;
@@ -155,6 +158,7 @@ export async function checkout(req, p, env, url, json, fail) {
   if (!billingOn(env)) return fail(400, 'Payments are not open yet.');
   const d = await req.json();
   const key = PLANS[d.plan] ? d.plan : d.interval === 'year' ? 'year' : 'month', want = PLANS[key];
+  if (want.gone) return fail(400, 'The Science plan is no longer sold. Science is included with the Math plan, the Reading plan and the Family plan.');
   if (d.agree !== REFUND_TERMS) return fail(400, 'Please agree to the no-refund policy first.');
   const agreed = { 'metadata[refund_terms]': REFUND_TERMS, 'metadata[refund_terms_agreed_at]': new Date().toISOString() };
   const plan = await planOf(p, env);

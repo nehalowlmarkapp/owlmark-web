@@ -1028,7 +1028,7 @@ function upgrades(pl){
   if (!cur) return [];
   const [cs, ci] = PLAN_KEYS[cur];
   return Object.keys(PLAN_KEYS).filter(k => { const [s, i] = PLAN_KEYS[k];
-    return k !== cur && (i === 'year' || ci === 'month') && (cs ? (!s || s === cs) : !s); });
+    return k !== cur && s !== 'sci' && (i === 'year' || ci === 'month') && (cs ? (!s || s === cs) : !s); }); // the science-only plan is no longer sold (its Stripe prices were removed 2026-12-28)
 }
 const UP_BTN = { year: 'Family yearly, $79/year', month: 'Family monthly, $9.99/month', math_year: 'Math yearly, $59/year', read_year: 'Reading yearly, $59/year', sci_year: 'Science yearly, $59/year' };
 function agreeRefund(plan){
