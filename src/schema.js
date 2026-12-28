@@ -88,6 +88,10 @@ migrations.push(`ALTER TABLE feedback ADD COLUMN extra TEXT`);
 migrations.push(`ALTER TABLE kids ADD COLUMN reward TEXT`);
 // Read aloud on full-length practice tests, turned on by a parent (0/1). Only the choice is kept; we never ask for a reason.
 migrations.push(`ALTER TABLE kids ADD COLUMN tts INTEGER NOT NULL DEFAULT 0`);
+// Written answers saved for parent scoring (Nehal 2026-12-27), turned on by a parent for one child (0/1). Off: the child's
+// writing never leaves the device. On: each finished practice's written answers are kept in kid_state under wa.<start time>
+// for 30 days, so the parent can read and score them from the dashboard. Turning it off deletes them.
+migrations.push(`ALTER TABLE kids ADD COLUMN wsave INTEGER NOT NULL DEFAULT 0`);
 
 // "Report a problem" on a question: counts only (question id, fixed reason, state-grade-subject, day). No account,
 // child, device or free text is stored, so children and guests can use it.

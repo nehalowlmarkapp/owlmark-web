@@ -1082,7 +1082,7 @@ async function apiCall(path, method = 'GET', body){
 /* Cross-device progress: per-child seen questions, weekly plan checkmarks and today's free samples live in
    localStorage for speed and are copied to the parent's account, so a child can switch tablet, phone and laptop.
    Merges never lose work: seen lists are joined, plan checkmarks are joined (newest start/shift wins), sample counts take the max. */
-const SYNC_RE = /^owl\.(seen|plan|samples|goal|wp|lp)\.(k_[A-Za-z0-9_-]+)\.(.+)$/;
+const SYNC_RE = /^owl\.(seen|plan|samples|goal|wp|lp|wa)\.(k_[A-Za-z0-9_-]+)\.(.+)$/;
 /* Written answers scored at home: a parent ticks the checklist on the report, 1 point a line. Only the points are saved
    (by test start time: [points, points possible, answers checked, written answers, saved at]), never the child's writing. They
    stay apart from the test score, skill levels and readiness. */
@@ -1091,8 +1091,33 @@ const wpAll = kid => { try { return JSON.parse(localStorage.getItem(`owl.wp.${ki
 function wpSum(list){ const w = st.wp || {}, on = list.filter(i => w[i.id]); return { got: on.reduce((s, i) => s + w[i.id].filter(x => x === 1).length, 0), max: on.reduce((s, i) => s + i.rubric.length, 0), n: on.length, all: list.length }; }
 function wpSave(list){ const k = kidById(st.kid); save(); if (!k || st.preview) return;
   const o = wpAll(k.id), t = wpSum(list), key = `owl.wp.${k.id}.s`; o[st.t0] = [t.got, t.max, t.n, t.all, Date.now()];
-  try { localStorage.setItem(key, JSON.stringify(wpTrim(o))); syncMark(key); } catch(e){} }
+  try { localStorage.setItem(key, JSON.stringify(wpTrim(o))); syncMark(key); } catch(e){}
+  const w = waGet(k.id, st.t0); if (w){ w.q.forEach(x => { x.m = (st.wp || {})[x.id] || null; }); waSet(k.id, w); } }
 const wpNote = (kid, x) => { const v = wpAll(kid)[x.t0]; return v && v[2] ? `<br><small>Written: ${v[0]}/${v[1]}, parent-scored${v[2] < v[3] ? ` (${v[2]} of ${v[3]} checked)` : ''}</small>` : ''; };
+/* Written answers saved for parent scoring (Nehal 2026-12-27: "it is not available on parent's dashboard", then his card pick
+   "Save writing, parent turns it on"). A parent turns it on for one child (k.wsave, Account, Children); it is off by default
+   and then the writing never leaves the device. When on, each finished practice with written answers makes one record,
+   owl.wa.<kid>.<start time>, synced like other progress (the server takes it only while the setting is on) and deleted
+   WA_DAYS days after the practice, or at once when the parent turns the setting off:
+   { t0, t1, g, sub, name, at, b: [checklist lengths of blank answers], q: [{ id, p: prompt, t: passage title, a: answer, r: checklist, s: sample answer, m: ticks or null }] }
+   The parent's to-do list (todoCard) shows the prompt, the answer and the checklist from the record itself. */
+const WA_DAYS = 30, WA_RE = /^owl\.wa\.(k_[A-Za-z0-9_-]+)\.(\d+)$/;
+const waKey = (kid, t0) => `owl.wa.${kid}.${t0}`, waFresh = t0 => +t0 > Date.now() - WA_DAYS * 864e5;
+const waGet = (kid, t0) => { try { const w = JSON.parse(localStorage.getItem(waKey(kid, t0))); return w && Array.isArray(w.q) ? w : null; } catch(e){ return null; } };
+const waSet = (kid, w) => { w.at = Date.now(); try { localStorage.setItem(waKey(kid, w.t0), JSON.stringify(w)); syncMark(waKey(kid, w.t0)); } catch(e){} };
+function waAll(kid){ const out = []; try { for (let i = 0; i < localStorage.length; i++){ const m = WA_RE.exec(localStorage.key(i) || ''); if (m && m[1] === kid && waFresh(m[2])){ const w = waGet(kid, m[2]); if (w && w.q.length) out.push(w); } } } catch(e){} return out.sort((a, b) => b.t0 - a.t0); }
+// Same totals as the checklist on the score report: once one answer is scored, a blank answer counts as checked with 0 points.
+const waTot = w => { const on = w.q.filter(x => x.m), b = on.length ? (w.b || []) : []; return { got: on.reduce((n, x) => n + x.m.filter(v => v === 1).length, 0), max: on.reduce((n, x) => n + x.r.length, 0) + b.reduce((n, v) => n + v, 0), n: on.length + b.length, all: w.q.length + (w.b || []).length, left: w.q.length - on.length }; };
+const waLine = t => t.left ? `${t.left} to score` : `scored: ${t.got} of ${t.max} points`;
+function waScore(kid, w){ const t = waTot(w), o = wpAll(kid), key = `owl.wp.${kid}.s`; o[w.t0] = [t.got, t.max, t.n, t.all, Date.now()]; try { localStorage.setItem(key, JSON.stringify(wpTrim(o))); syncMark(key); } catch(e){} }
+// Saved writing is removed from this device when it is too old or when the parent has the setting off for that child.
+function waClean(){ try { const del = []; for (let i = 0; i < localStorage.length; i++){ const key = localStorage.key(i) || '', m = WA_RE.exec(key); if (!m) continue; const k = kidById(m[1]); if (!waFresh(m[2]) || (fam.state === 'in' && (!k || !k.wsave))) del.push(key); } del.forEach(k => { localStorage.removeItem(k); syncDirty.delete(k); }); } catch(e){} }
+function waPut(kid, wres, name){
+  if (!kid || !kid.wsave || !syncOn() || !waFresh(st.t0) || waGet(kid.id, st.t0)) return;
+  const cut = (x, n) => String(x == null ? '' : x).slice(0, n), ans = r => String(st.ans[r.it.id] || '').trim(), list = wres.filter(r => (r.it.rubric || []).length);
+  const q = list.filter(ans).map(r => ({ id: r.it.id, p: cut(r.it.stem, 1200), t: cut(r.it.psg && (psgOf(r.it.psg) || {}).title, 120), a: cut(ans(r), 3000), r: r.it.rubric.map(x => cut(x, 300)), s: cut(r.it.model, 1500), m: (st.wp || {})[r.it.id] || null }));
+  if (q.length) waSet(kid.id, { t0: st.t0, t1: st.t1, g: st.grade, sub: st.subject, name: cut(name, 160), b: list.filter(r => !ans(r)).map(r => r.it.rubric.length), q });
+}
 const syncDirty = new Set(); let syncTimer = null, syncBusy = false, syncPulled = 0;
 const syncOn = () => fam.state === 'in' && location.protocol !== 'file:';
 function syncMark(key){
@@ -1105,6 +1130,7 @@ function syncMerge(kind, local, remote){
     if (kind === 'samples') return String(Math.max(+local || 0, +remote || 0));
     if (kind === 'goal') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}; return (b.wk || 0) > (a.wk || 0) || ((b.wk || 0) === (a.wk || 0) && (b.done || 0) > (a.done || 0)) ? remote : local; }
     if (kind === 'wp') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}, o = { ...a }; for (const [t, v] of Object.entries(b)) if (!o[t] || (v[4] || 0) > (o[t][4] || 0)) o[t] = v; return JSON.stringify(wpTrim(o)); }
+    if (kind === 'wa') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}; return (b.at || 0) > (a.at || 0) ? remote : local; }
     if (kind === 'lp') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}, o = { ...a }; for (const [t, v] of Object.entries(b)) if (!o[t] || (v.at || 0) > (o[t].at || 0)) o[t] = v; return JSON.stringify(lpTrim(o)); }
     if (kind === 'seen') { const r = JSON.parse(remote) || [], l = JSON.parse(local) || []; return JSON.stringify([...new Set([...r, ...l])].slice(-3000)); }
     const a = JSON.parse(local), b = JSON.parse(remote); if (!a) return remote; if (!b) return local;
@@ -1130,12 +1156,12 @@ async function syncPull(){
   let d; try { const r = await fetch('/api/sync', { credentials: 'same-origin' }); if (!r.ok) return; d = await r.json(); } catch(e){ return; }
   const remote = new Map(), mine = new Set(fam.kids.map(k => k.id));
   for (const it of d.items || []) remote.set(`owl.${it.k.split('.')[0]}.${it.kid}.${it.k.slice(it.k.indexOf('.') + 1)}`, it.v);
-  let changed = false;
+  let changed = false, waHit = false;
   try {
     for (const [key, v] of remote) {
       const m = SYNC_RE.exec(key); if (!m) continue;
       const local = localStorage.getItem(key), merged = syncMerge(m[1], local, v);
-      if (merged !== local) { localStorage.setItem(key, merged); changed = true; }
+      if (merged !== local) { localStorage.setItem(key, merged); changed = true; if (st.done && key === waKey(st.kid, st.t0)) waHit = true; }
       if (merged !== v) syncDirty.add(key);
     }
     // Progress made on this device before syncing (or while offline) goes up too.
@@ -1143,6 +1169,7 @@ async function syncPull(){
   } catch(e){}
   if (syncDirty.size) syncPush();
   if (changed && !st.started) { route(); render(); }
+  else if (waHit && !Object.keys(st.wp || {}).length) render(); // a parent scored this practice on another device: show it on the open score report
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') syncPush(true);
@@ -1159,7 +1186,7 @@ async function loadFam(){
   try { billing = !!(await apiCall('/api/config')).billing; billingKnown = true; } catch(e){}
   try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; inHint(true); try { d && d.plan && d.plan.active ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} }
   catch(e){ if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
-  if (fam.state === 'out') inHint(false); else if (fam.state === 'in') lpClean();
+  if (fam.state === 'out') inHint(false); else if (fam.state === 'in'){ lpClean(); waClean(); }
   const packNew = packCheck();
   document.documentElement.classList.remove('maybein');
   if (fam.kidMode && fam.kids[0] && (st.kid !== fam.kids[0].id || (!st.started && st.grade !== fam.kids[0].grade && BANK[bkey(fam.kids[0].grade)]))){ const k = fam.kids[0]; st = fresh(BANK[bkey(k.grade)] ? k.grade : st.grade, k.id); save(); }
@@ -1191,7 +1218,8 @@ const pctOf = x => Math.round(x.got / x.n * 100);
 const doneOn = t => { const d = new Date(t); return typeof t === 'number' && t > 1e12 ? `<span class="pdate">Done ${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>` : ''; };
 const dayKey = t => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 const sameTest = (a, b) => a.grade === b.grade && a.test === b.test && a.mode === b.mode;
-/* Sticker book: 13 kinds of sticker, each with five levels: bronze, silver, gold, diamond and crown (65 stickers).
+/* Sticker book: 13 kinds of sticker plus one for each of the child's subjects (STK_SUBJ), each with five levels: bronze, silver,
+   gold, diamond and crown (75 stickers for a child with math and reading, 80 with science, 85 with social studies too).
    Levels reward steady effort and mastery, never speed.
    Pace (Nehal 2026-12-27: "Stickers are being earned way too quickly so either make them harder to earn or increase the
    amount of stickers"): both were done. Measured with a child who practices 5 days a week (a daily 10, a plan day and a
@@ -1232,15 +1260,26 @@ const STK = [   // key, emoji, name, [bronze, silver, gold, diamond, crown], wha
   ['comeback', '💪', 'Comeback', [1, 2, 4, 6, 8], 'skill areas lifted from under 50% to 80% or more', comebacks],
   ['both', '🌈', 'All-rounder', [10, 25, 45, 65, 90], 'days with two or more subjects', h => { const m = {}; h.forEach(x => { const d = dayOf(x); (m[d] = m[d] || new Set()).add(subjOfResult(x)); }); return Object.values(m).filter(v => v.size > 1).length; }]
 ];
+/* Subject stickers (Nehal 2026-12-27: "Add few more stickers subject specific"): one kind for each subject the child can practice
+   in their state and grade (or has results in), counted in points earned in that subject. So the size of the book depends on
+   the child: 13 kinds plus 2 to 4 subject kinds. Social studies and civics count together. */
+const subjPts = f => h => h.reduce((a, x) => a + (f(subjOfResult(x)) ? (x.got || 0) : 0), 0);
+const STK_SUBJ = [   // like STK, plus which subjects it is for
+  ['smath', '🧮', 'Math whiz', [150, 600, 1500, 3000, 5000], 'points earned in math', subjPts(s => s === 'math'), s => s === 'math'],
+  ['sread', '📚', 'Bookworm', [150, 600, 1500, 3000, 5000], 'points earned in reading', subjPts(s => s === 'read'), s => s === 'read'],
+  ['ssci', '🔬', 'Scientist', [100, 400, 1000, 2000, 3500], 'points earned in science', subjPts(s => s === 'sci'), s => s === 'sci'],
+  ['ssoc', '🏛️', 'Historian', [100, 400, 1000, 2000, 3500], 'points earned in social studies', subjPts(isSoc), isSoc]
+];
+const stkList = (h, k) => STK.concat(STK_SUBJ.filter(s => (k && subjList(k.state || 'FL', k.grade).some(s[6])) || s[5](h) > 0));
 const MEDAL = [['🥉', 'Bronze'], ['🥈', 'Silver'], ['🥇', 'Gold'], ['💎', 'Diamond'], ['👑', 'Crown']];
 const STK_CUT = Date.UTC(2026, 11, 28, 5), STK_OLD = { qs: [100, 500, 2000], days: [5, 20, 60], streak: [3, 10, 30], daily: [5, 25, 75], topic: [3, 15, 40], test: [1, 10, 30], full: [1, 5, 15], star: [3, 20, 60], perfect: [1, 3, 10], master: [1, 5, 15], up: [1, 3, 8], comeback: [1, 3, 6], both: [1, 5, 20] }; // the numbers before 2026-12-28 (midnight Eastern)
 // Flat list (one entry per level) so "new sticker" checks and counts stay simple.
 // "1 perfect score", not "1 perfect scores".
 const stkWhat = (g, what) => g === 1 ? what.replace(/\b(scores|tests|skills|times|areas|days|sets)\b/, m => m.slice(0, -1)) : what;
-const BADGES = STK.flatMap(([key, em, name, goals, what]) => goals.map((g, i) => [key + (i + 1), em, `${name} · ${MEDAL[i][1]}`, `${g.toLocaleString()} ${stkWhat(g, what)}`]));
-const stkVals = (h, k) => Object.fromEntries(STK.map(s => [s[0], s[5](h, k)]));
+const badgesOf = list => list.flatMap(([key, em, name, goals, what]) => goals.map((g, i) => [key + (i + 1), em, `${name} · ${MEDAL[i][1]}`, `${g.toLocaleString()} ${stkWhat(g, what)}`]));
+const stkVals = (h, k) => Object.fromEntries(stkList(h, k).map(s => [s[0], s[5](h, k)]));
 let stkMemo = ['', null];
-const earned = (h, k) => { const v = stkVals(h, k), out = new Set(); STK.forEach(s => s[3].forEach((g, i) => { if (v[s[0]] >= g) out.add(s[0] + (i + 1)); }));
+const earned = (h, k) => { const v = stkVals(h, k), out = new Set(); stkList(h, k).forEach(s => s[3].forEach((g, i) => { if (v[s[0]] >= g) out.add(s[0] + (i + 1)); }));
   const h0 = h.filter(x => (x.t1 || x.t0) < STK_CUT);
   if (h0.length){ const mk = (k ? k.id + ':' + k.grade : '') + ':' + h0.length + ':' + (h0[h0.length - 1].t1 || h0[h0.length - 1].t0); if (stkMemo[0] !== mk) stkMemo = [mk, { ...stkVals(h0, k), up: upsOld(h0) }];
     Object.entries(STK_OLD).forEach(([key, gs]) => gs.forEach((g, i) => { if (stkMemo[1][key] >= g) out.add(key + (i + 1)); })); }
@@ -1249,7 +1288,7 @@ const stickerChip = (b, on) => `<div class="stk${on ? '' : ' off'}" title="${esc
 // One card per kind: its emoji, the level reached as medals, and progress to the next level.
 function stickerBook(h, k){
   const v = stkVals(h, k), have = earned(h, k);
-  return `<div class="stks">${STK.map(([key, em, name, goals, what]) => {
+  return `<div class="stks">${stkList(h, k).map(([key, em, name, goals, what]) => {
     const lv = goals.filter((g, i) => have.has(key + (i + 1))).length, next = goals[lv], val = v[key];
     return `<div class="stk${lv ? '' : ' off'}" title="${esc(name)}: ${goals.map((g, i) => `${MEDAL[i][1]} ${g.toLocaleString()}`).join(', ')} ${esc(what)}"><span aria-hidden="true">${em}</span><b>${esc(name)}</b>
       <i class="medals" aria-label="${lv ? MEDAL[lv - 1][1] + ' level' : 'Not earned yet'}">${MEDAL.map((m, i) => `<em class="${i < lv ? 'on' : ''}" aria-hidden="true">${m[0]}</em>`).join('')}</i>${lv ? `<small><b>${MEDAL[lv - 1][1]} earned</b></small>` : ''}
@@ -3841,7 +3880,13 @@ function report(){
   const weakB = Object.values(bench).filter(b => b.ok < b.n).sort((a, b) => (a.ok / a.n) - (b.ok / b.n) || a.c.localeCompare(b.c));
   const pace = timed() ? { per: (st.t1 - st.t0) / 60000 / items.length, target: testMinutes() / items.length } : null;
   const wchk = wres.filter(r => (r.it.rubric || []).length).map(r => r.it), wlock = fam.kidMode && !st.wpOpen;
-  const newBadges = kid && !st.preview ? (() => { const before = earned(prevH, kid), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur], kid); return BADGES.filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
+  const wAny = wchk.some(i => String(st.ans[i.id] || '').trim());
+  if (kid && !st.preview && wAny){
+    waPut(kid, wres, `${gname(st.grade)} ${prof || !ccMode() ? tinfo('short') : SUBJ[st.subject].name} · ${st.mode === 'full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : 'Topic practice' + (topicOf() ? ': ' + topicOf().name : '')) : 'Quick sample'}`);
+    // Ticks a parent made on the dashboard show here too, when this device has none of its own.
+    const w = waGet(kid.id, st.t0); if (w && !Object.keys(st.wp || {}).length && w.q.some(x => x.m)){ st.wp = {}; w.q.forEach(x => { if (x.m) st.wp[x.id] = x.m; }); wchk.forEach(i => { if (!String(st.ans[i.id] || '').trim()) st.wp[i.id] = i.rubric.map(() => 0); }); }
+  }
+  const newBadges = kid && !st.preview ? (() => { const before = earned(prevH, kid), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur], kid); return badgesOf(stkList([...prevH, cur], kid)).filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
 
   app.innerHTML = `
     ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
@@ -3849,6 +3894,7 @@ function report(){
     <div class="score">
       <div><div class="big">${got}/${tot}</div><p class="bigu">${ptsNote ? 'points' : `question${tot === 1 ? '' : 's'} right`}</p><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on the ${res.length} question${res.length === 1 ? '' : 's'} scored by Owlmark` : ''}`}${wres.length ? `. Plus ${wres.length === 1 ? '1 written answer' : `${wres.length} written answers`} ${wchk.length ? 'for a parent to score' : 'to read together'}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>
         ${wchk.length ? '<div class="wpsum" id="wpsum" role="status"></div>' : ''}
+        ${kid && !st.preview && wAny ? `<p class="note" style="margin:6px 0 0"><small>${kid.wsave ? `These written answers are saved to the family account for ${WA_DAYS} days, so a parent can also score them from the to-do list on the parent dashboard.` : `${fam.kidMode ? 'Parents: to' : 'To'} score from your own dashboard on any device, turn on "Save written answers" for ${esc(kid.nick)} under Account, Children.`}</small></p>` : ''}
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
       <div><p>${band[1]}</p>
         <div class="cats">${byCat.map(b => { const p = b.n ? Math.round(b.ok/b.n*100) : 0, L = level(p), pc = prev && prev.cats && prev.cats[b.c]; return `<div class="cat"><span>${esc(tpName && byCat.length === 1 ? tpName : cats[b.c])} <em class="lv ${L[1]}">${L[0]}</em> ${st.mode === 'topic' ? '' : `<small class="wk">${LVL[b.lv]}</small>`}</span><span>${b.ok} of ${b.n}${pc && pc[1] && p !== Math.round(pc[0]/pc[1]*100) ? ' ' + delta(p - Math.round(pc[0]/pc[1]*100)) : ''}</span><div class="track"><i style="width:${b.ok/b.n*100}%"></i></div></div>`; }).join('')}</div>
@@ -4274,6 +4320,7 @@ const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
     <fieldset class="gr pgoals"><legend>Plan goals (paid plans)</legend><label><input type="checkbox" name="kpg" value="1" ${pgOf(k) & 1 ? 'checked' : ''}> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" ${pgOf(k) & 2 ? 'checked' : ''}> Take the weekly practice</label><label><input type="checkbox" name="kpg" value="4" ${pgOf(k) & 4 ? 'checked' : ''}> Do the daily 10 minutes ${DAILY_GOAL} days a week</label></fieldset>
     <div><label for="kgoal">Correct answers goal</label><select id="kgoal">${[[0,'No goal'],[10,'10 correct answers a week'],[25,'25 correct answers a week'],[50,'50 correct answers a week'],[100,'100 correct answers a week']].map(([v, t]) => `<option value="${v}" ${v === (k.goal || 0) ? 'selected' : ''}>${t}</option>`).join('')}</select><small>Optional, on top of the plan goals. It counts every correct answer in the week, from all practice. 25 is about three 10-question sessions.</small></div>
     <fieldset class="gr pgoals"><legend>Read aloud on full practice tests</legend><label><input type="checkbox" id="ktts" ${k.tts ? 'checked' : ''}> Read the questions and answers aloud</label><small>For grades 3 to 8. Turn it on if ${esc(k.nick)} has test questions read aloud at school. The button shows on the subjects where your state's test can offer it. Reading passages are not read aloud.</small></fieldset>
+    <fieldset class="gr pgoals"><legend>Written answers</legend><label><input type="checkbox" id="kws" ${k.wsave ? 'checked' : ''}> Save ${esc(k.nick)}'s written answers so I can score them from my dashboard</label><small>Off: what ${esc(k.nick)} types in a written answer stays on the device it was typed on, and you score it on the score report there. On: the written answers from each practice are saved to your family account for ${WA_DAYS} days, so you can read and score them from the to-do list on your dashboard, on any device. Turning this off deletes the saved writing. Please remind ${esc(k.nick)} not to type names, addresses or other personal details in an answer. More in the <a href="/privacy">privacy notice</a>.</small></fieldset>
     <fieldset class="gr"><legend>Profile sticker or icon</legend>${stickerPick(k)}</fieldset>
     <p class="err" id="kerr" role="alert"></p>
     <div class="row-b"><button class="sun" type="submit" id="kbtn">Save</button><button class="ghost" type="button" id="kcancel">Cancel</button></div>
@@ -4311,7 +4358,7 @@ function bindKidForm(rerender){
         f.dataset.ok = sig; let c = document.getElementById('kconf'); if (!c){ c = document.createElement('div'); c.id = 'kconf'; c.className = 'confirm'; c.setAttribute('role', 'alert'); kerr.before(c); }
         c.innerHTML = `<p><b>${esc(stCh ? `Switch ${nick} from ${tn(was.state)} to ${tn(state)}?` : `Move ${nick} from ${gname(was.grade)} to ${gname(grade)}?`)}</b></p><ul style="margin:6px 0 6px 18px;padding:0"><li>Practice tests and topics follow the new ${stCh ? 'state test' : 'grade'}.</li><li>The readiness estimate starts over, because it is worked out for one test and grade.</li><li>The weekly plan may show different topics for this week.</li></ul><p style="margin:0">Past scores, ${stkW(was, 2)}, streak and goals are kept. Press <b>Yes, save this change</b> to go ahead.</p>`;
         busy(btn, false, 'Yes, save this change'); c.scrollIntoView({ block: 'center' }); return; }
-      if (f.dataset.f){ await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal, pgoal, tts: document.getElementById('ktts').checked });
+      if (f.dataset.f){ await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal, pgoal, tts: document.getElementById('ktts').checked, wsave: !!(document.getElementById('kws') || {}).checked });
         savedNote = stCh ? `Saved. ${nick} now practices for ${tn(state)}.` : grCh ? `Saved. ${nick} is now in ${gname(grade)}.` : `Saved ${nick}'s changes.`; setTimeout(() => { savedNote = ''; }, 20000); }
       else { const r = await apiCall('/api/kids', 'POST', { nick, grade, sticker, state, goal, pgoal, consent: cons ? fam.consentVersion : undefined }); try { localStorage.setItem('owl.child', r.id); } catch(e){} famDone = { id: r.id, nick, login: r.login, password: r.password, state, goal, step: 1 }; }
       famEdit = null; await loadFam(); if (famDone && location.hash !== '#family') location.hash = '#family'; window.scrollTo(0, 0); // the new login card must be on screen
@@ -4734,15 +4781,20 @@ function wsLay(box, k, key, ids, id, max){
   const its = ids.map(q => BANK[key].items.find(x => x.id === q)).filter(Boolean).map(x => wsItem(key, x)), g = key.slice(-1);
   const names = [...new Set(its.map(it => (TOPICS[key].find(t => TOPICS.match(t, it)) || {}).name).filter(Boolean))].slice(0, its.length > WS_N ? 8 : 4);
   const page = first => { const d = document.createElement('div'); d.className = 'wspage';
-    d.innerHTML = `${first ? `<header><img src="/logo-owl.svg" alt="" width="52" height="52"><div><h1>${gname(g)} ${its.length > WS_N ? 'weekly ' : ''}math worksheet</h1><p>${names.map(esc).join(' · ')}</p><p class="wsname"><b>Name:</b> ${esc(k.nick)} <b>Date:</b> <u></u></p></div><div class="wsqr"><span class="qr"></span><small>Scan for answers<br>(parent sign-in)</small></div></header>` : ''}<main></main><footer>&nbsp;</footer>`; box.appendChild(d); return d; };
+    d.innerHTML = `${first ? `<header><img src="/logo-owl.svg" alt="" width="52" height="52"><div><h1>${its.length > WS_N ? 'Weekly ' : ''}Math ${gname(g)} worksheet</h1><p>${names.map(esc).join(' · ')}</p><p class="wsname"><b>Name:</b> ${esc(k.nick)} <b>Date:</b> <u></u></p></div><div class="wsqr"><span class="qr"></span><small>Scan for answers<br>(parent sign-in)</small></div></header>` : ''}<main></main><footer>&nbsp;</footer>`; box.appendChild(d); return d; };
   box.innerHTML = ''; let pg = page(true), used = [];
   its.forEach(it => { const w = document.createElement('div'); w.innerHTML = wsQ(it, used.length + 1); const q = w.firstChild;
     const fits = () => { const m = pg.querySelector('main'); m.appendChild(q); return m.scrollHeight <= m.clientHeight + 1; };
     if (!fits()){ q.remove(); if (max && box.children.length >= max) return; pg = page(false); fits(); } used.push(it.id); });
-  const n = box.children.length; [...box.children].forEach((d, i) => { d.querySelector('footer').innerHTML = `<span>Made for ${esc(k.nick)}'s family only. Please do not copy or post.</span><span>owlmarkapp.com · Sheet <b class="wsid"></b> · Page ${i + 1} of ${n}</span>`; });
+  const n = box.children.length; [...box.children].forEach((d, i) => { d.querySelector('footer').innerHTML = `<span>Made for ${esc(k.nick)}'s family only. Please do not copy or post.</span><span>owlmarkapp.com · <span class="wsnm"></span>Sheet <b class="wsid"></b> · Page ${i + 1} of ${n}</span>`; });
   if (id) wsStamp(box, id);
   return used;
 }
+/* The worksheet's name (Nehal 2026-12-27: "subject grade & yyyymmdd", with "weekly" before the subject on weekly sheets):
+   "Math Grade 5 20261227" or "Weekly Math Grade 5 20261227", the day the sheet was made. It is in the footer of every page
+   and, with "Owlmark Worksheet" in front, it is the page title while the sheet is open, which is the name a saved or mailed PDF gets. */
+const wsName = s => { const d = new Date(s.t || Date.now()), p2 = n => String(n).padStart(2, '0'); return `${s.kind === 'any' ? 'Weekly ' : ''}${SUBJ.math.name} ${gname(String(s.grade).slice(-1))} ${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`; };
+function wsNamed(view, s){ const nm = wsName(s); view.box.querySelectorAll('.wsnm').forEach(x => { x.textContent = nm + ' · '; }); if (view.v.dataset.t0 == null) view.v.dataset.t0 = document.title; document.title = 'Owlmark Worksheet ' + nm; }
 const wsStamp = (box, id) => { box.querySelectorAll('.wsid').forEach(x => { x.textContent = id; }); const q = box.querySelector('.qr'); if (q) q.innerHTML = qrSvg(wsUrl(id)); };
 // On a screen narrower than the paper the whole page is shown smaller, so nothing (the code, a choice) is off to the side.
 // Only the preview shrinks: the pages are laid out at full size, and print ignores this (index.html, @media print).
@@ -4751,7 +4803,9 @@ function wsFit(){ const b = document.querySelector('#wsview .wspages'); if (!b) 
 function wsView(){
   let v = document.getElementById('wsview'); if (v) v.remove(); v = document.createElement('div'); v.id = 'wsview'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Worksheet');
   v.innerHTML = '<div class="wsbar"><button class="sun" type="button" id="wsprint" disabled>🖨️ Print</button><span></span><button class="ghost" type="button" id="wsclose">Close</button></div><div class="wspages"></div>';
-  const esc1 = e => { if (e.key === 'Escape') shut(); }, back = document.activeElement, shut = () => { v.remove(); removeEventListener('resize', wsFit); document.body.classList.remove('wson'); document.removeEventListener('keydown', esc1); if (back && back.isConnected) back.focus(); };
+  const esc1 = e => { if (e.key === 'Escape') shut(); }, back = document.activeElement, shut = () => { if (v.dataset.t0 != null) document.title = v.dataset.t0; v.remove(); removeEventListener('resize', wsFit); document.body.classList.remove('wson'); document.removeEventListener('keydown', esc1); if (back && back.isConnected) back.focus(); };
+  // An iPhone or iPad prints the page a little larger than the paper allows, which pushed each footer onto an extra page (Nehal's PDF, 2026-12-27): print smaller there.
+  document.body.classList.toggle('wsios', /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1));
   v.shut = shut; addEventListener('resize', wsFit); document.body.appendChild(v); document.body.classList.add('wson'); document.addEventListener('keydown', esc1);
   v.querySelector('#wsclose').onclick = shut; v.querySelector('#wsprint').onclick = () => window.print(); return { v, shut, box: v.querySelector('.wspages') };
 }
@@ -4772,6 +4826,7 @@ async function wsOpen(k, kind, btn){
       try { const sk = `owl.seen.${k.id}.${BANK[s.grade].short}.${s.grade}`, l = JSON.parse(localStorage.getItem(sk) || '[]'); localStorage.setItem(sk, JSON.stringify([...new Set([...l, ...s.qs])].slice(-3000))); syncMark(sk); } catch(e){}
       renderFamily();
     }
+    wsNamed(view, s);
     const paper = Math.ceil(view.box.children.length / 2); view.v.querySelector('.wsbar span').textContent = `Print on both sides to use ${paper === 1 ? 'one sheet' : `${NUMW[paper] || paper} sheets`} of paper.`;
     wsFit(); view.v.querySelector('#wsprint').disabled = false; view.v.querySelector('#wsprint').focus();
   } catch(x){ if (view) view.shut(); say(x.message); }
@@ -5035,7 +5090,7 @@ function childPage(k){
         ${family(subj) && !kidV ? readyCard(k, subj, mine) : ''}
         ${family(subj) && !kidV ? fingerCard(k, subj, mine) : ''}
         ${kidV && !all.length ? '' : pc.week}
-        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${BADGES.length}</h3><p class="note">${stkW(k, 2).replace(/^./, c => c.toUpperCase())} count all subjects together${bySubj(all)}. Every ${stkW(k, 1)} has five levels: bronze, silver, gold, diamond and crown.</p>${stickerBook(all, k)}</div>
+        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${stkList(all, k).length * MEDAL.length}</h3><p class="note">${stkW(k, 2).replace(/^./, c => c.toUpperCase())} count all subjects together${bySubj(all)}. Every ${stkW(k, 1)} has five levels: bronze, silver, gold, diamond and crown.</p>${stickerBook(all, k)}</div>
       </div>
     </div>${kidV ? '' : fbStrip()}`;
   // Kid view: one yellow button (the next thing to do); every other start button is plain. Unfinished practice comes first.
@@ -5132,6 +5187,40 @@ document.addEventListener('click', e => {
   if (b.dataset.fb === 'skip'){ try { localStorage.setItem('owl.fbskip', String(Date.now())); } catch(x){} renderFamily(); }
 });
 
+/* Your to-do list (Nehal 2026-12-27): what is waiting for the parent, at the top of the dashboard. Today: written answers to
+   read and score (only for children with "Save written answers" on) and an earned reward to give. Hidden when empty. */
+function waItem(k, w){
+  const t = waTot(w), nk = esc(k.nick), day = new Date(w.t1 || w.t0).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  return `<details class="todo" data-wak="${esc(k.id)}" data-wat="${esc(w.t0)}"><summary><b><span aria-hidden="true">✍️</span> ${t.left ? `Score ${nk}'s written answer${w.q.length > 1 ? 's' : ''}` : `${nk}'s written answer${w.q.length > 1 ? 's' : ''}`}</b><small>${esc(w.name || 'Practice')} · ${day} · <span data-wasum>${waLine(t)}</span></small><span class="todo-go">${t.left ? 'Read and score' : 'Open'} ▾</span></summary>
+    <p class="note">Read each answer, then tick every line the answer really does. Each line is 1 point. Points are saved as you tick. They never change the test score.</p>
+    ${w.q.map((x, i) => `<section class="waq"><p class="note" style="margin:0">Written answer ${i + 1} of ${w.q.length}${x.t ? ` · about "${esc(x.t)}"` : ''}</p><p><b>Prompt:</b> ${esc(x.p)}</p><div class="wans">${esc(x.a)}</div><p class="note">${String(x.a).split(/\s+/).filter(Boolean).length} words</p>
+      <fieldset class="wpbox" data-waq="${i}"><legend>Checklist for a strong answer</legend>${x.r.map((r, j) => `<label><input type="checkbox" data-waj="${j}"${x.m && x.m[j] === 1 ? ' checked' : ''}><span>${esc(r)}</span></label>`).join('')}
+        <label class="wpnone"><input type="checkbox" data-wanone${x.m && !x.m.includes(1) ? ' checked' : ''}><span>None of these yet (0 points)</span></label><p class="wppts" role="status">${x.m ? `Parent score: ${x.m.filter(v => v === 1).length} of ${x.r.length} points` : ''}</p></fieldset>
+      ${x.s ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(x.s)}</p></details>` : ''}</section>`).join('')}</details>`;
+}
+function todoCard(){
+  if (fam.kidMode || fam.state !== 'in') return '';
+  const rows = fam.kids.filter(k => k.wsave).flatMap(k => waAll(k.id).map(w => ({ k, w, left: waTot(w).left }))), open = rows.filter(r => r.left), done = rows.filter(r => !r.left);
+  const rw = fam.kids.filter(k => k.reward && earned(fam.hist[k.id] || [], k).size - (k.reward.b || 0) >= k.reward.n);
+  if (!rows.length && !rw.length) return '';
+  return `<div class="asec todos" id="todo"><h3>📋 Your to-do list</h3>
+    ${open.length || rw.length ? '' : '<p class="note" style="margin:0 0 8px">Nothing is waiting for you.</p>'}
+    ${rw.map(k => `<p class="todo todo-rw"><span><b><span aria-hidden="true">🎁</span> Give ${esc(k.nick)} the reward: ${esc(k.reward.t)}</b><small>${esc(k.nick)} earned it. Then press "Mark as given" on <a href="#child/${esc(k.id)}">${esc(k.nick)}'s page</a>.</small></span></p>`).join('')}
+    ${open.map(r => waItem(r.k, r.w)).join('')}
+    ${done.length ? `<details class="todo-done"><summary>Written answers scored in the last ${WA_DAYS} days (${done.length})</summary>${done.map(r => waItem(r.k, r.w)).join('')}</details>` : ''}
+    ${rows.length ? `<p class="note" style="margin:8px 0 0"><small>Written answers are kept for ${WA_DAYS} days because "Save written answers" is on. You can turn it off for each child under Account, Children, which deletes the saved writing.</small></p>` : ''}</div>`;
+}
+document.addEventListener('change', e => {
+  const inp = e.target; if (!(inp instanceof Element) || !inp.matches('[data-waj],[data-wanone]') || fam.kidMode) return;
+  const box = inp.closest('[data-waq]'), d = inp.closest('[data-wak]'); if (!box || !d) return;
+  const kid = d.dataset.wak, w = waGet(kid, d.dataset.wat), x = w && w.q[+box.dataset.waq]; if (!x || !kidById(kid)) return;
+  const boxes = [...box.querySelectorAll('[data-waj]')], none = box.querySelector('[data-wanone]');
+  if (inp === none){ boxes.forEach(b => { b.checked = false; }); x.m = none.checked ? x.r.map(() => 0) : null; }
+  else { const m = boxes.map(b => b.checked ? 1 : 0); none.checked = false; x.m = m.includes(1) ? m : null; }
+  waSet(kid, w); waScore(kid, w);
+  box.querySelector('.wppts').textContent = x.m ? `Parent score: ${x.m.filter(v => v === 1).length} of ${x.r.length} points` : '';
+  const sm = d.querySelector('[data-wasum]'); if (sm) sm.textContent = waLine(waTot(w));
+});
 /* Family reward: a parent picks a real treat earned with new stickers. Kids see it on their page (read only). */
 let rwEdit = null;
 function rewardCard(k, count, kidV){
@@ -5220,7 +5309,7 @@ function renderFamily(){
           ${pr.still.length ? `<p class="note"><b>Still tricky (missed more than once):</b> ${skillLinks(pr.still, k, 6)}</p>` : ''}`
         : h.length ? '<p class="note">Finish one more test in the same grade to see improvement by skill area.</p>' : ''}
         ${skillMap(k, all)}
-        <h4>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${BADGES.length}</h4>
+        <h4>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${stkList(all, k).length * MEDAL.length}</h4>
         ${stickerBook(all, k)}
         ${h.length ? `<h4>All tests</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Test</th><th>Score</th></tr></thead><tbody>${h.slice().reverse().map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(x.test)}, ${x.mode==='full'?'full':'sample'}</td><td>${x.got}/${x.n} (${pctOf(x)}%)${wpNote(k.id, x)}</td></tr>`).join('')}</tbody></table></div>` : ''}
         ${tps.length ? `<h4>Topic practice</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Topic</th><th>Score</th></tr></thead><tbody>${tps.slice().reverse().slice(0, 30).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
@@ -5257,7 +5346,7 @@ function renderFamily(){
   const ck = famEdit !== 'new' && fam.kids.length && (!billing || fam.plan && fam.plan.active || planPicked || fam.kids.length) ? kidById(famChild || (fam.kids.length === 1 ? pick() : '')) : null; // two or more children: #family is the overview, each child has a page
   if (ck){ try { localStorage.setItem('owl.child', ck.id); } catch(e){} }
   if (ck){
-    const top = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}`;
+    const top = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}${todoCard()}`;
     famEl.innerHTML = top + childPage(ck) + '<button type="button" id="skgo" data-do="topic" hidden></button>'; // pressed by the skill card
     document.getElementById('famh').hidden = true;
     famEl.querySelectorAll('[data-subj]').forEach(a => a.onclick = e => { e.preventDefault(); famSubj = a.dataset.subj;
@@ -5299,7 +5388,7 @@ function renderFamily(){
   famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${pwBanner}${wantBanner}
     ${choosing ? chooser : adding && !fam.verified ? `${steps(1)}<div class="panel" style="max-width:600px"><h3>Confirm your email</h3><p>We sent a link to <b id="vmail"></b>. Open it on any device to confirm your email, then come back here to add your child. Not there? Check spam.</p><p class="err" id="verr" role="alert"></p><div class="row-b"><button class="ghost" type="button" id="vagain">Send the link again</button><button class="ghost" type="button" id="vdone">I confirmed it</button></div></div>`
     : adding ? `${!fam.kids.length ? steps(1) : ''}<div class="panel" style="max-width:600px"><h3>${fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${kidForm(null)}</div>`
-    : `${!pl.active && billing ? planLine() : ''}${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: press <b>Practice</b> on ${esc(fam.kids[0].nick)}'s card to start a test. Results are saved here automatically.</p>` : ''}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 3 ? `<p class="note" style="margin-top:18px">${KID_CAP}</p>` : '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>'}${fbStrip()}`}`;
+    : `${!pl.active && billing ? planLine() : ''}${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: press <b>Practice</b> on ${esc(fam.kids[0].nick)}'s card to start a test. Results are saved here automatically.</p>` : ''}${todoCard()}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 3 ? `<p class="note" style="margin-top:18px">${KID_CAP}</p>` : '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>'}${fbStrip()}`}`;
   bindKidForm(renderFamily);
   const vm = document.getElementById('vmail'); if (vm) vm.textContent = fam.email;
   const va = document.getElementById('vagain'); if (va) va.onclick = async () => { busy(va, true, 'Sending...'); try { await apiCall('/api/account/verify', 'POST', {}); va.textContent = 'Sent. Check your email'; } catch(x){ document.getElementById('verr').textContent = x.message; busy(va, false, 'Send the link again'); } };
