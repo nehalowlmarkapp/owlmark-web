@@ -1,0 +1,198 @@
+/* Owl Notes, Tennessee grade 8 social studies (set HT8): the topics written for Tennessee. The other topics are shared notes (see
+   notes-ssz-share.js). Original wording; people in the examples are made up unless they are historical. SOURCES CHECKED: the facts
+   come from the lessons and questions in public/items/ht8*.js, where each source is listed. */
+(function(){
+const K = window.OWL_NOTE_KIT; if (!K) return;
+const { tbl } = K;
+const NOTES = window.OWL_NOTES = window.OWL_NOTES || {}; const N = NOTES.HT8 = NOTES.HT8 || {};
+
+N.empires = { name: 'Rival empires, trade and slavery',
+  big: 'Three neighbors want the same field. One wants to dig for treasure, one wants to trap animals and one wants to build a house. Each will treat the people who already live there in a different way. That was North America with Spain, France and Britain.',
+  words: [['Mercantilism', 'The idea that colonies should make the home country rich.'], ['Raw material', 'Something from nature that is used to make goods.'], ['Triangular trade', 'The trade of goods, people and crops across the Atlantic.'], ['Middle Passage', 'The forced voyage of Africans across the Atlantic.'], ['Great Awakening', 'The religious movement of the 1730s and 1740s.'], ['Navigation Acts', 'Laws that made the colonies trade through Britain.']],
+  rules: ['Spain wanted gold and missions: Florida and the Southwest.', 'France wanted furs: Canada and the Mississippi, with few settlers.', 'Britain sent many families who wanted farms: the Atlantic coast.', 'Trade laws kept the profits in Britain.', 'On the Middle Passage, millions of Africans were carried across the ocean by force.'],
+  pic: tbl(['Country', 'Wanted', 'Effect on Native people'], [['Spain', 'Gold, missions', 'Forced work, new religion'], ['France', 'Furs', 'Partners in trade'], ['Britain', 'Farms', 'Loss of land']]), cap: 'The goal shaped the behavior.',
+  ex: { q: 'Why did France often get along better with Native nations than Britain did?', steps: ['French traders bought furs from Native hunters.', 'Few French settlers came, so they took little land.', 'British families came in large numbers and wanted farms.'], a: 'France wanted trade more than land.' },
+  ex2: { q: 'Test style. A colony sends tobacco to Britain and must buy its tools there. Who gains most, and what is this idea called?', steps: ['Britain gets a raw material at a low price.', 'It sells finished goods at a higher price.', 'The colony may not shop anywhere else.'], a: 'Britain gains most. The idea is mercantilism.' },
+  watch: 'Be careful with the word trade in "triangular trade." Part of it was the sale of human beings.',
+  tip: 'Gold, fur, farms.',
+  life: 'You can find the three empires on a map. Look for San Antonio, Baton Rouge and Jamestown.',
+  test: 'Expect a map of the empires or a diagram of trade, and a question about goals and effects.',
+  links: ['first', 'regions', 'french'],
+  quick: [['What did France want most?', 'Furs'], ['What is mercantilism?', 'The idea that colonies should make the home country rich'], ['What was the Middle Passage?', 'The forced voyage of Africans across the Atlantic'], ['Which country sent the most settlers?', 'Britain'], ['Challenge: How might the Great Awakening have helped people to question a king?', 'It taught them that they could choose for themselves in religion, and later they used the same idea in politics']] };
+
+N.articles = { name: 'The Articles, Watauga and Franklin',
+  big: 'There was once a state called Franklin. It had a governor, courts and laws. You will not find it on a map, because Congress never let it in. Its story shows you what was wrong with the first government of the United States.',
+  words: [['Watauga Association', 'The government that settlers made for themselves in 1772.'], ['Articles of Confederation', 'The first plan of government of the United States.'], ['State of Franklin', 'The state that settlers tried to form in 1784.'], ['John Sevier', 'The governor of Franklin and later of Tennessee.'], ['Northwest Ordinance', 'The 1787 law with clear steps to statehood.'], ['Shays\' Rebellion', 'The uprising of farmers in Massachusetts, 1786 to 1787.']],
+  rules: ['1772: far from any colony, settlers at Watauga chose five men as a court.', '1781: the Articles made a weak government. Congress could not tax or make states obey.', '1784: Franklin asked to join. Nine of the thirteen states had to agree, and it fell short.', '1786: Shays\' Rebellion showed that Congress could not keep order.', '1787: the Northwest Ordinance set steps for new states and banned slavery north of the Ohio River.'],
+  pic: K.flow([['1772', 'Watauga'], ['1781', 'Articles'], ['1784', 'Franklin'], ['1787', 'clear steps'], ['1789', 'Franklin gone']]), cap: 'People west of the mountains wanted a government nearby.',
+  ex: { q: 'Why did settlers start the State of Franklin?', steps: ['The land belonged to North Carolina, across the mountains.', 'Its courts and soldiers were far away.', 'The settlers wanted help that was close.'], a: 'North Carolina was far away and gave little help.' },
+  ex2: { q: 'Test style. Seven of thirteen states voted for Franklin, and nine were needed. How many more votes did it need, and which plan made this rule?', steps: ['9 − 7 = 2.', 'The rule was about big decisions in Congress.', 'The Constitution was not written yet.'], a: 'Two more. The Articles of Confederation made the rule.' },
+  watch: 'Be careful with the name. Franklin was in today\'s East Tennessee. It was named for Benjamin Franklin, who did not live there.',
+  tip: 'Watauga, weak Articles, lost Franklin.',
+  life: 'You can visit Sycamore Shoals in Elizabethton, near the place where the Watauga settlers lived.',
+  test: 'Expect a map of Franklin or a table of the weaknesses of the Articles, and a question about cause and effect.',
+  links: ['convention', 'statehood', 'war'],
+  quick: [['When was the Watauga Association made?', '1772'], ['Who was the governor of Franklin?', 'John Sevier'], ['Could Congress tax under the Articles?', 'No'], ['Which law gave clear steps to statehood?', 'The Northwest Ordinance'], ['Challenge: How were the Watauga Association and the Mayflower Compact alike?', 'In both, settlers far from their government agreed to make fair rules for themselves']] };
+
+N.statehood = { name: 'Tennessee becomes a state',
+  big: 'Look at the three stars on the Tennessee flag. They stand for the East, the Middle and the West. The three parts did not come together all at once, and the West came last. This page tells you how it happened.',
+  words: [['Territory', 'Land that belongs to the nation but is not yet a state.'], ['Census', 'A count of the people.'], ['William Blount', 'The governor of the Southwest Territory.'], ['John Sevier', 'The first governor of the state.'], ['Jackson Purchase', 'The 1818 treaty that took Chickasaw land in the west.'], ['Adams-Onís Treaty', 'The 1819 agreement in which Spain gave up Florida.']],
+  rules: ['1790: the Southwest Territory began on land that North Carolina had given up.', '1795: a census counted more than 60,000 free people. That was enough.', 'January 1796: leaders wrote a constitution in Knoxville.', 'June 1, 1796: Tennessee became the 16th state.', '1818: the Chickasaw had to give up their land, and settlers came into West Tennessee.'],
+  pic: K.flow([['1790', 'territory'], ['1795', 'count'], ['Jan 1796', 'plan written'], ['June 1796', '16th state'], ['1818', 'the west']]), cap: 'Count, write, vote, join.',
+  ex: { q: 'Why did Federalists in Congress worry about Tennessee?', steps: ['Most Tennesseans liked Jefferson\'s party.', 'A new state would get senators and electoral votes.', 'An election was coming in the fall of 1796.'], a: 'It would add votes for the other party.' },
+  ex2: { q: 'Test style. Put these in order: statehood, the State of Franklin, the Southwest Territory.', steps: ['Franklin was in 1784.', 'The territory began in 1790.', 'Statehood was in 1796.'], a: 'Franklin, the Southwest Territory, statehood' },
+  watch: 'Be careful to keep Franklin and Tennessee apart. Franklin (1784) never became a state. Tennessee (1796) did.',
+  tip: 'Territory, count, constitution, sixteen.',
+  life: 'You can celebrate Statehood Day on June 1.',
+  test: 'Expect a timeline, a census table or a map, and a question about the steps to statehood.',
+  links: ['articles', 'presidents', 'removal'],
+  quick: [['Which number state is Tennessee?', 'The 16th'], ['Who was the first governor of the state?', 'John Sevier'], ['How many free people were needed?', '60,000'], ['Whose land in the west was opened in 1818?', 'The Chickasaw\'s'], ['Challenge: What do the three stars on the flag tell you about the state?', 'It has three regions with different land and history that joined into one state']] };
+
+N.cotton = { name: 'Cotton and Southern society',
+  big: 'A machine the size of a small table changed the whole South. It did not pick cotton. It only took out the seeds. That sounds small, but follow the chain, and you will see how it led to more slavery and in the end to war.',
+  words: [['Cotton gin', 'The machine that took the seeds out of cotton.'], ['Plantation', 'A large farm that grew one main crop with forced labor.'], ['Planter', 'The owner of a plantation.'], ['Yeoman', 'A small farmer who worked on land that the family owned.'], ['Memphis', 'The river port that became a cotton market and a slave market.'], ['Cash crop', 'A crop that is grown to sell.']],
+  rules: ['Before the gin, cleaning one pound of cotton took almost a whole day.', 'With the gin, cotton made money. Planters wanted more land and more enslaved workers.', 'West Tennessee had flat, rich land, and boats took the bales down the Mississippi.', 'East Tennessee had mountains and small farms, so slavery grew less there.', 'Most white families held no slaves, but planters led the government.'],
+  pic: K.flow([['Gin', 'fast cleaning'], ['Profit', 'cotton pays'], ['Land', 'more fields'], ['Slavery', 'grows'], ['Conflict', 'North and South']]), cap: 'One small machine and a long chain of effects.',
+  ex: { q: 'By hand, one person cleans 1 pound a day. A small gin cleans 50 pounds. How many people does it replace?', steps: ['50 pounds ÷ 1 pound for each person = 50.', 'But people still had to plant and pick.', 'So the work moved to the fields.'], a: '50 people for cleaning, but more people were forced into the fields' },
+  ex2: { q: 'Test style. Why did slavery grow less in East Tennessee than in West Tennessee?', steps: ['Compare the land: mountains and flat fields.', 'Most farms in the east were small and grew food.', 'Large cotton farms did not fit there.'], a: 'The land in the east did not suit large cotton farms.' },
+  watch: 'Be careful not to say that there was no slavery in East Tennessee. There was less of it, but it was still slavery.',
+  tip: 'Gin, profit, land, slavery.',
+  life: 'You can see the three parts of the state from a car. Drive from Memphis to Knoxville and watch the land change.',
+  test: 'Expect a graph of cotton or a map of the state, and a question about effects or about differences between regions.',
+  links: ['slavery', 'industry', 'outbreak'],
+  quick: [['What did the cotton gin do?', 'It took the seeds out of cotton'], ['Which Tennessee city was a cotton market?', 'Memphis'], ['What was a yeoman?', 'A small farmer who worked on family land'], ['Which part of the state had the most cotton?', 'The west'], ['Challenge: Most white families held no slaves. Why did many of them still support slavery?', 'Some hoped to become planters, some depended on cotton, and slavery put them above others']] };
+
+N.slavery = { name: 'Slavery and the fight against it',
+  big: 'You may think that all of the people who wrote against slavery were in Boston. In 1820, a man in the small town of Jonesborough, Tennessee, printed a newspaper against it. And the strongest voices of all belonged to people who had been enslaved.',
+  words: [['Enslaved person', 'A person held in slavery by force.'], ['Abolitionist', 'A person who worked to end slavery.'], ['Elihu Embree', 'The Tennessean who printed "The Emancipator."'], ['William Lloyd Garrison', 'The printer of "The Liberator" in Boston.'], ['Nat Turner', 'The leader of a revolt in Virginia in 1831.'], ['Harriet Beecher Stowe', 'The writer of "Uncle Tom\'s Cabin."']],
+  rules: ['The law treated people as property. Families could be sold apart.', 'Resistance: slow work, faith, learning, escape and revolt.', '1820: "The Emancipator" in Jonesborough. 1831: "The Liberator" in Boston.', 'After Nat Turner, laws became harsher, and it was dangerous to speak out in the South.', 'Frederick Douglass spoke and wrote. Harriet Tubman led people to freedom.'],
+  pic: tbl(['Person', 'Weapon'], [['Elihu Embree', 'A newspaper, 1820'], ['Garrison', 'A newspaper, 1831'], ['Douglass', 'Speeches, a life story'], ['Tubman', 'The Underground Railroad'], ['Stowe', 'A novel, 1852']]), cap: 'Words and action against slavery.',
+  ex: { q: 'How many years before "The Liberator" did "The Emancipator" appear?', steps: ['"The Emancipator": 1820.', '"The Liberator": 1831.', '1831 − 1820 = 11.'], a: '11 years' },
+  ex2: { q: 'Test style. Why did Southern states pass harsher laws after 1831?', steps: ['Nat Turner had led a revolt.', 'Slaveholders feared that others would follow.', 'So they made it a crime to teach enslaved people to read or to let them meet.'], a: 'They were afraid of more revolts.' },
+  watch: 'Be careful not to think that only Northerners were against slavery. Embree was a Tennessean.',
+  tip: 'Embree, Garrison, Douglass, Tubman, Stowe.',
+  life: 'You can visit Jonesborough, the oldest town in Tennessee, where the paper was printed.',
+  test: 'Expect a page from a newspaper or lines from Douglass, and a question about purpose or effect.',
+  links: ['cotton', 'reform', 'crisis'],
+  quick: [['Who printed "The Emancipator"?', 'Elihu Embree'], ['Who wrote "Uncle Tom\'s Cabin"?', 'Harriet Beecher Stowe'], ['Who led a revolt in Virginia in 1831?', 'Nat Turner'], ['What is an abolitionist?', 'A person who worked to end slavery'], ['Challenge: Why was the life story of Frederick Douglass so powerful?', 'He had lived through slavery himself, so readers heard it from a witness']] };
+
+N.removal = { name: 'Indian Removal and Tennessee',
+  big: 'Imagine that you win your case in the highest court, and then you have to leave your home anyway. That is what happened to the Cherokee. Part of this story took place in Tennessee, and a president from Tennessee stood at the center of it.',
+  words: [['Indian Removal Act', 'The 1830 law used to push Native nations west.'], ['Worcester v. Georgia', 'The 1832 case that the Cherokee side won.'], ['Enforce', 'To make sure that a law is followed.'], ['Trail of Tears', 'The forced journey of the Cherokee in 1838 and 1839.'], ['John Ross', 'The main chief of the Cherokee, who fought removal.'], ['David Crockett', 'The Tennessee congressman who voted against removal.']],
+  rules: ['1830: President Andrew Jackson signed the Indian Removal Act.', '1832: the Supreme Court sided with the Cherokee. Jackson did not enforce the ruling.', '1838: soldiers held people in camps, some of them in Tennessee, and sent them west.', 'About 4,000 Cherokee died.', '1834: Tennessee\'s new constitution gave the vote to all white men and took it from free Black men.'],
+  pic: K.flow([['1830', 'the law'], ['1832', 'court win'], ['1834', 'new state rules'], ['1838', 'camps'], ['1839', 'trail ends']]), cap: 'More rights for some, fewer for others, in the same years.',
+  ex: { q: 'Why could the Court not protect the Cherokee?', steps: ['A court can judge, but it has no army.', 'The president must carry out the ruling.', 'Jackson did not.'], a: 'A ruling needs a president who will enforce it.' },
+  ex2: { q: 'Test style. Crockett called the act unjust and voted no. He later lost his seat. What does this show?', steps: ['Most of his voters wanted removal.', 'He knew the risk and voted no.', 'So people had different views, even in Tennessee.'], a: 'Not all Tennesseans supported removal, and speaking out had a price.' },
+  watch: 'Be careful not to name only the Cherokee. The Creek, Choctaw, Chickasaw and Seminole were forced out, too.',
+  tip: 'Law, ruling, no action, trail.',
+  life: 'You can visit Red Clay State Park near Cleveland, Tennessee. The Cherokee government met there before removal.',
+  test: 'Expect a map of the routes, a speech or a letter from John Ross, and a question about arguments or effects.',
+  links: ['jackson', 'statehood', 'texas'],
+  quick: [['Who signed the Indian Removal Act?', 'Andrew Jackson'], ['Which side won Worcester v. Georgia?', 'The side of the Cherokee'], ['About how many Cherokee died?', 'About 4,000'], ['Who in Tennessee voted against removal?', 'David Crockett'], ['Challenge: In 1834 more white men could vote and free Black men could not. Was Tennessee more democratic or less?', 'Both. The vote grew for one group and was taken from another, so you must say for whom']] };
+
+N.destiny = { name: 'Manifest Destiny and compromise',
+  big: 'Picture a scale with two sides that must stay even. Each time a new weight goes on one side, someone has to add one to the other. In the Senate, the weights were states: slave states and free states. New land made the scale shake.',
+  words: [['Manifest Destiny', 'The belief that the nation should reach the Pacific.'], ['Missouri Compromise', 'The 1820 deal: Missouri slave, Maine free, and a line at 36°30\'.'], ['Oregon Treaty', 'The 1846 agreement with Britain about the Northwest.'], ['Gadsden Purchase', 'The land bought from Mexico for a railroad, 1853 to 1854.'], ['Balance', 'An equal number on both sides.'], ['Territory', 'Land that is not yet a state.']],
+  rules: ['1820: Missouri came in as a slave state and Maine as a free state.', 'North of the line, slavery was banned in the rest of the Louisiana land, except in Missouri.', 'Manifest Destiny made many people feel that taking land was right.', '1845 to 1848: Texas, Oregon and the Southwest were added.', 'The Gadsden Purchase was the last piece of the lower 48 states.'],
+  pic: K.flow([['1820', 'line drawn'], ['1845', 'Texas'], ['1846', 'Oregon'], ['1848', 'Southwest'], ['1854', 'Gadsden']]), cap: 'Each new piece brought the same question: slave or free?',
+  ex: { q: 'There are 11 slave states and 11 free states. How many senators does each side have? What happens if one slave state joins alone?', steps: ['Each state has 2 senators: 11 × 2 = 22.', 'One more slave state: 12 × 2 = 24.', 'Now it is 24 to 22.'], a: '22 each. With one more slave state, that side would have more votes.' },
+  ex2: { q: 'Test style. A newspaper in 1845 says that it is our destiny to spread over the whole continent. Whose view is missing?', steps: ['The writer says "our."', 'Ask who already lives on the continent.', 'Think about the other governments, too.'], a: 'The view of Native nations and of Mexico' },
+  watch: 'Be careful not to call Manifest Destiny a law. It was a belief. Many people did not share it.',
+  tip: 'New land, old question.',
+  life: 'You can find the line of 1820 on a map. It is most of the southern border of Missouri.',
+  test: 'Expect a map of growth with dates, and a question about balance, reasons or effects.',
+  links: ['texas', 'trails', 'crisis'],
+  quick: [['Which state came in with Missouri?', 'Maine'], ['What was Manifest Destiny?', 'The belief that the nation should reach the Pacific'], ['What was the Gadsden Purchase for?', 'A southern railroad route'], ['With which country was the Oregon Treaty?', 'Britain'], ['Challenge: Why did the compromise of 1820 not settle the question for good?', 'It covered only the land that the nation had then. New land from Mexico opened the question again']] };
+
+N.texas = { name: 'Texas, Polk and the war with Mexico',
+  big: 'Three men from Tennessee played large parts in the story of Texas. One died at a famous fort. One won the battle that followed. One became president and fought a war. Can you name them before you read on?',
+  words: [['Alamo', 'The mission in San Antonio where Texans were defeated in March 1836.'], ['Sam Houston', 'The general who won at San Jacinto. He had been governor of Tennessee.'], ['James K. Polk', 'The president from Tennessee, 1845 to 1849.'], ['Republic', 'A country with leaders who are chosen by the people.'], ['Annex', 'To add land to a country.'], ['Treaty of Guadalupe Hidalgo', 'The 1848 agreement that ended the war with Mexico.']],
+  rules: ['March 1836: David Crockett died at the Alamo.', 'April 1836: Sam Houston won at San Jacinto, and Texas became a republic.', '1845: Texas joined the United States as a slave state.', '1846: war with Mexico began. Many volunteers came from Tennessee.', '1848: Mexico gave up California and most of the Southwest.'],
+  pic: K.flow([['Mar 1836', 'the Alamo'], ['Apr 1836', 'San Jacinto'], ['1845', 'Texas joins'], ['1846', 'war'], ['1848', 'treaty']]), cap: 'Crockett, Houston, Polk.',
+  ex: { q: 'Why did Texas have to wait nine years to join?', steps: ['Texas allowed slavery.', 'A new slave state would change the balance in the Senate.', 'Mexico also said that it would mean war.'], a: 'People feared a fight over slavery and a war with Mexico.' },
+  ex2: { q: 'Test style. Tennessee is called the Volunteer State. How does the war with Mexico fit the name?', steps: ['The government asked Tennessee for about 2,800 men.', 'About 30,000 offered to go.', 'Compare the two numbers.'], a: 'About ten times as many men volunteered as were asked for.' },
+  watch: 'Be careful with the years 1836 to 1845. Texas acted as a country of its own then, though Mexico did not accept it.',
+  tip: 'Crockett falls, Houston wins, Polk adds.',
+  life: 'You can visit Polk\'s home in Columbia, Tennessee.',
+  test: 'Expect a map or lines from Polk\'s message to Congress, and a question about causes and results of the war.',
+  links: ['destiny', 'trails', 'removal'],
+  quick: [['Who won the Battle of San Jacinto?', 'Sam Houston'], ['Who died at the Alamo?', 'David Crockett'], ['In which year did Texas join?', '1845'], ['Which treaty ended the war with Mexico?', 'The Treaty of Guadalupe Hidalgo'], ['Challenge: How did victory over Mexico lead toward the Civil War?', 'It added a huge area, and North and South fought over slavery in it']] };
+
+N.trails = { name: 'Trails west and the gold rush',
+  big: 'It is two thousand miles, and you will walk most of it. The wagon is full of flour and tools, so there is no seat for you. Would you go? Hundreds of thousands of people did, each for a reason.',
+  words: [['Oregon Trail', 'The route of farm families to the Northwest.'], ['Mormon Trail', 'The route to Utah for religious freedom.'], ['Santa Fe Trail', 'The route of traders to the Southwest.'], ['Forty-niner', 'A person who came to California for gold in 1849.'], ['Cholera', 'A sickness from dirty water that killed many travelers.'], ['Merchant', 'A person who buys and sells goods.']],
+  rules: ['Match the trail with the reason: Oregon for farms, Mormon for religion, Santa Fe for trade, California for gold.', 'Most people walked beside the wagon.', 'Disease killed more travelers than fights did.', 'Gold was found in 1848. The big rush came in 1849.', 'Native peoples lost land, food and lives.'],
+  pic: tbl(['Trail', 'Who', 'Why'], [['Oregon', 'Farm families', 'Good land'], ['Mormon', 'Mormons', 'Religious freedom'], ['Santa Fe', 'Traders', 'Profit'], ['California', 'Miners', 'Gold']]), cap: 'Four trails, four reasons.',
+  ex: { q: 'A wagon goes 15 miles a day. How many days does it need for 2,000 miles?', steps: ['Divide: 2,000 ÷ 15 is about 133.', 'That is more than four months.', 'Families had to cross the mountains before the snow.'], a: 'About 133 days' },
+  ex2: { q: 'Test style. In the gold camps, a shovel could cost many times the usual price. Who got rich?', steps: ['Most miners found little gold.', 'All of them had to buy food and tools.', 'Sellers could ask for high prices.'], a: 'The merchants' },
+  watch: 'Be careful not to trust the movies. The biggest danger was not an attack. It was disease.',
+  tip: 'Farm, faith, trade, gold.',
+  life: 'You can still see wagon tracks cut into rock near Guernsey, Wyoming.',
+  test: 'Expect a map of trails or a page from a diary, and a question about reasons or dangers.',
+  links: ['texas', 'destiny', 'growth'],
+  quick: [['Which trail was for religious freedom?', 'The Mormon Trail'], ['When was gold first found in California?', '1848'], ['What was the greatest danger on the trails?', 'Disease'], ['Which trail did traders use?', 'The Santa Fe Trail'], ['Challenge: California grew so fast that it soon asked for statehood. Why did this cause a fight in Congress?', 'It wanted to be a free state, and that would break the balance']] };
+
+N.crisis = { name: 'From 1850 to Lincoln and Douglas',
+  big: 'A long argument in a family may go quiet for a while, and then one small thing starts it again, louder. From 1850 to 1858, the nation tried law after law to quiet the argument over slavery. Each time it came back louder.',
+  words: [['Compromise of 1850', 'The deal that made California free and gave a harsh Fugitive Slave Act.'], ['Fugitive Slave Act', 'The law that made people help to catch those who had escaped.'], ['Popular sovereignty', 'Letting settlers vote on slavery.'], ['Bleeding Kansas', 'The fighting in Kansas in the 1850s.'], ['Dred Scott', 'The enslaved man who asked the Court for freedom and lost in 1857.'], ['Stephen Douglas', 'The senator who debated Lincoln in 1858.']],
+  rules: ['1850: each side got something, but the slave act made the North angry.', '1854: the Kansas-Nebraska Act let settlers vote. It broke the line of 1820.', '1856: fighters from both sides came to Kansas.', '1857: the Court said that Black people could not be citizens and that Congress could not ban slavery in the territories.', '1858: Lincoln said that slavery must not spread. He lost the race for the Senate, but people had heard him.'],
+  pic: K.flow([['1850', 'deal'], ['1854', 'Kansas law'], ['1856', 'fighting'], ['1857', 'Dred Scott'], ['1858', 'debates']]), cap: 'Five steps toward war.',
+  ex: { q: 'Why did popular sovereignty lead to violence?', steps: ['The side with more voters would win.', 'So both sides sent people to Kansas.', 'Some voted illegally, and some brought guns.'], a: 'Both sides rushed in to control the vote.' },
+  ex2: { q: 'Test style. Lincoln said, "A house divided against itself cannot stand." What was the house, and what divided it?', steps: ['He was not speaking of a building.', 'He used a picture for something larger.', 'The country was half slave and half free.'], a: 'The house was the nation, and slavery divided it.' },
+  watch: 'Be careful with two elections. Lincoln lost the Senate race in 1858. He won the presidency in 1860.',
+  tip: 'Deal, vote, fight, court, debate.',
+  life: 'You can use Lincoln\'s picture for a team. A divided team is easy to beat.',
+  test: 'Expect lines from a debate, a map or a cartoon about Kansas, and a question about how one event led to the next.',
+  links: ['destiny', 'outbreak', 'slavery'],
+  quick: [['Which act let settlers vote on slavery?', 'The Kansas-Nebraska Act'], ['What did the Court say about Dred Scott?', 'He could not be a citizen, and he was not free'], ['Who debated Lincoln?', 'Stephen Douglas'], ['What was Bleeding Kansas?', 'The fighting over slavery in Kansas'], ['Challenge: Why did the Kansas-Nebraska Act help to create a new political party?', 'People who were against the spread of slavery left their old parties and formed the Republican Party']] };
+
+N.outbreak = { name: 'Tennessee and the nation divide',
+  big: 'In February 1861, Tennessee voted to stay in the Union. In June, it voted to go. What would change your mind so completely in four months? For many people, it was an attack on a fort and a call for soldiers.',
+  words: [['Secede', 'To leave the Union.'], ['Confederacy', 'The states that left.'], ['Fort Sumter', 'The fort in South Carolina where the war began, April 1861.'], ['Unionist', 'A person who wanted to stay in the Union.'], ['Isham Harris', 'The governor who led Tennessee out of the Union.'], ['Andrew Johnson', 'The Tennessee senator who stayed loyal to the Union.']],
+  rules: ['Lincoln won in November 1860. Seven states left, mainly to protect slavery.', 'February 1861: Tennessee voted no.', 'April 1861: Fort Sumter was attacked, and Lincoln called for soldiers.', 'June 1861: Tennessee voted to leave. East Tennessee voted no.', 'Tennessee was the last state to leave and the first to return, in 1866.'],
+  pic: tbl(['Part of the state', 'Land and farms', 'View in June 1861'], [['East', 'Mountains, small farms', 'Mostly stay'], ['Middle', 'Good soil, mixed farms', 'Mostly leave'], ['West', 'Flat land, cotton', 'Mostly leave']]), cap: 'The land, the farms and the votes go together.',
+  ex: { q: 'Why did East Tennessee vote against leaving?', steps: ['It had few large farms and few enslaved people.', 'Many people there did not trust rich planters.', 'They felt loyal to the Union.'], a: 'It had little to gain from the Confederacy.' },
+  ex2: { q: 'Test style. Which event changed most minds in Middle Tennessee: Lincoln\'s election, Fort Sumter with the call for soldiers, or the Battle of Shiloh?', steps: ['After the election, the state still voted no.', 'Shiloh came in 1862, after the vote.', 'Look at what happened between February and June.'], a: 'Fort Sumter and the call for soldiers' },
+  watch: 'Be careful with sentences that begin "Tennessee thought." The state was divided. Say which part or which group.',
+  tip: 'No in February, yes in June.',
+  life: 'You may find soldiers of both sides in one Tennessee family tree. Ask older relatives.',
+  test: 'Expect a table of votes or a map by region, and a question about reasons for the difference.',
+  links: ['battles', 'crisis', 'cotton'],
+  quick: [['Where did the war begin?', 'At Fort Sumter'], ['Which part of Tennessee voted to stay?', 'East Tennessee'], ['When did Tennessee vote to leave?', 'June 1861'], ['Which Tennessee senator stayed loyal to the Union?', 'Andrew Johnson'], ['Challenge: Why did both armies want to control Tennessee?', 'Its rivers and railroads led deep into the South']] };
+
+N.battles = { name: 'Battles and soldiers of the Civil War',
+  big: 'Sam Watkins from Columbia, Tennessee, was a private from the start of the war to its end. About twenty years later he wrote it all down. As you study the battles, remember that every number in a table was a person like Watkins.',
+  words: [['Fort Donelson', 'The fort on the Cumberland River that fell to Grant in February 1862.'], ['Shiloh', 'The battle in Tennessee in April 1862 that shocked the nation.'], ['Casualties', 'Soldiers who were killed, wounded or missing.'], ['Vicksburg', 'The river city in Mississippi that fell in July 1863.'], ['Gettysburg', 'The battle in Pennsylvania that stopped Lee in July 1863.'], ['Memoir', 'A book about the past by someone who lived through it.']],
+  rules: ['February 1862: Forts Henry and Donelson fell. The rivers were open, and Nashville fell next.', 'April 1862: Shiloh had about 23,700 casualties in two days.', 'September 1862: Antietam opened the way to emancipation.', 'July 1863: Vicksburg gave the Union the Mississippi. Gettysburg stopped Lee.', 'November 1863: the Union won at Chattanooga and opened the way to Atlanta.'],
+  pic: K.flow([['Feb 1862', 'forts fall'], ['Apr 1862', 'Shiloh'], ['Sep 1862', 'Antietam'], ['Jul 1863', 'two wins'], ['Nov 1863', 'the road south']]), cap: 'Rivers and railroads decided where armies fought.',
+  ex: { q: 'Why were Forts Henry and Donelson so important?', steps: ['They guarded two rivers in Tennessee.', 'When they fell, Union boats could go deep into the South.', 'The Confederate army then had to leave Nashville.'], a: 'They opened the rivers to the Union.' },
+  ex2: { q: 'Test style. One soldier wrote a diary during the war. Watkins wrote a book 20 years later. What is one strength of each?', steps: ['A diary is written on the day, so little is forgotten.', 'A book looks back and can explain more.', 'Both show one person\'s view.'], a: 'The diary is fresh. The book has had time to think.' },
+  watch: 'Be careful to use the word casualties correctly. It does not mean only the dead. It includes the wounded and the missing.',
+  tip: 'Forts, Shiloh, Vicksburg, Chattanooga.',
+  life: 'You can visit Shiloh, Fort Donelson or Chattanooga. The National Park Service looks after all three.',
+  test: 'Expect a map of rivers, a table of casualties or lines from Watkins, and a question about why a battle mattered.',
+  links: ['outbreak', 'freedom', 'recon'],
+  quick: [['Who captured Fort Donelson?', 'Ulysses S. Grant'], ['Which battle showed that the war would be long?', 'Shiloh'], ['Which river did the Union win at Vicksburg?', 'The Mississippi'], ['What are casualties?', 'Soldiers who were killed, wounded or missing'], ['Challenge: Why might a book written 20 years after a battle contain mistakes?', 'Memory changes with time, and the writer may have read or heard other stories since then']] };
+
+N.tnrecon = { name: 'Reconstruction in Tennessee',
+  big: 'Tennessee was the first Confederate state to come back. It was also the place where the Ku Klux Klan began. The same few years brought the vote to Black men and terror to stop them from using it. You have to hold both facts in your mind.',
+  words: [['William Brownlow', 'The governor who led the state back in 1866.'], ['Ku Klux Klan', 'The group that used terror to stop Black people from using their rights.'], ['Martial law', 'Rule by soldiers in an emergency.'], ['Militia', 'Citizens who serve as soldiers for a state.'], ['Poll tax', 'A fee to vote.'], ['Freedmen\'s Bureau', 'The office that helped with schools and work contracts.']],
+  rules: ['1866: Tennessee approved the Fourteenth Amendment and returned. So it was not put under army rule.', '1866: the Klan began in Pulaski.', '1867: Black men in Tennessee could vote.', '1869: Brownlow used the militia and martial law against the Klan.', '1870: a new state constitution kept the end of slavery, but it allowed a poll tax.'],
+  pic: K.flow([['1866', 'back in'], ['1866', 'the Klan'], ['1867', 'Black men vote'], ['1869', 'martial law'], ['1870', 'poll tax']]), cap: 'Forward and backward in five years.',
+  ex: { q: 'How could a poll tax limit voting without naming race?', steps: ['Everyone had to pay the same tax.', 'Most freed people had very little money.', 'So it kept many Black voters away, and poor white voters, too.'], a: 'People who could not pay could not vote.' },
+  ex2: { q: 'Test style. Fisk University opened in Nashville in 1866. How does it fit this time?', steps: ['Most freed people had been kept from learning before.', 'They wanted schools very much.', 'Churches, the Freedmen\'s Bureau and freed people themselves paid for them.'], a: 'It shows how much freed people wanted education and what they built.' },
+  watch: 'Be careful with the date of the end. In Tennessee, former Confederates won back power by about 1870. In some other states it took until 1877.',
+  tip: 'First back, first Klan.',
+  life: 'You can hear the Fisk Jubilee Singers today. They began in 1871 and made spirituals famous around the world.',
+  test: 'Expect a law, a letter or a timeline, and a question about gains, limits or violence.',
+  links: ['recon', 'freed', 'outbreak'],
+  quick: [['Which Confederate state returned first?', 'Tennessee'], ['Where did the Klan begin?', 'Pulaski, Tennessee'], ['When could Black men in Tennessee vote after the war?', '1867'], ['What is martial law?', 'Rule by soldiers in an emergency'], ['Challenge: Why did the Klan attack teachers and schools?', 'Education gave Black people power to read contracts, vote and speak for themselves']] };
+
+(window.OWL_NOTE_GROUPS = window.OWL_NOTE_GROUPS || {}).HT8 = { subject: 'Social Studies', state: 'Tennessee', code: 'TN', groups: [
+  ['Colonies and Revolution', ['first', 'regions', 'empires', 'french', 'protest', 'declare', 'war']],
+  ['A new government', ['articles', 'convention', 'principles']],
+  ['The young nation', ['presidents', 'statehood', 'jefferson', 'war1812']],
+  ['Growth and change', ['cotton', 'slavery', 'industry', 'growth', 'reform', 'jackson', 'removal', 'destiny', 'texas', 'trails']],
+  ['Civil War and Reconstruction', ['crisis', 'outbreak', 'battles', 'freedom', 'recon', 'tnrecon', 'freed']]] };
+(window.OWL_NOTE_FREE = window.OWL_NOTE_FREE || {}).HT8 = ['protest', 'declare', 'principles', 'statehood', 'war1812', 'slavery', 'texas', 'recon'];
+})();

@@ -58,4 +58,28 @@ add('HN8', { articles: ['HM8.articles', { links: ['convention', 'constitution', 
   connect: ['H7.regions', { links: ['culture', 'trade', 'maps'] }], environment: ['HD6.adapt', { links: ['physical', 'energy', 'settle'] }],
   govtypes: ['H7.govtypes', { links: ['cooperation', 'systems', 'constitution'] }], cooperation: ['H7.cooperation', { links: ['govtypes', 'trade', 'energy'] }],
   systems: ['H7.systems', { links: ['trade', 'govtypes', 'data'] }], trade: ['H7.markets', { links: ['systems', 'energy', 'connect'] }] });
+/* Tennessee grade 6 */
+add('HT6', { early: ['HL4.farming', { links: ['mesoland', 'egyptland', 'mesolife'] }], mesoland: ['HL4.meso', { links: ['mesolife', 'early', 'egyptland'] }],
+  mesolife: ['H7.rivers', { links: ['mesoland', 'egyptland', 'india'] }], egyptland: ['HL4.egypt', { links: ['egyptlife', 'early', 'mesoland'] }],
+  egyptlife: ['HL4.tombs', { links: ['egyptland', 'judaism', 'mesolife'] }], india: ['HL4.india', { links: ['indiafaith', 'silk', 'mesolife'] }],
+  confucius: ['HL4.china', { links: ['chinarule', 'silk', 'indiafaith'] }], silk: ['HL4.silk', { links: ['confucius', 'empire', 'indiafaith'] }],
+  greece: ['HL4.citystates', { links: ['greekwars', 'greeklife', 'republic'] }], greeklife: ['HL4.greeks', { links: ['greece', 'greekwars', 'republic'] }],
+  republic: ['HL4.rome', { links: ['empire', 'builders', 'greece'] }], empire: ['HL4.empire', { links: ['republic', 'builders', 'christianity'] }] });
+/* Tennessee grade 7 */
+add('HT7', { byzantium: ['HN8.byzantium', { links: ['islam', 'scholars', 'church'] }], islam: ['HL5.islam', { links: ['scholars', 'goldsalt', 'crusades'] }],
+  goldsalt: ['HL5.africa', { links: ['griots', 'islam', 'explorers'] }], feudal: ['HL5.feudal', { links: ['church', 'crusades', 'japan'] }],
+  plague: ['HL5.crises', { links: ['mongols', 'feudal', 'renaissance'] }], renaissance: ['HL5.renaissance', { links: ['reformation', 'science', 'scholars'] }],
+  science: ['HL5.science', { links: ['renaissance', 'reformation', 'explorers'] }], nations: ['HL5.nations', { links: ['empires', 'conquest', 'explorers'] }],
+  empires: ['HL5.aztec', { links: ['nations', 'conquest', 'explorers'] }], explorers: ['HL5.explore', { links: ['conquest', 'colonies', 'science'] }],
+  conquest: ['HL5.contact', { links: ['explorers', 'empires', 'colonies'] }] });
+/* Tennessee grade 8 */
+add('HT8', { first: ['HL6.first', { links: ['regions', 'empires', 'french'] }], regions: ['HL6.regions', { links: ['first', 'empires', 'cotton'] }],
+  french: ['HM8.french', { links: ['protest', 'empires', 'declare'] }], protest: ['HM8.acts', { links: ['french', 'declare', 'war'] }],
+  declare: ['HM8.declare', { links: ['protest', 'war', 'principles'] }], war: ['HM8.revwar', { links: ['declare', 'articles', 'protest'] }],
+  convention: ['HM8.convention', { links: ['articles', 'principles', 'slavery'] }], principles: ['HM8.constitution', { links: ['convention', 'presidents', 'recon'] }],
+  presidents: ['HM8.presidents', { links: ['principles', 'jefferson', 'statehood'] }], jefferson: ['HM8.louisiana', { links: ['presidents', 'war1812', 'destiny'] }],
+  war1812: ['HM8.war1812', { links: ['jefferson', 'jackson', 'growth'] }], industry: ['HM8.immigrants', { links: ['growth', 'reform', 'cotton'] }],
+  growth: ['HM8.growth', { links: ['industry', 'cotton', 'trails'] }], reform: ['HM8.reform', { links: ['slavery', 'industry', 'freedom'] }],
+  jackson: ['HM8.jackson', { links: ['removal', 'war1812', 'statehood'] }], freedom: ['HM8.freedom', { links: ['battles', 'recon', 'slavery'] }],
+  recon: ['HM8.recon', { links: ['tnrecon', 'freed', 'freedom'] }], freed: ['HM8.denied', { links: ['recon', 'tnrecon', 'freedom'] }] });
 })();
