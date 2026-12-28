@@ -666,6 +666,7 @@ const sayWords = t => String(t).replace(/<\/?(?:b|i|em|u|strong|br)\s*\/?>/g, ''
   .replace(/(^|[^\d/.,])(\d+) (?=\d{1,4} ?\/ ?\d)/g, '$1$2 and ').replace(/([\d.,]+) ?\/ ?(\d+)(?=\)?\s*(?:÷|divided by) ?[\d(−-])/g, '$1 over $2').replace(/((?:÷|divided by) *\(?[−-]?(?:\d+ and )?[\d.]+) ?\/ ?(?=\d)/g, '$1 over ')
   .replace(/\b(km|m|mi)\/(h|s)\b/g, (x, u, t) => `${UNITW[u]} per ${t === 'h' ? 'hour' : 'second'}`)
   .replace(/\?\s?\/\s?(?=\d)/g, 'blank divided by ').replace(/(\d|\)|\b[a-z])\s?\/\s?(?=[\d(]|[a-z]\b)/g, '$1 divided by ').replace(/([a-z])\/(?=\d)/g, '$1 divided by ').replace(/\u0001/g, '/')
+  .replace(/([.!?])?\s+·\s+(?=Part [A-D]:)/g, (m, p) => (p || '.') + ' ') // the dot between two parts' answers is a pause, not "times"
   .replace(/\s*·\s*(?=[\da-z(])/gi, ' times ');
 const sayMath = t => sayWords(t).replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/[↳→←↔↑]/g, ', ')
   .replace(/(^|[\s(])[−-](?=\d)/g, '$1negative ').replace(/\s*−\s*(?=[\d(a-z?])/gi, ' minus ').replace(/(\d)\s+-\s+(\d)/g, '$1 minus $2')
@@ -1920,12 +1921,14 @@ function speak(it, btn){
 }
 
 const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five'];
-function body(it, a, nm = 'q'){
+// hk: the key that the Highlight tool stores this question's (or this part's) colored words under.
+const hlA = k => tlOn() && !drOn() && !/undefined/.test(k) ? ` data-hl="${esc(k)}"` : '';
+function body(it, a, nm = 'q', hk = it.id){
   if (it.type === 'mc' || it.type === 'multi'){
     const multi = it.type === 'multi';
     return `${multi ? `<p class="note">${it.n ? `Choose ${NUMW[it.n] || it.n} answers.` : 'Select all that apply.'}</p>` : ''}<div class="opts" role="${multi?'group':'radiogroup'}">${it.choices.map((c,j) => {
       const on = multi ? (a||[]).includes(j) : a === j;
-      return `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="${nm}" value="${j}" ${on?'checked':''}> <b class="ltr">${String.fromCharCode(65+j)}.</b><span${/^\p{Extended_Pictographic}\uFE0F?$/u.test(c) ? ' class="bigpic"' : ''}>${esc(c)}</span></label>`;
+      return `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="${nm}" value="${j}" ${on?'checked':''}> <b class="ltr">${String.fromCharCode(65+j)}.</b><span${/^\p{Extended_Pictographic}\uFE0F?$/u.test(c) ? ' class="bigpic"' : ''}${hlA(`c:${hk}:${j}`)}>${esc(c)}</span></label>`;
     }).join('')}</div>`;
   }
   // Click-the-sentence (like FAST's selectable hot text): sentences from the passage; the child clicks the one(s) asked for.
@@ -1935,7 +1938,7 @@ function body(it, a, nm = 'q'){
     if (it.spot && figs[it.spot.k]) return `<p class="note">Click ${n > 1 ? `${NUMW[n] || n} parts` : 'one part'} of the picture. Click again to unselect.</p><div class="fig spotfig">${figs[it.spot.k]({ ...it.spot, hot: { nm, sel: a || [] } })}</div>`;
     return `<p class="note">Click ${n > 1 ? `${NUMW[n] || n} sentences` : 'the sentence'}. Click again to unselect.</p>${it.lead ? `<p class="hlead">${esc(it.lead)}</p>` : ''}<div class="hot" role="group">${it.opts.map((o,j) => `<span role="button" tabindex="0" class="hs" data-h="${j}" data-nm="${nm}" aria-pressed="${(a||[]).includes(j)}">${esc(o)}</span>`).join(' ')}</div>`;
   }
-  if (it.type === 'ebsr') return it.parts.map((p, k) => `<section class="ebsr"><h4>Part ${'AB'[k]}</h4><div class="stem">${esc(p.stem)}</div>${body(p, (a || [])[k], 'q' + k)}</section>`).join('');
+  if (it.type === 'ebsr') return it.parts.map((p, k) => `<section class="ebsr"><h4>Part ${'AB'[k]}</h4><div class="stem"${hlA(`e:${hk}:${k}`)}>${esc(p.stem)}</div>${body(p, (a || [])[k], 'q' + k, hk + ':' + k)}</section>`).join('');
  // Written response (state tests such as STAAR's extended constructed response): not scored here; the parent report shows it with a checklist.
   if (it.type === 'write') return `${it.plan ? `<ul class="wplan">${it.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<label for="wr" class="note">Type your answer below. ${esc(it.len || '')}</label><textarea id="wr" rows="12" style="width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid #cfe0e3;margin-top:6px">${esc(a ?? '')}</textarea><p class="note" id="wrn">${String(a || '').trim().split(/\s+/).filter(Boolean).length} words</p>`;
   if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac || it.expr || it.eqn ? 'text' : (it.rule && it.rule.dec) || gnum() >= 4 ? 'decimal' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>${ansKeys(it)}${it.eqn ? `<p class="note">${it.eqn.kind === 'expr' ? 'Type an expression, like 3 × 4 + 2.' : it.eqn.kind === 'ineq' ? `Type an inequality, like ${it.eqn.v} > 3. You can type <= for ≤ and >= for ≥.` : it.eqn.kind === 'lin' ? `Type an equation with ${it.eqn.y} and ${it.eqn.v}, like ${it.eqn.y} = 4${it.eqn.v} + 9.` : `Type an equation, like ${it.eqn.v ? `3 × ${it.eqn.v} = 12` : '3 × 4 = 12'}.`} Tap a symbol to add it. You can also type * for × and / for ÷.</p>` : it.rule ? '<p class="note">More than one answer can be right. Type one number that works.</p>' : it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : it.expr ? `<p class="note">Type an expression, like 3x + 2 or 4(x − 1). Use ^ for exponents: x^2 means x². ${it.form === 'simple' ? 'Combine like terms, with no parentheses.' : it.form === 'factor' ? 'Write it as a number times a sum in parentheses.' : ''}</p>` : ''}`;
@@ -1955,15 +1958,15 @@ function body(it, a, nm = 'q'){
   if (it.type === 'drag') return `<p class="note">Drag each label into a box. On a touch screen or keyboard, tap a label, then tap a box. To change an answer, move the label again.</p><div class="dnd" data-dnd>${dragHtml(it, a)}</div>`;
   // Drop-down (like FAST's editing task choice): pick a word or number for each blank in the sentence.
   if (it.type === 'drop'){ const s = a || [];
-    return `<p class="note">Choose from each drop-down menu.</p><p class="dropt">${it.text.split(/\{(\d)\}/).map((x, j) => j % 2 ? `<select data-m="${x}" aria-label="Blank ${+x + 1}"><option value="">Choose</option>${it.opts[x].map(o => `<option ${s[x]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>` : esc(x)).join('')}</p>`; }
+    return `<p class="note">Choose from each drop-down menu.</p><p class="dropt">${it.text.split(/\{(\d)\}/).map((x, j) => j % 2 ? `<select data-m="${x}" aria-label="Blank ${+x + 1}"><option value="">Choose</option>${it.opts[x].map(o => `<option ${s[x]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>` : x.trim() ? `<span${hlA(`d:${hk}:${j}`)}>${esc(x)}</span>` : esc(x)).join('')}</p>`; }
   // Table to fill in (performance tasks): null cells are boxes to type in; answers are kept in reading order.
   if (it.type === 'fill'){ const s = Array.isArray(a) ? a : []; let k = -1;
     return `<p class="note">Type your answers in the boxes.</p><div class="scroll"><table class="pttab fillt"><thead><tr>${it.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${it.rows.map(r => `<tr>${r.map((c, j) => c === null ? (k++, `<td><input data-fc="${k}" inputmode="${it.answer.every(x => typeof x === 'number') ? 'decimal' : 'text'}" autocomplete="off" aria-label="${esc(r[0])}: ${esc(it.head[j])}" value="${esc(s[k] ?? '')}"></td>`) : j ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
   if (it.type === 'match'){
     const s = a || [];
     // Table match (like FAST): one row per statement, one column per choice; click one box in each row.
-    if (it.grid) return `<div class="gridw"><table class="gridm"><thead><tr><th></th>${it.opts.map(o => `<th scope="col">${esc(o)}</th>`).join('')}</tr></thead><tbody>${it.rows.map((r,j) => `<tr><th scope="row">${esc(r[0])}</th>${it.opts.map(o => `<td><label><input type="radio" name="g${j}" data-gm="${j}" value="${esc(o)}" aria-label="${esc(r[0])}: ${esc(o)}" ${s[j]===o?'checked':''}><span class="gml">${esc(o)}</span></label></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    if (it.opts) return `<div class="match tbl">${it.rows.map((r,j) => `<div><span>${esc(r[0])}</span><select data-m="${j}" aria-label="${esc(r[0])}"><option value="">Choose</option>${it.opts.map(o => `<option ${s[j]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')}</div>`;
+    if (it.grid) return `<div class="gridw"><table class="gridm"><thead><tr><th></th>${it.opts.map(o => `<th scope="col">${esc(o)}</th>`).join('')}</tr></thead><tbody>${it.rows.map((r,j) => `<tr><th scope="row"${hlA(`m:${hk}:${j}`)}>${esc(r[0])}</th>${it.opts.map(o => `<td><label><input type="radio" name="g${j}" data-gm="${j}" value="${esc(o)}" aria-label="${esc(r[0])}: ${esc(o)}" ${s[j]===o?'checked':''}><span class="gml">${esc(o)}</span></label></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    if (it.opts) return `<div class="match tbl">${it.rows.map((r,j) => `<div><span${hlA(`m:${hk}:${j}`)}>${esc(r[0])}</span><select data-m="${j}" aria-label="${esc(r[0])}"><option value="">Choose</option>${it.opts.map(o => `<option ${s[j]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')}</div>`;
     return `<div class="match">${it.rows.map((r,j) => `<div><span>${r[0]}</span><select data-m="${j}" aria-label="Compare ${r[0]} and ${r[1]}"><option value="">?</option>${['<','>','='].map(o => `<option ${s[j]===o?'selected':''}>${o}</option>`).join('')}</select><span>${r[1]}</span></div>`).join('')}</div>`;
   }
 }
@@ -2699,6 +2702,7 @@ function hlPaint(el, list){
   for (const [s, e, c] of list){
     for (const [n, p] of hlText(el)){
       const a = Math.max(s, p), b = Math.min(e, p + n.data.length); if (a >= b || !n.data.slice(a - p, b - p).trim()) continue;
+      if (n.parentNode instanceof SVGElement || n.parentNode.closest('option,select,button,textarea')) continue; // a <mark> cannot live inside a drawing or a menu
       let node = n; if (a > p) node = node.splitText(a - p); if (b - a < node.data.length) node.splitText(b - a);
       const m = document.createElement('mark'); m.className = 'hl hl-' + c; node.replaceWith(m); m.appendChild(node);
     }
@@ -2753,8 +2757,18 @@ document.addEventListener('selectionchange', () => { clearTimeout(hlT); hlT = se
    on a highlight takes it off. Up-and-down drags still scroll the page (touch-action: pan-y on the text). */
 const hiOn = () => tlOn() && !drOn() && !!TL.hi;
 const hiCol = () => HLC.includes(TL.hc) ? TL.hc : 'y';
-const hiNote = it => !hiOn() ? '' : `<p class="xnote hinote" role="status">Highlight is on: drag across words in the question${it.psg ? ' or passage' : ''} to color them. Tap a highlight to take it off. <span class="hisw">${HLC.map(c => `<button type="button" class="hl-${c}" data-hsw="${c}" aria-pressed="${hiCol() === c}" aria-label="Use ${HLN[c]}" title="${HLN[c]}"></button>`).join('')}<button type="button" class="linkbtn" id="hiclr">Clear all here</button></span></p>`;
+const hiNote = it => !hiOn() ? '' : `<p class="xnote hinote" role="status">Highlight is on: drag across words in the ${it.psg ? 'passage, the ' : ''}question or the answer choices to color them. Tap a highlight to take it off. <span class="hisw">${HLC.map(c => `<button type="button" class="hl-${c}" data-hsw="${c}" aria-pressed="${hiCol() === c}" aria-label="Use ${HLN[c]}" title="${HLN[c]}"></button>`).join('')}<button type="button" class="linkbtn" id="hiclr">Clear all here</button></span></p>`;
 const hiStyle = () => hiOn() ? ' style="touch-action:pan-y"' : '';
+// A table or other text-only picture under the question can be highlighted too; drawings (SVG) and anything with buttons cannot.
+const figBox = it => { const h = figs[it.fig.k](it.fig); return `<div class="fig"${/<svg|<canvas|<button|<input|<select|<textarea/.test(h) ? '' : hlA('f:' + it.id)}>${h}</div>`; };
+// Finger highlighting needs touch-action: pan-y on a block around the words. A table that scrolls sideways keeps its scrolling instead.
+function hiTouch(){ if (!hiOn()) return; app.querySelectorAll('[data-hl]').forEach(el => { const sc = el.closest('.scroll,.gridw'); if (sc && sc.scrollWidth > sc.clientWidth + 1) return; (el.closest('.opt,.dropt,.fig,th,td') || el).style.touchAction = 'pan-y'; }); }
+let hiSup = 0, hiSupK = '';
+// Coloring words on an answer choice must not also pick that choice: the click that ends a mouse selection inside the
+// choice, or that follows a finger drag across it, is dropped. A plain click or tap still picks the choice.
+document.addEventListener('click', e => { if (!tlOn() || drOn() || !(e.target instanceof Element)) return; const lab = e.target.closest('label'); if (!lab || !app.contains(lab)) return;
+  const s = window.getSelection(), k = (lab.querySelector('[data-hl]') || lab.closest('[data-hl]') || {}).dataset;
+  if ((k && k.hl === hiSupK && Date.now() - hiSup < 300) || (s && !s.isCollapsed && s.toString().trim() && (lab.contains(s.anchorNode) || lab.contains(s.focusNode)))){ e.preventDefault(); e.stopPropagation(); } }, true); // also keeps Cross out from taking it as a tap
 function hiAt(el, x, y){
   let r = null;
   try { if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y);
@@ -2793,7 +2807,7 @@ document.addEventListener('pointermove', e => { const d = hiD; if (!d || e.point
   hiPrev(d.el, ...hiSnap(d.el, d.a, b)); });
 function hiEnd(e, keep){ const d = hiD; if (!d || e.pointerId !== d.id) return; hiD = null; hiPrev(null); if (!d.on || !keep || !tlOn() || !document.contains(d.el)) return;
   const k = d.el.dataset.hl, T = tl(), [s, t] = hiSnap(d.el, d.a, d.b); if (t <= s) return;
-  T.hl[k] = [...hlCut(T.hl[k] || [], s, t), [s, t, hiCol()]]; save(); hlPaint(d.el, T.hl[k]); }
+  T.hl[k] = [...hlCut(T.hl[k] || [], s, t), [s, t, hiCol()]]; save(); hlPaint(d.el, T.hl[k]); hiSup = Date.now(); hiSupK = k; }
 document.addEventListener('pointerup', e => hiEnd(e, true));
 document.addEventListener('pointercancel', e => hiEnd(e, false));
 
@@ -2850,7 +2864,7 @@ function tlPanel(){
         : `<li><b>Questions:</b> see every question, jump to one, and find the ones you skipped (!) or marked (🚩).</li>
         <li><b>Mark:</b> flag a question you want to check again before you finish.</li>
         <li><b>Cross out:</b> turn it on, then tap answer choices you know are wrong. Tap again to bring one back. With a mouse you can also right-click a choice.</li>`}
-        <li><b>Highlight:</b> turn it on, then drag across words in the passage or question to color them. Pick one of four colors in the yellow bar. Tap a highlight to take it off. You can also select words at any time and pick a color.</li>
+        <li><b>Highlight:</b> turn it on, then drag across words in the passage, the question, a table or the answer choices to color them. Pick one of four colors in the yellow bar. Tap a highlight to take it off. You can also select words at any time and pick a color.</li>
         <li><b>Line reader:</b> shows one line at a time. Move it with the mouse, tap where you are reading, or use the ▲ ▼ buttons or arrow keys.</li>
         ${ttsHelp()}
         <li><b>Zoom:</b> make the words and pictures bigger or smaller.</li><li><b>${tnOn() ? 'Contrast' : 'Display'}:</b> change the colors or use easier-to-read text with more spacing.</li>
@@ -2951,6 +2965,7 @@ function tlBar(it){
 function tlBind(it, finish){
   const T = tl();
   app.querySelectorAll('[data-hl]').forEach(el => { const L = T.hl[el.dataset.hl]; if (L && L.length) hlPaint(el, L); });
+  hiTouch();
   // Crossed-out choices
   const xs = T.x[it.id] || [];
   app.querySelectorAll('.opt').forEach((o, j) => { if (xs.includes(j)){ o.classList.add('xd'); o.insertAdjacentHTML('beforeend', '<span class="sr"> (crossed out)</span>'); } });
@@ -3229,6 +3244,7 @@ document.addEventListener('click', e => { if (!tlOn() || !TL.hi || !(e.target in
   if (!el || !app.contains(el) || (s && !s.isCollapsed)) return;
   const r = document.createRange(); r.selectNodeContents(m);
   const [a] = hlOffsets(el, r), T = tl(), k = el.dataset.hl; T.hl[k] = (T.hl[k] || []).filter(([x, y]) => !(a >= x && a < y));
+  if (m.closest('label')) e.preventDefault();
   save(); hlPaint(el, T.hl[k]); });
 
 /* ----- line guide: one straight line under the text, moved by its handle or the arrow keys ----- */
@@ -3403,7 +3419,7 @@ function question(){
   const qa = `${it.say ? '<button class="btn" id="say" type="button" style="margin-bottom:12px">🔊 Listen</button>' : bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px" aria-label="Read to me">🔊 Read to me</button>' : ''}
     ${it.stretch ? `<p class="stretch">⭐ Bonus question! You are doing so well that here is one from ${gname(it.stretch)}. It is extra: it does not count in your score, right or wrong.</p>` : ''}
     ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}${it.psg && st.subject !== 'read' && ttsOn() ? `<button type="button" class="ghost small" id="tlsayp" style="margin-bottom:12px">🔊 Read the ${it.pt ? 'task' : 'information'} aloud</button>` : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"${hiStyle()}` : ''}>${esc(it.stem)}</div>
-    ${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}
+    ${it.fig ? figBox(it) : ''}
     ${body(it, a)}
     ${jotHtml()}
     ${hintOn ? `<div class="fb h" role="status" data-rdbox><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}<p>${rdBtn()}</p></div>` : ''}
