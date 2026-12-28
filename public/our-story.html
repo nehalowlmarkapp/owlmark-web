@@ -21,7 +21,7 @@
 .stop{background:var(--teal);color:#fff;border-radius:22px;padding:30px;margin:0 0 22px}.stop h1{color:#fff;font-size:clamp(28px,4vw,40px);margin:0 0 10px;line-height:1.15}.stop p{font-size:19px;line-height:1.5;margin:0;max-width:60ch}
 .stop{display:grid;grid-template-columns:1fr 300px;gap:30px;align-items:center}.stop img{width:100%;height:auto;border-radius:18px;display:block}.stop .by{margin-top:18px;font-size:16px}.stop .by strong{display:block;font:600 21px Fredoka,sans-serif;color:var(--sun)}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin:0 0 22px}.sgrid>div{border:2px solid var(--teal2);border-top:4px solid var(--sun);border-radius:16px;padding:18px 20px}.sgrid .wide{grid-column:1/-1}
-.sgrid h2{font:600 21px/1.25 Fredoka,sans-serif;margin:0 0 6px}.sgrid p{margin:0}
+.part{font:600 27px/1.2 Fredoka,sans-serif;margin:30px 0 14px}.sgrid h3{font:600 21px/1.25 Fredoka,sans-serif;margin:0 0 6px}.sgrid p{margin:0}
 .hope{font:600 23px/1.4 Fredoka,sans-serif;margin:0 0 16px}.sign strong{display:block;font:600 21px Fredoka,sans-serif}
 .cta{display:inline-block;background:var(--sun);color:#10262d;font-weight:800;text-decoration:none;border-radius:999px;padding:12px 22px;margin:8px 8px 0 0}.cta.ghost{background:transparent;border:2px solid currentColor;color:inherit}
 @media(max-width:760px){.stop{padding:22px 18px}.stop{grid-template-columns:1fr}.stop img{max-width:300px}}
@@ -31,14 +31,19 @@
 <nav><a href="/" class="brand"><img src="/logo-owl.svg" width="32" height="32" alt=""> <span class="lgtx">Owlmark<small class="lgtag">Short practice. Calm, confident test days.</small></span></a></nav>
 <main>
 <div class="stop"><div><h1>Why I built Owlmark</h1><p>I'm a parent first. Owlmark is what I went looking for to help my own kids, and couldn't find in one place.</p><p class="by"><strong>Nehal Patel</strong>Founder of Owlmark, and a parent</p></div><img src="/img/nehal-patel.jpg" width="960" height="1200" alt="Nehal Patel, founder of Owlmark"></div>
+<h2 class="part">What we struggled with</h2>
 <div class="sgrid">
-<div><h2>Finding out too late</h2><p>Most parents I know didn't think about the state test until the results came home, in the middle of the year or even at the end. I wanted parents to know early, while there is still time to help.</p></div>
-<div><h2>Playing catch-up all year</h2><p>Sometimes parents learn that a child is missing a skill weeks after it was taught. Then they have to go back and work on it while keeping up with everything new. Playing catch-up all year long is a lot of stress for a family.</p></div>
-<div><h2>Practice that is hard to find</h2><p>Some states do publish practice tests, but many are short, and most parents don't know where to look. Practice makes us better at sports, at music, at anything. So I wanted plenty of it, including full-length tests, to get a child used to the questions and to staying focused for that long.</p></div>
-<div><h2>From paper to a screen</h2><p>Most of my kids' school work was on printed pages and written by hand. Then, all of a sudden, they had to sit through a long test online. They struggled with scrolling up and down, and with a row of tools they didn't know how to use. Many other parents told me the same thing.</p></div>
-<div><h2>A clear picture for parents</h2><p>I wanted regular updates on what my kids do well and where they need more practice. So Owlmark sends a weekly progress email, shows a "mistake fingerprint" of the kinds of mistakes a child makes, and gives a readiness estimate. Knowing where they stand gives me peace of mind.</p></div>
-<div><h2>A website I can trust</h2><p>No ads, ever. No child emails. No chat with strangers. I wanted a place my kids could use without me worrying, and I built it that way for your kids too.</p></div>
-<div class="wide"><h2>Help that costs too much</h2><p>A private tutor can cost $50 to $75 an hour. Tutoring centers often charge $150 to $200 a month for one subject, in a group. That adds up to hundreds or even thousands of dollars a year. I wanted good practice to be within every family's reach, so you can start Owlmark for free, and the Family plan is $9.99 a month for up to 3 kids.</p></div>
+<div><h3>Finding out too late</h3><p>Most parents I know didn't think about the state test until the results came home, in the middle of the year or even at the end. I wanted parents to know early, while there is still time to help.</p></div>
+<div><h3>Playing catch-up all year</h3><p>Sometimes parents learn that a child is missing a skill weeks after it was taught. Then they have to go back and work on it while keeping up with everything new. Playing catch-up all year long is a lot of stress for a family.</p></div>
+<div><h3>Practice that is hard to find</h3><p>Some states do publish practice tests, but many are short, and most parents don't know where to look. Practice makes us better at sports, at music, at anything. So I wanted plenty of it, including full-length tests, to get a child used to the questions and to staying focused for that long.</p></div>
+<div><h3>From paper to a screen</h3><p>Most of my kids' school work was on printed pages and written by hand. Then, all of a sudden, they had to sit through a long test online. They struggled with scrolling up and down, and with a row of tools they didn't know how to use. Many other parents told me the same thing.</p></div>
+<div class="wide"><h3>Help that costs too much</h3><p>A private tutor can cost $50 to $75 an hour. Tutoring centers often charge $150 to $200 a month for one subject, in a group. That adds up to hundreds or even thousands of dollars a year. I wanted good practice to be within every family's reach, so you can start Owlmark for free, and the Family plan is $9.99 a month for up to 3 kids.</p></div>
+</div>
+<h2 class="part">What I built instead</h2>
+<div class="sgrid">
+<div class="wide"><h3>Short daily practice with one friendly owl</h3><p>I wanted a short daily practice, not long, heavy sessions full of cartoons, extra visuals and sounds. So I thought of one friendly talking owl that teaches a new skill before asking kids to try it. Every answer is explained step by step, so a mistake becomes something to learn from and improve on.</p></div>
+<div><h3>A clear picture for parents</h3><p>I wanted regular updates on what my kids do well and where they need more practice. So Owlmark sends a weekly progress email, shows a "mistake fingerprint" of the kinds of mistakes a child makes, and gives a readiness estimate. Knowing where they stand gives me peace of mind.</p></div>
+<div><h3>A website I can trust</h3><p>No ads, ever. No child emails. No chat with strangers. I wanted a place my kids could use without me worrying, and I built it that way for your kids too.</p></div>
 </div>
 <p class="hope">My hope is simple: a child who sits down on test day and thinks, "I've done this before."</p>
 <p class="sign"><strong>Nehal Patel</strong>Founder of Owlmark, and a parent</p>
