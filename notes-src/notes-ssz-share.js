@@ -33,4 +33,29 @@ add('HK8', { religions: 'H7.religions', colonies: 'H8.colonies', revolution: 'H8
   movements: 'H8.reform', sources: 'H7.sources', ancient: 'H7.greecerome', govtypes: 'H7.govtypes', branches: ['V8.branches', { links: ['voting', 'constitution', 'principles'] }],
   systems: 'H7.systems', markets: 'H7.markets', routes: 'H7.routes', maps: 'H7.maps', rivers: 'H7.rivers', sections: 'H8.economy',
   culture: 'H7.regions', migration: 'H8.immigration', land: 'H8.geo' });
+/* Michigan grade 5 */
+add('HN5', { nations: ['HI5.nations', { links: ['explore', 'anishinaabek', 'exchange'] }], explore: ['HI5.explore', { links: ['nations', 'exchange', 'colonies'] }],
+  africa: ['HL5.africa', { links: ['slavery', 'exchange', 'explore'] }], exchange: ['HL5.contact', { links: ['explore', 'nations', 'slavery'] }],
+  colonies: ['HI5.settle', { links: ['explore', 'colonial', 'nations'] }], slavery: ['HL5.slavery', { links: ['africa', 'colonial', 'came'] }],
+  colonial: ['HI5.life', { links: ['colonies', 'slavery', 'causes'] }], causes: ['HI5.resist', { links: ['declare', 'colonial', 'bill'] }],
+  declare: ['HI5.declare', { links: ['causes', 'war', 'principles'] }], war: ['HL6.fight', { links: ['causes', 'declare', 'newgov'] }],
+  newgov: ['HI5.constitution', { links: ['principles', 'branches', 'bill'] }], bill: ['HI5.rights', { links: ['newgov', 'principles', 'citizens'] }],
+  branches: ['HI5.branches', { links: ['migov', 'principles', 'newgov'] }], taxes: ['HK5.taxes', { links: ['world', 'migov', 'citizens'] }],
+  citizens: ['HK5.citizens', { links: ['purpose', 'bill', 'taxes'] }], choices: ['HL3.choices', { links: ['market', 'making', 'work'] }],
+  market: ['HI5.price', { links: ['choices', 'making', 'world'] }], work: ['HI5.skills', { links: ['making', 'choices', 'cars'] }] });
+/* Michigan grade 8 */
+add('HN8', { articles: ['HM8.articles', { links: ['convention', 'constitution', 'presidents'] }], convention: ['HM8.convention', { links: ['articles', 'constitution', 'slavery'] }],
+  constitution: ['HM8.constitution', { links: ['convention', 'presidents', 'govtypes'] }], presidents: ['HM8.presidents', { links: ['constitution', 'parties', 'convention'] }],
+  parties: ['HM8.parties', { links: ['presidents', 'constitution', 'regions'] }], regions: ['H8.economy', { links: ['slavery', 'sections', 'west'] }],
+  reform: ['HM8.reform', { links: ['slavery', 'sections', 'recon'] }], sections: ['HL7.sections', { links: ['west', 'slavery', 'civilwar'] }],
+  civilwar: ['HM8.civilwar', { links: ['sections', 'recon', 'slavery'] }], recon: ['HM8.recon', { links: ['civilwar', 'century', 'constitution'] }],
+  early: ['HL4.farming', { links: ['rivers', 'nomads', 'namerica'] }], rivers: ['H7.rivers', { links: ['early', 'classical', 'nomads'] }],
+  classical: ['H7.greecerome', { links: ['empires', 'byzantium', 'rivers'] }], empires: ['HL4.empire', { links: ['classical', 'byzantium', 'routes'] }],
+  routes: ['H7.routes', { links: ['africa', 'religions', 'nomads'] }], religions: ['H7.religions', { links: ['routes', 'byzantium', 'culture'] }],
+  africa: ['HL5.africa', { links: ['routes', 'religions', 'namerica'] }], maps: ['H7.maps', { links: ['data', 'physical', 'connect'] }],
+  data: ['H7.geodata', { links: ['maps', 'settle', 'systems'] }], physical: ['HD6.climate', { links: ['maps', 'environment', 'settle'] }],
+  settle: ['HD6.settle', { links: ['data', 'physical', 'culture'] }], culture: ['HD6.culture', { links: ['connect', 'religions', 'settle'] }],
+  connect: ['H7.regions', { links: ['culture', 'trade', 'maps'] }], environment: ['HD6.adapt', { links: ['physical', 'energy', 'settle'] }],
+  govtypes: ['H7.govtypes', { links: ['cooperation', 'systems', 'constitution'] }], cooperation: ['H7.cooperation', { links: ['govtypes', 'trade', 'energy'] }],
+  systems: ['H7.systems', { links: ['trade', 'govtypes', 'data'] }], trade: ['H7.markets', { links: ['systems', 'energy', 'connect'] }] });
 })();
