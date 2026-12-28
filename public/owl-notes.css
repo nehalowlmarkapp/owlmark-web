@@ -86,3 +86,7 @@ main .on-ghost{background:transparent;border:2px solid var(--teal2);color:var(--
 @media print{.on-end,.owl-paywall,.owl-paywall-cta{display:none!important}}
 .on-h1s{display:block;font-size:.5em;font-weight:700;color:var(--mut,#55707a);margin-top:4px}
 @media print{.on-h1s{display:none}}
+/* Word tables (social studies, reading) use the full width, on screen and on paper: narrow columns of text would need a third page */
+.on-fig:has(.on-tbl){max-width:640px}
+@media print{.on-fig:has(.on-tbl){max-width:none}}
+@media (max-width:520px){.on-tbl td,.on-tbl th{hyphens:auto;overflow-wrap:break-word}.on-fig .on-tbl{font-size:13px}.on-tbl th,.on-tbl td{padding:4px 5px}}

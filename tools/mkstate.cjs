@@ -154,6 +154,12 @@ details{border-top:1px solid var(--teal2);padding:8px 0}details summary{cursor:p
 <nav><a href="/" class="brand"><img src="/logo-owl.svg" width="32" height="32" alt=""> <span class="lgtx">Owlmark<small class="lgtag">Short practice. Calm, confident test days.</small></span></a></nav>
 <main>
 `;
+// The state's own social studies Owl Notes, if it has any (tools/mknotes.cjs lists every page; Texas and Massachusetts use the unnamed sets).
+const NURL = fs.existsSync(path.join(__dirname, 'notes-urls.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'notes-urls.json'), 'utf8')) : [];
+const socNotes = name => { const at = `/owl-notes/${name.toLowerCase().replace(/[^a-z]+/g, '-')}-grade-`;
+  const l = name === 'Texas' ? [['8', '/owl-notes/grade-8-social-studies']] : name === 'Massachusetts' ? [['8', '/owl-notes/grade-8-civics']]
+    : NURL.filter(u => u.startsWith(at) && u.split('/').length === 3).map(u => [u.slice(at.length)[0], u]).sort();
+  return l.length ? ` ${name === 'Massachusetts' ? 'Civics' : 'Social studies'}: ${l.map(([g, u], i) => `<a href="${u}">${i ? g : 'Grade ' + g}</a>`).join(' · ')}.` : ''; };
 const foot = `</main>
 <footer><a href="/">Home</a> · <a href="/state-tests/">State test practice</a> · <a href="/owl-notes/">Owl Notes</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms of use</a></footer>
 </body>
@@ -213,7 +219,7 @@ ${EXTRA[code] ? `<p class="note"><b>${EXTRA[code][0]}:</b> ${EXTRA[code][1]} <a 
 `;
   // Printable study guides for the same grades (Owl Notes), one link per grade and subject.
   const ON = [['math', 'Math'], ['reading', 'Reading'], ['science', 'Science']];
-  h += `<p class="note"><b>Printable study guides:</b> <a href="/owl-notes/">Owl Notes</a> are one-page notes for every grade 3–8 skill, several free in each grade. ${ON.map(([u, n]) => `${n}: ${[3, 4, 5, 6, 7, 8].map(g => `<a href="/owl-notes/grade-${g}-${u}">${g === 3 ? 'Grade 3' : g}</a>`).join(' · ')}`).join('. ')}.</p>
+  h += `<p class="note"><b>Printable study guides:</b> <a href="/owl-notes/">Owl Notes</a> are one-page notes for every grade 3–8 skill, several free in each grade. ${ON.map(([u, n]) => `${n}: ${[3, 4, 5, 6, 7, 8].map(g => `<a href="/owl-notes/grade-${g}-${u}">${g === 3 ? 'Grade 3' : g}</a>`).join(' · ')}`).join('. ')}.${socNotes(name)}</p>
 `;
   const SF = STATEFAQ[code];
   if (SF) h += `<h2>${esc(d.name)} questions parents ask</h2>
