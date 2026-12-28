@@ -82,4 +82,8 @@ add('HT8', { first: ['HL6.first', { links: ['regions', 'empires', 'french'] }], 
   growth: ['HM8.growth', { links: ['industry', 'cotton', 'trails'] }], reform: ['HM8.reform', { links: ['slavery', 'industry', 'freedom'] }],
   jackson: ['HM8.jackson', { links: ['removal', 'war1812', 'statehood'] }], freedom: ['HM8.freedom', { links: ['battles', 'recon', 'slavery'] }],
   recon: ['HM8.recon', { links: ['tnrecon', 'freed', 'freedom'] }], freed: ['HM8.denied', { links: ['recon', 'tnrecon', 'freedom'] }] });
+/* Virginia grade 7 */
+add('HV7', { execjud: ['V8.branches', { links: ['congress', 'federal', 'courts'] }], parties: ['V8.elections', { links: ['voting', 'media', 'civic'] }],
+  media: ['V8.media', { links: ['civic', 'parties', 'voting'] }], systems: ['H7.systems', { links: ['market', 'choices', 'govecon'] }],
+  market: ['H7.markets', { links: ['choices', 'rules', 'world'] }], banks: ['HD7.money', { links: ['finance', 'govecon', 'business'] }] });
 })();

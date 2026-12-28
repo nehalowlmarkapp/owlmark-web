@@ -826,7 +826,7 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'civ-8': 'origins ideas independence framing branches elections citizens participate amend court powers mass press media'
 }).map(([k, v]) => [k, new Set(v.split(' '))]));
 // Social studies follows each state's own course, and these sets have a note for every topic: subject key → [state in the address, grades].
-const OWL_NOTE_STATES = { soc: ['colorado', '7'], socde: ['delaware', '45678'], socga: ['georgia', '8'], socin: ['indiana', '5'], socky: ['kentucky', '58'], socla: ['louisiana', '345678'], socmd: ['maryland', '8'], socmi: ['michigan', '58'], soctn: ['tennessee', '678'], socva: ['virginia', '4'] };
+const OWL_NOTE_STATES = { soc: ['colorado', '7'], socde: ['delaware', '45678'], socga: ['georgia', '8'], socin: ['indiana', '5'], socky: ['kentucky', '58'], socla: ['louisiana', '345678'], socmd: ['maryland', '8'], socmi: ['michigan', '58'], soctn: ['tennessee', '678'], socva: ['virginia', '47'] };
 for (const [s, [, gs]] of Object.entries(OWL_NOTE_STATES)) for (const g of gs) OWL_NOTE_IDS[`${s}-${g}`] = { has: () => true };
 const notesHref = (subj, g) => { const S = OWL_NOTE_STATES[subj]; return '/owl-notes/' + (S && S[1].includes(g) ? S[0] + '-' : '')
   + `grade-${g}-${subj === 'math' ? 'math' : subj === 'sci' ? 'science' : /^soc/.test(subj) ? 'social-studies' : subj === 'civ' ? 'civics' : 'reading'}`; };
