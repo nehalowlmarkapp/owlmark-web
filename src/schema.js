@@ -71,6 +71,10 @@ schema.push(`CREATE INDEX IF NOT EXISTS kid_state_parent ON kid_state (parent_id
 // 1 = live-mode Stripe data, 0/NULL = test mode. Test-mode rows are ignored once live keys are set (and vice versa).
 migrations.push(`ALTER TABLE subscriptions ADD COLUMN live INTEGER`);
 migrations.push(`ALTER TABLE subscriptions ADD COLUMN disc INTEGER`);
+// When the coupon on a plan ends (ms; 0 = no end date or not known) and whether the plan is free until then (Nehal 2026-12-28:
+// the Account page showed "$9.99 a month, renews Jan 28" on a plan with six free months).
+migrations.push(`ALTER TABLE subscriptions ADD COLUMN disc_end INTEGER`);
+migrations.push(`ALTER TABLE subscriptions ADD COLUMN disc_free INTEGER`);
 // Plan goals (bits): 1 = finish this week's plan days, 2 = take the weekly practice. Shown with a paid plan.
 migrations.push(`ALTER TABLE kids ADD COLUMN pgoal INTEGER NOT NULL DEFAULT 3`);
 

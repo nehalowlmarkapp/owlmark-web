@@ -81,12 +81,46 @@ async function prices(env) {
 
 // 1 while a coupon is on the subscription, so the Account page does not promise the list price for the next charge.
 async function discOf(p, env) { try { const r = await env.DB.prepare(`SELECT disc FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first(); return !!(r && r.disc); } catch (e) { return false; } }
+// What the coupon on a subscription does, for the Account page: when it ends, and whether it covers the whole price until then.
+// Stripe sends a discount as an object or as an id, and names its coupon in one of two places (discount.coupon, or
+// discount.source.coupon since API version 2025-09-30), so both forms are read. Returns null when there is no discount.
+async function discInfo(env, subId) {
+  let sub; try { sub = await stripe(env, 'GET', '/subscriptions/' + subId, { 'expand[]': 'discounts' }); } catch (e) { sub = await stripe(env, 'GET', '/subscriptions/' + subId); }
+  const list = (Array.isArray(sub.discounts) ? sub.discounts : []).concat(sub.discount ? [sub.discount] : []).filter(d => d && typeof d === 'object');
+  if (!list.length) return null;
+  const item = sub.items && sub.items.data && sub.items.data[0], price = item && item.price ? item.price.unit_amount : 0;
+  let end = 0, free = false;
+  for (const d of list) {
+    let c = d.coupon || (d.source && d.source.coupon) || null;
+    if (typeof c === 'string') { try { c = await stripe(env, 'GET', '/coupons/' + encodeURIComponent(c)); } catch (e) { c = null; } }
+    const full = !!c && (c.percent_off === 100 || (c.amount_off > 0 && price > 0 && (c.currency || 'usd') === 'usd' && c.amount_off >= price));
+    const at = d.end ? d.end * 1000 : 0;
+    if (full && !free) { free = true; end = at; } else if (!free && at > end) end = at;
+  }
+  return { end, free };
+}
+const discTried = new Map(); // per Worker instance: subscription id -> when Stripe was last asked
+// The stored copy of discInfo. A plan saved before these columns existed is looked up once, the first time its owner opens the account.
+async function discFacts(p, env) {
+  try {
+    const r = await env.DB.prepare(`SELECT sub_id, disc, disc_end, disc_free FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first();
+    if (!r || !r.disc) return { end: null, free: false };
+    if (r.disc_end == null && r.sub_id && !(Date.now() - (discTried.get(r.sub_id) || 0) < 600000)) {
+      discTried.set(r.sub_id, Date.now()); // if Stripe does not answer, ask again in ten minutes at the earliest; the page keeps its general wording until then
+      const f = await discInfo(env, r.sub_id);
+      r.disc_end = f ? f.end : 0; r.disc_free = f && f.free ? 1 : 0;
+      await env.DB.prepare(`UPDATE subscriptions SET disc_end = ?, disc_free = ? WHERE parent_id = ? AND ${MODE(env)}`).bind(r.disc_end, r.disc_free, p.id).run();
+    }
+    return { end: r.disc_end || null, free: !!r.disc_free };
+  } catch (e) { return { end: null, free: false }; }
+}
 export async function planOf(p, env) {
   if (!billingOn(env)) return { billing: false, active: true };
   const s = await env.DB.prepare(`SELECT status, interval, period_end, cancel_at_period_end, subject FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first();
   const active = !!s && ACTIVE.has(s.status);
+  const discount = !!(s && await discOf(p, env)), df = discount ? await discFacts(p, env) : { end: null, free: false };
   return { billing: true, active, status: s ? s.status : null, interval: s && s.interval, subject: (s && s.subject) || null, renews: s && s.period_end,
-    canceling: !!(s && s.cancel_at_period_end), hasCustomer: !!s, discount: !!(s && await discOf(p, env)) };
+    canceling: !!(s && s.cancel_at_period_end), hasCustomer: !!s, discount, discountEnd: df.end, discountFree: df.free };
 }
 
 // True when the customer was deleted in the Stripe dashboard: Stripe refuses checkout and the billing page for it.
@@ -201,6 +235,9 @@ async function saveSub(env, sub) {
       .bind(parentId, customer, sub.id, sub.status, interval, subject, periodEnd, sub.cancel_at_period_end ? 1 : 0, Date.now(), live).run();
   }
   try { await env.DB.prepare(`UPDATE subscriptions SET disc = ? WHERE ${where}`).bind(disc, parentId || customer).run(); } catch (e) {}
+  // When the coupon ends and whether the plan is free until then. Left empty (NULL) if Stripe cannot be asked now, so it is looked up later.
+  try { let f = null; if (disc) { try { f = await discInfo(env, sub.id); } catch (e) {} }
+    await env.DB.prepare(`UPDATE subscriptions SET disc_end = ?, disc_free = ? WHERE ${where}`).bind(disc && f ? f.end : null, disc && f ? (f.free ? 1 : 0) : null, parentId || customer).run(); } catch (e) {}
 }
 
 /* ---------- payment receipt email ---------- */
