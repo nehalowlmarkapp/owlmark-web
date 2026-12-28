@@ -63,7 +63,16 @@ const TOP = { 3: 'multiplication, fractions and measurement', 4: 'multiplication
   S3: 'physical, life and Earth science', S4: 'physical, life and Earth science', S5: 'matter, energy, ecosystems and space', S6: 'life, Earth and physical science', S7: 'physical, life and Earth science',
   S8: 'physical, life and Earth science', H8: 'the Revolution, the Constitution and the Civil War',
   H7: 'world history, geography, economics and civics', HD4: 'government, rights and early Delaware', HD5: 'economics, maps and regions', HD6: 'maps, climate, culture and borders',
-  HD7: 'government, rights and economics', HD8: 'the Constitution, reform and the Civil War', V8: 'the Constitution, the three branches and citizens\' rights' };
+  HD7: 'government, rights and economics', HD8: 'the Constitution, reform and the Civil War',
+  HG8: 'Georgia history, government and economics',
+  HL3: 'people, rules, money and maps', HL4: 'the ancient world', HL5: 'the Middle Ages to the explorers', HL6: 'the colonies to the Constitution',
+  HL7: 'the United States from 1789 to 1877', HL8: 'the United States since 1877',
+  HN5: 'Michigan, early America, civics and economics', HN8: 'world geography, world history and America to 1898',
+  HT6: 'the ancient world', HT7: 'the Middle Ages to the age of exploration', HT8: 'America to Reconstruction, with Tennessee history',
+  HV4: 'Virginia\'s land, people and history', HV7: 'government, citizenship and the economy', HW4: 'Wisconsin, its people and its government', HW8: 'people, money, places, history and government',
+  HM8: 'the United States from the 1750s to the late 1800s',
+  HK5: 'early America, Kentucky, civics and economics', HK8: 'world history, America to 1877 and Kentucky',
+  HI5: 'early America, the Revolution, civics and maps', V8: 'the Constitution, the three branches and citizens\' rights' };
 // A note's page title leads with the grade and the skill ("7th Grade Inequalities Study Guide & Printable Notes | Owlmark").
 // Long skill names fall back to shorter endings so the title stays within about 65 characters where the name allows.
 const SMALL = new Set(['and', 'or', 'of', 'the', 'a', 'an', 'in', 'on', 'to', 'for', 'with', 'from', 'by', 'as', 'at']);
