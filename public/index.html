@@ -78,6 +78,12 @@ body[data-view=family] #practice:not(.on){display:none}
 .subjtabs a{font-size:22px;padding:12px 30px;border:2px solid var(--line);border-radius:999px;margin:0;transition:background .15s,border-color .15s}
 @media(max-width:480px){.subjtabs{gap:8px}.subjtabs a{font-size:18px;padding:10px 16px}}
 .subjtabs a:hover{border-color:var(--coral)}
+/* A subject's features, right under its tab */
+.subjtabs:has(+ .fbar){margin-bottom:12px}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px solid var(--coral);border-radius:18px;padding:10px 14px;margin:0 0 22px;background:var(--card)}.fbar b{font:600 19px Fredoka,sans-serif;margin-right:4px}
+.fbar .fb{margin:0;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:700 16px 'Nunito Sans',sans-serif;text-decoration:none;cursor:pointer}.fbar .fb:hover{border-color:var(--coral)}
+.fbar .fb.on{background:var(--teal);border-color:var(--teal);color:#fff}:root[data-theme=dark] .fbar .fb.on{background:var(--sun);border-color:var(--sun);color:#10262d}
+@media(max-width:560px){.fbar{display:grid;grid-template-columns:1fr 1fr;padding:10px}.fbar b{grid-column:1/-1;margin:0}.fbar .fb:last-child:nth-child(even){grid-column:1/-1}.fbar .fb{padding:4px 10px;font-size:15px;line-height:1.2;text-align:left}}
 .subjtabs a[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 4px 14px rgba(232,73,46,.35)}
 .pwrow{position:relative}
 .pwrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 10px;font-size:14px}
