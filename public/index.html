@@ -645,9 +645,9 @@ var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)
   </div>
 </header>
 <div class="tourbox" id="tourbox" role="dialog" aria-modal="true" aria-label="Owlmark tour video, 2 minutes" hidden><button type="button" id="tourx">Close ✕</button><video id="tourvid" controls playsinline preload="none" width="1440" height="2560"></video><button type="button" id="touragain" hidden>↻ Watch again</button></div>
-<script>(function(){var b=document.getElementById("tourbtn"),x=document.getElementById("tourbox"),v=document.getElementById("tourvid"),c=document.getElementById("tourx"),a=document.getElementById("touragain"),src="/api/video/tour.mp4?v=3",tries=0;
+<script>(function(){var b=document.getElementById("tourbtn"),x=document.getElementById("tourbox"),v=document.getElementById("tourvid"),c=document.getElementById("tourx"),a=document.getElementById("touragain"),src="/api/video/tour.mp4?v=4",tries=0;
 /* Most screens show the film less than 1080 dots wide, even full screen, so they get the lighter copy; it looks the same there. */
-if(Math.min(screen.width,screen.height*9/16)*(window.devicePixelRatio||1)<=1100)src="/api/video/tour-1080.mp4?v=3";
+if(Math.min(screen.width,screen.height*9/16)*(window.devicePixelRatio||1)<=1100)src="/api/video/tour-1080.mp4?v=4";
 function ready(){if(!v.getAttribute("src")){v.poster="/video/tour-poster.jpg?v=2";v.preload="auto";v.src=src}}b.onpointerenter=ready;b.onfocus=ready;
 
 function shut(){v.pause();x.hidden=true;document.documentElement.style.overflow="";b.focus()}
@@ -1061,6 +1061,7 @@ document.addEventListener("focusin",function(e){if(!x.hidden&&!x.contains(e.targ
 <script src="items/s5-ga2.js"></script>
 <script src="items/s5-md3.js"></script>
 <script src="items/s5-md4.js"></script>
+<script src="items/s5-md5.js"></script>
 <script src="items/s5-ms.js"></script>
 <script src="items/s5-mo.js"></script>
 <script src="items/s3.js"></script>
