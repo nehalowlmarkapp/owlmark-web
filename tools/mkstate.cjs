@@ -328,12 +328,33 @@ let idx = head('State test practice for all 50 states and DC | Owlmark', 'Practi
 idx += `<h1>State test practice</h1>
 <p class="meta">All 50 states and DC · grades 3–8 math and ELA reading · science practice for grades 3–8 · early reading and math for Kindergarten to grade 2</p>
 <p>Pick your state to see its test and start practicing. Each practice test matches its state test's length, question types and timing.</p>
+<p>Social studies is tested in fewer states, so it has a page of its own: <a href="/social-studies">Social Studies practice by state</a>.</p>
 <ul class="slist">${pages.map(([c, n, d]) => `<li><a href="/state-tests/${slug(n)}">${esc(n)}</a><br><small>${esc(d.name)}</small></li>`).join('')}</ul>
 <p class="note">${INDEP}</p>
 `;
 fs.writeFileSync(path.join(OUT, 'index.html'), idx + foot);
+// The Social Studies page (/social-studies). The list of states lived on the home page until 2026-12-28, when Nehal asked for it
+// to be moved ("This doesn't belong on a homepage. Relocate"). The list itself is tools/social-studies-list.html: add a state there.
+const socList = fs.readFileSync(path.join(__dirname, 'social-studies-list.html'), 'utf8').trim(), socN = (socList.match(/<li>/g) || []).length;
+const socDesc = `Social studies practice for the ${socN} states that give a statewide test before high school: topic lessons, Owl Notes study guides and a practice test for each.`;
+fs.writeFileSync(path.join(ROOT, 'social-studies.html'), head(`Social Studies practice in ${socN} states | Owlmark`, socDesc, `${SITE}/social-studies`)
+  .replace('</style>', `.soclist{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.soclist li{border:2px solid var(--teal2);border-radius:14px;padding:12px 14px;line-height:1.5}.soclist small{color:var(--soft)}\n</style>`)
+  + `<h1>Social Studies practice in ${socN} states</h1>
+<p class="meta">History, civics and government, geography and economics · in the grades where your state tests it · included with every paid plan</p>
+<p>Owlmark has social studies practice for the ${socN} states that give a statewide test before high school. Depending on the state, that covers history, civics and government, geography and economics. Pick your state and grade to try a free set.</p>
+${socList}
+<h2>What each state gets</h2>
+<ul>
+<li><b>Topic practice with lessons.</b> Short sets on one topic at a time, with a lesson first and step-by-step explanations after every question.</li>
+<li><b>A practice test.</b> Built from that state's own published test design, with the same number of questions, parts and time where the state publishes them.</li>
+<li><b>Owl Notes study guides.</b> One for every topic, to read on screen or print. About a quarter of them are free.</li>
+</ul>
+<p>Social studies is included with every paid plan at no extra cost, the same as science. <a href="/#pricing">See the plans</a>, or start with the free samples.</p>
+<p><a class="cta" href="/#practice">Try a free set</a><a class="cta ghost" href="/state-tests/">Math, reading and science by state</a></p>
+<p class="note">Most other states do not give a statewide social studies test in Kindergarten to Grade 8, so they are not listed. Owlmark is independent and is not affiliated with or endorsed by any state education agency or test publisher, and every practice question is original.</p>
+` + foot.replace('<a href="/owl-notes/">', '<a href="/social-studies">Social Studies</a> · <a href="/owl-notes/">'));
 const today = new Date().toISOString().slice(0, 10);
-const urls = [`${SITE}/`, `${SITE}/state-tests/`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), ...gpages.map(u => SITE + u), ...(fs.existsSync(path.join(__dirname, 'notes-urls.json')) ? [`${SITE}/owl-notes/`, ...JSON.parse(fs.readFileSync(path.join(__dirname, 'notes-urls.json'), 'utf8')).filter(u => u !== '/owl-notes/').map(u => SITE + u)] : []), `${SITE}/privacy`, `${SITE}/terms`];
+const urls = [`${SITE}/`, `${SITE}/state-tests/`, `${SITE}/social-studies`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), ...gpages.map(u => SITE + u), ...(fs.existsSync(path.join(__dirname, 'notes-urls.json')) ? [`${SITE}/owl-notes/`, ...JSON.parse(fs.readFileSync(path.join(__dirname, 'notes-urls.json'), 'utf8')).filter(u => u !== '/owl-notes/').map(u => SITE + u)] : []), `${SITE}/privacy`, `${SITE}/terms`];
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(pages.length + ' state pages, ' + gpages.length + ' grade pages');
