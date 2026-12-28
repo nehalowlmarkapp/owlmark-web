@@ -734,7 +734,17 @@ ST.tests.OR.read.pools = ST.tests.OR.read.pools.concat(['RX']); // research sets
    items; grades 3-4 also have 1 short response and 1 text-based essay, grade 5 has 2 essays. Reporting categories:
    grades 3-4 Reading 65%, Language 25%, Writing 10%; grade 5 55 / 25 / 20. Massachusetts plans a new grades 3-8 ELA
    design from 2027. */
-const mcMath = (st, nm, agency) => mathCC({ nm, agency, short: `${nm} Math`, test: `${nm} Mathematics practice`, nonMC: .2,
+// Florida teaches a few skills a year or more before the Massachusetts framework does (2017 framework, which follows Common
+// Core): lines and symmetry (grade 4 there, 4.G.A.1 and 4.G.A.3), stem-and-leaf plots (not in it), and mean, median, mode
+// and range (grade 6, 6.SP). Our grade 3 to 5 banks follow Florida, so those questions stay off the MCAS and RICAS practice
+// tests; they remain in topic practice. Checked against the 2025 and 2026 MCAS forms, which have none of them in grades 3 to 5.
+const MC_OFF = /stem-and-leaf|\bmedian\b|\bmode\b|\bmean\b|\brange\b/i;
+const mcOff = (it, g) => { const p = parts(it); g = +g;
+  if (g === 3) return !!p && p.d === 'GR' && p.c === 1 && p.b !== 2;
+  if (g === 4 || g === 5) return (!!p && p.d === 'DP' && p.c === 1 && p.b === 2) || MC_OFF.test([it.stem].concat(Array.isArray(it.parts) ? it.parts.map(x => x.stem) : []).join(' '));
+  return false; };
+const mcMath = (st, nm, agency) => { const r = mcMath0(st, nm, agency), on0 = r.onTest; r.onTest = function(it, g){ return on0.call(this, it, g) && !mcOff(it, g); }; return r; };
+const mcMath0 = (st, nm, agency) => mathCC({ nm, agency, short: `${nm} Math`, test: `${nm} Mathematics practice`, nonMC: .2,
   grades: { 3: kyMath(40, { OA: 12, NBT: 6, NF: 8, MD: 10, G: 4 }), 4: kyMath(40, { OA: 8, NBT: 8, NF: 12, MD: 8, G: 4 }), 5: kyMath(40, { OA: 6, NBT: 12, NF: 10, MD: 8, G: 4 }),
     6: kyMath(40, { RP: 8, NS: 8, EE: 12, G: 6, SP: 6 }), 7: kyMath(40, { RP: 8, NS: 8, EE: 10, G: 6, SP: 8 }),
     8: { len: 40, cats: { NSEE: 'The Number System; Expressions and Equations', F: 'Functions', G: 'Geometry', SP: 'Statistics and Probability' }, of: { NS: 'NSEE', EE: 'NSEE', F: 'F', G: 'G', SP: 'SP' }, mix: { NSEE: 16, F: 8, G: 12, SP: 4 } } },
