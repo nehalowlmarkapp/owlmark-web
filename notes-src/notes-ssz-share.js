@@ -86,4 +86,11 @@ add('HT8', { first: ['HL6.first', { links: ['regions', 'empires', 'french'] }], 
 add('HV7', { execjud: ['V8.branches', { links: ['congress', 'federal', 'courts'] }], parties: ['V8.elections', { links: ['voting', 'media', 'civic'] }],
   media: ['V8.media', { links: ['civic', 'parties', 'voting'] }], systems: ['H7.systems', { links: ['market', 'choices', 'govecon'] }],
   market: ['H7.markets', { links: ['choices', 'rules', 'world'] }], banks: ['HD7.money', { links: ['finance', 'govecon', 'business'] }] });
+/* Wisconsin grade 4 */
+add('HW4', { market: ['HI5.price', { links: ['trade', 'choices', 'money'] }], sources: ['HD4.sources', { links: ['views', 'change', 'causes'] }] });
+/* Wisconsin grade 8 */
+add('HW8', { market: ['H7.markets', { links: ['choices', 'trade', 'systems'] }], money: ['HD7.money', { links: ['measures', 'choices', 'taxes'] }],
+  systems: ['H7.systems', { links: ['market', 'develop', 'choices'] }], environment: ['HD6.adapt', { links: ['places', 'maps', 'people'] }],
+  sources: ['HD8.sources', { links: ['views', 'media', 'change'] }], rights: ['HV7.rights', { links: ['ideas', 'equal', 'citizen'] }],
+  media: ['V8.media', { links: ['citizen', 'debate', 'sources'] }] });
 })();
