@@ -190,6 +190,8 @@
      Temperatures are the sets' own example values (s6b.js, s6c.js, s6d.js).
    - balloon: Charles's law, the volume of a fixed amount of gas at constant pressure is proportional to its kelvin
      temperature (https://chem-textbook.ucalgary.ca/?p=8790).
+   - cores, tide, squash, plastics, cover: the third set of Massachusetts Grade 8 tasks (sources in items/s8-ma3.js);
+     hush, mudfilter, leafbag, bucket, sled: the third Grade 5 set (sources in items/s5-ma3.js).
    - resist, pull, sunlight, charge, pane: the five sets in s8k.js; its header lists every source and says which numbers
      are example values.
 
@@ -1322,6 +1324,162 @@ SIMS.pane = {
       + h.T(76, 24, '100 units in', 'font-size="15" font-weight="700"') + h.T(178, 164, `${s.g === 'mirror' ? 'mirror film' : lab(this.ctl[0], s.g).toLowerCase() + ' glass'}, ${s.l === 'v' ? 'visible' : 'infrared'} light`, 'font-size="15"')
       + (res ? h.T(68, 145, `${res.r} reflected`, 'font-size="15" font-weight="700"') + h.T(276, 40, `${res.a} absorbed`, 'font-size="15" font-weight="700"') + h.T(276, 58, 'by the glass', 'font-size="14"') + h.T(278, 84, `${res.p} pass through`, 'font-size="15" font-weight="700"') : '')); }
 };
+// ===== Third set of Massachusetts tasks (items/s8-ma3.js and items/s5-ma3.js; sources are in their headers) =====
+const pop = (on, body) => `<g${on ? ' opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.9s" fill="freeze"/>' : '>'}${body}</g>`;
+// Three wells in flat layers. The ground is 10 m lower at each well, so the same layer is met 10 m nearer the surface. Layers from young to old.
+const STRAT = [['Sandstone', 'Leaf prints', '#e3c078'], ['Shale', 'Fan shells', '#8d9aa3'], ['Volcanic ash', 'None', '#f1efe9'], ['Limestone', 'Spiral shells', '#c9d3c0'], ['Mudstone', 'None', '#a07a5c']];
+SIMS.cores = {
+  title: 'Simulation: drilling the three wells', run: 'Drill and pull up the rock', row: 'Sample', wrap: true, cap: 'Table 1: Rock samples (my data)', data: 'Table 1: Rock samples from the wells',
+  tag: s => `Well ${s.w}, ${s.d}\u00a0m`,
+  ctl: [{ key: 'w', label: 'Well', head: 'Well', opts: [[1, 'Well 1'], [2, 'Well 2'], [3, 'Well 3']] }, { key: 'd', label: 'Depth below the ground', head: 'Depth', opts: [[10, '10 m'], [20, '20 m'], [30, '30 m']] }],
+  out: [{ key: 'r', head: 'Rock', unit: '' }, { key: 'f', head: 'Fossils', unit: '' }],
+  plan: [1, 2, 3].flatMap(w => [10, 20, 30].map(d => ({ w, d }))),
+  calc(s){ const L = STRAT[s.w - 1 + s.d / 10 - 1]; return { r: L[0], f: L[1] }; },
+  scene(s, res, go, h){ const L = STRAT[s.w - 1 + s.d / 10 - 1], top = 26 + (s.w - 1) * 16, y = top + s.d * 2.4, x = 66 + (s.w - 1) * 62, move = !!res && go && !calm();
+    const land = `<path d="M20 26 H97 V42 H159 V58 H232 V158 H20 Z" fill="#d9cdb8" stroke="#5f4b32" stroke-width="2"/><path d="M20 26 H97 V42 H159 V58 H232" fill="none" stroke="#3f7d4f" stroke-width="5"/>`;
+    const wells = [1, 2, 3].map(w => h.T(66 + (w - 1) * 62, 20 + (w - 1) * 16, `Well ${w}`, `font-size="14"${w === s.w ? ' font-weight="700"' : ''}`)).join('');
+    const mark = L[1] === 'None' ? '' : L[1] === 'Leaf prints' ? '<path d="M298 98 q-16 -14 0 -30 q16 16 0 30 M298 102 V72" fill="#5b7f3a" stroke="#10262d" stroke-width="1.5"/>' : L[1] === 'Fan shells' ? '<path d="M298 100 L280 78 Q298 62 316 78 Z M298 100 L290 72 M298 100 L306 72" fill="#fff" stroke="#10262d" stroke-width="1.5"/>' : '<path d="M298 86 q0 -5 5 -5 q8 0 8 8 q0 12 -13 12 q-16 0 -16 -16 q0 -19 20 -19" fill="none" stroke="#10262d" stroke-width="3.5" stroke-linecap="round"/>';
+    return h.svg(360, 172, `Three wells on ground that steps down from Well 1 to Well 3. The drill is in Well ${s.w} at a depth of ${s.d} meters.${res ? ` The sample is ${res.r.toLowerCase()}. Fossils: ${res.f.toLowerCase()}.` : ''}`,
+      land + wells + `<path d="M${x} ${top} V${y}" stroke="#10262d" stroke-width="7"/><path d="M${x} ${top} V${y}" stroke="#fff" stroke-width="3"/><circle cx="${x}" cy="${y}" r="7" fill="${res ? L[2] : '#fff'}" stroke="#e8492e" stroke-width="3"/>`
+      + h.T(298, 24, `Well ${s.w}, ${s.d} m`, 'font-size="16" font-weight="700"') + (res ? pop(move, `<rect x="264" y="56" width="68" height="58" rx="8" fill="${L[2]}" stroke="#10262d" stroke-width="2"/>${mark}`) + h.T(298, 136, res.r, 'font-size="16" font-weight="700"') + h.T(298, 155, res.f === 'None' ? 'no fossils' : res.f.toLowerCase(), 'font-size="14"') : h.T(298, 90, 'not drilled yet', 'font-size="14"'))); }
+};
+// Tides: the range is largest when Sun, Moon and Earth are in line (new and full Moon) and smallest at the quarters. Heights are example values.
+const TIDE = { new: [3.0, 0.2], q1: [2.4, 0.8], full: [3.0, 0.2], q3: [2.4, 0.8] };
+SIMS.tide = {
+  title: 'Simulation: the harbor and the Moon', run: 'Read the depth pole', row: 'Reading', wrap: true, cap: 'Table 1: Depth of the water (my data)', data: 'Table 1: Depth of the water at the harbor gate',
+  tag: s => `${{ new: 'New Moon', q1: 'First quarter', full: 'Full Moon', q3: 'Third quarter' }[s.p]}, ${s.t}`,
+  ctl: [{ key: 'p', label: 'Phase of the Moon', head: 'Moon', opts: [['new', 'New Moon'], ['q1', 'First quarter'], ['full', 'Full Moon'], ['q3', 'Third quarter']] }, { key: 't', label: 'Tide', head: 'Tide', opts: [['high', 'High tide'], ['low', 'Low tide']] }],
+  out: [{ key: 'd', head: 'Depth', unit: 'm' }],
+  plan: ['new', 'q1', 'full', 'q3'].flatMap(p => ['high', 'low'].map(t => ({ p, t }))),
+  calc(s){ return { d: TIDE[s.p][s.t === 'high' ? 0 : 1].toFixed(1) }; },
+  scene(s, res, go, h){ const M = { new: [92, 62], q1: [142, 112], full: [192, 62], q3: [142, 14] }[s.p], d = res ? +res.d : null, y = v => 140 - v * 32, move = !!res && go && !calm();
+    const pole = `<rect x="292" y="38" width="12" height="102" fill="#fff" stroke="#10262d" stroke-width="1.5"/>` + [0, 1, 2, 3].map(v => `<path d="M284 ${y(v)} H304" stroke="#10262d" stroke-width="1.5"/>` + h.T(276, y(v) + 5, String(v), 'font-size="14"')).join('');
+    return h.svg(360, 172, `The Sun, Earth and Moon seen from above Earth's North Pole at ${{ new: 'new Moon: the Moon is between the Sun and Earth', q1: 'first quarter: the Moon is to the side, at a right angle', full: 'full Moon: Earth is between the Sun and the Moon', q3: 'third quarter: the Moon is to the other side, at a right angle' }[s.p]}.${res ? ` The water at the harbor gate is ${res.d} meters deep at ${s.t} tide.` : ''}`,
+      `<circle cx="142" cy="62" r="50" fill="none" stroke="#7c8a92" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M0 20 A48 48 0 0 1 0 104 Z" fill="#ffc93c" stroke="#e0a800" stroke-width="2"/><circle cx="142" cy="62" r="17" fill="#4a90b8" stroke="#10262d" stroke-width="1.5"/><circle cx="${M[0]}" cy="${M[1]}" r="8" fill="#e6e6e0" stroke="#10262d" stroke-width="1.5"/>`
+      + h.T(24, 122, 'Sun', 'font-size="14"') + h.T(142, 96, 'Earth', 'font-size="14"') + h.T(124, 150, lab(this.ctl[0], s.p), 'font-size="16" font-weight="700"') + h.T(124, 167, 'sizes not to scale', 'font-size="14"')
+      + (res ? pop(move, `<rect x="306" y="${y(d)}" width="44" height="${140 - y(d)}" fill="#6db7dc"/>`) : '') + pole + `<path d="M284 140 H352" stroke="#5f4b32" stroke-width="4"/>` + h.T(304, 24, res ? `${res.d} m deep` : 'depth pole', 'font-size="16" font-weight="700"') + h.T(304, 160, `${s.t} tide`, 'font-size="15"')); }
+};
+// Female squash flowers bagged so that only a set number of bee visits is allowed. More visits bring more pollen; about 8 to 12 visits give a full crop.
+const SQUASH = { 0: [0, 'No fruit'], 1: [3, '1.1'], 4: [10, '2.0'], 8: [16, '2.9'], 12: [17, '3.0'] };
+SIMS.squash = {
+  title: 'Simulation: bee visits and pumpkins', run: 'Count the pumpkins', row: 'Group', wrap: true, data: 'Data from the five groups (20 female flowers in each)', cap: 'My data (20 female flowers in each group)',
+  names: ['A', 'B', 'C', 'D', 'E'],
+  ctl: [{ key: 'v', label: 'Bee visits allowed to each flower', head: 'Bee visits', opts: [[0, '0'], [1, '1'], [4, '4'], [8, '8'], [12, '12']] }],
+  out: [{ key: 'n', head: 'Flowers that became pumpkins', unit: '' }, { key: 'm', head: 'Average mass (kg)', unit: '' }],
+  plan: [{ v: 0 }, { v: 1 }, { v: 4 }, { v: 8 }, { v: 12 }],
+  calc(s){ return { n: String(SQUASH[s.v][0]), m: SQUASH[s.v][1] }; },
+  scene(s, res, go, h){ const n = SQUASH[s.v][0], move = !!res && go && !calm(); let g = '';
+    for (let i = 0; i < 20; i++) { const x = 28 + (i % 5) * 42, y = 40 + Math.floor(i / 5) * 32, r = 7 + (+SQUASH[s.v][1] || 0) * 2;
+      g += res ? (i < n ? `<ellipse cx="${x}" cy="${y}" rx="${r + 2}" ry="${r - 1}" fill="#e8862e" stroke="#7a3d08" stroke-width="1.5"/><path d="M${x} ${y - r + 1} v-5" stroke="#3f7d4f" stroke-width="3"/>` : `<path d="M${x - 5} ${y + 4} q5 -10 10 0" fill="none" stroke="#8a7a55" stroke-width="3" stroke-linecap="round"/>`)
+        : `<path d="M${x} ${y + 9} L${x - 11} ${y - 6} L${x - 4} ${y - 3} L${x} ${y - 11} L${x + 4} ${y - 3} L${x + 11} ${y - 6} Z" fill="#ffc93c" stroke="#b98500" stroke-width="1.5"/>`; }
+    return h.svg(360, 172, `Twenty female pumpkin flowers. Bee visits allowed to each: ${s.v}.${res ? ` ${n === 0 ? 'None of the flowers became a pumpkin.' : `${n} of them became pumpkins, with an average mass of ${res.m} kilograms.`}` : ''}`,
+      pop(move, g) + h.T(298, 30, `${s.v} bee visit${s.v === 1 ? '' : 's'}`, 'font-size="17" font-weight="700"') + h.T(298, 49, 'to each flower', 'font-size="14"') + (res ? h.T(298, 90, `${n} of 20`, 'font-size="22" font-weight="700"') + h.T(298, 110, 'became pumpkins', 'font-size="14"') + (n ? h.T(298, 140, `about ${res.m} kg each`, 'font-size="14"') : '') : '')); }
+};
+// Float or sink: a piece floats when its density is less than the liquid's. Densities inside the published ranges of four common plastics.
+const PLAS = { A: 0.90, B: 0.95, C: 1.05, D: 1.38 }, LIQ = { alc: 0.93, wat: 1.00, salt: 1.15 };
+SIMS.plastics = {
+  title: 'Simulation: float or sink', run: 'Drop it in', row: 'Test', wrap: true, cap: 'Table 2: Float tests (my data)', data: 'Table 2: Float tests',
+  ctl: [{ key: 'p', label: 'Plastic', head: 'Plastic', opts: [['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D']] }, { key: 'l', label: 'Liquid', head: 'Liquid', opts: [['wat', 'Water'], ['alc', 'Alcohol mix'], ['salt', 'Salt water']] }],
+  out: [{ key: 'r', head: 'Result', unit: '' }],
+  plan: [...['A', 'B', 'C', 'D'].map(p => ({ p, l: 'wat' })), { p: 'A', l: 'alc' }, { p: 'B', l: 'alc' }, { p: 'C', l: 'salt' }, { p: 'D', l: 'salt' }],
+  calc(s){ return { r: PLAS[s.p] < LIQ[s.l] ? 'Floats' : 'Sinks' }; },
+  scene(s, res, go, h){ const fl = PLAS[s.p] < LIQ[s.l], move = !!res && go && !calm(), y = !res ? 24 : fl ? 56 : 134, col = { A: '#e8492e', B: '#f4f4f0', C: '#ffc93c', D: '#7fc4a8' }[s.p], liq = { wat: '#cfe8f2', alc: '#e9e2f5', salt: '#a9d3e6' }[s.l], name = lab(this.ctl[1], s.l);
+    return h.svg(360, 172, `A piece of Plastic ${s.p} ${res ? `in a beaker of ${name.toLowerCase()}. It ${fl ? 'floats at the top' : 'sinks to the bottom'}.` : `held above a beaker of ${name.toLowerCase()}.`}`,
+      `<rect x="72" y="62" width="126" height="90" fill="${liq}"/><path d="M70 40 V154 H200 V40" fill="none" stroke="#0f4c5c" stroke-width="3.5" stroke-linejoin="round"/><g><rect x="116" y="${y}" width="38" height="16" rx="4" fill="${col}" stroke="#10262d" stroke-width="2"/>${move ? `<animateTransform attributeName="transform" type="translate" from="0 ${24 - y}" to="0 0" dur="0.9s" fill="freeze"/>` : ''}</g>`
+      + h.T(282, 34, `Plastic ${s.p}`, 'font-size="18" font-weight="700"') + h.T(282, 58, `in ${name.toLowerCase()}`, 'font-size="16"') + (res ? h.T(282, 104, fl ? 'floats' : 'sinks', 'font-size="24" font-weight="700"') : '')); }
+};
+// A small greenhouse on a night at 0 degrees outside. The rise above the outside temperature = heater power / (heat-loss rate of the cover x its area),
+// so a cover that loses heat half as fast doubles the rise. Heat-loss rates and light percentages are inside published ranges for each cover.
+const COVER = { glass: ['Glass', 90, 1.05], film: ['One plastic film', 86, 1.2], film2: ['Two plastic films', 76, 0.65], twin: ['Twin-wall panel', 82, 0.6] };
+SIMS.cover = {
+  title: 'Simulation: testing greenhouse covers', run: 'Test the cover', row: 'Test', wrap: true, small: true, cap: 'Table 3: Cover tests (my data)', data: 'Table 3: Cover tests',
+  ctl: [{ key: 'c', label: 'Cover', head: 'Cover', opts: Object.keys(COVER).map(k => [k, COVER[k][0]]) }, { key: 'q', label: 'Heater', head: 'Heater', opts: [[1, 'Small'], [2, 'Large']] }],
+  out: [{ key: 'l', head: 'Light let through', unit: '' }, { key: 't', head: 'Inside at night', unit: '°C' }],
+  plan: Object.keys(COVER).map(c => ({ c, q: 1 })),
+  calc(s){ const C = COVER[s.c]; return { l: `${C[1]}%`, t: String(Math.round(6.6 * s.q / C[2])) }; },
+  scene(s, res, go, h){ const C = COVER[s.c], dbl = s.c === 'film2' || s.c === 'twin', move = !!res && go && !calm();
+    return h.svg(360, 172, `A small greenhouse covered with ${C[0].toLowerCase()} and a ${s.q === 1 ? 'small' : 'large'} heater inside.${res ? ` The cover lets ${C[1]} percent of the light through. On a night when it is 0 degrees Celsius outside, the inside stays at ${res.t} degrees Celsius.` : ''}`,
+      `<path d="M30 150 V84 L120 38 L210 84 V150 Z" fill="${dbl ? '#dcecf2' : '#eef7fa'}" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/>${dbl ? '<path d="M38 146 V89 L120 47 L202 89 V146" fill="none" stroke="#0f4c5c" stroke-width="2"/>' : ''}<path d="M10 152 H232" stroke="#5d8a54" stroke-width="5"/>`
+      + [64, 92, 150, 178].map(x => `<path d="M${x} 148 v-14 m0 4 q-10 -2 -10 -10 q9 0 10 10 q1 -10 10 -10 q0 9 -10 10" fill="#5d8a54" stroke="#2f5a2c" stroke-width="1.5"/>`).join('') + `<rect x="110" y="${s.q === 2 ? 118 : 130}" width="22" height="${s.q === 2 ? 30 : 18}" rx="3" fill="#e8492e" stroke="#10262d" stroke-width="1.5"/>`
+      + h.T(292, 28, C[0], 'font-size="15" font-weight="700"') + h.T(292, 47, `${s.q === 1 ? 'small' : 'large'} heater`, 'font-size="14"') + (res ? pop(move, h.T(120, 104, `${res.t}°C`, 'font-size="24" font-weight="700" fill="#10262d"')) + h.T(292, 84, `${C[1]}% of light`, 'font-size="16" font-weight="700"') + h.T(292, 102, 'gets through', 'font-size="14"') + h.T(292, 134, 'outside: 0°C', 'font-size="14"') : '')); }
+};
+// A box lined with one or two layers of a material around a microphone; the same speaker plays outside. Example values: soft, thick linings let less sound in.
+const HUSH = { paper: ['Crumpled paper', 62, 58], towel: ['Towel', 57, 50], foam: ['Foam', 54, 46] };
+SIMS.hush = {
+  title: 'Simulation: testing the podcast box', run: 'Play the noise', row: 'Test', wrap: true, data: 'Data from the six tests (empty box: 68 decibels)', cap: 'My data (empty box: 68 decibels)',
+  ctl: [{ key: 'm', label: 'Lining', head: 'Lining', opts: Object.keys(HUSH).map(k => [k, HUSH[k][0]]) }, { key: 'n', label: 'Layers', head: 'Layers', opts: [[1, '1 layer'], [2, '2 layers']] }],
+  out: [{ key: 'd', head: 'Sound inside (decibels)', unit: '' }],
+  plan: Object.keys(HUSH).flatMap(m => [1, 2].map(n => ({ m, n }))),
+  calc(s){ return { d: String(HUSH[s.m][s.n]) }; },
+  scene(s, res, go, h){ const col = { paper: '#e6dcc6', towel: '#8fbcd4', foam: '#ffd95e' }[s.m], w = s.n * 12, move = !!res && go && !calm();
+    return h.svg(360, 172, `A box lined with ${s.n} layer${s.n > 1 ? 's' : ''} of ${HUSH[s.m][0].toLowerCase()}, with a microphone inside. A speaker plays noise outside.${res ? ` The sound inside is ${res.d} decibels.` : ''}`,
+      `<rect x="14" y="66" width="34" height="56" rx="4" fill="#4a5257" stroke="#10262d" stroke-width="2"/><circle cx="31" cy="82" r="7" fill="#dfe6ea"/><circle cx="31" cy="104" r="11" fill="#dfe6ea"/>` + (res ? pop(move, [0, 1, 2].map(i => `<path d="M${56 + i * 9} ${84 - i * 6} q${8 + i * 2} ${10 + i * 6} 0 ${20 + i * 12}" fill="none" stroke="#e8492e" stroke-width="3" stroke-linecap="round"/>`).join('')) : '')
+      + `<rect x="96" y="30" width="130" height="122" fill="${col}" stroke="#5f4b32" stroke-width="4"/><rect x="${98 + w}" y="${32 + w}" width="${126 - 2 * w}" height="${118 - 2 * w}" fill="#fff" stroke="#8a7a55" stroke-width="1.5"/>${s.n === 2 ? '<rect x="110" y="44" width="102" height="94" fill="none" stroke="#5f4b32" stroke-width="1" stroke-dasharray="4 3"/>' : ''}`
+      + '<rect x="153" y="70" width="16" height="28" rx="8" fill="#10262d"/><path d="M161 98 V116 M150 116 H172" stroke="#10262d" stroke-width="3"/>'
+      + h.T(292, 40, HUSH[s.m][0], 'font-size="16" font-weight="700"') + h.T(292, 60, `${s.n} layer${s.n > 1 ? 's' : ''}`, 'font-size="15"') + (res ? h.T(292, 104, res.d, 'font-size="28" font-weight="700"') + h.T(292, 124, 'decibels inside', 'font-size="14"') : '')); }
+};
+// Muddy water poured through a bottle filter. Cloudiness on the class's own 0 to 10 scale; example values. Finer grains trap smaller bits but slow the water.
+const MUD = { g: ['Gravel', 8, 1], s: ['Sand', 4, 6], gs: ['Gravel, then sand', 3, 4], gsc: ['Gravel, sand, cotton', 2, 5] };
+SIMS.mudfilter = {
+  title: 'Simulation: the bottle filter', run: 'Pour the muddy water', row: 'Filter', wrap: true, small: true, data: 'Data from the five tests (muddy water: cloudiness 10)', cap: 'My data (muddy water: cloudiness 10)',
+  ctl: [{ key: 'f', label: 'What is in the bottle (top to bottom)', head: 'Layers', opts: Object.keys(MUD).map(k => [k, MUD[k][0]]) }, { key: 'p', label: 'Times poured through', head: 'Times', opts: [[1, 'Once'], [2, 'Twice']] }],
+  out: [{ key: 'c', head: 'Cloudiness', unit: '' }, { key: 't', head: 'Minutes', unit: '' }],
+  plan: [...Object.keys(MUD).map(f => ({ f, p: 1 })), { f: 'gsc', p: 2 }],
+  calc(s){ const M = MUD[s.f]; return { c: String(s.p === 1 ? M[1] : M[1] - 1), t: String(M[2] * s.p) }; },
+  scene(s, res, go, h){ const L = { g: 'g', s: 's', gs: 'gs', gsc: 'gsc' }[s.f].split(''), H = 66 / L.length, move = !!res && go && !calm(), C = res ? +res.c / 10 : 0; let out = '';
+    L.forEach((k, i) => { const y = 38 + i * H; out += `<rect x="72" y="${y}" width="76" height="${H}" fill="${{ g: '#b9c0c4', s: '#e3c078', c: '#ffffff' }[k]}" stroke="#5f4b32" stroke-width="1"/>`; if (k === 'g') for (let j = 0; j < 14; j++) out += `<circle cx="${78 + (j % 7) * 10.6}" cy="${y + H * (j < 7 ? 0.3 : 0.72)}" r="4.4" fill="#7c8a92" stroke="#4a5257" stroke-width="1"/>`; if (k === 's') for (let j = 0; j < 40; j++) out += `<circle cx="${76 + (j % 10) * 7.6}" cy="${y + H * (0.15 + 0.23 * Math.floor(j / 10))}" r="1" fill="#8a6100"/>`; });
+    return h.svg(360, 172, `A bottle filter with ${MUD[s.f][0].toLowerCase()}, poured through ${s.p === 1 ? 'once' : 'twice'}.${res ? ` The water that comes out has a cloudiness of ${res.c} on a scale from 0, clear, to 10, muddy. It took ${res.t} minute${res.t === '1' ? '' : 's'}.` : ''}`,
+      `<rect x="72" y="12" width="76" height="26" fill="#a07a4c"/>${out}<path d="M70 8 V104 L104 116 H116 L150 104 V8" fill="none" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/>`
+      + (res ? pop(move, `<rect x="74" y="134" width="72" height="24" fill="#cfe8f2"/><rect x="74" y="134" width="72" height="24" fill="#8a5a20" opacity="${(C * 0.9).toFixed(2)}"/>`) : '') + '<path d="M72 126 V160 H148 V126" fill="none" stroke="#0f4c5c" stroke-width="3" stroke-linejoin="round"/>'
+      + h.T(262, 30, MUD[s.f][0], 'font-size="15" font-weight="700"') + h.T(262, 50, `poured ${s.p === 1 ? 'once' : 'twice'}`, 'font-size="14"') + (res ? h.T(262, 92, `cloudiness ${res.c}`, 'font-size="19" font-weight="700"') + h.T(262, 116, `${res.t} minute${res.t === '1' ? '' : 's'}`, 'font-size="16"') : '')); }
+};
+// 20 g of dry leaves in a mesh bag, buried for ten weeks. Worms fit only through big holes; decomposers need moisture. Example values.
+const LITTER = { 'tiny-damp': 13, 'big-damp': 7, 'tiny-dry': 18, 'big-dry': 17 };
+SIMS.leafbag = {
+  title: 'Simulation: leaves in the soil', run: 'Wait ten weeks', row: 'Bag', wrap: true, data: 'Data from the four bags (20 grams of dry leaves at the start)', cap: 'My data (20 grams of dry leaves at the start)',
+  ctl: [{ key: 'm', label: 'Holes in the mesh bag', head: 'Holes', opts: [['tiny', 'Tiny'], ['big', 'Big']] }, { key: 'w', label: 'Soil', head: 'Soil', opts: [['damp', 'Damp'], ['dry', 'Dry']] }],
+  out: [{ key: 'g', head: 'Leaves left (grams)', unit: '' }],
+  plan: [{ m: 'tiny', w: 'damp' }, { m: 'big', w: 'damp' }, { m: 'tiny', w: 'dry' }, { m: 'big', w: 'dry' }],
+  calc(s){ return { g: String(LITTER[`${s.m}-${s.w}`]) }; },
+  scene(s, res, go, h){ const n = res ? +res.g : 20, move = !!res && go && !calm(), damp = s.w === 'damp'; let seed = 7, out = ''; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < 20; i++) { const x = 74 + rnd() * 92, y = 82 + rnd() * 42, a = Math.floor(rnd() * 180), c = ['#c96f2e', '#b3491f', '#d99a34'][i % 3]; if (i < n) out += `<path d="M-9 0 Q0 -8 9 0 Q0 8 -9 0 Z" transform="translate(${x.toFixed(0)},${y.toFixed(0)}) rotate(${a})" fill="${c}" stroke="#5f3a12" stroke-width="1"/>`; }
+    const gap = s.m === 'tiny' ? 7 : 16; let net = ''; for (let x = 60 + gap; x < 180; x += gap) net += `M${x} 70 V136 `; for (let y = 70 + gap; y < 136; y += gap) net += `M60 ${y} H180 `;
+    const worm = (x, y) => `<path d="M${x} ${y} q7 -9 14 0 t14 0" fill="none" stroke="#c46a6a" stroke-width="5" stroke-linecap="round"/>`;
+    return h.svg(360, 172, `A mesh bag with ${s.m} holes in ${s.w} soil.${res ? ` After ten weeks ${res.g} of the 20 grams of leaves are left.` : ' It holds 20 grams of dry leaves.'}`,
+      `<rect x="8" y="40" width="226" height="122" fill="${damp ? '#7a5636' : '#c9a878'}"/><path d="M8 40 H234" stroke="#5d8a54" stroke-width="6"/><rect x="60" y="70" width="120" height="66" fill="#fff6e3"/>${pop(move, out)}<path d="${net}" stroke="#4a5257" stroke-width="${s.m === 'tiny' ? 0.8 : 1.6}" fill="none"/><rect x="60" y="70" width="120" height="66" fill="none" stroke="#10262d" stroke-width="2.5"/>`
+      + (damp ? (s.m === 'big' && res ? worm(92, 96) + worm(134, 118) : '') + worm(18, 64) + worm(196, 146) : '') + h.T(120, 26, `${lab(this.ctl[0], s.m).toLowerCase()} holes, ${s.w} soil`, 'font-size="16" font-weight="700"')
+      + h.T(298, 74, `${n} g`, 'font-size="26" font-weight="700"') + h.T(298, 94, res ? 'of leaves left' : 'of dry leaves', 'font-size="14"') + h.T(298, 118, res ? 'after 10 weeks' : 'at the start', 'font-size="14"')); }
+};
+// A bucket of water sinks at one steady speed (5 cm each second, set by a gear box) and turns a generator. Time lit = height / speed; a heavier bucket gives more energy each second.
+SIMS.bucket = {
+  title: 'Simulation: the falling bucket light', run: 'Let the bucket go', row: 'Trial', wrap: true, data: 'Data from the five trials',
+  ctl: [{ key: 'h', label: 'Starting height of the bucket', head: 'Height', opts: [[1, '1 meter'], [2, '2 meters'], [3, '3 meters']] }, { key: 'w', label: 'Water in the bucket', head: 'Water', opts: [[2, '2 liters'], [4, '4 liters']] }],
+  out: [{ key: 't', head: 'Time the bulb was lit (seconds)', unit: '' }, { key: 'b', head: 'Light', unit: '' }],
+  plan: [{ h: 1, w: 2 }, { h: 2, w: 2 }, { h: 3, w: 2 }, { h: 1, w: 4 }, { h: 2, w: 4 }],
+  calc(s){ return { t: String(s.h * 20), b: s.w === 2 ? 'Dim' : 'Bright' }; },
+  scene(s, res, go, h){ const y0 = 118 - s.h * 32, y = res ? 122 : y0, move = !!res && go && !calm(), br = s.w === 4;
+    const b = `<path d="M60 0 L66 28 H94 L100 0 Z" fill="#9fb0b6" stroke="#10262d" stroke-width="2"/><path d="M${br ? 62 : 64} ${br ? 6 : 16} L66 27 H94 L${br ? 98 : 96} ${br ? 6 : 16} Z" fill="#4a90b8"/><path d="M60 0 Q80 -16 100 0" fill="none" stroke="#10262d" stroke-width="2"/>`;
+    return h.svg(360, 172, `A bucket with ${s.w} liters of water hangs on a cord that turns a generator joined to a bulb. It starts ${s.h} meter${s.h > 1 ? 's' : ''} above the floor.${res ? ` While it sinks, the bulb gives a ${res.b.toLowerCase()} light for ${res.t} seconds.` : ''}`,
+      `<path d="M10 152 H232" stroke="#5f4b32" stroke-width="5"/><path d="M80 14 V${y - 8}" stroke="#10262d" stroke-width="2.5"/><path d="M80 14 H150" stroke="#10262d" stroke-width="2.5"/><circle cx="80" cy="14" r="6" fill="#fff" stroke="#10262d" stroke-width="2"/><rect x="146" y="4" width="54" height="28" rx="5" fill="#0f4c5c"/>` + h.T(173, 48, 'generator', 'font-size="14"')
+      + `<g transform="translate(0,${y})">${b}${move ? `<animateTransform attributeName="transform" type="translate" from="0 ${y0}" to="0 ${y}" dur="${(s.h * 0.8).toFixed(1)}s" fill="freeze"/>` : ''}</g><path d="M34 ${y0 + 28} V150 M28 ${y0 + 28} H40" stroke="#8a7a55" stroke-width="2"/>` + h.T(18, 100, `${s.h} m`, 'font-size="14"')
+      + `<path d="M200 18 H300 V54" fill="none" stroke="#10262d" stroke-width="2.5"/>${res ? `<circle cx="300" cy="72" r="${br ? 36 : 25}" fill="#ffd95e" opacity="${br ? 0.75 : 0.4}"/>` : ''}<circle cx="300" cy="72" r="16" fill="${res ? '#ffc93c' : '#fff'}" stroke="#10262d" stroke-width="2"/><rect x="293" y="50" width="14" height="9" fill="#7c8a92" stroke="#10262d" stroke-width="1"/>`
+      + (res ? h.T(290, 134, `lit for ${res.t} s`, 'font-size="18" font-weight="700"') + h.T(290, 154, `${res.b.toLowerCase()} light`, 'font-size="15"') : h.T(290, 134, `${s.w} liters of water`, 'font-size="15"'))); }
+};
+// A sled gets one push on level ground and slides until friction stops it. Example values: twice the energy from the push gives twice the distance; rougher ground stops it sooner.
+const SLIDE = { ice: 8, snow: 4, grass: 1 };
+SIMS.sled = {
+  title: 'Simulation: one push on the sled', run: 'Push the sled', row: 'Trial', wrap: true, data: 'Data from the six trials',
+  ctl: [{ key: 'g', label: 'Ground', head: 'Ground', opts: [['ice', 'Smooth ice'], ['snow', 'Packed snow'], ['grass', 'Grass']] }, { key: 'p', label: 'Push', head: 'Push', opts: [[1, 'Gentle'], [2, 'Strong']] }],
+  out: [{ key: 'd', head: 'Distance (meters)', unit: '' }],
+  plan: ['ice', 'snow', 'grass'].flatMap(g => [1, 2].map(p => ({ g, p }))),
+  calc(s){ return { d: String(SLIDE[s.g] * s.p) }; },
+  scene(s, res, go, h){ const d = SLIDE[s.g] * s.p, X = m => 40 + m * 17, x = res ? X(d) : X(0), move = !!res && go && !calm(), col = { ice: '#bfe3f2', snow: '#ffffff', grass: '#7fb069' }[s.g];
+    return h.svg(360, 172, `A sled on ${lab(this.ctl[0], s.g).toLowerCase()} gets a ${s.p === 1 ? 'gentle' : 'strong'} push.${res ? ` It slides ${res.d} meter${res.d === '1' ? '' : 's'} and stops.` : ''}`,
+      `<rect x="8" y="112" width="344" height="24" fill="${col}" stroke="#4a5257" stroke-width="1.5"/>${s.g === 'grass' ? `<path d="${Array.from({ length: 42 }, (_, i) => `M${12 + i * 8} 113 l2 -7`).join(' ')}" stroke="#3f7d4f" stroke-width="2"/>` : ''}` + [0, 4, 8, 12, 16].map(m => `<path d="M${X(m)} 136 v6" stroke="currentColor" stroke-width="2"/>` + h.T(X(m), 158, `${m} m`, 'font-size="14"')).join('')
+      + `<g transform="translate(${x},0)"><path d="M-26 110 H18 q10 0 12 -10" fill="none" stroke="#5f3a12" stroke-width="4" stroke-linecap="round"/><path d="M-20 98 H16 M-14 98 V109 M10 98 V109" stroke="#b3491f" stroke-width="5"/><rect x="-14" y="80" width="24" height="16" rx="3" fill="#ffc93c" stroke="#10262d" stroke-width="1.5"/>${move ? `<animateTransform attributeName="transform" type="translate" from="${X(0)} 0" to="${x} 0" dur="${(0.6 + d * 0.08).toFixed(1)}s" calcMode="spline" keyTimes="0;1" keySplines="0.1 0.6 0.4 1" fill="freeze"/>` : ''}</g>`
+      + h.T(180, 26, `${lab(this.ctl[0], s.g)}, ${s.p === 1 ? 'gentle' : 'strong'} push`, 'font-size="16" font-weight="700"') + (res ? h.T(180, 54, `slid ${res.d} meter${res.d === '1' ? '' : 's'}`, 'font-size="20" font-weight="700"') : '')); }
+};
+
 // The rows of the table in the order they are shown: the planned trials first (at = -1 until the child runs one), then the child's other trials.
 const shown = (M, S) => { const P = M.plan || [], list = P.map(p => ({ s: p, at: S.rows.findIndex(r => same(r, p, M)) })); S.rows.forEach((r, i) => { if (!P.some(p => same(p, r, M))) list.push({ s: r, at: i }); }); return list; };
 const nameAt = (M, i) => (M.names && M.names[i]) || i + 1; // planned rows can be lettered (Pot A, B, C, D)
