@@ -4076,10 +4076,10 @@ const busy = (btn, on, label) => { if (btn){ btn.disabled = on; if (label) btn.t
 // parent and child's pages so they can easily follow and see what is available and what they are on"). The child page (cur = 'home') and the
 // plan, topic and test views (cur = the open pane) draw the same two rows, so the place a child is in is always the filled one.
 function subjNav(k, subj, cur){
-  const home = cur === 'home', id = esc(k.id), lock = family(subj) ? '' : ' <span role="img" aria-label="paid plan">🔒</span>', now = x => x === cur ? ' class="fb on" aria-current="page"' : ' class="fb"';
+  const home = cur === 'home', id = esc(k.id), lock = family(subj) ? '' : ' <span role="img" aria-label="paid plan">🔒</span>', now = x => x === cur ? ' class="fbi on" aria-current="page"' : ' class="fbi"';
   const go = (pn, d) => `<button${now(pn)} type="button" ${home ? `data-do="${d}" data-id="${id}" data-s="${subj}"` : `data-pane="${pn}"`}>${PANES[pn][1]}${pn === 'test' ? '' : lock}</button>`;
   return `<div class="tabs2 subjtabs" role="group" aria-label="Subject">${subjList(k.state, k.grade).map(x => `<a href="#child/${id}" ${home ? 'data-subj' : 'data-s'}="${x}"${x === subj ? ' aria-current="page"' : ''}>${SUBJ[x].name}</a>`).join('')}</div>
-    <div class="fbar" role="navigation" aria-label="${SUBJ[subj].name} activities"><b>${SUBJ[subj].name}:</b><button${now('home')} type="button"${home ? '' : ' id="panehome"'}>${fam.kidMode ? '🏠 My page' : '🏠 Overview'}</button>${hasPlan(subj, k.grade) ? go('plan', 'practice') : ''}${go('topic', 'topics')}${OWL_NOTE_IDS[`${subj}-${k.grade}`] ? `<a class="fb" href="${notesHref(subj, k.grade)}">📒 Owl Notes</a>` : ''}${go('test', 'test')}</div>`;
+    <div class="fbar" role="navigation" aria-label="${SUBJ[subj].name} activities"><b>${SUBJ[subj].name}:</b><button${now('home')} type="button"${home ? '' : ' id="panehome"'}>${fam.kidMode ? '🏠 My page' : '🏠 Overview'}</button>${hasPlan(subj, k.grade) ? go('plan', 'practice') : ''}${go('topic', 'topics')}${OWL_NOTE_IDS[`${subj}-${k.grade}`] ? `<a class="fbi" href="${notesHref(subj, k.grade)}">📒 Owl Notes</a>` : ''}${go('test', 'test')}</div>`;
 }
 const PANES = { plan: ['📅 Weekly plan', '📅 Weekly plan'], topic: ['🎯 Practice by topic', '🎯 Practice by topic'], test: ['📝 Practice tests', '📝 Take a practice test'] };
 let pane = 'plan', acctTab = 'signin', famChild = null, famSubj = 'math', famDone = null, kidCred = null, signMode = 'in', signNext = '', signMsg = '', pwOpen = false, pwDone = false;

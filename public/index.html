@@ -80,10 +80,11 @@ body[data-view=family] #practice:not(.on){display:none}
 .subjtabs a:hover{border-color:var(--coral)}
 /* A subject's features, right under its tab */
 .subjtabs:has(+ .fbar){margin-bottom:12px}
+.story{background:var(--teal);color:#fff}.story h2,.story h3{color:#fff}.story p{color:#e9f3f4}.story .tiles>div{border-top:4px solid var(--sun)}.story .tiles p+p{margin-top:12px}.story .hope{font:600 21px/1.45 Fredoka,sans-serif;color:#fff;max-width:62ch;margin:26px 0 20px}.story .sfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}.story .sfoot p{margin:0}.story .sfoot strong{display:block;font:600 20px Fredoka,sans-serif;color:var(--sun)}
 .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px solid var(--coral);border-radius:18px;padding:10px 14px;margin:0 0 22px;background:var(--card)}.fbar b{font:600 19px Fredoka,sans-serif;margin-right:4px}
-.fbar .fb{margin:0;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:700 16px 'Nunito Sans',sans-serif;text-decoration:none;cursor:pointer}.fbar .fb:hover{border-color:var(--coral)}
-.fbar .fb.on{background:var(--teal);border-color:var(--teal);color:#fff}:root[data-theme=dark] .fbar .fb.on{background:var(--sun);border-color:var(--sun);color:#10262d}
-@media(max-width:560px){.fbar{display:grid;grid-template-columns:1fr 1fr;padding:10px}.fbar b{grid-column:1/-1;margin:0}.fbar .fb:last-child:nth-child(even){grid-column:1/-1}.fbar .fb{padding:4px 10px;font-size:15px;line-height:1.2;text-align:left}}
+.fbar .fbi{margin:0;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:700 16px 'Nunito Sans',sans-serif;text-decoration:none;cursor:pointer}.fbar .fbi:hover{border-color:var(--coral)}
+.fbar .fbi.on{background:var(--teal);border-color:var(--teal);color:#fff}:root[data-theme=dark] .fbar .fbi.on{background:var(--sun);border-color:var(--sun);color:#10262d}
+@media(max-width:560px){.fbar{display:grid;grid-template-columns:1fr 1fr;padding:10px}.fbar b{grid-column:1/-1;margin:0}.fbar .fbi:last-child:nth-child(even){grid-column:1/-1}.fbar .fbi{padding:4px 10px;font-size:15px;line-height:1.2;text-align:left}}
 .subjtabs a[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 4px 14px rgba(232,73,46,.35)}
 .pwrow{position:relative}
 .pwrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 10px;font-size:14px}
@@ -839,6 +840,20 @@ var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)
   </div>
 </section>
 
+<section class="band story" id="story" aria-labelledby="storyhead">
+  <div class="wrap">
+    <h2 id="storyhead">Why I built Owlmark</h2>
+    <p>Owlmark started at home, with a problem I didn't know how to solve.</p>
+    <div class="tiles">
+      <div><h3>It started with my own kids</h3><p>My kids were having a hard time focusing, and I couldn't get homework to work for them.</p><p>As a parent, that stays with you. I wanted to help, but handing them more work was not the answer. So I asked myself: what could I build that would make it easier for them to sit down, start and keep going?</p></div>
+      <div><h3>So I built it</h3><p>I wanted short practice instead of long, heavy sessions. A friendly talking owl to teach a new skill before asking them to try it. Every answer explained step by step, so a mistake becomes something to learn from.</p><p>Then I gave it to them, and as they worked, I could follow their progress.</p></div>
+      <div><h3>For every family</h3><p>Then I realized this wasn't only my family's problem. Parents across the country want to help their children learn, and good help can be very expensive.</p><p>Supporting your child shouldn't break the bank. That is why you can start Owlmark for free, and the Family plan is $9.99 a month.</p></div>
+    </div>
+    <p class="hope">My hope is simple: less struggle at the kitchen table, and a child who walks into test day thinking, "I can do this."</p>
+    <div class="sfoot"><p><strong>Nehal Patel</strong>Founder of Owlmark</p><a class="btn sun" href="#practice">Start free</a></div>
+  </div>
+</section>
+
 <section class="band sign practice" id="signup">
   <div class="wrap">
     <div id="signbox">
@@ -879,7 +894,7 @@ var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)
     <a class="logo" href="#top"><img src="logo-owl.svg" width="30" height="30" alt=""> Owlmark</a>
     <p class="tagline">Short practice. Calm, confident test days.</p>
     <p>Owlmark is an independent practice resource. All practice questions are original and written by Owlmark. We are not affiliated with, sponsored by or endorsed by any state education agency or test publisher, including the Florida Department of Education, the Texas Education Agency, Smarter Balanced, Renaissance Learning or Cambium Assessment. Test and standards names (such as FAST, B.E.S.T., STAAR, CAASPP and Star) are used only to describe what our practice is aligned to, and practice scores are not official test scores.</p>
-    <p><a href="/state-tests/">State test practice</a> · <a href="/social-studies">Social Studies</a> · <a href="/owl-notes/">Owl Notes</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a> · <a href="#contact">Contact us</a> · <a href="mailto:admin@owlmarkapp.com">admin@owlmarkapp.com</a></p>
+    <p><a href="#story">Our story</a> · <a href="/state-tests/">State test practice</a> · <a href="/social-studies">Social Studies</a> · <a href="/owl-notes/">Owl Notes</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a> · <a href="#contact">Contact us</a> · <a href="mailto:admin@owlmarkapp.com">admin@owlmarkapp.com</a></p>
     <p>© 2026 OwlMark Technologies</p>
   </div>
 </footer>
