@@ -116,6 +116,7 @@ body[data-view=family] #practice:not(.on){display:none}
 .tourpic i{position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:var(--sun);color:#10262d;font:normal 15px/34px sans-serif;text-align:center;padding-left:3px;box-sizing:border-box}
 .tourtx b{display:block;font:600 20px Fredoka,sans-serif}.tourtx small{display:block;font-size:15px;color:#d8ecee;margin-top:2px}
 .tourbox{position:fixed;inset:0;z-index:1000;background:rgba(6,24,29,.88);display:flex;align-items:center;justify-content:center;padding:12px}
+#touragain{position:absolute;left:50%;top:calc(50% - .445*min(100vh - 84px,(100vw - 24px)*16/9));right:auto;transform:translate(-50%,-50%);min-height:52px;padding:0 24px;border:0;border-radius:999px;background:var(--sun);color:#10262d;font:700 18px Fredoka,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer}#touragain[hidden]{display:none}
 .tourbox[hidden]{display:none}
 .tourbox video{display:block;width:auto;height:min(100vh - 84px,(100vw - 24px)*16/9);aspect-ratio:9/16;max-width:100%;border-radius:14px;background:#0a333d}
 .tourbox button{position:absolute;top:10px;right:12px;min-width:48px;min-height:48px;border-radius:999px;border:2px solid #fff;background:#0f4c5c;color:#fff;font:700 16px 'Nunito Sans',sans-serif;padding:0 16px;cursor:pointer}
@@ -527,7 +528,8 @@ body.plat-drc.tpopen .nav2.drnav{width:auto;justify-content:space-between;bottom
 .tdc{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tdc button{min-height:44px;padding:0 10px;font:700 14px "Nunito Sans",sans-serif;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);justify-content:center}.tdc button[aria-pressed=true]{outline:3px solid var(--coral);outline-offset:1px}
 .tdc .tdc-cream{background:#fbf3d9;color:#111}.tdc .tdc-blue{background:#dcecfb;color:#111}.tdc .tdc-rose{background:#fbe1e6;color:#111}.tdc .tdc-night{background:#000;color:#ffe94d}.tdc .tdc-gray{background:#4a4f52;color:#fff}
 .tdf{display:flex;gap:10px;align-items:flex-start;font-weight:600}.tdf input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}
-.qrep{margin-top:14px;font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qrep .linkbtn{font-size:14px;color:var(--soft)}.qrep .btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.qfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 24px;margin-top:24px}.qfoot .linkbtn{min-height:44px;font-size:15px}.qfoot .qexit{margin:0}
+.qrep{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qrep .linkbtn{font-size:14px;color:var(--soft)}.qrep .btn.sm{min-height:44px;padding:0 14px;font-size:15px}
 .onlink{margin:10px 0 22px!important;line-height:1.4}.onlink a{font-weight:800}.onlink span{opacity:.8}
 #qtmr{font-weight:800;padding:2px 10px;border-radius:99px;background:var(--teal2)}#qtmr.qlow{background:var(--coral);color:#fff;animation:qblink 1s steps(2) infinite}@keyframes qblink{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){#qtmr.qlow{animation:none}}.flowmsg{margin:10px 0 0;color:var(--coral);font-weight:700;text-align:right;max-width:none}
 .calc{max-width:320px;margin:0 auto}.cdisp{background:light-dark(#eef6f8,#0d1d22);border:2px solid var(--line);border-radius:10px;padding:8px 12px;text-align:right;margin-bottom:10px;overflow-x:auto}
@@ -638,10 +640,15 @@ var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)
     </svg>
   </div>
 </header>
-<div class="tourbox" id="tourbox" role="dialog" aria-modal="true" aria-label="Owlmark tour video, 2 minutes" hidden><button type="button" id="tourx">Close ✕</button><video id="tourvid" controls playsinline preload="none" width="1440" height="2560"></video></div>
-<script>(function(){var b=document.getElementById("tourbtn"),x=document.getElementById("tourbox"),v=document.getElementById("tourvid"),c=document.getElementById("tourx");
+<div class="tourbox" id="tourbox" role="dialog" aria-modal="true" aria-label="Owlmark tour video, 2 minutes" hidden><button type="button" id="tourx">Close ✕</button><video id="tourvid" controls playsinline preload="none" width="1440" height="2560"></video><button type="button" id="touragain" hidden>↻ Watch again</button></div>
+<script>(function(){var b=document.getElementById("tourbtn"),x=document.getElementById("tourbox"),v=document.getElementById("tourvid"),c=document.getElementById("tourx"),a=document.getElementById("touragain"),src="/api/video/tour.mp4?v=2",tries=0;
 function shut(){v.pause();x.hidden=true;document.documentElement.style.overflow="";b.focus()}
-b.onclick=function(){if(!v.getAttribute("src")){v.poster="/video/tour-poster.jpg?v=2";v.src="/api/video/tour.mp4?v=2"}x.hidden=false;document.documentElement.style.overflow="hidden";c.focus();var p=v.play();if(p&&p.catch)p.catch(function(){})};
+/* "again" starts from the beginning. If the browser lost the file (a new version went live while it was open, or the connection dropped), it is asked for afresh. */
+function play(again){a.hidden=true;if(!v.getAttribute("src")){v.poster="/video/tour-poster.jpg?v=2";v.src=src}else if(v.error||v.networkState===3){v.src=src+"&r="+Date.now()}else if(again||v.ended){v.currentTime=0}var p=v.play();if(p&&p.catch)p.catch(function(){})}
+b.onclick=function(){tries=0;x.hidden=false;document.documentElement.style.overflow="hidden";c.focus();play()};
+a.onclick=function(){tries=0;v.focus();play(true)};
+v.addEventListener("ended",function(){a.hidden=false});v.addEventListener("playing",function(){a.hidden=true});
+v.addEventListener("error",function(){if(!v.getAttribute("src")||x.hidden)return;if(tries++<1)play();else a.hidden=false});
 c.onclick=shut;x.onclick=function(e){if(e.target===x)shut()};document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!x.hidden)shut()});
 document.addEventListener("focusin",function(e){if(!x.hidden&&!x.contains(e.target))c.focus()})})()</script>
 

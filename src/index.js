@@ -614,7 +614,7 @@ async function feedback(req, p, env) {
   return json({ ok: true });
 }
 
-/* ---------- "Report a problem" on a question: anonymous counts, summarized to admin@ once a day ---------- */
+/* ---------- "Report a problem" on a question: anonymous counts, emailed to admin@ ---------- */
 // Owl Notes: the plan-only notes for one grade. Free notes ship with the public page; these never do.
 async function notesFull(p, env, url) {
   const g = url.searchParams.get('g') || '';
@@ -629,30 +629,41 @@ async function notesFull(p, env, url) {
   return json({ ok: true, grade: g, notes: NOTES_FULL[g] });
 }
 
-const QWHY = { a: 'The answer looks wrong', c: 'The question is confusing', m: 'Something is missing or broken', o: 'Something else' };
+const QWHY = { a: 'The answer marked right is wrong', b: 'Two answers fit, or none does', c: 'The question is hard to understand', m: 'A picture, sound or button does not work', o: 'Something else' };
 const dayOf = t => new Date(t).toISOString().slice(0, 10);
-async function qreport(req, env) {
+const qday = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); // the day in Eastern time, YYYY-MM-DD
+async function qreport(req, env, ctx) {
   const d = await req.json().catch(() => ({}));
-  const qid = String(d.id || ''), why = String(d.why || ''), ctx = /^[A-Z]{2}-(K|[1-8])-(math|read)-(full|sample|weekly|topic|daily)$/.test(String(d.ctx || '')) ? String(d.ctx) : '';
+  const qid = String(d.id || ''), why = String(d.why || ''), at = /^[A-Z]{2}-(K|[1-8])-[a-z]{2,8}-[a-z0-9]{2,12}$/.test(String(d.ctx || '')) ? String(d.ctx) : '';
   if (!/^[A-Za-z0-9._:+-]{1,60}$/.test(qid) || !QWHY[why]) return fail(400, 'That report could not be read.');
   if (qid === 'deploy-check') return json({ ok: true }); // our own check after a deploy, not a family's report
-  const day = dayOf(now());
+  const day = qday(now());
   const t = await env.DB.prepare('SELECT COALESCE(SUM(n), 0) AS n FROM qreports WHERE day = ?').bind(day).first();
-  if (t.n < 2000) await env.DB.prepare('INSERT INTO qreports (qid, why, ctx, day, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT(qid, why, ctx, day) DO UPDATE SET n = n + 1').bind(qid, why, ctx, day).run();
+  if (t.n < 2000) await env.DB.prepare('INSERT INTO qreports (qid, why, ctx, day, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT(qid, why, ctx, day) DO UPDATE SET n = n + 1').bind(qid, why, at, day).run();
+  if (ctx && ctx.waitUntil) ctx.waitUntil(qreportDigest(env).catch(() => console.error('question report email failed')));
   return json({ ok: true });
 }
-async function qreportDigest(env) {
-  const day = dayOf(now() - DAY);
-  const rows = (await env.DB.prepare('SELECT qid, why, ctx, n FROM qreports WHERE day = ? ORDER BY n DESC, qid LIMIT 200').bind(day).all()).results;
-  if (!rows.length) return;
-  const lines = rows.map(r => `${r.n} x  ${r.qid}  |  ${QWHY[r.why] || r.why}  |  ${r.ctx || '-'}`);
-  try { await sendEmail(env, 'admin@owlmarkapp.com', `Owlmark: ${rows.length} question report${rows.length === 1 ? '' : 's'} on ${day}`, `Questions that families reported on ${day} (count, question id, reason, state-grade-subject-mode):\n\n${lines.join('\n')}\n\nReports are anonymous counts. No account or child is attached.`); }
-  catch (e) { console.error('question report email failed'); }
+// Emails every report that has not been emailed yet (Nehal 2026-12-28: a report made in the evening used to wait up to a day and a
+// half). It runs right after a report, at most once in 15 minutes, and again in the daily job, which picks up whatever is left.
+// qreports.sent is how many of a row's n were in an email, so a failed email is tried again and nothing is sent twice.
+const QMAIL_GAP = 15 * 60 * 1000;
+async function qreportDigest(env, force) {
+  const t = now();
+  const mine = await env.DB.prepare("INSERT INTO meta (k, v) VALUES ('qmail', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v WHERE CAST(meta.v AS INTEGER) <= ?")
+    .bind(String(t), force ? t : t - QMAIL_GAP).run();
+  if (!mine.meta.changes) return;
+  const rows = (await env.DB.prepare('SELECT qid, why, ctx, day, n, sent FROM qreports WHERE n > sent AND day >= ? ORDER BY day DESC, n - sent DESC, qid LIMIT 200').bind(qday(t - 7 * DAY)).all()).results;
+  if (!rows.length) { await env.DB.prepare("UPDATE meta SET v = '0' WHERE k = 'qmail'").run(); return; }
+  const lines = rows.map(r => `${r.day}  |  ${r.n - r.sent} x  ${r.qid}  |  ${QWHY[r.why] || r.why}  |  ${r.ctx || '-'}`);
+  await sendEmail(env, 'admin@owlmarkapp.com', `Owlmark: ${rows.length} question report${rows.length === 1 ? '' : 's'}`, `New question reports from families (day, count, question id, reason, state-grade-subject-mode):\n\n${lines.join('\n')}\n\nReports are anonymous counts. No account or child is attached.`);
+  await env.DB.batch(rows.map(r => env.DB.prepare('UPDATE qreports SET sent = ? WHERE qid = ? AND why = ? AND ctx = ? AND day = ?').bind(r.n, r.qid, r.why, r.ctx, r.day)));
 }
 
 /* ---------- delayed consent confirmation ("email plus") and cleanup, run by a daily cron ---------- */
 async function daily(env) {
   await init(env);
+  // First, so nothing slower in this job can hold it up.
+  try { await qreportDigest(env, true); } catch (e) { console.error('question report email failed'); }
   const due = (await env.DB.prepare('SELECT id, email FROM parents WHERE consent_version IS NOT NULL AND consent_confirm_sent_at IS NULL AND consent_at < ? ORDER BY consent_at LIMIT 500')
     .bind(now() - DAY).all()).results;
   for (const p of due) {
@@ -663,12 +674,6 @@ async function daily(env) {
         mailWrap('Confirming your parental consent', `<p>Yesterday someone using this email address created a child profile on Owlmark and gave parental consent for us to save a <b>nickname, grade and practice results</b> for that child.</p><p>We use this only to show you your child's progress. We never sell it or share it for advertising.</p><p><b>If this was you, there is nothing to do.</b> If it was not you, or you changed your mind, sign in and choose "Withdraw consent", or email privacy@owlmarkapp.com, and we will delete the child data.</p>${button(SITE + '/#family', 'Open my account')}<p style="font-size:13px"><a href="${SITE}/privacy">Privacy notice</a></p>`));
       await env.DB.prepare('UPDATE parents SET consent_confirm_sent_at = ? WHERE id = ?').bind(now(), p.id).run();
     } catch (e) { console.error('confirm email failed'); }
-  }
-  // Password hashes from before 2026-12-26 get their remaining passes (see hashPw), 60 of each kind a day, so
-  // accounts that do not sign in are brought up to strength too. Stops by itself once none are left.
-  for (const [table, col] of [['parents', 'pw'], ['kids', 'kpw']]) {
-    const weak = (await env.DB.prepare(`SELECT id, ${col} AS h FROM ${table} WHERE ${col} LIKE 'pbkdf2$%' LIMIT 60`).all()).results;
-    for (const r of weak) { try { await upgradePw(env, table, col, r.id, r.h); } catch (e) { console.error('password upgrade failed'); } }
   }
   // Retention: accounts with no sign-in for 24 months are deleted with all child data.
   const stale = (await env.DB.prepare(`SELECT id, email FROM parents WHERE COALESCE(last_login_at, created_at) < ?
@@ -685,15 +690,21 @@ async function daily(env) {
     env.DB.prepare('DELETE FROM qreports WHERE day < ?').bind(dayOf(now() - 365 * DAY)),
     reportCleanup(env)
   ]);
-  await qreportDigest(env);
   await weekly(env, H);
+  // Password hashes from before 2026-12-26 get their remaining passes (see hashPw), 60 of each kind a day, so
+  // accounts that do not sign in are brought up to strength too. Stops by itself once none are left.
+  // Last in the job: it is the heaviest part, and the emails above must go out even if it runs out of time.
+  for (const [table, col] of [['parents', 'pw'], ['kids', 'kpw']]) {
+    const weak = (await env.DB.prepare(`SELECT id, ${col} AS h FROM ${table} WHERE ${col} LIKE 'pbkdf2$%' LIMIT 60`).all()).results;
+    for (const r of weak) { try { await upgradePw(env, table, col, r.id, r.h); } catch (e) { console.error('password upgrade failed'); } }
+  }
 }
 
 // Helpers handed to src/reports.js.
 const H = { json, fail, token, validEmail, sendEmail: (...a) => sendEmail(...a), mailWrap: (...a) => mailWrap(...a), button: (...a) => button(...a) };
 
 /* ---------- router ---------- */
-async function api(req, env, url) {
+async function api(req, env, url, ctx) {
   await init(env);
   const path = url.pathname, m = req.method;
   // Stripe calls this server to server; it is authenticated by its signature, not a cookie.
@@ -707,7 +718,7 @@ async function api(req, env, url) {
   }
   if (path === '/api/waitlist' && m === 'POST') return waitlist(req, env);
   if (path === '/api/contact' && m === 'POST') return contact(req, env);
-  if (path === '/api/qreport' && m === 'POST') return qreport(req, env);
+  if (path === '/api/qreport' && m === 'POST') return qreport(req, env, ctx);
   if (path === '/api/auth/start' && m === 'POST') return authStart(req, env);
   if (path === '/api/auth/verify' && m === 'POST') return authVerify(req, env);
   if (path === '/api/auth/register' && m === 'POST') return register(req, env);
@@ -780,7 +791,7 @@ export default {
         if (url.pathname.startsWith('/api/video/')) return req.method === 'GET' || req.method === 'HEAD' ? await videoGet(req, env, ctx, url.pathname) : fail(405, 'Not allowed');
         // Read-aloud clips need no account and no database.
         if (url.pathname.startsWith('/api/voice/')) return req.method === 'GET' ? await voiceGet(req, env, ctx, url.pathname) : url.pathname === '/api/voice/put' && req.method === 'POST' ? await voicePut(req, env, json, fail) : fail(405, 'Not allowed');
-        return await api(req, env, url);
+        return await api(req, env, url, ctx);
       }
       catch (e) {
         console.error('api error', url.pathname, e && e.message);

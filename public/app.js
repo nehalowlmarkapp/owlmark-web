@@ -3610,13 +3610,16 @@ function qrepMount(it){
   const closed = () => { box.innerHTML = '<button class="linkbtn" type="button" data-qr="open">⚑ Report a problem with this question</button>'; };
   if (QREP.has(it.id)) done(); else closed();
   box.onclick = e => { const b = e.target.closest && e.target.closest('[data-qr]'); if (!b) return; const v = b.dataset.qr;
-    if (v === 'open'){ box.innerHTML = '<span class="qrq">What is wrong?</span> ' + [['a', 'The answer looks wrong'], ['c', 'The question is confusing'], ['m', 'Something is missing or broken'], ['o', 'Something else']].map(([k, t]) => `<button class="btn ghost sm" type="button" data-qr="${k}">${t}</button>`).join(' ') + ' <button class="linkbtn" type="button" data-qr="x">Cancel</button>'; return; }
+    if (v === 'open'){ box.innerHTML = '<span class="qrq">What is wrong with this question?</span> ' + [['a', 'The answer marked right is wrong'], ['b', 'Two answers fit, or none does'], ['c', 'The question is hard to understand'], ['m', 'A picture, sound or button does not work'], ['o', 'Something else']].map(([k, t]) => `<button class="btn ghost sm" type="button" data-qr="${k}">${t}</button>`).join(' ') + ' <button class="linkbtn" type="button" data-qr="x">Cancel</button>'; return; }
     if (v === 'x'){ closed(); return; }
-    QREP.add(it.id); done();
+    box.innerHTML = '<span role="status">Sending…</span>';
     const k = st.kid && (fam.kids || []).find(x => x.id === st.kid), code = (k && k.state) || (!st.kid && typeof gState === 'function' && gState()) || 'FL';
-    apiCall('/api/qreport', 'POST', { id: it.id, why: v, ctx: `${code}-${st.grade}-${st.subject}-${st.mode || 'sample'}` }).catch(() => {});
+    apiCall('/api/qreport', 'POST', { id: it.id, why: v, ctx: `${code}-${st.grade}-${st.subject}-${st.mode || 'sample'}` }).then(() => { QREP.add(it.id); done(); })
+      .catch(() => { box.innerHTML = '<span role="status">Your report did not go through.</span> <button class="btn ghost sm" type="button" data-qr="open">Try again</button>'; });
   };
-  (document.getElementById('flowmsg') || nb.closest('.nav2') || nb.parentNode).after(box);
+  // One tidy row under the buttons: the report link on the left, "Take a break" on the right (Nehal 2026-12-28).
+  const foot = document.createElement('div'), qx = document.getElementById('qexit'), brk = qx && qx.closest('.qexit'); foot.className = 'qfoot';
+  (document.getElementById('flowmsg') || nb.closest('.nav2') || nb.parentNode).after(foot); foot.append(box); if (brk) foot.append(brk);
 }
 
 function go(d){
