@@ -434,13 +434,16 @@ const packPut = (p, l) => { const [n, x] = p.split('~'), o = x ? (window[n] = wi
 function packIn(k, s, d){
   if (d.bank){ BANK[k].items = d.bank.items; if (d.bank.passages) BANK[k].passages = d.bank.passages; BANK[k].nx = d.bank.nx || []; Object.assign(STATE.passages, d.bank.shared);
     if (d.bank.lessons) LESSONS[k] = d.bank.lessons; ccTag(k, d.bank.items); packGot[k] = d.tier; }
-  for (const [p, x] of Object.entries(d.pools || {})){ packPut(p, x.items); Object.assign(STATE.passages, x.passages); packKept.add(p); ccTagState(x.items); }
+  for (const [p, x] of Object.entries(d.pools || {})){
+    // "TOP.NE-S8": more questions of this bank for one state's quick sample (tools/build-site.cjs says why).
+    if (p.startsWith('TOP.')){ const has = new Set(BANK[k].items.map(i => i.id)), add = x.items.filter(i => !has.has(i.id)); BANK[k].items = BANK[k].items.concat(add); Object.assign(STATE.passages, x.passages); ccTag(k, add); continue; }
+    packPut(p, x.items); Object.assign(STATE.passages, x.passages); packKept.add(p); ccTagState(x.items); }
   if (packPoolKey(k, s)) packPools[packPoolKey(k, s)] = d.tier;
   packLazy();
 }
 function packDrop(k){
   delete packGot[k]; BANK[k].items = []; BANK[k].nx = []; if (BANK[k].passages) BANK[k].passages = {}; lessonHold(k);
-  for (const x of Object.keys(packPools)) if (x.endsWith('|' + k)){ PACKS.pools[x].forEach(p => { packPut(p, null); packKept.delete(p); }); delete packPools[x]; }
+  for (const x of Object.keys(packPools)) if (x.endsWith('|' + k)){ PACKS.pools[x].forEach(p => { if (p.startsWith('TOP.')) return; packPut(p, null); packKept.delete(p); }); delete packPools[x]; }
   packLazy();
 }
 function need(k, s){
@@ -1873,10 +1876,17 @@ function guestStart(){
   app.innerHTML = `<div class="gstart"><h3>Free practice: choose a grade, state and subject</h3><p class="note">No sign-up needed. Free practice is ${SAMPLE_CAP} quick samples a day in each subject, about 10 questions each. With a free account, each child gets their own ${SAMPLE_CAP} a day. You can change these picks any time.</p>
     <p class="gq" id="gsq1">1. What grade are you in?</p><div class="gtiles" role="radiogroup" aria-labelledby="gsq1">${ALLG.map(x => `<label class="gtile"><input type="radio" name="gsg" value="${x}"><span>${x}<small>${x === 'K' ? 'Kindergarten' : 'Grade'}</small></span></label>`).join('')}</div>
     <p class="gq"><label for="gsst">2. Where do you go to school?</label></p><select id="gsst"><option value="">Choose your state</option>${STATES.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('')}</select>
-    <p class="gq" id="gsq3">3. What do you want to practice?</p><div class="grades" role="group" aria-labelledby="gsq3">${CORE.map(x => `<button type="button" class="${x === sj ? 'sun' : 'ghost'}" data-gss="${x}" aria-pressed="${x === sj}">${SUBJ[x].name}</button>`).join('')}</div>
+    <p class="gq" id="gsq3">3. What do you want to practice?</p><div class="grades" role="group" aria-labelledby="gsq3" id="gssub"></div><p class="note" id="gssn" aria-live="polite"></p>
     <p class="err" id="gserr" role="alert"></p><div class="row-b"><button class="sun" type="button" id="gsgo">Start free practice</button></div>
     <p class="note">Have a username from your grown-up? <a href="#kid">Kid sign in</a></p></div>`;
-  app.querySelectorAll('[data-gss]').forEach(b => b.onclick = () => { sj = b.dataset.gss; app.querySelectorAll('[data-gss]').forEach(x => { const on = x === b; x.className = on ? 'sun' : 'ghost'; x.setAttribute('aria-pressed', on); }); });
+  // The subjects follow the grade and state picked above (Nehal 2026-12-28: Science was missing here): science from grade 3,
+  // social studies where the state tests it in that grade. Before a grade is picked, science is offered too.
+  const subs = () => { const r = app.querySelector('input[name=gsg]:checked'), gr = r && r.value, c = document.getElementById('gsst').value, l = gr ? subjList(c, gr) : [...CORE, 'sci'];
+    if (!l.includes(sj)) sj = 'math';
+    document.getElementById('gssub').innerHTML = l.map(x => `<button type="button" class="${x === sj ? 'sun' : 'ghost'}" data-gss="${x}" aria-pressed="${x === sj}">${SUBJ[x].name}</button>`).join('');
+    document.getElementById('gssn').textContent = gr && !l.includes('sci') ? 'Science starts in Grade 3.' : '';
+    app.querySelectorAll('[data-gss]').forEach(b => b.onclick = () => { sj = b.dataset.gss; app.querySelectorAll('[data-gss]').forEach(x => { const on = x === b; x.className = on ? 'sun' : 'ghost'; x.setAttribute('aria-pressed', on); }); }); };
+  subs(); app.querySelectorAll('input[name=gsg]').forEach(x => x.onchange = subs); document.getElementById('gsst').onchange = subs;
   document.getElementById('gsgo').onclick = () => {
     const r = app.querySelector('input[name=gsg]:checked'), c = document.getElementById('gsst').value, err = document.getElementById('gserr'); g = r && r.value;
     if (!g || !c){ err.textContent = !g ? 'Pick your grade first.' : 'Pick your state (or "Outside the United States").'; return; }

@@ -122,6 +122,28 @@ for (const p in side) for (const [t, n] of [['full', 0], ['free', POOL_FREE], ['
   const items = n ? sample(side[p], n) : side[p]; ver.update(put(`${t}/p/${p}.json`, { items, passages: used(items, everyPsg) })); }
 for (const p of real) for (const [t, n] of [['full', 0], ['free', POOL_FREE], ['guest', POOL_GUEST]]) {
   const items = n ? sample(ST.items[p], n) : ST.items[p]; ver.update(put(`${t}/p/${p}.json`, { items, passages: used(items, ST.passages) })); }
+// The sample above is the same for every state, so a state whose test takes only some of the questions (science tests made of
+// sets, for example) could be left with a very short quick sample, or none (Nebraska and Oklahoma grade 8 science, found
+// 2026-12-28). Such a state gets a small list of its own from the same bank, "TOP.NE-S8", so that a sample is full length and
+// looks like that state's test. A plan has the whole bank already, so its list is empty.
+const TOP_MIN = 20;
+eachTest((code, s, g, at) => {
+  const P = ST.profile(code, s, g), k = SUBJ[s] + g; if (!P) return;
+  const on = i => !i.explain && !i.pt && !i.topicOnly && (P.onTest ? !!P.onTest(i, g) : !i.practice) && !(P.fullOnly && P.fullOnly(i)) && !!P.cats[P.cat(i, g)];
+  const got = n => { const ids = new Set(sample(B[k].items, n).map(i => i.id)); for (const p of pools[at] || []) for (const i of sample(side[p] || ST.items[p] || [], n === GUEST_N ? POOL_GUEST : POOL_FREE)) ids.add(i.id); return ids; };
+  const all = [...new Map(B[k].items.concat(P.extra || []).map(i => [i.id, i])).values()], tops = {};
+  for (const [t, n] of [['guest', GUEST_N], ['free', FREE_N]]) {
+    const ids = got(n); let left = TOP_MIN - all.filter(i => ids.has(i.id) && on(i)).length; if (left <= 0) continue;
+    const units = {}; for (const it of B[k].items) if (on(it)) (units[unitOf(it)] = units[unitOf(it)] || []).push(it);
+    const by = {}; for (const [u, l] of Object.entries(units)) if (l.length <= 10 && l.every(i => !ids.has(i.id))) (by[P.cat(l[0], g)] = by[P.cat(l[0], g)] || []).push(u);
+    for (const c in by) by[c].sort((a, b) => hash(a) < hash(b) ? -1 : 1);
+    const add = []; for (let i = 0, any = true; any && left > 0; i++) { any = false; for (const c of Object.keys(by).sort()) { const u = by[c][i]; if (!u || left <= 0) continue; any = true; add.push(...units[u]); left -= units[u].length; } }
+    if (add.length) tops[t] = add;
+  }
+  if (!Object.keys(tops).length) return;
+  const name = `TOP.${code}-${k}`; pools[at] = (pools[at] || []).concat(name);
+  for (const t of ['full', 'free', 'guest']) { const items = tops[t] || []; ver.update(put(`${t}/p/${name}.json`, { items, passages: used(items, everyPsg) })); }
+});
 const sum = ver.digest('hex'), v = sum.slice(0, 12), dir = crypto.createHash('sha256').update('owl-bank-folder-' + sum).digest('hex').slice(0, 40);
 fs.renameSync(path.join(OUT, '_bank', '_new'), path.join(OUT, '_bank', dir));
 fs.writeFileSync(path.join(ROOT, 'src', 'bank-index.json'), JSON.stringify({ v, dir, banks: Object.keys(B), pools }));
@@ -151,7 +173,7 @@ for (const [n, k] of [['topics', 'OWL_TOPICS'], ['plans', 'OWL_PLANS'], ['drawin
 for (const k in B) { E.OWL_BANK[k].items = B[k].items; E.OWL_BANK[k].passages = B[k].passages; } E.OWL_STATE.passages = ST.passages;
 eachTest((code, s, g, at) => {
   E.OWL_STATE.items = {}; for (const p in side) { const [n, x] = p.split('~'); if (E[n]) delete E[n][x]; }
-  for (const p of pools[at] || []) { const [n, x] = p.split('~'); if (x) (E[n] = E[n] || {})[x] = side[p]; else E.OWL_STATE.items[p] = ST.items[p]; }
+  for (const p of (pools[at] || []).filter(p => !p.startsWith('TOP.'))) { const [n, x] = p.split('~'); if (x) (E[n] = E[n] || {})[x] = side[p]; else E.OWL_STATE.items[p] = ST.items[p]; }
   const of = w => { const q = w.OWL_STATE.profile(code, s, g); return q ? [q.key, q.test, q.len, ...(q.extra || []).map(i => i.id)].join() : ''; };
   if (of(W) !== of(E)) stop(`the ${code} ${s} grade ${g} test does not find its own questions. Keep them in OWL_STATE.items or in a list like window.OWL_CO_SCI[5].`);
 });
