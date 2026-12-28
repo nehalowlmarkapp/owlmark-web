@@ -63,7 +63,8 @@ const DI3 = '6-8.DI.3', DI4 = '6-8.DI.4', CD3 = '6-8.CD.3', CD4 = '6-8.CD.4', PA
 
 // 1. Copies from the grade 8 bank (one-point questions; written, two-point and Massachusetts-module questions stay out).
 // A set is copied only when its passage is copied too (the list below); newer grade 8 sets stay out.
-const IN6PSG = ['g8rope', 'g8lamp', 'g8planets', 'g7elodea', 'g7deer', 'g7compost', 'g7lake'];
+const IN6PSG = ['g8rope', 'g8lamp', 'g8planets', 'g7elodea', 'g7deer', 'g7compost', 'g7lake',
+  'g8signal', 'g8pane', 'g8quiet', 'g7aphid', 'g7turtle', 'g8season', 'g8moons', 'g8rise', 'g8tilt', 'g8hidden', 'g8comet', 'g8field', 'g8four'];
 const copies = (B8.items || []).filter(it => IN6.test(code(it) || '') && !it.ma && !it.nos && (it.points || 1) === 1 && it.type !== 'write' && (!it.psg || IN6PSG.includes([].concat(it.psg)[0])))
   .map(it => { const { rev, nat, ...c } = it; return { ...c, id: 'in6-' + it.id, in6: true, skill: SK[code(it)] }; });
 // The passages of the copied sets, so that a grade 6 test can show them.
