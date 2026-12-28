@@ -225,7 +225,8 @@ const calcHeavy = it => { if (it._ch !== undefined) return it._ch; const w = Str
   let hv = /π|3\.14|∛/.test((it.stem || '') + w); for (const m of w.matchAll(/([\d.,]*\d)\s*([×÷])\s*([\d.,]*\d)/g)) if (m[2] === '×' ? sig(m[1]) + sig(m[3]) >= 5 : sig(m[3]) >= 3) hv = true;
   Object.defineProperty(it, '_ch', { value: hv }); return hv; };
 const fullRich = it => isRich(it) || isOpen(it) || (it.points || 1) > 1 || ['ebsr', 'multi', 'match', 'drop', 'drag', 'plot', 'shade', 'bars', 'write'].includes(it.type) || !!it.fig;
-const tmplKey = it => String(it.stem || '').replace(/<[^>]+>/g, ' ').replace(/[0-9][0-9,.\/]*/g, '#').replace(/\b[A-Z][a-z]+('s)?\b/g, 'N').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 70) + '|' + it.type;
+// An item can name its own pattern (it.tk, the table-and-graph tasks in m-data.js): its variants tell different stories, so their first words differ.
+const tmplKey = it => it.tk ? it.tk + '|' + it.type : String(it.stem || '').replace(/<[^>]+>/g, ' ').replace(/[0-9][0-9,.\/]*/g, '#').replace(/\b[A-Z][a-z]+('s)?\b/g, 'N').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 70) + '|' + it.type;
 // Short tests (prof.slots; California's adjusted form): for each area, the passage sets a full test uses, in order. A slot
 // says how many questions are asked about that set (n) and, for reading, whether it is a story or poem (lit) or an article (inf).
 // Real tests ask about 4 questions per passage; our sets have up to 13, so only some of each set's questions are asked.
