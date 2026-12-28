@@ -1,6 +1,6 @@
 // The question bank. Questions are not public files: the build (tools/build-site.cjs) puts them in dist/_bank, the router
 // refuses that folder to visitors, and this is the only way to get them. Who gets what, per bank ('3' = Grade 3 math,
-// 'R3' reading, 'S5' science, 'H8' social studies, 'V8' civics, 'HD8' Delaware, 'HG8' Georgia, 'HI5' Indiana, 'HK8' Kentucky, 'HL8' Louisiana, 'HM8' Maryland, 'HN8' Michigan, 'HT8' Tennessee, 'HV7' Virginia and 'HW8' Wisconsin social studies):
+// 'R3' reading, 'S5' science, 'H8' social studies, 'V8' civics, 'HD8' Delaware, 'HF7' Florida, 'HG8' Georgia, 'HI5' Indiana, 'HK8' Kentucky, 'HL8' Louisiana, 'HM8' Maryland, 'HN8' Michigan, 'HT8' Tennessee, 'HV7' Virginia and 'HW8' Wisconsin social studies):
 //   guest  no account: a small sample
 //   free   signed in: a larger sample and the lessons
 //   full   a paid plan that covers the subject, for the grade of a child on the account
@@ -10,7 +10,7 @@ import { planOf } from './billing.js';
 import ix from './bank-index.json';
 
 const MAX_GRADES = 6, DAY = 86400000, ORDER = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
-const SUBJECT = { '': 'math', R: 'read', S: 'sci', H: 'soc', V: 'civ', HD: 'soc', HG: 'soc', HI: 'soc', HK: 'soc', HL: 'soc', HM: 'soc', HN: 'soc', HT: 'soc', HV: 'soc', HW: 'soc' };
+const SUBJECT = { '': 'math', R: 'read', S: 'sci', H: 'soc', V: 'civ', HD: 'soc', HF: 'soc', HG: 'soc', HI: 'soc', HK: 'soc', HL: 'soc', HM: 'soc', HN: 'soc', HT: 'soc', HV: 'soc', HW: 'soc' };
 const file = (env, f) => env.ASSETS.fetch(new Request(`https://assets.local/_bank/${ix.dir}/${f}`));
 // The same rule as nearG in app.js: a grade without this subject uses the nearest lower grade that has it, else the first one.
 function nearest(pre, g) {

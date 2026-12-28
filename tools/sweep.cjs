@@ -39,11 +39,11 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   const bank = async (p, J) => { const { found, stats } = J; let where;
   await p.goto(base + '/'); await p.waitForTimeout(2500);
   await p.evaluate(() => { window.speechSynthesis && (speechSynthesis.speak = () => {}); window.print = () => {}; });
-  for (const subj of ['math', 'read', 'sci', 'soc', 'socde', 'socga', 'socin', 'socky', 'socla', 'socmd', 'socmi', 'soctn', 'socva', 'socwi', 'civ']) for (const g of GR) {
+  for (const subj of ['math', 'read', 'sci', 'soc', 'socde', 'socfl', 'socga', 'socin', 'socky', 'socla', 'socmd', 'socmi', 'soctn', 'socva', 'socwi', 'civ']) for (const g of GR) {
     J.where = where = `${subj} ${g}`;
     const r = await p.evaluate(([subj, g]) => {
       // Science exists only in some states: look at it as a Texas guest (Colorado for grade 7 social studies, Delaware, Georgia, Indiana, Kentucky, Louisiana and Maryland for their own banks), then put the guest state back.
-      try { if (subj === 'sci' || subj === 'soc') localStorage.setItem('owl.gstate', subj === 'soc' && g === '7' ? 'CO' : 'TX'); else if (subj === 'civ' || subj === 'socde' || subj === 'socga' || subj === 'socin' || subj === 'socky' || subj === 'socla' || subj === 'socmd' || subj === 'socmi' || subj === 'soctn' || subj === 'socva' || subj === 'socwi') localStorage.setItem('owl.gstate', { civ: 'MA', socde: 'DE', socga: 'GA', socin: 'IN', socky: 'KY', socla: 'LA', socmd: 'MD', socmi: 'MI', soctn: 'TN', socva: 'VA', socwi: 'WI' }[subj]); else localStorage.removeItem('owl.gstate'); } catch (e) {}
+      try { if (subj === 'sci' || subj === 'soc') localStorage.setItem('owl.gstate', subj === 'soc' && g === '7' ? 'CO' : 'TX'); else if (subj === 'civ' || subj === 'socde' || subj === 'socfl' || subj === 'socga' || subj === 'socin' || subj === 'socky' || subj === 'socla' || subj === 'socmd' || subj === 'socmi' || subj === 'soctn' || subj === 'socva' || subj === 'socwi') localStorage.setItem('owl.gstate', { civ: 'MA', socde: 'DE', socfl: 'FL', socga: 'GA', socin: 'IN', socky: 'KY', socla: 'LA', socmd: 'MD', socmi: 'MI', soctn: 'TN', socva: 'VA', socwi: 'WI' }[subj]); else localStorage.removeItem('owl.gstate'); } catch (e) {}
       const D = OWL_DEBUG(); try { D.pick(subj, g); } catch (e) { return { skip: e.message }; }
       if (OWL_DEBUG().st.subject !== subj) return { skip: 'no ' + subj + ' in grade ' + g };
       const out = { items: [], lessons: [], topics: [], teach: [], n: 0, nl: 0 }, items = Object.values(OWL_DEBUG().byId), txt = h => String(h == null ? '' : h).replace(/<[^>]+>/g, '').trim();
@@ -96,13 +96,13 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   };
   // Full practice tests through one state's profile.
   // These social studies courses exist in one state only, so the other states skip them (each try costs a page load).
-  const OWN = { civ: 'MA', socde: 'DE', socga: 'GA', socin: 'IN', socky: 'KY', socla: 'LA', socmd: 'MD', socmi: 'MI', soctn: 'TN', socva: 'VA', socwi: 'WI' };
+  const OWN = { civ: 'MA', socde: 'DE', socfl: 'FL', socga: 'GA', socin: 'IN', socky: 'KY', socla: 'LA', socmd: 'MD', socmi: 'MI', soctn: 'TN', socva: 'VA', socwi: 'WI' };
   const stateTests = st => async (p, J) => { const { found, stats } = J; let where;
-  for (const subj of ['math', 'read', 'sci', 'soc', 'socde', 'socga', 'socin', 'socky', 'socla', 'socmd', 'socmi', 'soctn', 'socva', 'socwi', 'civ']) if (!OWN[subj] || OWN[subj] === st) for (const g of GR) {
+  for (const subj of ['math', 'read', 'sci', 'soc', 'socde', 'socfl', 'socga', 'socin', 'socky', 'socla', 'socmd', 'socmi', 'soctn', 'socva', 'socwi', 'civ']) if (!OWN[subj] || OWN[subj] === st) for (const g of GR) {
     J.where = where = `test ${st} ${subj} ${g}`;
     await p.goto(`${base}/?state=${st}&grade=${g}&subject=${subj}`); await p.waitForTimeout(400);
     const r = await p.evaluate(subj => {
-      const D0 = OWL_DEBUG(); if (!D0.st || D0.st.grade == null || ((subj === 'sci' || subj === 'soc' || subj === 'socde' || subj === 'socga' || subj === 'socin' || subj === 'socky' || subj === 'socla' || subj === 'socmd' || subj === 'socmi' || subj === 'soctn' || subj === 'socva' || subj === 'socwi' || subj === 'civ') && D0.st.subject !== subj)) return { skip: 1 }; // science exists only for some states and grades
+      const D0 = OWL_DEBUG(); if (!D0.st || D0.st.grade == null || ((subj === 'sci' || subj === 'soc' || subj === 'socde' || subj === 'socfl' || subj === 'socga' || subj === 'socin' || subj === 'socky' || subj === 'socla' || subj === 'socmd' || subj === 'socmi' || subj === 'soctn' || subj === 'socva' || subj === 'socwi' || subj === 'civ') && D0.st.subject !== subj)) return { skip: 1 }; // science exists only for some states and grades
       try { startTest('full'); } catch (e) { return { err: 'start: ' + e.message }; }
       const D = OWL_DEBUG(), s = D.st, byId = D.byId; s.pre = 0;   // skip the before-you-start screen so every question is drawn
       const P = typeof D.prof === 'function' ? D.prof() : D.prof;

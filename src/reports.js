@@ -17,7 +17,7 @@ async function skillNames(env) {
   return names;
 }
 function bankOf(nm, r) {
-  return Object.keys(nm.shorts).find(k => nm.shorts[k] === r.test && (k === r.grade || k === 'R' + r.grade || k === 'S' + r.grade || k === 'H' + r.grade || k === 'V' + r.grade || k === 'HD' + r.grade || k === 'HG' + r.grade || k === 'HI' + r.grade || k === 'HK' + r.grade || k === 'HL' + r.grade || k === 'HM' + r.grade || k === 'HN' + r.grade || k === 'HT' + r.grade || k === 'HV' + r.grade || k === 'HW' + r.grade));
+  return Object.keys(nm.shorts).find(k => nm.shorts[k] === r.test && (k === r.grade || k === 'R' + r.grade || k === 'S' + r.grade || k === 'H' + r.grade || k === 'V' + r.grade || k === 'HD' + r.grade || k === 'HF' + r.grade || k === 'HG' + r.grade || k === 'HI' + r.grade || k === 'HK' + r.grade || k === 'HL' + r.grade || k === 'HM' + r.grade || k === 'HN' + r.grade || k === 'HT' + r.grade || k === 'HV' + r.grade || k === 'HW' + r.grade));
 }
 // skills.json shorts can miss grades or state-named tests (STAAR Reading, CAASPP ELA...): fall back to the test name.
 // What a family reads for a subject. Massachusetts grade 8 keeps its own key ('Civics', bank V8) inside this file, but its
