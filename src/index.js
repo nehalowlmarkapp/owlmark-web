@@ -14,6 +14,7 @@ import { NOTES_FULL } from './notes-full.js';
 import { bank } from './bank.js';
 import { worksheet, KEEP_DAYS as SHEET_DAYS } from './worksheet.js';
 import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './billing.js';
+import { videoGet } from './video.js';
 
 const SITE = 'https://owlmarkapp.com';
 const CONSENT_VERSION = 'coppa-2026-12-15';
@@ -775,6 +776,8 @@ export default {
     if (url.hostname === 'www.owlmarkapp.com' && !url.pathname.startsWith('/api/')) { url.hostname = 'owlmarkapp.com'; return Response.redirect(url.toString(), 301); }
     if (url.pathname.startsWith('/api/')) {
       try {
+        // The home page video needs no account and no database either (src/video.js says why it is not a plain file).
+        if (url.pathname.startsWith('/api/video/')) return req.method === 'GET' || req.method === 'HEAD' ? await videoGet(req, env, ctx, url.pathname) : fail(405, 'Not allowed');
         // Read-aloud clips need no account and no database.
         if (url.pathname.startsWith('/api/voice/')) return req.method === 'GET' ? await voiceGet(req, env, ctx, url.pathname) : url.pathname === '/api/voice/put' && req.method === 'POST' ? await voicePut(req, env, json, fail) : fail(405, 'Not allowed');
         return await api(req, env, url);

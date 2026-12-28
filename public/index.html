@@ -108,6 +108,17 @@ body[data-view=family] #practice:not(.on){display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .chips span,.chips a{background:#16606f;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:700;color:#fff;text-decoration:none}.chips a:hover,.chips a:focus-visible{background:#1d7486}
 .hero .ctab{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.hero .ctab small{font-size:14px}
+/* The 2-minute tour (Nehal 2026-12-28: on the home page, just after the main heading). A small card here; the video opens over the page,
+   so the heading area keeps its size and the free-practice button stays on the first screen. The video file loads only when asked for. */
+.tour{display:flex;align-items:center;gap:14px;margin:18px 0 20px;padding:8px 18px 8px 8px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);border-radius:16px;color:#fff;font:inherit;text-align:left;cursor:pointer;max-width:100%}
+.tour:hover,.tour:focus-visible{background:rgba(255,255,255,.18);border-color:var(--sun)}
+.tourpic{position:relative;flex:none;width:54px;height:96px;border-radius:9px;overflow:hidden;background:#0a333d}.tourpic img{display:block;width:100%;height:100%;object-fit:cover}
+.tourpic i{position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:var(--sun);color:#10262d;font:normal 15px/34px sans-serif;text-align:center;padding-left:3px;box-sizing:border-box}
+.tourtx b{display:block;font:600 20px Fredoka,sans-serif}.tourtx small{display:block;font-size:15px;color:#d8ecee;margin-top:2px}
+.tourbox{position:fixed;inset:0;z-index:1000;background:rgba(6,24,29,.88);display:flex;align-items:center;justify-content:center;padding:12px}
+.tourbox[hidden]{display:none}
+.tourbox video{display:block;width:auto;height:min(100vh - 84px,(100vw - 24px)*16/9);aspect-ratio:9/16;max-width:100%;border-radius:14px;background:#0a333d}
+.tourbox button{position:absolute;top:10px;right:12px;min-width:48px;min-height:48px;border-radius:999px;border:2px solid #fff;background:#0f4c5c;color:#fff;font:700 16px 'Nunito Sans',sans-serif;padding:0 16px;cursor:pointer}
 @media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 
 /* how */
@@ -586,6 +597,7 @@ var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)
   <div class="wrap">
     <div>
       <h1>K–8 math, science and English Language Arts (ELA) reading practice that actually builds confidence.</h1>
+      <button class="tour" id="tourbtn" type="button" aria-haspopup="dialog"><span class="tourpic"><img src="/video/tour-thumb.jpg" width="54" height="96" alt=""><i aria-hidden="true">▶</i></span><span class="tourtx"><b>Watch the 2-minute tour</b><small>See how a week of Owlmark works for a family</small></span></button>
       <p>Short weekly plans and named practice tests aligned to your state’s exam—covering all 50 states plus DC. Every skill opens with a talking owl teacher, every question is explained step by step, and a mistake fingerprint shows you what to review next.</p>
       <div class="cta">
         <span class="ctab"><a class="btn sun" href="#practice">Try a Free Practice Set</a><small>No sign-up or credit card needed</small></span>
@@ -626,6 +638,12 @@ var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)
     </svg>
   </div>
 </header>
+<div class="tourbox" id="tourbox" role="dialog" aria-modal="true" aria-label="Owlmark tour video, 2 minutes" hidden><button type="button" id="tourx">Close ✕</button><video id="tourvid" controls playsinline preload="none" width="1440" height="2560"></video></div>
+<script>(function(){var b=document.getElementById("tourbtn"),x=document.getElementById("tourbox"),v=document.getElementById("tourvid"),c=document.getElementById("tourx");
+function shut(){v.pause();x.hidden=true;document.documentElement.style.overflow="";b.focus()}
+b.onclick=function(){if(!v.getAttribute("src")){v.poster="/video/tour-poster.jpg";v.src="/api/video/tour.mp4"}x.hidden=false;document.documentElement.style.overflow="hidden";c.focus();var p=v.play();if(p&&p.catch)p.catch(function(){})};
+c.onclick=shut;x.onclick=function(e){if(e.target===x)shut()};document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!x.hidden)shut()});
+document.addEventListener("focusin",function(e){if(!x.hidden&&!x.contains(e.target))c.focus()})})()</script>
 
 <section class="band stats" aria-label="Owlmark at a glance">
   <div class="wrap">
