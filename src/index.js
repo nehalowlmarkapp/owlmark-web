@@ -393,7 +393,7 @@ async function setReward(req, p, env, id) {
   const d = await req.json().catch(() => ({}));
   let v = null;
   if (d.text) {
-    const t = String(d.text).replace(/\s+/g, ' ').trim().slice(0, 80), n = Math.max(1, Math.min(20, parseInt(d.goal, 10) || 0)), b = Math.max(0, Math.min(500, parseInt(d.base, 10) || 0));
+    const t = String(d.text).replace(/\s+/g, ' ').trim().slice(0, 80), n = Math.max(1, Math.min(25, parseInt(d.goal, 10) || 0)), b = Math.max(0, Math.min(500, parseInt(d.base, 10) || 0));
     if (t.length < 2 || !n) return fail(400, 'Please write the reward and choose how many stickers.');
     if (/@|https?:|\d{3}[-. ]?\d{3}[-. ]?\d{4}/i.test(t)) return fail(400, 'Please describe the reward only, without emails, links or phone numbers.');
     v = JSON.stringify({ t, n, b, at: now() });

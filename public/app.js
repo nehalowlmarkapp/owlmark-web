@@ -5231,7 +5231,7 @@ function rewardCard(k, count, kidV){
   const r = k.reward, nick = esc(k.nick);
   if (!kidV && rwEdit === k.id) return `<div class="asec rwd"><h3>🎁 Family reward</h3>
     <label class="note" for="rwt">When ${nick} earns new ${stkW(k)}, ${nick} gets:</label><input id="rwt" maxlength="80" placeholder="Ice cream trip, pick the movie, extra park time..." value="${r ? esc(r.t) : ''}">
-    <label class="note" for="rwn">How many new ${stkW(k)}?</label><select id="rwn">${[1, 2, 3, 5, 8, 10, 15].map(n => `<option${(r ? r.n : 3) === n ? ' selected' : ''}>${n}</option>`).join('')}</select>
+    <label class="note" for="rwn">How many new ${stkW(k)}?</label><select id="rwn">${[1, 2, 3, 5, 8, 10, 15, 20, 25].map(n => `<option${(r ? r.n : 3) === n ? ' selected' : ''}>${n}</option>`).join('')}</select>
     <p class="note">${nick} will see this on their page. Counting starts from today's ${count} ${stkW(k, count)}. With steady practice, expect about 2 new ${stkW(k)} a week in the first weeks and about 1 a week after that.</p><p class="err" id="rwerr" role="alert"></p>
     <div class="row-b"><button class="sun small" type="button" data-rw="save" data-id="${esc(k.id)}">Save reward</button><button class="ghost small" type="button" data-rw="cancel">Cancel</button></div></div>`;
   if (!r) return kidV ? '' : `<div class="asec rwd"><h3>🎁 Family reward</h3><p class="note">Pick a real treat ${nick} can earn with new ${stkW(k)}, like an ice cream trip or choosing the family movie.</p><button class="ghost small" type="button" data-rw="edit" data-id="${esc(k.id)}">Set a reward</button></div>`;
