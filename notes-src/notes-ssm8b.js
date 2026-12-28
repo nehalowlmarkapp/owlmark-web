@@ -1,0 +1,198 @@
+/* Owl Notes, Maryland grade 8 social studies (set HM8), second part: from roads and mills to the end of the 1800s. Original wording;
+   people in the examples are made up unless they are historical. SOURCES CHECKED: the facts come from the lessons and questions in
+   public/items/hm8*.js, where each source is listed. */
+(function(){
+const K = window.OWL_NOTE_KIT; if (!K) return;
+const { tbl } = K;
+const NOTES = window.OWL_NOTES = window.OWL_NOTES || {}; const N = NOTES.HM8 = NOTES.HM8 || {};
+
+N.growth = { name: 'Roads, mills and markets',
+  big: 'When a new highway opens, new shops follow. In the early 1800s, roads, canals and railroads did this for a whole country. A trip that took weeks in 1800 took days by the 1850s. Work changed as well, and not for the better for everyone.',
+  words: [['National Road', 'The road west that began at Cumberland, Maryland, in 1811.'], ['Erie Canal', 'The New York waterway that opened in 1825.'], ['Market economy', 'People make goods to sell, not only to use at home.'], ['Lowell', 'The mill town in Massachusetts that hired young women.'], ['Cotton gin', 'The machine that cleaned cotton quickly.'], ['Sectionalism', 'Loyalty to one part of the country.']],
+  rules: ['Cities raced for the trade of the West. New York had the canal, and Baltimore built a railroad.', 'Work moved from the home to the factory, and the bell set the hours.', 'The cotton gin made cotton pay, so slavery grew.', 'The North made goods, the South grew cotton and the West grew food.', 'They needed each other, but they wanted different laws.'],
+  pic: tbl(['Section', 'Work', 'Wanted'], [['North', 'Factories, trade', 'Tariffs'], ['South', 'Cotton, slavery', 'Low tariffs, more land'], ['West', 'Grain, meat', 'Roads, canals, cheap land']]), cap: 'Different work led to different wishes.',
+  ex: { q: 'Before the canal, moving a ton of goods from Buffalo to New York City cost about $100. After it, the cost was about $10. What part of the cost was saved?', steps: ['Saved: 100 − 10 = 90 dollars.', '90 out of 100 is nine tenths.', 'Cheaper shipping means more trade.'], a: 'Nine tenths, or 90 percent' },
+  ex2: { q: 'Test style. How could a machine that saved work lead to more slavery?', steps: ['The gin cleaned cotton, but people still had to plant and pick it.', 'Now cotton could be sold with a large profit.', 'So planters wanted more land and more enslaved workers.'], a: 'It made cotton so profitable that planters forced more people to grow it.' },
+  watch: 'Be careful not to think that new machines help everyone. Ask who gains and who pays.',
+  tip: 'Road, canal, rail, mill, gin.',
+  life: 'You live by a mill bell in a way. School bells and work shifts came from the age of factories.',
+  test: 'Expect a map of routes, a mill timetable or a cotton graph, and a question about effects on people.',
+  links: ['immigrants', 'jackson', 'reform'],
+  quick: [['Which waterway opened in 1825?', 'The Erie Canal'], ['Who worked in the Lowell mills?', 'Mostly young women'], ['What did the cotton gin do?', 'It cleaned cotton quickly'], ['Which city built a railroad to reach the West?', 'Baltimore'], ['Challenge: Why did the sections argue about tariffs?', 'Tariffs protected Northern factories but raised prices for Southern buyers']] };
+
+N.immigrants = { name: 'Immigrants and nativism',
+  big: 'You may have been the new student once. Now picture more than a million new people in ten years, many of them poor, with a different accent or religion. In the 1840s and 1850s they built canals and railroads. Some of their neighbors wished that they would go home.',
+  words: [['Immigrant', 'A person who moves to a new country to live.'], ['Famine', 'A time when there is not enough food.'], ['Push', 'A reason to leave.'], ['Pull', 'A reason to come.'], ['Nativism', 'Dislike of immigrants.'], ['Know-Nothing Party', 'The party of the 1850s that was against immigrants and Catholics.']],
+  rules: ['Irish push: a disease killed the potato crop in 1845. About a million people died.', 'German push: poor harvests and a revolution that failed in 1848.', 'Pull: work, land and more freedom.', 'Many Irish people stayed in port cities. Many Germans bought farms or had a trade.', 'Nativists feared for jobs, votes and their religion.'],
+  pic: tbl(['Group', 'Push', 'Often went to'], [['Irish', 'Famine', 'Boston, New York, Baltimore'], ['Germans', 'Poor harvests, failed revolution', 'Farms and cities of the Midwest']]), cap: 'Same ocean, different stories.',
+  ex: { q: 'Why did so many Irish families stay in the port where they landed?', steps: ['They had left with almost nothing.', 'A farm needs land, tools and animals.', 'There was work near the docks.'], a: 'They had no money to go farther.' },
+  ex2: { q: 'Test style. A sign in a shop window in the 1850s says that the Irish should not apply. Which idea does it show?', steps: ['The sign shuts out one group.', 'The group came from another country.', 'Find the word for dislike of immigrants.'], a: 'Nativism' },
+  watch: 'Be careful to separate push from pull. A push drives people out of the old place. A pull draws them to the new one.',
+  tip: 'Push out, pull in, pushed around.',
+  life: 'You may have an immigrant story in your family. Ask what pushed and what pulled.',
+  test: 'Expect a graph of immigration, a letter or a party poster, and a question about reasons or reactions.',
+  links: ['growth', 'reform', 'civilwar'],
+  quick: [['Which crop failed in Ireland?', 'Potatoes'], ['What is nativism?', 'Dislike of immigrants'], ['Is work in a mill a push or a pull?', 'A pull'], ['Which party was against immigrants?', 'The Know-Nothing Party'], ['Challenge: Why might a factory owner and a worker feel differently about immigrants?', 'The owner gained more workers at low pay, and the worker feared losing a job or pay']] };
+
+N.slavery = { name: 'Slavery and resistance',
+  big: 'You will never understand slavery if you only read laws and numbers. Listen to people. Frederick Douglass traded bread for reading lessons in Baltimore. Harriet Tubman went back into danger about thirteen times. Enslaved people never accepted slavery.',
+  words: [['Enslaved person', 'A person held in slavery by force.'], ['Domestic slave trade', 'The buying and selling of people inside the United States.'], ['Resistance', 'Fighting back, in large or small ways.'], ['Underground Railroad', 'The secret network that helped people escape.'], ['Spiritual', 'A religious song that could also carry hidden hope or messages.'], ['Nat Turner', 'The leader of a rebellion in Virginia in 1831.']],
+  rules: ['The law treated people as property. Families could be sold apart.', 'After 1808 traders sold about a million people from states like Maryland to the cotton states.', 'Everyday resistance: slow work, broken tools, songs, secret lessons.', 'Escape: Harriet Tubman led about 70 people out of Maryland.', 'Rebellion: after Nat Turner, laws became even harsher.'],
+  pic: K.flow([['Every day', 'slow work, songs'], ['Learning', 'read in secret'], ['Escape', 'the Railroad'], ['Rebellion', 'Nat Turner']]), cap: 'Many ways to say no.',
+  ex: { q: 'Why did some states make it a crime to teach an enslaved person to read?', steps: ['A reader could learn about freedom.', 'A reader could write a travel pass.', 'Owners were afraid of both.'], a: 'Reading gave people power.' },
+  ex2: { q: 'Test style. An owner complains that tools "keep breaking." Give another way to read this source.', steps: ['Ask who wrote it and what the writer wanted to believe.', 'Workers might break tools on purpose.', 'The owner may not see it, or may not admit it.'], a: 'It may be evidence of everyday resistance.' },
+  watch: 'Choose your words with care. Say "enslaved person," because slavery was something that was done to people. It was not who they were.',
+  tip: 'Daily, learning, escape, rebellion.',
+  life: 'You can visit the Harriet Tubman park in Dorchester County, Maryland, near the place where Tubman grew up.',
+  test: 'Expect lines from Douglass or a notice about a person who escaped, and a question about what the source shows.',
+  links: ['reform', 'freedom', 'disunion'],
+  quick: [['What was the Underground Railroad?', 'A secret network that helped people escape'], ['Where did Frederick Douglass learn to read?', 'Baltimore'], ['Who led a rebellion in Virginia in 1831?', 'Nat Turner'], ['Give one example of everyday resistance.', 'Working slowly, breaking tools or learning to read'], ['Challenge: Why did the slave trade inside the country grow after 1808?', 'People could no longer be brought in from Africa by law, and the cotton states wanted more workers']] };
+
+N.jackson = { name: 'The age of Jackson',
+  big: 'His fans called Andrew Jackson the hero of the common man. His critics drew him in a crown and called him King Andrew. You will have to decide what you think. Before you do, ask who counted as "common" and who was left out.',
+  words: [['Spoils system', 'Giving government jobs to supporters.'], ['Nullification', 'The idea that a state can cancel a national law.'], ['Tariff', 'A tax on goods from other countries.'], ['Veto', 'The president\'s refusal to sign a bill.'], ['Indian Removal Act', 'The 1830 law used to push Native nations west.'], ['Common man', 'Ordinary white men, in the talk of that time.']],
+  rules: ['More white men could vote, because most states dropped the rule about owning property.', '1832: South Carolina said that it could cancel a tariff. Jackson threatened to use force.', '1832: he vetoed the national bank. He said that it served "the rich and powerful."', '1830: he signed the Indian Removal Act.', 'Women could not vote, and many free Black men lost the vote.'],
+  pic: tbl(['Hero of the people?', 'King Andrew?'], [['Born poor', 'Vetoed what he did not like'], ['More white men vote', 'Gave jobs to supporters'], ['Fought the rich bank', 'Forced Native nations out']]), cap: 'Use facts from both sides.',
+  ex: { q: 'Was Jackson a strong defender of states\' rights?', steps: ['On the tariff, he stood against South Carolina.', 'On Cherokee land, he stood with Georgia.', 'So his actions do not follow one rule.'], a: 'Only sometimes. It depended on the question.' },
+  ex2: { q: 'Test style. A cartoon shows Jackson in a crown, standing on a torn Constitution. What is the artist\'s message?', steps: ['A crown stands for a king.', 'The torn paper stands for broken rules.', 'Artists use symbols to criticize.'], a: 'Jackson uses too much power, like a king.' },
+  watch: 'Be careful with the word democracy here. It grew for white men, and it shrank for others.',
+  tip: 'Votes, bank, tariff, removal.',
+  life: 'You can find Jackson on the 20-dollar bill. People still argue about whether his face should be there.',
+  test: 'Expect the cartoon, a speech or a table of voters, and a question about point of view.',
+  links: ['removal', 'growth', 'war1812'],
+  quick: [['What is the spoils system?', 'Giving government jobs to supporters'], ['Which state tried to cancel a tariff?', 'South Carolina'], ['What did Jackson veto in 1832?', 'The bank'], ['What is nullification?', 'The idea that a state can cancel a national law'], ['Challenge: How could the same president be called both a hero and a king?', 'Many white voters gained a voice, but he used his power in ways that hurt others and ignored limits']] };
+
+N.removal = { name: 'Indian Removal',
+  big: 'The Cherokee had a written constitution, a newspaper and schools. They went to the Supreme Court, and they won. Then they lost their homeland anyway. This may make you angry, and it should make you ask how a court can win and still be powerless.',
+  words: [['Indian Removal Act', 'The 1830 law used to push Native nations west of the Mississippi.'], ['Worcester v. Georgia', 'The 1832 case that the Cherokee side won.'], ['John Ross', 'The main chief of the Cherokee, who fought removal.'], ['Treaty of New Echota', 'The 1835 treaty signed by a small group, against the wishes of most Cherokee.'], ['Trail of Tears', 'The forced march of the Cherokee in 1838 and 1839.'], ['Enforce', 'To make sure that a law is followed.']],
+  rules: ['Why: planters wanted land for cotton, and gold was found in 1828.', 'The Court said that Georgia\'s laws had no force on Cherokee land.', 'President Jackson did not act on the ruling.', 'About 4,000 of about 16,000 Cherokee died.', 'The Choctaw, Creek, Chickasaw and Seminole were forced out, too. Many Seminole fought a long war.'],
+  pic: K.flow([['1828', 'gold found'], ['1830', 'Removal Act'], ['1832', 'Court win'], ['1835', 'treaty few wanted'], ['1838', 'Trail of Tears']]), cap: 'A win in court did not stop it.',
+  ex: { q: 'About 4,000 of about 16,000 Cherokee died. What fraction is that?', steps: ['4,000 out of 16,000.', 'Divide both by 4,000: 1 out of 4.', 'Think of your own class and count off by fours.'], a: 'About one in four' },
+  ex2: { q: 'Test style. How does this story show a weak spot in checks and balances?', steps: ['The Court can judge, but it has no soldiers.', 'It needs the president to enforce the ruling.', 'The president did nothing.'], a: 'A ruling has little effect if the president will not enforce it.' },
+  watch: 'Be careful with soft words such as "moved." People were forced out by soldiers. Leaders chose this.',
+  tip: 'Gold, law, court, treaty, trail.',
+  life: 'You can follow parts of the route today. The Trail of Tears is a national historic trail through nine states.',
+  test: 'Expect a letter from John Ross, a map or lines from the Court, and a question about causes, arguments or effects.',
+  links: ['jackson', 'west', 'louisiana'],
+  quick: [['When was the Indian Removal Act signed?', '1830'], ['Who won Worcester v. Georgia?', 'The side of the Cherokee'], ['Who led the fight against removal?', 'John Ross'], ['Name another nation that was forced out.', 'Choctaw, Creek, Chickasaw or Seminole'], ['Challenge: Why did the Cherokee use a constitution and a newspaper in their fight?', 'They wanted to show that they were a nation with laws and to speak to the American public in its own way']] };
+
+N.reform = { name: 'Reform movements',
+  big: 'Think of something that is unfair in your school. Would you write, speak, march or vote? In the 1830s and 1840s, ordinary people who had never held office tried all of these. Some of the things that you take for granted started with them.',
+  words: [['Reform', 'To make something better.'], ['Second Great Awakening', 'The wave of religious feeling that gave reform people and energy.'], ['Abolition', 'The movement to end slavery.'], ['Temperance', 'The movement against alcohol.'], ['Seneca Falls', 'The 1848 meeting for women\'s rights in New York.'], ['Suffrage', 'The right to vote.']],
+  rules: ['Abolition: Garrison printed a newspaper. Douglass and the Grimké sisters gave speeches.', 'Women\'s rights: Elizabeth Cady Stanton wrote, "all men and women are created equal."', 'Schools: Horace Mann worked for free public schools.', 'Prisons and care for the mentally ill: Dorothea Dix visited, wrote reports and asked lawmakers for help.', 'Many reformers worked for more than one cause.'],
+  pic: tbl(['Cause', 'Person', 'Method'], [['Slavery', 'Frederick Douglass', 'Speeches, a newspaper'], ['Women\'s rights', 'Elizabeth Cady Stanton', 'A declaration'], ['Schools', 'Horace Mann', 'Reports, new laws'], ['Prisons, asylums', 'Dorothea Dix', 'Visits, reports']]), cap: 'Cause, person, method.',
+  ex: { q: 'How did the fight against slavery lead to a fight for women\'s rights?', steps: ['Women gave speeches and raised money against slavery.', 'They were told to be quiet because they were women.', 'They began to ask for rights of their own.'], a: 'It gave them practice and a reason.' },
+  ex2: { q: 'Test style. Why did Stanton copy the form of the Declaration of Independence in 1848?', steps: ['Everyone knew the words of 1776.', 'She changed "all men" to "all men and women."', 'So readers had to see what was missing.'], a: 'It showed that the country\'s own promise had left women out.' },
+  watch: 'Be careful not to think that reformers agreed on everything. Some abolitionists did not want women to speak in public.',
+  tip: 'Free the enslaved, votes for women, schools, care.',
+  life: 'You use the result of one reform every weekday. Free public school was once a new idea.',
+  test: 'Expect lines from the Seneca Falls declaration or a report by Dix, and a question about purpose or method.',
+  links: ['immigrants', 'growth', 'freedom'],
+  quick: [['What did Horace Mann work for?', 'Free public schools'], ['Where was the 1848 meeting for women\'s rights?', 'Seneca Falls, New York'], ['What does abolition mean?', 'Ending slavery'], ['Who worked for better care of the mentally ill?', 'Dorothea Dix'], ['Challenge: Which method do you think works best for reform: speeches, reports or laws?', 'Any answer with a reason. For example, reports give proof, speeches move people, and laws make the change last']] };
+
+N.west = { name: 'Moving west',
+  big: 'You may have seen a painting of wagons rolling into golden light. Now turn around and look from the other side. For the people who already lived there, the wagons meant an invasion. The new land also brought the Civil War closer.',
+  words: [['Manifest Destiny', 'The belief that the nation should spread from sea to sea.'], ['Annex', 'To add land to a country.'], ['Mexican Cession', 'The land that Mexico gave up in 1848.'], ['Wilmot Proviso', 'The plan to ban slavery in land won from Mexico. It did not pass.'], ['Gold rush', 'The race to California in 1849.'], ['Oregon Trail', 'The wagon route to the Northwest.']],
+  rules: ['1845: the United States annexed Texas, which had won its freedom from Mexico in 1836.', '1846: war with Mexico began in land that both countries claimed.', '1848: Mexico lost about half of its land.', '1849: people came to California from all over the world to look for gold.', 'Native people in California were killed or driven off their land.'],
+  pic: K.flow([['1836', 'Texas breaks away'], ['1845', 'Texas joins'], ['1846', 'war with Mexico'], ['1848', 'huge new land'], ['1849', 'gold rush']]), cap: 'Thirteen years that moved the border to the Pacific.',
+  ex: { q: 'How did new land in the West bring the Civil War closer?', steps: ['Each new state could be free or slave.', 'That would change the balance in the Senate.', 'So both sides fought over each one.'], a: 'It opened the question of slavery again and again.' },
+  ex2: { q: 'Test style. One American in 1846 says that God wants the nation to spread. Another says that this is only an excuse. An excuse for what?', steps: ['Ask who gains: settlers, planters and the government.', 'Ask who loses: Mexico and Native nations.', 'The second person thinks that the reason hides a wish.'], a: 'For taking land from others' },
+  watch: 'Be careful with the word destiny. It makes events sound as if no one chose them. People made these choices.',
+  tip: 'Texas, war, half of Mexico, gold.',
+  life: 'You can see this history in names such as Los Angeles, San Francisco and Nevada. They are Spanish words.',
+  test: 'Expect a painting, a map or a diary from the trail, and a question about point of view or effects.',
+  links: ['disunion', 'removal', 'louisiana'],
+  quick: [['What was Manifest Destiny?', 'The belief that the nation should spread from sea to sea'], ['In which year did Texas join?', '1845'], ['What was found in California in 1848?', 'Gold'], ['What would the Wilmot Proviso have banned?', 'Slavery in land won from Mexico'], ['Challenge: Abraham Lincoln asked the president to show the exact spot where the war began. Why?', 'He doubted that it was on American soil, and that would make the reason for war false']] };
+
+N.disunion = { name: 'The road to war',
+  big: 'Imagine a crack in a wall that you keep covering with paint. It looks better for a year or two, and then the crack is back, and wider. From 1850 to 1860, each compromise over slavery was a coat of paint.',
+  words: [['Fugitive Slave Act', 'The 1850 law that made people in free states help to catch those who had escaped.'], ['Popular sovereignty', 'Letting the settlers of a place vote on slavery.'], ['Bleeding Kansas', 'The fighting over slavery in Kansas.'], ['Dred Scott', 'The enslaved man whose case the Supreme Court decided in 1857.'], ['Secede', 'To leave the union.'], ['Republican Party', 'The party founded in 1854 against the spread of slavery.']],
+  rules: ['1850: California came in free, and the Fugitive Slave Act became law.', '1854: the Kansas-Nebraska Act let settlers vote on slavery. Both sides sent people, and they fought.', '1857: Dred Scott. The Court said that Black people could not be citizens and that Congress could not ban slavery in the territories.', '1859: John Brown attacked Harpers Ferry to start a rebellion. He was hanged.', '1860: Lincoln won. South Carolina left first, in December.'],
+  pic: K.flow([['1850', 'compromise'], ['1854', 'Kansas'], ['1857', 'Dred Scott'], ['1859', 'John Brown'], ['1860', 'Lincoln wins']]), cap: 'Each step made the next one worse.',
+  ex: { q: 'Why did the Fugitive Slave Act make so many Northerners angry?', steps: ['Before, many could say that slavery was a Southern matter.', 'Now they had to help catch people in their own towns.', 'Free Black people could be taken, too.'], a: 'It brought slavery to their own streets.' },
+  ex2: { q: 'Test style. In 1861 Mississippi wrote that its position was "thoroughly identified with the institution of slavery." What is this evidence for?', steps: ['It is a primary source from the time.', 'The state is explaining why it is leaving.', 'It names slavery directly.'], a: 'Southern states left the union to protect slavery.' },
+  watch: 'Be careful about Lincoln in 1860. He did not promise to end slavery where it was. He promised to stop its spread.',
+  tip: '50 deal, 54 Kansas, 57 Scott, 59 Brown, 60 Lincoln.',
+  life: 'You can learn a rule for arguments here. If you avoid the real problem, it will come back.',
+  test: 'Expect a map of free and slave states or a letter of secession, and a question about how one event led to another.',
+  links: ['west', 'slavery', 'civilwar'],
+  quick: [['What did popular sovereignty mean in Kansas?', 'The settlers would vote on slavery'], ['Which case said that Black people could not be citizens?', 'Dred Scott'], ['Which state left the union first?', 'South Carolina'], ['Who attacked Harpers Ferry?', 'John Brown'], ['Challenge: Why did Dred Scott make a compromise almost impossible?', 'It said that Congress could not ban slavery in the territories, so there was nothing left to divide']] };
+
+N.civilwar = { name: 'Fighting the Civil War',
+  big: 'More Americans died in this war than in any other. If you want to know why the North won, do not look only at generals. Look at a table of factories, railroads and people. Then remember that numbers alone do not win.',
+  words: [['Union', 'The states that stayed, also called the North.'], ['Confederacy', 'The states that left.'], ['Border state', 'A slave state that stayed in the Union, such as Maryland.'], ['Blockade', 'Ships that close a coast to trade.'], ['Emancipation', 'Setting people free.'], ['Anaconda Plan', 'The Union plan to squeeze the South by sea and river.']],
+  rules: ['The Union had more people, factories and railroads. The South fought on its own land.', 'Union plan: block the coast, take the Mississippi, capture Richmond.', '1862: Antietam in Maryland was the bloodiest single day. Lincoln then announced emancipation.', '1863: Gettysburg stopped Lee. Vicksburg gave the Union the Mississippi.', '1865: Lee surrendered to Grant at Appomattox.'],
+  pic: K.flow([['1861', 'Fort Sumter'], ['1862', 'Antietam'], ['1863', 'two big wins'], ['1864', 'Atlanta falls'], ['1865', 'surrender']]), cap: 'July 1863 changed the direction of the war.',
+  ex: { q: 'Why did Lincoln care so much about Maryland and Kentucky?', steps: ['Slavery was legal in both, but they had not left.', 'Maryland surrounds the capital on three sides.', 'Kentucky has the Ohio River.'], a: 'Losing them could have meant losing the war.' },
+  ex2: { q: 'Test style. Why was Vicksburg as important as Gettysburg?', steps: ['Find Vicksburg on a map: it is on the Mississippi.', 'The Confederacy used the river to move food and soldiers.', 'After July 4, 1863, the Union held the whole river.'], a: 'It cut the Confederacy in two.' },
+  watch: 'Be careful not to say that the North had to win because it had more. The South needed only to make the North tired of the war, and that nearly happened.',
+  tip: 'Block, split, capture.',
+  life: 'You can visit Antietam, Gettysburg or Vicksburg. Walking the ground helps you to understand the decisions.',
+  test: 'Expect a table of resources, a map or the Gettysburg Address, and a question about advantages or turning points.',
+  links: ['freedom', 'recon', 'immigrants'],
+  quick: [['What was the bloodiest single day?', 'Antietam'], ['Which victory gave the Union the Mississippi?', 'Vicksburg'], ['Where did Lee surrender?', 'Appomattox'], ['What does a blockade do?', 'It closes a coast to trade'], ['Challenge: Why did Britain not join the Confederacy, although it needed cotton?', 'It found cotton in other places, and after emancipation it did not want to help slavery']] };
+
+N.freedom = { name: 'The end of slavery',
+  big: 'Many people think that Lincoln freed everyone with one signature. The real story is longer, and you may like it better. Enslaved people took the first steps themselves. They walked to the Union army, worked and fought.',
+  words: [['Emancipation Proclamation', 'Lincoln\'s order of January 1, 1863.'], ['Contraband', 'The army\'s word for people who escaped to its camps.'], ['United States Colored Troops', 'The units of Black soldiers in the Union army.'], ['Thirteenth Amendment', 'The 1865 change that ended slavery everywhere.'], ['Border state', 'A slave state that stayed in the Union.'], ['Juneteenth', 'June 19, the day in 1865 when freedom was announced in Texas.']],
+  rules: ['From 1861, thousands escaped to Union camps. Each one weakened the Confederacy.', 'The Proclamation covered only the areas in rebellion, not the border states.', 'About 180,000 Black men joined the army. They fought for equal pay as well.', 'Maryland ended slavery by its own vote on November 1, 1864.', 'The Thirteenth Amendment, in December 1865, ended slavery for good.'],
+  pic: K.flow([['1861', 'people escape'], ['1863', 'Lincoln\'s order'], ['1863 to 65', 'Black soldiers'], ['1864', 'Maryland votes'], ['1865', '13th']]), cap: 'Step by step.',
+  ex: { q: 'Why did the Proclamation not free people in Maryland?', steps: ['Lincoln gave the order as commander in a war.', 'It could cover only places that were in rebellion.', 'Maryland had stayed in the Union.'], a: 'Maryland was not in rebellion. It ended slavery itself in 1864.' },
+  ex2: { q: 'Test style. A student says that the Proclamation changed nothing. Give two facts that show the student is wrong.', steps: ['After it, the army freed people wherever it went.', 'Black men could now join the army.', 'Britain became less likely to help the South.'], a: 'It turned the war into a fight against slavery, and it opened the army to Black soldiers.' },
+  watch: 'Be careful to tell apart the order and the amendment. The Proclamation was a war order for some places. The Thirteenth Amendment covered the whole country.',
+  tip: 'Escape, order, soldiers, amendment.',
+  life: 'You may have a day off for Juneteenth. Now you can explain what it remembers.',
+  test: 'Expect lines from the Proclamation or a photograph of soldiers, and a question about what it did and did not do.',
+  links: ['civilwar', 'recon', 'reform'],
+  quick: [['When did the Emancipation Proclamation take effect?', 'January 1, 1863'], ['About how many Black men joined the Union army?', 'About 180,000'], ['Which amendment ended slavery?', 'The Thirteenth'], ['Did the Proclamation cover the border states?', 'No'], ['Challenge: How did enslaved people help to free themselves?', 'They escaped to Union lines, gave information, worked for the army and fought in it']] };
+
+N.homefront = { name: 'The war at home',
+  big: 'Some of the first people killed in this war died on a city street in Baltimore. Wars reach kitchens, courts and wallets. You can study them in the price of bread as well as on a battlefield.',
+  words: [['Habeas corpus', 'The right to have a judge review an arrest.'], ['Draft', 'A law that makes people serve in the army.'], ['Inflation', 'A general rise in prices.'], ['Bond', 'A loan to the government.'], ['Merryman', 'The Maryland man whose arrest led to a famous ruling in 1861.'], ['Riot', 'A violent crowd.']],
+  rules: ['April 1861: a crowd in Pratt Street attacked Union soldiers who were changing trains.', 'Lincoln suspended habeas corpus. Chief Justice Taney said that only Congress could do that.', 'Drafts: the South in 1862, the North in 1863. In the North, $300 could buy a way out.', '1863: a bread riot in Richmond and draft riots in New York, where crowds murdered Black residents.', 'Women ran farms, nursed the wounded and worked in offices.'],
+  pic: tbl(['Problem', 'North', 'South'], [['Paying', 'Taxes, bonds, paper money', 'Mostly paper money'], ['Prices by the end', 'Almost doubled', 'Rose about ninety times'], ['Anger', 'Draft riots', 'Bread riots']]), cap: 'Same war, different troubles.',
+  ex: { q: 'Why did prices rise so fast in the South?', steps: ['The blockade made goods scarce.', 'The government printed more and more money.', 'More money and fewer goods push prices up.'], a: 'There was too much money for too few goods.' },
+  ex2: { q: 'Test style. Lincoln asked whether all laws but one should fail so that this one is not broken. What was he defending?', steps: ['The one law is habeas corpus.', 'He says that the whole country is in danger.', 'So he explains why he broke a rule.'], a: 'His choice to suspend habeas corpus in order to save the country' },
+  watch: 'Be careful not to treat this as an easy question. A government may need more power in a war. Someone must also be able to stop it.',
+  tip: 'Street, court, draft, bread.',
+  life: 'You see inflation when the same lunch costs more than last year.',
+  test: 'Expect a table of prices, lines from Taney or Lincoln, or a newspaper, and a question about rights in a war.',
+  links: ['civilwar', 'freedom', 'constitution'],
+  quick: [['What does habeas corpus protect?', 'The right to have a judge review an arrest'], ['In which city was the Pratt Street riot?', 'Baltimore'], ['How much could a Northern man pay to avoid the draft?', '300 dollars'], ['What is inflation?', 'A general rise in prices'], ['Challenge: Why did poor men call it "a rich man\'s war and a poor man\'s fight"?', 'Rich men could pay to stay home, and poor men could not']] };
+
+N.recon = { name: 'Reconstruction',
+  big: 'When a friendship breaks, saying "we are friends again" is not enough. You have to agree on new rules. After 1865 the country had to do this. Three amendments wrote the new rules. The hard part was making people follow them.',
+  words: [['Reconstruction', 'The years from 1865 to 1877 when the South was rebuilt and rejoined the union.'], ['Freedmen\'s Bureau', 'The office that helped with schools, food and work contracts.'], ['Black Codes', 'Laws that limited the freedom of Black people.'], ['Sharecropping', 'Farming another person\'s land for a share of the crop.'], ['Impeach', 'To charge a leader with wrongdoing.'], ['Equal protection', 'The rule that the law must treat people alike.']],
+  rules: ['13th: ends slavery. 14th: citizens and equal protection. 15th: the vote for Black men.', 'People looked for lost family, built churches and learned to read.', 'More than a dozen Black men served in Congress in these years.', 'Congress and President Johnson fought. The House impeached him in 1868, and the Senate kept him by one vote.', 'Against it: Black Codes, sharecropping debt and the violence of the Klan.'],
+  pic: tbl(['Amendment', 'Year', 'In one word'], [['13th', '1865', 'Free'], ['14th', '1868', 'Citizens'], ['15th', '1870', 'Vote']]), cap: 'Free, citizens, vote.',
+  ex: { q: 'Why did sharecropping keep families poor?', steps: ['They borrowed seed, tools and food at a high price.', 'At harvest they paid with a large part of the crop.', 'Often the debt was bigger than what was left.'], a: 'They stayed in debt and could not leave.' },
+  ex2: { q: 'Test style. A state law in 1866 says that Black people may not own a gun or rent farmland. Which amendment was written to stop laws like this?', steps: ['The law treats people differently by race.', 'It is not slavery, and it is not about voting.', 'Find the one that promises equal protection.'], a: 'The Fourteenth Amendment' },
+  watch: 'Be careful with the word impeach. It means to charge. It does not mean to remove. Johnson was impeached and stayed.',
+  tip: '13 free, 14 citizens, 15 vote.',
+  life: 'You are protected by the Fourteenth Amendment today. Most big court cases about fair treatment use it.',
+  test: 'Expect the text of an amendment, a labor contract or a picture of a school, and a question about gains and limits.',
+  links: ['freedom', 'denied', 'civilwar'],
+  quick: [['Which amendment made Black Americans citizens?', 'The Fourteenth'], ['What did the Freedmen\'s Bureau help with?', 'Schools, food and work contracts'], ['Was President Johnson removed?', 'No. The Senate kept him by one vote'], ['What were Black Codes?', 'Laws that limited the freedom of Black people'], ['Challenge: Was Reconstruction a success or a failure? Use one fact for each side.', 'Success: three amendments and new schools. Failure: violence and debt took away many of the gains']] };
+
+N.denied = { name: 'Rights denied after 1877',
+  big: 'The amendments never left the Constitution. States found ways around them. You will read rules here that never mention race. Look at what each rule did, and you will see its real purpose.',
+  words: [['Compromise of 1877', 'The deal that made Hayes president and ended the army\'s protection in the South.'], ['Poll tax', 'A fee to vote.'], ['Literacy test', 'A reading test for voters.'], ['Jim Crow', 'The laws and customs of segregation.'], ['Plessy v. Ferguson', 'The 1896 case that allowed "separate but equal."'], ['Convict lease', 'Renting prisoners to companies for forced work.']],
+  rules: ['1877: soldiers stepped back, and the last Republican governments in the South fell.', 'Poll taxes, tests and grandfather clauses kept Black men from voting.', 'Jim Crow laws separated people in schools, trains and parks.', '1896: the Supreme Court allowed it in Plessy v. Ferguson. That stood until 1954.', 'Ida B. Wells and others wrote, sued and organized against it.'],
+  pic: tbl(['Rule', 'What it said', 'What it did'], [['Poll tax', 'Pay to vote', 'Kept out poor people'], ['Literacy test', 'Read this text', 'Officials failed Black voters'], ['Grandfather clause', 'Free pass if your grandfather could vote', 'Let white men skip the rules']]), cap: 'Compare the second and third columns.',
+  ex: { q: 'How could a small poll tax stop a sharecropper from voting?', steps: ['A sharecropper had almost no cash.', 'The tax was often due months before the election.', 'In some places it added up each year.'], a: 'It put a price on the vote that many could not pay.' },
+  ex2: { q: 'Test style. The Fifteenth Amendment says that the vote may not be denied because of race. Why did states write rules that did not name race?', steps: ['A rule that named race would break the amendment.', 'Other words could have the same effect.', 'So they looked legal on paper.'], a: 'They wanted to keep Black men from voting without openly breaking the Constitution.' },
+  watch: 'Be careful not to judge a rule only by its words. Judge it by what it does.',
+  tip: 'Tax, test, clause, Crow.',
+  life: 'You can use this skill on any rule today. Ask who can follow it easily and who cannot.',
+  test: 'Expect a table of voters, a law or lines from Plessy, and a question about the effect of a rule.',
+  links: ['recon', 'freedom', 'constitution'],
+  quick: [['What ended in 1877?', 'The army\'s protection in the South, and Reconstruction'], ['What is a poll tax?', 'A fee to vote'], ['Which case allowed segregation?', 'Plessy v. Ferguson'], ['Who wrote against lynching?', 'Ida B. Wells'], ['Challenge: Why did it take almost ninety years to win these rights back?', 'People without the vote could not change the laws, and courts and leaders did not protect them']] };
+
+(window.OWL_NOTE_GROUPS = window.OWL_NOTE_GROUPS || {}).HM8 = { subject: 'Social Studies', state: 'Maryland', code: 'MD', groups: [
+  ['The Revolution', ['french', 'acts', 'declare', 'revwar', 'revpeople']],
+  ['A new government', ['articles', 'convention', 'constitution', 'ratify']],
+  ['The new nation', ['presidents', 'parties', 'louisiana', 'war1812', 'nation']],
+  ['Growth and conflict', ['growth', 'immigrants', 'slavery', 'jackson', 'removal', 'reform', 'west', 'disunion']],
+  ['Civil War and after', ['civilwar', 'freedom', 'homefront', 'recon', 'denied']]] };
+(window.OWL_NOTE_FREE = window.OWL_NOTE_FREE || {}).HM8 = ['acts', 'declare', 'constitution', 'war1812', 'slavery', 'civilwar', 'recon'];
+})();
