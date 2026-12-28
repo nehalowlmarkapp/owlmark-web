@@ -5555,10 +5555,12 @@ if (/[?&]billing=done/.test(location.search)){
   sel.innerHTML = '<option value="">Choose a state</option>' + STATES.filter(x => x[0] !== 'XX').map(([c, n]) => `<option value="${c}">${esc(n)}${STATE && STATE.tests[c] ? ' · ' + esc(STATE.tests[c].name) : c === 'FL' ? ' · FAST' : ''}</option>`).join('');
   sel.value = gState();
   // State test pages link here with ?state=TX&grade=4&subject=read: preselect that state's practice for a guest.
-  const q = new URLSearchParams(location.search), qc = (q.get('state') || '').toUpperCase(), qg = q.get('grade') || '', qs1 = q.get('subject'), qs0 = qs1 === 'soc' ? subjList(qc, qg).find(s => /^soc/.test(s)) || qs1 : qs1, qs = SUBJ[qs0] && hasSubj(qs0, qc, qg) ? qs0 : '';
-  if (STATES.some(x => x[0] === qc) && !fam.kids.length){
-    try { localStorage.setItem('owl.gstate', qc); } catch(x){}
-    sel.value = qc; STD = stdOfState(qc) || STD; if (qg) gsel.value = qg;
+  const q = new URLSearchParams(location.search), qc = (q.get('state') || '').toUpperCase(), qg = q.get('grade') || '', qs1 = q.get('subject'), qs0 = qs1 === 'soc' ? subjList(qc, qg).find(s => /^soc/.test(s)) || qs1 : qs1, qs = SUBJ[qs0] && hasSubj(qs0, qc || curState(), qg) ? qs0 : '';
+  const qok = STATES.some(x => x[0] === qc), qonly = !qc && /^[K1-8]$/.test(qg); // a link with only a grade (the home page's Kindergarten to Grade 2 section) keeps the visitor's own state
+  if ((qok || qonly) && !fam.kids.length){
+    if (qok){ try { localStorage.setItem('owl.gstate', qc); } catch(x){}
+      sel.value = qc; STD = stdOfState(qc) || STD; }
+    if (qg) gsel.value = qg;
     st = fresh(/^[K1-8]$/.test(qg) ? qg : st.grade, null, qs || undefined); save();
     history.replaceState(null, '', location.pathname + '#practice');
   }

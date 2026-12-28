@@ -324,9 +324,9 @@ for (const [code, name] of NAMES){
   fs.mkdirSync(path.join(OUT, slug(name)), { recursive: true });
   for (const [s, x] of Object.entries(d.subj)) for (const [g, o] of Object.entries(x.grades)){ fs.writeFileSync(path.join(ROOT, gurl(name, g, s) + '.html'), gradePage(code, name, d, s, g, o)); gpages.push(gurl(name, g, s)); }
 }
-let idx = head('State test practice for all 50 states and DC | Owlmark', 'Practice tests matched to each state\'s grade 3–8 math and ELA reading tests: STAAR, CAASPP, FAST, NYSTP, PSSA, Georgia Milestones and more. Original questions with explanations.', `${SITE}/state-tests/`);
+let idx = head('State test practice for all 50 states and DC | Owlmark', 'Practice tests matched to each state\'s grade 3–8 math and ELA reading tests: STAAR, CAASPP, FAST, NYSTP, PSSA, Georgia Milestones and more. Plus early reading and math practice for Kindergarten to grade 2.', `${SITE}/state-tests/`);
 idx += `<h1>State test practice</h1>
-<p class="meta">All 50 states and DC · grades 3–8 math and ELA reading · science practice for grades 3–8</p>
+<p class="meta">All 50 states and DC · grades 3–8 math and ELA reading · science practice for grades 3–8 · early reading and math for Kindergarten to grade 2</p>
 <p>Pick your state to see its test and start practicing. Each practice test matches its state test's length, question types and timing.</p>
 <ul class="slist">${pages.map(([c, n, d]) => `<li><a href="/state-tests/${slug(n)}">${esc(n)}</a><br><small>${esc(d.name)}</small></li>`).join('')}</ul>
 <p class="note">${INDEP}</p>
