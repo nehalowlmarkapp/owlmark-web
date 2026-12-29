@@ -475,7 +475,12 @@ if (PACKS){ PACKS.ccOn.forEach(k => CCBANK.add(k)); Object.keys(BANK).forEach(le
 else { for (const k of Object.keys(BANK)) ccTag(k, BANK[k].items); if (STATE) Object.values(STATE.items).forEach(ccTagState); }
 const ccMode = () => STD === 'cc' && CCBANK.has(Object.keys(BANK).find(x => BANK[x] === bank));
 const stdCode = it => ccMode() ? (CCID[it.id] || 'Extra practice') : it.align['FL-BEST'];
-const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return (k && TOPICS[k]) || []; };
+// Some states teach their own science topics in a grade (a topic's home names them, e.g. 'FL'). A family there sees that
+// list first; everyone else sees the national list first. topicsOf = the list this state teaches, topicsAll = that list, then the rest.
+const topicsOf = (key, s) => { const a = TOPICS[key] || []; if (!a.some(t => t.home)) return a; const own = a.filter(t => ` ${t.home || ''} ${t.also || ''} `.includes(` ${s} `)); return own.length ? own : a.filter(t => !t.home); };
+const topicsAll = (key, s) => { const a = TOPICS[key] || [], c = topicsOf(key, s); return c.length === a.length ? a : c.concat(a.filter(t => !c.includes(t))); };
+const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return k ? topicsAll(k, curState()) : []; };
+const topicsCore = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return k ? topicsOf(k, curState()) : []; };
 const ccEntry = t => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return CCSS[k] && CCSS[k][t.id]; };
 const ccOf = t => ccEntry(t) ? ccEntry(t).cc.join(', ') : [...new Set(topicPool(t).flatMap(it => String((it.align && it.align.CCSS) || '').split(', ')).filter(Boolean))].sort().slice(0, 4).join(', '); // reading topics: codes from their questions
 const ccNote = t => ccMode() && ccEntry(t) && ccEntry(t).note ? ` title="${esc(ccEntry(t).note)}"` : '';
@@ -891,7 +896,7 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'math-7': 'ops conv word exp expr eq ineq prop propr propw pct units area circle scale cyl stats sample graphs prob',
   'math-8': 'irr exp sci ooo prob poly eq ineq roots slope lineq sys func scatter pyth angles trans sim',
   'read-5': 'story theme poetry fig main author ctx words roots punct gram revise research struct', 'read-6': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-7': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-8': 'story theme poetry fig main author ctx words roots punct gram revise research rhet',
-  'sci-3': 'forces motion magnets lifecycle groups traits fossils survive weather climate',
+  'sci-3': 'forces motion magnets lifecycle groups traits fossils survive weather climate inquiry energy lightheat sources gravity stars sun matter water plants sorting seasons',
   'sci-4': 'speed etransfer waves light structures senses layers erosion maps resources',
   'sci-5': 'matter mix force circuit light sky water land eco adapt part grow spheres stars nos organs plants solar rocks energy states wx design classify traits gcells microbes static',
   'sci-6': 'cells body repro growth wcycle airmass climate impact thermal kinetic',
@@ -955,7 +960,8 @@ function showLesson(id, start, page = 1, pi = null){
 /* Weekly practice plan (Family plan): 36 weeks, three practice days a week. Progress is kept on this device per child. */
 const PLANS = window.OWL_PLANS || {};
 const bankKey = () => Object.keys(BANK).find(x => BANK[x] === bank);
-const planOf = () => PLANS[bankKey()];
+const planFor = (key, s) => PLANS[`${key}~${s}`] || PLANS[key]; // a state with its own topic list has its own plan, e.g. 'S3~FL'
+const planOf = () => planFor(bankKey(), curState());
 const plKey = () => `owl.plan.${st.kid || 'guest'}.${bankKey()}`;
 function plGet(){ let v = null; try { v = JSON.parse(localStorage.getItem(plKey())) || null; } catch(e){} if (v && v.v !== 2 && PLANS.schoolStart){ v = { ...v, start: PLANS.schoolStart(), shift: 0, v: 2 }; plSet(v); } return v; }  // older plans started at week 1 on the start day
 function plSet(v){ try { v ? localStorage.setItem(plKey(), JSON.stringify({ ...v, at: Date.now() })) : localStorage.removeItem(plKey()); syncMark(plKey()); } catch(e){} }
@@ -2072,7 +2078,7 @@ function intro(){
     ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><div class="tsh" style="margin-top:28px">${pn === 'topic' && atEnd ? '<span></span>' : `<h3 class="sech" style="margin:0">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>`}<input type="search" id="tsearch" placeholder="🔍 Search topics" aria-label="Search topics" autocomplete="off"></div>
     <p class="note">Short sets of ${TOPIC_N} questions on one skill, from easy to hard. ${kidTalk() ? 'You see' : kidVoice('Your child sees')} the answer and an explanation after each question.</p>
     ${simPane()}
-    <div class="topics">${topicsFor().map(t => { const sm = st.subject === 'sci' && topicPool(t).some(isSimQ); return `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t) + (sm ? ' ' + SIM_WORDS : '')).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${sm ? '<small>🔬 Has a simulation</small>' : ''}</button>`; }).join('')}</div>
+    ${(btn => { const core = topicsCore(), more = topicsFor().filter(t => !core.includes(t)); return `<div class="topics">${core.map(btn).join('')}</div>${more.length ? `<h4 class="tmore">More science topics</h4><p class="note tmoren">These are taught in other states. ${kidTalk() ? 'You can' : kidVoice('Your child can')} practice them too.</p><div class="topics">${more.map(btn).join('')}</div>` : ''}`; })(t => { const sm = st.subject === 'sci' && topicPool(t).some(isSimQ); return `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t) + (sm ? ' ' + SIM_WORDS : '')).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${sm ? '<small>🔬 Has a simulation</small>' : ''}</button>`; })}
     <p class="note" id="tnone" hidden>No topic matches that search. Try a shorter word.</p>
     ${family() ? '' : upsell('Topic practice')}</section>` : ''}
     ${atEnd && pn !== 'plan' && pn !== 'topic' ? testSeg : ''}`;
@@ -2083,6 +2089,7 @@ function intro(){
   const ts = document.getElementById('tsearch');
   if (ts) ts.oninput = () => { const q = ts.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let any = false;
     app.querySelectorAll('[data-topic]').forEach(b => { const on = q.every(w => b.dataset.q.includes(w)); b.hidden = !on || (!q.length && !simAll && 'more' in b.dataset); any = any || on; });
+    app.querySelectorAll('.tmore').forEach(h => { const n = h.nextElementSibling, off = ![...n.nextElementSibling.querySelectorAll('[data-topic]')].some(b => !b.hidden); h.hidden = n.hidden = off; });
     const sp = document.getElementById('simpane'); if (sp){ sp.hidden = ![...sp.querySelectorAll('[data-topic]')].some(b => !b.hidden); const m = document.getElementById('simmore'); if (m) m.hidden = !!q.length; }
     document.getElementById('tnone').hidden = any; };
   const sm = document.getElementById('simmore'); if (sm) sm.onclick = () => { simAll = !simAll; render(); const m = document.getElementById('simmore'); if (m) m.focus(); };
@@ -4640,7 +4647,7 @@ const dailyDaysWk = (k, subj) => tenDays(fam.hist[k.id] || [], subj, weekStart()
 function planGoal(k, only){
   let done = 0, need = 0, brk = null;
   for (const s of only ? [only] : ['math', 'read']) {
-    const bk = SUBJ[s].pre + k.grade, pl = PLANS[bk]; if (!family(s) || !pl || !PLANS.schedule) continue;
+    const bk = SUBJ[s].pre + k.grade, pl = planFor(bk, k.state); if (!family(s) || !pl || !PLANS.schedule) continue;
     let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){} if (!sv || !sv.done){ brk = PLANS.current(PLANS.schoolStart(), pl.weeks.length).brk || brk; continue; }
     const now = planNow(sv, pl); if (now.brk) { brk = now.brk; continue; }
     const wk = PLANS.schedule(pl, sv.start).weeks[now.n - 1]; if (!wk) continue;
@@ -4684,7 +4691,7 @@ function printCard(nick, login, password){
 const READ_TEST = /Reading|ELA|Literacy|English/i;
 const subjOfResult = x => { if (/Civics EOC/i.test(x.test || '')) return 'socfl'; if (/Civics/i.test(x.test || '')) return 'civ'; if (/DeSSA Social Studies/i.test(x.test || '')) return 'socde'; if (/Georgia Milestones Social Studies/i.test(x.test || '')) return 'socga'; if (/ILEARN Social Studies/i.test(x.test || '')) return 'socin'; if (/KSA Social Studies/i.test(x.test || '')) return 'socky'; if (/LEAP Social Studies/i.test(x.test || '')) return 'socla'; if (/MCAP Social Studies/i.test(x.test || '')) return 'socmd'; if (/M-STEP Social Studies/i.test(x.test || '')) return 'socmi'; if (/TCAP Social Studies/i.test(x.test || '')) return 'soctn'; if (/SOL Social Studies/i.test(x.test || '')) return 'socva'; if (/Forward Social Studies/i.test(x.test || '')) return 'socwi'; if (/Social Studies/i.test(x.test || '')) return 'soc'; if (/Science/i.test(x.test || '')) return 'sci'; const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
 function skillStatus(k, subj, all){
-  const key = SUBJ[subj].pre + k.grade, ts = TOPICS[key] || [];
+  const key = SUBJ[subj].pre + k.grade, home = k.state || curState(), ts = topicsAll(key, home), core = topicsOf(key, home); // topics outside the state's own list show once they have been practiced
   // One cumulative percentage per skill (Nick 2026-12-17): every question answered on that skill, from topic sets,
   // tests, weekly practice and daily practice. Newer results carry right/total per skill (tops). Older ones only have
   // right/total per standard, which is used only when that standard belongs to a single skill in this grade.
@@ -4696,7 +4703,7 @@ function skillStatus(k, subj, all){
     if (x.tops) for (const [id, v] of Object.entries(x.tops)) add(id, v[0], v[1]);
     else for (const [c, v] of Object.entries(x.skills || {})) if (owners[c] && owners[c].length === 1) add(owners[c][0], v[0], v[1]);
   }
-  return ts.map(t => {
+  return ts.filter(t => core.includes(t) || tot[t.id]).map(t => {
     const [ok, n] = tot[t.id] || [0, 0], pct = n ? Math.round(ok / n * 100) : null;
     const s = !n ? 'n' : pct >= 80 && n >= 8 ? 'm' : pct < 60 && n >= 5 ? 'h' : 'p'; // under 5 questions: too few to judge, no % shown
     return { t, s, pct, ok, n, key };
@@ -4836,7 +4843,7 @@ function dailyStreak(k, subj){
   return n;
 }
 function dailyParts(k, subj){
-  const g = BANK[SUBJ[subj].pre + k.grade] ? k.grade : nearG(subj, k.grade), key = SUBJ[subj].pre + g, ts = TOPICS[key] || [];
+  const g = BANK[SUBJ[subj].pre + k.grade] ? k.grade : nearG(subj, k.grade), key = SUBJ[subj].pre + g, ts = topicsAll(key, k.state);
   if (!ts.length) return null;
   const kg = { ...k, grade: g }, mine = (fam.hist[k.id] || []).filter(x => subjOfResult(x) === subj && x.grade === g);
   const rows = skillStatus(kg, subj, mine), r = readiness(kg, subj, mine), day = Math.floor(Date.now() / 864e5);
@@ -4844,7 +4851,7 @@ function dailyParts(k, subj){
   // New this week: the weekly plan's topic for this week, else the first skill not started.
   // Before the plan is started, use the week the plan WILL open on (this week of the school year), so the daily set,
   // the plan and the child page all name the same current topic.
-  let now = null, planBefore = []; const pl = PLANS[key];
+  let now = null, planBefore = []; const pl = planFor(key, k.state);
   try { const sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${key}`)); if (pl){ const wn = sv && sv.done ? planNow(sv, pl).n : PLANS.current(PLANS.schoolStart(), pl.weeks.length).n, wk = pl.weeks[wn - 1]; const d = wk && wk.days.find(d => d.topic && !d.review); if (d) now = ts.find(t => t.id === d.topic);
     planBefore = pl.weeks.slice(0, Math.max(0, wn - 1)).flatMap(w => (w.days || []).map(d => d.topic)).map(id => id && ts.find(t => t.id === id)).filter(Boolean).reverse(); } } catch(e){}
   if (!now){ const n0 = rows.find(x => x.s === 'n') || rows.find(x => x.s === 'p'); now = n0 && n0.t; }
@@ -4920,7 +4927,7 @@ function wsPick(k, kind, used){
   const N = kind === 'any' ? WEEKLY_N : WS_N; let turns = list;
   if (kind === 'any'){
     let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${p.key}`)); } catch(e){}
-    const wt = weeklyTopics(PLANS[p.key], sv && sv.done ? sv : null).map(o => ({ ...o, t: ts.find(t => t.id === o.id) })).filter(o => o.t && pool(o.t).length >= 4);
+    const wt = weeklyTopics(planFor(p.key, k.state), sv && sv.done ? sv : null).map(o => ({ ...o, t: ts.find(t => t.id === o.id) })).filter(o => o.t && pool(o.t).length >= 4);
     if (wt.length){ const want = weeklyShare(wt, N); turns = []; for (let r = 0; turns.length < N; r++) wt.forEach((o, i) => { if (r < want[i]) turns.push(o.t); }); }
   }
   let seen = new Set(); try { seen = new Set(JSON.parse(localStorage.getItem(`owl.seen.${k.id}.${BANK[p.key].short}.${p.g}`) || '[]')); } catch(e){}
@@ -5131,12 +5138,12 @@ function progCards(k, subj, mine, last){
 }
 // Name of the school break this week falls in ('' in a normal week), for a plan that is running or not started yet.
 function planBreak(k, subj){
-  const bk = SUBJ[subj].pre + nearG(subj, k.grade), pl = PLANS[bk]; if (!pl || !PLANS.current) return '';
+  const bk = SUBJ[subj].pre + nearG(subj, k.grade), pl = planFor(bk, k.state); if (!pl || !PLANS.current) return '';
   let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){}
   return (sv && sv.done ? planNow(sv, pl) : PLANS.current(PLANS.schoolStart(), pl.weeks.length)).brk || '';
 }
 function planCard(k, subj){
-  const g = nearG(subj, k.grade), bk = SUBJ[subj].pre + g, pl = PLANS[bk], kidV = !!fam.kidMode; if (!pl || !PLANS.schedule || !family(subj)) return '';
+  const g = nearG(subj, k.grade), bk = SUBJ[subj].pre + g, pl = planFor(bk, k.state), kidV = !!fam.kidMode; if (!pl || !PLANS.schedule || !family(subj)) return '';
   let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){}
   const head = `<h3>${kidV ? 'My' : 'This week’s'} plan</h3>`;
   const c0 = sv && sv.done ? null : PLANS.current(PLANS.schoolStart(), pl.weeks.length);
@@ -5182,7 +5189,7 @@ function startDaily(kid, subj){
     return out.sort((a, b) => (a.diff || 2) - (b.diff || 2)).map(x => x.id);
   };
   for (const part of have) seq.push(...take(part, p[part], want[part]));
-  if (seq.length < DAILY_N) seq.push(...take('now', topicsFor(), DAILY_N - seq.length));
+  if (seq.length < DAILY_N) seq.push(...take('now', topicsCore(), DAILY_N - seq.length));
   st.seq = chainSims(seq.slice(0, DAILY_N), 3, DAILY_N);
   { const s0 = seq.find(id => isSimQ(byId[id]) && byId[id].psg && st.dpart[id]); st.seq.forEach(id => { if (!st.dpart[id] && s0){ st.dpart[id] = st.dpart[s0]; st.dtop[id] = st.dtop[s0]; } }); }
   save(); render(); goPractice();

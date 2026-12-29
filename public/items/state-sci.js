@@ -2719,14 +2719,23 @@ const sciWY = {
 };
 if (ST) { const baseWY = ST.profile; ST.profile = (state, subject, grade) => { if (!(subject === 'sci' && state === 'WY' && WY_ROWS[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade])) return baseWY(state, subject, grade);
     const e = +grade === 8, P = wyPlan(+grade, WY_ROWS[grade], e ? 4 : 5); return { key: 'WY', name: 'Wyoming', grade, ...sciWY, ...P, onTest: e ? wy8On : wy4On, ...(e ? { sciCalc: true } : {}), extra: e ? [] : wyX(4) }; }; }
+/* Florida grade 3 (2026-12-29): Florida has no state science test in grade 3, so this is general practice too, but it covers the
+   topics on Florida's own grade 3 list (questions with fl3: true, items/s3-fl.js and s3-fl2.js; sets in s3-fl-sets.js). */
+const flOwn = { 3: { len: 20, mix: { ps: 10, ls: 5, es: 5 }, cats: { ps: 'Physical science', ls: 'Life science', es: 'Earth and space science' }, onTest: it => !!it.fl3,
+  about(g){ return `A mixed science practice test for Grade ${g}: 20 questions on the topics Florida lists for this grade, such as forms of energy, gravity, the Sun and stars, matter, plants and animals. Each test includes one investigation set: a short story about an investigation with a data table, 5 questions that use the data and 1 short written answer. Florida has no state science test in this grade, so this is general science practice.`; },
+  tips: {
+    ps: 'In the kitchen, find something that gives off heat, light, sound or motion. Ask "Which form of energy goes in, and which ones come out?"',
+    ls: 'On a walk, pick a plant or an animal. Ask "Which group does it belong to, and how do you know?" Look for ferns, pine cones and flowers.',
+    es: 'On a clear night, look at the stars together. Ask "Why do some look brighter? Why does the Sun look so much bigger than they do?"' } } };
 if (ST) { const base = ST.profile;
-  ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+  ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && state === 'FL' && flOwn[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...flOwn[grade], extra: [], grades: undefined } : null) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
 // Questions written only for one state's own standards stay on that state's test and in topic practice: flag nc = North
 // Carolina (items/s5-nc.js, items/s8-nc.js), flag oh = Ohio (items/s5-oh.js, items/s8-oh.js), flag ok = Oklahoma's
 // three-question clusters (items/s5-ok.js, items/s8-ok.js), flag pa = Pennsylvania's technology, engineering and
 // environment questions (items/s5-pa.js, items/s8-pa.js), flag tn = Tennessee (items/s3-tn.js to items/s8-tn.js), flag ut = Utah's clusters (items/s5-ut.js, items/s8-ut.js), flag va = Virginia (items/s5-va.js, items/s8-va.js), flag wi = Wisconsin's
-// engineering questions (items/s4-wi.js, items/s8-wi.js).
+// engineering questions (items/s4-wi.js, items/s8-wi.js), flag fl3 = Florida's own grade 3 and 4 topics (items/s3-fl.js ...).
 // Every other state's science test leaves them out. Two exceptions: Ohio also uses North Carolina's
 // speed-and-position questions (PS.5.2.2), and Wisconsin grade 8 also uses Pennsylvania's technology and engineering questions.
 /* Build-a-bar-graph questions (type 'bars', added to science 2026-12-26) appear in the general science practice of
@@ -2757,7 +2766,7 @@ const inSimSet = it => { if (!it.psg || typeof it.psg !== 'string') return false
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
     const noBars = P.key !== 'SCI' && !GRAPH_OK.has(state), noSim = P.key !== 'SCI' && !SIM_OK.has(state);
-    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' || (state === 'WI' && +grade === 8) : it.tn ? state === 'TN' : it.ut ? state === 'UT' : it.va ? state === 'VA' : it.wi ? state === 'WI' : true;
+    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' || (state === 'WI' && +grade === 8) : it.tn ? state === 'TN' : it.ut ? state === 'UT' : it.va ? state === 'VA' : it.wi ? state === 'WI' : it.fl3 ? state === 'FL' : true;
     const simQ = P.key !== 'SCI' && SIM_WANT.has(state) ? { wantSet: inSimSet } : {};
     return { ...P, ...simQ, simFixed: noSim, onTest: it => mine(it) && !(noBars && it.type === 'bars') && !(noSim && isSim(it) && !simPlan(it)) && (!on || on(it)) }; }; }
 }
