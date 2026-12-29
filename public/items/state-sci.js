@@ -2726,7 +2726,13 @@ const flOwn = { 3: { len: 20, mix: { ps: 10, ls: 5, es: 5 }, cats: { ps: 'Physic
   tips: {
     ps: 'In the kitchen, find something that gives off heat, light, sound or motion. Ask "Which form of energy goes in, and which ones come out?"',
     ls: 'On a walk, pick a plant or an animal. Ask "Which group does it belong to, and how do you know?" Look for ferns, pine cones and flowers.',
-    es: 'On a clear night, look at the stars together. Ask "Why do some look brighter? Why does the Sun look so much bigger than they do?"' } } };
+    es: 'On a clear night, look at the stars together. Ask "Why do some look brighter? Why does the Sun look so much bigger than they do?"' } },
+  4: { len: 20, mix: { ps: 8, ls: 6, es: 6 }, cats: { ps: 'Physical science', ls: 'Life science', es: 'Earth and space science' }, onTest: it => !!it.fl3 || ['4-PS3-1', '4-PS3-3', '4-ESS2-1'].includes(sciCode(it)),
+  about(g){ return `A mixed science practice test for Grade ${g}: 20 questions on the topics Florida lists for this grade, such as matter, magnets, sound, heat, rocks and minerals, the Moon and stars, plants, life cycles and food chains. Each test includes one investigation set: a short story about an investigation with a data table, 5 questions that use the data and 1 short written answer. Florida has no state science test in this grade, so this is general science practice.`; },
+  tips: {
+    ps: 'In the kitchen, ask "Is this change making a new material, or is it still the same stuff?" Melt some butter, and then toast some bread.',
+    ls: 'Pick a food from dinner. Ask "Where did its energy come from before that, and before that?" Go back until you reach the Sun.',
+    es: 'Pick up a stone on a walk. Ask "Do you see layers, crystals or bands? What does that tell us about how it formed?"' } } };
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && state === 'FL' && flOwn[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...flOwn[grade], extra: [], grades: undefined } : null) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
