@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'notes-src');
 const win = {}; const ctx = vm.createContext({ window: win, console });
 // Each note remembers the source file that first wrote it, so its page can give true "published" and "updated" dates (from git).
 const BORN = {}, seen = new Set();
-fs.readdirSync(SRC).filter(f => f.endsWith('.js')).sort().forEach(f => { vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: f });
+fs.readdirSync(SRC).filter(f => f.endsWith('.js')).sort((a, b) => /-deep\.js$/.test(a) - /-deep\.js$/.test(b) || (a < b ? -1 : 1)).forEach(f => { vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: f });
   for (const g of Object.keys(win.OWL_NOTES || {})) for (const k of Object.keys(win.OWL_NOTES[g])) if (!seen.has(g + ' ' + k)){ seen.add(g + ' ' + k); BORN[g + ' ' + k] = f; } });
 // PAGE_REV is the day the note pages themselves last changed (layout, preview, structured data). Move it on when they change again.
 const PAGE_REV = '2026-12-24', gitDates = {};
@@ -32,7 +32,7 @@ for (const g of Object.keys(NOTES)){
     if (free){ pub[g][k] = n; nFree++; }
     // Plan-only notes show a preview to everyone (Nick, 2026-12-24): the big idea, the picture, words to know, the rules and the
     // first worked example. The level-up example, the mistake to watch for, tips, quick checks and printing come with a plan.
-    else { pub[g][k] = { name: n.name, big: n.big, pic: n.pic, cap: n.cap, words: n.words, rules: n.rules, ex: n.ex, locked: true }; full[g][k] = n; nLock++; }
+    else { pub[g][k] = { name: n.name, big: n.big, pic: n.pic, cap: n.cap, words: n.words, rules: n.rules, ex: n.ex, locked: true, ...(n.deep && /^[HV]/.test(g) ? { more: 1 } : {}) }; full[g][k] = n; nLock++; }
   }
 }
 for (const g of Object.keys(NOTES)){ const listed = GROUPS[g].groups.flatMap(x => x[1]), miss = listed.filter(k => !NOTES[g][k]), extra = Object.keys(NOTES[g]).filter(k => !listed.includes(k));

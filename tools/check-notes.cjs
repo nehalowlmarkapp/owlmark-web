@@ -3,7 +3,7 @@
    Usage: node tools/mknotes.cjs && node tools/check-notes.cjs [set ...]   (no sets named: every social studies set of a state) */
 const fs = require('fs'), path = require('path'), vm = require('vm'), SRC = path.join(__dirname, '..', 'notes-src');
 const win = {}, ctx = vm.createContext({ window: win, console });
-fs.readdirSync(SRC).filter(f => f.endsWith('.js')).sort().forEach(f => vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: f }));
+fs.readdirSync(SRC).filter(f => f.endsWith('.js')).sort((a, b) => /-deep\.js$/.test(a) - /-deep\.js$/.test(b) || (a < b ? -1 : 1)).forEach(f => vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: f }));
 const NOTES = win.OWL_NOTES, GROUPS = win.OWL_NOTE_GROUPS, SHARE = win.OWL_NOTE_SHARE || {}, ask = process.argv.slice(2);
 const sets = ask.length ? ask : Object.keys(NOTES).filter(g => GROUPS[g].state), AVG = { 3: 16, 4: 18, 5: 20 };
 // A box in a flow drawing must be wide enough for its longest word (the drawing helper never breaks a word).
