@@ -45,7 +45,15 @@
       list.sort((a, b) => (b.diff || 2) - (a.diff || 2) || mix(a.id) - mix(b.id)).slice(n).forEach(it => { it.rsv = 1; });
     }
   };
+  // Reading: the single skill questions (no passage) were made in groups from one pattern, such as r5lang-dq-01 to r5lang-dq-12. The six hardest
+  // of each group stay in front. A single question that is not labelled hard is a warm-up. Questions about a passage are left alone.
+  const sortRead = items => { const fams = new Map();
+    for (const it of items){ if (it.psg || it.think || it.explain || it.stretch) continue; if ((it.diff || 2) <= 2) it.one = 1; if (it.sample) continue;
+      const m = /^(.*[a-z].*)-\d+[a-z]?$/i.exec(it.id), k = m && !/^r\dr$|^rKr$/.test(m[1]) ? m[1] : ''; if (!k) continue; if (!fams.has(k)) fams.set(k, []); fams.get(k).push(it); }
+    for (const l of fams.values()) if (l.length > 6) l.sort((a, b) => (b.diff || 2) - (a.diff || 2) || mix(a.id) - mix(b.id)).slice(6).forEach(it => { it.rsv = 1; }); };
+  const READ = ['K', '5'];
   const B = window.OWL_BANK || {}, S = window.OWL_STATE;
+  for (const g of READ) if (B['R' + g]) sortRead(B['R' + g].items || []);
   for (const k of DO){ if (B[k]) sortBank(B[k].items || [], /^[K12]$/.test(k));
     if (S) for (const x of Object.keys(S.items || {})) if (x.endsWith('-' + k) && !x.startsWith('PT-')) sortBank(S.items[x], false); }
 })();

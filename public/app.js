@@ -599,7 +599,7 @@ function thinkSeq(t, want, seen, j){
   const near = l => l.slice().sort((a, b) => Math.abs((a.diff || 2) - (lv === 1 ? 2 : lv + 1)) - Math.abs((b.diff || 2) - (lv === 1 ? 2 : lv + 1)) || j(a.id) - j(b.id));
   const add = (l, n) => { n = Math.min(n, want - out.length); if (n > 0) out.push(...spread(l.filter(x => !out.includes(x) && ok(x)), n, seen, cnt, told, true)); };
   const share = n => Math.round(want * n / 10), warm = share(lv === 3 ? 0 : lv === 2 ? 2 : 5);
-  add(O, warm); add(near(T), share([0, 2, 5, 7][lv])); add(near(M), want); add(near(T), want);
+  add(O, warm); add(near(T), share([0, 2, 5, 7][lv])); add(near(M.filter(x => !x.psg)), want); add(near(T), want); add(near(M), want);
   if (lv === 1) add(RO, share(2)); add(RM, want); add(O, share(5) - out.filter(x => x.one).length);
   // Everything better has been seen: the thinking questions come round again before a sixth warm-up does.
   if (out.length < want) out.push(...spread(near(T.concat(M)).filter(x => !out.includes(x)), want - out.length, new Set(), cnt, told));
@@ -616,11 +616,28 @@ function thinWarm(ids, max = Math.round(ids.length / 5)){
     const t = ts.find(t => TOPICS.match(t, it)), c = t ? topicPool(t).filter(x => !x.one && !x.psg && !used.has(x.id) && !told.some(y => y !== it && sameStory(y, x))).sort((a, b) => seen.has(a.id) - seen.has(b.id) || !!b.think - !!a.think || told.filter(y => stemFam(y) === stemFam(a)).length - told.filter(y => stemFam(y) === stemFam(b)).length || mixId(a.id) - mixId(b.id))[0] : null;
     if (!c) return id; used.add(c.id); told.push(c); return c.id; });
 }
+/* Skills practiced on passages: a set stays with three to five texts and asks a few questions about each, one text after the other, so a child
+   digs into a text and does not read ten of them for ten questions. New questions and thinking questions come first. */
+function passSeq(t, want, seen, j){
+  const lv = levelOf(st.kid, st.subject, st.grade, t.id), goal = lv === 1 ? 1.7 : lv === 3 ? 3 : 2.6, by = new Map(), out = [];
+  for (const it of topicPool(t)) if (it.psg){ const k = String(it.psg); if (!by.has(k)) by.set(k, []); by.get(k).push(it); }
+  const off = l => Math.abs(l.reduce((a, x) => a + (x.diff || 2), 0) / l.length - goal), fresh = l => l.filter(x => !seen.has(x.id));
+  const gs = [...by.entries()].map(([k, l]) => { const f = fresh(l); return { l, f, s: (f.length ? 0 : 100) + (f.length < 2 ? 2 : 0) + off(f.length ? f : l) * 2 - (lv > 1 && f.some(x => x.think) ? 2 : 0) + j(k) / 7e5 }; }).sort((a, b) => a.s - b.s);
+  const take = (g, l, n) => { const q = l.filter(x => !out.includes(x)).sort((a, b) => (b.think || 0) - (a.think || 0) || Math.abs((a.diff || 2) - goal) - Math.abs((b.diff || 2) - goal) || j(a.id) - j(b.id)).slice(0, n); out.push(...q); };
+  for (const g of gs) if (out.length < want) take(g, g.f.length ? g.f : g.l, Math.min(4, want - out.length));
+  for (const g of gs) if (out.length < want) take(g, g.l, want - out.length);
+  if (out.length < want) out.push(...topicPool(t).filter(x => !out.includes(x)).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)).slice(0, want - out.length));
+  // easier texts first, and inside a text easier questions first
+  const ks = [...new Set(out.map(x => String(x.psg || x.id)))], avg = k => { const l = out.filter(x => String(x.psg || x.id) === k); return l.reduce((a, x) => a + (x.diff || 2), 0) / l.length; };
+  ks.sort((a, b) => avg(a) - avg(b));
+  return ks.flatMap(k => out.filter(x => String(x.psg || x.id) === k).sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id))).map(x => x.id);
+}
 const mixId = id => { let x = st.t0 | 0; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return x >>> 0; };
 function topicSeq(t){
   if (t.sim) return topicPool(t).map(i => i.id);
   const want = st.planDay ? PLAN_DAY_N : TOPIC_N, seen = seenGet(), h = st.t0 | 0;
   const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
+  if (!curPart && topicPool(t).filter(it => it.psg).length > topicPool(t).length * .8) return passSeq(t, want, seen, j);
   if (!curPart && topicPool(t).some(it => it.think)) return thinkSeq(t, want, seen, j);
   // About 6 of every 10 are story or multi-step questions when the topic has them (Nick, 2026-12-16: "too simplistic").
   // A lesson part with a pattern puts its matching questions first (when there are enough of them).
