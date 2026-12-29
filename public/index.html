@@ -112,7 +112,7 @@ body[data-view=family] #practice:not(.on){display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .chips span,.chips a{background:#16606f;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:700;color:#fff;text-decoration:none}.chips a:hover,.chips a:focus-visible{background:#1d7486}
 .hero .ctab{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.hero .ctab small{font-size:14px}
-/* The 2-minute tour (Nehal 2026-12-28: on the home page, just after the main heading). A small card here; the video opens over the page,
+/* The 2-minute tour (Nehal 2026-12-28: on the home page, just after the main heading). A small card here; on wider screens the video opens over the page,
    so the heading area keeps its size and the free-practice button stays on the first screen. The video file loads only when asked for. */
 .tour{display:flex;align-items:center;gap:14px;margin:18px 0 20px;padding:8px 18px 8px 8px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);border-radius:16px;color:#fff;font:inherit;text-align:left;cursor:pointer;max-width:100%}
 .tour:hover,.tour:focus-visible{background:rgba(255,255,255,.18);border-color:var(--sun)}
@@ -137,6 +137,9 @@ nav{padding-block:6px}nav .wrap{gap:4px 10px}nav .logo{font-size:1.15rem;gap:6px
 .tour{display:block;width:100%;margin:20px 0 0;padding:0;overflow:hidden;background:#fdf6e6;border:3px solid #fff;border-radius:18px;box-shadow:0 8px 22px rgba(0,0,0,.28)}.tour:hover,.tour:focus-visible{background:#fdf6e6}
 .tourpic{display:block;width:100%;height:auto;aspect-ratio:1080/888;border-radius:0;background:#fdf6e6}.tourpic i{inset:auto;left:50%;top:57%;margin:0;transform:translate(-50%,-50%);width:66px;height:66px;padding-left:6px;border:4px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.4)}.tourpic i svg{width:24px;height:28px}
 .tourtx{display:block;padding:8px 14px 9px;background:#0a333d;text-align:center}.tourtx b{font-size:18px;line-height:1.2}.tourtx small{display:none}}
+/* On phones the tour plays in its own box on the page, not over it (Nehal 2026-12-29). The box grows to the film's tall shape, so the film stays readable. */
+.tour[hidden],.tourin[hidden]{display:none}.tourin{position:relative;box-sizing:border-box;width:100%;min-width:min(220px,100%);max-width:calc((100vh - var(--navh,100px) - 16px)*9/16 + 6px);max-width:calc((100svh - var(--navh,100px) - 16px)*9/16 + 6px);margin:20px auto 0;overflow:hidden;background:#0a333d;border:3px solid #fff;border-radius:18px;box-shadow:0 8px 22px rgba(0,0,0,.28);scroll-margin-top:4px}
+.tourin video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#0a333d}.tourin #touragain{top:5.5%;white-space:nowrap}.tourin #tourinx{display:block;width:100%;min-height:44px;border:0;background:#0a333d;color:#fff;font:700 16px 'Nunito Sans',sans-serif;cursor:pointer}
 @media(max-width:410px){nav .logo{font-size:1.05rem;gap:5px}nav .logo img{width:30px;height:30px}nav .wrap .navacct{font-size:14.5px;gap:9px}nav .wrap{column-gap:6px}nav .themebtn{padding:6px 2px}}@media(max-width:380px){nav .logo{font-size:1rem;gap:4px}nav .wrap .navacct{font-size:14px;gap:8px}nav .links{font-size:14px;gap:6px}}@media(max-width:345px){nav .logo img{display:none}nav .wrap .navacct{font-size:13px;gap:7px}nav .btn{padding:6px 11px;font-size:15px}nav .links{font-size:12.5px}}
 
 /* how */
@@ -639,6 +642,7 @@ var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)
     <div>
       <h1>K–8 math, science and English Language Arts (ELA) reading practice that actually builds confidence.</h1>
       <button class="tour" id="tourbtn" type="button" aria-haspopup="dialog"><span class="tourpic"><picture><source media="(max-width:600px)" srcset="/video/tour-owl-2.jpg?v=1" width="1080" height="888"><img src="/video/tour-thumb.jpg?v=2" width="54" height="96" alt=""></picture><i aria-hidden="true"><svg viewBox="0 0 12 14"><path d="M0 0L12 7L0 14Z" fill="#10262d"/></svg></i></span><span class="tourtx"><b>Watch the 2-minute tour</b><small>See how a week of Owlmark works for a family</small></span></button>
+      <div class="tourin" id="tourin" role="region" aria-label="Owlmark tour video, 2 minutes" hidden><button type="button" id="tourinx">Close video ✕</button></div>
       <p>Short weekly plans and named practice tests aligned to your state’s exam—covering all 50 states plus DC. Every skill opens with a talking owl teacher, every question is explained step by step, and a mistake fingerprint shows you what to review next.</p>
       <div class="cta">
         <span class="ctab"><a class="btn sun" href="#practice">Try a Free Practice Set</a><small>No sign-up or credit card needed</small></span>
@@ -683,20 +687,26 @@ var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)
   </div>
 </header>
 <div class="tourbox" id="tourbox" role="dialog" aria-modal="true" aria-label="Owlmark tour video, 2 minutes" hidden><button type="button" id="tourx">Close ✕</button><video id="tourvid" controls playsinline preload="none" width="1440" height="2560"></video><button type="button" id="touragain" hidden>↻ Watch again</button></div>
-<script>(function(){var b=document.getElementById("tourbtn"),x=document.getElementById("tourbox"),v=document.getElementById("tourvid"),c=document.getElementById("tourx"),a=document.getElementById("touragain"),src="/api/video/tour.mp4?v=4",tries=0;
+<script>(function(){var b=document.getElementById("tourbtn"),x=document.getElementById("tourbox"),v=document.getElementById("tourvid"),c=document.getElementById("tourx"),a=document.getElementById("touragain"),n=document.getElementById("tourin"),nx=document.getElementById("tourinx"),phone=window.matchMedia("(max-width:600px)"),src="/api/video/tour.mp4?v=4",tries=0;
 /* Most screens show the film less than 1080 dots wide, even full screen, so they get the lighter copy; it looks the same there. */
 if(Math.min(screen.width,screen.height*9/16)*(window.devicePixelRatio||1)<=1100)src="/api/video/tour-1080.mp4?v=4";
 function ready(){if(!v.getAttribute("src")){v.poster="/video/tour-poster.jpg?v=2";v.preload="auto";v.src=src}}b.onpointerenter=ready;b.onfocus=ready;
 
-function shut(){v.pause();x.hidden=true;document.documentElement.style.overflow="";b.focus()}
+/* Phones play the film in the page (n); wider screens open it over the page (x). The one player moves to where it is needed. */
+function open(){return !x.hidden||!n.hidden}if(phone.matches)b.removeAttribute("aria-haspopup");
+function shut(){v.pause();x.hidden=n.hidden=true;b.hidden=false;document.documentElement.style.overflow="";b.focus()}
 /* "again" starts from the beginning. If the browser lost the file (a new version went live while it was open, or the connection dropped), it is asked for afresh. */
 function play(again){a.hidden=true;if(!v.getAttribute("src"))ready();else if(v.error||v.networkState===3){v.src=src+"&r="+Date.now()}else if(again||v.ended){v.currentTime=0}var p=v.play();if(p&&p.catch)p.catch(function(){})}
-b.onclick=function(){tries=0;x.hidden=false;document.documentElement.style.overflow="hidden";c.focus();play()};
+b.onclick=function(){tries=0;
+if(phone.matches){n.insertBefore(v,nx);n.insertBefore(a,nx);n.hidden=false;b.hidden=true;play();v.focus({preventScroll:true});n.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return}
+x.append(v,a);x.hidden=false;document.documentElement.style.overflow="hidden";c.focus();play()};
 a.onclick=function(){tries=0;v.focus();play(true)};
 v.addEventListener("ended",function(){a.hidden=false});v.addEventListener("playing",function(){a.hidden=true});
-v.addEventListener("error",function(){if(!v.getAttribute("src")||x.hidden)return;if(tries++<1)play();else a.hidden=false});
-c.onclick=shut;x.onclick=function(e){if(e.target===x)shut()};document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!x.hidden)shut()});
-document.addEventListener("focusin",function(e){if(!x.hidden&&!x.contains(e.target))c.focus()})})()</script>
+v.addEventListener("error",function(){if(!v.getAttribute("src")||!open())return;if(tries++<1)play();else a.hidden=false});
+c.onclick=nx.onclick=shut;x.onclick=function(e){if(e.target===x)shut()};document.addEventListener("keydown",function(e){if(e.key==="Escape"&&open())shut()});
+document.addEventListener("focusin",function(e){if(!x.hidden&&!x.contains(e.target))c.focus()});
+/* In the page, the film pauses when it is scrolled away or another screen opens, unless it is full screen or picture in picture. */
+if(window.IntersectionObserver)new IntersectionObserver(function(l){if(n.hidden||l[l.length-1].isIntersecting||document.fullscreenElement||document.pictureInPictureElement||(v.webkitPresentationMode&&v.webkitPresentationMode!=="inline"))return;v.pause()}).observe(n)})()</script>
 
 <section class="band stats" aria-label="Owlmark at a glance">
   <div class="wrap">
