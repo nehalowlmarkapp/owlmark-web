@@ -2733,15 +2733,32 @@ const flOwn = { 3: { len: 20, mix: { ps: 10, ls: 5, es: 5 }, cats: { ps: 'Physic
     ps: 'In the kitchen, ask "Is this change making a new material, or is it still the same stuff?" Melt some butter, and then toast some bread.',
     ls: 'Pick a food from dinner. Ask "Where did its energy come from before that, and before that?" Go back until you reach the Sun.',
     es: 'Pick up a stone on a walk. Ask "Do you see layers, crystals or bands? What does that tell us about how it formed?"' } } };
+/* ===== States that teach their own grade 3 and 4 science topics (2026-12-29) =====
+   list = the ids of the state's topics, in the order in which the practice page shows them; app.js (topicsOf) reads OWL_SCI_LIST.
+   Topics with home 'POOL' and their questions (pool: true) are in items/s3-pool*.js and s4-pool*.js. Where the state gives no
+   science test in the grade, ownTest makes the general practice test from the topics on the list only. An investigation set is
+   used only if every question in it is on the list. It lives here, and not in a topics file, because tools/build-site.cjs keeps
+   only this file's settings on the public site. */
+const SCI_OWN = {
+  'S3~TX': { name: 'Texas', list: 'inquiry matter water mix forces motion magnets gravity energy sky weather soil land res food year fossils parts lifecycle', mix: { ps: 9, es: 6, ls: 5 }, what: 'matter, forces, energy, the Sun and planets, weather, soil, natural resources, food chains and life cycles' },
+  'S4~TX': { name: 'Texas', list: 'inquiry matter mix forces magnets etransfer heat circuits seasonsky sky wcycle weather erosion resources webs layers structures inherit', mix: { ps: 8, es: 7, ls: 5 }, what: 'mixtures, forces, circuits, seasons, the water cycle, weather and climate, weathering and erosion, food webs, and plant and animal structures' }
+};
+window.OWL_SCI_LIST = Object.fromEntries(Object.entries(SCI_OWN).map(([k, v]) => [k, v.list]));
+const ownTest = (state, grade) => { const k = 'S' + grade, o = SCI_OWN[k + '~' + state], B = window.OWL_BANK && window.OWL_BANK[k], TP = window.OWL_TOPICS; if (!o || !B || !TP || !TP[k]) return null;
+  const ids = o.list.split(' '), ts = TP[k].filter(t => ids.includes(t.id)), hit = it => ts.some(t => TP.match(t, it)); let n = -1, off = new Set();
+  const badSets = () => { const l = B.items || []; if (l.length !== n){ n = l.length; off = new Set(); for (const it of l) if (it.psg && !hit(it)) [].concat(it.psg).forEach(p => off.add(p)); } return off; };
+  return { len: 20, mix: o.mix, cats: { ps: 'Physical science', ls: 'Life science', es: 'Earth and space science' }, tips: sciGen.grades[grade].tips, own: true,
+    onTest: it => hit(it) && !(it.psg && [].concat(it.psg).some(p => badSets().has(p))),
+    about(g){ return `A mixed science practice test for Grade ${g}: 20 questions on the topics ${o.name} lists for this grade, such as ${o.what}. Each test includes one investigation set: a short story about an investigation with a data table, 5 questions that use the data and 1 short written answer. ${o.name} has no state science test in this grade, so this is general science practice.`; } }; };
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && state === 'FL' && flOwn[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
-    ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...flOwn[grade], extra: [], grades: undefined } : null) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
+    ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...flOwn[grade], extra: [], grades: undefined } : null) || (o => o ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...o, extra: [], grades: undefined } : null)(subject === 'sci' ? ownTest(state, grade) : null) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...sciGen.grades[grade], extra: [], grades: undefined } : null); }
 // Questions written only for one state's own standards stay on that state's test and in topic practice: flag nc = North
 // Carolina (items/s5-nc.js, items/s8-nc.js), flag oh = Ohio (items/s5-oh.js, items/s8-oh.js), flag ok = Oklahoma's
 // three-question clusters (items/s5-ok.js, items/s8-ok.js), flag pa = Pennsylvania's technology, engineering and
 // environment questions (items/s5-pa.js, items/s8-pa.js), flag tn = Tennessee (items/s3-tn.js to items/s8-tn.js), flag ut = Utah's clusters (items/s5-ut.js, items/s8-ut.js), flag va = Virginia (items/s5-va.js, items/s8-va.js), flag wi = Wisconsin's
-// engineering questions (items/s4-wi.js, items/s8-wi.js), flag fl3 = Florida's own grade 3 and 4 topics (items/s3-fl.js ...).
+// engineering questions (items/s4-wi.js, items/s8-wi.js), flag fl3 = Florida's own grade 3 and 4 topics (items/s3-fl.js ...), flag pool = topics that only some states teach (items/s3-pool.js, s4-pool.js).
 // Every other state's science test leaves them out. Two exceptions: Ohio also uses North Carolina's
 // speed-and-position questions (PS.5.2.2), and Wisconsin grade 8 also uses Pennsylvania's technology and engineering questions.
 /* Build-a-bar-graph questions (type 'bars', added to science 2026-12-26) appear in the general science practice of
@@ -2772,7 +2789,7 @@ const inSimSet = it => { if (!it.psg || typeof it.psg !== 'string') return false
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
     const noBars = P.key !== 'SCI' && !GRAPH_OK.has(state), noSim = P.key !== 'SCI' && !SIM_OK.has(state);
-    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' || (state === 'WI' && +grade === 8) : it.tn ? state === 'TN' : it.ut ? state === 'UT' : it.va ? state === 'VA' : it.wi ? state === 'WI' : it.fl3 ? state === 'FL' : true;
+    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' || (state === 'WI' && +grade === 8) : it.tn ? state === 'TN' : it.ut ? state === 'UT' : it.va ? state === 'VA' : it.wi ? state === 'WI' : it.pool || it.fl3 ? !!P.own || (!!it.fl3 && state === 'FL') : true;
     const simQ = P.key !== 'SCI' && SIM_WANT.has(state) ? { wantSet: inSimSet } : {};
     return { ...P, ...simQ, simFixed: noSim, onTest: it => mine(it) && !(noBars && it.type === 'bars') && !(noSim && isSim(it) && !simPlan(it)) && (!on || on(it)) }; }; }
 }

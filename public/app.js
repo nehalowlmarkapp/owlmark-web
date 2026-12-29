@@ -477,8 +477,9 @@ const ccMode = () => STD === 'cc' && CCBANK.has(Object.keys(BANK).find(x => BANK
 const stdCode = it => ccMode() ? (CCID[it.id] || 'Extra practice') : it.align['FL-BEST'];
 // Some states teach their own science topics in a grade (a topic's home names them, e.g. 'FL'). A family there sees that
 // list first; everyone else sees the national list first. topicsOf = the list this state teaches, topicsAll = that list, then the rest.
-const topicsOf = (key, s) => { const a = TOPICS[key] || []; if (!a.some(t => t.home)) return a; const own = a.filter(t => ` ${t.home || ''} ${t.also || ''} `.includes(` ${s} `)); return own.length ? own : a.filter(t => !t.home); };
-const topicsAll = (key, s) => { const a = TOPICS[key] || [], c = topicsOf(key, s); return c.length === a.length ? a : c.concat(a.filter(t => !c.includes(t))); };
+// window.OWL_SCI_LIST['S3~TX'] = 'inquiry matter ...' gives a state's list in its own order (items/state-sci.js, SCI_OWN).
+const topicsOf = (key, s) => { const a = TOPICS[key] || [], sl = (window.OWL_SCI_LIST || {})[key + '~' + s]; if (sl) return sl.split(' ').map(id => a.find(t => t.id === id)).filter(Boolean); if (!a.some(t => t.home)) return a; const own = a.filter(t => ` ${t.home || ''} ${t.also || ''} `.includes(` ${s} `)); return own.length ? own : a.filter(t => !t.home); };
+const topicsAll = (key, s) => { const a = TOPICS[key] || [], c = topicsOf(key, s); return c.length === a.length ? a : c.concat(a.filter(t => !c.includes(t) && (!t.only || t.only.split(' ').includes(s)))); }; // only: 'FL' = a topic about one state, shown nowhere else
 const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return k ? topicsAll(k, curState()) : []; };
 const topicsCore = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return k ? topicsOf(k, curState()) : []; };
 const ccEntry = t => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return CCSS[k] && CCSS[k][t.id]; };
@@ -896,8 +897,8 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'math-7': 'ops conv word exp expr eq ineq prop propr propw pct units area circle scale cyl stats sample graphs prob',
   'math-8': 'irr exp sci ooo prob poly eq ineq roots slope lineq sys func scatter pyth angles trans sim',
   'read-5': 'story theme poetry fig main author ctx words roots punct gram revise research struct', 'read-6': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-7': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-8': 'story theme poetry fig main author ctx words roots punct gram revise research rhet',
-  'sci-3': 'forces motion magnets lifecycle groups traits fossils survive weather climate inquiry energy lightheat sources gravity stars sun matter water plants sorting seasons',
-  'sci-4': 'speed etransfer waves light structures senses layers erosion maps resources inquiry matter magnets changes sound heat sky space rocks natural flowers inherit cycles foodchain living',
+  'sci-3': 'forces motion magnets lifecycle groups traits fossils survive weather climate inquiry energy lightheat sources gravity stars sun matter water plants sorting seasons sky soil land res food parts mix year',
+  'sci-4': 'speed etransfer waves light structures senses layers erosion maps resources inquiry matter magnets changes sound heat sky space rocks natural flowers inherit cycles foodchain living wcycle weather circuits mix forces seasonsky webs',
   'sci-5': 'matter mix force circuit light sky water land eco adapt part grow spheres stars nos organs plants solar rocks energy states wx design classify traits gcells microbes static',
   'sci-6': 'cells body repro growth wcycle airmass climate impact thermal kinetic',
   'sci-7': 'atoms react conserve states photo popul cycles biodiv rocks plates resources',

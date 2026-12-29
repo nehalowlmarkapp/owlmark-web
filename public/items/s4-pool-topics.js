@@ -1,0 +1,65 @@
+/* Grade 4 science: topics from the shared pool (s4-pool.js), their lessons, and the weekly plan of each state that
+   teaches its own list (2026-12-29). Each state's topic list is in state-sci.js (SCI_OWN).
+   Sources for the lists: Texas, 19 TAC 112.6 (science, grade 4, adopted 2021). */
+{
+window.OWL_TOPICS.S4.push(...[
+  { id: 'wcycle', name: 'The water cycle', codes: ['OWL4.WATER'] },
+  { id: 'weather', name: 'Weather and climate', codes: ['OWL4.WEATHER'] },
+  { id: 'circuits', name: 'Circuits, conductors and insulators', codes: ['OWL4.CIRCUIT'] },
+  { id: 'mix', name: 'Mixtures and solutions', codes: ['OWL4.MIX'] },
+  { id: 'forces', name: 'Forces: friction, gravity and balance', codes: ['OWL4.FORCE'] },
+  { id: 'seasonsky', name: 'Seasons and daylight', codes: ['OWL4.DAYLIGHT'] },
+  { id: 'webs', name: 'How plants make food, and food webs', codes: ['OWL4.WEB'] }
+].map(t => ({ ...t, home: 'POOL' })));
+const L = o => ({ ...o, txt: true });
+Object.assign(window.OWL_LESSONS.S4, {
+  wcycle: L({ emoji: '💧', hook: 'The water in your glass has been in clouds, rivers and oceans. Where will it go next?',
+    pic: ['evaporation: liquid water becomes a gas', 'condensation: the gas cools and becomes drops', 'precipitation: rain, snow, sleet or hail falls', 'runoff: water flows over land to rivers', 'groundwater: water sinks into soil and rock'], cap: 'The Sun gives the energy. Water moves around and around.',
+    steps: ['Find where the water is now: in the ocean, in the air, in a cloud, on the land or under the ground.', 'Ask if it is getting warmer or cooler. Warm water evaporates, and cool vapor condenses.', 'Match the change to one of the five lines of the card.', 'If salt, dirt or dye is in the water, remember that it stays behind when the water evaporates.'],
+    watch: [{ q: 'A bathroom mirror gets wet after a hot shower. Which part of the water cycle is this like?', steps: ['The hot shower puts a lot of water vapor into the air.', 'The mirror is cooler than the air, so the vapor cools when it touches the mirror.', 'The vapor becomes drops. The second line of the card calls this condensation.'], a: 'Condensation', careful: 'The drops do not come out of the mirror. They come from the air.' }],
+    ex: { q: 'A puddle of muddy water dries up. What is left on the sidewalk?', a: 'The mud', why: 'The Sun warms the puddle, and the water evaporates.\nThe mud cannot evaporate, so it stays.\nWhy? Only the water turns into a gas.' }, wrong: ['Nothing at all', 'Clean water', 'Water vapor'],
+    tip: 'Draw a drop of water and tell its story. Take it from the ocean to a cloud, to a mountain and back.' }),
+  weather: L({ emoji: '⛅', hook: 'Would you pack a coat for a trip next summer? You do not know the weather yet, but you can know the climate.',
+    pic: ['weather: what the air is like today or this week', 'climate: the pattern over many years', 'thermometer: temperature; rain gauge: rain and snow', 'anemometer: wind speed; wind vane: wind direction', 'barometer: air pressure; low often means storms'], cap: 'Weather changes from day to day. Climate is what you can expect.',
+    steps: ['Ask how much time the sentence is about. Is it a day, or is it many years?', 'Use the first two lines of the card to choose weather or climate.', 'For data, look for a day on which several things change at once.', 'If the pressure is falling, expect clouds, wind or rain. If it is rising, expect clearer skies.'],
+    watch: [{ q: 'On Friday the pressure drops, the wind goes from 6 to 25 miles per hour, and clouds come in. What will happen soon?', steps: ['The pressure is falling. The last line of the card connects low pressure with storms.', 'The wind and the clouds point to the same thing.'], a: 'A storm is likely.', careful: 'One sign is not enough. Look for two or three signs that agree.' }],
+    ex: { q: '"Phoenix gets about 7 inches of rain in most years." Is this weather or climate?', a: 'Climate', why: 'The sentence is about most years.\nThat is a pattern over a long time.\nWhy? Climate tells what a place is usually like.' }, wrong: ['Weather', 'Air pressure', 'A forecast'],
+    tip: 'Here is a way to remember it: climate tells you which clothes to own, and weather tells you which ones to wear today.' }),
+  circuits: L({ emoji: '🔌', hook: 'You press a switch, and a light goes on at once. What did you really do?',
+    pic: ['closed circuit: a loop with no gaps, so it works', 'open circuit: there is a gap, so nothing works', 'switch: opens and closes the loop', 'conductors: copper, steel, aluminum, other metals', 'insulators: rubber, plastic, wood, glass'], cap: 'Electricity needs a path that goes all the way around.',
+    steps: ['Start at one end of the battery and follow the path with your finger.', 'Can you get to the other end of the battery without a gap? Then the circuit is closed.', 'If an object is in the path, ask if it is a conductor or an insulator. Use the last two lines of the card.', 'If there is more than one bulb, ask if they share one path or if each has its own.'],
+    watch: [{ q: 'A bulb is lit. You take out a piece of wire and put a plastic straw in its place. What happens?', steps: ['The straw is now part of the path.', 'Plastic is an insulator, so electricity cannot go through it.', 'This is the same as a gap in the loop.'], a: 'The bulb goes out.', careful: 'A path that looks closed does not work if one part of it is an insulator.' }],
+    ex: { q: 'Which object could close a gap in a circuit?', a: 'A steel paper clip', why: 'Steel is a metal.\nMetals are conductors, so electricity can go through the clip.\nWhy? The path has no gap for the electricity any more.' }, wrong: ['A rubber band', 'A wooden pencil', 'A plastic ruler'],
+    tip: 'Stay safe: use only small batteries for tests. Never put anything into a wall outlet.' }),
+  mix: L({ emoji: '🥤', hook: 'You can take the raisins out of a trail mix. Can you take the sugar out of lemonade?',
+    pic: ['mixture: things put together that can be taken apart', 'solution: one thing dissolves evenly in another', 'mass of the mixture = mass of all the parts', 'faster dissolving: stir, heat, use small bits', 'take apart: strainer, filter, magnet, evaporation'], cap: 'Every solution is a mixture, but not every mixture is a solution.',
+    steps: ['Ask if you can still see the parts. If they are spread out evenly and too small to see, it is a solution.', 'For the mass, add up all the parts. The third line of the card says that nothing is lost.', 'To take a mixture apart, find one property that is different, such as size or magnetism.', 'Choose the tool on the last line of the card that uses this property.'],
+    watch: [{ q: 'How can you get clean salt and clean sand from a cup in which they are mixed?', steps: ['Salt dissolves in water, and sand does not. This is the difference that you can use.', 'Add water and stir. Then pour it through a filter, which keeps the sand.', 'Let the water evaporate, and the salt stays in the dish.'], a: 'Add water, filter out the sand, and let the water evaporate.', careful: 'A filter cannot catch the salt, because dissolved bits are too small.' }],
+    ex: { q: 'You stir 30 grams of sugar into 250 grams of water. What is the mass of the solution?', a: '280 grams', why: 'The sugar is still in the water, even if you cannot see it.\n250 + 30 = 280.\nWhy? Nothing left the cup.' }, wrong: ['250 grams', '220 grams', '30 grams'],
+    tip: 'Drop a sugar cube into cold water and another into warm water. Time how long each one takes.' }),
+  forces: L({ emoji: '🛷', hook: 'A sled flies down a snowy hill, but it stops on the grass. What stopped it?',
+    pic: ['force: a push or a pull, measured in newtons', 'gravity: pulls things down, works without touching', 'friction: slows things that rub, works by touching', 'balanced: same size, opposite directions, no change', 'unbalanced: one side is stronger, the motion changes'], cap: 'Find all of the forces. Then compare their sizes and directions.',
+    steps: ['Name each force on the object, and say in which direction it acts.', 'Add the forces that act in the same direction.', 'Compare the two sides. If they are equal, the forces are balanced.', 'If one side is stronger, the object speeds up, slows down or turns.'],
+    watch: [{ q: 'Ann pushes a crate to the right with 50 newtons. Bo pushes to the left with 20 newtons, and friction pushes to the left with 30 newtons. Will the crate start to move?', steps: ['To the right there are 50 newtons.', 'To the left there are 20 + 30 = 50 newtons.', 'The two sides are equal.'], a: 'No, the forces are balanced.', careful: 'Do not forget friction. It acts whenever two things rub.' }],
+    ex: { q: 'Why does a hockey puck slide farther on ice than on a street?', a: 'Ice has less friction.', why: 'A street is rough, so it rubs more on the puck.\nIce is smooth, so it rubs less.\nWhy? Less friction means that the puck slows down later.' }, wrong: ['Ice has less gravity.', 'The puck is lighter on ice.', 'Ice pushes the puck forward.'],
+    tip: 'Rub your hands together fast. Friction slows them, and it makes them warm.' }),
+  seasonsky: L({ emoji: '🌞', hook: 'In June you can play outside after dinner. In December it is already dark. Why?',
+    pic: ['Earth is tilted, and it goes around the Sun in a year', 'leans toward the Sun: summer, long days, high Sun', 'leans away from the Sun: winter, short days, low Sun', 'north and south have opposite seasons', 'longest day about June 21, shortest about December 21'], cap: 'The last line is for places in the north, such as the United States.',
+    steps: ['Find the month or the season in the question.', 'Ask if the place is in the north or in the south. The seasons are opposite.', 'Use the second and third lines of the card to find the length of the day and the height of the Sun.', 'If there is a table, check if the daylight is getting longer or shorter.'],
+    watch: [{ q: 'A city has 12 hours of daylight on March 20 and 15 hours on June 21. About how many will it have on May 5?', steps: ['The daylight gets longer from March to June.', 'May 5 is between these dates, so the number is between 12 and 15.'], a: 'About 14 hours', careful: 'Earth is not closer to the Sun in our summer. The tilt makes the seasons.' }],
+    ex: { q: 'In which month is a noon shadow the shortest in the United States?', a: 'June', why: 'The Sun is highest in the sky in June.\nA high Sun makes a short shadow.\nWhy? The light comes down from almost straight above.' }, wrong: ['December', 'January', 'November'],
+    tip: 'Write down the time of sunset once a week. After a month you will see the pattern.' }),
+  webs: L({ emoji: '🍃', hook: 'You eat a sandwich, and a tree makes its own lunch out of light and air. How does it do that?',
+    pic: ['photosynthesis: light + water + carbon dioxide', 'it makes sugar (food) and gives off oxygen', 'producer: makes food; consumer: eats others', 'decomposer: breaks down dead things into nutrients', 'food web: many food chains that are connected'], cap: 'The energy comes in as sunlight. Nutrients are used again and again.',
+    steps: ['Find the producers first. They are plants or algae.', 'Follow who eats whom. In a diagram, the arrow points to the one that eats.', 'If one living thing changes, ask who eats it and what it eats.', 'Then go one more step. The change can move through the whole web.'],
+    watch: [{ q: 'Frogs eat insects, and herons eat frogs. Most of the frogs die. What happens to the insects and the herons?', steps: ['Fewer frogs eat insects, so more insects live.', 'Herons have less food, so they must eat something else or leave.'], a: 'There are more insects, and the herons have less food.', careful: 'Look in both directions. Ask what the frogs eat, and ask who eats the frogs.' }],
+    ex: { q: 'What do plants take from the air to make their food?', a: 'Carbon dioxide', why: 'Plants need light, water and carbon dioxide.\nThe carbon dioxide comes from the air.\nWhy? Plants use it to build sugar, and they give off oxygen.' }, wrong: ['Oxygen', 'Sugar', 'Soil'],
+    tip: 'Plants do not eat soil. They take water and nutrients from it, but they make their own food.' })
+});
+const P = window.OWL_PLANS;
+if (P && P.build) P['S4~TX'] = P.build([
+  ['Thinking like a scientist', ['inquiry'], 1], ['Properties of matter', ['matter'], 2], ['Mixtures and solutions', ['mix'], 2], ['Friction, gravity and balance', ['forces'], 2], ['Magnets', ['magnets'], 1], ['How energy moves', ['etransfer'], 2],
+  ['How heat moves', ['heat'], 1], ['Circuits, conductors and insulators', ['circuits'], 2], ['Seasons and daylight', ['seasonsky'], 2], ['Earth, the Moon and the stars', ['sky'], 2], ['The water cycle', ['wcycle'], 2], ['Weather and climate', ['weather'], 2],
+  ['Weathering and erosion', ['erosion'], 2], ['Energy resources', ['resources'], 2], ['How plants make food, and food webs', ['webs'], 2], ['Rock layers and fossils', ['layers'], 2], ['Structures of plants and animals', ['structures'], 2], ['Inherited and learned', ['inherit'], 2]
+]);
+}

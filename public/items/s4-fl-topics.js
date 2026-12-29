@@ -13,7 +13,7 @@ T.push(...[
   { id: 'sky', name: 'Earth, the Moon and the stars', codes: ['SC.4.E.5.1', 'SC.4.E.5.2', 'SC.4.E.5.3', 'SC.4.E.5.4'] },
   { id: 'space', name: 'Space exploration and science tools', codes: ['SC.4.E.5.5', 'SC.4.E.6.5'] },
   { id: 'rocks', name: 'Rocks and minerals', codes: ['SC.4.E.6.1', 'SC.4.E.6.2'] },
-  { id: 'natural', name: 'Natural resources of Florida', codes: ['SC.4.E.6.3', 'SC.4.E.6.6'] },
+  { id: 'natural', name: 'Natural resources of Florida', codes: ['SC.4.E.6.3', 'SC.4.E.6.6'], only: 'FL' },
   { id: 'flowers', name: 'How flowering plants make seeds', codes: ['SC.4.L.16.1'] },
   { id: 'inherit', name: 'Inherited and learned', codes: ['SC.4.L.16.2', 'SC.4.L.16.3'] },
   { id: 'cycles', name: 'Life cycles of plants and animals', codes: ['SC.4.L.16.4'] },
