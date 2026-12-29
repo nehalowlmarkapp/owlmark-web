@@ -481,6 +481,7 @@ const stdCode = it => ccMode() ? (CCID[it.id] || 'Extra practice') : it.align['F
 const topicsOf = (key, s) => { const a = TOPICS[key] || [], sl = (window.OWL_SCI_LIST || {})[key + '~' + s]; if (sl) return sl.split(' ').map(id => a.find(t => t.id === id)).filter(Boolean); if (!a.some(t => t.home)) return a; const own = a.filter(t => ` ${t.home || ''} ${t.also || ''} `.includes(` ${s} `)); return own.length ? own : a.filter(t => !t.home); };
 const topicsAll = (key, s) => { const a = TOPICS[key] || [], c = topicsOf(key, s); return c.length === a.length ? a : c.concat(a.filter(t => !c.includes(t) && (!t.only || t.only.split(' ').includes(s)))); }; // only: 'FL' = a topic about one state, shown nowhere else
 const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return k ? topicsAll(k, curState()) : []; };
+const topicsAlso = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank), a = (window.OWL_SCI_ALSO || {})[k + '~' + curState()]; return a ? { from: a.from, list: a.ids.split(' ').map(id => (TOPICS[k] || []).find(t => t.id === id)).filter(Boolean) } : { from: '', list: [] }; }; // earlier grades that the state's test also covers
 const topicsCore = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return k ? topicsOf(k, curState()) : []; };
 const ccEntry = t => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return CCSS[k] && CCSS[k][t.id]; };
 const ccOf = t => ccEntry(t) ? ccEntry(t).cc.join(', ') : [...new Set(topicPool(t).flatMap(it => String((it.align && it.align.CCSS) || '').split(', ')).filter(Boolean))].sort().slice(0, 4).join(', '); // reading topics: codes from their questions
@@ -899,7 +900,7 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'read-5': 'story theme poetry fig main author ctx words roots punct gram revise research struct', 'read-6': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-7': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-8': 'story theme poetry fig main author ctx words roots punct gram revise research rhet',
   'sci-3': 'forces motion magnets lifecycle groups traits fossils survive weather climate inquiry energy lightheat sources gravity stars sun matter water plants sorting seasons sky soil land res food parts mix year sound senses wcycle machines circuits body particles spheres impact',
   'sci-4': 'speed etransfer waves light structures senses layers erosion maps resources inquiry matter magnets changes sound heat sky space rocks natural flowers inherit cycles foodchain living wcycle weather circuits mix forces seasonsky webs machines lightrays planets ocean body impact spheres',
-  'sci-5': 'matter mix force circuit light sky water land eco adapt part grow spheres stars nos organs plants solar rocks energy states wx design classify traits gcells microbes static',
+  'sci-5': 'matter mix force circuit light sky water land eco adapt part grow spheres stars nos organs plants solar rocks energy states wx design classify traits gcells microbes static sound kinetic motion change seasons moon plates fuels protect past',
   'sci-6': 'cells body repro growth wcycle airmass climate impact thermal kinetic',
   'sci-7': 'atoms react conserve states photo popul cycles biodiv rocks plates resources',
   'sci-8': 'forces fields energy waves genes natsel evid moon solar strata motion density ptable etrans light stars cellorg practice heredity engineer systems sound lenses static',
@@ -1914,13 +1915,17 @@ function staarPts(it){
   if (it.type === 'plot') return !it.answer.line && !it.answer.shape && it.answer.pts.length >= 3 ? 2 : 1;
   return 1;
 }
+// The order in which the labels wait to be dragged. Where label 1 belongs in box 1, label 2 in box 2 and so on, the labels are shown
+// in a mixed order, so that a child has to think. The question itself, its answer and saved work stay as they are.
+const tileOrder = it => { const n = it.tiles.length, ids = it.tiles.map((_, j) => j); if (n < 2 || !Array.isArray(it.answer) || !it.answer.every((x, j) => x === j)) return ids; if (n === 2) return [1, 0];
+  const h = [...it.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), o = ids.map(j => (j + 1 + h % (n - 1)) % n); return h & 8 ? o : o.reverse(); };
 // Drag and drop (like STAAR's and FAST's): labels (tiles) are dragged into boxes (bins). it.answer[j] = the box for label j,
 // or -1 for an extra label that belongs in no box. it.one: each box holds one label (labeling, ordering).
 // The answer is an array with each label's box (null = still in the bank).
 let dragSel = null;
 function dragHtml(it, a){
   const at = Array.isArray(a) ? a : [], tile = j => `<button type="button" class="dtile" data-tile="${j}" aria-pressed="${dragSel === j}">${esc(it.tiles[j])}</button>`;
-  const bank = it.tiles.map((t, j) => at[j] == null || at[j] < 0 ? tile(j) : '').join('');
+  const bank = tileOrder(it).map(j => at[j] == null || at[j] < 0 ? tile(j) : '').join('');
   return `<div class="dbank" data-bin="-1" role="group" aria-label="Labels to place">${bank || '<span class="note">All labels are placed.</span>'}</div>
     <div class="dbins${it.one ? ' one' : ''}${it.row ? ' row' : ''}">${it.bins.map((b, k) => `<div class="dbin" data-bin="${k}" role="button" tabindex="0" aria-label="Box: ${esc(b)}"><b>${esc(b)}</b><div class="dslot">${it.tiles.map((t, j) => at[j] === k ? tile(j) : '').join('')}</div></div>`).join('')}</div>`;
 }
@@ -2079,7 +2084,7 @@ function intro(){
     ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><div class="tsh" style="margin-top:28px">${pn === 'topic' && atEnd ? '<span></span>' : `<h3 class="sech" style="margin:0">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>`}<input type="search" id="tsearch" placeholder="🔍 Search topics" aria-label="Search topics" autocomplete="off"></div>
     <p class="note">Short sets of ${TOPIC_N} questions on one skill, from easy to hard. ${kidTalk() ? 'You see' : kidVoice('Your child sees')} the answer and an explanation after each question.</p>
     ${simPane()}
-    ${(btn => { const core = topicsCore(), more = topicsFor().filter(t => !core.includes(t)); return `<div class="topics">${core.map(btn).join('')}</div>${more.length ? `<h4 class="tmore">More science topics</h4><p class="note tmoren">These are taught in other states. ${kidTalk() ? 'You can' : kidVoice('Your child can')} practice them too.</p><div class="topics">${more.map(btn).join('')}</div>` : ''}`; })(t => { const sm = st.subject === 'sci' && topicPool(t).some(isSimQ); return `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t) + (sm ? ' ' + SIM_WORDS : '')).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${sm ? '<small>🔬 Has a simulation</small>' : ''}</button>`; })}
+    ${(btn => { const core = topicsCore(), als = topicsAlso(), prev = als.list, more = topicsFor().filter(t => !core.includes(t) && !prev.includes(t)); return `<div class="topics">${core.map(btn).join('')}</div>${prev.length ? `<h4 class="tmore">Also on your state's test</h4><p class="note tmoren">The grade 5 science test in your state covers ${als.from}, too. These topics review them.</p><div class="topics">${prev.map(btn).join('')}</div>` : ''}${more.length ? `<h4 class="tmore">More science topics</h4><p class="note tmoren">These are taught in other states. ${kidTalk() ? 'You can' : kidVoice('Your child can')} practice them too.</p><div class="topics">${more.map(btn).join('')}</div>` : ''}`; })(t => { const sm = st.subject === 'sci' && topicPool(t).some(isSimQ); return `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t) + (sm ? ' ' + SIM_WORDS : '')).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${sm ? '<small>🔬 Has a simulation</small>' : ''}</button>`; })}
     <p class="note" id="tnone" hidden>No topic matches that search. Try a shorter word.</p>
     ${family() ? '' : upsell('Topic practice')}</section>` : ''}
     ${atEnd && pn !== 'plan' && pn !== 'topic' ? testSeg : ''}`;

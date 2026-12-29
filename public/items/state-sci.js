@@ -2768,11 +2768,47 @@ const SCI_OWN = {
   'S3~VA': { name: 'Virginia', list: 'inquiry forces machines mix water survive fossils food soil wcycle impact', mix: { ps: 8, es: 6, ls: 6 }, what: 'forces, simple machines, mixing with water, habitats, fossils, food chains, soil, the water cycle, and people and nature' },
   'S4~VA': { name: 'Virginia', list: 'inquiry structures flowers webs living weather planets seasonsky sky ocean resources impact', mix: { ps: 2, es: 11, ls: 7 }, what: 'plants, food webs, weather, the planets, seasons and the Moon, the ocean and natural resources' }
 };
+/* Grade 5 (2026-12-29): every state has a list, read from its own standards (sources in the project notes, "Grade 5 science lists").
+   NAT5 = the grade 5 list of the national framework (NGSS), which these states and DC adopted or wrote into their own standards:
+   AK AR CA CO CT DE DC HI IL IN IA KS KY LA ME MD MI MT NE NV NH NJ NM NY ND OR RI SC SD VT WA WI. The others add to it or
+   have their own list. mix and what are used only where the state has no science test in grade 5 (ownTest). */
+const NAT5 = 'nos matter part change mix stars sky grow eco spheres protect design', put5 = (st, name, list, what, mix) => { SCI_OWN['S5~' + st] = { name, list, mix: mix || { me: 6, fme: 3, es: 7, oe: 4 }, what }; };
+const W5 = 'matter and its particles, mixtures, chemical changes, the Sun and stars, energy in living things, ecosystems and Earth\'s water';
+for (const st of 'AK AR CA CO CT DE DC HI IL IA KS LA ME MD MI MT NE NV NH NJ NM NY OR RI SD VT WA'.split(' ')) put5(st, st, NAT5, W5);
+for (const [st, n] of [['IN', 'Indiana'], ['KY', 'Kentucky'], ['ND', 'North Dakota'], ['SC', 'South Carolina'], ['WI', 'Wisconsin']]) put5(st, n, NAT5, W5);
+put5('AL', 'Alabama', 'nos matter part change mix force stars sky moon grow eco spheres protect design', 'matter and its particles, mixtures, chemical changes, forces, the Sun, the Moon and stars, ecosystems and Earth\'s water');
+put5('WY', 'Wyoming', NAT5.replace('sky', 'sky moon'), W5);
+put5('OK', 'Oklahoma', NAT5.replace('sky', 'sky moon'));
+put5('ID', 'Idaho', NAT5.replace('eco', 'eco past traits'));
+put5('MA', 'Massachusetts', NAT5.replace('spheres', 'spheres water'));
+put5('MO', 'Missouri', NAT5.replace('stars sky', 'light stars sky seasons').replace('grow', 'organs grow'));
+put5('PA', 'Pennsylvania', NAT5.replace('protect', 'protect fuels'));
+put5('WV', 'West Virginia', NAT5.replace('protect', 'plates protect fuels'));
+put5('AZ', 'Arizona', 'nos part change mix force static kinetic stars sky moon traits past eco design');
+put5('FL', 'Florida', 'nos matter states mix energy circuit static force water wx solar organs plants adapt past');
+put5('GA', 'Georgia', 'nos land plates change mix states circuit static classify traits gcells microbes design');
+put5('MN', 'Minnesota', 'nos matter part change mix energy circuit kinetic grow eco past stars sky design');
+put5('MS', 'Mississippi', 'nos matter part change mix states force motion grow eco solar stars sky moon seasons protect design');
+put5('NC', 'North Carolina', 'nos part change states force motion organs gcells eco traits wx water');
+put5('OH', 'Ohio', 'nos solar stars sky seasons eco grow force motion light sound');
+put5('TN', 'Tennessee', 'nos part change states force motion traits adapt solar stars sky moon seasons design');
+put5('TX', 'Texas', 'nos matter part mix force energy circuit light sky water land protect eco adapt traits');
+put5('UT', 'Utah', 'nos plates spheres land part matter change mix grow eco protect design');
+put5('VA', 'Virginia', 'nos energy force kinetic motion circuit static sound light matter part states mix plates rocks land fuels past');
+/* A grade 5 state test that also covers earlier grades: the topics from those grades, which the practice page shows in a group of
+   their own after the state's grade 5 topics. States whose test covers grade 5 only, or where the state does not say, have none. */
+const ALSO5 = {}, also5 = (sts, from, ids) => sts.split(' ').forEach(st => { const own = SCI_OWN['S5~' + st].list.split(' '); ALSO5['S5~' + st] = { from, ids: ids.split(' ').filter(i => !own.includes(i)).join(' ') }; });
+also5('AK CA CT DC HI ID IL MA MD MI MN MO MT NV NH NJ NM NY OR PA RI SD VT WA WV', 'grades 3 and 4', 'force static kinetic energy circuit light wx land plates fuels plants adapt traits past');
+also5('AZ', 'grades 3 and 4', 'energy light sound circuit fuels spheres rocks land plates water wx plants adapt grow');
+also5('TX', 'grades 3 and 4', 'seasons moon states wx fuels');
+also5('FL', 'grades 3 and 4', 'light sky moon land rocks fuels classify eco');
+also5('VA', 'grade 4', 'wx water spheres solar sky seasons moon plants adapt grow eco protect');
+window.OWL_SCI_ALSO = ALSO5;
 window.OWL_SCI_LIST = Object.fromEntries(Object.entries(SCI_OWN).map(([k, v]) => [k, v.list]));
 const ownTest = (state, grade) => { const k = 'S' + grade, o = SCI_OWN[k + '~' + state], B = window.OWL_BANK && window.OWL_BANK[k], TP = window.OWL_TOPICS; if (!o || !B || !TP || !TP[k]) return null;
   const ids = o.list.split(' '), ts = TP[k].filter(t => ids.includes(t.id)), hit = it => ts.some(t => TP.match(t, it)); let n = -1, off = new Set();
   const badSets = () => { const l = B.items || []; if (l.length !== n){ n = l.length; off = new Set(); for (const it of l) if (it.psg && !hit(it)) [].concat(it.psg).forEach(p => off.add(p)); } return off; };
-  return { len: 20, mix: o.mix, cats: { ps: 'Physical science', ls: 'Life science', es: 'Earth and space science' }, tips: sciGen.grades[grade].tips, own: true,
+  return { len: 20, mix: o.mix, cats: +grade === 5 ? sciTX.cats : { ps: 'Physical science', ls: 'Life science', es: 'Earth and space science' }, tips: sciGen.grades[grade].tips || sciGen.tips, own: true,
     onTest: it => hit(it) && !(it.psg && [].concat(it.psg).some(p => badSets().has(p))),
     about(g){ return `A mixed science practice test for Grade ${g}: 20 questions on the topics ${o.name} lists for this grade, such as ${o.what}. Each test includes one investigation set: a short story about an investigation with a data table, 5 questions that use the data and 1 short written answer. ${o.name} has no state science test in this grade, so this is general science practice.`; } }; };
 if (ST) { const base = ST.profile;
