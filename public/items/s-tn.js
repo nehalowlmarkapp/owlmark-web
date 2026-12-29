@@ -27,7 +27,7 @@ const paper = it => it.type === 'mc' || it.type === 'multi';
 const MAP = {
   3: [['3.PS1.1', 'S5', /^(5-PS1-1|SC\.5\.P\.8\.1)$/],
     ['3.PS1.2', 'S5', /^3\.6C$/], ['3.PS1.2', 'S5', /^SC\.5\.P\.9\.1$/, /heat|cool|warm|cold|melt|freez|boil|burn|stove|hot/i],
-    ['3.PS1.3', 'S5', /^(5\.6A|SC\.4\.E\.6\.2)$/],
+    ['3.PS1.3', 'S5', /^(5\.6A|SC\.4\.E\.6\.2)$/, null, /volcan|slate|flat layers|made of one mineral|form\b/i],
     ['3.PS3.3', 'S3', /^3-PS2-[34]$/, /magnet/i, /balloon|static/i], ['3.PS3.3', 'S5', /^(S5P3b|3\.7A)$/],
     ['3.PS2.1', 'S3', /^3-PS2-3$/], ['3.PS2.1', 'S5', /^(S5P2a|5-PS2-1)$/],
     ['3.PS3.2', 'S5', /^5\.8B$/], ['3.PS3.2', 'S4', /^4-PS3-[24]$/, /circuit|batter|wire/i],
@@ -80,6 +80,7 @@ const MAP = {
     ['6.LS2.1', 'S8', /^MS-LS2-1$/],
     ['6.LS2.2', 'S8', /^MS-LS2-2$/],
     ['6.LS2.3', 'S8', /^MS-LS2-3$/],
+    ['6.LS2.4', 'S8', /^OWLM\.BIOME$/], ['6.ESS2.2', 'S8', /^OWLM\.OCEAN$/, /salt|salin|denser|carried it/i, /500 grams/],
     ['6.LS2.4', 'S8', /^MS-LS2-4$/],
     ['6.LS4.1', 'S8', /^MS-LS2-5$/],
     ['6.ESS2.2', 'S8', /^MS-ESS2-6$/, /ocean current|surface current|Gulf Stream|salt|salin|deep water|sinks/i],
@@ -101,6 +102,7 @@ const MAP = {
     ['7.LS1.4', 'S8', /^MS-LS1-5$/],
     ['7.LS1.5', 'S8', /^MS-LS1-8$/],
     ['7.LS3.3', 'S8', /^(MS-LS3-2|8\.MS-LS3-4\(MA\))$/, /punnett|probab|allele|dominant|recessive|chance/i],
+    ['7.LS1.6', 'S8', /^OWLM\.DIVIDE$/, /two sisters|grow a new plant/i],
     ['7.LS1.6', 'S8', /^MS-LS3-2$/],
     ['7.LS1.7', 'S8', /^MS-LS1-[67]$/],
     ['7.LS2.1', 'S8', /^MS-LS2-3$/],
@@ -121,6 +123,7 @@ const MAP = {
     ['8.LS4.4', 'S8', /^MS-LS4-6$/],
     ['8.LS4.5', 'S8', /^MS-LS4-5$/],
     ['8.ESS2.1', 'S8', /^MS-ESS1-4$/, /extinct|died out|disappear/i],
+    ['8.ESS2.2', 'S8', /^OWLM\.INTERIOR$/, null, /What drives the slow/],
     ['8.ESS2.2', 'S8', /^8\.ESS\.1$/],
     ['8.ESS2.3', 'S8', /^MS-ESS2-3$/, /convection|sea-?floor|spreading|ridge/i],
     ['8.ESS2.2', 'S8', /^MS-ESS2-3$/, /layers?\b|core|crust|thickest|liquid/i],
@@ -150,7 +153,7 @@ const build = g => { const out = [], seen = new Set(), sets = SETS[g] || {};
   const add = (it, bk, tn) => { if (seen.has(it.id)) return; seen.add(it.id); const { rev, nat, ma, nos, ga, fl, nc, oh, ok, pa, sc, ...c } = it; const s = skillOf(it, bk);
     out.push({ ...c, id: 'tn' + g + '-' + it.id, tn: true, tnc: tn, ...(s ? { skill: s } : {}) }); pass(bk, it); };
   for (const bk of ['S3', 'S4', 'S5', 'S8']) for (const it of (BK[bk] || {}).items || []) {
-    if (it.tn || it.type === 'write' || (it.points || 1) > 2 || OTHER.test(text(it)) || (g < 6 && !paper(it))) continue;
+    if ((g < 5 && bk === 'S5' && it.think && it.diff > 3) || it.tn || (it.pool && !/^OWLM\./.test(code(it))) || it.fl3 || it.type === 'write' || (it.points || 1) > 2 || OTHER.test(text(it)) || (g < 6 && !paper(it))) continue;
     if (it.psg) { const s = sets[key(it)]; if (s && s[0] === bk && !OTHER.test(JSON.stringify(((BK[bk] || {}).passages || {})[key(it)] || ''))) add(it, bk, s[1]); continue; }
     const m = (MAP[g] || []).find(([, b, re, must, not]) => b === bk && re.test(code(it)) && (!must || must.test(it.stem)) && !(not && not.test(it.stem)));
     if (m) add(it, bk, m[0]); }

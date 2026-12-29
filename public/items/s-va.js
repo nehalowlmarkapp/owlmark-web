@@ -28,7 +28,7 @@ const MAP = {
     ['5.5', 'S5', 'energy', /sound|pluck|guitar|drum|rubber band|pitch|vibrat|bottles/i],
     ['5.6', 'S5', 'energy', /flashlight|shadow|mirror/i],
     ['5.2', 'S5', 'energy'],
-    ['5.5', 'S4', 'etransfer', /\bsound|\bbell\b|doorbell/i],
+    ['5.5', 'S4', 'etransfer', /\bsound|\bbell\b|doorbell/i, /person who pushes the door/i],
     ['5.2', 'S4', 'etransfer'],
     ['5.3', 'S5', 'force', null, /magnet/i], ['5.3', 'S4', 'speed'], ['5.3', 'S3', 'forces'], ['5.3', 'S3', 'motion'], ['5.3', 'S5', /^5-PS2-1$/],
     ['5.7', 'S5', 'matter'], ['5.7', 'S5', 'mix'], ['5.7', 'S5', 'part'], ['5.7', 'S5', 'states'],
@@ -53,8 +53,11 @@ const MAP = {
     ['PS.7', 'S8', /^(8\.PS4\.3|P\.8\.6\.7)$/], ['PS.7', 'S8', 'waves', /light|lamp|glass|window|astronaut|mirror/i], ['PS.7', 'S8', 'light'], ['PS.7', 'S8', 'lenses'],
     ['PS.6', 'S8', 'waves'], ['PS.6', 'S8', 'sound'],
     ['PS.8', 'S8', 'forces'], ['PS.8', 'S8', 'motion'],
+    ['PS.9', 'S8', /^OWLM\.CIRCUIT$/],
     ['PS.9', 'S8', 'fields'], ['PS.9', 'S8', 'static'],
     // Living Systems and Ecosystems
+    ['6.8', 'S8', /^OWLM\.SHED$/], ['LS.2', 'S8', /^OWLM\.DIVIDE$/, null, /meiosis|egg|sperm|sisters|grow a new plant/i], ['LS.10', 'S8', /^OWLM\.DIVIDE$/],
+    ['LS.7', 'S8', /^OWLM\.BIOME$/], ['6.7', 'S8', /^OWLM\.ATMOS$/],
     ['6.8', 'S8', /^MS-ESS3-3$/, /fertilizer|wetland|stream valley|storm drains|into a river|into the river/i],
     ['LS.2', 'S8', 'cells'], ['LS.2', 'S8', /^SC\.6\.L\.14\.2$/, /cell theory|Hooke/i], ['LS.2', 'S8', /^L\.8\.2A\.3$/],
     ['LS.3', 'S8', /^(SC\.6\.L\.14\.2|SC\.6\.L\.15\.1|MS-LS1-3)$/],
@@ -80,7 +83,7 @@ const build = g => { const out = [], seen = new Set();
   const add = (it, bk, va) => { if (seen.has(it.id)) return; seen.add(it.id); const { rev, nat, ma, nos, ga, fl, nc, oh, ok, pa, sc, tn, ut, ...c } = it; const s = it.skill || skillOf(it, bk);
     out.push({ ...c, id: 'va' + g + '-' + it.id, va: true, vac: va, ...(s ? { skill: s } : {}) }); };
   for (const bk of ['S3', 'S4', 'S5', 'S6', 'S7', 'S8']) for (const it of (BK[bk] || {}).items || []) {
-    if (it.va || it.psg || it.type === 'write' || (it.points || 1) > 2 || SKIP.has(it.id) || OTHER.test(text(it))) continue;
+    if (it.va || (it.pool && !/^OWLM\./.test(code(it))) || it.fl3 || it.psg || it.type === 'write' || (it.points || 1) > 2 || SKIP.has(it.id) || OTHER.test(text(it))) continue;
     const m = (MAP[g] || []).find(([, b, how, must, not]) => b === bk && (typeof how === 'string' ? inTopic(bk, how, it) : how.test(code(it))) && (!must || must.test(asks(it))) && !(not && not.test(asks(it))));
     if (m) add(it, bk, m[0]); }
   return out; };

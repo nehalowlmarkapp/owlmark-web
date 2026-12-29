@@ -14,10 +14,33 @@
 {
 const ST = window.OWL_STATE;
 const sciCode = it => it.align && it.align.TEKS;
+/* THE NEWEST MIDDLE SCHOOL TOPICS ON THE REAL GRADE 8 TESTS (2026-12-29). The questions of these topics carry pool: true and stay off
+   every state's test except where the state's own standards name the idea. Each line below was checked against the state's document:
+   NC  2023 Standard Course of Study: LS.8.1.1 viruses, bacteria, fungi and parasites, LS.8.1.2 epidemics and pandemics, PS.8.1.1
+       elements, compounds and mixtures, ESS.8.2.1 river basins and water availability, ESS.8.2.2 temperature and salinity, ESS.8.3.2 water care.
+   OH  2018 standards: 8.ESS.1 Earth's interior and seismic waves, 8.LS.2 reproduction.
+   MS  2018 standards: L.8.2A.2 mitosis, L.8.2A.3 meiosis, E.8.9A.6 how soil forms, E.8.9A.7 surface water and groundwater.
+   GA  S8P1.a pure substances and mixtures.   AL  2023 course of study, 8.3 mixtures, including solutions.
+   TX  STAAR middle school science assessed curriculum 2026: 6.10(B) Earth's layers, 7.11(A) people and the water of a watershed.
+       Acids and bases (8.6C) and mixtures are taught but are NOT on that list, so they stay off this test.
+   FL  Grade 8 Test Item Specifications: SC.8.P.8.5 also assesses SC.8.P.8.8 (acids and bases: the idea of pH only) and SC.8.P.8.9
+       (mixtures and solutions); SC.7.E.6.5 also assesses SC.7.E.6.1 (Earth's layers); SC.6.L.14.5 covers viruses. Multiple choice only.
+   Tennessee and Virginia copy theirs in s-tn.js and s-va.js. */
+const POOL8 = {
+  NC: /^OWLM\.(GERM|MIX|SHED|OCEAN)$/, OH: /^OWLM\.(INTERIOR|DIVIDE)$/, GA: /^OWLM\.MIX$/, AL: /^OWLM\.MIX$/, TX: /^OWLM\.(INTERIOR|SHED)$/, MS: /^OWLM\.(DIVIDE|SOIL|SHED)$/,
+  FL: /^OWLM\.(ACID|MIX|INTERIOR|GERM)$/ };
+const POOL8ASK = { // only the questions that match (by their words), where a topic is wider than the state's standard
+  'NC OWLM.OCEAN': /salinity|saltiest|salty water|sea ice|same latitude|carried it|denser|currents only/i,
+  'MS OWLM.SOIL': /soil profile|river covered|steep side|soil layer|up and down a hill/i, 'MS OWLM.SHED': /pumps groundwater|aquifer|path of water|motor oil/i,
+  'TX OWLM.SHED': /fertilizer|dirty runoff|landfill|motor oil|forest is cut down/i, 'TX OWLM.INTERIOR': /names the layers|solid, although|outer core|layer with its/i,
+  'FL OWLM.INTERIOR': /names the layers|solid, although/i, 'FL OWLM.ACID': /pH of 7 tell|cabbage|old mine|marble statue|stomach|blueberries/i,
+  'FL OWLM.GERM': /copies of itself|antibiotic|four germs|about bacteria/i };
+const poolOn = (state, grade, it) => { const c = sciCode(it) || ''; if (grade !== 8 || !POOL8[state] || !POOL8[state].test(c)) return false;
+  const re = POOL8ASK[state + ' ' + c]; return !re || re.test([it.stem].concat((it.parts || []).map(p => p.stem)).join(' ')); };
 const TX8 = Object.fromEntries(Object.entries({
   me: 'SC.8.P.8.4 SC.8.P.8.5 MS-PS1-1 MS-PS1-2 MS-PS1-5',
   fme: 'MS-PS2-1 MS-PS2-2 MS-PS3-1 MS-PS3-2 MS-PS4-1 MS-PS4-2 SC.6.P.12.1 SC.7.P.11.2 SC.7.P.10.1 MS-PS3-3 MS-PS3-4 MS-PS3-5',
-  es: 'SC.8.E.5.5 MS-ESS1-1 MS-ESS1-2 MS-ESS1-3 MS-PS2-4 MS-ESS1-4 MS-ESS2-3 MS-ESS3-2 MS-ESS2-5 MS-ESS2-6',
+  es: 'OWLM.INTERIOR OWLM.SHED SC.8.E.5.5 MS-ESS1-1 MS-ESS1-2 MS-ESS1-3 MS-PS2-4 MS-ESS1-4 MS-ESS2-3 MS-ESS3-2 MS-ESS2-5 MS-ESS2-6',
   oe: 'SC.6.L.14.2 SC.6.L.15.1 MS-LS1-1 MS-LS1-2 MS-LS1-3 MS-LS1-8 MS-LS1-4 MS-LS3-2 MS-LS3-1 MS-LS4-4 MS-LS4-5 MS-LS4-6 MS-LS2-1 MS-LS2-2 MS-LS2-3 MS-LS2-4 MS-LS2-5 MS-LS1-6 MS-LS1-7'
 }).flatMap(([c, list]) => list.split(' ').map(code => [code, c])));
 const sciRich = it => it.type !== 'mc' && it.type !== 'write' && !it.psg;
@@ -212,7 +235,7 @@ if (ST) { const baseD = ST.profile; ST.profile = (state, subject, grade) => subj
 const GAE = ['5.10C', '3.10C'], GAP = ['5.6B', '5.6C', '5-PS1-2', '5-PS1-4', 'SC.5.P.9.1', 'SC.5.P.8.1', '5.8B', '4.8A'];
 const gaCode = it => it.align && it.align.TEKS, gaRich = it => ['ebsr', 'multi', 'drag', 'drop'].includes(it.type);
 // Georgia grade 8: the skill codes of bank S8 that belong to each Georgia domain (S8P1 Matter, S8P2 Energy, S8P3 Motion, S8P4 Waves, S8P5 Force).
-const GA8 = { 'MS-PS1-1': 'mt', 'MS-PS1-2': 'mt', 'MS-PS1-4': 'mt', 'MS-PS1-5': 'mt', 'SC.8.P.8.4': 'mt', 'SC.8.P.8.5': 'mt',
+const GA8 = { 'OWLM.MIX': 'mt', 'MS-PS1-1': 'mt', 'MS-PS1-2': 'mt', 'MS-PS1-4': 'mt', 'MS-PS1-5': 'mt', 'SC.8.P.8.4': 'mt', 'SC.8.P.8.5': 'mt',
   'MS-PS3-1': 'en', 'MS-PS3-2': 'en', 'MS-PS3-3': 'en', 'MS-PS3-4': 'en', 'MS-PS3-5': 'en', 'SC.7.P.11.2': 'en',
   'SC.6.P.12.1': 'mo', 'MS-PS2-1': 'mo', 'MS-PS2-2': 'mo',
   'MS-PS4-1': 'wv', 'MS-PS4-2': 'wv', 'MS-PS4-3': 'wv', 'SC.7.P.10.1': 'wv', 'S8P4.e': 'wv', 'S8P4.g': 'wv', 'S8P4.c': 'wv',
@@ -1326,8 +1349,8 @@ if (ST) { const baseMN = ST.profile; ST.profile = (state, subject, grade) => sub
 const MS5 = { ls: /^(5\.12A|4\.12B|3\.12B|5-PS3-1|5-LS1-1|5-LS2-1)$/, ps: /^(5\.6[ABC]|3\.6C|5-PS1-[124]|SC\.5\.P\.[89]\.1|5\.7[AB]|3\.7A|5-PS2-1)$/,
   es: /^(5\.9A|4\.9[AB]|3\.9B|SC\.5\.E\.5\.[13]|5-ESS1-[12]|5-ESS3-1|4\.11A|SC\.4\.E\.6\.3)$/ };
 const MS5HAZ = new Set(['s5-0461', 's5-0463', 's5-0622', 's5-0623', 's5-0626']); // preparing for floods, eruptions, earthquakes and tsunamis (E.5.10.2)
-const MS8 = { ls: /^(MS-LS3-[12]|MS-LS1-5|8\.MS-LS3-4\(MA\)|MS-LS4-[23456])$/, ps: /^(MS-PS4-[123]|S8P4\.[egc]|SC\.7\.P\.10\.1)$/,
-  es: /^(MS-ESS1-4|MS-LS4-1|MS-ESS2-[123]|MS-ESS3-[12345])$/ };
+const MS8 = { ls: /^(OWLM\.DIVIDE|MS-LS3-[12]|MS-LS1-5|8\.MS-LS3-4\(MA\)|MS-LS4-[23456])$/, ps: /^(MS-PS4-[123]|S8P4\.[egc]|SC\.7\.P\.10\.1)$/,
+  es: /^(OWLM\.(SOIL|SHED)|MS-ESS1-4|MS-LS4-1|MS-ESS2-[123]|MS-ESS3-[12345])$/ };
 const MSSET = { 5: { mdsugar: 'ps', mdpowder: 'ps', mdbottle: 'ps', mdcup: 'ps', mdspoon: 'ps', mdmagnet: 'ps', mdswing: 'ps', mdmarble: 'ps',
     mdlog: 'ls', mdjar: 'ls', mdworm: 'ls', mdowl: 'ls', mdduck: 'ls', mdradish: 'ls', mdshadow: 'es', mdnight: 'es', mdstars: 'es', mdgarden: 'es',
     mdlamps: 'es', mdnoon: 'es', mdsalt: 'es', mdtoss: 'ps', mdcurds: 'ps', mdsorter: 'ps', mdhummer: 'ls', mddung: 'ls' },
@@ -1688,6 +1711,8 @@ const nmPlan = (solo, seq = NM_SEQ) => { const seen = {}, mix = {}, quota = []; 
     seen[k] = (seen[k] || 0) + n; mix[c] = (mix[c] || 0) + n; quota.push(coF(seen[k], at, s === '1' ? nmTwo(c) : njSlot(s))); at += n; }
   return { len: at, mix, quota, cap: Object.entries(seen).map(([k, n]) => ({ n, test: k.startsWith('one ') ? nmTwo(k.slice(4)) : njSlot(k) })) }; };
 const nmSolo = it => !it.mo && moAny(it) && (it.points || 1) === 2;
+// Two-part thinking questions worth 2 points for these two tests: items/s-two.js.
+const twoX = g => (window.OWL_TWO_SCI || {})[g] || [];
 const sciNM = {
   short: 'NM-ASR', test: 'NM-ASR science practice', minutes: 0, slack: 0, writeN: 3,
   timeNote: 'no timer, like the real test: New Mexico estimates about 50 minutes for each of its three sessions',
@@ -1708,7 +1733,7 @@ const sciNM = {
   note: 'Practice scores show strengths and next steps. They are not official NM-ASR scores and do not predict a performance level. Owlmark is not affiliated with the New Mexico Public Education Department.'
 };
 if (ST) { const baseNM = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'NM' && sciNM.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
-    ? { key: 'NM', name: 'New Mexico', grade, ...sciNM, ...sciNM.grades[grade], extra: [], grades: undefined } : baseNM(state, subject, grade); }
+    ? { key: 'NM', name: 'New Mexico', grade, ...sciNM, ...sciNM.grades[grade], extra: twoX(grade), grades: undefined } : baseNM(state, subject, grade); }
 /* New York: Elementary-level (Grade 5) and Intermediate-level (Grade 8) Science Tests.
    Sources (read 2026-12-25):
    - NYSED, "Educator Guide to the Elementary-level (Grade 5) and Intermediate-level (Grade 8) Science Tests" (updated
@@ -1774,9 +1799,9 @@ const NC = {
   5: { 'PS.5.1.1': /^(5-PS1-2|5\.6C)$/, 'PS.5.1.2': /^(5-PS1-4|SC\.5\.P\.9\.1|5\.6B)$/, 'PS.5.1.3': /^SC\.5\.P\.8\.1$/, 'PS.5.2.1': /^(5\.7[AB]|3\.7A|5-PS2-1)$/,
     'LS.5.1.2': /^SC\.5\.L\.14\.1$/, 'LS.5.2.2': /^(5-LS2-1|4\.12B|3\.12B)$/, 'LS.5.2.3': /^5\.12A$/, 'LS.5.3.1': /^S5L2a$/, 'LS.5.3.2': /^S5L2b$/,
     'ESS.5.1.1': /^(SC\.5\.E\.7\.3|4\.10C)$/, 'ESS.5.1.3': /^5-ESS2-1$/, 'ESS.5.1.4': /^(5\.10A|4\.10A)$/ },
-  8: { 'PS.8.1.1': /^(SC\.8\.P\.8\.5|MS-PS1-1)$/, 'PS.8.1.4': /^MS-PS1-[24]$/, 'PS.8.1.5': /^MS-PS1-5$/,
-    'LS.8.2.1': /^MS-LS2-[14]$/, 'LS.8.2.2': /^MS-LS2-2$/, 'LS.8.2.3': /^MS-LS1-[67]$/, 'LS.8.2.4': /^MS-LS2-3$/, 'LS.8.3.1': /^MS-LS4-[123]$/, 'LS.8.3.2': /^MS-LS4-[46]$/,
-    'ESS.8.1.1': /^MS-ESS1-4$/, 'ESS.8.2.1': /^MS-ESS2-4$/, 'ESS.8.2.2': /^MS-ESS2-6$/, 'ESS.8.3.2': /^MS-ESS3-[34]$/, 'ESS.8.4.1': /^MS-ESS3-1$/, 'ESS.8.4.3': /^MS-ESS3-5$/ } };
+  8: { 'PS.8.1.1': /^(SC\.8\.P\.8\.5|MS-PS1-1|OWLM\.MIX)$/, 'PS.8.1.4': /^MS-PS1-[24]$/, 'PS.8.1.5': /^MS-PS1-5$/,
+    'LS.8.1.1': /^OWLM\.GERM$/, 'LS.8.2.1': /^MS-LS2-[14]$/, 'LS.8.2.2': /^MS-LS2-2$/, 'LS.8.2.3': /^MS-LS1-[67]$/, 'LS.8.2.4': /^MS-LS2-3$/, 'LS.8.3.1': /^MS-LS4-[123]$/, 'LS.8.3.2': /^MS-LS4-[46]$/,
+    'ESS.8.1.1': /^MS-ESS1-4$/, 'ESS.8.2.1': /^(MS-ESS2-4|OWLM\.SHED)$/, 'ESS.8.2.2': /^(MS-ESS2-6|OWLM\.OCEAN)$/, 'ESS.8.3.2': /^MS-ESS3-[34]$/, 'ESS.8.4.1': /^MS-ESS3-1$/, 'ESS.8.4.3': /^MS-ESS3-5$/ } };
 const NCMAX = { 5: { 'PS.5.1.1': 2, 'PS.5.1.2': 2, 'PS.5.1.3': 2, 'PS.5.2.1': 3, 'PS.5.2.2': 2, 'LS.5.1.1': 2, 'LS.5.1.2': 3, 'LS.5.2.1': 2, 'LS.5.2.2': 3, 'LS.5.2.3': 3, 'LS.5.3.1': 2, 'LS.5.3.2': 2,
     'ESS.5.1.1': 3, 'ESS.5.1.2': 3, 'ESS.5.1.3': 3, 'ESS.5.1.4': 3 },
   8: { 'PS.8.1.1': 3, 'PS.8.1.2': 2, 'PS.8.1.4': 3, 'PS.8.1.5': 2, 'LS.8.1.1': 2, 'LS.8.1.2': 2, 'LS.8.2.1': 2, 'LS.8.2.2': 1, 'LS.8.2.3': 2, 'LS.8.2.4': 2, 'LS.8.3.1': 2, 'LS.8.3.2': 1,
@@ -1788,7 +1813,9 @@ const NCSET = { 5: { mdsugar: 'ps', mdbottle: 'ps', mdpowder: 'ps', mdswing: 'ps
   8: { g7deer: 'ls', g7compost: 'ls', g7lake: 'ls', g7turtle: 'ls', g7elodea: 'ls', g8snails: 'ls', g8resist: 'ls', g8limbs: 'ls', g8horses: 'ls', g8embryo: 'ls', g8tusk: 'ls', g8whale: 'ls',
     g8cliff: 'es', g8canyon: 'es', g6towns: 'es', g6pans: 'es', g7mines: 'es' } };
 const NCOBJ = {}, ncObj = (it, g) => { if (NCOBJ[it.id] === undefined){ const c = gaCode(it) || ''; let o = it.nc ? (c.split('.')[1] === String(g) ? c : '') : Object.keys(NC[g]).find(k => NC[g][k].test(c)) || '';
-    if (o === 'ESS.5.1.3' && !/ocean|sea\b|coast|climate|weather|rain|storm/i.test(ctText(it))) o = ''; NCOBJ[it.id] = o; } return NCOBJ[it.id]; };
+    if (o === 'ESS.5.1.3' && !/ocean|sea\b|coast|climate|weather|rain|storm/i.test(ctText(it))) o = ''; if (c === 'OWLM.GERM' && /five continents|Ten people in a town/.test(it.stem)) o = 'LS.8.1.2'; // epidemics and pandemics
+    if (c === 'OWLM.SHED' && /fertilizer|dirty runoff|landfill|motor oil/.test(it.stem)) o = 'ESS.8.3.2'; // water quality and care
+    NCOBJ[it.id] = o; } return NCOBJ[it.id]; };
 const ncSci = o => ({ P: 'ps', L: 'ls', E: 'es' })[(o || '')[0]];
 const ncCat = g => it => it.psg ? NCSET[g][psgKey(it)] || setCat(it) : ncSci(ncObj(it, g)) || sci3Own(it);
 const ncOn = g => it => it.psg ? !!it.md && !it.ma && !!NCSET[g][psgKey(it)] && it.type !== 'write'
@@ -1897,7 +1924,7 @@ if (ST) { const baseND = ST.profile;
 const OH = {
   5: { '5.ESS.1': /^(SC\.5\.E\.5\.3|3\.9B)$/, '5.ESS.2': /^(5-ESS1-1|SC\.5\.E\.5\.1)$/, '5.ESS.3': /^(5-ESS1-2|5\.9A|4\.9A)$/,
     '5.LS.1': /^(5\.12A|4\.12B|3\.12B|5-LS2-1)$/, '5.LS.2': /^(5-PS3-1|5-LS1-1)$/, '5.PS.1': /^(5\.7[AB]|3\.7A|PS\.5\.2\.2)$/, '5.PS.2': /^5\.8C$/ },
-  8: { '8.ESS.2': /^MS-ESS2-3$/, '8.ESS.3': /^MS-ESS2-2$/, '8.ESS.4': /^MS-ESS1-4$/, '8.LS.1': /^MS-LS4-[12346]$/, '8.LS.2': /^MS-LS3-2$/, '8.LS.3': /^(MS-LS3-1|8\.MS-LS3-4\(MA\))$/,
+  8: { '8.ESS.1': /^OWLM\.INTERIOR$/, '8.ESS.2': /^MS-ESS2-3$/, '8.ESS.3': /^MS-ESS2-2$/, '8.ESS.4': /^MS-ESS1-4$/, '8.LS.1': /^MS-LS4-[12346]$/, '8.LS.2': /^(MS-LS3-2|OWLM\.DIVIDE)$/, '8.LS.3': /^(MS-LS3-1|8\.MS-LS3-4\(MA\))$/,
     '8.PS.1': /^(MS-PS2-[345]|S8P5\.b)$/, '8.PS.2': /^MS-PS2-[12]$/ } };
 const OHOBJ = {}, ohObj = (it, g) => { if (OHOBJ[it.id] === undefined){ const c = gaCode(it) || ''; let o = it.oh ? (c[0] === String(g) ? c : '') : Object.keys(OH[g]).find(k => OH[g][k].test(c)) || '';
     if (!o && g === 5 && c === 'SC.5.P.10.1' && /\b(sound|pitch|vibrat)/i.test(ctText(it))) o = '5.PS.2'; OHOBJ[it.id] = o; } return OHOBJ[it.id]; };
@@ -2429,7 +2456,7 @@ const sciVT = {
   note: 'Practice scores show strengths and next steps. They are not official VTCAP scores and do not predict a performance level. Owlmark is not affiliated with the Vermont Agency of Education.'
 };
 if (ST) { const baseVT = ST.profile; ST.profile = (state, subject, grade) => subject === 'sci' && state === 'VT' && sciVT.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
-    ? { key: 'VT', name: 'Vermont', grade, ...sciVT, ...sciVT.grades[grade], extra: [], grades: undefined } : baseVT(state, subject, grade); }
+    ? { key: 'VT', name: 'Vermont', grade, ...sciVT, ...sciVT.grades[grade], extra: twoX(grade), grades: undefined } : baseVT(state, subject, grade); }
 /* Virginia: Standards of Learning (SOL) Science, grades 5 and 8.
    Sources (read 2026-12-25): Virginia Department of Education, Grade 5 Science and Grade 8 Science Standards of
    Learning Test Blueprints for the 2018 Science Standards of Learning (grade 5: 40 operational items, 10 in each of
@@ -2920,7 +2947,7 @@ const inSimSet = it => { if (!it.psg || typeof it.psg !== 'string') return false
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
     const noBars = P.key !== 'SCI' && !GRAPH_OK.has(state), noSim = P.key !== 'SCI' && !SIM_OK.has(state);
-    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' || (state === 'WI' && +grade === 8) : it.tn ? state === 'TN' : it.ut ? state === 'UT' : it.va ? state === 'VA' : it.wi ? state === 'WI' : it.pool || it.fl3 ? !!P.own || (!!it.fl3 && state === 'FL') : true;
+    const on = P.onTest, mine = it => it.nc ? state === 'NC' || (state === 'OH' && gaCode(it) === 'PS.5.2.2') : it.oh ? state === 'OH' : it.ok ? state === 'OK' : it.pa ? state === 'PA' || (state === 'WI' && +grade === 8) : it.tn ? state === 'TN' : it.ut ? state === 'UT' : it.va ? state === 'VA' : it.wi ? state === 'WI' : it.pool || it.fl3 ? !!P.own || (!!it.fl3 && state === 'FL') || poolOn(state, +grade, it) : true;
     const simQ = P.key !== 'SCI' && SIM_WANT.has(state) ? { wantSet: inSimSet } : {};
     return { ...P, ...simQ, simFixed: noSim, onTest: it => mine(it) && !(noBars && it.type === 'bars') && !(noSim && isSim(it) && !simPlan(it)) && (!on || on(it)) }; }; }
 }
