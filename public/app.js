@@ -1060,7 +1060,24 @@ const hadOpen = !!(st && st.started && !st.done && !st.kid);
 if (!SUBJ[st.subject]) st.subject = 'math';
 function fresh(g, kid, subject){ return { kid: kid || null, subject: subject || (st && st.subject) || 'math', grade: g || '3', mode:'sample', started:false, i:0, ans:{}, seq:[], done:false, t0:0, t1:0 }; }
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} qaCount(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); if (st.kid) wipOpen(st) ? localStorage.setItem(WIPK + st.kid, JSON.stringify({ ...st, sv: Date.now() })) : localStorage.removeItem(WIPK + st.kid); } catch(e){} qaCount(); }
+// Each child on this device keeps their own unfinished practice, so a brother or sister who starts practicing never erases it.
+const WIPK = 'owl.wip.';
+const wipOpen = s => !!(s && s.started && !s.done);
+const wipOf = id => { if (st.kid === id) return wipOpen(st) ? st : null; try { const s = JSON.parse(localStorage.getItem(WIPK + id)); return wipOpen(s) && s.kid === id ? s : null; } catch(e){ return null; } };
+// Bring a child's unfinished practice back when their page opens (never while someone is in the middle of a question).
+function wipBack(id){ const p = document.getElementById('practice'); if (st.kid === id || (p && p.classList.contains('on'))) return false; const s = wipOf(id); if (!s) return false; st = s; save(); render(); return true; }
+// They stay through a sign-out, under the child's random id (no name), and open again only when that child or their parent
+// signs in on this device. Forget them all when the account is deleted, or those of children not in this family (ids),
+// and any left alone for 30 days (wipOld).
+const wipOld = () => { try { Object.keys(localStorage).filter(k => k.startsWith(WIPK)).forEach(k => { let s = null; try { s = JSON.parse(localStorage.getItem(k)); } catch(e){} if (!s || Date.now() - (s.sv || 0) > 30 * 864e5) localStorage.removeItem(k); }); } catch(e){} };
+function wipClean(ids){ try { Object.keys(localStorage).filter(k => k.startsWith(WIPK) && !(ids && ids.includes(k.slice(WIPK.length)))).forEach(k => localStorage.removeItem(k)); } catch(e){} }
+// What a break does and does not keep, in plain words, on the "practice in progress" card.
+const wipNote = (kidV, nick) => kidV
+  ? '<p class="note">Come back on this same device to finish. Your place is kept for 30 days, even if you sign out. If you start something new, this one is erased.</p>'
+  : `<p class="note"><b>Good to know:</b> ${nick}'s place is kept for 30 days in this browser or app only, even after signing out. It does not show on another phone, tablet or computer. Starting something new for ${nick} or clearing the browser's data erases it. Finished practice is saved to your account.</p>`;
+// Questions really answered: in a practice set the checked ones, in a test every one with an answer (a cleared first try does not count).
+const wipN = s => s.mode === 'topic' ? Object.keys(s.chk || {}).length : Object.values(s.ans || {}).filter(v => v != null && v !== '' && !(Array.isArray(v) && !v.length)).length;
 // The "answered" count above a test question follows every answer as it is given, written ones too.
 function qaCount(){ const c = document.getElementById('qans'); if (c && items) c.textContent = items.filter(x => !x.stretch && hasAns(x, st.ans[x.id])).length + ' answered'; }
 const gname = g => g === 'K' ? 'Kindergarten' : `Grade ${g}`;
@@ -1256,6 +1273,9 @@ async function loadFam(){
   if (fam.state === 'out') inHint(false); else if (fam.state === 'in'){ lpClean(); waClean(); }
   const packNew = packCheck();
   document.documentElement.classList.remove('maybein');
+  wipOld(); if (st.kid && wipOpen(st)) save(); // practice left open before each child had their own place
+  if (fam.state === 'in' && !fam.kidMode) wipClean(fam.kids.map(k => k.id));
+  if (fam.kidMode && fam.kids[0]) wipBack(fam.kids[0].id);
   if (fam.kidMode && fam.kids[0] && (st.kid !== fam.kids[0].id || (!st.started && st.grade !== fam.kids[0].grade && BANK[bkey(fam.kids[0].grade)]))){ const k = fam.kids[0]; st = fresh(BANK[bkey(k.grade)] ? k.grade : st.grade, k.id); save(); }
   if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
   if (!family() && !st.started && (st.mode === 'full' || st.mode === 'weekly')){ st.mode = 'sample'; save(); }
@@ -2092,7 +2112,8 @@ function clock(){
   const el = document.getElementById('tmr'); if (!el) return;
   // The clock only runs while the child is on the test: time away (page closed, phone asleep, back on the child page) is added back.
   const now = Date.now(), pr = document.getElementById('practice'), away = curView() === 'family' && pr && !pr.classList.contains('on');
-  if (away) return;
+  if (away){ if (!st.aw){ st.aw = now; save(); } return; }
+  if (st.aw){ st.t0 += Math.max(0, now - st.aw); st.aw = 0; st.seen = now; save(); } // a break of any length does not use up test time
   if (st.seen && now - st.seen > 90000){ st.t0 += now - st.seen; st.seen = now; save(); }
   else if (!st.seen || now - st.seen > 10000){ st.seen = now; save(); }
   const ms = left(), m = Math.floor(ms/60000), s = Math.floor(ms/1000)%60;
@@ -3626,9 +3647,9 @@ function question(){
     </div>${drOn() ? drNav(it) : `<div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i > minQ() && !tlFlow().noBack ? '' : 'disabled'}>Back</button>
       <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
-    </div>${tp && curView() === 'family' ? `<p class="qexit"><button class="linkbtn" id="qexit" type="button">⏸ Take a break (${st.preview ? 'your place is kept' : 'answers are saved'})</button></p>` : ''}`}`;
+    </div>${curView() === 'family' ? `<p class="qexit"><button class="linkbtn" id="qexit" type="button">⏸ Take a break</button><small class="note">${st.preview ? 'Your place is kept on this device.' : 'Saved on this device. Come back here to finish.'}</small></p>` : ''}`}`;
   jotMount(it);
-  const qx = document.getElementById('qexit'); if (qx) qx.onclick = () => { readStop(); save(); practiceOn(false); renderFamily(); window.scrollTo(0, 0); };
+  const qx = document.getElementById('qexit'); if (qx) qx.onclick = () => { readStop(); save(); practiceOn(false); if (timed()) clock(); renderFamily(); window.scrollTo(0, 0); };
 
   app.querySelectorAll('input[name=q]').forEach(el => el.onchange = () => {
     if (it.type === 'mc'){ st.ans[it.id] = +el.value; sigAns(it); }
@@ -4078,7 +4099,7 @@ function reset(e){
 // A test left unfinished on this device: ask before dropping back into it (guests; a child's page has its own Keep going button).
 let resumeAsk = hadOpen;
 function resumeCard(){
-  const app = document.getElementById('app'), tp = st.mode === 'topic', done = Object.keys(st.ans || {}).length, tot = (st.seq || []).length;
+  const app = document.getElementById('app'), tp = st.mode === 'topic', done = wipN(st), tot = (st.seq || []).length;
   const what = st.daily ? 'daily 10 minutes' : tp ? 'topic practice' : st.mode === 'full' ? 'full-length practice test' : st.mode === 'weekly' ? 'weekly practice' : st.mode === 'recheck' ? 're-check' : 'quick sample';
   app.innerHTML = `<div class="gstart"><h3>You have practice in progress</h3><p>${gname(st.grade)} ${SUBJ[st.subject] ? SUBJ[st.subject].name.toLowerCase() : ''} ${what}: ${done} question${done === 1 ? '' : 's'} answered so far.</p>
     <div class="row-b"><button class="sun" type="button" id="rsgo">Keep going</button><button class="ghost" type="button" id="rsnew">Start something new</button></div><p class="note">Starting something new erases the answers from this one.</p></div>`;
@@ -4308,11 +4329,12 @@ const kidTalk = () => !!fam.kidMode || (curView() === 'family' && !!st.kid && wh
 function kidVoice(t){ if (!kidTalk()) { const k = kidById(st.kid); return k ? t.replace(/\b[Yy]our child\b/g, () => esc(k.nick)) : t; }
   return splitSents(t).map(x => x.replace(/Your child reads on their own/g, 'You read on your own').replace(/\b([Yy])our child can\b/g, (m, y) => y + 'ou can').replace(/let your child work/g, 'let you work'))
     .filter(x => !/your child|sit nearby|grown-?up|parent/i.test(x)).join(' '); }
-function goneClean(flash){ lpClean(true); st = fresh('3', null, 'math'); save(); famDone = null; kidCred = null; try { localStorage.removeItem('owl.gstate'); if (flash) sessionStorage.setItem('owl.flash', flash); } catch(e){} }
+function goneClean(flash){ lpClean(true); if (flash) wipClean(); st = fresh('3', null, 'math'); save(); famDone = null; kidCred = null; try { localStorage.removeItem('owl.gstate'); if (flash) sessionStorage.setItem('owl.flash', flash); } catch(e){} }
 async function signOut(){
   // Show right away that the tap worked: the server call can take a moment on a slow connection.
   document.querySelectorAll('#navout, [data-a=logout]').forEach(x => { x.disabled = true; x.textContent = 'Signing out…'; });
   try { await apiCall('/api/auth/logout', 'POST', {}); } catch(e){}
+  if (st.kid && wipOpen(st)){ if (!st.pz && !st.aw && !st.pre) st.aw = Date.now(); save(); } // kept for the next sign-in, and the test clock waits
   fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); famAsk = null; famEdit = null; inHint(false); try { localStorage.removeItem('owl.notes.paid'); } catch(e){}
   goneClean();
   // A clean load is the only sure way to clear plan buttons, the chooser and sample counts from the signed-in view.
@@ -5244,15 +5266,15 @@ function childPage(k){
   const tname = x => { const key = SUBJ[subjOfResult(x)].pre + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : String(x.mode).startsWith('topic:sim-') ? 'Simulation practice' : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
   const have = earned(all, k), kidV = !!fam.kidMode, pc = progCards(k, subj, mine, last);
   // One unfinished activity at a time, always shown the same way: what it is, how far, Keep going or Discard.
-  const wip = st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on'), wn = Object.keys(st.ans || {}).length;
+  const wip = st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on'), wn = wipN(st);
   let wname = ''; if (wip){ let tp = null; try { tp = st.mode === 'topic' && !st.daily ? ((TOPICS[SUBJ[st.subject].pre + st.grade] || []).find(t => t.id === st.topic) || null) : null; } catch(e){}
     wname = (st.daily ? 'Daily 10 minutes' : st.mode === 'topic' && String(st.topic).startsWith('sim-') ? 'Simulation practice' : st.mode === 'topic' ? 'Topic practice' + (tp ? ': ' + tp.name : '') : st.mode === 'full' ? 'Full-length practice test' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'recheck' ? 'Re-check' : 'Quick sample'); }
   const wsub = wip && SUBJ[st.subject] ? SUBJ[st.subject].name : '', wprog = wip ? (st.pre ? 'not started yet' : st.mode === 'topic' ? `${wn} of ${(st.seq || []).length} questions answered` : `${wn} question${wn === 1 ? '' : 's'} answered so far`) : '';
-  const wipCard = wip ? `<div class="asec wip"><h3>${kidV ? 'You have practice in progress' : 'Practice in progress'}${st.preview ? ' (parent preview)' : ''}</h3><p style="margin:0 0 10px"><b>${esc(wsub)} · ${esc(wname)}</b><br>${wprog}. ${st.preview ? 'This preview is kept on this device only. Nothing is added to ' + esc(k.nick) + '\'s progress.' : (kidV ? 'Your' : 'The') + ' answers are saved on this device.'}</p><div class="row-b"><button class="sun" type="button" data-do="resume">▶ Keep going</button><button class="ghost" type="button" data-do="discard">Discard it</button></div></div>` : '';
+  const wipCard = wip ? `<div class="asec wip"><h3>${kidV ? 'You have practice in progress' : 'Practice in progress'}${st.preview ? ' (parent preview)' : ''}</h3><p style="margin:0 0 10px"><b>${esc(wsub)} · ${esc(wname)}</b><br>${wprog}. ${st.preview ? 'This preview is kept on this device only. Nothing is added to ' + esc(k.nick) + '\'s progress.' : (kidV ? 'Your' : 'The') + ' answers are saved on this device.'}</p>${st.preview ? '' : wipNote(kidV, esc(k.nick))}<div class="row-b"><button class="sun" type="button" data-do="resume">▶ Keep going</button><button class="ghost" type="button" data-do="discard">Discard it</button></div></div>` : '';
   const khelp = kidV ? `<details class="kidhelp khelp"><summary>❓ <b>Help</b></summary>
     <p><b>What do I do first?</b> Your 10 minutes, then one day of your plan. The yellow button shows what to do next.</p>
     <p><b>Stuck on a question?</b> Give it your best try. In practice, a miss gives you a hint and a second try, then the steps. Tests have no hints, but you see how to solve everything at the end.</p>
-    <p><b>Need to stop?</b> Just close the page. Your answers are saved on this device. Next time, press Keep going.</p>
+    <p><b>Need to stop?</b> Tap Take a break under the question, or just close the page. Your answers are saved on this device. Next time, press Keep going.</p>
     <p><b>The owl is not talking?</b> Turn the sound up, switch off silent mode, and press ▶ again. You can always read the owl's words in the bubble.</p>
     <p><b>Forgot your username or password?</b> Ask your grown-up. They can see your username and make a new password on their Account page.</p>
     <p><b>Something looks wrong?</b> Tell your grown-up. They can send us a message from their account.</p></details>` : '';
@@ -5512,7 +5534,7 @@ function renderFamily(){
     const all = fam.hist[k.id] || [], h = all.filter(x => !/^(topic|daily)/.test(String(x.mode))), tps = all.filter(x => String(x.mode).startsWith('topic')), last = h[h.length-1], have = earned(all, k);
     const tname = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k.endsWith(x.grade)) && TOPICS[k]); const t = k && TOPICS[k].find(t => 'topic:' + t.id === x.mode); return t ? t.name : String(x.mode).startsWith('topic:sim-') ? 'Simulation practice' : 'Topic practice'; };
     const weak = [...new Set(h.slice(-3).flatMap(x => x.missed))].slice(0, 8);
-    const open = famView === k.id, av = avatar(k), wip = st.started && !st.done && st.kid === k.id;
+    const open = famView === k.id, av = avatar(k), wip = !!wipOf(k.id);
     const subs = Object.keys(SUBJ).map(s => { const r = all.filter(x => subjOfResult(x) === s), n = r.reduce((a, x) => a + (x.n || 0), 0); return { s, n, p: pctN(r.reduce((a, x) => a + (x.got || 0), 0), n) }; })
       .filter(x => x.n || hasSubj(x.s, k.state, k.grade));
     const pr = open && last ? progressOf(h, last.grade, last.test) : null;
@@ -5582,6 +5604,7 @@ function renderFamily(){
   if (ck){ try { localStorage.setItem('owl.child', ck.id); } catch(e){} }
   if (ck){
     const top = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}${todoCard()}`;
+    wipBack(ck.id);
     famEl.innerHTML = top + childPage(ck) + '<button type="button" id="skgo" data-do="topic" hidden></button>'; // pressed by the skill card
     document.getElementById('famh').hidden = true;
     famEl.querySelectorAll('[data-subj]').forEach(a => a.onclick = e => { e.preventDefault(); famSubj = a.dataset.subj;
