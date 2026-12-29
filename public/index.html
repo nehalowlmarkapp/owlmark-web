@@ -74,6 +74,9 @@ body[data-view=family] #practice:not(.on){display:none}
 .tabs2{display:flex;gap:6px;margin:0 0 18px;border-bottom:2px solid var(--line)}
 .tabs2 a{padding:10px 14px;font-weight:700;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
 .tabs2 a[aria-current=page]{border-color:var(--sun)}
+/* Tab names never break in two or run into each other. On phones the Account tabs and the sign-in tabs become buttons that move to a second row when they need to (Nehal's iPhone, 2026-12-28). */
+.tabs2 a{white-space:nowrap}.subjtabs{flex-wrap:wrap}
+@media(max-width:640px){.tabs2:not(.subjtabs){flex-wrap:wrap;gap:8px;border-bottom:0}.tabs2:not(.subjtabs) a{display:flex;align-items:center;min-height:44px;padding:0 14px;margin:0;border:2px solid var(--line);border-radius:999px}.tabs2:not(.subjtabs) a[aria-current=page]{background:var(--sun);border-color:var(--sun);color:#10262d}}
 .subjtabs{gap:12px;border-bottom:0;margin:4px 0 22px}
 .subjtabs a{font-size:22px;padding:12px 30px;border:2px solid var(--line);border-radius:999px;margin:0;transition:background .15s,border-color .15s}
 @media(max-width:480px){.subjtabs{gap:8px}.subjtabs a{font-size:18px;padding:10px 16px}}
