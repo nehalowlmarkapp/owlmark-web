@@ -61,9 +61,12 @@
     const T = all.filter(l => l[0].think), O = all.filter(l => !l[0].think && [].concat(l[0].psg).length === 1).sort((a, b) => avg(b) - avg(a) || mix(a[0].id) - mix(b[0].id)).slice(0, k2 ? 0 : 5);
     T.concat(O).forEach(l => l.slice(0, cap).forEach(i => { i.sample = true; }));
     if (k2){ const n = {}; B.items.filter(i => i.think && !i.psg && !i.practice).sort((a, b) => mix(a.id) - mix(b.id)).forEach(i => { n[i.cat] = (n[i.cat] || 0) + 1; if (n[i.cat] <= 10) i.sample = true; }); } };
+  // Science: a single multiple-choice question that is labelled easy asks for one fact, so it is a warm-up.
+  const sortSci = items => items.forEach(it => { if (it.diff === 1 && (it.type || 'mc') === 'mc' && !(it.think || it.psg || it.explain || it.stretch || it.pt)) it.one = 1; });
   const READ = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   const B = window.OWL_BANK || {}, S = window.OWL_STATE;
   for (const g of READ) if (B['R' + g]){ sortRead(B['R' + g].items || []); sampleRead(B['R' + g], /^[K12]$/.test(g)); }
+  for (const g of ['3', '4', '5', '6', '7', '8']) if (B['S' + g]) sortSci(B['S' + g].items || []);
   for (const k of DO){ if (B[k]) sortBank(B[k].items || [], /^[K12]$/.test(k));
     if (S) for (const x of Object.keys(S.items || {})) if (x.endsWith('-' + k) && !x.startsWith('PT-')) sortBank(S.items[x], false); }
 })();
