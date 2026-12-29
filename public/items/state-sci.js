@@ -2803,6 +2803,48 @@ also5('AZ', 'grades 3 and 4', 'energy light sound circuit fuels spheres rocks la
 also5('TX', 'grades 3 and 4', 'seasons moon states wx fuels');
 also5('FL', 'grades 3 and 4', 'light sky moon land rocks fuels classify eco');
 also5('VA', 'grade 4', 'wx water spheres solar sky seasons moon plants adapt grow eco protect');
+/* Grades 6 and 7 (2026-12-29). Read from each state's own standards (sources in the project notes, "Grade 6 and 7 science lists").
+   21 states say what each of the two grades teaches, and each has a list here. California, Arkansas and Nebraska teach the two lists we
+   already had. The other states and DC (BAND68) set one list for grades 6 to 8 and let schools choose the year, so their families
+   see our own order first, a note that says so, and then every other middle school topic. Topics are shared by items/s68-share.js.
+   TOP68: the subject area of each topic and the words for it in the description of the 20-question practice test. */
+const TOP68 = Object.fromEntries(`
+  ps: atoms=atoms; react=chemical reactions; conserve=conservation of matter; states=states of matter; thermal=thermal energy; kinetic=kinetic energy; forces=forces; fields=magnets; energy=forms of energy; waves=waves; motion=motion graphs; density=density; ptable=the periodic table; etrans=heat transfer; light=light; sound=sound; circuits=electric circuits; machines=simple machines; mixsol=mixtures; engineer=engineering design; systems=technology systems
+  es: wcycle=the water cycle; airmass=weather; climate=climate; impact=how people change the environment; rocks=the rock cycle; plates=plate tectonics; resources=natural resources; moon=Moon phases; solar=the solar system; strata=rock layers; stars=stars; soil=soil; ocean=the ocean; atmos=the layers of the atmosphere; sheds=watersheds
+  ls: cells=cells; body=body systems; repro=reproduction; growth=growth; photo=photosynthesis; popul=how living things interact; cycles=food webs; biodiv=changing ecosystems; genes=genes; natsel=natural selection; evid=fossils; cellorg=classifying living things; heredity=heredity; biomes=biomes; mitosis=cell division`.trim().split('\n').flatMap(l => { const [c, r] = l.trim().split(': '); return r.split('; ').map(x => { const [id, w] = x.split('='); return [id, [c, w]]; }); }));
+const put68 = (g, st, name, list) => { const ids = list.split(' '), on = ids.filter(i => TOP68[i]), mix = { ps: 0, es: 0, ls: 0 };
+  for (const i of on) mix[TOP68[i][0]]++;
+  // 20 questions in proportion to the topics of each area; an area with any topic gets at least two.
+  const want = Object.fromEntries(Object.keys(mix).map(c => [c, 20 * mix[c] / on.length])); for (const c in mix) mix[c] = mix[c] ? Math.max(2, Math.floor(want[c])) : 0;
+  for (let left = 20 - mix.ps - mix.es - mix.ls; left; left += left > 0 ? -1 : 1) { const c = Object.keys(mix).filter(x => mix[x]).sort((a, b) => left > 0 ? (want[b] - mix[b]) - (want[a] - mix[a]) : (want[a] - mix[a]) - (want[b] - mix[b]))[0]; mix[c] += left > 0 ? 1 : -1; }
+  const step = Math.max(1, on.length / 6), some = []; for (let i = 0; i < on.length && some.length < 6; i += step) some.push(TOP68[on[Math.floor(i)]][1]);
+  SCI_OWN[`S${g}~${st}`] = { name, list, mix, what: some.slice(0, -1).join(', ') + ' and ' + some[some.length - 1] }; };
+for (const [st, name, six, seven] of [
+  ['AL', 'Alabama', 'moon solar strata rocks plates wcycle airmass climate impact', 'cells mitosis body photo cycles popul biodiv repro genes heredity evid natsel'],
+  ['AZ', 'Arizona', 'practice atoms states fields energy climate solar moon cycles popul biodiv impact', 'practice fields forces rocks wcycle plates airmass cellorg cells body photo'],
+  ['DE', 'Delaware', 'light thermal states wcycle airmass climate rocks plates cells body', 'atoms react conserve body photo popul cycles biodiv resources impact'],
+  ['FL', 'Florida', 'practice rocks etrans wcycle atmos airmass climate energy motion forces cells body cellorg', 'practice strata rocks plates impact light waves etrans energy evid natsel genes heredity mitosis popul cycles biodiv'],
+  ['GA', 'Georgia', 'practice stars solar moon wcycle ocean atmos airmass climate rocks soil plates strata resources', 'practice cellorg cells body genes repro heredity popul cycles biomes biodiv evid natsel'],
+  ['IN', 'Indiana', 'waves light photo popul cycles biodiv moon solar engineer', 'forces fields energy kinetic thermal etrans cells body strata rocks plates resources engineer'],
+  ['IA', 'Iowa', 'states thermal etrans waves light cells body strata rocks plates resources engineer', 'forces fields energy kinetic thermal repro popul cycles biodiv moon solar wcycle engineer'],
+  ['KY', 'Kentucky', 'atoms states forces solar moon photo popul cycles rocks plates wcycle airmass climate', 'react conserve forces fields energy kinetic thermal waves cells body'],
+  ['LA', 'Louisiana', 'atoms forces fields energy kinetic waves moon solar cells popul cycles', 'react conserve states thermal wcycle airmass climate body photo biodiv repro growth natsel'],
+  ['MA', 'Massachusetts', 'moon stars solar strata plates cells body evid react density mixsol waves engineer', 'rocks wcycle plates impact repro growth popul cycles biodiv fields kinetic energy thermal etrans systems engineer'],
+  ['MN', 'Minnesota', 'practice solar moon stars strata rocks plates wcycle airmass climate resources impact', 'practice cells body photo popul cycles biodiv repro genes heredity evid natsel impact'],
+  ['MS', 'Mississippi', 'practice cellorg cells cycles popul biodiv forces motion energy solar stars', 'practice cycles photo atoms ptable states density react conserve wcycle airmass climate impact moon'],
+  ['NC', 'North Carolina', 'practice atoms states etrans circuits waves light sound photo cycles solar moon plates rocks soil impact', 'practice motion forces energy machines cells body repro genes heredity atmos airmass climate wcycle'],
+  ['OH', 'Ohio', 'practice soil rocks cells cellorg atoms states energy motion', 'practice wcycle ocean atmos moon cycles biomes ptable react conserve energy etrans'],
+  ['OK', 'Oklahoma', 'states thermal etrans light waves cells body strata rocks plates wcycle airmass climate', 'atoms react conserve kinetic energy photo popul cycles biodiv resources impact'],
+  ['SC', 'South Carolina', 'states thermal etrans light waves cells body strata rocks plates wcycle airmass climate', 'atoms react conserve kinetic energy photo popul cycles biodiv resources impact'],
+  ['TN', 'Tennessee', 'energy kinetic etrans popul cycles biomes biodiv ocean wcycle airmass climate resources impact', 'atoms ptable mixsol states react conserve cells mitosis body photo repro genes heredity'],
+  ['TX', 'Texas', 'practice states mixsol ptable density react forces energy waves moon rocks plates resources popul cycles biodiv cells cellorg', 'practice ptable react mixsol motion forces thermal etrans solar plates sheds ocean cycles body repro natsel cellorg'],
+  ['UT', 'Utah', 'solar moon atoms states thermal wcycle airmass climate popul cycles biodiv', 'forces fields rocks plates strata cells body repro growth genes evid natsel'],
+  ['VA', 'Virginia', 'practice solar moon energy etrans atoms wcycle atmos airmass sheds resources impact', 'practice cells mitosis cellorg photo cycles popul biomes biodiv impact heredity genes natsel evid'],
+  ['WV', 'West Virginia', 'atoms ptable waves photo popul cycles moon solar airmass climate plates engineer', 'energy thermal etrans forces fields cells body rocks wcycle resources strata plates engineer']
+]) { put68(6, st, name, six); put68(7, st, name, seven); }
+const BAND68 = 'AK CO CT DC HI ID IL KS ME MD MI MO MT NV NH NJ NM NY ND OR PA RI SD VT WA WI WY';
+window.OWL_SCI_BAND = Object.fromEntries([6, 7].flatMap(g => BAND68.split(' ').map(st => [`S${g}~${st}`, 1])));
+ALSO5['S7~KY'] = { from: 'grade 6', ids: SCI_OWN['S6~KY'].list.split(' ').filter(i => !SCI_OWN['S7~KY'].list.split(' ').includes(i)).join(' ') }; // Kentucky's grade 7 test covers grades 6 and 7
 window.OWL_SCI_ALSO = ALSO5;
 window.OWL_SCI_LIST = Object.fromEntries(Object.entries(SCI_OWN).map(([k, v]) => [k, v.list]));
 const ownTest = (state, grade) => { const k = 'S' + grade, o = SCI_OWN[k + '~' + state], B = window.OWL_BANK && window.OWL_BANK[k], TP = window.OWL_TOPICS; if (!o || !B || !TP || !TP[k]) return null;
@@ -2810,7 +2852,7 @@ const ownTest = (state, grade) => { const k = 'S' + grade, o = SCI_OWN[k + '~' +
   const badSets = () => { const l = B.items || []; if (l.length !== n){ n = l.length; off = new Set(); for (const it of l) if (it.psg && !hit(it)) [].concat(it.psg).forEach(p => off.add(p)); } return off; };
   return { len: 20, mix: o.mix, cats: +grade === 5 ? sciTX.cats : { ps: 'Physical science', ls: 'Life science', es: 'Earth and space science' }, tips: sciGen.grades[grade].tips || sciGen.tips, own: true,
     onTest: it => hit(it) && !(it.psg && [].concat(it.psg).some(p => badSets().has(p))),
-    about(g){ return `A mixed science practice test for Grade ${g}: 20 questions on the topics ${o.name} lists for this grade, such as ${o.what}. Each test includes one investigation set: a short story about an investigation with a data table, 5 questions that use the data and 1 short written answer. ${o.name} has no state science test in this grade, so this is general science practice.`; } }; };
+    about(g){ return `A mixed science practice test for Grade ${g}: 20 questions on the topics ${o.name} lists for this grade, such as ${o.what}. ${+g > 5 ? 'Most tests include' : 'Each test includes'} one investigation set: a short story about an investigation with a data table, 5 questions that use the data and 1 short written answer. ${o.name} has no state science test in this grade, so this is general science practice.`; } }; };
 if (ST) { const base = ST.profile;
   ST.profile = (state, subject, grade) => base(state, subject, grade) || (subject === 'sci' && state === 'FL' && flOwn[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
     ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...flOwn[grade], extra: [], grades: undefined } : null) || (o => o ? { key: 'SCI', name: 'Science', grade, ...sciGen, ...o, extra: [], grades: undefined } : null)(subject === 'sci' ? ownTest(state, grade) : null) || (subject === 'sci' && sciGen.grades[grade] && window.OWL_BANK && window.OWL_BANK['S' + grade]
