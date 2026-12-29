@@ -75,6 +75,9 @@ migrations.push(`ALTER TABLE subscriptions ADD COLUMN disc INTEGER`);
 // the Account page showed "$9.99 a month, renews Jan 28" on a plan with six free months).
 migrations.push(`ALTER TABLE subscriptions ADD COLUMN disc_end INTEGER`);
 migrations.push(`ALTER TABLE subscriptions ADD COLUMN disc_free INTEGER`);
+// The next charge in cents while a discount is on the plan, from Stripe's invoice preview (NULL = not known), and when it was looked up.
+migrations.push(`ALTER TABLE subscriptions ADD COLUMN disc_due INTEGER`);
+migrations.push(`ALTER TABLE subscriptions ADD COLUMN disc_at INTEGER`);
 // Plan goals (bits): 1 = finish this week's plan days, 2 = take the weekly practice. Shown with a paid plan.
 migrations.push(`ALTER TABLE kids ADD COLUMN pgoal INTEGER NOT NULL DEFAULT 3`);
 
