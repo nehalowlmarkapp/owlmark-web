@@ -1,0 +1,5 @@
+# Found a security problem on Owlmark? Please tell us, and please do not test on real family accounts.
+Contact: mailto:admin@owlmarkapp.com
+Expires: 2027-12-15T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://owlmarkapp.com/.well-known/security.txt
