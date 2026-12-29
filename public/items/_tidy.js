@@ -1,0 +1,51 @@
+/* Loaded last, after every question file. Sorts each grade's math questions by how much thinking they ask for (Nehal, 2026-12-28:
+   testers in Kindergarten and grade 5 found practice too easy, and the older questions "keep popping up in bunch").
+   No question is changed or deleted. Two marks are added, and the app reads them when it picks questions:
+     one: 1   a warm-up: one step, such as "4 + 3 = ?" or "How many quarts are in 2 gallons?". A practice set has at most 2,
+              and more only for a child who needs the basics.
+     rsv: 1   the reserve: one more copy of a question we already ask with other names or numbers. The best few of each kind stay in
+              front. The others are used only by a child who needs more basic practice or has finished the rest of a skill, and
+              never in a full-length test.
+   A warm-up that was labelled hard (diff 3 or 4) is labelled medium.
+   Which banks are sorted is listed in DO; a bank joins when its new thinking questions are ready. */
+(() => {
+  const DO = ['K', '5'];
+  const text = x => String(x || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const REASON = /\bnot\b|\bwhy\b|explain|mistake|error|wrong|\bcorrect\b|which (statement|question|story|equation|expression|number sentence)|always|greatest possible|least possible|at least|missing|without|how can you|how do you know|compare|same (number|value|amount)|estimate/i;
+  // The number of steps in the written solution that work something out.
+  const worked = it => text(it.why).split(/\bWhy\b|\bCheck\b/)[0].split(/Step \d+:/).slice(1).filter(s => /=/.test(s)).length;
+  const isOne = (it, k2) => {
+    const t = it.type || 'mc'; if (it.think || it.psg || it.explain || it.pt || (t !== 'mc' && t !== 'entry')) return false;
+    const s = text(it.stem), n = s.split(' ').length, sents = (s.match(/[.?!](\s|$)/g) || []).length;
+    if (REASON.test(s) && n >= 7) return false;
+    const w = worked(it), labelled = /Step 3:/.test(it.why || '');
+    if (k2) return !(labelled && n >= 18) && !(w >= 2 && n >= 12);
+    if (n < 15 && sents <= 1 && !it.fig) return true;
+    return !(w >= 2 || (sents >= 3 && (String(it.why || '').match(/=/g) || []).length >= 3));
+  };
+  // Two questions are the same kind when only names, numbers or the things counted differ.
+  const mask = s => text(s).replace(/\b[A-Z][a-z]+\b/g, 'N').replace(/[\d$][\d,.:/$%°]*/g, '#').replace(/(#[\s−–+×÷-]*)+/g, '#').toLowerCase();
+  const wordsOf = m => new Set(m.match(/[a-z]{2,}/g) || []);
+  const near = (a, b) => { if (a.size < 6 || b.size < 6) return false; let n = 0; a.forEach(x => { if (b.has(x)) n++; }); return n / (a.size + b.size - n) >= .7; };
+  const mix = id => { let x = 7; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return x >>> 0; };
+  const keepN = l => l[0].one ? (text(l[0].stem).split(' ').length < 9 ? 6 : 3) : 5; // short facts keep more, for fluency
+  const sortBank = (items, k2) => {
+    const fams = new Map(); // code|type|figure -> [{ words, list }]
+    for (const it of items){
+      if (it.psg || it.pt || it.explain || it.stretch) continue;
+      if (isOne(it, k2)){ it.one = 1; if (it.diff > 2) it.diff = 2; }
+      if (it.think || it.sample) continue;
+      const m = mask(it.stem) + (/^[^a-z]*$/.test(mask(it.stem)) ? text(it.stem).replace(/[^+−×÷=<>?]/g, '') : ''), w = wordsOf(m), a = it.align || {};
+      const key = [a['FL-BEST'] || a.CCSS || it.cat, it.type || 'mc', it.fig ? it.fig.k : '', it.one ? 1 : 0].join('|');
+      if (!fams.has(key)) fams.set(key, []);
+      const l = fams.get(key), f = l.find(x => x.m === m || near(x.w, w)); if (f) f.list.push(it); else l.push({ m, w, list: [it] });
+    }
+    for (const l of fams.values()) for (const { list } of l){
+      const n = keepN(list); if (list.length <= n) continue;
+      list.sort((a, b) => (b.diff || 2) - (a.diff || 2) || mix(a.id) - mix(b.id)).slice(n).forEach(it => { it.rsv = 1; });
+    }
+  };
+  const B = window.OWL_BANK || {}, S = window.OWL_STATE;
+  for (const k of DO){ if (B[k]) sortBank(B[k].items || [], /^[K12]$/.test(k));
+    if (S) for (const x of Object.keys(S.items || {})) if (x.endsWith('-' + k) && !x.startsWith('PT-')) sortBank(S.items[x], false); }
+})();

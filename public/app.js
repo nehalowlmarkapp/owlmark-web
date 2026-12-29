@@ -123,7 +123,7 @@ function setup(g){
   // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
   // Alternates (items/rich-lr.js): a profile with alt: true gets the richer version of a question and not its plain twin; other states the reverse.
   const every = (prof ? bank.items.concat((prof.extra || []).filter(i => prof.alt ? !i.twin : !i.alt)) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { own: i.cat, ...(on => ({ cat: sciCat && !on ? sciCat(i, prof.cat(i, g)) : prof.cat(i, g), onT: on }))(prof.onTest ? !!prof.onTest(i, g) : !i.practice) } : {}) }))),
-    all = every.filter(i => !i.explain && !i.pt && (prof ? i.onT && !i.topicOnly : !i.practice)); // practice-only questions appear in topic sets, not tests
+    all = every.filter(i => !i.explain && !i.pt && !i.rsv && (prof ? i.onT && !i.topicOnly : !i.practice)); // practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).filter(c => !SCI_NAMES[c.slice(1)]).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
@@ -159,7 +159,7 @@ function setup(g){
     stretchGrade = nx;
     for (const it of PACKS ? bank.nx || [] : BANK[nx].items){
       const to = Object.keys(map).filter(c => map[c] === it.cat);
-      if (!to.length || it.psg || it.topicOnly || (it.diff || 2) > 2 || byId[it.id]) continue;
+      if (!to.length || it.psg || it.rsv || it.topicOnly || (it.diff || 2) > 2 || byId[it.id]) continue;
       const c = to[sunits.filter(u => to.includes(u.cat)).length % to.length]; // share one next-grade area between two areas
       byId[it.id] = { ...mix({ type: 'mc', ...it }, BANK[nx].shuffle), cat: c, stretch: nx };
       // K-2 tests are all multiple choice, so their bonus questions are too: a bare answer box with no choices can look broken to a Grade 2 child (likely cause of a 2026-12-21 family report).
@@ -384,8 +384,11 @@ function extend(){
   // Each question already in the test from the same benchmark now counts against another one from it.
   const skillOf = it => it && it.align && (it.align['FL-BEST'] || it.align.CCSS) || '', skillN = {};
   if (fullM) st.seq.forEach(id => { const c = skillOf(byId[id]); if (c) skillN[c] = (skillN[c] || 0) + 1; });
-  const rpen = u => { if (!fullM) return 0; const it = byId[u.ids[0]], two = (it.points || 1) > 1;
-    return .9 * (skillN[skillOf(it)] || 0) + (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : tkOld.has(tmplKey(it)) ? .9 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
+  // Thinking questions lead; one-step warm-ups are at most about 1 in 10 of a full test and 2 in 10 of a short one.
+  const oneN = st.seq.filter(id => byId[id] && byId[id].one).length, oneMax = Math.floor((st.seq.length + 1) * (fullM ? .1 : .2)), thinkN = st.seq.filter(id => byId[id] && byId[id].think).length, thinkDue = thinkN < (st.seq.length + 1) * .3;
+  const tpen = it => (it.one && oneN >= oneMax ? 4 : 0) - (it.think && thinkDue ? 1.6 : 0);
+  const rpen = u => { if (!fullM) return tpen(byId[u.ids[0]]); const it = byId[u.ids[0]], two = (it.points || 1) > 1;
+    return tpen(it) + .9 * (skillN[skillOf(it)] || 0) + (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : tkOld.has(tmplKey(it)) ? .9 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
       + (+st.grade >= 6 ? (it.type === 'multi' ? (multiDue ? -1.3 : .8) : 0) + (isWordy(it) ? (wordyDue ? -.9 : 0) : 0) : 0) // grades 6-8: select-all and longer stories
       + (offNow && calcHeavy(it) ? 4.5 : 0); }; // nothing that really needs a calculator in the no-calculator part
   // One long passage set per test where the state's design has one (Massachusetts and Rhode Island: a long set with 12 questions).
@@ -502,7 +505,9 @@ function simSets(){
 const SIM_WORDS = 'simulation simulations simulator interactive virtual lab labs experiment experiments investigation investigations';
 const topicOf = () => topicsFor().find(t => t.id === st.topic) || (String(st.topic).startsWith('sim-') ? simSets().find(t => t.id === st.topic) : undefined);
 const modeKey = () => st.mode === 'topic' ? (st.daily ? 'daily' : `topic:${st.topic}`) : st.mode;
-const topicPool = t => t.sim ? Object.values(byId).filter(it => !it.stretch && !it.pt && setKey(it) === t.sim) : Object.values(byId).filter(it => !it.stretch && !it.reason && !it.pt && TOPICS.match(t, it)); // reasoning questions built for state tests stay on tests
+/* Marks from items/_tidy.js: it.one = a one-step warm-up, it.rsv = a reserve copy, it.think = a hand-written thinking question.
+   Reserve copies are left out unless deep is asked for: a child who needs more basic practice, or who has finished the rest of a skill. */
+const topicPool = (t, deep = false) => t.sim ? Object.values(byId).filter(it => !it.stretch && !it.pt && setKey(it) === t.sim) : Object.values(byId).filter(it => !it.stretch && !it.reason && !it.pt && (deep || !it.rsv) && TOPICS.match(t, it)); // reasoning questions built for state tests stay on tests
 // Weekly plan days are short: at most 10 questions a day (Nick, 2026-12-15). Full-test days stay full length.
 const PLAN_DAY_N = 10;
 const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try again for more.
@@ -577,10 +582,44 @@ function chainSims(seq, n, len, spare = [], kinds = 1){
   for (const id of spare) if (out.length < len && !out.includes(id) && !isSimQ(byId[id])) out.push(id);
   return out;
 }
+/* How a child is doing: 3 = most answers right, 1 = most wrong, 2 = in between or not known yet. Looks at the last sets on this skill first
+   (at least 10 answers), then at the last results in the subject. */
+function levelOf(kid, subj, g, tid){
+  const all = ((fam.hist || {})[kid] || []).filter(x => subjOfResult(x) === subj && x.grade === g && x.n > 0 && x.got >= 0).sort((x, y) => (x.t1 || x.t0 || 0) - (y.t1 || y.t0 || 0));
+  for (const [l, least] of [[tid ? all.filter(x => x.mode === 'topic:' + tid).slice(-2) : [], 10], [all.slice(-6), 20]]){ const n = l.reduce((a, x) => a + x.n, 0); if (n >= least){ const p = l.reduce((a, x) => a + x.got, 0) / n; return p >= .8 ? 3 : p < .5 ? 1 : 2; } }
+  return 2;
+}
+/* A topic set for a skill that has thinking questions (Nehal, 2026-12-28: old easy questions "keep popping up in bunch").
+   New and multi-step questions come first. One-step warm-ups: at most 2 of 10, none for a child who is doing well, up to 5 for a
+   child who needs the basics. Reserve copies fill a place only when nothing better is new. */
+function thinkSeq(t, want, seen, j){
+  const lv = levelOf(st.kid, st.subject, st.grade, t.id), ok = it => !seen.has(it.id), cnt = {}, told = [], out = [];
+  const pool = topicPool(t, true).sort((a, b) => j(a.id) - j(b.id)), part = f => pool.filter(f);
+  const T = part(it => it.think), M = part(it => !it.think && !it.one && !it.rsv), O = part(it => it.one && !it.rsv), RM = part(it => it.rsv && !it.one), RO = part(it => it.rsv && it.one);
+  const near = l => l.slice().sort((a, b) => Math.abs((a.diff || 2) - (lv === 1 ? 2 : lv + 1)) - Math.abs((b.diff || 2) - (lv === 1 ? 2 : lv + 1)) || j(a.id) - j(b.id));
+  const add = (l, n) => { n = Math.min(n, want - out.length); if (n > 0) out.push(...spread(l.filter(x => !out.includes(x) && ok(x)), n, seen, cnt, told, true)); };
+  const share = n => Math.round(want * n / 10), warm = share(lv === 3 ? 0 : lv === 2 ? 2 : 5);
+  add(O, warm); add(near(T), share([0, 2, 5, 7][lv])); add(near(M), want); add(near(T), want);
+  if (lv === 1) add(RO, share(2)); add(RM, want); add(O, share(5) - out.filter(x => x.one).length);
+  // Everything better has been seen: the thinking questions come round again before a sixth warm-up does.
+  if (out.length < want) out.push(...spread(near(T.concat(M)).filter(x => !out.includes(x)), want - out.length, new Set(), cnt, told));
+  if (out.length < want) out.push(...spread(pool.filter(x => !out.includes(x)), want - out.length, seen, cnt, told));
+  return out.slice(0, want).sort((a, b) => (b.one || 0) - (a.one || 0) || (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
+}
+/* Mixed sets (weekly practice): warm-ups past the limit give their place to a thinking or multi-step question on the same skill. */
+function thinWarm(ids, max = Math.round(ids.length / 5)){
+  if (!ids.some(id => byId[id] && byId[id].one)) return ids;
+  const seen = seenGet(), used = new Set(ids), ts = topicsFor(), told = ids.map(id => byId[id]).filter(Boolean), lv = levelOf(st.kid, st.subject, st.grade); let n = 0; if (lv === 1) max *= 2;
+  return ids.map(id => { const it = byId[id]; if (!it || !it.one || ++n <= max) return id;
+    const t = ts.find(t => TOPICS.match(t, it)), c = t ? topicPool(t).filter(x => !x.one && !x.psg && !used.has(x.id) && !told.some(y => y !== it && sameStory(y, x))).sort((a, b) => seen.has(a.id) - seen.has(b.id) || !!b.think - !!a.think || told.filter(y => stemFam(y) === stemFam(a)).length - told.filter(y => stemFam(y) === stemFam(b)).length || mixId(a.id) - mixId(b.id))[0] : null;
+    if (!c) return id; used.add(c.id); told.push(c); return c.id; });
+}
+const mixId = id => { let x = st.t0 | 0; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return x >>> 0; };
 function topicSeq(t){
   if (t.sim) return topicPool(t).map(i => i.id);
   const want = st.planDay ? PLAN_DAY_N : TOPIC_N, seen = seenGet(), h = st.t0 | 0;
   const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
+  if (!curPart && topicPool(t).some(it => it.think)) return thinkSeq(t, want, seen, j);
   // About 6 of every 10 are story or multi-step questions when the topic has them (Nick, 2026-12-16: "too simplistic").
   // A lesson part with a pattern puts its matching questions first (when there are enough of them).
   const pr = curPart && curPart.id === t.id && curPart.re, inPart = it => pr && pr.test(it.stem || '') ? 0 : 1, base = topicPool(t), fit = pr ? base.filter(x => !inPart(x)).length : 0;
@@ -989,7 +1028,7 @@ function startTest(mode, day){
   resumeAsk = false; st.preview = pvFor(st.kid);
   if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); syncMark(capKey()); } catch(e){} }
   st.mode = mode; st.daily = 0; st.planDay = day || null; st.wn = mode === 'weekly' && day ? PLAN_DAY_N : null;
-  st.started = true; jotReset(); st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); save(); setup(st.grade); if (mode === 'weekly') st.seq = weeklySeq(st.wn || WEEKLY_N); if (!st.seq.length) extend(); save(); render();
+  st.started = true; jotReset(); st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); save(); setup(st.grade); if (mode === 'weekly') st.seq = thinWarm(weeklySeq(st.wn || WEEKLY_N)); if (!st.seq.length) extend(); save(); render();
   goPractice();
 }
 let st = null; st = load() || fresh();
@@ -1426,6 +1465,41 @@ const figs = {
       <caption style="text-align:left;font-weight:700;padding-bottom:6px">${esc(f.title || 'Books read this month')}</caption>
       ${rows.map(([n,k]) => `<tr><th style="text-align:left;padding:6px 14px 6px 0">${esc(n)}</th><td class="psym">${sym.repeat(Math.floor(k))}${k % 1 ? `<span class="phalf">${sym}</span>` : ''}</td></tr>`).join('')}
       </table><p class="note" style="margin-top:8px">Key: each ${sym} stands for ${per} ${esc(per === 1 ? unit.replace(/s$/,'') : unit)}.${rows.some(r => r[1] % 1) ? ` Half a symbol stands for ${per / 2}.` : ''}</p>`;
+  },
+  /* Kindergarten thinking questions (items/k-think.js). crew: rows of little pictures, each row may have a label and some crossed out;
+     ten: one or two ten frames in two colors; path: a number path with empty boxes; bond: a whole and its two parts;
+     cubes: things measured with cubes, side by side; bal: a balance scale (tilt -1 left side down, 1 right side down, 0 flat). */
+  crew(f){
+    const S = 46, E = (x, y, e, s = 30) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${s}">${esc(e)}</text>`;
+    if (f.mix) return svg(f.mix.length * 60 + 8, 68, 'Pictures: ' + f.mix.join(' '), f.mix.map((e, i) => E(34 + i * 60, 36, e, 38)).join(''));
+    const PER = 7, lab = f.rows.some(r => r[2]) ? 66 : 0; let y = 4, c = '', w = 0;
+    f.rows.forEach(([e, n, name, gone = 0], r) => { const L = Math.ceil(n / PER); if (name) c += T(4, y + 29, 'Row ' + name, 'text-anchor="start" font-weight="700"');
+      for (let i = 0; i < n; i++){ const x = lab + 26 + (i % PER) * S, yy = y + 24 + Math.floor(i / PER) * S; w = Math.max(w, x + 24); c += E(x, yy, e);
+        if (i >= n - gone) c += `<path d="M${x - 17} ${yy - 17} L${x + 17} ${yy + 17} M${x + 17} ${yy - 17} L${x - 17} ${yy + 17}" stroke="#c62828" stroke-width="4" stroke-linecap="round"/>`; }
+      y += L * S; if (r < f.rows.length - 1){ y += 5; c += `<line x1="4" y1="${y}" x2="${lab + PER * S}" y2="${y}" stroke="currentColor" opacity=".25"/>`; y += 7; } });
+    return svg(Math.max(w, lab + Math.min(PER, Math.max(...f.rows.map(r => r[1]))) * S + 4), y + 4, f.rows.map(([e, n, name, gone]) => `${name ? 'Row ' + name + ': ' : ''}${n} ${e}${gone ? `, ${gone} crossed out` : ''}`).join('. '), c);
+  },
+  ten(f){
+    const S = 40, one = (y, fill) => { let c = ''; for (let i = 0; i < 10; i++){ const x = 6 + (i % 5) * S, yy = y + (i > 4 ? S : 0); c += `<rect x="${x}" y="${yy}" width="${S}" height="${S}" fill="#fff" stroke="#10262d" stroke-width="2"/>`; if (fill[i]) c += `<circle cx="${x + S / 2}" cy="${yy + S / 2}" r="14" fill="${fill[i]}" stroke="#10262d" stroke-width="1.5"/>`; } return c; };
+    const Y = '#ffc93c', R = '#e8492e', dots = n => Array(n).fill(Y);
+    return f.two ? svg(212, 184, `Two ten frames. One has ${f.a} dots and the other has ${f.b} dots`, one(6, dots(f.a)) + one(98, dots(f.b))) : svg(212, 92, `A ten frame with ${f.a} yellow dots${f.b ? ` and ${f.b} red dots` : ''}`, one(6, dots(f.a).concat(Array(f.b || 0).fill(R))));
+  },
+  path(f){
+    const S = 58; return svg(f.v.length * S + 12, S + 12, 'A number path: ' + f.v.map(v => v == null ? 'empty box' : v).join(', '), f.v.map((v, i) => `<rect x="${6 + i * S}" y="6" width="${S}" height="${S}" fill="${v == null ? '#fff4cf' : '#fff'}" stroke="#10262d" stroke-width="2"/>` + T(6 + i * S + S / 2, 43, v == null ? '?' : v, 'font-size="24" font-weight="700" fill="#10262d"')).join(''));
+  },
+  bond(f){
+    const C = (x, y, r, v) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${v == null ? '#fff4cf' : '#fff'}" stroke="#0f4c5c" stroke-width="3"/>` + T(x, y + 9, v == null ? '?' : v, 'font-size="26" font-weight="700" fill="#10262d"'), n = v => v == null ? 'missing' : v;
+    return svg(230, 176, `The whole is ${n(f.w)}. The parts are ${n(f.a)} and ${n(f.b)}`, `<path d="M115 46 L52 136 M115 46 L178 136" stroke="#0f4c5c" stroke-width="3"/>` + C(115, 46, 40, f.w) + C(52, 138, 32, f.a) + C(178, 138, 32, f.b));
+  },
+  cubes(f){
+    const S = 34, X = 78; let c = ''; f.rows.forEach(([name, n], r) => { const y = 6 + r * 78; c += T(4, y + 20, name, 'text-anchor="start" font-weight="700"') + (/pencil/i.test(name) ? `<path d="M${X} ${y + 5} h${n * S - 18} l18 10 l-18 10 h-${n * S - 18}z" fill="#ffc93c" stroke="#10262d" stroke-width="1.5"/><path d="M${X} ${y + 5} h12 v20 h-12z" fill="#f2a0a0" stroke="#10262d" stroke-width="1.5"/>` : `<path d="M${X} ${y + 5} h${n * S - 14} l14 6 v8 l-14 6 h-${n * S - 14}z" fill="#e8492e" stroke="#10262d" stroke-width="1.5"/>`);
+      for (let i = 0; i < n; i++) c += `<rect x="${X + i * S}" y="${y + 30}" width="${S}" height="${S}" fill="#bfe3ea" stroke="#10262d" stroke-width="1.5"/>`; });
+    return svg(X + Math.max(...f.rows.map(r => r[1])) * S + 6, f.rows.length * 78, f.rows.map(([a, n]) => `${a}: ${n} cubes long`).join('. '), c);
+  },
+  bal(f){
+    const d = (f.tilt || 0) * 20, L = 74 - d, R = 74 + d, E = ([e, n], x, y) => { let c = ''; for (let i = 0; i < n; i++) c += `<text x="${x + (i - (n - 1) / 2) * 26}" y="${y - 16}" text-anchor="middle" dominant-baseline="central" font-size="${n > 1 ? 24 : 34}">${esc(e)}</text>`; return c; };
+    const pan = (x, y) => `<path d="M${x - 56} ${y} h112 l-14 14 h-84z" fill="#ffc93c" stroke="#10262d" stroke-width="2"/>`;
+    return svg(300, 162, `A balance scale. ${f.tilt ? `The side with ${f.tilt < 0 ? f.l[0] : f.r[0]} is lower` : 'It is flat, so both sides weigh the same'}`, `<line x1="66" y1="${L + 14}" x2="234" y2="${R + 14}" stroke="#0f4c5c" stroke-width="6"/><path d="M150 88 L126 150 h48z" fill="#0f4c5c"/><circle cx="150" cy="88" r="7" fill="#ffc93c" stroke="#10262d" stroke-width="2"/>` + pan(66, L) + pan(234, R) + E(f.l, 66, L) + E(f.r, 234, R));
   },
   objs(f){
     const per = f.row || 5, rows = Math.ceil(f.n / per), W = per*56+8, H = rows*56+8;
@@ -4788,7 +4862,7 @@ const wsOk = it => WS_T.has(it.type || 'mc') && !it.psg && !it.reason && !it.pt 
 const wsItem = (key, it) => mix({ type: 'mc', ...it }, BANK[key].shuffle);
 function wsPick(k, kind, used){
   const p = dailyParts(k, 'math'); if (!p) return null;
-  const ts = TOPICS[p.key] || [], all = BANK[p.key].items.filter(wsOk), pool = t => all.filter(it => TOPICS.match(t, it));
+  const ts = TOPICS[p.key] || [], all = BANK[p.key].items.filter(it => !it.rsv && wsOk(it)), pool = t => all.filter(it => TOPICS.match(t, it));
   // Today's sheet starts with the skills missed in today's 10 minutes; then what the Daily 10 would pick: fix, new, review.
   const today = kind === 'day' ? (fam.hist[k.id] || []).filter(x => x.mode === 'daily' && subjOfResult(x) === 'math' && dayKey(x.t1 || x.t0) === dToday()) : [];
   const miss = {}; for (const x of today) for (const [id, v] of Object.entries(x.tops || {})) if (v[1] > v[0]) miss[id] = (miss[id] || 0) + v[1] - v[0];
@@ -4805,8 +4879,8 @@ function wsPick(k, kind, used){
   const old = new Set(used), h = Date.now() | 0, j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
   const told = [], fams = {}, types = {};
   for (let i = 0; told.length < N && i < N * 4; i++){
-    const fc = x => fams[stemFam(x)] || 0, tc = x => types[x.type || 'mc'] || 0;
-    const it = pool(turns[i % turns.length]).filter(x => !told.includes(x)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => old.has(a.id) - old.has(b.id) || seen.has(a.id) - seen.has(b.id) || ra - rb || fc(a) - fc(b) || isRich(b) - isRich(a) || Math.abs((a.diff || 2) - 2) - Math.abs((b.diff || 2) - 2) || tc(a) - tc(b) || j(a.id) - j(b.id)).map(x => x[0])[0];
+    const fc = x => fams[stemFam(x)] || 0, tc = x => types[x.type || 'mc'] || 0, warm = x => x.one && told.filter(y => y.one).length >= N / 5 ? 1 : 0, th = x => x.think && told.filter(y => y.think).length < N * .4 ? 1 : 0;
+    const it = pool(turns[i % turns.length]).filter(x => !told.includes(x)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => old.has(a.id) - old.has(b.id) || seen.has(a.id) - seen.has(b.id) || ra - rb || warm(a) - warm(b) || fc(a) - fc(b) || th(b) - th(a) || isRich(b) - isRich(a) || Math.abs((a.diff || 2) - 2) - Math.abs((b.diff || 2) - 2) || tc(a) - tc(b) || j(a.id) - j(b.id)).map(x => x[0])[0];
     if (it){ told.push(it); fams[stemFam(it)] = fc(it) + 1; types[it.type || 'mc'] = tc(it) + 1; }
   }
   return { key: p.key, qs: told.map(x => x.id) };
@@ -5050,10 +5124,11 @@ function startDaily(kid, subj){
   const take = (part, ts, n) => {
     const out = [];
     for (let i = 0; out.length < n && ts.length && i < n * 3; i++){
-      const t = ts[i % ts.length], lv = lvOf(part);
+      const t = ts[i % ts.length], lv = lvOf(part), nT = told.filter(x => x.think).length, nO = told.filter(x => x.one).length;
+      const extra1 = x => x.one && nO >= (lv === 1 ? 5 : lv === 2 ? 2 : 0) ? 1 : 0, rk = x => x.think ? (nT < (lv === 1 ? 2 : lv === 2 ? 5 : 8) ? 2 : 0) : isRich(x) ? 1 : 0; // warm-ups past the limit go last; thinking questions lead
       const fc = x => fams[stemFam(x)] || 0;
       const far2 = x => Math.abs((x.diff || 2) - lv) >= 2 ? 1 : 0; // no easy questions for a child on hard, no hard ones for a child on easy
-      const it = topicPool(t).filter(x => !used.has(x.id)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => ra - rb || seen.has(a.id) - seen.has(b.id) || far2(a) - far2(b) || askedN(told, a) - askedN(told, b) || isRich(b) - isRich(a) || (fc(a) >= 2) - (fc(b) >= 2) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || fc(a) - fc(b) || j(a.id) - j(b.id)).map(x => x[0])[0];
+      const it = topicPool(t).filter(x => !used.has(x.id)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => ra - rb || extra1(a) - extra1(b) || seen.has(a.id) - seen.has(b.id) || far2(a) - far2(b) || askedN(told, a) - askedN(told, b) || rk(b) - rk(a) || (fc(a) >= 2) - (fc(b) >= 2) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || fc(a) - fc(b) || j(a.id) - j(b.id)).map(x => x[0])[0];
       if (it){ used.add(it.id); told.push(it); fams[stemFam(it)] = fc(it) + 1; out.push(it); st.dpart[it.id] = part; st.dtop[it.id] = t.id; }
     }
     return out.sort((a, b) => (a.diff || 2) - (b.diff || 2)).map(x => x.id);
@@ -5064,11 +5139,12 @@ function startDaily(kid, subj){
   { const s0 = seq.find(id => isSimQ(byId[id]) && byId[id].psg && st.dpart[id]); st.seq.forEach(id => { if (!st.dpart[id] && s0){ st.dpart[id] = st.dpart[s0]; st.dtop[id] = st.dtop[s0]; } }); }
   save(); render(); goPractice();
 }
-/* Daily practice follows the child (Nehal 2026-12-28: a first grader found the set too easy). After the first four
+/* Daily and topic practice follow the child (Nehal 2026-12-28: a first grader found the set too easy). After the first four
    questions are checked: four right on the first try swaps the questions still ahead for harder ones on the same
    skills, and one or none right swaps them for easier ones. No question text changes, only which ones are asked. */
 function dailyTune(){
-  if (!st.daily || st.dtune !== undefined || !st.seq || !st.chk) return;
+  if (st.mode !== 'topic' || st.dtune !== undefined || !st.seq || !st.chk) return;
+  const one = st.daily ? null : topicOf(); if (!st.daily && (!one || one.sim)) return; // a topic set changes level the same way (2026-12-29)
   const done = st.seq.filter(id => st.chk[id]); if (done.length !== 4) return;
   const right = done.filter(id => byId[id] && !(st.try1 && st.try1[id] !== undefined) && correct(byId[id], st.ans[id])).length;
   st.dtune = right === 4 ? 1 : right <= 1 ? -1 : 0; if (!st.dtune) return;
@@ -5078,9 +5154,9 @@ function dailyTune(){
   const pk = x => x.passage || x.psg || ''; // a question about a text is only swapped for another one about the same text
   for (let i = 0; i < st.seq.length; i++){
     const id = st.seq[i], it = byId[id]; if (!it || st.chk[id] || st.ans[id] != null || i <= st.i) continue;
-    const t = ts.find(x => x.id === (st.dtop || {})[id]), far = Math.abs((it.diff || 2) - want); if (!t || !far) continue;
-    const nx = topicPool(t).filter(x => !used.has(x.id) && pk(x) === pk(it) && (x.type || 'mc') === (it.type || 'mc') && Math.abs((x.diff || 2) - want) < far && fc(x) - (stemFam(x) === stemFam(it) ? 1 : 0) < 2 && !told.some(y => y !== it && sameStory(y, x)))
-      .sort((a, b) => Math.abs((a.diff || 2) - want) - Math.abs((b.diff || 2) - want) || seen.has(a.id) - seen.has(b.id) || fc(a) - fc(b) || j(a.id) - j(b.id))[0];
+    const t = one || ts.find(x => x.id === (st.dtop || {})[id]), dist = x => (want === 3 ? Math.max(0, 3 - (x.diff || 2)) : Math.abs((x.diff || 2) - want)) + (want === 3 ? (x.one ? 1 : x.think ? -.5 : 0) : x.think ? .5 : 0), far = dist(it); if (!t || far <= 0) continue;
+    const nx = topicPool(t, want === 1).filter(x => !used.has(x.id) && pk(x) === pk(it) && (x.think || (x.type || 'mc') === (it.type || 'mc')) && dist(x) < far && fc(x) - (stemFam(x) === stemFam(it) ? 1 : 0) < 2 && !told.some(y => y !== it && sameStory(y, x)))
+      .sort((a, b) => seen.has(a.id) - seen.has(b.id) || dist(a) - dist(b) || fc(a) - fc(b) || j(a.id) - j(b.id))[0];
     if (!nx) continue;
     st.seq[i] = nx.id; used.add(nx.id); told[told.indexOf(it)] = nx;
     if (st.dpart){ st.dpart[nx.id] = st.dpart[id]; delete st.dpart[id]; } if (st.dtop){ st.dtop[nx.id] = st.dtop[id]; delete st.dtop[id]; }
