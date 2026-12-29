@@ -113,7 +113,7 @@ const page = ({ url, title, desc, g, k, html, index = true, ld = null, home = ''
 `;
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, 'data'), { recursive: true });
 for (const g of Object.keys(pub).filter(own)) fs.writeFileSync(path.join(OUT, 'data', g + '.js'), NOTE + ['NOTES', 'NOTE_GROUPS', 'NOTE_FREE'].map((n, i) => `(window.OWL_${n} = window.OWL_${n} || {})[${JSON.stringify(g)}] = ${JSON.stringify([pub, GROUPS, FREE][i][g])};\n`).join(''));
-const urls = []; let first = null;
+const urls = [], noteAt = {}; let first = null; // noteAt: where each science note's page is and its first sentence, for the state science pages (tools/mkstate.cjs)
 for (const g of Object.keys(pub)){
   const gp = R.gpath(g), n = Object.keys(pub[g]).length; first = first || g;
   fs.mkdirSync(path.join(ROOT, 'public' + gp), { recursive: true });
@@ -135,6 +135,7 @@ for (const g of Object.keys(pub)){
         description: `${x.name}, ${R.label(g)}. ${x.big}`.slice(0, 200), educationalLevel: `Grade ${R.gnum(g)}`, learningResourceType: 'Study guide', inLanguage: 'en',
         url: SITE + np, image: SITE + '/og.png', datePublished: dates(BORN[g + ' ' + k])[0], dateModified: NOTES[g][k].deep ? later(dates(BORN[g + ' ' + k])[1], dates(`notes-u${g}-deep.js`)[1]) : dates(BORN[g + ' ' + k])[1], author: { '@type': 'Organization', name: 'Owlmark', url: SITE }, publisher: { '@type': 'Organization', name: 'Owlmark', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, mainEntityOfPage: SITE + np, isAccessibleForFree: !x.locked },
         crumbs([['Home', '/'], ['Owl Notes', '/owl-notes/'], [R.label(g), gp], [x.name, np]])] }));
+    if (/^S\d$/.test(g)) noteAt[`${g}-${k}`] = [np, (String(x.big).replace(/<[^>]+>/g, '').match(/^[\s\S]*?[.!?](?=\s|$)/) || [x.big])[0].trim()];
     if (!home) urls.push(np); }
 }
 // The index lists every set. With one set it is that set's list; with more, a short menu of sets.
@@ -147,5 +148,6 @@ if (first) fs.writeFileSync(path.join(OUT, 'index.html'), page({ url: sets.lengt
 // What the search box looks through: each note's name, its "Words to know" and the line on its card. All of it is already public on the list pages.
 fs.writeFileSync(path.join(OUT, 'search.json'), JSON.stringify({ sets: sets.map(g => [g, R.label(g).replace(/^g/, 'G') + ({ H8: ' (Texas)', V8: ' (Massachusetts)' }[g] || ''), R.gpath(g)]),
   notes: sets.flatMap((g, i) => R.order(g).map(k => { const n = pub[g][k]; return [i, n.name, R.slug(n.name), R.terms(n), R.lead(n.big), n.locked ? 0 : 1]; })) }));
+fs.writeFileSync(path.join(ROOT, 'tools/notes-science.json'), JSON.stringify(noteAt, null, 1) + '\n');
 fs.writeFileSync(path.join(ROOT, 'tools/notes-urls.json'), JSON.stringify(urls, null, 1) + '\n');
 console.log(`Owl Notes pages: ${urls.length + 1}`);

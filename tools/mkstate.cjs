@@ -258,6 +258,14 @@ const sciState = (code, name, g) => { const M = SCI[code];
   if (!M || !M.confirmed) return '';
   return M.grades.includes(+g) ? `${name} tests science in ${gradesText(M.grades)} (${M.test}). This grade ${g} practice covers grade-level science topics. It is general practice and is not yet shaped to that test.`
     : `${name} tests science in ${gradesText(M.grades)} (${M.test}), so there is no state science test in grade ${g}. This practice builds grade ${g} science skills on the way to it.`; };
+// Science: the topics this state teaches in this grade (from the app, see mksamples.cjs), each with its Owl Note's first sentence.
+const NOTE_AT = fs.existsSync(path.join(__dirname, 'notes-science.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'notes-science.json'), 'utf8')) : {};
+const sciTopics = (name, g, sm) => { const T = sm.topics || []; if (!T.length) return '';
+  const li = t => { const n = NOTE_AT[`S${g}-${t.id}`] || NOTE_AT[`S${t.ng}-${t.id}`]; return `<li>${n ? `<a href="${n[0]}">${esc(t.name)}</a>: ${esc(n[1])}` : `<b>${esc(t.name)}</b>`}</li>`; };
+  return `<h2>Grade ${g} science topics in ${esc(name)}</h2>
+<p>${sm.band ? `${esc(name)} sets its science topics for grades 6 to 8 together, and each school chooses the year. Our grade ${g} practice starts with the topics below, and the topics of the other two grades are open, too.` : `These are the topics that ${esc(name)} teaches in grade ${g} science. Schools choose the order.`} Owlmark has a lesson and practice for each one. The links open our study guides, called Owl Notes. Some are free in full, and the others show a free preview.</p>
+<ul>${T.map(li).join('\n')}</ul>
+`; };
 const gurl = (name, g, s) => `/state-tests/${slug(name)}/${GS(g)}-${SUBU[s]}`;
 const para = t => esc(t).replace(/\n/g, '<br>');
 function gradePage(code, name, d, s, g, o){
@@ -269,7 +277,7 @@ function gradePage(code, name, d, s, g, o){
   const h1 = gen ? `${name} ${GL(g)} science practice` : sci ? `${sciT} ${GL(g)} practice test` : `${tn} ${GL(g)} ${SUBW[s]} practice test`;
   const title = gen ? `${name} ${GL(g)} science practice and sample questions | Owlmark` : sci ? `${sciT} ${GL(g)} practice test and sample questions | Owlmark` : `${tn} ${GL(g)} ${SUBW[s]} practice test and sample questions | Owlmark`; // Nick 2026-12-21: grade page titles and H1s stay as they are
   const tname = sci ? (gen ? '' : sciT + ' ') : tn + ' ', real = sci ? o.short : d.name; // names used in sentences
-  const desc = gen ? `Free ${GL(g).toLowerCase()} science practice for ${name}: ${o.len} questions, ${timeOf(o)}. Original sample questions with step-by-step answers, the topics covered, and tips for parents.`
+  const desc = gen ? `Free ${GL(g).toLowerCase()} science practice for ${name}. Topics include ${(sm.topics || []).slice(0, 3).map(t => t.name.replace(/:.*/, '')).map(t => /^Earth/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1)).join('; ')}. Sample questions with step-by-step answers.`
     : `Free ${sci ? sciT : tn} ${GL(g).toLowerCase()} ${sci ? '' : SUBU[s] + ' '}practice: ${o.len} questions, ${timeOf(o)}. Original sample questions with step-by-step answers, what the test covers, and tips for parents.`;
   const cats = sm.cats ? Object.entries(sm.cats).filter(([k]) => !sm.mix || sm.mix[k]) : [];
   const app = `/?state=${code}&amp;grade=${g}&amp;subject=${s}#practice`;
@@ -288,7 +296,7 @@ function gradePage(code, name, d, s, g, o){
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }).replace(/</g, '\\u003c')}</script>`);
   h += `<p class="note"><a href="/state-tests/">State tests</a> › <a href="/state-tests/${slug(name)}">${esc(name)}</a> › ${GL(g)} ${SUBU[s]}</p>
 <h1>${esc(h1)}</h1>
-<p>${esc(o.about)}</p>${gen ? `\n<p>${esc(sciState(code, name, g))}${sciState(code, name, g) ? ' ' : ''}Topics may differ in places from ${esc(name)}'s own science standards.</p>` : ''}
+<p>${esc(o.about)}</p>${gen && sciState(code, name, g) ? `\n<p>${esc(sciState(code, name, g))}</p>` : ''}
 <table class="facts"><tr><td>Test</td><td>${gen ? `General science practice, ${GL(g).toLowerCase()}` : sci ? `${esc(sciT)}, ${GL(g).toLowerCase()}` : `${esc(full(name, d.name))}, ${GL(g).toLowerCase()} ${SUBU[s]}`}</td></tr><tr><td>Practice test length</td><td>${lenOf(o)}</td></tr><tr><td>Time</td><td>${esc(timeOf(o))}</td></tr></table>
 <p><a class="cta" href="${app}">Start grade ${g} ${SUBU[s]} practice free</a><a class="cta ghost" href="/#pricing">See plans</a></p>
 <p class="trust">No sign-up or credit card needed to try · No ads · Children never give an email address</p>
@@ -296,8 +304,9 @@ function gradePage(code, name, d, s, g, o){
   if (code === 'IN' && g === '3' && s === 'read') h += `<p><b>Also in grade 3: IREAD.</b> Indiana third graders who did not pass IREAD in grade 2 take it in the spring of grade 3. It checks reading foundations, nonfiction and stories. The grade 2 <a href="/state-tests/indiana/grade-2-reading">IREAD practice test</a> uses grade 3 level passages, so it works for third graders too.</p>
 `;
   if (cats.length) h += `<h2>What the grade ${g} ${gen ? 'science practice' : SUBU[s] + ' test'} covers</h2>
-<ul>${cats.map(([k, n]) => `<li><b>${esc(n)}</b>${sm.mix && sm.mix[k] ? `: about ${sm.mix[k]} of ${o.len} questions on the practice test.` : '.'}${sm.tips && sm.tips[k] ? ` <span class="note">At home: ${esc(sm.tips[k])}</span>` : ''}</li>`).join('\n')}</ul>
+<ul>${cats.map(([k, n]) => `<li><b>${esc(n)}</b>${sm.mix && sm.mix[k] ? (sm.mix[k] === o.len ? `: all ${o.len} questions on the practice test.` : `: about ${sm.mix[k]} of ${o.len} questions on the practice test.`) : '.'}${sm.tips && sm.tips[k] ? ` <span class="note">At home: ${esc(sm.tips[k])}</span>` : ''}</li>`).join('\n')}</ul>
 `;
+  if (sci) h += sciTopics(name, g, sm);
   if (sm.q && sm.q.length) h += `<h2>${GL(g)} ${SUBU[s]} sample questions</h2>
 <p>These are original Owlmark questions from the grade ${g} practice. Try each one, then open the answer to see every step.</p>
 ${sm.psg ? `<div class="sq psg"><span class="tag">Read the passage, then answer sample questions 1 to ${sm.q.filter(q => q.p).length}.</span><h3>${esc(sm.psg.title)}</h3>${sm.psg.by ? `<p class="note">${esc(sm.psg.by)}</p>` : ''}${sm.psg.paras.map(x => `<p>${para(x)}</p>`).join('')}</div>\n` : ''}${sm.q.map((q, i) => `<div class="sq"><span class="tag">Sample question ${i + 1}${q.cat ? ' · ' + esc(q.cat) : ''}</span><p>${para(q.stem)}</p>${q.choices ? `<ol>${q.choices.map(c => `<li>${esc(c)}</li>`).join('')}</ol>` : '<p class="note">Type your answer.</p>'}

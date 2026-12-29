@@ -1,0 +1,694 @@
+{
+ "S3-inquiry": [
+  "/owl-notes/grade-3-science/thinking-like-a-scientist",
+  "Scientists find things out by asking questions and testing them."
+ ],
+ "S3-forces": [
+  "/owl-notes/grade-3-science/balanced-and-unbalanced-forces",
+  "A force is a push or a pull."
+ ],
+ "S3-motion": [
+  "/owl-notes/grade-3-science/patterns-of-motion",
+  "Some things move in the same way again and again: a swing, a seesaw, the hands of a clock."
+ ],
+ "S3-magnets": [
+  "/owl-notes/grade-3-science/magnets-and-static-electricity",
+  "Most forces need touching: you push a cart with your hands."
+ ],
+ "S3-gravity": [
+  "/owl-notes/grade-3-science/gravity",
+  "Gravity is a pull."
+ ],
+ "S3-energy": [
+  "/owl-notes/grade-3-science/forms-of-energy",
+  "Energy makes things move or change."
+ ],
+ "S3-lightheat": [
+  "/owl-notes/grade-3-science/light-and-heat",
+  "Light travels in a straight line until it hits something."
+ ],
+ "S3-matter": [
+  "/owl-notes/grade-3-science/measuring-and-comparing-matter",
+  "Everything you can touch is made of matter."
+ ],
+ "S3-water": [
+  "/owl-notes/grade-3-science/water-changes-state",
+  "Water can be a solid, a liquid or a gas."
+ ],
+ "S3-mix": [
+  "/owl-notes/grade-3-science/mixing-things-together",
+  "When you put two things together and each one stays what it is, you have a mixture."
+ ],
+ "S3-particles": [
+  "/owl-notes/grade-3-science/the-tiny-particles-in-matter",
+  "Everything around you is made of tiny bits that are called particles."
+ ],
+ "S3-sound": [
+  "/owl-notes/grade-3-science/sound",
+  "Every sound begins with something that shakes back and forth very fast."
+ ],
+ "S3-circuits": [
+  "/owl-notes/grade-3-science/circuits",
+  "Electricity can turn on a light, a fan or a toy, but only if it has a path."
+ ],
+ "S3-machines": [
+  "/owl-notes/grade-3-science/simple-machines",
+  "You do not need an engine to do heavy work."
+ ],
+ "S3-lifecycle": [
+  "/owl-notes/grade-3-science/life-cycles-of-plants-and-animals",
+  "Every living thing changes as it grows."
+ ],
+ "S3-groups": [
+  "/owl-notes/grade-3-science/animals-that-live-in-groups",
+  "Many animals live in groups: a pack of wolves, a flock of birds, a herd of musk oxen."
+ ],
+ "S3-traits": [
+  "/owl-notes/grade-3-science/traits-from-parents-and-from-the-environment",
+  "A trait is a feature of a living thing, such as fur color, leaf shape or height."
+ ],
+ "S3-fossils": [
+  "/owl-notes/grade-3-science/fossils-and-life-long-ago",
+  "A fossil is evidence of a plant or animal that lived long ago, kept in rock."
+ ],
+ "S3-survive": [
+  "/owl-notes/grade-3-science/surviving-in-a-habitat",
+  "A habitat is the place where a plant or animal lives."
+ ],
+ "S3-plants": [
+  "/owl-notes/grade-3-science/how-plants-live-and-grow",
+  "A plant has parts, and each part has a job."
+ ],
+ "S3-sorting": [
+  "/owl-notes/grade-3-science/sorting-animals-and-plants",
+  "There are so many living things that scientists sort them into groups."
+ ],
+ "S3-seasons": [
+  "/owl-notes/grade-3-science/living-things-and-the-seasons",
+  "The seasons bring changes in temperature, in light and in food."
+ ],
+ "S3-food": [
+  "/owl-notes/grade-3-science/food-chains",
+  "All living things need energy."
+ ],
+ "S3-parts": [
+  "/owl-notes/grade-3-science/body-parts-that-help",
+  "Plants and animals have parts that help them to live."
+ ],
+ "S3-year": [
+  "/owl-notes/grade-3-science/living-things-through-the-year",
+  "Seasons bring changes."
+ ],
+ "S3-senses": [
+  "/owl-notes/grade-3-science/how-living-things-sense-and-respond",
+  "You notice what happens around you all day long."
+ ],
+ "S3-body": [
+  "/owl-notes/grade-3-science/the-human-body",
+  "Your body has many parts, and each one has a job."
+ ],
+ "S3-weather": [
+  "/owl-notes/grade-3-science/weather-data-and-seasons",
+  "Weather is what the air outside is like: hot or cold, wet or dry, calm or windy."
+ ],
+ "S3-climate": [
+  "/owl-notes/grade-3-science/climates-and-weather-hazards",
+  "Climate is the usual weather of a place over many years."
+ ],
+ "S3-sources": [
+  "/owl-notes/grade-3-science/energy-sources",
+  "Every lamp, car and heater needs energy from somewhere."
+ ],
+ "S3-sun": [
+  "/owl-notes/grade-3-science/the-sun-our-star",
+  "The Sun is a star."
+ ],
+ "S3-stars": [
+  "/owl-notes/grade-3-science/stars-and-telescopes",
+  "A star is a giant ball of hot, glowing gas."
+ ],
+ "S3-sky": [
+  "/owl-notes/grade-3-science/the-sun-the-moon-and-the-planets",
+  "You live on Earth, and Earth is always moving."
+ ],
+ "S3-soil": [
+  "/owl-notes/grade-3-science/rocks-and-soil",
+  "Soil looks simple, but it is a mix of many things."
+ ],
+ "S3-land": [
+  "/owl-notes/grade-3-science/how-the-land-changes",
+  "The land is always changing."
+ ],
+ "S3-res": [
+  "/owl-notes/grade-3-science/natural-resources",
+  "Everything you use comes from nature in some way."
+ ],
+ "S3-wcycle": [
+  "/owl-notes/grade-3-science/the-water-cycle",
+  "The water that you drink today is very old."
+ ],
+ "S3-spheres": [
+  "/owl-notes/grade-3-science/land-water-air-and-life-on-earth",
+  "Earth has four big parts: the land, the water, the air and all living things."
+ ],
+ "S3-impact": [
+  "/owl-notes/grade-3-science/people-pollution-and-nature",
+  "You live on Earth together with millions of kinds of plants and animals."
+ ],
+ "S4-inquiry": [
+  "/owl-notes/grade-4-science/thinking-like-a-scientist",
+  "Science is a way to find out what is true."
+ ],
+ "S4-speed": [
+  "/owl-notes/grade-4-science/speed-energy-and-collisions",
+  "Anything that moves has energy."
+ ],
+ "S4-etransfer": [
+  "/owl-notes/grade-4-science/how-energy-moves-from-place-to-place",
+  "Energy can move from one place to another."
+ ],
+ "S4-waves": [
+  "/owl-notes/grade-4-science/waves",
+  "Think of the ripples that spread when you drop a pebble in a pond."
+ ],
+ "S4-light": [
+  "/owl-notes/grade-4-science/light-seeing-and-codes",
+  "You see an object only when light from it enters your eyes."
+ ],
+ "S4-matter": [
+  "/owl-notes/grade-4-science/properties-of-matter",
+  "Everything that takes up space and has mass is matter."
+ ],
+ "S4-magnets": [
+  "/owl-notes/grade-4-science/magnets",
+  "A magnet can push and pull without touching."
+ ],
+ "S4-changes": [
+  "/owl-notes/grade-4-science/changes-that-make-new-materials",
+  "Some changes only change how a thing looks."
+ ],
+ "S4-sound": [
+  "/owl-notes/grade-4-science/forms-of-energy-and-sound",
+  "Energy makes things move or change."
+ ],
+ "S4-heat": [
+  "/owl-notes/grade-4-science/how-heat-moves",
+  "Heat always flows from something hotter to something colder."
+ ],
+ "S4-mix": [
+  "/owl-notes/grade-4-science/mixtures-and-solutions",
+  "When you put things together and can still take them apart, you have a mixture."
+ ],
+ "S4-forces": [
+  "/owl-notes/grade-4-science/forces-friction-gravity-and-balance",
+  "A force is a push or a pull."
+ ],
+ "S4-circuits": [
+  "/owl-notes/grade-4-science/circuits-conductors-and-insulators",
+  "Electricity can do work only when it has a path that goes all the way around."
+ ],
+ "S4-machines": [
+  "/owl-notes/grade-4-science/simple-machines",
+  "A simple machine helps you do work with less force or in a better direction."
+ ],
+ "S4-lightrays": [
+  "/owl-notes/grade-4-science/how-light-bends-and-bounces",
+  "Light travels in straight lines until it meets something."
+ ],
+ "S4-structures": [
+  "/owl-notes/grade-4-science/structures-of-plants-and-animals",
+  "Plants and animals are made of parts called structures."
+ ],
+ "S4-senses": [
+  "/owl-notes/grade-4-science/senses-and-the-brain",
+  "Animals use their senses to get information about the world around them."
+ ],
+ "S4-flowers": [
+  "/owl-notes/grade-4-science/how-flowering-plants-make-seeds",
+  "A plant cannot walk, but it can still send its young to new places."
+ ],
+ "S4-inherit": [
+  "/owl-notes/grade-4-science/inherited-and-learned",
+  "Why are you the way you are?"
+ ],
+ "S4-cycles": [
+  "/owl-notes/grade-4-science/life-cycles-of-plants-and-animals",
+  "Every living thing begins, grows, can make new living things, and dies."
+ ],
+ "S4-foodchain": [
+  "/owl-notes/grade-4-science/food-chains-and-energy",
+  "You need energy to run, think and grow, and you get it from food."
+ ],
+ "S4-living": [
+  "/owl-notes/grade-4-science/living-things-and-their-environment",
+  "Living things must live with the seasons."
+ ],
+ "S4-webs": [
+  "/owl-notes/grade-4-science/how-plants-make-food-and-food-webs",
+  "Plants make their own food out of light, water and carbon dioxide."
+ ],
+ "S4-body": [
+  "/owl-notes/grade-4-science/systems-of-the-human-body",
+  "Your body is a team of teams."
+ ],
+ "S4-layers": [
+  "/owl-notes/grade-4-science/rock-layers-and-fossils",
+  "In many places the ground is made of layers of rock, stacked like the pages of a book."
+ ],
+ "S4-erosion": [
+  "/owl-notes/grade-4-science/weathering-and-erosion",
+  "Earth's surface is always changing, mostly too slowly to see."
+ ],
+ "S4-maps": [
+  "/owl-notes/grade-4-science/earth-s-features-and-natural-hazards",
+  "Mountains, deep ocean trenches, volcanoes and earthquakes are not spread evenly over Earth."
+ ],
+ "S4-resources": [
+  "/owl-notes/grade-4-science/energy-resources",
+  "The energy and fuels that people use come from natural resources."
+ ],
+ "S4-rocks": [
+  "/owl-notes/grade-4-science/rocks-and-minerals",
+  "Rocks are made of minerals."
+ ],
+ "S4-natural": [
+  "/owl-notes/grade-4-science/natural-resources-of-florida",
+  "A natural resource is something from nature that people use."
+ ],
+ "S4-sky": [
+  "/owl-notes/grade-4-science/earth-the-moon-and-the-stars",
+  "Three movements explain most of what you see in the sky."
+ ],
+ "S4-space": [
+  "/owl-notes/grade-4-science/space-exploration-and-science-tools",
+  "Your eyes are good, but they have limits."
+ ],
+ "S4-wcycle": [
+  "/owl-notes/grade-4-science/the-water-cycle",
+  "Earth has been using the same water for a very long time."
+ ],
+ "S4-weather": [
+  "/owl-notes/grade-4-science/weather-and-climate",
+  "Weather is what the air around you is like today: warm or cold, wet or dry, windy or calm."
+ ],
+ "S4-seasonsky": [
+  "/owl-notes/grade-4-science/seasons-and-daylight",
+  "Earth is always tilted, a little like a spinning top that leans to one side."
+ ],
+ "S4-planets": [
+  "/owl-notes/grade-4-science/the-planets",
+  "Eight planets travel around the Sun."
+ ],
+ "S4-ocean": [
+  "/owl-notes/grade-4-science/the-ocean-and-tides",
+  "The ocean covers most of Earth, and it is always moving."
+ ],
+ "S4-spheres": [
+  "/owl-notes/grade-4-science/earth-s-systems",
+  "Scientists put everything on Earth into four large systems."
+ ],
+ "S4-impact": [
+  "/owl-notes/grade-4-science/people-and-nature",
+  "People change the places where they live."
+ ],
+ "S5-matter": [
+  "/owl-notes/grade-5-science/properties-of-matter",
+  "Matter is anything that has mass and takes up space."
+ ],
+ "S5-mix": [
+  "/owl-notes/grade-5-science/mixtures-and-solutions",
+  "A mixture is two or more materials put together."
+ ],
+ "S5-part": [
+  "/owl-notes/grade-5-science/particles-and-changes-in-matter",
+  "All matter is made of particles that are too small to see."
+ ],
+ "S5-states": [
+  "/owl-notes/grade-5-science/states-of-matter-and-changes",
+  "Matter can be a solid, a liquid or a gas."
+ ],
+ "S5-change": [
+  "/owl-notes/grade-5-science/chemical-changes",
+  "In a chemical change, materials turn into new substances with new properties."
+ ],
+ "S5-force": [
+  "/owl-notes/grade-5-science/forces-motion-and-fair-tests",
+  "A force is a push or a pull."
+ ],
+ "S5-circuit": [
+  "/owl-notes/grade-5-science/electricity-and-energy",
+  "Electrical energy flows only when it has a complete path, called a closed circuit."
+ ],
+ "S5-light": [
+  "/owl-notes/grade-5-science/how-light-behaves",
+  "Light travels in a straight line until it hits something."
+ ],
+ "S5-energy": [
+  "/owl-notes/grade-5-science/forms-of-energy",
+  "Energy is what makes things move or change."
+ ],
+ "S5-static": [
+  "/owl-notes/grade-5-science/static-electricity-and-electromagnets",
+  "Static electricity is a charge that builds up on an object and can jump."
+ ],
+ "S5-motion": [
+  "/owl-notes/grade-5-science/speed-and-motion-graphs",
+  "Speed tells how far something goes in a certain time."
+ ],
+ "S5-kinetic": [
+  "/owl-notes/grade-5-science/energy-of-moving-things",
+  "Everything that moves has energy of motion."
+ ],
+ "S5-sound": [
+  "/owl-notes/grade-5-science/sound",
+  "Every sound starts with something that vibrates, which means that it moves back and forth very fast."
+ ],
+ "S5-sky": [
+  "/owl-notes/grade-5-science/earth-sun-and-moon",
+  "Earth spins on its axis once about every 24 hours."
+ ],
+ "S5-stars": [
+  "/owl-notes/grade-5-science/gravity-the-sun-and-the-stars",
+  "The gravity of Earth pulls objects toward the center of the planet."
+ ],
+ "S5-water": [
+  "/owl-notes/grade-5-science/water-cycle-weather-and-climate",
+  "Water moves around Earth again and again in the water cycle: it evaporates, condenses into clouds, falls as precipitation and flows back to the ocean."
+ ],
+ "S5-spheres": [
+  "/owl-notes/grade-5-science/earth-s-systems-and-water",
+  "Earth has four major systems: the geosphere (land), the hydrosphere (water), the atmosphere (air) and the biosphere (living things)."
+ ],
+ "S5-land": [
+  "/owl-notes/grade-5-science/rocks-landforms-and-natural-resources",
+  "Wind, water and ice slowly change the surface of Earth."
+ ],
+ "S5-solar": [
+  "/owl-notes/grade-5-science/solar-system-and-galaxies",
+  "The solar system is the Sun and everything that orbits it: eight planets, their moons, asteroids and comets."
+ ],
+ "S5-rocks": [
+  "/owl-notes/grade-5-science/minerals-rocks-and-resources",
+  "Rocks are made of minerals."
+ ],
+ "S5-wx": [
+  "/owl-notes/grade-5-science/weather-and-climate-zones",
+  "Weather is the condition of the air at one time and place."
+ ],
+ "S5-seasons": [
+  "/owl-notes/grade-5-science/earth-s-tilt-and-the-seasons",
+  "Earth is tilted."
+ ],
+ "S5-moon": [
+  "/owl-notes/grade-5-science/moon-phases-eclipses-and-tides",
+  "The Moon makes no light."
+ ],
+ "S5-plates": [
+  "/owl-notes/grade-5-science/earthquakes-volcanoes-and-plates",
+  "The outer layer of Earth is broken into huge pieces called plates."
+ ],
+ "S5-fuels": [
+  "/owl-notes/grade-5-science/energy-resources",
+  "People use energy sources from nature to make electricity, to heat homes and to move cars."
+ ],
+ "S5-protect": [
+  "/owl-notes/grade-5-science/protecting-earth-s-resources",
+  "People need water, soil, air, plants and animals."
+ ],
+ "S5-eco": [
+  "/owl-notes/grade-5-science/ecosystems-and-food-webs",
+  "An ecosystem is all the living and nonliving things in a place and the ways they interact."
+ ],
+ "S5-grow": [
+  "/owl-notes/grade-5-science/matter-and-energy-for-living-things",
+  "Plants use the energy of sunlight to make their own food from air and water."
+ ],
+ "S5-adapt": [
+  "/owl-notes/grade-5-science/structures-that-help-living-things-survive",
+  "Plants and animals have body parts, called structures, that do jobs, called functions."
+ ],
+ "S5-organs": [
+  "/owl-notes/grade-5-science/human-organs",
+  "The human body has many organs."
+ ],
+ "S5-plants": [
+  "/owl-notes/grade-5-science/plant-parts-and-life-cycles",
+  "Each part of a plant has a job: roots, stems, leaves, flowers, fruits and seeds."
+ ],
+ "S5-classify": [
+  "/owl-notes/grade-5-science/classifying-animals-and-plants",
+  "Scientists sort living things into groups by the features they share."
+ ],
+ "S5-traits": [
+  "/owl-notes/grade-5-science/inherited-and-learned-traits",
+  "Some traits are passed from parents to their young."
+ ],
+ "S5-gcells": [
+  "/owl-notes/grade-5-science/plant-and-animal-cells",
+  "All plants and animals are made of cells, which are too small to see without magnification."
+ ],
+ "S5-microbes": [
+  "/owl-notes/grade-5-science/microorganisms",
+  "Microorganisms are living things too small to see without magnification."
+ ],
+ "S5-past": [
+  "/owl-notes/grade-5-science/fossils-and-changing-places",
+  "Fossils are the remains or the marks of living things from long ago."
+ ],
+ "S5-nos": [
+  "/owl-notes/grade-5-science/how-scientists-work",
+  "Science is built on evidence: observations and measurements that other people can check."
+ ],
+ "S5-design": [
+  "/owl-notes/grade-5-science/engineering-design",
+  "Engineers solve problems by designing things."
+ ],
+ "S6-cells": [
+  "/owl-notes/grade-6-science/cells-and-their-parts",
+  "All living things are made of cells."
+ ],
+ "S6-body": [
+  "/owl-notes/grade-6-science/body-systems-and-the-senses",
+  "The body is a system made of smaller systems."
+ ],
+ "S6-repro": [
+  "/owl-notes/grade-6-science/reproduction-and-inherited-variation",
+  "Living things make offspring in two ways."
+ ],
+ "S6-growth": [
+  "/owl-notes/grade-6-science/growth-genes-and-environment",
+  "How a living thing grows depends on genetic factors, which it inherits from its parents, and on environmental factors, which come from its surroundings."
+ ],
+ "S6-mitosis": [
+  "/owl-notes/grade-6-science/cell-division-mitosis-and-meiosis",
+  "Your body makes new cells all the time."
+ ],
+ "S6-biomes": [
+  "/owl-notes/grade-6-science/biomes",
+  "A biome is a large region with a certain climate and the plants and animals that fit it."
+ ],
+ "S6-wcycle": [
+  "/owl-notes/grade-6-science/the-water-cycle",
+  "Water moves again and again among the ocean, the air and the land."
+ ],
+ "S6-airmass": [
+  "/owl-notes/grade-6-science/air-masses-and-weather",
+  "An air mass is a large body of air with nearly the same temperature and moisture throughout."
+ ],
+ "S6-climate": [
+  "/owl-notes/grade-6-science/what-shapes-climate",
+  "Climate is the average weather of a place over 30 years or more."
+ ],
+ "S6-impact": [
+  "/owl-notes/grade-6-science/people-climate-and-the-environment",
+  "The average temperature of Earth has risen by more than 2 degrees Fahrenheit in the past 100 years."
+ ],
+ "S6-atmos": [
+  "/owl-notes/grade-6-science/layers-of-the-atmosphere",
+  "The air around Earth has layers."
+ ],
+ "S6-ocean": [
+  "/owl-notes/grade-6-science/the-ocean",
+  "The ocean covers about 71 percent of Earth, and it is always moving."
+ ],
+ "S6-sheds": [
+  "/owl-notes/grade-6-science/watersheds-and-groundwater",
+  "Wherever you stand, you are in a watershed."
+ ],
+ "S6-soil": [
+  "/owl-notes/grade-6-science/soil-and-minerals",
+  "Soil is a mix of broken rock, dead plants and animals, water and air."
+ ],
+ "S6-thermal": [
+  "/owl-notes/grade-6-science/thermal-energy-and-temperature",
+  "Thermal energy flows from warmer matter to cooler matter until both reach the same temperature."
+ ],
+ "S6-kinetic": [
+  "/owl-notes/grade-6-science/kinetic-energy-and-energy-transfer",
+  "Kinetic energy is the energy of motion."
+ ],
+ "S6-mixsol": [
+  "/owl-notes/grade-6-science/mixtures-and-solutions",
+  "Most things around you are mixtures."
+ ],
+ "S6-machines": [
+  "/owl-notes/grade-6-science/work-and-simple-machines",
+  "In science, you do work when a force moves something."
+ ],
+ "S6-circuits": [
+  "/owl-notes/grade-6-science/electric-circuits",
+  "Electric charge flows only around a closed loop."
+ ],
+ "S7-atoms": [
+  "/owl-notes/grade-7-science/atoms-and-molecules",
+  "All matter is made of atoms."
+ ],
+ "S7-react": [
+  "/owl-notes/grade-7-science/chemical-reactions",
+  "In a chemical reaction, the starting substances change into new substances with different properties."
+ ],
+ "S7-conserve": [
+  "/owl-notes/grade-7-science/conservation-of-matter",
+  "In a chemical reaction atoms are rearranged into new molecules."
+ ],
+ "S7-states": [
+  "/owl-notes/grade-7-science/states-of-matter-and-thermal-energy",
+  "The particles of every substance are always moving."
+ ],
+ "S7-photo": [
+  "/owl-notes/grade-7-science/photosynthesis-and-food",
+  "Plants use the energy of sunlight to build sugar from carbon dioxide and water."
+ ],
+ "S7-popul": [
+  "/owl-notes/grade-7-science/populations-and-how-organisms-interact",
+  "A population grows when resources are plentiful and levels off when something limits it."
+ ],
+ "S7-cycles": [
+  "/owl-notes/grade-7-science/cycles-of-matter-and-flow-of-energy",
+  "In an ecosystem, matter is used again and again as it moves among producers, consumers, decomposers and the nonliving surroundings."
+ ],
+ "S7-biodiv": [
+  "/owl-notes/grade-7-science/changing-ecosystems-and-biodiversity",
+  "Ecosystems change all the time."
+ ],
+ "S7-rocks": [
+  "/owl-notes/grade-7-science/the-rock-cycle-and-earth-s-changing-surface",
+  "Rock is slowly made, broken down and remade."
+ ],
+ "S7-plates": [
+  "/owl-notes/grade-7-science/plate-tectonics-and-natural-hazards",
+  "Earth's outer shell is broken into large plates that move a few centimeters a year."
+ ],
+ "S7-resources": [
+  "/owl-notes/grade-7-science/natural-resources-and-where-they-are-found",
+  "Copper, oil, natural gas, groundwater and soil are not spread evenly over Earth."
+ ],
+ "S8-forces": [
+  "/owl-notes/grade-8-science/forces-and-motion",
+  "A force is a push or a pull."
+ ],
+ "S8-fields": [
+  "/owl-notes/grade-8-science/electric-and-magnetic-forces",
+  "Electric charges and magnets push and pull on each other without touching."
+ ],
+ "S8-energy": [
+  "/owl-notes/grade-8-science/kinetic-and-potential-energy",
+  "Kinetic energy is the energy of motion."
+ ],
+ "S8-waves": [
+  "/owl-notes/grade-8-science/waves",
+  "A wave is a repeating pattern that carries energy from one place to another."
+ ],
+ "S8-motion": [
+  "/owl-notes/grade-8-science/speed-velocity-and-motion-graphs",
+  "Motion is a change in position."
+ ],
+ "S8-density": [
+  "/owl-notes/grade-8-science/density-and-properties-of-matter",
+  "Density is the amount of mass in each unit of volume."
+ ],
+ "S8-ptable": [
+  "/owl-notes/grade-8-science/elements-compounds-and-the-periodic-table",
+  "All matter is made of atoms."
+ ],
+ "S8-etrans": [
+  "/owl-notes/grade-8-science/energy-changes-and-heat-transfer",
+  "Energy cannot be made or destroyed."
+ ],
+ "S8-light": [
+  "/owl-notes/grade-8-science/light-and-the-electromagnetic-spectrum",
+  "Light is an electromagnetic wave."
+ ],
+ "S8-sound": [
+  "/owl-notes/grade-8-science/sound-waves",
+  "Sound is a wave that starts when something vibrates."
+ ],
+ "S8-lenses": [
+  "/owl-notes/grade-8-science/lenses-color-and-uses-of-the-spectrum",
+  "Light changes speed when it passes from one clear material into another, and that change of speed makes it bend."
+ ],
+ "S8-static": [
+  "/owl-notes/grade-8-science/static-electricity-and-charge",
+  "Everything is made of atoms, and atoms hold tiny charged particles."
+ ],
+ "S8-acids": [
+  "/owl-notes/grade-8-science/acids-and-bases",
+  "You meet acids and bases every day."
+ ],
+ "S8-genes": [
+  "/owl-notes/grade-8-science/genes-and-mutations",
+  "Genes are sections of DNA on chromosomes."
+ ],
+ "S8-natsel": [
+  "/owl-notes/grade-8-science/natural-selection-and-selective-breeding",
+  "Individuals in a population differ, and many differences are inherited."
+ ],
+ "S8-evid": [
+  "/owl-notes/grade-8-science/evidence-of-common-ancestry",
+  "Scientists use several kinds of evidence to work out how living things are related: fossils in rock layers, body structures shared by different organisms, and the way embryos develop."
+ ],
+ "S8-cellorg": [
+  "/owl-notes/grade-8-science/cell-theory-and-classifying-living-things",
+  "All living things are made of cells."
+ ],
+ "S8-heredity": [
+  "/owl-notes/grade-8-science/heredity-alleles-and-punnett-squares",
+  "Offspring look like their parents because parents pass on genes."
+ ],
+ "S8-germs": [
+  "/owl-notes/grade-8-science/germs-and-disease",
+  "Germs are living things or particles that can make you sick."
+ ],
+ "S8-moon": [
+  "/owl-notes/grade-8-science/earth-sun-and-moon",
+  "The motions of Earth and the Moon explain the patterns we see in the sky."
+ ],
+ "S8-solar": [
+  "/owl-notes/grade-8-science/gravity-and-the-solar-system",
+  "Gravity is a pull between any two objects that have mass."
+ ],
+ "S8-strata": [
+  "/owl-notes/grade-8-science/rock-layers-and-geologic-time",
+  "Layers of rock record Earth's history in order."
+ ],
+ "S8-stars": [
+  "/owl-notes/grade-8-science/stars-and-galaxies",
+  "A star is a huge ball of hot gas that gives off energy from fusion in its core."
+ ],
+ "S8-interior": [
+  "/owl-notes/grade-8-science/inside-earth-layers-and-earthquake-waves",
+  "You live on a thin, cool crust."
+ ],
+ "S8-practice": [
+  "/owl-notes/grade-8-science/science-practices",
+  "Science is a way of answering questions about the natural world with evidence."
+ ],
+ "S8-engineer": [
+  "/owl-notes/grade-8-science/engineering-design-materials-and-manufacturing",
+  "Engineers solve problems by designing things."
+ ],
+ "S8-systems": [
+  "/owl-notes/grade-8-science/technology-systems-communication-structures-and-transportation",
+  "A system is a set of parts that work together to do a job."
+ ]
+}
