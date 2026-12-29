@@ -9,7 +9,7 @@
    A warm-up that was labelled hard (diff 3 or 4) is labelled medium.
    Which banks are sorted is listed in DO; a bank joins when its new thinking questions are ready. */
 (() => {
-  const DO = ['K', '5'];
+  const DO = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   const text = x => String(x || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const REASON = /\bnot\b|\bwhy\b|explain|mistake|error|wrong|\bcorrect\b|which (statement|question|story|equation|expression|number sentence)|always|greatest possible|least possible|at least|missing|without|how can you|how do you know|compare|same (number|value|amount)|estimate/i;
   // The number of steps in the written solution that work something out.
@@ -34,7 +34,7 @@
     for (const it of items){
       if (it.psg || it.pt || it.explain || it.stretch) continue;
       if (isOne(it, k2)){ it.one = 1; if (it.diff > 2) it.diff = 2; }
-      if (it.think || it.sample) continue;
+      if (it.think || it.sample || /^(Multiply|Divide): /.test(it.stem)) continue; // the grade 3 fact fluency set is short facts on purpose
       const m = mask(it.stem) + (/^[^a-z]*$/.test(mask(it.stem)) ? text(it.stem).replace(/[^+−×÷=<>?]/g, '') : ''), w = wordsOf(m), a = it.align || {};
       const key = [a['FL-BEST'] || a.CCSS || it.cat, it.type || 'mc', it.fig ? it.fig.k : '', it.one ? 1 : 0].join('|');
       if (!fams.has(key)) fams.set(key, []);

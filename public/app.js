@@ -604,6 +604,8 @@ function thinkSeq(t, want, seen, j){
   // Everything better has been seen: the thinking questions come round again before a sixth warm-up does.
   if (out.length < want) out.push(...spread(near(T.concat(M)).filter(x => !out.includes(x)), want - out.length, new Set(), cnt, told));
   if (out.length < want) out.push(...spread(pool.filter(x => !out.includes(x)), want - out.length, seen, cnt, told));
+  // A small skill can run out of different-looking questions: fill the set with what is left, warm-ups last.
+  if (out.length < want) out.push(...near(T.concat(M)).concat(RM, O).filter(x => !out.includes(x)).slice(0, want - out.length));
   return out.slice(0, want).sort((a, b) => (b.one || 0) - (a.one || 0) || (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
 }
 /* Mixed sets (weekly practice): warm-ups past the limit give their place to a thinking or multi-step question on the same skill. */
@@ -1595,6 +1597,8 @@ const figs = {
     return svg(240, 240, `A big square cut into 100 equal small squares, 10 in each column. ${Math.floor(f.n / 10)} full columns${f.n % 10 ? ` and ${f.n % 10} more squares` : ''} are shaded.`, c + `<rect x="10" y="10" width="220" height="220" fill="none" stroke="#0f4c5c" stroke-width="3"/>`);
   },
   // pbar: a bar for the whole (f.top, 100%) in f.d equal parts with f.s shaded; f.each is written in every part, percents run below (np: only 0% and 100%, when the percent is the question).
+  // strip: a plain bar cut into f.d equal parts with f.s colored, and no numbers (grades 1 and 2).
+  strip(f){ let c = ''; const w = 400 / f.d; for (let i = 0; i < f.d; i++) c += `<rect x="${10 + i * w}" y="8" width="${w}" height="54" fill="${i < f.s ? '#ffc93c' : '#e3f0f1'}" stroke="#0f4c5c" stroke-width="3"/>`; return svg(420, 70, `A bar cut into ${f.d} equal parts. ${f.s} ${f.s === 1 ? 'part is' : 'parts are'} colored.`, c); },
   pbar(f){
     const X = 24, W = 400, w = W / f.d; let c = `<path d="M${X} 38 V28 H${X + W} V38" fill="none" stroke="currentColor" stroke-width="2"/>` + T(X + W / 2, 20, f.top, 'font-weight="700" fill="currentColor"');
     for (let i = 0; i < f.d; i++) c += `<rect x="${X + i * w}" y="42" width="${w}" height="46" fill="${i < f.s ? '#ffc93c' : '#e3f0f1'}" stroke="#0f4c5c" stroke-width="3"/>` + (f.each ? T(X + (i + .5) * w, 71, f.each, 'font-weight="700" fill="#10262d"') : '');
