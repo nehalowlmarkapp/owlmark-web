@@ -211,7 +211,7 @@ function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setI
 // Long passage sets first in full-length reading tests (tester feedback 2026-12-17: passages shorter than the real test).
 // Words per passage set (paired texts added together); FLDOE allows up to 700 / 900 / 1,000 words per text in G3 / G4 / G5,
 // and released FAST passages run about 450-950. Long sets are in items/r35-long.js.
-const LONG_W = { 3: 450, 4: 550, 5: 650 };
+const LONG_W = { 3: 450, 4: 550, 5: 585 };
 const psgWords = p => [].concat(p).reduce((n, k) => n + (((psgOf(k) || {}).paras) || []).join(' ').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length, 0);
 // Unseen questions about unseen texts first, then unseen questions, then anything: a text read in weekly practice does not
 // come back in a full test while another is free, even with other questions (beta tester, 2026-12-23).
