@@ -35,7 +35,7 @@ const POOL8ASK = { // only the questions that match (by their words), where a to
   'TX OWLM.SHED': /fertilizer|dirty runoff|landfill|motor oil|forest is cut down/i, 'TX OWLM.INTERIOR': /names the layers|solid, although|outer core|layer with its/i,
   'FL OWLM.INTERIOR': /names the layers|solid, although/i, 'FL OWLM.ACID': /pH of 7 tell|cabbage|old mine|marble statue|stomach|blueberries/i,
   'FL OWLM.GERM': /copies of itself|antibiotic|four germs|about bacteria/i };
-const poolOn = (state, grade, it) => { const c = sciCode(it) || ''; if (grade !== 8 || !POOL8[state] || !POOL8[state].test(c)) return false;
+const poolOn = (state, grade, it) => { const c = sciCode(it) || ''; if (it.psg || grade !== 8 || !POOL8[state] || !POOL8[state].test(c)) return false;
   const re = POOL8ASK[state + ' ' + c]; return !re || re.test([it.stem].concat((it.parts || []).map(p => p.stem)).join(' ')); };
 const TX8 = Object.fromEntries(Object.entries({
   me: 'SC.8.P.8.4 SC.8.P.8.5 MS-PS1-1 MS-PS1-2 MS-PS1-5',

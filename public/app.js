@@ -601,9 +601,10 @@ function levelOf(kid, subj, g, tid){
 /* A topic set for a skill that has thinking questions (Nehal, 2026-12-28: old easy questions "keep popping up in bunch").
    New and multi-step questions come first. One-step warm-ups: at most 1 of 10 (2 in K to 2), none for a child who is doing well, up to 5 for a
    child who needs the basics. Reserve copies fill a place only when nothing better is new. */
-function thinkSeq(t, want, seen, j){
+function thinkSeq(t, all, seen, j){
   const lv = levelOf(st.kid, st.subject, st.grade, t.id), ok = it => !seen.has(it.id), cnt = {}, told = [], out = [];
-  const pool = topicPool(t, true).sort((a, b) => j(a.id) - j(b.id)), part = f => pool.filter(f);
+  const inv = st.subject === 'sci' && all >= 8 ? oneSet(t, lv === 1 ? 3 : 4, seen, j) : [], want = all - inv.length; told.push(...inv);
+  const pool = topicPool(t, true).filter(x => !inv.length || !x.psg).sort((a, b) => j(a.id) - j(b.id)), part = f => pool.filter(f);
   const T = part(it => it.think), M = part(it => !it.think && !it.one && !it.rsv), O = part(it => it.one && !it.rsv), RM = part(it => it.rsv && !it.one), RO = part(it => it.rsv && it.one);
   const near = l => l.slice().sort((a, b) => Math.abs((a.diff || 2) - (lv === 1 ? 2 : lv + 1)) - Math.abs((b.diff || 2) - (lv === 1 ? 2 : lv + 1)) || j(a.id) - j(b.id));
   const add = (l, n) => { n = Math.min(n, want - out.length); if (n > 0) out.push(...spread(l.filter(x => !out.includes(x) && ok(x)), n, seen, cnt, told, true)); };
@@ -615,7 +616,20 @@ function thinkSeq(t, want, seen, j){
   if (out.length < want) out.push(...spread(pool.filter(x => !out.includes(x)), want - out.length, seen, cnt, told));
   // A small skill can run out of different-looking questions: fill the set with what is left, warm-ups last.
   if (out.length < want) out.push(...near(T.concat(M)).concat(RM, O).filter(x => !out.includes(x)).slice(0, want - out.length));
-  return out.slice(0, want).sort((a, b) => (b.one || 0) - (a.one || 0) || (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id);
+  const seq = out.slice(0, want).sort((a, b) => (b.one || 0) - (a.one || 0) || (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id));
+  if (inv.length) seq.splice(Math.floor(seq.length / 2), 0, ...inv); // single questions, the investigation, then the hardest ones
+  return seq.map(i => i.id);
+}
+/* One investigation for a science topic set: n questions on the same text and data, one after the other in the order they were written, with
+   the simulation questions first in line. A set the child has not seen comes first. Written answers stay in the tests, where a parent scores them. */
+function oneSet(t, n, seen, j){
+  const by = new Map(), mine = {}, topic = topicPool(t);
+  for (const it of topic) if (it.psg){ const k = setKey(it); mine[k] = (mine[k] || 0) + 1; }
+  for (const it of Object.values(byId)) if (it.psg && mine[setKey(it)] > 1 && !it.stretch && !it.reason && !it.pt && it.type !== 'write'){ const k = setKey(it), l = by.get(k) || by.set(k, []).get(k); if (!l.some(x => x.stem === it.stem && (x.parts || [{}])[0].stem === (it.parts || [{}])[0].stem)) l.push(it); }
+  const gs = [...by.entries()].map(([k, l]) => ({ l, k, f: l.filter(x => !seen.has(x.id)) })).filter(g => g.f.length >= 3).sort((a, b) => (b.f.length === b.l.length) - (a.f.length === a.l.length) || j(a.k) - j(b.k));
+  if (!gs.length) return [];
+  const own = new Set(topic.map(x => x.id)), g = gs[0], pick = g.f.slice().sort((a, b) => !!isSimQ(b) - !!isSimQ(a) || own.has(b.id) - own.has(a.id) || j(a.id) - j(b.id)).slice(0, n);
+  return g.f.filter(x => pick.includes(x));
 }
 /* Mixed sets (weekly practice): warm-ups past the limit give their place to a thinking or multi-step question on the same skill. */
 function thinWarm(ids, max = Math.round(ids.length / 5)){
