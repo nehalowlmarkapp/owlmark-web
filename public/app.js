@@ -480,6 +480,8 @@ const stdCode = it => ccMode() ? (CCID[it.id] || 'Extra practice') : it.align['F
 // window.OWL_SCI_LIST['S3~TX'] = 'inquiry matter ...' gives a state's list in its own order (items/state-sci.js, SCI_OWN).
 const topicsOf = (key, s) => { const a = TOPICS[key] || [], sl = (window.OWL_SCI_LIST || {})[key + '~' + s]; if (sl) return sl.split(' ').map(id => a.find(t => t.id === id)).filter(Boolean); if (!a.some(t => t.home)) return a; const own = a.filter(t => ` ${t.home || ''} ${t.also || ''} `.includes(` ${s} `)); return own.length ? own : a.filter(t => !t.home); };
 const topicsAll = (key, s) => { const a = TOPICS[key] || [], c = topicsOf(key, s); return c.length === a.length ? a : c.concat(a.filter(t => !c.includes(t) && (!t.only || t.only.split(' ').includes(s)))); }; // only: 'FL' = a topic about one state, shown nowhere else
+// A state with its own grade 8 list sees plain names: "Grade 7 review: Atoms" is only right where the grade 7 list is the state's, too.
+for (const t of TOPICS.S8 || []) if (/^Grade \d review: /.test(t.name)) { const long = t.name, short = long.replace(/^Grade \d review: /, ''); Object.defineProperty(t, 'name', { enumerable: true, configurable: true, get: () => (window.OWL_SCI_LIST || {})['S8~' + curState()] ? short : long }); }
 const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return k ? topicsAll(k, curState()) : []; };
 const topicsAlso = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank), a = (window.OWL_SCI_ALSO || {})[k + '~' + curState()]; return a ? { from: a.from, list: a.ids.split(' ').map(id => (TOPICS[k] || []).find(t => t.id === id)).filter(Boolean) } : { from: '', list: [] }; }; // earlier grades that the state's test also covers
 const topicsCore = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return k ? topicsOf(k, curState()) : []; };
@@ -903,7 +905,7 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'sci-5': 'matter mix force circuit light sky water land eco adapt part grow spheres stars nos organs plants solar rocks energy states wx design classify traits gcells microbes static sound kinetic motion change seasons moon plates fuels protect past',
   'sci-6': 'cells body repro growth wcycle airmass climate impact thermal kinetic soil ocean atmos sheds machines circuits mixsol biomes mitosis',
   'sci-7': 'atoms react conserve states photo popul cycles biodiv rocks plates resources',
-  'sci-8': 'forces fields energy waves genes natsel evid moon solar strata motion density ptable etrans light stars cellorg practice heredity engineer systems sound lenses static',
+  'sci-8': 'forces fields energy waves genes natsel evid moon solar strata motion density ptable etrans light stars cellorg practice heredity engineer systems sound lenses static germs acids interior',
   'soc-8': 'colonies revcause revwar constitution principles republic courts jackson west sectional civilwar recon reform immigration religion arts inventions economy enterprise geo',
   'civ-8': 'origins ideas independence framing branches elections citizens participate amend court powers mass press media'
 }).map(([k, v]) => [k, new Set(v.split(' '))]));

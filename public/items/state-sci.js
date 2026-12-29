@@ -2803,15 +2803,15 @@ also5('AZ', 'grades 3 and 4', 'energy light sound circuit fuels spheres rocks la
 also5('TX', 'grades 3 and 4', 'seasons moon states wx fuels');
 also5('FL', 'grades 3 and 4', 'light sky moon land rocks fuels classify eco');
 also5('VA', 'grade 4', 'wx water spheres solar sky seasons moon plants adapt grow eco protect');
-/* Grades 6 and 7 (2026-12-29). Read from each state's own standards (sources in the project notes, "Grade 6 and 7 science lists").
+/* Grades 6, 7 and 8 (2026-12-29). Read from each state's own standards (sources in the project notes, "Grade 6 and 7 science lists").
    21 states say what each of the two grades teaches, and each has a list here. California, Arkansas and Nebraska teach the two lists we
    already had. The other states and DC (BAND68) set one list for grades 6 to 8 and let schools choose the year, so their families
    see our own order first, a note that says so, and then every other middle school topic. Topics are shared by items/s68-share.js.
    TOP68: the subject area of each topic and the words for it in the description of the 20-question practice test. */
 const TOP68 = Object.fromEntries(`
-  ps: atoms=atoms; react=chemical reactions; conserve=conservation of matter; states=states of matter; thermal=thermal energy; kinetic=kinetic energy; forces=forces; fields=magnets; energy=forms of energy; waves=waves; motion=motion graphs; density=density; ptable=the periodic table; etrans=heat transfer; light=light; sound=sound; circuits=electric circuits; machines=simple machines; mixsol=mixtures; engineer=engineering design; systems=technology systems
-  es: wcycle=the water cycle; airmass=weather; climate=climate; impact=how people change the environment; rocks=the rock cycle; plates=plate tectonics; resources=natural resources; moon=Moon phases; solar=the solar system; strata=rock layers; stars=stars; soil=soil; ocean=the ocean; atmos=the layers of the atmosphere; sheds=watersheds
-  ls: cells=cells; body=body systems; repro=reproduction; growth=growth; photo=photosynthesis; popul=how living things interact; cycles=food webs; biodiv=changing ecosystems; genes=genes; natsel=natural selection; evid=fossils; cellorg=classifying living things; heredity=heredity; biomes=biomes; mitosis=cell division`.trim().split('\n').flatMap(l => { const [c, r] = l.trim().split(': '); return r.split('; ').map(x => { const [id, w] = x.split('='); return [id, [c, w]]; }); }));
+  ps: atoms=atoms; react=chemical reactions; conserve=conservation of matter; states=states of matter; thermal=thermal energy; kinetic=kinetic energy; forces=forces; fields=magnets; energy=forms of energy; waves=waves; motion=motion graphs; density=density; ptable=the periodic table; etrans=heat transfer; light=light; sound=sound; circuits=electric circuits; machines=simple machines; mixsol=mixtures; acids=acids and bases; static=static electricity; lenses=lenses and color; engineer=engineering design; systems=technology systems
+  es: wcycle=the water cycle; airmass=weather; climate=climate; impact=how people change the environment; rocks=the rock cycle; plates=plate tectonics; resources=natural resources; moon=Moon phases; solar=the solar system; strata=rock layers; stars=stars; soil=soil; ocean=the ocean; atmos=the layers of the atmosphere; sheds=watersheds; interior=Earth's layers
+  ls: cells=cells; body=body systems; repro=reproduction; growth=growth; photo=photosynthesis; popul=how living things interact; cycles=food webs; biodiv=changing ecosystems; genes=genes; natsel=natural selection; evid=fossils; cellorg=classifying living things; heredity=heredity; biomes=biomes; mitosis=cell division; germs=germs and disease`.trim().split('\n').flatMap(l => { const [c, r] = l.trim().split(': '); return r.split('; ').map(x => { const [id, w] = x.split('='); return [id, [c, w]]; }); }));
 const put68 = (g, st, name, list) => { const ids = list.split(' '), on = ids.filter(i => TOP68[i]), mix = { ps: 0, es: 0, ls: 0 };
   for (const i of on) mix[TOP68[i][0]]++;
   // 20 questions in proportion to the topics of each area; an area with any topic gets at least two.
@@ -2822,7 +2822,7 @@ const put68 = (g, st, name, list) => { const ids = list.split(' '), on = ids.fil
 for (const [st, name, six, seven] of [
   ['AL', 'Alabama', 'moon solar strata rocks plates wcycle airmass climate impact', 'cells mitosis body photo cycles popul biodiv repro genes heredity evid natsel'],
   ['AZ', 'Arizona', 'practice atoms states fields energy climate solar moon cycles popul biodiv impact', 'practice fields forces rocks wcycle plates airmass cellorg cells body photo'],
-  ['DE', 'Delaware', 'light thermal states wcycle airmass climate rocks plates cells body', 'atoms react conserve body photo popul cycles biodiv resources impact'],
+  ['DE', 'Delaware', 'strata evid rocks plates resources moon solar forces fields body engineer', 'cells repro growth genes evid natsel atoms react conserve states engineer'],
   ['FL', 'Florida', 'practice rocks etrans wcycle atmos airmass climate energy motion forces cells body cellorg', 'practice strata rocks plates impact light waves etrans energy evid natsel genes heredity mitosis popul cycles biodiv'],
   ['GA', 'Georgia', 'practice stars solar moon wcycle ocean atmos airmass climate rocks soil plates strata resources', 'practice cellorg cells body genes repro heredity popul cycles biomes biodiv evid natsel'],
   ['IN', 'Indiana', 'waves light photo popul cycles biodiv moon solar engineer', 'forces fields energy kinetic thermal etrans cells body strata rocks plates resources engineer'],
@@ -2843,7 +2843,35 @@ for (const [st, name, six, seven] of [
   ['WV', 'West Virginia', 'atoms ptable waves photo popul cycles moon solar airmass climate plates engineer', 'energy thermal etrans forces fields cells body rocks wcycle resources strata plates engineer']
 ]) { put68(6, st, name, six); put68(7, st, name, seven); }
 const BAND68 = 'AK CO CT DC HI ID IL KS ME MD MI MO MT NV NH NJ NM NY ND OR PA RI SD VT WA WI WY';
-window.OWL_SCI_BAND = Object.fromEntries([6, 7].flatMap(g => BAND68.split(' ').map(st => [`S${g}~${st}`, 1])));
+window.OWL_SCI_BAND = Object.fromEntries([6, 7, 8].flatMap(g => (BAND68 + ' DE').split(' ').map(st => [`S${g}~${st}`, 1])));
+/* Delaware's list is the state's own (item specifications of May 2019, Appendix A, "Delaware has set the specific grade-level
+   expectations"), and its grade 8 test follows it. But each district picks its program, and several use OpenSciEd, which has another
+   order. So Delaware has a list and the note that schools choose. */
+// Grade 8. Where the state's grade 8 test also covers grades 6 and 7, their topics come next, as "Also on your state's test".
+for (const [st, name, list, also] of [
+  ['AL', 'Alabama', 'atoms states mixsol ptable react conserve forces fields energy circuits waves light sound'],
+  ['AZ', 'Arizona', 'practice react density energy waves strata plates resources genes natsel', 1],
+  ['DE', 'Delaware', 'energy kinetic thermal etrans waves light photo popul cycles biodiv rocks wcycle airmass climate impact'],
+  ['FL', 'Florida', 'practice stars solar moon light atoms density ptable acids mixsol react conserve photo cycles', 1],
+  ['GA', 'Georgia', 'practice mixsol states density atoms ptable react conserve energy thermal etrans motion forces fields static circuits waves light sound lenses'],
+  ['IN', 'Indiana', 'atoms react conserve states growth genes repro evid natsel wcycle airmass climate impact engineer'],
+  ['IA', 'Iowa', 'atoms react conserve photo growth genes repro evid natsel airmass climate impact engineer'],
+  ['KY', 'Kentucky', 'repro growth cycles biodiv genes evid natsel strata plates resources impact engineer'],
+  ['LA', 'Louisiana', 'atoms react thermal kinetic strata rocks plates resources impact growth genes evid natsel'],
+  ['MA', 'Massachusetts', 'moon solar plates airmass climate resources impact growth photo genes repro heredity natsel atoms react conserve states forces engineer', 1],
+  ['MN', 'Minnesota', 'practice ptable atoms react conserve thermal etrans energy forces fields waves light', 1],
+  ['MS', 'Mississippi', 'practice genes heredity mitosis repro natsel evid waves light sound strata plates soil sheds resources impact'],
+  ['NC', 'North Carolina', 'practice atoms ptable react conserve germs popul cycles evid natsel strata wcycle ocean sheds resources climate impact'],
+  ['OH', 'Ohio', 'practice interior plates strata evid natsel repro genes heredity fields forces'],
+  ['OK', 'Oklahoma', 'forces fields waves repro growth genes evid natsel moon solar'],
+  ['SC', 'South Carolina', 'forces fields waves repro growth genes evid natsel moon solar'],
+  ['TN', 'Tennessee', 'atoms stars solar fields forces motion waves evid natsel strata interior plates'],
+  ['TX', 'Texas', 'practice mixsol ptable acids conserve react forces waves light stars airmass ocean climate impact cycles biodiv cells genes natsel', 1],
+  ['UT', 'Utah', 'atoms react conserve states energy kinetic waves photo cycles resources climate impact plates engineer'],
+  ['VA', 'Virginia', 'practice atoms ptable react conserve density states energy thermal etrans waves light sound lenses motion forces fields static circuits', 1],
+  ['WV', 'West Virginia', 'repro growth genes natsel evid atoms states react conserve impact engineer', 1]
+]) { put68(8, st, name, list); if (!also) continue; const own = list.split(' '), prev = `${SCI_OWN['S6~' + st].list} ${SCI_OWN['S7~' + st].list}`.split(' ');
+  ALSO5['S8~' + st] = { from: 'grades 6 and 7', ids: [...new Set(prev)].filter(i => i !== 'practice' && !own.includes(i)).join(' ') }; }
 ALSO5['S7~KY'] = { from: 'grade 6', ids: SCI_OWN['S6~KY'].list.split(' ').filter(i => !SCI_OWN['S7~KY'].list.split(' ').includes(i)).join(' ') }; // Kentucky's grade 7 test covers grades 6 and 7
 window.OWL_SCI_ALSO = ALSO5;
 window.OWL_SCI_LIST = Object.fromEntries(Object.entries(SCI_OWN).map(([k, v]) => [k, v.list]));
