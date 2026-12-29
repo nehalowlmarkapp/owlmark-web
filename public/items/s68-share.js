@@ -12,7 +12,7 @@ const own8 = TP.S8.filter(t => !/ review: /.test(t.name)), SRC = { 6: [...TP.S6]
 const DROP = ['nc', 'oh', 'ok', 'pa', 'tn', 'ut', 'va', 'wi', 'ga', 'ms', 'mo', 'md', 'pe', 'fl', 'nat', 'rev', 'sample', 'home', 'also'];
 const SOLO = 16, SETS = 3; // of each topic: every thinking question, up to 16 others and up to 3 investigation sets
 const mix = id => { let x = 7; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return x >>> 0; };
-const pickOf = (from, t) => { const all = B['S' + from].items, m = all.filter(i => !i.rev && !i.ma && !i.ok && !i.ut && !i.pt && !i.form && !i.fixed && TP.match(t, i));
+const pickOf = (from, t) => { const all = B['S' + from].items, eng = t.id === 'engineer' || t.id === 'systems', m = all.filter(i => !i.rev && (!i.ma || (eng && i.think && !i.psg)) && !i.ok && !i.ut && !i.pt && (!i.form || (eng && i.think && !i.psg)) && !i.fixed && TP.match(t, i));
   const solo = m.filter(i => !i.psg && i.type !== 'write'), th = solo.filter(i => i.think), rest = solo.filter(i => !i.think).sort((a, b) => (b.diff || 2) - (a.diff || 2) || mix(a.id) - mix(b.id)).slice(0, SOLO);
   const by = new Map(); for (const i of all) if (typeof i.psg === 'string') (by.get(i.psg) || by.set(i.psg, []).get(i.psg)).push(i);
   const sets = [...by.values()].filter(l => l.length >= 4 && l.every(i => m.includes(i))).sort((a, b) => mix(a[0].psg) - mix(b[0].psg)).slice(0, SETS);
@@ -24,7 +24,7 @@ for (const to of [6, 7, 8]) for (const from of [6, 7, 8]) { if (to === from) con
   for (const [t, items] of PICK[from]) {
     const have = TP[K].find(x => x.id === t.id); if (have) { have.ng = from; continue; } // grade 8 has these as reviews
     TP[K].push({ ...t, codes: [...t.codes], home: 'POOL', ng: from }); if (LS[F][t.id]) LS[K][t.id] = LS[F][t.id];
-    for (const it of items) { if (seen.has(it.id)) continue; seen.add(it.id); const c = JSON.parse(JSON.stringify(it)); DROP.forEach(k => { delete c[k]; });
+    for (const it of items) { if (seen.has(it.id)) continue; seen.add(it.id); const c = JSON.parse(JSON.stringify(it)); DROP.forEach(k => { delete c[k]; }); if (c.ma) { delete c.ma; delete c.form; } // the harder engineering questions were written for Massachusetts, but they fit every state that opens these two topics
       B[K].items.push({ ...c, id: `s${to}-x${it.id}`, pool: true }); if (it.psg && B[F].passages[it.psg]) (B[K].passages = B[K].passages || {})[it.psg] = B[F].passages[it.psg]; } }
 }
 }
