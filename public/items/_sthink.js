@@ -10,10 +10,15 @@ window.OWL_SCI_THINK = (g, pre, build, opt = {}) => {
   const NEW = [], cats = {}; let n = 0;
   for (const it of B.items){ const c = it.align && it.align['FL-BEST']; if (c){ const m = cats[c] = cats[c] || {}; m[it.cat] = (m[it.cat] || 0) + 1; } }
   const catOf = c => { if (opt.cats && opt.cats[c]) return opt.cats[c]; const m = cats[c]; if (!m) throw new Error(`${pre}: no category for ${c}`); return Object.keys(m).sort((a, b) => m[b] - m[a])[0]; };
+  // Flags that say which states' tests may use a question (nat = not on the Texas list, ga, oh, va ... = one state's own topic, nos = science practice).
+  // A thinking question takes them from the older questions on the same standard, so that both kinds show up in the same states.
+  const FLAGS = ['nat', 'flx', 'fl', 'fl3', 'nos', 'ga', 'ma', 'form', 'oh', 'va', 'tn', 'ut', 'ok', 'nc', 'pa', 'wi', 'pool'], fl = {};
+  const flagsOf = c => { if (fl[c]) return fl[c]; const o = fl[c] = {}; let old = B.items.filter(it => !it.think && it.align && it.align['FL-BEST'] === c); const solo = old.filter(it => !it.psg && it.type !== 'hot' && it.type !== 'bars'); if (solo.length) old = solo;
+    for (const f of old.length ? FLAGS : []){ const has = old.filter(it => it[f] !== undefined && it[f] !== false); if (has.length >= old.length * .8) o[f] = has[0][f]; } return o; };
   // A why is written "hint | next step | reason"; the steps are numbered and the reason comes last.
   const lay = w => { const l = w.split(' | '); return l.slice(0, -1).map((x, i) => `Step ${i + 1}: ${x}`).join('\n') + '\nWhy: ' + l[l.length - 1]; };
   const put = (c, o) => { if (!/ \| /.test(o.why)) throw new Error(pre + (n + 1) + ': the explanation needs a hint'); o.why = lay(o.why);
-    NEW.push({ id: pre + String(++n).padStart(4, '0'), cat: catOf(c), align: { 'FL-BEST': c, TEKS: c }, think: true, ...(opt.add || {}), ...o }); };
+    NEW.push({ id: pre + String(++n).padStart(4, '0'), cat: catOf(c), align: { 'FL-BEST': c, TEKS: c }, think: true, ...flagsOf(c), ...(opt.add || {}), ...o }); };
   const turn = (l, k) => { const a = l.slice(1), at = k % l.length; a.splice(at, 0, l[0]); return [a, at]; };
   const mc = (c, diff, stem, choices, why, fig) => put(c, { type: 'mc', diff, stem, choices, answer: 0, why, ...(fig ? { fig } : {}) });
   const easy = (c, diff, stem, choices, why, fig) => put(c, { type: 'mc', think: undefined, diff, stem, choices, answer: 0, why, ...(fig ? { fig } : {}) });
