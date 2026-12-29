@@ -5883,7 +5883,7 @@ sf.addEventListener('submit', async e => {
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong. Please try again later.');
     const box = document.getElementById('signbox');
-    box.innerHTML = '<div class="done"><h2>You\'re on the list</h2><p></p><p>We\'ll email you when parent accounts open. No spam, and you can ask us to remove you at any time.</p></div>';
+    box.innerHTML = '<div class="done"><h2>You\'re on the list</h2><p></p><p>We\'ll email you when we add new tests and features. No spam. To leave the list, write to privacy@owlmarkapp.com at any time.</p></div>';
     box.querySelector('p').textContent = `Thanks! We saved ${email}.`;
   } catch (x) {
     err.textContent = x.message && !/fetch|network|JSON/i.test(x.message) ? x.message : 'We could not reach the server. Please try again in a minute.';
