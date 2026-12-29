@@ -135,12 +135,27 @@ async function discFacts(p, env) {
     return { end: r.disc_end || null, free: !!r.disc_free, due: r.disc_due == null ? null : r.disc_due };
   } catch (e) { return none; }
 }
+// The day the plan first started, for the Account page. Plans saved before the column existed are looked up once.
+const startTried = new Map();
+async function startOf(p, env) {
+  try {
+    const r = await env.DB.prepare(`SELECT sub_id, started FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first();
+    if (!r) return null;
+    if (r.started == null && r.sub_id && !(Date.now() - (startTried.get(r.sub_id) || 0) < 600000)) {
+      startTried.set(r.sub_id, Date.now());
+      const sub = await stripe(env, 'GET', '/subscriptions/' + r.sub_id), at = sub.start_date || sub.created;
+      if (at) { r.started = at * 1000; await env.DB.prepare(`UPDATE subscriptions SET started = ? WHERE parent_id = ? AND ${MODE(env)}`).bind(r.started, p.id).run(); }
+    }
+    return r.started || null;
+  } catch (e) { return null; }
+}
 export async function planOf(p, env) {
   if (!billingOn(env)) return { billing: false, active: true };
   const s = await env.DB.prepare(`SELECT status, interval, period_end, cancel_at_period_end, subject FROM subscriptions WHERE parent_id = ? AND ${MODE(env)}`).bind(p.id).first();
   const active = !!s && ACTIVE.has(s.status);
   const discount = !!(s && await discOf(p, env)), df = discount ? await discFacts(p, env) : { end: null, free: false, due: null };
-  return { billing: true, active, status: s ? s.status : null, interval: s && s.interval, subject: (s && s.subject) || null, renews: s && s.period_end,
+  const started = active ? await startOf(p, env) : null;
+  return { billing: true, active, started, status: s ? s.status : null, interval: s && s.interval, subject: (s && s.subject) || null, renews: s && s.period_end,
     canceling: !!(s && s.cancel_at_period_end), hasCustomer: !!s, discount, discountEnd: df.end, discountFree: df.free, nextDue: df.due };
 }
 
@@ -257,6 +272,7 @@ async function saveSub(env, sub) {
       .bind(parentId, customer, sub.id, sub.status, interval, subject, periodEnd, sub.cancel_at_period_end ? 1 : 0, Date.now(), live).run();
   }
   try { await env.DB.prepare(`UPDATE subscriptions SET disc = ? WHERE ${where}`).bind(disc, parentId || customer).run(); } catch (e) {}
+  try { const at = sub.start_date || sub.created; await env.DB.prepare(`UPDATE subscriptions SET started = ? WHERE ${where}`).bind(at ? at * 1000 : null, parentId || customer).run(); } catch (e) {}
   // When the coupon ends and whether the plan is free until then. Left empty (NULL) if Stripe cannot be asked now, so it is looked up later.
   try { let f = null; if (disc) { try { f = await discInfo(env, sub.id); } catch (e) {} }
     await env.DB.prepare(`UPDATE subscriptions SET disc_end = ?, disc_free = ?, disc_due = ?, disc_at = ? WHERE ${where}`).bind(disc && f ? f.end : null, disc && f ? (f.free ? 1 : 0) : null, disc && f ? f.due : null, disc && f && f.due != null ? Date.now() : null, parentId || customer).run(); } catch (e) {}

@@ -78,6 +78,8 @@ migrations.push(`ALTER TABLE subscriptions ADD COLUMN disc_free INTEGER`);
 // The next charge in cents while a discount is on the plan, from Stripe's invoice preview (NULL = not known), and when it was looked up.
 migrations.push(`ALTER TABLE subscriptions ADD COLUMN disc_due INTEGER`);
 migrations.push(`ALTER TABLE subscriptions ADD COLUMN disc_at INTEGER`);
+// The day the plan started, in ms (Nehal 2026-12-28: say the effective date of the subscription on the Account page).
+migrations.push(`ALTER TABLE subscriptions ADD COLUMN started INTEGER`);
 // Plan goals (bits): 1 = finish this week's plan days, 2 = take the weekly practice. Shown with a paid plan.
 migrations.push(`ALTER TABLE kids ADD COLUMN pgoal INTEGER NOT NULL DEFAULT 3`);
 
