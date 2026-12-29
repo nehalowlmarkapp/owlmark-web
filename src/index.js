@@ -8,6 +8,7 @@
 // - No IP addresses, analytics or third-party trackers. Data is used only to run Owlmark.
 // - Parents can download everything, delete a child, or delete the whole account.
 import { schema, migrations } from './schema.js';
+import { joinUpdates, leaveUpdates, approveUpdate, updatesDaily } from './updates.js';
 import { weekly, reportState, reportApi, reportPublic, reportCleanup } from './reports.js';
 import { voiceGet, voicePut } from './voice.js';
 import { NOTES_FULL } from './notes-full.js';
@@ -60,7 +61,7 @@ async function init(env) {
 }
 
 /* ---------- email (Resend) ---------- */
-async function sendEmail(env, to, subject, text, html, replyTo) {
+async function sendEmail(env, to, subject, text, html, replyTo, headers) {
   if (!env.RESEND_API_KEY) {
     if (env.DEV_MAIL === '1') { console.log(`DEV MAIL to ${to}: ${subject}\n${text}`); if (env.DEV_MAIL_HTML === '1' && html) console.log(`DEV HTML START\n${html}\nDEV HTML END`); return true; }
     throw new Error('Email is not set up yet.');
@@ -69,7 +70,7 @@ async function sendEmail(env, to, subject, text, html, replyTo) {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
     body: JSON.stringify({ from: env.MAIL_FROM || 'Owlmark <hello@owlmarkapp.com>', to: [to], subject, text, html,
-      reply_to: replyTo || 'admin@owlmarkapp.com' })
+      reply_to: replyTo || 'admin@owlmarkapp.com', ...(headers ? { headers } : {}) })
   });
   let r = await post();
   // 429 = too many emails this second (many families joining at once): wait a moment and try again, up to twice.
@@ -533,6 +534,7 @@ async function deleteAccount(p, env) {
     env.DB.prepare('DELETE FROM feedback WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM bank_use WHERE parent_id = ?').bind(p.id),
     env.DB.prepare('DELETE FROM login_tokens WHERE email = ?').bind(p.email),
+    env.DB.prepare('DELETE FROM waitlist WHERE email = ?').bind(p.email),
     env.DB.prepare('DELETE FROM parents WHERE id = ?').bind(p.id)
   ]);
   return json({ ok: true }, 200, { 'set-cookie': sessionCookie('', 0) });
@@ -550,7 +552,7 @@ async function revokeConsent(req, p, env) {
   return json({ ok: true });
 }
 
-async function waitlist(req, env) {
+async function waitlist(req, env, ctx) {
   const d = await req.json();
   if (d.website) return json({ ok: true });
   const email = String(d.email || '').trim().toLowerCase();
@@ -558,8 +560,7 @@ async function waitlist(req, env) {
   if (d.adult !== true) return fail(400, 'Only a parent or guardian 18 or older can join.');
   if (d.consent !== true) return fail(400, 'Please agree to the privacy notice to continue.');
   const grades = (Array.isArray(d.grades) ? d.grades : []).map(String).filter(g => GRADES.has(g)).slice(0, 11).join(',');
-  await env.DB.prepare('INSERT OR IGNORE INTO waitlist (email, grades, consent_version, created_at) VALUES (?, ?, ?, ?)')
-    .bind(email, grades, WAITLIST_VERSION, new Date().toISOString()).run();
+  await joinUpdates(env, H, ctx, email, grades, WAITLIST_VERSION);
   return json({ ok: true });
 }
 
@@ -690,6 +691,7 @@ async function daily(env) {
     env.DB.prepare('DELETE FROM qreports WHERE day < ?').bind(dayOf(now() - 365 * DAY)),
     reportCleanup(env)
   ]);
+  try { await updatesDaily(env, H); } catch (e) { console.error('updates list job failed'); }
   await weekly(env, H);
   // Password hashes from before 2026-12-26 get their remaining passes (see hashPw), 60 of each kind a day, so
   // accounts that do not sign in are brought up to strength too. Stops by itself once none are left.
@@ -709,6 +711,9 @@ async function api(req, env, url, ctx) {
   const path = url.pathname, m = req.method;
   // Stripe calls this server to server; it is authenticated by its signature, not a cookie.
   if (path === '/api/stripe/webhook' && m === 'POST') return webhook(req, env, json, fail, { send: sendEmail, wrap: mailWrap, button, esc, SITE });
+  // The "Unsubscribe" button of a mail app posts here as a form, from its own servers. The random token is the key.
+  if (path === '/api/updates/off' && m === 'POST') { await leaveUpdates(env, url.searchParams.get('t')); return json({ ok: true }); }
+  if (path === '/api/updates/off' && m === 'GET') return Response.redirect('https://owlmarkapp.com/report.html#n=' + encodeURIComponent(url.searchParams.get('t') || ''), 302);
   if (path === '/api/config' && m === 'GET') return json({ ok: true, billing: billingOn(env) });
   if (m !== 'GET') {
     // CSRF guard: state-changing calls must come from our own pages as JSON.
@@ -716,7 +721,9 @@ async function api(req, env, url, ctx) {
     if (origin && new URL(origin).host !== url.host) return fail(403, 'Forbidden');
     if (!(req.headers.get('content-type') || '').includes('application/json')) return fail(415, 'Expected JSON');
   }
-  if (path === '/api/waitlist' && m === 'POST') return waitlist(req, env);
+  if (path === '/api/waitlist' && m === 'POST') return waitlist(req, env, ctx);
+  if (path === '/api/updates/leave' && m === 'POST') return (await leaveUpdates(env, (await req.json()).t)) ? json({ ok: true }) : fail(400, 'We could not find this address on the list. You may already be unsubscribed.');
+  if (path === '/api/updates/send' && m === 'POST') return approveUpdate(env, H, ctx, await req.json());
   if (path === '/api/contact' && m === 'POST') return contact(req, env);
   if (path === '/api/qreport' && m === 'POST') return qreport(req, env, ctx);
   if (path === '/api/auth/start' && m === 'POST') return authStart(req, env);

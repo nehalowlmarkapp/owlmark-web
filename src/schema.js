@@ -113,3 +113,11 @@ schema.push(`CREATE TABLE IF NOT EXISTS bank_use (parent_id TEXT NOT NULL, grade
 // Printed worksheets: which questions are on each sheet. One per child and day ('day') or week ('any'); deleted after 90 days.
 schema.push(`CREATE TABLE IF NOT EXISTS worksheets (id TEXT PRIMARY KEY, parent_id TEXT NOT NULL, kid_id TEXT NOT NULL, kind TEXT NOT NULL, slot TEXT NOT NULL, grade TEXT NOT NULL, qs TEXT NOT NULL, created_at INTEGER NOT NULL, UNIQUE (kid_id, kind, slot))`);
 schema.push(`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)`);
+// Updates list (src/updates.js): token = unsubscribe key, upd = number of the last update email this address got.
+migrations.push(
+  `ALTER TABLE waitlist ADD COLUMN token TEXT`,
+  `ALTER TABLE waitlist ADD COLUMN welcomed_at INTEGER`,
+  `ALTER TABLE waitlist ADD COLUMN upd INTEGER NOT NULL DEFAULT 0`,
+  `CREATE INDEX IF NOT EXISTS waitlist_token ON waitlist (token)`
+);
+schema.push(`CREATE TABLE IF NOT EXISTS updates (n INTEGER PRIMARY KEY, token TEXT NOT NULL, drafted_at INTEGER NOT NULL, approved_at INTEGER, done_at INTEGER, sent INTEGER NOT NULL DEFAULT 0)`);
