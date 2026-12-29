@@ -385,7 +385,7 @@ function extend(){
   const skillOf = it => it && it.align && (it.align['FL-BEST'] || it.align.CCSS) || '', skillN = {};
   if (fullM) st.seq.forEach(id => { const c = skillOf(byId[id]); if (c) skillN[c] = (skillN[c] || 0) + 1; });
   // Thinking questions lead; one-step warm-ups are at most about 1 in 10 of a full test and 2 in 10 of a short one.
-  const oneN = st.seq.filter(id => byId[id] && byId[id].one).length, oneMax = Math.floor((st.seq.length + 1) * (fullM ? .1 : .2)), thinkN = st.seq.filter(id => byId[id] && byId[id].think).length, thinkDue = thinkN < (st.seq.length + 1) * .3;
+  const oneN = st.seq.filter(id => byId[id] && byId[id].one).length, oneMax = Math.floor((st.seq.length + 1) * (fullM ? .1 : .2)), thinkN = st.seq.filter(id => byId[id] && byId[id].think).length, thinkDue = thinkN < (st.seq.length + 1) * (fullM ? .45 : .5);
   const tpen = it => (it.one && oneN >= oneMax ? 4 : 0) - (it.think && thinkDue ? 1.6 : 0);
   const rpen = u => { if (!fullM) return tpen(byId[u.ids[0]]); const it = byId[u.ids[0]], two = (it.points || 1) > 1;
     return tpen(it) + .9 * (skillN[skillOf(it)] || 0) + (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : tkOld.has(tmplKey(it)) ? .9 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
@@ -590,7 +590,7 @@ function levelOf(kid, subj, g, tid){
   return 2;
 }
 /* A topic set for a skill that has thinking questions (Nehal, 2026-12-28: old easy questions "keep popping up in bunch").
-   New and multi-step questions come first. One-step warm-ups: at most 2 of 10, none for a child who is doing well, up to 5 for a
+   New and multi-step questions come first. One-step warm-ups: at most 1 of 10 (2 in K to 2), none for a child who is doing well, up to 5 for a
    child who needs the basics. Reserve copies fill a place only when nothing better is new. */
 function thinkSeq(t, want, seen, j){
   const lv = levelOf(st.kid, st.subject, st.grade, t.id), ok = it => !seen.has(it.id), cnt = {}, told = [], out = [];
@@ -598,10 +598,10 @@ function thinkSeq(t, want, seen, j){
   const T = part(it => it.think), M = part(it => !it.think && !it.one && !it.rsv), O = part(it => it.one && !it.rsv), RM = part(it => it.rsv && !it.one), RO = part(it => it.rsv && it.one);
   const near = l => l.slice().sort((a, b) => Math.abs((a.diff || 2) - (lv === 1 ? 2 : lv + 1)) - Math.abs((b.diff || 2) - (lv === 1 ? 2 : lv + 1)) || j(a.id) - j(b.id));
   const add = (l, n) => { n = Math.min(n, want - out.length); if (n > 0) out.push(...spread(l.filter(x => !out.includes(x) && ok(x)), n, seen, cnt, told, true)); };
-  const share = n => Math.round(want * n / 10), warm = share(lv === 3 ? 0 : lv === 2 ? 2 : 5);
-  add(O, warm); add(near(T), share([0, 2, 5, 7][lv])); add(near(M.filter(x => !x.psg)), want); add(near(T), want); add(near(M), want);
-  if (lv === 1) add(RO, share(2)); add(RM, want); add(O, share(5) - out.filter(x => x.one).length);
-  // Everything better has been seen: the thinking questions come round again before a sixth warm-up does.
+  const share = n => Math.round(want * n / 10), warm = share(lv === 3 ? 0 : lv === 2 ? (+st.grade >= 3 ? 1 : 2) : 5);
+  add(O, warm); add(near(T), share([0, 3, 6, 8][lv])); add(near(M.filter(x => !x.psg)), want); add(near(T), want); add(near(M), want);
+  if (lv === 1) add(RO, share(2)); add(RM, want); add(O, share(lv === 1 ? 5 : 4) - out.filter(x => x.one).length);
+  // Everything better has been seen: the thinking questions come round again before a fifth warm-up does (a sixth, for a child who needs the basics).
   if (out.length < want) out.push(...spread(near(T.concat(M)).filter(x => !out.includes(x)), want - out.length, new Set(), cnt, told));
   if (out.length < want) out.push(...spread(pool.filter(x => !out.includes(x)), want - out.length, seen, cnt, told));
   // A small skill can run out of different-looking questions: fill the set with what is left, warm-ups last.
