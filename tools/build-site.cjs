@@ -199,6 +199,9 @@ for (const [r, n] of often) if (n > 2) { E1.delete(r); A1.delete(r); }
 for (const it of all) { const r = seenIn(it.stem) || seenIn(it.why) || seenIn(it.stem, A1); if (r) left.push(`${it.id} ("${r}")`); }
 for (const o of Object.values(B).map(b => b.passages).concat(ST.passages)) for (const [id, x] of Object.entries(o || {})) { const r = [].concat(x.paras || []).map(q => seenIn(typeof q === 'string' ? q : JSON.stringify(q))).find(Boolean); if (r) left.push(`${id} ("${r}")`); }
 if (left.length) stop(`${left.length} questions or passages are in a public file, for example ${left.slice(0, 12).join(', ')}`);
+// Real "last changed" dates in the sitemap (see tools/sitemap.cjs).
+{ const SM = require('./sitemap.cjs'), U = 'https://owlmarkapp.com', ps = fs.readFileSync(path.join(PUB, 'sitemap.xml'), 'utf8').match(/<loc>[^<]*/g).map(s => s.slice(5 + U.length));
+  fs.writeFileSync(path.join(OUT, 'sitemap.xml'), SM.xml(U, ps, SM.dates(PUB, ps))); }
 if (['engine.js', 'index.html'].some(f => fs.readFileSync(path.join(OUT, f), 'utf8').includes(dir))) stop('the secret folder name is in a public file');
 if (fs.readdirSync(path.join(OUT, 'items')).some(f => !keep.has('items/' + f))) stop('a question file is still in dist/items');
 console.log(`dist/ ready: ${Object.keys(B).length} banks, ${all.length} questions behind /api/bank, engine ${Math.round(eng.length / 1024)} KB from ${engine.length} of ${files.length} files, version ${v}`);
