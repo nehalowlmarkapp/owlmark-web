@@ -102,3 +102,9 @@ main .on-ghost{background:transparent;border:2px solid var(--teal2);color:var(--
 #on [hidden]{display:none!important}
 @media print{.on-find,.on-found,#onmore{display:none!important}}
 @media (max-width:520px){.on-find input{padding:9px 4px 9px 32px;background-position:10px 50%}.on-find input::-webkit-search-cancel-button{margin-left:0}}
+
+/* The "Think harder" page of a note: its own sheet on paper */
+.on-deeph{margin:26px 0 8px;font-size:1.5em}
+.on-fix summary{cursor:pointer;font-weight:700;color:var(--teal);padding:8px 0;min-height:28px}.on-fix p{margin-top:4px}
+.on-paper{display:none}
+@media print{.on-deep{break-before:page;page-break-before:always}.on-deeph{margin:0 0 4px;font-size:16pt}.on-fix{display:none}.on-paper{display:block}.on-room{font-weight:700;padding-bottom:64px}#ongo li{padding-bottom:62px}#ongo .a{display:none}.on-key{border-top:1px dashed #999;margin-top:14px;padding-top:6px;font-size:9pt}}

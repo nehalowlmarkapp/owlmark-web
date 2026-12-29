@@ -13,6 +13,7 @@ fs.readdirSync(SRC).filter(f => f.endsWith('.js')).sort().forEach(f => { vm.runI
 const PAGE_REV = '2026-12-24', gitDates = {};
 const dates = f => { if (!gitDates[f]){ let d = []; try { d = require('child_process').execFileSync('git', ['log', '--format=%cs', '--', 'notes-src/' + f], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort(); } catch (e){}
   gitDates[f] = d.length ? [d[0], d[d.length - 1] > PAGE_REV ? d[d.length - 1] : PAGE_REV] : [PAGE_REV, PAGE_REV]; } return gitDates[f]; };
+const later = (a, b) => (a > b ? a : b);
 // Notes that several courses share are written once (notes-src/notes-ssz-share.js) and copied here. HOME remembers where a copy came from.
 const HOME = {}, SHARE = win.OWL_NOTE_SHARE || {};
 for (const g of Object.keys(SHARE)) for (const [k, v] of Object.entries(SHARE[g])){
@@ -132,7 +133,7 @@ for (const g of Object.keys(pub)){
       // No hasPart/cssSelector (Nick, 2026-12-24): that markup is for pages that send the locked text to Google, and these never do.
       ld: [{ '@context': 'https://schema.org', '@type': ['Article', 'LearningResource'], headline: `${x.name}: ${inState(g)}${ord(R.gnum(g))} Grade ${cap(R.subj(g))} Study Guide`,
         description: `${x.name}, ${R.label(g)}. ${x.big}`.slice(0, 200), educationalLevel: `Grade ${R.gnum(g)}`, learningResourceType: 'Study guide', inLanguage: 'en',
-        url: SITE + np, image: SITE + '/og.png', datePublished: dates(BORN[g + ' ' + k])[0], dateModified: dates(BORN[g + ' ' + k])[1], author: { '@type': 'Organization', name: 'Owlmark', url: SITE }, publisher: { '@type': 'Organization', name: 'Owlmark', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, mainEntityOfPage: SITE + np, isAccessibleForFree: !x.locked },
+        url: SITE + np, image: SITE + '/og.png', datePublished: dates(BORN[g + ' ' + k])[0], dateModified: NOTES[g][k].deep ? later(dates(BORN[g + ' ' + k])[1], dates(`notes-u${g}-deep.js`)[1]) : dates(BORN[g + ' ' + k])[1], author: { '@type': 'Organization', name: 'Owlmark', url: SITE }, publisher: { '@type': 'Organization', name: 'Owlmark', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, mainEntityOfPage: SITE + np, isAccessibleForFree: !x.locked },
         crumbs([['Home', '/'], ['Owl Notes', '/owl-notes/'], [R.label(g), gp], [x.name, np]])] }));
     if (!home) urls.push(np); }
 }
@@ -140,7 +141,7 @@ for (const g of Object.keys(pub)){
 const sets = Object.keys(pub);
 const menuList = l => `<ul class="on-list">${l.map(g => `<li><a href="${R.gpath(g)}">${e(R.label(g).replace(/^g/, 'G'))}${{ H8: ' (Texas)', V8: ' (Massachusetts)' }[g] || ''} <span class="on-lock">${Object.keys(pub[g]).length} notes</span></a></li>`).join('')}</ul>`;
 const stateSets = sets.filter(own).sort((a, b) => R.label(a) < R.label(b) ? -1 : 1);
-const menu = `<h1>Owl Notes</h1><p class="on-sub">One-page study notes for every skill. Pick a grade and subject, or search every note.</p><div class="on-cta">${R.finder('Search all notes')}</div><p class="on-found" id="onfound" role="status" hidden></p><div id="onmore"></div><div class="on-menu">${menuList(sets.filter(g => !own(g)))}${stateSets.length ? `<h2 class="on-grp">Social studies by state</h2><p class="on-sub">States teach different social studies in the same grade, so these notes follow each state's own course.</p>${menuList(stateSets)}` : ''}</div>`;
+const menu = `<h1>Owl Notes</h1><p class="on-sub">Study notes for every skill, with a Think harder page for every math skill in grades 3 to 8. Pick a grade and subject, or search every note.</p><div class="on-cta">${R.finder('Search all notes')}</div><p class="on-found" id="onfound" role="status" hidden></p><div id="onmore"></div><div class="on-menu">${menuList(sets.filter(g => !own(g)))}${stateSets.length ? `<h2 class="on-grp">Social studies by state</h2><p class="on-sub">States teach different social studies in the same grade, so these notes follow each state's own course.</p>${menuList(stateSets)}` : ''}</div>`;
 if (first) fs.writeFileSync(path.join(OUT, 'index.html'), page({ url: sets.length > 1 ? '/owl-notes/' : R.gpath(first), g: first, k: sets.length > 1 ? '-menu' : '', html: sets.length > 1 ? menu : R.list(first), title: 'Owl Notes: one-page study notes | Owlmark',
   desc: 'Owl Notes are one-page study notes for each skill: the big idea, a picture, worked examples, test tips and quick checks.' }));
 // What the search box looks through: each note's name, its "Words to know" and the line on its card. All of it is already public on the list pages.

@@ -38,7 +38,7 @@ function list(g){
   const blurb = ids => { const a = ids.filter(k => N[k]).map(k => short(N[k].name)); return a.length < 2 ? '' : `<p class="on-grpd">Core ${esc(og)} skills, including ${esc(listOf(a.slice(0, 6)))}${a.length > 6 ? ', and more' : ''}.</p>`; };
   return `<div class="on-bar"><div class="on-crumb" role="navigation" aria-label="Breadcrumb"><a href="/" id="onback">Home</a> / <a href="/owl-notes/">Owl Notes</a> / <span>${esc(label(g))}</span></div><span class="on-cross">${others.map(o => `<a href="${gpath(o)}">${esc(label(o))} notes →</a>`).join('')}</span></div>
     <h1>${st ? esc(st) + ' ' : ''}${esc(ordn(n))} Grade ${esc(G.subject || 'Math')} Study Guides (Owl Notes)</h1>
-    <p class="on-sub">One-page, binder-ready study sheets for every ${esc(og)} skill, built for state test prep and homework help. Each sheet covers the big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, test tips and five quick checks.</p>
+    <p class="on-sub">Binder-ready study sheets for every ${esc(og)} skill, built for state test prep and homework help. Each sheet covers the big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, test tips and five quick checks${/^[3-8]$/.test(String(g)) ? ', plus a Think harder page with a longer problem and three challenges' : ''}.</p>
     ${S.paid ? '' : `<p class="on-sub on-pay"><b>${free.length} notes below are free to open and print in full.</b> Every other note shows its big idea, rules and first worked example. Unlock all ${total} ${esc(label(g))} notes, plus unlimited practice tests, from <b>${price(g)} a month</b>.</p>`}
     <div class="on-cta">${S.paid ? '<a class="on-btn" href="/#family">Go to practice →</a>' : `<a class="on-btn on-pay" href="${plink(g)}">Try a free 10-question ${esc(label(g))} practice set →</a><a class="on-btn on-btn2 on-pay" href="/#pricing">See plans and pricing</a>`}${finder('Search notes')}</div><p class="on-found" id="onfound" role="status" hidden></p>
     ${G.groups.map(([h, ids]) => `<h2 class="on-grp">${esc(h)}</h2>${blurb(ids)}<ul class="on-list">${ids.filter(k => N[k]).map(k => `<li data-w="${esc(terms(N[k]))}"><a href="${npath(g, k)}" target="_blank" rel="noopener">${esc(N[k].name)}${S.paid ? '' : open(g, k) ? ' <span class="on-free">Free</span>' : ' <span class="on-lock" aria-label="Included with a plan">🔒</span>'}<span class="on-desc">${esc(lead(N[k].big))}</span></a></li>`).join('')}</ul>`).join('')}
@@ -72,7 +72,7 @@ function note(g, k){
         <p class="on-cap" style="text-align:left"><a href="${plink(g)}">Or try a free 10-question ${esc(label(g))} practice set →</a></p>
         <p class="on-cap" style="text-align:left">Free notes to read in full: ${FREE[g].map(f => `<a href="${npath(g, f)}">${esc(NOTES[g][f].name)}</a>`).join(' · ')}</p></aside>
       <section class="on-card owl-paywall" data-nosnippet><h2>In the full note</h2>
-        <ul class="on-locked"><li>🎯 Level up: a test-style example</li><li>⚠️ Watch out: the mistake to avoid</li><li>🦉 Remember it: a memory tip</li><li>📝 On the test: how the skill is asked</li><li>✅ Quick check: five questions with answers</li><li>🖨️ A clean copy to print</li></ul></section>
+        <ul class="on-locked"><li>🎯 Level up: a test-style example</li><li>⚠️ Watch out: the mistake to avoid</li><li>🦉 Remember it: a memory tip</li><li>📝 On the test: how the skill is asked</li><li>✅ Quick check: five questions with answers</li>${/^[3-8]$/.test(g) ? '<li>🧠 Think harder: why it works, a longer problem, a mistake to find and three challenge problems</li>' : ''}<li>🖨️ A clean copy to print</li></ul></section>
       </article>`;
   }
   return `<div class="on-bar"><a href="${gpath(g)}">← All ${esc(label(g))} Owl Notes</a><button type="button" id="onprint">Print this page</button></div>
@@ -91,6 +91,13 @@ function note(g, k){
     ${n.life ? `<section class="on-card"><h2>🌎 Where you will use it</h2><p>${esc(n.life)}</p></section>` : ''}
     <section class="on-card"><h2>✅ Quick check</h2><ol class="on-quick" id="onquick">${n.quick.map(([q, a]) => `<li>${esc(q)} <span class="a">${esc(a)}</span></li>`).join('')}</ol>
       <p class="on-noprint" style="margin-top:12px"><button type="button" class="on-ghost" id="onshow" aria-expanded="false">Show answers</button></p></section>
+    ${n.deep ? `<div class="on-deep"><h2 class="on-deeph">🧠 Think harder</h2>
+    <section class="on-card"><h2>💭 Why it works</h2><p>${esc(n.deep.why)}</p></section>
+    <section class="on-card on-ex2"><h2>🪜 A longer problem, step by step</h2>${exHtml(n.deep)}</section>
+    <section class="on-card on-watch"><h2>🔍 Find the mistake</h2><p>${esc(n.deep.said)}</p><details class="on-fix"><summary>What went wrong?</summary><p>${esc(n.deep.fix)}</p></details><p class="on-paper on-room">What went wrong?</p></section>
+    <section class="on-card"><h2>💪 Challenge yourself</h2><ol class="on-quick" id="ongo">${n.deep.go.map(([q, a]) => `<li>${esc(q)} <span class="a">${esc(a)}</span></li>`).join('')}</ol>
+      <p class="on-noprint" style="margin-top:12px"><button type="button" class="on-ghost" id="ongoshow" aria-expanded="false">Show answers</button></p></section>
+    <p class="on-paper on-key"><b>Answers (fold the page here before you start).</b> Find the mistake: ${esc(n.deep.fix)} Challenge yourself: ${n.deep.go.map(([, a], i) => `(${i + 1}) ${esc(a)}`).join('; ')}</p></div>` : ''}
     ${n.links && n.links.length ? `<section class="on-card on-noprint"><h2>🔗 Goes with</h2><p class="on-links">${n.links.filter(l => NOTES[g][l]).map(l => `<a href="${npath(g, l)}">${esc(NOTES[g][l].name)}</a>`).join('')}</p></section>` : ''}
     <p class="on-noprint"><a href="${S.paid ? '/#family' : plink(g)}"><b>Practice this skill on Owlmark${stateOf(g) ? ` (${esc(label(g))})` : subj(g) === 'social studies' ? ' (Texas grade 8 social studies)' : subj(g) === 'civics' ? ' (Massachusetts grade 8 civics)' : ''} →</b></a></p>
     <div class="on-nav">${prev ? `<a href="${npath(g, prev)}">← ${esc(NOTES[g][prev].name)}</a>` : '<span></span>'}${next ? `<a href="${npath(g, next)}">${esc(NOTES[g][next].name)} →</a>` : ''}</div>`;
@@ -162,9 +169,13 @@ function find(){
 }
 function wire(){
   const pr = document.getElementById('onprint'); if (pr) pr.addEventListener('click', () => window.print());
-  const b = document.getElementById('onshow'), q = document.getElementById('onquick');
   find();
-  if (b && q) b.addEventListener('click', () => { const on = q.classList.toggle('show'); b.textContent = on ? 'Hide answers' : 'Show answers'; b.setAttribute('aria-expanded', String(on)); });
+  for (const [x, y] of [['onshow', 'onquick'], ['ongoshow', 'ongo']]){
+    const b = document.getElementById(x), q = document.getElementById(y);
+    if (b && q) b.addEventListener('click', () => { const on = q.classList.toggle('show'); b.textContent = on ? 'Hide answers' : 'Show answers'; b.setAttribute('aria-expanded', String(on)); });
+  }
+  // On paper, "What went wrong?" is always open.
+  const fx = document.querySelector('.on-fix'); if (fx){ let was = false; addEventListener('beforeprint', () => { was = fx.open; fx.open = true; }); addEventListener('afterprint', () => { fx.open = was; }); }
 }
 wire();
 if (k === '-menu') return; // the menu of sets has nothing to unlock
