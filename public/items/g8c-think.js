@@ -1,7 +1,7 @@
 /* Grade 8 math: a third set of thinking questions (2026-12-29), first for the topics that had the fewest (order of operations, equations,
    slope, lines). Level follows Maryland's public evidence guides and the released Massachusetts tests; all problems, numbers and wording
    are Owlmark's own. */
-window.OWL_THINK('8', 'g8k-', ({ mc, en, mu, two, fig, tbl }) => {
+window.OWL_THINK('8', 'g8y-', ({ mc, en, mu, two, fig, tbl }) => {
 /* ---- Order of operations ---- */
 en('NSO.1.7', 4, 'What is the value of (2³ − √36)³ ÷ 2⁻¹?', 16, '', 'Step 1: Work inside the parentheses first: 2³ = 8 and √36 = 6.\nStep 2: 8 − 6 = 2, and 2³ = 8.\nStep 3: 2⁻¹ = 1/2.\nStep 4: 8 ÷ 1/2 = 16.\nWhy does the number get larger when you divide? You ask how many halves are in 8, and there are 16.');
 mc('NSO.1.7', 4, 'Nia says that √(9 + 16) and √9 + √16 are equal, because "the root goes to both numbers." Which check shows that she is wrong?', ['√(9 + 16) = √25 = 5, but √9 + √16 = 3 + 4 = 7.', '√(9 + 16) = √25 = 5, and √9 + √16 = √25 = 5.', '√(9 + 16) = 3 + 16 = 19, but √9 + √16 = 7.', '√(9 + 16) = 25, but √9 + √16 = 9 + 16 = 25.'], 'Step 1: The root sign works like parentheses, so add first: 9 + 16 = 25.\nStep 2: √25 = 5.\nStep 3: Now take each root by itself: 3 + 4 = 7.\nStep 4: 5 and 7 are not equal, so the rule is wrong.\nWhy does it not work? A square with an area of 25 does not have sides as long as two smaller squares put end to end.');

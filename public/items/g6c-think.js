@@ -1,7 +1,7 @@
 /* Grade 6 math: a third set of thinking questions (2026-12-29), first for the topics that had the fewest (inequalities, exponents, ratios,
    percents, expressions). Level follows Maryland's public evidence guides and the released Massachusetts tests; all problems, numbers and
    wording are Owlmark's own. */
-window.OWL_THINK('6', 'g6k-', ({ mc, en, mu, two, fig, tbl }) => {
+window.OWL_THINK('6', 'g6y-', ({ mc, en, mu, two, fig, tbl }) => {
 /* ---- Inequalities ---- */
 mc('AR.1.2', 4, 'A sign at a park says, "Dogs must weigh less than 30 pounds." Another sign says, "Dogs must weigh at least 8 pounds." Which dog may come in?', ['a dog that weighs 8 pounds', 'a dog that weighs 30 pounds', 'a dog that weighs 7.5 pounds', 'a dog that weighs 31 pounds'], 'Step 1: Write both rules: w < 30 and w ≥ 8.\nStep 2: "At least 8" means 8 or more, so 8 is allowed.\nStep 3: "Less than 30" means that 30 itself is not allowed.\nStep 4: Only 8 pounds fits both rules.\nWhy does the small line under the sign matter? In w ≥ 8 the number 8 counts. In w < 30 the number 30 does not.');
 en('AR.1.2', 4, 'n is a whole number. 3n > 20 and n + 5 < 17. How many different values can n have?', 5, 'values', 'Step 1: 3 × 6 = 18 is too small, and 3 × 7 = 21 is more than 20. So n is 7 or more.\nStep 2: 12 + 5 = 17 is not less than 17, so n is 11 or less.\nStep 3: The values are 7, 8, 9, 10 and 11.\nStep 4: That is 5 values.\nWhy test the numbers at the ends? The mistake is most often made there.');
