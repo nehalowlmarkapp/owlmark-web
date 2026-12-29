@@ -92,7 +92,7 @@ TP.R6 = g68(6); TP.R7 = g68(7); TP.R8 = g68(8);
 if (!TP.match) TP.match = (t, it) => t.codes.includes(it.align && it.align['FL-BEST']) && (!t.re || t.re.test(it.stem)) && (!t.not || !t.not.test(it.stem));
 // A tagged (practice-only) question belongs only to the topics that list its tag; untagged questions match by benchmark as before,
 // except in topics marked only, which take tagged questions alone.
-if (!TP.match.tagged){ const base = TP.match; TP.match = (t, it) => (it.tag ? !!(t.tags && t.tags.includes(it.tag)) : !t.only) && base(t, it); TP.match.tagged = true; }
+if (!TP.match.tagged){ const base = TP.match; TP.match = (t, it) => (it.tag ? !!(t.tags && t.tags.includes(it.tag)) : t.only !== true) && base(t, it); TP.match.tagged = true; }
 
 const P = window.OWL_PLANS = window.OWL_PLANS || {};
 if (!P.build) return;

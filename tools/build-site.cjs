@@ -41,6 +41,8 @@ for (const f of files) {
 const B = W.OWL_BANK, ST = W.OWL_STATE, TP = W.OWL_TOPICS, CC = W.OWL_CCSS, PL = W.OWL_PLANS, LS = W.OWL_LESSONS;
 // Saved answers, printed worksheets and "seen" lists name a question by its id, so two questions may not share one.
 for (const k in B) { const ids = new Set(); for (const it of B[k].items) { if (ids.has(it.id)) stop(`two questions in bank ${k} have the id ${it.id}. Give one of them another id.`); ids.add(it.id); } }
+// A topic without questions shows an empty practice set. The sweep looks at one state's topics only, so all of them are counted here.
+for (const k in B) for (const t of Array.isArray(TP[k]) ? TP[k] : []) { const c = B[k].items.filter(it => TP.match(t, it)).length; if (c < 10) stop(`the topic "${t.name}" (${k}, ${t.id}) has only ${c} questions.`); }
 // A question file may also define a drawing (a plain function): the function alone is copied. Anything else would need its file.
 let extra = '';
 for (const [f, ch] of loose) for (const k of ch) {
