@@ -5,8 +5,8 @@
 {
 const BANK = window.OWL_BANK;
 const fig = g => g === 'K' ? 'RL.K.4' : g === '1' ? 'RL.1.4' : g === '2' ? 'RL.2.4' : g === '3' ? 'L.3.5a' : `L.${g}.5a, L.${g}.5b`;
-function ccss(g, code, it){
-  const k = code.split('.').slice(2).join('.'), lit = it.cat !== 'inf';
+function ccss(g, code, it, kind){
+  const k = code.split('.').slice(2).join('.'), lit = (kind || it.cat) !== 'inf';
   switch (k){
     case 'F.1.1': return `RF.${g}.1`;
     case 'F.1.2': return `RF.${g}.2`;
@@ -35,9 +35,12 @@ function ccss(g, code, it){
 for (const key of ['RK', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']){
   const b = BANK[key]; if (!b) continue;
   const g = key.slice(1);
+  // Summary and comparing questions sit in Florida's "across genres" group, so their texts tell whether they are about stories or articles.
+  const votes = {}; for (const it of b.items) if (it.psg && (it.cat === 'lit' || it.cat === 'inf')) for (const p of new Set([String(it.psg), ...[].concat(it.psg)])) votes[p] = (votes[p] || 0) + (it.cat === 'lit' ? 1 : -1);
+  const kindOf = it => { if (!it.psg || it.cat === 'lit' || it.cat === 'inf') return null; const v = votes[String(it.psg)] ?? votes[[].concat(it.psg)[0]]; return v === undefined ? null : v < 0 ? 'inf' : 'lit'; };
   for (const it of b.items){
     const code = it.align && it.align['FL-BEST']; if (!code || (it.align && it.align.CCSS)) continue;
-    const cc = ccss(g, code, it); if (cc) it.align = { ...it.align, CCSS: cc };
+    const cc = ccss(g, code, it, kindOf(it)); if (cc) it.align = { ...it.align, CCSS: cc };
   }
 }
 }

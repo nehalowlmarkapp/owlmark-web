@@ -42,9 +42,9 @@ function genre(it, g){
   if (it.cat === 'lit' || it.cat === 'inf') return it.cat;
   const gk = 'R' + g;
   if (!GENRE[gk]){ const u = {}, b = window.OWL_BANK[gk];
-    for (const x of (b && b.items) || []) if (typeof x.psg === 'string' && (x.cat === 'lit' || x.cat === 'inf')){ const c = u[x.psg] = u[x.psg] || { lit: 0, inf: 0 }; c[x.cat]++; }
+    for (const x of (b && b.items) || []) if (x.psg && (x.cat === 'lit' || x.cat === 'inf')) for (const k of new Set([String(x.psg), ...[].concat(x.psg)])){ const c = u[k] = u[k] || { lit: 0, inf: 0 }; c[x.cat]++; }
     GENRE[gk] = Object.fromEntries(Object.entries(u).map(([p, c]) => [p, c.lit >= c.inf ? 'lit' : 'inf'])); }
-  return GENRE[gk][String(it.psg)] || 'inf';
+  return GENRE[gk][String(it.psg)] || (Array.isArray(it.psg) && GENRE[gk][it.psg[0]]) || 'inf'; // a pair with no story or article question of its own goes by its first text
 }
 /* readCC(o): o = { nm, agency, short, test, timeNote, cats, grades: { g: { len, mix, minutes?, quota? } },
    essay (long essays from pool W), sr (2-point answers from pool SR), drafts (revising/editing drafts from W),
