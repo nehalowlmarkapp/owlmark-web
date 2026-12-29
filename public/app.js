@@ -779,10 +779,14 @@ const clipPlayer = () => clipEl || (clipEl = new Audio());
 // iPhones only allow sound that starts inside the tap itself, so the tap plays a moment of silence and the clips follow on the same player.
 const SILENT = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==';
 const clipSpeed = () => { let v = null; try { v = localStorage.getItem('owl.vrate'); } catch(e){} return v ? { 0.6: 0.75, 0.8: 0.9, 1: 1.05 }[vRate()] : 1; };
-function clipOpen(){ const a = clipPlayer(); a.onended = a.onerror = null; a.src = SILENT; const p = a.play(); if (p) p.catch(() => {}); try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch(e){} }
+// Never start the device's voice next to a clip, not even a silent word: iPhones turn all other sound down while that voice is on, so the
+// first second or two of the clip came out quiet (Nehal, 2026-12-29). Only after a clip was missing does the next tap wake that voice (iPhones allow its first word only inside a tap).
+let wakeVoice = false;
+function clipOpen(){ const a = clipPlayer(); a.onended = a.onerror = null; a.src = SILENT; const p = a.play(); if (p) p.catch(() => {});
+  if (wakeVoice){ wakeVoice = false; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch(e){} } }
 // Plays the clips in order; live() says if this reading is still wanted; fail() is called when a clip is missing, before anything is heard.
 async function clipPlay(units, live, done, fail, begun){
-  let urls; try { urls = await Promise.all(units.map(clipGet)); } catch(e){ if (live()) fail(); return; }
+  let urls; try { urls = await Promise.all(units.map(clipGet)); } catch(e){ wakeVoice = true; if (live()) fail(); return; }
   const a = clipPlayer(); if (!live()) return; try { speechSynthesis.cancel(); } catch(e){} if (begun) begun();
   let i = -1; const next = () => { if (!live()) return; if (++i >= urls.length) return done();
     a.onended = () => setTimeout(next, /^(?:Step \d+|[A-H])\.$|The answer is$/.test(units[i]) ? 60 : 320); a.onerror = () => { if (live()) done(); };
@@ -796,10 +800,11 @@ function readOut(texts, btn, rate = qRate(), device = false){
   const again = rdNow && btn && rdNow.btn === btn; readStop(); if (again) return true;
   const units = !device && voiceOn() ? voiceUnits(texts) : [];
   if (!units.length) return deviceOut(texts, btn, rate);
-  const label = btn ? btn.textContent : '', r = rdNow = { btn, label, clips: true };
+  const label = btn ? btn.dataset.lab || btn.textContent : '', r = rdNow = { btn, label, clips: true };
   if (btn) btn.textContent = btn.dataset.stop || '⏹ Stop reading';
   clipOpen();
-  clipPlay(units, () => rdNow === r, readStop, () => { readStop(); if (!deviceOut(texts, btn, rate) && btn) btn.textContent = 'Read-aloud is not available right now'; });
+  clipPlay(units, () => rdNow === r, readStop, () => { readStop(); if (!deviceOut(texts, btn, rate)){ if (btn) btn.textContent = 'Read-aloud is not available right now'; return; }
+    const d = rdNow; setTimeout(() => { if (d && rdNow === d && !d.on){ readStop(); if (btn && btn.isConnected){ btn.dataset.lab = label; btn.textContent = '🔊 Tap again to listen'; } } }, 3000); });
   return true;
 }
 // The device's own voice: grades without recordings, and when a recording is missing or the internet is off.
