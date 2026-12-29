@@ -68,8 +68,10 @@ const hash = s => crypto.createHash('sha1').update('owl-sample-' + s).digest('he
 const unitOf = it => it.psg ? [].concat(it.psg).join('+') : it.id;
 function sample(items, n) {
   const units = {}; for (const it of items) (units[unitOf(it)] = units[unitOf(it)] || []).push(it);
-  const groups = {}; for (const [u, l] of Object.entries(units)) { const a = l[0], g = [l.some(i => i.sample) ? 0 : l.every(i => i.practice || i.topicOnly || i.explain) ? 2 : 1, a.cat, a.diff || 2, (a.type || 'mc') === 'mc' ? 'mc' : 'x'].join('|'); (groups[g] = groups[g] || []).push(u); }
-  for (const g in groups) groups[g].sort((a, b) => hash(a) < hash(b) ? -1 : 1);
+  const groups = {}; for (const [u, l] of Object.entries(units)) { const a = l[0], g = [l.some(i => i.sample) ? 0 : l.every(i => i.practice || i.topicOnly || i.explain || i.rsv) ? 2 : 1, a.cat, a.diff || 2, (a.type || 'mc') === 'mc' ? 'mc' : 'x'].join('|'); (groups[g] = groups[g] || []).push(u); }
+  // Thinking questions first, one-step warm-ups last (items/_tidy.js): a visitor's sample should show our best.
+  const rank = u => units[u].some(i => i.think) ? 0 : units[u].every(i => i.one) ? 2 : 1;
+  for (const g in groups) groups[g].sort((a, b) => rank(a) - rank(b) || (hash(a) < hash(b) ? -1 : 1));
   const ids = new Set(); let left = n;
   for (const rank of ['0', '1']) { const gs = Object.keys(groups).filter(g => g[0] === rank).sort(); let any = true;
     for (let i = 0; any && left > 0; i++) { any = false; for (const g of gs) { const u = groups[g][i]; if (!u) continue; any = true; if (left <= 0) break; units[u].forEach(it => ids.add(it.id)); left -= units[u].length; } } }

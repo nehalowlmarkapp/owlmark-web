@@ -51,9 +51,19 @@
     for (const it of items){ if (it.psg || it.think || it.explain || it.stretch) continue; if ((it.diff || 2) <= 2) it.one = 1; if (it.sample) continue;
       const m = /^(.*[a-z].*)-\d+[a-z]?$/i.exec(it.id), k = m && !/^r\dr$|^rKr$/.test(m[1]) ? m[1] : ''; if (!k) continue; if (!fams.has(k)) fams.set(k, []); fams.get(k).push(it); }
     for (const l of fams.values()) if (l.length > 6) l.sort((a, b) => (b.diff || 2) - (a.diff || 2) || mix(a.id) - mix(b.id)).slice(6).forEach(it => { it.rsv = 1; }); };
-  const READ = ['K', '5'];
+  // The quick sample (what a visitor sees first) is drawn from questions marked sample: two whole texts with five questions each, or in
+  // Kindergarten to grade 2 short texts with three questions and the thinking skill questions. The older easy ones stay for a child who needs them.
+  const sampleRead = (B, k2) => { const old = B.items.filter(i => i.sample), P = B.passages || {}, by = {};
+    old.forEach(i => { if (k2 ? !(i.diff === 1) : true) delete i.sample; });
+    const key = i => [].concat(i.psg).join('+');
+    B.items.forEach(i => { if (i.psg && !i.practice && !i.topicOnly && !i.explain && !i.pt) (by[key(i)] = by[key(i)] || []).push(i); });
+    const cap = k2 ? 3 : 5, all = Object.values(by).filter(l => l.length >= cap), avg = l => l.reduce((n, i) => n + (i.diff || 2), 0) / l.length;
+    const T = all.filter(l => l[0].think), O = all.filter(l => !l[0].think && [].concat(l[0].psg).length === 1).sort((a, b) => avg(b) - avg(a) || mix(a[0].id) - mix(b[0].id)).slice(0, k2 ? 0 : 5);
+    T.concat(O).forEach(l => l.slice(0, cap).forEach(i => { i.sample = true; }));
+    if (k2){ const n = {}; B.items.filter(i => i.think && !i.psg && !i.practice).sort((a, b) => mix(a.id) - mix(b.id)).forEach(i => { n[i.cat] = (n[i.cat] || 0) + 1; if (n[i.cat] <= 10) i.sample = true; }); } };
+  const READ = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   const B = window.OWL_BANK || {}, S = window.OWL_STATE;
-  for (const g of READ) if (B['R' + g]) sortRead(B['R' + g].items || []);
+  for (const g of READ) if (B['R' + g]){ sortRead(B['R' + g].items || []); sampleRead(B['R' + g], /^[K12]$/.test(g)); }
   for (const k of DO){ if (B[k]) sortBank(B[k].items || [], /^[K12]$/.test(k));
     if (S) for (const x of Object.keys(S.items || {})) if (x.endsWith('-' + k) && !x.startsWith('PT-')) sortBank(S.items[x], false); }
 })();
