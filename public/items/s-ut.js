@@ -34,7 +34,7 @@ const SETS = {
     g6pans: ['S8', '6.3'], m8front: ['S8', '6.3'], g6towns: ['S8', '6.3'], m8coast: ['S8', '6.3'], ut6green: ['S8', '6.3'], g6roof: ['S8', '6.3'], g6breeze: ['S8', '6.3'],
     g7acorn: ['S8', '6.4'], g7deer: ['S8', '6.4'], m8kelp: ['S8', '6.4'], g7compost: ['S8', '6.4'], g7lake: ['S8', '6.4'], g7aphid: ['S8', '6.4'], g7turtle: ['S8', '6.4'] },
   7: { g8filter: ['S8', '7.1'], g8berry: ['S8', '7.4'], g8mammal: ['S8', '7.5'], g8compass: ['S8', '7.1'], g8huddle: ['S8', '7.4'], g8twig: ['S8', '7.4'], g8banana: ['S8', '7.4'], g8trilo: ['S8', '7.5'], g8bumper: ['S8', '7.1'], g8skate: ['S8', '7.1'], g8wagon: ['S8', '7.1'], g8maglev: ['S8', '7.1'], g8carts: ['S8', '7.1'], g8coil: ['S8', '7.1'], g8magnet: ['S8', '7.1'], g8charge: ['S8', '7.1'],
-    g7quarry: ['S8', '7.2'], g7ridge: ['S8', '7.2'], g8cliff: ['S8', '7.2'], ut7rock: ['S8', '7.2'], g7bend: ['S8', '7.2'], g8canyon: ['S8', '7.2'], g7crystal: ['S8', '7.2'], g8isles: ['S8', '7.2'], g8sands: ['S8', '7.2'],
+    g7quarry: ['S8', '7.2'], g7ridge: ['S8', '7.2'], g8cliff: ['S8', '7.2'], ut7rock: ['S8', '7.2'], g7bend: ['S8', '7.2'], g8canyon: ['S8', '7.2'], g7crystal: ['S8', '7.2'], g8isles: ['S8', '7.2'], g8five: ['S8', '7.2'], g8sands: ['S8', '7.2'],
     g6race: ['S8', '7.3'], ut7cells: ['S8', '7.3'], ut7parts: ['S8', '7.3'], ut7levels: ['S8', '7.3'], g6egg: ['S8', '7.3'], g6scope: ['S8', '7.3'],
     g8petal: ['S8', '7.4'], g8breed: ['S8', '7.4'], g6squash: ['S8', '7.4'], m8peas: ['S8', '7.4'], g6runner: ['S8', '7.4'], g8siam: ['S8', '7.4'],
     g8horses: ['S8', '7.5'], g8limbs: ['S8', '7.5'], g8snails: ['S8', '7.5'], g8resist: ['S8', '7.5'], g8embryo: ['S8', '7.5'], g8tusk: ['S8', '7.5'], g8whale: ['S8', '7.5'], ok8embryo: ['S8', '7.5'] },

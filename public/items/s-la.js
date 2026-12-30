@@ -25,17 +25,17 @@ const B8 = (BK.S8 || {}).items || [];
 const skillOf = it => { if (!TP.match) return undefined; for (const g of [8, 6, 7]){ const t = (TP['S' + g] || []).find(x => TP.match(x, it)); if (t) return t.name.replace(/^Grade \d review: /, ''); } return undefined; };
 const copy = tag => it => { const { rev, nat, ...c } = it; const s = skillOf(it); return { ...c, id: tag + it.id, la: true, ...(s ? { skill: s } : {}) }; };
 const pass = list => { if (!ST) return; const P = (BK.S8 || {}).passages || {}; for (const it of list) for (const k of [].concat(it.psg || [])) if (P[k] && !ST.passages[k]) ST.passages[k] = P[k]; };
-const plain = it => !it.ma && !it.nos && !it.ga && !it.fl;
+const plain = it => !it.pool && !it.ma && !it.nos && !it.ga && !it.fl;
 const key = it => [].concat(it.psg)[0];
 
 // Grade 6: everything on Louisiana's grade 6 standards except the review copies of our own grade 6 questions (s8-6...).
 const LA6 = /^MS-(PS1-1|PS2-[1-5]|PS3-[12]|PS4-[12]|ESS1-[123]|ESS3-4|LS1-[12]|LS2-[123])$/;
 const LA6SETS = new Set(['g8carts', 'g8skate', 'g8wagon', 'g8maglev', 'g8quiet', 'g8rise', 'g8tilt', 'g8hidden', 'g8comet', 'g8field', 'g8four', 'g8coil', 'g8ramp', 'g8rope', 'g7models', 'g8lamp', 'g8planets', 'g7deer', 'g7compost', 'g7aphid', 'g8moons', 'g8water', 'g8pull', 'g8charge', 'g8pane', 'g8season', 'g8aster', 'g8compass', 'g8tank', 'g8hail', 'g8fork', 'g8filter', 'g7acorn']);
-const G6 = B8.filter(it => plain(it) && !/^s8-6\d{3}$/.test(it.id) && (it.psg ? LA6SETS.has(key(it)) : LA6.test(code(it))));
+const G6 = B8.filter(it => plain(it) && !(/^s8-(6\d{3}$|r)/.test(it.id) && +it.rev === 6) && (it.psg ? LA6SETS.has(key(it)) : LA6.test(code(it))));
 // Grade 7: everything on Louisiana's grade 7 standards except the review copies of our own grade 7 questions (s8-7...).
 const LA7 = /^MS-(PS1-[245]|PS3-4|ESS2-[456]|ESS3-5|LS1-[367]|LS2-[45]|LS3-2|LS4-[45])$/;
 const LA7SETS = new Set(['g6heat', 'g6towns', 'g6pans', 'g6race', 'g8snails', 'g6mix', 'g6roof', 'g6runner', 'g6breeze', 'g6co2', 'g8resist', 'g8tusk', 'g8rust', 'g8banana', 'g8berry']);
-const G7 = B8.filter(it => plain(it) && !/^s8-7\d{3}$/.test(it.id) && (it.psg ? LA7SETS.has(key(it)) : LA7.test(code(it))));
+const G7 = B8.filter(it => plain(it) && !(/^s8-(7\d{3}$|r)/.test(it.id) && +it.rev === 7) && (it.psg ? LA7SETS.has(key(it)) : LA7.test(code(it))));
 pass(G6); pass(G7);
 
 window.OWL_LA_SCI = { 6: G6.map(copy('la6-')), 7: G7.map(copy('la7-')) };

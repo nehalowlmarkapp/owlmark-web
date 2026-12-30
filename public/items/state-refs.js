@@ -18,7 +18,7 @@
      AK  AK STAR formula sheets, grades 5 to 8.   AL  state reference sheets for grade 5 and grades 6 to 8; grade 4 gets one too
          (ACAP administration manual), but we could not read it.
      ME  the state's Mathematics Reference Sheet, one for all grades, and the Maine Through Year administration guide.
-     MN  formula sheets in grades 5 to 8 (pictures only, not readable for us).   WY  2026-27 WY-TOPP manual: sheets in grades 4 to 10.
+     MN  MCA formula sheets, grades 5 to 8.   WY  WY-TOPP math reference sheets 2026 (grade 4, grades 5 and 6, grades 7 and 8).
      ND  Spring 2026 ND A+ manual: sheets in grades 4 to 8.
    Not found: AR (the general sheet stays, with its sentence). In Maryland and Pennsylvania, grades 6 to 8, the formulas are pictures:
      we could read which shapes and topics the sheet names, and wrote the formulas for those ourselves.
@@ -126,8 +126,19 @@ set('AL', g => g === 4 ? [['Rectangle', [c('Perimeter', 'P = 2l + 2w'), c('Area'
 set('ME', g => [['Perimeter and circumference', [c('Perimeter', 'add the lengths of all the sides'), circ[1]]], ['Area', [tri, rect, circ[0]]], ['Volume', [box, c('Any right prism', 'V = Bh (B = area of the base)'), cyl, cone, ball, c('Pyramid', 'V = ⅓Bh')]], ['Surface area', [c('Any solid', 'add the areas of all the faces and curved parts')]],
   pyth, ['Lines', [c('Slope', 'm = (y₂ − y₁) ÷ (x₂ − x₁)'), c('Equation of a line', 'y = mx + b')]], ['Data', [c('Mean', 'add all the values, then divide by how many there are'), c('Interquartile range (IQR)', 'Q3 − Q1')]]],
   '', g => +g < 8 ? 'Maine gives the same sheet to every grade, so parts of it are for older students' : 'It has the same formulas as Maine’s sheet for this grade');
+/* Minnesota */
+const lines = [c('Slope', 'm = (y₂ − y₁) ÷ (x₂ − x₁)'), c('Slope-intercept form', 'y = mx + b'), c('Point-slope form', 'y − y₁ = m(x − x₁)'), c('Standard form', 'Ax + By = C')];
+set('MN', g => g === 5 ? [['Area', [c('Rectangle or parallelogram', 'A = b × h'), c('Triangle', 'A = ½ × b × h')]]]
+  : g === 6 ? [['Area', [c('Rectangle or parallelogram', 'A = bh'), tri, trap]], ['Volume', [prism]], ['Angles', [c('Sum of the angles in a shape with n sides', 's = 180(n − 2)')]]]
+  : g === 7 ? [['Circles', [circ[0], c('Circumference', 'C = πd')]], ['Prisms and cylinders', [c('Surface area', 'SA = ph + 2B (p = perimeter of the base, B = area of the base)'), c('Volume', 'V = Bh (B = area of the base)')]]]
+  : g === 8 ? [pyth, ['Lines and points', [c('Distance formula', 'd = √((x₂ − x₁)² + (y₂ − y₁)²)'), ...lines]], ['Sequences', [c('Arithmetic sequence', 'f(x) = mx + b'), c('Geometric sequence', 'f(x) = a(b)ˣ')]]] : [], 'the MCA formula sheet for this grade');
+/* Wyoming */
+const wyL = [c('1 yard', '3 feet'), c('1 foot', '12 inches')], wySix = six('').map(([h, r]) => [h, h === L ? [...r, ...wyL] : r]);
+set('WY', g => g === 4 ? [['Area', [c('Rectangle', 'A = l × w')]], [L, [...mile, ...wyL]], [W, wt], [V, [...cap, cm3]]]
+  : g === 5 || g === 6 ? [['Area', [tri]], ['Volume', [c('Right rectangular prism', 'V = B × h or V = l × w × h')]], ...wySix]
+  : g >= 7 ? [['Area and circumference', [tri, par, ...circ]], ['Volume', [prism, cyl, ball, cone]], ...wySix] : [], 'the WY-TOPP reference sheet for this grade');
 /* A sheet is given, but we could not read its exact facts: the general sheet, in these grades only. */
-for (const [s, gs] of [['MN', [5, 6, 7, 8]], ['WY', [4, 5, 6, 7, 8]], ['ND', [4, 5, 6, 7, 8]]]) if (T[s] && T[s].math) T[s].math.refG = gs;
+for (const [s, gs] of [['ND', [4, 5, 6, 7, 8]]]) if (T[s] && T[s].math) T[s].math.refG = gs;
 /* No sheet in math. */
 for (const s of ['NM', 'UT', 'AZ', 'CA', 'CT', 'DE', 'HI', 'ID', 'NV', 'SD', 'WA', 'OR', 'KY', 'MI', 'NC', 'NH', 'VT', 'WI', 'WV']) if (T[s] && T[s].math) T[s].math.ref = () => [];
 }

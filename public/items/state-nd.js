@@ -29,6 +29,9 @@ const MEMO = {};
 const ndCat = (it, g) => { const k = g + ':' + it.id; if (k in MEMO) return MEMO[k];
   const m = /^\d\.([A-Z]+)\.([A-Z])/.exec(ccOf(it, String(g)));
   return MEMO[k] = !m ? null : +g <= 5 && m[1] === 'MD' && m[2] === 'B' ? 'd' : +g === 8 && m[1] === 'EE' && m[2] === 'A' ? 'n' : null; };
+// Average minutes in spring 2025 for grades 3 to 8 (2026 Test Administration Manual, section 3.1); the tests have no time limit.
+const AVG = { math: [59, 67, 78, 71, 65, 61], read: [70, 67, 70, 78, 64, 63], write: [93, 98, 90, 95, 79, 78] };
+const ndTime = (t, say) => Object.entries(t.grades).forEach(([g, G]) => { G.timeNote = `no time limit, like test day (${say(g - 3)})`; });
 const math = ST.mathCC({ nm: 'ND A+', agency: 'the North Dakota Department of Public Instruction', short: 'ND A+ Math', test: 'North Dakota ND A+ Mathematics practice', nonMC: .3, catFn: ndCat,
   timeNote: 'untimed practice (ND A+ is not timed)',
   grades: { 3: gr({ n: 12, a: 11, g: 9, d: 6 }, E), 4: gr({ n: 16, a: 9, g: 7, d: 6 }, E), 5: gr({ n: 16, a: 9, g: 7, d: 6 }, E),
@@ -52,5 +55,6 @@ const read = ST.readCC({ nm: 'ND A+', agency: 'the North Dakota Department of Pu
   about: (g, p) => `Built like the North Dakota ND A+ Grade ${g} English language arts test: about ${p.len - 2} reading questions in the two reading categories of the official blueprint (reading comprehension and text analysis), in the same balance, plus two short essays about texts, as on the ND A+ writing test. The state publishes points, not question counts, so the reading length is approximate. The app does not score the essays; you will see them on the report with a checklist. ND A+ is not timed.` });
 read.cat = it => it.type === 'write' ? 'resp' : num(it) >= 4 ? 'ta' : 'rc';
 read.slack = 1;
+ndTime(math, i => `the average in 2025 was ${AVG.math[i]} minutes`); ndTime(read, i => `the averages in 2025 were ${AVG.read[i]} minutes for reading and ${AVG.write[i]} for writing`);
 ST.tests.ND = { ...ST.tests.ND, math, read };
 }

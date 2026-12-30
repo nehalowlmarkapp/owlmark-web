@@ -32,7 +32,7 @@ const items = g => (BK['S' + g] || {}).items || [];
 const skillOf = (it, grades) => { if (!TP.match) return undefined; for (const g of grades){ const t = (TP['S' + g] || []).find(x => TP.match(x, it)); if (t) return t.name.replace(/^Grade \d review: /, ''); } return undefined; };
 const copy = (tag, grades) => it => { const { rev, nat, ...c } = it; const s = skillOf(it, grades); return { ...c, id: tag + it.id, ky: true, ...(s ? { skill: s } : {}) }; };
 const pass = (g, list) => { if (!ST) return; const P = (BK['S' + g] || {}).passages || {}; for (const it of list) for (const k of [].concat(it.psg || [])) if (P[k] && !ST.passages[k]) ST.passages[k] = P[k]; };
-const plain = it => !it.ma && !it.nos && !it.ga && !it.fl;
+const plain = it => !it.pool && !it.ma && !it.nos && !it.ga && !it.fl;
 
 // Grade 4 test: the grade 3 bank (forces and magnets, life cycles, traits, fossils, survival, weather, climate and hazards).
 const G3 = items(3).filter(it => plain(it) && /^3-(PS|LS|ESS)\d-\d$/.test(code(it)));
@@ -41,8 +41,8 @@ pass(3, G3);
 // Grade 7 test, from the grade 8 bank: Kentucky's grade 6 and 7 standards, except the review copies of grade 7 questions
 // (ids s8-7...), which the grade 7 bank already holds.
 const KY67 = /^MS-(PS1-[12456]|PS2-[1-5]|PS3-[1-5]|PS4-[123]|LS1-[123678]|LS2-[123]|ESS1-[123]|ESS2-[1-6])$/;
-const KY7SETS8 = new Set(['g8carts', 'g8coil', 'g8ramp', 'g8rope', 'g8lamp', 'g8planets', 'g6cup', 'g6heat', 'g6race', 'g6towns', 'g6pans', 'g6mix', 'g6tube', 'g6touch', 'g6egg', 'g6roof', 'g8moons', 'g6oven', 'g6bounce', 'g6scope', 'g6breeze', 'g8pull', 'g8charge', 'g8pane', 'g8season', 'g8carbon', 'g8rust', 'g8isles', 'g8sands', 'g8skate', 'g8wagon', 'g8maglev', 'g8quiet', 'g8rise', 'g8tilt', 'g8hidden', 'g8comet', 'g8field', 'g8four', 'g8aster', 'g8compass', 'g8tank', 'g8hail', 'g8fork', 'g8filter']);
-const G8 = items(8).filter(it => plain(it) && !/^s8-7\d{3}$/.test(it.id) && (it.psg ? KY7SETS8.has([].concat(it.psg)[0]) : KY67.test(code(it))));
+const KY7SETS8 = new Set(['g8carts', 'g8coil', 'g8ramp', 'g8rope', 'g8lamp', 'g8planets', 'g6cup', 'g6heat', 'g6race', 'g6towns', 'g6pans', 'g6mix', 'g6tube', 'g6touch', 'g6egg', 'g6roof', 'g8moons', 'g6oven', 'g6bounce', 'g6scope', 'g6breeze', 'g8pull', 'g8charge', 'g8pane', 'g8season', 'g8carbon', 'g8rust', 'g8isles', 'g8five', 'g8sands', 'g8skate', 'g8wagon', 'g8maglev', 'g8quiet', 'g8rise', 'g8tilt', 'g8hidden', 'g8comet', 'g8field', 'g8four', 'g8aster', 'g8compass', 'g8tank', 'g8hail', 'g8fork', 'g8filter']);
+const G8 = items(8).filter(it => plain(it) && !(/^s8-(7\d{3}$|r)/.test(it.id) && +it.rev === 7) && (it.psg ? KY7SETS8.has([].concat(it.psg)[0]) : KY67.test(code(it))));
 pass(8, G8);
 // Grade 7 test, from the grade 5 bank: questions on grade 5 standards (matter, gravity, energy in food, plants, food webs,
 // Earth's systems, water, the Sun and stars, shadows and the night sky) and the twenty-eight sets on those standards.

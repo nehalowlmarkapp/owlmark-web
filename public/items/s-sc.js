@@ -18,11 +18,11 @@ const B8 = (BK.S8 || {}).items || [];
 const skillOf = it => { if (!TP.match) return undefined; for (const g of [8, 6, 7]){ const t = (TP['S' + g] || []).find(x => TP.match(x, it)); if (t) return t.name.replace(/^Grade \d review: /, ''); } return undefined; };
 const copy = tag => it => { const { rev, nat, ...c } = it; const s = skillOf(it); return { ...c, id: tag + it.id, sc: true, ...(s ? { skill: s } : {}) }; };
 const pass = list => { if (!ST) return; const P = (BK.S8 || {}).passages || {}; for (const it of list) for (const k of [].concat(it.psg || [])) if (P[k] && !ST.passages[k]) ST.passages[k] = P[k]; };
-const plain = it => !it.ma && !it.nos && !it.ga && !it.fl && !it.nc && !it.oh && !it.ok && !it.pa;
+const plain = it => !it.pool && !it.ma && !it.nos && !it.ga && !it.fl && !it.nc && !it.oh && !it.ok && !it.pa;
 const key = it => [].concat(it.psg)[0];
 const SC6 = /^MS-(PS1-4|PS3-[34]|PS4-2|LS1-[1238]|ESS1-4|ESS2-[1-6]|ESS3-2)$/;
-const SC6SETS = new Set(['g7ice', 'g8cliff', 'g7ridge', 'g7quarry', 'g7balloon', 'g7bend', 'g7gauge', 'g8canyon', 'g7wax', 'g7crystal', 'g7volcano', 'g8pane', 'g8isles', 'g8sands', 'g8tsun', 'g8quiet']);
-const G6 = B8.filter(it => plain(it) && !/^s8-6\d{3}$/.test(it.id) && (it.psg ? SC6SETS.has(key(it)) : SC6.test(code(it))));
+const SC6SETS = new Set(['g7ice', 'g8cliff', 'g7ridge', 'g7quarry', 'g7balloon', 'g7bend', 'g7gauge', 'g8canyon', 'g7wax', 'g7crystal', 'g7volcano', 'g8pane', 'g8isles', 'g8five', 'g8sands', 'g8tsun', 'g8quiet']);
+const G6 = B8.filter(it => plain(it) && !(/^s8-(6\d{3}$|r)/.test(it.id) && +it.rev === 6) && (it.psg ? SC6SETS.has(key(it)) : SC6.test(code(it))));
 pass(G6);
 window.OWL_SC_SCI = { 6: G6.map(copy('sc6-')) };
 }

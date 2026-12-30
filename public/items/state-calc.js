@@ -25,7 +25,9 @@
    GRADES 3-5 (added 2026-12-30; before that five states showed a calculator on every question, or none):
      NC 20 of 40 questions (NCDPI EOG Mathematics Test Specifications).   NM session 1 of 2 has none (NM-MSSA Calculator Policy).
      KY Part A has none; size not published (KDE Calculator Use Policy).   MD section 1 has none, section 2 mixes both.
-     TN Subpart 1: 22-24 of 43-53 questions.   VA 11-13 (grade 4) and 10-14 (grade 5) questions; none at all in grade 3. */
+     TN Subpart 1: 22-24 of 43-53 questions.   VA 11-13 (grade 4) and 10-14 (grade 5) questions; none at all in grade 3.
+     MN 4 of the online test's questions in every grade 3 to 8 have none (2024-25 MCA technical manual, 1.3.1); four-function in
+     grades 3 to 5, scientific in 6 and 7, graphing in 8 (Desmos instructions in the state's student tools; 2026 calculator guidelines). */
 if (window.OWL_STATE && window.OWL_STATE.tests){
 const ST = window.OWL_STATE, all = o => ({ 6: o, 7: o, 8: o }), low = o => ({ 3: o, 4: o, 5: o });
 const HALF = { off: .5 }, HALFE = { off: .5, est: true }, THIRD = { off: 1 / 3 }, THIRDE = { off: 1 / 3, est: true };
@@ -39,7 +41,7 @@ const S = {
   IN: all({ cats: ['ns'], est: true }),
   KS: all(THIRDE), KY: { ...low(HALFE), ...all(HALFE) }, LA: all(THIRD), MD: low(HALFE),
   MA: { 7: HALF, 8: HALF }, RI: { 7: HALF, 8: HALF },
-  MN: all({ off: 4 }),
+  MN: { ...low({ off: 4 }), ...all({ off: 4 }) },
   MT: { 6: { items: /Divide Fractions|Computational Fluency/ }, 7: { items: /Rational Numbers/ }, 8: { items: /Irrational Numbers|Exponent Rules/ } },
   NC: { ...low({ off: 20 }), ...all({ off: 15 }) },
   ND: all({ cats: ['n'], est: true }),

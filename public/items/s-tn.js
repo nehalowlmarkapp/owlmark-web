@@ -145,7 +145,7 @@ const SETS = {
     g7cabbage: ['S8', '7.PS1.2'], g7wax: ['S8', '7.PS1.3'], g7yeast: ['S8', '7.LS1.7'], g8carbon: ['S8', '7.PS1.1'], g8rust: ['S8', '7.PS1.4'], g8siam: ['S8', '7.LS3.2'], g8banana: ['S8', '7.LS1.6'], g8berry: ['S8', '7.LS1.6'], g8twig: ['S8', '7.LS1.4'] },
   8: { ok8clip: ['S8', '8.PS2.1'], g8charge: ['S8', '8.PS2.1'], g8pull: ['S8', '8.PS2.3'], g8pane: ['S8', '8.PS4.2'], g8resist: ['S8', '8.LS4.3'], g8coil: ['S8', '8.PS2.2'], ok8rover: ['S8', '8.PS2.3'], g8carts: ['S8', '8.PS2.5'], g8bumper: ['S8', '8.PS2.6'], g8rope: ['S8', '8.PS4.1'], g8lightbox: ['S8', '8.PS4.2'],
     g8signal: ['S8', '8.PS4.3'], g8horses: ['S8', '8.LS4.1'], g8limbs: ['S8', '8.LS4.2'], ok8embryo: ['S8', '8.LS4.2'], g8snails: ['S8', '8.LS4.4'], g8breed: ['S8', '8.LS4.5'], g7ridge: ['S8', '8.ESS2.4'],
-    g8embryo: ['S8', '8.LS4.2'], g8whale: ['S8', '8.LS4.2'], g8tusk: ['S8', '8.LS4.3'], g8isles: ['S8', '8.ESS2.4'],
+    g8embryo: ['S8', '8.LS4.2'], g8whale: ['S8', '8.LS4.2'], g8tusk: ['S8', '8.LS4.3'], g8isles: ['S8', '8.ESS2.4'], g8five: ['S8', '8.ESS2.4'],
     g8skate: ['S8', '8.PS2.6'], g8wagon: ['S8', '8.PS2.5'], g8maglev: ['S8', '8.PS2.2'], g8quiet: ['S8', '8.PS4.2'],
     g8trilo: ['S8', '8.LS4.1'], g8aster: ['S8', '8.PS2.3'], g8compass: ['S8', '8.PS2.2'], g8tank: ['S8', '8.PS4.1'], g8fork: ['S8', '8.PS4.1'], g8filter: ['S8', '8.PS2.5'], g8mammal: ['S8', '8.LS4.1'] }
 };

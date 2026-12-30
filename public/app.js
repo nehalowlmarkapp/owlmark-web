@@ -257,6 +257,8 @@ function askFrom(u, n){
   add(n, () => true);
   return u.ids.filter(id => out.includes(id)); // asked in the order they were written
 }
+// The performance task that will end this test (the same one each time it is asked during the test).
+const nextTask = () => { const c = prefer(tasks, seenGet()); return c[((st.t0 | 0) >>> 0) % c.length]; };
 function extend(){
   if (st.mode === 'topic' || st.mode === 'recheck') return false;
   const target = st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length;
@@ -264,7 +266,7 @@ function extend(){
   if (st.seq.length - extra >= target) return false;
   if (tasks.length && st.seq.length - extra >= target - tasks[0].ids.length){ // time for the performance task
     if (st.seq.some(id => byId[id] && byId[id].pt)) return false;
-    const c = prefer(tasks, seenGet()); st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; }
+    st.seq.push(...nextTask().ids); return true; }
   const used = new Set(st.seq), lv = levels(st.seq, st.ans);
   const capped = prof && prof.cap && st.mode === 'full' ? prof.cap.filter(x => st.seq.filter(id => byId[id] && x.test(byId[id])).length >= x.n) : []; // state tests: no more essays than test day has
   let free = units.filter(u => !u.ids.some(id => used.has(id)) && !capped.some(x => x.test(byId[u.ids[0]])));
@@ -404,11 +406,14 @@ function extend(){
   // Each question already in the test from the same benchmark now counts against another one from it.
   const skillOf = it => it && it.align && (it.align['FL-BEST'] || it.align.CCSS) || '', skillN = {};
   if (fullM) st.seq.forEach(id => { const c = skillOf(byId[id]); if (c) skillN[c] = (skillN[c] || 0) + 1; });
+  // The task at the end is about one or two skills, up to five questions: the questions before it leave those skills alone,
+  // and ask less about the skills next to them (before 2026-12-30, 7 of 22 questions in a short grade 3 test were about time).
+  const taskNear = {}; if (fullM && tasks.length) nextTask().ids.forEach(id => { const c = skillOf(byId[id]); if (c){ skillN[c] = (skillN[c] || 0) + 1; const r = c.replace(/\.[^.]*$/, ''); taskNear[r] = (taskNear[r] || 0) + .25; } });
   // Thinking questions lead; one-step warm-ups are at most about 1 in 10 of a full test and 2 in 10 of a short one.
   const oneN = st.seq.filter(id => byId[id] && byId[id].one).length, oneMax = Math.floor((st.seq.length + 1) * (fullM ? .1 : .2)), thinkN = st.seq.filter(id => byId[id] && byId[id].think).length, thinkDue = thinkN < (st.seq.length + 1) * (fullM ? .45 : .5);
   const tpen = it => (it.one && oneN >= oneMax ? 4 : 0) - (it.think && thinkDue ? 1.6 : 0);
   const rpen = u => { if (!fullM) return tpen(byId[u.ids[0]]); const it = byId[u.ids[0]], two = (it.points || 1) > 1;
-    return tpen(it) + .9 * (skillN[skillOf(it)] || 0) + (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : tkOld.has(tmplKey(it)) ? .9 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
+    return tpen(it) + .9 * (skillN[skillOf(it)] || 0) + (taskNear[skillOf(it).replace(/\.[^.]*$/, '')] || 0) + (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : tkOld.has(tmplKey(it)) ? .9 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
       + (+st.grade >= 6 ? (it.type === 'multi' ? (multiDue ? -1.3 : .8) : 0) + (isWordy(it) ? (wordyDue ? -.9 : 0) : 0) : 0) // grades 6-8: select-all and longer stories
       + (offNow && calcHeavy(it) ? 4.5 : 0); }; // nothing that really needs a calculator in the no-calculator part
   // One long passage set per test where the state's design has one (Massachusetts and Rhode Island: a long set with 12 questions).

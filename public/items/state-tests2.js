@@ -625,6 +625,7 @@ ST.tests.MN = { name: 'MCA', state: 'Minnesota',
     grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, { len: 42, mix: { tcd: 17, sap: 25 } }])), // same 42 items and category ranges in every grade (Reading MCA-IV Test Specifications, Dec 2025); grades 6-8 added 2026-12-21
     about: (g, p) => `Built like the Minnesota Reading MCA Grade ${g} test: ${p.len} questions about stories, poems and articles, in the two MCA reporting areas: themes, central ideas, details and vocabulary; and structure, author's perspective and arguments. This practice is untimed.`,
     tips: { tcd: 'After reading, ask "What is this mostly about? Which details show it?" and talk about one new word.', sap: 'Ask "Why did the author write this? How is it organized? Which reason is strongest?"' } }) };
+ST.tests.MN.math.calc = { 3: 'basic', 4: 'basic', 5: 'basic', 6: 'sci', 7: 'sci', 8: 'graphing' }; // all but four questions; see state-calc.js
 ST.tests.MN.read.cat = it => ccNum(it) >= 5 ? 'sap' : 'tcd';           // Common Core reading standards 1-4 and vocabulary vs 5-9
 /* ===== Alabama: ACAP Summative =====
    Checked 2026-12-16 against the Alabama Achieves 2024 ACAP Summative test blueprints (possible points). Math: 42
