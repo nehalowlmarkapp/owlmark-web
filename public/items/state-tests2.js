@@ -90,7 +90,7 @@ ST.readCC = readCC;
    tests with two essays (IAR, NJSLA, TCAP) can run many times without repeating a prompt. Literature passages get
    a literary analysis prompt, informational passages an explanatory one. Not scored by the app. */
 ST.lazy.EW = gk => {
-  const b = window.OWL_BANK[gk]; if (!b || !b.passages) return [];
+  const b = window.OWL_BANK[gk]; if (!b || !b.passages || gk === 'RK' || gk === 'R1') return []; // no essays in kindergarten and grade 1
   const g = gk.slice(1), out = [], R = ST.lib.rng('owl-ew-' + gk), seen = new Set();
   for (const x of b.items){
     if (x.practice || typeof x.psg !== 'string' || seen.has(x.psg) || !b.passages[x.psg]) continue;

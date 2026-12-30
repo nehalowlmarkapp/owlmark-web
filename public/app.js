@@ -3063,7 +3063,7 @@ function refSheet(){
     sec('Customary to metric (about)', [['1 inch', '2.54 centimeters'], ['1 foot', '0.305 meter'], ['1 mile', '1.61 kilometers'], ['1 cup', '0.24 liter'], ['1 gallon', '3.785 liters'], ['1 ounce', '28.35 grams'], ['1 pound', '0.454 kilogram']]);
     sec('Metric to customary (about)', [['1 centimeter', '0.39 inch'], ['1 meter', '3.28 feet'], ['1 kilometer', '0.62 mile'], ['1 liter', '4.23 cups'], ['1 liter', '0.264 gallon'], ['1 gram', '0.0352 ounce'], ['1 kilogram', '2.204 pounds']]);
   }
-  return `<p class="note">Owlmark's reference sheet for Grade ${esc(st.grade)}. It has the same facts as the sheet for this grade on test day, so practice using it.</p>${L.join('')}`;
+  return `<p class="note">Owlmark's reference sheet for Grade ${esc(st.grade)}. ${prof && prof.key !== 'FL' ? 'The sheet your state gives on test day may look different.' : 'It has the same facts as the sheet for this grade on test day, so practice using it.'}</p>${L.join('')}`;
 }
 // FAST gives math reference sheets in Grades 4-8 only.
 // Calculator: a small expression parser (no eval). Supports + − × ÷ ^ ( ) √ π % and unary minus.

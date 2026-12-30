@@ -246,7 +246,7 @@ const GA8 = { 'OWLM.MIX': 'mt', 'MS-PS1-1': 'mt', 'MS-PS1-2': 'mt', 'MS-PS1-4': 
   'MS-PS2-3': 'fc', 'MS-PS2-4': 'fc', 'MS-PS2-5': 'fc', 'S8P5.b': 'fc' };
 const ga8Two = it => gaRich(it) && (it.points || 1) > 1, ga8One = it => gaRich(it) && (it.points || 1) === 1;
 const sciGA = {
-  short: 'Georgia Milestones Science', test: 'Georgia Milestones Science practice', minutes: 0, timeNote: 'no timer on this practice test',
+  short: 'Georgia Milestones Science', test: 'Georgia Milestones Science practice', minutes: 80, timeNote: 'two sections of up to 40 minutes on test day; most students need 20 to 30 minutes for each', // Student Assessment Handbook 2026-2027, page 105
   lenNote: 'The real test has 42 questions, and 4 of them are tryout questions that do not count. This practice test has the 38 that count.',
   grades: { 5: { len: 38, mix: { e: 9, p: 13, l: 16 } },
     // Grade 8 is physical science only (blueprint, July 2025): Matter 28%, Energy 18%, Motion 15%, Waves 24%, Force 15% of 46 points;

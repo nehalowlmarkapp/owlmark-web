@@ -386,8 +386,9 @@ const paRead = {
 ST.tests.PA = { name: 'PSSA', state: 'Pennsylvania', math: paMath, read: paRead };
 
 /* ===== Georgia: Milestones End-of-Grade (math) =====
-   Checked 2026-12-16 against the GaDOE Georgia Milestones Mathematics Blueprints (May 2023, effective 2023-24, for the
-   Georgia K-12 Mathematics Standards): grades 3-8 each have 50 scored items (42 one-point selected-response or
+   Checked 2026-12-16 and again 2026-12-30 against the GaDOE Georgia Milestones Mathematics Blueprints (July 2025, for the
+   Georgia K-12 Mathematics Standards; points for each standard are in GAT below). Times and calculators: 2026-2027 Student
+   Assessment Handbook (GaDOE, July 2026), pages 69, 70 and 105. Lengths: grades 3-8 each have 50 scored items (42 one-point selected-response or
    technology-enhanced + 8 two-point technology-enhanced; 58 points) plus 5 field-test items. Approximate points by
    reporting category: G3 Numerical 14, Patterning & Algebraic 20, Measurement & Data 10, Geometric & Spatial 14.
    G4 30/7/8/13. G5 38/6/7/7. G6 Numerical 29, Patterning & Algebraic 22, Geometric & Spatial 7. G7 Numerical 12,
@@ -396,17 +397,35 @@ ST.tests.PA = { name: 'PSSA', state: 'Pennsylvania', math: paMath, read: paRead 
    standards, 2025-26) could not be checked from here. */
 const GAC = { NR: 'Numerical Reasoning', PAR: 'Patterning and Algebraic Reasoning', MDR: 'Measurement and Data Reasoning', GSR: 'Geometric and Spatial Reasoning', PR: 'Probability Reasoning', FGR: 'Functional and Graphical Reasoning' };
 const gaCats = keys => Object.fromEntries(keys.map(k => [k, GAC[k]]));
+// Georgia's own place for each practice topic: [area, big idea]. GAN = questions for each big idea, from its points in the blueprint (50 questions for 58 points).
+const GAT = {
+  3: { pv: 'NR 1', round: 'NR 1', unit: 'NR 4', cmpf: 'NR 4', equiv: 'NR 4', nline: 'NR 4', whole: 'NR 4', addsub: 'PAR 2', est: 'PAR 2', mult: 'PAR 3', multi: 'PAR 3', props: 'PAR 3', x10: 'PAR 3', div: 'PAR 3', unk: 'PAR 3', pat: 'PAR 3', facts: 'PAR 3',
+    graphs: 'MDR 5', time: 'MDR 5', liquid: 'MDR 5', mass: 'MDR 5', lineplot: 'MDR 5', quad: 'GSR 6', lines: 'GSR 6', area: 'GSR 7', perim: 'GSR 7' },
+  4: { pv: 'NR 1', round: 'NR 1', addsub: 'NR 2', est: 'NR 2', mult: 'NR 2', div: 'NR 2', multi: 'NR 2', eq: 'NR 2', equiv: 'NR 4', cmpf: 'NR 4', addf: 'NR 4', dec: 'NR 5', factors: 'PAR 3', pat: 'PAR 3', timemoney: 'MDR 6', conv: 'MDR 6', data: 'MDR 6', angles: 'GSR 7', area: 'GSR 8', shapes: 'GSR 8' },
+  5: { pv: 'NR 1', round: 'NR 1', decas: 'NR 1', money: 'NR 1', fdiv1: 'NR 3', addf: 'NR 3', multf: 'NR 3', divf: 'NR 3', cmpf: 'NR 3', mult: 'NR 2', div: 'NR 2', multi: 'NR 2', ooo: 'NR 2', pat: 'PAR 6', coord: 'PAR 6', data: 'MDR 7', conv: 'MDR 7', shapes: 'GSR 8', vol: 'GSR 8' },
+  6: { decmd: 'NR 1', frmd: 'NR 1', multi: 'NR 1', stats: 'NR 2', plots: 'NR 2', rat: 'NR 3', abs: 'NR 3', ratio: 'NR 4', rate: 'NR 4', pct: 'NR 4', fdp: 'NR 4', gcf: 'PAR 6', exp: 'PAR 6', expr: 'PAR 6', equiv: 'PAR 6', eq: 'PAR 7', ineq: 'PAR 7', coord: 'PAR 8', area: 'GSR 5', vol: 'GSR 5' },
+  7: { ops: 'NR 1', word: 'NR 1', conv: 'NR 1', expr: 'PAR 2', eq: 'PAR 2', ineq: 'PAR 2', pct: 'PAR 4', prop: 'PAR 4', propr: 'PAR 4', propw: 'PAR 4', urate: 'PAR 4', slope: 'PAR 4', scale: 'PAR 4', stats: 'PAR 4', sample: 'PAR 4', area: 'GSR 5', circle: 'GSR 5', cyl: 'GSR 5', prism: 'GSR 5', angles: 'GSR 5', prob: 'PR 6' },
+  8: { irr: 'NR 1', sci: 'NR 1', exp: 'NR 1', roots: 'NR 1', eq: 'PAR 3', ineq: 'PAR 3', slope: 'PAR 4', func: 'FGR 5', lineq: 'FGR 5', compf: 'FGR 5', scatter: 'FGR 6', sys: 'FGR 7', pyth: 'GSR 8', volcs: 'GSR 8' } };
+const GAN = { 3: { 'NR 1': 5, 'NR 4': 7, 'PAR 2': 5, 'PAR 3': 12, 'GSR 6': 5, 'GSR 7': 7 }, 4: { 'NR 1': 6, 'NR 2': 7, 'NR 4': 7, 'NR 5': 6, 'GSR 7': 5, 'GSR 8': 6 }, 5: { 'NR 1': 12, 'NR 3': 12, 'NR 2': 9 },
+  6: { 'NR 1': 5, 'NR 2': 7, 'NR 3': 6, 'NR 4': 7, 'PAR 6': 7, 'PAR 7': 6, 'PAR 8': 6 }, 7: { 'PAR 2': 10, 'PAR 4': 14 }, 8: { 'PAR 3': 9, 'PAR 4': 5, 'FGR 5': 9, 'FGR 6': 5, 'FGR 7': 6 } };
+const gaSeen = {}; // question id -> its place, so each question is matched to a topic only once
+const gaAt = (it, g) => { const T = window.OWL_TOPICS, l = T && T[g]; if (!l || !GAT[g] || !l.length) return '';
+  const k = g + it.id; if (k in gaSeen) return gaSeen[k];
+  const t = it.ownTp || (l.find(t => T.match(t, it)) || {}).id; return gaSeen[k] = GAT[g][t] || ''; }; // ownTp: a state-only question, labelled by std-own.js
+const gaQ = g => Object.entries(GAN[g]).map(([k, n]) => ({ cat: k.split(' ')[0], n, test: it => gaAt(it, g) === k }));
 const gaMath = {
-  short: 'Georgia Milestones Math', test: 'Georgia Milestones Mathematics practice', minutes: 140, nonMC: .16, timeNote: 'two sections of about 65 to 70 minutes on test day', // two sections of 65 to 70 minutes (Houston County's EOG page, hcbe.net/assessments/eog, read again 2026-12-30: 65 and 65)
+  short: 'Georgia Milestones Math', test: 'Georgia Milestones Mathematics practice', minutes: 130, timeNote: 'two sections of up to 65 minutes on test day; most students need 30 to 50 minutes for each', // handbook, page 105
+  kinds: { mc: .76, entry: .08, tei: .16 }, two: .16, // blueprint: 8 two-point questions and up to 5 other technology-enhanced ones among the 50 that count
+  calc: { 6: 'sci', 7: 'sci', 8: 'sci' }, // handbook, page 69: none in grades 3 to 5; basic or scientific in grades 6 and 7; scientific or graphing in grade 8
   grades: {
-    3: { len: 50, cats: gaCats(['NR', 'PAR', 'MDR', 'GSR']), mix: { NR: 12, PAR: 17, MDR: 9, GSR: 12 } },
-    4: { len: 50, cats: gaCats(['NR', 'PAR', 'MDR', 'GSR']), mix: { NR: 26, PAR: 6, MDR: 7, GSR: 11 } },
-    5: { len: 50, cats: gaCats(['NR', 'PAR', 'MDR', 'GSR']), mix: { NR: 33, PAR: 5, MDR: 6, GSR: 6 } },
-    6: { len: 50, cats: gaCats(['NR', 'PAR', 'GSR']), mix: { NR: 25, PAR: 19, GSR: 6 } },
-    7: { len: 50, cats: gaCats(['NR', 'PAR', 'GSR', 'PR']), mix: { NR: 10, PAR: 24, GSR: 8, PR: 8 } },
-    8: { len: 50, cats: gaCats(['NR', 'PAR', 'FGR', 'GSR']), mix: { NR: 9, PAR: 14, FGR: 20, GSR: 7 } }
+    3: { len: 50, quota: gaQ(3), cats: gaCats(['NR', 'PAR', 'MDR', 'GSR']), mix: { NR: 12, PAR: 17, MDR: 9, GSR: 12 } },
+    4: { len: 50, quota: gaQ(4), cats: gaCats(['NR', 'PAR', 'MDR', 'GSR']), mix: { NR: 26, PAR: 6, MDR: 7, GSR: 11 } },
+    5: { len: 50, quota: gaQ(5), cats: gaCats(['NR', 'PAR', 'MDR', 'GSR']), mix: { NR: 33, PAR: 5, MDR: 6, GSR: 6 } },
+    6: { len: 50, quota: gaQ(6), cats: gaCats(['NR', 'PAR', 'GSR']), mix: { NR: 25, PAR: 19, GSR: 6 } },
+    7: { len: 50, quota: gaQ(7), cats: gaCats(['NR', 'PAR', 'GSR', 'PR']), mix: { NR: 10, PAR: 24, GSR: 8, PR: 8 } },
+    8: { len: 50, quota: gaQ(8), cats: gaCats(['NR', 'PAR', 'FGR', 'GSR']), mix: { NR: 9, PAR: 14, FGR: 20, GSR: 7 } }
   },
-  cat(it, g){ const p = parts(it); g = +g; if (!p) return 'NR';
+  cat(it, g){ const own = gaAt(it, g); if (own) return own.split(' ')[0]; const p = parts(it); g = +g; if (!p) return 'NR';
     if (g === 3 && p.d === 'NSO' && p.c === 2 && p.b >= 3) return 'PAR'; // grade 3 multiplication and division
     if (p.d === 'NSO' || p.d === 'FR') return 'NR';
     if (p.d === 'AR') return g === 8 && p.c >= 3 ? 'FGR' : g === 4 && it.cat === 'fd' ? 'NR' : 'PAR';
@@ -414,7 +433,7 @@ const gaMath = {
     if (p.d === 'GR') return 'GSR';
     if (p.d === 'DP') return g === 7 && p.c === 2 ? 'PR' : g === 8 ? (p.c === 1 ? 'FGR' : 'NR') : g === 6 ? 'NR' : g === 7 ? 'PAR' : 'MDR';
     return g >= 6 ? 'GSR' : 'MDR'; },
-  about(g){ return `Built like the Georgia Milestones Grade ${g} math test: ${this.len} questions across the Georgia reporting categories, in the same balance as the state blueprint. About 1 in 6 questions are the kind that take a typed or multi-part answer. The real test has two sections of about 65 to 70 minutes, so the timer here is set to 140 minutes; take a break in the middle if needed.`; },
+  about(g){ return `Built like the Georgia Milestones Grade ${g} math test: ${this.len} questions across the Georgia reporting categories, in the same balance as the state blueprint. About 1 in 4 questions take a typed, multi-part or drag-and-drop answer. ${+g < 6 ? 'Calculators are not allowed on this test.' : +g < 8 ? 'A basic or scientific calculator is allowed.' : 'A scientific or graphing calculator is allowed; the one here is scientific.'} The real test has two sections. Most students need 30 to 50 minutes for each, and 65 minutes is the most, so the timer here is set to 130 minutes.`; },
   tips: { NR: 'Practice place value, fractions and operations with money and recipes.', PAR: 'Look for patterns and write "missing number" equations together.', MDR: 'Measure, tell time and read graphs together.',
     GSR: 'Find shapes, angles and areas around the house.', PR: 'Flip coins or roll dice and talk about how likely each result is.', FGR: 'Graph a weekly savings plan and describe the slope.' },
   note: disclaim('Georgia Milestones', 'the Georgia Department of Education')
@@ -422,24 +441,27 @@ const gaMath = {
 /* ELA (redesigned from 2025-26; from the GaDOE EOG Assessment Guide on DRC INSIGHT, shared by Nick 2026-12-16;
    peer revision in grades 4, 6, 7 also confirmed by publisher summaries). Three sections: Section 1 is an integrated
    task on 2-3 sources (grades 3-4) or 3-4 (grade 5+): 3 items plus an 8-point extended writing task (opinion) in
-   grades 3, 5, 8, or a selected-response peer revision task in grades 4, 6, 7; 90 min max (50 in grades 4, 6, 7).
+   grades 3, 5, 8, or a selected-response peer revision task in grades 4, 6, 7 (45 questions that count there: 27 and 18; blueprints of August 2025); 90 min max (50 in grades 4, 6, 7).
    Sections 2 and 3: 23-24 reading and language items each on 3-4 single or paired passages, 75 min max each.
    Grades 3/5/8 points: Interpreting Texts 34 (20 one-point + 7 two-point items), Constructing Texts 26 (8 one-point
-   + 5 two-point + writing task). About 50-52 items in all with unscored field-test items; we give the 41 scored ones. */
+   + 5 two-point + writing task). About 50-52 items in all with unscored field-test items; we give the 41 or 45 that count. Times: 2026-2027 Student Assessment
+   Handbook, page 105 (most time 90 + 75 + 75 minutes, or 50 + 75 + 75 in grades 4, 6 and 7). */
 const gaRead = {
-  short: 'Georgia Milestones ELA', test: 'Georgia Milestones End-of-Grade English Language Arts practice', pools: ['W', 'EW', 'LR'],
+  short: 'Georgia Milestones ELA', test: 'Georgia Milestones End-of-Grade English Language Arts practice', pools: ['W', 'EW', 'LR'], nonMC: .33, // 12 to 15 two-point questions and up to 5 others are technology-enhanced
   cats: { it: 'Interpreting Texts', ct: 'Constructing Texts' },
   grades: {
     3: { len: 41, minutes: 240, mix: { it: 27, ct: 14 }, cap: [{ n: 1, test: it => it.type === 'write' }],
       quota: [{ cat: 'ct', n: 1, from: 3, test: it => it.type === 'write' }, { cat: 'ct', n: 4, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }] },
-    4: { len: 41, minutes: 200, mix: { it: 27, ct: 14 }, cap: [{ n: 0, test: it => it.type === 'write' }],
-      quota: [{ cat: 'ct', n: 6, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }] },
+    4: { len: 45, minutes: 200, mix: { it: 27, ct: 18 }, cap: [{ n: 0, test: it => it.type === 'write' }],
+      quota: [{ cat: 'ct', n: 10, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }] },
     5: { len: 41, minutes: 240, mix: { it: 27, ct: 14 }, cap: [{ n: 1, test: it => it.type === 'write' }],
       quota: [{ cat: 'ct', n: 1, from: 3, test: it => it.type === 'write' }, { cat: 'ct', n: 4, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }] },
-    // Grades 6-8: no draft pool yet, so Constructing Texts is one-sentence revising and editing (grades 6-7 peer revision) plus the grade 8 essay
-    6: { len: 41, minutes: 200, mix: { it: 27, ct: 14 }, cap: [{ n: 0, test: it => it.type === 'write' }] },
-    7: { len: 41, minutes: 200, mix: { it: 27, ct: 14 }, cap: [{ n: 0, test: it => it.type === 'write' }] },
-    8: { len: 41, minutes: 240, mix: { it: 27, ct: 14 }, cap: [{ n: 1, test: it => it.type === 'write' }], quota: [{ cat: 'ct', n: 1, from: 3, test: it => it.type === 'write' }] }
+    6: { len: 45, minutes: 200, mix: { it: 27, ct: 18 }, cap: [{ n: 0, test: it => it.type === 'write' }],
+      quota: [{ cat: 'ct', n: 10, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }] },
+    7: { len: 45, minutes: 200, mix: { it: 27, ct: 18 }, cap: [{ n: 0, test: it => it.type === 'write' }],
+      quota: [{ cat: 'ct', n: 10, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }] },
+    8: { len: 41, minutes: 240, mix: { it: 27, ct: 14 }, cap: [{ n: 1, test: it => it.type === 'write' }],
+      quota: [{ cat: 'ct', n: 1, from: 3, test: it => it.type === 'write' }, { cat: 'ct', n: 8, test: it => it.type !== 'write' && /^w\d-/.test(it.id) }] }
   },
   onTest(it, g){
     if (it.type === 'write') return [3, 5, 8].includes(+g) && (!!it.essay || /^w\d-/.test(it.id)); // essays only; grades 4, 6, 7 do peer revision instead
@@ -448,8 +470,8 @@ const gaRead = {
   },
   cat: it => it.type === 'write' || it.cat === 'write' || editLang(it) || it.cat === 'research' || it.cat === 'listen' ? 'ct' : 'it',
   about(g){ return [4, 6, 7].includes(+g)
-    ? `Built like the Georgia Milestones Grade ${g} English language arts test: ${this.len} questions in the two areas the test reports. Interpreting Texts: stories, poems and articles, some in pairs. Constructing Texts: using sources and a peer revision task, where your child improves a classmate's draft by fixing sentences, word choice and grammar. The real test has three sections over two days and up to 200 minutes; take breaks between parts if needed.`
-    : `Built like the Georgia Milestones Grade ${g} English language arts test: ${this.len} questions in the two areas the test reports. Interpreting Texts: stories, poems and articles, some in pairs. Constructing Texts: using sources, fixing drafts and grammar, and ${+g === 8 ? 'an argument essay' : 'an opinion essay'} based on what your child read (8 of the 60 points on test day). The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. The real test has three sections over two days and up to 240 minutes; take breaks between parts if needed.`; },
+    ? `Built like the Georgia Milestones Grade ${g} English language arts test: ${this.len} questions in the two areas the test reports. Interpreting Texts: stories, poems and articles, some in pairs. Constructing Texts: using sources and a peer revision task, where your child improves a classmate's draft by fixing sentences, word choice and grammar. The real test has three sections. Most students need 80 to 130 minutes in all, and 200 minutes is the most; take breaks between parts if needed.`
+    : `Built like the Georgia Milestones Grade ${g} English language arts test: ${this.len} questions in the two areas the test reports. Interpreting Texts: stories, poems and articles, some in pairs. Constructing Texts: using sources, fixing drafts and grammar, and ${+g === 8 ? 'an argument essay' : 'an opinion essay'} based on what your child read (8 of the 60 points on test day). The essay is not scored by the app; you will see it on the report with a checklist and a sample answer. The real test has three sections. Most students need 100 to 160 minutes in all, and 240 minutes is the most; take breaks between parts if needed.`; },
   writeNote: 'On test day, the essay is scored for purpose and organization (3 points), evidence and elaboration (3) and language usage and conventions (2): a clear opinion or claim, reasons backed by details from the texts, linking words, a conclusion, and complete sentences. Read it together and check each line.',
   tips: { it: 'After reading together, ask "What is this mostly about?" and "Which sentence proves it?" Try two short texts on the same topic and compare them.',
     ct: 'Have your child write a short opinion with two reasons from something you read together, then reread it aloud and fix one thing.' },

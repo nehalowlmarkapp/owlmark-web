@@ -12,7 +12,7 @@ if (ST && ST.tests.GA){
   const two = it => it.type !== 'mc', of = c => it => it.cat === c && it.type !== 'mc';
   const ORDER = ['h', 'c', 'h', 'g', 'h', 'e', 'c', 'h'], FROM = [4, 8, 12, 17, 21, 25, 29, 33];
   ST.tests.GA.socga = {
-    short: 'Georgia Milestones Social Studies', test: 'Georgia Milestones Social Studies practice', minutes: 0, slack: 0, timeNote: 'no timer on this practice test',
+    short: 'Georgia Milestones Social Studies', test: 'Georgia Milestones Social Studies practice', minutes: 70, slack: 0, timeNote: 'two sections of up to 35 minutes on test day; most students need 15 to 25 minutes for each', // Student Assessment Handbook 2026-2027, page 105
     lenNote: 'The real test has 42 questions, and 4 of them are tryout questions that do not count. This practice test has the 38 that count.',
     grades: { 8: { len: 38, mix: { h: 19, g: 6, c: 7, e: 6 }, cats: { h: 'History', g: 'Geography', c: 'Government and Civics', e: 'Economics' },
       tips: { h: 'Visit a local historic site or museum, or look one up. Ask "Who lived here, what changed, and whose story is missing?"', g: 'On a drive across Georgia, ask "Which region are we in now? What do you see that tells you?"',

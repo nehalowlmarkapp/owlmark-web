@@ -12,7 +12,7 @@
 "DE": {"time": "No time limit.", "limit": "none", "write": "Essay in grades 3 to 8", "adaptive": true},
 "DC": {"time": "No time limit.", "limit": "none", "write": "Essay in grades 3 to 8", "adaptive": true},
 "FL": {"time": "Spring test: math 100 to 120 minutes, reading 120 minutes.", "limit": "timed", "write": "Separate writing test from grade 4", "adaptive": true},
-"GA": {"time": "Math has two sections of 65 to 70 minutes. ELA 200 to 240 minutes.", "limit": "timed", "write": "Essay in grades 3, 5 and 8"},
+"GA": {"time": "At most: math 130 minutes, ELA 200 to 240, science 80, social studies 70. Most students need less.", "limit": "timed", "write": "Essay in grades 3, 5 and 8"},
 "HI": {"time": "No time limit.", "limit": "none", "write": "Essay in grades 3 to 8", "adaptive": true},
 "ID": {"time": "No time limit.", "limit": "none", "write": "Essay in grades 3 to 8", "adaptive": true},
 "IL": {"time": "Math 180 minutes. ELA 150 to 180 minutes.", "limit": "timed", "write": "Two essays", "fixed": true},
