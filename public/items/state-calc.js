@@ -1,5 +1,5 @@
-/* ===== Calculator and no-calculator parts of grade 6-8 state math tests =====
-   Many states let children use a calculator on only part of the grade 6-8 math test. A full-length practice test for
+/* ===== Calculator and no-calculator parts of state math tests =====
+   Many states let children use a calculator on only part of the math test. A full-length practice test for
    those states now has the same two parts: app.js (calcPlan) hides the calculator in the no-calculator part, picks
    questions that are fair to do by hand there, and shows a changeover screen between the parts.
      off    how many questions (whole number) or what share (below 1) of the test has no calculator
@@ -21,9 +21,13 @@
      VA 7-11 (grade 6) and 5-9 (grade 7) questions.   WI one of three sessions; order not published.
      WV grade 6 Expressions and Equations section.
    Not listed because the source gives no usable detail: PA, GA, and the Smarter Balanced states and Oregon (their
-   calculator comes and goes question by question). Nothing here changes grades 3-5. */
+   calculator comes and goes question by question).
+   GRADES 3-5 (added 2026-12-30; before that five states showed a calculator on every question, or none):
+     NC 20 of 40 questions (NCDPI EOG Mathematics Test Specifications).   NM session 1 of 2 has none (NM-MSSA Calculator Policy).
+     KY Part A has none; size not published (KDE Calculator Use Policy).   MD section 1 has none, section 2 mixes both.
+     TN Subpart 1: 22-24 of 43-53 questions.   VA 11-13 (grade 4) and 10-14 (grade 5) questions; none at all in grade 3. */
 if (window.OWL_STATE && window.OWL_STATE.tests){
-const ST = window.OWL_STATE, all = o => ({ 6: o, 7: o, 8: o });
+const ST = window.OWL_STATE, all = o => ({ 6: o, 7: o, 8: o }), low = o => ({ 3: o, 4: o, 5: o });
 const HALF = { off: .5 }, HALFE = { off: .5, est: true }, THIRD = { off: 1 / 3 }, THIRDE = { off: 1 / 3, est: true };
 const S = {
   AL: { 6: { off: 15 }, 7: { off: 13 }, 8: { off: 10 } },
@@ -33,16 +37,16 @@ const S = {
   IL: { 6: { off: 1 / 6, est: true }, 7: { off: 1 / 6, est: true }, 8: THIRDE },
   NJ: { 6: HALFE }, // adaptive test since spring 2026: only the grade 6 blueprint has a part without a calculator, and it gives no size
   IN: all({ cats: ['ns'], est: true }),
-  KS: all(THIRDE), KY: all(HALFE), LA: all(THIRD),
+  KS: all(THIRDE), KY: { ...low(HALFE), ...all(HALFE) }, LA: all(THIRD), MD: low(HALFE),
   MA: { 7: HALF, 8: HALF }, RI: { 7: HALF, 8: HALF },
   MN: all({ off: 4 }),
   MT: { 6: { items: /Divide Fractions|Computational Fluency/ }, 7: { items: /Rational Numbers/ }, 8: { items: /Irrational Numbers|Exponent Rules/ } },
-  NC: all({ off: 15 }),
+  NC: { ...low({ off: 20 }), ...all({ off: 15 }) },
   ND: all({ cats: ['n'], est: true }),
   NE: all({ off: .5, last: true, est: true }),
-  NH: { 6: HALFE }, NM: all(HALF), NY: { 6: HALF }, OH: { 6: HALF, 7: HALF },
-  SC: all(THIRDE), TN: all({ off: .35 }), UT: { 6: HALFE },
-  VA: { 6: { off: 9 }, 7: { off: 7 } },
+  NH: { 6: HALFE }, NM: { ...low(HALF), ...all(HALF) }, NY: { 6: HALF }, OH: { 6: HALF, 7: HALF },
+  SC: all(THIRDE), TN: { ...low({ off: .475 }), ...all({ off: .35 }) }, UT: { 6: HALFE },
+  VA: { 4: { off: 12 }, 5: { off: 12 }, 6: { off: 9 }, 7: { off: 7 } },
   WI: all(THIRDE), WV: { 6: { cats: ['EE'] } }
 };
 const report = ST._calc = { bad: [] };

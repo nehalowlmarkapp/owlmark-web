@@ -397,7 +397,7 @@ ST.tests.PA = { name: 'PSSA', state: 'Pennsylvania', math: paMath, read: paRead 
 const GAC = { NR: 'Numerical Reasoning', PAR: 'Patterning and Algebraic Reasoning', MDR: 'Measurement and Data Reasoning', GSR: 'Geometric and Spatial Reasoning', PR: 'Probability Reasoning', FGR: 'Functional and Graphical Reasoning' };
 const gaCats = keys => Object.fromEntries(keys.map(k => [k, GAC[k]]));
 const gaMath = {
-  short: 'Georgia Milestones Math', test: 'Georgia Milestones Mathematics practice', minutes: 0, nonMC: .16, timeNote: 'untimed practice',
+  short: 'Georgia Milestones Math', test: 'Georgia Milestones Mathematics practice', minutes: 140, nonMC: .16, timeNote: 'two sections of about 65 to 70 minutes on test day', // two sections of 65 to 70 minutes (Houston County's EOG page, hcbe.net/assessments/eog, read again 2026-12-30: 65 and 65)
   grades: {
     3: { len: 50, cats: gaCats(['NR', 'PAR', 'MDR', 'GSR']), mix: { NR: 12, PAR: 17, MDR: 9, GSR: 12 } },
     4: { len: 50, cats: gaCats(['NR', 'PAR', 'MDR', 'GSR']), mix: { NR: 26, PAR: 6, MDR: 7, GSR: 11 } },
@@ -414,7 +414,7 @@ const gaMath = {
     if (p.d === 'GR') return 'GSR';
     if (p.d === 'DP') return g === 7 && p.c === 2 ? 'PR' : g === 8 ? (p.c === 1 ? 'FGR' : 'NR') : g === 6 ? 'NR' : g === 7 ? 'PAR' : 'MDR';
     return g >= 6 ? 'GSR' : 'MDR'; },
-  about(g){ return `Built like the Georgia Milestones Grade ${g} math test: ${this.len} questions across the Georgia reporting categories, in the same balance as the state blueprint. About 1 in 6 questions are the kind that take a typed or multi-part answer. This practice is untimed.`; },
+  about(g){ return `Built like the Georgia Milestones Grade ${g} math test: ${this.len} questions across the Georgia reporting categories, in the same balance as the state blueprint. About 1 in 6 questions are the kind that take a typed or multi-part answer. The real test has two sections of about 65 to 70 minutes, so the timer here is set to 140 minutes; take a break in the middle if needed.`; },
   tips: { NR: 'Practice place value, fractions and operations with money and recipes.', PAR: 'Look for patterns and write "missing number" equations together.', MDR: 'Measure, tell time and read graphs together.',
     GSR: 'Find shapes, angles and areas around the house.', PR: 'Flip coins or roll dice and talk about how likely each result is.', FGR: 'Graph a weekly savings plan and describe the slope.' },
   note: disclaim('Georgia Milestones', 'the Georgia Department of Education')
