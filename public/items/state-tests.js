@@ -413,7 +413,15 @@ const gaAt = (it, g) => { const T = window.OWL_TOPICS, l = T && T[g]; if (!l || 
   const k = g + it.id; if (k in gaSeen) return gaSeen[k];
   const t = it.ownTp || (l.find(t => T.match(t, it)) || {}).id; return gaSeen[k] = GAT[g][t] || ''; }; // ownTp: a state-only question, labelled by std-own.js
 const gaQ = g => Object.entries(GAN[g]).map(([k, n]) => ({ cat: k.split(' ')[0], n, test: it => gaAt(it, g) === k }));
+// Formula sheets are for grades 6 to 8 only (GaDOE, Online Study and Assessment Guides infographic, read 2026-12-30). Grade 8 has the formulas of the
+// state's 2016 sheet, the newest one we could read; grades 6 and 7 have the formulas their standards use.
+const gaRef = g => +g === 6 ? [['Area', [['Rectangle', 'A = l × w'], ['Parallelogram', 'A = b × h'], ['Triangle', 'A = ½ × b × h'], ['Trapezoid', 'A = ½ × h × (b₁ + b₂)']]], ['Volume', [['Rectangular prism', 'V = l × w × h or V = B × h']]]]
+  : +g === 7 ? [['Circles (π is about 3.14)', [['Circumference', 'C = 2 × π × r or C = π × d'], ['Area', 'A = π × r²']]], ['Area', [['Rectangle', 'A = l × w'], ['Parallelogram', 'A = b × h'], ['Triangle', 'A = ½ × b × h'], ['Trapezoid', 'A = ½ × h × (b₁ + b₂)']]],
+    ['Volume', [['Prism', 'V = B × h'], ['Cylinder', 'V = π × r² × h']]], ['Surface area', [['Rectangular prism', 'SA = 2lw + 2lh + 2wh'], ['Cylinder', 'SA = 2πr² + 2πrh']]]]
+  : +g === 8 ? [['Lines', [['Slope', 'm = (y₂ − y₁) ÷ (x₂ − x₁)'], ['Slope-intercept form', 'y = mx + b']]], ['Right triangles', [['Pythagorean theorem', 'a² + b² = c²']]],
+    ['Volume (π is about 3.14)', [['Cylinder', 'V = π × r² × h'], ['Cone', 'V = ⅓ × π × r² × h'], ['Sphere', 'V = 4⁄3 × π × r³']]]] : [];
 const gaMath = {
+  ref: gaRef, refSay: 'Georgia gives a formula sheet in grades 6 to 8. The one on test day may look different.',
   short: 'Georgia Milestones Math', test: 'Georgia Milestones Mathematics practice', minutes: 130, timeNote: 'two sections of up to 65 minutes on test day; most students need 30 to 50 minutes for each', // handbook, page 105
   kinds: { mc: .76, entry: .08, tei: .16 }, two: .16, // blueprint: 8 two-point questions and up to 5 other technology-enhanced ones among the 50 that count
   calc: { 6: 'sci', 7: 'sci', 8: 'sci' }, // handbook, page 69: none in grades 3 to 5; basic or scientific in grades 6 and 7; scientific or graphing in grade 8
@@ -433,7 +441,7 @@ const gaMath = {
     if (p.d === 'GR') return 'GSR';
     if (p.d === 'DP') return g === 7 && p.c === 2 ? 'PR' : g === 8 ? (p.c === 1 ? 'FGR' : 'NR') : g === 6 ? 'NR' : g === 7 ? 'PAR' : 'MDR';
     return g >= 6 ? 'GSR' : 'MDR'; },
-  about(g){ return `Built like the Georgia Milestones Grade ${g} math test: ${this.len} questions across the Georgia reporting categories, in the same balance as the state blueprint. About 1 in 4 questions take a typed, multi-part or drag-and-drop answer. ${+g < 6 ? 'Calculators are not allowed on this test.' : +g < 8 ? 'A basic or scientific calculator is allowed.' : 'A scientific or graphing calculator is allowed; the one here is scientific.'} The real test has two sections. Most students need 30 to 50 minutes for each, and 65 minutes is the most, so the timer here is set to 130 minutes.`; },
+  about(g){ return `Built like the Georgia Milestones Grade ${g} math test: ${this.len} questions across the Georgia reporting categories, in the same balance as the state blueprint. About 1 in 4 questions take a typed, multi-part or drag-and-drop answer. ${+g < 6 ? 'Calculators are not allowed on this test, and there is no formula sheet.' : +g < 8 ? 'A basic or scientific calculator is allowed, and a formula sheet opens on the screen.' : 'A scientific or graphing calculator is allowed (the one here is scientific), and a formula sheet opens on the screen.'} The real test has two sections. Most students need 30 to 50 minutes for each, and 65 minutes is the most, so the timer here is set to 130 minutes.`; },
   tips: { NR: 'Practice place value, fractions and operations with money and recipes.', PAR: 'Look for patterns and write "missing number" equations together.', MDR: 'Measure, tell time and read graphs together.',
     GSR: 'Find shapes, angles and areas around the house.', PR: 'Flip coins or roll dice and talk about how likely each result is.', FGR: 'Graph a weekly savings plan and describe the slope.' },
   note: disclaim('Georgia Milestones', 'the Georgia Department of Education')
