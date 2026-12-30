@@ -515,7 +515,7 @@ if (ST) { const baseR = ST.profile; ST.profile = (state, subject, grade) => subj
    16 one-point stand-alone questions. Points by category come out as the blueprint's: grade 5 = 18 / 12 / 21, grade 8 =
    21 / 22 / 18.
    The clusters are Owlmark investigation sets with some one-point questions left out (COKEEP) and two Colorado written
-   answers added; mini clusters and the written answers are in items/s5-co.js and items/s8-co.js and reach the test only
+   answers added; mini clusters and the written answers are in items/s5-co.js, items/s8-co.js and items/s-co2.js and reach the test only
    through prof.extra. Written answers are scored by a parent with a two-line checklist and are not in the app's score.
    TIME: three units of 80 minutes in 2025; 3 hours 15 minutes in 2025-26 (CDE fact sheet). For spring 2027 the state cuts
    45 minutes of science time and uses fewer sessions (Chalkbeat, 2026-11-03: grades 5 and 8 go from 11 hours to 9.5 hours in
@@ -526,9 +526,9 @@ if (ST) { const baseR = ST.profile; ST.profile = (state, subject, grade) => subj
    two or three, drag, and click on a picture. No two-part questions. About 30% of all questions are written answers. So
    nonMC is .62 (written answers count as not multiple choice) and items/s5-co.js and s8-co.js add drop-down and table
    questions (co: 'solo1'). */
-const CO5SET = { mdsugar: 'ps', mdpowder: 'ps', co5ball: 'ps', co5drop: 'ps', mdlog: 'pl', mdradish: 'pl', mdjar: 'pl', mdwater: 'es', mdshadow: 'es', mdnight: 'es', co5snow: 'es', co5day: 'es' };
-const CO8SET = { g8carts: 'ps', g7burn: 'ps', g6cup: 'ps', co8skate: 'ps', co8signal: 'ps', g8snails: 'ls', g7deer: 'ls', g6squash: 'ls', co8yeast: 'ls', co8cells: 'ls', co8fossil: 'ls', g8lamp: 'es', g7ridge: 'es', g6towns: 'es', co8burn: 'es', co8well: 'es' };
-const COKEEP = new Set(['s5-0630', 's5-0631', 's5-0633', 's5-0634', 's5-0636', 's5-0637', 's5-0639', 's5-0640', 's5-0358', 's5-0359', 's5-0361', 's5-0362', 's5-0642', 's5-0644', 's5-0645', 's5-0646',
+const CO5SET = { mdsugar: 'ps', mdpowder: 'ps', co5ball: 'ps', co5drop: 'ps', mdlog: 'pl', mdradish: 'pl', mdjar: 'pl', mdwater: 'es', mdshadow: 'es', mdnight: 'es', co5snow: 'es', co5day: 'es', mdplaster: 'ps', co5metal: 'ps', co5trail: 'es' };
+const CO8SET = { g8carts: 'ps', g7burn: 'ps', g6cup: 'ps', co8skate: 'ps', co8signal: 'ps', g8snails: 'ls', g7deer: 'ls', g6squash: 'ls', co8yeast: 'ls', co8cells: 'ls', co8fossil: 'ls', g8lamp: 'es', g7ridge: 'es', g6towns: 'es', co8burn: 'es', co8well: 'es', co8stairs: 'ls', co8peas: 'ls', co8ferret: 'ls', co8cart: 'ps', co8dunes: 'es' };
+const COKEEP = new Set(['s5-1065', 's5-1066', 's5-1067', 's5-1068', 's5-0630', 's5-0631', 's5-0633', 's5-0634', 's5-0636', 's5-0637', 's5-0639', 's5-0640', 's5-0358', 's5-0359', 's5-0361', 's5-0362', 's5-0642', 's5-0644', 's5-0645', 's5-0646',
   's5-0648', 's5-0649', 's5-0651', 's5-0652', 's5-0346', 's5-0348', 's5-0349', 's5-0350', 's5-0352', 's5-0354', 's5-0355', 's5-0356', 's5-0552', 's5-0553', 's5-0554', 's5-0556',
   's8-0001', 's8-0002', 's8-0004', 's8-7023', 's8-7025', 's8-7026', 's8-6126', 's8-6127', 's8-6128', 's8-0056', 's8-0059', 's8-0060', 's8-7056', 's8-7057', 's8-7060', 's8-6138', 's8-6139', 's8-6141',
   's8-0078', 's8-0079', 's8-0082', 's8-7100', 's8-7103', 's8-7104', 's8-6149', 's8-6152', 's8-6153']);
