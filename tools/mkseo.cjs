@@ -43,7 +43,7 @@ module.exports = ({ names, data, sci, samples, k2, k2own, esc, slug, SITE, INDEP
   const NM = Object.fromEntries(names), the = c => c === 'DC' ? 'the District of Columbia' : NM[c];
   const day = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const ldTag = g => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c')}</script>\n`;
-  const org = { '@type': 'EducationalOrganization', name: 'Owlmark', url: SITE + '/' };
+  const org = { '@type': 'Organization', name: 'Owlmark', url: SITE + '/' };
   const list = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   const low = s => s.charAt(0).toLowerCase() + s.slice(1), dot = s => /[.?!]$/.test(s) ? s : s + '.';
   // Breadcrumb: the visible line and its data come from the same list of [name, path].

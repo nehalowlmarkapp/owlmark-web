@@ -24,7 +24,7 @@ module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP, SEO })
   ];
   const url = `${SITE}/state-tests/compare`, title = 'State tests compared 2026–27: length, time limits and writing in all 50 states | Owlmark';
   const desc = `Compare the grade 3 to 8 state tests in all 50 states and DC: number of questions, time limits, essays and science grades. ${none.length} have no time limit.`;
-  const org = { '@type': 'EducationalOrganization', name: 'Owlmark', url: SITE + '/' };
+  const org = { '@type': 'Organization', name: 'Owlmark', url: SITE + '/' };
   const cr = [['State tests', '/state-tests/'], ['Compare', '/state-tests/compare']];
   // The same table as a file, for anyone who wants to work with it (and for the Dataset data below).
   const csv = [['State', 'Test', 'Math questions', 'ELA questions', 'Time', 'Writing', 'Science grades'], ...rows.map(r => [r.n, r.test, r.math, r.ela, r.f.time, r.f.write, r.sci])].map(x => x.map(v => /[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(',')).join('\r\n') + '\r\n';

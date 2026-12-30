@@ -23,7 +23,7 @@ for (const f of files) {
     if (vis.length !== x.itemListElement.length) say('breadcrumb length differs');
     x.itemListElement.forEach((e, i) => { if (e.position !== i + 1 || !e.item) say('breadcrumb field'); if (!vis[i] || vis[i][0] !== e.name) say('breadcrumb name differs: ' + e.name); else if (vis[i][1] && SITE + vis[i][1] !== e.item) say('breadcrumb link differs: ' + e.item); });
     const last = x.itemListElement[x.itemListElement.length - 1].item, can = (h.match(/rel="canonical" href="([^"]+)"/) || [])[1]; if (last !== can) say(`breadcrumb ends at ${last}, page is ${can}`); }
-  for (const x of of('Dataset')) { n.data++; if (!x.name || !x.description || x.description.length < 50) say('dataset name or description'); if (!has(x.description)) say('dataset description not on the page');
+  for (const x of of('Dataset')) { n.data++; if (!x.name || !x.description || x.description.length < 50) say('dataset name or description'); if (!has(x.description)) say('dataset description not on the page'); if (!x.creator || !['Organization', 'Person'].includes(x.creator['@type'])) say('dataset creator: Google takes only Organization or Person');
     for (const v of x.variableMeasured || []) { if (typeof v === 'string') { if (!has(v)) say('dataset column not on the page: ' + v); } else if (!has(`${v.name} ${v.value}`)) say(`dataset fact not on the page: ${v.name}`); } }
   const links = [...h.replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/<a\b[^>]*href="(\/[^"]*)"/g)].map(m => dec(m[1]));
   for (const l of new Set(links)) { n.links++; const [p, id] = l.split('#'), q = p.split('?')[0]; if (/^\/api\//.test(q)) continue;
