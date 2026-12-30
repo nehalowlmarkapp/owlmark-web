@@ -45,5 +45,7 @@ const read = ST.readCC({ nm: 'NH SAS', agency: 'the New Hampshire Department of 
   about: (g, p) => `Built like the New Hampshire NH SAS Grade ${g} English language arts test: ${p.len} questions in the same parts and balance as the official NH SAS blueprint. That is about ${p.mix.lit} questions on stories and poems, about ${p.mix.inf} on articles, ${p.mix.listen ? 'one short listening clip with 3 questions (your child presses Play), ' : ''}4 language questions, and one written response to a text. The app does not score the writing; you will see it on the report with a checklist. NH SAS is not timed; the state suggests planning about 2 hours 15 minutes for reading and 2 hours for writing.` });
 read.cap = [{ test: it => it.type === 'write', n: 1 }, { test: isLang, n: 4 }, { test: it => it.cat === 'listen', n: 3 }];
 read.slack = 1; read.nonMC = .3;
+// The clips of 2026-12-30 have four questions. New Hampshire's blueprint has 0 to 3 listening items, so the fourth one is left out here.
+read.onTest = (base => function(it, g){ return !/^lrb-\w+-4$/.test(it.id) && (base ? base.call(this, it, g) : true); })(read.onTest);
 ST.tests.NH = { ...ST.tests.NH, math, read };
 }

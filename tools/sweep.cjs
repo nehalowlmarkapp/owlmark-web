@@ -109,7 +109,7 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
       const out = { bad: [] };
       for (let k = 0; k < 90 && s.i < 70; k++) { const id = s.seq[s.i]; if (!id) break; const it = byId[id];
         if (!it) { out.bad.push(`missing item ${id}`); s.i++; continue; }
-        try { D.render(); const app = document.getElementById('app'); if (!app || app.innerText.trim().length < 10) out.bad.push(`blank screen at question ${s.i + 1} (${id})`); else if (/undefined|NaN|\[object Object/.test(app.innerText)) out.bad.push(`"undefined/NaN" on screen at question ${s.i + 1} (${id})`); } catch (e) { out.bad.push(`render ${id}: ${e.message}`); }
+        try { D.render(); const app = document.getElementById('app'); if (!app || app.innerText.trim().length < 10) out.bad.push(`blank screen at question ${s.i + 1} (${id})`); else if (/undefined|NaN|\[object Object|<\/?(?:b|i|u|em|strong|br|span|sup|sub)>/.test(app.innerText)) out.bad.push(`"undefined/NaN" on screen at question ${s.i + 1} (${id})`); } catch (e) { out.bad.push(`render ${id}: ${e.message}`); }
         s.ans[id] = it.type === 'mc' ? it.answer : 'x'; s.i++; if (s.i >= s.seq.length) try { extend(); } catch (e) { out.bad.push('extend: ' + e.message); break; } }
       const n = s.seq.length, len = P && P.len, dup = n - new Set(s.seq).size;
       if (len && (n < len * 0.8 || n > len * 1.25)) out.bad.push(`length ${n}, expected about ${len}`);

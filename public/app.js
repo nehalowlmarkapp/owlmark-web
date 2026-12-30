@@ -38,7 +38,8 @@ const nearG = (s, g) => { const gs = gradesFor(s); return gs.includes(g) ? g : g
 const app = document.getElementById('app');
 const KEY = 'owl.test.math.v3';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const escLn = s => esc(s).replace(/\n/g, '<br>'); // keeps the line breaks of a question that sets equations or steps on lines of their own
+const escB = s => esc(s).replace(/&lt;(\/?(?:b|i|u)|br)&gt;/g, '<$1>'); // question text may set a word in bold, italics or underline
+const escLn = s => escB(s).replace(/\n/g, '<br>'); // keeps the line breaks of a question that sets equations or steps on lines of their own
 let bank, cats, sets, items, tick = null;
 // Paid plans: weekly practice replaces the quick sample with 20 mixed questions on a timer.
 const WEEKLY_N = 20;
@@ -2324,7 +2325,7 @@ function body(it, a, nm = 'q', hk = it.id){
     const multi = it.type === 'multi';
     return `${multi ? `<p class="note">${it.n ? `Choose ${NUMW[it.n] || it.n} answers.` : 'Select all that apply.'}</p>` : ''}<div class="opts" role="${multi?'group':'radiogroup'}">${it.choices.map((c,j) => {
       const on = multi ? (a||[]).includes(j) : a === j;
-      return `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="${nm}" value="${j}" ${on?'checked':''}> <b class="ltr">${String.fromCharCode(65+j)}.</b><span${/^\p{Extended_Pictographic}\uFE0F?$/u.test(c) ? ' class="bigpic"' : ''}${hlA(`c:${hk}:${j}`)}>${esc(c)}</span></label>`;
+      return `<label class="opt"><input type="${multi?'checkbox':'radio'}" name="${nm}" value="${j}" ${on?'checked':''}> <b class="ltr">${String.fromCharCode(65+j)}.</b><span${/^\p{Extended_Pictographic}\uFE0F?$/u.test(c) ? ' class="bigpic"' : ''}${hlA(`c:${hk}:${j}`)}>${escB(c)}</span></label>`;
     }).join('')}</div>`;
   }
   // Click-the-sentence (like FAST's selectable hot text): sentences from the passage; the child clicks the one(s) asked for.
@@ -2334,7 +2335,7 @@ function body(it, a, nm = 'q', hk = it.id){
     if (it.spot && figs[it.spot.k]) return `<p class="note">Click ${n > 1 ? `${NUMW[n] || n} parts` : 'one part'} of the picture. Click again to unselect.</p><div class="fig spotfig">${figs[it.spot.k]({ ...it.spot, hot: { nm, sel: a || [] } })}</div>`;
     return `<p class="note">Click ${n > 1 ? `${NUMW[n] || n} sentences` : 'the sentence'}. Click again to unselect.</p>${it.lead ? `<p class="hlead">${esc(it.lead)}</p>` : ''}<div class="hot" role="group">${it.opts.map((o,j) => `<span role="button" tabindex="0" class="hs" data-h="${j}" data-nm="${nm}" aria-pressed="${(a||[]).includes(j)}">${esc(o)}</span>`).join(' ')}</div>`;
   }
-  if (it.type === 'ebsr') return it.parts.map((p, k) => `<section class="ebsr"><h4>Part ${'AB'[k]}</h4><div class="stem"${hlA(`e:${hk}:${k}`)}>${esc(p.stem)}</div>${body(p, (a || [])[k], 'q' + k, hk + ':' + k)}</section>`).join('');
+  if (it.type === 'ebsr') return it.parts.map((p, k) => `<section class="ebsr"><h4>Part ${'AB'[k]}</h4><div class="stem"${hlA(`e:${hk}:${k}`)}>${escB(p.stem)}</div>${body(p, (a || [])[k], 'q' + k, hk + ':' + k)}</section>`).join('');
  // Written response (state tests such as STAAR's extended constructed response): not scored here; the parent report shows it with a checklist.
   if (it.type === 'write') return `${it.plan ? `<ul class="wplan">${it.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<label for="wr" class="note">Type your answer below. ${esc(it.len || '')}</label><textarea id="wr" rows="12" style="width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid #cfe0e3;margin-top:6px">${esc(a ?? '')}</textarea><p class="note" id="wrn">${String(a || '').trim().split(/\s+/).filter(Boolean).length} words</p>`;
   if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac || it.expr || it.eqn ? 'text' : (it.rule && it.rule.dec) || gnum() >= 4 ? 'decimal' : 'numeric'}" autocomplete="off" value="${esc(a ?? '')}"><span>${esc(it.unit)}</span></div>${ansKeys(it)}${it.eqn ? `<p class="note">${it.eqn.kind === 'expr' ? 'Type an expression, like 3 × 4 + 2.' : it.eqn.kind === 'ineq' ? `Type an inequality, like ${it.eqn.v} > 3. You can type <= for ≤ and >= for ≥.` : it.eqn.kind === 'lin' ? `Type an equation with ${it.eqn.y} and ${it.eqn.v}, like ${it.eqn.y} = 4${it.eqn.v} + 9.` : `Type an equation, like ${it.eqn.v ? `3 × ${it.eqn.v} = 12` : '3 × 4 = 12'}.`} Tap a symbol to add it. You can also type * for × and / for ÷.</p>` : it.rule ? '<p class="note">More than one answer can be right. Type one number that works.</p>' : it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : it.expr ? `<p class="note">Type an expression, like 3x + 2 or 4(x − 1). Use ^ for exponents: x^2 means x². ${it.form === 'simple' ? 'Combine like terms, with no parentheses.' : it.form === 'factor' ? 'Write it as a number times a sum in parentheses.' : ''}</p>` : ''}`;
@@ -3843,7 +3844,7 @@ function question(){
   const canRetry = it.type !== 'write', hintOn = tp && !chk && retry, ltid = st.daily ? (st.dtop || {})[it.id] : st.topic, L = tp && ltid && lessonOf(ltid);
   const qa = `${it.say ? '<button class="btn" id="say" type="button" style="margin-bottom:12px">🔊 Listen</button>' : bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px" aria-label="Read to me">🔊 Read to me</button>' : ''}
     ${it.stretch ? `<p class="stretch">⭐ Bonus question! You are doing so well that here is one from ${gname(it.stretch)}. It is extra: it does not count in your score, right or wrong.</p>` : ''}
-    ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}${it.psg && st.subject !== 'read' && ttsOn() ? `<button type="button" class="ghost small" id="tlsayp" style="margin-bottom:12px">🔊 Read the ${it.pt ? 'task' : 'information'} aloud</button>` : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"${hiStyle()}` : ''}>${esc(it.stem)}</div>
+    ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}${it.psg && st.subject !== 'read' && ttsOn() ? `<button type="button" class="ghost small" id="tlsayp" style="margin-bottom:12px">🔊 Read the ${it.pt ? 'task' : 'information'} aloud</button>` : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"${hiStyle()}` : ''}>${escB(it.stem)}</div>
     ${it.fig ? figBox(it) : ''}
     ${body(it, a)}
     ${jotHtml()}
@@ -4180,7 +4181,7 @@ function lpReport(){
   const home = `<a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(k.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(k.nick)}'s progress`}</a>`;
   app.innerHTML = `<h3>${fam.kidMode ? 'Re-check done!' : `Lost Points Report · ${gname(st.grade)} math`}</h3><section class="rbox lp">${fam.kidMode ? lpKid(r) : lpHtml(k, r)}</section>
     <section class="rbox"><h3>Re-check questions</h3><p class="note" style="margin-top:-4px">Tap a question to see how to solve it.</p><div class="review">${st.seq.map((id, j) => { const it = byId[id], y = ok(id);
-      return `<details class="rv"><summary><h3><span>${j + 1}.</span> <span class="tag ${y ? 'y' : 'n'}">${y ? 'Correct' : 'Not yet'}</span> <small>${esc((lpTopic(it) || {}).name || itemSkill(it))}</small></h3></summary><p><b>Question:</b> ${escLn(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}<p><b>${fam.kidMode ? 'Your answer' : 'Answer given'}:</b> ${esc(shown(it, st.ans[id]))}</p>${y ? '' : `<p><b>Correct answer:</b> ${esc(key(it))}</p>`}<div class="wbox" data-rdbox><b>How to solve it:</b> ${colWork(it) || whyHtml(it.why)}<p class="rdrow">${rdBtn()}</p></div></details>`; }).join('')}</div></section>
+      return `<details class="rv"><summary><h3><span>${j + 1}.</span> <span class="tag ${y ? 'y' : 'n'}">${y ? 'Correct' : 'Not yet'}</span> <small>${esc((lpTopic(it) || {}).name || itemSkill(it))}</small></h3></summary><p><b>Question:</b> ${escLn(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}<p><b>${fam.kidMode ? 'Your answer' : 'Answer given'}:</b> ${escB(shown(it, st.ans[id]))}</p>${y ? '' : `<p><b>Correct answer:</b> ${escB(key(it))}</p>`}<div class="wbox" data-rdbox><b>How to solve it:</b> ${colWork(it) || whyHtml(it.why)}<p class="rdrow">${rdBtn()}</p></div></details>`; }).join('')}</div></section>
     <div class="nav2">${old ? '<button class="ghost" id="lpold" type="button">See the explanations from the full test</button>' : ''}${home}</div>`;
   const b = document.getElementById('lpold'); if (b) b.onclick = () => { st = old; save(); render(); goPractice(); };
   app.querySelectorAll('[data-do=topic]').forEach(b => b.onclick = () => { const g = st.grade; st = fresh(g, k.id, 'math'); save(); setup(g); const id = b.dataset.t; lessonOf(id) ? showLesson(id, () => startTopic(id)) : startTopic(id); });
@@ -4293,8 +4294,8 @@ function report(){
       <details class="rv"${r.ok || r.it.type === 'write' ? '' : ' open'}><summary><h3><span>${j+1}.</span> ${(() => { const t1 = st.try1 && st.try1[r.it.id] !== undefined, fixed = !r.ok && t1 && correct(r.it, st.ans[r.it.id]); return r.it.type === 'write' ? '<span class="tag s">Written answer</span>' : `<span class="tag ${r.ok ? 'y' : fixed || r.pt ? 's' : 'n'}">${r.ok ? (r.mx > 1 ? `Correct (${r.mx} points)` : 'Correct') : fixed ? 'Right on 2nd try' : r.pt ? `Partly right (${r.pt} of ${r.mx} points)` : 'Not yet'}</span>`; })()}${r.it.stretch ? ` <span class="tag s">Challenge, ${gname(r.it.stretch)}</span>` : ''} <small>${esc(itemSkill(r.it))}</small></h3></summary>
       ${r.it.psg && psgOf([].concat(r.it.psg)[0]) ? `<p><b>${r.it.pt ? 'Performance task' : 'Passage'}:</b> ${[].concat(r.it.psg).map(id => esc(psgOf(id).title)).join(' and ')}</p>` : ''}
       <p><b>Question:</b> ${esc(r.it.type === 'ebsr' ? (r.it.stem.replace(/\s*This question has two parts\..*$/, '') + ' ' + r.it.parts.map((p, k) => `Part ${'AB'[k]}: ${p.stem}`).join(' ')).trim() : r.it.stem)}</p>
-      ${st.try1 && st.try1[r.it.id] !== undefined ? `<p><b>${fam.kidMode ? 'Your first answer' : 'First answer'}:</b> ${esc(shown(r.it, st.try1[r.it.id]))} · <b>Second try:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>` : `<p><b>${fam.kidMode ? 'Your answer' : "Your child's answer"}:</b> ${esc(shown(r.it, st.ans[r.it.id]))}</p>`}
-      ${r.ok || held(r) || r.it.type === 'write' || correct(r.it, st.ans[r.it.id]) ? '' : `<p><b>Correct answer:</b> ${esc(key(r.it))}</p>`}
+      ${st.try1 && st.try1[r.it.id] !== undefined ? `<p><b>${fam.kidMode ? 'Your first answer' : 'First answer'}:</b> ${escB(shown(r.it, st.try1[r.it.id]))} · <b>Second try:</b> ${escB(shown(r.it, st.ans[r.it.id]))}</p>` : `<p><b>${fam.kidMode ? 'Your answer' : "Your child's answer"}:</b> ${escB(shown(r.it, st.ans[r.it.id]))}</p>`}
+      ${r.ok || held(r) || r.it.type === 'write' || correct(r.it, st.ans[r.it.id]) ? '' : `<p><b>Correct answer:</b> ${escB(key(r.it))}</p>`}
       ${!r.ok && !held(r) && pickNote(r.it, st.ans[r.it.id]) ? `<p>${esc(pickNote(r.it, st.ans[r.it.id]).replace(/ (A select-all question|The whole question) is right only.*$/, r.pt ? '' : '$&'))}</p>` : ''}
       ${r.it.type === 'write' ? '<p class="note">The checklist and a sample answer are above, under Written response.</p>' : held(r) ? '<p class="note">🔒 The answer and steps open after the re-check.</p>' : `<div class="wbox" data-rdbox><b>How to solve it:</b> ${colWork(r.it) || whyHtml(r.it.why)}<p class="rdrow">${rdBtn()}</p></div>`}
       ${!r.ok && !held(r) && r.it.traps && st.ans[r.it.id] != null && r.it.traps[st.ans[r.it.id]] ? `<p><b>About that choice:</b> ${esc(r.it.traps[st.ans[r.it.id]])}</p>` : ''}
@@ -5163,8 +5164,8 @@ function wsPick(k, kind, used){
 }
 // How a question looks on paper.
 function wsBody(it){
-  if (it.type === 'mc' || it.type === 'multi') return `${it.type === 'multi' ? `<p class="wsn">${it.n ? `Choose ${NUMW[it.n] || it.n} answers.` : 'Check all the right answers.'}</p>` : ''}<ul class="wsc${it.choices.every(c => String(c).length < 26) ? ' two' : ''}">${it.choices.map((c, i) => `<li><i class="${it.type === 'multi' ? 'sq' : ''}"></i><b>${String.fromCharCode(65 + i)}.</b> <span>${esc(c)}</span></li>`).join('')}</ul>`;
-  if (it.type === 'ebsr') return it.parts.map((p, i) => `<p class="wsp"><b>Part ${'AB'[i]}.</b> ${esc(p.stem)}</p>${wsBody(p)}`).join('');
+  if (it.type === 'mc' || it.type === 'multi') return `${it.type === 'multi' ? `<p class="wsn">${it.n ? `Choose ${NUMW[it.n] || it.n} answers.` : 'Check all the right answers.'}</p>` : ''}<ul class="wsc${it.choices.every(c => String(c).length < 26) ? ' two' : ''}">${it.choices.map((c, i) => `<li><i class="${it.type === 'multi' ? 'sq' : ''}"></i><b>${String.fromCharCode(65 + i)}.</b> <span>${escB(c)}</span></li>`).join('')}</ul>`;
+  if (it.type === 'ebsr') return it.parts.map((p, i) => `<p class="wsp"><b>Part ${'AB'[i]}.</b> ${escB(p.stem)}</p>${wsBody(p)}`).join('');
   if (it.type === 'entry') return `<p class="wsa">Answer: <u></u> ${esc(it.unit || '')}</p>`;
   if (it.type === 'match'){ if (!it.opts) return `<ul class="wsc two">${it.rows.map(r => `<li><span>${r[0]}</span> <i class="big"></i> <span>${r[1]}</span></li>`).join('')}</ul><p class="wsn">Write &lt;, &gt; or = in each circle.</p>`;
     return `<table class="wst"><thead><tr><th></th>${it.opts.map(o => `<th>${esc(o)}</th>`).join('')}</tr></thead><tbody>${it.rows.map(r => `<tr><th>${esc(r[0])}</th>${it.opts.map(() => '<td><i></i></td>').join('')}</tr>`).join('')}</tbody></table>`; }
@@ -5271,7 +5272,7 @@ async function wsAnswers(id){
     // A grade the child has since left comes as a sample, so some of its questions may be missing.
     const its = s.qs.map(q => BANK[s.grade].items.find(x => x.id === q)), gone = its.filter(x => !x).length;
     show(`<h3>Answers for ${esc(k.nick)}'s worksheet</h3><p class="note">${gname(s.grade)} math · made ${fmtDate(s.t)} · sheet ${esc(s.id)}</p><p class="note">Tap a question to see how to solve it.</p><div class="review">${its.map((x, i) => { if (!x) return ''; const it = wsItem(s.grade, x);
-      return `<details class="rv"><summary><h3><span>${i + 1}.</span> ${esc(wsKey(it))}</h3></summary><p><b>Question:</b> ${escLn(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}<div class="wbox"><b>How to solve it:</b> ${colWork(it) || whyHtml(it.why)}</div></details>`; }).join('')}</div>${gone ? `<p class="note">${gone} question${gone > 1 ? 's are' : ' is'} no longer available here.</p>` : ''}`);
+      return `<details class="rv"><summary><h3><span>${i + 1}.</span> ${escB(wsKey(it))}</h3></summary><p><b>Question:</b> ${escLn(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}<div class="wbox"><b>How to solve it:</b> ${colWork(it) || whyHtml(it.why)}</div></details>`; }).join('')}</div>${gone ? `<p class="note">${gone} question${gone > 1 ? 's are' : ' is'} no longer available here.</p>` : ''}`);
   } catch(x){ show(`<h3>Worksheet answers</h3><p>${esc(x.message)}</p>`); }
 }
 // On paper the choices have letters, so the answer says which letter to look for.

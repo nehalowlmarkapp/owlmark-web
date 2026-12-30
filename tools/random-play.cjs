@@ -20,7 +20,7 @@ while(Date.now()<end){n++;
   document.querySelectorAll('[data-mk]').forEach(e=>e.removeAttribute('data-mk'));
   const out=all.map((e,i)=>{e.setAttribute('data-mk',i);return{i,t:(e.tagName+' '+(e.id||'')+' '+(e.getAttribute('aria-label')||e.innerText||e.value||'').trim().replace(/\s+/g,' ').slice(0,38)),tag:e.tagName,type:e.type,o:e.tagName==='SELECT'?[...e.options].map(o=>o.value):null}});
   const over=document.documentElement.scrollWidth-innerWidth;
-  const txt=document.body.innerText;const odd=(txt.match(/[^\n]{0,30}\b(undefined|NaN|\[object Object\])[^\n]{0,30}/)||[])[0];
+  const txt=document.body.innerText;const odd=(txt.match(/[^\n]{0,30}(\bundefined|\bNaN|\[object Object\]|<\/?(?:b|i|u|br|strong|em)>)[^\n]{0,30}/)||[])[0];
   return{out,over,odd,where:location.hash+'|'+(document.querySelector('h1,h2')||{}).innerText,len:txt.length,sig:txt.length+location.hash}},[0])}catch(e){await p.waitForTimeout(200);continue}
  if(r.over>2)note('OVERFLOW '+r.over+'px at '+r.where.slice(0,60));if(r.odd)note('ODD TEXT '+r.odd);
  let opts=r.out.filter(o=>!/delete|sign out|log out|remove|erase|cancel plan|checkout|manage billing/i.test(o.t));
