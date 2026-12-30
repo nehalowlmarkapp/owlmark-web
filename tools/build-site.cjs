@@ -16,7 +16,7 @@ const GUEST_N = 60, FREE_N = 180, POOL_GUEST = 8, POOL_FREE = 24, NEXT_N = 24;
 const stop = m => { console.error('BUILD STOPPED: ' + m); process.exit(1); };
 
 /* ---------- 1. Run the question files the way a browser does ---------- */
-const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'), TAG = /<script src="(items\/[^"]+)"><\/script>\n?/g;
+const html = require('./home-faq.cjs')(fs.readFileSync(path.join(PUB, 'index.html'), 'utf8')), TAG = /<script src="(items\/[^"]+)"><\/script>\n?/g;
 const files = [...html.matchAll(TAG)].map(m => m[1]);
 if (files.length < 50) stop('the question files were not found in index.html');
 const quiet = { log() {}, warn() {}, error() {}, info() {} };

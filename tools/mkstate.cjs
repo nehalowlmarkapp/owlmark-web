@@ -162,12 +162,13 @@ const socNotes = name => { const at = `/owl-notes/${name.toLowerCase().replace(/
     : NURL.filter(u => u.startsWith(at) && u.split('/').length === 3).map(u => [u.slice(at.length)[0], u]).sort();
   return l.length ? ` ${name === 'Massachusetts' ? 'Civics' : 'Social studies'}: ${l.map(([g, u], i) => `<a href="${u}">${i ? g : 'Grade ' + g}</a>`).join(' · ')}.` : ''; };
 const foot = `</main>
-<footer><a href="/">Home</a> · <a href="/state-tests/">State test practice</a> · <a href="/owl-notes/">Owl Notes</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms of use</a></footer>
+<footer><a href="/">Home</a> · <a href="/state-tests/">State test practice</a> · <a href="/how-owlmark-compares">How Owlmark compares</a> · <a href="/owl-notes/">Owl Notes</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms of use</a></footer>
 </body>
 </html>
 `;
 const INDEP = 'Owlmark is independent. It is not affiliated with or endorsed by any state education agency or test publisher, and every practice question is original.';
 
+let SEO; // tools/mkseo.cjs: fact strip, questions, grade sections and links; set below, once the samples are loaded
 function statePage(code, name, d){
   const url = `${SITE}/state-tests/${slug(name)}`, subs = Object.entries(d.subj);
   const allG = [...new Set(subs.flatMap(([, x]) => Object.keys(x.grades)))];
@@ -176,15 +177,12 @@ function statePage(code, name, d){
   const short = d.name.replace(/ Tests$/, ''), h1 = / Tests$/.test(d.name) ? `Free ${short} Test Practice & Sample Questions` : d.name.startsWith(name) ? `Free ${short} Practice Test & Sample Questions` : `Free ${short} Practice Test & Sample Questions – ${code === 'DC' ? 'Washington, DC' : name + ' State'} Test`;
   const title = `${h1} | Owlmark`;
   const desc = `Free ${d.name} practice for ${name}: ${subs.filter(([s]) => s !== 'sci').map(([s, x]) => `${SUBJ[s].toLowerCase()} grades ${span(Object.keys(x.grades))}`).join(', ')}${d.subj.sci ? `, plus science practice for grades ${span(Object.keys(d.subj.sci.grades))}` : ''}. Original questions with step-by-step explanations, lessons and a parent report.`;
-  let h = head(title, desc, url);
+  let h = head(title, desc, url).replace('</style>', SEO.CSS + SEO.STATECSS + '</style>') + SEO.crumb(SEO.stateCrumb(code));
   // Top of the page: our own quick-start box (pick a grade and subject, start with no email or sign-up).
   const gmap = Object.fromEntries(subs.map(([s, x]) => [s, Object.keys(x.grades).sort((a, b) => gn(a) - gn(b))]));
   h += `<section class="shero"><div class="shl"><h1>${esc(h1)}</h1>
 <p class="shsub">Try ${esc(full(name, d.name))} style questions in about 10 minutes. No email needed.</p>
-<ul class="shpts"><li><span aria-hidden="true">📝</span><span><b>Same kinds of questions</b> as the ${esc(d.name)}, written fresh by Owlmark</span></li>
-<li><span aria-hidden="true">🦉</span><span><b>Every answer explained</b> step by step, with a hint and a second try</span></li>
-<li><span aria-hidden="true">📊</span><span><b>A parent report</b> that shows which skills to practice next</span></li>
-<li><span aria-hidden="true">🔒</span><span><b>No ads</b>, and children never give an email address</span></li></ul></div>
+${SEO.strip(code, d)}</div>
 <form class="shbox" id="shform" action="/" method="get" data-grades="${esc(JSON.stringify(gmap))}"><h2>Start free ${esc(d.name.replace(/ Tests$/, ''))} practice</h2>
 <input type="hidden" name="state" value="${code}">
 <fieldset><legend>Subject</legend>${subs.map(([s], i) => `<label><input type="radio" name="subject" value="${s}"${i ? '' : ' checked'}> ${SUBW[s]}</label>`).join('')}</fieldset>
@@ -195,8 +193,12 @@ function statePage(code, name, d){
 function fill(){var s=f.querySelector('input[name=subject]:checked').value,cur=sel.value;sel.innerHTML='';G[s].forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=g==='K'?'Kindergarten':'Grade '+g;sel.appendChild(o)});if(G[s].indexOf(cur)>=0)sel.value=cur}
 f.addEventListener('change',function(e){if(e.target.name==='subject')fill()});
 f.addEventListener('submit',function(e){e.preventDefault();location.href='/?state=${code}&grade='+encodeURIComponent(sel.value)+'&subject='+f.querySelector('input[name=subject]:checked').value+'#practice'})})();</script>
-<p class="meta">${subs.map(([s, x]) => `${SJ(code, s)}, grades ${span(Object.keys(x.grades))}`).join(' · ')}</p>
-<p>Practice tests built to match the ${esc(full(name, d.name))}: the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar. A talking owl teacher opens every skill with a short lesson, every question has a step-by-step explanation, and parents get a plain-English report with a mistake fingerprint that shows which kinds of mistakes keep coming back.</p>
+${SEO.jump(code)}<ul class="pts"><li><span aria-hidden="true">📝</span><span><b>Same kinds of questions</b> as the ${esc(d.name)}, written fresh by Owlmark</span></li>
+<li><span aria-hidden="true">🦉</span><span><b>Every answer explained</b> step by step, with a hint and a second try</span></li>
+<li><span aria-hidden="true">📊</span><span><b>A parent report</b> that shows which skills to practice next</span></li>
+<li><span aria-hidden="true">🔒</span><span><b>No ads</b>, and children never give an email address</span></li></ul>
+${SEO.chgBox(code)}<p class="meta">${subs.map(([s, x]) => `${SJ(code, s)}, grades ${span(Object.keys(x.grades))}`).join(' · ')}</p>
+<p>Practice tests built to match the ${esc(full(name, d.name))}: ${code === 'NJ' ? 'the same skills and the same kinds of questions, so test day feels familiar. New Jersey changed the length and timing in 2026, and our tests still follow the earlier design.' : 'the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar.'} A talking owl teacher opens every skill with a short lesson, every question has a step-by-step explanation, and parents get a plain-English report with a mistake fingerprint that shows which kinds of mistakes keep coming back.</p>
 `;
   // One table of grades and subjects (Nick 2026-12-23: shorten the state page). Each cell gives the practice test's
   // length and time, a link to practice and a link to the grade page with sample questions and the longer test facts.
@@ -222,12 +224,11 @@ ${EXTRA[code] ? `<p class="note"><b>${EXTRA[code][0]}:</b> ${EXTRA[code][1]} <a 
   const ON = [['math', 'Math'], ['reading', 'Reading'], ['science', 'Science']];
   h += `<p class="note"><b>Printable study guides:</b> <a href="/owl-notes/">Owl Notes</a> are study notes for every skill, Kindergarten to grade 8 (science from grade 3), several free in each grade. ${ON.map(([u, n]) => `${n}: ${(u === 'science' ? [3, 4, 5, 6, 7, 8] : ['K', 1, 2, 3, 4, 5, 6, 7, 8]).map((g, i) => `<a href="/owl-notes/${g === 'K' ? 'kindergarten' : 'grade-' + g}-${u}">${g === 'K' ? 'Kindergarten' : g === (u === 'science' ? 3 : 1) ? 'Grade ' + g : g}</a>`).join(' · ')}`).join('. ')}.${socNotes(name)}</p>
 `;
-  const SF = STATEFAQ[code];
-  if (SF) h += `<h2>${esc(d.name)} questions parents ask</h2>
-${SF.qa.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}
-<p class="note">${esc(SF.src)}</p>
-<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SF.qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }).replace(/</g, '\\u003c')}</script>
-`;
+  h += SEO.sections(code, d) + SEO.miss(code);
+  const SF = STATEFAQ[code], qa = [...SEO.stateQA(code, d).filter(([q]) => !SF || !/timed|adaptive|writing/.test(q)), ...(SF ? SF.qa : [])];
+  h += `<h2>${esc(name)} test questions parents ask</h2>
+${qa.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}
+${SF ? `<p class="note">${esc(SF.src)}</p>\n` : ''}${SEO.cmpLinks(code)}${SEO.stateLd(code, d, qa)}`;
   h += `<h2>How Owlmark helps your child get ready</h2>
 <ul>
 <li><b>Weekly plan:</b> a 36-week school-year plan, a few short days a week, lighter on holiday weeks.</li>
@@ -329,6 +330,7 @@ if (process.argv.includes('--list')){
   console.log(JSON.stringify(L)); process.exit(0);
 }
 fs.mkdirSync(OUT, { recursive: true });
+SEO = require('./mkseo.cjs')({ names: NAMES, data, sci: SCI, samples: SAMPLES, k2: K2, k2own: K2OWN, esc, slug, SITE, INDEP, head, foot });
 const pages = [], gpages = [];
 for (const [code, name] of NAMES){
   const d = data(code); if (!d || !Object.keys(d.subj).length) continue;
@@ -336,17 +338,24 @@ for (const [code, name] of NAMES){
   fs.mkdirSync(path.join(OUT, slug(name)), { recursive: true });
   for (const [s, x] of Object.entries(d.subj)) for (const [g, o] of Object.entries(x.grades)){ fs.writeFileSync(path.join(ROOT, gurl(name, g, s) + '.html'), gradePage(code, name, d, s, g, o)); gpages.push(gurl(name, g, s)); }
 }
+// The pages of 2026-12-30: ten "what is changing" pages, the state vs. state pages and "How Owlmark compares".
+const extra = [];
+const page = (u, html) => { fs.mkdirSync(path.dirname(path.join(ROOT, u)), { recursive: true }); fs.writeFileSync(path.join(ROOT, u + '.html'), html); extra.push(u); };
+for (const c of Object.keys(SEO.CH)) page(`/state-tests/${slug(Object.fromEntries(NAMES)[c])}/changes`, SEO.changePage(c));
+for (const p of SEO.PAIRS) page(`/state-tests/compare/${SEO.pslug(p)}`, SEO.pairPage(p));
+page('/how-owlmark-compares', SEO.howPage());
 let idx = head('State test practice for all 50 states and DC | Owlmark', 'Practice tests matched to each state\'s grade 3–8 math and ELA reading tests: STAAR, CAASPP, FAST, NYSTP, PSSA, Georgia Milestones and more. Plus early reading and math practice for Kindergarten to grade 2.', `${SITE}/state-tests/`);
 idx += `<h1>State test practice</h1>
 <p class="meta">All 50 states and DC · grades 3–8 math and ELA reading · science practice for grades 3–8 · early reading and math for Kindergarten to grade 2</p>
 <p>Pick your state to see its test and start practicing. Each practice test matches its state test's length, question types and timing.</p>
 <p>Social studies is tested in fewer states, so it has a page of its own: <a href="/social-studies">Social Studies practice by state</a>.</p>
 <p>Want to see them side by side? <a href="/state-tests/compare">Compare all 50 state tests</a>: questions, time limits, writing and science grades.</p>
+<p>Some tests are new this year or next. See what is changing in ${Object.keys(SEO.CH).map(c => { const n = Object.fromEntries(NAMES)[c]; return `<a href="/state-tests/${slug(n)}/changes">${esc(n)}</a>`; }).join(', ')}.</p>
 <ul class="slist">${pages.map(([c, n, d]) => `<li><a href="/state-tests/${slug(n)}">${esc(n)}</a><br><small>${esc(d.name)}</small></li>`).join('')}</ul>
 <p class="note">${INDEP}</p>
 `;
 fs.writeFileSync(path.join(OUT, 'index.html'), idx + foot);
-fs.writeFileSync(path.join(OUT, 'compare.html'), require('./mkcompare.cjs')({ names: NAMES, data, sci: SCI, head, foot, esc, slug, SITE, INDEP }));
+fs.writeFileSync(path.join(OUT, 'compare.html'), require('./mkcompare.cjs')({ names: NAMES, data, sci: SCI, head, foot, esc, slug, SITE, INDEP, SEO }));
 // The Social Studies page (/social-studies). The list of states lived on the home page until 2026-12-28, when Nehal asked for it
 // to be moved ("This doesn't belong on a homepage. Relocate"). The list itself is tools/social-studies-list.html: add a state there.
 const socList = fs.readFileSync(path.join(__dirname, 'social-studies-list.html'), 'utf8').trim(), socN = (socList.match(/<li>/g) || []).length;
@@ -367,7 +376,9 @@ ${socList}
 <p><a class="cta" href="/#practice">Try a free set</a><a class="cta ghost" href="/state-tests/">Math, reading and science by state</a></p>
 <p class="note">Most other states do not give a statewide social studies test in Kindergarten to Grade 8, so they are not listed. Owlmark is independent and is not affiliated with or endorsed by any state education agency or test publisher, and every practice question is original.</p>
 ` + foot.replace('<a href="/owl-notes/">', '<a href="/social-studies">Social Studies</a> · <a href="/owl-notes/">'));
-const urls = [`${SITE}/`, `${SITE}/state-tests/`, `${SITE}/state-tests/compare`, `${SITE}/social-studies`, `${SITE}/our-story`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), ...gpages.map(u => SITE + u), ...(fs.existsSync(path.join(__dirname, 'notes-urls.json')) ? [`${SITE}/owl-notes/`, ...JSON.parse(fs.readFileSync(path.join(__dirname, 'notes-urls.json'), 'utf8')).filter(u => u !== '/owl-notes/').map(u => SITE + u)] : []), `${SITE}/privacy`, `${SITE}/terms`];
+const homeAt = path.join(ROOT, 'index.html');
+fs.writeFileSync(homeAt, require('./home-faq.cjs')(fs.readFileSync(homeAt, 'utf8')));
+const urls = [`${SITE}/`, `${SITE}/state-tests/`, `${SITE}/state-tests/compare`, ...extra.map(u => SITE + u), `${SITE}/social-studies`, `${SITE}/our-story`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), ...gpages.map(u => SITE + u), ...(fs.existsSync(path.join(__dirname, 'notes-urls.json')) ? [`${SITE}/owl-notes/`, ...JSON.parse(fs.readFileSync(path.join(__dirname, 'notes-urls.json'), 'utf8')).filter(u => u !== '/owl-notes/').map(u => SITE + u)] : []), `${SITE}/privacy`, `${SITE}/terms`];
 const SM = require('./sitemap.cjs'), smPaths = urls.map(u => u.slice(SITE.length)), smDates = SM.dates(ROOT, smPaths);
 SM.save(smDates);
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), SM.xml(SITE, smPaths, smDates));

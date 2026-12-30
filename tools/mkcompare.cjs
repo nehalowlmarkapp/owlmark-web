@@ -2,7 +2,7 @@
    Question counts come from the test profiles; tools/compare-facts.json holds the rest (times, written answers) and the counts
    that a state publishes differently or not at all. The numbers in the text are counted from the table, never typed. */
 const fs = require('fs'), path = require('path');
-module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP }) => {
+module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP, SEO }) => {
   const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'compare-facts.json'), 'utf8')), G = ['3', '4', '5', '6', '7', '8'];
   const day = new Date(F.checked + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const nums = (d, s) => G.map(g => ((d.subj[s] || {}).grades || {})[g]).filter(Boolean).flatMap(o => String(o.len).split('–').map(Number));
@@ -25,11 +25,18 @@ module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP }) => {
   const url = `${SITE}/state-tests/compare`, title = 'State tests compared 2026–27: length, time limits and writing in all 50 states | Owlmark';
   const desc = `Compare the grade 3 to 8 state tests in all 50 states and DC: number of questions, time limits, essays and science grades. ${none.length} have no time limit.`;
   const org = { '@type': 'EducationalOrganization', name: 'Owlmark', url: SITE + '/' };
+  const cr = [['State tests', '/state-tests/'], ['Compare', '/state-tests/compare']];
+  // The same table as a file, for anyone who wants to work with it (and for the Dataset data below).
+  const csv = [['State', 'Test', 'Math questions', 'ELA questions', 'Time', 'Writing', 'Science grades'], ...rows.map(r => [r.n, r.test, r.math, r.ela, r.f.time, r.f.write, r.sci])].map(x => x.map(v => /[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(',')).join('\r\n') + '\r\n';
+  fs.writeFileSync(path.join(__dirname, '..', 'public', 'state-tests', 'state-tests-2026-27.csv'), '\ufeff' + csv);
+  const dsText = 'State tests for grades 3 to 8 in all 50 states and DC, 2026–27: test name, math and ELA questions, time, writing and science grades.';
   const ld = { '@context': 'https://schema.org', '@graph': [
+    SEO.crumbLd(cr),
+    { '@type': 'Dataset', name: 'State tests compared, 2026–27', description: dsText, url, dateModified: F.checked, creator: org, isAccessibleForFree: true, spatialCoverage: 'United States', variableMeasured: ['Math questions', 'ELA questions', 'Time', 'Writing', 'Science grades'], distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE}/state-tests/state-tests-2026-27.csv` } },
     { '@type': 'Article', headline: 'State tests compared: length, time limits and writing in all 50 states', url, datePublished: F.checked, dateModified: F.checked, author: org, publisher: org },
     { '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } ] };
   const opt = rows.map(r => `<option value="${r.c}">${esc(r.n)}</option>`).join('');
-  const css = `.cmp{border:2px solid var(--teal2);border-radius:16px;padding:14px 16px;margin:18px 0 12px}.cmp>b{display:block;font:600 19px Fredoka,sans-serif;margin:0 0 8px}
+  const css = SEO.CSS + `.cmp{border:2px solid var(--teal2);border-radius:16px;padding:14px 16px;margin:18px 0 12px}.cmp>b{display:block;font:600 19px Fredoka,sans-serif;margin:0 0 8px}
 .cmp .pick{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.cmp label{font-weight:700;font-size:15px;display:grid;gap:4px;min-width:0}
 .cmp select,.cmp button{font:inherit;font-weight:700;min-height:46px;border:2px solid var(--teal2);border-radius:12px;padding:8px 10px;background:#fff;color:#10262d;width:100%;min-width:0}.cmp button{cursor:pointer;width:auto;padding:8px 16px}
 .chg{background:#fff4d1;color:#10262d;border-radius:18px;padding:18px 20px 10px;margin:24px 0}.chg h2{margin:0 0 10px;color:#10262d}.cite{border:2px solid var(--teal2);border-radius:14px;padding:12px 16px;scroll-margin-top:20px}.cite span{overflow-wrap:anywhere}
@@ -39,7 +46,7 @@ module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP }) => {
 @media(min-width:1040px){.ct{width:calc(100% + 300px);margin-left:-150px}}
 @media(max-width:700px){.cmp .pick{grid-template-columns:1fr 1fr}.cmp button{grid-column:1/-1;width:100%}.ct td{grid-template-columns:7.5em 1fr}}
 `;
-  return head(title, desc, url).replace('</style>', css + '</style>') + `<h1>State tests compared: all 50 states and DC</h1>
+  return head(title, desc, url).replace('</style>', css + '</style>') + SEO.crumb(cr) + `<h1>State tests compared: all 50 states and DC</h1>
 <p class="meta">Grades 3 to 8 · 2026–27 school year<br><b>Last updated <time datetime="${F.checked}">${day}</time></b> · <a href="#cite">Cite this page</a></p>
 <p><b>State tests are not all alike.</b> A math test has ${lo} questions in one state and ${hi} in another. Some let a child work until they finish, and others stop when time is up. This page puts all of them side by side.</p>
 <h2>What we found</h2>
@@ -51,8 +58,7 @@ module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP }) => {
 </ul>
 <div class="chg" id="changes"><h2>What is changing</h2>
 <ul class="key">
-<li><b>Texas:</b> spring 2027 is the last STAAR for grades 3 to 8. A new test, the Student Success Tool, starts in 2027–28.</li>
-<li><b>Maryland:</b> MSTAR is new in 2026–27 and replaces the older reading and math tests. The state says it is about 25% shorter.</li>
+${Object.keys(SEO.CH).map(c => { const n = names.find(x => x[0] === c)[1]; return `<li><b>${esc(n)}:</b> ${esc(SEO.CH[c].short)} <a href="/state-tests/${slug(n)}/changes">See what changed</a></li>`; }).join('\n')}
 <li><b>Wyoming:</b> WY-TOPP moved to a new testing company for 2026–27, so practice screens may look different.</li>
 </ul></div>
 <h2>Find your state</h2>
@@ -61,6 +67,10 @@ module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP }) => {
 ${rows.map(r => `<tr id="${slug(r.n)}" data-c="${r.c}"><th scope="row"><a href="/state-tests/${slug(r.n)}">${esc(r.n)}</a><small>${esc(r.test)}</small></th><td data-l="Math">${esc(r.math)}</td><td data-l="ELA">${esc(r.ela)}</td><td data-l="Time">${esc(r.f.time)}</td><td data-l="Writing">${esc(r.f.write)}</td><td data-l="Science">${r.sci === 'Ask your school' ? r.sci : (/ /.test(r.sci) ? 'Grades ' : 'Grade ') + r.sci}</td></tr>`).join('\n')}
 </tbody></table>
 <button type="button" id="cmore" hidden>Show all ${rows.length} states</button>
+<p class="note" id="data">${esc(dsText)} <a href="/state-tests/state-tests-2026-27.csv" download>Download the table (CSV)</a></p>
+<h2>Two states side by side</h2>
+<p>These are pairs many families move between.</p>
+<p class="links">${SEO.PAIRS.map(p => `<a href="/state-tests/compare/${SEO.pslug(p)}">${esc(SEO.pname(p))}</a>`).join(' · ')}</p>
 <h2>How to read the numbers</h2>
 <p>ELA means English language arts: reading, and in most states writing too. A range such as "38 to 48" covers grades 3 to 8, because older grades often get more questions.</p>
 <p>Question counts are the ones Owlmark uses in its own practice tests. We set them from each state's published test design. On test day your child may see up to about 10 more, because states mix in new questions that do not count. An adaptive test can also vary from child to child. "Not published" means the state does not give a number.</p>
@@ -73,9 +83,9 @@ ${qa.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}
 <h2>Practice for your state's test</h2>
 <p>Owlmark has practice for every state on this page: math and ELA reading for Kindergarten to grade 8, plus science from grade 3. You can try sample questions free, and full practice tests come with a paid plan.</p>
 <p><a class="cta" href="/#practice">Try a free set</a><a class="cta ghost" href="/state-tests/">Pick your state</a></p>
-<p class="note">Sources: each state education department's test blueprints, design summaries, administration manuals and parent guides, read in December 2026. Georgia's math times come from school district pages, and Tennessee's times are the state's 2024–25 figures. See something out of date? Write to <a href="mailto:admin@owlmarkapp.com">admin@owlmarkapp.com</a>.</p>
+<p class="note">Sources: each state education department's test blueprints, design summaries, administration manuals and parent guides, read in December 2026. Georgia's math times and New Jersey's question counts come from school district pages, and Tennessee's times are the state's 2024–25 figures. See something out of date? Write to <a href="mailto:admin@owlmarkapp.com">admin@owlmarkapp.com</a>.</p>
 <p class="note">${INDEP}</p>
-<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <script>(function(){var a=document.getElementById('c1'),b=document.getElementById('c2'),r=document.querySelectorAll('#ct tbody tr');document.getElementById('cmp').hidden=false;
 var m=document.getElementById('cmore'),few=window.innerWidth<=700&&!/^#[a-z]/.test(location.hash); // on a phone, six states first
 function go(){var x=a.value,y=b.value,s=few&&!x&&!y;m.hidden=!s;for(var i=0;i<r.length;i++){var c=r[i].getAttribute('data-c');r[i].hidden=x||y?c!==x&&c!==y:s&&i>5}}

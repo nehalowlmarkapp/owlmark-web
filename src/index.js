@@ -17,6 +17,7 @@ import { worksheet, KEEP_DAYS as SHEET_DAYS } from './worksheet.js';
 import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './billing.js';
 import { videoGet } from './video.js';
 import { subjFor, BANK_PRE } from './subject.js';
+import { indexNow } from './indexnow.js';
 
 const SITE = 'https://owlmarkapp.com';
 const CONSENT_VERSION = 'coppa-2026-12-15';
@@ -707,6 +708,8 @@ async function daily(env) {
     env.DB.prepare('DELETE FROM qreports WHERE day < ?').bind(dayOf(now() - 365 * DAY)),
     reportCleanup(env)
   ]);
+  // The live site only: branch test builds have no cron, and local runs set DEV_MAIL.
+  if (env.DEV_MAIL !== '1') { try { await indexNow(env, SITE, now()); } catch (e) { console.error('indexnow failed'); } }
   try { await updatesDaily(env, H); } catch (e) { console.error('updates list job failed'); }
   await weekly(env, H);
   // Password hashes from before 2026-12-26 get their remaining passes (see hashPw), 60 of each kind a day, so

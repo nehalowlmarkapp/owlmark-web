@@ -1,0 +1,298 @@
+{
+ "_note": "What parents usually miss: three or four short lines for the 15 states with the most public school students (NCES 2024-25). Each line was read in the state's own documents on 2026-12-30 (see src). Keep them short.",
+ "order": [
+  "CA",
+  "TX",
+  "FL",
+  "NY",
+  "IL",
+  "GA",
+  "PA",
+  "OH",
+  "NC",
+  "MI",
+  "NJ",
+  "VA",
+  "AZ",
+  "WA",
+  "IN"
+ ],
+ "states": {
+  "CA": {
+   "li": [
+    [
+     "Two parts, not one:",
+     "Your child first answers questions that adapt, and then does a performance task: linked questions about one topic. Schools often use different days."
+    ],
+    [
+     "Writing is inside the English test:",
+     "There is no separate writing test on the calendar. The essay is part of ELA."
+    ],
+    [
+     "IEP and 504 plans:",
+     "The test is untimed for everyone, so ask about other supports, such as text read aloud or a quiet room. They must be written in the plan before test day."
+    ]
+   ]
+  },
+  "TX": {
+   "li": [
+    [
+     "Some questions do not count:",
+     "The reading test carries extra tryout reading, 650 to 950 more words depending on the grade. Your child cannot tell which part it is."
+    ],
+    [
+     "Writing is inside the reading test:",
+     "The essay and the editing questions are part of reading language arts. There is no separate writing day."
+    ],
+    [
+     "IEP and 504 plans:",
+     "A child may work until the end of the school day. An extra day needs state approval, so ask the school early."
+    ],
+    [
+     "This is the last STAAR year:",
+     "Three shorter tests replace it in 2027–28."
+    ]
+   ]
+  },
+  "FL": {
+   "li": [
+    [
+     "Some spring questions do not count:",
+     "The May test is longer than the fall and winter ones because it has tryout questions that are not scored."
+    ],
+    [
+     "The clock can stretch:",
+     "A child who is still working when time is called may continue, up to the end of the school day."
+    ],
+    [
+     "Writing is a separate test:",
+     "Grades 4 to 10 write one essay from an article between March 29 and April 9, 2027. It is not part of FAST in May."
+    ],
+    [
+     "IEP and 504 plans:",
+     "Supports follow the state’s accommodations guide. Check that the plan lists them before May."
+    ]
+   ]
+  },
+  "NY": {
+   "li": [
+    [
+     "Some questions do not count:",
+     "Tryout questions are mixed in. Your child will not know which ones they are."
+    ],
+    [
+     "Two days for each subject:",
+     "English and math each take two sessions, on two days. The science test in grades 5 and 8 is one session."
+    ],
+    [
+     "Writing is part of the English test:",
+     "There is no separate writing test. Short answers start in grade 3, and an essay starts in grade 4."
+    ],
+    [
+     "IEP and 504 plans:",
+     "The test is untimed for everyone, so ask about other supports, such as text read aloud or a quiet room. They must be written in the plan before test day."
+    ]
+   ]
+  },
+  "IL": {
+   "li": [
+    [
+     "Some questions do not count:",
+     "Every child gets tryout questions in math. In English, some schools are picked for an extra third section."
+    ],
+    [
+     "IEP and 504 plans:",
+     "The section ends when time is up, except for a child whose plan gives extended time. Check that the plan says so."
+    ],
+    [
+     "Writing is inside the English test:",
+     "Your child writes two essays from texts, inside the timed ELA sections."
+    ]
+   ]
+  },
+  "GA": {
+   "li": [
+    [
+     "Writing depends on the grade:",
+     "Grades 3, 5 and 8 write an essay. Grades 4, 6 and 7 improve another student’s draft instead. Both are in Section 1 of the ELA test."
+    ],
+    [
+     "ELA scores restarted in 2026:",
+     "The test and the scale are new, so do not compare with 2025 or earlier."
+    ],
+    [
+     "IEP and 504 plans:",
+     "The test is timed, so check that extended time is written in the plan before the window opens."
+    ]
+   ]
+  },
+  "PA": {
+   "li": [
+    [
+     "Math has writing, too:",
+     "Three math questions ask your child to show the work or explain it in words."
+    ],
+    [
+     "Three English sections:",
+     "ELA has three sections and math has two. Schools can spread them over several days. The essay from grade 4 is inside ELA."
+    ],
+    [
+     "IEP and 504 plans:",
+     "The minutes the state gives are for planning. Ask the school what happens if your child needs longer, and which supports the plan lists."
+    ]
+   ]
+  },
+  "OH": {
+   "li": [
+    [
+     "Some questions do not count:",
+     "Tryout questions may be mixed in. They do not change your child’s level."
+    ],
+    [
+     "IEP and 504 plans:",
+     "Extra time is decided child by child, and it cannot run past one school day. Each part must be finished the day it starts."
+    ],
+    [
+     "Writing is inside the English test:",
+     "There is no separate writing test. Grades 3 to 5 write one essay, and grades 6 to 8 write two."
+    ],
+    [
+     "Grade 3 reading counts more:",
+     "The grade 3 English test is used for the state’s Third Grade Reading Guarantee."
+    ]
+   ]
+  },
+  "NC": {
+   "li": [
+    [
+     "Some questions do not count:",
+     "Math has 6 to 8 tryout questions on top of the 40 or 45 that count."
+    ],
+    [
+     "IEP and 504 plans:",
+     "The limit is 3 hours, except for a child with a documented need for more. Check the plan before May."
+    ],
+    [
+     "No writing on this test:",
+     "The reading test is all reading. Your child’s school may still teach and grade essays."
+    ],
+    [
+     "Half of grade 3 to 5 math is without a calculator:",
+     "20 questions are done without one. In grades 6 to 8 it is 15."
+    ]
+   ]
+  },
+  "MI": {
+   "li": [
+    [
+     "Grade 8 is a different test:",
+     "In grade 8, math and ELA are the PSAT 8/9, which is timed: 2 hours 14 minutes plus a break. M-STEP itself is untimed."
+    ],
+    [
+     "Science and social studies come later:",
+     "M-STEP tests both in grades 5 and 8 only."
+    ],
+    [
+     "IEP and 504 plans:",
+     "Accommodations are for needs written in an IEP or a 504 plan. The PSAT 8/9 in grade 8 is timed, so check extended time early."
+    ],
+    [
+     "Writing is inside the English test:",
+     "There is no separate writing test in grades 3 to 7."
+    ]
+   ]
+  },
+  "NJ": {
+   "li": [
+    [
+     "Writing has its own session:",
+     "The long writing task is one 90-minute session, apart from the reading sessions. It is not adaptive."
+    ],
+    [
+     "Answers lock:",
+     "A child can change an answer only during the same session."
+    ],
+    [
+     "IEP and 504 plans:",
+     "Extended time is one of the accommodations. The sessions are timed, so check the plan before April 19."
+    ],
+    [
+     "Passing scores changed:",
+     "New score levels were approved in September 2026."
+    ]
+   ]
+  },
+  "VA": {
+   "li": [
+    [
+     "Writing is on another day:",
+     "Grades 5 and 8 also take an Integrated Reading and Writing part: one article with questions and one writing prompt."
+    ],
+    [
+     "The online test is shorter than the paper one:",
+     "It adapts to your child. Grade 3 math, for example, has 30 questions online and 40 on paper."
+    ],
+    [
+     "IEP and 504 plans:",
+     "The test is untimed for everyone, so ask about other supports, such as text read aloud or a quiet room. They must be written in the plan before test day."
+    ],
+    [
+     "Passing scores are rising:",
+     "The bar goes up in four steps from 2026–27 to 2029–30."
+    ]
+   ]
+  },
+  "AZ": {
+   "li": [
+    [
+     "Some questions do not count:",
+     "Tryout questions are mixed into each test."
+    ],
+    [
+     "Writing comes first:",
+     "The writing window is April 12 to 23, 2027. Reading and math run April 12 to May 7."
+    ],
+    [
+     "Grade 3 reads aloud, too:",
+     "Third graders also take a short timed oral reading check, in the writing window."
+    ],
+    [
+     "IEP and 504 plans:",
+     "The test is untimed for everyone, so ask about other supports, such as text read aloud or a quiet room. They must be written in the plan before test day."
+    ]
+   ]
+  },
+  "WA": {
+   "li": [
+    [
+     "Two parts, not one:",
+     "Your child first answers questions that adapt, and then does a performance task: linked questions about one topic."
+    ],
+    [
+     "Writing is inside the English test:",
+     "There is no separate writing test. The essay is part of ELA."
+    ],
+    [
+     "IEP and 504 plans:",
+     "The test is untimed for everyone, so ask about other supports, such as text read aloud or a quiet room. They must be written in the plan before test day."
+    ]
+   ]
+  },
+  "IN": {
+   "li": [
+    [
+     "The year has four rounds, not one:",
+     "Three short Checkpoints come before the spring test. They do not change the final score."
+    ],
+    [
+     "Long breaks lock answers:",
+     "If a child pauses the adaptive test for more than 20 minutes, earlier answers cannot be changed."
+    ],
+    [
+     "IEP and 504 plans:",
+     "The support must be written in the plan, and it should be one your child already uses in class."
+    ]
+   ]
+  }
+ }
+}
