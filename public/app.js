@@ -226,6 +226,13 @@ function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setI
 // Words per passage set (paired texts added together); FLDOE allows up to 700 / 900 / 1,000 words per text in G3 / G4 / G5,
 // and released FAST passages run about 450-950. Long sets are in items/r35-long.js.
 const LONG_W = { 3: 450, 4: 550, 5: 585 };
+// How hard the text itself reads, against the child's grade: -0.7 (well below) to 0.6 (well above). Words per sentence and syllables per word
+// (the Flesch-Kincaid formula); poems and very short texts count as 0, because the formula does not work there.
+const syllables = w => { w = w.toLowerCase().replace(/[^a-z]/g, ''); if (!w) return 0; const m = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '').match(/[aeiouy]{1,2}/g); return m ? m.length : 1; };
+const txtGrade = {}, txtLv = psg => { const l = [].concat(psg).map(k => { if (txtGrade[k] !== undefined) return txtGrade[k];
+    const p = psgOf(k) || {}, t = (p.paras || []).join(' ').replace(/<[^>]+>/g, ' '), s = (t.match(/[.!?]+/g) || []).length, w = t.split(/\s+/).filter(Boolean), y = w.reduce((a, x) => a + syllables(x), 0);
+    return txtGrade[k] = p.poem || p.lines || w.length < 60 || !s || w.length / s > 32 ? null : .39 * w.length / s + 11.8 * y / w.length - 15.59; }).filter(x => x !== null);
+  return l.length && +st.grade >= 3 ? Math.max(-.7, Math.min(.6, (l.reduce((a, b) => a + b, 0) / l.length - st.grade + 1) / 4)) : 0; };
 const psgWords = p => [].concat(p).reduce((n, k) => n + (((psgOf(k) || {}).paras) || []).join(' ').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length, 0);
 // Unseen questions about unseen texts first, then unseen questions, then anything: a text read in weekly practice does not
 // come back in a full test while another is free, even with other questions (beta tester, 2026-12-23).
@@ -428,10 +435,11 @@ function extend(){
   // Which questions of a set still have room in the plan, and how many of its first 5 questions would not (fewer is better).
   const roomIn = ids => { const a = { ...asked }; return ids.filter(id => { const c = byId[id].cat; return (a[c] = (a[c] || 0) + 1) <= (share[c] || 0); }); };
   const outN = u => plan && u.ids.length > 1 ? Math.max(0, Math.min(5, u.ids.length) - roomIn(u.ids).length) : 0;
-  const longN = nx(long1), lvlN = nx(lvl1), poolN = nx(pool1);
+  const easyT = ful && st.subject === 'read' && want < 2.6 && fullKind() !== 'same'; // a child who needs easier texts does not get the long or grade-level ones first
+  const longN = easyT ? [] : nx(long1), lvlN = easyT ? [] : nx(lvl1), poolN = nx(pool1);
   // Free quick practice goes by the five levels (lvAfter) and by short texts; a text brings three or four questions, so that the level can change between texts.
   const smpN = smp && !(prof && prof.sampleLen) ? (left > 4 ? 3 : left) : 0, lvIds = u => smpN && u.ids.length > smpN ? u.ids.slice().sort((x, y) => Math.abs(qLv(byId[x]) - want) - Math.abs(qLv(byId[y]) - want)).slice(0, smpN) : u.ids;
-  const fulD = u => { const l = u.ids.filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length : want; return 1.5 * Math.abs(m - want) + 2 * Math.max(0, m - want - 1); };
+  const fulD = u => { const l = u.ids.filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length + (st.subject === 'read' && byId[l[0]].psg ? txtLv(byId[l[0]].psg) : 0) : want; return 1.5 * Math.abs(m - want) + 2 * Math.max(0, m - want - 1); };
   const lvD = u => { if (ful) return fulD(u); if (!smp) return Math.abs(u.diff - want); const l = lvIds(u).filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length : 3;
     return 2 * Math.abs(m - want) + 4 * Math.max(0, m - want - .7) + (smpN && u.words > 350 ? Math.min(1.5, (u.words - 350) / 400) : 0) + (l.length ? 0 : 6) + (smpAll.length && u.ids.some(id => smpSeen.has(id)) ? 3.2 : 0) + (u.ids.some(id => byId[id].rsv) ? (want > 2 ? 1.5 : .6) : 0); };
   const smpSeen = smp ? seenGet() : null; // a question one level off comes before one the child has answered; one two levels off does not
@@ -720,8 +728,12 @@ function topicSeq(t){
 /* Five difficulty levels (Nehal 2026-12-30): 1 extra easy, 2 easy, 3 medium, 4 hard, 5 extra hard. They are worked out from the label each
    question was written with (diff 1 to 5), whether it is a one-step question or a thinking question, and how many steps its solution has.
    Children and parents never see these words on a question. */
+// Reading, grades 3 to 8, has no one-step or thinking marks, so the question itself says it. Easy: the answer stands in one place (what a word
+// means there, one sentence to correct, a fact the text or speaker states). Extra hard: a hard question about two texts, or one with two answers.
+const inOne = it => { const c = String((it.align || {}).CCSS || ''); return !!it.psg && (/^L\.[3-8]\.[124]/.test(c) || (/^(RL|RI|SL)\.[3-8]\.[123]\b/.test(c) && /^According to (the|paragraph)/.test(it.stem || ''))); };
+const inTwo = it => !!it.psg && /^(RL|RI|SL|W|L)\.[3-8]\./.test(String((it.align || {}).CCSS || '')) && (Array.isArray(it.psg) && it.psg.length > 1 || it.type === 'multi' || it.type === 'ebsr');
 const qLv = it => { if (it._lv) return it._lv; const d = it.diff || 2, steps = (String(it.why || '').match(/(^|\n)Step \d+:/g) || []).length;
-  const v = d <= 1 ? 1 : d === 2 ? (it.one ? 2 : 3) : d === 3 ? (it.think ? 4 : 3) : d >= 5 || steps >= 4 ? 5 : 4; Object.defineProperty(it, '_lv', { value: v }); return v; };
+  const v = d <= 1 ? 1 : d === 2 ? (it.one || inOne(it) ? 2 : 3) : d === 3 ? (it.think ? 4 : 3) : d >= 5 || steps >= 4 || inTwo(it) ? 5 : 4; Object.defineProperty(it, '_lv', { value: v }); return v; };
 /* THE 10-QUESTION PRACTICE (Nehal 2026-12-30): "two right in a row moves up a level, and one miss moves down a level. A right answer on the
    second try holds the level. Reading changes level between passages, not inside one." It has three versions:
    - free quick practice: starts easy for everybody; a child who gets all right meets 3 easy, 3 medium and 4 hard questions (samplePath);
@@ -817,7 +829,7 @@ function wkStart(ids){
   st.wq = ids; st.seq = []; st.lv0 = startLv(null); return ids.length ? wkNext() : false;
 }
 // The best text for this level with n questions, most of them on the skills of these plan weeks.
-function wkText(a, n, L, top){
+function wkText(a, n, L, top, room = WK_TOP){ // room: how many more extra hard questions this practice may have
   const seen = seenGet(), used = new Set(st.seq), h = (st.t0 | 0) + a, ts = weeklyTopics().map(o => ({ ...o, t: topicsFor().find(x => x.id === o.id) })).filter(o => o.t);
   const rnd = id => { let x = h; for (const c of String(id)) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1000 / 1000; };
   const read = new Set(st.seq.flatMap(id => [].concat((byId[id] || {}).psg || []))), core = topicsFor(), by = new Map();
@@ -825,14 +837,14 @@ function wkText(a, n, L, top){
   const old = new Set([...seen].map(id => byId[id]).filter(x => x && x.psg).flatMap(x => [].concat(x.psg))), have = {}; for (const id of st.seq){ const t = byId[id] && ts.find(o => TOPICS.match(o.t, byId[id])); if (t) have[t.id] = (have[t.id] || 0) + 1; }
   let best = null, bv = Infinity;
   for (const [k, l] of by){ const cost = it => { const o = ts.find(x => TOPICS.match(x.t, it)); return lvOff(it, L) + (seen.has(it.id) ? 2.5 : 0) + (o ? .15 * (have[o.id] || 0) - (o.cur ? .5 : 0) : core.some(x => TOPICS.match(x, it)) ? 1.2 : 2.5) + (belowLv(it) ? .8 : 0); };
-    const c = []; for (const it of l.map(it => [cost(it), it]).sort((x, y) => x[0] - y[0]).map(x => x[1])) if (c.length < n && !c.some(x => stemFam(x) === stemFam(it))) c.push(it); if (c.length < Math.min(n, 2)) continue;
+    const c = []; for (const it of l.map(it => [cost(it), it]).sort((x, y) => x[0] - y[0]).map(x => x[1])) if (c.length < n && !c.some(x => stemFam(x) === stemFam(it)) && (qLv(it) < 5 || c.filter(x => qLv(x) === 5).length < room)) c.push(it); if (c.length < Math.min(n, 2)) continue;
     const v = c.reduce((m, x) => m + cost(x), 0) / c.length + (n - c.length) * .8 + (k.split('+').some(x => old.has(x)) ? 1.5 : 0) + (k.includes('+') && L <= 2 ? .6 : 0) + .5 * rnd(k); if (v < bv){ bv = v; best = c; } }
   const l0 = Object.values(byId); return best ? best.sort((x, y) => l0.indexOf(x) - l0.indexOf(y)).map(x => x.id) : [];
 }
 function wkNext(){
   const a = st.seq.length; if (!st.wq || a >= st.wq.length) return false;
-  const top = st.seq.filter(id => byId[id] && qLv(byId[id]) === 5).length >= WK_TOP, L = Math.min(top ? 4 : 5, lvAfter(st.lv0, st.seq)), blk = (st.wt || []).find(b => b[0] === a);
-  const ids = blk ? wkText(a, blk[1], L, top) : [], n = blk ? Math.max(1, ids.length) : 1;
+  const n5 = st.seq.filter(id => byId[id] && qLv(byId[id]) === 5).length, top = n5 >= WK_TOP, L = Math.min(top ? 4 : 5, lvAfter(st.lv0, st.seq)), blk = (st.wt || []).find(b => b[0] === a);
+  const ids = blk ? wkText(a, blk[1], L, top, WK_TOP - n5) : [], n = blk ? Math.max(1, ids.length) : 1;
   st.seq = st.seq.concat(ids, st.wq.slice(a + ids.length));
   if (!ids.length) lvFill(a, a + 1, L, top ? 5 : 0);
   else if (n < blk[1]) st.wt.push([a + n, blk[1] - n]); // a short text: the rest of its places go to another one
