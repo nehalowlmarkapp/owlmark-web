@@ -77,7 +77,7 @@
   // same questions stay in front. No lookbehind here: old iPhones cannot read it.
   const ONE = /(^|[^\d.,\/$⁄+ ] ?)1 ((?:red|blue|green|yellow|black|white|orange|purple|extra|single|paper|bigger|smaller|hundred|ten) )?(pieces|slices|units|sections|wholes|packs|clips|tenths|parts|riders|guests|pencils|singles|fingers|halves|digits|oranges|dogs|frogs|crayons|balloons|shells|pizzas|marbles|students|tens|thousands|factors)\b( are\b| need\b| hop\b)?/g;
   const VERB = { ' are': ' is', ' need': ' needs', ' hop': ' hops' };
-  const words = t => t.replace(/\bsandwichs\b/g, 'sandwiches').replace(/\bbuss\b/g, 'buses').replace(/\ba eraser\b/g, 'an eraser')
+  const words = t => t.replace(/\bsandwichs\b/g, 'sandwiches').replace(/\bbuss\b/g, 'buses').replace(/\b(a|A) (eraser|octagon|electrician)\b/g, '$1n $2').replace(/= 1 feet\b/g, '= 1 foot')
     .replace(ONE, (m, a, adj, n, v) => `${a}1 ${adj || ''}${n === 'halves' ? 'half' : n.slice(0, -1)}${v ? VERB[v] : ''}`).replace(/\b(t|T)here are 1 (?=[a-z]+[^s\d\W]\b)/g, '$1here is 1 ');
   const fix = x => typeof x === 'string' ? words(x) : Array.isArray(x) ? x.map(fix) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, fix(v)])) : x;
   const PARTS = ['stem', 'say', 'why', 'choices', 'rows', 'opts', 'parts', 'answer', 'unit'];

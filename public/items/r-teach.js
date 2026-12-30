@@ -96,14 +96,20 @@ const RULES68 = [
 // Step 1 built from this question's own passage (Nick, 2026-12-16: a hint must be step 1 of the solution, not a
 // generic tip). It names the title, the headings, the paragraph or stanza, the word, or the character to look at.
 const CAP_STOP = new Set('The A An And But Then When What Where Why How Who She He They We I It Its In On At For So If As Now One Two Three After Before Every Each All Some This That There These Those Her His Their Our My Your Yes No Not Just Still Even Once Soon Later Today Mr Mrs Ms Dr Grandma Grandpa Mom Dad Mama Papa Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December Earth Florida America United States By From To With Of Do Did Does Can Could Would Should Will Maybe Because Most Many More Only Also Here Out Up Oh Well Hi Hello Look See Like Let Come Go Get'.split(' '));
+// Capital words that are not a character's name on their own: "where English speaks" is no help. "Aunt Rosa" is a name.
+const NOT_WHO = new Set('English Spanish Aunt Uncle Locker Room Street Avenue Lake Creek River Bridge Crossing Tree Mondays Tuesdays Wednesdays Thursdays Fridays Saturdays Sundays'.split(' '));
+const KIN = /^(Aunt|Uncle|Grandpa|Grandma|Grandfather|Grandmother|Mama|Papa|Cousin|Coach|Captain|Miss) [A-Z]/;
+const notName = n => KIN.test(n) ? CAP_STOP.has(n.split(' ')[1]) : n.split(' ').some(w => CAP_STOP.has(w) || NOT_WHO.has(w));
 const clip = (s, n = 7) => { const w = String(s).replace(/^#+\s*/, '').replace(/\s+/g, ' ').trim().split(' '); return w.slice(0, n).join(' ').replace(/[,;:]$/, '') + (w.length > n ? '...' : ''); };
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 function psgFacts(P){
   const body = [], heads = [];
   for (const q of P.paras || []){ if (/^##/.test(q)) heads.push(q.replace(/^#+\s*/, '')); else body.push(q); }
-  const cnt = {}; for (const q of body) for (const m of q.matchAll(/(^|[^.!?"'“]\s)([A-Z][a-z]{2,})\b/g)) if (!CAP_STOP.has(m[2])) cnt[m[2]] = (cnt[m[2]] || 0) + 1;
+  const cnt = {}; for (const q of body) for (const m of q.matchAll(/(^|[^.!?"'“]\s)([A-Z][a-z]{2,})\b/g)) if (!CAP_STOP.has(m[2]) && !NOT_WHO.has(m[2])) cnt[m[2]] = (cnt[m[2]] || 0) + 1;
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]), hero = top[0] && top[0][1] >= 3 && (!top[1] || top[0][1] >= 1.5 * top[1][1]) ? top[0] : null;
-  return { body, heads: [...new Set(heads)], hero: hero ? hero[0] : '' };
+  // A story told with I and me is about the one who tells it, even when another name comes up more often ("Uncle Ray").
+  const own = hero && !P.pair && (body.join(' ').replace(/["\u201c][^"\u201d]*["\u201d]/g, ' ').match(/\b(I|me|my)\b/g) || []).length >= 4;
+  return { body, heads: [...new Set(heads)], hero: own ? (P.poem ? 'the speaker' : 'the narrator') : hero ? hero[0] : '' };
 }
 // The word or phrase the question quotes (its first six words).
 const qwOf = s => ((/(?:word|phrase|words) "([^"]{2,40})"/i.exec(s) || /"([^"]{2,60})"/.exec(s.replace(/^Part [AB]:\s*/, '').replace(/^(Read|In) (Text \d, |the (?:poem|story|text|article|play|fable) )?"[^"]+"[.,]?\s*/, '')) || [])[1] || '').replace(/[.,!?;:]+$/, '').split(' ').slice(0, 6).join(' ');
@@ -167,13 +173,17 @@ function firstStep(it, P){
     // The character the question is about: a name in the question itself (not a title in quotes, not the first word of a
     // sentence), preferring the one written with 's ("Mateo's perspective"); else a role ("the mother's"); else the main character.
     const s2 = s.replace(/"[^"]*"/g, ' ').replace(/\b(Mrs?|Ms|Dr)\.\s+/g, '$1~').replace(/(^|[.?!:]\s+)[A-Z][a-z]+/g, ' ');
-    const cands = [...s2.matchAll(/((?:Mrs?|Ms|Dr)~)?\b([A-Z][a-z]{2,}(?: [A-Z][a-z]{2,})?)('s)?/g)].filter(m => !m[2].split(' ').some(w => CAP_STOP.has(w)) && !/^(Text|Part|Paragraph|Stanza|Line)\b/.test(m[2]));
+    const cands = [...s2.matchAll(/((?:Mrs?|Ms|Dr)~)?\b([A-Z][a-z]{2,}(?: [A-Z][a-z]{2,})?)('s)?/g)].filter(m => !notName(m[2]) && !/^(Text|Part|Paragraph|Stanza|Line)\b/.test(m[2]));
     const pk = cands.find(m => m[3]) || cands[0], nm = pk ? (pk[1] || '').replace('~', '. ') + pk[2] : '';
     const role = (/\bthe ((?:grand)?(?:mother|father)|narrator|speaker|teacher|children|boy|girl|sister|brother|coach|author)'s? (?:perspective|point of view|feelings?|view|thoughts?|attitude)/i.exec(s) || [])[1];
-    const who = role ? 'the ' + role.toLowerCase() : nm || (/"/.test(s) ? '' : F.hero);
+    // "How does the setting affect ...?" is about the place and the time, not about how one person speaks.
+    if (/\bsetting\b(?! (down|up|off|out)\b)/i.test(s) && !role) return `Find the words in ${T} that tell where and when the story happens. Ask: What does this place or time make the characters do or feel?`;
+    // No name in the question, but it is about the one who tells the story ("How does the narrator change?") or the child in it.
+    const teller = !role && !nm && (/\bthe (narrator|speaker|child|writer)(?='|\s|\?)/i.exec(s) || [])[1];
+    const who = role || teller ? 'the ' + (role || teller).toLowerCase() : nm || (/"/.test(s) ? '' : F.hero);
     if (/point of view|who is telling|narrator (is|of)|told by/i.test(s) && !/feel|think|change/i.test(s)) return `Look at who is telling ${T}. Words like I, me and we mean a character tells it; he, she and they mean an outside narrator.`;
     // Only when the question really is about a person: "How does the haiku form affect the meaning?" is not.
-    if (nm || role || /point of view|perspective|narrat|character|feel|trait|kind of person|\b(he|she|they)\b/i.test(s)) return `Find the parts of ${T} where ${who || 'the character'} speaks or acts. Ask: What do ${who ? who + "'s" : 'the character\'s'} words and actions show?`;
+    if (nm || role || /point of view|perspective|narrat|character|feel|trait|kind of person|\b(he|she|they)\b/i.test(s)) return `Find the parts of ${T} where ${who || 'the character'} ${who === 'the children' ? 'speak or act' : 'speaks or acts'}. Ask: What do ${who ? who + "'s" : 'the character\'s'} words and actions show?`;
   }
   if (/purpose|why (does|did) the author|author (wrote|includes?|uses?|begins?|ends?|adds?)|in order to/i.test(s) || (/R\.2\.3/.test(c) && !/R\.2\.2/.test(c))){
     // A question about one part ("Why does the author include Jefferson's comment...?") points to that part, not the title.
