@@ -3047,7 +3047,7 @@ function refSheet(){
   if (st.subject === 'sci') return window.OWL_SCI_REF.html(prof.sciRef);
   const g = gnum(), L = [];
   const sec = (h, rows) => rows.length && L.push(`<h5>${h}</h5><table class="rtab">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`);
-  if (prof && typeof prof.ref === 'function'){ prof.ref(st.grade).forEach(([h, rows]) => sec(h, rows)); return `<p class="note">Owlmark's reference sheet for Grade ${esc(st.grade)}, with the same facts as ${prof.refNote || 'the sheet for this grade on test day'}. Practice using it.</p>${L.join('')}`; }
+  if (prof && typeof prof.ref === 'function'){ prof.ref(st.grade).forEach(([h, rows]) => sec(h, rows)); return `<p class="note">Owlmark's reference sheet for Grade ${esc(st.grade)}${prof.refSay ? `. ${esc(prof.refSay)}` : `, with the same facts as ${prof.refNote || 'the sheet for this grade on test day'}. Practice using it.`}</p>${L.join('')}`; }
   const F = [];
   if (g === 4) F.push(['Perimeter of a rectangle', 'P = l + l + w + w'], ['Area of a rectangle', 'A = l × w']);
   if (g === 5) F.push(['Perimeter of a rectangle', 'P = l + l + w + w or P = 2l + 2w'], ['Area of a rectangle', 'A = l × w'], ['Volume of a rectangular prism', 'V = l × w × h or V = B × h']);
