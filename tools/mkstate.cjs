@@ -340,10 +340,12 @@ idx += `<h1>State test practice</h1>
 <p class="meta">All 50 states and DC · grades 3–8 math and ELA reading · science practice for grades 3–8 · early reading and math for Kindergarten to grade 2</p>
 <p>Pick your state to see its test and start practicing. Each practice test matches its state test's length, question types and timing.</p>
 <p>Social studies is tested in fewer states, so it has a page of its own: <a href="/social-studies">Social Studies practice by state</a>.</p>
+<p>Want to see them side by side? <a href="/state-tests/compare">Compare all 50 state tests</a>: questions, time limits, writing and science grades.</p>
 <ul class="slist">${pages.map(([c, n, d]) => `<li><a href="/state-tests/${slug(n)}">${esc(n)}</a><br><small>${esc(d.name)}</small></li>`).join('')}</ul>
 <p class="note">${INDEP}</p>
 `;
 fs.writeFileSync(path.join(OUT, 'index.html'), idx + foot);
+fs.writeFileSync(path.join(OUT, 'compare.html'), require('./mkcompare.cjs')({ names: NAMES, data, sci: SCI, head, foot, esc, slug, SITE, INDEP }));
 // The Social Studies page (/social-studies). The list of states lived on the home page until 2026-12-28, when Nehal asked for it
 // to be moved ("This doesn't belong on a homepage. Relocate"). The list itself is tools/social-studies-list.html: add a state there.
 const socList = fs.readFileSync(path.join(__dirname, 'social-studies-list.html'), 'utf8').trim(), socN = (socList.match(/<li>/g) || []).length;
@@ -364,7 +366,7 @@ ${socList}
 <p><a class="cta" href="/#practice">Try a free set</a><a class="cta ghost" href="/state-tests/">Math, reading and science by state</a></p>
 <p class="note">Most other states do not give a statewide social studies test in Kindergarten to Grade 8, so they are not listed. Owlmark is independent and is not affiliated with or endorsed by any state education agency or test publisher, and every practice question is original.</p>
 ` + foot.replace('<a href="/owl-notes/">', '<a href="/social-studies">Social Studies</a> · <a href="/owl-notes/">'));
-const urls = [`${SITE}/`, `${SITE}/state-tests/`, `${SITE}/social-studies`, `${SITE}/our-story`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), ...gpages.map(u => SITE + u), ...(fs.existsSync(path.join(__dirname, 'notes-urls.json')) ? [`${SITE}/owl-notes/`, ...JSON.parse(fs.readFileSync(path.join(__dirname, 'notes-urls.json'), 'utf8')).filter(u => u !== '/owl-notes/').map(u => SITE + u)] : []), `${SITE}/privacy`, `${SITE}/terms`];
+const urls = [`${SITE}/`, `${SITE}/state-tests/`, `${SITE}/state-tests/compare`, `${SITE}/social-studies`, `${SITE}/our-story`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), ...gpages.map(u => SITE + u), ...(fs.existsSync(path.join(__dirname, 'notes-urls.json')) ? [`${SITE}/owl-notes/`, ...JSON.parse(fs.readFileSync(path.join(__dirname, 'notes-urls.json'), 'utf8')).filter(u => u !== '/owl-notes/').map(u => SITE + u)] : []), `${SITE}/privacy`, `${SITE}/terms`];
 const SM = require('./sitemap.cjs'), smPaths = urls.map(u => u.slice(SITE.length)), smDates = SM.dates(ROOT, smPaths);
 SM.save(smDates);
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), SM.xml(SITE, smPaths, smDates));
