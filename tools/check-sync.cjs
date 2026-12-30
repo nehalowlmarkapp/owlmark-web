@@ -7,7 +7,7 @@ const B = 'http://localhost:' + (process.env.PORT || 8822);
   const b = await chromium.launch(), bad = [], q = async s => (await fetch(`${B}/__sql?${encodeURIComponent(s)}`)).json();
   const open = async () => { const c = await b.newContext(); await c.addInitScript(() => { window.OWL_DEBUG = 1; }); await c.addCookies([{ name: 'owl_sid', value: 'psid', url: B }]); const p = await c.newPage(); p.on('pageerror', e => bad.push('page error: ' + e.message)); await p.goto(B + '/#family'); await p.waitForFunction(() => document.querySelector('.kidcard, .kid, [data-kid]'), null, { timeout: 15000 }); await p.waitForTimeout(500); return p; };
   const rows = async k => { const r = await q(`SELECT kid_id, k, length(v) AS n FROM kid_state WHERE k LIKE '${k}%'`); return r.results || r; };
-  await q('DELETE FROM kid_state');
+  await q('DELETE FROM kid_state'); await q('DELETE FROM kids'); for (const i of [1, 2, 3, 4]) await q(`INSERT INTO kids (id, parent_id, nick, grade, color, created_at, state) VALUES ('k_s${i}', 'p_test', 'Kid${i}', '4', 0, ${i}, 'FL')`);
   const kids = (await q('SELECT id FROM kids LIMIT 4')), ids = (kids.results || kids).map(x => x.id);
   const p = await open();
   const has = await p.evaluate(() => typeof syncMark === 'function'); if (!has) { console.log('syncMark is not reachable from the page'); process.exit(1); }

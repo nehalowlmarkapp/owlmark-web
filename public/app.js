@@ -1057,7 +1057,8 @@ function skillOf(code, kid){
 function skillLinks(codes, kid, max = 4){
   const seen = new Set(), out = [];
   for (const c of codes){ const k = skillOf(c, kid), key = k.id ? k.subject + k.g + k.id : k.name; if (seen.has(key)) continue; seen.add(key); out.push(k); if (out.length >= max) break; }
-  return out.map(k => k.id ? `<button type="button" class="linkish" data-do="topic" data-id="${esc(kid ? kid.id : '')}" data-s="${k.subject}" data-g="${k.g}" data-t="${k.id}">${esc(k.name)}${kid && k.g !== kid.grade ? ` <small>(${k.g === 'K' ? 'Kindergarten' : 'Grade ' + k.g})</small>` : ''}</button>` : esc(k.name)).join(', ');
+  // The comma stays with its link: a line never starts with one.
+  return out.map(k => k.id ? `<button type="button" class="linkish" data-do="topic" data-id="${esc(kid ? kid.id : '')}" data-s="${k.subject}" data-g="${k.g}" data-t="${k.id}">${esc(k.name)}${kid && k.g !== kid.grade ? ` <small>(${k.g === 'K' ? 'Kindergarten' : 'Grade ' + k.g})</small>` : ''}</button>` : esc(k.name)).map((h, i, l) => `<span class="skl">${h}${i < l.length - 1 ? ',' : ''}</span>`).join(' ');
 }
 // Parent page: who is practicing? "kid" saves to the child's progress; "me" is a parent preview that saves nothing.
 // Asked once per browser session for each child, and shown (with a switch) at the top of the child's page.
@@ -6009,7 +6010,7 @@ sf.addEventListener('submit', async e => {
     box.innerHTML = '<div class="done"><h2>You\'re on the list</h2><p></p><p>We just sent you a short welcome email. We\'ll write again when we add new tests and features. No spam, and every email has an unsubscribe link.</p></div>';
     box.querySelector('p').textContent = `Thanks! We saved ${email}.`;
   } catch (x) {
-    err.textContent = x.message && !/fetch|network|JSON/i.test(x.message) ? x.message : 'We could not reach the server. Please try again in a minute.';
+    err.textContent = x.message && !/fetch|network|JSON|load failed/i.test(x.message) ? x.message : 'We could not reach the server. Please try again in a minute.';
     sbtn.disabled = false; sbtn.textContent = 'Get updates';
   }
 });
@@ -6033,7 +6034,7 @@ if (cf) cf.addEventListener('submit', async e => {
     cf.innerHTML = '<div class="done"><h3>Thanks, your message is on its way</h3><p></p></div>';
     cf.querySelector('p').textContent = `We'll reply to ${email}, usually within two business days.`;
   } catch (x) {
-    cerr.textContent = x.message && !/fetch|network|JSON/i.test(x.message) ? x.message : 'We could not reach the server. Please email admin@owlmarkapp.com instead.';
+    cerr.textContent = x.message && !/fetch|network|JSON|load failed/i.test(x.message) ? x.message : 'We could not reach the server. Please email admin@owlmarkapp.com instead.';
     cbtn.disabled = false; cbtn.textContent = 'Send message';
   }
 });

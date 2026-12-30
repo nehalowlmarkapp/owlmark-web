@@ -193,9 +193,11 @@ const NSUB = /^[\dK]/.test(g) ? 'math' : g[0] === 'R' ? 'read' : g[0] === 'S' ? 
 const other = ps => { if (!PNAME[ps] || document.getElementById('onplan')) return; const p = document.createElement('p'); p.id = 'onplan'; p.className = 'on-sub on-pay';
   p.innerHTML = `<b>Your ${PNAME[ps]} plan includes ${ps === 'sci' ? 'the science and social studies' : ps === 'math' ? 'the math, science and social studies' : 'the reading, science and social studies'} Owl Notes.</b> The full notes on this page come with the Family plan. <a href="/#account">See your plan</a>`;
   const h = root.querySelector('h1'); if (h) h.insertAdjacentElement('afterend', p); };
+// A member whose full notes did not arrive is told so, instead of only seeing the offer to buy a plan.
+const stuck = () => { const h = root.querySelector('h1'); if (!h || document.getElementById('onplan')) return; const p = document.createElement('p'); p.id = 'onplan'; p.className = 'on-sub on-pay'; p.innerHTML = '<b>Your plan includes these notes, but the full versions did not load.</b> Check your internet connection, then <a href="">open this page again</a>.'; h.insertAdjacentElement('afterend', p); };
 J('/api/me').then(d => { back(d); if (!(d && d.plan && d.plan.active)) { hint(false); return; }
   if (d.plan.subject && NSUB !== d.plan.subject && NSUB !== 'sci' && NSUB !== 'other') { other(d.plan.subject); return; }
-  return Promise.all([J('/api/notes?g=' + encodeURIComponent(g)), data(g)]).then(([x]) => { const N = W.OWL_NOTES || {}; if (!(x && x.notes) || !N[g]) { hint(false); return; }
+  return Promise.all([J('/api/notes?g=' + encodeURIComponent(g)).catch(() => null), data(g)]).then(([x]) => { const N = W.OWL_NOTES || {}; if (!(x && x.notes) || !N[g]) { hint(false); stuck(); return; }
     Object.assign(N[g], x.notes); const R = kit({ paid: Object.values(N[g]).every(n => !n.locked) });
     const typing = (document.activeElement || {}).id === 'onq'; root.innerHTML = k && N[g][k] ? R.note(g, k) : R.list(g); wire(); if (typing && document.getElementById('onq')) document.getElementById('onq').focus(); back(d); hint(true); });
 }).catch(() => hint(false));
