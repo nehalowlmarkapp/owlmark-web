@@ -707,6 +707,75 @@ function topicSeq(t){
   const r1 = spread(rich, Math.min(rich.length, Math.ceil(want * 0.6)), seen, cnt, told, true), pick = r1.concat(spread(pool.filter(x => !r1.includes(x)), want - r1.length, seen, cnt, told));
   return chainSims(pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id), 4, want, pool.map(i => i.id));
 }
+/* Five difficulty levels (Nehal 2026-12-30): 1 extra easy, 2 easy, 3 medium, 4 hard, 5 extra hard. They are worked out from the label each
+   question was written with (diff 1 to 5), whether it is a one-step question or a thinking question, and how many steps its solution has.
+   Children and parents never see these words on a question. */
+const qLv = it => { if (it._lv) return it._lv; const d = it.diff || 2, steps = (String(it.why || '').match(/(^|\n)Step \d+:/g) || []).length;
+  const v = d <= 1 ? 1 : d === 2 ? (it.one ? 2 : 3) : d === 3 ? (it.think ? 4 : 3) : d >= 5 || steps >= 4 ? 5 : 4; Object.defineProperty(it, '_lv', { value: v }); return v; };
+/* Practice that follows the child (Nehal 2026-12-30: "If she gets first 3 correct, the next 3 shall be a bit difficult, again if she gets 3 more
+   correct then last 4 should be difficult level"; "she gets 5/10. When she starts practicing the same skill again, she should get easier
+   questions"). A set of 10 is asked in groups of 3, 3 and 4, the weekly 20 in groups of 5. All right on the first try: the next group is one
+   level up. One wrong: same level (weekly: one wrong still goes up). Half or more wrong: one level down. st.lvs keeps the level of each group. */
+const grpEnds = () => st.mode === 'weekly' && st.seq.length > 12 ? [5, 10, 15] : [3, 6];
+// Where a set starts. The last set on the same skill counts most; a new skill starts easy, or medium for a child who is strong in the subject.
+function startLv(tid){
+  const mine = ((fam.hist || {})[st.kid] || []).filter(x => subjOfResult(x) === st.subject && x.grade === st.grade && x.n > 0 && x.got >= 0).sort((x, y) => (x.t1 || x.t0 || 0) - (y.t1 || y.t0 || 0));
+  const last = tid && mine.filter(x => x.mode === 'topic:' + tid && x.n >= 6).pop(); if (last){ const p = last.got / last.n; return p >= .9 ? 4 : p > .6 ? 3 : p > .3 ? 2 : 1; }
+  const l = mine.slice(-6), n = l.reduce((a, x) => a + x.n, 0), p = n >= 20 ? l.reduce((a, x) => a + x.got, 0) / n : null;
+  if (tid) return p !== null && p >= .8 ? 3 : 2;
+  return p === null ? 3 : p >= .85 ? 4 : p >= .65 ? 3 : p >= .45 ? 2 : 1;
+}
+const lvOff = (it, L) => Math.abs(qLv(it) - L) + 4 * Math.max(0, qLv(it) - L - 1) + /* never two levels too hard while anything else is left */ (it.think ? [0, .6, .5, 0, -.2, -.2][L] : 0) + (it.one ? [0, 0, 0, .5, 1, 1.5][L] : 0) + (it.rsv ? [0, .3, .4, 1.2, 2, 2][L] : 0);
+// Fills places a to b (b not included) of the set that is open with questions near level L. Nothing before place a is touched.
+function lvFill(a, b, L){
+  const one = st.mode === 'topic' && !st.daily ? topicOf() : null; if (one && one.sim) return;
+  const seen = seenGet(), seq = st.seq, was = seq.slice(), h = (st.t0 | 0) + a, ts = one ? null : topicsFor();
+  const rnd = id => { let x = h; for (const c of String(id)) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1000 / 1000; };
+  const told = seq.slice(0, a).map(id => byId[id]).filter(Boolean), ok = it => it.type !== 'write';
+  const cost = it => lvOff(it, L) + (seen.has(it.id) ? 2.5 : 0) + (told.some(x => x !== it && sameStory(x, it)) ? 5 : 0) + .9 * told.filter(x => x !== it && !x.psg && stemFam(x) === stemFam(it)).length + .3 * Math.min(4, askedN(told, it)) + (belowLv(it) ? .8 : 0) + .4 * rnd(it.id);
+  if (one){
+    const asked = new Set(seq.slice(0, a)), base = topicPool(one, true).filter(it => ok(it) && !asked.has(it.id)), n = b - a, got = [];
+    const pr = curPart && curPart.id === one.id && curPart.re, fit = pr ? base.filter(x => pr.test(x.stem || '')) : [], pool = fit.length >= seq.length - a ? fit : base;
+    const l0 = Object.values(byId), texty = !curPart && topicPool(one).filter(it => it.psg).length > topicPool(one).length * .8;
+    // The questions of one text (or one science investigation) stay together: the best text for this level, then the next one.
+    const fromTexts = (list, least) => { const by = new Map(); for (const it of list) if (it.psg){ const k = setKey(it); (by.get(k) || by.set(k, []).get(k)).push(it); }
+      const read = new Set([...asked].map(id => byId[id]).filter(x => x && x.psg).map(setKey)), lastK = a && byId[seq[a - 1]] && byId[seq[a - 1]].psg ? setKey(byId[seq[a - 1]]) : '';
+      while (got.length < n){ const need = n - got.length; let best = null;
+        for (const [k, l] of by){ const c = l.filter(x => !got.includes(x)).sort((x, y) => cost(x) - cost(y)).slice(0, Math.min(need, 4)); if (c.length < least) continue;
+          const v = c.reduce((m, x) => m + cost(x), 0) / c.length + (need - c.length) * .45 + (read.has(k) && k !== lastK ? 2 : 0) + .4 * rnd(k); if (!best || v < best.v) best = { v, c, k }; }
+        if (!best) return; got.push(...best.c.sort((x, y) => (st.subject === 'sci' ? 0 : qLv(x) - qLv(y)) || l0.indexOf(x) - l0.indexOf(y))); told.push(...best.c); by.delete(best.k); } };
+    if (texty) fromTexts(pool, 1);
+    else if (st.subject === 'sci' && a === 3 && n === 3 && !curPart){ // the middle group of a science set is one investigation, as on the state tests
+      const mine = {}; for (const it of pool) if (it.psg) mine[setKey(it)] = (mine[setKey(it)] || 0) + 1;
+      fromTexts(l0.filter(it => it.psg && mine[setKey(it)] > 1 && !asked.has(it.id) && !seen.has(it.id) && !it.stretch && !it.reason && !it.pt && ok(it)), 3); }
+    const lone = pool.filter(it => !it.psg), rest = lone.length >= n ? lone : pool.filter(it => !isSimQ(it));
+    while (got.length < n){ let best = null, bv = Infinity; for (const it of rest.length > got.length ? rest : pool) if (!got.includes(it)){ const v = cost(it) + (it.psg ? .8 : 0); if (v < bv){ bv = v; best = it; } } if (!best) break; got.push(best); told.push(best); }
+    if (got.length < n) return;
+    if (!got.some(x => x.psg)) got.sort((x, y) => qLv(x) - qLv(y) || rnd(x.id) - rnd(y.id));
+    const ids = got.map(x => x.id), out = seq.slice(0, a).concat(ids), spare = seq.slice(a).filter(id => !ids.includes(id)); // the places after this group are filled again when it is over
+    st.seq = out.concat(spare.slice(0, seq.length - out.length));
+  } else for (let i = a; i < b; i++){ // daily and weekly mixes: each place keeps its skill
+    const it = byId[seq[i]]; if (!it || !ok(it) || isSimQ(it) || (st.mode === 'weekly' && st.ans[it.id] != null)){ if (it) told.push(it); continue; }
+    const t = ts.find(x => st.daily ? x.id === (st.dtop || {})[it.id] : TOPICS.match(x, it)); if (!t){ told.push(it); continue; }
+    const key = it.psg ? setKey(it) : '', others = new Set(seq.filter((id, k) => k !== i && byId[id] && byId[id].psg).map(id => setKey(byId[id]))), used = new Set(seq.filter((_, k) => k !== i));
+    const th = x => THEMES.findIndex(re => re.test(`${x.stem || ''} ${x.text || ''}`)), many = k => k >= 0 && seq.filter((id, m) => m !== i && byId[id] && th(byId[id]) === k).length >= THEME_MAX;
+    let best = it, bv = cost(it) - .05;
+    for (const x of topicPool(t, L <= 2)){ if (used.has(x.id) || !ok(x) || isSimQ(x) || (key && others.has(key) ? !x.psg || setKey(x) !== key : x.psg && others.has(setKey(x))) || (st.subject === 'sci' && many(th(x)))) continue; const v = cost(x) + (x.psg && !it.psg ? .8 : 0); if (v < bv){ bv = v; best = x; } }
+    told.push(best); if (best === it) continue;
+    seq[i] = best.id; for (const m of [st.dpart, st.dtop]) if (m && m[it.id] !== undefined){ m[best.id] = m[it.id]; delete m[it.id]; }
+  }
+  items = st.seq.map(id => byId[id]).filter(Boolean);
+}
+// Called when a set starts, and again each time a group of questions is over.
+function lvStart(tid){ if (!st.seq.length || (st.mode === 'topic' && !st.daily && topicOf().sim)) return; const L = startLv(tid); st.lvs = [L]; lvFill(0, Math.min(grpEnds()[0], st.seq.length), L); }
+function lvNext(at){
+  if (!st.lvs || !['topic', 'weekly'].includes(st.mode) || (st.mode === 'topic' && !st.daily && (topicOf() || {}).sim)) return;
+  const ends = grpEnds(), g = ends.indexOf(at); if (g < 0 || st.lvs.length !== g + 1 || at >= st.seq.length) return;
+  const grp = st.seq.slice(g ? ends[g - 1] : 0, at).filter(id => byId[id] && hasAns(byId[id], st.ans[id])), L0 = st.lvs[g];
+  const right = grp.filter(id => !(st.try1 && st.try1[id] !== undefined) && correct(byId[id], st.ans[id])).length, p = grp.length ? right / grp.length : null;
+  const L = Math.max(1, Math.min(5, L0 + (p === null ? 0 : p === 1 || (grp.length >= 5 && p >= .8) ? 1 : p < .5 ? -1 : 0)));
+  st.lvs.push(L); lvFill(at, ends[g + 1] || st.seq.length, L);
+}
 // Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included,
 // and from earlier weeks when those four hold fewer than 5 topics.
 // The current week gets the biggest share; unseen questions come first. Empty if the bank has no plan.
@@ -1105,7 +1174,7 @@ function whoAsk(k, then){
 function startTopic(id, day){
   resumeAsk = false; st.preview = pvFor(st.kid);
   st.mode = 'topic'; st.topic = id; st.daily = 0; st.chk = {}; st.try1 = {}; st.planDay = day || null;
-  st.started = true; jotReset(); st.t0 = Date.now(); st.seq = topicSeq(topicOf()); save(); render();
+  st.started = true; jotReset(); st.t0 = Date.now(); st.seq = topicSeq(topicOf()); lvStart(st.topic); save(); render();
   goPractice();
 }
 // Free plan: 3 quick samples per child (or guest device) per subject per day. Family is unlimited.
@@ -1122,7 +1191,7 @@ function startTest(mode, day){
   resumeAsk = false; st.preview = pvFor(st.kid);
   if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); syncMark(capKey()); } catch(e){} }
   st.mode = mode; st.daily = 0; st.planDay = day || null; st.wn = mode === 'weekly' && day ? PLAN_DAY_N : null;
-  st.started = true; jotReset(); st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); save(); setup(st.grade); if (mode === 'weekly') st.seq = thinWarm(weeklySeq(st.wn || WEEKLY_N)); if (!st.seq.length) extend(); save(); render();
+  st.started = true; jotReset(); st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); save(); setup(st.grade); if (mode === 'weekly') st.seq = thinWarm(weeklySeq(st.wn || WEEKLY_N)), lvStart(); if (!st.seq.length) extend(); save(); render();
   goPractice();
 }
 let st = null; st = load() || fresh();
@@ -3950,7 +4019,7 @@ function question(){
     if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = it.type === 'write' ? 'Write an answer first' : 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
       if (Array.isArray(v) && it.type !== 'write' && !hasAns(it, v)){ const nb = document.getElementById('next'); nb.textContent = 'Finish your answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = retry ? 'Check again' : 'Check answer'; }, 1800); return; } // a half-done answer does not use up a try
       if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = Array.isArray(v) ? JSON.parse(JSON.stringify(v)) : v; if (!Array.isArray(v)) st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
-      st.chk = st.chk || {}; st.chk[it.id] = 1; dailyTune(); save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
+      st.chk = st.chk || {}; st.chk[it.id] = 1; lvNext(st.i + 1); save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     const why = tlOn() && tlBlock(it);
     if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); } m.textContent = why; setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
     if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id){ skipAsk = it.id; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); }
@@ -3994,6 +4063,7 @@ function go(d){
   readStop(); sigFlush();
   // Moving from Part 1 to Part 2 of a two-part math test: show the changeover screen first. Part 1 cannot be reopened after it.
   const cp = calcPlan(); if (cp && !st.part2 && d > 0 && st.i < cp.at && st.i + d >= cp.at){ st.partAsk = 1; if (st.seq.length <= cp.at) extend(); TL.panel = null; save(); render(); goPractice(); return; }
+  if (d > 0 && st.mode === 'weekly') lvNext(st.i + d);
   st.i = Math.max(minQ(), st.i + d);
   if (st.i >= st.seq.length && !extend()){ st.i = st.seq.length-1; st.done = true; st.t1 = Date.now(); }
   save(); render();
@@ -5399,7 +5469,7 @@ function startDaily(kid, subj){
   const seq = [], told = [];
   // Start level from the child's last results in this subject and grade (at least 20 answers): a child who gets most
   // right starts on hard questions, a child who misses most starts on easy ones. No results yet: medium, and
-  // dailyTune() adjusts after four questions. A question family (same question, other numbers) is used at most
+  // lvNext() changes the level after questions 3 and 6. A question family (same question, other numbers) is used at most
   // twice before the level is looked at, so a set never becomes five look-alike questions.
   const rec = (fam.hist[k.id] || []).filter(x => subjOfResult(x) === subj && x.grade === p.g && x.n > 0 && x.got >= 0).sort((x, y) => (x.t1 || x.t0 || 0) - (y.t1 || y.t0 || 0)).slice(-6);
   const recN = rec.reduce((n, x) => n + x.n, 0), acc = recN >= 20 ? rec.reduce((n, x) => n + x.got, 0) / recN : null;
@@ -5420,31 +5490,7 @@ function startDaily(kid, subj){
   if (seq.length < DAILY_N) seq.push(...take('now', topicsCore(), DAILY_N - seq.length));
   st.seq = chainSims(seq.slice(0, DAILY_N), 3, DAILY_N);
   { const s0 = seq.find(id => isSimQ(byId[id]) && byId[id].psg && st.dpart[id]); st.seq.forEach(id => { if (!st.dpart[id] && s0){ st.dpart[id] = st.dpart[s0]; st.dtop[id] = st.dtop[s0]; } }); }
-  save(); render(); goPractice();
-}
-/* Daily and topic practice follow the child (Nehal 2026-12-28: a first grader found the set too easy). After the first four
-   questions are checked: four right on the first try swaps the questions still ahead for harder ones on the same
-   skills, and one or none right swaps them for easier ones. No question text changes, only which ones are asked. */
-function dailyTune(){
-  if (st.mode !== 'topic' || st.dtune !== undefined || !st.seq || !st.chk) return;
-  const one = st.daily ? null : topicOf(); if (!st.daily && (!one || one.sim)) return; // a topic set changes level the same way (2026-12-29)
-  const done = st.seq.filter(id => st.chk[id]); if (done.length !== 4) return;
-  const right = done.filter(id => byId[id] && !(st.try1 && st.try1[id] !== undefined) && correct(byId[id], st.ans[id])).length;
-  st.dtune = right === 4 ? 1 : right <= 1 ? -1 : 0; if (!st.dtune) return;
-  const want = st.dtune > 0 ? 3 : 1, seen = seenGet(), used = new Set(st.seq), ts = topicsFor(), h = st.t0 | 0;
-  const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
-  const told = st.seq.map(id => byId[id]).filter(Boolean), fc = x => told.filter(y => stemFam(y) === stemFam(x)).length;
-  const pk = x => x.passage || x.psg || ''; // a question about a text is only swapped for another one about the same text
-  for (let i = 0; i < st.seq.length; i++){
-    const id = st.seq[i], it = byId[id]; if (!it || st.chk[id] || st.ans[id] != null || i <= st.i) continue;
-    const t = one || ts.find(x => x.id === (st.dtop || {})[id]), dist = x => (want === 3 ? Math.max(0, 3 - (x.diff || 2)) : Math.abs((x.diff || 2) - want)) + (want === 3 ? (x.one ? 1 : x.think ? -.5 : 0) : x.think ? .5 : 0), far = dist(it); if (!t || far <= 0) continue;
-    const nx = topicPool(t, want === 1).filter(x => !used.has(x.id) && pk(x) === pk(it) && (x.think || (x.type || 'mc') === (it.type || 'mc')) && dist(x) < far && fc(x) - (stemFam(x) === stemFam(it) ? 1 : 0) < 2 && !told.some(y => y !== it && sameStory(y, x)))
-      .sort((a, b) => seen.has(a.id) - seen.has(b.id) || dist(a) - dist(b) || fc(a) - fc(b) || j(a.id) - j(b.id))[0];
-    if (!nx) continue;
-    st.seq[i] = nx.id; used.add(nx.id); told[told.indexOf(it)] = nx;
-    if (st.dpart){ st.dpart[nx.id] = st.dpart[id]; delete st.dpart[id]; } if (st.dtop){ st.dtop[nx.id] = st.dtop[id]; delete st.dtop[id]; }
-  }
-  items = st.seq.map(id => byId[id]).filter(Boolean);
+  lvStart(); save(); render(); goPractice();
 }
 /* Test-ready path (Nick 2026-12-17): check-up test -> fix-it plan of the weakest skills from that test
    (lesson + topic set each) -> retest with new questions -> before/after, then a new plan from the retest.
