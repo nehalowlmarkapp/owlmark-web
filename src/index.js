@@ -56,8 +56,11 @@ async function init(env) {
   if (ready) return;
   try { const r = await env.DB.prepare("SELECT v FROM meta WHERE k = 'schema'").first(); if (r && r.v === SCHEMA_VER) { ready = true; return; } } catch (e) { /* first run: no meta table yet */ }
   await env.DB.batch(schema.map(q => env.DB.prepare(q)));
-  for (const q of migrations) { try { await env.DB.prepare(q).run(); } catch (e) { /* column already exists */ } }
-  await env.DB.prepare("INSERT INTO meta (k, v) VALUES ('schema', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(SCHEMA_VER).run();
+  // "Already exists" is fine. After any other error the version is not written down, so the next worker instance tries again:
+  // a column that is missing for good would stop every family's dashboard.
+  let missed = false;
+  for (const q of migrations) { try { await env.DB.prepare(q).run(); } catch (e) { if (!/duplicate column|already exists/i.test(String(e && e.message))) { missed = true; console.error('setup step failed: ' + q.slice(0, 80)); } } }
+  if (!missed) await env.DB.prepare("INSERT INTO meta (k, v) VALUES ('schema', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(SCHEMA_VER).run();
   ready = true;
 }
 
@@ -727,6 +730,8 @@ async function api(req, env, url, ctx) {
   // The "Unsubscribe" button of a mail app posts here as a form, from its own servers. The random token is the key.
   if (path === '/api/updates/off' && m === 'POST') { await leaveUpdates(env, url.searchParams.get('t')); return json({ ok: true }); }
   if (path === '/api/updates/off' && m === 'GET') return Response.redirect('https://owlmarkapp.com/report.html#n=' + encodeURIComponent(url.searchParams.get('t') || ''), 302);
+  // ?check=1: after a release, are the newest columns there? Answers yes or no and reads no family's data.
+  if (path === '/api/config' && m === 'GET' && url.searchParams.get('check') === '1') return json({ ok: true, db: await env.DB.prepare('SELECT carry, wsave, tts, pgoal, reward FROM kids LIMIT 0').all().then(() => true, () => false) });
   if (path === '/api/config' && m === 'GET') return json({ ok: true, billing: billingOn(env) });
   if (m !== 'GET') {
     // CSRF guard: state-changing calls must come from our own pages as JSON.
