@@ -952,8 +952,8 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'math-4': 'pv round facts mult div est multi eq factors pat equiv cmpf dec addf multf angles area conv timemoney data addsub shapes',
   'read-3': 'story theme poetry fig main struct author ctx words roots punct gram revise research', 'read-4': 'story theme poetry fig main struct author ctx words roots punct gram revise research',
   'math-5': 'pv round mult div decas decmd fdiv1 addf multf divf multi ooo pat vol area shapes coord conv money data pct',
-  'math-6': 'rat abs int intmd frmd decmd multi gcf exp fdp ratio rate pct expr equiv eq ineq coord area vol stats plots div twovar',
-  'math-7': 'ops conv word exp expr eq ineq prop propr propw pct units area circle scale cyl stats sample graphs prob tri angles urate',
+  'math-6': 'rat abs int intmd frmd decmd multi gcf exp fdp ratio rate pct expr equiv eq ineq coord area vol stats plots div twovar circgraph',
+  'math-7': 'ops conv word exp expr eq ineq prop propr propw pct units area circle scale cyl stats sample graphs prob tri angles urate prism volps',
   'math-8': 'irr exp sci ooo prob poly eq ineq roots slope lineq sys func scatter pyth angles trans sim volcs twoway',
   'read-5': 'story theme poetry fig main author ctx words roots punct gram revise research struct', 'read-6': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-7': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-8': 'story theme poetry fig main author ctx words roots punct gram revise research rhet',
   'sci-3': 'forces motion magnets lifecycle groups traits fossils survive weather climate inquiry energy lightheat sources gravity stars sun matter water plants sorting seasons sky soil land res food parts mix year sound senses wcycle machines circuits body particles spheres impact',
@@ -972,7 +972,7 @@ const notesHref = (subj, g) => { const S = OWL_NOTE_STATES[subj]; return '/owl-n
   + `${g === 'K' ? 'kindergarten' : 'grade-' + g}-${subj === 'math' ? 'math' : subj === 'sci' ? 'science' : /^soc/.test(subj) ? 'social-studies' : subj === 'civ' ? 'civics' : 'reading'}`; };
 // The address of a topic's note. A science topic that grades 6 to 8 share has its note in one grade (t.ng, items/s68-share.js).
 // Two grade 8 topics share a note with a wider topic: comparing functions (func) and congruent shapes (trans).
-const NOTE_FOR = { 'math-2': { rows: 'arrays' }, 'math-8': { compf: 'func', congr: 'trans' } };
+const NOTE_FOR = { 'math-2': { rows: 'arrays' }, 'math-6': { graphs: 'circgraph' }, 'math-7': { volcs: 'volps' }, 'math-8': { compf: 'func', congr: 'trans' } };
 const owlNote = id0 => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`], id = (NOTE_FOR[`${st.subject}-${st.grade}`] || {})[id0] || id0; if (s && s.has(id)) return `${bkey(st.grade)}-${id}`;
   const t = st.subject === 'sci' && topicsFor().find(x => x.id === id), o = t && t.ng && OWL_NOTE_IDS[`sci-${t.ng}`]; return o && o.has(id) ? `S${t.ng}-${id}` : ''; };
 const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt || (!o.mono && o.pic.some(l => /[A-Za-z]{3}/.test(l)) && !o.pic.some(l => /\p{Extended_Pictographic}/u.test(l))) ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
@@ -1410,6 +1410,29 @@ const inHint = on => { try { on ? localStorage.setItem('owl.in', '1') : localSto
 // Right password but still signed out: the browser dropped our sign-in cookie (Safari's "Block All Cookies"). Say so, instead of
 // showing the empty sign-in form again as if nothing had happened.
 const NOKEEP = 'Your password is right, but this browser is not keeping you signed in. It is probably blocking cookies. On an iPad or iPhone, open Settings, find Safari, turn off "Block All Cookies", then sign in again.';
+/* "Practice this skill" on a member's Owl Note opens /?skill=6-pct#family (/?skill=6 from a list of notes). Once the family is loaded, this goes to the
+   page of the child in that grade and starts the skill the way every other button there does: lesson first, and unfinished work is protected. */
+let skillAsk = (() => { const m = /^(H[A-Z]|[RSHV])?([K1-8])(?:-([a-z0-9]+))?$/.exec(new URLSearchParams(location.search).get('skill') || ''); if (!m) return null;
+  history.replaceState(history.state, '', location.pathname + location.hash); return { pre: m[1] || '', g: m[2], t: m[3] || '' }; })();
+// Skills that only some states teach in a grade, and what comes closest elsewhere.
+const SKILL_NEAR = { '7-prism': ['solid', 'cyl'], 'S4-natural': ['resources'] };
+function skillGo(){
+  if (!skillAsk || fam.state !== 'in' || !fam.kids.length || (fam.kidMode && !fam.kids[0].picked)) return;
+  const { pre, g, t } = skillAsk, subj = Object.keys(SUBJ).find(s => SUBJ[s].pre === pre); skillAsk = null; if (!subj) return;
+  const has = (k, gr) => topicsAll(pre + gr, k.state || '').find(x => x.id === t) || (SKILL_NEAR[pre + gr + '-' + t] || []).map(id => topicsAll(pre + gr, k.state || '').find(x => x.id === id)).find(Boolean);
+  const can = fam.kids.filter(k => hasSubj(subj, k.state, nearG(subj, k.grade))), gr = k => nearG(subj, k.grade);
+  const go = k => { toChild(k.id); const b = document.getElementById('skgo'); if (!b) return; const x = t && (gr(k) === g || pre === 'S') && has(k, gr(k));
+    Object.assign(b.dataset, x ? { do: 'topic', id: k.id, s: subj, g: gr(k), t: x.id } : { do: 'topics', id: k.id, s: subj }); b.click(); };
+  // Grades 6 to 8 share one list of science topics, so a grade 7 child can practice a skill whose note sits in grade 6.
+  let who = can.filter(k => gr(k) === g); if (!who.length && t && pre === 'S') who = can.filter(k => +g > 5 && +gr(k) > 5 && has(k, gr(k)));
+  if (who.length === 1) return go(who[0]);
+  const name = SUBJ[subj].name.toLowerCase(), list = who.length ? who : can, d = document.createElement('div'), title = who.length ? 'Who is this practice for?' : `This note is for ${g === 'K' ? 'Kindergarten' : 'grade ' + g}`;
+  d.className = 'whoask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+  d.innerHTML = `<div class="whobox"><h3>${title}</h3>${who.length ? '' : `<p class="note">${fam.kidMode ? 'You can practice the skills of your own grade.' : `No child on your account has ${name} practice in that grade${SUBJ[subj].states ? ' and state' : ''}. Each child practices the skills of their own grade.`}</p>`}
+    ${list.map(k => `<button class="${who.length ? 'sun' : 'ghost'}" type="button" data-k="${esc(k.id)}">${who.length ? esc(k.nick) : `See ${fam.kidMode ? 'my' : esc(k.nick) + '\'s'} ${gr(k) === 'K' ? 'Kindergarten' : 'grade ' + gr(k)} ${name} skills`}</button>`).join('')}<button class="linkbtn" type="button" data-k="">Cancel</button></div>`;
+  document.body.appendChild(d); const shut = () => { d.remove(); document.removeEventListener('keydown', esc1); }, esc1 = e => { if (e.key === 'Escape') shut(); }; document.addEventListener('keydown', esc1);
+  d.querySelectorAll('button').forEach(b => b.onclick = () => { shut(); const k = kidById(b.dataset.k); if (k) go(k); }); d.querySelector('button').focus();
+}
 async function loadFam(again){
   try { billing = !!(await apiCall('/api/config')).billing; billingKnown = true; } catch(e){}
   try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; inHint(true); if (unsentGet().length && await unsentSend()) fam = { state: 'in', ...await apiCall('/api/me').catch(() => d) }; try { d && d.plan && d.plan.active ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} }
@@ -1436,6 +1459,7 @@ async function loadFam(again){
   if (firstLoad && fam.state === 'in' && !fam.kidMode && (!location.hash || location.hash === '#')) history.replaceState(null, '', location.pathname + location.search + '#family');
   firstLoad = false;
   route(); if (!st.started || held || packNew || (st.done && st.kid && st.saved !== st.t0)) render();
+  skillGo();
   // The practice bank of each child on this page, ahead of the first tap.
   if (fam.state === 'in') setTimeout(async () => { for (const k of (kidById(famChild) ? [kidById(famChild)] : fam.kids)) for (const s of ['math', 'read']) if (family(s)) await packSoon(SUBJ[s].pre + nearG(s, k.grade), k.state || ''); }, 1500);
   syncPull();
@@ -5329,7 +5353,7 @@ function skillCard(from, k, root){
     close = back => { d.remove(); document.body.classList.remove('skopen'); document.removeEventListener('keydown', key2); window.removeEventListener('hashchange', gone); if (back && from.isConnected) from.focus(); }, gone = () => close();
   document.addEventListener('keydown', key2); window.addEventListener('hashchange', gone);
   d.onclick = e => { if (e.target === d || e.target.closest('[data-x]')) return close(true);
-    if (e.target.closest('[data-go]')){ close(); const b = root.querySelector('#skgo'); Object.assign(b.dataset, { id: k.id, s: subj, g, t: tid }); b.click(); } };   // same path as every other Start button: asks who is practicing and protects unfinished work
+    if (e.target.closest('[data-go]')){ close(); const b = root.querySelector('#skgo'); Object.assign(b.dataset, { do: 'topic', id: k.id, s: subj, g, t: tid }); b.click(); } };   // same path as every other Start button: asks who is practicing and protects unfinished work
   d.querySelector('[data-x]').focus();
 }
 function progCards(k, subj, mine, last){
