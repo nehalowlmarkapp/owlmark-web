@@ -157,7 +157,7 @@ const id3 = (g, n) => `g${g}t-${String(n).padStart(4, '0')}`;
     const a = ri(21, 89), b = ri(12, 48), p = a * b, q = ri(213, 987), r = ri(3, 9);
     TB(K, id(), 'MA.4.NSO.2.3', 3, 'Is each equation true? Click Yes or No for each one.',
       [[`${a} × ${b} = ${f(p)}`, true], [`${q} × ${r} = ${f(q * r + 10)}`, false], [`${b} × ${a} = ${f(p)}`, true], [`${a} × ${b} = ${f(a * (b % 10) + a * Math.floor(b / 10))}`, a * (b % 10) + a * Math.floor(b / 10) === p]],
-      `Step 1: Multiply each one with partial products (break the second number into tens and ones).\nStep 2: ${a} × ${b} = ${a} × ${Math.floor(b / 10) * 10} + ${a} × ${b % 10} = ${f(a * Math.floor(b / 10) * 10)} + ${a * (b % 10)} = ${f(p)}. ${q} × ${r} = ${f(q * r)}, not ${f(q * r + 10)}.\nStep 3: The last one forgot that the tens digit means ${Math.floor(b / 10) * 10}, not ${Math.floor(b / 10)}.\nWhy is ${b} × ${a} also ${f(p)}? Switching the order of the factors does not change the product.`);
+      `Step 1: Multiply each one with partial products (break the second number into tens and ones).\nStep 2: ${a} × ${b} = ${a} × ${Math.floor(b / 10) * 10} + ${a} × ${b % 10} = ${f(a * Math.floor(b / 10) * 10)} + ${a * (b % 10)} = ${f(p)}. ${q} × ${r} = ${f(q * r)}, not ${f(q * r + 10)}.\nStep 3: ${a} × ${b} = ${f(a * (b % 10) + a * Math.floor(b / 10))} is not true. It forgot that the tens digit means ${Math.floor(b / 10) * 10}, not ${Math.floor(b / 10)}.\nWhy is ${b} × ${a} also ${f(p)}? Switching the order of the factors does not change the product.`);
   }
   // Remainders in context: drop-down.
   for (let v = 0; v < 9; v++){
