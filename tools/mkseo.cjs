@@ -75,10 +75,10 @@ module.exports = ({ names, data, sci, samples, k2, k2own, esc, slug, SITE, INDEP
 
   /* ---------- the 15 biggest states: math and reading by grade, on the state page itself ---------- */
   const MAJOR = { 3: 'multiplication, division and first fractions', 4: 'multi-digit multiplication and adding fractions', 5: 'adding and multiplying fractions, decimals and volume', 6: 'ratios, dividing fractions and first equations', 7: 'proportions, negative numbers and equations', 8: 'linear equations, functions and the Pythagorean theorem' };
-  const CC = ['CA', 'IL', 'NJ', 'MI', 'WA']; // Common Core math states whose test reports skills, not topics
-  const card = (c, s, g, o) => { const x = samples[`${c}-${g}-${s}`] || {}, m = Object.entries(x.mix || {}).filter(([k]) => x.cats && x.cats[k]), sum = m.reduce((n, [, v]) => n + v, 0), exact = String(sum) === String(o.len), old = c === 'NJ';
+  const CC = ['CA', 'IL', 'MI', 'WA']; // Common Core math states whose test reports skills, not topics
+  const card = (c, s, g, o) => { const x = samples[`${c}-${g}-${s}`] || {}, m = Object.entries(x.mix || {}).filter(([k]) => x.cats && x.cats[k]), sum = m.reduce((n, [, v]) => n + v, 0), exact = String(sum) === String(o.len);
     const p = [], w = s === 'math' ? 'math' : 'reading';
-    p.push(`${old ? 'Our practice test has' : 'The practice test has'} ${String(o.len).replace('–', ' to ')} questions${o.wr ? `, ${o.wr} of them written` : ''}. ${o.minutes ? `Time limit: ${o.minutes} minutes.` : /^no time limit/.test(o.timeNote || '') || /^untimed/.test(o.timeNote || '') ? 'No time limit.' : 'No timer in our practice.'}`);
+    p.push(`The practice test has ${String(o.len).replace('–', ' to ')} questions${o.wr ? `, ${o.wr} of them written` : ''}. ${o.minutes ? `Time limit: ${o.minutes} minutes.` : /^no time limit/.test(o.timeNote || '') || /^untimed/.test(o.timeNote || '') ? 'No time limit.' : 'No timer in our practice.'}`);
     if (c === 'FL') p.push(s === 'math' ? `The spring test allows ${+g < 6 ? 100 : 120} minutes. It adapts to your child.` : 'Stories, poems and articles, with vocabulary. The spring test allows 120 minutes.');
     else if (s === 'math' && CC.includes(c)) p.push(`Most questions are on ${MAJOR[g]}. Your child also explains answers and solves real-life problems.`);
     else if (m.length) { const top = [...m].sort((a, b) => b[1] - a[1]); p.push(exact ? `${s === 'math' ? 'Biggest areas' : 'Made up of'}: ${(s === 'math' ? top.slice(0, 2) : top).map(([k, n]) => `${x.cats[k]} (${n})`).join(', ')}.` : `Areas: ${top.map(([k]) => x.cats[k]).join(', ')}.`); }
@@ -87,7 +87,7 @@ module.exports = ({ names, data, sci, samples, k2, k2own, esc, slug, SITE, INDEP
   const big = c => !!MISS.states[c];
   const sections = (c, d) => { if (!big(c)) return ''; const n = NM[c]; let h = '';
     for (const [s, id, t] of [['math', 'math', 'math'], ['read', 'reading', c === 'FL' ? 'ELA reading' : 'reading and ELA']]){ const G = ['3', '4', '5', '6', '7', '8'].filter(g => d.subj[s].grades[g]);
-      h += `<h2 id="${id}">${esc(n)} ${t}, grades ${G[0]} to ${G[G.length - 1]}</h2>\n${c === 'NJ' ? `<p class="note">${esc(CH.NJ.note)} <a href="/state-tests/new-jersey/changes">What changed in New Jersey</a></p>\n` : ''}<div class="gc">\n${G.map(g => card(c, s, g, d.subj[s].grades[g])).join('\n')}\n</div>\n`; }
+      h += `<h2 id="${id}">${esc(n)} ${t}, grades ${G[0]} to ${G[G.length - 1]}</h2>\n<div class="gc">\n${G.map(g => card(c, s, g, d.subj[s].grades[g])).join('\n')}\n</div>\n`; }
     return h; };
   const miss = c => !big(c) ? '' : `<h2 id="parents-miss">What parents usually miss</h2>\n<ul class="key">\n${MISS.states[c].li.map(([b, t]) => `<li><b>${esc(b)}</b> ${esc(t)}</li>`).join('\n')}\n</ul>\n`;
   const jump = c => !big(c) ? '' : `<p class="links"><b>Jump to:</b> <a href="#math">Math by grade</a> · <a href="#reading">Reading by grade</a> · <a href="#parents-miss">What parents usually miss</a></p>\n`;

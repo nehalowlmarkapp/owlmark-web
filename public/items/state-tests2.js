@@ -303,7 +303,7 @@ const ohRead = readCC({ nm: "Ohio's State Tests", agency: 'the Ohio Department o
 });
 ST.tests.OH = { name: "Ohio's State Tests", state: 'Ohio', math: ohMath, read: ohRead };
 
-/* ===== Illinois IAR and New Jersey NJSLA (same New Meridian test design) =====
+/* ===== Illinois IAR (New Meridian test design; New Jersey shared it until its adaptive test of spring 2026, see below) =====
    Illinois checked 2026-12-16 against the ISBE IAR technical report (2025-26) and "IAR Demystified". Math: 3 sections
    of 60 minutes (180); grades 3-5 no calculator. Items: G3 33 (27 Type I concepts and skills, 3 Type II reasoning,
    3 Type III modeling), G4-8 31 (25 + 3 + 3). Points: Major Content about 39%, Additional and Supporting 19%,
@@ -342,11 +342,36 @@ ST.tests.IL = { name: 'IAR', state: 'Illinois',
   math: nmMath('IAR', 'the Illinois State Board of Education', 'IAR Math', 'Illinois Assessment of Readiness (IAR) Mathematics practice', 'Illinois Assessment of Readiness (IAR)', { 3: 33, 4: 31, 5: 31, 6: 31, 7: 31, 8: 31 }),
   read: nmRead('IAR', 'the Illinois State Board of Education', 'IAR ELA', 'Illinois Assessment of Readiness (IAR) English Language Arts practice', 'Illinois Assessment of Readiness (IAR)', { 3: ilG(3), 4: ilG(4), 5: ilG(5), 6: ilG(6), 7: ilG(7), 8: ilG(8) }) };
 ST.tests.IL.math.calc = { 6: 'basic', 7: 'basic', 8: 'sci' };
-const njG = g => ({ len: g === 3 ? 16 : 18, minutes: g === 3 ? 150 : 180, resp: 2, mix: g === 3 ? { lit: 7, inf: 5, resp: 4 } : { lit: 7, inf: 7, resp: 4 }, quota: essayF(2, [5, 10]) });
-ST.tests.NJ = { name: 'NJSLA', state: 'New Jersey',
-  math: nmMath('NJSLA', 'the New Jersey Department of Education', 'NJSLA Math', 'NJSLA Mathematics practice', 'New Jersey Student Learning Assessment (NJSLA)', { 3: 33, 4: 31, 5: 31, 6: 31, 7: 31, 8: 31 }),
-  read: nmRead('NJSLA', 'the New Jersey Department of Education', 'NJSLA ELA', 'NJSLA English Language Arts practice', 'New Jersey Student Learning Assessment (NJSLA)', { 3: njG(3), 4: njG(4), 5: njG(5), 6: njG(6), 7: njG(7), 8: njG(8) }) }; // grades 6-8 added 2026-12-21 (same two-unit, two-essay design as grades 4-5)
-ST.tests.NJ.math.calc = { 6: 'basic', 7: 'basic', 8: 'sci' }; // same consortium calculator policy as Illinois: four-function with square root in grades 6-7, scientific in grade 8
+/* New Jersey: NJSLA-Adaptive, given since spring 2026 (read 2026-12-30: nj.gov/education/assessment/adaptive, mathblueprints.shtml,
+   elablueprints.shtml, faq.shtml, and the NJDOE broadcast of February 6, 2026 on testing times). It no longer shares the Illinois design.
+   Math: 41 questions in grades 3 to 5, 46 in grades 6 and 7, 43 in grade 8, in the reporting groups below (min to max; ours is inside each);
+   two sessions of 75 minutes; all machine-scored, no written reasoning. No calculator in grades 3 to 5, four-function in 6 and 7 (grade 6
+   also has a part without one), scientific in grade 8. ELA: 32 questions in grade 3, 34 in grades 4 and 5, 36 in grades 6 to 8: four
+   passage sets (one of them with more than one text), literary 12 to 14, informational 12 to 16, language 4 to 6 (conventions and word
+   meaning) and one long writing task; reading is two sessions of 75 minutes and writing one of 90. The reading and math parts adapt. */
+const njTopic = (it, g, ids) => { const t = window.OWL_TOPICS[g].find(t => window.OWL_TOPICS.match(t, it)); return !!t && ids.includes(t.id); };
+const NJD = { 3: ['graphs', 'lineplot'], 4: ['data'], 5: ['data'] }; // questions about graphs and data count with geometry, not with measurement
+const NJC = { OA: 'Operations and Algebraic Thinking', NB: 'Base Ten and Fractions', M: 'Measurement', GD: 'Geometry and Data Literacy', NBT: 'Number and Operations in Base Ten', NF: 'Fractions', OM: 'Operations, Algebraic Thinking and Measurement',
+  RP: 'Ratios and Proportional Relationships', NS: 'The Number System', EE: 'Expressions and Equations', GS: 'Geometry, Statistics and Probability', EN: 'Expressions, Equations and the Number System', G: 'Geometry', FS: 'Functions, Statistics and Probability' };
+const njM = (mix, of) => ({ len: Object.values(mix).reduce((a, b) => a + b), minutes: 150, cats: Object.fromEntries(Object.keys(mix).map(k => [k, NJC[k]])), of, mix });
+const njMath = mathCC({ nm: 'NJSLA', agency: 'the New Jersey Department of Education', short: 'NJSLA Math', test: 'NJSLA Mathematics practice', nonMC: .35,
+  grades: { 3: njM({ OA: 13, NB: 11, M: 11, GD: 6 }, { OA: 'OA', NBT: 'NB', NF: 'NB', MD: 'M', G: 'GD' }),
+    4: njM({ NBT: 11, NF: 12, OM: 11, GD: 7 }, { OA: 'OM', NBT: 'NBT', NF: 'NF', MD: 'OM', G: 'GD' }),
+    5: njM({ NBT: 12, NF: 12, OM: 10, GD: 7 }, { OA: 'OM', NBT: 'NBT', NF: 'NF', MD: 'OM', G: 'GD' }),
+    6: njM({ RP: 11, NS: 12, EE: 12, GS: 11 }, { RP: 'RP', NS: 'NS', EE: 'EE', G: 'GS', SP: 'GS' }),
+    7: njM({ RP: 11, NS: 11, EE: 11, GS: 13 }, { RP: 'RP', NS: 'NS', EE: 'EE', G: 'GS', SP: 'GS' }),
+    8: njM({ EN: 15, G: 15, FS: 13 }, { NS: 'EN', EE: 'EN', F: 'FS', SP: 'FS', G: 'G' }) },
+  catFn: (it, g) => NJD[g] && njTopic(it, g, NJD[g]) ? 'GD' : null,
+  about: (g, p) => `Built like the New Jersey Student Learning Assessment (NJSLA) Grade ${g} math test, in its new form since spring 2026: ${p.len} questions in the areas of the state blueprint. ${+g <= 5 ? 'There is no calculator in grades 3 to 5, as on test day.' : +g === 8 ? 'A scientific calculator is offered, as on test day.' : 'A basic calculator is offered, as on test day.'} The timer matches test day: two sessions of 75 minutes. The real test adapts to your child, and this practice mixes easier and harder questions.` });
+njMath.calc = { 6: 'basic', 7: 'basic', 8: 'sci' };
+const njR = (lit, inf) => { const len = lit + inf + 6; return { len, minutes: 240, resp: 1, mix: { lit, inf, lang: 5, resp: 1 }, quota: [{ cat: 'lang', n: 3, test: it => (it.own || it.cat) === 'voc' }, ...essayF(1, [len - 6])] }; };
+const njRead = readCC({ nm: 'NJSLA', agency: 'the New Jersey Department of Education', short: 'NJSLA ELA', test: 'NJSLA English Language Arts practice', cats: ['lit', 'inf', 'lang', 'resp'], essay: true, lang: true,
+  names: { lit: 'Reading Literary Texts', inf: 'Reading Informational Texts', lang: 'Language', resp: 'Writing: essay' },
+  grades: { 3: njR(13, 13), 4: njR(14, 14), 5: njR(14, 14), 6: njR(14, 16), 7: njR(14, 16), 8: njR(14, 16) },
+  about: (g, p) => `Built like the New Jersey Student Learning Assessment (NJSLA) Grade ${g} English language arts test, in its new form since spring 2026: ${p.len} questions. Questions about stories and articles, language questions about word meaning and sentences, and one long writing task. The essay is not scored by the app; you will see it on the report with a checklist. The timer matches test day: two reading sessions of 75 minutes and one writing session of 90. The real reading test adapts to your child, and this practice mixes easier and harder questions.`,
+  writeNote: 'On test day, the essay gets one score for ideas and organization and one for sentences, grammar and spelling. Read the essay together and check each line.' });
+{ const base = njRead.cat; njRead.cat = function(it, g){ return it.cat === 'voc' && !ST.notVoc(it) ? 'lang' : base.call(this, it, g); }; } // the state counts word-meaning questions as Language
+ST.tests.NJ = { name: 'NJSLA', state: 'New Jersey', math: njMath, read: njRead };
 
 /* ===== Michigan: M-STEP (grades 3-7; grade 8 takes the PSAT 8/9) =====
    2026-12-21: checked against the MDE Guide to State Assessments (2025-26, updated Feb 2026) and the spring 2026

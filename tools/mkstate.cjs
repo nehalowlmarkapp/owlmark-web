@@ -198,7 +198,7 @@ ${SEO.jump(code)}<ul class="pts"><li><span aria-hidden="true">📝</span><span><
 <li><span aria-hidden="true">📊</span><span><b>A parent report</b> that shows which skills to practice next</span></li>
 <li><span aria-hidden="true">🔒</span><span><b>No ads</b>, and children never give an email address</span></li></ul>
 ${SEO.chgBox(code)}<p class="meta">${subs.map(([s, x]) => `${SJ(code, s)}, grades ${span(Object.keys(x.grades))}`).join(' · ')}</p>
-<p>Practice tests built to match the ${esc(full(name, d.name))}: ${code === 'NJ' ? 'the same skills and the same kinds of questions, so test day feels familiar. New Jersey changed the length and timing in 2026, and our tests still follow the earlier design.' : 'the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar.'} A talking owl teacher opens every skill with a short lesson, every question has a step-by-step explanation, and parents get a plain-English report with a mistake fingerprint that shows which kinds of mistakes keep coming back.</p>
+<p>Practice tests built to match the ${esc(full(name, d.name))}: the same number of questions, the same kinds of questions and the same timing (or no time limit), so test day feels familiar. A talking owl teacher opens every skill with a short lesson, every question has a step-by-step explanation, and parents get a plain-English report with a mistake fingerprint that shows which kinds of mistakes keep coming back.</p>
 `;
   // One table of grades and subjects (Nick 2026-12-23: shorten the state page). Each cell gives the practice test's
   // length and time, a link to practice and a link to the grade page with sample questions and the longer test facts.

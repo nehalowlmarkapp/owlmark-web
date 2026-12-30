@@ -11,7 +11,7 @@
    Sources (see the notes above each state in state-tests.js, state-tests2.js and state-xx.js), checked 2026-12-22:
      AL ACAP technical report: 15 / 13 / 10 of 46.     AR ATLAS blueprint: grade 6, first two categories.
      AZ calculator in Unit 1 only, grades 7-8.         CO CMAS frameworks: 27-28% / 24% / 27-28% non-calculator points.
-     IL, NJ Section 1 Part A (grades 6-7) or all of Section 1 (grade 8); sizes are estimates.
+     IL Section 1 Part A (grades 6-7) or all of Section 1 (grade 8); sizes are estimates.
      IN non-calculator standards list: nearly all of Number Sense (some grade 6-7 algebra too, not modeled).
      KS each session starts without one; size not published.   KY Part A; size not published.
      LA session 1 of 3.   MA, RI session 1 of 2, grades 7-8.   MN four non-calculator questions.
@@ -31,7 +31,7 @@ const S = {
   AZ: { 7: { off: .5, last: true }, 8: { off: .5, last: true } },
   CO: { 6: { off: .275 }, 7: { off: .24 }, 8: { off: .275 } },
   IL: { 6: { off: 1 / 6, est: true }, 7: { off: 1 / 6, est: true }, 8: THIRDE },
-  NJ: { 6: { off: 1 / 6, est: true }, 7: { off: 1 / 6, est: true }, 8: THIRDE },
+  NJ: { 6: HALFE }, // adaptive test since spring 2026: only the grade 6 blueprint has a part without a calculator, and it gives no size
   IN: all({ cats: ['ns'], est: true }),
   KS: all(THIRDE), KY: all(HALFE), LA: all(THIRD),
   MA: { 7: HALF, 8: HALF }, RI: { 7: HALF, 8: HALF },
