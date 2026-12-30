@@ -23,9 +23,40 @@ const make = (g, id, name, only, after, cat, pre) => {
     tbl: (h, rows) => ({ fig: { k: 'tbl', h, rows } }), coins: list => ({ fig: { k: 'coins', list: list.split('') } }) };
 };
 
+/* ================= Kindergarten: naming coins =================
+   Taught in Kindergarten by: Texas K.4, Oklahoma K.N.4, Nebraska K.G.3.a, South Carolina 2025, Louisiana K.MD.C.4, West Virginia M.K.18,
+   New York NY-K.MD.4, Tennessee K.MD.B.3, Kentucky KY.K.MD.4, Wyoming K.MD.G.4, Arkansas K.GM.8 (pennies and dimes), Missouri K.GM.B.5,
+   Georgia K.NR.1.4 (pennies, nickels, dimes), Montana 2026 and Alaska K.MD.6. Read 2026-12-30. */
+{
+const { mc } = make('K', 'coins', 'Coins and their names', 'TX OK NE SC LA WV NY TN KY WY AR MO GA MT AK', 'data', 'geo', 'mKc');
+const c = list => ({ fig: { k: 'coins', list: list.split(''), plain: 1 } });
+mc(1, 'What is the name of this coin?', ['penny', 'nickel', 'dime', 'quarter'], 'Step 1: Look at the color and the number on the coin.\nStep 2: It is brown, and it is worth 1¢.\nStep 3: The coin is a penny.\nWhy look at the color? The penny is the only brown coin here.', c('p'));
+mc(1, 'What is the name of this coin?', ['nickel', 'penny', 'dime', 'quarter'], 'Step 1: Look at the number on the coin.\nStep 2: It is worth 5¢.\nStep 3: The coin is a nickel.\nWhy not a penny? A penny is brown and is worth 1¢.', c('n'));
+mc(1, 'What is the name of this coin?', ['dime', 'nickel', 'quarter', 'penny'], 'Step 1: Look at the size and the number on the coin.\nStep 2: It is small and silver. It is worth 10¢.\nStep 3: The coin is a dime.\nWhy not a nickel? A nickel is bigger and is worth 5¢.', c('d'));
+mc(1, 'What is the name of this coin?', ['quarter', 'dime', 'nickel', 'penny'], 'Step 1: Look at the size and the number on the coin.\nStep 2: It is big and silver. It is worth 25¢.\nStep 3: The coin is a quarter.\nWhy not a dime? A dime is the smallest coin.', c('q'));
+mc(1, 'Which coin is brown?', ['penny', 'nickel', 'dime', 'quarter'], 'Step 1: Think about the color of each coin.\nStep 2: Three of the coins are silver. One is brown.\nStep 3: The brown coin is the penny.\nWhy does color help? You can find a penny without counting.');
+mc(2, 'How many pennies do you see?', ['3', '2', '4', '5'], 'Step 1: Pennies are brown. Touch each brown coin and count.\nStep 2: 1, 2, 3.\nStep 3: There are 3 pennies.\nWhy not 5? That counts all of the coins, and two of them are not pennies.', c('pnpdp'));
+mc(2, 'How many dimes do you see?', ['2', '1', '3', '6'], 'Step 1: Dimes are small and silver. Look for 10¢.\nStep 2: Touch each one and count: 1, 2.\nStep 3: There are 2 dimes.\nWhy not 6? That counts every coin.', c('dqpdnq'));
+mc(2, 'Which coin comes two times?', ['nickel', 'penny', 'dime', 'quarter'], 'Step 1: Say the name of each coin from left to right.\nStep 2: Penny, nickel, dime, nickel, quarter.\nStep 3: You say nickel two times.\nWhy say the names? Then you can hear which one comes again.', c('pndnq'));
+mc(2, 'Which coin comes first in this row?', ['dime', 'penny', 'nickel', 'quarter'], 'Step 1: Start at the left side of the row.\nStep 2: The first coin is small and silver, and it is worth 10¢.\nStep 3: The first coin is a dime.\nWhy start on the left? We read from left to right.', c('dqpn'));
+mc(2, 'Which coin is the smallest?', ['dime', 'penny', 'nickel', 'quarter'], 'Step 1: Look at how big each coin is, not at its number.\nStep 2: The coin with 10¢ on it is the smallest one.\nStep 3: That coin is a dime.\nWhy is this a surprise? A dime is smaller than a nickel, but it is worth more.', c('qnpd'));
+mc(2, 'You have 6 pennies. You get 1 more penny. How many pennies do you have now?', ['7', '6', '5', '8'], 'Step 1: One more means count on 1.\nStep 2: Start at 6 and say the next number: 7.\nStep 3: You have 7 pennies.\nWhy not 5? That is one less, not one more.');
+mc(2, 'Sam has 4 pennies. How many cents is that?', ['4 cents', '1 cent', '5 cents', '10 cents'], 'Step 1: Each penny is worth 1 cent.\nStep 2: Count 1 for each penny: 1, 2, 3, 4.\nStep 3: That is 4 cents.\nWhy count by ones? Every penny adds 1 more cent.', c('pppp'));
+mc(3, 'Which coin is missing? The row goes penny, dime, penny, dime, penny, and then what?', ['dime', 'penny', 'nickel', 'quarter'], 'Step 1: Say the row out loud. Listen for the part that comes again and again.\nStep 2: The part is penny, dime.\nStep 3: After the last penny comes a dime.\nWhy not a penny? Two pennies never come together in this row.', c('pdpdp'));
+mc(3, 'Ana sorts these coins by name. How many groups does she make?', ['3', '2', '6', '4'], 'Step 1: Put coins with the same name together.\nStep 2: The names are penny, nickel and quarter.\nStep 3: That is 3 groups.\nWhy not 6? There are 6 coins, but some of them have the same name.', c('pnpqnp'));
+mc(3, 'Are there more pennies or more nickels? How many more?', ['pennies, 1 more', 'nickels, 1 more', 'pennies, 4 more', 'They are the same.'], 'Step 1: Count each kind of coin. The brown ones are pennies.\nStep 2: There are 4 pennies and 3 nickels.\nStep 3: 4 is 1 more than 3, so there are more pennies, 1 more.\nWhy not 4 more? 4 is how many pennies there are in all.', c('pnppnpn'));
+mc(3, 'Max says, "My coin is silver. It is not the biggest and not the smallest." Which coin does he have?', ['nickel', 'dime', 'quarter', 'penny'], 'Step 1: Use one clue at a time. The first clue is the color.\nStep 2: It is silver, so it is not the penny.\nStep 3: The quarter is the biggest. The dime is the smallest. Take them away.\nStep 4: Only the nickel is left.\nWhy use every clue? One clue still leaves three coins.', c('pndq'));
+mc(3, 'Kim has 5 coins. 2 are dimes. The rest are pennies. How many pennies does she have?', ['3', '2', '5', '7'], 'Step 1: Start with all 5 coins and take away the dimes.\nStep 2: 5 take away 2 is 3.\nStep 3: Kim has 3 pennies.\nWhy not 7? She has only 5 coins in all.');
+mc(4, 'Leo has 3 pennies in one hand and 4 pennies in the other hand. He gives 2 pennies to Mia. How many pennies does he have now?', ['5', '7', '9', '2'], 'Step 1: First put the pennies in both hands together.\nStep 2: 3 and 4 make 7.\nStep 3: He gives 2 away. 7 take away 2 is 5.\nStep 4: Leo has 5 pennies now.\nWhy two steps? First he counts all of his pennies, and then some go away.');
+LS.K.coins = { emoji: '🪙', hook: 'Look in a coin jar. There are four kinds of coins. Each one has a name.', pic: ['🟤 penny', '⚪ nickel', '⚪ dime', '⚪ quarter'], cap: 'The penny is brown. The other three are silver.',
+  steps: ['A penny is brown. It is worth 1 cent.', 'A nickel is silver. It is worth 5 cents.', 'A dime is silver and very small. It is worth 10 cents.', 'A quarter is silver and big. It is worth 25 cents.'],
+  ex: { q: 'A coin is silver and very small. Which coin is it?', a: 'Dime', why: 'The penny is brown, so it is not a penny.\nThe dime is the smallest coin.\nSo it is a dime.' }, wrong: ['Quarter', 'Penny', 'Nickel'],
+  watch: [{ q: 'How many pennies are in the row?', pic: ['🟤 ⚪ 🟤 🟤 ⚪'], steps: ['Pennies are brown.', 'Touch each brown coin and count: 1, 2, 3.'], a: '3', careful: 'Count only the brown coins, not every coin.' }] };
+}
+
 /* ================= Grade 3: counting money and making change ================= */
 {
-const { mc, en, mu, two, tbl, coins } = make('3', 'coins', 'Counting money and making change', 'TX VA OK IN SC MN', 'graphs', 'geo', 'm3c');
+const { mc, en, mu, two, tbl, coins } = make('3', 'coins', 'Counting money and making change', 'TX VA OK IN SC MN AZ LA SD ND OH PA TN', 'graphs', 'geo', 'm3c');
 mc(1, 'How much money is shown?', ['91¢', '86¢', '96¢', '81¢'],
   'Step 1: Start with the coins that are worth the most and count on.\nStep 2: The 3 quarters: 25, 50, 75.\nStep 3: The dime: 85. The nickel: 90.\nStep 4: The penny: 91. The coins are worth 91¢.\nWhy start with quarters? Counting on by 10, 5 and 1 is easier after the big coins.', coins('qqqdnp'));
 mc(1, 'How much money is shown?', ['$1.15', '$1.10', '$1.25', '$0.95'],
