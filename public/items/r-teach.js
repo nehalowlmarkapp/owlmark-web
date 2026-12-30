@@ -106,7 +106,7 @@ function psgFacts(P){
   return { body, heads: [...new Set(heads)], hero: hero ? hero[0] : '' };
 }
 // The word or phrase the question quotes (its first six words).
-const qwOf = s => ((/(?:word|phrase|words) "([^"]{2,40})"/i.exec(s) || /"([^"]{2,60})"/.exec(s.replace(/^Part [AB]:\s*/, '').replace(/^(Read|In) (Text \d, )?"[^"]+"[.,]?\s*/, '')) || [])[1] || '').replace(/[.,!?;:]+$/, '').split(' ').slice(0, 6).join(' ');
+const qwOf = s => ((/(?:word|phrase|words) "([^"]{2,40})"/i.exec(s) || /"([^"]{2,60})"/.exec(s.replace(/^Part [AB]:\s*/, '').replace(/^(Read|In) (Text \d, |the (?:poem|story|text|article|play|fable) )?"[^"]+"[.,]?\s*/, '')) || [])[1] || '').replace(/[.,!?;:]+$/, '').split(' ').slice(0, 6).join(' ');
 function firstStep(it, P){
   const s = String(it.stem).replace(/<[^>]+>/g, ''), c = String(it.align && it.align['FL-BEST'] || '');
   const pm = /paragraphs? (\d+)(?: and (\d+))?/i.exec(s), sm = /stanza (\d+)/i.exec(s), unit = P && P.poem ? 'stanza' : 'paragraph';
@@ -124,9 +124,19 @@ function firstStep(it, P){
   const STOPW = /^(what|which|that|this|with|from|have|does|they|their|there|about|would|could|should|text|article|story|poem|passage|author|reader|paragraph|sentence|according|detail|details|best|most|mostly|reason|explain|explains|show|shows|support|supports|part|both|because|these|those|when|where|while|after|before|into|than|then|also|only|more|other|some|many|much|very|being|been|were|will|your|read)$/;
   const kw = [...new Set((s.replace(/"[^"]*"\s*$/, '').toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !STOPW.test(w) && !String(P.title).toLowerCase().includes(w)).map(w => w.replace(/(ing|ed|es|s)$/, '')))];
   const score = t => { const l = t.toLowerCase(); return kw.filter(w => w.length >= 3 && l.includes(w)).length; };
+  // The paragraphs that the explanation itself points to: named by number, or quoted (12 letters or more). A word match that
+  // lands somewhere else would send the reader to the wrong place, so the explanation's own paragraph wins.
+  const W = String(it.why || ''), cited = new Set();
+  if (!P.pair && !P.poem){
+    for (const m of W.matchAll(/paragraphs? (\d+)/gi)) if (F.body[+m[1] - 1]) cited.add(+m[1] - 1);
+    if (!cited.size){ const flat = t => String(t).toLowerCase().replace(/<[^>]+>/g, '').replace(/[“”"]/g, '').replace(/[’]/g, "'");
+      for (const m of W.matchAll(/["“]([^"“”]{12,})["”]/g)) for (const bit of flat(m[1]).split(/\.\.\.|…/)){ const t = bit.trim().replace(/[.,!?;:]+$/, ''); if (t.length < 12) continue; const at = F.body.findIndex(q => flat(q).includes(t)); if (at >= 0) cited.add(at); } }
+  }
+  const secOf = []; { let h = ''; for (const q of P.paras || []) if (/^##/.test(q)) h = q.replace(/^#+\s*/, ''); else secOf.push(h); }
   const where = () => { if (!kw.length) return '';
-    const hs = F.heads.map(h => [h, score(h)]).sort((a, b) => b[1] - a[1]); if (hs[0] && hs[0][1] >= 1 && F.heads.length >= 2 && (!hs[1] || hs[1][1] < hs[0][1])) return `Look at the section "${hs[0][0]}" in ${T} and reread it`;
-    const ps = F.body.map((q, i) => [i, score(q)]).sort((a, b) => b[1] - a[1]); if (!P.pair && ps[0] && ps[0][1] >= 2 && (!ps[1] || ps[1][1] < ps[0][1])) return `Go back to ${unit} ${ps[0][0] + 1}${starts(ps[0][0] + 1)} in ${T} and reread it`;
+    const hs = F.heads.map(h => [h, score(h)]).sort((a, b) => b[1] - a[1]); if (hs[0] && hs[0][1] >= 1 && F.heads.length >= 2 && (!hs[1] || hs[1][1] < hs[0][1]) && (!cited.size || [...cited].some(i => secOf[i] === hs[0][0]))) return `Look at the section "${hs[0][0]}" in ${T} and reread it`;
+    const ps = F.body.map((q, i) => [i, score(q)]).sort((a, b) => b[1] - a[1]); const hit = ps[0] && ps[0][1] >= 2 && (!ps[1] || ps[1][1] < ps[0][1]);
+    if (!P.pair && cited.size && ps[0] && !cited.has(ps[0][0]) && (hit || /^ELA\.[4-8]/.test(String(it.align && it.align['FL-BEST'] || '')))) return cited.size === 1 ? `Go back to ${unit} ${[...cited][0] + 1}${starts([...cited][0] + 1)} in ${T} and reread it` : ''; if (!P.pair && ps[0] && ps[0][1] >= 2 && (!ps[1] || ps[1][1] < ps[0][1])) return `Go back to ${unit} ${ps[0][0] + 1}${starts(ps[0][0] + 1)} in ${T} and reread it`;
     return ''; };
   if (TITLED){ // the quoted words are one text's own title: read that text, not a phrase in it
     const q2 = (/begins, "([^"]{2,60})"/.exec(s) || [])[1];
@@ -143,6 +153,9 @@ function firstStep(it, P){
       : `Say the idea the question names in your own words. Then find the sentences in ${T} that prove it best: they should say the same idea in the text's own words.`;
   if ((/R\.3\.3/.test(c) || /both (texts|poems|passages|stories|authors|narrators)|two (texts|poems|passages)/i.test(s)) && !(/central idea|main idea|mostly about/i.test(s) && !P.pair))
     return F.heads.length >= 2 ? `Read "${F.heads[0]}" and "${F.heads[1]}" again. Write down one thing each text says about the same topic, then ask how they are alike and how they differ.` : `Find what each text says about the same topic. Name one way they are alike and one way they differ before you look at the choices.`;
+  // A poem with no named character has no "character's problem": send the reader to its first and last stanza.
+  if (P.poem && !F.hero && !/character|speaker/i.test(s) && (/theme|lesson|moral|message|mostly about/i.test(s) || /R\.1\.2/.test(c)))
+    { const h = F.heads.find(x => s.includes(x)); if (h || F.heads.length < 2) return `Reread the first and the last ${unit} of ${h ? `"${h}"` : T}. Ask: What idea does the whole poem keep coming back to?`; }
   if (/theme|lesson|moral|message/i.test(s) || /R\.1\.2/.test(c))
     return `Find ${F.hero ? F.hero + "'s" : "the main character's"} problem at the start of ${T}, then reread the last ${unit}. Ask: What does ${F.hero || 'the character'} learn or understand at the end?`;
   if (/summar|retell/i.test(s) || /R\.3\.2/.test(c))

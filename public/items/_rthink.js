@@ -20,7 +20,9 @@ window.OWL_READ = (g, pre, build) => {
   // pick: right answers first (r of them), then the others
   const pick = (c, diff, stem, r, l, why, x = {}) => { const by = l.map((t, i) => [t, i < r]), s = n * 7 + stem.length; const mixd = by.map((v, i) => [v, (i * 5 + s) % 17 * 10 + i]).sort((p, q) => p[1] - q[1]).map(v => v[0]);
     put(c, { type: 'multi', n: r, diff, stem, choices: mixd.map(v => v[0]), answer: mixd.map((v, i) => v[1] ? i : -1).filter(i => i >= 0), why, ...x }); };
-  const pass = (id, diff, title, paras, x = {}) => { if (B.passages[id]) throw new Error('passage id used twice: ' + id); B.passages[id] = { diff, title, ...x, paras }; };
+  const pass = (id, diff, title, paras, x = {}) => { if (B.passages[id]) throw new Error('passage id used twice: ' + id); // "A Heading\nThe text ..." is a heading and its paragraph; a poem keeps its line breaks (poem: true).
+    if (!x.poem) paras = paras.flatMap(q => { const m = /^([^\n]{3,48})\n([^\n]{50,})$/.exec(q); return m ? ['## ' + m[1], m[2]] : [q]; });
+    B.passages[id] = { diff, title, ...x, paras }; };
   build({ mc, two, pick, pass });
   B.items.push(...NEW);
 };

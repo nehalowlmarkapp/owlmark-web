@@ -54,6 +54,9 @@ function badKey(it) {
 }
 { const bad = []; for (const l of [...Object.values(B).map(b => b.items), ...Object.values(ST.items)]) for (const it of l || []) if (badKey(it)) bad.push(it.id);
   if (bad.length) stop(`${bad.length} questions have no right answer or a key that is not among the choices, for example ${bad.slice(0, 8).join(', ')}`); }
+// A poem without poem: true shows as one run-on paragraph with a number. Line breaks inside a paragraph need poem: true, or a "## " heading of their own.
+{ const bad = []; for (const k in B) for (const [id, p] of Object.entries(B[k].passages || {})) if (!p.poem && (p.paras || []).some(t => !String(t).trim() || (/\n.*\n/.test(t) && !/^•/.test(t)))) bad.push(`${k} ${id}`);
+  if (bad.length) stop(`these passages have line breaks but no poem: true: ${bad.slice(0, 8).join(', ')}`); }
 for (const k in B) { const ids = new Set(); for (const it of B[k].items) { if (ids.has(it.id)) stop(`two questions in bank ${k} have the id ${it.id}. Give one of them another id.`); ids.add(it.id); } }
 // A topic without questions shows an empty practice set. The sweep looks at one state's topics only, so all of them are counted here.
 for (const k in B) for (const t of Array.isArray(TP[k]) ? TP[k] : []) { const c = B[k].items.filter(it => TP.match(t, it)).length; if (c < 10) stop(`the topic "${t.name}" (${k}, ${t.id}) has only ${c} questions.`); }

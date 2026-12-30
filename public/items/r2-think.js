@@ -79,7 +79,7 @@ window.OWL_READ('2', 'r2h-', ({ mc, pass }) => {
   mc('C.3.1', 3, 'Which sentence tells how the girl sang?', ['The girl sang softly.', 'The quiet girl sang.', 'The girl sang a song.', 'The girl sang at school.'], 'One word must tell how she did it. | Look for a word that goes with sang, not with girl. | Softly tells how she sang. Quiet tells about the girl.', G);
   mc('C.3.1', 3, 'Put these sentences together the best way: "Sam has a bike. The bike is red. It is new."', ['Sam has a new red bike.', 'Sam has a bike and red and new.', 'Sam has a bike, the bike is red, it is new.', 'Sam is new, and he has a red bike.'], 'Which words tell about the bike? | Can you put them right in front of bike? | "Sam has a new red bike" tells everything in one short sentence.', G);
   // ---------- Passages ----------
-  const T = (k, d, title, paras, rows, x) => { pass(k, d, title, paras, x); rows.forEach(([c, df, stem, ch, why], i) => mc(c, df, (i ? '' : `Read "${title}." `) + stem, ch, why, { psg: k })); };
+  const T = (k, d, title, paras, rows, x) => { pass(k, d, title, paras, x); rows.forEach(([c, df, stem, ch, why], i) => mc(c, df, (i ? '' : `Read "${title}${/[?!]$/.test(title) ? '' : '.'}" `) + stem, ch, why, { psg: k })); };
   T('t2umbrella', 3, 'The Biggest Umbrella', [
     'Oscar had the biggest umbrella in the second grade. It was yellow, and it was his grandpa\'s, and it could cover four people if they stood very close.',
     'On Monday it rained. "Can I get under?" asked Priya. Oscar held the handle tighter. "It\'s special," he said. "It might break." Priya pulled up her hood and walked ahead.',

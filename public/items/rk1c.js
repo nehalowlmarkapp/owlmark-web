@@ -9,7 +9,7 @@ const { mc } = window.OWL_Q, C = 'comp';
 const load = (bank, g, start, texts) => { const B = window.OWL_BANK[bank]; let n = start;
   for (const [key, diff, title, paras, rows, poem] of texts){
     B.passages[key] = { diff, title, ...(poem ? { poem: true } : {}), paras };
-    rows.forEach(([code, d, stem, choices, why], i) => B.items.push(mc(`r${g}r-${String(++n).padStart(4, '0')}`, C, `ELA.${g}.${code}`, (i ? '' : `Read "${title}." `) + stem, choices, why, { psg: key, diff: d })));
+    rows.forEach(([code, d, stem, choices, why], i) => B.items.push(mc(`r${g}r-${String(++n).padStart(4, '0')}`, C, `ELA.${g}.${code}`, (i ? '' : `Read "${title}${/[?!]$/.test(title) ? '' : '.'}" `) + stem, choices, why, { psg: key, diff: d })));
   } };
 
 load('RK', 'K', 200, [

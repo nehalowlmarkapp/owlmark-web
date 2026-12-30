@@ -38,6 +38,7 @@ const nearG = (s, g) => { const gs = gradesFor(s); return gs.includes(g) ? g : g
 const app = document.getElementById('app');
 const KEY = 'owl.test.math.v3';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escLn = s => esc(s).replace(/\n/g, '<br>'); // keeps the line breaks of a question that sets equations or steps on lines of their own
 let bank, cats, sets, items, tick = null;
 // Paid plans: weekly practice replaces the quick sample with 20 mixed questions on a timer.
 const WEEKLY_N = 20;
@@ -2315,8 +2316,8 @@ function passage(ids){
     if (p.listen) return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>🎧 Listen: ${esc(p.title)}</h4>${p.intro ? `<p class="note">${esc(p.intro)}</p>` : ''}<p class="note">Press Play to hear it. You can play it again as many times as you need.</p><div class="row-b"><button class="sun" type="button" data-listen="${esc(id)}">▶︎ Play</button><button class="ghost" type="button" data-showtxt="${esc(id)}">Show the words</button></div><div data-txt="${esc(id)}" hidden>${p.paras.map(t => `<p>${esc(t)}</p>`).join('')}</div></article>`;
     if (p.task) return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>${esc(p.title)}</h4>${p.task.map(taskBlock).join('')}</article>`;
     return `<article class="psg-text" aria-label="${esc(p.title)}"><h4>${esc(p.title)}</h4>${p.by ? `<p class="by">${esc(p.by)}</p>` : ''}${p.intro ? `<p class="note">${esc(p.intro)}</p>` : ''}${p.paras.map(t => t.startsWith('## ') ? `<h5>${esc(t.slice(3))}</h5>`
-      : p.poem ? `<p class="stz">${t.split('\n').map(esc).join('<br>')}</p>`
-      : `<p><span class="pn">${++n}</span>${esc(t)}</p>`).join('')}${[].concat(p.fig || []).filter(f => figs[f.k]).map(f => `<div class="fig">${figs[f.k](f)}</div>`).join('')}</article>`; }).join('');
+      : p.poem ? `<p class="stz">${t.split('\n').map(l => `<span class="vl">${esc(l)}</span>`).join('')}</p>`
+      : `<p><span class="pn">${++n}</span>${esc(t).replace(/\n/g, '<br>')}</p>`).join('')}${[].concat(p.fig || []).filter(f => figs[f.k]).map(f => `<div class="fig">${figs[f.k](f)}</div>`).join('')}</article>`; }).join('');
 }
 /* Feedback that reacts to the child's own answer: on a first miss, a hint and one more try;
    on a second miss, the answer, what probably went wrong, and the steps. Scores use the first answer. */
@@ -3784,7 +3785,7 @@ function question(){
     ${body(it, a)}
     ${jotHtml()}
     ${hintOn ? `<div class="fb h" role="status" data-rdbox><b>Almost! Try once more.</b><p>${esc(tryNote(it, st.try1[it.id]) || diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}<p>${rdBtn()}</p></div>` : ''}
-    ${chk && it.type === 'write' ? `<div class="fb y" role="status" data-rdbox><b>Your answer is saved.</b><p>A written answer has no single right wording. Check yours against this list:</p><ul>${(it.rubric || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${it.model ? `<details><summary>See a sample answer</summary><p>${esc(it.model)}</p></details>` : ''}<p class="rdrow">${rdBtn()}</p></div>` : chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status" data-rdbox><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
+    ${chk && it.type === 'write' ? `<div class="fb y" role="status" data-rdbox><b>Your answer is saved.</b><p>A written answer has no single right wording. Check yours against this list:</p><ul>${(it.rubric || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${it.model ? `<details><summary>See a sample answer</summary><p style="white-space:pre-line">${esc(it.model)}</p></details>` : ''}<p class="rdrow">${rdBtn()}</p></div>` : chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status" data-rdbox><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
       ${!ok && pickNote(it, a) ? `<p>${esc(pickNote(it, a))}</p>` : ''}
       ${!ok && diagnose(it, a) ? `<p><span class="bem">🔍</span> ${esc(diagnose(it, a))}</p>` : ''}
       ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
@@ -4116,7 +4117,7 @@ function lpReport(){
   const home = `<a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(k.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(k.nick)}'s progress`}</a>`;
   app.innerHTML = `<h3>${fam.kidMode ? 'Re-check done!' : `Lost Points Report · ${gname(st.grade)} math`}</h3><section class="rbox lp">${fam.kidMode ? lpKid(r) : lpHtml(k, r)}</section>
     <section class="rbox"><h3>Re-check questions</h3><p class="note" style="margin-top:-4px">Tap a question to see how to solve it.</p><div class="review">${st.seq.map((id, j) => { const it = byId[id], y = ok(id);
-      return `<details class="rv"><summary><h3><span>${j + 1}.</span> <span class="tag ${y ? 'y' : 'n'}">${y ? 'Correct' : 'Not yet'}</span> <small>${esc((lpTopic(it) || {}).name || itemSkill(it))}</small></h3></summary><p><b>Question:</b> ${esc(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}<p><b>${fam.kidMode ? 'Your answer' : 'Answer given'}:</b> ${esc(shown(it, st.ans[id]))}</p>${y ? '' : `<p><b>Correct answer:</b> ${esc(key(it))}</p>`}<div class="wbox" data-rdbox><b>How to solve it:</b> ${colWork(it) || whyHtml(it.why)}<p class="rdrow">${rdBtn()}</p></div></details>`; }).join('')}</div></section>
+      return `<details class="rv"><summary><h3><span>${j + 1}.</span> <span class="tag ${y ? 'y' : 'n'}">${y ? 'Correct' : 'Not yet'}</span> <small>${esc((lpTopic(it) || {}).name || itemSkill(it))}</small></h3></summary><p><b>Question:</b> ${escLn(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}<p><b>${fam.kidMode ? 'Your answer' : 'Answer given'}:</b> ${esc(shown(it, st.ans[id]))}</p>${y ? '' : `<p><b>Correct answer:</b> ${esc(key(it))}</p>`}<div class="wbox" data-rdbox><b>How to solve it:</b> ${colWork(it) || whyHtml(it.why)}<p class="rdrow">${rdBtn()}</p></div></details>`; }).join('')}</div></section>
     <div class="nav2">${old ? '<button class="ghost" id="lpold" type="button">See the explanations from the full test</button>' : ''}${home}</div>`;
   const b = document.getElementById('lpold'); if (b) b.onclick = () => { st = old; save(); render(); goPractice(); };
   app.querySelectorAll('[data-do=topic]').forEach(b => b.onclick = () => { const g = st.grade; st = fresh(g, k.id, 'math'); save(); setup(g); const id = b.dataset.t; lessonOf(id) ? showLesson(id, () => startTopic(id)) : startTopic(id); });
@@ -4222,7 +4223,7 @@ function report(){
       ${st.mode === 'sample' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
     </ul></section>
     ${st.mode === 'sample' && !family() && !fam.kidMode ? upsell('Full-length tests') : ''}
-    ${wres.map((r, wj) => `<section class="rbox"${wj ? '' : ' id="wpfirst"'}><h3>Written response (not in the score)</h3><p class="note">${esc(prof && prof.writeNote || 'Read the answer together and score it with the checklist. On test day, trained readers score this kind of answer with the state\'s own scoring guide, so these points are only a guide.')}</p>${r.it.pt ? `<details class="ptd"><summary>See the task: ${esc(psgOf(r.it.psg).title)}</summary>${passage(r.it.psg)}</details>` : ''}<p><b>Prompt:</b> ${esc(r.it.stem)}</p><div style="white-space:pre-wrap;background:#f6fafb;color:#10262d;border-radius:12px;padding:12px 14px">${esc(String(st.ans[r.it.id] || '').trim() || 'No answer was written.')}</div><p class="note">${String(st.ans[r.it.id] || '').trim().split(/\s+/).filter(Boolean).length} words</p>${(r.it.rubric || []).length ? wpBox(r.it, wlock) : ''}${r.it.model ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(r.it.model)}</p></details>` : ''}</section>`).join('')}
+    ${wres.map((r, wj) => `<section class="rbox"${wj ? '' : ' id="wpfirst"'}><h3>Written response (not in the score)</h3><p class="note">${esc(prof && prof.writeNote || 'Read the answer together and score it with the checklist. On test day, trained readers score this kind of answer with the state\'s own scoring guide, so these points are only a guide.')}</p>${r.it.pt ? `<details class="ptd"><summary>See the task: ${esc(psgOf(r.it.psg).title)}</summary>${passage(r.it.psg)}</details>` : ''}<p><b>Prompt:</b> ${escLn(r.it.stem)}</p><div style="white-space:pre-wrap;background:#f6fafb;color:#10262d;border-radius:12px;padding:12px 14px">${esc(String(st.ans[r.it.id] || '').trim() || 'No answer was written.')}</div><p class="note">${String(st.ans[r.it.id] || '').trim().split(/\s+/).filter(Boolean).length} words</p>${(r.it.rubric || []).length ? wpBox(r.it, wlock) : ''}${r.it.model ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(r.it.model)}</p></details>` : ''}</section>`).join('')}
     ${weakB.length ? `<section class="rbox"><h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>Skill</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div></section>` : '<section class="rbox"><p>No missed questions. Nice!</p></section>'}
     <section class="rbox"><h3>Question review</h3><p class="note" style="margin-top:-4px">Tap a question to open it. Questions to look at again are open.</p>
     <div class="review">${all.map((r,j) => `
@@ -5100,7 +5101,7 @@ function wsBody(it){
     return `<table class="wst"><thead><tr><th></th>${it.opts.map(o => `<th>${esc(o)}</th>`).join('')}</tr></thead><tbody>${it.rows.map(r => `<tr><th>${esc(r[0])}</th>${it.opts.map(() => '<td><i></i></td>').join('')}</tr>`).join('')}</tbody></table>`; }
   return '';
 }
-const wsQ = (it, n) => `<section class="wsq q-${it.type}"><b class="wsnum">${n}</b><div><p class="wss">${esc(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}${wsBody(it)}</div></section>`;
+const wsQ = (it, n) => `<section class="wsq q-${it.type}"><b class="wsnum">${n}</b><div><p class="wss">${escLn(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}${wsBody(it)}</div></section>`;
 /* The code on the sheet: a QR code (version 3, error level M, up to 42 letters), made here so that no other service learns
    which sheet was printed. */
 function qrSvg(text){
@@ -5201,7 +5202,7 @@ async function wsAnswers(id){
     // A grade the child has since left comes as a sample, so some of its questions may be missing.
     const its = s.qs.map(q => BANK[s.grade].items.find(x => x.id === q)), gone = its.filter(x => !x).length;
     show(`<h3>Answers for ${esc(k.nick)}'s worksheet</h3><p class="note">${gname(s.grade)} math · made ${fmtDate(s.t)} · sheet ${esc(s.id)}</p><p class="note">Tap a question to see how to solve it.</p><div class="review">${its.map((x, i) => { if (!x) return ''; const it = wsItem(s.grade, x);
-      return `<details class="rv"><summary><h3><span>${i + 1}.</span> ${esc(wsKey(it))}</h3></summary><p><b>Question:</b> ${esc(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}<div class="wbox"><b>How to solve it:</b> ${colWork(it) || whyHtml(it.why)}</div></details>`; }).join('')}</div>${gone ? `<p class="note">${gone} question${gone > 1 ? 's are' : ' is'} no longer available here.</p>` : ''}`);
+      return `<details class="rv"><summary><h3><span>${i + 1}.</span> ${esc(wsKey(it))}</h3></summary><p><b>Question:</b> ${escLn(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}<div class="wbox"><b>How to solve it:</b> ${colWork(it) || whyHtml(it.why)}</div></details>`; }).join('')}</div>${gone ? `<p class="note">${gone} question${gone > 1 ? 's are' : ' is'} no longer available here.</p>` : ''}`);
   } catch(x){ show(`<h3>Worksheet answers</h3><p>${esc(x.message)}</p>`); }
 }
 // On paper the choices have letters, so the answer says which letter to look for.

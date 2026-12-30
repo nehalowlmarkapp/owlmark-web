@@ -8,7 +8,7 @@
      bee dance: askabiologist.asu.edu/bee-dance-game/introduction.html (the waggle run tells how far and which way; smell and taste help)
    Loaded after rc-think.js. */
 {
-const T = (pass, mc) => (k, d, title, paras, rows, x) => { pass(k, d, title, paras, x); rows.forEach(([c, df, stem, ch, why], i) => mc(c, df, (i ? '' : `Read "${title}." `) + stem, ch, why, { psg: k })); };
+const T = (pass, mc) => (k, d, title, paras, rows, x) => { pass(k, d, title, paras, x); rows.forEach(([c, df, stem, ch, why], i) => mc(c, df, (i ? '' : `Read "${title}${/[?!]$/.test(title) ? '' : '.'}" `) + stem, ch, why, { psg: k })); };
 
 /* ================= Kindergarten ================= */
 window.OWL_READ('K', 'rKy-', ({ mc, pass }) => {

@@ -109,7 +109,7 @@ window.OWL_READ('1', 'r1h-', ({ mc, pass }) => {
   mc('C.3.1', 3, 'Which sentence tells you the most?', ['The small brown dog ran under the porch.', 'The dog ran.', 'The dog ran under it.', 'It ran.'], 'Look for words that tell what kind and where. | Count what each sentence tells you. | Small and brown tell what kind of dog. Under the porch tells where it ran.', G);
   mc('C.3.1', 3, 'Which sentence shows that the hat belongs to Kim?', ['That is Kim\'s hat.', 'That is Kims hat.', 'Kim is a hat.', 'That hat is Kim.'], 'Look at the end of the name. | What little mark shows that something belongs to someone? | We write Kim\'s, with an apostrophe and an s.', G);
   // ---------- Passages ----------
-  const T = (k, d, title, paras, rows, x) => { pass(k, d, title, paras, x); rows.forEach(([c, df, stem, ch, why], i) => mc(c, df, (i ? '' : `Read "${title}." `) + stem, ch, why, { psg: k })); };
+  const T = (k, d, title, paras, rows, x) => { pass(k, d, title, paras, x); rows.forEach(([c, df, stem, ch, why], i) => mc(c, df, (i ? '' : `Read "${title}${/[?!]$/.test(title) ? '' : '.'}" `) + stem, ch, why, { psg: k })); };
   T('t1note', 3, 'The Note on the Door', [
     'Lily came home from school and saw a note on the door. It said, "Do not go in the kitchen! Love, Dad."',
     'Lily sniffed. Something smelled sweet. She put her ear to the kitchen door. She heard a pan clink. She heard Dad whisper, "Oh no, the blue one is dripping."',
