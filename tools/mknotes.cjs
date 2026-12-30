@@ -24,12 +24,12 @@ for (const g of Object.keys(SHARE)) for (const [k, v] of Object.entries(SHARE[g]
   win.OWL_NOTES[g][k] = { ...n, ...change }; HOME[g + ' ' + k] = [hg, hk]; BORN[g + ' ' + k] = BORN[hg + ' ' + hk];
 }
 const NOTES = win.OWL_NOTES || {}, GROUPS = win.OWL_NOTE_GROUPS || {}, FREE = win.OWL_NOTE_FREE || {};
-const pub = {}, full = {}; let nFree = 0, nLock = 0;
+const pub = {}, full = {}; let nFree = 0, nLock = 0, nMain = 0; // nMain leaves out the state social studies sets, the way the home page counts (133)
 for (const g of Object.keys(NOTES)){
   pub[g] = {}; full[g] = {};
   for (const [k, n] of Object.entries(NOTES[g])){
     const free = !FREE[g] || FREE[g].includes(k);
-    if (free){ pub[g][k] = n; nFree++; }
+    if (free){ pub[g][k] = n; nFree++; if (/^(K|RK|[RS]?[1-8])$/.test(g)) nMain++; }
     // Plan-only notes show a preview to everyone (Nick, 2026-12-24): the big idea, the picture, words to know, the rules and the
     // first worked example. The level-up example, the mistake to watch for, tips, quick checks and printing come with a plan.
     else { pub[g][k] = { name: n.name, big: n.big, pic: n.pic, cap: n.cap, words: n.words, rules: n.rules, ex: n.ex, locked: true, ...(n.deep && /^[HV]/.test(g) ? { more: 1 } : {}) }; full[g][k] = n; nLock++; }
@@ -144,7 +144,7 @@ for (const g of Object.keys(pub)){
 const sets = Object.keys(pub);
 const menuList = l => `<ul class="on-list">${l.map(g => `<li><a href="${R.gpath(g)}">${e(R.label(g).replace(/^g/, 'G'))}${{ H8: ' (Texas)', V8: ' (Massachusetts)' }[g] || ''} <span class="on-lock">${Object.keys(pub[g]).length} notes</span></a></li>`).join('')}</ul>`;
 const stateSets = sets.filter(own).sort((a, b) => R.label(a) < R.label(b) ? -1 : 1);
-const menu = `<h1>Owl Notes</h1><p class="on-sub">Study notes for every skill, with a Think harder page for every math, reading and science skill from Kindergarten to grade 8 (science starts in grade 3). Pick a grade and subject, or search every note.</p><p class="on-sub"><b>${nFree} notes are free to read and print in full.</b> Every other note shows a free preview.</p><div class="on-cta">${R.finder('Search all notes')}</div><p class="on-found" id="onfound" role="status" hidden></p><div id="onmore"></div><div class="on-menu">${menuList(sets.filter(g => !own(g)))}${stateSets.length ? `<h2 class="on-grp">Social studies by state</h2><p class="on-sub">States teach different social studies in the same grade, so these notes follow each state's own course.</p>${menuList(stateSets)}` : ''}</div>`;
+const menu = `<h1>Owl Notes</h1><p class="on-sub">Study notes for every skill, with a Think harder page for every math, reading and science skill from Kindergarten to grade 8 (science starts in grade 3). Pick a grade and subject, or search every note.</p><p class="on-sub"><b>${nMain} math, reading and science notes are free to read and print in full.</b> Every other note shows a free preview.</p><div class="on-cta">${R.finder('Search all notes')}</div><p class="on-found" id="onfound" role="status" hidden></p><div id="onmore"></div><div class="on-menu">${menuList(sets.filter(g => !own(g)))}${stateSets.length ? `<h2 class="on-grp">Social studies by state</h2><p class="on-sub">States teach different social studies in the same grade, so these notes follow each state's own course.</p>${menuList(stateSets)}` : ''}</div>`;
 if (first) fs.writeFileSync(path.join(OUT, 'index.html'), page({ url: sets.length > 1 ? '/owl-notes/' : R.gpath(first), g: first, k: sets.length > 1 ? '-menu' : '', html: sets.length > 1 ? menu : R.list(first), title: 'Owl Notes: one-page study notes | Owlmark',
   desc: 'Owl Notes are one-page study notes for each skill: the big idea, a picture, worked examples, test tips and quick checks.' }));
 // What the search box looks through: each note's name, its "Words to know" and the line on its card. All of it is already public on the list pages.
