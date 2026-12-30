@@ -3790,6 +3790,7 @@ window.addEventListener('resize', () => { if (jotFit && jotOpen && document.getE
 function question(){
   sigFlush();
   if (rdNow) readStop(); // the button that says Stop is about to be drawn again
+  if (!items[st.i]) return render(); // render() brings the place back inside the set
   if (drPage()) return; // paused, or on the review page (DRC style)
   sigStart(items[st.i]);
   const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp || st.mode === 'recheck' ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
@@ -4361,7 +4362,10 @@ function render(){
   if (st.started && !st.seq.length) extend();
   if (resumeAsk && st.started && !st.done && !st.kid && curView() !== 'family') return resumeCard();
   items = st.started ? st.seq.map(id => byId[id]).filter(Boolean) : (sets[st.mode] || sets.sample);
+  // Nothing to ask (a practice opened before its questions were here): pick the set again, or go back to the start screen. Never an empty page.
+  if (st.started && !st.done && !items.length){ const t = st.mode === 'topic' && topicOf(); if (t) items = (st.seq = topicSeq(t)).map(id => byId[id]).filter(Boolean); if (!items.length){ st = fresh(st.grade, st.kid, st.subject); items = sets[st.mode] || sets.sample; } save(); }
   if (st.i >= items.length) st.i = Math.max(0, items.length - 1);
+  if (!Number.isInteger(st.i) || st.i < 0) st.i = 0;
   clearInterval(tick); tick = null;
   if (!tlOn()) tlReset();
   if (!st.started) intro();
