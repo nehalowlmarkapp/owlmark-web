@@ -2,6 +2,7 @@
      public/items/owl-notes-data.js  free notes in full; locked notes as a preview (big idea, picture, words, rules, first worked example)
      src/notes-full.js               every note in full, served by the Worker at /api/notes to families with a plan
    Run after any change in notes-src/:  node tools/mknotes.cjs */
+const { fit, check } = require('./titles.cjs');
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'notes-src');
 const win = {}; const ctx = vm.createContext({ window: win, console });
@@ -82,7 +83,8 @@ const tcase = s => String(s).split(' ').map((w, i) => i && SMALL.has(w) ? w : w.
 const Ogr = g => R.gnum(g) === 'K' ? 'Kindergarten' : ord(R.gnum(g)) + ' Grade', ogr = g => R.gnum(g) === 'K' ? 'Kindergarten' : ord(R.gnum(g)) + ' grade';
 const inState = g => R.stateOf(g) ? R.stateOf(g) + ' ' : '';
 const noteTitle = (name, g) => { const o = `${inState(g)}${Ogr(g)}`, nm = tcase(name), S = GROUPS[g].subject || 'Math';
-  return [`${o} ${nm} Study Guide & Printable Notes | Owlmark`, `${o} ${nm} Study Guide | Owlmark`, `${o} ${nm} Study Guide`].find(x => x.length <= 65) || `${nm}: ${o} Study Guide`; };
+  return [`${o} ${nm} Study Guide & Printable Notes | Owlmark`, `${o} ${nm} Study Guide | Owlmark`, `${o} ${nm} Study Guide`].find(x => x.length <= 65)
+    || fit(`${nm}: ${o} Study Guide`, `${nm}: ${o} Notes`, `${nm}: ${o}`, `${nm.replace(/ and /g, ' & ')}: ${o}`, `${nm.replace(/ and /g, ' & ')}: ${inState(g)}Grade ${R.gnum(g)}`, `${nm.replace(/^From the /, '')}: ${o}`, `${inState(g)}Grade ${R.gnum(g)} ${nm.replace(/ and /g, ' & ')}`); };
 const crumbs = list => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: 'https://owlmarkapp.com' + u })) });
 // A description that fits the limit and still ends cleanly: at the last full sentence, else at a word with "…".
 const clip = (s, n) => { if (s.length <= n) return s; const c = s.slice(0, n), e = Math.max(c.lastIndexOf('. '), c.lastIndexOf('? ')); return e > 70 ? c.slice(0, e + 1) : c.slice(0, c.lastIndexOf(' ', n - 2)).replace(/[,;:]$/, '') + '…'; };
@@ -99,14 +101,14 @@ const page = ({ url, title, desc, g, k, html, index = true, ld = null, home = ''
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="${SITE}${home || url}">${index ? '' : '\n<meta name="robots" content="noindex,follow">'}
-<title>${e(title)}</title>${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
+<title>${e(check(title, url))}</title>${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 <meta name="description" content="${e(desc)}">
 <link href="/fonts/fonts.css" rel="stylesheet">
 <link href="/legal.css" rel="stylesheet">
 <link href="/owl-notes.css" rel="stylesheet">
 </head>
 <body data-g="${e(g)}"${k ? ` data-k="${e(k)}"` : ''}>
-<nav><a href="/" class="brand"><img src="/logo-owl.svg" width="32" height="32" alt=""> <span class="lgtx">Owlmark<small class="lgtag">Short practice. Calm, confident test days.</small></span></a></nav>
+<nav><a href="/" class="brand"><img src="/logo-owl.svg" width="32" height="32" alt="Owlmark owl logo"> <span class="lgtx">Owlmark<small class="lgtag">Short practice. Calm, confident test days.</small></span></a></nav>
 <main id="on">${html}</main>
 <footer><a href="/">Home</a> · <a href="/owl-notes/">Owl Notes</a> · <a href="/state-tests/">State test practice</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms of use</a></footer>
 <script src="/owl-notes.js"></script>

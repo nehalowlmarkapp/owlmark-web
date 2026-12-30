@@ -108,6 +108,7 @@ function data0(code){
   return out;
 }
 
+const { fit, check } = require('./titles.cjs');
 const head = (title, desc, url) => `<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -118,7 +119,7 @@ const head = (title, desc, url) => `<!DOCTYPE html>
 <link rel="icon" href="/owl-icon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>${esc(title)}</title>
+<title>${esc(check(title, url))}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
 <meta property="og:title" content="${esc(title)}">
@@ -153,7 +154,7 @@ details{border-top:1px solid var(--teal2);padding:8px 0}details summary{cursor:p
 </style>
 </head>
 <body>
-<nav><a href="/" class="brand"><img src="/logo-owl.svg" width="32" height="32" alt=""> <span class="lgtx">Owlmark<small class="lgtag">Short practice. Calm, confident test days.</small></span></a></nav>
+<nav><a href="/" class="brand"><img src="/logo-owl.svg" width="32" height="32" alt="Owlmark owl logo"> <span class="lgtx">Owlmark<small class="lgtag">Short practice. Calm, confident test days.</small></span></a></nav>
 <main>
 `;
 // The state's own social studies Owl Notes, if it has any (tools/mknotes.cjs lists every page; Texas and Massachusetts use the unnamed sets).
@@ -176,7 +177,7 @@ function statePage(code, name, d){
   // Some test names already start with the state ("New York State Tests"): don't say the state twice.
   // Title and H1 pattern Nick asked for (2026-12-21): "Free ACAP Practice Test & Sample Questions – Alabama State Test".
   const short = d.name.replace(/ Tests$/, ''), h1 = / Tests$/.test(d.name) ? `Free ${short} Test Practice & Sample Questions` : d.name.startsWith(name) ? `Free ${short} Practice Test & Sample Questions` : `Free ${short} Practice Test & Sample Questions – ${code === 'DC' ? 'Washington, DC' : name + ' State'} Test`;
-  const title = `${h1} | Owlmark`;
+  const title = fit(`${h1} | Owlmark`, h1, h1.replace(/( State)? Test$/, ''));
   const desc = `Free ${d.name} practice for ${name}: ${subs.filter(([s]) => s !== 'sci').map(([s, x]) => `${SUBJ[s].toLowerCase()} grades ${span(Object.keys(x.grades))}`).join(', ')}${d.subj.sci ? `, plus science practice for grades ${span(Object.keys(d.subj.sci.grades))}` : ''}. Original questions with step-by-step explanations, lessons and a parent report.`;
   let h = head(title, desc, url).replace('</style>', SEO.CSS + SEO.STATECSS + '</style>') + SEO.crumb(SEO.stateCrumb(code));
   // Top of the page: our own quick-start box (pick a grade and subject, start with no email or sign-up).
@@ -278,7 +279,7 @@ function gradePage(code, name, d, s, g, o){
   const sci = s === 'sci', gen = sci && o.general, sciT = sci && !gen ? `${o.short.startsWith(name) ? '' : name + ' '}${o.short}${/science/i.test(o.short) ? '' : ' Science'}` : '';
   const tn = gen ? name : sci ? sciT : `${d.name.startsWith(name) ? '' : name + ' '}${d.name.replace(/ Tests$/, '')}`, url = SITE + gurl(name, g, s), sm = SAMPLES[`${code}-${g}-${s}`] || {};
   const h1 = gen ? `${name} ${GL(g)} science practice` : sci ? `${sciT} ${GL(g)} practice test` : `${tn} ${GL(g)} ${SUBW[s]} practice test`;
-  const title = gen ? `${name} ${GL(g)} science practice and sample questions | Owlmark` : sci ? `${sciT} ${GL(g)} practice test and sample questions | Owlmark` : `${tn} ${GL(g)} ${SUBW[s]} practice test and sample questions | Owlmark`; // Nick 2026-12-21: grade page titles and H1s stay as they are
+  const title = fit(`${h1} and sample questions | Owlmark`, `${h1} and sample questions`, `${h1} & sample questions`, `${h1} | Owlmark`, h1); // Nick 2026-12-21: grade page titles and H1s keep this wording; 2026-12-30: long titles drop words from the end only
   const tname = sci ? (gen ? '' : sciT + ' ') : tn + ' ', real = sci ? o.short : d.name; // names used in sentences
   const desc = gen ? `Free ${GL(g).toLowerCase()} science practice for ${name}. Topics include ${(sm.topics || []).slice(0, 3).map(t => t.name.replace(/:.*/, '')).map(t => /^Earth/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1)).join('; ')}. Sample questions with step-by-step answers.`
     : `Free ${sci ? sciT : tn} ${GL(g).toLowerCase()} ${sci ? '' : SUBU[s] + ' '}practice: ${o.len} questions, ${timeOf(o)}. Original sample questions with step-by-step answers, what the test covers, and tips for parents.`;

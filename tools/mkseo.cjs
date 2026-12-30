@@ -5,6 +5,7 @@
      howPage                                   /how-owlmark-compares
    Rule: structured data is built from the same strings that are printed on the page. tools/check-schema.cjs checks it. */
 const fs = require('fs'), path = require('path');
+const { fit } = require('./titles.cjs');
 const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'compare-facts.json'), 'utf8'));
 const MISS = JSON.parse(fs.readFileSync(path.join(__dirname, 'state-miss.json'), 'utf8'));
 const CH = require('./state-changes.cjs');
@@ -101,7 +102,7 @@ module.exports = ({ names, data, sci, samples, k2, k2own, esc, slug, SITE, INDEP
 
   /* ---------- /state-tests/<state>/changes ---------- */
   const changePage = c => { const x = CH[c], n = NM[c], u = `/state-tests/${slug(n)}/changes`, url = SITE + u, cr = [...stateCrumb(c), ['What is changing', u]], t = data(c).name;
-    return shell(`${x.h1} | Owlmark`, x.sum.length > 158 ? x.short : x.sum, url) + crumb(cr) + `<h1>${esc(x.h1)}</h1>
+    return shell(fit(`${x.title || x.h1} | Owlmark`, x.title || x.h1), x.sum.length > 158 ? x.short : x.sum, url) + crumb(cr) + `<h1>${esc(x.h1)}</h1>
 <p class="meta">${esc(n)} · grades 3 to 8 · <b>Last updated <time datetime="${x.checked}">${day(x.checked)}</time></b></p>
 <div class="ans"><p>${esc(x.sum)}</p></div>
 <h2>Before and now</h2>
@@ -144,7 +145,7 @@ ${ldTag([{ '@type': 'Article', headline: x.h1, url, datePublished: x.checked, da
     const cr = [['State tests', '/state-tests/'], ['Compare', '/state-tests/compare'], [`${A} vs. ${B}`, u]];
     const qa = [[`Is the ${A} test harder than the ${B} test?`, 'Nobody can say from the length alone. The skills in math and reading are mostly the same. The test itself is what differs: the number of questions, the clock and the writing.'], [`Will my child have to take both tests?`, `Usually not. A child takes the test of the state where they go to school in spring. If you move during the test window, ask both schools.`]];
     const k = c => k2own[c] ? k2own[c].replace(/practice tests? built (from|like)/, 'our practice tests are built $1') : k2[c];
-    return shell(`${title} | Owlmark`, `${s1}. ${s2}. See both state tests side by side.`, url) + crumb(cr) + `<h1>${esc(A)} vs. ${esc(B)}: state tests side by side</h1>
+    return shell(fit(`${title} | Owlmark`, title, title.replace(', 2026–27', ''), `${A} vs. ${B} state tests compared, 2026–27 | Owlmark`, `${A} vs. ${B} state tests compared, 2026–27`), `${s1}. ${s2}. See both state tests side by side.`, url) + crumb(cr) + `<h1>${esc(A)} vs. ${esc(B)}: state tests side by side</h1>
 <p class="meta">Grades 3 to 8 · 2026–27 school year · <b>Last updated <time datetime="${F.checked}">${day(F.checked)}</time></b></p>
 <div class="ans"><p>${esc(sum)}</p></div>
 ${p.moved.length ? `<p>${esc(p.moved.map(([x, y, n]) => `About ${n.toLocaleString('en-US')} people moved from ${NM[x]} to ${NM[y]} in 2024`).join(', and ').replace(/, and About/, ', and about'))}, by Census Bureau estimates. If your family is one of them, here is what changes at test time.</p>` : `<p>If your family is moving between ${esc(A)} and ${esc(B)}, here is what changes at test time.</p>`}
