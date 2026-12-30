@@ -149,9 +149,8 @@ function setup(g){
   const seen = {}, lead = new Set(); units = [];
   // What a full test is made from, whatever mode is open now: the chooser names its written answers before a test starts.
   fullLead = all.filter(i => { const k = i.psg ? [].concat(i.psg).join('+') + (i.solo ? '#' + i.id : '') : i.id; return !lead.has(k) && lead.add(k); });
-  // Passage banks: the quick sample adapts over the sample-flagged questions only, so it stays about 10 long.
   // prof.fullOnly: questions kept for full-length tests (a Civics task set of 11 questions would swallow a quick sample).
-  const pool0 = bank.ordered && st.mode === 'sample' && flagged.length ? flagged : all, pool = st.mode !== 'full' && prof && prof.fullOnly ? pool0.filter(i => !prof.fullOnly(i)) : pool0;
+  const pool = st.mode !== 'full' && prof && prof.fullOnly ? all.filter(i => !prof.fullOnly(i)) : all;
   for (const it of pool){
     if (it.psg){ const key = [].concat(it.psg).join('+') + (it.solo ? '#' + it.id : ''), p0 = [].concat(it.psg)[0];
       if (!seen[key]){ seen[key] = { ids: [], cat: it.cat, diff: (psgOf(p0) && psgOf(p0).diff) || it.diff || 2, words: psgWords(it.psg) }; units.push(seen[key]); }
@@ -161,6 +160,9 @@ function setup(g){
   share = {}; for (const u of units) share[u.cat] = (share[u.cat] || 0) + u.ids.length;
   if (bank.mix) share = { ...bank.mix }; // banks with generated questions keep their test blueprint
   if (prof && prof.mix) share = { ...prof.mix }; // state test blueprint
+  // Florida reading, grades 3 to 8 (FLDOE "Test Design Summary and Blueprint: FAST ELA Reading", updated December 1, 2026): prose and poetry 25-35%,
+  // informational text 25-35%, reading across genres and vocabulary 35-50%. Without this the bank's own mix gave the last part 11 to 28%.
+  flRead = !prof && !bank.mix && st.subject === 'read' && +st.grade >= 3 && !!share.voc; if (flRead) share = { lit: 11, inf: 11, voc: 14 };
   // Math performance tasks (items/m-perf.js; Smarter Balanced states): one whole task ends a full-length test. Its questions
   // come out of the length and the category counts, so the questions before it are fewer.
   const pt = {}; if (prof && prof.perf) every.forEach(i => { if (i.pt) (pt[i.psg] = pt[i.psg] || []).push(i.id); });
@@ -197,7 +199,7 @@ let sunits = [], stretchGrade = null;
    whole test, not on each area. It starts at 2 (medium) in Grades 3-8 and at 1 (easy) in K-2 (Star tests start easy).
    After each question (or passage set) the level goes up if most answers were right and down if not.
    Per-area levels are still kept for the parent report. */
-let byId = {}, units = [], share = {}, tasks = [], fullLead = [], fullTasks = [];
+let flRead = false, byId = {}, units = [], share = {}, tasks = [], fullLead = [], fullTasks = [];
 const unitOf = id => units.find(u => u.ids.includes(id)) || sunits.find(u => u.ids.includes(id));
 // FAST Grades 3-8 never go above grade level (CAT FAQ #5), so full tests there have no challenge questions.
 // K-2 Star tests do reach above grade, and weekly practice keeps them too.
@@ -227,6 +229,13 @@ function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setI
 // Words per passage set (paired texts added together); FLDOE allows up to 700 / 900 / 1,000 words per text in G3 / G4 / G5,
 // and released FAST passages run about 450-950. Long sets are in items/r35-long.js.
 const LONG_W = { 3: 450, 4: 550, 5: 585 };
+// How hard the text itself reads, against the child's grade: -0.7 (well below) to 0.6 (well above). Words per sentence and syllables per word
+// (the Flesch-Kincaid formula); poems and very short texts count as 0, because the formula does not work there.
+const syllables = w => { w = w.toLowerCase().replace(/[^a-z]/g, ''); if (!w) return 0; const m = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '').match(/[aeiouy]{1,2}/g); return m ? m.length : 1; };
+const txtGrade = {}, txtLv = psg => { const l = [].concat(psg).map(k => { if (txtGrade[k] !== undefined) return txtGrade[k];
+    const p = psgOf(k) || {}, t = (p.paras || []).join(' ').replace(/<[^>]+>/g, ' '), s = (t.match(/[.!?]+/g) || []).length, w = t.split(/\s+/).filter(Boolean), y = w.reduce((a, x) => a + syllables(x), 0);
+    return txtGrade[k] = p.poem || p.lines || w.length < 60 || !s || w.length / s > 32 ? null : .39 * w.length / s + 11.8 * y / w.length - 15.59; }).filter(x => x !== null);
+  return l.length && +st.grade >= 3 ? Math.max(-.7, Math.min(.6, (l.reduce((a, b) => a + b, 0) / l.length - st.grade + 1) / 4)) : 0; };
 const psgWords = p => [].concat(p).reduce((n, k) => n + (((psgOf(k) || {}).paras) || []).join(' ').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length, 0);
 // Unseen questions about unseen texts first, then unseen questions, then anything: a text read in weekly practice does not
 // come back in a full test while another is free, even with other questions (beta tester, 2026-12-23).
@@ -261,6 +270,7 @@ function askFrom(u, n){
 const nextTask = () => { const c = prefer(tasks, seenGet()); return c[((st.t0 | 0) >>> 0) % c.length]; };
 function extend(){
   if (st.mode === 'topic' || st.mode === 'recheck') return false;
+  if (st.mode === 'weekly' && st.wq && st.seq.length < st.wq.length) return wkNext();
   const target = st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length;
   const extra = st.seq.filter(id => byId[id] && byId[id].stretch).length; // challenge questions are extra, not part of the scored length
   if (st.seq.length - extra >= target) return false;
@@ -329,7 +339,7 @@ function extend(){
       if (c.length){ st.seq.push(c[(((st.t0 | 0) >>> 0) + xn * 7) % c.length].id); return true; } } }
   // With 1 or 2 questions left, ask questions that stand alone, not a whole new passage for one question.
   if (left < 3 && !slots){ const alone = free.filter(u => u.ids.length === 1 && !byId[u.ids[0]].psg && byId[u.ids[0]].type !== 'write' && share[u.cat]); if (alone.length) free = alone; }
-  const asked = {}; st.seq.forEach(id => { const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; });
+  const asked = {}; st.seq.forEach(id => { if (st.mode === 'full' && byId[id].stretch) return; const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; }); // bonus questions do not count for a part of the plan
   // Near the end, prefer a passage short enough to keep the test within 4 questions of its length (FAST: 36-40).
   const room = target - (st.seq.length - extra) + (prof && prof.slack != null && st.mode === 'full' ? prof.slack : 4), // prof.exact (Arkansas K-2): a passage must also fit in what its own category still has to ask, so every part keeps its length.
     exact = prof && prof.exact && st.mode === 'full', over = u => Math.max(0, size(u) - (exact ? Math.min(room, (share[u.cat] || 0) - (asked[u.cat] || 0)) : room));
@@ -344,9 +354,9 @@ function extend(){
   // through Earth, Life, Physical and Technology/Engineering tasks and do not always open with the first category.
   const sn0 = prof && prof.sampleLen && st.mode === 'sample' ? seenGet() : null, seenIn = c => sn0 ? units.filter(u => u.cat === c).reduce((n, u) => n + u.ids.filter(id => sn0.has(id)).length, 0) : 0;
   const cat = (cOnly.length ? cOnly : catsFree).sort((a, b) => (asked[a] || 0) / share[a] - (asked[b] || 0) / share[b] || seenIn(a) - seenIn(b) || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
-  const want = lv._all;
+  const smp = st.mode === 'sample', ful = st.mode === 'full', want = ful ? fullWant(target) : smp ? Math.min(SAMPLE_PATH(st.seq.length), lvAfter(LV0, st.seq, SAMPLE_PATH)) : lv._all;
   const last = byId[st.seq[st.seq.length - 1]];
-  if (want === 4 && stretchOk() && extra < Math.ceil(target / 6) && !(last && last.stretch)){
+  if ((ful ? want >= 4.5 : want === 4) && !smp && stretchOk() && extra < Math.ceil(target / 6) && !(last && last.stretch)){
     const s = prefer(sunits.filter(u => u.cat === cat && !used.has(u.ids[0])), seenGet());
     if (s.length){ let h2 = (st.t0 | 0) ^ st.seq.length; const pk = s[Math.abs(h2) % s.length]; st.seq.push(...pk.ids); return true; }
   }
@@ -373,7 +383,8 @@ function extend(){
   const sn2 = st.mode === 'full' && st.subject === 'read' && !slots && !sh && !qs.length ? seenGet() : null, newU = u => !u.ids.some(id => sn2.has(id)) && ![].concat(byId[u.ids[0]].psg || []).some(k => sawP.has(k)), sawP = new Set();
   if (sn2) sn2.forEach(id => { const i = byId[id]; if (i && i.psg) [].concat(i.psg).forEach(k => sawP.add(k)); });
   const inside = sn2 && sn2.size && !inCat.some(newU) ? pool0.filter(u => u.ids.length > 1 && newU(u) && !over(u) && u.ids.some(id => byId[id].cat === cat)) : [];
-  const lw = st.mode === 'full' && st.subject === 'read' && LONG_W[st.grade], pool1 = prefer(qs.length ? qs : inside.length ? inside : inCat, seenGet());
+  const lw = st.mode === 'full' && st.subject === 'read' && LONG_W[st.grade], smpAll = smp && !(prof && prof.sampleLen) ? free.filter(u => share[u.cat] && byId[u.ids[0]].type !== 'write') : [],
+    pool1 = smpAll.length ? smpAll : prefer(qs.length ? qs : inside.length ? inside : inCat, seenGet());
   const long0 = lw ? pool1.filter(u => (u.words || 0) >= lw && !over(u)) : [], longL = long0.filter(u => byId[u.ids[0]].lvl), long1 = longL.length ? longL : long0; // long sets written at grade level (items/r5-level.js) go first
   // Grades 6-8: passage sets written at grade reading level (items with lvl: true, items/r8-level.js) go first in full tests.
   const lvl0 = !long1.length && st.mode === 'full' && st.subject === 'read' && +st.grade >= 6 ? pool1.filter(u => byId[u.ids[0]].lvl && !over(u)) : [];
@@ -411,9 +422,10 @@ function extend(){
   const taskNear = {}; if (fullM && tasks.length) nextTask().ids.forEach(id => { const c = skillOf(byId[id]); if (c){ skillN[c] = (skillN[c] || 0) + 1; const r = c.replace(/\.[^.]*$/, ''); taskNear[r] = (taskNear[r] || 0) + .25; } });
   // Thinking questions lead; one-step warm-ups are at most about 1 in 10 of a full test and 2 in 10 of a short one.
   const oneN = st.seq.filter(id => byId[id] && byId[id].one).length, oneMax = Math.floor((st.seq.length + 1) * (fullM ? .1 : .2)), thinkN = st.seq.filter(id => byId[id] && byId[id].think).length, thinkDue = thinkN < (st.seq.length + 1) * (fullM ? .45 : .5);
-  const tpen = it => (it.one && oneN >= oneMax ? 4 : 0) - (it.think && thinkDue ? 1.6 : 0);
-  const rpen = u => { if (!fullM) return tpen(byId[u.ids[0]]); const it = byId[u.ids[0]], two = (it.points || 1) > 1;
-    return tpen(it) + .9 * (skillN[skillOf(it)] || 0) + (taskNear[skillOf(it).replace(/\.[^.]*$/, '')] || 0) + (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : tkOld.has(tmplKey(it)) ? .9 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
+  const low = ful && want < 2.6, tpen = it => (it.one && oneN >= oneMax && !low ? 4 : 0) - (it.think && thinkDue && !(ful && want < 3.4) ? 1.6 : 0); // a child who needs easier questions gets them in a full test too
+  const shAll = Object.values(share).reduce((a, b) => a + b, 0) || 1, catPen = u => 1.4 * Math.max(0, (asked[u.cat] || 0) + .5 - (share[u.cat] || 0) / shAll * target); // free practice: any area at the right level, spread like the state's plan
+  const rpen = u => { if (smp) return smpAll.length ? catPen(u) + (tkS.has(tmplKey(byId[u.ids[0]])) ? 2 : 0) : 0; if (!fullM) return tpen(byId[u.ids[0]]); const it = byId[u.ids[0]], two = (it.points || 1) > 1;
+    return tpen(it) + .9 * (skillN[skillOf(it)] || 0) + (taskNear[skillOf(it).replace(/\.[^.]*$/, '')] || 0) + (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) || low ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : tkOld.has(tmplKey(it)) ? .9 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
       + (+st.grade >= 6 ? (it.type === 'multi' ? (multiDue ? -1.3 : .8) : 0) + (isWordy(it) ? (wordyDue ? -.9 : 0) : 0) : 0) // grades 6-8: select-all and longer stories
       + (offNow && calcHeavy(it) ? 4.5 : 0); }; // nothing that really needs a calculator in the no-calculator part
   // One long passage set per test where the state's design has one (Massachusetts and Rhode Island: a long set with 12 questions).
@@ -421,22 +433,34 @@ function extend(){
   const isXl = it => { const k = it && [].concat(it.psg || [])[0], q = k && psgOf(k); return !!(q && q.xl); };
   const xl1 = prof && prof.xl && st.mode === 'full' && st.subject === 'read' && !st.seq.some(id => isXl(byId[id])) ? pool1.filter(u => isXl(byId[u.ids[0]]) && !over(u)) : [];
   // One long (xl) set per test: once the test has one, the other xl sets wait for a later test.
-  const hasXl = st.mode === 'full' && st.subject === 'read' && st.seq.some(id => isXl(byId[id])), plan = st.mode === 'full' && st.subject === 'read' && prof && prof.mix && !slots && !sh && !prof.xl, // a test with a planned number of questions for each part
+  const hasXl = st.mode === 'full' && st.subject === 'read' && st.seq.some(id => isXl(byId[id])), plan = st.mode === 'full' && st.subject === 'read' && (flRead || prof && prof.mix && !prof.xl) && !slots && !sh, // a test with a planned number of questions for each part
     nx = l => hasXl || (plan && (share[cat] || 0) - (asked[cat] || 0) < 10) ? l.filter(u => !isXl(byId[u.ids[0]])) : l; // no 12-question set for a part that needs only a few more
   // Which questions of a set still have room in the plan, and how many of its first 5 questions would not (fewer is better).
   const roomIn = ids => { const a = { ...asked }; return ids.filter(id => { const c = byId[id].cat; return (a[c] = (a[c] || 0) + 1) <= (share[c] || 0); }); };
-  const outN = u => plan && u.ids.length > 1 ? Math.max(0, Math.min(5, u.ids.length) - roomIn(u.ids).length) : 0;
-  const longN = nx(long1), lvlN = nx(lvl1), poolN = nx(pool1);
-  const pick = (xl1.length ? xl1 : longN.length ? longN : lvlN.length ? lvlN : poolN.length ? poolN : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a) + rpen(a) + .9 * outN(a)) - (Math.abs(b.diff - want) + kpen(b) + rpen(b) + .9 * outN(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  // The plan comes before the level (Nehal 2026-12-30: "we still have to make sure the blueprints are followed for each grade and state").
+  // Early in the test, a part that would run far ahead of its pace waits: otherwise one rich set uses up its places and later sets go over.
+  const paceN = u => { if (!plan || u.ids.length < 2) return 0; const c = {}, n = st.seq.length + Math.min(6, u.ids.length); u.ids.forEach(id => { const k = byId[id].cat; c[k] = (c[k] || 0) + 1; }); return Object.keys(c).reduce((m, k) => m + Math.max(0, (asked[k] || 0) + c[k] - (share[k] || 0) * n / target - 2), 0); };
+  const outN = u => u.ids.length < 2 ? 0 : plan ? Math.max(0, Math.min(4, u.ids.length) - roomIn(u.ids).length) : ful && st.subject === 'sci' ? Math.max(0, u.ids.length - roomIn(u.ids).length) : 0;
+  const easyT = ful && st.subject === 'read' && want < 2.6 && fullKind() !== 'same'; // a child who needs easier texts does not get the long or grade-level ones first
+  const longN = easyT ? [] : nx(long1), lvlN = easyT ? [] : nx(lvl1), poolN = nx(pool1);
+  // Free quick practice goes by the five levels (lvAfter) and by short texts; a text brings three or four questions, so that the level can change between texts.
+  const smpN = smp && !(prof && prof.sampleLen) ? (left > 4 ? 3 : left) : 0, lvIds = u => smpN && u.ids.length > smpN ? u.ids.slice().sort((x, y) => Math.abs(qLv(byId[x]) - want) - Math.abs(qLv(byId[y]) - want)).slice(0, smpN) : u.ids;
+  const fulD = u => { const l = u.ids.filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length + (st.subject === 'read' && byId[l[0]].psg ? txtLv(byId[l[0]].psg) : 0) : want; return 1.5 * Math.abs(m - want) + 2 * Math.max(0, m - want - 1); };
+  const lvD = u => { if (ful) return fulD(u); if (!smp) return Math.abs(u.diff - want); const l = lvIds(u).filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length : 3;
+    return 2 * Math.abs(m - want) + 4 * Math.max(0, m - want - .7) + (smpN && u.words > 350 ? Math.min(1.5, (u.words - 350) / 400) : 0) + (l.length ? 0 : 6) + (smpAll.length && u.ids.some(id => smpSeen.has(id)) ? 3.2 : 0) + (u.ids.some(id => byId[id].rsv) ? (want > 2 ? 1.5 : .6) : 0); };
+  const smpSeen = smp ? seenGet() : null; // a question one level off comes before one the child has answered; one two levels off does not
+  const tkS = smp ? new Set(st.seq.map(id => byId[id] && tmplKey(byId[id]))) : new Set();
+  const pick = (xl1.length ? xl1 : longN.length ? longN : lvlN.length ? lvlN : poolN.length ? poolN : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (lvD(a) + kpen(a) + rpen(a) + 3 * outN(a) + 1.2 * paceN(a)) - (lvD(b) + kpen(b) + rpen(b) + 3 * outN(b) + 1.2 * paceN(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   // The test ends on its named length: the last passage sets ask only as many of their questions as still fit, and no set
   // leaves just 1 or 2 questions over for one more passage (beta tester, 2026-12-23: "labelled 39, presented 41").
   const single = free.some(u => u !== pick && u.ids.length === 1 && !byId[u.ids[0]].psg && byId[u.ids[0]].type !== 'write' && share[u.cat]);
   let ask = size(pick); if (ask > 1 && !byId[pick.ids[0]].pt){ if (ask > left) ask = Math.max(1, left); else if (!single && left - ask > 0 && left - ask < 3 && ask > 4) ask -= 3 - (left - ask); }
   let ids = ask < pick.ids.length && byId[pick.ids[0]].type !== 'write' ? askFrom(pick, ask) : pick.ids;
+  if (smpN && pick.ids.length > smpN){ const k = lvIds(pick); ids = pick.ids.filter(id => k.includes(id)); }
   // A passage set carries questions for more than one part of the state's plan. Questions for a part that already has its number are
   // left out, as long as the passage keeps at least 5 questions (a very long one 8). Main-features review, 2026-12-29: some reading
   // tests had twice the planned questions in one part. Sets a state asks for as a whole stay together.
-  if (plan && ids.length > 5){ const inPlan = new Set(roomIn(ids)), least = isXl(byId[ids[0]]) ? 8 : 5;
+  if (plan && ids.length > 4){ const inPlan = new Set(roomIn(ids)), least = isXl(byId[ids[0]]) ? 8 : 4;
     for (const id of ids) if (inPlan.size < least) inPlan.add(id);
     ids = ids.filter(id => inPlan.has(id)); }
   st.seq.push(...ids);
@@ -707,6 +731,161 @@ function topicSeq(t){
   const r1 = spread(rich, Math.min(rich.length, Math.ceil(want * 0.6)), seen, cnt, told, true), pick = r1.concat(spread(pool.filter(x => !r1.includes(x)), want - r1.length, seen, cnt, told));
   return chainSims(pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id), 4, want, pool.map(i => i.id));
 }
+/* Five difficulty levels (Nehal 2026-12-30): 1 extra easy, 2 easy, 3 medium, 4 hard, 5 extra hard. They are worked out from the label each
+   question was written with (diff 1 to 5), whether it is a one-step question or a thinking question, and how many steps its solution has.
+   Children and parents never see these words on a question. */
+// Reading, grades 3 to 8, has no one-step or thinking marks, so the question itself says it. Easy: the answer stands in one place (what a word
+// means there, one sentence to correct, a fact the text or speaker states). Extra hard: a hard question about two texts, or one with two answers.
+const inOne = it => { const c = String((it.align || {}).CCSS || ''); return !!it.psg && (/^L\.[3-8]\.[124]/.test(c) || (/^(RL|RI|SL)\.[3-8]\.[123]\b/.test(c) && /^According to (the|paragraph)/.test(it.stem || ''))); };
+const inTwo = it => !!it.psg && /^(RL|RI|SL|W|L)\.[3-8]\./.test(String((it.align || {}).CCSS || '')) && (Array.isArray(it.psg) && it.psg.length > 1 || it.type === 'multi' || it.type === 'ebsr');
+const qLv = it => { if (it._lv) return it._lv; const d = it.diff || 2, steps = (String(it.why || '').match(/(^|\n)Step \d+:/g) || []).length;
+  const v = d <= 1 ? 1 : d === 2 ? (it.one || inOne(it) ? 2 : 3) : d === 3 ? (it.think ? 4 : 3) : d >= 5 || steps >= 4 || inTwo(it) ? 5 : 4; Object.defineProperty(it, '_lv', { value: v }); return v; };
+/* THE 10-QUESTION PRACTICE (Nehal 2026-12-30): "two right in a row moves up a level, and one miss moves down a level. A right answer on the
+   second try holds the level. Reading changes level between passages, not inside one." It has three versions:
+   - free quick practice: starts easy for everybody; a child who gets all right meets 3 easy, 3 medium and 4 hard questions (samplePath);
+   - topic practice: easy for a new skill, then by the scores on that skill (under 60% easy, 60 to 79% the same start, 80% or more one level up);
+   - daily 10: the same, by the scores in the subject; the questions on weak skills have a ladder of their own that starts easy.
+   The weekly 20 uses the same steps (wkStart); the full-length tests have their own rules. No level is saved: it is worked out again from the scores. */
+const LV0 = 2, SAMPLE_PATH = i => i < 3 ? 2 : i < 6 ? 3 : 4;
+// The level after the questions ids, for a set that started at level L. path(i): the highest level at place i of the set, for the free practice.
+function lvAfter(L, ids, path){
+  let run = 0; const top = i => path ? path(i) : 5;
+  for (let i = 0; i < ids.length;){
+    const k = byId[ids[i]] && byId[ids[i]].psg ? setKey(byId[ids[i]]) : ''; let j = i + 1; if (k) while (j < ids.length && byId[ids[j]] && byId[ids[j]].psg && setKey(byId[ids[j]]) === k) j++;
+    const from = L;
+    for (; i < j; i++){ const it = byId[ids[i]]; if (!it || it.type === 'write') continue;
+      const ok = correct(it, st.ans[it.id]), late = st.try1 && st.try1[it.id] !== undefined;
+      if (ok && late) run = 0; else if (ok){ if (++run === 2){ L++; run = 0; } } else { L = Math.min(L, top(i)) - 1; run = 0; }
+      L = Math.max(1, Math.min(5, L)); }
+    if (k) L = Math.max(Math.min(from, top(j - 1)) - 1, Math.min(from + 1, L)), run = 0; // one text moves the level by one step at most
+    L = Math.max(1, L); }
+  return L;
+}
+// Where a set starts: easy the first time, then step by step with the scores of the sets before it (mode "topic:<skill>", or the whole subject).
+function startLv(tid){
+  const l = ((fam.hist || {})[st.kid] || []).filter(x => subjOfResult(x) === st.subject && x.grade === st.grade && x.n >= 5 && x.got >= 0 && (!tid || x.mode === 'topic:' + tid)).sort((x, y) => (x.t1 || x.t0 || 0) - (y.t1 || y.t0 || 0)).slice(-12);
+  return l.reduce((L, x) => { const p = x.got / x.n; return p < .6 ? LV0 : p >= .8 ? Math.min(4, L + 1) : L; }, LV0);
+}
+const lvOff = (it, L) => Math.abs(qLv(it) - L) + 4 * Math.max(0, qLv(it) - L - 1) + /* never two levels too hard while anything else is left */ (it.think ? [0, .6, .5, 0, -.2, -.2][L] : 0) + (it.one ? [0, 0, 0, .5, 1, 1.5][L] : 0) + (it.rsv ? [0, .3, .4, 1.2, 2, 2][L] : 0);
+// Fills places a to b (b not included) of the set that is open with questions near level L. Nothing before place a is touched.
+function lvFill(a, b, L, set){
+  const one = st.mode === 'topic' && !st.daily ? topicOf() : null; if (one && one.sim) return;
+  const seen = seenGet(), seq = st.seq, was = seq.slice(), h = (st.t0 | 0) + a, ts = one ? null : topicsFor();
+  const rnd = id => { let x = h; for (const c of String(id)) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1000 / 1000; };
+  const told = seq.slice(0, a).map(id => byId[id]).filter(Boolean), ok = it => it.type !== 'write';
+  const cost = it => lvOff(it, L) + (seen.has(it.id) ? 2.5 : 0) + (told.some(x => x !== it && sameStory(x, it)) ? 5 : 0) + .9 * told.filter(x => x !== it && !x.psg && stemFam(x) === stemFam(it)).length + .3 * Math.min(4, askedN(told, it)) + (belowLv(it) ? .8 : 0) + .4 * rnd(it.id);
+  if (one){
+    const asked = new Set(seq.slice(0, a)), base = topicPool(one, true).filter(it => ok(it) && !asked.has(it.id)), n = b - a, got = [];
+    const pr = curPart && curPart.id === one.id && curPart.re, fit = pr ? base.filter(x => pr.test(x.stem || '')) : [], pool = fit.length >= seq.length - a ? fit : base;
+    const l0 = Object.values(byId), texty = !curPart && topicPool(one).filter(it => it.psg).length > topicPool(one).length * .8;
+    // The questions of one text (or one science investigation) stay together: the best text for this level, then the next one.
+    const fromTexts = (list, least) => { const by = new Map(); for (const it of list) if (it.psg){ const k = setKey(it); (by.get(k) || by.set(k, []).get(k)).push(it); }
+      const read = new Set([...asked].map(id => byId[id]).filter(x => x && x.psg).map(setKey)), lastK = a && byId[seq[a - 1]] && byId[seq[a - 1]].psg ? setKey(byId[seq[a - 1]]) : '';
+      while (got.length < n){ const need = n - got.length; let best = null;
+        for (const [k, l] of by){ const c = l.filter(x => !got.includes(x)).sort((x, y) => cost(x) - cost(y)).slice(0, Math.min(need, 4)); if (c.length < least) continue;
+          const v = c.reduce((m, x) => m + cost(x), 0) / c.length + (need - c.length) * .45 + (read.has(k) && k !== lastK ? 2 : 0) + .4 * rnd(k); if (!best || v < best.v) best = { v, c, k }; }
+        if (!best) return; got.push(...best.c.sort((x, y) => (st.subject === 'sci' ? 0 : qLv(x) - qLv(y)) || l0.indexOf(x) - l0.indexOf(y))); told.push(...best.c); by.delete(best.k); } };
+    if (texty) fromTexts(pool, 1);
+    else if (set){ // the middle of a science set is one investigation, as on the state tests
+      const mine = {}; for (const it of pool) if (it.psg) mine[setKey(it)] = (mine[setKey(it)] || 0) + 1;
+      fromTexts(l0.filter(it => it.psg && mine[setKey(it)] > 1 && !asked.has(it.id) && !seen.has(it.id) && !it.stretch && !it.reason && !it.pt && ok(it)), 3); if (!got.length) return 0;
+      // Too hard right now: ask single questions and look again after the next answer, as long as this skill has enough single ones near the child's level.
+      if (got.reduce((m, x) => m + qLv(x), 0) > got.length * (L + 1) && pool.filter(it => !it.psg && qLv(it) <= L + 1).length >= seq.length - a) return 0; }
+    const lone = pool.filter(it => !it.psg), rest = lone.length >= n ? lone : pool.filter(it => !isSimQ(it));
+    while (got.length < n){ let best = null, bv = Infinity; for (const it of rest.length > got.length ? rest : pool) if (!got.includes(it)){ const v = cost(it) + (it.psg ? .8 : 0); if (v < bv){ bv = v; best = it; } } if (!best) break; got.push(best); told.push(best); }
+    if (got.length < n) return 0;
+    if (!got.some(x => x.psg)) got.sort((x, y) => qLv(x) - qLv(y) || rnd(x.id) - rnd(y.id));
+    const ids = got.map(x => x.id), out = seq.slice(0, a).concat(ids), spare = seq.slice(a).filter(id => !ids.includes(id)); // the places after this group are filled again when it is over
+    st.seq = out.concat(spare.slice(0, seq.length - out.length));
+  } else for (let i = a; i < b; i++){ // daily and weekly mixes: each place keeps its skill
+    const it = byId[seq[i]]; if (!it || !ok(it) || isSimQ(it) || 0){ if (it) told.push(it); continue; }
+    const t = ts.find(x => st.daily ? x.id === (st.dtop || {})[it.id] : TOPICS.match(x, it)); if (!t){ told.push(it); continue; }
+    const key = it.psg ? setKey(it) : '', others = new Set(seq.filter((id, k) => k !== i && byId[id] && byId[id].psg).map(id => setKey(byId[id]))), used = new Set(seq.filter((_, k) => k !== i));
+    const th = x => THEMES.findIndex(re => re.test(`${x.stem || ''} ${x.text || ''}`)), many = k => k >= 0 && seq.filter((id, m) => m !== i && byId[id] && th(byId[id]) === k).length >= THEME_MAX;
+    const no5 = x => set === 5 && qLv(x) === 5; let best = it, bv = no5(it) ? 1e9 : cost(it) - .05;
+    for (const x of topicPool(t, L <= 2)){ if (used.has(x.id) || no5(x) || !ok(x) || isSimQ(x) || (key && others.has(key) ? !x.psg || setKey(x) !== key : x.psg && others.has(setKey(x))) || (st.subject === 'sci' && many(th(x)))) continue; const v = cost(x) + (x.psg && !it.psg ? .8 : 0); if (v < bv){ bv = v; best = x; } }
+    told.push(best); if (best === it) continue;
+    seq[i] = best.id; for (const m of [st.dpart, st.dtop]) if (m && m[it.id] !== undefined){ m[best.id] = m[it.id]; delete m[it.id]; }
+  }
+  items = st.seq.map(id => byId[id]).filter(Boolean); return b - a;
+}
+// Picks the next question, text or investigation of a topic set or a daily 10. Called when the set starts and after each checked answer.
+function lvNext(at){
+  if (st.mode !== 'topic' || !st.lv0 || at >= st.seq.length || at < (st.lvEnd || 0)) return;
+  const one = st.daily ? null : topicOf(); if (!st.daily && (!one || one.sim)) return;
+  const done = st.seq.slice(0, at), left = st.seq.length - at; let L, n = 1, got = 0;
+  if (st.daily){ const weak = id => (st.dpart || {})[id] === 'fix', w = weak(st.seq[at]); L = lvAfter(w ? LV0 : st.lv0, done.filter(id => weak(id) === w)); }
+  else { L = lvAfter(st.lv0, done); const tp = topicPool(one); if (!curPart && tp.filter(it => it.psg).length > tp.length * .8) n = left > 4 ? 3 : left; }
+  if (one && st.subject === 'sci' && at >= 3 && left > 3 && !curPart && !done.some(id => byId[id] && byId[id].psg)) got = lvFill(at, at + 3, L, 1);
+  if (!got) got = lvFill(at, at + n, L);
+  st.lvEnd = at + (got || n);
+}
+/* THE WEEKLY 20 (Nehal 2026-12-30): the same rule as the daily 10, with no hints and at most five extra hard questions. The whole set is planned at
+   the start (st.wq: which skill each place is for), and each question is chosen when the child gets to it. A changed answer counts from the next
+   new question on. Reading asks 3 or 4 questions on each text (st.wt: [place, how many]); before, it had up to 14 texts with one question each. */
+const WK_TOP = 5;
+// Which questions (so which skills) the set is planned with: the last plan weeks, or the state's own mix of topics in a subject without a weekly plan (social studies).
+function wkPlan(){ const l = weeklySeq(st.wn || WEEKLY_N); if (l.length) return l; st.wq = null; st.seq = []; while (extend()); const ids = st.seq.filter(id => !byId[id].stretch); st.seq = []; return ids; }
+function wkStart(ids){
+  st.wt = [];
+  if (st.subject === 'read'){ const txt = ids.filter(id => byId[id].psg), lone = ids.filter(id => !byId[id].psg);
+    if (txt.length > 1){ const n = Math.ceil(txt.length / 4), out = [];
+      for (let b = 0; b < n; b++){ out.push(...lone.slice(Math.round(lone.length * b / (n + 1)), Math.round(lone.length * (b + 1) / (n + 1)))); const m = Math.floor(txt.length / n) + (b < txt.length % n ? 1 : 0); st.wt.push([out.length, m]); out.push(...Array(m).fill(null)); }
+      out.push(...lone.slice(Math.round(lone.length * n / (n + 1)))); let k = 0; ids = out.map(id => id === null ? txt[k++] : id); } }
+  st.wq = ids; st.seq = []; st.lv0 = startLv(null); return ids.length ? wkNext() : false;
+}
+// The best text for this level with n questions, most of them on the skills of these plan weeks.
+function wkText(a, n, L, top, room = WK_TOP){ // room: how many more extra hard questions this practice may have
+  const seen = seenGet(), used = new Set(st.seq), h = (st.t0 | 0) + a, ts = weeklyTopics().map(o => ({ ...o, t: topicsFor().find(x => x.id === o.id) })).filter(o => o.t);
+  const rnd = id => { let x = h; for (const c of String(id)) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1000 / 1000; };
+  const read = new Set(st.seq.flatMap(id => [].concat((byId[id] || {}).psg || []))), core = topicsFor(), by = new Map();
+  for (const it of Object.values(byId)) if (it.psg && it.type !== 'write' && !it.stretch && !it.reason && !it.pt && !it.tst && (L <= 2 || !it.rsv) && !used.has(it.id) && ![].concat(it.psg).some(k => read.has(k) || (psgOf(k) || {}).xl) && !(top && qLv(it) === 5)){ const k = [].concat(it.psg).join('+'); (by.get(k) || by.set(k, []).get(k)).push(it); }
+  const old = new Set([...seen].map(id => byId[id]).filter(x => x && x.psg).flatMap(x => [].concat(x.psg))), have = {}; for (const id of st.seq){ const t = byId[id] && ts.find(o => TOPICS.match(o.t, byId[id])); if (t) have[t.id] = (have[t.id] || 0) + 1; }
+  let best = null, bv = Infinity;
+  for (const [k, l] of by){ const cost = it => { const o = ts.find(x => TOPICS.match(x.t, it)); return lvOff(it, L) + (seen.has(it.id) ? 2.5 : 0) + (o ? .15 * (have[o.id] || 0) - (o.cur ? .5 : 0) : core.some(x => TOPICS.match(x, it)) ? 1.2 : 2.5) + (belowLv(it) ? .8 : 0); };
+    const c = []; for (const it of l.map(it => [cost(it), it]).sort((x, y) => x[0] - y[0]).map(x => x[1])) if (c.length < n && !c.some(x => stemFam(x) === stemFam(it)) && (qLv(it) < 5 || c.filter(x => qLv(x) === 5).length < room)) c.push(it); if (c.length < Math.min(n, 2)) continue;
+    const v = c.reduce((m, x) => m + cost(x), 0) / c.length + (n - c.length) * .8 + (k.split('+').some(x => old.has(x)) ? 1.5 : 0) + (k.includes('+') && L <= 2 ? .6 : 0) + .5 * rnd(k); if (v < bv){ bv = v; best = c; } }
+  const l0 = Object.values(byId); return best ? best.sort((x, y) => l0.indexOf(x) - l0.indexOf(y)).map(x => x.id) : [];
+}
+function wkNext(){
+  const a = st.seq.length; if (!st.wq || a >= st.wq.length) return false;
+  const n5 = st.seq.filter(id => byId[id] && qLv(byId[id]) === 5).length, top = n5 >= WK_TOP, L = Math.min(top ? 4 : 5, lvAfter(st.lv0, st.seq)), blk = (st.wt || []).find(b => b[0] === a);
+  const ids = blk ? wkText(a, blk[1], L, top, WK_TOP - n5) : [], n = blk ? Math.max(1, ids.length) : 1;
+  st.seq = st.seq.concat(ids, st.wq.slice(a + ids.length));
+  if (!ids.length) lvFill(a, a + 1, L, top ? 5 : 0);
+  else if (n < blk[1]) st.wt.push([a + n, blk[1] - n]); // a short text: the rest of its places go to another one
+  st.wq = st.seq; st.seq = st.wq.slice(0, a + n); items = st.seq.map(id => byId[id]).filter(Boolean); return true;
+}
+/* THE FULL-LENGTH TEST (Nehal 2026-12-30: "we have to make sure adaptive is applicable based on states' manuals"). The state's plan picks the topic first,
+   then this says how hard the next question should be. Sources for each state: tools/compare-facts.json and the notes in items/state-sci.js.
+   cat: question by question (a reading text or a science set as one step). group: after each group of four questions or each text (New Jersey). stage: the level changes only between the parts of the test.
+   form: one of three forms, from the scores the child already has. same: one mix of levels for everybody, also where no document says how the test works. */
+const FULL_CAT = 'AK AR CA CT DE DC FL HI ID IN ME MI MN NE NV NH ND OR SD UT VT VA WA WV WY'.split(' '), FULL_STAGE = { MD: 3, IA: 2 }, FULL_SCI_CAT = 'FL HI ID IN MT OR SD UT VT WV WY'.split(' ');
+const FULL_MIX = { 1: .05, 2: .3, 3: .35, 4: .2, 5: .1 }; // same test for everybody: 5, 30, 35, 20, 10 percent (Nehal 2026-12-30); no state publishes such numbers
+function fullKind(){
+  const s = curState() || 'FL'; if (bank.style === 'star') return 'cat';
+  if (st.subject === 'sci') return FULL_SCI_CAT.includes(s) ? 'cat' : s === 'NC' || s === 'IA' ? 'stage' : 'same';
+  if (st.subject !== 'math' && st.subject !== 'read') return st.subject === 'socfl' ? 'cat' : 'same';
+  return FULL_CAT.includes(s) ? 'cat' : s === 'NJ' ? 'group' : FULL_STAGE[s] ? 'stage' : s === 'NC' ? 'form' : 'same';
+}
+// The level wanted for the next question, 1 to 5 with halves. n = the length of the test.
+function fullWant(n){
+  const seq = st.seq, kind = fullKind(), sc = id => { const it = byId[id]; return it && !it.stretch && it.type !== 'write' ? it : null; }, start = bank.style === 'star' ? 2 : 3, clamp = x => Math.max(1, Math.min(5, x));
+  if (kind === 'cat' || kind === 'group'){ let L = start; // half a level up for a right answer, half a level down for a miss; one text moves it by one level at most
+    for (let i = 0; i < seq.length;){ const it = byId[seq[i]], k = it && it.psg ? setKey(it) : ''; let j = i + 1; if (k) while (j < seq.length && byId[seq[j]] && byId[seq[j]].psg && setKey(byId[seq[j]]) === k) j++;
+      const g4 = kind === 'group' && !k; if (g4){ if (i + 4 > seq.length) break; j = i + 4; }
+      const from = L; for (; i < j; i++) if (sc(seq[i])) L = clamp(L + (correct(byId[seq[i]], st.ans[seq[i]]) ? .5 : -.5)); if (k || g4) L = Math.max(from - 1, Math.min(from + 1, L)); }
+    return L; }
+  if (kind === 'stage'){ const parts = st.subject === 'read' && curState() === 'IA' ? 3 : FULL_STAGE[curState()] || 2, size = Math.ceil(n / parts); let L = start;
+    for (let p = 1; p * size <= seq.length && p < parts; p++){ const q = seq.slice((p - 1) * size, p * size).filter(sc), ok = q.length ? q.filter(id => correct(byId[id], st.ans[id])).length / q.length : .5; L = clamp(L + (ok >= .65 ? 1 : ok < .4 ? -1 : 0)); }
+    return L; }
+  if (kind === 'form'){ const h = ((fam.hist || {})[st.kid] || []).filter(x => subjOfResult(x) === st.subject && x.grade === st.grade && x.n >= 5 && x.got >= 0).slice(-12), m = h.reduce((a, x) => a + x.n, 0), ok = m ? h.reduce((a, x) => a + x.got, 0) / m : .7;
+    return m < 20 ? 3 : ok >= .8 ? 3.8 : ok < .6 ? 2.2 : 3; }
+  // Same mix for everybody: the level that is furthest behind its share.
+  const c = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; let all = 0; for (const id of seq) if (sc(id)){ c[qLv(byId[id])]++; all++; }
+  return +Object.keys(FULL_MIX).sort((a, b) => (c[a] - FULL_MIX[a] * (all + 1)) - (c[b] - FULL_MIX[b] * (all + 1)) || Math.abs(a - 3) - Math.abs(b - 3))[0];
+}
+function lvStart(){ if (!st.seq.length) return; st.lv0 = startLv(st.daily ? null : st.topic); st.lvEnd = 0; lvNext(0); }
 // Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included,
 // and from earlier weeks when those four hold fewer than 5 topics.
 // The current week gets the biggest share; unseen questions come first. Empty if the bank has no plan.
@@ -1105,7 +1284,7 @@ function whoAsk(k, then){
 function startTopic(id, day){
   resumeAsk = false; st.preview = pvFor(st.kid);
   st.mode = 'topic'; st.topic = id; st.daily = 0; st.chk = {}; st.try1 = {}; st.planDay = day || null;
-  st.started = true; jotReset(); st.t0 = Date.now(); st.seq = topicSeq(topicOf()); save(); render();
+  st.started = true; jotReset(); st.t0 = Date.now(); st.seq = topicSeq(topicOf()); lvStart(); save(); render();
   goPractice();
 }
 // Free plan: 3 quick samples per child (or guest device) per subject per day. Family is unlimited.
@@ -1122,7 +1301,7 @@ function startTest(mode, day){
   resumeAsk = false; st.preview = pvFor(st.kid);
   if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); syncMark(capKey()); } catch(e){} }
   st.mode = mode; st.daily = 0; st.planDay = day || null; st.wn = mode === 'weekly' && day ? PLAN_DAY_N : null;
-  st.started = true; jotReset(); st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); save(); setup(st.grade); if (mode === 'weekly') st.seq = thinWarm(weeklySeq(st.wn || WEEKLY_N)); if (!st.seq.length) extend(); save(); render();
+  st.started = true; jotReset(); st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); save(); setup(st.grade); st.wq = null; if (mode === 'weekly') wkStart(thinWarm(wkPlan())); if (!st.seq.length) extend(); save(); render();
   goPractice();
 }
 let st = null; st = load() || fresh();
@@ -1155,7 +1334,7 @@ addEventListener('storage', e => { if (e.key !== 'owl.sess' || !e.newValue || fa
    move, sig: which test, s: the practice, or null once it is finished or discarded } and syncs like other progress, newest wins. Typed
    writing, scratch notes and highlights never go into it: they stay on the device where they were made (wipSlim). A different
    unfinished practice on the other device is left alone. The server deletes it 30 days after the last change. */
-const wipcKey = kid => `owl.wipc.${kid}.s`, wipSig = o => o && (o.seq || []).length ? [o.subject, o.grade, o.mode, o.topic || '', o.daily || 0, ...o.seq.slice(0, 3)].join('|') : '';
+const wipcKey = kid => `owl.wipc.${kid}.s`, wipSig = o => o && (o.seq || []).length ? [o.subject, o.grade, o.mode, o.topic || '', o.daily || 0, o.seq[0]].join('|') /* only the first question: the ones after it depend on the answers */ : '';
 const wipcGet = kid => { try { return JSON.parse(localStorage.getItem(wipcKey(kid))); } catch(e){ return null; } };
 const typedAns = v => typeof v === 'string' && v.length > 24;
 function wipSlim(o){ const { sig, tl, wp, wpOpen, ...s } = o; s.ans = Object.fromEntries(Object.entries(o.ans || {}).filter(([id, v]) => !(typedAns(v) || (byId[id] && (byId[id].type === 'write' || byId[id].rubric))))); return s; }
@@ -1620,6 +1799,14 @@ const PLAIN_CAT = {
   'Reading Across Genres and Vocabulary': 'Comparing texts and word meanings' };
 const tipFor = c => (prof && prof.tips && prof.tips[c]) || (bank && bank.tips && bank.tips[c]) || TIPS[c] || 'Review the explanations for the missed questions together, then try a few similar ones.';
 // Where the adaptive engine finished in each skill area.
+// How hard the questions of a weekly practice were, in words for the parent (Nehal 2026-12-30): the level most questions came from when it holds
+// at least 8 of 20, else the two biggest ones. It is worked out from the questions asked and is not saved with the score.
+const LV_NAME = ['', 'very easy', 'easy', 'medium', 'hard', 'very hard'];
+function lvSay(ids){
+  const n = [0, 0, 0, 0, 0, 0]; let all = 0; for (const id of ids) if (byId[id] && byId[id].type !== 'write' && !byId[id].stretch){ n[qLv(byId[id])]++; all++; }
+  const o = [1, 2, 3, 4, 5].filter(v => n[v]).sort((a, b) => n[b] - n[a] || b - a); if (!o.length) return '';
+  return o.length === 1 || (n[o[0]] >= all * .4 && n[o[0]] > n[o[1]]) ? `mostly ${LV_NAME[o[0]]} questions` : `a mix of ${LV_NAME[Math.min(o[0], o[1])]} and ${LV_NAME[Math.max(o[0], o[1])]} questions`;
+}
 const LVL = { 1: 'working on basic questions', 2: 'working on on-grade questions', 3: 'ready for challenge questions', 4: 'ready for next-grade questions' };
 const level = p => p >= 80 ? ['Strength', 'y'] : p >= 50 ? ['Growing', 'm'] : ['Focus', 'n'];
 
@@ -2282,16 +2469,16 @@ function intro(){
     ${atEnd ? '' : testSeg}
     ${pn !== 'test' && pn !== 'topic' && planHtml() ? `<section class="psec" aria-label="Weekly practice plan">${planHtml()}</section>` : ''}
     ${pn !== 'test' && topicsFor().length ? `<section class="psec" aria-label="Practice by topic"><div class="tsh" style="margin-top:28px">${pn === 'topic' && atEnd ? '<span></span>' : `<h3 class="sech" style="margin:0">Practice by topic${family() ? '' : ' <em class="lv m">Paid plan</em>'}</h3>`}<input type="search" id="tsearch" placeholder="🔍 Search topics" aria-label="Search topics" autocomplete="off"></div>
-    <p class="note">Short sets of ${TOPIC_N} questions on one skill, from easy to hard. ${kidTalk() ? 'You see' : kidVoice('Your child sees')} the answer and an explanation after each question.</p>
+    <p class="note">Short sets of ${TOPIC_N} questions on one skill. They get harder after right answers and easier after a miss. ${kidTalk() ? 'You see' : kidVoice('Your child sees')} the answer and an explanation after each question.</p>
     ${simPane()}
     ${(btn => { const core = topicsCore(), als = topicsAlso(), prev = als.list, more = topicsFor().filter(t => !core.includes(t) && !prev.includes(t)); return `<div class="topics">${core.map(btn).join('')}</div>${prev.length ? `<h4 class="tmore">Also on your state's test</h4><p class="note tmoren">The ${gname(st.grade).toLowerCase()} science test in your state covers ${als.from}, too. These topics review them.</p><div class="topics">${prev.map(btn).join('')}</div>` : ''}${more.length ? `<h4 class="tmore">More ${SUBJ[st.subject].name.toLowerCase()} topics</h4><p class="note tmoren">${(window.OWL_SCI_BAND || {})[`S${st.grade}~${curState()}`] ? `In ${kidTalk() ? 'your' : 'this'} state, each school chooses which science topics to teach in grades 6, 7 and 8. If ${kidTalk() ? 'your class' : "your child's class"} is on another topic, find it here.` : `${st.subject === 'math' ? `${kidTalk() ? 'Your' : 'This'} state teaches these skills in another grade.` : `These are taught in other states${/^[678]$/.test(st.grade) ? ' or in another grade' : ''}.`} ${kidTalk() ? 'You can' : kidVoice('Your child can')} practice them too.`}</p>${more.length > 20 && more.every(t => t.area) ? [['ps', 'Physical science'], ['es', 'Earth and space science'], ['ls', 'Life science']].map(([a, n]) => { const l = more.filter(t => t.area === a); return l.length ? `<h5 class="tarea">${n}</h5><div class="topics">${l.map(btn).join('')}</div>` : ''; }).join('') : `<div class="topics">${more.map(btn).join('')}</div>`}` : ''}`; })(t => { const sm = st.subject === 'sci' && topicPool(t).some(isSimQ); return `<button type="button" class="topic" data-topic="${t.id}" data-q="${esc((t.name + ' ' + topicWords(t) + (sm ? ' ' + SIM_WORDS : '')).toLowerCase())}" ${family() ? '' : 'disabled'}${ccNote(t)}>${esc(t.name)}${sm ? '<small>🔬 Has a simulation</small>' : ''}</button>`; })}
     <p class="note" id="tnone" hidden>No topic matches that search. Try a shorter word.</p>
     ${family() ? '' : upsell('Topic practice')}</section>` : ''}
     ${atEnd && pn !== 'plan' && pn !== 'topic' ? testSeg : ''}`;
-  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
-  app.querySelectorAll('[data-s]').forEach(b => b.onclick = e => { e.preventDefault(); const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], st.kid, s); planWeek = null; save(); render(); app.querySelector(`[data-s="${s}"]`).focus(); });
-  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[bkey(k.grade)] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`).focus(); });
-  app.querySelectorAll('[data-std]').forEach(b => b.onclick = () => { STD = b.dataset.std; try { localStorage.setItem('owl.std', STD); } catch(e){} render(); app.querySelector(`[data-std="${STD}"]`).focus(); });
+  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`)?.focus(); });
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = e => { e.preventDefault(); const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], st.kid, s); planWeek = null; save(); render(); app.querySelector(`[data-s="${s}"]`)?.focus(); });
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[bkey(k.grade)] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`)?.focus(); });
+  app.querySelectorAll('[data-std]').forEach(b => b.onclick = () => { STD = b.dataset.std; try { localStorage.setItem('owl.std', STD); } catch(e){} render(); app.querySelector(`[data-std="${STD}"]`)?.focus(); });
   const ts = document.getElementById('tsearch');
   if (ts) ts.oninput = () => { const q = ts.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let any = false;
     app.querySelectorAll('[data-topic]').forEach(b => { const on = q.every(w => b.dataset.q.includes(w)); b.hidden = !on || (!q.length && !simAll && 'more' in b.dataset); any = any || on; });
@@ -3974,7 +4161,7 @@ function question(){
     if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = it.type === 'write' ? 'Write an answer first' : 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
       if (Array.isArray(v) && it.type !== 'write' && !hasAns(it, v)){ const nb = document.getElementById('next'); nb.textContent = 'Finish your answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = retry ? 'Check again' : 'Check answer'; }, 1800); return; } // a half-done answer does not use up a try
       if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = Array.isArray(v) ? JSON.parse(JSON.stringify(v)) : v; if (!Array.isArray(v)) st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
-      st.chk = st.chk || {}; st.chk[it.id] = 1; dailyTune(); save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
+      st.chk = st.chk || {}; st.chk[it.id] = 1; lvNext(st.i + 1); save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     const why = tlOn() && tlBlock(it);
     if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); } m.textContent = why; setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
     if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id){ skipAsk = it.id; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); }
@@ -4295,7 +4482,7 @@ function report(){
     ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : unsentGet().some(x => x.kid === kid.id && x.t0 === st.t0) ? UNSENT_NOTE : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
     <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(prof || !ccMode() ? tinfo('short') : SUBJ[st.subject].name /* Star is Florida's K-2 test */)} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : (topicOf() && topicOf().sim ? 'Simulation practice: ' : 'Topic practice: ') + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
-      <div><div class="big">${got}/${tot}</div><p class="bigu">${ptsNote ? 'points' : `question${tot === 1 ? '' : 's'} right`}</p><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on the ${res.length} question${res.length === 1 ? '' : 's'} scored by Owlmark` : ''}`}${wres.length ? `. Plus ${wres.length === 1 ? '1 written answer' : `${wres.length} written answers`} ${wchk.length ? 'for a parent to score' : 'to read together'}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>
+      <div><div class="big">${got}/${tot}</div><p class="bigu">${ptsNote ? 'points' : `question${tot === 1 ? '' : 's'} right`}</p><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on the ${res.length} question${res.length === 1 ? '' : 's'} scored by Owlmark` : ''}`}${wres.length ? `. Plus ${wres.length === 1 ? '1 written answer' : `${wres.length} written answers`} ${wchk.length ? 'for a parent to score' : 'to read together'}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>${(st.mode === 'weekly' && st.wq || st.mode === 'full') && !fam.kidMode ? `<p class="note" style="margin:4px 0 0"><b>How hard it was:</b> ${lvSay(st.seq)}. ${st.mode === 'full' && fullKind() === 'same' ? 'Every child gets the same mix.' : 'The questions follow your child\'s level, so look at this and the score together.'}</p>` : ''}
         ${wchk.length ? '<div class="wpsum" id="wpsum" role="status"></div>' : ''}
         ${kid && !st.preview && wAny ? `<p class="note" style="margin:6px 0 0"><small>${kid.wsave ? `These written answers are saved to the family account for ${WA_DAYS} days, so a parent can also score them from the to-do list on the parent dashboard.` : `${fam.kidMode ? 'Parents: to' : 'To'} score from your own dashboard on any device, turn on "Save written answers" for ${esc(kid.nick)} under Account, Children.`}</small></p>` : ''}
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
@@ -4359,7 +4546,7 @@ function resumeCard(){
 }
 // Before question 1 of any test: what to expect, and that it can be finished later. The clock starts on the button.
 function preTest(){
-  const app = document.getElementById('app'), m = st.mode, mins = testMinutes(), n = m === 'weekly' ? (st.seq || []).length || sets.weekly.length : (sets[m] || sets.sample).length;
+  const app = document.getElementById('app'), m = st.mode, mins = testMinutes(), n = m === 'weekly' ? (st.wq || st.seq || []).length || sets.weekly.length : (sets[m] || sets.sample).length;
   const name = m === 'full' ? 'Full-length practice test' : m === 'weekly' ? 'Weekly practice' : 'Quick sample';
   app.innerHTML = `<div class="gstart pretest"><p class="note" style="margin:0">${gname(st.grade)} ${SUBJ[st.subject] ? SUBJ[st.subject].name.toLowerCase() : ''}</p><h3 style="margin-top:4px">${name}: before you start</h3>
     <ul class="prelist">
@@ -5423,7 +5610,7 @@ function startDaily(kid, subj){
   const seq = [], told = [];
   // Start level from the child's last results in this subject and grade (at least 20 answers): a child who gets most
   // right starts on hard questions, a child who misses most starts on easy ones. No results yet: medium, and
-  // dailyTune() adjusts after four questions. A question family (same question, other numbers) is used at most
+  // lvNext() then changes the level after each answer. A question family (same question, other numbers) is used at most
   // twice before the level is looked at, so a set never becomes five look-alike questions.
   const rec = (fam.hist[k.id] || []).filter(x => subjOfResult(x) === subj && x.grade === p.g && x.n > 0 && x.got >= 0).sort((x, y) => (x.t1 || x.t0 || 0) - (y.t1 || y.t0 || 0)).slice(-6);
   const recN = rec.reduce((n, x) => n + x.n, 0), acc = recN >= 20 ? rec.reduce((n, x) => n + x.got, 0) / recN : null;
@@ -5444,31 +5631,7 @@ function startDaily(kid, subj){
   if (seq.length < DAILY_N) seq.push(...take('now', topicsCore(), DAILY_N - seq.length));
   st.seq = chainSims(seq.slice(0, DAILY_N), 3, DAILY_N);
   { const s0 = seq.find(id => isSimQ(byId[id]) && byId[id].psg && st.dpart[id]); st.seq.forEach(id => { if (!st.dpart[id] && s0){ st.dpart[id] = st.dpart[s0]; st.dtop[id] = st.dtop[s0]; } }); }
-  save(); render(); goPractice();
-}
-/* Daily and topic practice follow the child (Nehal 2026-12-28: a first grader found the set too easy). After the first four
-   questions are checked: four right on the first try swaps the questions still ahead for harder ones on the same
-   skills, and one or none right swaps them for easier ones. No question text changes, only which ones are asked. */
-function dailyTune(){
-  if (st.mode !== 'topic' || st.dtune !== undefined || !st.seq || !st.chk) return;
-  const one = st.daily ? null : topicOf(); if (!st.daily && (!one || one.sim)) return; // a topic set changes level the same way (2026-12-29)
-  const done = st.seq.filter(id => st.chk[id]); if (done.length !== 4) return;
-  const right = done.filter(id => byId[id] && !(st.try1 && st.try1[id] !== undefined) && correct(byId[id], st.ans[id])).length;
-  st.dtune = right === 4 ? 1 : right <= 1 ? -1 : 0; if (!st.dtune) return;
-  const want = st.dtune > 0 ? 3 : 1, seen = seenGet(), used = new Set(st.seq), ts = topicsFor(), h = st.t0 | 0;
-  const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
-  const told = st.seq.map(id => byId[id]).filter(Boolean), fc = x => told.filter(y => stemFam(y) === stemFam(x)).length;
-  const pk = x => x.passage || x.psg || ''; // a question about a text is only swapped for another one about the same text
-  for (let i = 0; i < st.seq.length; i++){
-    const id = st.seq[i], it = byId[id]; if (!it || st.chk[id] || st.ans[id] != null || i <= st.i) continue;
-    const t = one || ts.find(x => x.id === (st.dtop || {})[id]), dist = x => (want === 3 ? Math.max(0, 3 - (x.diff || 2)) : Math.abs((x.diff || 2) - want)) + (want === 3 ? (x.one ? 1 : x.think ? -.5 : 0) : x.think ? .5 : 0), far = dist(it); if (!t || far <= 0) continue;
-    const nx = topicPool(t, want === 1).filter(x => !used.has(x.id) && pk(x) === pk(it) && (x.think || (x.type || 'mc') === (it.type || 'mc')) && dist(x) < far && fc(x) - (stemFam(x) === stemFam(it) ? 1 : 0) < 2 && !told.some(y => y !== it && sameStory(y, x)))
-      .sort((a, b) => seen.has(a.id) - seen.has(b.id) || dist(a) - dist(b) || fc(a) - fc(b) || j(a.id) - j(b.id))[0];
-    if (!nx) continue;
-    st.seq[i] = nx.id; used.add(nx.id); told[told.indexOf(it)] = nx;
-    if (st.dpart){ st.dpart[nx.id] = st.dpart[id]; delete st.dpart[id]; } if (st.dtop){ st.dtop[nx.id] = st.dtop[id]; delete st.dtop[id]; }
-  }
-  items = st.seq.map(id => byId[id]).filter(Boolean);
+  lvStart(); save(); render(); goPractice();
 }
 /* Test-ready path (Nick 2026-12-17): check-up test -> fix-it plan of the weakest skills from that test
    (lesson + topic set each) -> retest with new questions -> before/after, then a new plan from the retest.
