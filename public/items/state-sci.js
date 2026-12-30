@@ -293,7 +293,10 @@ if (ST) { const base0 = ST.profile; ST.profile = (state, subject, grade) => subj
 const AL8 = { mt: 'mt', mo: 'fr', fc: 'fr', en: 'en', wv: 'wv' }, al8Cat = it => AL8[it.ga || GA8[gaCode(it)]] || 'mt';
 const al8Two = c => it => ga8Two(it) && al8Cat(it) === c;
 // Grade 6: questions borrowed from the grade 7 and grade 8 banks (their own questions only, not the review copies).
-const AL6X = () => [7, 8].flatMap(g => ((window.OWL_BANK['S' + g] || {}).items || []).filter(it => it.cat === 'es' && !it.psg && !/^s8-[67]\d{3}$/.test(it.id)));
+const al6x = () => [7, 8].flatMap(g => ((window.OWL_BANK['S' + g] || {}).items || []).filter(it => it.cat === 'es' && !it.psg && !/^s8-[67]\d{3}$/.test(it.id)));
+// The browser holds one grade at a time, so a list made from other grades is kept by itself (window.OWL_AL_SCI) and sent as its own file.
+// Until 2026-12-30 it was worked out in the browser, where it was empty: Alabama's grade 6 test had 45 questions and not 56.
+const AL6X = () => (window.OWL_AL_SCI || {})[6] || [];
 const al6Cat = it => { const c = gaCode(it) || ''; return /^MS-ESS1-[123]$|^MS-PS2-4$|^SC\.8\.E\.5/.test(c) ? 'pl' : /^MS-ESS3-[34]$/.test(c) ? 'hu' : 'sy'; };
 const al6Air = it => /^MS-ESS2-[456]$|^MS-ESS3-5$/.test(gaCode(it) || '');
 const al6On = it => it.cat === 'es' && !it.psg && !it.ma && !it.nos && !it.ga && !it.fl && !/^s8-[67]\d{3}$/.test(it.id) && ['mc', 'ebsr', 'multi', 'drag', 'drop'].includes(it.type);
@@ -302,7 +305,9 @@ const al6Two = c => it => (it.points || 1) > 1 && al6Cat(it) === c;
 // standards (pitch, refraction, classifying animals) or name another state.
 const AL4EN = /^4-PS3-|^4-ESS3-1$|^5\.8B$|^SC\.5\.P\.10\.|^SC\.4\.E\.6\.3$|^4\.11A$/, AL4WV = /^4-PS4-|^5\.8C$|^4\.8A$/, AL4LF = /^4-LS1-|^SC\.5\.L\.14\.|^5\.13A$|^SC\.3\.L\.14\.1$/, AL4EA = /^5\.10[BC]$|^4\.10B$|^3\.12D$/;
 const AL4NO = new Set(['s5-0235', 's5-0259', 's5-0471', 's5-0472', 's5-0473', 's5-0256', 's5-0257']), AL4LIGHT = new Set(['s5-0021', 's5-0023', 's5-0097', 's5-0098', 's5-0136']);
-const AL4X = () => ((window.OWL_BANK.S5 || {}).items || []).filter(it => { const c = gaCode(it) || ''; return !it.psg && !it.ma && !it.nos && !AL4NO.has(it.id) && !/^4-/.test(c) && (c === '5.8C' ? AL4LIGHT.has(it.id) : AL4EN.test(c) || AL4WV.test(c) || AL4LF.test(c) || AL4EA.test(c)); });
+const al4x = () => ((window.OWL_BANK.S5 || {}).items || []).filter(it => { const c = gaCode(it) || ''; return !it.psg && !it.ma && !it.nos && !AL4NO.has(it.id) && !/^4-/.test(c) && (c === '5.8C' ? AL4LIGHT.has(it.id) : AL4EN.test(c) || AL4WV.test(c) || AL4LF.test(c) || AL4EA.test(c)); });
+const AL4X = () => (window.OWL_AL_SCI || {})[4] || [];
+if (!window.OWL_DATA) window.OWL_AL_SCI = { get 4(){ return al4x(); }, get 6(){ return al6x(); } };
 const al4Cat = it => { const c = gaCode(it) || ''; return AL4EN.test(c) ? 'en' : AL4WV.test(c) ? 'wv' : AL4LF.test(c) ? 'lf' : 'ea'; };
 const al4On = it => !it.psg && !it.ma && !it.nos && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
 const al4Two = c => it => (it.points || 1) > 1 && al4Cat(it) === c;

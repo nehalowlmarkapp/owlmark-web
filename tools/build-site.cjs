@@ -149,6 +149,12 @@ for (const [n, o] of own) W[n] = new Proxy(o, { get: (t, x) => { if (typeof x ==
 const eachTest = f => { for (const code of new Set(['FL', ...Object.keys(ST.tests)])) for (const s in SUBJ) for (const g of ORDER) if (B[SUBJ[s] + g]) f(code, s, g, `${code}|${SUBJ[s] + g}`); };
 eachTest((code, s, g, at) => { reads = new Set(); ST.profile(code, s, g); if (reads.size) pools[at] = [...new Set((pools[at] || []).concat(...reads))]; });
 for (const [n, o] of own) W[n] = o;
+// A test may also borrow questions of another grade (P.extra). The browser has only the child's own grade, so every borrowed question must be in
+// one of the lists above. Alabama's grade 6 science test lost its borrowed questions this way and came out short (found 2026-12-30).
+eachTest((code, s, g, at) => { const P = ST.profile(code, s, g); if (!P || !P.extra || !P.extra.length) return;
+  const lazy = lazyKeys.map(p => ST.items[`${p}-${SUBJ[s] + g}`] || []); // worked out in the browser
+  const have = new Set(B[SUBJ[s] + g].items.concat(...lazy, ...(pools[at] || []).map(p => side[p] || ST.items[p] || [])).map(i => i.id)), gone = P.extra.filter(i => !have.has(i.id));
+  if (gone.length) stop(`${code} ${s} grade ${g}: ${gone.length} borrowed questions never reach the browser (${gone[0].id})`); });
 const everyPsg = Object.assign({}, ...Object.values(B).map(b => b.passages || {}), ST.passages);
 for (const p in side) for (const [t, n] of [['full', 0], ['free', POOL_FREE], ['guest', POOL_GUEST]]) {
   const items = n ? sample(side[p], n) : side[p]; ver.update(put(`${t}/p/${p}.json`, { items, passages: used(items, everyPsg) })); }
