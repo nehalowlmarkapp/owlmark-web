@@ -201,6 +201,7 @@ const sciMA = {
   cats: { es: 'Earth and Space Science', ls: 'Life Science', ps: 'Physical Science', te: 'Technology/Engineering' },
   cat: it => it.ma || ({ me: 'ps', fme: 'ps', es: 'es', oe: 'ls' })[it.cat] || 'ps', onTest: it => !!it.ma,
   sampleLen: 8, // a quick sample is one whole task (8 questions), not a task and part of another
+  cap: [{ n: 0, test: it => !it.psg }], // a full test is five whole tasks: the stand-alone design questions are for topic practice only
   about(g){ return `Built like the Grade ${g} MCAS Science and Technology/Engineering test design that starts in spring 2027: five tasks, each with a short story about an investigation or a design problem, a data table and 8 questions (6 one-point questions, 1 two-part question and 1 written answer). On the real test, students collect the data themselves in an on-screen simulation. Every Owlmark task has a simulation too: your child chooses the settings, runs each trial and fills in the data table.`; },
   writeNote: 'On the real test, a written answer is worth up to 3 points and is scored by trained readers. Read the answer together and check it against the three points listed.',
   tips: {
