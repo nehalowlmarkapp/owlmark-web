@@ -493,20 +493,24 @@ ST.tests.AZ.math.calc = { 7: 'sci', 8: 'sci' }; // none in grades 3-6 (ADE calcu
    3-5 and 52 / 24 / 24 in grades 6-8. Content domains (% of whole test): G3 Numbers and Operation Sense 28-34,
    Algebraic Thinking 9-13, Geometric Reasoning and Measurement 3-9, Data and Statistics 3-9; G4 28-31 / 9-16 / 6-9 /
    3-9; G5 31-38 / 9-13 / 6-9 / 3-9; G6 9-15 / 24-29 / 3-9 / 6-12; G7 3-9 / 24-29 / 6-12 / 9-12; G8 3-6 / 29-35 / 6-9 /
-   6-12. Math item counts are not published, so this practice uses 40 questions in that balance.
+   6-12. Item counts and time (read 2026-12-30 in the September 2026 blueprints, msde.maryland.gov/media/27333 for grade 3 and
+   27340 for grade 8, and marylandpublicschools.org for grades 4 to 7; the time also in MSDE's adaptive testing explainer,
+   msde.maryland.gov/media/29192): grades 3-5 have 34-36 items and 32 points, with one 3-point written item each in Reasoning
+   and Modeling; grades 6-8 have 29-30 items and 34 points, with one 3-point and one 4-point written item in each of the two;
+   120 minutes in three blocks of 40. Ours: 35 questions (2 written) in grades 3-5, 30 (4 written) in grades 6-8.
    ELA grades 3-5: 41 points (34 reading, 7 writing), about 35-51 items in grade 3 and 34-48 in grades 4-5, 210
    minutes; reading split evenly between literature and informational text; 75-90% single-answer multiple choice. */
 const MDC = { NOS: 'Numbers and Operation Sense', AT: 'Algebraic Thinking', GR: 'Geometric Reasoning and Measurement', DAS: 'Reasoning with Data and Statistics', R: 'Reasoning', M: 'Modeling' };
 const mdOf = g => +g <= 5 ? { NBT: 'NOS', NF: 'NOS', OA: 'AT', G: 'GR', MD: 'GR' } : { NS: 'NOS', RP: 'AT', EE: 'AT', F: 'AT', G: 'GR', SP: 'DAS' };
-const mdMix = { 3: [12, 4, 3, 3, 9, 9], 4: [12, 5, 3, 2, 9, 9], 5: [14, 4, 3, 2, 9, 8], 6: [5, 11, 2, 3, 10, 9], 7: [2, 11, 4, 4, 10, 9], 8: [2, 13, 3, 3, 10, 9] };
+const mdMix = { 3: [11, 4, 2, 2, 8, 8], 4: [10, 4, 3, 2, 8, 8], 5: [11, 4, 3, 2, 8, 7], 6: [3, 8, 2, 3, 7, 7], 7: [2, 8, 3, 3, 7, 7], 8: [2, 10, 2, 2, 7, 7] };
 ST.tests.MD = { name: 'MSTAR', state: 'Maryland',
   math: mathCC({ nm: 'MSTAR', agency: 'the Maryland State Department of Education', short: 'MSTAR Math', test: 'Maryland MSTAR Mathematics practice', nonMC: .2, pools: ['MR'],
     quota: [{ cat: 'R', n: 5, test: it => !!it.reason }],
-    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, { len: 40, cats: MDC, of: mdOf(g), mix: Object.fromEntries(Object.keys(MDC).map((k, i) => [k, mdMix[g][i]])) }])),
-    catFn(it, g){ if (it.reason) return 'R'; const s = it.stem || ''; if (s.length > 100 && C24.test(s)) return 'M';
+    grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, { len: g < 6 ? 35 : 30, minutes: 120, explain: g < 6 ? 2 : 4, cats: MDC, of: mdOf(g), mix: Object.fromEntries(Object.keys(MDC).map((k, i) => [k, mdMix[g][i]])) }])),
+    catFn(it, g){ if (it.explain) return /mistake|agree|correct|right|claim|says|true/i.test(it.stem) ? 'R' : 'M'; if (it.reason) return 'R'; const s = it.stem || ''; if (s.length > 100 && C24.test(s)) return 'M';
       const p = parts(it); return p && cc(it, g) === 'MD' && p.d === 'DP' ? 'DAS' : null; },
     tips: { R: 'Make a mistake on purpose and ask your child to prove whether you are right.', M: 'Turn shopping, cooking and sports into multi-step word problems.' },
-    about: (g, p) => `Built like the Maryland MSTAR Grade ${g} math test: ${p.len} questions in the same balance as the state blueprint: content skills (number sense, algebraic thinking, geometry and measurement, data), reasoning (deciding whether an answer is right and why) and modeling (multi-step real-world problems). The real test adapts in stages to your child; this practice is untimed.` }),
+    about: (g, p) => `Built like the Maryland MSTAR Grade ${g} math test: ${p.len} questions in the same balance as the state blueprint: content skills (number sense, algebraic thinking, geometry and measurement, data), reasoning (deciding whether an answer is right and why) and modeling (multi-step real-world problems). ${+g < 6 ? 'Two' : 'Four'} of the questions are written answers, as on the real test. The app does not score them; you will see them on the report with a checklist. The timer matches test day: 120 minutes, which the real test splits into three blocks of 40. The real test also adapts in stages to your child.` }),
   read: readCC({ nm: 'MSTAR', agency: 'the Maryland State Department of Education', short: 'MSTAR ELA', test: 'Maryland MSTAR English Language Arts practice',
     cats: ['lit', 'inf', 'lang', 'resp'], names: { lang: 'Writing: conventions', resp: 'Writing: written expression' }, lang: true, essay: true,
     // Grade 3 (MSTAR ELA Blueprint Grade 3, September 2026, Nick's upload 2026-12-21): informational 25-42%, literature 25-42%,
