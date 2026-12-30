@@ -22,7 +22,7 @@ module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP, SEO })
     ['Which state test is the shortest?', `In math, the fewest questions we found in one grade is ${lo}, in ${at(lo)}. The most is ${hi}, in ${at(hi)}. A shorter test is not an easier one: every state covers the full year of math for the grade.`],
     ['We are moving to another state. What changes for my child?', 'The skills in math and reading are mostly the same from state to state. What changes is the test itself: how long it is, whether there is a clock, and how much writing it asks for. Choose both states above the table to see them together.'],
   ];
-  const url = `${SITE}/state-tests/compare`, title = 'State tests compared 2026–27: length, time limits and writing in all 50 states | Owlmark';
+  const url = `${SITE}/state-tests/compare`, title = 'State tests compared in all 50 states: length, time and writing';
   const desc = `Compare the grade 3 to 8 state tests in all 50 states and DC: number of questions, time limits, essays and science grades. ${none.length} have no time limit.`;
   const org = { '@type': 'Organization', name: 'Owlmark', url: SITE + '/' };
   const cr = [['State tests', '/state-tests/'], ['Compare', '/state-tests/compare']];
