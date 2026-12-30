@@ -27,6 +27,12 @@ const KIDS = [['K', 'FL', 'math'], ['2', 'TX', 'read'], ['3', 'NC', 'sci'], ['5'
     if (!a.n) bad.push(`${who}: subject tabs not found`); if (a.all === a0.all) bad.push(`${who}: the child page did not change`);
     if (/undefined|NaN|\[object/.test(a.all)) bad.push(`${who}: odd text ${(a.all.match(/.{0,40}(undefined|NaN|\[object).{0,40}/) || [])[0]}`);
     if (a.all !== c.all) { const x = a.all.split('\n'), y = c.all.split('\n'), d = x.filter(l => !y.includes(l)).slice(0, 4), e = y.filter(l => !x.includes(l)).slice(0, 4); bad.push(`${who}: second device differs\n   first: ${d.join(' / ').slice(0, 300)}\n   second: ${e.join(' / ').slice(0, 300)}`); }
+    // No connection while a practice ends: the result waits on the device, also when another practice is started, and goes up later.
+    if (i < 3){ const had = (await sql(`SELECT COUNT(*) AS n FROM results WHERE kid_id = '${kid}'`))[0].n; await p.route('**/api/results', r => r.abort());
+      await play('topic without a connection', "startTopic((ts[1]||ts[0]).id)"); const shown = await p.evaluate(() => (document.getElementById('savenote') || {}).innerText || ''); if (!/kept on this device/.test(shown)) bad.push(`${who}: no note about the missing connection (${shown.slice(0, 60)})`);
+      await p.unroute('**/api/results'); await p.evaluate(async ([s, g, k]) => { OWL_DEBUG().pick(s, g, k); await new Promise(r => setTimeout(r, 400)); startTest('weekly'); }, [sub, g, kid]); await p.reload(); await p.waitForFunction(() => window.OWL_DEBUG && OWL_DEBUG().fam.state === 'in'); await p.waitForTimeout(1200);
+      const now = (await sql(`SELECT COUNT(*) AS n FROM results WHERE kid_id = '${kid}'`))[0].n, left = await p.evaluate(() => localStorage.getItem('owl.unsent')); if (now !== had + 1 || left) bad.push(`${who}: the result kept on the device did not go up (${had} to ${now}, left ${left})`);
+    }
     if (process.env.SHOW) console.log('=====', who, a.all.slice(0, +process.env.SHOW));
     await p.close(); await p2.close(); } catch (e) { bad.push(`${who}: ${String(e).slice(0, 200)}`); } } }));
   await b.close(); console.log(`${KIDS.length} children, 4 practices each, two devices`); console.log(bad.length ? 'PROBLEMS\n' + [...new Set(bad)].join('\n') : 'No problems'); process.exit(bad.length ? 1 : 0);

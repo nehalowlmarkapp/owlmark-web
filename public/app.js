@@ -1216,9 +1216,22 @@ async function apiCall(path, method = 'GET', body){
   catch(e){ throw new Error('We could not reach Owlmark. Check your internet connection and try again.'); }
   const d = await r.json().catch(() => ({ ok: false, error: 'We could not reach the server. Please try again.' }));
   if (r.status === 401) { fam = { state: 'out', kids: [], hist: {} }; }
-  if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
+  if (!r.ok || !d.ok) throw Object.assign(new Error(d.error || 'Something went wrong. Please try again.'), { status: r.status });
   return d;
 }
+/* A finished practice whose result could not be sent (no connection, a busy server, or the sign-in ran out) waits on this device
+   and goes up by itself the next time this family is signed in. Before 2026-12-30 it was lost when the next practice started. */
+const UNSENT = 'owl.unsent', UNSENT_NOTE = 'This result is kept on this device. It goes to your account by itself when you are connected and signed in.', unsentGet = () => { try { const l = JSON.parse(localStorage.getItem(UNSENT)); return Array.isArray(l) ? l.filter(x => x && x.kid && x.t0 > Date.now() - 30 * 864e5) : []; } catch(e){ return []; } };
+function unsentSet(l){ try { l.length ? localStorage.setItem(UNSENT, JSON.stringify(l.slice(-40))) : localStorage.removeItem(UNSENT); return true; } catch(e){ return false; } }
+const sendLater = e => !e.status || e.status === 401 || e.status === 429 || e.status >= 500; // anything else is a refusal: sending it again would not help
+async function unsentSend(){
+  const mine = unsentGet().filter(x => (fam.kids || []).some(k => k.id === x.kid)); let n = 0;
+  for (const x of mine){ try { await apiCall('/api/results', 'POST', x); n++; } catch(e){ if (sendLater(e)) break; } unsentSet(unsentGet().filter(y => !(y.kid === x.kid && y.t0 === x.t0))); }
+  return n;
+}
+// A removed child: everything this device kept for the child goes too.
+function kidGone(id){ try { unsentSet(unsentGet().filter(x => x.kid !== id)); Object.keys(localStorage).filter(k => k.startsWith('owl.') && k.split('.').includes(id)).forEach(k => localStorage.removeItem(k)); } catch(e){} }
+window.addEventListener('online', () => { if (unsentGet().length) loadFam(); });
 /* Cross-device progress: per-child seen questions, weekly plan checkmarks and today's free samples live in
    localStorage for speed and are copied to the parent's account, so a child can switch tablet, phone and laptop.
    Merges never lose work: seen lists are joined, plan checkmarks are joined (newest start/shift wins), sample counts take the max. */
@@ -1330,7 +1343,7 @@ const inHint = on => { try { on ? localStorage.setItem('owl.in', '1') : localSto
 const NOKEEP = 'Your password is right, but this browser is not keeping you signed in. It is probably blocking cookies. On an iPad or iPhone, open Settings, find Safari, turn off "Block All Cookies", then sign in again.';
 async function loadFam(again){
   try { billing = !!(await apiCall('/api/config')).billing; billingKnown = true; } catch(e){}
-  try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; inHint(true); try { d && d.plan && d.plan.active ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} }
+  try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; inHint(true); if (unsentGet().length && await unsentSend()) fam = { state: 'in', ...await apiCall('/api/me').catch(() => d) }; try { d && d.plan && d.plan.active ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} }
   catch(e){
     // Only a 401 means "signed out" (apiCall sets it). A lost connection or a busy server used to look the same: the family was shown
     // as signed out and an unfinished practice lost its child. So: keep what is on the screen, or try twice more on a fresh page.
@@ -4137,10 +4150,12 @@ function report(){
   if (st.seenAt !== st.t0 && !st.preview){ st.seenAt = st.t0; seenAdd(st.seq); if (st.planDay){ const sv = plGet(); if (sv){ sv.done[st.planDay] = Date.now(); plSet(sv); } } save(); }
   if (kid && st.saved !== st.t0 && !st.preview){
     lpBuild(kid, res); st.saved = st.t0; save();
-    apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, subj: st.subject, mode: modeKey(), got, n: tot,
+    const rec = { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, subj: st.subject, mode: modeKey(), got, n: tot,
       cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), mk: mistakeKinds(miss), tops: (ts => res.reduce((o, r) => { const t = ts.find(t => TOPICS.match(t, r.it)); if (t){ const v = o[t.id] = o[t.id] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}))(topicsFor()), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort(),
-      skills: res.reduce((o, r) => { const c = (r.it.align || {})['FL-BEST'] || Object.values(r.it.align || {})[0]; if (c) { const v = o[c] = o[c] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}) })
-      .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
+      skills: res.reduce((o, r) => { const c = (r.it.align || {})['FL-BEST'] || Object.values(r.it.align || {})[0]; if (c) { const v = o[c] = o[c] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}) };
+    apiCall('/api/results', 'POST', rec).then(loadFam).catch(x => { const n = document.getElementById('savenote');
+      if (sendLater(x) && unsentSet([...unsentGet(), rec])){ (fam.hist[kid.id] = fam.hist[kid.id] || []).push(rec); if (n) n.textContent = UNSENT_NOTE; return; }
+      st.saved = null; save(); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
   }
 
   // Analysis: skill-area levels, benchmark breakdown, comparison with the last try, pacing, earned stickers.
@@ -4166,7 +4181,7 @@ function report(){
   const newBadges = kid && !st.preview ? (() => { const before = earned(prevH, kid), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, subj: st.subject, mode: modeKey(), got, n: tot, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur], kid); return badgesOf(stkList([...prevH, cur], kid)).filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
 
   app.innerHTML = `
-    ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
+    ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : unsentGet().some(x => x.kid === kid.id && x.t0 === st.t0) ? UNSENT_NOTE : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
     <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(prof || !ccMode() ? tinfo('short') : SUBJ[st.subject].name /* Star is Florida's K-2 test */)} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : (topicOf() && topicOf().sim ? 'Simulation practice: ' : 'Topic practice: ') + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
       <div><div class="big">${got}/${tot}</div><p class="bigu">${ptsNote ? 'points' : `question${tot === 1 ? '' : 's'} right`}</p><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on the ${res.length} question${res.length === 1 ? '' : 's'} scored by Owlmark` : ''}`}${wres.length ? `. Plus ${wres.length === 1 ? '1 written answer' : `${wres.length} written answers`} ${wchk.length ? 'for a parent to score' : 'to read together'}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>
@@ -4750,8 +4765,8 @@ function bindActions(root, rerender){
     if (a === 'portal'){ busy(b, true); try { location.href = (await apiCall('/api/billing/portal', 'POST', {})).url; } catch(x){ famNote = x.message; rerender(); } return; }
     busy(b, true);
     try {
-      if (a === 'yes' && famAsk === 'revoke') await apiCall('/api/consent/revoke', 'POST', {});
-      if (a === 'yes' && famAsk === 'account'){ await apiCall('/api/account', 'DELETE', {}); famAsk = null; fam = { state: 'out', kids: [], hist: {} }; goneClean('Your account, every child profile and all results were deleted. Any paid plan has ended.'); location.replace(location.pathname); return; }
+      if (a === 'yes' && famAsk === 'revoke'){ await apiCall('/api/consent/revoke', 'POST', {}); (fam.kids || []).forEach(k => kidGone(k.id)); }
+      if (a === 'yes' && famAsk === 'account'){ await apiCall('/api/account', 'DELETE', {}); (fam.kids || []).forEach(k => kidGone(k.id)); famAsk = null; fam = { state: 'out', kids: [], hist: {} }; goneClean('Your account, every child profile and all results were deleted. Any paid plan has ended.'); location.replace(location.pathname); return; }
       famAsk = null; await loadFam();
     } catch(x){ const e = document.getElementById('aerr'); if (e) e.textContent = x.message; busy(b, false); }
   });
@@ -5834,12 +5849,13 @@ function renderAccount(){
   const privSec = `<div class="asec"><h3>Privacy and data</h3><p class="note">See our <a href="/privacy" target="_blank" rel="noopener">privacy notice</a>. Questions: privacy@owlmarkapp.com.</p>
     <ul class="note" style="margin:8px 0 12px;padding-left:20px"><li><b>Download my data</b> saves a file with your account details, your children's profiles and their results. Nothing changes.</li><li><b>Withdraw consent</b> deletes every child profile and all practice results. Your account stays, and a paid plan keeps renewing until you cancel it.</li><li><b>Delete account</b> deletes your account, children and results for good and ends any paid plan. It cannot be undone.</li></ul><p class="note"><small>Each of the last two asks you to confirm twice before anything is deleted.</small></p>
     <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button></div>${askBox()}</div>`;
-  if (famEdit || kidCred) acctTab = 'kids';
+  if (famEdit || (kidCred && !kidCred.seen)) acctTab = 'kids';
   if (location.hash === '#account-pw') acctTab = 'signin';
   const TABS = [['signin', 'Sign-in', pwSec], ['kids', 'Children', kidsSec], ['email', 'Weekly email', repSec], ...(billing ? [['plan', 'Plan and billing', planSec]] : []), ['privacy', 'Privacy and data', privSec + '<p><button class="ghost" type="button" data-a="logout">Sign out</button></p>']];
   if (!TABS.some(t => t[0] === acctTab)) acctTab = 'signin';
   el.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}<div class="tabs2" role="tablist" aria-label="Account sections">${TABS.map(t => `<a href="#account" role="tab" data-atab="${t[0]}" aria-selected="${t[0] === acctTab}"${t[0] === acctTab ? ' aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div>${fbStrip(true)}${TABS.find(t => t[0] === acctTab)[2]}${fbStrip()}`;
-  el.querySelectorAll('[data-atab]').forEach(a => a.onclick = e => { e.preventDefault(); acctTab = a.dataset.atab; famNote = ''; renderAccount(); });
+  el.querySelectorAll('[data-atab]').forEach(a => a.onclick = e => { e.preventDefault(); acctTab = a.dataset.atab; famNote = '';
+    if (acctTab !== 'kids'){ famEdit = null; if (kidCred) kidCred.seen = true; } renderAccount(); }); // an open edit form or a new login card used to hold the page on Children (2026-12-30)
   const ace = el.querySelector('#acemail'); if (ace) ace.textContent = fam.email;
   bindShow(el); bindKidForm(renderAccount); bindActions(el, renderAccount);
   const repon = document.getElementById('repon'), repmsg = document.getElementById('repmsg');
@@ -5896,7 +5912,7 @@ function renderAccount(){
       case 'nodel': famDel = null; break;
       case 'del': { const nk = (kidById(id) || {}).nick || 'The child'; const dn = document.getElementById('delname'), bx = b.closest('.confirm');
         if (!dn || dn.value.trim().toLowerCase() !== nk.trim().toLowerCase()){ const e = bx && bx.querySelector('.err'); if (e) e.textContent = `Nothing was deleted. Type the name ${nk} in the box to confirm.`; if (dn) dn.focus(); return; }
-        const lbl = b.textContent; busy(b, true, 'Deleting…'); try { await apiCall('/api/kids/' + id, 'DELETE'); famDel = null; savedNote = `${nk} and their results were deleted.`; setTimeout(() => { savedNote = ''; }, 20000); await loadFam(); } catch(x){ busy(b, false, lbl); const c = b.closest('.confirm'); if (c && !c.querySelector('.err')) c.insertAdjacentHTML('beforeend', '<p class="err" role="alert"></p>'); if (c) c.querySelector('.err').textContent = x.message; } return; }
+        const lbl = b.textContent; busy(b, true, 'Deleting…'); try { await apiCall('/api/kids/' + id, 'DELETE'); kidGone(id); famDel = null; savedNote = `${nk} and their results were deleted.`; setTimeout(() => { savedNote = ''; }, 20000); await loadFam(); } catch(x){ busy(b, false, lbl); const c = b.closest('.confirm'); if (c && !c.querySelector('.err')) c.insertAdjacentHTML('beforeend', '<p class="err" role="alert"></p>'); if (c) c.querySelector('.err').textContent = x.message; } return; }
     }
     renderAccount(); const kn = document.getElementById('kn'); if (kn) kn.focus();
   });

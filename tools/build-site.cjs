@@ -88,8 +88,8 @@ function sample(items, n) {
   // Thinking questions first, one-step warm-ups last (items/_tidy.js): a visitor's sample should show our best.
   const rank = u => units[u].some(i => i.think) ? 0 : units[u].every(i => i.one) ? 2 : 1;
   for (const g in groups) groups[g].sort((a, b) => rank(a) - rank(b) || (hash(a) < hash(b) ? -1 : 1));
-  // One question of a kind first: the same story with other numbers or names ("Mia has 7 nickels") comes again only when nothing else is left.
-  const same = u => units[u].length > 1 || units[u][0].psg ? u : String(units[u][0].stem || '').replace(/<[^>]+>/g, ' ').replace(/[0-9][0-9,.\/]*/g, '#').replace(/\b[A-Z][a-z]+('s)?\b/g, 'N').toLowerCase().replace(/[^a-z#]+/g, ' ').trim().split(' ').slice(0, 9).join(' ');
+  // One question of a kind first: the same story with other numbers or names ("Mia has 7 nickels"), or the next one of a numbered series (2gen-words1-02), comes again only when nothing else is left.
+  const same = u => units[u].length > 1 || units[u][0].psg ? u : /gen-\w*?-\d+$/.test(units[u][0].id) ? units[u][0].id.replace(/-\d+$/, '') : String(units[u][0].stem || '').replace(/<[^>]+>/g, ' ').replace(/[0-9][0-9,.\/]*/g, '#').replace(/\b[A-Z][a-z]+('s)?\b/g, 'N').toLowerCase().replace(/[^a-z#]+/g, ' ').trim().split(' ').slice(0, 9).join(' ');
   const ids = new Set(), took = new Set(), kinds = new Set(); let left = n;
   for (const [rank, again] of [['0', true], ['1', false], ['1', true]]) { const gs = Object.keys(groups).filter(g => g[0] === rank).sort(); let any = true;
     while (any && left > 0) { any = false; for (const g of gs) { if (left <= 0) break; const u = groups[g].find(x => !took.has(x) && (again || !kinds.has(same(x)))); if (!u) continue;
