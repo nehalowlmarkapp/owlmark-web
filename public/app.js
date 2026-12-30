@@ -445,11 +445,12 @@ function extend(){
   // Early in the test, a part that would run far ahead of its pace waits: otherwise one rich set uses up its places and later sets go over.
   const paceN = u => { if (!plan || u.ids.length < 2) return 0; const c = {}, n = st.seq.length + Math.min(6, u.ids.length); u.ids.forEach(id => { const k = byId[id].cat; c[k] = (c[k] || 0) + 1; }); return Object.keys(c).reduce((m, k) => m + Math.max(0, (asked[k] || 0) + c[k] - (share[k] || 0) * n / target - 2), 0); };
   const outN = u => u.ids.length < 2 ? 0 : plan ? Math.max(0, Math.min(4, u.ids.length) - roomIn(u.ids).length) : ful && st.subject === 'sci' ? Math.max(0, u.ids.length - roomIn(u.ids).length) : 0;
-  const planIds = l => { const xl = isXl(byId[l[0]]), least = xl ? 6 : 4, most = xl ? 8 : 7, a = { ...asked }, out = new Set(), off = id => Math.abs(qLv(byId[id]) - want), near = l.map((id, i) => [id, off(id) + i / 100]).sort((x, y) => x[1] - y[1]).map(x => x[0]); for (const k in owe) a[k] = (a[k] || 0) + owe[k];
+  const planIds = l => { const xl = isXl(byId[l[0]]), least = xl ? 6 : 4, most = xl ? 8 : 7, a = { ...asked }, out = new Set(), off = id => Math.abs(qLv(byId[id]) - want), near = l.map((id, i) => [id, off(id) + i / 100 - (flRead && byId[id].cat === 'voc' ? 9 : 0)]).sort((x, y) => x[1] - y[1]).map(x => x[0]); for (const k in owe) a[k] = (a[k] || 0) + owe[k];
+    // Florida: word meanings, figurative language and comparing texts are 35 to 50% of the test and the hardest part to fill, so they come first.
     for (const id of near){ const c = byId[id].cat; if (out.size < most && (a[c] || 0) < (share[c] || 0)){ out.add(id); a[c] = (a[c] || 0) + 1; } }
     // Do not leave one to three questions of the plan for a text of its own: give back a few here, or take them along.
-    const cs = new Set(l.map(id => byId[id].cat)), left = [...cs].reduce((n, c) => n + Math.max(0, (share[c] || 0) - (a[c] || 0)), 0);
-    if (left > 0 && left < 4){ const back = 4 - left; if (out.size - back >= least) for (const id of [...out].slice(-back)) out.delete(id); else for (const id of near) if (!out.has(id) && (a[byId[id].cat] || 0) < (share[byId[id].cat] || 0) && out.size < most + left){ out.add(id); a[byId[id].cat] = (a[byId[id].cat] || 0) + 1; } }
+    const cs = new Set(l.map(id => byId[id].cat)), gap = [...cs].reduce((n, c) => n + Math.max(0, (share[c] || 0) - (a[c] || 0)), 0);
+    if (gap > 0 && gap < 4){ const back = 4 - gap; if (out.size - back >= least) for (const id of [...out].slice(-back)) out.delete(id); else for (const id of near) if (!out.has(id) && (a[byId[id].cat] || 0) < (share[byId[id].cat] || 0) && out.size < most + gap){ out.add(id); a[byId[id].cat] = (a[byId[id].cat] || 0) + 1; } }
     for (const id of near) if (out.size < least) out.add(id);
     return l.filter(id => out.has(id)); };
   const easyT = ful && st.subject === 'read' && want < 2.6 && fullKind() !== 'same'; // a child who needs easier texts does not get the long or grade-level ones first
