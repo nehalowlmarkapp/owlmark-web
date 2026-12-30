@@ -49,7 +49,7 @@ pass(8, G8);
 const KY5 = /^5-(PS[123]|LS[12]|ESS[123])-|^5\.6[ABC]$|^5\.9A$|^5\.10A$|^5\.12A$|^SC\.5\.P\.[89]\.1$/;
 const KY7SETS5 = new Set(['mdwater', 'mdshadow', 'mdnight', 'mdlog', 'mdsugar', 'mdpowder', 'mdradish', 'mdjar',
   'mdbottle', 'mdspoon', 'mdcup', 'mdworm', 'mdowl', 'mdduck', 'mdmount', 'mdstars', 'mdgarden',
-  'mdlamps', 'mdnoon', 'mdlake', 'mdcreek', 'mdlakes', 'mdsalt', 'mdtoss', 'mdcurds', 'mdsorter', 'mdhummer', 'mddung']);
+  'mdlamps', 'mdnoon', 'mdlake', 'mdcreek', 'mdlakes', 'mdsalt', 'mdtoss', 'mdcurds', 'mdsorter', 'mdhummer', 'mddung', 'mdmoss', 'mdmush', 'mdsalmon', 'mdmussel', 'mdsmell', 'mdsand', 'mdbutter', 'mdplaster', 'mdorange', 'mdsun', 'mdcups']);
 const dens = it => /\bdens/i.test([it.stem, ...(it.choices || [])].join(' '));
 const G5 = items(5).filter(it => plain(it) && !it.rev && (it.psg ? !!it.md && KY7SETS5.has([].concat(it.psg)[0]) : KY5.test(code(it)) && !dens(it)));
 pass(5, G5);
