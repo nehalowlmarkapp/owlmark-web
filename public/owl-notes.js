@@ -22,6 +22,16 @@ const readHtml = t => t.split('\n\n').map(x => `<p>${esc(x).replace(/\n/g, '<br>
 const exHtml = x => `<p class="on-q">${esc(x.q)}</p><ol>${x.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="on-ans">Answer: <span>${esc(x.a)}</span></p>`;
 // The practice link for a set (social studies belongs to a state: Texas grade 8 unless the set names another; civics is Massachusetts grade 8).
 const plink = g => `/?${subj(g) === 'social studies' ? `state=${(GROUPS[g] || {}).code || 'TX'}&amp;` : subj(g) === 'civics' ? 'state=MA&amp;' : ''}grade=${esc(gnum(g))}&amp;subject=${subj(g) === 'reading' ? 'read' : subj(g) === 'science' ? 'sci' : subj(g) === 'social studies' ? 'soc' : subj(g) === 'civics' ? 'civ' : 'math'}#practice`;
+// Most notes have a topic with the same key in Practice by topic. These have no topic of their own, so a member goes to the closest one, and
+// the link says so. tools/check-note-links.cjs checks that every note leads to a topic.
+const CLOSE = { 3: { meas: 'lineplot', fracset: 'unit' }, 4: { compare: 'eq', triarea: 'area' }, 5: { pow10: 'pv' },
+  6: { decas: 'decmd', statq: 'stats', mad: 'stats', ratmodel: 'ratio', density: 'rate', nets: 'vol', circgraph: 'pct' },
+  7: { comp: 'prob', pcterr: 'pct', volps: 'cyl', simul: 'prob' }, 8: { fmodel: 'func', drawtri: 'angles', pyth3: 'pyth', judge: 'scatter' },
+  R3: { cite: 'author', essay: 'revise', narr: 'revise', media: 'struct', sent: 'gram' }, R4: { cite: 'author', essay: 'revise', narr: 'revise', media: 'struct' },
+  R5: { cite: 'author', essay: 'revise', narr: 'revise', accounts: 'theme', media: 'struct' }, R6: { cite: 'author', essay: 'revise', narr: 'revise', ideas: 'main', media: 'main' },
+  R7: { cite: 'author', essay: 'revise', narr: 'revise', ideas: 'main', media: 'main' }, R8: { cite: 'author', essay: 'revise', narr: 'revise', media: 'main' } };
+// A member's link opens the skill's lesson and practice on the child's page (skillGo in app.js reads ?skill=).
+const topicFor = (g, k) => (CLOSE[g] || {})[k] || k, slink = (g, k) => `/?skill=${esc(g)}${k ? '-' + esc(topicFor(g, k)) : ''}#family`;
 // One line under each note's name on the list: the first sentence of its big idea.
 const lead = s => { const m = /^(.{30,170}?[.!?])(\s|$)/.exec(String(s || '')); return m ? m[1] : String(s || '').slice(0, 150); };
 const slugOf = g => gpath(g).split('/').pop();
@@ -42,7 +52,7 @@ function list(g){
     <h1>${st ? esc(st) + ' ' : ''}${esc(Ogr(n))} ${esc(G.subject || 'Math')} Study Guides (Owl Notes)</h1>
     <p class="on-sub">Binder-ready study sheets for every ${esc(og)} skill, ${isK2(g) ? 'made for a child and a grown-up to read together' : 'built for state test prep and homework help'}. Each sheet covers the big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, ${isK2(g) ? 'something to do at home' : 'test tips'} and five quick checks${isK2(g) ? ', plus a Think harder page with a longer problem and three challenges' : /^[3-8]$/.test(String(g)) ? ', plus a Think harder page with a longer problem and three challenges' : /^R[3-8]$/.test(String(g)) ? ', plus a Think harder page with a short text to try, a harder question and three challenges' : /^S[3-8]$/.test(String(g)) ? ', plus a Think harder page with an investigation to read, a harder question and three challenges' : /^[HV]/.test(String(g)) && Object.values(N).every(n => n.deep || n.more) ? ', plus a Think harder page with a source or case to read, a harder question and three challenges' : ''}.</p>
     ${S.paid ? '' : `<p class="on-sub on-pay"><b>${free.length} notes below are free to open and print in full.</b> Every other note shows its big idea, rules and first worked example. Unlock all ${total} ${esc(label(g))} notes, plus unlimited practice tests, from <b>${price(g)} a month</b>.</p>`}
-    <div class="on-cta">${S.paid ? '<a class="on-btn" href="/#family">Go to practice →</a>' : `<a class="on-btn on-pay" href="${plink(g)}">Try a free 10-question ${esc(label(g))} practice set →</a><a class="on-btn on-btn2 on-pay" href="/#pricing">See plans and pricing</a>`}${finder('Search notes')}</div><p class="on-found" id="onfound" role="status" hidden></p>
+    <div class="on-cta">${S.paid ? `<a class="on-btn" href="${slink(g)}">Go to practice →</a>` : `<a class="on-btn on-pay" href="${plink(g)}">Try a free 10-question ${esc(label(g))} practice set →</a><a class="on-btn on-btn2 on-pay" href="/#pricing">See plans and pricing</a>`}${finder('Search notes')}</div><p class="on-found" id="onfound" role="status" hidden></p>
     ${G.groups.map(([h, ids]) => `<h2 class="on-grp">${esc(h)}</h2>${blurb(ids)}<ul class="on-list">${ids.filter(k => N[k]).map(k => `<li data-w="${esc(terms(N[k]))}"><a href="${npath(g, k)}" target="_blank" rel="noopener">${esc(N[k].name)}${S.paid ? '' : open(g, k) ? ' <span class="on-free">Free</span>' : ' <span class="on-lock" aria-label="Included with a plan">🔒</span>'}<span class="on-desc">${esc(lead(N[k].big))}</span></a></li>`).join('')}</ul>`).join('')}
     <div id="onmore"></div>
     ${S.paid ? '' : `<section class="on-card on-end"><div><h2>Ready to print all ${total} ${esc(og)} study sheets?</h2>
@@ -102,10 +112,10 @@ function note(g, k){
       <p class="on-noprint" style="margin-top:12px"><button type="button" class="on-ghost" id="ongoshow" aria-expanded="false">Show answers</button></p></section>
     <p class="on-paper on-key"><b>Answers (fold the page here before you start).</b> Find the mistake: ${esc(n.deep.fix)} Challenge yourself: ${n.deep.go.map(([, a], i) => `(${i + 1}) ${esc(i < 2 ? a.replace(/\.$/, '') : a)}`).join('; ')}</p></div>` : ''}
     ${n.links && n.links.length ? `<section class="on-card on-noprint"><h2>🔗 Goes with</h2><p class="on-links">${n.links.filter(l => NOTES[g][l]).map(l => `<a href="${npath(g, l)}">${esc(NOTES[g][l].name)}</a>`).join('')}</p></section>` : ''}
-    <p class="on-noprint"><a href="${S.paid ? '/#family' : plink(g)}"><b>Practice this skill on Owlmark${stateOf(g) ? ` (${esc(label(g))})` : subj(g) === 'social studies' ? ' (Texas grade 8 social studies)' : subj(g) === 'civics' ? ' (Massachusetts grade 8 civics)' : ''} →</b></a></p>
+    ${S.paid ? `<p class="on-noprint"><a href="${slink(g, k)}"><b>${topicFor(g, k) === k ? 'Practice this skill on Owlmark' : `Practice the closest skill on Owlmark: ${esc(NOTES[g][topicFor(g, k)].name)}`} →</b></a></p>` : `<p class="on-noprint"><a href="${plink(g)}"><b>Practice this skill on Owlmark${stateOf(g) ? ` (${esc(label(g))})` : subj(g) === 'social studies' ? ' (Texas grade 8 social studies)' : subj(g) === 'civics' ? ' (Massachusetts grade 8 civics)' : ''} →</b></a></p>`}
     <div class="on-nav">${prev ? `<a href="${npath(g, prev)}">← ${esc(NOTES[g][prev].name)}</a>` : '<span></span>'}${next ? `<a href="${npath(g, next)}">${esc(NOTES[g][next].name)} →</a>` : ''}</div>`;
 }
-return { list, note, finder, terms, lead, order, gpath, npath, slug, open, label, gnum, subj, stateOf };
+return { list, note, topicFor, finder, terms, lead, order, gpath, npath, slug, open, label, gnum, subj, stateOf };
 }
 if (typeof module !== 'undefined' && module.exports){ module.exports = make; return; }
 const root = document.getElementById('on'), g = document.body.dataset.g, k = document.body.dataset.k;
@@ -181,9 +191,16 @@ function wire(){
   const fx = document.querySelector('.on-fix'); if (fx){ let was = false; addEventListener('beforeprint', () => { was = fx.open; fx.open = true; }); addEventListener('afterprint', () => { fx.open = was; }); }
 }
 wire();
-if (k === '-menu') return; // the menu of sets has nothing to unlock
 // A signed-in family or kid with an active plan gets the plan-only notes from the server. Everyone else has only the previews.
 const J = u => fetch(u, { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null);
+// Signed-in families see the same links in the header as on the rest of the site (Nehal, 2026-12-30). A child's own sign-in has no Account page.
+const acct = d => { const nv = document.querySelector('nav'); if (!nv || document.getElementById('onacct') || !d || d.ok === false) return;
+  const box = mk('div', 'on-acct'), link = (t, h) => { const a = mk('a', '', t); a.href = h; box.append(a); }, out = mk('button', '', 'Sign out'); box.id = 'onacct'; out.type = 'button';
+  if (d.kidMode) link('My page', '/#family'); else { link('My kids', '/#family'); link('Account', '/#account'); }
+  out.addEventListener('click', () => { out.disabled = true; out.textContent = 'Signing out…';
+    fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }).then(r => { if (!r.ok) throw 0; for (const x of ['owl.in', 'owl.notes.paid']) try { localStorage.removeItem(x); } catch(e){} location.replace('/'); })
+      .catch(() => { out.disabled = false; out.textContent = 'Sign out'; alert('We could not sign you out. Please check your internet connection and try again.'); }); });
+  box.append(out); nv.append(box); nv.classList.add('on-navin'); };
 // owl.notes.paid remembers an active plan, so the page head can hide the Free and lock labels before this check answers (no flash).
 const hint = on => { try { on ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} document.documentElement.classList.toggle('on-paid', !!on); };
 // A signed-in parent goes back to "My kids"; a visitor goes back to the list of all Owl Notes.
@@ -195,10 +212,10 @@ const other = ps => { if (!PNAME[ps] || document.getElementById('onplan')) retur
   const h = root.querySelector('h1'); if (h) h.insertAdjacentElement('afterend', p); };
 // A member whose full notes did not arrive is told so, instead of only seeing the offer to buy a plan.
 const stuck = () => { const h = root.querySelector('h1'); if (!h || document.getElementById('onplan')) return; const p = document.createElement('p'); p.id = 'onplan'; p.className = 'on-sub on-pay'; p.innerHTML = '<b>Your plan includes these notes, but the full versions did not load.</b> Check your internet connection, then <a href="">open this page again</a>.'; h.insertAdjacentElement('afterend', p); };
-J('/api/me').then(d => { back(d); if (!(d && d.plan && d.plan.active)) { hint(false); return; }
+J('/api/me').then(d => { acct(d); if (k === '-menu') return; /* the menu of sets has nothing to unlock */ back(d); if (!(d && d.plan && d.plan.active)) { hint(false); return; }
   if (d.plan.subject && NSUB !== d.plan.subject && NSUB !== 'sci' && NSUB !== 'other') { other(d.plan.subject); return; }
   return Promise.all([J('/api/notes?g=' + encodeURIComponent(g)).catch(() => null), data(g)]).then(([x]) => { const N = W.OWL_NOTES || {}; if (!(x && x.notes) || !N[g]) { hint(false); stuck(); return; }
     Object.assign(N[g], x.notes); const R = kit({ paid: Object.values(N[g]).every(n => !n.locked) });
     const typing = (document.activeElement || {}).id === 'onq'; root.innerHTML = k && N[g][k] ? R.note(g, k) : R.list(g); wire(); if (typing && document.getElementById('onq')) document.getElementById('onq').focus(); back(d); hint(true); });
-}).catch(() => hint(false));
+}).catch(() => { if (k !== '-menu') hint(false); });
 })(typeof window !== 'undefined' ? window : {});
