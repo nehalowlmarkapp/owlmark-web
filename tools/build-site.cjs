@@ -69,7 +69,10 @@ for (const [f, ch] of loose) for (const k of ch) {
 
 /* ---------- 2. Facts the app needs before any question is loaded ---------- */
 const plain = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => typeof v !== 'function'));
-const meta = {}, ccOn = [], catOf = {}, lessonIds = {}, lazyKeys = Object.keys(ST.lazy);
+// Indiana's IREAD for grade 2 is made from the GRADE 3 bank, which a second grader's page does not have, so it is written out here as a
+// list of its own (found 2026-12-30: since the questions moved behind /api/bank that full test had 4 questions and not 38).
+ST.items['IREAD-R2'] = ST.lazy.IREAD('R2'); if (ST.items['IREAD-R2'].length < 60) stop('the IREAD list for Indiana grade 2 is short');
+const meta = {}, ccOn = [], catOf = {}, lessonIds = {}, lazyKeys = Object.keys(ST.lazy).filter(p => p !== 'IREAD');
 for (const k in B) {
   const { items, passages, ...m } = B[k]; meta[k] = { ...m, items: [], ...(passages ? { passages: {} } : {}) };
   if (items.some(it => (it.align && it.align.CCSS) || (CC[k] && TP[k] && (t => t && CC[k][t.id])(TP[k].find(t => TP.match(t, it)))))) ccOn.push(k);
