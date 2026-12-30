@@ -3028,7 +3028,7 @@ function calcKind(at = st.i){
   return st.grade === '6' ? 'basic' : st.grade === '7' || st.grade === '8' ? 'sci' : null;
 }
 // Science: a periodic table (and formulas) where the state's test provides them (prof.sciRef, items/sci-ref.js).
-const refOn = () => st.subject === 'sci' ? !!(prof && prof.sciRef && window.OWL_SCI_REF) : st.subject === 'math' && gnum() <= 8 && (prof && prof.ref !== undefined ? (typeof prof.ref === 'function' ? prof.ref(st.grade).length > 0 : !!prof.ref) : gnum() >= 4);
+const refOn = () => st.subject === 'sci' ? !!(prof && prof.sciRef && window.OWL_SCI_REF) : st.subject === 'math' && gnum() <= 8 && (prof && prof.ref !== undefined ? (typeof prof.ref === 'function' ? prof.ref(st.grade).length > 0 : !!prof.ref) : prof && prof.refG ? prof.refG.includes(gnum()) : gnum() >= 4);
 const notesKind = () => st.subject === 'read' ? (gnum() >= 3 ? 'test' : null) : gnum() >= 3 ? 'question' : null;
 // A question counts as answered when everything it asks for is there, whatever its type (Beta8 tester, 2026-12-27). A question that says how many
 // to choose needs that many. A plain "Select all" counts from the first choice: saying "not finished" would tell the child how many are right.
@@ -3042,12 +3042,13 @@ const hasAns = (it, a) => it && ['multi', 'hot'].includes(it.type) && Array.isAr
   : it && ['drop', 'match', 'fill'].includes(it.type) ? Array.isArray(a) && Array.from({ length: (it.type === 'drop' ? it.opts : it.type === 'fill' ? it.answer : it.rows).length }, (_, k) => a[k]).every(x => x != null && x !== '') // every blank or row
   : !(a == null || a === '' || (Array.isArray(a) && !a.some(x => x !== undefined && x !== null && x !== '' && x !== false)));
 
+const refSay = () => prof && (typeof prof.refSay === 'function' ? prof.refSay(st.grade) : prof.refSay); // a state's own sentence above its sheet
 // Reference sheet by grade (facts from FLDOE's 2026-27 FAST math reference sheets; our own layout). None in Grade 3.
 function refSheet(){
   if (st.subject === 'sci') return window.OWL_SCI_REF.html(prof.sciRef);
   const g = gnum(), L = [];
   const sec = (h, rows) => rows.length && L.push(`<h5>${h}</h5><table class="rtab">${rows.map(r => `<tr><td>${r[0]}</td><td${String(r[1]).length > 36 ? ' class="w"' : ''}>${r[1]}</td></tr>`).join('')}</table>`);
-  if (prof && typeof prof.ref === 'function'){ prof.ref(st.grade).forEach(([h, rows]) => sec(h, rows)); return `<p class="note">Owlmark's reference sheet for Grade ${esc(st.grade)}${prof.refSay ? `. ${esc(prof.refSay)}` : `, with the same facts as ${prof.refNote || 'the sheet for this grade on test day'}. Practice using it.`}</p>${L.join('')}`; }
+  if (prof && typeof prof.ref === 'function'){ prof.ref(st.grade).forEach(([h, rows]) => sec(h, rows)); return `<p class="note">Owlmark's reference sheet for Grade ${esc(st.grade)}${refSay() ? `. ${esc(refSay())}.` : `, with the same facts as ${prof.refNote || 'the sheet for this grade on test day'}. Practice using it.`}</p>${L.join('')}`; }
   const F = [];
   if (g === 4) F.push(['Perimeter of a rectangle', 'P = l + l + w + w'], ['Area of a rectangle', 'A = l × w']);
   if (g === 5) F.push(['Perimeter of a rectangle', 'P = l + l + w + w or P = 2l + 2w'], ['Area of a rectangle', 'A = l × w'], ['Volume of a rectangular prism', 'V = l × w × h or V = B × h']);
