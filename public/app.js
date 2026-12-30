@@ -1153,14 +1153,14 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'math-2': 'pv cmp more skip even facts add100 add1000 word eq arrays time money len perim data shapes frac',
   'read-K': 'rhyme sounds parts snd letters words spell sight meaning listen fo caps', 'read-1': 'rhyme snd parts vowels digraph longv dec spell sight endings opp group story info fo caps gram',
   'read-2': 'syn ant ctx afx fig vt dec spell story poetry info author caps gram',
-  'math-3': 'mult div unk facts props multi pv round x10 addsub est unit equiv cmpf nline whole area perim time liquid mass graphs lineplot quad equal lines pat',
-  'math-4': 'pv round facts mult div est multi eq factors pat equiv cmpf dec addf multf angles area conv timemoney data addsub shapes',
-  'read-3': 'story theme poetry fig main struct author ctx words roots punct gram revise research', 'read-4': 'story theme poetry fig main struct author ctx words roots punct gram revise research',
-  'math-5': 'pv round mult div decas decmd fdiv1 addf multf divf multi ooo pat vol area shapes coord conv money data pct',
-  'math-6': 'rat abs int intmd frmd decmd multi gcf exp fdp ratio rate pct expr equiv eq ineq coord area vol stats plots div twovar circgraph',
-  'math-7': 'ops conv word exp expr eq ineq prop propr propw pct units area circle scale cyl stats sample graphs prob tri angles urate prism volps',
-  'math-8': 'irr exp sci ooo prob poly eq ineq roots slope lineq sys func scatter pyth angles trans sim volcs twoway',
-  'read-5': 'story theme poetry fig main author ctx words roots punct gram revise research struct', 'read-6': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-7': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-8': 'story theme poetry fig main author ctx words roots punct gram revise research rhet',
+  'math-3': 'mult div unk facts props multi pv round x10 addsub est unit equiv cmpf nline whole area perim time liquid mass graphs lineplot quad equal lines pat meas fracset',
+  'math-4': 'pv round facts mult div est multi eq factors pat equiv cmpf dec addf multf angles area conv timemoney data addsub shapes compare triarea',
+  'read-3': 'story theme poetry fig main struct author ctx words roots punct gram revise research cite essay narr media sent', 'read-4': 'story theme poetry fig main struct author ctx words roots punct gram revise research cite essay narr media',
+  'math-5': 'pv round mult div decas decmd fdiv1 addf multf divf multi ooo pat vol area shapes coord conv money data pct pow10',
+  'math-6': 'rat abs int intmd frmd decmd multi gcf exp fdp ratio rate pct expr equiv eq ineq coord area vol stats plots div twovar circgraph decas statq mad ratmodel density nets',
+  'math-7': 'ops conv word exp expr eq ineq prop propr propw pct units area circle scale cyl stats sample graphs prob tri angles urate prism volps comp pcterr simul',
+  'math-8': 'irr exp sci ooo prob poly eq ineq roots slope lineq sys func scatter pyth angles trans sim volcs twoway fmodel drawtri pyth3 judge',
+  'read-5': 'story theme poetry fig main author ctx words roots punct gram revise research struct cite essay narr accounts media', 'read-6': 'story theme poetry fig main author ctx words roots punct gram revise research rhet cite essay narr ideas media', 'read-7': 'story theme poetry fig main author ctx words roots punct gram revise research rhet cite essay narr ideas media', 'read-8': 'story theme poetry fig main author ctx words roots punct gram revise research rhet cite essay narr media',
   'sci-3': 'forces motion magnets lifecycle groups traits fossils survive weather climate inquiry energy lightheat sources gravity stars sun matter water plants sorting seasons sky soil land res food parts mix year sound senses wcycle machines circuits body particles spheres impact',
   'sci-4': 'speed etransfer waves light structures senses layers erosion maps resources inquiry matter magnets changes sound heat sky space rocks natural flowers inherit cycles foodchain living wcycle weather circuits mix forces seasonsky webs machines lightrays planets ocean body impact spheres',
   'sci-5': 'matter mix force circuit light sky water land eco adapt part grow spheres stars nos organs plants solar rocks energy states wx design classify traits gcells microbes static sound kinetic motion change seasons moon plates fuels protect past',
@@ -1177,7 +1177,7 @@ const notesHref = (subj, g) => { const S = OWL_NOTE_STATES[subj]; return '/owl-n
   + `${g === 'K' ? 'kindergarten' : 'grade-' + g}-${subj === 'math' ? 'math' : subj === 'sci' ? 'science' : /^soc/.test(subj) ? 'social-studies' : subj === 'civ' ? 'civics' : 'reading'}`; };
 // The address of a topic's note. A science topic that grades 6 to 8 share has its note in one grade (t.ng, items/s68-share.js).
 // Two grade 8 topics share a note with a wider topic: comparing functions (func) and congruent shapes (trans).
-const NOTE_FOR = { 'math-2': { rows: 'arrays' }, 'math-6': { graphs: 'circgraph' }, 'math-7': { volcs: 'volps' }, 'math-8': { compf: 'func', congr: 'trans' } };
+const NOTE_FOR = { 'math-2': { rows: 'arrays' }, 'math-8': { compf: 'func', congr: 'trans' } };
 const owlNote = id0 => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`], id = (NOTE_FOR[`${st.subject}-${st.grade}`] || {})[id0] || id0; if (s && s.has(id)) return `${bkey(st.grade)}-${id}`;
   const t = st.subject === 'sci' && topicsFor().find(x => x.id === id), o = t && t.ng && OWL_NOTE_IDS[`sci-${t.ng}`]; return o && o.has(id) ? `S${t.ng}-${id}` : ''; };
 const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt || (!o.mono && o.pic.some(l => /[A-Za-z]{3}/.test(l)) && !o.pic.some(l => /\p{Extended_Pictographic}/u.test(l))) ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;

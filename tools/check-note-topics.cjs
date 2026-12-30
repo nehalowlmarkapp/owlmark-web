@@ -1,0 +1,23 @@
+/* Checks the topics made from Owl Notes (items/note-*.js, codes OWN.<bank>.<topic>): number of questions at each of the five levels, how often the
+   right choice is the longest one, repeated questions and choices, a first step that gives the answer away, an answer that the explanation never
+   states, every plain sum in the explanations and lessons worked out again, and lessons with all their parts. Some flags are false alarms.
+   Usage: node tools/check-note-topics.cjs [bank such as 6 or R4] [topic] */
+const fs = require('fs'), path = require('path'), vm = require('vm'), PUB = path.join(__dirname, '../public');
+const w = { console: { log() {}, warn() {}, error() {}, info() {} }, document: { createElement: () => ({ style: {} }), addEventListener() {} } }; w.window = w; vm.createContext(w);
+for (const m of fs.readFileSync(path.join(PUB, 'index.html'), 'utf8').matchAll(/<script src="(items\/[^"]+)"><\/script>/g)) vm.runInContext(fs.readFileSync(path.join(PUB, m[1]), 'utf8'), w, { filename: m[1] });
+const [, , G, TP] = process.argv; let bad = 0; const say = (id, m) => { bad++; console.log('  ', id, m); }, bare = s => String(s).replace(/<[^>]+>/g, ' ').replace(/(\d),(?=\d{3})/g, '$1').toLowerCase();
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), inn = (a, s) => new RegExp('(^|[^\\w./])' + esc(a) + '($|[^\\w/])').test(s);
+const sums = (id, t) => { for (const m of bare(t).matchAll(/(?<![\d/.×÷+−*^²³(π] ?)(?<![\d)%a-zπ²³] [×÷+−] )((?:\d+(?:\.\d+)?)(?: [×÷+−] \d+(?:\.\d+)?)+) = (−?\d+(?:\.\d+)?)(?![\d/%a-zπ²³⁴⁵ⁿ]| \d+\/| [×÷+−r])/g)) { const v = eval(m[1].replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')); if (Math.abs(v - +m[2].replace('−', '-')) > 1e-6) say(id, 'check: ' + m[0]); } };
+const lv = it => { const d = it.diff || 2, st = (String(it.why || '').match(/(^|\n)Step \d+:/g) || []).length; return d <= 1 ? 1 : d === 2 ? (it.one ? 2 : 3) : d === 3 ? (it.think ? 4 : 3) : d >= 5 || st >= 4 || (it.psg && it.type !== 'mc') ? 5 : 4; };
+for (const [k, l] of Object.entries(w.OWL_TOPICS)) { if (!Array.isArray(l) || (G && k !== G)) continue; const B = w.OWL_BANK[k], seen = {}; for (const i of B.items) if (!/^OWN/.test((i.align || {})['FL-BEST'])) (seen[bare(i.stem + JSON.stringify(i.fig || '') + (i.choices || []).slice().sort())] = i.id);
+  for (const t of l) { if (!w.OWL_NOTE_TOPICS || !w.OWL_NOTE_TOPICS.includes(k + '.' + t.id) || (TP && t.id !== TP)) continue;
+    const items = B.items.filter(i => w.OWL_TOPICS.match(t, i)), L = [0, 0, 0, 0, 0]; let long = 0, mc = 0, own = 0; const st = new Set();
+    for (const i of items) { L[lv(i) - 1]++; const mine = !/-b-/.test(i.id); own += mine; const key = bare(i.stem + JSON.stringify(i.fig || '') + (i.psg || '') + (i.type === 'mc' ? (i.choices || []).slice().sort() : '')); if (st.has(key)) say(i.id, 'comes twice'); st.add(key); if (mine && seen[key]) say(i.id, 'is the same as ' + seen[key]);
+      if (!mine) continue; const why = bare(i.why), s1 = why.split('\n')[0]; sums(i.id, i.why);
+      const parts = i.type === 'ebsr' ? i.parts : i.type === 'mc' ? [i] : []; for (const p of parts) { mc++; const c = p.choices.map(String), a = c[p.answer]; if (c.length < 4 || new Set(c).size !== c.length) say(i.id, 'choices'); if (c.every((x, j) => j === p.answer || x.length < a.length)) long++; }
+      if (i.type === 'mc') { const a = bare(i.choices[i.answer]).replace(/\.$/, ''); if (a.length < 40 && !bare(i.stem).includes(a) && inn(a, s1)) say(i.id, 'step 1 gives away ' + a); const n = a.match(/\d[\d.\/]*/); if (n && !why.includes(n[0])) say(i.id, 'explanation never says ' + a); }
+      if (i.type === 'entry' && !why.replace(/−/g, '-').includes(bare(i.answer))) say(i.id, 'explanation never says ' + i.answer);
+      if (i.type === 'multi' && (i.choices.length % 2 === 0 || i.choices.length < 5)) say(i.id, 'choose-all choices'); if (/[—–]/.test(i.stem + i.why)) say(i.id, 'dash'); }
+    const s = w.OWL_LESSONS[k][t.id]; if (!s) say(t.id, 'no lesson'); else { for (const f of ['emoji', 'hook', 'cap', 'steps', 'watch', 'ex', 'wrong', 'tip']) if (!s[f]) say(t.id, 'lesson has no ' + f); if (!s.pic && !s.fig) say(t.id, 'no picture'); if ((s.wrong || []).length !== 3 || (s.wrong || []).includes((s.ex || {}).a)) say(t.id, 'lesson choices'); if (!(s.watch || [])[0].careful) say(t.id, 'no careful note'); sums(t.id, [...s.steps, ...(s.watch || []).flatMap(x => x.steps), s.ex.why].join('\n')); }
+    console.log(`${k}.${t.id}: ${items.length} questions (${own} new), levels ${L.join(' ')}, longest is right ${mc ? Math.round(long / mc * 100) : 0}% of ${mc}`); if (items.length < 20 || L[0] + L[1] < 3 || L[2] < 2 || L[3] < 2) say(t.id, 'thin'); if (mc && long / mc > .36) say(t.id, 'the longest choice is right too often'); } }
+console.log(bad, 'flags');

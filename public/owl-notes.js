@@ -22,14 +22,9 @@ const readHtml = t => t.split('\n\n').map(x => `<p>${esc(x).replace(/\n/g, '<br>
 const exHtml = x => `<p class="on-q">${esc(x.q)}</p><ol>${x.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="on-ans">Answer: <span>${esc(x.a)}</span></p>`;
 // The practice link for a set (social studies belongs to a state: Texas grade 8 unless the set names another; civics is Massachusetts grade 8).
 const plink = g => `/?${subj(g) === 'social studies' ? `state=${(GROUPS[g] || {}).code || 'TX'}&amp;` : subj(g) === 'civics' ? 'state=MA&amp;' : ''}grade=${esc(gnum(g))}&amp;subject=${subj(g) === 'reading' ? 'read' : subj(g) === 'science' ? 'sci' : subj(g) === 'social studies' ? 'soc' : subj(g) === 'civics' ? 'civ' : 'math'}#practice`;
-// Most notes have a topic with the same key in Practice by topic. These have no topic of their own, so a member goes to the closest one, and
+// Most notes have a topic with the same key in Practice by topic. A note in CLOSE has no topic of its own: a member goes to the closest one, and
 // the link says so. tools/check-note-links.cjs checks that every note leads to a topic.
-const CLOSE = { 3: { meas: 'lineplot', fracset: 'unit' }, 4: { compare: 'eq', triarea: 'area' }, 5: { pow10: 'pv' },
-  6: { decas: 'decmd', statq: 'stats', mad: 'stats', ratmodel: 'ratio', density: 'rate', nets: 'vol', circgraph: 'pct' },
-  7: { comp: 'prob', pcterr: 'pct', volps: 'cyl', simul: 'prob' }, 8: { fmodel: 'func', drawtri: 'angles', pyth3: 'pyth', judge: 'scatter' },
-  R3: { cite: 'author', essay: 'revise', narr: 'revise', media: 'struct', sent: 'gram' }, R4: { cite: 'author', essay: 'revise', narr: 'revise', media: 'struct' },
-  R5: { cite: 'author', essay: 'revise', narr: 'revise', accounts: 'theme', media: 'struct' }, R6: { cite: 'author', essay: 'revise', narr: 'revise', ideas: 'main', media: 'main' },
-  R7: { cite: 'author', essay: 'revise', narr: 'revise', ideas: 'main', media: 'main' }, R8: { cite: 'author', essay: 'revise', narr: 'revise', media: 'main' } };
+const CLOSE = {}; // empty since 2026-12-30: items/note-*-think.js gave the last 48 their own topics. Grade -> { note key: topic id }
 // A member's link opens the skill's lesson and practice on the child's page (skillGo in app.js reads ?skill=).
 const topicFor = (g, k) => (CLOSE[g] || {})[k] || k, slink = (g, k) => `/?skill=${esc(g)}${k ? '-' + esc(topicFor(g, k)) : ''}#family`;
 // One line under each note's name on the list: the first sentence of its big idea.
