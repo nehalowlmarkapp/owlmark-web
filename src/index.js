@@ -417,12 +417,7 @@ async function editKid(req, p, env, id) {
   const nick = cleanNick(d.nick), grade = String(d.grade || '');
   if (!nickOk(nick)) return fail(400, 'Please use a short nickname, not a full name, email or number.');
   if (!GRADES.has(grade)) return fail(400, 'Please choose a grade.');
-  if (d.goal !== undefined) await env.DB.prepare('UPDATE kids SET goal = ? WHERE id = ? AND parent_id = ?').bind(goalOf(d.goal), id, p.id).run();
-  if (d.pgoal !== undefined) await env.DB.prepare('UPDATE kids SET pgoal = ? WHERE id = ? AND parent_id = ?').bind(pgoalOf(d.pgoal), id, p.id).run();
-  if (d.tts !== undefined) await env.DB.prepare('UPDATE kids SET tts = ? WHERE id = ? AND parent_id = ?').bind(d.tts === true ? 1 : 0, id, p.id).run();
-  // Saving written answers for parent scoring is the parent's choice for each child. Turning it off deletes what was saved.
-  if (d.wsave !== undefined) { await env.DB.prepare('UPDATE kids SET wsave = ? WHERE id = ? AND parent_id = ?').bind(d.wsave === true ? 1 : 0, id, p.id).run();
-    if (d.wsave !== true) await env.DB.prepare(`DELETE FROM kid_state WHERE kid_id = ? AND parent_id = ? AND k LIKE 'wa.%'`).bind(id, p.id).run(); }
+  // The grade is checked first: when it cannot change, nothing else on the form is saved either (a refused form used to save half).
   const cur = await env.DB.prepare('SELECT grade, grade_log FROM kids WHERE id = ? AND parent_id = ?').bind(id, p.id).first();
   if (!cur) return fail(404, 'Not found.');
   if (cur.grade !== grade) {
@@ -431,6 +426,12 @@ async function editKid(req, p, env, id) {
     log.push(now());
     await env.DB.prepare('UPDATE kids SET grade_log = ? WHERE id = ? AND parent_id = ?').bind(JSON.stringify(log), id, p.id).run();
   }
+  if (d.goal !== undefined) await env.DB.prepare('UPDATE kids SET goal = ? WHERE id = ? AND parent_id = ?').bind(goalOf(d.goal), id, p.id).run();
+  if (d.pgoal !== undefined) await env.DB.prepare('UPDATE kids SET pgoal = ? WHERE id = ? AND parent_id = ?').bind(pgoalOf(d.pgoal), id, p.id).run();
+  if (d.tts !== undefined) await env.DB.prepare('UPDATE kids SET tts = ? WHERE id = ? AND parent_id = ?').bind(d.tts === true ? 1 : 0, id, p.id).run();
+  // Saving written answers for parent scoring is the parent's choice for each child. Turning it off deletes what was saved.
+  if (d.wsave !== undefined) { await env.DB.prepare('UPDATE kids SET wsave = ? WHERE id = ? AND parent_id = ?').bind(d.wsave === true ? 1 : 0, id, p.id).run();
+    if (d.wsave !== true) await env.DB.prepare(`DELETE FROM kid_state WHERE kid_id = ? AND parent_id = ? AND k LIKE 'wa.%'`).bind(id, p.id).run(); }
   if (d.state !== undefined) await env.DB.prepare('UPDATE kids SET state = ? WHERE id = ? AND parent_id = ?').bind(stateOf(d.state), id, p.id).run();
   const r = d.sticker == null
     ? await env.DB.prepare('UPDATE kids SET nick = ?, grade = ? WHERE id = ? AND parent_id = ?').bind(nick, grade, id, p.id).run()
