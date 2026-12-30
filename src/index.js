@@ -756,7 +756,7 @@ async function api(req, env, url, ctx) {
   if ((path === '/api/report/confirm' || path === '/api/report/stop') && m === 'POST') return reportPublic(req, env, H, path);
 
   const p = await parentFrom(req, env);
-  if (path === '/api/bank' && m === 'GET') return bank(p, env, url, req, fail); // visitors get a small sample
+  if (path === '/api/bank' && m === 'GET') return bank(p, env, url, req, fail, (subj, text) => ctx.waitUntil(sendEmail(env, 'admin@owlmarkapp.com', subj, text).catch(() => console.error('bank email failed')))); // visitors get a small sample
   if (!p) return fail(401, 'Please sign in.');
   if (path === '/api/worksheet' && (m === 'GET' || m === 'POST')) return worksheet(p, env, url, req, json, fail); // checks a child's own sign-in itself
   if (p.kid_id) {

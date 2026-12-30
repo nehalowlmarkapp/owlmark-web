@@ -527,7 +527,7 @@ function packCheck(){
   if (!PACKS || !['in', 'out'].includes(fam.state)) return false;
   let n = 0;
   for (const k of Object.keys(packGot)){ const s = Object.keys(SUBJ).find(x => SUBJ[x].pre === k.slice(0, -1)), g = k.slice(-1);
-    const want = fam.state === 'out' ? 'guest' : family(s) && fam.kids.some(c => nearG(s, c.grade) === g) ? 'full' : 'free';
+    const mine = fam.state === 'in' && fam.kids.some(c => nearG(s, c.grade) === g), want = mine ? family(s) ? 'full' : 'free' : fam.state === 'in' && fam.kids.some(c => ALLG.indexOf(c.grade) === ALLG.indexOf(g) + 1) ? 'free' : 'guest'; // the same rule as tierFor in src/bank.js
     if (packGot[k] !== want){ packDrop(k); n++; } }
   return n > 0;
 }

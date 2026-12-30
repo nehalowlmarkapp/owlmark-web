@@ -1,10 +1,12 @@
 // Local test bed: the real Worker (src/) over a SQLite file, serving dist/ (run tools/build-site.cjs first). No real keys, emails or payments.
-// Usage: node tools/local-server.mjs [port] [fresh]   Sign in with the cookie owl_sid=psid (parent) or ksid (the child Maya).
+// Usage: node tools/local-server.mjs [port] [fresh] [ship]   Sign in with the cookie owl_sid=psid (parent) or ksid (the child Maya).
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { DatabaseSync } from 'node:sqlite'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), PORT = +(process.argv[2] || 8822), TMP = '/tmp/owl-local-' + PORT, SRC = TMP + '/src', FILE = TMP + '/db.sqlite';
 fs.rmSync(SRC, { recursive: true, force: true }); fs.mkdirSync(SRC, { recursive: true });
 for (const f of fs.readdirSync(ROOT + '/src')) { let s = fs.readFileSync(`${ROOT}/src/${f}`, 'utf8'); if (f.endsWith('.js')) s = s.replace("import ix from './bank-index.json';", "import ix from './bank-index.json' with { type: 'json' };"); fs.writeFileSync(`${SRC}/${f}`, s); }
-if (process.argv[3] === 'fresh') fs.rmSync(FILE, { force: true });
+// The check scripts call the app's own functions, which the published app.js hides (tools/shrink.cjs), so they get the readable one. "ship" serves the published one.
+const SHIP = process.argv.includes('ship');
+if (process.argv.includes('fresh')) fs.rmSync(FILE, { force: true });
 const db = new DatabaseSync(FILE);
 const fix = a => a.map(v => v === undefined ? null : typeof v === 'boolean' ? (v ? 1 : 0) : v);
 const stmt = (q, args = []) => ({ q, args, bind: (...a) => stmt(q, a),
@@ -15,6 +17,7 @@ const DB = { prepare: q => stmt(q), async batch(list) { const out = []; for (con
 const TYPES = { html: 'text/html; charset=utf-8', js: 'application/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', txt: 'text/plain', xml: 'application/xml', mp3: 'audio/mpeg' };
 const ASSETS = { async fetch(req) { const u = new URL(typeof req === 'string' ? req : req.url); let p = decodeURIComponent(u.pathname); if (p.endsWith('/')) p += 'index.html';
   let f = path.join(ROOT, 'dist', p); if (!f.startsWith(ROOT + '/dist')) return new Response('no', { status: 403 });
+  if (p === '/app.js' && !SHIP) f = path.join(ROOT, 'public', 'app.js');
   if ((!fs.existsSync(f) || fs.statSync(f).isDirectory()) && fs.existsSync(f + '.html')) f += '.html';
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return new Response('Not found', { status: 404 });
   return new Response(fs.readFileSync(f), { headers: { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' } }); } };

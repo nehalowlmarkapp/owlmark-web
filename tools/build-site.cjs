@@ -219,14 +219,16 @@ ${engine.map(f => `/* ${f} */\n${src[f]}`).join('\n')}
 ${extra}Object.assign(OWL_TOPICS, OWL_DATA.topics); Object.assign(OWL_CCSS, OWL_DATA.ccss); Object.assign(OWL_PLANS, OWL_DATA.plans); for (const k in OWL_DATA.same) OWL_PLANS[k] = OWL_PLANS[OWL_DATA.same[k]];
 OWL_STATE.items = {}; delete window.OWL_DATA;
 `;
-fs.writeFileSync(path.join(OUT, 'engine.js'), eng);
+const SH = require('./shrink.cjs'), engOut = SH.js(eng);
+fs.writeFileSync(path.join(OUT, 'engine.js'), engOut);
+fs.writeFileSync(path.join(OUT, 'app.js'), SH.js(fs.readFileSync(path.join(PUB, 'app.js'), 'utf8'), true)); fs.writeFileSync(path.join(OUT, 'owl-notes.js'), SH.js(fs.readFileSync(path.join(PUB, 'owl-notes.js'), 'utf8')));
 let first = true;
-fs.writeFileSync(path.join(OUT, 'index.html'), html.replace(TAG, () => first ? (first = false, '<script src="engine.js"></script>\n') : ''));
+fs.writeFileSync(path.join(OUT, 'index.html'), SH.html(html).replace(TAG, () => first ? (first = false, '<script src="engine.js"></script>\n') : ''));
 
 for (const k in B) for (const it of B[k].items) for (const q of [].concat(it.psg || [])) if (!(B[k].passages && B[k].passages[q]) && !ST.passages[q]) stop(`${it.id} has no passage (${q})`);
 
 /* ---------- 5. Checks: the engine runs, and no question is in a public file ---------- */
-const E = page(); try { vm.runInContext(eng, E, { filename: 'engine.js' }); } catch (e) { stop('engine.js does not run: ' + e.stack); }
+const E = page(); try { vm.runInContext(engOut, E, { filename: 'engine.js' }); } catch (e) { stop('engine.js does not run: ' + e.stack); }
 if (nItems(E)) stop('engine.js holds questions, passages or lessons');
 for (const [n, k] of [['topics', 'OWL_TOPICS'], ['plans', 'OWL_PLANS'], ['drawings', 'OWL_FIGS'], ['state tests', 'OWL_STATE'], ['standards', 'OWL_CCSS']]) {
   const a = Object.keys(k === 'OWL_STATE' ? W[k].tests : W[k]).sort().join(), b = Object.keys(k === 'OWL_STATE' ? E[k].tests : E[k]).sort().join(); if (a !== b) stop(`${n} are missing in engine.js`); }
@@ -256,4 +258,4 @@ if (left.length) stop(`${left.length} questions or passages are in a public file
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'), SM.xml(U, ps, SM.dates(PUB, ps))); }
 if (['engine.js', 'index.html'].some(f => fs.readFileSync(path.join(OUT, f), 'utf8').includes(dir))) stop('the secret folder name is in a public file');
 if (fs.readdirSync(path.join(OUT, 'items')).some(f => !keep.has('items/' + f))) stop('a question file is still in dist/items');
-console.log(`dist/ ready: ${Object.keys(B).length} banks, ${all.length} questions behind /api/bank, engine ${Math.round(eng.length / 1024)} KB from ${engine.length} of ${files.length} files, version ${v}`);
+console.log(`dist/ ready: ${Object.keys(B).length} banks, ${all.length} questions behind /api/bank, engine ${Math.round(engOut.length / 1024)} KB${SH.on ? '' : ' (NOT shrunk)'} from ${engine.length} of ${files.length} files, version ${v}`);
