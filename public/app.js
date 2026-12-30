@@ -2445,10 +2445,10 @@ function intro(){
     <p class="note" id="tnone" hidden>No topic matches that search. Try a shorter word.</p>
     ${family() ? '' : upsell('Topic practice')}</section>` : ''}
     ${atEnd && pn !== 'plan' && pn !== 'topic' ? testSeg : ''}`;
-  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`).focus(); });
-  app.querySelectorAll('[data-s]').forEach(b => b.onclick = e => { e.preventDefault(); const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], st.kid, s); planWeek = null; save(); render(); app.querySelector(`[data-s="${s}"]`).focus(); });
-  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[bkey(k.grade)] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`).focus(); });
-  app.querySelectorAll('[data-std]').forEach(b => b.onclick = () => { STD = b.dataset.std; try { localStorage.setItem('owl.std', STD); } catch(e){} render(); app.querySelector(`[data-std="${STD}"]`).focus(); });
+  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`)?.focus(); });
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = e => { e.preventDefault(); const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], st.kid, s); planWeek = null; save(); render(); app.querySelector(`[data-s="${s}"]`)?.focus(); });
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[bkey(k.grade)] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`)?.focus(); });
+  app.querySelectorAll('[data-std]').forEach(b => b.onclick = () => { STD = b.dataset.std; try { localStorage.setItem('owl.std', STD); } catch(e){} render(); app.querySelector(`[data-std="${STD}"]`)?.focus(); });
   const ts = document.getElementById('tsearch');
   if (ts) ts.oninput = () => { const q = ts.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let any = false;
     app.querySelectorAll('[data-topic]').forEach(b => { const on = q.every(w => b.dataset.q.includes(w)); b.hidden = !on || (!q.length && !simAll && 'more' in b.dataset); any = any || on; });
