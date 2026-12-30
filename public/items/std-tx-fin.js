@@ -11,8 +11,8 @@
 const BK = window.OWL_BANK, TP = window.OWL_TOPICS, CC = window.OWL_CCSS, LS = window.OWL_LESSONS, POOL = (window.OWL_STATE || {}).items || {};
 const CAT = { 3: 'data', 4: 'data', 5: 'data', 6: 'dp', 7: 'dp', 8: 'dp' };
 const catOf = g => { const c = Object.keys(BK[g].cats || {}); return c.includes(CAT[g]) ? CAT[g] : c[c.length - 1]; };
-const topic = (g, id, name, note, after) => { const l = TP[g], i = l.findIndex(t => t.id === after), code = `TX.${g}.${id}`;
-  l.splice(i < 0 ? l.length : i + 1, 0, { id, name, codes: [code], only: 'TX' }); CC[g][id] = { cc: [], note }; return code; };
+const topic = (g, id, name, note, after, only = 'TX') => { const l = TP[g], i = l.findIndex(t => t.id === after), code = `TX.${g}.${id}`;
+  l.splice(i < 0 ? l.length : i + 1, 0, { id, name, codes: [code], only }); CC[g][id] = { cc: [], note }; return code; };
 const NOTE = 'Texas teaches money skills in every grade. The Common Core does not.';
 const kit = (g, code, p = 'tf' + g) => {
   const B = BK[g], NEW = []; let n = 0;
@@ -192,7 +192,7 @@ LS['7'].fin = { emoji: '📈', hook: 'Two friends each save $1,000 at 10%. One g
   ex: { q: 'How much simple interest does $800 earn at 3% in 4 years?', a: '$96', why: '800 × 0.03 = $24 for one year.\n4 × $24 = $96.\nSimple interest is the same amount every year.' }, wrong: ['$24', '$896', '$9.60'] };
 }
 {
-const { mc, en, mu, two, done } = kit('7', topic('7', 'solid', 'Prisms and pyramids: volume and surface area', 'Texas teaches this in grade 7. The Common Core has prisms in grade 7 (7.G.B.6).', 'area'), 'ts7');
+const { mc, en, mu, two, done } = kit('7', topic('7', 'solid', 'Prisms and pyramids: volume and surface area', 'Your state teaches this skill in this grade.', 'area', 'TX SC'), 'ts7');
 two(3, 'A square pyramid and a rectangular prism have the same base, 6 cm by 6 cm, and the same height, 10 cm.', ['What is the volume of the pyramid?', ['120 cubic cm', '360 cubic cm', '180 cubic cm', '60 cubic cm']], ['How many pyramids full of water fill the prism?', ['3', '2', '6', '10']],
   'Step 1: Find the area of the base. Then use the height.\nStep 2: Base: 6 × 6 = 36 square cm. Prism: 36 × 10 = 360 cubic cm.\nStep 3: A pyramid holds one third of a prism with the same base and height: 360 ÷ 3 = 120 cubic cm.\nStep 4: So 3 pyramids fill the prism.\nWhy one third? A pyramid gets smaller and smaller toward its top, so it holds much less than the prism.');
 en(3, 'A tent is a triangular prism. The triangle is 8 ft wide and 6 ft high, and the tent is 9 ft long. How many cubic feet of air are inside?', 216, 'cubic feet',

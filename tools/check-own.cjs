@@ -20,7 +20,7 @@ const sql = async q => (await fetch(`${B}/__sql?${encodeURIComponent(q)}`)).json
           const its = z.seq.map(x => D.byId[x]), P = D.prof, T = OWL_TOPICS[g], c = {};
           for (const it of its) { const t = T.find(t => OWL_TOPICS.match(t, it)); if (t && !L.includes(t.id)) out.push(`${k} ${mode}: ${it.id} is about "${t.name}"`); if (P && P.cat) { const x = P.cat(it, g); c[x] = (c[x] || 0) + 1; } }
           if (new Set(z.seq).size !== z.seq.length) out.push(`${k} ${mode}: a question twice`); const len = mode === 'full' && P && (P.len || (P.grades && P.grades[g] || {}).len); if (len && (its.length < len - 2 || its.length > len + 3)) out.push(`${k} full: ${its.length} questions and not ${len}`);
-          if (mode === 'full') sum.push(its.length + JSON.stringify(c)); if (P && mode === 'full') for (const x in P.cats) if (!c[x]) out.push(`${k} full: nothing in ${P.cats[x]}`);
+          if (mode === 'full') sum.push(its.length + JSON.stringify(c) + ' moved: ' + its.filter(x => /^OWN/.test((x.align || {})['FL-BEST'] || '')).length); if (P && mode === 'full') for (const x in P.cats) if (!c[x]) out.push(`${k} full: nothing in ${P.cats[x]}`);
         } return { out, sum }; }, [`k_${g}${s}`, k, N]);
       bad.push(...r.out); made++; if (process.env.SHOW) console.log(k, r.sum.join(' ')); } }));
   clearInterval(clean); await b.close(); console.log(`${made} of ${n} grade lists checked`); console.log(bad.length ? 'PROBLEMS\n' + [...new Set(bad)].slice(0, 40).join('\n') : 'No problems'); process.exit(bad.length ? 1 : 0);

@@ -19,12 +19,79 @@ const OWN = window.OWL_MATH_OWN = {
   'K~TX': 'count seq cmp teen ten facts word shapes build meas data',
   '1~TX': 'count pv cmp more facts three word eq money shapes frac len time data',
   '2~TX': 'pv cmp more facts add100 add1000 word eq even arrays frac money shapes rows len time data',
-  '3~TX': 'pv round addsub est mult facts div unk props x10 multi unit nline equiv cmpf area perim quad equal time liquid mass graphs lineplot pat fin',
-  '4~TX': 'pv round dec addsub mult div est multi eq pat equiv cmpf addf area angles shapes conv timemoney data fin',
-  '5~TX': 'pv round mult div decas decmd addf multf divf multi ooo pat vol area shapes coord conv money data fin',
-  '6~TX': 'rat abs int intmd frmd decmd multi gcf exp fdp ratio rate pct expr equiv eq twovar ineq coord area vol stats plots fin',
-  '7~TX': 'ops conv word propr prop urate propw pct units eq ineq circle area scale angles solid prob sample stats graphs fin',
-  '8~TX': 'irr sci slope lineq func eq sys scatter pyth volcs angles trans congr sim fin'
+  '3~TX': 'pv round addsub est mult two facts div unk props x10 multi coins unit nline equiv cmpf poly quad area perim equal time liquid mass graphs lineplot pat fin',
+  '4~TX': 'pv round dec addsub decas mult div est multi eq pat equiv cmpf addf area angles shapes conv timemoney data fin',
+  '5~TX': 'pv round prime mult div decas decmd addf multf divf multi ooo pat vol area shapes coord conv money data fin',
+  '6~TX': 'rat abs int intmd frmd decmd multi gcf exp fdp ratio rate pct expr equiv eq twovar ineq coord area tsum vol stats plots fin',
+  '7~TX': 'ops conv word propr prop urate propw pct units sim eq ineq circle area scale angles solid prob sample stats graphs fin',
+  '8~TX': 'irr sci slope lineq func eq sys scatter pyth volcs sa angles trans congr sim fin',
+
+  // VIRGINIA, 2023 Mathematics Standards of Learning (doe.virginia.gov, grade documents and the full K-8 text), on the tests of 2026-27.
+  'K~VA': 'count seq cmp teen facts ten word meas shapes build data',
+  '1~VA': 'count pv cmp money frac facts eq word len shapes time data',
+  '2~VA': 'skip pv cmp even frac money facts add100 word eq len time shapes data',
+  '3~VA': 'pv round unit cmpf coins addsub est mult div facts multi liquid mass area perim time poly graphs pat',
+  '4~VA': 'pv round equiv cmpf dec addsub est mult div facts factors gcf multi addf multf decas conv timemoney area shapes solid lgr prob pat',
+  '5~VA': 'pv round cmpf prime mult div multi addf gcf multf decas decmd ooo conv area tria vol ang tsum shapes data prob pat',
+  '6~VA': 'fdp rat abs exp frmd multi int intmd circle area coord symm graphs stats ratio rate eq ineq',
+  '7~VA': 'sci conv roots ops word prop propr propw units prism cyl sim scale dil prob slope expr eq ineq',
+  '8~VA': 'irr pct angles pyr trans pyth area prob box scatter expr func lineq slope eq ineq',
+
+  // OKLAHOMA, 2022 Oklahoma Academic Standards for Mathematics (oklahoma.gov; grade 8 is Pre-Algebra).
+  'K~OK': 'count seq cmp ten build shapes meas data',
+  '1~OK': 'pv count more cmp facts word eq frac money shapes len time data',
+  '2~OK': 'pv more even cmp facts add100 word eq arrays frac money shapes len time data',
+  '3~OK': 'pv round addsub est mult facts div two unit nline cmpf coins pat props unk poly ang perim area time graphs lineplot',
+  '4~OK': 'pv round facts mult est multi div equiv cmpf addf dec timemoney pat eq shapes solid angles area vol conv data',
+  '5~OK': 'pv round cmpf div multi addf decas pat coord ooo shapes vol ang conv data',
+  '6~OK': 'rat int fdp exp gcf ratio rate pct frmd decmd multi coord twovar expr equiv eq ineq trans symm area pairs tsum stats prob',
+  '7~OK': 'conv abs ops word propr propw prop pct eq ineq expr prism area circle sim dil scale trans stats graphs prob',
+  '8~OK': 'exp sci irr func lineq slope expr eq ineq pyth sa stats scatter prob',
+
+  // NEBRASKA, 2022 College and Career Ready Standards for Mathematics (adopted text).
+  'K~NE': 'count seq cmp teen ten facts word shapes build meas data',
+  '1~NE': 'count pv cmp facts more addsub2 eq three word shapes frac len money time data',
+  '2~NE': 'skip pv cmp facts add100 more add1000 word arrays even shapes rows frac len money time data',
+  '3~NE': 'pv unit equiv nline whole cmpf addsub est unk multi props mult div facts x10 quad perim area liquid mass time graphs lineplot',
+  '4~NE': 'pv round dec equiv cmpf addf multf factors addsub mult div est eq multi shapes angles conv area data',
+  '5~NE': 'pv round cmpf fdiv1 multf divf addf decas mult div ooo shapes coord pat conv area vol data',
+  '6~NE': 'gcf rat abs div decmd frmd exp ratio rate pct fdp coord expr equiv eq ineq area vol plots stats graphs prob',
+  '7~NE': 'ops word propr prop propw pct scale expr eq ineq angles area prism circle sample prob',
+  '8~NE': 'irr sci exp roots eq slope angles trans congr sim pyth volcs scatter',
+
+  // SOUTH CAROLINA, 2025 College- and Career-Ready Mathematics Standards, and the SC READY assessment specifications of September 2026.
+  'K~SC': 'count seq cmp teen ten facts word shapes meas data',
+  '1~SC': 'pv more count cmp frac eq word facts addsub2 len time money shapes data',
+  '2~SC': 'pv more cmp frac add100 eq word facts even arrays len time money shapes data',
+  '3~SC': 'pv round unit whole equiv cmpf addsub mult div facts unk pat area perim coins time liquid ang lines graphs lineplot',
+  '4~SC': 'pv round dec equiv cmpf addsub est mult div addf multf decas factors pat multi eq area timemoney shapes data',
+  '5~SC': 'pv round cmpf mult div decas decmd addf multf divf gcf pat ooo area vol conv coord data prob',
+  '6~SC': 'fdp rat abs twovar expr exp eq ineq ratio rate equiv int intmd frmd decmd multi area vol pairs coord plots stats prob',
+  '7~SC': 'conv propr prop propw pct eq ineq expr urate units exp ops word circle tri solid tsum sim scale angles stats prob',
+  '8~SC': 'fdp irr func lineq slope compf eq ineq exp pyth volcs angles congr sim trans scatter stats prob',
+
+  // INDIANA, 2023 Academic Standards (in.gov/doe). A 2026 set takes over for teaching and tests in 2027-28: read it again then.
+  'K~IN': 'count seq cmp teen facts ten word shapes meas data',
+  '1~IN': 'count pv cmp facts eq word addsub2 shapes frac len time money data',
+  '2~IN': 'skip pv even cmp word add100 add1000 shapes rows frac len time money data',
+  '3~IN': 'pv unit nline equiv cmpf round addsub mult div facts pat quad lines equal liquid mass time coins area perim graphs',
+  '4~IN': 'pv equiv cmpf dec round mult div factors multi addf pat shapes conv timemoney area data',
+  '5~IN': 'cmpf fdiv1 pv round pct div multi addf multf divf decas decmd coord shapes conv area tria vol data',
+  '6~IN': 'rat frmd decmd multi gcf equiv exp fdp rate ratio twovar expr eq ineq coord abs tsum inang area vol plots stats',
+  '7~IN': 'ops primef roots propr prop propw pct expr word eq ineq slope scale circle cyl prism sample stats prob',
+  '8~IN': 'irr exp eq ineq func lineq slope compf sys trans sim volcs pyth scatter prob',
+
+  // MINNESOTA: Kindergarten to grade 2 follow the 2022 standards; grades 3 to 8 the 2007 standards, which the MCA-III of spring 2027
+  // still tests. The 2022 standards come to every grade, with the MCA-IV, in 2027-28: read grades 3 to 8 again then.
+  'K~MN': 'count seq cmp teen ten facts word shapes build meas data',
+  '1~MN': 'count pv cmp facts word addsub2 eq frac len money shapes data',
+  '2~MN': 'pv cmp more add100 add1000 word facts eq frac arrays rows skip len money shapes data',
+  '3~MN': 'pv round addsub mult div facts two unit nline cmpf pat unk lines poly perim time coins graphs lineplot',
+  '4~MN': 'facts mult est multi div equiv cmpf addf dec round pat eq shapes angles area data',
+  '5~MN': 'div multi pv round cmpf addf decas pat coord ooo shapes tria vol sa data',
+  '6~MN': 'fdp gcf ratio rate pct frmd decmd multi twovar expr equiv eq ineq area vol pairs tsum inang prob',
+  '7~MN': 'conv ops word abs propr propw prop pct expr eq ineq circle cyl sim scale trans stats graphs prob',
+  '8~MN': 'irr exp sci func slope lineq expr ooo roots eq ineq sys pyth scatter'
 };
 const T = window.OWL_TOPICS, P = window.OWL_PLANS, S = window.OWL_SCI_LIST = window.OWL_SCI_LIST || {};
 const nameOf = (g, id) => T[g].find(t => t.id === id).name;
@@ -56,16 +123,25 @@ for (const [key, str] of Object.entries(OWN)){
   W.forEach((w, i) => w.days.forEach(d => { if (d.topic && d.review && !on(d.topic)){ let j = i - 1; const before = []; for (; j >= 0; j--) for (const x of W[j].days) if (x.topic && !x.review && !before.includes(x.topic)) before.push(x.topic); d.topic = before[Math.min(2, before.length - 1)] || w.days[0].topic; } }));
 }
 
-/* A topic that the state does not teach in this grade stays off its full-length test. Questions without a topic stay as they were. */
-const ST = window.OWL_STATE;
+/* Full-length tests. A topic that the state does not teach in this grade stays off its test. A topic of std-more.js or std-borrow.js (its code
+   starts with OWN) is on the test of the states that teach it, in the category of an older question of the same kind (LIKE), and on no
+   other test. Questions without a topic stay as they were. */
+const LIKE = { '3.two': 'NSO.2.4', '3.coins': 'M.2.1', '3.poly': 'GR.1.2', '3.ang': 'GR.1.1', '4.decas': 'NSO.2.6', '4.gcf': 'AR.3.1', '4.lgr': 'DP.1.1', '4.prob': 'DP.1.1', '4.solid': 'GR.1.1', '4.vol': 'GR.2.1',
+  '5.prime': 'NSO.2.1', '5.gcf': 'NSO.2.1', '5.cmpf': 'NSO.1.4', '5.ang': 'GR.1.1', '5.tsum': 'GR.1.1', '5.tria': 'GR.2.1', '5.sa': 'GR.3.1', '5.prob': 'DP.1.2',
+  '6.circle': 'GR.2.1', '6.tsum': 'GR.2.1', '6.inang': 'GR.2.1', '6.pairs': 'GR.2.1', '6.symm': 'GR.2.1', '6.trans': 'GR.1.1', '6.prob': 'DP.1.1', '6.graphs': 'DP.1.1',
+  '7.abs': 'NSO.2.1', '7.primef': 'NSO.1.2', '7.sci': 'NSO.1.2', '7.roots': 'NSO.1.2', '7.slope': 'AR.4.2', '7.prism': 'GR.1.4', '7.sim': 'GR.1.5', '7.dil': 'GR.1.5', '7.trans': 'GR.1.5', '7.tsum': 'GR.1.5',
+  '8.pct': 'NSO.1.7', '8.fdp': 'NSO.1.2', '8.expr': 'AR.1.3', '8.area': 'GR.1.1', '8.sa': 'GR.1.1', '8.pyr': 'GR.1.1', '8.box': 'DP.1.1', '8.stats': 'DP.1.1' };
+const ST = window.OWL_STATE, own = it => { const c = (it.align && it.align['FL-BEST']) || ''; return c.startsWith('OWN.') ? c.slice(4) : ''; };
 const off = window.OWL_MATH_OFF = (it, g, s) => { const l = OWN[g + '~' + s], t = l && (T[g] || []).find(t => T.match(t, it)); return !!t && !` ${l} `.includes(` ${t.id} `); }; // app.js asks this for Kindergarten to grade 2, which have no state profile
 if (ST && ST.profile){
   const base = ST.profile;
   ST.profile = (state, subj, grade, ...r) => {
-    const p = base(state, subj, grade, ...r); if (!p || subj !== 'math' || !OWN[grade + '~' + state]) return p;
-    const on = p.onTest; // the profile is made new on every call (see _gap.js)
-    p.onTest = function(it, g){ return !off(it, g, state) && (on ? on.call(this, it, g) : !it.practice); };
+    const p = base(state, subj, grade, ...r); if (!p || subj !== 'math') return p;
+    const on = p.onTest, cat = p.cat, list = OWN[grade + '~' + state] || ''; // the profile is made new on every call (see _gap.js)
+    p.onTest = function(it, g){ const k = own(it); if (k) return ` ${list} `.includes(` ${k.split('.')[1]} `); return !(list && off(it, g, state)) && (on ? on.call(this, it, g) : !it.practice); };
+    p.cat = function(it, g){ const k = own(it); return cat.call(this, k ? { ...it, align: { 'FL-BEST': `MA.${k.split('.')[0]}.${LIKE[k]}` } } : it, g); };
     return p;
   };
 }
+for (const [k, n] of Object.entries(window.OWL_BORROW || {})) if (!LIKE[k.slice(4)]) throw new Error('std-own.js: LIKE has no ' + k);
 }
