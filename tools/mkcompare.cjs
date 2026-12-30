@@ -32,6 +32,7 @@ module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP }) => {
   const css = `.cmp{border:2px solid var(--teal2);border-radius:16px;padding:14px 16px;margin:18px 0 12px}.cmp>b{display:block;font:600 19px Fredoka,sans-serif;margin:0 0 8px}
 .cmp .pick{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.cmp label{font-weight:700;font-size:15px;display:grid;gap:4px;min-width:0}
 .cmp select,.cmp button{font:inherit;font-weight:700;min-height:46px;border:2px solid var(--teal2);border-radius:12px;padding:8px 10px;background:#fff;color:#10262d;width:100%;min-width:0}.cmp button{cursor:pointer;width:auto;padding:8px 16px}
+.chg{background:#fff4d1;color:#10262d;border-radius:18px;padding:18px 20px 10px;margin:24px 0}.chg h2{margin:0 0 10px;color:#10262d}.cite{border:2px solid var(--teal2);border-radius:14px;padding:12px 16px;scroll-margin-top:20px}.cite span{overflow-wrap:anywhere}
 .key{padding-left:22px}.key li{margin:0 0 8px}
 .ct td:nth-child(2) b,.ct th b{font-size:15px}.ct th[scope=row]{white-space:normal;min-width:120px}.ct th small{font:400 14px 'Nunito Sans',sans-serif}.ct tr[hidden],#cmore[hidden]{display:none!important}.ct thead th{position:sticky;top:0}#cmore{display:block;width:100%;font:800 17px 'Nunito Sans',sans-serif;min-height:50px;border:2px solid var(--teal2);border-radius:999px;background:transparent;color:inherit;cursor:pointer;margin:4px 0 12px}
 @media print{#cmp,#cmore{display:none!important}.ct tr,.key li{break-inside:avoid}.ct thead th{position:static}h2,h3{break-after:avoid}}
@@ -39,7 +40,7 @@ module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP }) => {
 @media(max-width:700px){.cmp .pick{grid-template-columns:1fr 1fr}.cmp button{grid-column:1/-1;width:100%}.ct td{grid-template-columns:7.5em 1fr}}
 `;
   return head(title, desc, url).replace('</style>', css + '</style>') + `<h1>State tests compared: all 50 states and DC</h1>
-<p class="meta">Grades 3 to 8 · 2026–27 school year · checked ${day}</p>
+<p class="meta">Grades 3 to 8 · 2026–27 school year<br><b>Last updated <time datetime="${F.checked}">${day}</time></b> · <a href="#cite">Cite this page</a></p>
 <p><b>State tests are not all alike.</b> A math test has ${lo} questions in one state and ${hi} in another. Some let a child work until they finish, and others stop when time is up. This page puts all of them side by side.</p>
 <h2>What we found</h2>
 <ul class="key">
@@ -48,6 +49,12 @@ module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP }) => {
 <li><b>At least ${ad.length} of 51 are adaptive.</b> The questions get harder or easier as your child answers.</li>
 <li><b>${sci58.length} test science in grades 5 and 8.</b> The others use different grades, or more of them.</li>
 </ul>
+<div class="chg" id="changes"><h2>What is changing</h2>
+<ul class="key">
+<li><b>Texas:</b> spring 2027 is the last STAAR for grades 3 to 8. A new test, the Student Success Tool, starts in 2027–28.</li>
+<li><b>Maryland:</b> MSTAR is new in 2026–27 and replaces the older reading and math tests. The state says it is about 25% shorter.</li>
+<li><b>Wyoming:</b> WY-TOPP moved to a new testing company for 2026–27, so practice screens may look different.</li>
+</ul></div>
 <h2>Find your state</h2>
 <div class="cmp" id="cmp" hidden><b>See one state, or compare two</b><div class="pick"><label>State<select id="c1"><option value="">All states</option>${opt}</select></label><label>Compare with<select id="c2"><option value="">None</option>${opt}</select></label><button type="button" id="c0">Show all</button></div></div>
 <table class="gt ct" id="ct"><thead><tr><th scope="col">State and test</th><th scope="col">Math questions</th><th scope="col">ELA questions</th><th scope="col">Time</th><th scope="col">Writing</th><th scope="col">Science grades</th></tr></thead><tbody>
@@ -58,12 +65,7 @@ ${rows.map(r => `<tr id="${slug(r.n)}" data-c="${r.c}"><th scope="row"><a href="
 <p>ELA means English language arts: reading, and in most states writing too. A range such as "38 to 48" covers grades 3 to 8, because older grades often get more questions.</p>
 <p>Question counts are the ones Owlmark uses in its own practice tests. We set them from each state's published test design. On test day your child may see up to about 10 more, because states mix in new questions that do not count. An adaptive test can also vary from child to child. "Not published" means the state does not give a number.</p>
 <p>Times are for most children. A child with an IEP or a 504 plan may get more. Your school has the final word on dates and times.</p>
-<h2>What is changing</h2>
-<ul class="key">
-<li><b>Texas:</b> spring 2027 is the last STAAR for grades 3 to 8. A new test, the Student Success Tool, starts in 2027–28.</li>
-<li><b>Maryland:</b> MSTAR is new in 2026–27 and replaces the older reading and math tests. The state says it is about 25% shorter.</li>
-<li><b>Wyoming:</b> WY-TOPP moved to a new testing company for 2026–27, so practice screens may look different.</li>
-</ul>
+<p class="cite" id="cite"><b>Cite this page:</b> Owlmark. "State tests compared: all 50 states and DC." Last updated ${day}. <span>${url}</span></p>
 <h2>What about Kindergarten to grade 2?</h2>
 <p>Most state tests start in grade 3, but younger children are often checked too, usually with a short reading check. Florida checks reading and math three times a year from Kindergarten. Alabama gives its state test in grade 2, Indiana gives its IREAD reading test in grade 2, and Arkansas has state tests from Kindergarten. Open your state's page to see what your school does.</p>
 <h2>Questions parents ask</h2>
