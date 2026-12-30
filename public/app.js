@@ -433,10 +433,14 @@ function extend(){
   const isXl = it => { const k = it && [].concat(it.psg || [])[0], q = k && psgOf(k); return !!(q && q.xl); };
   const xl1 = prof && prof.xl && st.mode === 'full' && st.subject === 'read' && !st.seq.some(id => isXl(byId[id])) ? pool1.filter(u => isXl(byId[u.ids[0]]) && !over(u)) : [];
   // One long (xl) set per test: once the test has one, the other xl sets wait for a later test.
-  const hasXl = st.mode === 'full' && st.subject === 'read' && st.seq.some(id => isXl(byId[id])), plan = st.mode === 'full' && st.subject === 'read' && (flRead || prof && prof.mix && !prof.xl) && !slots && !sh, // a test with a planned number of questions for each part
+  const hasXl = st.mode === 'full' && st.subject === 'read' && st.seq.some(id => isXl(byId[id])), plan = st.mode === 'full' && st.subject === 'read' && (flRead || !prof && /^[K12]$/.test(st.grade) || prof && prof.mix && !prof.xl) && !slots && !sh, // a test with a planned number of questions for each part
     nx = l => hasXl || (plan && (share[cat] || 0) - (asked[cat] || 0) < 10) ? l.filter(u => !isXl(byId[u.ids[0]])) : l; // no 12-question set for a part that needs only a few more
   // Which questions of a set still have room in the plan, and how many of its first 5 questions would not (fewer is better).
-  const roomIn = ids => { const a = { ...asked }; return ids.filter(id => { const c = byId[id].cat; return (a[c] = (a[c] || 0) + 1) <= (share[c] || 0); }); };
+  // Questions a state quota brings later (Iowa: nine language questions at the end) keep their places, or word questions on the
+  // passages would use them up and the part would run over (2026-12-30: 19 of 14 in Iowa).
+  const owe = {}; if (plan && prof && prof.quota){ const m = new Map(); for (const x of prof.quota) if (x.force && x.cat && x.test) m.set(x.test, { cat: x.cat, n: Math.max(x.n, (m.get(x.test) || { n: 0 }).n) });
+    for (const [t, x] of m) owe[x.cat] = (owe[x.cat] || 0) + Math.max(0, x.n - st.seq.filter(id => byId[id] && t(byId[id])).length); }
+  const roomIn = ids => { const a = { ...asked }; for (const k in owe) a[k] = (a[k] || 0) + owe[k]; return ids.filter(id => { const c = byId[id].cat; return (a[c] = (a[c] || 0) + 1) <= (share[c] || 0); }); };
   // The plan comes before the level (Nehal 2026-12-30: "we still have to make sure the blueprints are followed for each grade and state").
   // Early in the test, a part that would run far ahead of its pace waits: otherwise one rich set uses up its places and later sets go over.
   const paceN = u => { if (!plan || u.ids.length < 2) return 0; const c = {}, n = st.seq.length + Math.min(6, u.ids.length); u.ids.forEach(id => { const k = byId[id].cat; c[k] = (c[k] || 0) + 1; }); return Object.keys(c).reduce((m, k) => m + Math.max(0, (asked[k] || 0) + c[k] - (share[k] || 0) * n / target - 2), 0); };
@@ -450,7 +454,7 @@ function extend(){
     return 2 * Math.abs(m - want) + 4 * Math.max(0, m - want - .7) + (smpN && u.words > 350 ? Math.min(1.5, (u.words - 350) / 400) : 0) + (l.length ? 0 : 6) + (smpAll.length && u.ids.some(id => smpSeen.has(id)) ? 3.2 : 0) + (u.ids.some(id => byId[id].rsv) ? (want > 2 ? 1.5 : .6) : 0); };
   const smpSeen = smp ? seenGet() : null; // a question one level off comes before one the child has answered; one two levels off does not
   const tkS = smp ? new Set(st.seq.map(id => byId[id] && tmplKey(byId[id]))) : new Set();
-  const pick = (xl1.length ? xl1 : longN.length ? longN : lvlN.length ? lvlN : poolN.length ? poolN : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (lvD(a) + kpen(a) + rpen(a) + 3 * outN(a) + 1.2 * paceN(a)) - (lvD(b) + kpen(b) + rpen(b) + 3 * outN(b) + 1.2 * paceN(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  const pick = (xl1.length ? xl1 : longN.length ? longN : lvlN.length ? lvlN : poolN.length ? poolN : pool1).sort((a, b) => over(a) - over(b) || (plan ? 0 : nmc(a) - nmc(b)) || (plan ? 3 * nmc(a) - 3 * nmc(b) : 0) + (lvD(a) + kpen(a) + rpen(a) + 4 * outN(a) + 2 * paceN(a)) - (lvD(b) + kpen(b) + rpen(b) + 4 * outN(b) + 2 * paceN(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   // The test ends on its named length: the last passage sets ask only as many of their questions as still fit, and no set
   // leaves just 1 or 2 questions over for one more passage (beta tester, 2026-12-23: "labelled 39, presented 41").
   const single = free.some(u => u !== pick && u.ids.length === 1 && !byId[u.ids[0]].psg && byId[u.ids[0]].type !== 'write' && share[u.cat]);
@@ -460,6 +464,8 @@ function extend(){
   // A passage set carries questions for more than one part of the state's plan. Questions for a part that already has its number are
   // left out, as long as the passage keeps at least 5 questions (a very long one 8). Main-features review, 2026-12-29: some reading
   // tests had twice the planned questions in one part. Sets a state asks for as a whole stay together.
+  // A set with one kind of question (listening, research) asks only as many as the state's plan still has for it (Wyoming listening: 0 to 6% of the test, so 2 questions, not 4).
+  if (plan && ids.length > 1 && ids.every(id => byId[id].cat === byId[ids[0]].cat)){ const c = byId[ids[0]].cat, r = (share[c] || 0) - (asked[c] || 0) - (owe[c] || 0); if (r >= 2 && r < ids.length || c === 'listen' && r === 1) ids = askFrom(pick, r); }
   if (plan && ids.length > 4){ const inPlan = new Set(roomIn(ids)), least = isXl(byId[ids[0]]) ? 8 : 4;
     for (const id of ids) if (inPlan.size < least) inPlan.add(id);
     ids = ids.filter(id => inPlan.has(id)); }

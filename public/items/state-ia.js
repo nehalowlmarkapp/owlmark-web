@@ -50,8 +50,8 @@ const isEssay = it => it.type === 'write' && (!!it.essay || !it.solo), isSR = it
   isLW = it => it.cat === 'lw' && it.type !== 'write' && !isVoc(it); // draft and grammar questions (vocabulary questions ride with passages)
 const num = it => { const m = /R[LI]\.\d+\.(\d+)/.exec((it.align && it.align.CCSS) || ''); return m ? +m[1] : 0; };
 const RN = { 3: 42, 4: 43, 5: 44, 6: 46, 7: 47, 8: 47 }; // items on the Iowa LEAD Reading test
-const rg = g => { const R = RN[g], len = R + 10, voc = Math.round((R - 2) * .12), rest = R - 2 - voc, cs = Math.round(rest * .3), iki = Math.round(rest * .12),
-  mix = { kid: rest - cs - iki, cs, iki, lw: 9 + voc, resp: 3 }; // reading questions lean to key ideas because passages carry mixed questions // passages carry mixed questions, so the targets lean to key ideas to land near 50 / 35 / 15
+const rg = g => { const R = RN[g], len = R + 10, voc = Math.round((R - 2) * .12), rest = R - 2 - voc, cs = Math.round(rest * .35), iki = Math.round(rest * .15),
+  mix = { kid: rest - cs - iki, cs, iki, lw: 9 + voc, resp: 3 }; // 50 / 35 / 15 of the reading questions
   return { len, mix, resp: 3, quota: [{ cat: 'resp', n: 1, from: 12, force: true, test: isSR }, { cat: 'resp', n: 2, from: 30, force: true, test: isSR }, { cat: 'resp', n: 1, from: len - 11, force: true, test: isEssay }, { cat: 'lw', n: 9, from: len - 16, force: true, test: isLW }] }; };
 const read = ST.readCC({ nm: 'LEAD', agency: 'the Iowa Department of Education', short: 'LEAD ELA', test: 'Iowa LEAD English Language Arts practice',
   cats: ['kid', 'cs', 'iki', 'lw', 'resp'], names: { kid: 'Reading: Key Ideas and Details', cs: 'Reading: Craft and Structure', iki: 'Reading: Integration of Knowledge and Ideas', lw: 'Language and Writing', resp: 'Writing: essay' },
