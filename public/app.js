@@ -80,7 +80,9 @@ function formulaOf(it){
   // Already there? ("Area = length × width", "C = π × d", "P = 2 × (l + w)")
   // Already stated near the top ("Area = 1/2 × base × height"): keep the explanation, still lead the hint with the formula.
   const has = /(perimeter|area|volume|circumference|\b[PAVC])\s*=\s*(\(?\s*)?(1\/2|1\/3|4\/3|π|pi|2\s*×|side|length|base|l\b|s\b|b\b)/i.test(why.split('\n').slice(0, 3).join(' '));
-  return has ? { f: f[2], has } : f[2];
+  // Grade 4 and up: also when the first lines name the shape ("Area of a parallelogram = base × height"), so the same line does not come twice.
+  const named = +st.grade >= 4 && /(perimeter|area|volume|circumference) of (a|an|the) [a-z ]{3,24}=\s*(\(?\s*)?(1\/2|1\/3|4\/3|½|⅓|π|pi\b|2\s*×|side|length|base|area of the base)/i.test(why.split('\n').slice(0, 2).join(' '));
+  return has || named ? { f: f[2], has: true } : f[2];
 }
 function withFormula(it){ const f = formulaOf(it); return !f ? it : f.has ? { ...it, formula: f.f } : { ...it, formula: f, why: `Start with the formula: ${f}.\n` + String(it.why || '') }; }
 function mix(it, sh = bank.shuffle){
@@ -5749,7 +5751,7 @@ function renderFamily(){
         <p>${esc(d.nick)} can sign in on any device with this username and password. We also emailed it to you.</p>${loginCard(d.nick, d.login, d.password)}
         <div class="row-b" style="margin-top:14px"><button class="sun" type="button" id="dnext">Continue</button><button class="ghost" type="button" id="dprint">Print login card</button></div></div>`
       : `<div class="panel wiz" style="max-width:560px"><div class="wbar" aria-hidden="true"><i style="width:100%"></i></div><h3 class="wq" style="margin-top:14px">As ${esc(d.nick)} practices, you'll see what's working</h3>
-        <ul class="perks"><li>${esc(d.nick)} practices math and reading skills built on ${std}, and questions adjust to ${esc(d.nick)}'s level.</li><li>A daily 10 minutes mixes a quick review, a skill to fix and something new, with a streak to keep going.</li><li>Every answer comes with a kid-friendly explanation, and ${esc(d.nick)} earns stickers along the way.</li><li>You get a clear picture of the skills ${esc(d.nick)} has mastered and what to practice next, plus a weekly email with progress toward ${esc(d.nick)}'s weekly goals.</li></ul>
+        <ul class="perks"><li>${esc(d.nick)} practices ${hasSubj('sci', d.state, (kidById(d.id) || {}).grade) ? 'math, science and reading' : 'math and reading'} skills built on ${std}, and questions adjust to ${esc(d.nick)}'s level.</li><li>A daily 10 minutes mixes a quick review, a skill to fix and something new, with a streak to keep going.</li><li>Every answer comes with a kid-friendly explanation, and ${esc(d.nick)} earns stickers along the way.</li><li>You get a clear picture of the skills ${esc(d.nick)} has mastered and what to practice next, plus a weekly email with progress toward ${esc(d.nick)}'s weekly goals.</li></ul>
         <div class="row-b"><button class="sun" type="button" id="dnext">Go to ${esc(d.nick)}'s page</button></div></div>`;
     document.getElementById('dnext').onclick = () => { if (d.step === 1){ d.step = 2; } else { famDone = null; const h = '#child/' + d.id; if (location.hash !== h){ location.hash = h; window.scrollTo(0, 0); return; } } renderFamily(); window.scrollTo(0, 0); };
     const pr = document.getElementById('dprint'); if (pr) pr.onclick = () => printCard(d.nick, d.login, d.password);
@@ -5851,7 +5853,7 @@ function renderAccount(){
       : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Each child gets their own username and a simple password for Kid sign in, which can only practice: kids can't see this Account page or billing. Kids never need an email.</p>${fam.kids.length >= 3 ? '<p class="note"><b>3 of 3 child profiles used.</b> To add a different child, remove one first. Removing a child deletes their results.</p>' : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;
   const rp = fam.report || { on: true, recipients: [] };
   const repSec = `<div class="asec" id="repsec"><h3>Weekly progress email</h3>
-    <label class="check"><input type="checkbox" id="repon" ${rp.on ? 'checked' : ''}> <span>Email me a progress report every Sunday at about 9 AM Eastern Time, one email per child: days practiced, math and reading scores with charts, skills going well, and what to practice next.</span></label>
+    <label class="check"><input type="checkbox" id="repon" ${rp.on ? 'checked' : ''}> <span>Email me a progress report every Sunday at about 9 AM Eastern Time, one email per child: days practiced, scores with charts for each subject, skills going well, and what to practice next.</span></label>
     <div class="row-b" style="margin:8px 0 4px"><button class="ghost" type="button" id="reppv">Preview the email here</button><button class="ghost" type="button" id="repnow">Send me this week's report now</button></div><p class="note" style="margin:0 0 4px">Both show the week so far. The preview stays on this page and sends nothing. Sending it now does not replace Sunday's email.</p><div id="repview"></div><p class="note" id="repmsg" role="status"></p>
     <h4>Also send it to</h4>
     ${rp.recipients.length ? rp.recipients.map(r => `<div class="kline"><span class="grow">${esc(r.email)}<br><small>${r.confirmed ? 'Gets the report' : 'Waiting for them to confirm by email'}</small></span><button class="ghost" type="button" data-rr="${esc(r.id)}">Remove</button></div>`).join('') : '<p class="note">Add your child\'s other parent, a guardian or another adult you trust. They confirm by email before they get anything.</p>'}
@@ -5987,6 +5989,7 @@ window.OWL_DEBUG = () => ({ items, byId, st, stepHint, hintTip, topicsFor, topic
 document.getElementById('restart').onclick = reset;
 
 render();
+{ const y = document.getElementById('fyear'), n = new Date().getFullYear(); if (y && n > 2026) y.textContent = n; }
 
 /* waitlist: parents only. Posts to the Worker at /api/waitlist; nothing about the child is sent. */
 const sf = document.getElementById('sf'), err = document.getElementById('serr'), sbtn = document.getElementById('sbtn');

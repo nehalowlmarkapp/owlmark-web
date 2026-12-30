@@ -338,8 +338,8 @@ export async function reportApi(req, p, env, h, path, m) {
     await env.DB.prepare('INSERT INTO report_recipients (id, parent_id, email, token, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, p.id, email, tok, Date.now()).run();
     const link = SITE + '/report.html#c=' + tok;
     await h.sendEmail(env, email, `${p.email} wants to share Owlmark practice reports with you`,
-      `${p.email} added you to get the weekly Owlmark practice report for their children. Owlmark is a math and reading practice site for kids.\n\nTo start getting the report, confirm here:\n${link}\n\nIf you don't know this person or don't want the report, ignore this email and you won't hear from us.`,
-      h.mailWrap('Get weekly practice reports?', `<p><b>${escH(p.email)}</b> added you to get the weekly Owlmark practice report for their children. Owlmark is a math and reading practice site for kids.</p>${h.button(link, 'Yes, send me the reports')}<p style="font-size:13px;color:#4c6168">If you don't know this person or don't want the report, ignore this email and you won't hear from us.</p>`), p.email);
+      `${p.email} added you to get the weekly Owlmark practice report for their children. Owlmark is a practice site for math, science and English Language Arts (ELA) reading, for Kindergarten to grade 8.\n\nTo start getting the report, confirm here:\n${link}\n\nIf you don't know this person or don't want the report, ignore this email and you won't hear from us.`,
+      h.mailWrap('Get weekly practice reports?', `<p><b>${escH(p.email)}</b> added you to get the weekly Owlmark practice report for their children. Owlmark is a practice site for math, science and English Language Arts (ELA) reading, for Kindergarten to grade 8.</p>${h.button(link, 'Yes, send me the reports')}<p style="font-size:13px;color:#4c6168">If you don't know this person or don't want the report, ignore this email and you won't hear from us.</p>`), p.email);
     return json({ ok: true });
   }
   const rm = path.match(/^\/api\/account\/recipients\/(rr_[A-Za-z0-9_-]+)$/);

@@ -201,7 +201,7 @@ add(g, A, 'MA.6.AR.3.1', 1, 'ratio', 18, () => { const k = ri(2, 4), a = k * ri(
 each([1, 2], d => add(g, A, 'MA.6.AR.3.2', d, 'unit' + d, 14, d => { const n = ri(3, 12), u = d === 1 ? ri(2, 9) : ri(15, 99) / 10 + .05, tot = fix(n * u);
   const c = pick([['{n} apples cost ${t}.', 'the cost of 1 apple', 'dollars', true], ['A car uses {n} gallons of gas to go {t} miles.', 'miles per gallon', 'miles per gallon', false], ['A printer prints {t} pages in {n} minutes.', 'pages per minute', 'pages per minute', false]]);
   if (!c[3] && d === 2) return null;
-  return { entry: true, s: c[0].replace('{n}', n).replace('{t}', c[3] ? tot.toFixed(2) : N(tot)) + ` What is ${c[1]}?`, a: c[3] ? +u.toFixed(2) : u, u: c[3] ? 'dollars' : c[2],
+  return { entry: true, s: c[0].replace('{n}', n).replace('{t}', c[3] ? tot.toFixed(2) : N(tot)) + (c[3] ? ` What is ${c[1]}?` : ` How many ${c[1]} is that?`), a: c[3] ? +u.toFixed(2) : u, u: c[3] ? 'dollars' : c[2],
     w: `A unit rate tells how much for ONE.\nDivide the total by the number of ${c[3] ? 'apples' : c[1].includes('gallon') ? 'gallons' : 'minutes'}: ${c[3] ? tot.toFixed(2) : N(tot)} ÷ ${n}.\n${c[3] ? tot.toFixed(2) : N(tot)} ÷ ${n} = ${c[3] ? u.toFixed(2) : N(u)}.\nSo it is ${c[3] ? '$' + u.toFixed(2) + ' for 1 apple' : N(u) + ' ' + c[1]}.\nWhy divide? Splitting the total into ${n} equal parts shows what one part is.` }; }));
 // MA.6.AR.3.3 ratio tables
 add(g, A, 'MA.6.AR.3.3', 2, 'rtable', 18, () => { const a = ri(2, 6), b = ri(3, 9); if (a === b) return null; const ks = [1, 2, ri(3, 5), ri(6, 9)], miss = ri(2, 3), [h1, h2] = pick([['Cups of flour', 'Cookies'], ['Gallons of paint', 'Rooms'], ['Laps', 'Minutes'], ['Scoops of mix', 'Cups of water']]);
