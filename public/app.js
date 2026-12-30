@@ -2228,15 +2228,21 @@ function intro(){
 }
 const timed = () => testMinutes() > 0;
 function left(){ return Math.max(0, st.t0 + testMinutes()*60000 - Date.now()); }
+// The test is not on the screen: another page of the site, the child page, another part of the home page, or another browser tab.
+function offTest(){ const pr = document.getElementById('practice'); if (document.hidden || !pr) return document.hidden; const r = pr.getBoundingClientRect(); return !pr.getClientRects().length || r.bottom <= 0 || r.top >= innerHeight; }
+// Keeps time away out of the practice time. True while the child is away.
+// Away starts at the last moment on the test, also when the page was closed in between (before 2026-12-30 a test opened again the next day had lost that time).
+function awayTick(){
+  const now = Date.now(), last = Math.max(st.seen || 0, st.t0 || 0), gap = now - last > 90000; // never before this practice began
+  if (offTest()){ if (!st.aw || st.aw < st.t0){ st.aw = gap ? last : now; save(); } return true; }
+  if (st.aw){ st.t0 += Math.max(0, now - Math.max(st.aw, st.t0)); st.aw = 0; st.seen = now; save(); } // a break of any length does not use up test time
+  else if (gap){ st.t0 += now - last; st.seen = now; save(); }
+  else if (now - last > 10000 || !st.seen){ st.seen = now; save(); }
+  return false;
+}
 function clock(){
   if (st.pz && drOn()) return; // paused (drc tools below)
-  const el = document.getElementById('tmr'); if (!el) return;
-  // The clock only runs while the child is on the test: time away (page closed, phone asleep, back on the child page) is added back.
-  const now = Date.now(), pr = document.getElementById('practice'), away = curView() === 'family' && pr && !pr.classList.contains('on');
-  if (away){ if (!st.aw){ st.aw = now; save(); } return; }
-  if (st.aw){ st.t0 += Math.max(0, now - st.aw); st.aw = 0; st.seen = now; save(); } // a break of any length does not use up test time
-  if (st.seen && now - st.seen > 90000){ st.t0 += now - st.seen; st.seen = now; save(); }
-  else if (!st.seen || now - st.seen > 10000){ st.seen = now; save(); }
+  const el = document.getElementById('tmr'); if (!el || awayTick()) return;
   const ms = left(), m = Math.floor(ms/60000), s = Math.floor(ms/1000)%60;
   el.textContent = `${m}:${String(s).padStart(2,'0')} left`;
   if (ms <= 0){ while (extend()); st.done = true; st.t1 = Date.now(); save(); render(); }
@@ -3515,7 +3521,13 @@ function tlQTimer(it){
   const f = tlFlow(); if (!f.qsec) return;
   if (!st.qd || st.qd.id !== it.id){ st.qd = { id: it.id, end: Date.now() + f.qsec * 1000 }; save(); }
   const run = () => { const el = document.getElementById('qtmr'); if (!el){ clearInterval(qtick); return; }
-    const ms = Math.max(0, st.qd.end - Date.now());
+    // Like the test clock: time away from the test is given back, so a question is never skipped while the child is gone.
+    const now = Date.now(), q = st.qd;
+    if (offTest()){ if (!q.aw){ q.aw = q.seen && now - q.seen > 15000 ? q.seen : now; save(); } return; }
+    if (q.aw){ q.end += Math.max(0, now - q.aw); q.aw = 0; q.seen = now; save(); }
+    else if (q.seen && now - q.seen > 15000){ q.end += now - q.seen; q.seen = now; save(); }
+    else if (!q.seen || now - q.seen > 5000){ q.seen = now; save(); }
+    const ms = Math.max(0, q.end - now);
     el.textContent = `⏱ ${Math.floor(Math.ceil(ms / 1000) / 60)}:${String(Math.ceil(ms / 1000) % 60).padStart(2, '0')} for this question`;
     el.classList.toggle('qlow', ms <= 15000);
     if (ms <= 0){ clearInterval(qtick); qtick = null; go(1); } };
@@ -4067,11 +4079,12 @@ function lpSum(r){
 const lpNames = (r, v) => Object.keys(r.sk).filter(id => (r.res || {})[id] === v).map(id => (TOPICS[r.b] || []).find(t => t.id === id)).filter(Boolean);
 function lpHtml(k, r){
   const o = lpSum(r), knew = Object.keys(o).filter(w => !['learn', 'unsure', 'nc'].includes(w)), kn = knew.reduce((s, w) => s + o[w], 0), care = LP_CARE.reduce((s, w) => s + (o[w] || 0), 0), chk = r.lost - (o.nc || 0), nk = esc(k.nick);
-  const order = ['learn', ...knew.sort((a, b) => o[b] - o[a]), 'unsure', 'nc'].filter(w => o[w]), learn = lpNames(r, 0);
-  return `<p>${kn ? `<b>${kn} of the ${lpPts(chk)} we checked</b> ${kn === 1 ? 'was' : 'were'} on skills ${nk} already knows.` : `None of the ${lpPts(chk)} we checked ${chk === 1 ? 'was' : 'were'} on a skill ${nk} already knows, so lessons will help most.`}</p>
+  const order = ['learn', ...knew.sort((a, b) => o[b] - o[a]), 'unsure', 'nc'].filter(w => o[w]), learn = lpNames(r, 0), half = lpNames(r, 1);
+  const list = (l, w) => l.length ? `<div class="lpfix"><p class="plab">${w}</p>${l.map(t => `<button type="button" class="ghost small" data-do="topic" data-id="${esc(k.id)}" data-s="math" data-g="${esc(r.b)}" data-t="${esc(t.id)}">📘 ${esc(t.name)}</button>`).join('')}</div>` : '';
+  return `<p>${kn ? `<b>${kn} of the ${lpPts(chk)} we checked</b> ${kn === 1 ? 'was' : 'were'} on skills ${nk} already knows.` : !learn.length ? `The re-check has no clear answer yet for the ${lpPts(chk)} we checked: on ${half.length === 1 ? 'this skill' : 'each of these skills'}, ${nk} got one question right and one wrong.` : `None of the ${lpPts(chk)} we checked ${chk === 1 ? 'was' : 'were'} on a skill ${nk} already knows, so lessons will help most.`}</p>
     <ul class="lprows">${order.map(w => `<li class="${w === 'learn' ? 'lo' : w === 'unsure' || w === 'nc' ? 'gr' : 'kn'}"><b class="lpn">${o[w]}</b><span><b>${LP_WHY[w][0]}</b><small>${LP_WHY[w][1]}</small></span></li>`).join('')}</ul>
     ${care ? `<p class="note"><b>Signs of carelessness: ${lpPts(care)}.</b> These are points on known skills that were answered very fast, changed from right to wrong, or slipped.${r.ch[1] ? ` Changing answers is not bad: ${r.ch[1]} change${r.ch[1] === 1 ? '' : 's'} turned a wrong answer into a right one.` : ''}</p>` : ''}
-    ${learn.length ? `<div class="lpfix"><p class="plab">Teach these first</p>${learn.map(t => `<button type="button" class="ghost small" data-do="topic" data-id="${esc(k.id)}" data-s="math" data-g="${esc(r.b)}" data-t="${esc(t.id)}">📘 ${esc(t.name)}</button>`).join('')}</div>` : ''}
+    ${list(learn, 'Teach these first')}${list(half, learn.length ? 'Then practice these' : 'Practice these next')}
     <p class="note"><small>An Owlmark estimate from two questions per skill, not an official score. Two right answers can still be luck, so use this as a guide.</small></p>`;
 }
 // Kids see what they showed they can do and what to learn next, not the list of slips.
@@ -4330,7 +4343,7 @@ function render(){
   else if (st.done) st.mode === 'recheck' ? lpReport() : report();
   else if (st.pre) preTest();
   else if (st.partAsk && calcPlan()) partScreen();
-  else { question(); if (timed()){ clock(); tick = setInterval(clock, 1000); } }
+  else { question(); if (timed()){ clock(); tick = setInterval(clock, 1000); } else tick = setInterval(() => { if (st.started && !st.done && !(st.pz && drOn())) awayTick(); }, 5000); }
   if (kidById(st.kid) && !fam.kidMode && (st.started ? st.preview : whoIs(st.kid) === 'me')) document.getElementById('app').insertAdjacentHTML('afterbegin', `<p class="pvbar">👀 Parent preview · nothing here is saved to ${esc(kidById(st.kid).nick)}'s progress</p>`);
   focusMode(!!st.started);
 }
