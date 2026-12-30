@@ -35,6 +35,7 @@ const STATEFAQ = { FL: { src: 'Dates, session times and level rules are from the
 // practice is its own and is not shaped to any vendor's screener.
 // K2OWN = states where Owlmark has a practice test shaped to the state's own K-2 or grade 2 test.
 const K2OWN = {
+  GA: 'practice tests built from the blueprint of the kindergarten to grade 2 check that Georgia offers to its schools: 34 math questions and 36 to 40 reading questions, no timer. Your district chooses whether to use that check.',
   MI: 'practice tests built from the blueprint of Michigan’s own Early Literacy and Mathematics Benchmark, with the same number of questions in each area. The state offers this check in kindergarten to grade 2 in fall, winter and spring, and each district decides whether to use it or another one. There is no timer, and in kindergarten and grade 1 the owl reads the questions aloud.',
   AR: 'practice tests built like the state’s own ATLAS K–2 tests in math and in reading, spelling and word sounds. There is no timer, and the owl reads most questions aloud.',
   AL: 'second graders in Alabama take the ACAP Summative in math and English language arts, and our grade 2 practice tests are built like it. Kindergarten and grade 1 have short questions the owl reads aloud, with no timer.',

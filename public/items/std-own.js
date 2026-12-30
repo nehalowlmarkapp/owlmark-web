@@ -203,7 +203,7 @@ if (ST && ST.profile){
     if (subj === 'read'){ const was = p.onTest, k = 'R' + grade; if (ROWN[k + '~' + state]) p.onTest = function(it, g){ return !off(it, k, state) && (was ? was.call(this, it, g) : !it.practice); }; return p; }
     const on = p.onTest, cat = p.cat, list = OWN[grade + '~' + state] || ''; // the profile is made new on every call (see _gap.js)
     p.onTest = function(it, g){ const k = own(it); if (k) return ` ${list} `.includes(` ${k.split('.')[1]} `); return !(list && off(it, g, state)) && (on ? on.call(this, it, g) : !it.practice); };
-    p.cat = function(it, g){ const k = own(it); return cat.call(this, k ? { ...it, align: { 'FL-BEST': `MA.${k.split('.')[0]}.${LIKE[k]}` } } : it, g); };
+    p.cat = function(it, g){ const k = own(it); return cat.call(this, k ? { ...it, ownTp: k.split('.')[1], align: { 'FL-BEST': `MA.${k.split('.')[0]}.${LIKE[k]}` } } : it, g); };
     return p;
   };
 }

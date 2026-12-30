@@ -449,6 +449,45 @@ const rgr = (g, len, slots) => ({ ...base, name: 'Early Literacy Benchmark', sho
   tips: { lit: 'After a story, ask "Who was in it? What was the problem? How did it end?"', inf: 'After an article, ask "What did we learn? What part told us?"', found: 'Play sound games in the car, and have your child read a short, easy book aloud every day.', write: 'Have your child tell you a true story in order: first, next, last. Then write it down together.', lang: 'Point out capitals and end marks on signs, and talk about what new words mean.' },
   about(){ return `Built from the Michigan Department of Education's blueprint for its ${gn(g)} Early Literacy Benchmark: ${len} questions with the same number in each area as the state lists. That is ${this.mix.lit} on stories and poems, ${this.mix.inf} on articles, ${this.mix.found} on ${g === '2' ? 'phonics and word reading' : 'letters, sounds and word reading'}, ${this.mix.write} on writing and ${this.mix.lang} on language.${g === '2' ? '' : ' The owl reads the questions aloud, but not the words your child is asked to read.'} The blueprint does not list question types, so the writing questions are our own kind. Like the real test, this practice is untimed. ${optional}`; } });
 Object.assign(RD.grades, { K: rgr('K', 36, sl([3, 3], [3, 3], 10, 6, 8)), 1: rgr('1', 36, sl([3, 3], [3, 3], 9, 6, 9)), 2: rgr('2', 39, sl([4, 3], [4, 4], 6, 8, 10)) });
+
+/* ----- Georgia K-2 (added 2026-12-30) -----
+   Georgia offers its districts an optional K-2 check in mathematics and English language arts, run by DRC (BEACON Early Years); the
+   state pays for it. Read in the two "Georgia DRC BEACON Early Years" K-2 assessment blueprints (August 2024, sent by Nehal 2026-12-30):
+     Math (34 questions that count, 1 point each, in every grade)
+       K  Numerical Reasoning 12 (counting and sequences 6; teen numbers, comparing, adding and subtracting 6), Patterning and Algebraic
+          Reasoning 6, Measurement and Data Reasoning 8, Geometric and Spatial Reasoning 8
+       G1 12 (numbers to 120: 6; adding and subtracting: 6), 6, 10, 6     G2 12 (numbers, adding and subtracting to 1,000: 6; equal groups: 6), 6, 10, 6
+     ELA (points; interpreting + constructing texts)
+       K  Foundations 16, Language 6 + 4, Texts 6 + 4 (36)   G1 14, 6 + 5, 8 + 5 (38)   G2 8, 10 + 6, 10 + 6 (40)
+     Three to five more questions on the real test are tryouts and do not count.
+   DRC's "GA Early Years FAQs" (drcbeacontraining.com, November 2024): optional, no time limit, usually 30 to 40 minutes a subject, adapts
+   to the child. DRC's "Introducing DRC BEACON Early Years": a recorded voice reads passages and questions in K and grade 1, and the questions
+   only in grade 2. The blueprints name standards, not question types; a separate part given by the teacher (reading aloud, naming letters
+   fast) is left out, because Owlmark does not record children. The writing questions are the ones in items/mi-k2.js. */
+{
+const GM = ST.tests.GA.math, GR = ST.tests.GA.read;
+const gnote = 'Practice scores show strengths and next steps. They are not official scores and do not predict a result on any school test. Owlmark is not affiliated with the Georgia Department of Education or with DRC.';
+const opt = 'Georgia pays for this check, and each district chooses whether to use it, so ask your school. The real one, called BEACON Early Years, has no time limit and usually takes 30 to 40 minutes for each subject. It also gets easier or harder as your child answers.';
+const GC = { NR: 'Numerical Reasoning', PAR: 'Patterning and Algebraic Reasoning', MDR: 'Measurement and Data Reasoning', GSR: 'Geometric and Spatial Reasoning' };
+// practice topic -> [area, group inside Numerical Reasoning]
+const GT = { K: { count: 'a', seq: 'a', cmp: 'b', teen: 'b', facts: 'b', word: 'b', ten: 'b', coins: 'b', pat: 'PAR', meas: 'MDR', data: 'MDR', shapes: 'GSR', build: 'GSR' },
+  1: { count: 'a', pv: 'a', cmp: 'a', more: 'a', facts: 'b', addsub2: 'b', three: 'b', word: 'b', eq: 'b', pat: 'PAR', time: 'MDR', money: 'MDR', len: 'MDR', data: 'MDR', frac: 'GSR', shapes: 'GSR' },
+  2: { pv: 'a', cmp: 'a', more: 'a', skip: 'a', facts: 'a', add100: 'a', add1000: 'a', word: 'a', eq: 'a', even: 'b', arrays: 'b', pat: 'PAR', len: 'MDR', time: 'MDR', money: 'MDR', data: 'MDR', frac: 'GSR', shapes: 'GSR' } };
+const topicOf = (it, g) => { if (it.ownTp) return it.ownTp; const T = window.OWL_TOPICS, t = T && T[g] && T[g].find(x => T.match(x, it)); return t ? t.id : ''; };
+const role = (it, g) => GT[g][topicOf(it, g)] || '', area = r => r === 'a' || r === 'b' ? 'NR' : r;
+const gmath = (g, mix) => ({ ...base, note: gnote, name: 'Georgia K–2 check', short: 'GA K–2 Math', test: 'Georgia K–2 Mathematics practice', len: 34, mix, cats: GC, of: {}, pools: [],
+  quota: [{ cat: 'NR', n: 6, test: it => role(it, g) === 'a' }], cap: [{ n: 6, test: it => role(it, g) === 'a' }, { n: 6, test: it => role(it, g) === 'b' }],
+  onTest: it => (!it.practice || topicOf(it, g) === 'pat' || topicOf(it, g) === 'coins') && !it.reason && it.type !== 'write' && !!role(it, g), cat: it => area(role(it, g)) || 'NR',
+  tips: { NR: 'Count real things together, and tell quick adding and taking-away stories at dinner.', PAR: 'Make a pattern with socks, spoons or claps, and ask "What comes next? How do you know?"', MDR: 'Compare lengths, read a clock, count coins and look at simple graphs together.', GSR: 'Hunt for circles, squares, cones and boxes around the house, and cut a sandwich into equal parts.' },
+  about(){ return `Built from the blueprint of the K–2 math check that Georgia offers to its schools: 34 questions, shared out the way the blueprint asks: 12 on numbers, adding and subtracting, 6 on patterns, ${mix.MDR} on measurement and data, and ${mix.GSR} on shapes.${voice(g)} This practice is untimed. ${opt}`; } });
+Object.assign(GM.grades, { K: gmath('K', { NR: 12, PAR: 6, MDR: 8, GSR: 8 }), 1: gmath('1', { NR: 12, PAR: 6, MDR: 10, GSR: 6 }), 2: gmath('2', { NR: 12, PAR: 6, MDR: 10, GSR: 6 }) });
+
+const GN = { found: 'Foundations: Letters, Sounds and Words', lang: 'Language: Grammar and Word Meaning', lit: 'Texts: Stories and Poems', inf: 'Texts: Articles', write: 'Texts: Writing' };
+const gread = (g, len, slots) => ({ ...rgr(g, len, slots), note: gnote, name: 'Georgia K–2 check', short: 'GA K–2 ELA', test: 'Georgia K–2 English Language Arts practice', cats: GN, quota: [], cap: [],
+  cat: (it, x) => it.wk ? 'found' : rcat(it, String(x)), // Georgia counts spelling as phonics
+  about(){ const m = this.mix; return `Built from the blueprint of the K–2 reading and language check that Georgia offers to its schools: ${len} questions, shared out the way the blueprint asks: ${m.found} on ${g === '2' ? 'phonics, spelling and word reading' : 'letters, sounds and word reading'}, ${m.lang} on grammar and word meaning, ${m.lit + m.inf} on stories, poems and articles, and ${m.write} on writing.${g === '2' ? '' : ' The owl reads the questions aloud, but not the words your child is asked to read.'} The blueprint does not list question types, so the writing questions are our own kind. This practice is untimed. ${opt} A teacher also listens to each child read aloud. That part is not in this practice.`; } });
+Object.assign(GR.grades, { K: gread('K', 36, sl([3], [3], 16, 4, 10)), 1: gread('1', 38, sl([4], [4], 14, 5, 11)), 2: gread('2', 40, sl([3, 2], [3, 2], 8, 6, 16)) });
+}
 }
 /* ===== Arizona: AASA (Arizona's Academic Standards Assessment) =====
    Checked 2026-12-16 against the ADE AASA 2025 technical report and the 2025-26 AASA test information. Math: 45
