@@ -29,6 +29,11 @@ main .on-ghost{background:transparent;border:2px solid var(--teal2);color:var(--
 .on-quick .a::before{content:"→ ";font-weight:400}
 .on-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0}
 .on-nav a{font-weight:700}
+/* My kids, Account and Sign out in the header (signed-in families only) */
+.on-navin{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px}
+.on-acct{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+.on-acct a,.on-acct button{font:700 17px/1.2 'Nunito Sans',sans-serif;color:#fff;background:none;border:0;padding:8px 0;cursor:pointer;text-decoration:none}
+.on-acct a:hover,.on-acct button:hover{text-decoration:underline}.on-acct a:focus-visible,.on-acct button:focus-visible{outline:3px solid #ffc93c;outline-offset:3px;border-radius:4px}
 .on-foot{color:var(--soft);font-size:15px;margin:20px 0 0}
 .on-free{display:inline-block;background:var(--sun);color:#10262d;font:600 12px Fredoka,sans-serif;border-radius:999px;padding:1px 9px;margin-left:4px;vertical-align:middle}
 .on-lock{font-size:13px;margin-left:4px;opacity:.75}
