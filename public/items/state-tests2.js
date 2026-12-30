@@ -910,6 +910,8 @@ ST.tests.WY = { name: 'WY-TOPP', state: 'Wyoming',
    the Pearson test adapts or how many questions it has, so the about text no longer says the test adapts. */
 for (const v of Object.values(ST.tests.WY.math.grades)) v.kinds = { mc: .48, entry: .24, tei: .28 };
 ST.tests.WY.read.alt = true; ST.tests.WY.read.nonMC = .45;
+// Writing rubric: WY-TOPP ELA Exemplars, grades 5 and 7 (November 2026, sent by Nehal): one essay from one or more passages.
+ST.tests.WY.read.writeNote = 'On WY-TOPP, the essay is scored in two parts: 0 to 4 points for understanding the texts and explaining your ideas with evidence, and 0 to 3 points for language, spelling and punctuation. Read the essay together and check each line.';
 /* ===== Louisiana: LEAP 2025 =====
    Rebuilt 2026-12-21 from the LDOE assessment guidance page Nick sent (doe.louisiana.gov): LEAP assessment guides for
    grades 3-8 mathematics and grades 3-8 English language arts (all dated July 2026, spring 2027 window), the LEAP

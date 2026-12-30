@@ -57,7 +57,7 @@ module.exports = ({ names, data, sci, samples, k2, k2own, esc, slug, SITE, INDEP
 
   /* ---------- facts ---------- */
   const sciGrades = c => { const s = sci[c]; if (!s || !s.confirmed) return 'Ask your school'; const g = s.grades; return g.length === 1 ? `Grade ${g[0]}` : g.length > 3 ? `Grades ${g[0]} to ${g[g.length - 1]}` : `Grades ${list(g.map(String))}`; };
-  const fmt = c => { const f = F.states[c]; return f.adaptive ? 'Adaptive. Questions get harder or easier as your child answers.' : f.fixed ? 'Fixed. It does not adapt to your child’s answers.' : 'Not described as adaptive in the state guides we read.'; };
+  const fmt = c => { const f = F.states[c]; return f.adaptNote ? f.adaptNote[0] : f.adaptive ? 'Adaptive. Questions get harder or easier as your child answers.' : f.fixed ? 'Fixed. It does not adapt to your child’s answers.' : 'Not described as adaptive in the state guides we read.'; };
   const clock = c => { const f = F.states[c]; return f.limit === 'timed' ? 'Timed. ' + f.time : f.limit === 'plan' ? (/^Plan|^Schools plan|^About/.test(f.time) ? f.time : 'Planned times. ' + f.time) : f.time; };
   const facts = c => [['Format', fmt(c)], ['Clock', clock(c)], ['Writing', dot(F.states[c].write)], ['Science', dot(sciGrades(c))]];
   const cap = (c, d) => `${NM[c]} state test facts for grades 3 to 8, 2026–27 school year. Checked ${day(F.checked)}.`;
@@ -66,7 +66,7 @@ module.exports = ({ names, data, sci, samples, k2, k2own, esc, slug, SITE, INDEP
   const stateQA = (c, d) => { const f = F.states[c], T = d.name.startsWith(NM[c]) ? '' : ` (${d.name})`, n = NM[c], S = sciGrades(c);
     return [
       [`Is the ${n} state test${T} timed?`, f.limit === 'none' ? `No. ${f.time.replace(/^No /, 'There is no ')}` : f.limit === 'timed' ? `Yes. ${f.time} A child with an IEP or a 504 plan may get more time if the plan says so.` : f.limit === 'ask' ? `We could not confirm a rule in the state’s documents. Ask your school.` : `The state gives planning times. ${f.time} Ask your school whether a child may keep working.`],
-      [`Is the ${n} state test adaptive?`, f.adaptive ? 'Yes. Questions get harder or easier as your child answers, so two children in the same class can see different questions.' : f.fixed ? 'No. It is a fixed test, so the questions do not change with your child’s answers.' : 'The state guides we read do not describe it as adaptive. Your school can tell you for certain.'],
+      [`Is the ${n} state test adaptive?`, f.adaptNote ? f.adaptNote[1] : f.adaptive ? 'Yes. Questions get harder or easier as your child answers, so two children in the same class can see different questions.' : f.fixed ? 'No. It is a fixed test, so the questions do not change with your child’s answers.' : 'The state guides we read do not describe it as adaptive. Your school can tell you for certain.'],
       [`Does the ${n} state test have writing?`, `${/no (long )?essay/i.test(f.write) ? 'There is no essay on the test.' : 'Yes.'} ${dot(f.write)}`],
       [`Which grades take the ${n} science test?`, S === 'Ask your school' ? 'We could not confirm the grades in a state document. Ask your school.' : `${dot(S)} The test is called ${sci[c].test}.`],
     ]; };
