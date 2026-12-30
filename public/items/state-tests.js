@@ -413,15 +413,16 @@ const gaAt = (it, g) => { const T = window.OWL_TOPICS, l = T && T[g]; if (!l || 
   const k = g + it.id; if (k in gaSeen) return gaSeen[k];
   const t = it.ownTp || (l.find(t => T.match(t, it)) || {}).id; return gaSeen[k] = GAT[g][t] || ''; }; // ownTp: a state-only question, labelled by std-own.js
 const gaQ = g => Object.entries(GAN[g]).map(([k, n]) => ({ cat: k.split(' ')[0], n, test: it => gaAt(it, g) === k }));
-// Formula sheets are for grades 6 to 8 only (GaDOE, Online Study and Assessment Guides infographic, read 2026-12-30). Grade 8 has the formulas of the
-// state's 2016 sheet, the newest one we could read; grades 6 and 7 have the formulas their standards use.
-const gaRef = g => +g === 6 ? [['Area', [['Rectangle', 'A = l × w'], ['Parallelogram', 'A = b × h'], ['Triangle', 'A = ½ × b × h'], ['Trapezoid', 'A = ½ × h × (b₁ + b₂)']]], ['Volume', [['Rectangular prism', 'V = l × w × h or V = B × h']]]]
-  : +g === 7 ? [['Circles (π is about 3.14)', [['Circumference', 'C = 2 × π × r or C = π × d'], ['Area', 'A = π × r²']]], ['Area', [['Rectangle', 'A = l × w'], ['Parallelogram', 'A = b × h'], ['Triangle', 'A = ½ × b × h'], ['Trapezoid', 'A = ½ × h × (b₁ + b₂)']]],
-    ['Volume', [['Prism', 'V = B × h'], ['Cylinder', 'V = π × r² × h']]], ['Surface area', [['Rectangular prism', 'SA = 2lw + 2lh + 2wh'], ['Cylinder', 'SA = 2πr² + 2πrh']]]]
-  : +g === 8 ? [['Lines', [['Slope', 'm = (y₂ − y₁) ÷ (x₂ − x₁)'], ['Slope-intercept form', 'y = mx + b']]], ['Right triangles', [['Pythagorean theorem', 'a² + b² = c²']]],
-    ['Volume (π is about 3.14)', [['Cylinder', 'V = π × r² × h'], ['Cone', 'V = ⅓ × π × r² × h'], ['Sphere', 'V = 4⁄3 × π × r³']]]] : [];
+// Formula sheets are for grades 6 to 8 only. Same facts as the state's Mathematics Formula Sheets (GaDOE, copyright 2024, sent by Nehal 2026-12-30), in our own words and layout.
+const gaData = ['Data', [['Mean', 'add all the values, then divide by how many there are'], ['Mean absolute deviation', 'find how far each value is from the mean, add those distances, then divide by how many values there are'], ['Interquartile range (IQR)', 'Q3 − Q1, the distance from the first quartile to the third']]];
+const gaSA = ['Surface area', [['Any solid', 'add the areas of all its flat and curved faces']]];
+const gaRef = g => +g === 6 ? [['Area', [['Triangle', 'A = ½ × b × h or A = (b × h) ÷ 2'], ['Parallelogram', 'A = b × h']]], ['Volume', [['Right prism', 'V = B × h (B = area of the base)']]], gaSA, gaData]
+  : +g === 7 ? [['Circles (π ≈ 3.14)', [['Circumference', 'C = π × d or C = 2 × π × r'], ['Area', 'A = π × r²']]], ['Area', [['Triangle', 'A = ½ × b × h or A = (b × h) ÷ 2'], ['Parallelogram', 'A = b × h']]],
+    ['Volume', [['Right prism or cylinder', 'V = B × h (B = area of the base)']]], gaSA, gaData]
+  : +g === 8 ? [['Slope', [['Slope', 'm = (y₂ − y₁) ÷ (x₂ − x₁)'], ['In words', 'the change in y divided by the change in x, for two points on the graph']]], ['Lines', [['Slope-intercept form', 'y = mx + b'], ['Point-slope form', 'y − y₁ = m(x − x₁)'], ['Standard form', 'Ax + By = C']]],
+    ['Right triangles', [['Pythagorean theorem', 'a² + b² = c²']]], ['Volume (π ≈ 3.14)', [['Cylinder', 'V = π × r² × h'], ['Cone', 'V = ⅓ × π × r² × h'], ['Sphere', 'V = 4⁄3 × π × r³']]]] : [];
 const gaMath = {
-  ref: gaRef, refSay: 'Georgia gives a formula sheet in grades 6 to 8. The one on test day may look different.',
+  ref: gaRef, refNote: 'Georgia’s Mathematics Formula Sheet for this grade',
   short: 'Georgia Milestones Math', test: 'Georgia Milestones Mathematics practice', minutes: 130, timeNote: 'two sections of up to 65 minutes on test day; most students need 30 to 50 minutes for each', // handbook, page 105
   kinds: { mc: .76, entry: .08, tei: .16 }, two: .16, // blueprint: 8 two-point questions and up to 5 other technology-enhanced ones among the 50 that count
   calc: { 6: 'sci', 7: 'sci', 8: 'sci' }, // handbook, page 69: none in grades 3 to 5; basic or scientific in grades 6 and 7; scientific or graphing in grade 8
