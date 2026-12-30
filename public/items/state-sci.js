@@ -663,7 +663,7 @@ if (ST) { const baseT = ST.profile; ST.profile = (state, subject, grade) => subj
    answer). A regular cluster is a set with one question left out (4 questions and its written answer). Written answers keep
    Owlmark's three-point parent checklist. */
 const DE8 = /^MS-(PS3-[1-5]|PS4-[12]|ESS2-[1456]|ESS3-[2-5]|LS1-[67]|LS2-[1-5])$/;
-const DE8SETS = new Set(['g8ramp', 'g8rope', 'g6cup', 'g6heat', 'g6towns', 'g6pans', 'g7quarry', 'g7elodea', 'g7deer', 'g7compost', 'g7lake', 'g6mix', 'g6tube', 'g6roof', 'g6idle', 'g8water', 'g7gauge', 'g7meal', 'g7aphid', 'g6oven', 'g6bounce', 'g6breeze', 'g6co2', 'g7yeast', 'g7turtle', 'g7crystal', 'g7volcano', 'g8pane', 'g8sands', 'g8tsun', 'g8quiet']); // the last seven before g6oven: s6c.js and s7c.js; then four of s6d.js, four of s7d.js, one of s8k.js and two of s8l.js
+const DE8SETS = new Set(['g8ramp', 'g8rope', 'g6cup', 'g6heat', 'g6towns', 'g6pans', 'g7quarry', 'g7elodea', 'g7deer', 'g7compost', 'g7lake', 'g6mix', 'g6tube', 'g6roof', 'g6idle', 'g8water', 'g7gauge', 'g7meal', 'g7aphid', 'g6oven', 'g6bounce', 'g6breeze', 'g6co2', 'g7yeast', 'g7turtle', 'g7crystal', 'g7volcano', 'g8pane', 'g8sands', 'g8tsun', 'g8quiet', 'g8tank']); // the last seven before g6oven: s6c.js and s7c.js; then four of s6d.js, four of s7d.js, one of s8k.js and two of s8l.js
 const DEIIC = new Set(['mdsugar', 'mdpowder', 'mdbottle', 'mdcurds', 'g8ramp', 'g6heat']); // sets used whole, as the integrative cluster
 const deSolo = it => !it.psg && !it.ma && !it.nos && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
 // The question a regular cluster leaves out: the one Colorado's clusters also leave out where that was chosen by hand, else the fifth.
@@ -906,7 +906,7 @@ const sciIN = {
 };
 // ----- Grade 6 -----
 // A set counts in the expectation of its first question, whatever the codes of its other questions.
-const IN6SET = { g8rope: 'MS-PS4-1', in6film: 'MS-PS4-2', g7elodea: 'MS-LS1-6', g7deer: 'MS-LS2-1', g7compost: 'MS-LS2-3', g7lake: 'MS-LS2-4', g8lamp: 'MS-ESS1-1', g8planets: 'MS-ESS1-3', g8season: 'MS-ESS1-1', g8pane: 'MS-PS4-2',
+const IN6SET = { g8rope: 'MS-PS4-1', g8tank: 'MS-PS4-1', in6film: 'MS-PS4-2', g7elodea: 'MS-LS1-6', g7deer: 'MS-LS2-1', g7compost: 'MS-LS2-3', g7lake: 'MS-LS2-4', g8lamp: 'MS-ESS1-1', g8planets: 'MS-ESS1-3', g8season: 'MS-ESS1-1', g8pane: 'MS-PS4-2',
   g8rise: 'MS-ESS1-1', g8tilt: 'MS-ESS1-1', g8field: 'MS-ESS1-3', g8four: 'MS-ESS1-3', g8quiet: 'MS-PS4-2', g8signal: 'MS-PS4-3', g7aphid: 'MS-LS2-2', g7turtle: 'MS-LS2-5', g8moons: 'MS-ESS1-2', g8hidden: 'MS-ESS1-2', g8comet: 'MS-ESS1-2' };
 const in6Pe = it => it.psg ? IN6SET[psgKey(it)] : gaCode(it);
 // Essential expectations may have two items (a set and a stand-alone question); the others one.
@@ -1068,6 +1068,7 @@ const KYSET = { g4marble: 'psE', g4tank: 'psE', g3swing: 'psE', g4oven: 'psS', g
   mdmoss: 'lsS', mdmush: 'lsS', mdsalmon: 'lsS', mdmussel: 'lsS', mdsmell: 'psS', mdsand: 'psS', mdbutter: 'psS', mdplaster: 'psE', mdorange: 'psS', mdsun: 'esS', mdcups: 'esS', // s5-md6.js
   g8carbon: 'psS', g8rust: 'psS', g8isles: 'esS', g8sands: 'esS', // s8l.js
   g8skate: 'psS', g8wagon: 'psS', g8maglev: 'psS', g8quiet: 'psS', g8rise: 'esS', g8tilt: 'esS', g8hidden: 'esS', g8comet: 'esS', g8field: 'esS', g8four: 'esS', // s8m.js
+  g8aster: 'psS', g8compass: 'psS', g8tank: 'psS', // s8n.js
   g4roots: 'lsS', g4feet: 'lsS', g4gizzard: 'lsS', g4bees: 'lsS', g4crank: 'psS', g4rice: 'psS', g4harbor: 'psS', g4light: 'psS', g4shells: 'esS', g4dune: 'esS' }; // s4h.js
 const kyRole = it => KYSET[psgKey(it)] || '';
 // The three questions a short cluster keeps: its first multiple-choice question, its choose-more-than-one question and its
@@ -1149,10 +1150,10 @@ const LASET = {
   5: { mdlog: 'lsN', mdradish: 'lsN', mdjar: 'lsC', mdwater: 'esC', mdnight: 'esC', mdshadow: 'esN', mdpowder: 'psN', mdsugar: 'psT',
     mdspoon: 'psN', mdcup: 'psN', mdbottle: 'psT', mdowl: 'lsN', mdworm: 'lsC', mdduck: 'lsC', mdmount: 'esN', mdstars: 'esN', mdgarden: 'esC',
     mdlamps: 'esN', mdnoon: 'esN', mdlake: 'esC', mdcreek: 'esC', mdlakes: 'esN', mdsalt: 'esC', mdtoss: 'psN', mdcurds: 'psT', mdsorter: 'psN', mdhummer: 'lsN', mddung: 'lsC', mdmoss: 'lsC', mdmush: 'lsN', mdsalmon: 'lsC', mdmussel: 'lsN', mdsmell: 'psN', mdsand: 'psN', mdbutter: 'psN', mdplaster: 'psT', mdorange: 'psN', mdsun: 'esN', mdcups: 'esC' },
-  6: { g8carts: 'psN', g8skate: 'psC', g8wagon: 'psN', g8maglev: 'psN', g8quiet: 'psC', g8rise: 'esN', g8tilt: 'esC', g8hidden: 'esN', g8comet: 'esC', g8field: 'esN', g8four: 'esN', g8coil: 'psC', g8ramp: 'psT', g7models: 'psT', g8rope: 'psC', g7deer: 'lsN', g7compost: 'lsN', g6egg: 'lsN', g7aphid: 'lsN', g8lamp: 'esC', g8planets: 'esN', g8moons: 'esN', g8water: 'esC', g6scope: 'lsN', g8pull: 'psT', g8charge: 'psN', g8pane: 'psN', g8season: 'esN' },
-  7: { g6race: 'lsN', g8snails: 'lsN', g8resist: 'lsN', g7lake: 'lsT', g7elodea: 'lsC', g7bags: 'psC', g7burn: 'psC', g7ice: 'psN', g6heat: 'psN', g6towns: 'esN', g6pans: 'esN', g6mix: 'psN', g6roof: 'esN', g7balloon: 'psN', g7meal: 'lsC', g6runner: 'lsC', g6breeze: 'esN', g6co2: 'esN', g7cabbage: 'psC', g7wax: 'psN', g7yeast: 'lsT', g7turtle: 'lsT', g8tusk: 'lsN', g8rust: 'psC' },
+  6: { g8aster: 'psN', g8compass: 'psC', g8tank: 'psC', g8carts: 'psN', g8skate: 'psC', g8wagon: 'psN', g8maglev: 'psN', g8quiet: 'psC', g8rise: 'esN', g8tilt: 'esC', g8hidden: 'esN', g8comet: 'esC', g8field: 'esN', g8four: 'esN', g8coil: 'psC', g8ramp: 'psT', g7models: 'psT', g8rope: 'psC', g7deer: 'lsN', g7compost: 'lsN', g6egg: 'lsN', g7aphid: 'lsN', g8lamp: 'esC', g8planets: 'esN', g8moons: 'esN', g8water: 'esC', g6scope: 'lsN', g8pull: 'psT', g8charge: 'psN', g8pane: 'psN', g8season: 'esN' },
+  7: { g6race: 'lsN', g8snails: 'lsN', g8resist: 'lsN', g7lake: 'lsT', g7elodea: 'lsC', g7bags: 'psC', g7burn: 'psC', g7ice: 'psN', g6heat: 'psN', g6towns: 'esN', g6pans: 'esN', g6mix: 'psN', g6roof: 'esN', g7balloon: 'psN', g7meal: 'lsC', g6runner: 'lsC', g6breeze: 'esN', g6co2: 'esN', g7cabbage: 'psC', g7wax: 'psN', g7yeast: 'lsT', g7turtle: 'lsT', g8tusk: 'lsN', g8rust: 'psC', g8banana: 'lsC' },
   8: { g7quarry: 'esN', g7mines: 'esN', g8cliff: 'esT', g8canyon: 'esT', g7ridge: 'esT', g8petal: 'lsC', g6squash: 'lsN', g8limbs: 'lsC', g7models: 'psN', g6cup: 'psC', g6tube: 'psN', g6idle: 'esN', g7hand: 'psN', g7bend: 'esN', g7gauge: 'esN', g6oven: 'psN', g6bounce: 'psC', g7crystal: 'esN', g7volcano: 'esN',
-    g8embryo: 'lsN', g8siam: 'lsC', g8whale: 'lsN', g8isles: 'esN', g8sands: 'esN', g8tsun: 'esN', g8fleece: 'psC', g8carbon: 'psN' } };
+    g8embryo: 'lsN', g8siam: 'lsC', g8whale: 'lsN', g8isles: 'esN', g8sands: 'esN', g8tsun: 'esN', g8fleece: 'psC', g8carbon: 'psN', g8huddle: 'lsN', g8twig: 'lsC', g8trilo: 'lsN' } };
 const LACODE = {
   3: /^3-(PS2-[1-4]|LS1-1|LS2-1|LS3-[12]|LS4-[1-4]|ESS2-[12]|ESS3-1)$/, 4: /^4-(PS3-[1-4]|PS4-[12]|LS1-[12]|ESS1-1|ESS2-[12]|ESS3-[12])$/, 5: AR5,
   6: /^MS-(PS1-1|PS2-[1-5]|PS3-[12]|PS4-[12]|ESS1-[123]|ESS3-4|LS1-[12]|LS2-[123])$/,
@@ -1220,7 +1221,7 @@ Object.assign(LASET, {
   ME5: { mdlog: 'lsN', mdradish: 'lsN', mdjar: 'lsN', mdsugar: 'psC', mdpowder: 'psN', mdwater: 'esC', mdshadow: 'esN', mdnight: 'esN',
     mdworm: 'lsN', mdowl: 'lsN', mdduck: 'lsN', mdbottle: 'psC', mdspoon: 'psN', mdcup: 'psN', mdgarden: 'esC', mdmount: 'esN', mdstars: 'esN',
     mdlamps: 'esN', mdnoon: 'esN', mdlake: 'esC', mdcreek: 'esN', mdlakes: 'esN', mdsalt: 'esC', mdtoss: 'psN', mdcurds: 'psC', mdsorter: 'psN', mdhummer: 'lsN', mddung: 'lsN', mdmoss: 'lsC', mdmush: 'lsN', mdsalmon: 'lsC', mdmussel: 'lsN', mdsmell: 'psN', mdsand: 'psN', mdbutter: 'psN', mdplaster: 'psC', mdorange: 'psN', mdsun: 'esN', mdcups: 'esC' },
-  ME8: { g8ramp: 'psC', g7models: 'psC', g8carts: 'psC', g8coil: 'psN', g6cup: 'psN', g6heat: 'psN', g8rope: 'psN', g7bags: 'psN', g7burn: 'psN', g7ice: 'psN',
+  ME8: { g8huddle: 'lsN', g8twig: 'lsC', g8banana: 'lsC', g8trilo: 'lsN', g8aster: 'psN', g8compass: 'psC', g8tank: 'psC', g8ramp: 'psC', g7models: 'psC', g8carts: 'psC', g8coil: 'psN', g6cup: 'psN', g6heat: 'psN', g8rope: 'psN', g7bags: 'psN', g7burn: 'psN', g7ice: 'psN',
     g8skate: 'psN', g8wagon: 'psC', g8maglev: 'psN', g8quiet: 'psN', g8rise: 'esN', g8tilt: 'esN', g8hidden: 'esC', g8comet: 'esN', g8field: 'esC', g8four: 'esN',
     g8embryo: 'lsN', g8tusk: 'lsC', g8siam: 'lsN', g8whale: 'lsC', g8isles: 'esC', g8sands: 'esN', g8tsun: 'esC', g8rust: 'psC', g8fleece: 'psN', g8carbon: 'psN',
     g8snails: 'lsC', g7elodea: 'lsC', g7deer: 'lsC', g8petal: 'lsC', g8limbs: 'lsN', g6squash: 'lsN', g6race: 'lsN', g7compost: 'lsN', g7lake: 'lsN',
@@ -1368,7 +1369,7 @@ const MSSET = { 5: { mdsugar: 'ps', mdpowder: 'ps', mdbottle: 'ps', mdcup: 'ps',
     mdlog: 'ls', mdjar: 'ls', mdworm: 'ls', mdowl: 'ls', mdduck: 'ls', mdradish: 'ls', mdshadow: 'es', mdnight: 'es', mdstars: 'es', mdgarden: 'es',
     mdlamps: 'es', mdnoon: 'es', mdsalt: 'es', mdtoss: 'ps', mdcurds: 'ps', mdsorter: 'ps', mdhummer: 'ls', mddung: 'ls', mdmoss: 'ls', mdmush: 'ls', mdsalmon: 'ls', mdmussel: 'ls', mdsmell: 'ps', mdsand: 'ps', mdbutter: 'ps', mdplaster: 'ps', mdorange: 'ps', mdsun: 'es' },
   8: { g8snails: 'ls', g8resist: 'ls', g8limbs: 'ls', g8petal: 'ls', g8cliff: 'es', g8canyon: 'es', g8water: 'es', g7quarry: 'es', g7ridge: 'es', g7mines: 'es', g7crystal: 'es',
-    g8embryo: 'ls', g8tusk: 'ls', g8siam: 'ls', g8whale: 'ls', g8isles: 'es', g8sands: 'es', g8tsun: 'es' } };
+    g8embryo: 'ls', g8tusk: 'ls', g8siam: 'ls', g8whale: 'ls', g8isles: 'es', g8sands: 'es', g8tsun: 'es', g8banana: 'ls', g8trilo: 'ls' } };
 const msSolo = (it, g) => { const c = gaCode(it) || '', own = /^([LPE])\.[58]\./.exec(c); if (own) return { L: 'ls', P: 'ps', E: 'es' }[own[1]]; // Mississippi's own objective codes (s5-ms.js)
   return (g === 5 ? MS5 : MS8).ls.test(c) ? 'ls' : (g === 5 ? MS5 : MS8).ps.test(c) ? 'ps' : (g === 5 ? MS5 : MS8).es.test(c) || (g === 5 && MS5HAZ.has(it.id)) ? 'es'
   : g === 8 && c === 'MS-ESS2-4' && /groundwater|under the ground|aquifer/i.test(ctText(it)) ? 'es' : ''; }; // E.8.9A.7: surface water and groundwater
@@ -1431,7 +1432,7 @@ if (ST) { const baseMS = ST.profile; ST.profile = (state, subject, grade) => sub
    In each half two of the stand-alone questions are written answers (items/s5-mo.js and s8-mo.js, written for
    Missouri) and two are worth 2 points. That gives 8 written answers; the state form has about 11. */
 const moAny = it => !it.ms && ct1(Object.assign({}, it, { points: 1 })); // a stand-alone question worth 1 or 2 points
-const MO8OUT = /^MS-(PS4-3|LS1-8|LS3-[12]|LS4-[23])$/, MO8SETOUT = new Set(['g8petal', 'g8limbs', 'g8signal']);
+const MO8OUT = /^MS-(PS4-3|LS1-8|LS3-[12]|LS4-[23])$/, MO8SETOUT = new Set(['g8banana', 'g8petal', 'g8limbs', 'g8signal']);
 const moOwn = it => { const m = /^(?:[345]|6-8)\.(PS|LS|ESS)(\d)\./.exec(gaCode(it) || ''); return m ? m[1] + m[2] : ''; }; // Missouri's own codes (s5-mo.js, s8-mo.js)
 const mo5On = it => it.psg ? !!it.md && !it.ma && !!CT5SET[psgKey(it)] : !!it.mo || (moAny(it) && !!ct5Dci(it) && !ctOut(it));
 const mo8Dci = it => it.mo ? moOwn(it) : ct8Dci(it), mo8Cat = it => it.mo ? ctSci(moOwn(it)) : ct8Cat(it);
@@ -1537,11 +1538,11 @@ const NE5 = { mdsugar: 'ps', mdpowder: 'ps', mdbottle: 'ps', mdspoon: 'ps', mdcu
   mdshadow: 'es', mdnight: 'es', mdstars: 'es', mdwater: 'es', mdmount: 'es', mdgarden: 'es',
   mdlamps: 'es', mdnoon: 'es', mdlake: 'es', mdcreek: 'es', mdlakes: 'es', mdsalt: 'es', mdcurds: 'ps', mdsorter: 'ps', mdhummer: 'ls', mddung: 'ls', mdmoss: 'ls', mdmush: 'ls', mdsalmon: 'ls', mdmussel: 'ls', mdsmell: 'ps', mdsand: 'ps', mdbutter: 'ps', mdplaster: 'ps', mdsun: 'es', mdcups: 'es' };
 const NE5SPACE = new Set(['mdshadow', 'mdnight', 'mdstars', 'mdlamps', 'mdnoon']);
-const NE8 = { g8carts: 'ps', g8coil: 'ps', g8bumper: 'ps', g8ramp: 'ps', g8magnet: 'ps', g8rope: 'ps', g8lightbox: 'ps', g8signal: 'ps', g8pull: 'ps', g8charge: 'ps', g8pane: 'ps',
+const NE8 = { g8banana: 'ls', g8trilo: 'ls', g8aster: 'ps', g8compass: 'ps', g8tank: 'ps', g8carts: 'ps', g8coil: 'ps', g8bumper: 'ps', g8ramp: 'ps', g8magnet: 'ps', g8rope: 'ps', g8lightbox: 'ps', g8signal: 'ps', g8pull: 'ps', g8charge: 'ps', g8pane: 'ps',
   g8embryo: 'ls', g8tusk: 'ls', g8siam: 'ls', g8whale: 'ls', g8skate: 'ps', g8wagon: 'ps', g8maglev: 'ps', g8quiet: 'ps', g8rise: 'es', g8tilt: 'es', g8hidden: 'es', g8comet: 'es', g8field: 'es', g8four: 'es',
   g8petal: 'ls', g8resist: 'ls', g8season: 'es', g8breed: 'ls', g8snails: 'ls', g8limbs: 'ls', g8horses: 'ls', g8lamp: 'es', g8planets: 'es', g8cliff: 'es', g8canyon: 'es', g8moons: 'es' };
 // Grade 8 topics: one task each on forces, energy and waves; one on heredity and one on natural selection.
-const NE8T = { g8carts: 'f', g8coil: 'f', g8bumper: 'f', g8ramp: 'e', g8magnet: 'e', g8rope: 'w', g8lightbox: 'w', g8signal: 'w', g8petal: 'h', g8breed: 'h', g8snails: 'n', g8limbs: 'n', g8horses: 'n', g8pull: 'f', g8charge: 'f', g8pane: 'w', g8resist: 'n', g8embryo: 'n', g8tusk: 'n', g8siam: 'h', g8whale: 'n', g8skate: 'f', g8wagon: 'f', g8maglev: 'f', g8quiet: 'w' };
+const NE8T = { g8banana: 'h', g8trilo: 'n', g8aster: 'f', g8compass: 'f', g8tank: 'w', g8carts: 'f', g8coil: 'f', g8bumper: 'f', g8ramp: 'e', g8magnet: 'e', g8rope: 'w', g8lightbox: 'w', g8signal: 'w', g8petal: 'h', g8breed: 'h', g8snails: 'n', g8limbs: 'n', g8horses: 'n', g8pull: 'f', g8charge: 'f', g8pane: 'w', g8resist: 'n', g8embryo: 'n', g8tusk: 'n', g8siam: 'h', g8whale: 'n', g8skate: 'f', g8wagon: 'f', g8maglev: 'f', g8quiet: 'w' };
 const neOn = M => it => !!it.psg && !!M[psgKey(it)] && !!it.md && !it.ma && it.type !== 'write';
 const sciNE = {
   short: 'NSCAS Science', test: 'NSCAS Science practice', minutes: 0, slack: 0,
@@ -1823,7 +1824,7 @@ const NCMAX = { 5: { 'PS.5.1.1': 2, 'PS.5.1.2': 2, 'PS.5.1.3': 2, 'PS.5.2.1': 3,
 const NCDUE = { 5: [['PS.5.2.2', 2], ['LS.5.1.1', 5], ['LS.5.2.1', 8], ['ESS.5.1.2', 20]], 8: [['PS.8.1.2', 2], ['LS.8.1.1', 5], ['LS.8.1.2', 8], ['ESS.8.3.1', 20], ['ESS.8.2.1', 24]] };
 const NCSET = { 5: { mdsugar: 'ps', mdbottle: 'ps', mdpowder: 'ps', mdswing: 'ps', mdspoon: 'ps', mdlog: 'ls', mdjar: 'ls', mdworm: 'ls', mdowl: 'ls', mdpups: 'ls',
     mdtoss: 'ps', mdcurds: 'ps', mdsorter: 'ps', mdhummer: 'ls', mddung: 'ls', mdmush: 'ls', mdsalmon: 'ls', mdmussel: 'ls', mdbutter: 'ps', mdplaster: 'ps', mdorange: 'ps' },
-  8: { g7deer: 'ls', g7compost: 'ls', g7lake: 'ls', g7turtle: 'ls', g7elodea: 'ls', g8snails: 'ls', g8resist: 'ls', g8limbs: 'ls', g8horses: 'ls', g8embryo: 'ls', g8tusk: 'ls', g8whale: 'ls',
+  8: { g8trilo: 'ls', g7deer: 'ls', g7compost: 'ls', g7lake: 'ls', g7turtle: 'ls', g7elodea: 'ls', g8snails: 'ls', g8resist: 'ls', g8limbs: 'ls', g8horses: 'ls', g8embryo: 'ls', g8tusk: 'ls', g8whale: 'ls',
     g8cliff: 'es', g8canyon: 'es', g6towns: 'es', g6pans: 'es', g7mines: 'es' } };
 const NCOBJ = {}, ncObj = (it, g) => { if (NCOBJ[it.id] === undefined){ const c = gaCode(it) || ''; let o = it.nc ? (c.split('.')[1] === String(g) ? c : '') : Object.keys(NC[g]).find(k => NC[g][k].test(c)) || '';
     if (o === 'ESS.5.1.3' && !/ocean|sea\b|coast|climate|weather|rain|storm/i.test(ctText(it))) o = ''; if (c === 'OWLM.GERM' && /five continents|Ten people in a town/.test(it.stem)) o = 'LS.8.1.2'; // epidemics and pandemics
@@ -2001,7 +2002,8 @@ const OKSET = {
   8: { g8bumper: '8.PS2.1', g8carts: '8.PS2.2', g8coil: '8.PS2.3', ok8rover: '8.PS2.4', g8pull: '8.PS2.4', ok8clip: '8.PS2.5', g8charge: '8.PS2.5', g8rope: '8.PS4.1', g8signal: '8.PS4.3',
     g6squash: '8.LS1.4', ok8sunflower: '8.LS1.5', g8petal: '8.LS3.1', ok8bud: '8.LS3.2', g8horses: '8.LS4.1', g8limbs: '8.LS4.2', ok8embryo: '8.LS4.3', g8snails: '8.LS4.4', g8resist: '8.LS4.4', g8breed: '8.LS4.5',
     g8lamp: '8.ESS1.1', ok8eclipse: '8.ESS1.1', ok8season: '8.ESS1.1', g8season: '8.ESS1.1', g8skate: '8.PS2.1', g8wagon: '8.PS2.2', g8maglev: '8.PS2.3', g8rise: '8.ESS1.1', g8tilt: '8.ESS1.1', g8hidden: '8.ESS1.2', g8comet: '8.ESS1.2', g8field: '8.ESS1.3', g8four: '8.ESS1.3',
-    g8embryo: '8.LS4.3', g8tusk: '8.LS4.4', g8siam: '8.LS3.1', g8whale: '8.LS4.2', ok8string: '8.ESS1.2', g8moons: '8.ESS1.2', g8planets: '8.ESS1.3' } };
+    g8embryo: '8.LS4.3', g8tusk: '8.LS4.4', g8siam: '8.LS3.1', g8whale: '8.LS4.2', ok8string: '8.ESS1.2', g8moons: '8.ESS1.2', g8planets: '8.ESS1.3',
+    g8huddle: '8.LS1.4', g8twig: '8.LS1.5', g8banana: '8.LS3.2', g8trilo: '8.LS4.1', g8aster: '8.PS2.4', g8compass: '8.PS2.5', g8tank: '8.PS4.1' } }; // the last line: s8n.js
 // Oklahoma reports 5.PS3.1 with Life Sciences and 5.PS2.1 with Earth and Space Sciences.
 const okSci = s => s === '5.PS3.1' ? 'ls' : s === '5.PS2.1' ? 'es' : ({ P: 'ps', L: 'ls', E: 'es' })[((s || '').split('.')[1] || '')[0]];
 const okStd = g => it => (it.psg && OKSET[g][psgKey(it)]) || '';
@@ -2721,7 +2723,7 @@ const WY8 = /^MS-(PS1-[145]|PS2-[12]|PS3-[24]|PS4-1|LS1-[236]|LS2-[35]|LS3-[12]|
 const WY_SET = { 4: { g4tank: 'ps', g4rope: 'ps', g4code: 'ps', g4pixel: 'ps', g4oven: 'ps', mdalarm: 'ps', g4celery: 'ls', g4seed: 'ls', g4pulse: 'ls', mdbeak: 'ls', g4canyon: 'es', mdcliff: 'es', g3cliff: 'es',
     g4harbor: 'ps', g4light: 'ps', g4crank: 'ps', g4roots: 'ls', g4feet: 'ls', g4gizzard: 'ls', g4shells: 'es' },
   8: { g8carts: 'ps', g8rope: 'ps', g6heat: 'ps', g7models: 'ps', g7burn: 'ps', g7ice: 'ps', g8magnet: 'ps', g8bumper: 'ps', g8petal: 'ls', g6race: 'ls', g7elodea: 'ls', g7compost: 'ls', g8horses: 'ls',
-    g8lamp: 'es', g6towns: 'es', g6pans: 'es', g7quarry: 'es', g7ridge: 'es', g6mix: 'ps', g6egg: 'ls', g6idle: 'es', g7balloon: 'ps', g8moons: 'es', g6runner: 'ls', g6breeze: 'es', g7wax: 'ps', g7crystal: 'es', g8season: 'es', g8carbon: 'ps', g8rust: 'ps', g8siam: 'ls', g8isles: 'es', g8sands: 'es', g8skate: 'ps', g8wagon: 'ps', g8rise: 'es', g8hidden: 'es', g8comet: 'es' } }; // the last nine: s6c.js, s7c.js, s6d.js, s7d.js and s8k.js
+    g8lamp: 'es', g6towns: 'es', g6pans: 'es', g7quarry: 'es', g7ridge: 'es', g6mix: 'ps', g6egg: 'ls', g6idle: 'es', g7balloon: 'ps', g8moons: 'es', g6runner: 'ls', g6breeze: 'es', g7wax: 'ps', g7crystal: 'es', g8season: 'es', g8carbon: 'ps', g8rust: 'ps', g8siam: 'ls', g8isles: 'es', g8sands: 'es', g8skate: 'ps', g8wagon: 'ps', g8rise: 'es', g8hidden: 'es', g8comet: 'es', g8tank: 'ps', g8banana: 'ls', g8trilo: 'ls' } }; // the last nine: s6c.js, s7c.js, s6d.js, s7d.js and s8k.js
 const wyCode = it => it.wyc || gaCode(it) || '', wySci = c => /-PS/.test(c) ? 'ps' : /-LS/.test(c) ? 'ls' : 'es';
 const WY_NAMES = /\b(Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Wisconsin|Everglades)\b/;
 // Grade 8: a set keeps its first four on-screen questions that are on Wyoming's standards.
