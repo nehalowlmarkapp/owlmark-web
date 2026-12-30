@@ -92,7 +92,7 @@ const unitOf = it => it.psg ? [].concat(it.psg).join('+') : it.id;
 // free quick practice asks three about each.
 // Reading, grades 3 to 8, has no one-step or thinking marks, so the question itself says it. Easy: the answer stands in one place (what a word
 // means there, one sentence to correct, a fact the text or speaker states). Extra hard: a hard question about two texts, or one with two answers.
-const inOne = it => { const c = String((it.align || {}).CCSS || ''); return !!it.psg && (/^L\.[3-8]\.[124]/.test(c) || (/^(RL|RI|SL)\.[3-8]\.[123]\b/.test(c) && /^According to (the|paragraph)/.test(it.stem || ''))); };
+const inOne = it => { const c = String((it.align || {}).CCSS || ''); return !!it.psg && (/^L\.[3-8]\.[124]/.test(c) || (/^(RL|RI|SL)\.[3-8]\.[123]\b/.test(c) && /^According to (the|paragraph|"|Text \d, (?!which TWO))/.test(it.stem || ''))); };
 const inTwo = it => !!it.psg && /^(RL|RI|SL|W|L)\.[3-8]\./.test(String((it.align || {}).CCSS || '')) && (Array.isArray(it.psg) && it.psg.length > 1 || it.type === 'multi' || it.type === 'ebsr');
 const qLv = it => { const d = it.diff || 2, steps = (String(it.why || '').match(/(^|\n)Step \d+:/g) || []).length; return d <= 1 ? 1 : d === 2 ? (it.one || inOne(it) ? 2 : 3) : d === 3 ? (it.think ? 4 : 3) : d >= 5 || steps >= 4 || inTwo(it) ? 5 : 4; };
 const unitLv = l => { const a = l.map(qLv).sort((x, y) => x - y).slice(0, 3); return Math.round(a.reduce((m, x) => m + x, 0) / a.length); };

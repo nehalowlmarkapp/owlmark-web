@@ -445,11 +445,20 @@ function extend(){
   // Early in the test, a part that would run far ahead of its pace waits: otherwise one rich set uses up its places and later sets go over.
   const paceN = u => { if (!plan || u.ids.length < 2) return 0; const c = {}, n = st.seq.length + Math.min(6, u.ids.length); u.ids.forEach(id => { const k = byId[id].cat; c[k] = (c[k] || 0) + 1; }); return Object.keys(c).reduce((m, k) => m + Math.max(0, (asked[k] || 0) + c[k] - (share[k] || 0) * n / target - 2), 0); };
   const outN = u => u.ids.length < 2 ? 0 : plan ? Math.max(0, Math.min(4, u.ids.length) - roomIn(u.ids).length) : ful && st.subject === 'sci' ? Math.max(0, u.ids.length - roomIn(u.ids).length) : 0;
+  const planIds = l => { const xl = isXl(byId[l[0]]), least = xl ? 6 : 4, most = xl ? 8 : 7, a = { ...asked }, out = new Set(), off = id => Math.abs(qLv(byId[id]) - want), near = l.map((id, i) => [id, off(id) + i / 100]).sort((x, y) => x[1] - y[1]).map(x => x[0]); for (const k in owe) a[k] = (a[k] || 0) + owe[k];
+    for (const id of near){ const c = byId[id].cat; if (out.size < most && (a[c] || 0) < (share[c] || 0)){ out.add(id); a[c] = (a[c] || 0) + 1; } }
+    // Do not leave one to three questions of the plan for a text of its own: give back a few here, or take them along.
+    const cs = new Set(l.map(id => byId[id].cat)), left = [...cs].reduce((n, c) => n + Math.max(0, (share[c] || 0) - (a[c] || 0)), 0);
+    if (left > 0 && left < 4){ const back = 4 - left; if (out.size - back >= least) for (const id of [...out].slice(-back)) out.delete(id); else for (const id of near) if (!out.has(id) && (a[byId[id].cat] || 0) < (share[byId[id].cat] || 0) && out.size < most + left){ out.add(id); a[byId[id].cat] = (a[byId[id].cat] || 0) + 1; } }
+    for (const id of near) if (out.size < least) out.add(id);
+    return l.filter(id => out.has(id)); };
   const easyT = ful && st.subject === 'read' && want < 2.6 && fullKind() !== 'same'; // a child who needs easier texts does not get the long or grade-level ones first
   const longN = easyT ? [] : nx(long1), lvlN = easyT ? [] : nx(lvl1), poolN = nx(pool1);
   // Free quick practice goes by the five levels (lvAfter) and by short texts; a text brings three or four questions, so that the level can change between texts.
   const smpN = smp && !(prof && prof.sampleLen) ? (left > 4 ? 3 : left) : 0, lvIds = u => smpN && u.ids.length > smpN ? u.ids.slice().sort((x, y) => Math.abs(qLv(byId[x]) - want) - Math.abs(qLv(byId[y]) - want)).slice(0, smpN) : u.ids;
-  const fulD = u => { const l = u.ids.filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length + (st.subject === 'read' && byId[l[0]].psg ? txtLv(byId[l[0]].psg) : 0) : want; return 1.5 * Math.abs(m - want) + 2 * Math.max(0, m - want - 1); };
+  // One question on a text that is not in the test yet is a lot of reading for one answer: such a text comes last.
+  const textIn = new Set(ful && st.subject === 'read' ? st.seq.flatMap(id => [].concat((byId[id] || {}).psg || [])) : []), loneT = u => { const it = byId[u.ids[0]]; return u.ids.length === 1 && it.psg && it.type !== 'write' && ![].concat(it.psg).some(k => textIn.has(k)) ? 7 : 0; };
+  const fulD = u => { const l = (plan && u.ids.length > 4 ? planIds(u.ids) : u.ids).filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length + (st.subject === 'read' && byId[l[0]].psg ? txtLv(byId[l[0]].psg) : 0) : want; return 1.5 * Math.abs(m - want) + 2 * Math.max(0, m - want - 1) + (st.subject === 'read' ? loneT(u) : 0); };
   const lvD = u => { if (ful) return fulD(u); if (!smp) return Math.abs(u.diff - want); const l = lvIds(u).filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length : 3;
     return 2 * Math.abs(m - want) + 4 * Math.max(0, m - want - .7) + (smpN && u.words > 350 ? Math.min(1.5, (u.words - 350) / 400) : 0) + (l.length ? 0 : 6) + (smpAll.length && u.ids.some(id => smpSeen.has(id)) ? 3.2 : 0) + (u.ids.some(id => byId[id].rsv) ? (want > 2 ? 1.5 : .6) : 0); };
   const smpSeen = smp ? seenGet() : null; // a question one level off comes before one the child has answered; one two levels off does not
@@ -466,9 +475,20 @@ function extend(){
   // tests had twice the planned questions in one part. Sets a state asks for as a whole stay together.
   // A set with one kind of question (listening, research) asks only as many as the state's plan still has for it (Wyoming listening: 0 to 6% of the test, so 2 questions, not 4).
   if (plan && ids.length > 1 && ids.every(id => byId[id].cat === byId[ids[0]].cat)){ const c = byId[ids[0]].cat, r = (share[c] || 0) - (asked[c] || 0) - (owe[c] || 0); if (r >= 2 && r < ids.length || c === 'listen' && r === 1) ids = askFrom(pick, r); else if (r - ids.length === 1 && ids.length > 3) ids = askFrom(pick, ids.length - 1); } // never leave a new text for one question
-  if (plan && ids.length > 4){ const inPlan = new Set(roomIn(ids)), least = isXl(byId[ids[0]]) ? 6 : 4;
-    for (const id of ids) if (inPlan.size < least) inPlan.add(id);
-    ids = ids.filter(id => inPlan.has(id)); }
+  // Which of its questions: the ones nearest the wanted level first (2026-12-30), so that a text with easy and hard questions fits both children.
+  if (plan && ids.length > 4) ids = planIds(ids);
+  // One or two questions left for the end of the test, and no question without a text to fill them: this text takes them along.
+  if (plan && byId[ids[0]].psg && byId[ids[0]].type !== 'write' && !single && left - ids.length > 0 && left - ids.length < 3){
+    const k = new Set(ids), room = id => (asked[byId[id].cat] || 0) + ids.filter(x => byId[x].cat === byId[id].cat).length < (share[byId[id].cat] || 0) ? 0 : 3;
+    const more = pick.ids.filter(id => !k.has(id) && byId[id].type !== 'write').sort((x, y) => room(x) + Math.abs(qLv(byId[x]) - want) - room(y) - Math.abs(qLv(byId[y]) - want)).slice(0, left - ids.length); more.forEach(id => k.add(id));
+    if (more.length) ids = pick.ids.filter(id => k.has(id)); }
+  // Tests without a plan by kind of text (Massachusetts, Rhode Island and more): a long set asks at most 12 questions, another text at most 9, or what the part still needs.
+  // Texas (shape): two single texts and one pair share the reading questions, so that the first two texts do not use them all up.
+  if (ful && st.subject === 'read' && !plan && !slots && ids.length > 5 && byId[ids[0]].psg && byId[ids[0]].type !== 'write'){
+    const c = byId[ids[0]].cat, same = ids.every(id => byId[id].cat === c), r = same ? (share[c] || 0) - (asked[c] || 0) : 0; let max = isXl(byId[ids[0]]) ? 12 : r > 4 && r < 12 ? r : 9;
+    if (sh && same && c === sh.cat){ const got = new Set(st.seq.map(id => byId[id]).filter(x => x && x.psg && x.type !== 'write' && x.cat === c).map(x => [].concat(x.psg).join('+'))).size, of = sh.singles + sh.pairs - got, wait = got < 1 ? 2 : got < 2 ? 1 : 0; // one or two places wait for the short answer and the dictionary question
+      max = of > 0 ? Math.max(5, Math.min(10, Math.ceil((r - wait) / of))) : Math.max(5, r); }
+    if (ids.length > max){ const k = new Set(ids.map((id, i) => [id, Math.abs(qLv(byId[id]) - want) + i / 100]).sort((x, y) => x[1] - y[1]).slice(0, max).map(x => x[0])); ids = ids.filter(id => k.has(id)); } }
   st.seq.push(...ids);
   return true;
 }
@@ -742,7 +762,7 @@ function topicSeq(t){
    Children and parents never see these words on a question. */
 // Reading, grades 3 to 8, has no one-step or thinking marks, so the question itself says it. Easy: the answer stands in one place (what a word
 // means there, one sentence to correct, a fact the text or speaker states). Extra hard: a hard question about two texts, or one with two answers.
-const inOne = it => { const c = String((it.align || {}).CCSS || ''); return !!it.psg && (/^L\.[3-8]\.[124]/.test(c) || (/^(RL|RI|SL)\.[3-8]\.[123]\b/.test(c) && /^According to (the|paragraph)/.test(it.stem || ''))); };
+const inOne = it => { const c = String((it.align || {}).CCSS || ''); return !!it.psg && (/^L\.[3-8]\.[124]/.test(c) || (/^(RL|RI|SL)\.[3-8]\.[123]\b/.test(c) && /^According to (the|paragraph|"|Text \d, (?!which TWO))/.test(it.stem || ''))); };
 const inTwo = it => !!it.psg && /^(RL|RI|SL|W|L)\.[3-8]\./.test(String((it.align || {}).CCSS || '')) && (Array.isArray(it.psg) && it.psg.length > 1 || it.type === 'multi' || it.type === 'ebsr');
 const qLv = it => { if (it._lv) return it._lv; const d = it.diff || 2, steps = (String(it.why || '').match(/(^|\n)Step \d+:/g) || []).length;
   const v = d <= 1 ? 1 : d === 2 ? (it.one || inOne(it) ? 2 : 3) : d === 3 ? (it.think ? 4 : 3) : d >= 5 || steps >= 4 || inTwo(it) ? 5 : 4; Object.defineProperty(it, '_lv', { value: v }); return v; };
