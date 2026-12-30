@@ -1119,8 +1119,27 @@ const hadOpen = !!(st && st.started && !st.done && !st.kid);
 if (!SUBJ[st.subject]) st.subject = 'math';
 function homeOf(id){ try { const k = id && (fam.kids || []).find(x => x.id === id); return k ? k.state || '' : undefined; } catch(e){ return undefined; } } // undefined: the family is not loaded yet
 function fresh(g, kid, subject){ return { kid: kid || null, home: homeOf(kid), subject: subject || (st && st.subject) || 'math', grade: g || '3', mode:'sample', started:false, i:0, ans:{}, seq:[], done:false, t0:0, t1:0 }; }
-function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); if (st.kid) wipOpen(st) ? localStorage.setItem(WIPK + st.kid, JSON.stringify({ ...st, sv: Date.now() })) : localStorage.removeItem(WIPK + st.kid); } catch(e){} qaCount(); }
+// Each browser tab remembers which child it belongs to (tabKid), because KEY is shared by all tabs: with two children in two tabs, a
+// refresh used to open whichever child had tapped last.
+function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)), me = sessionStorage.getItem('owl.tab'); if (me && !(s && s.kid === me)){ const w = JSON.parse(localStorage.getItem('owl.wip.' + me)); if (w && w.kid === me && w.started && !w.done) return w; } return s; } catch(e){ return null; } }
+var svAt = 0; // when this tab last saved
+function save(){ if (document.hidden && tabNewer()) return; svAt = Date.now(); try { sessionStorage.setItem('owl.tab', st.kid || ''); localStorage.setItem(KEY, JSON.stringify(st)); if (st.kid) wipOpen(st) ? localStorage.setItem(WIPK + st.kid, JSON.stringify({ ...st, sv: svAt })) : localStorage.removeItem(WIPK + st.kid); } catch(e){} qaCount(); }
+/* The same test open in two tabs: the tab that comes to the front takes over what the other one saved, so neither writes older answers
+   over newer ones, and a test finished in one tab is not open in the other. The start time moves when the clock waits, so a test is
+   known by its first questions. */
+function tabNewer(){
+  if (!st || !st.kid || !wipOpen(st) || !(st.seq || []).length) return null;
+  const same = o => o && o.kid === st.kid && o.subject === st.subject && o.mode === st.mode && o.grade === st.grade && (o.seq || []).slice(0, 3).join() === st.seq.slice(0, 3).join();
+  try { const w = JSON.parse(localStorage.getItem(WIPK + st.kid)); if (w) return same(w) && w.sv > svAt ? w : null; const o = JSON.parse(localStorage.getItem(KEY)); return o && o.done && same(o) ? o : null; } catch(e){ return null; }
+}
+const tabCatch = () => { if (document.hidden) return; const n = tabNewer(); if (!n) return; st = n; save(); render(); };
+document.addEventListener('visibilitychange', tabCatch); addEventListener('focus', tabCatch); // first in line: before anything else saves
+/* One browser holds one sign-in for all its tabs. When someone else signs in (or out) in another tab, this tab follows at once, but
+   never in the middle of a practice or its score report: then it waits until the practice is closed. */
+let sessNew = false; const sessSay = () => fam.state === 'in' ? (fam.kidMode ? (fam.kids[0] || {}).id || 'kid' : 'parent') : 'out';
+const sessBusy = () => { const p = document.getElementById('practice'); return !!(st && st.started && !st.done) || !!(p && p.classList.contains('on')); };
+function sessFollow(){ if (sessNew && !sessBusy()){ sessNew = false; loadFam(); } }
+addEventListener('storage', e => { if (e.key !== 'owl.sess' || !e.newValue || fam.state === 'loading') return; sessNew = e.newValue !== sessSay(); sessFollow(); });
 // Each child on this device keeps their own unfinished practice, so a brother or sister who starts practicing never erases it.
 const WIPK = 'owl.wip.';
 const wipOpen = s => !!(s && s.started && !s.done);
@@ -1227,7 +1246,7 @@ async function apiCall(path, method = 'GET', body){
    and goes up by itself the next time this family is signed in. Before 2026-12-30 it was lost when the next practice started. */
 const UNSENT = 'owl.unsent', UNSENT_NOTE = 'This result is kept on this device. It goes to your account by itself when you are connected and signed in.', unsentGet = () => { try { const l = JSON.parse(localStorage.getItem(UNSENT)); return Array.isArray(l) ? l.filter(x => x && x.kid && x.t0 > Date.now() - 30 * 864e5) : []; } catch(e){ return []; } };
 function unsentSet(l){ try { l.length ? localStorage.setItem(UNSENT, JSON.stringify(l.slice(-40))) : localStorage.removeItem(UNSENT); return true; } catch(e){ return false; } }
-const sendLater = e => !e.status || e.status === 401 || e.status === 429 || e.status >= 500; // anything else is a refusal: sending it again would not help
+const sendLater = e => !e.status || e.status === 401 || e.status === 403 || e.status === 429 || e.status >= 500; // 403: another child is signed in on this browser now. Anything else is a refusal: sending it again would not help
 async function unsentSend(){
   const mine = unsentGet().filter(x => (fam.kids || []).some(k => k.id === x.kid)); let n = 0;
   for (const x of mine){ try { await apiCall('/api/results', 'POST', x); n++; } catch(e){ if (sendLater(e)) break; } unsentSet(unsentGet().filter(y => !(y.kid === x.kid && y.t0 === x.t0))); }
@@ -1267,8 +1286,9 @@ function waAll(kid){ const out = []; try { for (let i = 0; i < localStorage.leng
 const waTot = w => { const on = w.q.filter(x => x.m), b = on.length ? (w.b || []) : []; return { got: on.reduce((n, x) => n + x.m.filter(v => v === 1).length, 0), max: on.reduce((n, x) => n + x.r.length, 0) + b.reduce((n, v) => n + v, 0), n: on.length + b.length, all: w.q.length + (w.b || []).length, left: w.q.length - on.length }; };
 const waLine = t => t.left ? `${t.left} to score` : `scored: ${t.got} of ${t.max} points`;
 function waScore(kid, w){ const t = waTot(w), o = wpAll(kid), key = `owl.wp.${kid}.s`; o[w.t0] = [t.got, t.max, t.n, t.all, Date.now()]; try { localStorage.setItem(key, JSON.stringify(wpTrim(o))); syncMark(key); } catch(e){} }
-// Saved writing is removed from this device when it is too old or when the parent has the setting off for that child.
-function waClean(){ try { const del = []; for (let i = 0; i < localStorage.length; i++){ const key = localStorage.key(i) || '', m = WA_RE.exec(key); if (!m) continue; const k = kidById(m[1]); if (!waFresh(m[2]) || (fam.state === 'in' && (!k || !k.wsave))) del.push(key); } del.forEach(k => { localStorage.removeItem(k); syncDirty.delete(k); }); } catch(e){} }
+// Saved writing is removed from this device when it is too old or when the parent has the setting off for that child. While one child is
+// signed in, a brother's or sister's writing is left alone: it may not have reached the account yet.
+function waClean(){ try { const del = []; for (let i = 0; i < localStorage.length; i++){ const key = localStorage.key(i) || '', m = WA_RE.exec(key); if (!m) continue; const k = kidById(m[1]); if (!waFresh(m[2]) || (fam.state === 'in' && (k ? !k.wsave : !fam.kidMode))) del.push(key); } del.forEach(k => { localStorage.removeItem(k); syncDirty.delete(k); }); } catch(e){} }
 function waPut(kid, wres, name){
   if (!kid || !kid.wsave || !syncOn() || !waFresh(st.t0) || waGet(kid.id, st.t0)) return;
   const cut = (x, n) => String(x == null ? '' : x).slice(0, n), ans = r => String(st.ans[r.it.id] || '').trim(), list = wres.filter(r => (r.it.rubric || []).length);
@@ -1354,6 +1374,7 @@ async function loadFam(again){
     if (fam.state === 'in') return;
     if (fam.state === 'loading' && location.protocol !== 'file:' && !(again >= 2)){ await new Promise(r => setTimeout(r, again === 1 ? 3000 : 1000)); return loadFam(again === 1 ? 2 : 1); }
     if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
+  try { if (fam.state !== 'offline') localStorage.setItem('owl.sess', sessSay()); } catch(e){} sessNew = false;
   if (fam.state === 'out') inHint(false); else if (fam.state === 'in'){ lpClean(); waClean(); }
   const packNew = packCheck();
   document.documentElement.classList.remove('maybein');
@@ -4171,7 +4192,7 @@ function report(){
       cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), mk: mistakeKinds(miss), tops: (ts => res.reduce((o, r) => { const t = ts.find(t => TOPICS.match(t, r.it)); if (t){ const v = o[t.id] = o[t.id] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}))(topicsFor()), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort(),
       skills: res.reduce((o, r) => { const c = (r.it.align || {})['FL-BEST'] || Object.values(r.it.align || {})[0]; if (c) { const v = o[c] = o[c] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}) };
     apiCall('/api/results', 'POST', rec).then(loadFam).catch(x => { const n = document.getElementById('savenote');
-      if (sendLater(x) && unsentSet([...unsentGet(), rec])){ (fam.hist[kid.id] = fam.hist[kid.id] || []).push(rec); if (n) n.textContent = UNSENT_NOTE; return; }
+      if ((sendLater(x) || x.status === 404) && unsentSet([...unsentGet(), rec])){ (fam.hist[kid.id] = fam.hist[kid.id] || []).push(rec); if (n) n.textContent = x.status === 403 || x.status === 404 ? `Someone else is signed in on this browser now. This result is kept on this device and goes to ${kid.nick}'s account the next time ${kid.nick} or a parent signs in here.` : UNSENT_NOTE; return; }
       st.saved = null; save(); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
   }
 
@@ -4391,7 +4412,7 @@ const PANES = { plan: ['📅 Weekly plan', '📅 Weekly plan'], topic: ['🎯 Pr
 let pane = 'plan', acctTab = 'signin', famChild = null, famSubj = 'math', famDone = null, kidCred = null, signMode = 'in', signNext = '', signMsg = '', pwOpen = false, pwDone = false;
 const VIEWS = { signin: 'signin', create: 'signin', forgot: 'signin', kid: 'signin', family: 'family', account: 'account', 'account-pw': 'account' };
 const curView = () => document.body.dataset.view || '';
-const practiceOn = on => { const p = document.getElementById('practice'); if (p) p.classList.toggle('on', on); if (!on) prLeft(); };
+const practiceOn = on => { const p = document.getElementById('practice'); if (p) p.classList.toggle('on', on); if (!on){ prLeft(); if (sessNew) setTimeout(sessFollow, 0); } };
 /* The browser's Back button: opening the practice from a child's page adds a history step at the same address, so Back
    closes the practice and shows the child's page again (unfinished work stays saved), and Forward opens it again. */
 const prIn = () => !!(history.state && history.state.pr);

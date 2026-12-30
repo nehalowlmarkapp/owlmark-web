@@ -115,7 +115,7 @@ function firstStep(it, P){
   const homeOf = q => { let h = ''; for (const p of P.paras){ if (/^## /.test(p)) h = p.slice(3); else if (p.toLowerCase().includes(q.toLowerCase())) return h; } return ''; };
   const named = P && P.pair ? P.paras.filter(p => /^## /.test(p)).map(p => p.slice(3)).filter(h => s.toLowerCase().includes(h.replace(/^Text \d: /, '').toLowerCase())) : [];
   const TITLED = named.length === 1 && named[0].replace(/^Text \d: /, '').toLowerCase() === qwOf(s).toLowerCase() ? named[0] : '';
-  const starts = n => P && !P.pair && F.body[n - 1] ? ` (it starts "${clip(F.body[n - 1], 6)}")` : '';
+  const starts = n => P && !P.pair && F.body[n - 1] ? ` (it starts "${clip(F.body[n - 1], 6).replace(/["“”]/g, '').replace(/[.,;:]+$/, '')}")` : '';
   const qw = qwOf(s);
   if (pm) return `Go back to paragraph${pm[2] ? 's ' + pm[1] + ' and ' + pm[2] : ' ' + pm[1] + starts(+pm[1])} and reread ${pm[2] ? 'them' : 'it'} carefully${qw ? `. Find "${qw}" and read the whole sentence around it` : ''}.`;
   if (sm) return `Go back to stanza ${sm[1]}${starts(+sm[1])} and reread it${qw ? `. Find "${qw}" in it` : ''}.`;
