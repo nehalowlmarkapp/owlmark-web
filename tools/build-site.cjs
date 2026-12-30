@@ -88,9 +88,12 @@ function sample(items, n) {
   // Thinking questions first, one-step warm-ups last (items/_tidy.js): a visitor's sample should show our best.
   const rank = u => units[u].some(i => i.think) ? 0 : units[u].every(i => i.one) ? 2 : 1;
   for (const g in groups) groups[g].sort((a, b) => rank(a) - rank(b) || (hash(a) < hash(b) ? -1 : 1));
-  const ids = new Set(); let left = n;
-  for (const rank of ['0', '1']) { const gs = Object.keys(groups).filter(g => g[0] === rank).sort(); let any = true;
-    for (let i = 0; any && left > 0; i++) { any = false; for (const g of gs) { const u = groups[g][i]; if (!u) continue; any = true; if (left <= 0) break; units[u].forEach(it => ids.add(it.id)); left -= units[u].length; } } }
+  // One question of a kind first: the same story with other numbers or names ("Mia has 7 nickels") comes again only when nothing else is left.
+  const same = u => units[u].length > 1 || units[u][0].psg ? u : String(units[u][0].stem || '').replace(/<[^>]+>/g, ' ').replace(/[0-9][0-9,.\/]*/g, '#').replace(/\b[A-Z][a-z]+('s)?\b/g, 'N').toLowerCase().replace(/[^a-z#]+/g, ' ').trim().split(' ').slice(0, 9).join(' ');
+  const ids = new Set(), took = new Set(), kinds = new Set(); let left = n;
+  for (const [rank, again] of [['0', true], ['1', false], ['1', true]]) { const gs = Object.keys(groups).filter(g => g[0] === rank).sort(); let any = true;
+    while (any && left > 0) { any = false; for (const g of gs) { if (left <= 0) break; const u = groups[g].find(x => !took.has(x) && (again || !kinds.has(same(x)))); if (!u) continue;
+      any = true; took.add(u); kinds.add(same(u)); units[u].forEach(it => ids.add(it.id)); left -= units[u].length; } } }
   return items.filter(it => ids.has(it.id));
 }
 const used = (items, all) => { const o = {}; for (const it of items) for (const p of [].concat(it.psg || [])) if (all[p]) o[p] = all[p]; return o; };

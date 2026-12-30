@@ -1,8 +1,10 @@
 {
 const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5','6','7','8'];
 // Every bank needs a short name: results and the list of seen questions are saved under it. A few banks came without one.
-for (const k in BANK){ if (!BANK[k].short) BANK[k].short = k[0] === 'S' ? 'Science' : k[0] === 'H' ? 'Social Studies' : k;
-  if (!BANK[k].cats) BANK[k].cats = { ps: 'Physical science', ls: 'Life science', es: 'Earth and space science' }; } // grade 3 and 4 science, for a child without a state
+for (const k in BANK){ const b = BANK[k], what = k[0] === 'S' ? 'Science' : k[0] === 'H' ? 'Social Studies' : k;
+  b.short = b.short || what; b.test = b.test || what + ' practice'; b.minutes = b.minutes || 0;
+  if (!b.cats) b.cats = { ps: 'Physical science', ls: 'Life science', es: 'Earth and space science' }; // grade 3 and 4 science, when no state is known
+  if (!b.about) b.about = k[0] === 'S' ? `Covers grade ${k.slice(-1)} physical science, life science, and Earth and space science.` : ''; }
 // Subjects share one player. Math banks are keyed by grade ('3'); reading banks by 'R' + grade ('R3').
 const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: { TX: ['8'], CO: ['7'] } }, civ: { name: 'Social Studies', pre: 'V', only: true, states: { MA: ['8'] } },
   socde: { name: 'Social Studies', pre: 'HD', only: true, states: { DE: ['4', '5', '6', '7', '8'] } },
@@ -501,7 +503,9 @@ const stdCode = it => ccMode() ? (CCID[it.id] || 'Extra practice') : it.align['F
 const topicsOf = (key, s) => { const a = TOPICS[key] || [], sl = (window.OWL_SCI_LIST || {})[key + '~' + s]; if (sl) return sl.split(' ').map(id => a.find(t => t.id === id)).filter(Boolean); if (!a.some(t => t.home)) return a; const own = a.filter(t => ` ${t.home || ''} ${t.also || ''} `.includes(` ${s} `)); return own.length ? own : a.filter(t => !t.home); };
 const topicsAll = (key, s) => { const a = TOPICS[key] || [], c = topicsOf(key, s); return c.length === a.length ? a : c.concat(a.filter(t => !c.includes(t) && (!t.only || t.only.split(' ').includes(s)))); }; // only: 'FL' = a topic about one state, shown nowhere else
 // A state with its own grade 8 list sees plain names: "Grade 7 review: Atoms" is only right where the grade 7 list is the state's, too.
-for (const t of TOPICS.S8 || []) if (/^Grade \d review: /.test(t.name)) { const long = t.name, short = long.replace(/^Grade \d review: /, ''); Object.defineProperty(t, 'name', { enumerable: true, configurable: true, get: () => (window.OWL_SCI_LIST || {})['S8~' + curState()] ? short : long }); }
+// The child whose page is open, not the one who practiced last on this device (a second device showed another name, 2026-12-30).
+function pageState(){ try { const k = curView() === 'family' && famChild && kidById(famChild); if (k) return k.state || ''; } catch(e){} return curState(); }
+for (const t of TOPICS.S8 || []) if (/^Grade \d review: /.test(t.name)) { const long = t.name, short = long.replace(/^Grade \d review: /, ''); Object.defineProperty(t, 'name', { enumerable: true, configurable: true, get: () => (window.OWL_SCI_LIST || {})['S8~' + pageState()] ? short : long }); }
 const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return k ? topicsAll(k, curState()) : []; };
 const topicsAlso = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank), a = (window.OWL_SCI_ALSO || {})[k + '~' + curState()]; return a ? { from: a.from, list: a.ids.split(' ').map(id => (TOPICS[k] || []).find(t => t.id === id)).filter(Boolean) } : { from: '', list: [] }; }; // earlier grades that the state's test also covers
 const topicsCore = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return k ? topicsOf(k, curState()) : []; };
@@ -2729,8 +2733,10 @@ function splitSteps(t){
   const sents = splitSents(t, '[A-Z"($0-9]').map(x => x.trim()).filter(Boolean);
   return sents.flatMap(x => { const parts = x.replace(/\.$/, '').split(/,\s+|\s+and\s+(?=[^,]*=)/); return parts.length > 1 && parts.every(q => /=/.test(q)) ? parts.map(q => { q = q.trim().replace(/^and\s+/, ''); return q[0].toUpperCase() + q.slice(1) + '.'; }) : [x]; });
 }
+// Some older solutions start a step with a small letter ("Step 1: count by 5s"): a sentence starts with a capital. Letters such as x or n and units stay.
+const capStep = x => x.replace(/^((?:Step \d+: )?)([a-z])(?=[a-z]{2,}[ ,:])/, (m, a, b) => a + b.toUpperCase());
 const whyHtml = t => { let L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length === 1) L = splitSteps(L[0]); if (L.length < 2) return esc(L[0] || '');
-  const isWhy = x => /^Why\b/.test(x); return `<ol class="wsteps">${L.filter(x => !isWhy(x)).map(x => `<li>${esc(x)}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy"><span class="wem" aria-hidden="true">🤔</span> ${esc(x)}</p>`).join('')}`; };
+  const isWhy = x => /^Why\b/.test(x); return `<ol class="wsteps">${L.filter(x => !isWhy(x)).map(x => `<li>${esc(capStep(x))}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy"><span class="wem" aria-hidden="true">🤔</span> ${esc(x)}</p>`).join('')}`; };
 // Column addition and subtraction, worked place by place like a teacher at the board:
 // a stacked picture with the regrouped digits, then one step per place value.
 const PLACE = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands'], pl = (n, p) => `${n} ${n === 1 ? PLACE[p].replace(/s$/, '') : PLACE[p]}`;
