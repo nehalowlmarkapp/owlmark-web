@@ -766,7 +766,7 @@ function topicSeq(t){
 const inOne = it => { const c = String((it.align || {}).CCSS || ''); return !!it.psg && (/^L\.[3-8]\.[124]/.test(c) || (/^(RL|RI|SL)\.[3-8]\.[123]\b/.test(c) && /^According to (the|paragraph|"|Text \d, (?!which TWO))/.test(it.stem || ''))); };
 const inTwo = it => !!it.psg && /^(RL|RI|SL|W|L)\.[3-8]\./.test(String((it.align || {}).CCSS || '')) && (Array.isArray(it.psg) && it.psg.length > 1 || it.type === 'multi' || it.type === 'ebsr');
 const qLv = it => { if (it._lv) return it._lv; const d = it.diff || 2, steps = (String(it.why || '').match(/(^|\n)Step \d+:/g) || []).length;
-  const v = d <= 1 ? 1 : d === 2 ? (it.one || inOne(it) ? 2 : 3) : d === 3 ? (it.think ? 4 : 3) : d >= 5 || steps >= 4 || inTwo(it) ? 5 : 4; Object.defineProperty(it, '_lv', { value: v }); return v; };
+  const v = d <= 1 ? 1 : d === 2 ? (it.one || it.ez || inOne(it) ? 2 : 3) : d === 3 ? (it.think ? 4 : 3) : d >= 5 || steps >= 4 || inTwo(it) ? 5 : 4; Object.defineProperty(it, '_lv', { value: v }); return v; };
 /* THE 10-QUESTION PRACTICE (Nehal 2026-12-30): "two right in a row moves up a level, and one miss moves down a level. A right answer on the
    second try holds the level. Reading changes level between passages, not inside one." It has three versions:
    - free quick practice: starts easy for everybody; a child who gets all right meets 3 easy, 3 medium and 4 hard questions (samplePath);

@@ -13,7 +13,7 @@ const DROP = ['nc', 'oh', 'ok', 'pa', 'tn', 'ut', 'va', 'wi', 'ga', 'ms', 'mo', 
 const SOLO = 16, SETS = 3; // of each topic: every thinking question, every easy one, up to 16 others and up to 3 investigation sets
 const mix = id => { let x = 7; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return x >>> 0; };
 const pickOf = (from, t) => { const all = B['S' + from].items, eng = t.id === 'engineer' || t.id === 'systems', m = all.filter(i => !i.rev && (!i.ma || (eng && (i.think || i.one) && !i.psg)) && !i.ok && !i.ut && !i.pt && (!i.form || (eng && (i.think || i.one) && !i.psg)) && !i.fixed && TP.match(t, i));
-  const solo = m.filter(i => !i.psg && i.type !== 'write'), th = solo.filter(i => i.think), ez = solo.filter(i => !i.think && i.one), rest = solo.filter(i => !i.think && !i.one).sort((a, b) => (b.diff || 2) - (a.diff || 2) || mix(a.id) - mix(b.id)).slice(0, SOLO);
+  const solo = m.filter(i => !i.psg && i.type !== 'write'), th = solo.filter(i => i.think), ez = solo.filter(i => !i.think && (i.one || i.more)), rest = solo.filter(i => !i.think && !i.one && !i.more).sort((a, b) => (b.diff || 2) - (a.diff || 2) || mix(a.id) - mix(b.id)).slice(0, SOLO);
   const by = new Map(); for (const i of all) if (typeof i.psg === 'string') (by.get(i.psg) || by.set(i.psg, []).get(i.psg)).push(i);
   const sets = [...by.values()].filter(l => l.length >= 4 && l.every(i => m.includes(i))).sort((a, b) => mix(a[0].psg) - mix(b[0].psg)).slice(0, SETS);
   return th.concat(ez, rest, ...sets); };
