@@ -189,7 +189,7 @@ if (window.OWL_BANK['7']){ const g = '7';
   A7('MA.7.DP.1.3', 3, 'rx-samp', 8, () => { const n = pick([40, 50, 60, 80]), k = ri(8, n / 2), pop = pick([600, 800, 900, 1200]), pred = pop * k / n;
     if (!Number.isInteger(pred)) return null;
     return { s: `In a random sample of ${n} students, ${k} said they walk to school. The school has ${pop} students. Based on the sample, about how many students walk to school?`, a: pred, entry: true, u: 'students',
-      w: `A random sample should look like the whole school. Find the part who walk: ${k}/${n}.\n${k} ÷ ${n} = ${D(k / n, 3)}.\n${D(k / n, 3)} × ${pop} = ${pred} students.` }; });
+      w: `A random sample should look like the whole school. Find the part who walk: ${k}/${n}.\nThe school is ${pop} ÷ ${n} = ${D(pop / n, 3)} times as large as the sample.\nMultiply the number who walk by the same number: ${k} × ${D(pop / n, 3)} = ${pred} students.\nWhy the same number? In a random sample, the part who walk is close to the part in the whole school.` }; });
   A7('MA.7.DP.2.2', 3, 'rx-bag', 8, () => { const r = ri(3, 7), b = ri(2, 6), gr = ri(1, 5), t = r + b + gr;
     return { s: `A bag has ${r} red, ${b} blue and ${gr} green marbles. ${nm()} picks one marble without looking. What is the probability that it is NOT red?`, a: fr(b + gr, t, false), d: [fr(r, t, false), fr(b + gr, r, false), fr(b, t, false)],
       w: `Count all the marbles: ${r} + ${b} + ${gr} = ${t}.\nNot red means blue or green: ${b} + ${gr} = ${b + gr}.\nP(not red) = ${b + gr}/${t}${gcd(b + gr, t) > 1 ? ` = ${fr(b + gr, t, false)}` : ''}.` }; });

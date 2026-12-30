@@ -40,6 +40,20 @@ for (const f of files) {
 }
 const B = W.OWL_BANK, ST = W.OWL_STATE, TP = W.OWL_TOPICS, CC = W.OWL_CCSS, PL = W.OWL_PLANS, LS = W.OWL_LESSONS;
 // Saved answers, printed worksheets and "seen" lists name a question by its id, so two questions may not share one.
+// Every question must have a key that can be right (2026-12-29: 238 two-part social studies questions had none, so each answer was marked wrong).
+function badKey(it) {
+  const t = it.type || 'mc', a = it.answer, c = it.choices, ok = j => Number.isInteger(j) && j >= 0;
+  if (t === 'mc') return !(Array.isArray(c) && ok(a) && a < c.length);
+  if (t === 'multi') return !(Array.isArray(c) && Array.isArray(a) && a.length && a.length < c.length && new Set(a).size === a.length && a.every(j => ok(j) && j < c.length));
+  if (t === 'ebsr') return !(Array.isArray(it.parts) && it.parts.length === 2 && !it.parts.some(p => badKey(p)));
+  if (t === 'drop') return !(Array.isArray(a) && a.length && a.every((v, i) => (Array.isArray(it.opts[0]) ? it.opts[i] || [] : it.opts).includes(v)));
+  if (t === 'match') return !(Array.isArray(a) && a.length === it.rows.length && !(it.opts && a.some(v => !it.opts.includes(v))));
+  if (t === 'drag') return !(Array.isArray(a) && a.some(ok) && a.every(v => (v === -1 || ok(v)) && v < it.bins.length)); // -1: this label stays out
+  if (t === 'entry') return a === undefined || a === null || a === '' || Number.isNaN(a);
+  return false;
+}
+{ const bad = []; for (const l of [...Object.values(B).map(b => b.items), ...Object.values(ST.items)]) for (const it of l || []) if (badKey(it)) bad.push(it.id);
+  if (bad.length) stop(`${bad.length} questions have no right answer or a key that is not among the choices, for example ${bad.slice(0, 8).join(', ')}`); }
 for (const k in B) { const ids = new Set(); for (const it of B[k].items) { if (ids.has(it.id)) stop(`two questions in bank ${k} have the id ${it.id}. Give one of them another id.`); ids.add(it.id); } }
 // A topic without questions shows an empty practice set. The sweep looks at one state's topics only, so all of them are counted here.
 for (const k in B) for (const t of Array.isArray(TP[k]) ? TP[k] : []) { const c = B[k].items.filter(it => TP.match(t, it)).length; if (c < 10) stop(`the topic "${t.name}" (${k}, ${t.id}) has only ${c} questions.`); }
@@ -157,14 +171,17 @@ const sum = ver.digest('hex'), v = sum.slice(0, 12), dir = crypto.createHash('sh
 fs.renameSync(path.join(OUT, '_bank', '_new'), path.join(OUT, '_bank', dir));
 fs.writeFileSync(path.join(ROOT, 'src', 'bank-index.json'), JSON.stringify({ v, dir, banks: Object.keys(B), pools }));
 
-const data = { meta, topics: plain(TP), ccss: plain(CC), plans: plain(PL) };
+// Many states share one plan: it is written once, and "same" names the other states that use it.
+const plans = plain(PL), same = {}, seenPlan = {};
+for (const k of Object.keys(plans)) { const j = JSON.stringify(plans[k]); if (seenPlan[j]) { same[k] = seenPlan[j]; delete plans[k]; } else seenPlan[j] = k; }
+const data = { meta, topics: plain(TP), ccss: plain(CC), plans, same };
 const eng = `/* Built by tools/build-site.cjs. Test rules, topic names and drawings; the questions come from /api/bank. */
 window.OWL_PACKS = ${JSON.stringify({ v, ccOn, catOf, lessonIds, pools })};
 window.OWL_DATA = ${code(data)};
 window.OWL_BANK = OWL_DATA.meta; window.OWL_TOPICS = {}; window.OWL_CCSS = {}; window.OWL_PLANS = {}; window.OWL_FIGS = {}; window.OWL_LESSONS = {};
 Object.assign(OWL_TOPICS, OWL_DATA.topics); Object.assign(OWL_CCSS, OWL_DATA.ccss);
 ${engine.map(f => `/* ${f} */\n${src[f]}`).join('\n')}
-${extra}Object.assign(OWL_TOPICS, OWL_DATA.topics); Object.assign(OWL_CCSS, OWL_DATA.ccss); Object.assign(OWL_PLANS, OWL_DATA.plans);
+${extra}Object.assign(OWL_TOPICS, OWL_DATA.topics); Object.assign(OWL_CCSS, OWL_DATA.ccss); Object.assign(OWL_PLANS, OWL_DATA.plans); for (const k in OWL_DATA.same) OWL_PLANS[k] = OWL_PLANS[OWL_DATA.same[k]];
 OWL_STATE.items = {}; delete window.OWL_DATA;
 `;
 fs.writeFileSync(path.join(OUT, 'engine.js'), eng);

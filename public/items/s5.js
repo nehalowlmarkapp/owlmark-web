@@ -43,9 +43,10 @@ const mc = mk('mc'), multi = mk('multi');
 const hot = (id, cat, code, stem, spot, opts, answer, why) => ({ id, cat, type: 'hot', align: { 'FL-BEST': code, TEKS: code }, stem, spot, opts, answer, why });
 // Drag and drop: tiles (labels) go into bins (boxes). answer[j] = the box for tile j, or -1 for an extra tile that belongs nowhere.
 const drag = (id, cat, code, stem, tiles, bins, answer, why, x) => ({ id, cat, type: 'drag', align: { 'FL-BEST': code, TEKS: code }, stem, tiles, bins, answer, why, ...(x || {}) });
-const drop = (id, cat, code, stem, text, opts, answer, why, x) => ({ id, cat, type: 'drop', align: { 'FL-BEST': code, TEKS: code }, stem, text, opts, answer, why, ...(x || {}) });
+const drop = (id, cat, code, stem, text, opts, answer, why, x) => ({ id, cat, type: 'drop', align: { 'FL-BEST': code, TEKS: code }, stem, text, opts, answer: answer.map((v, i) => typeof v === 'number' ? (Array.isArray(opts[0]) ? opts[i] : opts)[v] : v), why, ...(x || {}) }); // an answer may be written as the place of the right word
+// Without a third entry in A or P, the right choice is the one written first.
 const two = (id, cat, code, A, P, why, x) => ({ id, cat, type: 'ebsr', align: { 'FL-BEST': code, TEKS: code }, stem: 'This question has two parts. Answer Part A, then Part B.',
-  parts: [{ type: 'mc', stem: A[0], choices: A[1], answer: A[2] }, { type: 'mc', stem: P[0], choices: P[1], answer: P[2] }], why, ...(x || {}) });
+  parts: [{ type: 'mc', stem: A[0], choices: A[1], answer: A[2] ?? 0 }, { type: 'mc', stem: P[0], choices: P[1], answer: P[2] ?? 0 }], why, ...(x || {}) });
 const M = 'me', F = 'fme', E = 'es', O = 'oe';
 window.OWL_SCI = { mc, multi, hot, drag, drop, two }; // shared with the other science grades (s6.js ...), which load after this file
 window.OWL_BANK['S5'] = {

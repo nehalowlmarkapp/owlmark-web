@@ -85,7 +85,7 @@ each([2, 3], d => add(g, U, 'MA.6.NSO.2.3', d, 'multi' + d, 14, d => { const nm 
   const [a, b] = pickN([[3, 4], [2, 3], [1, 2], [5, 6], [3, 8]], 2), L = ri(6, 15), each1 = a[0] / a[1], used = ri(2, 4);
   const left = L - used * each1; if (left <= 0) return null; const n = Math.floor(fix(left / (b[0] / b[1])));
   return { entry: true, s: `${nm} has ${L} feet of ribbon. ${cap(String(used))} bows use ${a[0]}/${a[1]} foot each. How many pieces that are ${b[0]}/${b[1]} foot long can ${nm} cut from the ribbon that is left?`, a: n, u: 'pieces',
-    w: `Step 1: ribbon used for bows: ${used} × ${a[0]}/${a[1]} = ${fr(used * a[0], a[1])} feet.\nStep 2: ribbon left: ${L} − ${fr(used * a[0], a[1])} = ${fr(L * a[1] - used * a[0], a[1])} feet.\nStep 3: how many ${b[0]}/${b[1]}-foot pieces fit? Divide: ${fr(L * a[1] - used * a[0], a[1])} ÷ ${b[0]}/${b[1]} = ${D(left / (b[0] / b[1]), 2)}.\nOnly whole pieces count, so ${nm} can cut ${n} pieces.\nWhy round down? A piece that is too short is not a full piece.` }; }));
+    w: `Step 1: ribbon used for bows: ${used} × ${a[0]}/${a[1]} = ${fr(used * a[0], a[1])} feet.\nStep 2: ribbon left: ${L} − ${fr(used * a[0], a[1])} = ${fr(L * a[1] - used * a[0], a[1])} feet.\nStep 3: how many ${b[0]}/${b[1]}-foot pieces fit? Divide: ${fr(L * a[1] - used * a[0], a[1])} ÷ ${b[0]}/${b[1]} ${Math.abs(left / (b[0] / b[1]) * 100 - Math.round(left / (b[0] / b[1]) * 100)) < 1e-6 ? '=' : 'is about'} ${D(left / (b[0] / b[1]), 2)}.\nOnly whole pieces count, so ${nm} can cut ${n} pieces.\nWhy round down? A piece that is too short is not a full piece.` }; }));
 // MA.6.NSO.3.1 GCF and LCM
 each([1, 2, 3], d => add(g, U, 'MA.6.NSO.3.1', d, 'gcf' + d, 14, d => {
   if (d === 1){ const k = ri(2, 12), a = k * ri(2, 9), b = k * ri(2, 9); if (a === b) return null; const G1 = gcd(a, b);
@@ -125,7 +125,7 @@ each([1, 2, 3], d => add(g, U, 'MA.6.NSO.3.5', d, 'fdp' + d, 14, d => {
 function rep(n, dd){ const v = n / dd, s = v.toFixed(6), r = { '1/3': ['0.3̅', '0.3', '0.33', '3.3'], '2/3': ['0.6̅', '0.6', '0.66', '0.23'], '1/6': ['0.16̅', '0.16', '0.6̅', '1.6'], '5/6': ['0.83̅', '0.83', '0.56', '0.8̅'], '4/9': ['0.4̅', '0.49', '0.44', '4.9'] }[`${n}/${dd}`];
   // Only the digit under the bar repeats (weekly review 2026-12-20: 5/6 is 0.8333..., not 0.838383...).
   const plain = r[0].replace('̅', ''), dg = plain.slice(-1), lead = plain.length > 3; // 0.83̅: the 8 is not repeated
-  return { a: r[0], d: r.slice(1), w: `Divide: ${n} ÷ ${dd}. Write ${n} as ${n}.0000 and divide.\n${n}.0000 ÷ ${dd} = ${s.slice(0, 6)}... The ${dg} keeps repeating: ${plain}${dg.repeat(3)}...${lead ? `, but the ${plain.slice(-2, -1)} before it does not` : ''}.\nA bar over a digit means it repeats, so the bar goes over the ${dg}${lead ? ' only' : ''}: ${r[0]}.\nWhy not ${r[1]}? That number stops, but ${n}/${dd} never stops repeating.` }; }
+  return { a: r[0], d: r.slice(1), w: `Divide: ${n} ÷ ${dd}. Write ${n} as ${n}.0000 and divide.\n${n}.0000 ÷ ${dd} = ${s.slice(0, 6)}... The ${dg} keeps repeating${lead ? `, but the ${plain.slice(-2, -1)} before it does not` : ''}.\nA bar over a digit means it repeats, so the bar goes over the ${dg}${lead ? ' only' : ''}: ${r[0]}.\nWhy not ${r[1]}? That number stops, but ${n}/${dd} never stops repeating.` }; }
 // MA.6.NSO.4.1 add and subtract integers
 each([1, 2, 3], d => add(g, U, 'MA.6.NSO.4.1', d, 'intas' + d, 14, d => {
   const a = d === 1 ? -ri(2, 12) : rnz(-25, 25), b0 = d === 1 ? ri(2, 15) : rnz(-25, 25), b = a > 0 && b0 > 0 ? -b0 : b0, sub = d > 1 && coin(), r = sub ? a - b : a + b;
@@ -211,7 +211,7 @@ add(g, A, 'MA.6.AR.3.3', 2, 'rtable', 18, () => { const a = ri(2, 6), b = ri(3, 
 each([1, 2, 3], d => add(g, A, 'MA.6.AR.3.4', d, 'pct' + d, 14, d => { const p = pick([10, 20, 25, 30, 40, 50, 60, 75, 15, 35]), w = pick([20, 40, 60, 80, 120, 200, 160, 240]), part = p * w / 100;
   if (!Number.isInteger(part)) return null;
   if (d === 1) return { entry: true, s: `What is ${p}% of ${w}?`, a: part, w: `${p}% means ${p} out of 100, or ${p}/100.\n${p === 10 ? `10% is one tenth: ${w} ÷ 10 = ${part}.` : `Find 1% first: ${w} ÷ 100 = ${N(w / 100)}. Then ${p}% is ${p} × ${N(w / 100)} = ${part}.`}\nSo ${p}% of ${w} is ${part}.\nWhy divide by 100? Percent means "per hundred".` };
-  if (d === 2) return { entry: true, s: `${part} is what percent of ${w}?`, a: p, u: '%', w: `Write a fraction: part over whole = ${part}/${w}.\nDivide: ${part} ÷ ${w} = ${N(p / 100)}.\nChange to a percent by multiplying by 100: ${N(p / 100)} × 100 = ${p}%.\nWhy part over whole? A percent compares a part to the whole amount.` };
+  if (d === 2) return { entry: true, s: `${part} is what percent of ${w}?`, a: p, u: '%', w: `Write a fraction: part over whole = ${part}/${w}.\nDivide: ${part} ÷ ${w} = ${N(p / 100)}.\nChange to a percent by multiplying by 100: ${N(p / 100)} × 100 = ${p}, so it is ${p}%.\nWhy part over whole? A percent compares a part to the whole amount.` };
   return { entry: true, s: `${part} is ${p}% of what number?`, a: w, w: `${p}% of the number is ${part}.\nFind 1% first: ${part} ÷ ${p} = ${N(part / p)}.\nThe whole is 100%: ${N(part / p)} × 100 = ${w}.\nCheck: ${p}% of ${w} = ${part}. ✓` }; }));
 // MA.6.AR.3.5 rates and conversions within one system
 each([1, 2, 3], d => add(g, A, 'MA.6.AR.3.5', d, 'rate' + d, 14, d => {

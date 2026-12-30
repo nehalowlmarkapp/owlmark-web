@@ -79,7 +79,7 @@ b.items.push(
     'The top number, 3, is how many parts. The bottom number, 4, names fourths. So 3/4 is three-fourths.'),
   M('g3m-0145', F, 'MA.3.FR.1.2', 3, 'On a number line from 0 to 1 split into 4 equal parts, which fraction is at the third tick mark after 0?', ['3/4', '1/3', '3/3', '4/3'],
     'Each part is 1/4. Three parts from 0 is 3/4.'),
-  M('g3m-0146', F, 'MA.3.FR.2.1', 1, 'Which fraction is greater?', ['3/6', '2/6', '1/6', '0/6'],
+  M('g3m-0146', F, 'MA.3.FR.2.1', 1, 'Which fraction is the greatest?', ['3/6', '2/6', '1/6', '0/6'],
     'All are sixths, so the one with the most parts, 3/6, is greatest.'),
   M('g3m-0147', F, 'MA.3.FR.2.1', 2, 'Which fraction is less than 1/2?', ['1/3', '2/3', '3/4', '4/8'],
     'Thirds are smaller pieces than halves, so 1/3 < 1/2. 4/8 is equal to 1/2, and the others are greater.'),

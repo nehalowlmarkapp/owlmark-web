@@ -85,7 +85,7 @@
   <url><loc>https://owlmarkapp.com/state-tests/alaska/grade-4-reading</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/alaska/grade-5-reading</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/alaska/grade-6-reading</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/state-tests/alaska/grade-7-reading</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://owlmarkapp.com/state-tests/alaska/grade-7-reading</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/alaska/grade-8-reading</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/alaska/grade-3-science</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/alaska/grade-4-science</loc><lastmod>2026-12-29</lastmod></url>
@@ -157,7 +157,7 @@
   <url><loc>https://owlmarkapp.com/state-tests/colorado/grade-4-math</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/colorado/grade-5-math</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/colorado/grade-6-math</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://owlmarkapp.com/state-tests/colorado/grade-7-math</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://owlmarkapp.com/state-tests/colorado/grade-7-math</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/colorado/grade-8-math</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/colorado/grade-3-reading</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/colorado/grade-4-reading</loc><lastmod>2026-12-29</lastmod></url>
@@ -193,7 +193,7 @@
   <url><loc>https://owlmarkapp.com/state-tests/delaware/grade-4-math</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/delaware/grade-5-math</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/delaware/grade-6-math</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://owlmarkapp.com/state-tests/delaware/grade-7-math</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://owlmarkapp.com/state-tests/delaware/grade-7-math</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/delaware/grade-8-math</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/delaware/grade-3-reading</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/delaware/grade-4-reading</loc><lastmod>2026-12-29</lastmod></url>
@@ -612,7 +612,7 @@
   <url><loc>https://owlmarkapp.com/state-tests/new-jersey/grade-4-math</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/new-jersey/grade-5-math</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/new-jersey/grade-6-math</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/state-tests/new-jersey/grade-7-math</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://owlmarkapp.com/state-tests/new-jersey/grade-7-math</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/new-jersey/grade-8-math</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/new-jersey/grade-3-reading</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/new-jersey/grade-4-reading</loc><lastmod>2026-12-29</lastmod></url>
@@ -690,7 +690,7 @@
   <url><loc>https://owlmarkapp.com/state-tests/north-dakota/grade-4-reading</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/north-dakota/grade-5-reading</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/north-dakota/grade-6-reading</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/state-tests/north-dakota/grade-7-reading</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://owlmarkapp.com/state-tests/north-dakota/grade-7-reading</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/north-dakota/grade-8-reading</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/north-dakota/grade-3-science</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/state-tests/north-dakota/grade-4-science</loc><lastmod>2026-12-29</lastmod></url>
@@ -1028,31 +1028,32 @@
   <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/multiplication</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/division</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/fact-fluency-strategies</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/properties-of-operations</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/multiplying-by-multiples-of-10</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/multi-step-word-problems</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/place-value</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/rounding-to-10-and-100</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/adding-and-subtracting-with-regrouping</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/estimating-sums-and-differences</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/properties-of-operations</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/multiplying-by-multiples-of-10</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/multi-step-word-problems</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/missing-numbers-in-and-equations</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/place-value</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/rounding-to-10-and-100</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/adding-and-subtracting-with-regrouping</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/estimating-sums-and-differences</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/unit-fractions</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/equal-area-shapes</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/fractions-on-a-number-line</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/equivalent-fractions</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/comparing-and-ordering-fractions</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/whole-numbers-as-fractions</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/fractions-of-a-group</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/equal-area-shapes</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/fractions-on-a-number-line</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/equivalent-fractions</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/comparing-and-ordering-fractions</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/whole-numbers-as-fractions</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/fractions-of-a-group</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/telling-time-and-elapsed-time</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/liquid-volume</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/mass</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/measuring-length-and-temperature</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/liquid-volume</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/mass</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/measuring-length-and-temperature</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/area</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/perimeter</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/quadrilaterals</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/lines-and-symmetry</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/scaled-bar-graphs-and-picture-graphs</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/line-plots</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/even-odd-multiples-and-patterns</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/quadrilaterals</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/lines-and-symmetry</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/scaled-bar-graphs-and-picture-graphs</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/line-plots</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-3-math/even-odd-multiples-and-patterns</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-4-math</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-4-math/place-value-to-a-million</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-4-math/comparing-and-rounding</loc><lastmod>2026-12-29</lastmod></url>
@@ -1090,7 +1091,7 @@
   <url><loc>https://owlmarkapp.com/owl-notes/grade-5-math/adding-and-subtracting-fractions</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-5-math/multiplying-fractions</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-5-math/dividing-fractions</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-5-math/percents-a-head-start</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-5-math/percents-a-head-start</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-5-math/multi-step-word-problems</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-5-math/expressions-and-order-of-operations</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-5-math/patterns-and-rules</loc><lastmod>2026-12-29</lastmod></url>
@@ -1148,7 +1149,7 @@
   <url><loc>https://owlmarkapp.com/owl-notes/grade-7-math/converting-between-measurement-systems</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-7-math/scale-drawings</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-7-math/percent-error-commission-and-fees</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://owlmarkapp.com/owl-notes/grade-7-math/unit-rates-with-fractions</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://owlmarkapp.com/owl-notes/grade-7-math/unit-rates-with-fractions</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-7-math/angle-relationships</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-7-math/drawing-triangles-and-cross-sections</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://owlmarkapp.com/owl-notes/grade-7-math/area-of-parallelograms-trapezoids-and-composite-shapes</loc><lastmod>2026-12-29</lastmod></url>

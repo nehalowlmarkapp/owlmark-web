@@ -11,4 +11,9 @@ window.OWL_NOTE_DEEP('7', 'urate', { why: 'Dividing by 1⁄4 is the same as mult
   steps: ['Find miles per hour: 6⁄5 ÷ 1⁄6.', '6⁄5 × 6 = 36⁄5 = 7 1⁄5 miles per hour.', 'Time = distance ÷ speed: 9 ÷ 36⁄5 = 9 × 5⁄36.', '45⁄36 = 1 1⁄4.'], a: '1 1⁄4 hours',
   said: 'Dee says 2⁄3 of a room in 1⁄2 hour is 1⁄3 of a room per hour, because 2⁄3 × 1⁄2 = 1⁄3.', fix: 'In a full hour more gets done than in half an hour, so the answer must be more than 2⁄3. Divide: 2⁄3 ÷ 1⁄2 = 1 1⁄3 rooms per hour.',
   go: [['2 1⁄2 pounds of nuts cost $15. What does 3⁄4 pound cost?', '$4.50'], ['A tap fills 1⁄8 of a tub in 2⁄3 minute. How many minutes fill the tub?', '5 1⁄3 minutes'], ['Which is faster, 3⁄5 mile in 1⁄10 hour or 7⁄8 mile in 1⁄8 hour?', '7⁄8 mile in 1⁄8 hour (7 miles per hour, not 6)']] });
+window.OWL_NOTE_DEEP('3', 'unk', { why: 'Every multiplication fact hides two division facts. 6 × 7 = 42 also tells you that 42 ÷ 6 = 7 and 42 ÷ 7 = 6. That is why one fact can solve so many equations.',
+  q: 'The heart stands for the same number in both equations. ♥ × 5 = 40 and ♥ ÷ ☐ = 2. What number goes in the box?',
+  steps: ['Start with the equation that has only one unknown: ♥ × 5 = 40.', '40 ÷ 5 = 8, so the heart is 8.', 'Now the other equation is 8 ÷ ☐ = 2.', '8 ÷ 2 = 4, so the box is 4. Check: 8 ÷ 4 = 2.'], a: '4',
+  said: 'Ravi says that 5 × 4 = 20 ÷ 2 is true, because 5 × 4 is 20.', fix: 'Work out both sides all the way. The left side is 20, but the right side is 20 ÷ 2 = 10. 20 is not the same as 10, so it is not true.',
+  go: [['The same number goes in both boxes: ☐ × ☐ = 64', '8'], ['☐ ÷ 6 = 2 × 5', '60'], ['A number times 9 is 27. What is that number times 8?', '24 (the number is 3)']] });
 })();

@@ -157,7 +157,7 @@ const tbl = (h, rows) => ({ fig: { k: 'tbl', h, rows: rows.map(r => r.map(String
       { rule: { gt: lo, lt: hi, dec: true } },
       `Step 1: The two numbers are only one hundredth apart, so write them with thousandths to find room between them.\nStep 2: ${lo} is ${lo.toFixed(3)} and ${hi} is ${hi.toFixed(3)}.\nStep 3: Pick a number of thousandths between them, such as ${ex.toFixed(3)}.\nWhy is there always a number in between? Adding another decimal place cuts each small step into ten smaller steps.`); });
   [[6.4, 'tenth', .05, 3], [2.37, 'hundredth', .005, 3], [9.1, 'tenth', .05, 3]].forEach(([t, place, half, dp]) => { const lo = +(t - half).toFixed(4), hi = +(t + half).toFixed(4), ex = +(t + half / 5 * 2).toFixed(3);
-    ENT(G, ['MA.5.NSO.1.5', 'MA.5.NSO.1.4'], 4, `Type a number with three decimal places that rounds to ${t} when rounded to the nearest ${place} and is greater than ${t}.`, ex, `Any number greater than ${t} and less than ${hi}, such as ${ex}`,
+    ENT(G, ['MA.5.NSO.1.5', 'MA.5.NSO.1.4'], 4, `Type a number that rounds to ${t} when rounded to the nearest ${place} and is greater than ${t}.`, ex, `Any number greater than ${t} and less than ${hi}, such as ${ex}`,
       { rule: { gt: t, lt: hi, dec: true } },
       `Step 1: Find the numbers that round to ${t}. They start halfway up from the ${place} below and stop just before halfway to the next ${place}.\nStep 2: The numbers from ${lo} up to, but not including, ${hi} round to ${t}.\nStep 3: The number must also be greater than ${t}, so pick one between ${t} and ${hi}, such as ${ex}.\nWhy not ${hi} itself? A number exactly halfway rounds up to the next ${place}.`); });
   // Shapes.

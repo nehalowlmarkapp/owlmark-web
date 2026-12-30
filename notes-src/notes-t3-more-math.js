@@ -35,4 +35,19 @@ add('7', 'Ratios, proportions and percents', 'urate', { name: 'Unit rates with f
   life: 'You use unit rates when you change a recipe, compare walking speeds or work out how long a job will take.',
   links: ['propr', 'propw', 'units'],
   quick: [['1⁄3 cup of oil makes 1⁄2 batch. How many cups make one batch?', '2⁄3 cup'], ['A turtle goes 3⁄4 yard in 1⁄4 minute. How many yards in one minute?', '3 yards'], ['Write (5⁄6) over (2⁄3) as a division and solve it.', '5⁄6 ÷ 2⁄3 = 1 1⁄4'], ['You read 2⁄5 of a book in 4 days. What part is that per day?', '1⁄10 of the book'], ['Challenge: You paint 1⁄6 of a wall in 1⁄4 hour. How long does the whole wall take?', '1 1⁄2 hours']] });
+
+/* Grade 3 unk: missing numbers and true equations with × and ÷ (3.OA.A.4; Florida MA.3.AR.2.2 and 2.3). See items/gap-k3.js. */
+add('3', 'Multiplication and division', 'unk', { name: 'Missing numbers in × and ÷ equations',
+  big: 'An equation is like a balance scale. The equal sign means that both sides are worth the same. When one number is hidden, the other numbers help you find it. Multiplying and dividing undo each other, so you can use one to solve the other.',
+  words: [['Equation', 'A number sentence with an equal sign, such as 3 × 5 = 15.'], ['Equal sign (=)', 'It means "is the same as".'], ['Unknown', 'The number you do not know yet. It can be a box, a letter or a question mark.'], ['Factor', 'A number you multiply. In 3 × 5, the factors are 3 and 5.'], ['Product', 'The answer when you multiply. It is the total.'], ['Fact family', 'The four facts that use the same three numbers.']],
+  rules: ['Say the equation in words first. ☐ × 4 = 28 means "some number of groups of 4 is 28".', 'If a factor is missing, divide the total. In ☐ × 4 = 28, the box is 28 ÷ 4 = 7.', 'If the total is missing, multiply. In ☐ ÷ 5 = 6, the box is 6 × 5 = 30.', 'If the number you divide by is missing, divide the total by the answer. In 42 ÷ ☐ = 7, the box is 42 ÷ 7 = 6.', 'Put your number in the box and check that the equation is true.'],
+  pic: svg(112, box(20, 14, 280, 32, .7, '28 in all') + [0, 1, 2, 3].map(i => box(20 + i * 70, 50, 70, 32, .15, '☐')).join('') + T(160, 102, '4 equal parts make 28, so each part is 7', B)), cap: 'The bar shows 4 × ☐ = 28 and 28 ÷ 4 = ☐. Both equations have the same missing number: 7.',
+  ex: { q: 'What number goes in the box? ☐ ÷ 3 = 8', steps: ['The number in the box is shared into 3 equal groups, and each group gets 8.', 'So the box holds the total. Multiply to put the groups back together.', '8 × 3 = 24. Check: 24 ÷ 3 = 8.'], a: '24' },
+  ex2: { q: 'Test style. What number makes this equation true? 6 × ☐ = 3 × 8', steps: ['Start with the side that has no box: 3 × 8 = 24.', 'Now you know that 6 × ☐ is 24, too.', '24 ÷ 6 = 4. Check: 6 × 4 = 24, and 3 × 8 = 24. ✓'], a: '4' },
+  watch: 'Do not divide every time you see ÷. In ☐ ÷ 3 = 9, the total is hidden. If you divide 9 by 3, you get 3, and 3 ÷ 3 is not 9. The right number is 27.',
+  tip: 'Total hidden? Multiply. Part hidden? Divide.',
+  test: 'You may type the missing number, choose all the true equations, or find the equation that fits a story. Always test your number in the equation.',
+  life: 'You solve for an unknown when you ask, "How many packs of 6 do we need to get 24 rolls?"',
+  links: ['mult', 'div', 'facts'],
+  quick: [['☐ × 7 = 35', '5'], ['54 ÷ ☐ = 9', '6'], ['☐ ÷ 4 = 8', '32'], ['Is this true? 4 × 6 = 3 × 8', 'Yes. Both sides are 24.'], ['Challenge: 2 × ☐ = 36 ÷ 4 + 1', '5 (the right side is 10)']] });
 })();

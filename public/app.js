@@ -68,6 +68,7 @@ function formulaOf(it){
   if (/small square|unit squares?|count the squares|tiles?\b|which (shape|figure)|true|estimate/i.test(stem)) return '';
   // The formula only helps when the question asks to FIND the area, perimeter or volume from side lengths. Skip questions that
   // give it (find a side, a root), split it into equal parts (fractions) or are about another skill (scientific notation).
+  if (/shaded|area of an? [a-z]+ is\b|larger area|which rule/i.test(stem)) return ''; // about a part of a shape, or the area is given
   if (/(area|volume|perimeter|circumference) (of|is|=) (about |exactly )?[\d√]|has an? (area|volume|perimeter) of|equal area|fraction of|scientific notation|× 10|how long is each (side|edge)|side length is/i.test(stem)) return '';
   if ((stem.match(/rectang|triangle|circle|semicircle|square(?! (units?|feet|foot|inch(es)?|meters?|centimeters?|yards?|cm|m|ft|in)\b)|trapezoid|parallelogram/gi) || []).map(w => w.toLowerCase().slice(0, 5)).filter((w, i, a) => a.indexOf(w) === i).length > 1) return ''; // composite shapes: no single formula
   const f = FORMULAS.find(([a, b]) => a.test(stem) && b.test(stem)); if (!f) return '';
@@ -921,7 +922,7 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
   'math-2': 'pv cmp more skip even facts add100 add1000 word eq arrays time money len perim data shapes frac',
   'read-K': 'rhyme sounds parts snd letters words spell sight meaning listen fo caps', 'read-1': 'rhyme snd parts vowels digraph longv dec spell sight endings opp group story info fo caps gram',
   'read-2': 'syn ant ctx afx fig vt dec spell story poetry info author caps gram',
-  'math-3': 'mult div facts props multi pv round x10 addsub est unit equiv cmpf nline whole area perim time liquid mass graphs lineplot quad equal lines pat',
+  'math-3': 'mult div unk facts props multi pv round x10 addsub est unit equiv cmpf nline whole area perim time liquid mass graphs lineplot quad equal lines pat',
   'math-4': 'pv round facts mult div est multi eq factors pat equiv cmpf dec addf multf angles area conv timemoney data addsub shapes',
   'read-3': 'story theme poetry fig main struct author ctx words roots punct gram revise research', 'read-4': 'story theme poetry fig main struct author ctx words roots punct gram revise research',
   'math-5': 'pv round mult div decas decmd fdiv1 addf multf divf multi ooo pat vol area shapes coord conv money data pct',
@@ -945,7 +946,7 @@ const notesHref = (subj, g) => { const S = OWL_NOTE_STATES[subj]; return '/owl-n
   + `${g === 'K' ? 'kindergarten' : 'grade-' + g}-${subj === 'math' ? 'math' : subj === 'sci' ? 'science' : /^soc/.test(subj) ? 'social-studies' : subj === 'civ' ? 'civics' : 'reading'}`; };
 // The address of a topic's note. A science topic that grades 6 to 8 share has its note in one grade (t.ng, items/s68-share.js).
 // Two grade 8 topics share a note with a wider topic: comparing functions (func) and congruent shapes (trans).
-const NOTE_FOR = { 'math-8': { compf: 'func', congr: 'trans' } };
+const NOTE_FOR = { 'math-2': { rows: 'arrays' }, 'math-8': { compf: 'func', congr: 'trans' } };
 const owlNote = id0 => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`], id = (NOTE_FOR[`${st.subject}-${st.grade}`] || {})[id0] || id0; if (s && s.has(id)) return `${bkey(st.grade)}-${id}`;
   const t = st.subject === 'sci' && topicsFor().find(x => x.id === id), o = t && t.ng && OWL_NOTE_IDS[`sci-${t.ng}`]; return o && o.has(id) ? `S${t.ng}-${id}` : ''; };
 const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt || (!o.mono && o.pic.some(l => /[A-Za-z]{3}/.test(l)) && !o.pic.some(l => /\p{Extended_Pictographic}/u.test(l))) ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
@@ -2011,6 +2012,35 @@ function credit(it, a){ if (prof && prof.scoring === 'staar') return staarCredit
   if (it.type === 'ebsr') return [Array.isArray(a) ? Math.min(mx, it.parts.filter((p, k) => correct(p, a[k])).length) : 0, mx];
   return [correct(it, a) ? mx : 0, mx]; }
 // Questions with several picks: says which picks were right, which do not belong and which are missing, so a "Not yet" is never a riddle.
+/* The first line of the second-try box for questions with more than one thing to get right (2026-12-29): it says how far the
+   first answer got and what kind of slip it was, but never which pick, box or point is wrong. */
+function tryNote(it, a){
+  if (!Array.isArray(a)) return '';
+  const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, is = n => n === 1 ? 'is' : 'are';
+  if (it.type === 'multi' || it.type === 'hot'){
+    const ok = a.filter(x => it.answer.includes(x)).length, extra = a.length - ok, miss = it.answer.length - ok, one = it.answer.length === 1;
+    if (one && a.length === 1) return it.type === 'hot' ? 'That is not the right place yet. Read the question again, then check each choice against it.' : '';
+    if (!ok) return 'None of your picks fit yet. Read the question again, then test each choice on its own.';
+    if (!extra) return `What you picked is right, but ${miss === 1 ? 'one more choice is' : `${miss} more choices are`} right, too.`;
+    if (!miss) return `You found every right choice, but ${extra === 1 ? 'one of your picks does' : `${extra} of your picks do`} not belong.`;
+    return `${ok} of your ${pl(a.length, 'pick')} ${is(ok)} right. Test each choice on its own and change the ${extra === 1 ? 'one that does' : 'ones that do'} not fit.`;
+  }
+  if (it.type === 'ebsr'){
+    const r = it.parts.map((p, k) => correct(p, a[k])), n = r.filter(Boolean).length;
+    return n ? `Part ${'AB'[r.indexOf(true)]} is right. Look at Part ${'AB'[r.indexOf(false)]} again.` : 'Both parts need another look. Start with Part A, because Part B builds on it.';
+  }
+  const near = { match: 'row', drop: 'blank', fill: 'blank', drag: 'box', bars: 'bar' }[it.type];
+  if (near){
+    const V = it.type === 'bars' ? barsVals(it, a) : a, use = it.answer.map((x, j) => j).filter(j => !(it.type === 'bars' && it.given && it.given[j] != null) && !(it.type === 'drag' && it.answer[j] < 0)), n = use.length;
+    const ok = it.type === 'fill' ? -1 : use.filter(j => it.type === 'bars' ? Math.abs(V[j] - it.answer[j]) < 1e-9 : V[j] === it.answer[j]).length, names = near === 'box' ? 'boxes' : near + 's';
+    if (n < 2 || ok < 0) return ''; if (!ok) return `None of the ${n} ${names} ${is(n)} right yet. Do one at a time, and start with the one you are most sure of.`;
+    return `${ok} of the ${n} ${names} ${is(ok)} right. Check them one at a time and change what does not fit.`;
+  }
+  if (it.type === 'shade'){ const n = a.filter(Boolean).length; return n > it.answer ? 'You shaded too many parts. Count the parts again.' : 'You shaded too few parts. Count the parts again.'; }
+  if (it.type === 'plot' && it.answer.line){ const [m, b] = it.answer.line, ok = a.filter(([x, y]) => Math.abs(m * x + b - y) < 1e-9).length; return ok ? 'One of your points is on the line. Check the other one.' : 'Your points are not on the line yet. Work out one point first, and use the slope to find the next one.'; }
+  if (it.type === 'plot' && it.answer.pts && !it.answer.shape){ const ok = it.answer.pts.filter(([x, y]) => a.some(p => p[0] === x && p[1] === y)).length; return it.answer.pts.length < 2 ? 'That point is not in the right place yet. The first number tells how far to go to the side, and the second number tells how far to go up or down.' : ok ? `${ok} of the ${it.answer.pts.length} points ${is(ok)} in the right place.` : 'The points are not in the right place yet. Check one point at a time.'; }
+  return '';
+}
 function pickNote(it, a){
   if (!Array.isArray(a) || !a.length) return '';
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, q = js => js.map(j => `"${it.choices[j]}"`).join(', ');
@@ -2449,7 +2479,7 @@ const STEP1_MATH = [
   [/prime factori[sz]ation/i, 'Divide by the smallest prime that works (2, then 3, then 5, then 7), and keep going until every factor is prime.'],
   [/greatest common factor|\bGCF\b/i, 'List the factors of each number. Then find the biggest factor they share.'],
   [/least common multiple|\bLCM\b/i, 'List the multiples of each number until you find the first one they share.'],
-  [/round|nearest (ten|hundred|thousand|whole|tenth|hundredth)/i, 'Find the two numbers it sits between at that place (like 60 and 70 for tens). Then look at the digit just to the right to see which one it is closer to.'],
+  [/\bround(ed|s|ing)?\b|nearest (ten|hundred|thousand|whole|tenth|hundredth)/i, 'Find the two numbers it sits between at that place (like 60 and 70 for tens). Then look at the digit just to the right to see which one it is closer to.'],
   [/estimate/i, 'Round each number to an easy number first. Then do the math with the rounded numbers.'],
   [/what kind of triangle|which name describes/i, 'Check whether the question tells you about the sides or the angles. Then use the names for that: equilateral, isosceles, scalene for sides; acute, right, obtuse for angles.'],
   [/hypotenuse|pythag/i, 'Use a² + b² = c², where c is the longest side (the hypotenuse) across from the right angle.'],
@@ -2469,11 +2499,11 @@ const STEP1_MATH = [
   [/\b(mean|median|mode|range|average)\b/i, 'Put the numbers in order from least to greatest first.'],
   [/scatter|line of best fit|trend/i, 'Look at the whole cloud of points: as x goes up, do the points go up, go down or show no pattern?'],
   [/line plot/i, 'Read the line plot\'s labels first: each X stands for one thing measured. Find the numbers the question names.'],
-  [/graph|chart|tally|table shows|votes|key/i, 'Read the title and the key or scale first, so you know what each picture, bar or mark stands for. Then find the parts the question names.'],
+  [/graph|chart|tally|table shows|\bvotes\b|\bkey\b/i, 'Read the title and the key or scale first, so you know what each picture, bar or mark stands for. Then find the parts the question names.'],
   [/percent|%/, 'Change the percent to a decimal or a fraction (like 30% = 0.30). Then multiply it by the whole amount.'],
   [/proportion|=\s*x\s*\/|\/\s*\d+\s*=\s*\w\s*\//i, 'Compare the two bottom numbers (or the two top numbers): what were they multiplied by? Do the same to the other number.'],
   [/scale factor|similar|scale drawing/i, 'Find the scale factor: divide a side of the new figure by the matching side of the original.'],
-  [/translat|reflect|rotat|dilat|slide|flip|turn/i, 'Follow one point at a time. Move it the way the question says, then check where it lands.'],
+  [/translat|reflect|rotat|dilat|\bslides?\b|\bflip|\bturn(s|ed)?\b/i, 'Follow one point at a time. Move it the way the question says, then check where it lands.'],
   [/ordered pair|coordinate|\(\s*-?\d+\s*,\s*-?\d+\s*\)/i, 'Start at (0, 0). The first number tells how far to go across, and the second tells how far up or down.'],
   [/absolute value|\|\s*[−-]?\d/i, 'Absolute value is the distance from 0 on a number line, so it is never negative.'],
   [/square root|√|between which two (whole )?numbers|irrational/i, 'Find the two perfect squares the number sits between (like 25 and 36).'],
@@ -2486,7 +2516,8 @@ const STEP1_MATH = [
   [/which (one|equation|sentence|number sentence|statement) is true|true or false|makes (this|the) (equation|number sentence) true/i, 'Work out each side of the equal sign on its own. A true equation has the same number on both sides.'],
   [/same value as|has the same value|equal to the expression/i, 'Work out the value of the expression in the question first. Then work out each choice and find the one that matches.'],
   [/which (expression|equation)|write an? (expression|equation)|represents?|shows? the (cost|total|number)/i, 'Find what is unknown and give it a letter. Then write what the story does to it, step by step, in order.'],
-  [/ratio|unit rate|\bper\b|for every|each .* costs?/i, 'Find the amount for 1 (the unit rate) by dividing. Then use it for the amount the question asks about.'],
+  [/\brational\b/i, 'A rational number has a decimal that ends or that repeats the same block of digits. Write the number as a decimal and look at its digits.'],
+  [/\bratios?\b|unit rate|\bper\b|for every|each .* costs?/i, 'Find the amount for 1 (the unit rate) by dividing. Then use it for the amount the question asks about.'],
   [/order of operations|\(\s*\d+\s*[+−×÷]/i, 'Do the parentheses first, then multiply and divide from left to right, then add and subtract.'],
   [/[☐?]\s*[×÷]|[×÷]\s*[☐?]/, 'Turn it into a times fact you know: which number, times the one you have, makes the total?'],
   [/[☐?]\s*[+−-]\s*\d|\d\s*[+−-]\s*[☐?]/, 'Turn it into a fact you know: start at the smaller number and count on to the bigger one. The jump is the missing number.'],
@@ -2508,26 +2539,26 @@ const STEP1_MATH = [
   [/\d\.\d+\s*×|×\s*\d*\.\d/, 'Multiply as if there were no decimal points. Then count the decimal places in the question: the answer gets the same number.'],
   [/\d\.\d+\s*[+−-]|[+−-]\s*\d*\.\d/, 'Line up the decimal points, then add or subtract place by place, starting from the right.'],
   [/tenths|hundredths|decimal/i, 'Say the decimal in words: the first place after the point is tenths, the next is hundredths.'],
-  [/coin|cent|¢|penn|nickel|dime|quarter|dollar|\$/i, 'Find the amounts the question names. For coins, count the biggest coins first, then count on with the smaller ones.'],
+  [/\bcoins?\b|\bcents?\b|¢|\bpenn(y|ies)\b|nickel|\bdimes?\b|\bquarters?\b/i, 'Find the amounts the question names. For coins, count the biggest coins first, then count on with the smaller ones.'],
   [/longer|shorter|taller|heavier|lighter|holds more|holds less/i, 'Compare the two measures the question names. The bigger number is the longer, taller or heavier one.'],
   [/best unit|which unit|most likely (length|weight|mass|capacity)|reasonable/i, 'Think about how big the thing really is. Then pick a unit that fits that size: inches or centimeters for small things, feet or meters for rooms, miles or kilometers for long trips.'],
-  [/inch|feet|foot|yard|mile|meter|gram|pound|ounce|cup|pint|quart|gallon|liter|ton/i, 'Check the units first. If they are different, change them to the same unit (like 1 foot = 12 inches).'],
+  [/\binch|\bfeet\b|\bfoot\b|\byards?\b|\bmiles?\b|meters?\b|\b(kilo|milli)?grams?\b|\bpounds?\b|\bounces?\b|\bcups?\b|\bpints?\b|\bquarts?\b|\bgallons?\b|liters?\b|\btons?\b/i, 'Check the units first. If they are different, change them to the same unit (like 1 foot = 12 inches).'],
   [/\b(first|second|third|fourth|fifth)\b.*(place|line)|place .*\b(first|second|third)\b|tells? .*place|in line/i, 'Say the places in order: first, second, third, fourth, fifth.'],
   [/(two|which) numbers? make|another way to make|ways? to make|partner/i, 'Pick one choice and put its two numbers together: start at the first number and count on the second. Check where you land.'],
   [/just (before|after)|comes (just |right )?(before|after)|right (before|after)|between \d+ and \d+/i, 'Count out loud toward the number. The number you say right before it comes just before; the one you say right after comes just after.'],
   [/which number is (less|more|greater|smaller|bigger) than \d/i, 'Count up from 1. Numbers you say before it are less; numbers you say after it are greater.'],
   [/10 more|10 less|ten more|ten less|100 more|100 less/i, 'Only one digit changes: find the tens (or hundreds) digit and make it one more or one less.'],
-  [/even|odd/i, 'Look at the ones digit. A number is even if it ends in 0, 2, 4, 6 or 8.'],
+  [/\beven\b|\bodd\b/i, 'Look at the ones digit. A number is even if it ends in 0, 2, 4, 6 or 8.'],
   [/multiple|factor/i, 'Use times facts. A factor goes into the number with nothing left over; a multiple is what you get when you skip-count.'],
-  [/pattern|rule|next|\.\.\.|…/i, 'Find the rule first: look at how each number (or shape) changes to get the next one.'],
+  [/pattern|\brule\b|\bnext\b|\.\.\.|…/i, 'Find the rule first: look at how each number (or shape) changes to get the next one.'],
   [/least|greatest|smallest|largest|biggest|most|fewest|order|compare|[<>]/i, 'Compare the numbers place by place, starting from the left (the biggest place). If those digits match, move to the next place.'],
-  [/hundreds|tens|ones|blocks?|place value|digit|expanded|another way to show|value of the/i, 'Say what each digit is worth: hundreds, tens and ones. Count the tens (long blocks) first, then the ones.'],
+  [/\bhundreds\b|\btens\b|\bones\b|\bblocks?\b|place value|digit|expanded|another way to show|value of the/i, 'Say what each digit is worth: hundreds, tens and ones. Count the tens (long blocks) first, then the ones.'],
   [/sides?|corners?|vertices|faces?|edges?|shape|cube|cone|cylinder|sphere|square|rectangle|triangle|hexagon|pentagon|quadrilateral|parallel|perpendicular|lines? of symmetry/i, 'Picture the shape. Put your finger on one corner and count each side or corner as you go around.'],
   [/how many .*(in all|altogether|left|now|more|fewer|each|groups?)/i, 'Read the story and find what it asks. Then decide: are things joined, taken away, put in equal groups or shared?'],
   [/÷|divide|shared?|split|equally/i, 'Think of the times fact: the number you divide by, times what number, makes the total?'],
   [/×|multiply|times|rows? of|groups? of/i, 'Think of equal groups: how many groups, and how many in each group? Then multiply (or skip-count).'],
   [/−|subtract|minus|take away|difference/i, 'Line up the places and subtract the ones first. If the top digit is smaller, regroup from the next place.'],
-  [/\+|add|sum|total|plus/i, 'Line up the places and add the ones first. Then add the tens (and hundreds).'],
+  [/\+|\badd|\bsum\b|\btotal\b|\bplus\b/i, 'Line up the places and add the ones first. Then add the tens (and hundreds).'],
   [/how many/i, 'Touch each one as you count, and say one number for each.']
 ];
 const STEP1_READ = [
@@ -2570,13 +2601,26 @@ const STEP1_READ = [
 ];
 function stepGeneric(it){
   const read = st && st.subject === 'read', s = String(it.stem || '').replace(/<[^>]+>/g, ' ');
+  if (st && !read && st.subject !== 'math' && !(st.subject === 'sci' && it.type === 'entry')) return it.psg ? 'Go back to the text, the table or the picture and find the part the question asks about. Read it again before you look at the choices.'
+    : it.fig ? 'Look at the picture, table or graph first. Read its title and its labels, and find the part the question asks about.' : 'Find the most important words in the question and say in your own words what it asks. Then test each choice against them.';
   for (const [re, t] of read ? STEP1_READ : STEP1_MATH) if (re.test(s)) return t;
   if (read) return it.psg ? 'Go back to the text and find the part the question is about. Reread it before you look at the choices.' : 'Read the sentence or word carefully, then try each choice in it. Ask which one fits best.';
   return 'Read the question twice and find exactly what it asks for. Then decide what to work out first.';
 }
+/* A first step must not give the answer away. True when the text holds a right choice word for word, or most of the words that only
+   the right choice has. Used for hints on every question with choices (review of all hints, 2026-12-29). */
+const HW = new Set('the a an of to in on is are was it its and or that this for with as by at be he she they his her their from so not no yes because will would can could which what who how than more most into has have had do does did about when then there these those one them him all some any each other out up only also just very'.split(' '));
+const hintWords = t => new Set((String(t == null ? '' : t).replace(/<[^>]+>/g, '').toLowerCase().match(/[a-z0-9.%/]+/g) || []).map(w => w.replace(/\.$/, '')).filter(w => /^\d/.test(w) || (w.length > 1 && !HW.has(w))).map(w => w.replace(/(ies|es|s|ed|ing)$/, '')));
+function hintTells(it, h){
+  const flat = t => String(t == null ? '' : t).replace(/<[^>]+>/g, '').replace(/−/g, '-').toLowerCase().replace(/[. ]+$/, ''), H = hintWords(h), S = hintWords(it.stem), fh = flat(h), fs = flat(it.stem);
+  return (it.type === 'ebsr' ? it.parts : [it]).some(p => { if (!Array.isArray(p.choices)) return false; const R = [].concat(p.answer), wrong = p.choices.filter((c, j) => !R.includes(j)), W = wrong.map(hintWords);
+    return R.some(r => { const c = p.choices[r], fc = flat(c); if (fc.length > 3 && fh.includes(fc) && !fs.includes(fc) && !wrong.some(x => fh.includes(flat(x)))) return true;
+      const own = [...hintWords(c)].filter(w => !S.has(w) && !W.some(o => o.has(w))); if (own.length < 2 || own.filter(w => H.has(w)).length / own.length < .6) return false;
+      return !W.some(o => { const l = [...o].filter(w => !S.has(w)); return l.length && l.filter(w => H.has(w)).length / l.length >= .5; }); }); });
+}
 function stepHint(it){
   if (it.formula) return `Step 1 is the formula: ${it.formula}.`; // formula only (Nick, 2026-12-16): the child puts in the numbers
-  const s1 = stepCalc(it); if (s1) return s1;
+  const s1 = stepCalc(it); if (s1 && !hintTells(it, s1)) return s1;
   const two = twoStep(it); return two ? `Work out ${two} first. Then use that answer for the next step.` : stepGeneric(it);
 }
 function stepCalc(it){
@@ -3674,14 +3718,14 @@ function question(){
   const qLabel = it.stretch ? '⭐ Bonus question' : `Question ${qCur} of ${qBase}`, qPct = Math.min(100, ((it.stretch ? qCur : qCur - 1) / qBase) * 100);
   const qAns = items.filter(x => !x.stretch && hasAns(x, st.ans[x.id])).length;
   const chk = tp && st.chk && st.chk[it.id], ok = chk && correct(it, a), retry = tp && st.try1 && st.try1[it.id] !== undefined;
-  const canRetry = it.type === 'mc' || it.type === 'entry', hintOn = tp && !chk && retry, ltid = st.daily ? (st.dtop || {})[it.id] : st.topic, L = tp && ltid && lessonOf(ltid);
+  const canRetry = it.type !== 'write', hintOn = tp && !chk && retry, ltid = st.daily ? (st.dtop || {})[it.id] : st.topic, L = tp && ltid && lessonOf(ltid);
   const qa = `${it.say ? '<button class="btn" id="say" type="button" style="margin-bottom:12px">🔊 Listen</button>' : bank.style==='star' && bank.tts !== false ? '<button class="ghost" id="say" type="button" style="margin-bottom:12px" aria-label="Read to me">🔊 Read to me</button>' : ''}
     ${it.stretch ? `<p class="stretch">⭐ Bonus question! You are doing so well that here is one from ${gname(it.stretch)}. It is extra: it does not count in your score, right or wrong.</p>` : ''}
     ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}${it.psg && st.subject !== 'read' && ttsOn() ? `<button type="button" class="ghost small" id="tlsayp" style="margin-bottom:12px">🔊 Read the ${it.pt ? 'task' : 'information'} aloud</button>` : ''}<div class="stem"${tlOn() ? ` data-hl="s:${esc(it.id)}"${hiStyle()}` : ''}>${esc(it.stem)}</div>
     ${it.fig ? figBox(it) : ''}
     ${body(it, a)}
     ${jotHtml()}
-    ${hintOn ? `<div class="fb h" role="status" data-rdbox><b>Almost! Try once more.</b><p>${esc(diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}<p>${rdBtn()}</p></div>` : ''}
+    ${hintOn ? `<div class="fb h" role="status" data-rdbox><b>Almost! Try once more.</b><p>${esc(tryNote(it, st.try1[it.id]) || diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}<p>${rdBtn()}</p></div>` : ''}
     ${chk && it.type === 'write' ? `<div class="fb y" role="status" data-rdbox><b>Your answer is saved.</b><p>A written answer has no single right wording. Check yours against this list:</p><ul>${(it.rubric || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${it.model ? `<details><summary>See a sample answer</summary><p>${esc(it.model)}</p></details>` : ''}<p class="rdrow">${rdBtn()}</p></div>` : chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status" data-rdbox><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
       ${!ok && pickNote(it, a) ? `<p>${esc(pickNote(it, a))}</p>` : ''}
       ${!ok && diagnose(it, a) ? `<p><span class="bem">🔍</span> ${esc(diagnose(it, a))}</p>` : ''}
@@ -3775,7 +3819,8 @@ function question(){
   document.getElementById('back').onclick = () => go(-1);
   document.getElementById('next').onclick = () => {
     if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = it.type === 'write' ? 'Write an answer first' : 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
-      if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = v; st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
+      if (Array.isArray(v) && it.type !== 'write' && !hasAns(it, v)){ const nb = document.getElementById('next'); nb.textContent = 'Finish your answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = retry ? 'Check again' : 'Check answer'; }, 1800); return; } // a half-done answer does not use up a try
+      if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = Array.isArray(v) ? JSON.parse(JSON.stringify(v)) : v; if (!Array.isArray(v)) st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
       st.chk = st.chk || {}; st.chk[it.id] = 1; dailyTune(); save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     const why = tlOn() && tlBlock(it);
     if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); } m.textContent = why; setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }

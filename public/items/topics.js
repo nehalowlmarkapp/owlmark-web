@@ -55,6 +55,7 @@ window.OWL_TOPICS = {
   3: [
     T('mult', 'Multiplication', ['MA.3.NSO.2.4'], /×|in all|in each row|rows/, /÷|shared|each group\?/),
     T('div', 'Division', ['MA.3.NSO.2.4', 'MA.3.AR.2.3'], /÷|shared|teams|☐|each group/),
+    T('unk', 'Missing numbers in × and ÷ equations', ['MA.3.AR.2.2', 'MA.3.AR.2.3'], /☐|★|equation/i),
     T('facts', 'Fact fluency', ['MA.3.NSO.2.4'], /^(Multiply|Divide):/),
     T('props', 'Properties of operations', ['MA.3.AR.1.1']),
     T('multi', 'Multi-step word problems', ['MA.3.AR.1.2']),

@@ -1,4 +1,4 @@
-/* Helper and pictures for the skills added after the main-features review of 2026-12-29 (files gap-g4.js, gap-g6.js, gap-g7.js, gap-g8.js).
+/* Helper and pictures for the skills added after the main-features review of 2026-12-29 (files gap-k3.js, gap-g4.js, gap-g6.js, gap-g7.js, gap-g8.js).
    The topic lists began with Florida's standards, so some skills that Common Core states teach had no topic of their own.
    OWL_GAP(grade, topic, build) adds the questions of one new topic. Each question
      - has its own skill code (MA.<grade>.<letters>.9.<n>; Florida has no such benchmark, so Florida's lists and tests never use it),
@@ -10,6 +10,8 @@
 const ALLS = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
 // topic: [skill code, bank category, code of an older question that shows where a state sorts this skill]
 const G = window.OWL_GAPS = {
+  K: { build: ['MA.K.GR.9.1', 'geo', 'MA.K.GR.1.4'] },
+  2: { skip: ['MA.2.NSO.9.1', 'num', 'MA.2.NSO.2.2'], rows: ['MA.2.GR.9.1', 'geo', 'MA.2.GR.1.1'] },
   4: { addsub: ['MA.4.NSO.9.1', 'whole', 'MA.4.NSO.2.2'], shapes: ['MA.4.GR.9.1', 'geo', 'MA.4.GR.1.1'] },
   6: { div: ['MA.6.NSO.9.1', 'nso', 'MA.6.NSO.2.1'], twovar: ['MA.6.AR.9.1', 'ar', 'MA.6.AR.2.2'] },
   7: { urate: ['MA.7.AR.9.1', 'prop', 'MA.7.AR.4.2'], tri: ['MA.7.GR.9.1', 'geo', 'MA.7.GR.1.3'], angles: ['MA.7.GR.9.2', 'geo', 'MA.7.GR.1.3'] },
@@ -20,6 +22,7 @@ const G = window.OWL_GAPS = {
 // building triangles are grade 8, volume of round solids is grade 7, congruence is Algebra 1), NY (two-way tables are Algebra 1),
 // TN and NC (no slices; TN no two-way tables). Where a state's wording was not clear, the skill stays off its test.
 const OFF = window.OWL_GAP_OFF = {
+  'K.G.B.5': 'VA MN NE SC', 'K.G.B.6': 'VA MN NE SC', '2.NBT.A.2': 'TX OK NE MN', '2.G.A.2': 'TX VA OK NE MN GA',
   '4.NBT.B.4': 'IN OK', '4.G.A.3': 'IN SC VA MD OK',
   '6.NS.B.2': 'TX VA MN OK GA IN', '6.EE.C.9': 'NE GA VA',
   '7.RP.A.1': 'VA IN MN OK', '7.G.A.2': 'TX GA IN NE OK VA MN MD', '7.G.A.3': 'TX IN NE OK VA MN SC TN NC', '7.G.B.5': 'IN OK VA MN MD',

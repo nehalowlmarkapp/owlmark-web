@@ -57,7 +57,7 @@ b.items.push(
     'Multiply top and bottom by 3: 3/4 = 9/12.'),
   M('g4m-0127', F, 'MA.4.FR.1.3', 3, 'Which fraction is in simplest form and equal to 8/12?', ['2/3', '4/6', '1/2', '3/4'],
     'Divide top and bottom by 4: 8/12 = 2/3. 4/6 is equal too, but it can still be simplified.'),
-  M('g4m-0128', F, 'MA.4.FR.1.4', 1, 'Which fraction is greater?', ['5/8', '3/8', '1/8', '2/8'], 'Same-size pieces (eighths), so the most pieces is greatest: 5/8.'),
+  M('g4m-0128', F, 'MA.4.FR.1.4', 1, 'Which fraction is the greatest?', ['5/8', '3/8', '1/8', '2/8'], 'Same-size pieces (eighths), so the most pieces is greatest: 5/8.'),
   M('g4m-0129', F, 'MA.4.FR.1.4', 2, 'Which comparison is true?', ['2/5 < 1/2', '3/4 < 2/3', '5/10 > 1/2', '1/3 > 3/6'],
     '2/5 = 4/10 and 1/2 = 5/10, so 2/5 < 1/2.'),
   M('g4m-0130', F, 'MA.4.NSO.1.5', 2, 'Which list is in order from least to greatest?', ['0.09, 0.3, 0.45', '0.3, 0.09, 0.45', '0.45, 0.3, 0.09', '0.09, 0.45, 0.3'],
