@@ -840,22 +840,23 @@ function wkNext(){
 }
 /* THE FULL-LENGTH TEST (Nehal 2026-12-30: "we have to make sure adaptive is applicable based on states' manuals"). The state's plan picks the topic first,
    then this says how hard the next question should be. Sources for each state: tools/compare-facts.json and the notes in items/state-sci.js.
-   cat: question by question (a reading text or a science set as one step). stage: the level changes only between the parts of the test.
+   cat: question by question (a reading text or a science set as one step). group: after each group of four questions or each text (New Jersey). stage: the level changes only between the parts of the test.
    form: one of three forms, from the scores the child already has. same: one mix of levels for everybody, also where no document says how the test works. */
-const FULL_CAT = 'AK AR CA CT DE DC FL HI ID IN ME MI MN NE NV NH ND OR SD UT VT VA WA WV'.split(' '), FULL_STAGE = { MD: 3, NJ: 3, IA: 2 }, FULL_SCI_CAT = 'FL HI ID IN MT OR SD UT VT WV'.split(' ');
+const FULL_CAT = 'AK AR CA CT DE DC FL HI ID IN ME MI MN NE NV NH ND OR SD UT VT VA WA WV WY'.split(' '), FULL_STAGE = { MD: 3, IA: 2 }, FULL_SCI_CAT = 'FL HI ID IN MT OR SD UT VT WV WY'.split(' ');
 const FULL_MIX = { 1: .1, 2: .25, 3: .35, 4: .2, 5: .1 }; // same test for everybody: our own numbers, no state gives them
 function fullKind(){
   const s = curState() || 'FL'; if (bank.style === 'star') return 'cat';
-  if (st.subject === 'sci') return FULL_SCI_CAT.includes(s) ? 'cat' : s === 'NC' ? 'stage' : 'same';
+  if (st.subject === 'sci') return FULL_SCI_CAT.includes(s) ? 'cat' : s === 'NC' || s === 'IA' ? 'stage' : 'same';
   if (st.subject !== 'math' && st.subject !== 'read') return st.subject === 'socfl' ? 'cat' : 'same';
-  return FULL_CAT.includes(s) ? 'cat' : FULL_STAGE[s] ? 'stage' : s === 'NC' ? 'form' : 'same';
+  return FULL_CAT.includes(s) ? 'cat' : s === 'NJ' ? 'group' : FULL_STAGE[s] ? 'stage' : s === 'NC' ? 'form' : 'same';
 }
 // The level wanted for the next question, 1 to 5 with halves. n = the length of the test.
 function fullWant(n){
   const seq = st.seq, kind = fullKind(), sc = id => { const it = byId[id]; return it && !it.stretch && it.type !== 'write' ? it : null; }, start = bank.style === 'star' ? 2 : 3, clamp = x => Math.max(1, Math.min(5, x));
-  if (kind === 'cat'){ let L = start; // half a level up for a right answer, half a level down for a miss; one text moves it by one level at most
+  if (kind === 'cat' || kind === 'group'){ let L = start; // half a level up for a right answer, half a level down for a miss; one text moves it by one level at most
     for (let i = 0; i < seq.length;){ const it = byId[seq[i]], k = it && it.psg ? setKey(it) : ''; let j = i + 1; if (k) while (j < seq.length && byId[seq[j]] && byId[seq[j]].psg && setKey(byId[seq[j]]) === k) j++;
-      const from = L; for (; i < j; i++) if (sc(seq[i])) L = clamp(L + (correct(byId[seq[i]], st.ans[seq[i]]) ? .5 : -.5)); if (k) L = Math.max(from - 1, Math.min(from + 1, L)); }
+      const g4 = kind === 'group' && !k; if (g4){ if (i + 4 > seq.length) break; j = i + 4; }
+      const from = L; for (; i < j; i++) if (sc(seq[i])) L = clamp(L + (correct(byId[seq[i]], st.ans[seq[i]]) ? .5 : -.5)); if (k || g4) L = Math.max(from - 1, Math.min(from + 1, L)); }
     return L; }
   if (kind === 'stage'){ const parts = st.subject === 'read' && curState() === 'IA' ? 3 : FULL_STAGE[curState()] || 2, size = Math.ceil(n / parts); let L = start;
     for (let p = 1; p * size <= seq.length && p < parts; p++){ const q = seq.slice((p - 1) * size, p * size).filter(sc), ok = q.length ? q.filter(id => correct(byId[id], st.ans[id])).length / q.length : .5; L = clamp(L + (ok >= .65 ? 1 : ok < .4 ? -1 : 0)); }
