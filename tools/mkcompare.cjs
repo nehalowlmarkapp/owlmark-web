@@ -18,7 +18,7 @@ module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP }) => {
   const qa = [
     ['Are state tests timed?', `${word} We found no time limit in ${none.length} of the 50 states and DC. Timed sessions are used in ${timed.length}: ${list(timed.map(nm))}. Schools in the others plan a set amount of time or do not publish a rule we could confirm.`],
     ['What grades take state tests?', 'Every state tests reading and math each year in grades 3 to 8, because federal law requires it. Science is tested at least once in grades 3 to 5 and once in grades 6 to 9. Some states also test Kindergarten to grade 2.'],
-    ['Which states use adaptive tests?', `An adaptive test gives harder or easier questions depending on your child's answers. We confirmed this for ${ad.length}: ${list(ad.map(nm))}.`],
+    ['Which states use adaptive tests?', `An adaptive test gives harder or easier questions depending on your child's answers. At least ${ad.length} of 51 are adaptive: ${list(ad.map(nm))}.`],
     ['Which state test is the shortest?', `In math, the fewest questions we found in one grade is ${lo}, in ${at(lo)}. The most is ${hi}, in ${at(hi)}. A shorter test is not an easier one: every state covers the full year of math for the grade.`],
     ['We are moving to another state. What changes for my child?', 'The skills in math and reading are mostly the same from state to state. What changes is the test itself: how long it is, whether there is a clock, and how much writing it asks for. Choose both states above the table to see them together.'],
   ];
@@ -34,6 +34,7 @@ module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP }) => {
 .cmp select,.cmp button{font:inherit;font-weight:700;min-height:46px;border:2px solid var(--teal2);border-radius:12px;padding:8px 10px;background:#fff;color:#10262d;width:100%;min-width:0}.cmp button{cursor:pointer;width:auto;padding:8px 16px}
 .key{padding-left:22px}.key li{margin:0 0 8px}
 .ct td:nth-child(2) b,.ct th b{font-size:15px}.ct th[scope=row]{white-space:normal;min-width:120px}.ct th small{font:400 14px 'Nunito Sans',sans-serif}.ct tr[hidden],#cmore[hidden]{display:none!important}.ct thead th{position:sticky;top:0}#cmore{display:block;width:100%;font:800 17px 'Nunito Sans',sans-serif;min-height:50px;border:2px solid var(--teal2);border-radius:999px;background:transparent;color:inherit;cursor:pointer;margin:4px 0 12px}
+@media print{#cmp,#cmore{display:none!important}.ct tr,.key li{break-inside:avoid}.ct thead th{position:static}h2,h3{break-after:avoid}}
 @media(min-width:1040px){.ct{width:calc(100% + 300px);margin-left:-150px}}
 @media(max-width:700px){.cmp .pick{grid-template-columns:1fr 1fr}.cmp button{grid-column:1/-1;width:100%}.ct td{grid-template-columns:7.5em 1fr}}
 `;
@@ -44,7 +45,7 @@ module.exports = ({ names, data, sci, head, foot, esc, slug, SITE, INDEP }) => {
 <ul class="key">
 <li><b>${none.length} of 51 have no time limit.</b> Timed sessions are used in ${timed.length}.</li>
 <li><b>Math tests run from ${lo} to ${hi} questions.</b> The shortest is in ${at(lo)} and the longest is in ${at(hi)}.</li>
-<li><b>At least ${ad.length} are adaptive.</b> The questions get harder or easier as your child answers.</li>
+<li><b>At least ${ad.length} of 51 are adaptive.</b> The questions get harder or easier as your child answers.</li>
 <li><b>${sci58.length} test science in grades 5 and 8.</b> The others use different grades, or more of them.</li>
 </ul>
 <h2>Find your state</h2>
@@ -76,6 +77,6 @@ ${qa.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}
 <script>(function(){var a=document.getElementById('c1'),b=document.getElementById('c2'),r=document.querySelectorAll('#ct tbody tr');document.getElementById('cmp').hidden=false;
 var m=document.getElementById('cmore'),few=window.innerWidth<=700&&!/^#[a-z]/.test(location.hash); // on a phone, six states first
 function go(){var x=a.value,y=b.value,s=few&&!x&&!y;m.hidden=!s;for(var i=0;i<r.length;i++){var c=r[i].getAttribute('data-c');r[i].hidden=x||y?c!==x&&c!==y:s&&i>5}}
-a.onchange=b.onchange=go;m.onclick=document.getElementById('c0').onclick=function(){few=false;a.value='';b.value='';go()};go()})()</script>
+a.onchange=b.onchange=go;m.onclick=document.getElementById('c0').onclick=function(){few=false;a.value='';b.value='';go()};window.addEventListener('beforeprint',function(){few=false;go()});go()})()</script>
 ` + foot;
 };
