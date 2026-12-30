@@ -1713,7 +1713,7 @@ const figs = {
     const spec = { q:[26,'25¢','#c9ced3'], d:[18,'10¢','#c9ced3'], n:[22,'5¢','#c9ced3'], p:[19,'1¢','#c98a5b'] };
     let x = 4, c = '';
     f.list.forEach(k => { const [r, t, col] = spec[k]; c += `<circle cx="${x+r}" cy="32" r="${r}" fill="${col}" stroke="#555" stroke-width="2"/><text x="${x+r}" y="37" text-anchor="middle" font-size="${r>20?14:12}" font-weight="700" fill="#10262d">${t}</text>`; x += 2*r + 8; });
-    return svg(x, 64, 'Coins: ' + f.list.map(k => ({q:'quarter',d:'dime',n:'nickel',p:'penny'})[k]).join(', '), c);
+    return svg(x, 64, 'Coins: ' + f.list.map(k => (f.plain ? {q:'25¢',d:'10¢',n:'5¢',p:'1¢'} : {q:'quarter',d:'dime',n:'nickel',p:'penny'})[k]).join(', '), c); // plain: the question asks for the name
   },
   shapes(f){
     let c = '';
@@ -2752,7 +2752,9 @@ function stepCalc(it){
     if (calc && it.type === 'mc' && String(it.choices[it.answer]).replace(/,/g, '').includes(calc)) return '';
     if (calc && stem.includes(calc) && stem.replace(/<[^>]+>/g, '').split(/\s+/).length <= 6) continue;
     // Hide only results: a number after "=" that is not the start of more working ("x = 20 − 16 = 4" hides just the 4).
-    const m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, (m0, eq, ...r) => { const off = r[r.length - 2], before = l.slice(0, off).split(/[=:;]|,\s|\.\s|\sand\s/).pop(), known = stemNums.has(m0.replace(/^=\s*\$?|,/g, '').replace(/^[−-]/, '')); if (/[+×÷²³]|\d\s*[−-]\s*\d/.test(before) && !(/\?|☐|\bwhat\b|(^|[^A-Za-z])[a-z](?![A-Za-z])|\b(length|width|height|edge|side)(?![A-Za-z])/.test(before) && known)) return eq + '?'; if (known) given = true; return m0; }).replace(/\?+/g, '?').replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+|step \d+:\s*)/i, '');
+    let hid = ''; // the first hidden result: a line that says it again after the "?" is cut there ("360 ÷ 12 = ? so each part is 30 degrees")
+    let m = l.replace(/(=\s*)\$?[−-]?\d[\d,]*(\.\d+)?(\s+\d+\/\d+|\/\d+)?(?![\d.,]*\s*[+−×÷*/^-]\s*[\d(]|\d|[.,]\d)/g, (m0, eq, ...r) => { const off = r[r.length - 2], before = l.slice(0, off).split(/[=:;]|,\s|\.\s|\sand\s/).pop(), known = stemNums.has(m0.replace(/^=\s*\$?|,/g, '').replace(/^[−-]/, '')); if (/[+×÷²³]|\d\s*[−-]\s*\d/.test(before) && !(/\?|☐|\bwhat\b|(^|[^A-Za-z])[a-z](?![A-Za-z])|\b(length|width|height|edge|side)(?![A-Za-z])/.test(before) && known)) { hid = hid || m0.replace(/^=\s*\$?|,/g, ''); return eq + '?'; } if (known) given = true; return m0; }).replace(/\?+/g, '?').replace(/\?\.$/, '?').replace(/^(\d+\.\s+(?=\D)|so,?\s+|step \d+:\s*)/i, '');
+    if (hid){ const at = m.indexOf('?') + 1; if (has(m.slice(at).replace(/,/g, ''), hid)) m = m.slice(0, at); }
     if (given && /[+−×÷]/.test(m) && stem.includes(m.replace(/[.\s]+$/, ''))) continue; // only the question's own equation again
     if (given && it.type === 'mc' && it.choices.some(c => /[a-z]\s*[+−×÷=]|\d[a-z]\b/.test(String(c)))) given = false; // the choices are equations, so writing the equation is the answer
     if (!given && /=\s*\d/.test(m.replace(/,/g, '')) && !/\?/.test(m) && /[+−×÷]/.test(m)) return ''; // a worked line whose result could not be hidden
@@ -4674,9 +4676,7 @@ function stdBlurb(c){
   if (c === 'TX') return `Texas schools teach the <b>TEKS</b> (Texas Essential Knowledge and Skills). Owlmark's math topics follow the TEKS grade by grade, with money skills in grades 3 to 8. Reading questions follow the <b>Common Core State Standards</b> (the grade-by-grade skills most US states share), which cover most of the same skills.${test}`;
   const OWNSTD = { VA: ['Mathematics Standards of Learning', 'SOL, 2023'], OK: ['Oklahoma Academic Standards', '2022'], NE: ["Nebraska's College and Career Ready Standards", '2022'], SC: ['South Carolina College- and Career-Ready Standards', '2025'], IN: ['Indiana Academic Standards', '2023'], MN: ['Minnesota Academic Standards', '2007 in grades 3 to 8, which the state test still uses, and 2022 in Kindergarten to grade 2'] };
   if (OWNSTD[c]) return `Owlmark's math topics follow ${esc(st)}'s own standards, grade by grade: the <b>${OWNSTD[c][0]}</b> (${OWNSTD[c][1]}). Reading questions follow the <b>Common Core State Standards</b> (the grade-by-grade skills most US states share), which cover most of the same skills.${test}`;
-  if (c === 'NY') return `New York schools teach the <b>New York State Next Generation Learning Standards</b>, which are based on the Common Core State Standards. Owlmark's questions follow the Common Core.${test}`;
-  if (c === 'PA') return `Pennsylvania schools teach the <b>Pennsylvania Core Standards</b>, which are based on the Common Core State Standards. Owlmark's questions follow the Common Core.${test}`;
-  if (c === 'GA') return `Georgia schools teach <b>Georgia's K-12 Standards</b>. Owlmark's questions follow the <b>Common Core State Standards</b> (the grade-by-grade skills most US states share), which cover most of the same skills.${test}`;
+  if (ownMath(c)) return `Owlmark's math topics follow ${c === 'DC' ? "the District of Columbia" : esc(st)}'s own ${c === 'NY' ? '<b>Next Generation Learning Standards</b>' : c === 'PA' ? '<b>Pennsylvania Core Standards</b>' : 'math standards'}, grade by grade. Reading questions follow the <b>Common Core State Standards</b> (the grade-by-grade skills most US states share), which cover most of the same skills.${test}`;
   return `Owlmark's questions follow the ${CC_FULL}.${test}`;
 }
 const stdNote = c => stdBlurb(c);

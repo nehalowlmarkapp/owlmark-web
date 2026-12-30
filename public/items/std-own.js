@@ -16,7 +16,7 @@
      functions, two-way tables. */
 {
 const OWN = window.OWL_MATH_OWN = {
-  'K~TX': 'count seq cmp teen ten facts word shapes build meas data',
+  'K~TX': 'count seq cmp teen ten facts word shapes build meas coins data',
   '1~TX': 'count pv cmp more facts three word eq money shapes frac len time data',
   '2~TX': 'pv cmp more facts add100 add1000 word eq even arrays frac money shapes rows len time data',
   '3~TX': 'pv round addsub est mult two facts div unk props x10 multi coins unit nline equiv cmpf poly quad area perim equal time liquid mass graphs lineplot pat fin',
@@ -38,7 +38,7 @@ const OWN = window.OWL_MATH_OWN = {
   '8~VA': 'irr pct angles pyr trans pyth area prob box scatter expr func lineq slope eq ineq',
 
   // OKLAHOMA, 2022 Oklahoma Academic Standards for Mathematics (oklahoma.gov; grade 8 is Pre-Algebra).
-  'K~OK': 'count seq cmp ten build shapes meas data',
+  'K~OK': 'count seq cmp ten build shapes meas coins data',
   '1~OK': 'pv count more cmp facts word eq frac money shapes len time data',
   '2~OK': 'pv more even cmp facts add100 word eq arrays frac money shapes len time data',
   '3~OK': 'pv round addsub est mult facts div two unit nline cmpf coins pat props unk poly ang perim area time graphs lineplot',
@@ -49,7 +49,7 @@ const OWN = window.OWL_MATH_OWN = {
   '8~OK': 'exp sci irr func lineq slope expr eq ineq pyth sa stats scatter prob',
 
   // NEBRASKA, 2022 College and Career Ready Standards for Mathematics (adopted text).
-  'K~NE': 'count seq cmp teen ten facts word shapes build meas data',
+  'K~NE': 'count seq cmp teen ten facts word shapes build meas coins data',
   '1~NE': 'count pv cmp facts more addsub2 eq three word shapes frac len money time data',
   '2~NE': 'skip pv cmp facts add100 more add1000 word arrays even shapes rows frac len money time data',
   '3~NE': 'pv unit equiv nline whole cmpf addsub est unk multi props mult div facts x10 quad perim area liquid mass time graphs lineplot',
@@ -60,7 +60,7 @@ const OWN = window.OWL_MATH_OWN = {
   '8~NE': 'irr sci exp roots eq slope angles trans congr sim pyth volcs scatter',
 
   // SOUTH CAROLINA, 2025 College- and Career-Ready Mathematics Standards, and the SC READY assessment specifications of September 2026.
-  'K~SC': 'count seq cmp teen ten facts word shapes meas data',
+  'K~SC': 'count seq cmp teen ten facts word shapes meas coins data',
   '1~SC': 'pv more count cmp frac eq word facts addsub2 len time money shapes data',
   '2~SC': 'pv more cmp frac add100 eq word facts even arrays len time money shapes data',
   '3~SC': 'pv round unit whole equiv cmpf addsub mult div facts unk pat area perim coins time liquid ang lines graphs lineplot',
@@ -93,6 +93,47 @@ const OWN = window.OWL_MATH_OWN = {
   '7~MN': 'conv ops word abs propr propw prop pct expr eq ineq circle cyl sim scale trans stats graphs prob',
   '8~MN': 'irr exp sci func slope lineq expr ooo roots eq ineq sys pyth scatter'
 };
+/* EVERY OTHER STATE AND DC (2026-12-30). Their standards grew out of the Common Core, so the list is the Common Core's own (CCL) with each
+   state's changes (DIFF). Compared grade by grade, Kindergarten to grade 8, with the full text of each state's standards in the U.S. academic
+   standards data set of 1EdTech and Learning Commons (CC BY 4.0, version 1.2.0, December 2025). Word for word the Common Core, or without a
+   change that moves a skill to another grade: CO CT DE DC HI IL MI NV NH NJ NM OR VT WA. Read elsewhere, because they changed for 2026-27:
+   Maryland (2025 standards, Kindergarten to grade 8 from 2026-27, crosswalks on msde.maryland.gov) and Montana (ARM 10.53.502 to 510 in
+   force since July 1, 2026). NEW SETS THAT ARE COMING, read again then: Louisiana, Utah 2027-28, North Carolina 2028-29, Washington and South
+   Dakota (2026 sets, not in use yet). Skills that these states name and that have no topic here yet: repeating
+   patterns, sequences (MA RI grade 7), radicals (UT 8), area of triangles in grade 4 (MD), time zones (AK), polygons in grade 3 (AL KY NY OH TN). */
+const CCL = {
+  K: 'count seq cmp teen facts word ten shapes build meas data',
+  1: 'count pv cmp more facts word three eq addsub2 frac len time shapes data',
+  2: 'pv skip cmp more facts add100 add1000 word eq even arrays rows frac len time money shapes data',
+  3: 'mult div unk facts props x10 multi est round addsub pat unit nline equiv whole cmpf area perim time liquid mass quad equal graphs lineplot',
+  4: 'pv round addsub mult div multi est eq factors pat equiv cmpf addf multf dec angles shapes area conv timemoney data',
+  5: 'pv round mult div multi decas decmd fdiv1 addf multf divf ooo pat vol area shapes coord conv money data',
+  6: 'ratio rate pct fdp frmd div decmd multi gcf rat abs coord exp expr equiv eq ineq twovar area vol stats plots',
+  7: 'propr prop urate propw pct ops conv word expr eq ineq scale tri angles circle area prism stats sample prob',
+  8: 'irr exp sci roots slope lineq eq sys func compf trans congr sim angles pyth volcs scatter twoway' };
+const CCS = 'AL AK AZ AR CA CO CT DE DC GA HI ID IL IA KS KY LA ME MD MA MI MS MO MT NV NH NJ NM NY NC ND OH OR PA RI SD TN UT VT WA WV WI WY';
+// [grade, '+topic after another' or '-topics', states]
+const DIFF = [
+  ['K', '+coins data', 'LA WV NY TN KY WY AR MO GA MT AK'],
+  [1, '+money time', 'AL AK AR GA ID IA KY LA ME MD MA MS MO MT NY NC ND OH RI SD TN UT WV WY'],
+  [2, '-rows', 'GA NC ND'], [2, '+perim len', 'AR'],
+  [3, '+pv est', 'AR GA MD MO NY ND PA TN WV'], [3, '+coins time', 'AZ LA SD ND OH PA TN'], [3, '+lines quad', 'GA ND'], [3, '+ang quad', 'ND'],
+  [3, '-equal', 'GA NC'], [3, '-round lineplot mass', 'NC'],
+  [4, '+facts mult', 'MA RI WI ND'], [4, '-angles', 'KS'], [4, '-multf', 'GA'], [4, '-pat', 'MD'], [4, '-round', 'NC'],
+  [5, '+prime div', 'AZ CA ND'], [5, '+cmpf addf', 'GA MO'], [5, '-decmd area', 'GA'], [5, '-fdiv1', 'MO ND'], [5, '-divf', 'ND'], [5, '-round', 'NC'],
+  [6, '-twovar', 'AR GA ND'], [6, '-div', 'GA'], [6, '-abs', 'ND'], [6, '+int abs', 'MS NC'], [6, '+prob plots', 'NY'],
+  [7, '-tri', 'AR GA KS MD'], [7, '-angles', 'KS MD'], [7, '+cyl prism', 'GA KS MD'], [7, '+volcs prism', 'MD'], [7, '+twovar propr', 'AR'], [7, '+slope propr', 'GA'],
+  [7, '+sim scale', 'OH'], [7, '+graphs sample', 'AR KY'], [7, '+abs ops', 'ND'], [7, '-stats', 'ND'], [7, '-sample', 'NY'],
+  [8, '+ineq eq', 'AR GA MD MO NC ND TN'], [8, '+prob twoway', 'AZ AR MD'], [8, '+prob scatter', 'TN'], [8, '+ooo roots', 'ND'],
+  [8, '-trans congr sim', 'GA KS MD'], [8, '-congr', 'TN'], [8, '-angles', 'AR GA'], [8, '-exp', 'KS'], [8, '-volcs', 'MD'], [8, '-twoway', 'GA KS KY NY TN'] ];
+for (const s of CCS.split(' ')) for (const g of Object.keys(CCL)){
+  let l = CCL[g].split(' ');
+  for (const [dg, what, ss] of DIFF) if (String(dg) === g && ss.split(' ').includes(s)){
+    const w = what.slice(1).split(' '); for (const t of w) if (what[0] === '-' || t === w[1]) if (!l.includes(t)) throw new Error(`std-own.js: ${g}~${s} has no ${t}`);
+    if (what[0] === '-') l = l.filter(t => !w.includes(t)); else l.splice(l.indexOf(w[1]) + 1, 0, w[0]);
+  }
+  OWN[g + '~' + s] = l.join(' ');
+}
 const T = window.OWL_TOPICS, P = window.OWL_PLANS, S = window.OWL_SCI_LIST = window.OWL_SCI_LIST || {};
 const nameOf = (g, id) => T[g].find(t => t.id === id).name;
 for (const [key, str] of Object.entries(OWN)){
@@ -126,10 +167,10 @@ for (const [key, str] of Object.entries(OWN)){
 /* Full-length tests. A topic that the state does not teach in this grade stays off its test. A topic of std-more.js or std-borrow.js (its code
    starts with OWN) is on the test of the states that teach it, in the category of an older question of the same kind (LIKE), and on no
    other test. Questions without a topic stay as they were. */
-const LIKE = { '3.two': 'NSO.2.4', '3.coins': 'M.2.1', '3.poly': 'GR.1.2', '3.ang': 'GR.1.1', '4.decas': 'NSO.2.6', '4.gcf': 'AR.3.1', '4.lgr': 'DP.1.1', '4.prob': 'DP.1.1', '4.solid': 'GR.1.1', '4.vol': 'GR.2.1',
+const LIKE = { 'K.coins': 'DP.1.1', '3.two': 'NSO.2.4', '3.coins': 'M.2.1', '3.poly': 'GR.1.2', '3.ang': 'GR.1.1', '4.decas': 'NSO.2.6', '4.gcf': 'AR.3.1', '4.lgr': 'DP.1.1', '4.prob': 'DP.1.1', '4.solid': 'GR.1.1', '4.vol': 'GR.2.1',
   '5.prime': 'NSO.2.1', '5.gcf': 'NSO.2.1', '5.cmpf': 'NSO.1.4', '5.ang': 'GR.1.1', '5.tsum': 'GR.1.1', '5.tria': 'GR.2.1', '5.sa': 'GR.3.1', '5.prob': 'DP.1.2',
   '6.circle': 'GR.2.1', '6.tsum': 'GR.2.1', '6.inang': 'GR.2.1', '6.pairs': 'GR.2.1', '6.symm': 'GR.2.1', '6.trans': 'GR.1.1', '6.prob': 'DP.1.1', '6.graphs': 'DP.1.1',
-  '7.abs': 'NSO.2.1', '7.primef': 'NSO.1.2', '7.sci': 'NSO.1.2', '7.roots': 'NSO.1.2', '7.slope': 'AR.4.2', '7.prism': 'GR.1.4', '7.sim': 'GR.1.5', '7.dil': 'GR.1.5', '7.trans': 'GR.1.5', '7.tsum': 'GR.1.5',
+  '7.abs': 'NSO.2.1', '7.twovar': 'AR.4.2', '7.volcs': 'GR.1.4', '7.primef': 'NSO.1.2', '7.sci': 'NSO.1.2', '7.roots': 'NSO.1.2', '7.slope': 'AR.4.2', '7.prism': 'GR.1.4', '7.sim': 'GR.1.5', '7.dil': 'GR.1.5', '7.trans': 'GR.1.5', '7.tsum': 'GR.1.5',
   '8.pct': 'NSO.1.7', '8.fdp': 'NSO.1.2', '8.expr': 'AR.1.3', '8.area': 'GR.1.1', '8.sa': 'GR.1.1', '8.pyr': 'GR.1.1', '8.box': 'DP.1.1', '8.stats': 'DP.1.1' };
 const ST = window.OWL_STATE, own = it => { const c = (it.align && it.align['FL-BEST']) || ''; return c.startsWith('OWN.') ? c.slice(4) : ''; };
 const off = window.OWL_MATH_OFF = (it, g, s) => { const l = OWN[g + '~' + s], t = l && (T[g] || []).find(t => T.match(t, it)); return !!t && !` ${l} `.includes(` ${t.id} `); }; // app.js asks this for Kindergarten to grade 2, which have no state profile
