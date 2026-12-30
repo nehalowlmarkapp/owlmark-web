@@ -88,13 +88,9 @@ const code = v => { const t = kind(v); if (t === 'RegExp') return String(v); if 
   if (v === undefined) return 'null'; if (['String', 'Number', 'Boolean', 'Null'].includes(t)) return JSON.stringify(v); return stop(`${t} in the topic data`); };
 const hash = s => crypto.createHash('sha1').update('owl-sample-' + s).digest('hex');
 const unitOf = it => it.psg ? [].concat(it.psg).join('+') : it.id;
-// The five levels of a question; the same rule as qLv in app.js. A text counts as easy as the three easiest questions about it, because the
-// free quick practice asks three about each.
-// Reading, grades 3 to 8, has no one-step or thinking marks, so the question itself says it. Easy: the answer stands in one place (what a word
-// means there, one sentence to correct, a fact the text or speaker states). Extra hard: a hard question about two texts, or one with two answers.
-const inOne = it => { const c = String((it.align || {}).CCSS || ''); return !!it.psg && (/^L\.[3-8]\.[124]/.test(c) || (/^(RL|RI|SL)\.[3-8]\.[123]\b/.test(c) && /^According to (the|paragraph|"|Text \d, (?!which TWO))/.test(it.stem || ''))); };
-const inTwo = it => !!it.psg && /^(RL|RI|SL|W|L)\.[3-8]\./.test(String((it.align || {}).CCSS || '')) && (Array.isArray(it.psg) && it.psg.length > 1 || it.type === 'multi' || it.type === 'ebsr');
-const qLv = it => { const d = it.diff || 2, steps = (String(it.why || '').match(/(^|\n)Step \d+:/g) || []).length; return d <= 1 ? 1 : d === 2 ? (it.one || it.ez || inOne(it) ? 2 : 3) : d === 3 ? (it.think ? 4 : 3) : d >= 5 || steps >= 4 || inTwo(it) ? 5 : 4; };
+// The five levels of a question. The rule is in src/levels.js, which stays on the server; the bank gets only its result (it.lv, see put()). A text
+// counts as easy as the three easiest questions about it, because the free quick practice asks three about each.
+const qLv = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/levels.js'), 'utf8').replace(/^export /gm, '') + '\n;qLv', { URL });
 const unitLv = l => { const a = l.map(qLv).sort((x, y) => x - y).slice(0, 3); return Math.round(a.reduce((m, x) => m + x, 0) / a.length); };
 /* The free quick practice starts easy and climbs to hard, and a miss leads back (Nehal 2026-12-30), so a sample needs questions at every level.
    Before, thinking questions went first and most samples had almost nothing easy (Grade 5 reading: none). Of 12 places, 2 are extra easy,
@@ -130,7 +126,9 @@ const keep = new Set(['items/skills.json', 'items/owl-notes-data.js']); // names
 fs.cpSync(PUB, OUT, { recursive: true, filter: p => { const r = path.relative(PUB, p).split(path.sep).join('/'); return !r.startsWith('items/') || keep.has(r); } });
 // Some practice questions use a passage that is kept with the state tests (the writing drafts): it travels with them.
 const stateOnly = (k, q) => !(B[k].passages && B[k].passages[q]) && !!ST.passages[q];
-const put = (f, o) => { const p = path.join(OUT, '_bank', '_new', f), s = JSON.stringify(o, (k, v) => { if (!['String', 'Number', 'Boolean', 'Null', 'Undefined', 'Array', 'Object'].includes(kind(v)) || (typeof v === 'number' && !isFinite(v))) stop(`${kind(v)} inside the questions of ${f} (${k})`); return v; }); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); return s; };
+// Every question gets its level here (lv 1 to 5), so that the rule itself never travels.
+const withLv = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? v.map(x => x && x.id && x.type ? { ...x, lv: qLv(x) } : x) : v]));
+const put = (f, o0) => { const o = withLv(o0), p = path.join(OUT, '_bank', '_new', f), s = JSON.stringify(o, (k, v) => { if (!['String', 'Number', 'Boolean', 'Null', 'Undefined', 'Array', 'Object'].includes(kind(v)) || (typeof v === 'number' && !isFinite(v))) stop(`${kind(v)} inside the questions of ${f} (${k})`); return v; }); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); return s; };
 const ver = crypto.createHash('sha1'), ORDER = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
 for (const k in B) {
   // Bonus questions come from the next grade (math, app.js setup): a few easy and medium ones travel with this grade.

@@ -13,6 +13,7 @@ import { weekly, reportState, reportApi, reportPublic, reportCleanup } from './r
 import { voiceGet, voicePut } from './voice.js';
 import { NOTES_FULL } from './notes-full.js';
 import { bank } from './bank.js';
+import { next } from './levels.js';
 import { worksheet, KEEP_DAYS as SHEET_DAYS } from './worksheet.js';
 import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './billing.js';
 import { videoGet } from './video.js';
@@ -819,6 +820,8 @@ export default {
         if (url.pathname.startsWith('/api/video/')) return req.method === 'GET' || req.method === 'HEAD' ? await videoGet(req, env, ctx, url.pathname) : fail(405, 'Not allowed');
         // Read-aloud clips need no account and no database.
         if (url.pathname.startsWith('/api/voice/')) return req.method === 'GET' ? await voiceGet(req, env, ctx, url.pathname) : url.pathname === '/api/voice/put' && req.method === 'POST' ? await voicePut(req, env, json, fail) : fail(405, 'Not allowed');
+        // How hard the next question should be (src/levels.js): no account, no database, nothing kept.
+        if (url.pathname === '/api/next') return req.method === 'POST' ? await next(req, json, fail) : fail(405, 'Not allowed');
         return await api(req, env, url, ctx);
       }
       catch (e) {
