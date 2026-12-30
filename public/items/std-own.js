@@ -45,7 +45,7 @@ const OWN = window.OWL_MATH_OWN = {
   '4~OK': 'pv round facts mult est multi div equiv cmpf addf dec timemoney pat eq shapes solid angles area vol conv data',
   '5~OK': 'pv round cmpf div multi addf decas pat coord ooo shapes vol ang conv data',
   '6~OK': 'rat int fdp exp gcf ratio rate pct frmd decmd multi coord twovar expr equiv eq ineq trans symm area pairs tsum stats prob',
-  '7~OK': 'conv abs ops word propr propw prop pct eq ineq expr prism area circle sim dil scale trans stats graphs prob',
+  '7~OK': 'conv abs ops word propr propw prop pct eq ineq expr prism area circle wcap sim dil scale trans stats graphs prob',
   '8~OK': 'exp sci irr func lineq slope expr eq ineq pyth sa stats scatter prob',
 
   // NEBRASKA, 2022 College and Career Ready Standards for Mathematics (adopted text).
@@ -145,12 +145,14 @@ const nameOf = (g, id) => T[g].find(t => t.id === id).name;
    6 to 8 rhetorical appeals and devices (persuasive techniques in Virginia). */
 const RALL = { K: 'rhyme sounds parts letters words snd spell sight meaning listen fo caps', // every topic of the grade, written out: on the published site some topics are added after this file runs
   1: 'rhyme vowels parts digraph longv dec snd spell sight endings opp group story info fo caps gram', 2: 'syn ant ctx afx vt dec spell story poetry fig info author caps gram' };
-for (const g of '678') RALL[g] = 'story theme poetry fig main author rhet ctx words roots punct gram revise research';
-const ROFF = { K: 'fo', 1: 'rhyme fo opp', 2: 'ant fig', 6: 'rhet', 7: 'rhet', 8: 'rhet' };
+for (const g of '345') RALL[g] = 'story theme poetry fig main struct author ctx words roots punct gram revise research hear' + (g === '3' ? ' psnd wread' : '');
+for (const g of '678') RALL[g] = 'story theme poetry fig main author rhet ctx words roots punct gram revise research hear';
+const ROFF = { K: 'fo', 1: 'rhyme fo opp', 2: 'ant fig', 3: 'hear psnd wread', 4: 'hear', 5: 'hear', 6: 'rhet hear', 7: 'rhet hear', 8: 'rhet hear' };
+const HEAR = { hear: 'AL AZ CA CT DE DC HI ID IN MI MO NV NH OR SD VT WA WV WY' }; if (window.OWL_HEAR && window.OWL_HEAR !== HEAR.hear) throw new Error('std-own.js: the listening states differ from std-topicof.js'); // listening and word reading are practiced only where the state's own reading test has them (std-topicof.js)
 const RDIFF = { K: { fo: 'GA NE' }, 1: { rhyme: 'AL AZ SC TX', fo: 'SC VA', opp: 'AL AZ GA ID IN KY OK VA' },
-  2: { ant: 'AL AZ AR GA IN KY MO ND OK SD TX VA', fig: 'AL AR CO GA ME NE OK SC SD TN TX WV WI' }, 6: { rhet: 'SC' }, 7: { rhet: 'AL GA SC TX VA' }, 8: { rhet: 'AL GA OK SC TX VA' } };
+  2: { ant: 'AL AZ AR GA IN KY MO ND OK SD TX VA', fig: 'AL AR CO GA ME NE OK SC SD TN TX WV WI' }, 3: { ...HEAR, psnd: 'AL', wread: 'AL MD' }, 4: HEAR, 5: HEAR, 6: { rhet: 'SC FL', ...HEAR }, 7: { rhet: 'AL GA SC TX VA FL', ...HEAR }, 8: { rhet: 'AL GA OK SC TX VA FL', ...HEAR } };
 const ROWN = window.OWL_READ_OWN = {};
-for (const s of (CCS + ' IN MN NE OK SC TX VA').split(' ')) for (const g of Object.keys(ROFF)){
+for (const s of (CCS + ' IN MN NE OK SC TX VA FL').split(' ')) for (const g of Object.keys(ROFF)){ if (s === 'FL' && 'K12'.includes(g)) continue; // Florida's own list, without the parts that only other states test
   const no = ROFF[g].split(' ').filter(t => !((RDIFF[g][t] || '').split(' ').includes(s))).concat(g === 'K' && s === 'UT' ? 'rhyme' : []); // Utah starts with syllables, not rhymes
   if (!window.OWL_DATA && s === 'AL' && T['R' + g].map(t => t.id).join(' ') !== RALL[g]) throw new Error('std-own.js: RALL does not match the topics of R' + g);
   ROWN[`R${g}~${s}`] = RALL[g].split(' ').filter(t => !no.includes(t)).join(' ');
@@ -189,7 +191,7 @@ for (const [key, str] of [...Object.entries(OWN), ...Object.entries(ROWN)]){
 const LIKE = { 'K.coins': 'DP.1.1', '3.two': 'NSO.2.4', '3.coins': 'M.2.1', '3.poly': 'GR.1.2', '3.ang': 'GR.1.1', '4.decas': 'NSO.2.6', '4.gcf': 'AR.3.1', '4.lgr': 'DP.1.1', '4.prob': 'DP.1.1', '4.solid': 'GR.1.1', '4.vol': 'GR.2.1',
   '5.prime': 'NSO.2.1', '5.gcf': 'NSO.2.1', '5.cmpf': 'NSO.1.4', '5.ang': 'GR.1.1', '5.tsum': 'GR.1.1', '5.tria': 'GR.2.1', '5.sa': 'GR.3.1', '5.prob': 'DP.1.2',
   '6.circle': 'GR.2.1', '6.tsum': 'GR.2.1', '6.inang': 'GR.2.1', '6.pairs': 'GR.2.1', '6.symm': 'GR.2.1', '6.trans': 'GR.1.1', '6.prob': 'DP.1.1', '6.graphs': 'DP.1.1',
-  '7.abs': 'NSO.2.1', '7.twovar': 'AR.4.2', '7.volcs': 'GR.1.4', '7.primef': 'NSO.1.2', '7.sci': 'NSO.1.2', '7.roots': 'NSO.1.2', '7.slope': 'AR.4.2', '7.prism': 'GR.1.4', '7.sim': 'GR.1.5', '7.dil': 'GR.1.5', '7.trans': 'GR.1.5', '7.tsum': 'GR.1.5',
+  '7.abs': 'NSO.2.1', '7.twovar': 'AR.4.2', '7.volcs': 'GR.1.4', '7.primef': 'NSO.1.2', '7.sci': 'NSO.1.2', '7.roots': 'NSO.1.2', '7.slope': 'AR.4.2', '7.prism': 'GR.1.4', '7.sim': 'GR.1.5', '7.wcap': 'GR.1.4', '7.dil': 'GR.1.5', '7.trans': 'GR.1.5', '7.tsum': 'GR.1.5',
   '8.pct': 'NSO.1.7', '8.fdp': 'NSO.1.2', '8.expr': 'AR.1.3', '8.area': 'GR.1.1', '8.sa': 'GR.1.1', '8.pyr': 'GR.1.1', '8.box': 'DP.1.1', '8.stats': 'DP.1.1' };
 const ST = window.OWL_STATE, own = it => { const c = (it.align && it.align['FL-BEST']) || ''; return c.startsWith('OWN.') ? c.slice(4) : ''; };
 const off = window.OWL_OWN_OFF = (it, g, s) => { const l = OWN[g + '~' + s] || ROWN[g + '~' + s], t = l && (T[g] || []).find(t => T.match(t, it)); return !!t && !` ${l} `.includes(` ${t.id} `); }; // g is the bank: '5' math, 'R5' reading. app.js asks this for Kindergarten to grade 2, which have no state profile

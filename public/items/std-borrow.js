@@ -41,6 +41,7 @@ const ROWS = [
   ['7', 'sci', 'Scientific notation', 'VA', 'conv', 'nsa', [['8', 'sci', c(/NSO\.1\.4$/)]], '8.sci'],
   ['7', 'slope', 'Slope and rate of change', 'VA IN GA', 'propr', 'prop', [['8', 'slope']], '8.slope'],
   ['7', 'prism', 'Prisms: volume and surface area', 'VA OK IN NE ' + CCS, 'circle', 'geo', [['6', 'vol']], '6.vol'],
+  ['7', 'wcap', 'Converting weights and capacities', 'OK', 'circle', 'geo', [['5', 'conv', w(/ounce|pound|\btons?\b|gallon|quart|pint|\bcups?\b|liter|gram/i, /mile|feet|foot|inch|meters?\b|kilometer|yard|hour|minute/i)]], '5.conv'], // Oklahoma 7.GM.3.1; the grade 7 questions join in std-topicof.js
   ['7', 'sim', 'Similar figures', 'TX VA OK SC MN OH', 'scale', 'geo', [['8', 'sim', c(/GR\.2\.4$/)]], '8.sim'],
   ['7', 'dil', 'Dilations', 'VA OK', 'scale', 'geo', [['8', 'sim', c(/GR\.2\.2$/)]], '8.sim'],
   ['7', 'trans', 'Transformations', 'OK MN', 'scale', 'geo', [['8', 'trans']], '8.trans'],

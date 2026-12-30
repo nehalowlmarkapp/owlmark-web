@@ -126,5 +126,5 @@ window.OWL_TOPICS = {
     T('data', 'Line graphs, line plots, mean and median', ['MA.5.DP.1.1', 'MA.5.DP.1.2'])
   ]
 };
-window.OWL_TOPICS.match = (t, it) => t.codes.includes(it.align && it.align['FL-BEST']) && (!t.re || t.re.test(it.stem)) && (!t.not || !t.not.test(it.stem));
+window.OWL_TOPICS.match = (t, it) => it.tp ? it.tp === t.id : t.codes.includes(it.align && it.align['FL-BEST']) && (!t.re || t.re.test(it.stem)) && (!t.not || !t.not.test(it.stem));
 }
