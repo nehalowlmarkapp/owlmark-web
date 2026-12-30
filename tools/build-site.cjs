@@ -88,18 +88,29 @@ const code = v => { const t = kind(v); if (t === 'RegExp') return String(v); if 
   if (v === undefined) return 'null'; if (['String', 'Number', 'Boolean', 'Null'].includes(t)) return JSON.stringify(v); return stop(`${t} in the topic data`); };
 const hash = s => crypto.createHash('sha1').update('owl-sample-' + s).digest('hex');
 const unitOf = it => it.psg ? [].concat(it.psg).join('+') : it.id;
+// The five levels of a question; the same rule as qLv in app.js. A text counts as easy as the three easiest questions about it, because the
+// free quick practice asks three about each.
+const qLv = it => { const d = it.diff || 2, steps = (String(it.why || '').match(/(^|\n)Step \d+:/g) || []).length; return d <= 1 ? 1 : d === 2 ? (it.one ? 2 : 3) : d === 3 ? (it.think ? 4 : 3) : d >= 5 || steps >= 4 ? 5 : 4; };
+const unitLv = l => { const a = l.map(qLv).sort((x, y) => x - y).slice(0, 3); return Math.round(a.reduce((m, x) => m + x, 0) / a.length); };
+/* The free quick practice starts easy and climbs to hard, and a miss leads back (Nehal 2026-12-30), so a sample needs questions at every level.
+   Before, thinking questions went first and most samples had almost nothing easy (Grade 5 reading: none). Of 12 places, 2 are extra easy,
+   3 easy, 3 medium, 3 hard and 1 extra hard; the areas take turns inside each level. */
+const LV_TURN = [2, 3, 4, 1, 2, 3, 4, 5, 2, 3, 4, 1];
 function sample(items, n) {
   const units = {}; for (const it of items) (units[unitOf(it)] = units[unitOf(it)] || []).push(it);
-  const groups = {}; for (const [u, l] of Object.entries(units)) { const a = l[0], g = [l.some(i => i.sample) ? 0 : l.every(i => i.practice || i.topicOnly || i.explain || i.rsv || i.gap) ? 2 : 1, a.cat, a.diff || 2, (a.type || 'mc') === 'mc' ? 'mc' : 'x'].join('|'); (groups[g] = groups[g] || []).push(u); }
-  // Thinking questions first, one-step warm-ups last (items/_tidy.js): a visitor's sample should show our best.
-  const rank = u => units[u].some(i => i.think) ? 0 : units[u].every(i => i.one) ? 2 : 1;
-  for (const g in groups) groups[g].sort((a, b) => rank(a) - rank(b) || (hash(a) < hash(b) ? -1 : 1));
+  const groups = {}; for (const [u, l] of Object.entries(units)){ if (l.every(i => i.practice || i.topicOnly || i.explain || i.rsv || i.gap)) continue;
+    const v = unitLv(l), g = groups[v] = groups[v] || {}, c = l[0].cat + '|' + ((l[0].type || 'mc') === 'mc' ? 'mc' : 'x'); (g[c] = g[c] || []).push(u); }
+  // Inside a level and an area, thinking questions go first.
+  const rank = u => units[u].some(i => i.think) ? 0 : 1;
+  for (const v in groups) for (const c in groups[v]) groups[v][c].sort((a, b) => rank(a) - rank(b) || (hash(a) < hash(b) ? -1 : 1));
   // One question of a kind first: the same story with other numbers or names ("Mia has 7 nickels"), or the next one of a numbered series (2gen-words1-02), comes again only when nothing else is left.
   const same = u => units[u].length > 1 || units[u][0].psg ? u : /gen-\w*?-\d+$/.test(units[u][0].id) ? units[u][0].id.replace(/-\d+$/, '') : String(units[u][0].stem || '').replace(/<[^>]+>/g, ' ').replace(/[0-9][0-9,.\/]*/g, '#').replace(/\b[A-Z][a-z]+('s)?\b/g, 'N').toLowerCase().replace(/[^a-z#]+/g, ' ').trim().split(' ').slice(0, 9).join(' ');
-  const ids = new Set(), took = new Set(), kinds = new Set(); let left = n;
-  for (const [rank, again] of [['0', true], ['1', false], ['1', true]]) { const gs = Object.keys(groups).filter(g => g[0] === rank).sort(); let any = true;
-    while (any && left > 0) { any = false; for (const g of gs) { if (left <= 0) break; const u = groups[g].find(x => !took.has(x) && (again || !kinds.has(same(x)))); if (!u) continue;
-      any = true; took.add(u); kinds.add(same(u)); units[u].forEach(it => ids.add(it.id)); left -= units[u].length; } } }
+  const ids = new Set(), took = new Set(), kinds = new Set(), at = {}; let left = n;
+  const next = (v, again) => { const g = groups[v]; if (!g) return null; const cs = Object.keys(g).sort(); at[v] = at[v] || 0;
+    for (let i = 0; i < cs.length; i++){ const u = g[cs[(at[v] + i) % cs.length]].find(x => !took.has(x) && (again || !kinds.has(same(x)))); if (u){ at[v] += i + 1; return u; } } return null; };
+  for (const again of [false, true]) for (let dry = 0, i = 0; left > 0 && dry < LV_TURN.length; i++){
+    const u = next(LV_TURN[i % LV_TURN.length], again); if (!u){ dry++; continue; }
+    dry = 0; took.add(u); kinds.add(same(u)); units[u].forEach(it => ids.add(it.id)); left -= units[u].length; }
   return items.filter(it => ids.has(it.id));
 }
 const used = (items, all) => { const o = {}; for (const it of items) for (const p of [].concat(it.psg || [])) if (all[p]) o[p] = all[p]; return o; };
