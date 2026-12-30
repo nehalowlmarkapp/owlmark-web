@@ -365,7 +365,12 @@ function extend(){
   const q = prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.cat === cat && (!x.from || st.seq.length >= x.from) && st.seq.filter(id => byId[id] && x.test(byId[id])).length < x.n);
   const held = prof && prof.quota && st.mode === 'full' ? prof.quota.filter(x => x.from && st.seq.length < x.from) : []; // e.g. the essay waits for the end of the test
   const inCat0 = free.filter(u => u.cat === cat), inCat1 = inCat0.filter(u => !held.some(x => x.test(byId[u.ids[0]]))), inCat = inCat1.length ? inCat1 : inCat0, qs = q ? pairPref(inCat.filter(u => q.test(byId[u.ids[0]]))) : [];
-  const lw = st.mode === 'full' && st.subject === 'read' && LONG_W[st.grade], pool1 = prefer(qs.length ? qs : inCat, seenGet());
+  // Reading: a child who has seen every set that opens with this part gets a new set with such questions further inside, before an old
+  // set comes back (2026-12-30: some states repeated a passage in the second or third full test while many sets were still new).
+  const sn2 = st.mode === 'full' && st.subject === 'read' && !slots && !sh && !qs.length ? seenGet() : null, newU = u => !u.ids.some(id => sn2.has(id)) && ![].concat(byId[u.ids[0]].psg || []).some(k => sawP.has(k)), sawP = new Set();
+  if (sn2) sn2.forEach(id => { const i = byId[id]; if (i && i.psg) [].concat(i.psg).forEach(k => sawP.add(k)); });
+  const inside = sn2 && sn2.size && !inCat.some(newU) ? pool0.filter(u => u.ids.length > 1 && newU(u) && !over(u) && u.ids.some(id => byId[id].cat === cat)) : [];
+  const lw = st.mode === 'full' && st.subject === 'read' && LONG_W[st.grade], pool1 = prefer(qs.length ? qs : inside.length ? inside : inCat, seenGet());
   const long0 = lw ? pool1.filter(u => (u.words || 0) >= lw && !over(u)) : [], longL = long0.filter(u => byId[u.ids[0]].lvl), long1 = longL.length ? longL : long0; // long sets written at grade level (items/r5-level.js) go first
   // Grades 6-8: passage sets written at grade reading level (items with lvl: true, items/r8-level.js) go first in full tests.
   const lvl0 = !long1.length && st.mode === 'full' && st.subject === 'read' && +st.grade >= 6 ? pool1.filter(u => byId[u.ids[0]].lvl && !over(u)) : [];
@@ -543,7 +548,7 @@ const topicOf = () => topicsFor().find(t => t.id === st.topic) || (String(st.top
 const modeKey = () => st.mode === 'topic' ? (st.daily ? 'daily' : `topic:${st.topic}`) : st.mode;
 /* Marks from items/_tidy.js: it.one = a one-step warm-up, it.rsv = a reserve copy, it.think = a hand-written thinking question.
    Reserve copies are left out unless deep is asked for: a child who needs more basic practice, or who has finished the rest of a skill. */
-const topicPool = (t, deep = false) => t.sim ? Object.values(byId).filter(it => !it.stretch && !it.pt && setKey(it) === t.sim) : Object.values(byId).filter(it => !it.stretch && !it.reason && !it.pt && (deep || !it.rsv) && TOPICS.match(t, it)); // reasoning questions built for state tests stay on tests
+const topicPool = (t, deep = false) => t.sim ? Object.values(byId).filter(it => !it.stretch && !it.pt && setKey(it) === t.sim) : Object.values(byId).filter(it => !it.stretch && !it.reason && !it.pt && !it.tst && (deep || !it.rsv) && TOPICS.match(t, it)); // reasoning questions built for state tests stay on tests
 // Weekly plan days are short: at most 10 questions a day (Nick, 2026-12-15). Full-test days stay full length.
 const PLAN_DAY_N = 10;
 const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try again for more.
