@@ -1123,7 +1123,7 @@ function fresh(g, kid, subject){ return { kid: kid || null, home: homeOf(kid), s
 // refresh used to open whichever child had tapped last.
 function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)), me = sessionStorage.getItem('owl.tab'); if (me && !(s && s.kid === me)){ const w = JSON.parse(localStorage.getItem('owl.wip.' + me)); if (w && w.kid === me && w.started && !w.done) return w; } return s; } catch(e){ return null; } }
 var svAt = 0; // when this tab last saved
-function save(){ if (document.hidden && tabNewer()) return; svAt = Date.now(); try { sessionStorage.setItem('owl.tab', st.kid || ''); localStorage.setItem(KEY, JSON.stringify(st)); if (st.kid) wipOpen(st) ? localStorage.setItem(WIPK + st.kid, JSON.stringify({ ...st, sv: svAt })) : localStorage.removeItem(WIPK + st.kid); } catch(e){} qaCount(); }
+function save(){ if (document.hidden && tabNewer()) return; svAt = Date.now(); try { sessionStorage.setItem('owl.tab', st.kid || ''); localStorage.setItem(KEY, JSON.stringify(st)); if (st.kid) wipCloud(); if (st.kid) wipOpen(st) ? localStorage.setItem(WIPK + st.kid, JSON.stringify({ ...st, sv: svAt })) : localStorage.removeItem(WIPK + st.kid); } catch(e){} qaCount(); }
 /* The same test open in two tabs: the tab that comes to the front takes over what the other one saved, so neither writes older answers
    over newer ones, and a test finished in one tab is not open in the other. The start time moves when the clock waits, so a test is
    known by its first questions. */
@@ -1140,6 +1140,37 @@ let sessNew = false; const sessSay = () => fam.state === 'in' ? (fam.kidMode ? (
 const sessBusy = () => { const p = document.getElementById('practice'); return !!(st && st.started && !st.done) || !!(p && p.classList.contains('on')); };
 function sessFollow(){ if (sessNew && !sessBusy()){ sessNew = false; loadFam(); } }
 addEventListener('storage', e => { if (e.key !== 'owl.sess' || !e.newValue || fam.state === 'loading') return; sessNew = e.newValue !== sessSay(); sessFollow(); });
+/* An unfinished practice follows the child to another device, only when the parent turned that on for the child (k.carry, Account, Children). owl.wipc.<kid>.s holds { sv: time of the last answer or
+   move, sig: which test, s: the practice, or null once it is finished or discarded } and syncs like other progress, newest wins. Typed
+   writing, scratch notes and highlights never go into it: they stay on the device where they were made (wipSlim). A different
+   unfinished practice on the other device is left alone. The server deletes it 30 days after the last change. */
+const wipcKey = kid => `owl.wipc.${kid}.s`, wipSig = o => o && (o.seq || []).length ? [o.subject, o.grade, o.mode, o.topic || '', o.daily || 0, ...o.seq.slice(0, 3)].join('|') : '';
+const wipcGet = kid => { try { return JSON.parse(localStorage.getItem(wipcKey(kid))); } catch(e){ return null; } };
+const typedAns = v => typeof v === 'string' && v.length > 24;
+function wipSlim(o){ const { sig, tl, wp, wpOpen, ...s } = o; s.ans = Object.fromEntries(Object.entries(o.ans || {}).filter(([id, v]) => !(typedAns(v) || (byId[id] && (byId[id].type === 'write' || byId[id].rubric))))); return s; }
+// What counts as a step forward: a new or changed answer, a checked question, or another question on the screen. Opening the page again does not,
+// or an old copy on one device would win over newer work on the other.
+const wipProg = o => JSON.stringify([wipSig(o), o.i, o.ans, o.chk || 0, o.part2 || 0, o.try1 || 0]);
+function wipCloud(){
+  if (st.preview || !syncOn() || !(kidById(st.kid) || {}).carry) return;
+  const key = wipcKey(st.kid), c = wipcGet(st.kid), put = v => { localStorage.setItem(key, JSON.stringify(v)); syncMark(key); };
+  if (wipOpen(st)){ if (st.pre || !(st.seq || []).length) return; const s = wipSlim(st); if (c && c.s && wipProg(c.s) === wipProg(s)) return; put({ sv: Date.now(), sig: wipSig(st), s }); return; }
+  if (!c || !c.s) return; let was = null; try { was = JSON.parse(localStorage.getItem(WIPK + st.kid)); } catch(e){}
+  if (c.sig === wipSig(was) || c.sig === wipSig(st))put({ sv: Date.now(), sig: c.sig, s: null });
+}
+let wipGone = false;
+// Another device has gone further (or has finished): bring that here. Returns true when the screen was drawn again.
+function wipTake(kid){
+  if (!(kidById(kid) || {}).carry) return false;
+  const c = wipcGet(kid), cur = wipOf(kid), here = st.kid === kid, same = cur && wipSig(cur) === (c && c.sig); if (!c || (cur && !same)) return false;
+  const on = st.started && document.getElementById('practice').classList.contains('on');
+  if (!c.s){ if (!cur) return false; localStorage.removeItem(WIPK + kid); if (!here) return false; st = fresh(st.grade, kid); save(); if (on){ practiceOn(false); wipGone = true; setTimeout(() => { wipGone = false; }, 20000); } route(); render(); return true; }
+  if (here && !cur && on) return false; // a score report is on the screen: later, when it is closed
+  const mine = cur ? cur.ans || {} : {}, s = { ...c.s, kid, ans: { ...Object.fromEntries(Object.entries(mine).filter(([id, v]) => !(id in c.s.ans) && (typedAns(v) || (byId[id] && byId[id].type === 'write')))), ...c.s.ans }, tl: cur ? cur.tl : null, sig: cur ? cur.sig : undefined, wp: cur ? cur.wp : undefined };
+  localStorage.setItem(WIPK + kid, JSON.stringify({ ...s, sv: Date.now() }));
+  if (here){ st = s; save(); route(); render(); return true; }
+  return false;
+}
 // Each child on this device keeps their own unfinished practice, so a brother or sister who starts practicing never erases it.
 const WIPK = 'owl.wip.';
 const wipOpen = s => !!(s && s.started && !s.done);
@@ -1149,12 +1180,12 @@ function wipBack(id){ const p = document.getElementById('practice'); if (st.kid 
 // They stay through a sign-out, under the child's random id (no name), and open again only when that child or their parent
 // signs in on this device. Forget them all when the account is deleted, or those of children not in this family (ids),
 // and any left alone for 30 days (wipOld).
-const wipOld = () => { try { Object.keys(localStorage).filter(k => k.startsWith(WIPK)).forEach(k => { let s = null; try { s = JSON.parse(localStorage.getItem(k)); } catch(e){} if (!s || Date.now() - (s.sv || 0) > 30 * 864e5) localStorage.removeItem(k); }); } catch(e){} };
-function wipClean(ids){ try { Object.keys(localStorage).filter(k => k.startsWith(WIPK) && !(ids && ids.includes(k.slice(WIPK.length)))).forEach(k => localStorage.removeItem(k)); } catch(e){} }
+const wipOld = () => { try { Object.keys(localStorage).filter(k => k.startsWith('owl.wipc.')).forEach(k => { let c = null; try { c = JSON.parse(localStorage.getItem(k)); } catch(e){} if (!c || Date.now() - (c.sv || 0) > 30 * 864e5) localStorage.removeItem(k); }); Object.keys(localStorage).filter(k => k.startsWith(WIPK)).forEach(k => { let s = null; try { s = JSON.parse(localStorage.getItem(k)); } catch(e){} if (!s || Date.now() - (s.sv || 0) > 30 * 864e5) localStorage.removeItem(k); }); } catch(e){} };
+function wipClean(ids){ try { Object.keys(localStorage).filter(k => /^owl\.wipc?\./.test(k) && !(ids && ids.includes(k.split('.')[2]))).forEach(k => localStorage.removeItem(k)); } catch(e){} }
 // What a break does and does not keep, in plain words, on the "practice in progress" card.
-const wipNote = (kidV, nick) => kidV
-  ? '<p class="note">Come back on this same device to finish. Your place is kept for 30 days, even if you sign out. If you start something new, this one is erased.</p>'
-  : `<p class="note"><b>Good to know:</b> ${nick}'s place is kept for 30 days in this browser or app only, even after signing out. It does not show on another phone, tablet or computer. Starting something new for ${nick} or clearing the browser's data erases it. Finished practice is saved to your account.</p>`;
+const wipNote = (kidV, nick, carry) => kidV
+  ? `<p class="note">${carry ? 'You can finish it here or on another device where you sign in.' : 'Come back on this same device to finish.'} Your place is kept for 30 days, even if you sign out. If you start something new, this one is erased.</p>`
+  : `<p class="note"><b>Good to know:</b> ${carry ? `${nick}'s place is kept for 30 days and shows on every device where ${nick} or you sign in. Typed writing stays on the device where it was typed. Starting something new for ${nick} erases the unfinished one.` : `${nick}'s place is kept for 30 days in this browser or app only, even after signing out. It does not show on another phone, tablet or computer, unless you turn on "Finish on another device" for ${nick} under Account, Children. Starting something new for ${nick} or clearing the browser's data erases it.`} Finished practice is saved to your account.</p>`;
 // Questions really answered: in a practice set the checked ones, in a test every one with an answer (a cleared first try does not count).
 const wipN = s => s.mode === 'topic' ? Object.keys(s.chk || {}).length : Object.values(s.ans || {}).filter(v => v != null && v !== '' && !(Array.isArray(v) && !v.length)).length;
 // The "answered" count above a test question follows every answer as it is given, written ones too.
@@ -1258,7 +1289,7 @@ window.addEventListener('online', () => { if (unsentGet().length) loadFam(); });
 /* Cross-device progress: per-child seen questions, weekly plan checkmarks and today's free samples live in
    localStorage for speed and are copied to the parent's account, so a child can switch tablet, phone and laptop.
    Merges never lose work: seen lists are joined, plan checkmarks are joined (newest start/shift wins), sample counts take the max. */
-const SYNC_RE = /^owl\.(seen|plan|samples|goal|wp|lp|wa)\.(k_[A-Za-z0-9_-]+)\.(.+)$/;
+const SYNC_RE = /^owl\.(seen|plan|samples|goal|wp|lp|wa|wipc)\.(k_[A-Za-z0-9_-]+)\.(.+)$/;
 /* Written answers scored at home: a parent ticks the checklist on the report, 1 point a line. Only the points are saved
    (by test start time: [points, points possible, answers checked, written answers, saved at]), never the child's writing. They
    stay apart from the test score, skill levels and readiness. */
@@ -1288,7 +1319,7 @@ const waLine = t => t.left ? `${t.left} to score` : `scored: ${t.got} of ${t.max
 function waScore(kid, w){ const t = waTot(w), o = wpAll(kid), key = `owl.wp.${kid}.s`; o[w.t0] = [t.got, t.max, t.n, t.all, Date.now()]; try { localStorage.setItem(key, JSON.stringify(wpTrim(o))); syncMark(key); } catch(e){} }
 // Saved writing is removed from this device when it is too old or when the parent has the setting off for that child. While one child is
 // signed in, a brother's or sister's writing is left alone: it may not have reached the account yet.
-function waClean(){ try { const del = []; for (let i = 0; i < localStorage.length; i++){ const key = localStorage.key(i) || '', m = WA_RE.exec(key); if (!m) continue; const k = kidById(m[1]); if (!waFresh(m[2]) || (fam.state === 'in' && (k ? !k.wsave : !fam.kidMode))) del.push(key); } del.forEach(k => { localStorage.removeItem(k); syncDirty.delete(k); }); } catch(e){} }
+function waClean(){ try { fam.kids.filter(k => !k.carry).forEach(k => { localStorage.removeItem(wipcKey(k.id)); syncDirty.delete(wipcKey(k.id)); }); const del = []; for (let i = 0; i < localStorage.length; i++){ const key = localStorage.key(i) || '', m = WA_RE.exec(key); if (!m) continue; const k = kidById(m[1]); if (!waFresh(m[2]) || (fam.state === 'in' && (k ? !k.wsave : !fam.kidMode))) del.push(key); } del.forEach(k => { localStorage.removeItem(k); syncDirty.delete(k); }); } catch(e){} }
 function waPut(kid, wres, name){
   if (!kid || !kid.wsave || !syncOn() || !waFresh(st.t0) || waGet(kid.id, st.t0)) return;
   const cut = (x, n) => String(x == null ? '' : x).slice(0, n), ans = r => String(st.ans[r.it.id] || '').trim(), list = wres.filter(r => (r.it.rubric || []).length);
@@ -1307,6 +1338,7 @@ function syncMerge(kind, local, remote){
     if (kind === 'samples') return String(Math.max(+local || 0, +remote || 0));
     if (kind === 'goal') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}; return (b.wk || 0) > (a.wk || 0) || ((b.wk || 0) === (a.wk || 0) && (b.done || 0) > (a.done || 0)) ? remote : local; }
     if (kind === 'wp') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}, o = { ...a }; for (const [t, v] of Object.entries(b)) if (!o[t] || (v[4] || 0) > (o[t][4] || 0)) o[t] = v; return JSON.stringify(wpTrim(o)); }
+    if (kind === 'wipc') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}; return (b.sv || 0) > (a.sv || 0) ? remote : local; }
     if (kind === 'wa') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}; return (b.at || 0) > (a.at || 0) ? remote : local; }
     if (kind === 'lp') { const a = JSON.parse(local) || {}, b = JSON.parse(remote) || {}, o = { ...a }; for (const [t, v] of Object.entries(b)) if (!o[t] || (v.at || 0) > (o[t].at || 0)) o[t] = v; return JSON.stringify(lpTrim(o)); }
     if (kind === 'seen') { const r = JSON.parse(remote) || [], l = JSON.parse(local) || []; return JSON.stringify([...new Set([...r, ...l])].slice(-3000)); }
@@ -1339,18 +1371,20 @@ async function syncPull(){
   let d; try { const r = await fetch('/api/sync', { credentials: 'same-origin' }); if (!r.ok) return; d = await r.json(); } catch(e){ return; }
   const remote = new Map(), mine = new Set(fam.kids.map(k => k.id));
   for (const it of d.items || []) remote.set(`owl.${it.k.split('.')[0]}.${it.kid}.${it.k.slice(it.k.indexOf('.') + 1)}`, it.v);
-  let changed = false, waHit = false;
+  let changed = false, waHit = false, wips = [];
   try {
     for (const [key, v] of remote) {
       const m = SYNC_RE.exec(key); if (!m) continue;
       const local = localStorage.getItem(key), merged = syncMerge(m[1], local, v);
-      if (merged !== local) { localStorage.setItem(key, merged); changed = true; if (st.done && key === waKey(st.kid, st.t0)) waHit = true; }
+      if (merged !== local) { localStorage.setItem(key, merged); changed = true; if (st.done && key === waKey(st.kid, st.t0)) waHit = true; if (m[1] === 'wipc') wips.push(m[2]); }
       if (merged !== v) syncDirty.add(key);
     }
     // Progress made on this device before syncing (or while offline) goes up too.
     for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i), m = SYNC_RE.exec(key || ''); if (m && mine.has(m[2]) && !remote.has(key)) syncDirty.add(key); }
   } catch(e){}
   if (syncDirty.size) syncPush();
+  let took = false; for (const k of wips) try { took = wipTake(k) || took; } catch(e){}
+  if (took) return;
   if (changed && !st.started) { route(); render(); }
   else if (waHit && !Object.keys(st.wp || {}).length) render(); // a parent scored this practice on another device: show it on the open score report
 }
@@ -4416,7 +4450,7 @@ const PANES = { plan: ['📅 Weekly plan', '📅 Weekly plan'], topic: ['🎯 Pr
 let pane = 'plan', acctTab = 'signin', famChild = null, famSubj = 'math', famDone = null, kidCred = null, signMode = 'in', signNext = '', signMsg = '', pwOpen = false, pwDone = false;
 const VIEWS = { signin: 'signin', create: 'signin', forgot: 'signin', kid: 'signin', family: 'family', account: 'account', 'account-pw': 'account' };
 const curView = () => document.body.dataset.view || '';
-const practiceOn = on => { const p = document.getElementById('practice'); if (p) p.classList.toggle('on', on); if (!on){ prLeft(); if (sessNew) setTimeout(sessFollow, 0); } };
+const practiceOn = on => { const p = document.getElementById('practice'); if (p) p.classList.toggle('on', on); if (!on){ prLeft(); if (sessNew) setTimeout(sessFollow, 0); else if (st.kid) setTimeout(() => { try { if (st.kid) wipTake(st.kid); } catch(e){} }, 0); } };
 /* The browser's Back button: opening the practice from a child's page adds a history step at the same address, so Back
    closes the practice and shows the child's page again (unfinished work stays saved), and Forward opens it again. */
 const prIn = () => !!(history.state && history.state.pr);
@@ -4666,6 +4700,7 @@ const kidForm = k => k ? `<form class="kform" data-f="${esc(k.id)}" novalidate>
     <fieldset class="gr pgoals"><legend>Plan goals (paid plans)</legend><label><input type="checkbox" name="kpg" value="1" ${pgOf(k) & 1 ? 'checked' : ''}> Finish this week's plan days</label><label><input type="checkbox" name="kpg" value="2" ${pgOf(k) & 2 ? 'checked' : ''}> Take the weekly practice</label><label><input type="checkbox" name="kpg" value="4" ${pgOf(k) & 4 ? 'checked' : ''}> Do the daily 10 minutes ${DAILY_GOAL} days a week</label></fieldset>
     <div><label for="kgoal">Correct answers goal</label><select id="kgoal">${[[0,'No goal'],[10,'10 correct answers a week'],[25,'25 correct answers a week'],[50,'50 correct answers a week'],[100,'100 correct answers a week']].map(([v, t]) => `<option value="${v}" ${v === (k.goal || 0) ? 'selected' : ''}>${t}</option>`).join('')}</select><small>Optional, on top of the plan goals. It counts every correct answer in the week, from all practice. 25 is about three 10-question sessions.</small></div>
     <fieldset class="gr pgoals"><legend>Read aloud on full practice tests</legend><label><input type="checkbox" id="ktts" ${k.tts ? 'checked' : ''}> Read the questions and answers aloud</label><small>For grades 3 to 8. Turn it on if ${esc(k.nick)} has test questions read aloud at school. The button shows on the subjects where your state's test can offer it. Reading passages are not read aloud.</small></fieldset>
+    <fieldset class="gr pgoals"><legend>Finish on another device</legend><label><input type="checkbox" id="kcy" ${k.carry ? 'checked' : ''}> Let ${esc(k.nick)} start a practice on one device and finish it on another</label><small>Off: an unfinished practice stays on the device where it was started. On: the answers ${esc(k.nick)} has chosen so far and the place in the practice are saved to your account, so it can go on at any device where ${esc(k.nick)} or you sign in. We delete them when the practice is finished, 30 days after the last answer, or at once when you turn this off. Typed writing, notes and highlights always stay on the device.</small></fieldset>
     <fieldset class="gr pgoals"><legend>Written answers</legend><label><input type="checkbox" id="kws" ${k.wsave ? 'checked' : ''}> Save ${esc(k.nick)}'s written answers so I can score them from my dashboard</label><small>Off: what ${esc(k.nick)} types in a written answer stays on the device it was typed on, and you score it on the score report there. On: the written answers from each practice are saved to your family account for ${WA_DAYS} days, so you can read and score them from the to-do list on your dashboard, on any device. Turning this off deletes the saved writing. Please remind ${esc(k.nick)} not to type names, addresses or other personal details in an answer. More in the <a href="/privacy">privacy notice</a>.</small></fieldset>
     <fieldset class="gr"><legend>Profile sticker or icon</legend>${stickerPick(k)}</fieldset>
     <p class="err" id="kerr" role="alert"></p>
@@ -4704,7 +4739,7 @@ function bindKidForm(rerender){
         f.dataset.ok = sig; let c = document.getElementById('kconf'); if (!c){ c = document.createElement('div'); c.id = 'kconf'; c.className = 'confirm'; c.setAttribute('role', 'alert'); kerr.before(c); }
         c.innerHTML = `<p><b>${esc(stCh ? `Switch ${nick} from ${tn(was.state)} to ${tn(state)}?` : `Move ${nick} from ${gname(was.grade)} to ${gname(grade)}?`)}</b></p><ul style="margin:6px 0 6px 18px;padding:0"><li>Practice tests and topics follow the new ${stCh ? 'state test' : 'grade'}.</li><li>The readiness estimate starts over, because it is worked out for one test and grade.</li><li>The weekly plan may show different topics for this week.</li></ul><p style="margin:0">Past scores, ${stkW(was, 2)}, streak and goals are kept. Press <b>Yes, save this change</b> to go ahead.</p>`;
         busy(btn, false, 'Yes, save this change'); c.scrollIntoView({ block: 'center' }); return; }
-      if (f.dataset.f){ await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal, pgoal, tts: document.getElementById('ktts').checked, wsave: !!(document.getElementById('kws') || {}).checked });
+      if (f.dataset.f){ await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal, pgoal, tts: document.getElementById('ktts').checked, wsave: !!(document.getElementById('kws') || {}).checked, carry: !!(document.getElementById('kcy') || {}).checked });
         savedNote = stCh ? `Saved. ${nick} now practices for ${tn(state)}.` : grCh ? `Saved. ${nick} is now in ${gname(grade)}.` : `Saved ${nick}'s changes.`; setTimeout(() => { savedNote = ''; }, 20000); }
       else { const r = await apiCall('/api/kids', 'POST', { nick, grade, sticker, state, goal, pgoal, consent: cons ? fam.consentVersion : undefined }); try { localStorage.setItem('owl.child', r.id); } catch(e){} famDone = { id: r.id, nick, login: r.login, password: r.password, state, goal, step: 1 }; }
       famEdit = null; await loadFam(); if (famDone && location.hash !== '#family') location.hash = '#family'; window.scrollTo(0, 0); // the new login card must be on screen
@@ -5425,7 +5460,7 @@ function pathCard(k, subj, mine){
   const head = `<h3>${kidV ? 'My test-ready path' : 'Test-ready path'}</h3>`;
   const tbtn = (label, cls) => `<button class="${cls}" type="button" data-do="pathtest" data-id="${esc(k.id)}" data-s="${subj}">${label}</button>`;
   if (!p.cur) return `<div class="asec tpath">${head}${bar(0)}<p class="note">Start with a full-length check-up test. Owlmark then picks the ${SUBJ[subj].name.toLowerCase()} skills ${who} missed most and builds a short fix-it plan: a lesson and ${TOPIC_N} questions for each. A retest with new questions shows what improved.</p><p class="note"><b>Only a full-length test moves this path.</b> Daily, weekly and topic practice still build ${kidV ? 'your' : 'the'} skills.</p>
-    <div class="row-b">${tbtn('📝 Take the check-up test', 'sun')}</div><p class="note"><small>It is as long as the real test, so pick a day with no rush. ${kidV ? 'You' : esc(k.nick)} can stop and finish it later on the same device.</small></p></div>`;
+    <div class="row-b">${tbtn('📝 Take the check-up test', 'sun')}</div><p class="note"><small>It is as long as the real test, so pick a day with no rush. ${kidV ? 'You' : esc(k.nick)} can stop and finish it later on ${k.carry ? 'any device' : 'the same device'}.</small></p></div>`;
   const when = fmtDate(p.cur.t1 || p.cur.t0), sc = pctOf(p.cur);
   const cmp = p.prev ? `<div class="tpcmp"><p class="plab">Before and after</p><p class="tpscore"><span>Last check-up <b>${pctOf(p.prev)}%</b></span><span aria-hidden="true">→</span><span>This one <b class="${lvCls(sc)}">${sc}%</b></span>${sc !== pctOf(p.prev) ? `<i class="${sc > pctOf(p.prev) ? 'ok' : 'low'}">${sc > pctOf(p.prev) ? '+' : ''}${sc - pctOf(p.prev)}</i>` : ''}</p>
     ${p.cmp.length ? `<ul class="tpcl">${p.cmp.map(x => `<li><span>${skName(k, subj, { t: x.t, g: p.cur.grade }, x.t.name)}</span><span>${x.a}% → <b class="${lvCls(x.b)}">${x.b}%</b></span></li>`).join('')}</ul>` : ''}</div>` : '';
@@ -5454,7 +5489,7 @@ function childPage(k){
   let wname = ''; if (wip){ let tp = null; try { tp = st.mode === 'topic' && !st.daily ? ((TOPICS[SUBJ[st.subject].pre + st.grade] || []).find(t => t.id === st.topic) || null) : null; } catch(e){}
     wname = (st.daily ? 'Daily 10 minutes' : st.mode === 'topic' && String(st.topic).startsWith('sim-') ? 'Simulation practice' : st.mode === 'topic' ? 'Topic practice' + (tp ? ': ' + tp.name : '') : st.mode === 'full' ? 'Full-length practice test' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'recheck' ? 'Re-check' : 'Quick sample'); }
   const wsub = wip && SUBJ[st.subject] ? SUBJ[st.subject].name : '', wprog = wip ? (st.pre ? 'not started yet' : st.mode === 'topic' ? `${wn} of ${(st.seq || []).length} questions answered` : `${wn} question${wn === 1 ? '' : 's'} answered so far`) : '';
-  const wipCard = wip ? `<div class="asec wip"><h3>${kidV ? 'You have practice in progress' : 'Practice in progress'}${st.preview ? ' (parent preview)' : ''}</h3><p style="margin:0 0 10px"><b>${esc(wsub)} · ${esc(wname)}</b><br>${wprog}. ${st.preview ? 'This preview is kept on this device only. Nothing is added to ' + esc(k.nick) + '\'s progress.' : (kidV ? 'Your' : 'The') + ' answers are saved on this device.'}</p>${st.preview ? '' : wipNote(kidV, esc(k.nick))}<div class="row-b"><button class="sun" type="button" data-do="resume">▶︎ Keep going</button><button class="ghost" type="button" data-do="discard">Discard it</button></div></div>` : '';
+  const wipCard = wip ? `<div class="asec wip"><h3>${kidV ? 'You have practice in progress' : 'Practice in progress'}${st.preview ? ' (parent preview)' : ''}</h3><p style="margin:0 0 10px"><b>${esc(wsub)} · ${esc(wname)}</b><br>${wprog}. ${st.preview ? 'This preview is kept on this device only. Nothing is added to ' + esc(k.nick) + '\'s progress.' : (kidV ? 'Your' : 'The') + (k.carry ? ' answers are saved.' : ' answers are saved on this device.')}</p>${st.preview ? '' : wipNote(kidV, esc(k.nick), k.carry)}<div class="row-b"><button class="sun" type="button" data-do="resume">▶︎ Keep going</button><button class="ghost" type="button" data-do="discard">Discard it</button></div></div>` : '';
   const khelp = kidV ? `<details class="kidhelp khelp"><summary>❓ <b>Help</b></summary>
     <p><b>What do I do first?</b> Your 10 minutes, then one day of your plan. The yellow button shows what to do next.</p>
     <p><b>Stuck on a question?</b> Give it your best try. In practice, a miss gives you a hint and a second try, then the steps. Tests have no hints, but you see how to solve everything at the end.</p>
@@ -5787,7 +5822,7 @@ function renderFamily(){
   const ck = famEdit !== 'new' && fam.kids.length && (!billing || fam.plan && fam.plan.active || planPicked || fam.kids.length) ? kidById(famChild || (fam.kids.length === 1 ? pick() : '')) : null; // two or more children: #family is the overview, each child has a page
   if (ck){ try { localStorage.setItem('owl.child', ck.id); } catch(e){} }
   if (ck){
-    const top = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}${todoCard()}`;
+    const top = `${wipGone ? '<p class="infonote" role="status" style="margin:0 0 12px">This practice was finished or discarded on another device, so it was closed here.</p>' : ''}${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}${todoCard()}`;
     wipBack(ck.id);
     famEl.innerHTML = top + childPage(ck) + '<button type="button" id="skgo" data-do="topic" hidden></button>'; // pressed by the skill card
     document.getElementById('famh').hidden = true;

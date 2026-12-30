@@ -101,6 +101,9 @@ migrations.push(`ALTER TABLE kids ADD COLUMN tts INTEGER NOT NULL DEFAULT 0`);
 // writing never leaves the device. On: each finished practice's written answers are kept in kid_state under wa.<start time>
 // for 30 days, so the parent can read and score them from the dashboard. Turning it off deletes them.
 migrations.push(`ALTER TABLE kids ADD COLUMN wsave INTEGER NOT NULL DEFAULT 0`);
+// carry: the parent lets this child finish an unfinished practice on another device. Off (0) by default: then the unfinished practice
+// never leaves the device. On: its chosen answers and place are kept in kid_state under wipc.s for up to 30 days.
+migrations.push(`ALTER TABLE kids ADD COLUMN carry INTEGER NOT NULL DEFAULT 0`);
 
 // "Report a problem" on a question: counts only (question id, fixed reason, state-grade-subject, day). No account,
 // child, device or free text is stored, so children and guests can use it.

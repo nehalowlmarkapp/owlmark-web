@@ -301,7 +301,7 @@ async function logout(req, env) {
 const GRADE_MAX = 3, GRADE_WIN = 365 * 86400000;
 const gradeLog = s => { try { return (JSON.parse(s || '[]') || []).filter(t => now() - t < GRADE_WIN); } catch (e) { return []; } };
 async function me(p, env) {
-  const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal, pgoal AS pg, tts, wsave, grade_log, reward FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
+  const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal, pgoal AS pg, tts, wsave, carry, grade_log, reward FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
     .map(({ grade_log, reward, ...k }) => { const l = gradeLog(grade_log); return { ...k, reward: rewardOf(reward), rewards: rewardsOf(reward), gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
   const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, subj, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {}, home = Object.fromEntries(kids.map(k => [k.id, k.state]));
@@ -361,7 +361,7 @@ async function kidSignIn(req, env) {
 }
 
 async function kidMe(p, env) {
-  const k = await env.DB.prepare('SELECT id, nick, grade, color AS c, state, goal, pgoal AS pg, tts, wsave, picked, reward FROM kids WHERE id = ? AND parent_id = ?').bind(p.kid_id, p.id).first();
+  const k = await env.DB.prepare('SELECT id, nick, grade, color AS c, state, goal, pgoal AS pg, tts, wsave, carry, picked, reward FROM kids WHERE id = ? AND parent_id = ?').bind(p.kid_id, p.id).first();
   if (!k) return fail(401, 'Please sign in.');
   k.rewards = rewardsOf(k.reward); k.reward = k.rewards[0] || null;
   const res = (await env.DB.prepare('SELECT t0, t1, grade, test, subj, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE kid_id = ? ORDER BY t0').bind(k.id).all()).results
@@ -430,6 +430,8 @@ async function editKid(req, p, env, id) {
   if (d.pgoal !== undefined) await env.DB.prepare('UPDATE kids SET pgoal = ? WHERE id = ? AND parent_id = ?').bind(pgoalOf(d.pgoal), id, p.id).run();
   if (d.tts !== undefined) await env.DB.prepare('UPDATE kids SET tts = ? WHERE id = ? AND parent_id = ?').bind(d.tts === true ? 1 : 0, id, p.id).run();
   // Saving written answers for parent scoring is the parent's choice for each child. Turning it off deletes what was saved.
+  if (d.carry !== undefined) { await env.DB.prepare('UPDATE kids SET carry = ? WHERE id = ? AND parent_id = ?').bind(d.carry === true ? 1 : 0, id, p.id).run();
+    if (d.carry !== true) await env.DB.prepare(`DELETE FROM kid_state WHERE kid_id = ? AND parent_id = ? AND k = 'wipc.s'`).bind(id, p.id).run(); }
   if (d.wsave !== undefined) { await env.DB.prepare('UPDATE kids SET wsave = ? WHERE id = ? AND parent_id = ?').bind(d.wsave === true ? 1 : 0, id, p.id).run();
     if (d.wsave !== true) await env.DB.prepare(`DELETE FROM kid_state WHERE kid_id = ? AND parent_id = ? AND k LIKE 'wa.%'`).bind(id, p.id).run(); }
   if (d.state !== undefined) await env.DB.prepare('UPDATE kids SET state = ? WHERE id = ? AND parent_id = ?').bind(stateOf(d.state), id, p.id).run();
@@ -477,11 +479,15 @@ async function addResult(req, p, env) {
 }
 
 /* ---------- cross-device progress (seen questions, plan checkmarks, free samples) ---------- */
-const SYNC_KEY = /^(seen\.[A-Za-z0-9 _+-]{1,60}\.[K0-9]{1,2}|plan\.[A-Za-z0-9_-]{1,12}|samples\.[a-z]{1,8}\.\d{4}-\d{1,2}-\d{1,2}|goal\.wk|wp\.s|lp\.s|wa\.\d{12,14})$/;
+const SYNC_KEY = /^(seen\.[A-Za-z0-9 _+-]{1,60}\.[K0-9]{1,2}|plan\.[A-Za-z0-9_-]{1,12}|samples\.[a-z]{1,8}\.\d{4}-\d{1,2}-\d{1,2}|goal\.wk|wp\.s|lp\.s|wipc\.s|wa\.\d{12,14})$/;
 const SYNC_MAX = 120000;  // bytes per value (about 3,000 question ids)
 // wa.<test start time>: one finished practice's written answers, kept only for a child whose parent turned on "save written
 // answers" (kids.wsave), for WA_DAYS days after the practice. Everything else in kid_state is ids, counts and checkmarks.
 const WA_DAYS = 30, WA_MAX = 60000;
+// wipc.s: the child's one unfinished practice (chosen answers and the place in it, never typed writing), so it can go on another device,
+// only for a child whose parent turned that on (kids.carry).
+// Deleted when it is finished and saved over, and 30 days after the last change.
+const WIP_MAX = 60000;
 async function syncGet(p, env, url) {
   const since = Math.max(0, Number(url.searchParams.get('since')) || 0);
   const rows = p.kid_id
@@ -492,12 +498,13 @@ async function syncGet(p, env, url) {
 async function syncPut(req, p, env) {
   const d = await req.json().catch(() => ({}));
   const items = (Array.isArray(d.items) ? d.items : []).slice(0, 60);
-  const krows = (await env.DB.prepare('SELECT id, wsave FROM kids WHERE parent_id = ?').bind(p.id).all()).results, kids = new Set(krows.map(r => r.id)), wsave = new Set(krows.filter(r => r.wsave).map(r => r.id));
+  const krows = (await env.DB.prepare('SELECT id, wsave, carry FROM kids WHERE parent_id = ?').bind(p.id).all()).results, kids = new Set(krows.map(r => r.id)), wsave = new Set(krows.filter(r => r.wsave).map(r => r.id)), carry = new Set(krows.filter(r => r.carry).map(r => r.id));
   const ok = [], t = now();
   for (const it of items) {
     const kid = String(it.kid || ''), k = String(it.k || ''), v = typeof it.v === 'string' ? it.v : '';
     if (!kids.has(kid) || (p.kid_id && kid !== p.kid_id) || !SYNC_KEY.test(k) || !v || v.length > SYNC_MAX) continue;
     try { JSON.parse(v); } catch (e) { continue; }
+    if (k === 'wipc.s' && (!carry.has(kid) || v.length > WIP_MAX)) continue;
     if (k.startsWith('wa.') && (!wsave.has(kid) || v.length > WA_MAX || Number(k.slice(3)) < now() - WA_DAYS * DAY)) continue;
     ok.push(env.DB.prepare(`INSERT INTO kid_state (kid_id, parent_id, k, v, t) VALUES (?, ?, ?, ?, ?)
       ON CONFLICT(kid_id, k) DO UPDATE SET v = excluded.v, t = excluded.t`).bind(kid, p.id, k, v, t));
@@ -506,6 +513,7 @@ async function syncPut(req, p, env) {
   // Old daily sample counters are useless after a few days.
   await env.DB.prepare(`DELETE FROM kid_state WHERE parent_id = ? AND k LIKE 'samples.%' AND t < ?`).bind(p.id, t - 3 * DAY).run();
   await env.DB.prepare(`DELETE FROM kid_state WHERE parent_id = ? AND k LIKE 'wa.%' AND CAST(substr(k, 4) AS INTEGER) < ?`).bind(p.id, t - WA_DAYS * DAY).run();
+  await env.DB.prepare(`DELETE FROM kid_state WHERE parent_id = ? AND k = 'wipc.s' AND t < ?`).bind(p.id, t - WA_DAYS * DAY).run();
   return json({ ok: true, saved: ok.length, now: t });
 }
 
@@ -514,7 +522,7 @@ async function exportData(p, env) {
   const data = {
     exported_at: new Date().toISOString(),
     parent: await env.DB.prepare('SELECT email, created_at, consent_version, consent_at FROM parents WHERE id = ?').bind(p.id).first(),
-    children: await q('SELECT id, nick, grade, state, reward, tts, wsave, created_at FROM kids WHERE parent_id = ?'),
+    children: await q('SELECT id, nick, grade, state, reward, tts, wsave, carry, created_at FROM kids WHERE parent_id = ?'),
     results: await q('SELECT kid_id, t0, t1, grade, test, subj, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ?'),
     worksheets: await q('SELECT id, kid_id, kind, slot, grade, qs, created_at FROM worksheets WHERE parent_id = ?'),
     progress: await q('SELECT kid_id, k, v, t FROM kid_state WHERE parent_id = ?'),
@@ -690,6 +698,7 @@ async function daily(env) {
     env.DB.prepare('DELETE FROM bank_use WHERE t < ?').bind(now() - 30 * DAY),
     env.DB.prepare('DELETE FROM worksheets WHERE created_at < ?').bind(now() - SHEET_DAYS * DAY),
     env.DB.prepare(`DELETE FROM kid_state WHERE k LIKE 'wa.%' AND CAST(substr(k, 4) AS INTEGER) < ?`).bind(now() - WA_DAYS * DAY),
+    env.DB.prepare(`DELETE FROM kid_state WHERE k = 'wipc.s' AND t < ?`).bind(now() - WA_DAYS * DAY),
     env.DB.prepare('DELETE FROM contact_messages WHERE created_at < ?').bind(now() - 365 * DAY),
     env.DB.prepare('DELETE FROM feedback WHERE created_at < ?').bind(now() - 365 * DAY),
     env.DB.prepare('DELETE FROM qreports WHERE day < ?').bind(dayOf(now() - 365 * DAY)),
