@@ -1,7 +1,8 @@
 {
 const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5','6','7','8'];
 // Every bank needs a short name: results and the list of seen questions are saved under it. A few banks came without one.
-for (const k in BANK) if (!BANK[k].short) BANK[k].short = k[0] === 'S' ? 'Science' : k[0] === 'H' ? 'Social Studies' : k;
+for (const k in BANK){ if (!BANK[k].short) BANK[k].short = k[0] === 'S' ? 'Science' : k[0] === 'H' ? 'Social Studies' : k;
+  if (!BANK[k].cats) BANK[k].cats = { ps: 'Physical science', ls: 'Life science', es: 'Earth and space science' }; } // grade 3 and 4 science, for a child without a state
 // Subjects share one player. Math banks are keyed by grade ('3'); reading banks by 'R' + grade ('R3').
 const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: { TX: ['8'], CO: ['7'] } }, civ: { name: 'Social Studies', pre: 'V', only: true, states: { MA: ['8'] } },
   socde: { name: 'Social Studies', pre: 'HD', only: true, states: { DE: ['4', '5', '6', '7', '8'] } },
@@ -132,7 +133,8 @@ function setup(g){
     all = every.filter(i => !i.explain && !i.pt && !i.rsv && (prof ? i.onT && !i.topicOnly : !i.practice && !i.gap)); // i.gap: a skill Florida's grade does not teach (items/_gap.js); practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).filter(c => !SCI_NAMES[c.slice(1)]).map(c => all.filter(i => i.cat === c)), full = [];
-  for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
+  for (let k = 0; k < all.length && full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
+  if (full.length < all.length) all.forEach(i => { if (!full.includes(i)) full.push(i); }); // a question whose category has no name here (never loop on it: 2026-12-30)
   const flagged = all.filter(i => i.sample);
   const lenS = (prof && prof.sampleLen) || (bank.len && bank.len.sample) || (flagged.length || 10), lenF = Math.min(all.length, (prof && prof.len) || (bank.len && bank.len.full) || all.length);
   sets = { sample: full.slice(0, lenS), weekly: full.slice(0, Math.min(WEEKLY_N, lenF)), full: full.slice(0, lenF) };
