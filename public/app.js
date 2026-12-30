@@ -160,6 +160,9 @@ function setup(g){
   share = {}; for (const u of units) share[u.cat] = (share[u.cat] || 0) + u.ids.length;
   if (bank.mix) share = { ...bank.mix }; // banks with generated questions keep their test blueprint
   if (prof && prof.mix) share = { ...prof.mix }; // state test blueprint
+  // Florida reading, grades 3 to 8 (FLDOE "Test Design Summary and Blueprint: FAST ELA Reading", updated December 1, 2026): prose and poetry 25-35%,
+  // informational text 25-35%, reading across genres and vocabulary 35-50%. Without this the bank's own mix gave the last part 11 to 28%.
+  flRead = !prof && !bank.mix && st.subject === 'read' && +st.grade >= 3 && !!share.voc; if (flRead) share = { lit: 11, inf: 11, voc: 14 };
   // Math performance tasks (items/m-perf.js; Smarter Balanced states): one whole task ends a full-length test. Its questions
   // come out of the length and the category counts, so the questions before it are fewer.
   const pt = {}; if (prof && prof.perf) every.forEach(i => { if (i.pt) (pt[i.psg] = pt[i.psg] || []).push(i.id); });
@@ -196,7 +199,7 @@ let sunits = [], stretchGrade = null;
    whole test, not on each area. It starts at 2 (medium) in Grades 3-8 and at 1 (easy) in K-2 (Star tests start easy).
    After each question (or passage set) the level goes up if most answers were right and down if not.
    Per-area levels are still kept for the parent report. */
-let byId = {}, units = [], share = {}, tasks = [], fullLead = [], fullTasks = [];
+let flRead = false, byId = {}, units = [], share = {}, tasks = [], fullLead = [], fullTasks = [];
 const unitOf = id => units.find(u => u.ids.includes(id)) || sunits.find(u => u.ids.includes(id));
 // FAST Grades 3-8 never go above grade level (CAT FAQ #5), so full tests there have no challenge questions.
 // K-2 Star tests do reach above grade, and weekly practice keeps them too.
@@ -336,7 +339,7 @@ function extend(){
       if (c.length){ st.seq.push(c[(((st.t0 | 0) >>> 0) + xn * 7) % c.length].id); return true; } } }
   // With 1 or 2 questions left, ask questions that stand alone, not a whole new passage for one question.
   if (left < 3 && !slots){ const alone = free.filter(u => u.ids.length === 1 && !byId[u.ids[0]].psg && byId[u.ids[0]].type !== 'write' && share[u.cat]); if (alone.length) free = alone; }
-  const asked = {}; st.seq.forEach(id => { const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; });
+  const asked = {}; st.seq.forEach(id => { if (st.mode === 'full' && byId[id].stretch) return; const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; }); // bonus questions do not count for a part of the plan
   // Near the end, prefer a passage short enough to keep the test within 4 questions of its length (FAST: 36-40).
   const room = target - (st.seq.length - extra) + (prof && prof.slack != null && st.mode === 'full' ? prof.slack : 4), // prof.exact (Arkansas K-2): a passage must also fit in what its own category still has to ask, so every part keeps its length.
     exact = prof && prof.exact && st.mode === 'full', over = u => Math.max(0, size(u) - (exact ? Math.min(room, (share[u.cat] || 0) - (asked[u.cat] || 0)) : room));
@@ -430,11 +433,14 @@ function extend(){
   const isXl = it => { const k = it && [].concat(it.psg || [])[0], q = k && psgOf(k); return !!(q && q.xl); };
   const xl1 = prof && prof.xl && st.mode === 'full' && st.subject === 'read' && !st.seq.some(id => isXl(byId[id])) ? pool1.filter(u => isXl(byId[u.ids[0]]) && !over(u)) : [];
   // One long (xl) set per test: once the test has one, the other xl sets wait for a later test.
-  const hasXl = st.mode === 'full' && st.subject === 'read' && st.seq.some(id => isXl(byId[id])), plan = st.mode === 'full' && st.subject === 'read' && prof && prof.mix && !slots && !sh && !prof.xl, // a test with a planned number of questions for each part
+  const hasXl = st.mode === 'full' && st.subject === 'read' && st.seq.some(id => isXl(byId[id])), plan = st.mode === 'full' && st.subject === 'read' && (flRead || prof && prof.mix && !prof.xl) && !slots && !sh, // a test with a planned number of questions for each part
     nx = l => hasXl || (plan && (share[cat] || 0) - (asked[cat] || 0) < 10) ? l.filter(u => !isXl(byId[u.ids[0]])) : l; // no 12-question set for a part that needs only a few more
   // Which questions of a set still have room in the plan, and how many of its first 5 questions would not (fewer is better).
   const roomIn = ids => { const a = { ...asked }; return ids.filter(id => { const c = byId[id].cat; return (a[c] = (a[c] || 0) + 1) <= (share[c] || 0); }); };
-  const outN = u => plan && u.ids.length > 1 ? Math.max(0, Math.min(5, u.ids.length) - roomIn(u.ids).length) : 0;
+  // The plan comes before the level (Nehal 2026-12-30: "we still have to make sure the blueprints are followed for each grade and state").
+  // Early in the test, a part that would run far ahead of its pace waits: otherwise one rich set uses up its places and later sets go over.
+  const paceN = u => { if (!plan || u.ids.length < 2) return 0; const c = {}, n = st.seq.length + Math.min(6, u.ids.length); u.ids.forEach(id => { const k = byId[id].cat; c[k] = (c[k] || 0) + 1; }); return Object.keys(c).reduce((m, k) => m + Math.max(0, (asked[k] || 0) + c[k] - (share[k] || 0) * n / target - 2), 0); };
+  const outN = u => u.ids.length < 2 ? 0 : plan ? Math.max(0, Math.min(4, u.ids.length) - roomIn(u.ids).length) : ful && st.subject === 'sci' ? Math.max(0, u.ids.length - roomIn(u.ids).length) : 0;
   const easyT = ful && st.subject === 'read' && want < 2.6 && fullKind() !== 'same'; // a child who needs easier texts does not get the long or grade-level ones first
   const longN = easyT ? [] : nx(long1), lvlN = easyT ? [] : nx(lvl1), poolN = nx(pool1);
   // Free quick practice goes by the five levels (lvAfter) and by short texts; a text brings three or four questions, so that the level can change between texts.
@@ -444,7 +450,7 @@ function extend(){
     return 2 * Math.abs(m - want) + 4 * Math.max(0, m - want - .7) + (smpN && u.words > 350 ? Math.min(1.5, (u.words - 350) / 400) : 0) + (l.length ? 0 : 6) + (smpAll.length && u.ids.some(id => smpSeen.has(id)) ? 3.2 : 0) + (u.ids.some(id => byId[id].rsv) ? (want > 2 ? 1.5 : .6) : 0); };
   const smpSeen = smp ? seenGet() : null; // a question one level off comes before one the child has answered; one two levels off does not
   const tkS = smp ? new Set(st.seq.map(id => byId[id] && tmplKey(byId[id]))) : new Set();
-  const pick = (xl1.length ? xl1 : longN.length ? longN : lvlN.length ? lvlN : poolN.length ? poolN : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (lvD(a) + kpen(a) + rpen(a) + .9 * outN(a)) - (lvD(b) + kpen(b) + rpen(b) + .9 * outN(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  const pick = (xl1.length ? xl1 : longN.length ? longN : lvlN.length ? lvlN : poolN.length ? poolN : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (lvD(a) + kpen(a) + rpen(a) + 3 * outN(a) + 1.2 * paceN(a)) - (lvD(b) + kpen(b) + rpen(b) + 3 * outN(b) + 1.2 * paceN(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   // The test ends on its named length: the last passage sets ask only as many of their questions as still fit, and no set
   // leaves just 1 or 2 questions over for one more passage (beta tester, 2026-12-23: "labelled 39, presented 41").
   const single = free.some(u => u !== pick && u.ids.length === 1 && !byId[u.ids[0]].psg && byId[u.ids[0]].type !== 'write' && share[u.cat]);
@@ -454,7 +460,7 @@ function extend(){
   // A passage set carries questions for more than one part of the state's plan. Questions for a part that already has its number are
   // left out, as long as the passage keeps at least 5 questions (a very long one 8). Main-features review, 2026-12-29: some reading
   // tests had twice the planned questions in one part. Sets a state asks for as a whole stay together.
-  if (plan && ids.length > 5){ const inPlan = new Set(roomIn(ids)), least = isXl(byId[ids[0]]) ? 8 : 5;
+  if (plan && ids.length > 4){ const inPlan = new Set(roomIn(ids)), least = isXl(byId[ids[0]]) ? 8 : 4;
     for (const id of ids) if (inPlan.size < least) inPlan.add(id);
     ids = ids.filter(id => inPlan.has(id)); }
   st.seq.push(...ids);
@@ -855,7 +861,7 @@ function wkNext(){
    cat: question by question (a reading text or a science set as one step). group: after each group of four questions or each text (New Jersey). stage: the level changes only between the parts of the test.
    form: one of three forms, from the scores the child already has. same: one mix of levels for everybody, also where no document says how the test works. */
 const FULL_CAT = 'AK AR CA CT DE DC FL HI ID IN ME MI MN NE NV NH ND OR SD UT VT VA WA WV WY'.split(' '), FULL_STAGE = { MD: 3, IA: 2 }, FULL_SCI_CAT = 'FL HI ID IN MT OR SD UT VT WV WY'.split(' ');
-const FULL_MIX = { 1: .1, 2: .25, 3: .35, 4: .2, 5: .1 }; // same test for everybody: our own numbers, no state gives them
+const FULL_MIX = { 1: .05, 2: .3, 3: .35, 4: .2, 5: .1 }; // same test for everybody: 5, 30, 35, 20, 10 percent (Nehal 2026-12-30); no state publishes such numbers
 function fullKind(){
   const s = curState() || 'FL'; if (bank.style === 'star') return 'cat';
   if (st.subject === 'sci') return FULL_SCI_CAT.includes(s) ? 'cat' : s === 'NC' || s === 'IA' ? 'stage' : 'same';
