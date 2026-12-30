@@ -1,0 +1,54 @@
+/* Word meanings, figurative language and rhetoric on the grade 6 passages (2026-12-30); see r5-words.js for the reason. All questions
+   are our own, on our own passages, and the meanings come from the passages themselves. Loaded after the passages, before r-ccss.js. */
+{
+const { mc } = window.OWL_Q, X = 'voc', V = 'ELA.6.V.1.3', F = 'ELA.6.R.3.1', R = 'ELA.6.R.3.4';
+const q = (n, psg, code, diff, stem, right, wrong, why, think) => mc('r6v-' + String(n).padStart(4, '0'), X, code, stem, [right, ...wrong], why, { diff, psg, ...(think ? { think: true } : {}) });
+window.OWL_BANK.R6.items.push(
+  // Bridges for Bears
+  q(1, 'y6banff', V, 2, 'The author writes that a group of bears may be "cut off from other bears." What does cut off mean here?', 'kept apart', ['made shorter', 'chased away', 'badly hurt'],
+    'What stands between the two groups of bears? What can they not reach?\nThe highway keeps the bears from crossing to food and mates on the other side. Cut off means kept apart.'),
+  q(2, 'y6banff', F, 3, 'The author writes that the traffic on the crossings "has four legs." What is the effect of this wording?', 'It surprises the reader and hints that the bridges are for animals.', ['It tells the reader exactly how many cars use the bridges each day.', 'It warns the reader that the bridges are not safe for people to walk on.', 'It shows the reader that the animals ride across the bridges on a cart.'],
+    'What does the word traffic usually make you think of? What has four legs?\nThe reader expects cars, but only animals have four legs. The wording surprises the reader and hints that the bridges are for animals.', true),
+  q(3, 'y6banff', R, 4, 'The text ends, "The bridges cost a great deal. So does a road that nothing can cross." How do these two short sentences support the author\'s point of view?', 'They set two costs side by side, so that the price of the bridges seems fair.', ['They repeat the same fact twice, so that the reader will remember the exact price.', 'They give the numbers for both costs, so that the reader can work out which is higher.', 'They admit that the bridges were a mistake, so that the author will seem more honest.'],
+    'The word cost is used in two ways. What is lost when a road stops every animal?\nMoney is one cost. Dead animals, crashes and bears without mates are another. By setting the two side by side, the author makes the price of the bridges seem fair.', true),
+  // Flying Lessons
+  q(4, 'x6crane', V, 1, 'The text says that young cranes learn the route of their fall migration. What does migration mean?', 'a long journey that animals make at a certain season', ['a nest that birds build high above the ground', 'a sickness that spreads from one bird to another', 'a loud call that a bird makes to find its parents'],
+    'Where do the cranes go, and when? Look at the words "from Wisconsin to Florida" and "came back by themselves in spring."\nThey travel south in fall and north in spring, so a migration is a long journey that animals make at a certain season.'),
+  q(5, 'x6crane', V, 3, 'The author writes that "a second problem slowly came to light." What does came to light mean?', 'became known', ['became less heavy', 'was finally solved', 'was set on fire'],
+    'Did people see the problem at once? What did they notice about the nests over time?\nThe problem had been there, but nobody saw it at first. When something comes to light, it becomes known.'),
+  q(6, 'x6crane', F, 3, 'The author says that something was missing from the "childhood" of these birds. Why is this word a good choice?', 'It makes the reader compare the chicks to children, who learn from their parents.', ['It shows the reader that the scientists were very young when they began this work.', 'It reminds the reader that the birds were kept in a school with a real classroom.', 'It proves to the reader that cranes live for as long as most human beings do.'],
+    'Who usually has a childhood? What do we learn from our parents in those years?\nThe chicks grew up without crane parents, so nobody showed them how to raise young. The word makes the reader compare the chicks to children, who learn from their parents.', true),
+  // Three Tries for Four Swings
+  q(7, 't6swings', F, 3, 'The article ends, "The arguments have moved, too." In what sense have the arguments moved?', 'People now argue about a different thing.', ['People now argue in a different building.', 'People have stopped arguing for good.', 'People now argue much more quietly.'],
+    'What did people argue about at the beginning? Read the very last sentence.\nFirst it was the swings, and now it is the benches. An argument cannot walk, so the words mean that people now argue about a different thing.'),
+  q(8, 't6swings', V, 1, 'The article says that "the school hung a timer beside the swings." What is a timer?', 'a clock that shows when a set time is over', ['a bell that rings when school is closed', 'a sign that lists the rules of a game', 'a person who pushes others on a swing'],
+    'What happened after three minutes? What would you need to know that three minutes had passed?\nYou need something that counts the minutes, so a timer is a clock that shows when a set time is over.'),
+  // Minutes of the Treehouse Club, July 8
+  q(9, 'u6minutes', V, 2, 'The title is "Minutes of the Treehouse Club." What are minutes in this title?', 'the written notes of a meeting', ['the parts that make up an hour', 'the members of a secret club', 'the rules for joining a group'],
+    'The word has more than one meaning. What kind of text is this, and who wrote it?\nThe club secretary wrote down who was there and what was decided. So minutes are the written notes of a meeting.'),
+  q(10, 'u6minutes', F, 4, 'The notes say, "The secretary wishes it to be written down that he had good reasons. He will add them later, because it was getting noisy." What does this let the reader see?', 'Wes has no good reasons, though he does not say so.', ['Wes is afraid of loud noise and must leave the meeting.', 'Wes has many good reasons, but he has run out of paper.', 'Wes wants Kit to be a member, but he is too shy to say it.'],
+    'Do the reasons ever appear in the notes? What does he do a little later?\nHe never adds them, and then he changes his vote. The formal words cover up what the reader can see: Wes has no good reasons, though he does not say so.', true),
+  // The Volcano Problem
+  q(11, 'volcano', V, 1, 'The foam "splattered the poster board behind the table." What does splattered mean?', 'hit with drops of liquid', ['folded into a small box', 'covered with neat writing', 'held up with strong tape'],
+    'How high did the foam shoot? What happens when wet foam hits a wall?\nIt breaks into drops and leaves spots. Splattered means hit with drops of liquid.'),
+  q(12, 'volcano', F, 3, 'Priya asks, "What if the volcano is the thing we test, instead of the thing we show?" What difference is she pointing out?', 'A test finds something out, and a show only repeats what is known.', ['A test is done by one person, and a show needs at least two people.', 'A test costs a great deal of money, and a show is always free.', 'A test must be about plants, and a show must be about volcanoes.'],
+    'What did Mr. Patel ask them? Would an ordinary baking soda volcano answer his question?\nEveryone knows what a baking soda volcano does. Changing the vinegar and measuring the height gives new facts. So a test finds something out, and a show only repeats what is known.', true),
+  // The Left Fork
+  q(13, 'y6trail', V, 2, 'In the story, Theo goes left "at the fork." What is a fork here?', 'a place where one path becomes two', ['a tool that people eat with', 'a tree with a blue mark on it', 'a rock that lies near a stream'],
+    'The word has more than one meaning. What could Theo choose between?\nHe could go left or right, so a fork is a place where one path becomes two.'),
+  q(14, 'y6trail', F, 3, 'The author writes, "She was nearly sure that she had seen another one to the right. Nearly." Why is the word nearly repeated by itself?', 'to stress the small doubt that keeps Priya from speaking up', ['to show that Priya is now completely certain about the way', 'to tell the reader how close the hikers are to the lake', 'to correct a mistake that was made in the sentence before'],
+    'What does Priya do after this word? How would the story change if she had been completely sure?\nShe only says "Theo?" and then follows him. The single word stresses the small doubt that keeps Priya from speaking up.', true),
+  // Florida's Gentle Giants
+  q(15, 'manatee', V, 1, 'The article says that manatees travel to "warm-water refuges." What is a refuge?', 'a safe place', ['a deep cave', 'a fast boat', 'a cold river'],
+    'Why do manatees leave the cold water? What do springs and power plants give them?\nThey can get sick from the cold, and the warm water protects them. So a refuge is a safe place.'),
+  q(16, 'manatee', F, 2, 'The first paragraph says, "Look closer, and the boulders breathe." What are the boulders?', 'manatees that are resting in the water', ['gray rocks that are moved by the waves', 'old cars that are parked near the plant', 'bubbles that come up from a warm spring'],
+    'Can a rock breathe? Read the next sentence.\nThe next sentence says, "They are manatees." The big gray animals look like rocks, so the boulders are manatees that are resting in the water.'),
+  q(17, 'manatee', V, 2, 'The article says that manatees "graze on seagrass." What does graze mean here?', 'feed on growing plants', ['scrape the skin lightly', 'swim in a wide circle', 'hide from other animals'],
+    'The word has more than one meaning. What other animals graze, and what does the nickname "sea cows" tell you?\nCows eat grass in a field for hours, and manatees do the same under water. Graze means feed on growing plants.'),
+  // The Lunch Thief
+  q(18, 'thief', V, 1, 'The story says that Oliver "crouched behind the coats for eleven minutes." What does crouched mean?', 'bent down low', ['fell asleep', 'counted aloud', 'jumped around'],
+    'Why is Oliver behind the coat rack? How would you make yourself small?\nHe does not want to be seen, so he makes his body low. Crouched means bent down low.'),
+  q(19, 'thief', F, 3, 'The title calls Mr. Vance "The Lunch Thief." What is ironic about the title when you know the ending?', 'The "thief" has been giving something back each time.', ['The "thief" is really Oliver\'s best friend, Zara.', 'The "thief" has taken the whole lunch every day.', 'The "thief" does not like cookies or lemon bars.'],
+    'Something is ironic when it is the opposite of what we expect. What did Mr. Vance leave in the bag each day?\nHe left one of his wife\'s lemon bars for each cookie. The "thief" has been giving something back each time, so he was no thief at all.', true)
+);
+}
