@@ -27,9 +27,9 @@ const OWN = window.OWL_MATH_OWN = {
   '8~TX': 'irr sci slope lineq func eq sys scatter pyth volcs sa angles trans congr sim fin',
 
   // VIRGINIA, 2023 Mathematics Standards of Learning (doe.virginia.gov, grade documents and the full K-8 text), on the tests of 2026-27.
-  'K~VA': 'count seq cmp teen facts ten word meas shapes build data',
-  '1~VA': 'count pv cmp money frac facts eq word len shapes time data',
-  '2~VA': 'skip pv cmp even frac money facts add100 word eq len time shapes data',
+  'K~VA': 'count seq cmp pat teen facts ten word meas shapes build data',
+  '1~VA': 'count pv cmp pat money frac facts eq word len shapes time data',
+  '2~VA': 'skip pat pv cmp even frac money facts add100 word eq len time shapes data',
   '3~VA': 'pv round unit cmpf coins addsub est mult div facts multi liquid mass area perim time poly graphs pat',
   '4~VA': 'pv round equiv cmpf dec addsub est mult div facts factors gcf multi addf multf decas conv timemoney area shapes solid lgr prob pat',
   '5~VA': 'pv round cmpf prime mult div multi addf gcf multf decas decmd ooo conv area tria vol ang tsum shapes data prob pat',
@@ -38,9 +38,9 @@ const OWN = window.OWL_MATH_OWN = {
   '8~VA': 'irr pct angles pyr trans pyth area prob box scatter expr func lineq slope eq ineq',
 
   // OKLAHOMA, 2022 Oklahoma Academic Standards for Mathematics (oklahoma.gov; grade 8 is Pre-Algebra).
-  'K~OK': 'count seq cmp ten build shapes meas coins data',
-  '1~OK': 'pv count more cmp facts word eq frac money shapes len time data',
-  '2~OK': 'pv more even cmp facts add100 word eq arrays frac money shapes len time data',
+  'K~OK': 'count seq cmp pat ten build shapes meas coins data',
+  '1~OK': 'pv count more cmp pat facts word eq frac money shapes len time data',
+  '2~OK': 'pv more even cmp pat facts add100 word eq arrays frac money shapes len time data',
   '3~OK': 'pv round addsub est mult facts div two unit nline cmpf coins pat props unk poly ang perim area time graphs lineplot',
   '4~OK': 'pv round facts mult est multi div equiv cmpf addf dec timemoney pat eq shapes solid angles area vol conv data',
   '5~OK': 'pv round cmpf div multi addf decas pat coord ooo shapes vol ang conv data',
@@ -60,9 +60,9 @@ const OWN = window.OWL_MATH_OWN = {
   '8~NE': 'irr sci exp roots eq slope angles trans congr sim pyth volcs scatter',
 
   // SOUTH CAROLINA, 2025 College- and Career-Ready Mathematics Standards, and the SC READY assessment specifications of September 2026.
-  'K~SC': 'count seq cmp teen ten facts word shapes meas coins data',
-  '1~SC': 'pv more count cmp frac eq word facts addsub2 len time money shapes data',
-  '2~SC': 'pv more cmp frac add100 eq word facts even arrays len time money shapes data',
+  'K~SC': 'count seq cmp pat teen ten facts word shapes meas coins data',
+  '1~SC': 'pv more count cmp pat frac eq word facts addsub2 len time money shapes data',
+  '2~SC': 'pv more cmp pat frac add100 eq word facts even arrays len time money shapes data',
   '3~SC': 'pv round unit whole equiv cmpf addsub mult div facts unk pat area perim coins time liquid ang lines graphs lineplot',
   '4~SC': 'pv round dec equiv cmpf addsub est mult div addf multf decas factors pat multi eq area timemoney shapes data',
   '5~SC': 'pv round cmpf mult div decas decmd addf multf divf gcf pat ooo area vol conv coord data prob',
@@ -71,9 +71,9 @@ const OWN = window.OWL_MATH_OWN = {
   '8~SC': 'fdp irr func lineq slope compf eq ineq exp pyth volcs angles congr sim trans scatter stats prob',
 
   // INDIANA, 2023 Academic Standards (in.gov/doe). A 2026 set takes over for teaching and tests in 2027-28: read it again then.
-  'K~IN': 'count seq cmp teen facts ten word shapes meas data',
-  '1~IN': 'count pv cmp facts eq word addsub2 shapes frac len time money data',
-  '2~IN': 'skip pv even cmp word add100 add1000 shapes rows frac len time money data',
+  'K~IN': 'count seq cmp pat teen facts ten word shapes meas data',
+  '1~IN': 'count pv cmp pat facts eq word addsub2 shapes frac len time money data',
+  '2~IN': 'skip pat pv even cmp word add100 add1000 shapes rows frac len time money data',
   '3~IN': 'pv unit nline equiv cmpf round addsub mult div facts pat quad lines equal liquid mass time coins area perim graphs',
   '4~IN': 'pv equiv cmpf dec round mult div factors multi addf pat shapes conv timemoney area data',
   '5~IN': 'cmpf fdiv1 pv round pct div multi addf multf divf decas decmd coord shapes conv area tria vol data',
@@ -83,9 +83,9 @@ const OWN = window.OWL_MATH_OWN = {
 
   // MINNESOTA: Kindergarten to grade 2 follow the 2022 standards; grades 3 to 8 the 2007 standards, which the MCA-III of spring 2027
   // still tests. The 2022 standards come to every grade, with the MCA-IV, in 2027-28: read grades 3 to 8 again then.
-  'K~MN': 'count seq cmp teen ten facts word shapes build meas data',
-  '1~MN': 'count pv cmp facts word addsub2 eq frac len money shapes data',
-  '2~MN': 'pv cmp more add100 add1000 word facts eq frac arrays rows skip len money shapes data',
+  'K~MN': 'count seq cmp pat teen ten facts word shapes build meas data',
+  '1~MN': 'count pv cmp pat facts word addsub2 eq frac len money shapes data',
+  '2~MN': 'pv cmp more add100 add1000 word facts eq frac arrays rows skip pat len money shapes data',
   '3~MN': 'pv round addsub mult div facts two unit nline cmpf pat unk lines poly perim time coins graphs lineplot',
   '4~MN': 'facts mult est multi div equiv cmpf addf dec round pat eq shapes angles area data',
   '5~MN': 'div multi pv round cmpf addf decas pat coord ooo shapes tria vol sa data',
@@ -99,8 +99,8 @@ const OWN = window.OWL_MATH_OWN = {
    change that moves a skill to another grade: CO CT DE DC HI IL MI NV NH NJ NM OR VT WA. Read elsewhere, because they changed for 2026-27:
    Maryland (2025 standards, Kindergarten to grade 8 from 2026-27, crosswalks on msde.maryland.gov) and Montana (ARM 10.53.502 to 510 in
    force since July 1, 2026). NEW SETS THAT ARE COMING, read again then: Louisiana, Utah 2027-28, North Carolina 2028-29, Washington and South
-   Dakota (2026 sets, not in use yet). Skills that these states name and that have no topic here yet: repeating
-   patterns, sequences (MA RI grade 7), radicals (UT 8), area of triangles in grade 4 (MD), time zones (AK), polygons in grade 3 (AL KY NY OH TN). */
+   Dakota (2026 sets, not in use yet). Skills that these states name and that have no topic here yet:
+   sequences (MA RI grade 7), radicals (UT 8), area of triangles in grade 4 (MD), time zones (AK), polygons in grade 3 (AL KY NY OH TN). */
 const CCL = {
   K: 'count seq cmp teen facts word ten shapes build meas data',
   1: 'count pv cmp more facts word three eq addsub2 frac len time shapes data',
@@ -114,6 +114,7 @@ const CCL = {
 const CCS = 'AL AK AZ AR CA CO CT DE DC GA HI ID IL IA KS KY LA ME MD MA MI MS MO MT NV NH NJ NM NY NC ND OH OR PA RI SD TN UT VT WA WV WI WY';
 // [grade, '+topic after another' or '-topics', states]
 const DIFF = [
+  ['K', '+pat cmp', 'AL AK GA ND NY TN'], [1, '+pat cmp', 'AL AK GA ND'], [2, '+pat skip', 'AL AK GA'], // repeating and growing patterns (2026-12-30)
   ['K', '+coins data', 'LA WV NY TN KY WY AR MO GA MT AK'],
   [1, '+money time', 'AL AK AR GA ID IA KY LA ME MD MA MS MO MT NY NC ND OH RI SD TN UT WV WY'],
   [2, '-rows', 'GA NC ND'], [2, '+perim len', 'AR'],
@@ -188,7 +189,7 @@ for (const [key, str] of [...Object.entries(OWN), ...Object.entries(ROWN)]){
 /* Full-length tests. A topic that the state does not teach in this grade stays off its test. A topic of std-more.js or std-borrow.js (its code
    starts with OWN) is on the test of the states that teach it, in the category of an older question of the same kind (LIKE), and on no
    other test. Questions without a topic stay as they were. */
-const LIKE = { 'K.coins': 'DP.1.1', '3.two': 'NSO.2.4', '3.coins': 'M.2.1', '3.poly': 'GR.1.2', '3.ang': 'GR.1.1', '4.decas': 'NSO.2.6', '4.gcf': 'AR.3.1', '4.lgr': 'DP.1.1', '4.prob': 'DP.1.1', '4.solid': 'GR.1.1', '4.vol': 'GR.2.1',
+const LIKE = { 'K.coins': 'DP.1.1', 'K.pat': 'AR.1.1', '1.pat': 'AR.1.1', '2.pat': 'AR.1.1', '3.two': 'NSO.2.4', '3.coins': 'M.2.1', '3.poly': 'GR.1.2', '3.ang': 'GR.1.1', '4.decas': 'NSO.2.6', '4.gcf': 'AR.3.1', '4.lgr': 'DP.1.1', '4.prob': 'DP.1.1', '4.solid': 'GR.1.1', '4.vol': 'GR.2.1',
   '5.prime': 'NSO.2.1', '5.gcf': 'NSO.2.1', '5.cmpf': 'NSO.1.4', '5.ang': 'GR.1.1', '5.tsum': 'GR.1.1', '5.tria': 'GR.2.1', '5.sa': 'GR.3.1', '5.prob': 'DP.1.2',
   '6.circle': 'GR.2.1', '6.tsum': 'GR.2.1', '6.inang': 'GR.2.1', '6.pairs': 'GR.2.1', '6.symm': 'GR.2.1', '6.trans': 'GR.1.1', '6.prob': 'DP.1.1', '6.graphs': 'DP.1.1',
   '7.abs': 'NSO.2.1', '7.twovar': 'AR.4.2', '7.volcs': 'GR.1.4', '7.primef': 'NSO.1.2', '7.sci': 'NSO.1.2', '7.roots': 'NSO.1.2', '7.slope': 'AR.4.2', '7.prism': 'GR.1.4', '7.sim': 'GR.1.5', '7.wcap': 'GR.1.4', '7.dil': 'GR.1.5', '7.trans': 'GR.1.5', '7.tsum': 'GR.1.5',
