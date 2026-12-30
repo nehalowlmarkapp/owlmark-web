@@ -10,13 +10,13 @@ const B = window.OWL_BANK, TP = window.OWL_TOPICS, LS = window.OWL_LESSONS;
 const own8 = TP.S8.filter(t => !/ review: /.test(t.name)), SRC = { 6: [...TP.S6], 7: [...TP.S7], 8: own8 };
 // Flags that tie a question to one state's test, or to a full-length test, mean nothing in another grade.
 const DROP = ['nc', 'oh', 'ok', 'pa', 'tn', 'ut', 'va', 'wi', 'ga', 'ms', 'mo', 'md', 'pe', 'fl', 'nat', 'rev', 'sample', 'home', 'also'];
-const SOLO = 16, SETS = 3; // of each topic: every thinking question, up to 16 others and up to 3 investigation sets
+const SOLO = 16, SETS = 3; // of each topic: every thinking question, every easy one, up to 16 others and up to 3 investigation sets
 const mix = id => { let x = 7; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return x >>> 0; };
-const pickOf = (from, t) => { const all = B['S' + from].items, eng = t.id === 'engineer' || t.id === 'systems', m = all.filter(i => !i.rev && (!i.ma || (eng && i.think && !i.psg)) && !i.ok && !i.ut && !i.pt && (!i.form || (eng && i.think && !i.psg)) && !i.fixed && TP.match(t, i));
-  const solo = m.filter(i => !i.psg && i.type !== 'write'), th = solo.filter(i => i.think), rest = solo.filter(i => !i.think).sort((a, b) => (b.diff || 2) - (a.diff || 2) || mix(a.id) - mix(b.id)).slice(0, SOLO);
+const pickOf = (from, t) => { const all = B['S' + from].items, eng = t.id === 'engineer' || t.id === 'systems', m = all.filter(i => !i.rev && (!i.ma || (eng && (i.think || i.one) && !i.psg)) && !i.ok && !i.ut && !i.pt && (!i.form || (eng && (i.think || i.one) && !i.psg)) && !i.fixed && TP.match(t, i));
+  const solo = m.filter(i => !i.psg && i.type !== 'write'), th = solo.filter(i => i.think), ez = solo.filter(i => !i.think && i.one), rest = solo.filter(i => !i.think && !i.one).sort((a, b) => (b.diff || 2) - (a.diff || 2) || mix(a.id) - mix(b.id)).slice(0, SOLO);
   const by = new Map(); for (const i of all) if (typeof i.psg === 'string') (by.get(i.psg) || by.set(i.psg, []).get(i.psg)).push(i);
   const sets = [...by.values()].filter(l => l.length >= 4 && l.every(i => m.includes(i))).sort((a, b) => mix(a[0].psg) - mix(b[0].psg)).slice(0, SETS);
-  return th.concat(rest, ...sets); };
+  return th.concat(ez, rest, ...sets); };
 for (const k of ['S6', 'S7', 'S8']) for (const t of TP[k]) { const n = {}; for (const i of B[k].items) if (TP.match(t, i)) n[i.cat] = (n[i.cat] || 0) + 1; t.area = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; } // for the headings on the practice page
 const PICK = {}; for (const g of [6, 7, 8]) PICK[g] = SRC[g].map(t => [t, pickOf(g, t)]);
 for (const to of [6, 7, 8]) for (const from of [6, 7, 8]) { if (to === from) continue;
