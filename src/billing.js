@@ -264,6 +264,11 @@ async function saveSub(env, sub) {
   const where = parentId ? 'parent_id = ?' : 'customer_id = ?';
   const live = sub.livemode ? 1 : 0;
   const disc = (Array.isArray(sub.discounts) && sub.discounts.length) || sub.discount ? 1 : 0;
+  // A late message about an older subscription that is over must not switch off the one that is running now.
+  if (!ACTIVE.has(sub.status)) {
+    const cur = await env.DB.prepare(`SELECT sub_id, status, live FROM subscriptions WHERE ${where}`).bind(parentId || customer).first();
+    if (cur && cur.sub_id && cur.sub_id !== sub.id && ACTIVE.has(cur.status) && (cur.live ? 1 : 0) === live) return;
+  }
   const r = await env.DB.prepare(`UPDATE subscriptions SET sub_id = ?, status = ?, interval = ?, subject = ?, period_end = ?, cancel_at_period_end = ?, updated_at = ?, customer_id = ?, live = ? WHERE ${where}`)
     .bind(sub.id, sub.status, interval, subject, periodEnd, sub.cancel_at_period_end || sub.cancel_at ? 1 : 0, Date.now(), customer, live, parentId || customer).run();
   if (!r.meta.changes && parentId) {
@@ -285,7 +290,7 @@ const money = (cents, cur) => (cur && cur !== 'usd' ? cur.toUpperCase() + ' ' : 
 const day = sec => new Date(sec * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
 const planFor = lookup => Object.values(PLANS).find(p => p.lookup === lookup)
   || (LEGACY_SUBJECT[lookup] ? { name: LEGACY_SUBJECT[lookup] === 'math' ? 'Math plan' : 'Reading plan', subject: LEGACY_SUBJECT[lookup] } : null);
-const covers = p => !p ? '' : p.subject === 'math' ? 'Math and science for up to 3 children' : p.subject === 'read' ? 'Reading and science for up to 3 children' : p.subject === 'sci' ? 'Science (grades 3 to 8) for up to 3 children' : 'Math and reading for up to 3 children';
+const covers = p => !p ? '' : p.subject === 'math' ? 'Math, science and social studies for up to 3 children' : p.subject === 'read' ? 'Reading, science and social studies for up to 3 children' : p.subject === 'sci' ? 'Science (grades 3 to 8) for up to 3 children' : 'Math, reading, science and social studies for up to 3 children';
 const WHY = { subscription_create: 'Your new plan', subscription_cycle: 'Your plan renewal', subscription_update: 'Your plan change' };
 
 async function sendReceipt(env, inv, mail) {
@@ -344,8 +349,8 @@ async function sendReceipt(env, inv, mail) {
 
 async function sendPlanNotice(env, evId, sub, kind, mail) {
   const customer = typeof sub.customer === 'string' ? sub.customer : sub.customer && sub.customer.id;
-  const row = await env.DB.prepare('SELECT p.id, p.email FROM subscriptions s JOIN parents p ON p.id = s.parent_id WHERE s.customer_id = ?').bind(customer).first();
-  if (!row) return;
+  const row = await env.DB.prepare('SELECT p.id, p.email, s.sub_id FROM subscriptions s JOIN parents p ON p.id = s.parent_id WHERE s.customer_id = ?').bind(customer).first();
+  if (!row || (row.sub_id && row.sub_id !== sub.id)) return; // no "your plan has ended" about an older plan while another one is running
   const claim = await env.DB.prepare('INSERT OR IGNORE INTO receipts (invoice_id, parent_id, sent_at) VALUES (?, ?, ?)').bind('evt:' + evId, row.id, Date.now()).run();
   if (!claim.meta.changes) return;
   try {

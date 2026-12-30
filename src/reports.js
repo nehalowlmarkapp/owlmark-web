@@ -1,4 +1,5 @@
 import { planOf } from './billing.js';
+import { subjFor, BANK_PRE } from './subject.js';
 // Weekly progress report email, sent on Sunday mornings to the parent and to up to 2 other adults
 // the parent adds (e.g. the other parent), after each of them confirms their address.
 // It holds only what the parent already sees: each child's nickname, grade and practice results.
@@ -16,14 +17,12 @@ async function skillNames(env) {
   catch (e) { names = { codes: {}, topics: {}, shorts: {} }; }
   return names;
 }
-function bankOf(nm, r) {
-  return Object.keys(nm.shorts).find(k => nm.shorts[k] === r.test && (k === r.grade || k === 'R' + r.grade || k === 'S' + r.grade || k === 'H' + r.grade || k === 'V' + r.grade || k === 'HD' + r.grade || k === 'HF' + r.grade || k === 'HG' + r.grade || k === 'HI' + r.grade || k === 'HK' + r.grade || k === 'HL' + r.grade || k === 'HM' + r.grade || k === 'HN' + r.grade || k === 'HT' + r.grade || k === 'HV' + r.grade || k === 'HW' + r.grade));
-}
-// skills.json shorts can miss grades or state-named tests (STAAR Reading, CAASPP ELA...): fall back to the test name.
+// The bank a result came from: K, R4, S3, HK5 ... (r.subj is filled in by reportFor, see src/subject.js).
+function bankOf(nm, r) { const k = (BANK_PRE[r.subj] || '') + r.grade; return nm.topics[k] ? k : undefined; }
 // What a family reads for a subject. Massachusetts grade 8 keeps its own key ('Civics', bank V8) inside this file, but its
 // subject is social studies; Civics is the name of the state's test (Nehal, 2026-12-27).
 const shown = S => S === 'Civics' ? 'Social Studies' : S;
-const subjectOf = (nm, r) => { if (/Civics EOC/i.test(r.test || '')) return 'Social Studies'; if (/Civics/i.test(r.test || '')) return 'Civics'; if (/Social Studies/i.test(r.test || '')) return 'Social Studies'; if (/Science/i.test(r.test || '')) return 'Science'; const k = bankOf(nm, r); return k ? (k[0] === 'R' ? 'Reading' : k[0] === 'S' ? 'Science' : k[0] === 'H' ? 'Social Studies' : k[0] === 'V' ? 'Civics' : 'Math') : /Reading|ELA|Literacy|English/i.test(r.test || '') ? 'Reading' : 'Math'; };
+const subjectOf = (nm, r) => r.subj === 'read' ? 'Reading' : r.subj === 'sci' ? 'Science' : r.subj === 'civ' ? 'Civics' : /^soc/.test(r.subj) ? 'Social Studies' : 'Math';
 
 // One child's week, from the results table.
 // Monday 00:00 New York time of the week holding t: the week the app's goals use (they reset every Monday).
@@ -48,7 +47,7 @@ function kidWeek(nm, kid, rows, t) {
   const addSk = (name, g, m) => { if (!name || !m) return; const a = sk[name] = sk[name] || { g: 0, n: 0, miss: 0 }; a.g += g; a.n += m; };
   for (const r of list) {
     // By skill when the result says which one: two skills can share a standard (commas and grammar).
-    const s = J(r.skills, {}), k0 = bankOf(nm, r) || ({ Reading: 'R', Science: 'S', 'Social Studies': 'H', Civics: 'V' }[subjectOf(nm, r)] || '') + r.grade, tn = (k0 && nm.topics[k0]) || {}, tp = Object.entries(J(r.tops, {})).filter(([id]) => tn[id]), one = String(r.mode).startsWith('topic:') && tn[r.mode.slice(6)];
+    const s = J(r.skills, {}), k0 = bankOf(nm, r), tn = (k0 && nm.topics[k0]) || {}, tp = Object.entries(J(r.tops, {})).filter(([id]) => tn[id]), one = String(r.mode).startsWith('topic:') && tn[r.mode.slice(6)];
     if (one) { addSk(one, r.got, r.n); continue; }
     if (tp.length) { for (const [id, v] of tp) addSk(tn[id], v[0], v[1]); continue; }
     if (Object.keys(s).length) for (const [c, v] of Object.entries(s)) addSk(nm.codes[c], v[0], v[1]);
@@ -158,7 +157,7 @@ function subjectHtml(subj, x, w) {
 function insights(w) {
   const hi = [], next = [], subs = Object.entries(w.subj);
   for (const [subj, x] of subs) {
-    if (!x.sets) { if (subs.some(([, y]) => y.sets)) next.push(`Do a few ${shown(subj).toLowerCase()} days too: the daily 10 minutes takes about 10 minutes.`); continue; }
+    if (!x.sets) { if (subs.some(([, y]) => y.sets)) next.push(`Do a few ${shown(subj).toLowerCase()} days too. The daily 10 minutes is an easy way to start.`); continue; }
     const best = x.skills.filter(s => s.n >= 5).sort((a, b) => b.p - a.p)[0];
     if (best && best.p >= 80) hi.push(`Strong in ${best.name} (${best.g} of ${best.n} right).`);
     const grow = x.skills.filter(s => s.was != null && s.n >= 3 && s.p - s.was >= 10).sort((a, b) => (b.p - b.was) - (a.p - a.was))[0];
@@ -192,7 +191,7 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
     // Key facts strip
     const q = subs.reduce((s, [, x]) => s + x.n, 0), g = subs.reduce((s, [, x]) => s + x.goalGot, 0), days = new Set(subs.flatMap(([, x]) => x.byDay.map((d, i) => d.n ? i : -1)).filter(i => i >= 0)).size;
     html.push(`<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0 4px;border-collapse:collapse;background:${C.teal};border-radius:12px"><tr><td style="padding:14px 16px;color:#fff"><div style="font-size:20px;font-weight:bold">${escH(name)}</div><div style="font-size:12px;opacity:.85">${gname(w.kid.grade)} · ${range}</div></td>
-      <td align="right" style="padding:14px 16px;color:#fff;font-size:12px;line-height:1.5"><b style="font-size:18px;color:${C.sun}">${days}</b> days practiced<br><b>${q}</b> questions · <b>${pct(g, q)}%</b> right</td></tr></table>`);
+      <td align="right" style="padding:14px 16px;color:#fff;font-size:12px;line-height:1.5"><b style="font-size:18px;color:${C.sun}">${days}</b> ${days === 1 ? 'day' : 'days'} practiced<br><b>${q}</b> questions · <b>${pct(g, q)}%</b> right</td></tr></table>`);
     if (!any) {
       txt.push(`${head}\nNo practice this week. Even 10 minutes helps: the daily 10 minutes is a great way to start.`);
       html.push(`<p>No practice this week. Even 10 minutes helps: the daily 10 minutes is a great way to start.</p>`);
@@ -239,7 +238,7 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
 // One entry per child with everything the email shows. all = the family's results from the last 8 weeks.
 async function familyWeeks(env, p, t) {
   const nm = await skillNames(env);
-  const kids = (await env.DB.prepare('SELECT id, nick, grade, goal, pgoal FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results;
+  const kids = (await env.DB.prepare('SELECT id, nick, grade, state, goal, pgoal FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results;
   // Plan-day progress the app saved this week (goal.wk), and whether a paid plan is on.
   const paid = (await planOf(p, env)).active;
   const sums = {};
@@ -247,7 +246,8 @@ async function familyWeeks(env, p, t) {
     try { const v = JSON.parse(r.v); if (v && v.wk > t - 8 * DAY) sums[r.kid_id] = v; } catch (e) {}
   }
   if (!kids.length) return { weeks: [], all: [] };
-  const all = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, missed, cats, skills, tops FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, t - 8 * WEEK).all()).results;
+  const all = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, subj, mode, got, n, missed, cats, skills, tops FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, t - 8 * WEEK).all()).results, home = Object.fromEntries(kids.map(k => [k.id, k.state]));
+  for (const r of all) r.subj = subjFor(r, home[r.kid_id]);
   const weeks = kids.map(k => { const mine = all.filter(r => r.kid_id === k.id), by = (sums[k.id] || {}).by || {};
     // Science and social studies join the report only for a child who has practiced it in the last 8 weeks (most states and grades have no science test).
     const subj = Object.fromEntries([['Math', 'math'], ['Reading', 'read'], ['Science', 'sci'], ['Social Studies', 'soc'], ['Civics', 'civ']].filter(([S]) => (S !== 'Science' && S !== 'Social Studies' && S !== 'Civics') || mine.some(r => subjectOf(nm, r) === S)).map(([S, s]) => [S, { ...kidWeek(nm, k, mine.filter(r => subjectOf(nm, r) === S), t), plan: by[s] }]));

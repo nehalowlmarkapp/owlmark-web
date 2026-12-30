@@ -1,5 +1,7 @@
 {
 const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5','6','7','8'];
+// Every bank needs a short name: results and the list of seen questions are saved under it. A few banks came without one.
+for (const k in BANK) if (!BANK[k].short) BANK[k].short = k[0] === 'S' ? 'Science' : k[0] === 'H' ? 'Social Studies' : k;
 // Subjects share one player. Math banks are keyed by grade ('3'); reading banks by 'R' + grade ('R3').
 const SUBJ = { math: { name: 'Math', pre: '' }, read: { name: 'Reading', pre: 'R' }, sci: { name: 'Science', pre: 'S', only: true }, soc: { name: 'Social Studies', pre: 'H', only: true, states: { TX: ['8'], CO: ['7'] } }, civ: { name: 'Social Studies', pre: 'V', only: true, states: { MA: ['8'] } },
   socde: { name: 'Social Studies', pre: 'HD', only: true, states: { DE: ['4', '5', '6', '7', '8'] } },
@@ -94,10 +96,13 @@ const STATE = window.OWL_STATE || null;
 let prof = null;
 // Guests (no child picked) can choose a state on the homepage's state picker; saved on this device only.
 const gState = () => { try { return localStorage.getItem('owl.gstate') || ''; } catch(e){ return ''; } };
-const curState = () => { const k = st && st.kid && typeof fam !== 'undefined' && fam && (fam.kids || []).find(x => x.id === st.kid); return k ? k.state : gState(); };
+// st.home: the state of the child whose practice this is, kept with the practice itself. A page that is opened again draws the unfinished
+// practice before the family has loaded; without the state it lost the state's own questions, sent social studies back to math, and
+// stopped working in grade 3 and 4 science (found 2026-12-30, tools/check-reload.cjs).
+const curState = () => { const k = st && st.kid && typeof fam !== 'undefined' && fam && (fam.kids || []).find(x => x.id === st.kid); return k ? k.state : st && st.kid ? st.home || '' : gState(); };
 function stateProf(g){
   if (!STATE || !STATE.profile || typeof fam === 'undefined' || !fam || !st) return null;
-  const k = st.kid && (fam.kids || []).find(x => x.id === st.kid), code = k ? k.state : !st.kid ? gState() : '', p = code && (code !== 'FL' || (SUBJ[st.subject] || {}).only) ? STATE.profile(code, st.subject, g) : null; // Florida math and reading are the built-in tests; science has no Florida test yet, so it uses the general one
+  const code = curState(), p = code && (code !== 'FL' || (SUBJ[st.subject] || {}).only) ? STATE.profile(code, st.subject, g) : null; // Florida math and reading are the built-in tests; science has no Florida test yet, so it uses the general one
   if (p && typeof p.about === 'function') p.about = p.about(g);
   return p;
 }
@@ -119,7 +124,7 @@ function sciLabel(cats){
 function setup(g){
   if (st && SUBJ[st.subject] && SUBJ[st.subject].only && !hasSubj(st.subject, curState(), g)) st.subject = 'math'; // e.g. the state was changed to one without a science test
   need(BANK[bkey(g)] ? bkey(g) : '3', curState());
-  bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries(prof ? prof.cats : bank.cats).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
+  bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries((prof ? prof.cats : bank.cats) || {}).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
   const sciCat = prof && st.subject === 'sci' ? sciLabel(cats) : null;
   // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
   // Alternates (items/rich-lr.js): a profile with alt: true gets the richer version of a question and not its plain twin; other states the reverse.
@@ -207,7 +212,8 @@ function levels(seq, ans){
 }
 // Questions a child (or this device's guest) already answered in a finished test. New tests prefer unseen ones.
 const seenKey = () => `owl.seen.${st.kid || 'guest'}.${bank.short}.${st.grade}`;
-function seenGet(){ try { return new Set(JSON.parse(localStorage.getItem(seenKey()) || '[]')); } catch(e){ return new Set(); } }
+// Until 2026-12-30 grade 3 and 4 science had no short name, so its list was kept under the word "undefined": it still counts.
+function seenGet(){ try { return new Set([...JSON.parse(localStorage.getItem(`owl.seen.${st.kid || 'guest'}.undefined.${st.grade}`) || '[]'), ...JSON.parse(localStorage.getItem(seenKey()) || '[]')]); } catch(e){ return new Set(); } }
 function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setItem(seenKey(), JSON.stringify([...new Set(s)].slice(-3000))); syncMark(seenKey()); } catch(e){} }
 // Long passage sets first in full-length reading tests (tester feedback 2026-12-17: passages shorter than the real test).
 // Words per passage set (paired texts added together); FLDOE allows up to 700 / 900 / 1,000 words per text in G3 / G4 / G5,
@@ -1087,8 +1093,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMo
 const capKey = () => `owl.samples.${st.kid || 'guest'}.${st.subject}.${today()}`;
 function samplesToday(){
   let n = 0; try { n = +localStorage.getItem(capKey()) || 0; } catch(e){}
-  if (st.kid){ const d0 = new Date(); d0.setHours(0, 0, 0, 0); const pre = SUBJ[st.subject].pre;
-    const h = (fam.hist[st.kid] || []).filter(x => x.mode === 'sample' && x.t0 >= +d0 && Object.keys(BANK).some(k => BANK[k].short === x.test && k === pre + x.grade)).length; n = Math.max(n, h); }
+  if (st.kid){ const d0 = new Date(); d0.setHours(0, 0, 0, 0); const h = (fam.hist[st.kid] || []).filter(x => x.mode === 'sample' && x.t0 >= +d0 && subjOfResult(x) === st.subject).length; n = Math.max(n, h); }
   return n;
 }
 const sampleCapped = () => !family() && samplesToday() >= SAMPLE_CAP;
@@ -1102,7 +1107,8 @@ function startTest(mode, day){
 let st = null; st = load() || fresh();
 const hadOpen = !!(st && st.started && !st.done && !st.kid);
 if (!SUBJ[st.subject]) st.subject = 'math';
-function fresh(g, kid, subject){ return { kid: kid || null, subject: subject || (st && st.subject) || 'math', grade: g || '3', mode:'sample', started:false, i:0, ans:{}, seq:[], done:false, t0:0, t1:0 }; }
+function homeOf(id){ try { const k = id && (fam.kids || []).find(x => x.id === id); return k ? k.state || '' : undefined; } catch(e){ return undefined; } } // undefined: the family is not loaded yet
+function fresh(g, kid, subject){ return { kid: kid || null, home: homeOf(kid), subject: subject || (st && st.subject) || 'math', grade: g || '3', mode:'sample', started:false, i:0, ans:{}, seq:[], done:false, t0:0, t1:0 }; }
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); if (st.kid) wipOpen(st) ? localStorage.setItem(WIPK + st.kid, JSON.stringify({ ...st, sv: Date.now() })) : localStorage.removeItem(WIPK + st.kid); } catch(e){} qaCount(); }
 // Each child on this device keeps their own unfinished practice, so a brother or sister who starts practicing never erases it.
@@ -1266,17 +1272,23 @@ function syncMerge(kind, local, remote){
     return JSON.stringify({ ...top, done: { ...(b.done || {}), ...(a.done || {}) }, at: Math.max(a.at || 0, b.at || 0) });
   } catch(e){ return local == null ? remote : local; }
 }
+// Sent in parts of at most 40 records and about 45,000 characters: a browser refuses a "keepalive" request (the kind that still
+// goes out while the page closes) over 64 KB in all, and a long seen list alone can be half of that.
 async function syncPush(leaving){
   if (!syncOn() || !syncDirty.size || syncBusy) return;
   const keys = [...syncDirty]; syncDirty.clear(); syncBusy = true;
-  const items = keys.map(k => { const m = SYNC_RE.exec(k); let v = null; try { v = localStorage.getItem(k); } catch(e){} return v ? { kid: m[2], k: m[1] + '.' + m[3], v } : null; }).filter(Boolean);
-  try {
-    for (let i = 0; i < items.length; i += 40) {
-      const r = await fetch('/api/sync', { method: 'POST', credentials: 'same-origin', keepalive: !!leaving, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: items.slice(i, i + 40) }) });
+  const items = keys.map(k => { const m = SYNC_RE.exec(k); let v = null; try { v = localStorage.getItem(k); } catch(e){} return v ? { key: k, n: v.length, kid: m[2], k: m[1] + '.' + m[3], v } : null; }).filter(Boolean);
+  const parts = []; let size = 0, ok = true;
+  for (const it of items.sort((a, b) => a.n - b.n)){ if (!parts.length || parts[parts.length - 1].length >= 40 || size + it.n > 45000){ parts.push([]); size = 0; } parts[parts.length - 1].push(it); size += it.n + 80; }
+  for (let i = 0; i < parts.length; i++) {
+    try {
+      const r = await fetch('/api/sync', { method: 'POST', credentials: 'same-origin', keepalive: leaving === true && i === 0, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: parts[i].map(x => ({ kid: x.kid, k: x.k, v: x.v })) }) });
       if (!r.ok) throw new Error('sync');
-    }
-  } catch(e){ keys.forEach(k => syncDirty.add(k)); }
+    } catch(e){ ok = false; parts[i].forEach(x => syncDirty.add(x.key)); }
+  }
   syncBusy = false;
+  // Something changed while this was on its way, or a part did not arrive: go again (after a while if it failed).
+  if (syncDirty.size){ clearTimeout(syncTimer); syncTimer = setTimeout(syncPush, ok ? 1500 : 30000); }
 }
 async function syncPull(){
   if (!syncOn()) return;
@@ -1310,10 +1322,15 @@ const inHint = on => { try { on ? localStorage.setItem('owl.in', '1') : localSto
 // Right password but still signed out: the browser dropped our sign-in cookie (Safari's "Block All Cookies"). Say so, instead of
 // showing the empty sign-in form again as if nothing had happened.
 const NOKEEP = 'Your password is right, but this browser is not keeping you signed in. It is probably blocking cookies. On an iPad or iPhone, open Settings, find Safari, turn off "Block All Cookies", then sign in again.';
-async function loadFam(){
+async function loadFam(again){
   try { billing = !!(await apiCall('/api/config')).billing; billingKnown = true; } catch(e){}
   try { const d = await apiCall('/api/me'); fam = { state: 'in', ...d }; famNote = ''; inHint(true); try { d && d.plan && d.plan.active ? localStorage.setItem('owl.notes.paid', '1') : localStorage.removeItem('owl.notes.paid'); } catch(e){} }
-  catch(e){ if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
+  catch(e){
+    // Only a 401 means "signed out" (apiCall sets it). A lost connection or a busy server used to look the same: the family was shown
+    // as signed out and an unfinished practice lost its child. So: keep what is on the screen, or try twice more on a fresh page.
+    if (fam.state === 'in') return;
+    if (fam.state === 'loading' && location.protocol !== 'file:' && !(again >= 2)){ await new Promise(r => setTimeout(r, again === 1 ? 3000 : 1000)); return loadFam(again === 1 ? 2 : 1); }
+    if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
   if (fam.state === 'out') inHint(false); else if (fam.state === 'in'){ lpClean(); waClean(); }
   const packNew = packCheck();
   document.documentElement.classList.remove('maybein');
@@ -1321,13 +1338,15 @@ async function loadFam(){
   if (fam.state === 'in' && !fam.kidMode) wipClean(fam.kids.map(k => k.id));
   if (fam.kidMode && fam.kids[0]) wipBack(fam.kids[0].id);
   if (fam.kidMode && fam.kids[0] && (st.kid !== fam.kids[0].id || (!st.started && st.grade !== fam.kids[0].grade && BANK[bkey(fam.kids[0].grade)]))){ const k = fam.kids[0]; st = fresh(BANK[bkey(k.grade)] ? k.grade : st.grade, k.id); save(); }
+  const held = !!st.kid && st.home === undefined;
+  if (st.kid && kidById(st.kid)) st.home = homeOf(st.kid);
   if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
   if (!family() && !st.started && (st.mode === 'full' || st.mode === 'weekly')){ st.mode = 'sample'; save(); }
   if (family() && !st.started && st.mode === 'sample'){ st.mode = 'weekly'; save(); }
   syncPricing();
   if (firstLoad && fam.state === 'in' && !fam.kidMode && (!location.hash || location.hash === '#')) history.replaceState(null, '', location.pathname + location.search + '#family');
   firstLoad = false;
-  route(); if (!st.started || packNew || (st.done && st.kid && st.saved !== st.t0)) render();
+  route(); if (!st.started || held || packNew || (st.done && st.kid && st.saved !== st.t0)) render();
   // The practice bank of each child on this page, ahead of the first tap.
   if (fam.state === 'in') setTimeout(async () => { for (const k of (kidById(famChild) ? [kidById(famChild)] : fam.kids)) for (const s of ['math', 'read']) if (family(s)) await packSoon(SUBJ[s].pre + nearG(s, k.grade), k.state || ''); }, 1500);
   syncPull();
@@ -1491,15 +1510,18 @@ const tipFor = c => (prof && prof.tips && prof.tips[c]) || (bank && bank.tips &&
 const LVL = { 1: 'working on basic questions', 2: 'working on on-grade questions', 3: 'ready for challenge questions', 4: 'ready for next-grade questions' };
 const level = p => p >= 80 ? ['Strength', 'y'] : p >= 50 ? ['Growing', 'm'] : ['Focus', 'n'];
 
+// The skill areas of a child's test in one subject and grade, short name to full name: the state's own areas where it has its own test.
+function catNames(k, subj, grade){
+  const bk = BANK[SUBJ[subj].pre + grade], pr = STATE && STATE.profile && k.state && (k.state !== 'FL' || SUBJ[subj].only) ? STATE.profile(k.state, subj, grade) : null;
+  return Object.fromEntries(Object.entries((pr && pr.cats) || (bk && bk.cats) || {}).map(([c, v]) => [c, PLAIN_CAT[v] || v]));
+}
 // Compare the first and latest tests of the same grade: overall and per skill area.
-function progressOf(h, grade, test){
-  const g = h.filter(x => x.grade === grade && x.test === test && x.cats);
+function progressOf(h, last, k){
+  const subj = subjOfResult(last), grade = last.grade, g = h.filter(x => x.grade === grade && subjOfResult(x) === subj && x.cats);
   if (g.length < 2) return null;
   const half = Math.min(2, Math.floor(g.length / 2)), early = g.slice(0, half), late = g.slice(-half);
   const avg = (arr, f) => { let o = 0, n = 0; arr.forEach(x => { const v = f(x); if (v){ o += v[0]; n += v[1]; } }); return n ? Math.round(o / n * 100) : null; };
-  // Find the bank for this subject (math and reading share grades), by test name and skill-area keys.
-  const ks = Object.keys(g[g.length-1].cats);
-  const catsOf = (Object.values(BANK).find(b => b.short === test && b.cats && ks.every(c => c in b.cats)) || BANK[grade] || {}).cats || {};
+  const catsOf = catNames(k, subj, grade);
   const cats = Object.keys(catsOf).map(c => ({ c, name: catsOf[c], a: avg(early, x => x.cats[c]), b: avg(late, x => x.cats[c]) })).filter(x => x.a != null && x.b != null);
   const lastMissed = new Set(g[g.length-1].missed || []);
   const fixed = [...new Set(g.slice(0, -1).flatMap(x => x.missed || []))].filter(c => !lastMissed.has(c)).sort();
@@ -4107,7 +4129,7 @@ function report(){
   if (st.seenAt !== st.t0 && !st.preview){ st.seenAt = st.t0; seenAdd(st.seq); if (st.planDay){ const sv = plGet(); if (sv){ sv.done[st.planDay] = Date.now(); plSet(sv); } } save(); }
   if (kid && st.saved !== st.t0 && !st.preview){
     lpBuild(kid, res); st.saved = st.t0; save();
-    apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot,
+    apiCall('/api/results', 'POST', { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, subj: st.subject, mode: modeKey(), got, n: tot,
       cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), mk: mistakeKinds(miss), tops: (ts => res.reduce((o, r) => { const t = ts.find(t => TOPICS.match(t, r.it)); if (t){ const v = o[t.id] = o[t.id] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}))(topicsFor()), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort(),
       skills: res.reduce((o, r) => { const c = (r.it.align || {})['FL-BEST'] || Object.values(r.it.align || {})[0]; if (c) { const v = o[c] = o[c] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}) })
       .then(loadFam).catch(() => { st.saved = null; save(); const n = document.getElementById('savenote'); if (n) n.textContent = 'We could not save this result. Check your connection and reload the page to try again.'; });
@@ -4119,7 +4141,7 @@ function report(){
   const prevH = kid ? (fam.hist[kid.id] || []).filter(x => x.t0 !== st.t0) : [];
   const prev = prevH.filter(x => x.grade === st.grade && x.test === bank.short && x.mode === modeKey()).pop();
   // Topic practice counts toward the day's 10 minutes (tenDays); say so when this result is what completes it or adds to it.
-  const tenNow = !!kid && !st.preview && st.mode === 'topic' && !st.daily && family(st.subject) && tenDays([...prevH, { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), n: tot }], st.subject, Date.now() - 2 * 864e5).has(dToday());
+  const tenNow = !!kid && !st.preview && st.mode === 'topic' && !st.daily && family(st.subject) && tenDays([...prevH, { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, subj: st.subject, mode: modeKey(), n: tot }], st.subject, Date.now() - 2 * 864e5).has(dToday());
   const ranked = byCat.filter(b => b.n).map(b => ({ ...b, p: Math.round(b.ok / b.n * 100) })).sort((a, b) => a.p - b.p);
   const focus = ranked.filter(b => b.p < 80).slice(0, 2);
   const bench = {};
@@ -4133,7 +4155,7 @@ function report(){
     // Ticks a parent made on the dashboard show here too, when this device has none of its own.
     const w = waGet(kid.id, st.t0); if (w && !Object.keys(st.wp || {}).length && w.q.some(x => x.m)){ st.wp = {}; w.q.forEach(x => { if (x.m) st.wp[x.id] = x.m; }); wchk.forEach(i => { if (!String(st.ans[i.id] || '').trim()) st.wp[i.id] = i.rubric.map(() => 0); }); }
   }
-  const newBadges = kid && !st.preview ? (() => { const before = earned(prevH, kid), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, mode: modeKey(), got, n: tot, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur], kid); return badgesOf(stkList([...prevH, cur], kid)).filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
+  const newBadges = kid && !st.preview ? (() => { const before = earned(prevH, kid), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, subj: st.subject, mode: modeKey(), got, n: tot, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur], kid); return badgesOf(stkList([...prevH, cur], kid)).filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
 
   app.innerHTML = `
     ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
@@ -4267,6 +4289,8 @@ function packOops(){
 }
 function render(){
   sigFlush();
+  // An unfinished practice waits for the family when we do not know the child's state yet (saved before 2026-12-30).
+  if (st.kid && st.started && st.home === undefined && fam.state === 'loading'){ document.getElementById('app').innerHTML = '<p class="note" role="status">Loading your practice…</p>'; return; }
   if (!BANK[bkey(st.grade)]) st = fresh(gradesFor(st.subject)[0] || '3', st.kid);
   setup(st.grade);
   if (packErr) return packOops(); // before anything looks at the saved place in a test, so that place is kept
@@ -4777,7 +4801,7 @@ function printCard(nick, login, password){
 /* A child's own page: switcher, Math / Reading tabs, skills by status, goal, recent activity, scores, stickers. */
 // Bank short names miss grades or state-named tests (STAAR Reading, CAASPP ELA...), so fall back to the test name.
 const READ_TEST = /Reading|ELA|Literacy|English/i;
-const subjOfResult = x => { if (/Civics EOC/i.test(x.test || '')) return 'socfl'; if (/Civics/i.test(x.test || '')) return 'civ'; if (/DeSSA Social Studies/i.test(x.test || '')) return 'socde'; if (/Georgia Milestones Social Studies/i.test(x.test || '')) return 'socga'; if (/ILEARN Social Studies/i.test(x.test || '')) return 'socin'; if (/KSA Social Studies/i.test(x.test || '')) return 'socky'; if (/LEAP Social Studies/i.test(x.test || '')) return 'socla'; if (/MCAP Social Studies/i.test(x.test || '')) return 'socmd'; if (/M-STEP Social Studies/i.test(x.test || '')) return 'socmi'; if (/TCAP Social Studies/i.test(x.test || '')) return 'soctn'; if (/SOL Social Studies/i.test(x.test || '')) return 'socva'; if (/Forward Social Studies/i.test(x.test || '')) return 'socwi'; if (/Social Studies/i.test(x.test || '')) return 'soc'; if (/Science/i.test(x.test || '')) return 'sci'; const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
+const subjOfResult = x => { if (x.subj && SUBJ[x.subj]) return x.subj; /* the server fills it in, also for old results (src/subject.js); the rest is for a result not saved yet */ if (/Civics EOC/i.test(x.test || '')) return 'socfl'; if (/Civics/i.test(x.test || '')) return 'civ'; if (/DeSSA Social Studies/i.test(x.test || '')) return 'socde'; if (/Georgia Milestones Social Studies/i.test(x.test || '')) return 'socga'; if (/ILEARN Social Studies/i.test(x.test || '')) return 'socin'; if (/KSA Social Studies/i.test(x.test || '')) return 'socky'; if (/LEAP Social Studies/i.test(x.test || '')) return 'socla'; if (/MCAP Social Studies/i.test(x.test || '')) return 'socmd'; if (/M-STEP Social Studies/i.test(x.test || '')) return 'socmi'; if (/TCAP Social Studies/i.test(x.test || '')) return 'soctn'; if (/SOL Social Studies/i.test(x.test || '')) return 'socva'; if (/Forward Social Studies/i.test(x.test || '')) return 'socwi'; if (/Social Studies/i.test(x.test || '')) return 'soc'; if (/Science/i.test(x.test || '')) return 'sci'; const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
 function skillStatus(k, subj, all){
   const key = SUBJ[subj].pre + k.grade, home = k.state || curState(), ts = topicsAll(key, home), core = topicsOf(key, home); // topics outside the state's own list show once they have been practiced
   // One cumulative percentage per skill (Nick 2026-12-17): every question answered on that skill, from topic sets,
@@ -5627,12 +5651,12 @@ function renderFamily(){
   };
   const card = k => {
     const all = fam.hist[k.id] || [], h = all.filter(x => !/^(topic|daily)/.test(String(x.mode))), tps = all.filter(x => String(x.mode).startsWith('topic')), last = h[h.length-1], have = earned(all, k);
-    const tname = x => { const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k.endsWith(x.grade)) && TOPICS[k]); const t = k && TOPICS[k].find(t => 'topic:' + t.id === x.mode); return t ? t.name : String(x.mode).startsWith('topic:sim-') ? 'Simulation practice' : 'Topic practice'; };
+    const tname = x => { const t = (TOPICS[SUBJ[subjOfResult(x)].pre + x.grade] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : String(x.mode).startsWith('topic:sim-') ? 'Simulation practice' : 'Topic practice'; };
     const weak = [...new Set(h.slice(-3).flatMap(x => x.missed))].slice(0, 8);
     const open = famView === k.id, av = avatar(k), wip = !!wipOf(k.id);
     const subs = Object.keys(SUBJ).map(s => { const r = all.filter(x => subjOfResult(x) === s), n = r.reduce((a, x) => a + (x.n || 0), 0); return { s, n, p: pctN(r.reduce((a, x) => a + (x.got || 0), 0), n) }; })
       .filter(x => x.n || hasSubj(x.s, k.state, k.grade));
-    const pr = open && last ? progressOf(h, last.grade, last.test) : null;
+    const pr = open && last ? progressOf(h, last, k) : null;
     return `<div class="kid${open ? ' wide' : ''}">
       <div class="khead"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span>
         <div><h3><a href="#child/${esc(k.id)}">${esc(k.nick)}</a></h3><small>${gname(k.grade)} · ${esc(kidWhere(k))} · ${have.size} ${stkW(k, have.size)}</small></div></div>
@@ -5643,7 +5667,7 @@ function renderFamily(){
       ${open && !family('any') ? `<div class="prog">${upsell('Progress and the sticker book')}</div>` : ''}
       ${open && family('any') ? `<div class="prog">
         ${h.length ? `<h4>Scores over time</h4>${trendChart(h)}` : ''}
-        ${pr ? `<h4>Improvement in ${gname(last.grade)} ${esc(last.test)}</h4>
+        ${pr ? `<h4>Improvement in ${gname(last.grade)} ${esc(SUBJ[subjOfResult(last)].name.toLowerCase())}</h4>
           <p>${pr.half > 1 ? `First ${pr.half} tests` : 'First test'}: <b>${pr.a}%</b> · ${pr.half > 1 ? `latest ${pr.half}` : 'latest'}: <b>${pr.b}%</b> · ${delta(pr.b - pr.a)}</p>
           <div class="cats">${pr.cats.map(c => `<div class="cat"><span>${esc(c.name)}</span><span>${c.a}% → ${c.b}% ${delta(c.b - c.a)}</span><div class="track"><i style="width:${c.b}%"></i></div></div>`).join('')}</div>
           ${pr.fixed.length ? `<p class="note"><b>Skills now right that were missed before:</b> ${[...new Set(pr.fixed.map(c => skillOf(c).name))].map(esc).join(', ')}</p>` : ''}
@@ -5921,7 +5945,7 @@ if (/[?&]billing=done/.test(location.search)){
 })();
 route();
 loadFam();
-window.OWL_DEBUG = () => ({ items, byId, st, stepHint, hintTip, topicsFor, topicsCore, topicsAlso, lessonOf, render, figs, fam, showLesson, topicPool, mistakeKind, fingerCard, skillStatus, diagnose, colWork, boardHtml, credit, prof, TL, pick: (s, g) => { st = fresh(g, null, s); setup(g); } });
+window.OWL_DEBUG = () => ({ items, byId, st, stepHint, hintTip, topicsFor, topicsCore, topicsAlso, lessonOf, render, figs, fam, showLesson, topicPool, mistakeKind, fingerCard, skillStatus, diagnose, colWork, boardHtml, credit, prof, TL, subjOfResult, readiness, progressOf, seenGet, pick: (s, g, kid) => { st = fresh(g, kid || null, s); setup(g); } });
 document.getElementById('restart').onclick = reset;
 
 render();

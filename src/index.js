@@ -16,6 +16,7 @@ import { bank } from './bank.js';
 import { worksheet, KEEP_DAYS as SHEET_DAYS } from './worksheet.js';
 import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './billing.js';
 import { videoGet } from './video.js';
+import { subjFor, BANK_PRE } from './subject.js';
 
 const SITE = 'https://owlmarkapp.com';
 const CONSENT_VERSION = 'coppa-2026-12-15';
@@ -302,9 +303,9 @@ const gradeLog = s => { try { return (JSON.parse(s || '[]') || []).filter(t => n
 async function me(p, env) {
   const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal, pgoal AS pg, tts, wsave, grade_log, reward FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
     .map(({ grade_log, reward, ...k }) => { const l = gradeLog(grade_log); return { ...k, reward: rewardOf(reward), rewards: rewardsOf(reward), gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
-  const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
-  const hist = {};
-  for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: r.mk ? JSON.parse(r.mk) : null, tops: r.tops ? JSON.parse(r.tops) : null });
+  const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, subj, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
+  const hist = {}, home = Object.fromEntries(kids.map(k => [k.id, k.state]));
+  for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, subj: subjFor(r, home[r.kid_id]), cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: r.mk ? JSON.parse(r.mk) : null, tops: r.tops ? JSON.parse(r.tops) : null });
   const fb = await env.DB.prepare('SELECT MAX(created_at) AS t FROM feedback WHERE parent_id = ?').bind(p.id).first();
   return json({ ok: true, email: p.email, since: p.p_at, fbAt: fb && fb.t || null, hasPw: !!p.has_pw, verified: !!p.verified, report: await reportState(p, env), viaLink: p.via === 'link' && now() - p.s_at < 30 * 60000, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
 }
@@ -363,8 +364,8 @@ async function kidMe(p, env) {
   const k = await env.DB.prepare('SELECT id, nick, grade, color AS c, state, goal, pgoal AS pg, tts, wsave, picked, reward FROM kids WHERE id = ? AND parent_id = ?').bind(p.kid_id, p.id).first();
   if (!k) return fail(401, 'Please sign in.');
   k.rewards = rewardsOf(k.reward); k.reward = k.rewards[0] || null;
-  const res = (await env.DB.prepare('SELECT t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE kid_id = ? ORDER BY t0').bind(k.id).all()).results
-    .map(r => ({ ...r, cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: r.mk ? JSON.parse(r.mk) : null, tops: r.tops ? JSON.parse(r.tops) : null }));
+  const res = (await env.DB.prepare('SELECT t0, t1, grade, test, subj, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE kid_id = ? ORDER BY t0').bind(k.id).all()).results
+    .map(r => ({ ...r, subj: subjFor(r, k.state), cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: r.mk ? JSON.parse(r.mk) : null, tops: r.tops ? JSON.parse(r.tops) : null }));
   return json({ ok: true, kidMode: true, consent: true, kids: [k], hist: { [k.id]: res }, plan: await planOf(p, env) });
 }
 
@@ -456,8 +457,10 @@ async function addResult(req, p, env) {
   const int = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
   const n = int(d.n, 200), got = Math.min(int(d.got, 200), n);
   if (!n || !GRADES.has(String(d.grade))) return fail(400, 'Bad result.');
+  // Skill areas. Their short names come from each state's own test: c24 (Smarter Balanced), NBT, A-T, h1. Until 2026-12-30 only small
+  // letters and at most 8 areas were kept, so most states' math areas were dropped here. tools/check-save.cjs tests every state.
   const cats = {};
-  for (const [k, v] of Object.entries(d.cats || {}).slice(0, 8)) if (/^[a-z]{1,8}$/.test(k) && Array.isArray(v)) cats[k] = v[2] == null ? [int(v[0], 200), int(v[1], 200)] : [int(v[0], 200), int(v[1], 200), Math.max(1, Math.min(4, int(v[2], 4)))];
+  for (const [k, v] of Object.entries(d.cats || {}).slice(0, 24)) if (/^[A-Za-z][A-Za-z0-9-]{0,11}$/.test(k) && Array.isArray(v)) cats[k] = v[2] == null ? [int(v[0], 200), int(v[1], 200)] : [int(v[0], 200), int(v[1], 200), Math.max(1, Math.min(4, int(v[2], 4)))];
   const missed = (Array.isArray(d.missed) ? d.missed : []).map(String).filter(c => /^(MA\.[K0-9]{1,2}\.[A-Z]{1,3}|ELA\.[K0-9]{1,2}\.[A-Z]{1,2})\.\d\.\d$/.test(c)).slice(0, 60);
   const codeOk = c => /^(MA\.[K0-9]{1,2}\.[A-Z]{1,3}|ELA\.[K0-9]{1,2}\.[A-Z]{1,2})\.\d\.\d$/.test(c), skills = {};
   for (const [c, v] of Object.entries(d.skills && typeof d.skills === 'object' ? d.skills : {}).slice(0, 40)) if (codeOk(c) && Array.isArray(v)) { const sn = int(v[1], 200); if (sn) skills[c] = [Math.min(int(v[0], 200), sn), sn]; }
@@ -465,15 +468,15 @@ async function addResult(req, p, env) {
   for (const [k, v] of Object.entries(d.tops && typeof d.tops === 'object' ? d.tops : {}).slice(0, 60)) if (/^[a-z0-9]{1,12}$/.test(k) && Array.isArray(v)) { const tn = int(v[1], 200); if (tn) tops[k] = [Math.min(int(v[0], 200), tn), tn]; }
   const mk = {};
   for (const [k, v] of Object.entries(d.mk && typeof d.mk === 'object' ? d.mk : {}).slice(0, 20)) if (/^[a-zA-Z]{2,12}$/.test(k)) { const c = int(v, 200); if (c) mk[k] = c; }
-  await env.DB.prepare(`INSERT OR IGNORE INTO results (id, kid_id, parent_id, t0, t1, grade, test, mode, got, n, cats, missed, created_at, skills, mk, tops)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(newId('r_'), kid.id, p.id, int(d.t0, 9e15), int(d.t1, 9e15), String(d.grade), String(d.test || '').slice(0, 30),
-      d.mode === 'full' ? 'full' : d.mode === 'weekly' ? 'weekly' : d.mode === 'daily' ? 'daily' : /^topic:(sim-)?[a-z0-9]{1,12}$/.test(String(d.mode)) ? String(d.mode) : 'sample', got, n, JSON.stringify(cats), JSON.stringify(missed), now(), JSON.stringify(skills), JSON.stringify(mk), JSON.stringify(tops)).run();
+  await env.DB.prepare(`INSERT OR IGNORE INTO results (id, kid_id, parent_id, t0, t1, grade, test, mode, got, n, cats, missed, created_at, skills, mk, tops, subj)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(newId('r_'), kid.id, p.id, int(d.t0, 9e15), int(d.t1, 9e15), String(d.grade), String(d.test || '').slice(0, 60),
+      d.mode === 'full' ? 'full' : d.mode === 'weekly' ? 'weekly' : d.mode === 'daily' ? 'daily' : /^topic:(sim-)?[a-z0-9]{1,12}$/.test(String(d.mode)) ? String(d.mode) : 'sample', got, n, JSON.stringify(cats), JSON.stringify(missed), now(), JSON.stringify(skills), JSON.stringify(mk), JSON.stringify(tops), BANK_PRE[d.subj] !== undefined ? d.subj : null).run();
   return json({ ok: true });
 }
 
 /* ---------- cross-device progress (seen questions, plan checkmarks, free samples) ---------- */
-const SYNC_KEY = /^(seen\.[A-Za-z0-9 _-]{1,30}\.[K0-9]{1,2}|plan\.[A-Za-z0-9_-]{1,12}|samples\.[a-z]{1,8}\.\d{4}-\d{1,2}-\d{1,2}|goal\.wk|wp\.s|lp\.s|wa\.\d{12,14})$/;
+const SYNC_KEY = /^(seen\.[A-Za-z0-9 _+-]{1,60}\.[K0-9]{1,2}|plan\.[A-Za-z0-9_-]{1,12}|samples\.[a-z]{1,8}\.\d{4}-\d{1,2}-\d{1,2}|goal\.wk|wp\.s|lp\.s|wa\.\d{12,14})$/;
 const SYNC_MAX = 120000;  // bytes per value (about 3,000 question ids)
 // wa.<test start time>: one finished practice's written answers, kept only for a child whose parent turned on "save written
 // answers" (kids.wsave), for WA_DAYS days after the practice. Everything else in kid_state is ids, counts and checkmarks.
@@ -511,7 +514,7 @@ async function exportData(p, env) {
     exported_at: new Date().toISOString(),
     parent: await env.DB.prepare('SELECT email, created_at, consent_version, consent_at FROM parents WHERE id = ?').bind(p.id).first(),
     children: await q('SELECT id, nick, grade, state, reward, tts, wsave, created_at FROM kids WHERE parent_id = ?'),
-    results: await q('SELECT kid_id, t0, t1, grade, test, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ?'),
+    results: await q('SELECT kid_id, t0, t1, grade, test, subj, mode, got, n, cats, missed, skills, mk, tops FROM results WHERE parent_id = ?'),
     worksheets: await q('SELECT id, kid_id, kind, slot, grade, qs, created_at FROM worksheets WHERE parent_id = ?'),
     progress: await q('SELECT kid_id, k, v, t FROM kid_state WHERE parent_id = ?'),
     feedback: await q('SELECT rating, good, fix, page, extra, created_at FROM feedback WHERE parent_id = ?'),

@@ -95,6 +95,11 @@ function sample(items, n) {
 }
 const used = (items, all) => { const o = {}; for (const it of items) for (const p of [].concat(it.psg || [])) if (all[p]) o[p] = all[p]; return o; };
 
+// The weekly email reads the names of skills from items/skills.json, which tools/skills-map.js makes from the topics. It must not fall behind.
+{ const m = JSON.parse(fs.readFileSync(path.join(PUB, 'items/skills.json'), 'utf8')), old = [];
+  for (const k in TP) if (Array.isArray(TP[k])) for (const t of TP[k]) if (!m.topics[k] || !m.topics[k][t.id]) old.push(k + ' ' + t.id);
+  if (old.length) stop(`items/skills.json is out of date (${old.slice(0, 5).join(', ')}). Serve public/ on port 8811 and run node tools/skills-map.js`); }
+
 /* ---------- 4. Write dist/ ---------- */
 fs.rmSync(OUT, { recursive: true, force: true });
 const keep = new Set(['items/skills.json', 'items/owl-notes-data.js']); // names of skills, and the free Owl Notes

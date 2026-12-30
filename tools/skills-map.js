@@ -2,12 +2,12 @@
 //   codes:  benchmark code -> skill (topic) name
 //   topics: bank key -> { topic id -> name },  shorts: bank key -> test short name (as saved in results.test)
 // Re-run after changing topics or banks:
-//   (cd public && python3 -m http.server 8765) & node tools/skills-map.js
+//   (cd public && python3 -m http.server 8811) & node tools/skills-map.js
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {
   const b = await chromium.launch(), p = await b.newPage();
-  await p.goto('http://localhost:8765/'); await p.waitForTimeout(1500);
+  await p.goto('http://localhost:8811/'); await p.waitForTimeout(1500);
   const map = await p.evaluate(() => {
     const codes = {}, topics = {}, shorts = {}, cats = {};
     for (const [key, ts] of Object.entries(window.OWL_TOPICS)) if (Array.isArray(ts)) {

@@ -121,3 +121,5 @@ migrations.push(
   `CREATE INDEX IF NOT EXISTS waitlist_token ON waitlist (token)`
 );
 schema.push(`CREATE TABLE IF NOT EXISTS updates (n INTEGER PRIMARY KEY, token TEXT NOT NULL, drafted_at INTEGER NOT NULL, approved_at INTEGER, done_at INTEGER, sent INTEGER NOT NULL DEFAULT 0)`);
+// The subject of a result, as the app's own key ('math', 'read', 'sci', 'socky' ...). NULL on results from before 2026-12-30 (src/subject.js).
+migrations.push(`ALTER TABLE results ADD COLUMN subj TEXT`);
