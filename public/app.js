@@ -260,6 +260,7 @@ function askFrom(u, n){
 const nextTask = () => { const c = prefer(tasks, seenGet()); return c[((st.t0 | 0) >>> 0) % c.length]; };
 function extend(){
   if (st.mode === 'topic' || st.mode === 'recheck') return false;
+  if (st.mode === 'weekly' && st.wq && st.seq.length < st.wq.length) return wkNext();
   const target = st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length;
   const extra = st.seq.filter(id => byId[id] && byId[id].stretch).length; // challenge questions are extra, not part of the scored length
   if (st.seq.length - extra >= target) return false;
@@ -725,7 +726,7 @@ const qLv = it => { if (it._lv) return it._lv; const d = it.diff || 2, steps = (
    - free quick practice: starts easy for everybody; a child who gets all right meets 3 easy, 3 medium and 4 hard questions (samplePath);
    - topic practice: easy for a new skill, then by the scores on that skill (under 60% easy, 60 to 79% the same start, 80% or more one level up);
    - daily 10: the same, by the scores in the subject; the questions on weak skills have a ladder of their own that starts easy.
-   The weekly 20 and the full-length tests have their own rules and do not use this. No level is saved: it is worked out again from the scores. */
+   The weekly 20 uses the same steps (wkStart); the full-length tests have their own rules. No level is saved: it is worked out again from the scores. */
 const LV0 = 2, SAMPLE_PATH = i => i < 3 ? 2 : i < 6 ? 3 : 4;
 // The level after the questions ids, for a set that started at level L. path(i): the highest level at place i of the set, for the free practice.
 function lvAfter(L, ids, path){
@@ -768,7 +769,9 @@ function lvFill(a, b, L, set){
     if (texty) fromTexts(pool, 1);
     else if (set){ // the middle of a science set is one investigation, as on the state tests
       const mine = {}; for (const it of pool) if (it.psg) mine[setKey(it)] = (mine[setKey(it)] || 0) + 1;
-      fromTexts(l0.filter(it => it.psg && mine[setKey(it)] > 1 && !asked.has(it.id) && !seen.has(it.id) && !it.stretch && !it.reason && !it.pt && ok(it)), 3); if (!got.length) return 0; }
+      fromTexts(l0.filter(it => it.psg && mine[setKey(it)] > 1 && !asked.has(it.id) && !seen.has(it.id) && !it.stretch && !it.reason && !it.pt && ok(it)), 3); if (!got.length) return 0;
+      // Too hard right now: ask single questions and look again after the next answer, as long as this skill has enough single ones near the child's level.
+      if (got.reduce((m, x) => m + qLv(x), 0) > got.length * (L + 1) && pool.filter(it => !it.psg && qLv(it) <= L + 1).length >= seq.length - a) return 0; }
     const lone = pool.filter(it => !it.psg), rest = lone.length >= n ? lone : pool.filter(it => !isSimQ(it));
     while (got.length < n){ let best = null, bv = Infinity; for (const it of rest.length > got.length ? rest : pool) if (!got.includes(it)){ const v = cost(it) + (it.psg ? .8 : 0); if (v < bv){ bv = v; best = it; } } if (!best) break; got.push(best); told.push(best); }
     if (got.length < n) return 0;
@@ -776,12 +779,12 @@ function lvFill(a, b, L, set){
     const ids = got.map(x => x.id), out = seq.slice(0, a).concat(ids), spare = seq.slice(a).filter(id => !ids.includes(id)); // the places after this group are filled again when it is over
     st.seq = out.concat(spare.slice(0, seq.length - out.length));
   } else for (let i = a; i < b; i++){ // daily and weekly mixes: each place keeps its skill
-    const it = byId[seq[i]]; if (!it || !ok(it) || isSimQ(it) || (st.mode === 'weekly' && st.ans[it.id] != null)){ if (it) told.push(it); continue; }
+    const it = byId[seq[i]]; if (!it || !ok(it) || isSimQ(it) || 0){ if (it) told.push(it); continue; }
     const t = ts.find(x => st.daily ? x.id === (st.dtop || {})[it.id] : TOPICS.match(x, it)); if (!t){ told.push(it); continue; }
     const key = it.psg ? setKey(it) : '', others = new Set(seq.filter((id, k) => k !== i && byId[id] && byId[id].psg).map(id => setKey(byId[id]))), used = new Set(seq.filter((_, k) => k !== i));
     const th = x => THEMES.findIndex(re => re.test(`${x.stem || ''} ${x.text || ''}`)), many = k => k >= 0 && seq.filter((id, m) => m !== i && byId[id] && th(byId[id]) === k).length >= THEME_MAX;
-    let best = it, bv = cost(it) - .05;
-    for (const x of topicPool(t, L <= 2)){ if (used.has(x.id) || !ok(x) || isSimQ(x) || (key && others.has(key) ? !x.psg || setKey(x) !== key : x.psg && others.has(setKey(x))) || (st.subject === 'sci' && many(th(x)))) continue; const v = cost(x) + (x.psg && !it.psg ? .8 : 0); if (v < bv){ bv = v; best = x; } }
+    const no5 = x => set === 5 && qLv(x) === 5; let best = it, bv = no5(it) ? 1e9 : cost(it) - .05;
+    for (const x of topicPool(t, L <= 2)){ if (used.has(x.id) || no5(x) || !ok(x) || isSimQ(x) || (key && others.has(key) ? !x.psg || setKey(x) !== key : x.psg && others.has(setKey(x))) || (st.subject === 'sci' && many(th(x)))) continue; const v = cost(x) + (x.psg && !it.psg ? .8 : 0); if (v < bv){ bv = v; best = x; } }
     told.push(best); if (best === it) continue;
     seq[i] = best.id; for (const m of [st.dpart, st.dtop]) if (m && m[it.id] !== undefined){ m[best.id] = m[it.id]; delete m[it.id]; }
   }
@@ -794,9 +797,45 @@ function lvNext(at){
   const done = st.seq.slice(0, at), left = st.seq.length - at; let L, n = 1, got = 0;
   if (st.daily){ const weak = id => (st.dpart || {})[id] === 'fix', w = weak(st.seq[at]); L = lvAfter(w ? LV0 : st.lv0, done.filter(id => weak(id) === w)); }
   else { L = lvAfter(st.lv0, done); const tp = topicPool(one); if (!curPart && tp.filter(it => it.psg).length > tp.length * .8) n = left > 4 ? 3 : left; }
-  if (one && st.subject === 'sci' && at === 3 && left > 5 && !curPart) got = lvFill(at, at + 3, L, 1);
+  if (one && st.subject === 'sci' && at >= 3 && left > 3 && !curPart && !done.some(id => byId[id] && byId[id].psg)) got = lvFill(at, at + 3, L, 1);
   if (!got) got = lvFill(at, at + n, L);
   st.lvEnd = at + (got || n);
+}
+/* THE WEEKLY 20 (Nehal 2026-12-30): the same rule as the daily 10, with no hints and at most five extra hard questions. The whole set is planned at
+   the start (st.wq: which skill each place is for), and each question is chosen when the child gets to it. A changed answer counts from the next
+   new question on. Reading asks 3 or 4 questions on each text (st.wt: [place, how many]); before, it had up to 14 texts with one question each. */
+const WK_TOP = 5;
+// Which questions (so which skills) the set is planned with: the last plan weeks, or the state's own mix of topics in a subject without a weekly plan (social studies).
+function wkPlan(){ const l = weeklySeq(st.wn || WEEKLY_N); if (l.length) return l; st.wq = null; st.seq = []; while (extend()); const ids = st.seq.filter(id => !byId[id].stretch); st.seq = []; return ids; }
+function wkStart(ids){
+  st.wt = [];
+  if (st.subject === 'read'){ const txt = ids.filter(id => byId[id].psg), lone = ids.filter(id => !byId[id].psg);
+    if (txt.length > 1){ const n = Math.ceil(txt.length / 4), out = [];
+      for (let b = 0; b < n; b++){ out.push(...lone.slice(Math.round(lone.length * b / (n + 1)), Math.round(lone.length * (b + 1) / (n + 1)))); const m = Math.floor(txt.length / n) + (b < txt.length % n ? 1 : 0); st.wt.push([out.length, m]); out.push(...Array(m).fill(null)); }
+      out.push(...lone.slice(Math.round(lone.length * n / (n + 1)))); let k = 0; ids = out.map(id => id === null ? txt[k++] : id); } }
+  st.wq = ids; st.seq = []; st.lv0 = startLv(null); return ids.length ? wkNext() : false;
+}
+// The best text for this level with n questions, most of them on the skills of these plan weeks.
+function wkText(a, n, L, top){
+  const seen = seenGet(), used = new Set(st.seq), h = (st.t0 | 0) + a, ts = weeklyTopics().map(o => ({ ...o, t: topicsFor().find(x => x.id === o.id) })).filter(o => o.t);
+  const rnd = id => { let x = h; for (const c of String(id)) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1000 / 1000; };
+  const read = new Set(st.seq.flatMap(id => [].concat((byId[id] || {}).psg || []))), core = topicsFor(), by = new Map();
+  for (const it of Object.values(byId)) if (it.psg && it.type !== 'write' && !it.stretch && !it.reason && !it.pt && !it.tst && (L <= 2 || !it.rsv) && !used.has(it.id) && ![].concat(it.psg).some(k => read.has(k) || (psgOf(k) || {}).xl) && !(top && qLv(it) === 5)){ const k = [].concat(it.psg).join('+'); (by.get(k) || by.set(k, []).get(k)).push(it); }
+  const old = new Set([...seen].map(id => byId[id]).filter(x => x && x.psg).flatMap(x => [].concat(x.psg))), have = {}; for (const id of st.seq){ const t = byId[id] && ts.find(o => TOPICS.match(o.t, byId[id])); if (t) have[t.id] = (have[t.id] || 0) + 1; }
+  let best = null, bv = Infinity;
+  for (const [k, l] of by){ const cost = it => { const o = ts.find(x => TOPICS.match(x.t, it)); return lvOff(it, L) + (seen.has(it.id) ? 2.5 : 0) + (o ? .15 * (have[o.id] || 0) - (o.cur ? .5 : 0) : core.some(x => TOPICS.match(x, it)) ? 1.2 : 2.5) + (belowLv(it) ? .8 : 0); };
+    const c = []; for (const it of l.map(it => [cost(it), it]).sort((x, y) => x[0] - y[0]).map(x => x[1])) if (c.length < n && !c.some(x => stemFam(x) === stemFam(it))) c.push(it); if (c.length < Math.min(n, 2)) continue;
+    const v = c.reduce((m, x) => m + cost(x), 0) / c.length + (n - c.length) * .8 + (k.split('+').some(x => old.has(x)) ? 1.5 : 0) + (k.includes('+') && L <= 2 ? .6 : 0) + .5 * rnd(k); if (v < bv){ bv = v; best = c; } }
+  const l0 = Object.values(byId); return best ? best.sort((x, y) => l0.indexOf(x) - l0.indexOf(y)).map(x => x.id) : [];
+}
+function wkNext(){
+  const a = st.seq.length; if (!st.wq || a >= st.wq.length) return false;
+  const top = st.seq.filter(id => byId[id] && qLv(byId[id]) === 5).length >= WK_TOP, L = Math.min(top ? 4 : 5, lvAfter(st.lv0, st.seq)), blk = (st.wt || []).find(b => b[0] === a);
+  const ids = blk ? wkText(a, blk[1], L, top) : [], n = blk ? Math.max(1, ids.length) : 1;
+  st.seq = st.seq.concat(ids, st.wq.slice(a + ids.length));
+  if (!ids.length) lvFill(a, a + 1, L, top ? 5 : 0);
+  else if (n < blk[1]) st.wt.push([a + n, blk[1] - n]); // a short text: the rest of its places go to another one
+  st.wq = st.seq; st.seq = st.wq.slice(0, a + n); items = st.seq.map(id => byId[id]).filter(Boolean); return true;
 }
 function lvStart(){ if (!st.seq.length) return; st.lv0 = startLv(st.daily ? null : st.topic); st.lvEnd = 0; lvNext(0); }
 // Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included,
@@ -1214,7 +1253,7 @@ function startTest(mode, day){
   resumeAsk = false; st.preview = pvFor(st.kid);
   if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); syncMark(capKey()); } catch(e){} }
   st.mode = mode; st.daily = 0; st.planDay = day || null; st.wn = mode === 'weekly' && day ? PLAN_DAY_N : null;
-  st.started = true; jotReset(); st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); save(); setup(st.grade); if (mode === 'weekly') st.seq = thinWarm(weeklySeq(st.wn || WEEKLY_N)); if (!st.seq.length) extend(); save(); render();
+  st.started = true; jotReset(); st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); save(); setup(st.grade); st.wq = null; if (mode === 'weekly') wkStart(thinWarm(wkPlan())); if (!st.seq.length) extend(); save(); render();
   goPractice();
 }
 let st = null; st = load() || fresh();
@@ -1247,7 +1286,7 @@ addEventListener('storage', e => { if (e.key !== 'owl.sess' || !e.newValue || fa
    move, sig: which test, s: the practice, or null once it is finished or discarded } and syncs like other progress, newest wins. Typed
    writing, scratch notes and highlights never go into it: they stay on the device where they were made (wipSlim). A different
    unfinished practice on the other device is left alone. The server deletes it 30 days after the last change. */
-const wipcKey = kid => `owl.wipc.${kid}.s`, wipSig = o => o && (o.seq || []).length ? [o.subject, o.grade, o.mode, o.topic || '', o.daily || 0, ...o.seq.slice(0, 3)].join('|') : '';
+const wipcKey = kid => `owl.wipc.${kid}.s`, wipSig = o => o && (o.seq || []).length ? [o.subject, o.grade, o.mode, o.topic || '', o.daily || 0, o.seq[0]].join('|') /* only the first question: the ones after it depend on the answers */ : '';
 const wipcGet = kid => { try { return JSON.parse(localStorage.getItem(wipcKey(kid))); } catch(e){ return null; } };
 const typedAns = v => typeof v === 'string' && v.length > 24;
 function wipSlim(o){ const { sig, tl, wp, wpOpen, ...s } = o; s.ans = Object.fromEntries(Object.entries(o.ans || {}).filter(([id, v]) => !(typedAns(v) || (byId[id] && (byId[id].type === 'write' || byId[id].rubric))))); return s; }
@@ -1688,6 +1727,14 @@ const PLAIN_CAT = {
   'Reading Across Genres and Vocabulary': 'Comparing texts and word meanings' };
 const tipFor = c => (prof && prof.tips && prof.tips[c]) || (bank && bank.tips && bank.tips[c]) || TIPS[c] || 'Review the explanations for the missed questions together, then try a few similar ones.';
 // Where the adaptive engine finished in each skill area.
+// How hard the questions of a weekly practice were, in words for the parent (Nehal 2026-12-30): the level most questions came from when it holds
+// at least 8 of 20, else the two biggest ones. It is worked out from the questions asked and is not saved with the score.
+const LV_NAME = ['', 'very easy', 'easy', 'medium', 'hard', 'very hard'];
+function lvSay(ids){
+  const n = [0, 0, 0, 0, 0, 0]; let all = 0; for (const id of ids) if (byId[id] && byId[id].type !== 'write' && !byId[id].stretch){ n[qLv(byId[id])]++; all++; }
+  const o = [1, 2, 3, 4, 5].filter(v => n[v]).sort((a, b) => n[b] - n[a] || b - a); if (!o.length) return '';
+  return o.length === 1 || (n[o[0]] >= all * .4 && n[o[0]] > n[o[1]]) ? `mostly ${LV_NAME[o[0]]} questions` : `a mix of ${LV_NAME[Math.min(o[0], o[1])]} and ${LV_NAME[Math.max(o[0], o[1])]} questions`;
+}
 const LVL = { 1: 'working on basic questions', 2: 'working on on-grade questions', 3: 'ready for challenge questions', 4: 'ready for next-grade questions' };
 const level = p => p >= 80 ? ['Strength', 'y'] : p >= 50 ? ['Growing', 'm'] : ['Focus', 'n'];
 
@@ -4363,7 +4410,7 @@ function report(){
     ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : unsentGet().some(x => x.kid === kid.id && x.t0 === st.t0) ? UNSENT_NOTE : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
     <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(prof || !ccMode() ? tinfo('short') : SUBJ[st.subject].name /* Star is Florida's K-2 test */)} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : (topicOf() && topicOf().sim ? 'Simulation practice: ' : 'Topic practice: ') + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
-      <div><div class="big">${got}/${tot}</div><p class="bigu">${ptsNote ? 'points' : `question${tot === 1 ? '' : 's'} right`}</p><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on the ${res.length} question${res.length === 1 ? '' : 's'} scored by Owlmark` : ''}`}${wres.length ? `. Plus ${wres.length === 1 ? '1 written answer' : `${wres.length} written answers`} ${wchk.length ? 'for a parent to score' : 'to read together'}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>
+      <div><div class="big">${got}/${tot}</div><p class="bigu">${ptsNote ? 'points' : `question${tot === 1 ? '' : 's'} right`}</p><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on the ${res.length} question${res.length === 1 ? '' : 's'} scored by Owlmark` : ''}`}${wres.length ? `. Plus ${wres.length === 1 ? '1 written answer' : `${wres.length} written answers`} ${wchk.length ? 'for a parent to score' : 'to read together'}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>${st.mode === 'weekly' && st.wq && !fam.kidMode ? `<p class="note" style="margin:4px 0 0"><b>How hard it was:</b> ${lvSay(st.seq)}. The questions follow your child's level, so look at this and the score together.</p>` : ''}
         ${wchk.length ? '<div class="wpsum" id="wpsum" role="status"></div>' : ''}
         ${kid && !st.preview && wAny ? `<p class="note" style="margin:6px 0 0"><small>${kid.wsave ? `These written answers are saved to the family account for ${WA_DAYS} days, so a parent can also score them from the to-do list on the parent dashboard.` : `${fam.kidMode ? 'Parents: to' : 'To'} score from your own dashboard on any device, turn on "Save written answers" for ${esc(kid.nick)} under Account, Children.`}</small></p>` : ''}
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
@@ -4427,7 +4474,7 @@ function resumeCard(){
 }
 // Before question 1 of any test: what to expect, and that it can be finished later. The clock starts on the button.
 function preTest(){
-  const app = document.getElementById('app'), m = st.mode, mins = testMinutes(), n = m === 'weekly' ? (st.seq || []).length || sets.weekly.length : (sets[m] || sets.sample).length;
+  const app = document.getElementById('app'), m = st.mode, mins = testMinutes(), n = m === 'weekly' ? (st.wq || st.seq || []).length || sets.weekly.length : (sets[m] || sets.sample).length;
   const name = m === 'full' ? 'Full-length practice test' : m === 'weekly' ? 'Weekly practice' : 'Quick sample';
   app.innerHTML = `<div class="gstart pretest"><p class="note" style="margin:0">${gname(st.grade)} ${SUBJ[st.subject] ? SUBJ[st.subject].name.toLowerCase() : ''}</p><h3 style="margin-top:4px">${name}: before you start</h3>
     <ul class="prelist">
