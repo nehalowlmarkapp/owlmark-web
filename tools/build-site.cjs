@@ -70,7 +70,7 @@ const hash = s => crypto.createHash('sha1').update('owl-sample-' + s).digest('he
 const unitOf = it => it.psg ? [].concat(it.psg).join('+') : it.id;
 function sample(items, n) {
   const units = {}; for (const it of items) (units[unitOf(it)] = units[unitOf(it)] || []).push(it);
-  const groups = {}; for (const [u, l] of Object.entries(units)) { const a = l[0], g = [l.some(i => i.sample) ? 0 : l.every(i => i.practice || i.topicOnly || i.explain || i.rsv) ? 2 : 1, a.cat, a.diff || 2, (a.type || 'mc') === 'mc' ? 'mc' : 'x'].join('|'); (groups[g] = groups[g] || []).push(u); }
+  const groups = {}; for (const [u, l] of Object.entries(units)) { const a = l[0], g = [l.some(i => i.sample) ? 0 : l.every(i => i.practice || i.topicOnly || i.explain || i.rsv || i.gap) ? 2 : 1, a.cat, a.diff || 2, (a.type || 'mc') === 'mc' ? 'mc' : 'x'].join('|'); (groups[g] = groups[g] || []).push(u); }
   // Thinking questions first, one-step warm-ups last (items/_tidy.js): a visitor's sample should show our best.
   const rank = u => units[u].some(i => i.think) ? 0 : units[u].every(i => i.one) ? 2 : 1;
   for (const g in groups) groups[g].sort((a, b) => rank(a) - rank(b) || (hash(a) < hash(b) ? -1 : 1));
@@ -91,7 +91,7 @@ const put = (f, o) => { const p = path.join(OUT, '_bank', '_new', f), s = JSON.s
 const ver = crypto.createHash('sha1'), ORDER = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
 for (const k in B) {
   // Bonus questions come from the next grade (math, app.js setup): a few easy and medium ones travel with this grade.
-  const nx = /^[K0-9]$/.test(k) && B[ORDER[ORDER.indexOf(k) + 1]], full = !nx ? [] : nx.items.filter(i => !i.psg && !i.topicOnly && (i.diff || 2) <= 2);
+  const nx = /^[K0-9]$/.test(k) && B[ORDER[ORDER.indexOf(k) + 1]], full = !nx ? [] : nx.items.filter(i => !i.psg && !i.topicOnly && !i.gap && (i.diff || 2) <= 2);
   const tier = (items, bonus, les) => ({ items, ...(B[k].passages ? { passages: les === 'full' ? B[k].passages : used(items, B[k].passages) } : {}), ...(items.some(i => [].concat(i.psg || []).some(q => stateOnly(k, q))) ? { shared: Object.fromEntries(Object.entries(used(items, ST.passages)).filter(([q]) => stateOnly(k, q))) } : {}), ...(bonus.length ? { nx: bonus } : {}), ...(les ? { lessons: LS[k] || {} } : {}) });
   ver.update(put(`full/${k}.json`, tier(B[k].items, sample(full, NEXT_N * 4), 'full')));
   ver.update(put(`free/${k}.json`, tier(sample(B[k].items, FREE_N), sample(full, NEXT_N), 'free')));

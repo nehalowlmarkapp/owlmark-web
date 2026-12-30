@@ -50,7 +50,8 @@
   const sortRead = items => { const fams = new Map();
     for (const it of items){ if (it.psg || it.think || it.explain || it.stretch) continue; if ((it.diff || 2) <= 2) it.one = 1; if (it.sample) continue;
       const m = /^(.*[a-z].*)-\d+[a-z]?$/i.exec(it.id), k = m && !/^r\dr$|^rKr$/.test(m[1]) ? m[1] : ''; if (!k) continue; if (!fams.has(k)) fams.set(k, []); fams.get(k).push(it); }
-    for (const l of fams.values()) if (l.length > 6) l.sort((a, b) => (b.diff || 2) - (a.diff || 2) || mix(a.id) - mix(b.id)).slice(6).forEach(it => { it.rsv = 1; }); };
+    // Letters, sounds and spelling (it.wk): each question teaches another letter or word, so they are not copies. All but the easiest few stay (2026-12-29).
+    for (const l of fams.values()){ const n = l[0].wk ? 40 : 6; if (l.length > n) l.sort((a, b) => (b.diff || 2) - (a.diff || 2) || mix(a.id) - mix(b.id)).slice(n).forEach(it => { it.rsv = 1; }); } };
   // The quick sample (what a visitor sees first) is drawn from questions marked sample: two whole texts with five questions each, or in
   // Kindergarten to grade 2 short texts with three questions and the thinking skill questions. The older easy ones stay for a child who needs them.
   const sampleRead = (B, k2) => { const old = B.items.filter(i => i.sample), P = B.passages || {}, by = {};

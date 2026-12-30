@@ -123,7 +123,7 @@ function setup(g){
   // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
   // Alternates (items/rich-lr.js): a profile with alt: true gets the richer version of a question and not its plain twin; other states the reverse.
   const every = (prof ? bank.items.concat((prof.extra || []).filter(i => prof.alt ? !i.twin : !i.alt)) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { own: i.cat, ...(on => ({ cat: sciCat && !on ? sciCat(i, prof.cat(i, g)) : prof.cat(i, g), onT: on }))(prof.onTest ? !!prof.onTest(i, g) : !i.practice) } : {}) }))),
-    all = every.filter(i => !i.explain && !i.pt && !i.rsv && (prof ? i.onT && !i.topicOnly : !i.practice)); // practice-only questions appear in topic sets, not tests
+    all = every.filter(i => !i.explain && !i.pt && !i.rsv && (prof ? i.onT && !i.topicOnly : !i.practice && !i.gap)); // i.gap: a skill Florida's grade does not teach (items/_gap.js); practice-only questions appear in topic sets, not tests
   // full test: round-robin across categories so topics are mixed like test day
   const grp = Object.keys(cats).filter(c => !SCI_NAMES[c.slice(1)]).map(c => all.filter(i => i.cat === c)), full = [];
   for (let k = 0; full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
@@ -159,7 +159,7 @@ function setup(g){
     stretchGrade = nx;
     for (const it of PACKS ? bank.nx || [] : BANK[nx].items){
       const to = Object.keys(map).filter(c => map[c] === it.cat);
-      if (!to.length || it.psg || it.rsv || it.topicOnly || (it.diff || 2) > 2 || byId[it.id]) continue;
+      if (!to.length || it.psg || it.rsv || it.topicOnly || it.gap || (it.diff || 2) > 2 || byId[it.id]) continue;
       const c = to[sunits.filter(u => to.includes(u.cat)).length % to.length]; // share one next-grade area between two areas
       byId[it.id] = { ...mix({ type: 'mc', ...it }, BANK[nx].shuffle), cat: c, stretch: nx };
       // K-2 tests are all multiple choice, so their bonus questions are too: a bare answer box with no choices can look broken to a Grade 2 child (likely cause of a 2026-12-21 family report).
@@ -396,14 +396,25 @@ function extend(){
   const isXl = it => { const k = it && [].concat(it.psg || [])[0], q = k && psgOf(k); return !!(q && q.xl); };
   const xl1 = prof && prof.xl && st.mode === 'full' && st.subject === 'read' && !st.seq.some(id => isXl(byId[id])) ? pool1.filter(u => isXl(byId[u.ids[0]]) && !over(u)) : [];
   // One long (xl) set per test: once the test has one, the other xl sets wait for a later test.
-  const hasXl = st.mode === 'full' && st.subject === 'read' && st.seq.some(id => isXl(byId[id])), nx = l => hasXl ? l.filter(u => !isXl(byId[u.ids[0]])) : l;
+  const hasXl = st.mode === 'full' && st.subject === 'read' && st.seq.some(id => isXl(byId[id])), plan = st.mode === 'full' && st.subject === 'read' && prof && prof.mix && !slots && !sh && !prof.xl, // a test with a planned number of questions for each part
+    nx = l => hasXl || (plan && (share[cat] || 0) - (asked[cat] || 0) < 10) ? l.filter(u => !isXl(byId[u.ids[0]])) : l; // no 12-question set for a part that needs only a few more
+  // Which questions of a set still have room in the plan, and how many of its first 5 questions would not (fewer is better).
+  const roomIn = ids => { const a = { ...asked }; return ids.filter(id => { const c = byId[id].cat; return (a[c] = (a[c] || 0) + 1) <= (share[c] || 0); }); };
+  const outN = u => plan && u.ids.length > 1 ? Math.max(0, Math.min(5, u.ids.length) - roomIn(u.ids).length) : 0;
   const longN = nx(long1), lvlN = nx(lvl1), poolN = nx(pool1);
-  const pick = (xl1.length ? xl1 : longN.length ? longN : lvlN.length ? lvlN : poolN.length ? poolN : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a) + rpen(a)) - (Math.abs(b.diff - want) + kpen(b) + rpen(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
+  const pick = (xl1.length ? xl1 : longN.length ? longN : lvlN.length ? lvlN : poolN.length ? poolN : pool1).sort((a, b) => over(a) - over(b) || nmc(a) - nmc(b) || (Math.abs(a.diff - want) + kpen(a) + rpen(a) + .9 * outN(a)) - (Math.abs(b.diff - want) + kpen(b) + rpen(b) + .9 * outN(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
   // The test ends on its named length: the last passage sets ask only as many of their questions as still fit, and no set
   // leaves just 1 or 2 questions over for one more passage (beta tester, 2026-12-23: "labelled 39, presented 41").
   const single = free.some(u => u !== pick && u.ids.length === 1 && !byId[u.ids[0]].psg && byId[u.ids[0]].type !== 'write' && share[u.cat]);
   let ask = size(pick); if (ask > 1 && !byId[pick.ids[0]].pt){ if (ask > left) ask = Math.max(1, left); else if (!single && left - ask > 0 && left - ask < 3 && ask > 4) ask -= 3 - (left - ask); }
-  st.seq.push(...(ask < pick.ids.length && byId[pick.ids[0]].type !== 'write' ? askFrom(pick, ask) : pick.ids));
+  let ids = ask < pick.ids.length && byId[pick.ids[0]].type !== 'write' ? askFrom(pick, ask) : pick.ids;
+  // A passage set carries questions for more than one part of the state's plan. Questions for a part that already has its number are
+  // left out, as long as the passage keeps at least 5 questions (a very long one 8). Main-features review, 2026-12-29: some reading
+  // tests had twice the planned questions in one part. Sets a state asks for as a whole stay together.
+  if (plan && ids.length > 5){ const inPlan = new Set(roomIn(ids)), least = isXl(byId[ids[0]]) ? 8 : 5;
+    for (const id of ids) if (inPlan.size < least) inPlan.add(id);
+    ids = ids.filter(id => inPlan.has(id)); }
+  st.seq.push(...ids);
   return true;
 }
 
@@ -904,15 +915,19 @@ const lessonParts = L => L ? [L, ...(L.parts || [])] : [];
 const lpKey = id => `owl.lpart.${st.kid || 'guest'}.${bankKey()}.${id}`;
 const lpNext = id => { const n = lessonParts(lessonOf(id)).length; let v = -1; try { v = +localStorage.getItem(lpKey(id)); if (!isFinite(v) || localStorage.getItem(lpKey(id)) === null) v = -1; } catch(e){} return n ? (v + 1) % n : 0; };
 let curPart = null; // { id, i, re } of the lesson part the current topic set follows
-// Owl Notes (/owl-notes/): printable study notes for grades 3-8 math and reading; keys match the topic ids.
+// Owl Notes (/owl-notes/): printable study notes for Kindergarten to grade 8 math and reading, and science from grade 3; keys match the topic ids.
 const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
+  'math-K': 'count seq cmp teen facts word ten shapes build meas data', 'math-1': 'count pv cmp more facts three addsub2 word eq time money len data shapes frac',
+  'math-2': 'pv cmp more skip even facts add100 add1000 word eq arrays time money len perim data shapes frac',
+  'read-K': 'rhyme sounds parts snd letters words spell sight meaning listen fo caps', 'read-1': 'rhyme snd parts vowels digraph longv dec spell sight endings opp group story info fo caps gram',
+  'read-2': 'syn ant ctx afx fig vt dec spell story poetry info author caps gram',
   'math-3': 'mult div facts props multi pv round x10 addsub est unit equiv cmpf nline whole area perim time liquid mass graphs lineplot quad equal lines pat',
-  'math-4': 'pv round facts mult div est multi eq factors pat equiv cmpf dec addf multf angles area conv timemoney data',
+  'math-4': 'pv round facts mult div est multi eq factors pat equiv cmpf dec addf multf angles area conv timemoney data addsub shapes',
   'read-3': 'story theme poetry fig main struct author ctx words roots punct gram revise research', 'read-4': 'story theme poetry fig main struct author ctx words roots punct gram revise research',
-  'math-5': 'pv round mult div decas decmd fdiv1 addf multf divf multi ooo pat vol area shapes coord conv money data',
-  'math-6': 'rat abs int intmd frmd decmd multi gcf exp fdp ratio rate pct expr equiv eq ineq coord area vol stats plots',
-  'math-7': 'ops conv word exp expr eq ineq prop propr propw pct units area circle scale cyl stats sample graphs prob',
-  'math-8': 'irr exp sci ooo prob poly eq ineq roots slope lineq sys func scatter pyth angles trans sim',
+  'math-5': 'pv round mult div decas decmd fdiv1 addf multf divf multi ooo pat vol area shapes coord conv money data pct',
+  'math-6': 'rat abs int intmd frmd decmd multi gcf exp fdp ratio rate pct expr equiv eq ineq coord area vol stats plots div twovar',
+  'math-7': 'ops conv word exp expr eq ineq prop propr propw pct units area circle scale cyl stats sample graphs prob tri angles urate',
+  'math-8': 'irr exp sci ooo prob poly eq ineq roots slope lineq sys func scatter pyth angles trans sim volcs twoway',
   'read-5': 'story theme poetry fig main author ctx words roots punct gram revise research struct', 'read-6': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-7': 'story theme poetry fig main author ctx words roots punct gram revise research rhet', 'read-8': 'story theme poetry fig main author ctx words roots punct gram revise research rhet',
   'sci-3': 'forces motion magnets lifecycle groups traits fossils survive weather climate inquiry energy lightheat sources gravity stars sun matter water plants sorting seasons sky soil land res food parts mix year sound senses wcycle machines circuits body particles spheres impact',
   'sci-4': 'speed etransfer waves light structures senses layers erosion maps resources inquiry matter magnets changes sound heat sky space rocks natural flowers inherit cycles foodchain living wcycle weather circuits mix forces seasonsky webs machines lightrays planets ocean body impact spheres',
@@ -927,9 +942,11 @@ const OWL_NOTE_IDS = Object.fromEntries(Object.entries({
 const OWL_NOTE_STATES = { soc: ['colorado', '7'], socde: ['delaware', '45678'], socfl: ['florida', '7'], socga: ['georgia', '8'], socin: ['indiana', '5'], socky: ['kentucky', '58'], socla: ['louisiana', '345678'], socmd: ['maryland', '8'], socmi: ['michigan', '58'], soctn: ['tennessee', '678'], socva: ['virginia', '47'], socwi: ['wisconsin', '48'] };
 for (const [s, [, gs]] of Object.entries(OWL_NOTE_STATES)) for (const g of gs) OWL_NOTE_IDS[`${s}-${g}`] = { has: () => true };
 const notesHref = (subj, g) => { const S = OWL_NOTE_STATES[subj]; return '/owl-notes/' + (S && S[1].includes(g) ? S[0] + '-' : '')
-  + `grade-${g}-${subj === 'math' ? 'math' : subj === 'sci' ? 'science' : /^soc/.test(subj) ? 'social-studies' : subj === 'civ' ? 'civics' : 'reading'}`; };
+  + `${g === 'K' ? 'kindergarten' : 'grade-' + g}-${subj === 'math' ? 'math' : subj === 'sci' ? 'science' : /^soc/.test(subj) ? 'social-studies' : subj === 'civ' ? 'civics' : 'reading'}`; };
 // The address of a topic's note. A science topic that grades 6 to 8 share has its note in one grade (t.ng, items/s68-share.js).
-const owlNote = id => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`]; if (s && s.has(id)) return `${bkey(st.grade)}-${id}`;
+// Two grade 8 topics share a note with a wider topic: comparing functions (func) and congruent shapes (trans).
+const NOTE_FOR = { 'math-8': { compf: 'func', congr: 'trans' } };
+const owlNote = id0 => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`], id = (NOTE_FOR[`${st.subject}-${st.grade}`] || {})[id0] || id0; if (s && s.has(id)) return `${bkey(st.grade)}-${id}`;
   const t = st.subject === 'sci' && topicsFor().find(x => x.id === id), o = t && t.ng && OWL_NOTE_IDS[`sci-${t.ng}`]; return o && o.has(id) ? `S${t.ng}-${id}` : ''; };
 const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt || (!o.mono && o.pic.some(l => /[A-Za-z]{3}/.test(l)) && !o.pic.some(l => /\p{Extended_Pictographic}/u.test(l))) ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
 function showLesson(id, start, page = 1, pi = null){

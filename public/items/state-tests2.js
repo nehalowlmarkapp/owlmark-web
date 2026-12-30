@@ -51,6 +51,10 @@ function genre(it, g){
    lang (one-sentence grammar and punctuation questions), voc (vocabulary is its own category), listen (pool LR),
    about(g, prof), writeNote, tips } */
 const RC = { lit: 'Reading literature', inf: 'Reading informational text', voc: 'Vocabulary', lang: 'Language and editing', resp: 'Written responses', listen: 'Listening', research: 'Research' };
+// Our banks keep summaries, comparing texts and rhetoric in the same group as vocabulary (Florida's "across genres" group). They are
+// reading questions, so a state that counts vocabulary on its own gets them as literature or informational text (found 2026-12-29).
+const NOTVOC = /\.R\.3\.[234]$/;
+ST.notVoc = it => it.cat === 'voc' && NOTVOC.test((it.align && it.align['FL-BEST']) || '');
 function readCC(o){
   const pools = [].concat(o.essay || o.drafts ? ['W'] : [], o.essay ? ['EW'] : [], o.sr ? ['SR'] : [], o.listen ? ['LR'] : []);
   for (const gr of Object.values(o.grades)) gr.cap = (gr.cap || []).concat([{ n: gr.resp || gr.mix.resp || 0, test: it => it.type === 'write' }]); // no more written answers than the test has
@@ -70,7 +74,7 @@ function readCC(o){
       if (it.cat === 'write') return this.cats.write ? 'write' : this.cats.lang ? 'lang' : 'resp'; // draft questions
       if (editLang(it)) return this.cats.lang ? 'lang' : this.cats.write ? 'write' : 'resp';         // one-sentence grammar and punctuation
       if (it.cat === 'listen' || it.cat === 'research') return this.cats[it.cat] ? it.cat : 'inf';
-      if (it.cat === 'voc' && this.cats.voc) return 'voc';
+      if (it.cat === 'voc' && this.cats.voc && (o.across || !ST.notVoc(it))) return 'voc'; // across: South Carolina's own "Across Genres" category
       return genre(it, g);
     },
     about(g){ return o.about(g, this); },
@@ -515,7 +519,7 @@ ST.tests.SC = { name: 'SC READY', state: 'South Carolina',
     about: (g, p) => `Built like the SC READY Grade ${g} math test: ${p.len} questions across the four SC READY reporting categories, in the same balance as the state blueprint. Some questions need a typed answer. ${+g >= 6 ? 'The test starts with a part that does not allow a calculator.' : ''} SC READY is not timed, so this practice is untimed too.` }),
   read: readCC({ nm: 'SC READY', agency: 'the South Carolina Department of Education', short: 'SC READY ELA', test: 'SC READY English Language Arts practice',
     cats: ['lit', 'inf', 'voc', 'write', 'research', 'resp'], names: { voc: 'Reading Across Genres (vocabulary)', write: 'Writing', research: 'Research and Evaluating Ideas', resp: 'Text-dependent writing (TDW)' },
-    drafts: true, lang: true, listen: 'research', essay: true, timeNote: 'no time limit, like test day',
+    drafts: true, lang: true, listen: 'research', essay: true, timeNote: 'no time limit, like test day', across: true,
     // Grades 6-8 (added 2026-12-21; SC READY ELA 6-8 blueprint 2026-27): 55 operational items: Literary 8-12, Informational 8-12,
     // Reading Across Genres 8-12, Writing 16-20 plus one 4-point TDW essay, Research and Evaluating Ideas 8-10. Two sessions (writing about 100 min, reading about 75).
     grades: Object.fromEntries([3, 4, 5, 6, 7, 8].map(g => [g, g < 6 ? { len: 50, mix: { lit: 10, inf: 10, voc: 8, write: 14, research: 7, resp: 1 }, quota: [draftQ('write', 10), ...essayF(1, [6])] }
@@ -754,7 +758,7 @@ const mcRead = (st, nm, agency) => { const r = readCC({ nm, agency, short: `${nm
     grades: { 3: { len: 32, mix: { read: 22, lang: 8, resp: 2 }, quota: essayQ(2, [10, 24]) }, 4: { len: 32, mix: { read: 22, lang: 8, resp: 2 }, quota: essayQ(2, [10, 24]) }, 5: { len: 32, mix: { read: 22, lang: 8, resp: 2 }, quota: essayQ(2, [10, 24]) } },
     about: (g, p) => `Built like the ${st} ${nm} Grade ${g} English language arts test: ${p.len} questions. Reading questions about stories, poems and articles, language questions (word meanings, grammar and punctuation), and ${+g <= 4 ? 'one short written response and one text-based essay' : 'two text-based essays'}. Written answers are not scored by the app; you will see them on the report with a checklist. ${nm} is untimed, so this practice is too.`,
     writeNote: `On ${nm}, essays are scored for idea development and for conventions. Read the answer together and check each line.` });
-  r.cat = it => it.type === 'write' ? 'resp' : editLang(it) || it.cat === 'voc' ? 'lang' : 'read'; return r; };
+  r.cat = it => it.type === 'write' ? 'resp' : editLang(it) || it.cat === 'voc' && !ST.notVoc(it) ? 'lang' : 'read'; return r; };
 ST.tests.MA = { name: 'MCAS', state: 'Massachusetts', math: mcMath('Massachusetts', 'MCAS', 'the Massachusetts Department of Elementary and Secondary Education'), read: mcRead('Massachusetts', 'MCAS', 'the Massachusetts Department of Elementary and Secondary Education') };
 ST.tests.RI = { name: 'RICAS', state: 'Rhode Island', math: mcMath('Rhode Island', 'RICAS', 'the Rhode Island Department of Education'), read: mcRead('Rhode Island', 'RICAS', 'the Rhode Island Department of Education') };
 ST.tests.RI.math.calc = ST.tests.MA.math.calc = { 7: 'sci', 8: 'sci' }; // RIDE RICAS page: grades 3-6 no calculator; grade 7 five-function or scientific, grade 8 scientific or graphing, session 2 only (MCAS has the same rule)
@@ -960,7 +964,7 @@ ST.tests.WI.read.cat = function(it, g){
   if (it.type === 'write' || (it.cat === 'write' && isDraft(it))) return 'write';
   if (editLang(it)) return 'lang';
   if (it.cat === 'research' || it.cat === 'listen') return 'research';
-  if (it.cat === 'voc') return 'voc';
+  if (it.cat === 'voc' && !ST.notVoc(it)) return 'voc';
   return ccNum(it) >= 4 ? 'cs' : 'kid';
 };
 

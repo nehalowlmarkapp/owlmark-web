@@ -35,10 +35,10 @@ async function welcome(env, h, email) {
   const start = SITE + '/#practice', notes = SITE + '/owl-notes';
   try {
     await h.sendEmail(env, email, 'You\'re on the Owlmark updates list',
-      `Thank you for signing up. We'll write when we add new tests, subjects and features. No spam.\n\nOwlmark is open now. Children in Kindergarten to grade 8 can practice for free, without an account: ${start}\n\nFree study guides (Owl Notes) for grades 3 to 8: ${notes}\n\nIs there a state, grade or subject you'd like us to add? Just reply to this email.\n\n${footText(r.token)}\n\nIf you didn't sign up, someone may have typed your address by mistake. Unsubscribe with the link above and we'll delete it.`,
+      `Thank you for signing up. We'll write when we add new tests, subjects and features. No spam.\n\nOwlmark is open now. Children in Kindergarten to grade 8 can practice for free, without an account: ${start}\n\nFree study guides (Owl Notes) for Kindergarten to grade 8: ${notes}\n\nIs there a state, grade or subject you'd like us to add? Just reply to this email.\n\n${footText(r.token)}\n\nIf you didn't sign up, someone may have typed your address by mistake. Unsubscribe with the link above and we'll delete it.`,
       h.mailWrap('You\'re on the list', `<p>Thank you for signing up. We'll write when we add new tests, subjects and features. No spam.</p>
 <p><b>Owlmark is open now.</b> Children in Kindergarten to grade 8 can practice for free, without an account.</p>${h.button(start, 'Start free practice')}
-<p>We also have free study guides, called <a href="${notes}">Owl Notes</a>, for grades 3 to 8.</p>
+<p>We also have free study guides, called <a href="${notes}">Owl Notes</a>, for Kindergarten to grade 8.</p>
 <p>Is there a state, grade or subject you'd like us to add? Just reply to this email.</p>${footHtml(r.token)}
 <p style="font-size:12px;color:#4c6168">If you didn't sign up, someone may have typed your address by mistake. Unsubscribe with the link above and we'll delete it.</p>`), undefined, offHeaders(r.token));
     return true;

@@ -58,7 +58,8 @@ const make = require(path.join(ROOT, 'public/owl-notes.js'));
 const R = make(pub, GROUPS, FREE, { paid: false }), SITE = 'https://owlmarkapp.com', OUT = path.join(ROOT, 'public/owl-notes');
 // Titles lead with the words parents search for: "7th Grade Math Study Guides".
 // The three topics named in each hub's description (picked by hand from that hub's groups).
-const TOP = { 3: 'multiplication, fractions and measurement', 4: 'multiplication, division, fractions and decimals', 5: 'decimals, fractions and volume', 6: 'ratios, percents and equations',
+const TOP = { K: 'counting, adding and shapes', 1: 'place value, adding and telling time', 2: 'place value, adding within 1,000 and money', RK: 'letters, sounds and first words', R1: 'phonics, stories and sentences', R2: 'word meanings, phonics and stories',
+  3: 'multiplication, fractions and measurement', 4: 'multiplication, division, fractions and decimals', 5: 'decimals, fractions and volume', 6: 'ratios, percents and equations',
   7: 'ratios, equations and geometry', 8: 'exponents, linear equations and functions', R3: 'central idea, inferences, theme and vocabulary', R4: 'central idea, inferences, theme and vocabulary',
   R5: 'central idea, inferences, theme and vocabulary', R6: 'text evidence, theme, arguments and vocabulary', R7: 'text evidence, theme, arguments and vocabulary', R8: 'text evidence, theme, arguments and vocabulary',
   S3: 'physical, life and Earth science', S4: 'physical, life and Earth science', S5: 'matter, energy, ecosystems and space', S6: 'life, Earth and physical science', S7: 'physical, life and Earth science',
@@ -78,8 +79,9 @@ const TOP = { 3: 'multiplication, fractions and measurement', 4: 'multiplication
 // Long skill names fall back to shorter endings so the title stays within about 65 characters where the name allows.
 const SMALL = new Set(['and', 'or', 'of', 'the', 'a', 'an', 'in', 'on', 'to', 'for', 'with', 'from', 'by', 'as', 'at']);
 const tcase = s => String(s).split(' ').map((w, i) => i && SMALL.has(w) ? w : w.replace(/(^|-)([a-z])/g, (x, h, c) => h + c.toUpperCase())).join(' ');
+const Ogr = g => R.gnum(g) === 'K' ? 'Kindergarten' : ord(R.gnum(g)) + ' Grade', ogr = g => R.gnum(g) === 'K' ? 'Kindergarten' : ord(R.gnum(g)) + ' grade';
 const inState = g => R.stateOf(g) ? R.stateOf(g) + ' ' : '';
-const noteTitle = (name, g) => { const o = `${inState(g)}${ord(R.gnum(g))} Grade`, nm = tcase(name), S = GROUPS[g].subject || 'Math';
+const noteTitle = (name, g) => { const o = `${inState(g)}${Ogr(g)}`, nm = tcase(name), S = GROUPS[g].subject || 'Math';
   return [`${o} ${nm} Study Guide & Printable Notes | Owlmark`, `${o} ${nm} Study Guide | Owlmark`, `${o} ${nm} Study Guide`].find(x => x.length <= 65) || `${nm}: ${o} Study Guide`; };
 const crumbs = list => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: 'https://owlmarkapp.com' + u })) });
 // A description that fits the limit and still ends cleanly: at the last full sentence, else at a word with "…".
@@ -118,8 +120,8 @@ for (const g of Object.keys(pub)){
   const gp = R.gpath(g), n = Object.keys(pub[g]).length; first = first || g;
   fs.mkdirSync(path.join(ROOT, 'public' + gp), { recursive: true });
   // Hub title and description lead with what parents search for (grade, subject, "study guides", "printable notes"). Titles stay under 60 characters.
-  const Subj = GROUPS[g].subject || 'Math', og = `${inState(g)}${ord(R.gnum(g))} grade ${R.subj(g)}`, nFree = (FREE[g] || []).length;
-  let title = `${inState(g)}${ord(R.gnum(g))} Grade ${Subj} Study Guides & Printable Notes | Owlmark`; if (title.length > 60) title = `${inState(g)}${ord(R.gnum(g))} Grade ${Subj} Study Guides | Owlmark`;
+  const Subj = GROUPS[g].subject || 'Math', og = `${inState(g)}${ogr(g)} ${R.subj(g)}`, nFree = (FREE[g] || []).length;
+  let title = `${inState(g)}${Ogr(g)} ${Subj} Study Guides & Printable Notes | Owlmark`; if (title.length > 60) title = `${inState(g)}${Ogr(g)} ${Subj} Study Guides | Owlmark`;
   const d0 = `Free and printable ${og} study guides. ${n} one-page notes (${nFree} free in full) on ${TOP[g] || 'every skill'}`;
   const desc = [', with worked examples and quick checks.', ', with examples and quick checks.', '.'].map(x => d0 + x).find(x => x.length <= 155) || d0 + '.';
   if (title.length > 60 || desc.length > 155) console.log('LONG', g, title.length, desc.length);
@@ -131,8 +133,8 @@ for (const g of Object.keys(pub)){
       desc: clip(`${x.name}, ${R.label(g)}. ${x.big}`, 155),
       // Structured data: a study guide. Plan-only notes say they are not free in full (their locked part is never sent to visitors).
       // No hasPart/cssSelector (Nick, 2026-12-24): that markup is for pages that send the locked text to Google, and these never do.
-      ld: [{ '@context': 'https://schema.org', '@type': ['Article', 'LearningResource'], headline: `${x.name}: ${inState(g)}${ord(R.gnum(g))} Grade ${cap(R.subj(g))} Study Guide`,
-        description: `${x.name}, ${R.label(g)}. ${x.big}`.slice(0, 200), educationalLevel: `Grade ${R.gnum(g)}`, learningResourceType: 'Study guide', inLanguage: 'en',
+      ld: [{ '@context': 'https://schema.org', '@type': ['Article', 'LearningResource'], headline: `${x.name}: ${inState(g)}${Ogr(g)} ${cap(R.subj(g))} Study Guide`,
+        description: `${x.name}, ${R.label(g)}. ${x.big}`.slice(0, 200), educationalLevel: R.gnum(g) === 'K' ? 'Kindergarten' : `Grade ${R.gnum(g)}`, learningResourceType: 'Study guide', inLanguage: 'en',
         url: SITE + np, image: SITE + '/og.png', datePublished: dates(BORN[g + ' ' + k])[0], dateModified: NOTES[g][k].deep ? later(dates(BORN[g + ' ' + k])[1], dates(`notes-u${g}-deep.js`)[1]) : dates(BORN[g + ' ' + k])[1], author: { '@type': 'Organization', name: 'Owlmark', url: SITE }, publisher: { '@type': 'Organization', name: 'Owlmark', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } }, mainEntityOfPage: SITE + np, isAccessibleForFree: !x.locked },
         crumbs([['Home', '/'], ['Owl Notes', '/owl-notes/'], [R.label(g), gp], [x.name, np]])] }));
     if (/^S\d$/.test(g)) noteAt[`${g}-${k}`] = [np, (String(x.big).replace(/<[^>]+>/g, '').match(/^[\s\S]*?[.!?](?=\s|$)/) || [x.big])[0].trim()];
@@ -142,7 +144,7 @@ for (const g of Object.keys(pub)){
 const sets = Object.keys(pub);
 const menuList = l => `<ul class="on-list">${l.map(g => `<li><a href="${R.gpath(g)}">${e(R.label(g).replace(/^g/, 'G'))}${{ H8: ' (Texas)', V8: ' (Massachusetts)' }[g] || ''} <span class="on-lock">${Object.keys(pub[g]).length} notes</span></a></li>`).join('')}</ul>`;
 const stateSets = sets.filter(own).sort((a, b) => R.label(a) < R.label(b) ? -1 : 1);
-const menu = `<h1>Owl Notes</h1><p class="on-sub">Study notes for every skill, with a Think harder page for every math, reading and science skill in grades 3 to 8. Pick a grade and subject, or search every note.</p><div class="on-cta">${R.finder('Search all notes')}</div><p class="on-found" id="onfound" role="status" hidden></p><div id="onmore"></div><div class="on-menu">${menuList(sets.filter(g => !own(g)))}${stateSets.length ? `<h2 class="on-grp">Social studies by state</h2><p class="on-sub">States teach different social studies in the same grade, so these notes follow each state's own course.</p>${menuList(stateSets)}` : ''}</div>`;
+const menu = `<h1>Owl Notes</h1><p class="on-sub">Study notes for every skill, with a Think harder page for every math, reading and science skill from Kindergarten to grade 8 (science starts in grade 3). Pick a grade and subject, or search every note.</p><div class="on-cta">${R.finder('Search all notes')}</div><p class="on-found" id="onfound" role="status" hidden></p><div id="onmore"></div><div class="on-menu">${menuList(sets.filter(g => !own(g)))}${stateSets.length ? `<h2 class="on-grp">Social studies by state</h2><p class="on-sub">States teach different social studies in the same grade, so these notes follow each state's own course.</p>${menuList(stateSets)}` : ''}</div>`;
 if (first) fs.writeFileSync(path.join(OUT, 'index.html'), page({ url: sets.length > 1 ? '/owl-notes/' : R.gpath(first), g: first, k: sets.length > 1 ? '-menu' : '', html: sets.length > 1 ? menu : R.list(first), title: 'Owl Notes: one-page study notes | Owlmark',
   desc: 'Owl Notes are one-page study notes for each skill: the big idea, a picture, worked examples, test tips and quick checks.' }));
 // What the search box looks through: each note's name, its "Words to know" and the line on its card. All of it is already public on the list pages.

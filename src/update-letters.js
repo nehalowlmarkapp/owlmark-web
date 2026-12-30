@@ -9,7 +9,7 @@ export const UPDATES = [
       'Grades 3 to 8: more challenging math, reading and science questions. Every answer is explained step by step.',
       'Science for grades 3 to 8 now follows the topics your state teaches in each grade.',
       'Social Studies practice is open in 14 states, at no extra cost.',
-      'Owl Notes, our study guides for grades 3 to 8, now have a "Think harder" page and a search box.',
+      'Owl Notes, our study guides, now start in Kindergarten. Each one has a "Think harder" page, and a search box helps you find the right one.',
       'What should we add next? Just reply to this email and tell us.'
     ], link: ['Start free practice', 'https://owlmarkapp.com/#practice'] }
 ];

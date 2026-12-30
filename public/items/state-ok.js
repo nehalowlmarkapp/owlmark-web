@@ -111,6 +111,7 @@ read.cat = function(it, g){
   if (it.cat === 'research') return 's6';
   if (it.cat === 'write') return 's2';                              // revising and editing drafts (2.W)
   if (editLang(it)) return 's5';
+  if (ST.notVoc(it)) return /R\.3\.2$/.test(it.align['FL-BEST']) ? 's2' : 's3'; // summaries (2.R); comparing texts and rhetoric (3.R)
   if (it.cat === 'voc') return 's4';
   const c = ccs(it);
   if (/^R[LI]\.\d+\.2$/.test(c) || /^RL\.\d+\.5$/.test(c)) return 's2'; // main idea, summary, theme; genre elements
