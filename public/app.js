@@ -344,9 +344,9 @@ function extend(){
   // through Earth, Life, Physical and Technology/Engineering tasks and do not always open with the first category.
   const sn0 = prof && prof.sampleLen && st.mode === 'sample' ? seenGet() : null, seenIn = c => sn0 ? units.filter(u => u.cat === c).reduce((n, u) => n + u.ids.filter(id => sn0.has(id)).length, 0) : 0;
   const cat = (cOnly.length ? cOnly : catsFree).sort((a, b) => (asked[a] || 0) / share[a] - (asked[b] || 0) / share[b] || seenIn(a) - seenIn(b) || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
-  const smp = st.mode === 'sample', want = smp ? Math.min(SAMPLE_PATH(st.seq.length), lvAfter(LV0, st.seq, SAMPLE_PATH)) : lv._all;
+  const smp = st.mode === 'sample', ful = st.mode === 'full', want = ful ? fullWant(target) : smp ? Math.min(SAMPLE_PATH(st.seq.length), lvAfter(LV0, st.seq, SAMPLE_PATH)) : lv._all;
   const last = byId[st.seq[st.seq.length - 1]];
-  if (want === 4 && !smp && stretchOk() && extra < Math.ceil(target / 6) && !(last && last.stretch)){
+  if ((ful ? want >= 4.5 : want === 4) && !smp && stretchOk() && extra < Math.ceil(target / 6) && !(last && last.stretch)){
     const s = prefer(sunits.filter(u => u.cat === cat && !used.has(u.ids[0])), seenGet());
     if (s.length){ let h2 = (st.t0 | 0) ^ st.seq.length; const pk = s[Math.abs(h2) % s.length]; st.seq.push(...pk.ids); return true; }
   }
@@ -412,10 +412,10 @@ function extend(){
   const taskNear = {}; if (fullM && tasks.length) nextTask().ids.forEach(id => { const c = skillOf(byId[id]); if (c){ skillN[c] = (skillN[c] || 0) + 1; const r = c.replace(/\.[^.]*$/, ''); taskNear[r] = (taskNear[r] || 0) + .25; } });
   // Thinking questions lead; one-step warm-ups are at most about 1 in 10 of a full test and 2 in 10 of a short one.
   const oneN = st.seq.filter(id => byId[id] && byId[id].one).length, oneMax = Math.floor((st.seq.length + 1) * (fullM ? .1 : .2)), thinkN = st.seq.filter(id => byId[id] && byId[id].think).length, thinkDue = thinkN < (st.seq.length + 1) * (fullM ? .45 : .5);
-  const tpen = it => (it.one && oneN >= oneMax ? 4 : 0) - (it.think && thinkDue ? 1.6 : 0);
+  const low = ful && want < 2.6, tpen = it => (it.one && oneN >= oneMax && !low ? 4 : 0) - (it.think && thinkDue && !(ful && want < 3.4) ? 1.6 : 0); // a child who needs easier questions gets them in a full test too
   const shAll = Object.values(share).reduce((a, b) => a + b, 0) || 1, catPen = u => 1.4 * Math.max(0, (asked[u.cat] || 0) + .5 - (share[u.cat] || 0) / shAll * target); // free practice: any area at the right level, spread like the state's plan
   const rpen = u => { if (smp) return smpAll.length ? catPen(u) + (tkS.has(tmplKey(byId[u.ids[0]])) ? 2 : 0) : 0; if (!fullM) return tpen(byId[u.ids[0]]); const it = byId[u.ids[0]], two = (it.points || 1) > 1;
-    return tpen(it) + .9 * (skillN[skillOf(it)] || 0) + (taskNear[skillOf(it).replace(/\.[^.]*$/, '')] || 0) + (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : tkOld.has(tmplKey(it)) ? .9 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
+    return tpen(it) + .9 * (skillN[skillOf(it)] || 0) + (taskNear[skillOf(it).replace(/\.[^.]*$/, '')] || 0) + (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) || low ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : tkOld.has(tmplKey(it)) ? .9 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
       + (+st.grade >= 6 ? (it.type === 'multi' ? (multiDue ? -1.3 : .8) : 0) + (isWordy(it) ? (wordyDue ? -.9 : 0) : 0) : 0) // grades 6-8: select-all and longer stories
       + (offNow && calcHeavy(it) ? 4.5 : 0); }; // nothing that really needs a calculator in the no-calculator part
   // One long passage set per test where the state's design has one (Massachusetts and Rhode Island: a long set with 12 questions).
@@ -431,7 +431,8 @@ function extend(){
   const longN = nx(long1), lvlN = nx(lvl1), poolN = nx(pool1);
   // Free quick practice goes by the five levels (lvAfter) and by short texts; a text brings three or four questions, so that the level can change between texts.
   const smpN = smp && !(prof && prof.sampleLen) ? (left > 4 ? 3 : left) : 0, lvIds = u => smpN && u.ids.length > smpN ? u.ids.slice().sort((x, y) => Math.abs(qLv(byId[x]) - want) - Math.abs(qLv(byId[y]) - want)).slice(0, smpN) : u.ids;
-  const lvD = u => { if (!smp) return Math.abs(u.diff - want); const l = lvIds(u).filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length : 3;
+  const fulD = u => { const l = u.ids.filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length : want; return 1.5 * Math.abs(m - want) + 2 * Math.max(0, m - want - 1); };
+  const lvD = u => { if (ful) return fulD(u); if (!smp) return Math.abs(u.diff - want); const l = lvIds(u).filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length : 3;
     return 2 * Math.abs(m - want) + 4 * Math.max(0, m - want - .7) + (smpN && u.words > 350 ? Math.min(1.5, (u.words - 350) / 400) : 0) + (l.length ? 0 : 6) + (smpAll.length && u.ids.some(id => smpSeen.has(id)) ? 3.2 : 0) + (u.ids.some(id => byId[id].rsv) ? (want > 2 ? 1.5 : .6) : 0); };
   const smpSeen = smp ? seenGet() : null; // a question one level off comes before one the child has answered; one two levels off does not
   const tkS = smp ? new Set(st.seq.map(id => byId[id] && tmplKey(byId[id]))) : new Set();
@@ -836,6 +837,34 @@ function wkNext(){
   if (!ids.length) lvFill(a, a + 1, L, top ? 5 : 0);
   else if (n < blk[1]) st.wt.push([a + n, blk[1] - n]); // a short text: the rest of its places go to another one
   st.wq = st.seq; st.seq = st.wq.slice(0, a + n); items = st.seq.map(id => byId[id]).filter(Boolean); return true;
+}
+/* THE FULL-LENGTH TEST (Nehal 2026-12-30: "we have to make sure adaptive is applicable based on states' manuals"). The state's plan picks the topic first,
+   then this says how hard the next question should be. Sources for each state: tools/compare-facts.json and the notes in items/state-sci.js.
+   cat: question by question (a reading text or a science set as one step). stage: the level changes only between the parts of the test.
+   form: one of three forms, from the scores the child already has. same: one mix of levels for everybody, also where no document says how the test works. */
+const FULL_CAT = 'AK AR CA CT DE DC FL HI ID IN ME MI MN NE NV NH ND OR SD UT VT VA WA WV'.split(' '), FULL_STAGE = { MD: 3, NJ: 3, IA: 2 }, FULL_SCI_CAT = 'FL HI ID IN MT OR SD UT VT WV'.split(' ');
+const FULL_MIX = { 1: .1, 2: .25, 3: .35, 4: .2, 5: .1 }; // same test for everybody: our own numbers, no state gives them
+function fullKind(){
+  const s = curState() || 'FL'; if (bank.style === 'star') return 'cat';
+  if (st.subject === 'sci') return FULL_SCI_CAT.includes(s) ? 'cat' : s === 'NC' ? 'stage' : 'same';
+  if (st.subject !== 'math' && st.subject !== 'read') return st.subject === 'socfl' ? 'cat' : 'same';
+  return FULL_CAT.includes(s) ? 'cat' : FULL_STAGE[s] ? 'stage' : s === 'NC' ? 'form' : 'same';
+}
+// The level wanted for the next question, 1 to 5 with halves. n = the length of the test.
+function fullWant(n){
+  const seq = st.seq, kind = fullKind(), sc = id => { const it = byId[id]; return it && !it.stretch && it.type !== 'write' ? it : null; }, start = bank.style === 'star' ? 2 : 3, clamp = x => Math.max(1, Math.min(5, x));
+  if (kind === 'cat'){ let L = start; // half a level up for a right answer, half a level down for a miss; one text moves it by one level at most
+    for (let i = 0; i < seq.length;){ const it = byId[seq[i]], k = it && it.psg ? setKey(it) : ''; let j = i + 1; if (k) while (j < seq.length && byId[seq[j]] && byId[seq[j]].psg && setKey(byId[seq[j]]) === k) j++;
+      const from = L; for (; i < j; i++) if (sc(seq[i])) L = clamp(L + (correct(byId[seq[i]], st.ans[seq[i]]) ? .5 : -.5)); if (k) L = Math.max(from - 1, Math.min(from + 1, L)); }
+    return L; }
+  if (kind === 'stage'){ const parts = st.subject === 'read' && curState() === 'IA' ? 3 : FULL_STAGE[curState()] || 2, size = Math.ceil(n / parts); let L = start;
+    for (let p = 1; p * size <= seq.length && p < parts; p++){ const q = seq.slice((p - 1) * size, p * size).filter(sc), ok = q.length ? q.filter(id => correct(byId[id], st.ans[id])).length / q.length : .5; L = clamp(L + (ok >= .65 ? 1 : ok < .4 ? -1 : 0)); }
+    return L; }
+  if (kind === 'form'){ const h = ((fam.hist || {})[st.kid] || []).filter(x => subjOfResult(x) === st.subject && x.grade === st.grade && x.n >= 5 && x.got >= 0).slice(-12), m = h.reduce((a, x) => a + x.n, 0), ok = m ? h.reduce((a, x) => a + x.got, 0) / m : .7;
+    return m < 20 ? 3 : ok >= .8 ? 3.8 : ok < .6 ? 2.2 : 3; }
+  // Same mix for everybody: the level that is furthest behind its share.
+  const c = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; let all = 0; for (const id of seq) if (sc(id)){ c[qLv(byId[id])]++; all++; }
+  return +Object.keys(FULL_MIX).sort((a, b) => (c[a] - FULL_MIX[a] * (all + 1)) - (c[b] - FULL_MIX[b] * (all + 1)) || Math.abs(a - 3) - Math.abs(b - 3))[0];
 }
 function lvStart(){ if (!st.seq.length) return; st.lv0 = startLv(st.daily ? null : st.topic); st.lvEnd = 0; lvNext(0); }
 // Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included,
