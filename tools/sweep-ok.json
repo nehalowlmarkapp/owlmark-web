@@ -71,6 +71,8 @@
  "8|exp|1 opening",
  "8|sci|0 opening",
  "8|ooo|1 opening",
+ "8|eq|0 opening",
+ "8|eq|1 opening",
  "8|prob|0 opening",
  "8|prob|1 opening"
 ]

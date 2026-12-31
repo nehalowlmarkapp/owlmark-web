@@ -370,4 +370,55 @@ T('poly', {
       wrong: [['9x · x', 'What is left of the second term, 9x ÷ 9x?'], ['9(x² − 1)', 'Multiply it out. Do you get 9x² − 9x?'], ['9x(x − 9)', 'Divide the second term by 9x.']] }],
   tip: 'After you factor, multiply back. You must get the original expression.' });
 
+T('eq', {
+  emoji: '⚖️', title: 'x on both sides',
+  about: 'If x is on both sides of an equation, first bring all the x’s to one side and all the numbers to the other side. Then divide.',
+  hook: 'Think of a scale with two sides that are in balance. On the left side are 5 equal bags and 3 single apples. On the right side are 2 of the same bags and 18 apples. How many apples are in each bag? Take 2 bags away from BOTH sides. The scale stays in balance, and now there are 3 bags and 3 apples on the left and 18 apples on the right. Take 3 apples away from both sides: 3 bags = 15 apples. So each bag has 5 apples. An equation works in the same way: 5x + 3 = 2x + 18.',
+  pic: null, ask: 'After how many miles do both rental trucks cost the same?',
+  fig: { k: 'card', t: 'Rental trucks for one day', s: 'Price for m miles', rows: [['Move-It', '$40 + $0.90 a mile'], ['Haul Pro', '$70 + $0.65 a mile']] },
+  cap: 'Move-It is cheaper for the day, but it costs more for each mile.',
+  bridge: 'With the numbers alone, you brought all the x’s to one side. With the trucks, you first write the equation.',
+  steps: ['Write the price of each truck for m miles: 40 + 0.9m and 70 + 0.65m. They must be equal: 40 + 0.9m = 70 + 0.65m.', 'Subtract 0.65m on both sides: 40 + 0.25m = 70.', 'Subtract 40 on both sides: 0.25m = 30.', 'Divide by 0.25: m = 120.'],
+  ans: 'Both trucks cost the same after 120 miles. The price is 40 + 0.9 × 120 = $148.',
+  watch: [
+    w('gather the x’s', 'Solve 7x − 9 = 3x + 27.',
+      'Bring the x’s to one side: subtract 3x on both sides, so 4x − 9 = 27. | Bring the numbers to the other side: add 9 on both sides, so 4x = 36. | Divide by 4: x = 9.',
+      'x = 9. Check it: 7 × 9 − 9 = 54, and 3 × 9 + 27 = 54.', 'Do not add 3x. There is + 3x on the right side, so you subtract it to make it disappear.'),
+    w('parentheses first', 'A school orders 6 packs of markers and gets $5 off each pack. It pays the same as for 4 packs without a discount. What does one pack cost without the discount?',
+      'Let p be the price of one pack in dollars. With the discount, 6 packs cost 6(p − 5), and that is equal to 4p. | Multiply out: 6p − 30 = 4p. | Subtract 4p and add 30 on both sides: 2p = 30. | Divide by 2: p = 15.',
+      'One pack costs $15 without the discount. Check it: 6 × 10 = 60, and 4 × 15 = 60.', 'Do not write 6p − 5. You get $5 off EACH of the 6 packs.')],
+  turn: [
+    { q: 'Solve 8x + 5 = 5x + 26.', a: 'x = 7',
+      why: 'Step 1: Subtract 5x on both sides: 3x + 5 = 26.\nStep 2: Subtract 5 on both sides: 3x = 21.\nStep 3: Divide by 3: x = 7.',
+      wrong: [['x = 21', 'That is 3x. What is x?'], ['x = 10 1/3', 'You added 5 to 26. What is the opposite of + 5?'], ['x = 1 8/13', 'You added 8x and 5x. How does 5x disappear from the right side?']] },
+    { q: 'Ann has $200 and saves $15 a week. Ben has $80 and saves $25 a week. After how many weeks do they have the same amount?', a: '12 weeks',
+      why: 'Step 1: The amounts after w weeks are 200 + 15w and 80 + 25w. They must be equal.\nStep 2: Subtract 15w and 80 on both sides: 120 = 10w.\nStep 3: w = 12.',
+      wrong: [['3 weeks', 'You added 15 and 25. How much does Ben catch up each week?'], ['28 weeks', 'You added 200 and 80. What is the difference between them now?'], ['8 weeks', 'You divided 200 by 25. Ann saves money, too.']] }],
+  lead: 'Sometimes x disappears from both sides. The next lesson shows what that means.',
+  tip: 'All the x’s to one side. All the numbers to the other side.' }, {
+  emoji: '♾️', title: 'One solution, none, or every number',
+  about: 'If x disappears and something true is left, such as 6 = 6, every number is a solution. If something false is left, such as −2 = 5, there is no solution.',
+  hook: 'Most equations have one solution. But look at x + 3 = x + 5. Can a number plus 3 be the same as that number plus 5? Never. This equation has no solution. Now look at 2x + 6 = 2(x + 3). Try 1: both sides are 8. Try 10: both sides are 26. Every number works, because the two sides say the same thing in two ways. There are infinitely many solutions. You do not have to guess. Simplify both sides, and look at what is left.',
+  pic: null, ask: 'After how many months do the two internet plans cost the same?',
+  fig: { k: 'card', t: 'Internet plans', s: 'Price for m months', rows: [['SpeedNet', '$60 to start, then $45 a month'], ['HomeLink', '$25 to start, then $45 a month']] },
+  cap: 'Both plans cost the same for each month.',
+  bridge: 'In the first equation, the same number of x’s was on both sides. The internet plans are like that, too.',
+  steps: ['Write both prices for m months: 60 + 45m and 25 + 45m. They must be equal: 60 + 45m = 25 + 45m.', 'Subtract 45m on both sides. m disappears: 60 = 25.', '60 = 25 is false, and it is false for every m.'],
+  ans: 'The equation has no solution. The plans never cost the same: SpeedNet always costs $35 more than HomeLink.',
+  watch: [
+    w('something true is left', 'How many solutions does 3(2x − 4) = 6x − 12 have?',
+      'Multiply out the left side: 6x − 12. | Now the equation is 6x − 12 = 6x − 12. Subtract 6x on both sides: −12 = −12. | That is true for every x.',
+      'The equation has infinitely many solutions. Every number works.', 'Do not say “x = −12”. There is no x left, so −12 = −12 only tells you that the two sides are always equal.'),
+    w('look before you solve', 'How many solutions does 9x + 4 = 2x + 4 have?',
+      'The numbers of x’s are different: 9 and 2. So x does not disappear. | Subtract 2x and 4 on both sides: 7x = 0. | Divide by 7: x = 0.',
+      'The equation has one solution, and it is x = 0.', 'Do not mix up “x = 0” with “no solution”. 0 is a number like any other.')],
+  turn: [
+    { q: 'How many solutions does 5(x + 2) = 5x + 7 have?', a: 'No solution',
+      why: 'Step 1: Multiply out the left side: 5x + 10 = 5x + 7.\nStep 2: Subtract 5x on both sides: 10 = 7.\nStep 3: That is false, so there is no solution.',
+      wrong: [['Infinitely many', 'What is left if you subtract 5x on both sides? Is it true?'], ['One, x = 0', 'Put in 0 for x. Are both sides equal?'], ['One, x = 3', 'Put in 3 for x. Are both sides equal?']] },
+    { q: 'Which number makes 4x + 9 = 4x + □ true for every x?', a: '9',
+      why: 'Step 1: Both sides already have 4x.\nStep 2: They are equal for every x only if the numbers are the same, too.\nStep 3: So the number is 9.',
+      wrong: [['0', 'Then the left side is always 9 more.'], ['4', 'The 4 is already in front of both x’s.'], ['−9', 'Then the left side is always 18 more.']] }],
+  tip: 'x disappears? True: every number. False: no solution.' });
+
 }
