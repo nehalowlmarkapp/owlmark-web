@@ -101,4 +101,21 @@
     g4r-287 g4r-294 g4r-295 g4r-296 g4r-302 g4r-303 g4r-304 g4r-307 g4r-310 g4r-311 g4r-319 g4r-328 g4r-331 g4r-332 g4r-333 g4r-339 g4r-342 g4r-344 g4r-348
     g4r-350 g4r-351 g4r-357 g4r-358 g4r-359 g4r-368 g4r-373 g4r-374 g4r-375`);
   KEEP('4', 6, `4gen-mult1 4gen-mult2 4gen-mult3 4gen-m322 4gen-m323 4gen-div1 4gen-div2 4gen-div3 4gen-rem2 4gen-conv1 4gen-conv2 4gen-conv3 4gen-cmp2 4gen-fcmp2 4gen-tenth2`);
+
+  // Grade 3 math, against the 2025 and 2026 MCAS results.
+  LV('3', 2, `g3h-0074`);
+  LV('3', 3, `3gen-unk2* g3m-0020 g3m-0128..129 g3o-0014..18 3gen-round2* g3m-0107 g3r-100 g3r-101 g3r-103 g3r-109 g3r-110 g3r-111 g3n-0002..3 g3n-0006 g3m-0130 3gen-equiv3*
+    3gen-equivx2* g3m-0150 3gen-cmp2* 3gen-cmp3* 3gen-order2* g3r-144 g3r-145 g3r-147 g3m-0027 g3m-0148 3gen-nline2* 3gen-elapsed3* g3m-0010 g3m-0171 3gen-miss2*
+    g3m-0011 3gen-comp3* g3nb-011..012 g3na-006 g3na-009 m3c-004 m3c-007 m3c-014..015 fs3l-005..006 g3aa-0006 g3h-0046 g3h-0059 g3aa-0013 g3na-013 g3na-015
+    g3h-0058 g3h-0051 g3aa-0003 g3h-0068 g3h-0072 b3ang-g4h-0081`);
+  LV('3', 4, `g3j-0008 g3j-0022 g3j-0026 g3j-0020..21 g3y-0015 g3j-0062 g3y-0026 g3j-0060 g3y-0021 g3j-0037..38 g3j-0033 g3r-190 g3r-191 g3r-192 g3r-193 g3r-196 m3c-009`);
+  RSV('3', `g3r-17 g3r-18 g3r-19 g3r-25 g3r-26 g3r-27 g3r-40 g3r-41 g3r-42 g3r-45 g3r-46 g3r-50 g3r-53 g3r-56 g3r-57 g3r-65 g3r-66 g3r-67 g3r-72 g3r-73 g3r-74
+    g3r-80 g3r-81 g3r-84 g3r-103 g3r-111 g3r-126 g3r-127 g3r-130 g3r-131 g3r-132 g3r-133 g3r-141 g3r-142 g3r-143 g3r-147 g3r-161 g3r-167 g3r-168 g3r-169
+    g3r-172 g3r-173 g3r-174 g3r-181 g3r-182 g3r-183 g3r-187 g3r-192 g3r-193 g3r-196 g3r-204 g3r-205 g3r-210 g3r-211 g3r-213 g3r-217 g3r-218 g3r-219 g3r-226
+    g3r-230 g3r-231 g3r-237 g3r-238 g3r-239 g3r-240 g3r-241 g3r-244 g3r-246 g3r-247 g3r-257 g3r-260 g3r-261 g3r-266 g3r-267 g3r-268 g3r-269 g3r-271 g3r-279
+    g3r-286 g3r-290 g3r-291 g3r-292 g3r-293 g3r-294 g3r-309 g3r-314 g3r-315 g3r-316
+    g3ops-28 g3ops-29 g3ops-51 g3ops-52 g3ops-53 g3ops-54 g3ops-55 g3ops-57 g3ops-58 g3ops-59 g3ops-60 g3ops-86 g3ops-88 g3ops-92 g3ops-93 g3ops-94
+    g3ops-95 g3ops-96 g3ops-97 g3ops-98 g3ops-99 g3ops-100 g3ops-101 g3ops-102 g3ops-103 g3ops-104 g3ops-105 g3ops-106 g3ops-107 g3ops-108 g3ops-109
+    g3ops-117 g3ops-119 g3ops-121 g3ops-123 g3ops-125 g3ops-127 g3ops-129`);
+  KEEP('3', 6, `3gen-sbar1 3gen-sbar2 3gen-sbar3 3gen-pgraph2 3gen-pgraph3 3gen-mkpic2 3gen-lplot3 3gen-fact1 3gen-fact2 3gen-fact3 3gen-read1 3gen-read2 3gen-read3 3gen-word1 3gen-word2 3gen-equivx2`);
 })();
