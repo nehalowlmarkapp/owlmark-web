@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -29,18 +29,55 @@ T('ops', {
   tip: 'Do the problem in two passes. First decide the sign of the answer. Then work with the sizes.' });
 
 T('conv', {
-  hook: 'A fraction, a decimal and a percent can all name the same amount. We change from one form to another to compare numbers, or to use the form that is easiest for the job. A calculator wants 0.625. A store sign wants 62.5%. A tape measure wants 5/8.',
-  bridge: 'To compare the three players, you changed a fraction and a percent into decimals. The box below shows more changes of this kind, and the steps tell you how to make each one.',
+  emoji: '🔁', title: 'One amount, three forms',
+  about: 'A fraction, a decimal and a percent can all name the same amount. The fraction bar means divide, and percent means “out of 100”. With these two facts, you can go from any form to any other.',
+  hook: 'A fraction, a decimal and a percent can all name the same amount. We choose the form that fits the job. A tape measure shows 5/8, a calculator wants 0.625, and a sign in a store says 62.5%. Two facts take you from one form to another: the fraction bar means divide, and percent means “out of 100”.',
+  pic: null, ask: 'A customer asks for 1 5/8 pounds of turkey. The scale in the store shows decimals. Which number should it show?',
+  fig: { k: 'card', t: 'Turkey', s: 'The same weight in two forms', rows: [['The customer says', '1 5/8 pounds'], ['The scale shows', '? pounds']] },
+  cap: 'The weight stays the same. Only the way you write it changes.',
+  bridge: 'For the cash back, you changed a percent to a decimal. A scale shows decimals, too, but the customer asks for a mixed number. So now you change a fraction to a decimal.',
+  steps: ['The whole number stays the same: 1 pound.', 'Change the fraction 5/8. The fraction bar means divide: 5 ÷ 8 = 0.625.', 'Put the two parts together: 1 + 0.625 = 1.625.', 'Ask if it makes sense. 5/8 is a little more than half, and 0.625 is a little more than 0.5. ✓'],
+  ans: 'The scale should show 1.625 pounds.',
   watch: [
-    w('', 'A coach picks one player to take the free throws. This season Ana made 35 of her 42 free throws. Bo’s record is 0.8, and Cam’s is 83%. Who has the best record?',
-      'Three forms are hard to compare, so change them all to decimals. | Ana: 35 out of 42 is 35/42, and 35 ÷ 42 = 0.8333... The 3 repeats forever, so we write 0.83̅. | Bo is at 0.8, the same as 0.800. | Cam: 83% means 83 out of 100, so it is 0.830. | Compare: 0.8333... is a little more than 0.830, and both are more than 0.800.',
-      'Ana has the best record. She makes about 83.3% of her free throws, compared to 83% for Cam and 80% for Bo.', 'Do not read Bo’s 0.8 as 8%. 0.8 is the same as 0.80, and that is 80%.'),
-    w('a decimal that stops', 'A drill bit is 7/8 inch wide. The screen on a machine needs a decimal. What should you type?',
-      'The fraction bar means divide: 7 ÷ 8. | 8 goes into 70 eight times (64), and 6 is left over. | 8 goes into 60 seven times (56), and 4 is left over. | 8 goes into 40 five times, and nothing is left over. The decimal stops.',
-      'You should type 0.875, because 7/8 = 0.875.')],
-  ex: { q: 'A customer at the deli asks for 1 5/8 pounds of turkey. The scale shows decimals. Which number should it show?', a: '1.625 pounds', why: 'Step 1: The whole number stays: 1 pound.\nStep 2: Change the fraction: 5/8 means 5 ÷ 8 = 0.625.\nStep 3: Put them together: 1 + 0.625 = 1.625. The scale should show 1.625 pounds.\nWhy not 1.58? A fraction bar means divide. You cannot just write its two numbers behind the point.' },
-  wrong: ['1.58 pounds', '2.6 pounds', '1.5 pounds'],
-  tip: 'Look at the bottom of a fraction in lowest terms. If its only prime factors are 2 and 5, the decimal stops. If not, it repeats.' });
+    w('percent to decimal', 'A credit card pays 1.5% cash back. The Rivera family spends $4,860 with this card in three months. How much cash back does the family get?',
+      'You need the percent as a decimal. Percent means “out of 100”, so divide by 100: 1.5 ÷ 100 = 0.015. | Multiply by the money that the family spends: 0.015 × $4,860 = $72.90. | Check the size. 1% of $4,860 is $48.60, and 1.5% is one and a half times as much. ✓',
+      'The Rivera family gets $72.90 cash back.', 'Do not type 1.5 into the calculator. 1.5 is 150%, and then the cash back would be more than the family spends.'),
+    w('decimal to fraction', 'A computer plan says that a board is 2.375 inches wide. A carpenter’s tape measure shows eighths of an inch. Which mark does the carpenter need?',
+      'The whole number stays the same: 2 inches. | Read the decimal by its places: 0.375 is 375 thousandths, or 375/1,000. | Simplify. Divide the top and the bottom by 125: 375/1,000 = 3/8. | Check with a division: 3 ÷ 8 = 0.375. ✓',
+      'The carpenter needs the mark for 2 3/8 inches.', 'Do not write 0.375 as 3/75. The last digit stands in the thousandths place, so the bottom number is 1,000.')],
+  turn: [
+    { q: 'A bank pays 4.5% interest a year. How much interest does it pay for $2,600 in one year?', a: '$117',
+      why: 'Step 1: Write the percent as a decimal: 4.5 ÷ 100 = 0.045.\nStep 2: Multiply by the money: 0.045 × $2,600 = $117.\nStep 3: The bank pays $117 in one year.',
+      wrong: [['$1,170', 'You used 0.45, and that is 45%. What is 4.5 ÷ 100?'], ['$11,700', 'You used 4.5, and that is 450%. Percent means “out of 100”.'], ['$104', 'That is the interest for 4%. Half a percent is missing.']] },
+    { q: 'A drill bit is 0.875 inch wide. Which fraction is on its box?', a: '7/8 inch',
+      why: 'Step 1: 0.875 is 875 thousandths, or 875/1,000.\nStep 2: Divide the top and the bottom by 125: 875/1,000 = 7/8.\nStep 3: The box says 7/8 inch.',
+      wrong: [['8/7 inch', '8/7 is more than 1 inch, and 0.875 is less than 1.'], ['3/4 inch', '3 ÷ 4 = 0.75. That is close, but it is not 0.875.'], ['5/8 inch', '5 ÷ 8 = 0.625. That is too narrow.']] }],
+  lead: 'Some fractions give a decimal that never ends. In the next lesson, you compare numbers even when that happens.',
+  tip: 'Two facts do all the work: the fraction bar means divide, and percent means “out of 100”.' }, {
+  emoji: '🏀', title: 'Compare and order',
+  about: 'Numbers in different forms are hard to compare. Write all of them as decimals with the same number of places. Some decimals end, and some repeat forever, such as 0.8333...',
+  hook: 'Which is more, 5/6 or 83%? In different forms, it is hard to tell. So write both as decimals. Sometimes the division never ends: 5 ÷ 6 = 0.8333..., and the 3 repeats forever. We write a bar over the digit that repeats: 0.83̅. To compare, three or four places are usually enough.',
+  pic: null, ask: 'A coach picks one player for the free throws. Who has the best record this season?',
+  fig: { k: 'card', t: 'Free throws', s: 'Part of the shots that went in', rows: [['Ana', '35 of 42'], ['Bo', '0.8'], ['Cam', '83%']] },
+  cap: 'The records are in three forms. Change all of them to decimals.',
+  bridge: 'For the batteries, you changed every number to a decimal and compared the places. The next example does the same with the records of three basketball players.',
+  steps: ['Ana made 35 of 42 shots. That is 35/42, and 35 ÷ 42 = 0.8333... The 3 repeats forever.', 'Bo’s record is a decimal already. Write it with three places: 0.800.', 'Cam’s 83% means 83 out of 100, so it is 0.830.', 'Compare the three decimals: 0.833 is more than 0.830, and 0.830 is more than 0.800.'],
+  ans: 'Ana has the best record. She made about 83.3% of her free throws, compared to 83% for Cam and 80% for Bo.',
+  watch: [
+    w('put them in order', 'Three phones show how full their batteries are: 5/11, 45.4% and 0.45. Put them in order, from the least full to the most full.',
+      'Write each one as a decimal. 5 ÷ 11 = 0.4545..., and the digits 45 repeat. | 45.4% is 45.4 ÷ 100 = 0.454. | Give each decimal four places: 0.4545, 0.4540 and 0.4500. | Compare: 0.4500 is the smallest, then comes 0.4540, and 0.4545 is the largest.',
+      'From the least full to the most full, the order is 0.45, 45.4%, 5/11.', 'Do not stop after two places. All three numbers start with 0.45, so you must look at the next places.'),
+    w('does it end?', 'A measuring program accepts only decimals that end. Which of these two lengths can you type exactly: 9/24 foot or 5/12 foot?',
+      'Simplify first: 9/24 = 3/8. The fraction 5/12 is already in lowest terms. | Look at the prime factors of the bottom numbers. 8 = 2 × 2 × 2, and 12 = 2 × 2 × 3. | A decimal ends if the bottom number has only 2s and 5s as prime factors. 8 has only 2s, but 12 has a 3. | Check with a division: 3 ÷ 8 = 0.375, and 5 ÷ 12 = 0.41666...',
+      'You can type 9/24 foot exactly, because it is 0.375. 5/12 foot repeats forever.', 'Do not decide before you simplify. 24 has a 3 in it, but in lowest terms the 3 is gone.')],
+  turn: [
+    { q: 'Four classes sold tickets for a show. Which class sold the greatest part of its tickets? Class 1: 5/6. Class 2: 0.83. Class 3: 83.5%. Class 4: 4/5.', a: 'Class 3, with 83.5%',
+      why: 'Step 1: Write all of them as decimals with four places.\nStep 2: Class 1: 0.8333. Class 2: 0.8300. Class 3: 0.8350. Class 4: 0.8000.\nStep 3: 0.8350 is the greatest, so Class 3 sold the greatest part of its tickets.',
+      wrong: [['Class 1, with 5/6', '5 ÷ 6 = 0.8333... Is there a larger decimal?'], ['Class 2, with 0.83', '0.83 is 0.8300. Compare the third place with the other classes.'], ['Class 4, with 4/5', '4 ÷ 5 = 0.8. Is there a larger decimal?']] },
+    { q: 'Which of these fractions has a decimal that repeats?', a: '5/12',
+      why: 'Step 1: Simplify first: 6/15 = 2/5. The others are in lowest terms.\nStep 2: 5, 20 = 2 × 2 × 5 and 16 = 2 × 2 × 2 × 2 have only 2s and 5s, so these decimals end.\nStep 3: 12 = 2 × 2 × 3 has a 3, so 5/12 = 0.41666... repeats.',
+      wrong: [['6/15', 'Simplify first: 6/15 = 2/5. Does 2 ÷ 5 end?'], ['7/20', '20 = 2 × 2 × 5. It has only 2s and 5s, so the decimal ends.'], ['9/16', '16 = 2 × 2 × 2 × 2. It has only 2s, so the decimal ends.']] }],
+  tip: 'To compare, write every number as a decimal and give all of them the same number of places.' });
 
 T('word', {
   hook: 'Negative numbers describe real amounts: a temperature below 0, money that you owe, a place below sea level. The hard part of these problems is not the arithmetic. It is deciding which amounts are positive and which are negative before you start.',
