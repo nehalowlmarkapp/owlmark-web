@@ -1174,7 +1174,8 @@ const figs = {
   // Dictionary entry box (STAAR-style dictionary questions) plus the sentence to read.
   dict(f){ return `<div class="dentry"><p><b>${esc(f.syl.replace(/•/g, ''))}</b> <span class="dsyl">${f.syl.includes('•') ? esc(f.syl) : ''}</span> <i>${esc(f.pos)}</i></p><ol>${f.defs.map(d => `<li>${esc(d)}</li>`).join('')}</ol></div><p class="dsent">${esc(f.sent).replace(new RegExp('\\b(' + f.word.replace(/[^a-z]/gi, '') + ')\\b', 'i'), '<u>$1</u>')}</p>`; },
   // A paper of real life: receipt, pay stub, lab log, fee table. One card or several (cards); a label that starts with "=" is the total line.
-  card(f){ return `<div class="docards">${(f.cards || [f]).map(c => `<div class="docard"><p class="rct"><b>${esc(c.t)}</b>${c.s ? `<small>${esc(c.s)}</small>` : ''}</p><table>${c.h ? `<thead><tr>${c.h.map(x => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead>` : ''}<tbody>${c.rows.map(l => `<tr${String(l[0])[0] === '=' ? ' class="rtot"' : ''}>${l.map((x, i) => i ? `<td>${esc(String(x))}</td>` : `<th scope="row">${esc(String(x).replace(/^=/, ''))}</th>`).join('')}</tr>`).join('')}</tbody></table>${c.n ? `<p class="rcn">${esc(c.n)}</p>` : ''}</div>`).join('')}</div>`; },
+  paper(f){ return `<div class="docards">${(f.cards || [f]).map(c => `<div class="docard paper"><p class="rct"><b>${esc(c.t)}</b>${c.s ? `<small>${esc(c.s)}</small>` : ''}</p>${c.paras.map(x => `<p class="pp">${esc(x).split(' / ').join('<br>').replace(/&lt;(\/?[bi])&gt;/g, '<$1>')}</p>`).join('')}${c.n ? `<p class="rcn">${esc(c.n)}</p>` : ''}</div>`).join('')}</div>`; }, // a notice, a letter or a draft: title, small line, paragraphs
+  card(f){ return `<div class="docards">${(f.cards || [f]).map(c => `<div class="docard${c.w ? ' txt' : ''}"><p class="rct"><b>${esc(c.t)}</b>${c.s ? `<small>${esc(c.s)}</small>` : ''}</p><table>${c.h ? `<thead><tr>${c.h.map(x => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead>` : ''}<tbody>${c.rows.map(l => `<tr${String(l[0])[0] === '=' ? ' class="rtot"' : ''}>${l.map((x, i) => i ? `<td>${esc(String(x))}</td>` : `<th scope="row">${esc(String(x).replace(/^=/, ''))}</th>`).join('')}</tr>`).join('')}</tbody></table>${c.n ? `<p class="rcn">${esc(c.n)}</p>` : ''}</div>`).join('')}</div>`; },
   grid(f){
     const S = 48; let c = '';
     for (let r=0;r<f.h;r++) for (let k=0;k<f.w;k++) c += `<rect x="${40+k*S}" y="${20+r*S}" width="${S}" height="${S}" fill="${f.split && r >= f.split ? '#ffe3a3' : '#e3f0f1'}" stroke="#0f4c5c" stroke-width="2"/>`;
@@ -3514,8 +3515,8 @@ function question(){
       st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     const why = tlOn() && tlBlock(it);
     if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; flowSay(why); setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
-    if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id && TL.panel !== 'review'){ skipAsk = it.id;
-      flowSay(begun(st.ans[it.id]) ? 'This question is not finished yet. Finish it, or press Next again to go on.' : 'You have not answered this question yet. Answer it, or press Next again to skip it.'); return; }
+    if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id && TL.panel !== 'review'){ skipAsk = it.id; const nbt = document.getElementById('next').textContent.replace(/[^A-Za-z ]/g, '').trim() || 'Next';
+      flowSay(begun(st.ans[it.id]) ? `This question is not finished yet. Finish it, or press “${nbt}” again to go on.` : `You have not answered this question yet. Answer it, or press “${nbt}” again to skip it.`); return; }
     skipAsk = null;
     if (tlFinish()) return;
     go(1);

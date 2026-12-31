@@ -153,4 +153,35 @@
   RSV('K', `gKr-4 gKr-12 gKr-17 gKr-21 gKr-22 gKr-23 gKr-24 gKr-41 gKr-44 gKr-54 gKr-55 gKr-71 gKr-77 gKr-85 gKr-88 gKr-89 gKr-91 gKr-101 gKr-115 gKr-116 gKr-117
     gKr-118 gKr-121 gKr-122 gKr-130 gKr-131 gKr-132`);
   KEEP('K', 6, `kgen-count2 kgen-cmp3 kgen-shape2 kgen-solid kgen-len2 kgen-seq2 kgen-ord2 kgen-line2`);
+  // Reading, against the 2025 and 2026 MCAS results of grades 3 to 8 (kinds of questions; notes in level-benchmarks/reading-notes.md).
+  // What children in the state get right most often (two of three or more): what a comparison means, the central idea or theme when it stands
+  // plainly in the text, primary or secondary source, one fact from a talk. A one-answer question of that kind is an easy one.
+  const EASY = [/(simile|metaphor|comparison|personification|figurative|idiom|hyperbole)[^?]*(show|mean|suggest|help|tell|describe)/i,
+    /what (does|do) (the (author|poet|speaker|narrator|writer)|this|these|he|she|it|they|the word|the phrase)[^?]{0,40}\b(mean|suggest)\b/i, /what is really happening/i,
+    /what is the (central|main) idea/i, /(sentence|statement) (best )?(states|tells|expresses) (a|the) (central idea|main idea|theme|lesson)/i,
+    /^(which|what) (is )?(a |the )?(main )?(theme|lesson|message)/i, /primary source|firsthand|secondhand/i];
+  const KIND = (g, n, d, ok) => ((B[g] || {}).items || []).forEach(it => { if (it.lh || (it.diff || 2) !== d || it.think || (it.type && it.type !== 'mc') || !it.psg) return; if (ok(String(it.stem || ''), it)) it.lh = n; });
+  '345678'.split('').forEach(n => { const g = 'R' + n;
+    KIND(g, 2, 2, (st, it) => EASY.some(r => r.test(st)) || /^tl-/.test(it.id));
+    KIND(g, 2, 1, st => /what is the (central|main) idea|point of view/i.test(st));              // not a building block: the state asks it like this
+    KIND(g, +n < 6 ? 3 : 2, 1, st => /organiz|text structure/i.test(st)); });                    // grades 3 to 5: only 33 to 50 of 100 name the structure
+  LV('R3', 2, `r3r-0006 r3r-0039 r3r-0053 r3r-0112 r3r-0128 r3r-0164 r3r-0502 r3r-0508 r3r-0517 r3t-0005 r3t-0014 r3t-0023 r3r-0104 r3r-0254 r3t-0018 r3t-0030 r3r-0270 r3r-0245
+    r3r-0113 r3r-0125 r3r-0063 r3r-0014 r3t-0027 r3t-0024 r3r-0123 r3r-0071 r3r-0144 r3r-0085 r3r-0247 r3r-0251 r3t-0007 r3t-0008 r3t-0019 r3t-0029 r3r-0096 r3r-0153`);
+  LV('R4', 2, `r4r-0046 r4r-0048 r4r-0109 r4r-0114 r4r-0116 r4r-0129 r4r-0210 r4r-0504 r4r-0225 r4r-0207 r4t-0016 r4t-0028 r4t-0017 r4t-0018 r4r-0015 r4r-0126 r4r-0050
+    r4r-0142 r4r-0166 r4r-0097 r4r-0102 r4r-0135 r4r-0074 r4t-0009 r4r-0254 r4t-0003 r4t-0012 r4t-0021 r4t-0027 r4t-0029 r4r-0076 r4r-0083 r4r-0148`);
+  LV('R5', 2, `r5r-0037 r5r-0046 r5r-0092 r5r-0107 r5r-0116 r5r-0128 r5r-0201 r5r-0212 r5r-0222 r5r-0229 r5r-0281 r5r-0293 r5r-0311 r5r-0353 r5r-0370 r5t-0018 r5t-0022 r5t-0030
+    r5r-0013 r5r-0053 r5r-0344 r5r-0377 r5t-0015 r5t-0021 r5v-0038 r5v-0040 r5v-0051 r5r-0255 r5r-0298 r5r-0328 r5r-0338 r5t-0014 r5r-0159 r5r-0165 r5r-0073 r5r-0249
+    r5t-0010 r5t-0024 r5t-0025 r5t-0026 r5t-0029 r5r-0026 r5r-0070 r5r-0103 r5r-0142 r5r-0082 r5r-0146 r5r-0021 r5r-0096 r5r-0141 r5r-0256 r5r-0068 r5r-0104 r5r-0246`);
+  LV('R6', 2, `r6r-0043 r6r-0133 r6r-0152 r6r-0158 r6r-0202 r6r-0231 r6r-0268 r6r-0302 r6r-0217 r6t-0040 r6t-0041 r6t-0050 r6r-0062 r6r-0144 r6r-0188 r6r-0292 r6r-0189 r6r-0224
+    r6r-0290..0291 r6t-0002 r6t-0006 r6t-0009 r6t-0011 r6t-0014 r6t-0018 r6t-0023 r6t-0027 r6t-0049 r6r-0023 r6r-0105 r6t-0015 r6r-0195 r6r-0247 r6r-0026`);
+  LV('R7', 2, `r7r-0079 r7r-0090 r7r-0157..0158 r7r-0237 r7r-0259 r7r-0269 r7r-0287 r7r-0291 r7r-0300 r7r-0094 r7t-0042 r7t-0007 r7t-0041 r7r-0144 r7r-0162 r7r-0181 r7r-0120 r7r-0184
+    r7r-0232 r7t-0008 r7t-0046 r7t-0050 r7r-0076 r7r-0188 r7r-0223 r7t-0014 r7t-0018`);
+  LV('R8', 2, `r8r-0005 r8r-0038 r8r-0085 r8r-0137 r8r-0151 r8r-0281 r8r-0283 r8r-0285 r8r-0287 r8r-0302 r8r-0243 r8t-0049 r8r-0030 r8r-0130 r8r-0193 r8t-0003 r8t-0012 r8t-0016
+    r8t-0032 r8r-0160 r8r-0205 r8r-0254`);
+  // Sorting the parts of speech is hard for the state's children (32 to 64 of 100). The other number machines of the language part are easier than their label.
+  LV('R4', 3, 'r4lang-prep* r4lang-help*'); LV('R5', 3, 'r5lang-prep* r5lang-help*'); LV('R4', 2, 'r4lang-multi* r4lang-rootw*');
+  LV('R5', 1, 'r5lang-multi*'); LV('R6', 1, 'r6lang-multi*');
+  LV('R5', 2, 'r5lang-fig* r5lang-rootw*'); LV('R6', 2, 'r6lang-fig* r6lang-rootw*');
+  const LOOK = 'bike-2 bike-2x fish-2 fish-2x fish-3 peng-2 skate-2'.split(' ').map(x => 'tres-lr-' + x).join(' ') + ' tres-rx-dogs-2 tres-rx-garden-2 tres-rx-garden-2x';
+  ['R3', 'R4', 'R5'].forEach(g => LV(g, 2, LOOK));
 })();

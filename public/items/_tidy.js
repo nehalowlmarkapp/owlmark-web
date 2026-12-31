@@ -46,9 +46,9 @@
     }
   };
   // Reading: the single skill questions (no passage) were made in groups from one pattern, such as r5lang-dq-01 to r5lang-dq-12. The six hardest
-  // of each group stay in front. A single question that is not labelled hard is a warm-up. Questions about a passage are left alone.
+  // of each group stay in front. A single question that is not labelled hard is a warm-up. Questions about a passage are left alone. So are questions with a level set by hand (it.lh, _rlv.js).
   const sortRead = items => { const fams = new Map();
-    for (const it of items){ if (it.psg || it.think || it.explain || it.stretch) continue; if ((it.diff || 2) <= 2) it.one = 1; if (it.sample) continue;
+    for (const it of items){ if (it.psg || it.think || it.explain || it.stretch || it.lh) continue; if ((it.diff || 2) <= 2) it.one = 1; if (it.sample) continue;
       const m = /^(.*[a-z].*)-\d+[a-z]?$/i.exec(it.id), k = m && !/^r\dr$|^rKr$/.test(m[1]) ? m[1] : ''; if (!k) continue; if (!fams.has(k)) fams.set(k, []); fams.get(k).push(it); }
     // Letters, sounds and spelling (it.wk): each question teaches another letter or word, so they are not copies. All but the easiest few stay (2026-12-29).
     for (const l of fams.values()){ const n = l[0].wk ? 40 : 6; if (l.length > n) l.sort((a, b) => (b.diff || 2) - (a.diff || 2) || mix(a.id) - mix(b.id)).slice(n).forEach(it => { it.rsv = 1; }); } };
