@@ -4,12 +4,12 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
   const o = L[id] = { ...L[id], ...parts[0] };
-  if (parts.length > 1){ const old = o.parts || []; if (old.length !== parts.length - 1) throw new Error('teach-7: parts of ' + id); o.parts = old.map((p, i) => ({ ...p, ...parts[i + 1] })); }
+  if (parts.length > 1){ const old = o.parts || []; if (old.length > parts.length - 1 || parts.slice(old.length + 1).some(p => !p.title)) throw new Error('teach-7: parts of ' + id); o.parts = parts.slice(1).map((p, i) => ({ ...old[i], ...p })); }   // a new lesson of a topic needs a title
 };
 const w = (title, q, steps, a, careful, x = {}) => ({ title, q, steps: steps.split(' | '), a, ...(careful ? { careful } : {}), ...x });
 
@@ -232,21 +232,55 @@ T('slope', {
 
 /* ---------- Ratios, proportions and percents ---------- */
 T('prop', {
-  hook: 'A recipe keeps its taste if you double everything, or halve everything. The ratio of rice to people stays the same. A proportion is an equation that says two ratios are equal. You use it when you know one pair of numbers and want the missing number in another pair that has the same ratio.',
-  pic: null, fig: { k: 'card', t: 'Rice', s: 'From the back of the bag', rows: [['2 cups of rice', 'serves 6 people'], ['? cups of rice', 'serves 45 people']] },
-  cap: 'Two pairs with the same ratio make a proportion.',
-  bridge: 'With the pancakes, you multiplied both numbers by 25. Often there is no easy number like that. The rice in the picture shows two ways that always work.',
-  steps: ['Write both ratios in the same order, cups over people: 2/6 = c/45.', 'One way is the unit rate. 2 ÷ 6 = 1/3, so each person needs 1/3 cup. 45 people need 45 × 1/3 = 15 cups.', 'The other way is to multiply across the equal sign: 6 × c = 2 × 45, so 6c = 90 and c = 15.', 'Ask if it makes sense. More people need more rice, and 15 cups is more than 2 cups. ✓ For 45 people you need 15 cups of rice.'],
+  title: 'Write and solve a proportion',
+  about: 'A proportion is an equation that says two ratios are equal. You use it when you know one pair of numbers, such as 3 cups of mix for 14 pancakes, and want the missing number in another pair with the same ratio.',
+  hook: 'A recipe keeps its taste if you make everything twice, or 25 times. The ratio of rice to people stays the same. A proportion is an equation that says two ratios are equal. If you know three of the four numbers, you can find the fourth.',
+  pic: null, ask: 'A school cooks rice for 150 people. How many cups of rice does it need?',
+  fig: { k: 'card', t: 'Rice', s: 'From the back of the bag', rows: [['2 cups of rice', 'serves 6 people'], ['? cups of rice', 'serves 150 people']] },
+  cap: 'Both lines have the same ratio of cups to people.',
+  bridge: 'With the pancakes, you multiplied both numbers by 25. The rice below works in the same way. The steps show how to write the proportion and how to solve it.',
+  steps: ['Choose an order, for example cups over people, and keep it on both sides: 2/6 = c/150.', 'Compare the two numbers you know that belong together. 150 ÷ 6 = 25, so there are 25 times as many people.', 'Then the school needs 25 times as much rice: 2 × 25 = 50.', 'Ask if it makes sense. More people need more rice, and 50 cups is more than 2 cups. ✓'],
+  ans: 'The school needs 50 cups of rice for 150 people.',
   watch: [
-    w('', 'A bag of pancake mix says that 3 cups of mix make 14 pancakes. A school wants to serve 350 pancakes at a breakfast. How many cups of mix does it need?',
-      'Write both ratios in the same order, cups over pancakes: 3/14 = x/350. | Compare the pancakes: 350 ÷ 14 = 25, so the school makes the recipe 25 times. | It needs 25 times as much mix: 3 × 25 = 75. | Check: 75 cups for 350 pancakes simplifies to 3 cups for 14 pancakes. ✓',
-      'The school needs 75 cups of pancake mix.', 'Keep the same order on both sides. If the cups are on top on the left, they must be on top on the right.'),
-    w('when the numbers do not fit so well', 'A truck used 9 gallons of gas for the first 207 miles of a trip. The whole trip is 620 miles, and the tank holds 26 gallons. Can the truck make the whole trip on one full tank?',
-      'Gallons over miles: 9/207 = x/620. | Multiply across the equal sign: 207 × x = 9 × 620 = 5,580. | Divide by 207: x ≈ 26.96 gallons. | Compare with the tank: 26.96 gallons is more than 26 gallons.',
-      'No. The truck needs about 27 gallons for the trip, but the tank holds only 26.')],
-  ex: { q: 'A painter used 5 gallons of paint for 1,875 square feet of wall. How many gallons does he need for 3,000 square feet?', a: '8 gallons', why: 'Step 1: Find what one gallon covers: 1,875 ÷ 5 = 375 square feet.\nStep 2: Divide the wall by that: 3,000 ÷ 375 = 8. He needs 8 gallons.\nStep 3: Check: 5/1,875 and 8/3,000 are both 1/375. ✓\nWhy not about 3.1 gallons? A larger wall cannot need less paint. There the two areas were switched.' },
-  wrong: ['about 3.1 gallons', '7 gallons', '10 gallons'],
-  tip: 'Before you compute, decide if the answer must be larger or smaller than the number you know. More people need more rice.' });
+    w('make it many times', 'A bag of pancake mix says that 3 cups of mix make 14 pancakes. A school wants to serve 350 pancakes at a breakfast. How many cups of mix does it need?',
+      'Write both ratios in the same order, cups over pancakes: 3/14 = x/350. | Compare the pancakes: 350 ÷ 14 = 25, so the school makes the recipe 25 times. | It needs 25 times as much mix: 3 × 25 = 75. | Check: 75/350 simplifies to 3/14. ✓',
+      'The school needs 75 cups of pancake mix.', 'Do not change the order. If the cups are on top on the left, they must be on top on the right.'),
+    w('first find the amount for one', 'A painter used 5 gallons of paint for 1,875 square feet of wall. How many gallons does the painter need for 3,000 square feet?',
+      'Here 3,000 ÷ 1,875 is not a whole number, so find the amount for ONE gallon first. | One gallon covers 1,875 ÷ 5 = 375 square feet. | Now find how many times 375 fits into 3,000: 3,000 ÷ 375 = 8. | Check: a larger wall needs more paint, and 8 is more than 5. ✓',
+      'The painter needs 8 gallons of paint for 3,000 square feet.', 'Do not add the same number to both parts. The wall is 1,125 square feet larger, but the paint does not grow by 1,125 gallons.')],
+  turn: [
+    { q: 'A label says, "Mix 4 ounces of plant food with 5 gallons of water." A gardener fills a tank with 60 gallons of water. How many ounces of plant food does the gardener need?', a: '48 ounces',
+      why: 'Step 1: Write both ratios in the same order, ounces over gallons: 4/5 = x/60.\nStep 2: Compare the gallons: 60 ÷ 5 = 12, so there is 12 times as much water.\nStep 3: The gardener needs 12 times as much plant food: 4 × 12 = 48 ounces.',
+      wrong: [['59 ounces', 'You added 55 to both numbers. Compare by dividing: how many times does 5 fit into 60?'], ['75 ounces', 'The order changed. On the left, the ounces are on top. Where must they be on the right?'], ['12 ounces', 'That is how many times as much water there is. Now use it for the 4 ounces.']] },
+    { q: 'A phone uses 18% of its battery for 4 hours of music. At this rate, how much of the battery does it use for 7 hours of music?', a: '31.5%',
+      why: 'Step 1: 7 ÷ 4 is not a whole number, so find the amount for one hour first: 18 ÷ 4 = 4.5. The phone uses 4.5% in one hour.\nStep 2: For 7 hours, multiply: 7 × 4.5 = 31.5.\nStep 3: The phone uses 31.5% of its battery for 7 hours of music.',
+      wrong: [['21%', 'You added 3 for the 3 extra hours. How much does the phone use in EACH hour?'], ['4.5%', 'That is the amount for one hour. The question asks about 7 hours.'], ['36%', 'That is the amount for 8 hours. The question asks about 7 hours.']] }],
+  lead: 'You can now solve a proportion with "how many times as much" or with the amount for one. The next lesson shows a way that works with any numbers.',
+  tip: 'Before you compute, decide if the answer must be larger or smaller than the number you know. More people need more rice.' }, {
+  emoji: '✖️', title: 'Multiply across',
+  hook: 'Sometimes the numbers in a proportion do not fit together well. Then you can multiply across the equal sign. In a true proportion, both products are the same: 3/5 = 12/20, and 3 × 20 = 60, and 5 × 12 = 60. These two products are called cross products.',
+  pic: null, ask: 'A truck used 9 gallons of gas for the first 207 miles of a trip. How many gallons does it need for the whole trip?',
+  fig: { k: 'card', t: 'Trip log', s: 'White truck', rows: [['207 miles', '9 gallons'], ['621 miles (whole trip)', '? gallons']], h: ['Distance', 'Gas'] },
+  cap: 'The truck uses gas at the same rate for the whole trip.',
+  bridge: 'In the example, the cross products helped you find one missing number. The trip log below works the same way, with larger numbers.',
+  steps: ['Write both ratios in the same order, gallons over miles: 9/207 = x/621.', 'Multiply across the equal sign: 207 × x = 9 × 621.', 'Work out the product you know: 9 × 621 = 5,589. So 207x = 5,589.', 'Divide both sides by 207: x = 5,589 ÷ 207 = 27.'],
+  ans: 'The truck needs 27 gallons of gas for the whole trip of 621 miles.',
+  watch: [
+    w('decimals', 'A pharmacy mixes a syrup. It uses 2.5 grams of sugar for every 40 milliliters of water. How many grams of sugar does it use for 300 milliliters of water?',
+      'Write the proportion, grams over milliliters: 2.5/40 = x/300. | Multiply across: 40 × x = 2.5 × 300 = 750. | Divide both sides by 40: x = 750 ÷ 40 = 18.75. | Check: 300 milliliters is much more than 40, and 18.75 is much more than 2.5. ✓',
+      'The pharmacy uses 18.75 grams of sugar for 300 milliliters of water.', 'Do not multiply the two top numbers. Multiply the top of one side by the bottom of the other side.'),
+    w('compare, then decide', 'A 40-pound bag of grass seed covers 6,400 square feet. A sports field has 57,600 square feet. The school has 350 pounds of seed. Is that enough?',
+      'Write the proportion, pounds over square feet: 40/6,400 = x/57,600. | Multiply across: 6,400 × x = 40 × 57,600 = 2,304,000. | Divide by 6,400: x = 360. So the field needs 360 pounds. | Compare with what the school has: 360 − 350 = 10.',
+      'No, it is not enough. The field needs 360 pounds of seed, and the school has only 350. It needs 10 more pounds.', 'Do not stop at 360. The question asks if the seed is enough, so compare 360 with 350.')],
+  turn: [
+    { q: 'Solve the proportion: 4.5/12 = x/20', a: 'x = 7.5',
+      why: 'Step 1: Multiply across the equal sign: 12 × x = 4.5 × 20.\nStep 2: The right side is 90, so 12x = 90.\nStep 3: Divide both sides by 12: x = 90 ÷ 12 = 7.5.',
+      wrong: [['x = 12.5', 'You added 8 to both numbers. Multiply across the equal sign instead.'], ['x = 90', 'That is 4.5 × 20. One step is missing: what is x if 12 times x is 90?'], ['x = 2.7', 'You multiplied 4.5 by 12. Which number stands across from 4.5?']] },
+    { q: 'A machine wraps 260 candy bars in 8 minutes. A store orders 1,500 candy bars, and the truck leaves in 45 minutes. Will the order be ready in time?', a: 'No, the machine needs about 46 minutes.',
+      why: 'Step 1: Write the proportion, minutes over candy bars: 8/260 = x/1,500.\nStep 2: Multiply across: 260 × x = 8 × 1,500 = 12,000.\nStep 3: Divide by 260: x is about 46.2 minutes.\nStep 4: The truck leaves in 45 minutes, so the order will not be ready in time.',
+      wrong: [['Yes, the machine needs about 32 minutes.', '260 ÷ 8 = 32.5 is the number of candy bars in one minute. How many minutes do 1,500 bars take?'], ['Yes, the machine needs exactly 45 minutes.', '45 minutes is when the truck leaves. How long does the machine need?'], ['No, the machine needs about 188 minutes.', 'You divided 1,500 by 8. How many candy bars does the machine wrap in one minute?']] }],
+  lead: 'You now have three ways: how many times as much, the amount for one, and multiplying across. Choose the one that fits the numbers best.',
+  tip: 'Draw a big X over the equal sign. The two numbers on each line of the X are multiplied.' });
 
 T('propr', {
   title: 'Tables and equations',
