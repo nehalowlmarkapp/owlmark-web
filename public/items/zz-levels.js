@@ -63,6 +63,12 @@
   KEEP('7', 6, `7gen-laws1 7gen-laws2 7gen-laws3 7gen-ooo2 7gen-ooo3 7gen-rat1 7gen-rat2 7gen-lexp1 7gen-lexp2 7gen-lexp3 7gen-ineq2 7gen-ineq3 7gen-two1 7gen-space
     7gen-measure 7gen-pie b7sci-8gen-sci3 g7r-law`);
 
+  // Borrowed number copies: grade 7 has its own questions for these skills now.
+  KEEP('7', 2, `b7slope-8gen-isprop b7slope-8gen-slope2 b7abs-6gen-abs1 b7abs-6gen-abs2 b7sci-8gen-sci2 b7sci-8gen-sci3 b7sim-8gen-sim1 b7dil-8gen-dil
+    b7tsum-8gen-tang1 b7trans-8gen-which b7trans-8gen-apply1 b7trans-8gen-apply2 b7prism-6gen-vol2 b7prism-6gen-sa2 b7prism-6gen-sa3`);
+  KEEP('7', 4, `b7primef-6gen-prime`);
+  KEEP('7', 6, `b7wcap-5gen-conv1`);
+
   // Grade 8 math, against the 2025 and 2026 MCAS results.
   LV('8', 1, `8gen-isprop*`);
   LV('8', 2, `8gen-irr1* 8gen-iexp1* 8gen-scop1* 8gen-root1* 8gen-slope3* g8r-drain* 8gen-meq1* 8gen-linr1* g8h-0037 g8na-001 g8na-020

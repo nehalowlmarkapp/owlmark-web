@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq', 'ineq', 'angles', 'tri', 'circle', 'area', 'prism', 'cyl', 'stats', 'sample', 'prob', 'comp', 'simul', 'volps', 'solid', 'sim', 'dil', 'trans', 'tsum', 'graphs', 'roots', 'fin', 'primef', 'exp'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq', 'ineq', 'angles', 'tri', 'circle', 'area', 'prism', 'cyl', 'stats', 'sample', 'prob', 'comp', 'simul', 'volps', 'solid', 'sim', 'dil', 'trans', 'tsum', 'graphs', 'roots', 'fin', 'primef', 'exp', 'sci', 'slope', 'twovar', 'wcap', 'abs'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -106,7 +106,7 @@ T('conv', {
       'The Rivera family gets $72.90 cash back.', 'Do not type 1.5 into the calculator. 1.5 is 150%, and then the cash back would be more than the family spends.'),
     w('decimal to fraction', 'A computer plan says that a board is 2.375 inches wide. A carpenter’s tape measure shows eighths of an inch. Which mark does the carpenter need?',
       'The whole number stays the same: 2 inches. | Read the decimal by its places: 0.375 is 375 thousandths, or 375/1,000. | Simplify. Divide the top and the bottom by 125: 375/1,000 = 3/8. | Check with a division: 3 ÷ 8 = 0.375. ✓',
-      'The carpenter needs the mark for 2 3/8 inches.', 'Do not write 0.375 as 3/75. The last digit stands in the thousandths place, so the bottom number is 1,000.')],
+      'The carpenter needs the mark for 2 3/8 inches.', 'Do not write 0.375 as 3/75. The last digit is in the thousandths place, so the bottom number is 1,000.')],
   turn: [
     { q: 'A bank pays 4.5% interest a year. How much interest does it pay for $2,600 in one year?', a: '$117',
       why: 'Step 1: Write the percent as a decimal: 4.5 ÷ 100 = 0.045.\nStep 2: Multiply by the money: 0.045 × $2,600 = $117.\nStep 3: The bank pays $117 in one year.',
@@ -295,17 +295,54 @@ T('roots', {
   tip: 'First find the two perfect squares next to the number. Then test the middle.' });
 
 T('abs', {
-  hook: 'Absolute value answers one question: how far is this number from 0? If you walk 5 blocks east or 5 blocks west, you have walked 5 blocks both times. In the same way |5| = 5 and |−5| = 5. A distance is never negative, so an absolute value is never negative.',
-  bridge: 'The drone and the diver were on opposite sides of 0, and you needed the distance of each one from 0. The number line shows the same idea with −5 and 5, and the steps tell you what the bars | | mean.',
+  emoji: '📏', title: 'How far from 0?',
+  about: 'The absolute value of a number is its distance from 0. It is never negative: |5| = 5 and |−5| = 5.',
+  hook: 'If you walk 5 blocks east or 5 blocks west, you have walked 5 blocks both times. The direction is different, but the distance is the same. Absolute value works like that. It tells how far a number is from 0, and it does not care about the side. You write it with two bars: |5| = 5 and |−5| = 5. A distance is never negative, so an absolute value is never negative.',
+  pic: null, ask: 'Which day was the farthest from the normal temperature?',
+  fig: { k: 'card', t: 'Weather log', s: 'Degrees above (+) or below (−) normal', rows: [['Monday', '+6'], ['Tuesday', '−9'], ['Wednesday', '+2'], ['Thursday', '−4']] },
+  cap: 'A plus sign means warmer than normal. A minus sign means colder than normal.',
+  bridge: 'The owed money had a minus sign, but you needed only the amount. Here, too, you need only the size of each number.',
+  steps: ['“Farthest” asks for a distance, so use the absolute value of each number.', '|+6| = 6, |−9| = 9, |+2| = 2 and |−4| = 4.', 'The largest one is 9, and it belongs to Tuesday.', 'The minus sign of −9 only tells that Tuesday was colder than normal, not warmer.'],
+  ans: 'Tuesday was the farthest from normal. It was 9 degrees colder.',
   watch: [
-    w('', 'A drone hovers 35 feet above a lake. Right below it, a diver is at −48 feet. How far apart are the drone and the diver?',
-      'The surface of the water is 0. | The diver is |−48| = 48 feet from the surface. | The drone is |35| = 35 feet from the surface. | They are on opposite sides of 0, so add the two distances: 48 + 35 = 83.',
-      'The drone and the diver are 83 feet apart.', 'Do not subtract 48 − 35. That works only when both are on the same side of 0.'),
-    w('on the same side of 0', 'The floor of a cave is at −310 feet. A ledge in the cave is at −125 feet. A climber goes from the floor to the ledge. How far up does the climber go?',
-      'Both places are below 0. The floor is 310 feet down, and the ledge is 125 feet down. | They are on the same side of 0, so subtract the distances: 310 − 125 = 185. | Check: −310 + 185 = −125. ✓',
-      'The climber goes up 185 feet.')],
-  ex: { q: 'One winter morning it was 27 degrees below zero in a town in Minnesota. That is −27°F. How many degrees is that away from 0°F?', a: '27 degrees', why: 'Step 1: “How far away from 0” asks for the absolute value: |−27|.\nStep 2: −27 is 27 steps from 0, so |−27| = 27.\nStep 3: The temperature is 27 degrees away from 0°F.\nWhy not −27? A distance has no minus sign. The minus sign only tells on which side of 0 it is.' },
-  wrong: ['−27 degrees', '0 degrees', '54 degrees'],
+    w('who owes more?', 'Two friends look at their bank accounts. Ray has a balance of −$45.50, and Sam has a balance of −$72. A minus sign means that you owe money to the bank. Who owes more?',
+      'The amount that you owe is the distance from $0. | Ray: |−45.50| = 45.50. | Sam: |−72| = 72. | 72 is more than 45.50.',
+      'Sam owes more. Sam owes $72, and Ray owes only $45.50.', 'Do not mix up the two questions. −72 is the smaller number, but the debt of $72 is larger.'),
+    w('with bars', 'What is |−8| + |3 − 10|?',
+      'Work inside the bars first: 3 − 10 = −7. | Take both absolute values: |−8| = 8 and |−7| = 7. | Add: 8 + 7 = 15.',
+      'The answer is 15.', 'Do not only leave out all of the minus signs. In |3 − 10|, you must subtract before you take the absolute value.')],
+  turn: [
+    { q: 'Which number has the largest absolute value?', a: '−630',
+      why: 'Step 1: Find the distance of each number from 0: 630, 580, 95 and 602.\nStep 2: 630 is the largest distance, so it is −630.',
+      wrong: [['580', 'How far away from 0 is −630?'], ['−95', 'It is the largest negative number. But how far away from 0 is it?'], ['602', 'It is the largest number. Is another one farther away from 0?']] },
+    { q: 'What is |4 − 19|?', a: '15',
+      why: 'Step 1: Work inside the bars: 4 − 19 = −15.\nStep 2: The distance from −15 to 0 is 15, so |−15| = 15.',
+      wrong: [['−15', 'The inside is right. What do the bars do?'], ['23', 'You added. What is 4 − 19?'], ['−23', 'Is the sign between 4 and 19 a plus or a minus?']] }],
+  lead: 'With absolute value, you can also find how far apart two places are. The next lesson shows how.',
+  tip: 'Two bars ask one question: how far is it from 0?' }, {
+  emoji: '🤿', title: 'How far apart?',
+  about: 'Two numbers on different sides of 0: add their distances from 0. Two numbers on the same side: subtract them.',
+  hook: 'How far is it from −48 to 35? Think of two people who stand on different sides of a door. To get from one to the other, you go to the door first and then on to the second person. So you add the two distances. If both people are on the same side of the door, you do not pass the door at all, and you subtract. On the number line, the door is 0.',
+  pic: null, ask: 'How far apart are the diver and the drone?',
+  fig: { k: 'zline', from: -60, to: 60, step: 20, pts: [[-48, 'diver'], [35, 'drone']] },
+  cap: '0 is the surface of a lake. The diver is at −48 feet, and the drone is 35 feet above the lake.',
+  bridge: 'The floor and the ledge were both below 0. The diver and the drone are on different sides of 0, so this time you add.',
+  steps: ['The diver is |−48| = 48 feet from the surface.', 'The drone is |35| = 35 feet from the surface.', 'They are on different sides of 0, so add the distances: 48 + 35 = 83.'],
+  ans: 'The diver and the drone are 83 feet apart.',
+  watch: [
+    w('on the same side of 0', 'The floor of a cave is at −310 feet. A ledge in the cave is at −125 feet. A climber goes from the floor up to the ledge. How many feet does the climber go up?',
+      'The floor is |−310| = 310 feet below 0, and the ledge is |−125| = 125 feet below 0. | Both are on the same side of 0, so subtract: 310 − 125 = 185. | Check: −310 + 185 = −125. ✓',
+      'The climber goes up 185 feet.', 'Do not add 310 and 125. The way from the floor to the ledge does not pass 0.'),
+    w('on different sides of 0', 'In a town in Montana, the lowest temperature in January was −22.5°F. The highest temperature in July was 98.5°F. How many degrees are between them?',
+      '−22.5 is 22.5 degrees away from 0, and 98.5 is 98.5 degrees away from 0. | They are on different sides of 0, so add: 22.5 + 98.5 = 121.',
+      'There are 121 degrees between the lowest and the highest temperature.', 'Do not subtract 98.5 − 22.5. That would be right for two temperatures above 0.')],
+  turn: [
+    { q: 'How far apart are −640 and −215?', a: '425',
+      why: 'Step 1: Both numbers are on the same side of 0.\nStep 2: Subtract their distances from 0: 640 − 215 = 425.',
+      wrong: [['855', 'Are the two numbers on different sides of 0?'], ['−425', 'Can a distance be negative?'], ['435', 'Subtract again: 640 − 215.']] },
+    { q: 'A bird flies 28 feet above the sea. A fish swims at −19 feet, right below the bird. How far apart are they?', a: '47 feet',
+      why: 'Step 1: The bird is 28 feet from the surface, and the fish is |−19| = 19 feet from it.\nStep 2: They are on different sides, so add: 28 + 19 = 47 feet.',
+      wrong: [['9 feet', 'Are they on the same side of the surface?'], ['−47 feet', 'Can a distance be negative?'], ['28 feet', 'That is only the way down to the surface.']] }],
   tip: 'Different sides of 0: add the distances. Same side of 0: subtract them.' });
 
 T('primef', {
@@ -360,29 +397,55 @@ T('primef', {
   tip: 'Splitting into equal groups? Use the GCF. Waiting until two things match? Use the LCM.' });
 
 T('sci', {
-  hook: 'Scientists work with numbers like 150,000,000 kilometers, the distance to the Sun. All those zeros are easy to miscount. Scientific notation writes the number as a number from 1 up to 10, times a power of 10: 1.5 × 10⁸. The exponent tells you at a glance how big the number is.',
-  bridge: 'In the screw problem, the numbers were already in scientific notation. The box below shows how a very large and a very small number get there. The steps start with that, and then they show how to calculate.',
+  emoji: '🔭', title: 'Very large and very small numbers',
+  about: 'Scientific notation is a short way to write very large and very small numbers: a number that is at least 1 and less than 10, times a power of 10.',
+  hook: 'The Sun is about 150,000,000 kilometers away. With so many zeros, it is easy to make a mistake. So scientists write 1.5 × 10⁸. The first number is at least 1 and less than 10. The exponent tells how many places the decimal point moved. It works for tiny numbers, too. 0.0004 is 4 ÷ 10,000, so you divide by 10 four times. A negative exponent shows this: 4 × 10⁻⁴. The minus sign does not make the number negative. It tells you that the number is small.',
+  pic: null, ask: 'How do you write the two numbers in scientific notation?',
+  fig: { k: 'card', t: 'Science fair poster', s: 'Too many zeros!', rows: [['Moon, distance', '384,000 kilometers'], ['Human hair, width', '0.00007 meter']] },
+  cap: 'One number is very large, and the other one is very small.',
+  bridge: 'The number of streams was large, so its exponent was positive. The poster has a large number and a small one.',
+  steps: ['For the Moon, the first number must be 3.84. From 384,000 to 3.84, the decimal point moves 5 places.', '384,000 is a large number, so the exponent is positive: 3.84 × 10⁵.', 'For the hair, the first number must be 7. From 0.00007 to 7, the decimal point moves 5 places, too.', '0.00007 is less than 1, so the exponent is negative: 7 × 10⁻⁵.'],
+  ans: 'The Moon is about 3.84 × 10⁵ kilometers away, and a human hair is about 7 × 10⁻⁵ meter wide.',
   watch: [
-    w('', 'A company made 4.8 × 10⁹ screws last year. It sells them in boxes of 1.5 × 10³ screws. How many boxes did it fill?',
-      'You want to know how many boxes fit in the total, so divide: (4.8 × 10⁹) ÷ (1.5 × 10³). | Divide the front numbers: 4.8 ÷ 1.5 = 3.2. | Divide the powers of 10. Three factors of 10 cancel, so subtract the exponents: 9 − 3 = 6. | The result is 3.2 × 10⁶.',
-      'The company filled 3.2 × 10⁶ boxes. That is 3,200,000 boxes.', 'Do not divide the exponents. Divide the front numbers, but subtract the exponents: 9 − 3 = 6, not 9 ÷ 3 = 3.'),
-    w('when the front number gets too big', 'A printer makes 6.5 × 10⁵ dots each second. How many dots does it make in 4 × 10² seconds?',
-      'Multiply the front numbers: 6.5 × 4 = 26. | Add the exponents: 10⁵ × 10² = 10⁷. | 26 × 10⁷ is the right amount, but the front number must be less than 10. | Write 26 as 2.6 × 10. That gives one more factor of 10: 2.6 × 10⁸.',
-      'The printer makes 2.6 × 10⁸ dots.')],
-  ex: { q: 'A stadium has 82,500 seats. Which is this number in scientific notation?', a: '8.25 × 10⁴', why: 'Step 1: The front number must be at least 1 and less than 10, so it is 8.25.\nStep 2: The decimal point moves 4 places from 82,500 to 8.25, so the exponent is 4.\nStep 3: 82,500 = 8.25 × 10⁴.\nWhy not 82.5 × 10³? It is the same amount, but 82.5 is not less than 10.' },
-  wrong: ['82.5 × 10³', '8.25 × 10³', '0.825 × 10⁵'],
-  tip: 'Large numbers have positive exponents. Numbers between 0 and 1 have negative exponents.' }, {
-  hook: '“How many times as large?” is a division question. The Sun is about 1.5 × 10⁸ km from us, and the Moon is about 3.8 × 10⁵ km. Subtracting would tell how much farther the Sun is. Dividing tells how many times as far: about 400 times.',
+    w('a famous song', 'A song was streamed 2,360,000,000 times. Write this number in scientific notation.',
+      'The first number must be at least 1 and less than 10, so it is 2.36. | From 2,360,000,000 to 2.36, the decimal point moves 9 places. | The number is large, so the exponent is positive: 9.',
+      'The song was streamed 2.36 × 10⁹ times.', 'Do not count only the zeros. The digits 3 and 6 come after the 2, too, so the point moves 9 places.'),
+    w('from the short way to the long way', 'A grain of dust weighs 6.5 × 10⁻⁴ gram. Write this as a decimal.',
+      'The exponent is −4, so you divide by 10 four times. | Move the decimal point 4 places to the left, and fill the empty places with zeros. | 6.5 becomes 0.65, then 0.065, then 0.0065, then 0.00065.',
+      'The grain of dust weighs 0.00065 gram.', 'Do not write −65,000 or −6.5. The minus sign in the exponent makes the number small, not negative.')],
+  turn: [
+    { q: 'A company printed 58,200,000 books. How do you write this number in scientific notation?', a: '5.82 × 10⁷',
+      why: 'Step 1: The first number must be at least 1 and less than 10: 5.82.\nStep 2: From 58,200,000 to 5.82, the decimal point moves 7 places.\nStep 3: The number is 5.82 × 10⁷.',
+      wrong: [['58.2 × 10⁶', 'Is the first number less than 10?'], ['5.82 × 10⁵', 'You counted only the zeros. How many digits come after the 5?'], ['5.82 × 10⁻⁷', 'Is the number large or small?']] },
+    { q: 'Which decimal is 3.1 × 10⁻³?', a: '0.0031',
+      why: 'Step 1: The exponent is −3, so divide by 10 three times.\nStep 2: Move the decimal point 3 places to the left: 0.31, then 0.031, then 0.0031.\nStep 3: The decimal is 0.0031.',
+      wrong: [['3,100', 'That is 3.1 × 10³. What does the minus sign do?'], ['0.00031', 'How many places must the point move?'], ['−3,100', 'Is the number negative, or is only the exponent negative?']] }],
+  lead: 'This short way also makes it easy to compare numbers. The next lesson shows how.',
+  tip: 'Large number: positive exponent. Number between 0 and 1: negative exponent.' }, {
+  emoji: '⚖️', title: 'Compare and calculate',
+  about: 'To compare two numbers in scientific notation, look at the exponents first. To find out how many times as large a number is, divide.',
+  hook: 'Which is more, 9 × 10⁴ or 2 × 10⁶? The 9 looks large, but look at the exponents first. 10⁶ is a million, and 10⁴ is only ten thousand. So 2 × 10⁶ is more. Only if the exponents are the same do you compare the first numbers. Often you also want to know HOW MANY TIMES as large a number is. Then divide in two parts: divide the first numbers, and subtract the exponents of the powers of 10.',
+  pic: null, ask: 'How many times as many people live in the country as in the city?',
+  fig: { k: 'card', t: 'People', s: 'A made-up country', rows: [['Whole country', '4.8 × 10⁷'], ['Largest city', '3 × 10⁶'], ['Smallest village', '9 × 10¹']] },
+  cap: 'The village has the largest first number, 9, but the smallest exponent. It has only 90 people.',
+  bridge: 'For the videos, you compared the exponents to see which number is larger. Now divide to see how many times as large it is.',
+  steps: ['“How many times as many” means that you divide: (4.8 × 10⁷) ÷ (3 × 10⁶).', 'Divide the first numbers: 4.8 ÷ 3 = 1.6.', 'Subtract the exponents: 7 − 6 = 1. So 10¹ is left, and that is 10.', '1.6 × 10 = 16.'],
+  ans: '16 times as many people live in the whole country as in its largest city.',
   watch: [
-    w('', 'About 8 × 10⁹ people live on Earth. A city has about 2 × 10⁶ people. How many times as large as the city is the population of Earth?',
-      '“How many times as large” means divide: (8 × 10⁹) ÷ (2 × 10⁶). | Front numbers: 8 ÷ 2 = 4. | Powers of 10: subtract the exponents, 9 − 6 = 3. | 4 × 10³ = 4,000.',
-      'The population of Earth is about 4,000 times as large as the population of the city.', 'Do not divide the exponents. 10⁹ ÷ 10⁶ means 9 factors of 10 over 6 factors of 10, and 3 are left.'),
-    w('when the front number gets too small', 'A phone can store 2 × 10¹⁰ bytes of music. One song uses 5 × 10⁶ bytes. How many songs fit?',
-      'Divide the front numbers: 2 ÷ 5 = 0.4. | Subtract the exponents: 10 − 6 = 4. That gives 0.4 × 10⁴. | 0.4 is less than 1, so move one factor of 10 over: 0.4 × 10⁴ = 4 × 10³.',
-      'About 4 × 10³ songs fit. That is 4,000 songs.')],
-  ex: { q: 'One star is 9 × 10⁸ miles wide. A planet is 3 × 10⁴ miles wide. How many times as wide as the planet is the star?', a: '3 × 10⁴ times', why: 'Step 1: “How many times as wide” means divide: (9 × 10⁸) ÷ (3 × 10⁴).\nStep 2: Front numbers: 9 ÷ 3 = 3. Exponents: 8 − 4 = 4.\nStep 3: The star is 3 × 10⁴ = 30,000 times as wide as the planet.\nWhy not 3 × 10²? That comes from 8 ÷ 4. The exponents are subtracted.' },
-  wrong: ['3 × 10² times', '6 × 10⁴ times', '3 × 10¹² times'],
-  tip: 'Say the answer in words too: 10³ is “thousands”, and 10⁶ is “millions”. Then you can hear if it makes sense.' });
+    w('which video is first?', 'Video A has 8.9 × 10⁵ views, Video B has 1.2 × 10⁶, and Video C has 9.4 × 10⁵. Put them in order from the most views to the fewest.',
+      'Compare the exponents first. Only B has 10⁶, so B has the most views. | A and C both have 10⁵. Now compare the first numbers: 9.4 is more than 8.9. | So C comes before A.',
+      'The order is B, C, A.', 'Do not look only at the first numbers. 1.2 is the smallest one, but Video B has more than a million views.'),
+    w('songs on a phone', 'A phone has 3.2 × 10¹⁰ bytes of free space. One song takes 8 × 10⁶ bytes. How many songs fit on the phone?',
+      'Divide the first numbers: 3.2 ÷ 8 = 0.4. | Subtract the exponents: 10 − 6 = 4. So it is 0.4 × 10⁴. | 10⁴ is 10,000, and 0.4 × 10,000 = 4,000.',
+      '4,000 songs fit on the phone. In scientific notation, that is 4 × 10³.', 'Do not write 0.4 × 10⁴ as the final answer. The first number must be at least 1.')],
+  turn: [
+    { q: 'Which number is the largest?', a: '1.3 × 10⁸',
+      why: 'Step 1: Compare the exponents: 8 is the largest one.\nStep 2: Only 1.3 × 10⁸ has this exponent.\nStep 3: It is 130,000,000, and that is more than each of the other numbers.',
+      wrong: [['9.9 × 10⁷', 'Its first number is large. But what do you compare first?'], ['8 × 10⁶', 'Compare the exponents. Is 6 the largest one?'], ['9.95 × 10⁷', 'Its first number is large. But what do you compare first?']] },
+    { q: 'How many times as large as 2 × 10⁴ is 9 × 10⁶?', a: '450 times',
+      why: 'Step 1: Divide the first numbers: 9 ÷ 2 = 4.5.\nStep 2: Subtract the exponents: 6 − 4 = 2, so 10² = 100 is left.\nStep 3: 4.5 × 100 = 450, so it is 450 times as large.',
+      wrong: [['4.5 times', 'What is left of the powers of 10?'], ['7 times', 'You subtracted 9 − 2. “How many times” asks you to divide.'], ['45 times', 'What is 10⁶ ÷ 10⁴?']] }],
+  tip: 'Compare the exponents first. The first numbers matter only if the exponents are the same.' });
 
 /* ---------- Expressions and equations ---------- */
 T('expr', {
@@ -409,7 +472,7 @@ T('expr', {
     { q: 'Simplify (2.5x − 6) − (4x − 1.5).', a: '−1.5x − 4.5',
       why: 'Step 1: Take away both terms: 2.5x − 6 − 4x + 1.5.\nStep 2: Put the x-terms together: 2.5x − 4x = −1.5x.\nStep 3: Put the numbers together: −6 + 1.5 = −4.5.\nStep 4: The result is −1.5x − 4.5.',
       wrong: [['−1.5x − 7.5', 'What is taking away −1.5 the same as?'], ['1.5x − 4.5', 'Check the sign: 2.5 − 4.'], ['6.5x − 7.5', 'You added the two expressions. There is a minus sign between them.']] }],
-  lead: 'Now you can put like terms together. In the next lesson, a number stands in front of the parentheses.',
+  lead: 'Now you can put like terms together. In the next lesson, a number is in front of the parentheses.',
   tip: 'Test your answer. Put the same number for x into the first expression and into yours. The two values must match.' }, {
   emoji: '📦', title: 'Multiply out and factor',
   about: 'A number in front of parentheses multiplies every term inside. That is the distributive property. Factoring goes the other way: you take out a number that all of the terms have in common.',
@@ -439,7 +502,7 @@ T('expr', {
 T('eq', {
   emoji: '⚖️', title: 'Undo two steps',
   about: 'An equation says that two amounts are equal. To find x, undo what was done to it, the last step first. Do the same thing to both sides, so that they stay equal.',
-  hook: 'An equation is like a scale that balances: the left side is worth as much as the right side. You want x to stand alone. So you take away everything around it, and you do the same thing to both sides, so that the scale stays level. Undo the last step first. In the morning, you put on your socks and then your shoes. In the evening, the shoes come off first.',
+  hook: 'An equation is like a scale that balances: the left side is worth as much as the right side. You want x by itself. So you take away everything around it, and you do the same thing to both sides, so that the scale stays level. Undo the last step first. In the morning, you put on your socks and then your shoes. In the evening, the shoes come off first.',
   pic: null, ask: 'Eight crates of the same kind stand on a wooden pallet. The pallet weighs 85 pounds. Together, everything weighs 1,045 pounds. How much does one crate weigh?',
   fig: { k: 'card', t: 'Truck scale', s: 'All crates weigh the same', rows: [['Pallet', '85 pounds'], ['8 crates', '8x'], ['=Together', '1,045 pounds']] },
   cap: 'x is the weight of one crate. The scale shows 8x + 85 = 1,045.',
@@ -539,36 +602,106 @@ T('ineq', {
   tip: 'Test one easy number, such as 0, in the first inequality. It shows at once if your sign points the right way.' });
 
 T('twovar', {
-  hook: 'In many situations, one amount depends on another. The longer you rent a bike, the more you pay. The hours are the independent variable: you choose them. The cost is the dependent variable: it follows from the hours. A table, a graph and an equation can all show the same rule.',
-  pic: null, fig: { k: 'fgr', xl: 'Hours', yl: 'Cost ($)', xm: 3, ym: 50, xs: 1, ys: 5, ln: [[[0, 5], [3, 50]]], dots: [[0, 5], [1, 20], [2, 35], [3, 50]] },
-  cap: 'Renting a bike. The line starts at $5, for the helmet. Then it goes up $15 for each hour.',
-  bridge: 'The pool problem started with a table. This time you start with a graph. It shows what a shop charges for a bike and a helmet, and the steps turn it into an equation.',
-  steps: ['Ask which amount depends on the other. The cost depends on the hours. So the hours, h, are the independent variable, and the cost, c, is the dependent variable.', 'Read the first dot. At 0 hours the cost is already $5. That is the helmet, and you pay for it once.', 'Read the next dots: $20, $35 and $50. The cost goes up $15 for every hour.', 'Write both parts as one rule: c = 15h + 5.', 'Check it with the last dot. For 3 hours, 15 × 3 + 5 = 50. ✓'],
+  emoji: '🚲', title: 'From a graph or a table to a rule',
+  about: 'Often one amount depends on another one. A graph, a table and an equation can all show the same rule.',
+  hook: 'The longer you rent a bike, the more you pay. So the price depends on the time. You choose the number of hours, and it is called the independent variable. The price follows from it, and it is called the dependent variable. You can show such a rule in a graph, in a table or in an equation. To find the equation, ask two questions. How much is it at the start? And how much does it grow with each step?',
+  pic: null, ask: 'Which equation gives the price for h hours?',
+  fig: { k: 'fgr', xl: 'Hours', yl: 'Price ($)', xm: 4, ym: 80, xs: 1, ys: 10, ln: [[[0, 10], [4, 70]]], dots: [[0, 10, '$10'], [1, 25, '$25'], [2, 40, '$40'], [3, 55, '$55']] },
+  cap: 'The graph shows what a bike and a helmet cost for 0, 1, 2 and 3 hours.',
+  bridge: 'For the pool, you started with a table. Now you start with a graph, and you ask the same two questions.',
+  steps: ['Look at the start: at 0 hours, the price is already $10. That is for the helmet, and you pay it once.', 'Look at the growth: $10, $25, $40, $55. The price goes up by $15 for each hour.', 'Write both as a rule: p = 15h + 10.', 'Test it with 3 hours: 15 × 3 + 10 = 55. ✓'],
+  ans: 'The equation is p = 15h + 10: $15 for each hour and $10 for the helmet.',
   watch: [
-    w('from a table to an equation', 'A heater warms a swimming pool. After 1, 2 and 3 hours, the water is 63.5°F, 65°F and 66.5°F. Write an equation for the temperature t after h hours. How warm will the water be after 8 hours if it goes on like this?',
-      'From one hour to the next, the temperature goes up 1.5 degrees. So the equation has 1.5h. | Test it at hour 1: 1.5 × 1 = 1.5, but the water was 63.5°F. The difference is 62, so t = 1.5h + 62. The water was 62°F at the start. | Test another hour. Hour 3: 1.5 × 3 + 62 = 66.5. ✓ | Hour 8: 1.5 × 8 + 62 = 74.',
-      'The equation is t = 1.5h + 62. After 8 hours the water will be 74°F.', 'Do not test only one row. t = 63.5h works for hour 1, but for hour 2 it gives 127°F.'),
-    w('using the equation', 'A bike and a helmet cost c = 15h + 5 dollars for h hours. Ty has $72.50. For how many hours can he rent them?',
-      'The $72.50 is the cost, so put it in for c: 72.50 = 15h + 5. | Take away the $5 for the helmet: 67.50 = 15h. | Divide by $15 an hour: h = 4.5.',
-      'Ty can rent the bike and the helmet for 4.5 hours.')],
-  ex: { q: 'A taxi costs $4.50 to start, plus $3.25 for each mile, m. Which equation gives the cost, c?', a: 'c = 3.25m + 4.50', why: 'Step 1: The cost depends on the miles, so c stands alone on one side.\nStep 2: The $3.25 is paid for each mile, so it is multiplied by m.\nStep 3: The $4.50 is paid once, so it is added: c = 3.25m + 4.50.\nWhy not c = 7.75m? Then you would pay the start fee again for every mile.' },
-  wrong: ['c = 4.50m + 3.25', 'c = 7.75m', 'm = 3.25c + 4.50'],
-  tip: 'Finish the sentence “The ... depends on the ...”. The second word is the independent variable, and it goes on the x-axis.' });
+    w('a heated pool', 'A heater warms a swimming pool. After 1, 2 and 3 hours, the water is 63.5°F, 65°F and 66.5°F. Which equation gives the temperature t after h hours?',
+      'From one hour to the next, the water gets 1.5 degrees warmer. So the equation has 1.5h. | Test it at hour 1: 1.5 × 1 = 1.5, but the water is 63.5°F. So 62 is missing. | The equation is t = 1.5h + 62. | Test hour 3: 1.5 × 3 + 62 = 66.5. ✓',
+      'The equation is t = 1.5h + 62. The water was 62°F at the start, and it gets 1.5 degrees warmer each hour.', 'Do not test only one hour. t = 63.5h fits hour 1, but for hour 2 it gives 127°F.'),
+    w('from words to a rule', 'A taxi costs $4.50 to start and $3.25 for each mile. Which equation gives the price p for m miles?',
+      'The price depends on the miles, so p is by itself. | You pay $3.25 for each mile: 3.25m. | You pay $4.50 only once, so add it.',
+      'The equation is p = 3.25m + 4.50.', 'Do not write p = 7.75m. Then you would pay the $4.50 again for every mile.')],
+  turn: [
+    { q: 'A table shows x = 1, 2, 3 and y = 11, 18, 25. Which rule fits?', a: 'y = 7x + 4',
+      why: 'Step 1: y grows by 7 from one x to the next, so the rule has 7x.\nStep 2: At x = 1, 7 × 1 = 7, but y is 11. So 4 is missing.\nStep 3: The rule is y = 7x + 4. Test x = 3: 7 × 3 + 4 = 25.',
+      wrong: [['y = 11x', 'Test it with x = 2.'], ['y = 4x + 7', 'By how much does y grow each time?'], ['y = 7x', 'Test it with x = 1. How much is missing?']] },
+    { q: 'A plumber charges $95 to come and $80 for each hour. Which equation gives the price p for h hours?', a: 'p = 80h + 95',
+      why: 'Step 1: The price depends on the hours, so p is by itself.\nStep 2: You pay $80 for each hour: 80h.\nStep 3: You pay $95 once, so add it: p = 80h + 95.',
+      wrong: [['p = 95h + 80', 'Which price do you pay for each hour?'], ['p = 175h', 'How often do you pay the $95?'], ['h = 80p + 95', 'Which amount depends on the other one?']] }],
+  lead: 'Once you have the rule, you can answer many questions with it, forward and backward. The next lesson shows how.',
+  tip: 'Ask two questions: How much is it at the start? How much does it grow with each step?' }, {
+  emoji: '🔁', title: 'Use the rule forward and backward',
+  about: 'If you know one amount, the rule gives you the other one. Going backward, you undo the steps of the rule.',
+  hook: 'A rule works in two directions. Think of the taxi again: p = 3.25m + 4.50. If you know the miles, go forward. Put the number in for m, multiply and add. If you know the price, go backward. Undo the steps: first take away what was added, and then divide. Before you start, ask which of the two amounts you know.',
+  pic: null, ask: 'For how many hours can Ty rent the boat?',
+  fig: { k: 'card', t: 'Boat rental', s: 'Lake Harris', rows: [['Rule', 'p = 38h + 25'], ['Ty has', '$158'], ['Hours', '?'], ['Life jackets', 'free']] },
+  cap: 'In the rule, p is the price in dollars, and h is the number of hours.',
+  bridge: 'For the water bill, you knew the gallons and went forward. Ty knows the price, so this time you go backward.',
+  steps: ['Ty has $158, and that is a price. So put it in for p: 158 = 38h + 25.', 'Undo the adding: 158 − 25 = 133. So 38h = 133.', 'Undo the multiplying: 133 ÷ 38 = 3.5.', 'Test it: 38 × 3.5 + 25 = 158. ✓'],
+  ans: 'Ty can rent the boat for 3.5 hours.',
+  watch: [
+    w('a water bill', 'A city uses the rule c = 0.012g + 18 for the water bill of a month. Here, c is the cost in dollars, and g is the number of gallons. The Lee family used 4,250 gallons. How much is their bill?',
+      'You know the gallons, so go forward: put 4,250 in for g. | Multiply first: 0.012 × 4,250 = 51. | Then add: 51 + 18 = 69.',
+      'The water bill of the Lee family is $69.', 'Do not add the 18 before you multiply. You pay the $18 once, not for each gallon.'),
+    w('when is it empty?', 'A tank holds 1,800 gallons of oil. A heater uses 45 gallons each day. The rule is y = 1,800 − 45x, where y is the oil that is left after x days. After how many days is the tank empty?',
+      'Empty means that no oil is left, so y = 0. | Then 45x must be 1,800, because 1,800 − 1,800 = 0. | 1,800 ÷ 45 = 40.',
+      'The tank is empty after 40 days.', 'Do not put 0 in for x. x = 0 is the first day, when the tank is full.')],
+  turn: [
+    { q: 'A phone plan follows the rule c = 0.08t + 25. Here, t is the number of texts, and c is the cost in dollars. How much do 350 texts cost?', a: '$53',
+      why: 'Step 1: You know the number of texts, so put 350 in for t.\nStep 2: 0.08 × 350 = 28.\nStep 3: 28 + 25 = 53, so they cost $53.',
+      wrong: [['$28', 'That is only for the texts. What does the 25 mean?'], ['$305', 'What is 0.08 × 350? Check the decimal point.'], ['$375', 'You added 350 and 25. What do you do with 0.08?']] },
+    { q: 'A truck rental follows the rule p = 0.75m + 40. Mr. Shah pays $130. How many miles did he drive?', a: '120 miles',
+      why: 'Step 1: You know the price: 130 = 0.75m + 40.\nStep 2: Undo the adding: 130 − 40 = 90.\nStep 3: Undo the multiplying: 90 ÷ 0.75 = 120 miles.',
+      wrong: [['137.5 miles', 'You put 130 in for m. Is 130 a number of miles or a price?'], ['90 miles', 'You undid the adding. What is the second step?'], ['about 173 miles', 'You did not take away the $40 first.']] }],
+  tip: 'Forward: multiply, then add. Backward: subtract, then divide.' });
 
 T('slope', {
-  hook: 'Slope is a rate of change. It tells how much y changes when x goes up by 1. On a graph of distance and time, the slope is the speed. On a graph of money and weeks, it is how much you save each week. A steeper line means a faster change.',
-  bridge: 'The candle’s line went down, so its slope was negative. The line in the picture goes up. The steps show how to count the slope between the two points A and B.',
-  steps: ['Slope is rise ÷ run, or (change in y) ÷ (change in x).', 'Go from A(0, −1) to B(2, 3). The rise is 3 − (−1) = 4, and the run is 2 − 0 = 2.', 'Divide: 4 ÷ 2 = 2. When x goes up by 1, y goes up by 2.', 'The line goes up to the right, so the slope is positive. A line that goes down to the right has a negative slope, and a flat line has a slope of 0.', 'The line crosses the y-axis at −1. With the slope 2, its equation is y = 2x − 1.'],
+  emoji: '⛰️', title: 'How steep is the line?',
+  about: 'Slope tells how much y changes when x goes up by 1. You find it with two points: change in y divided by change in x.',
+  hook: 'Think of a hill. If it goes up 10 feet for each step, it is very steep. If it goes up only 1 foot, it is easy to climb. The slope of a line tells you the same thing: how far the line goes up for each step to the right. You need only two points. Find out how much y changes, and call it the rise. Find out how much x changes, and call it the run. Then divide: slope = rise ÷ run. If the line goes down, the slope is negative.',
+  pic: null, ask: 'How many gallons of water flow into the tank each minute?',
+  fig: { k: 'fgr', xl: 'Minutes', yl: 'Gallons', xm: 10, ym: 60, xs: 2, ys: 10, ln: [[[0, 10], [10, 60]]], dots: [[2, 20, '(2, 20)'], [8, 50, '(8, 50)']] },
+  cap: 'The line shows how much water is in a tank. Two points on it are marked.',
+  bridge: 'The candle got shorter, so its slope was negative. The water in the tank rises, so this slope is positive.',
+  steps: ['Find the rise, the change in gallons: 50 − 20 = 30.', 'Find the run, the change in minutes: 8 − 2 = 6.', 'Divide: slope = 30 ÷ 6 = 5.', 'Say it with the units: 5 gallons for each minute.'],
+  ans: 'Each minute, 5 gallons of water flow into the tank.',
   watch: [
-    w('', 'A candle is 8.5 inches tall after it has burned for 1 hour. After 4 hours it is 6.25 inches tall. The graph of its height is a line. What is the slope, and what does it mean?',
-      'The two points are (1, 8.5) and (4, 6.25): hours first, then height. | Change in height: 6.25 − 8.5 = −2.25. The candle lost 2.25 inches. | Change in time: 4 − 1 = 3 hours. | Slope = −2.25 ÷ 3 = −0.75.',
-      'The slope is −0.75. The candle gets 0.75 inch shorter every hour.', 'Keep the same order on the top and on the bottom. If you start with the second point for y, start with it for x, too.'),
-    w('from an equation', 'A pool is being filled. Its depth in inches after x hours is y = 1.5x + 6. What do the 1.5 and the 6 tell you?',
-      'In y = mx + b, m is the slope, and b is the value of y when x = 0. | m = 1.5: the depth goes up 1.5 inches each hour. | b = 6: the water was already 6 inches deep at the start.',
-      'The slope 1.5 means that the water rises 1.5 inches an hour. The 6 means that the pool had 6 inches of water at the start.')],
-  ex: { q: 'A graph shows how far Kay has cycled. It has hours on the x-axis and miles on the y-axis, and it goes through (0, 0) and (2.5, 30). What is the slope of the line?', a: '12', why: 'Step 1: The rise is 30 − 0 = 30 miles, and the run is 2.5 − 0 = 2.5 hours.\nStep 2: Slope = rise ÷ run = 30 ÷ 2.5 = 12.\nStep 3: It means that Kay cycles 12 miles every hour.\nWhy not 75? That is 30 × 2.5. A rate “per hour” comes from dividing.' },
-  wrong: ['75', '27.5', 'about 0.08'],
-  tip: 'Say the slope with its units: “12 miles per hour”. Then you know what the number means.' });
+    w('a burning candle', 'After 1 hour, a candle is 8.5 inches tall. After 4 hours, it is 6.25 inches tall. The graph of its height is a line. What is the slope, and what does it mean?',
+      'The two points are (1, 8.5) and (4, 6.25). | The change in height is 6.25 − 8.5 = −2.25 inches. It is negative, because the candle gets shorter. | The change in time is 4 − 1 = 3 hours. | Slope = −2.25 ÷ 3 = −0.75.',
+      'The slope is −0.75. It means that the candle gets 0.75 inch shorter every hour.', 'Do not mix the order of the points. If you start with the second point on the top, start with it on the bottom, too.'),
+    w('a hike', 'A hiker climbs at a steady rate. After 2 hours, the hiker is 1,350 feet high. After 5 hours, the hiker is 3,900 feet high. How many feet does the hiker climb each hour?',
+      'The change in height is 3,900 − 1,350 = 2,550 feet. | The change in time is 5 − 2 = 3 hours. | 2,550 ÷ 3 = 850.',
+      'The hiker climbs 850 feet each hour.', 'Do not divide 3,900 by 5. The hiker may not have started at 0 feet, so use the changes.')],
+  turn: [
+    { q: 'What is the slope of the line through (2, 7) and (6, 27)?', a: '5',
+      why: 'Step 1: The change in y is 27 − 7 = 20.\nStep 2: The change in x is 6 − 2 = 4.\nStep 3: Slope = 20 ÷ 4 = 5.',
+      wrong: [['1/5', 'You divided the run by the rise. Which one comes first?'], ['20', 'That is the change in y. What do you divide it by?'], ['−5', 'Does the line go up or down from left to right?']] },
+    { q: 'A pool is emptied at a steady rate. After 3 minutes, there are 5,400 gallons in it. After 11 minutes, there are 4,200 gallons. What is the slope?', a: '−150',
+      why: 'Step 1: The change in water is 4,200 − 5,400 = −1,200 gallons.\nStep 2: The change in time is 11 − 3 = 8 minutes.\nStep 3: −1,200 ÷ 8 = −150. The pool loses 150 gallons each minute.',
+      wrong: [['150', 'Does the water rise or fall?'], ['−1,200', 'That is the change in 8 minutes. What is it for one minute?'], ['−600', 'How many minutes are there between 3 and 11?']] }],
+  lead: 'You can also see the slope in an equation, without a graph. The next lesson shows where.',
+  tip: 'Slope = rise ÷ run. Say it with its units, such as “5 gallons for each minute.”' }, {
+  emoji: '🛴', title: 'Find the slope in an equation',
+  about: 'In y = 0.39x + 1, the number in front of x is the slope. The number without x is the value at the start.',
+  hook: 'Many things have a price at the start and a price for each minute, mile or hour. A rule for this looks like y = 5x + 20. The number in front of x is the slope. It tells how much y grows for each step of x. The number without x is the value at the start, when x is 0. If there is no such number, as in y = 5x, the line starts at (0, 0). Then y is proportional to x.',
+  pic: null, ask: 'What does the ride on the scooter cost?',
+  fig: { k: 'card', t: 'Scooter ride', s: 'City app', rows: [['To start', '$1.00'], ['Each minute', '$0.39'], ['Your ride', '24 minutes'], ['=You pay', '?']] },
+  cap: 'You pay the $1.00 only once. You pay the $0.39 again for each minute.',
+  bridge: 'The rule for the train had only a slope. The scooter also has a price at the start, so its rule has one more number.',
+  steps: ['The price grows by $0.39 for each minute. So 0.39 is the slope.', 'The price at the start is $1.00. That is the value for x = 0.', 'Write both as a rule: y = 0.39x + 1.', 'Put in 24 minutes: 0.39 × 24 = 9.36, and 9.36 + 1 = 10.36.'],
+  ans: 'The ride costs $10.36.',
+  watch: [
+    w('train or car?', 'After x hours, a train has gone y = 62x miles. A car drives at a steady speed. It has gone 116 miles after 2 hours and 290 miles after 5 hours. Which one is faster, and by how much?',
+      'The slope of y = 62x is 62, so the train goes 62 miles each hour. | For the car, use the two points: 290 − 116 = 174 miles in 5 − 2 = 3 hours. | 174 ÷ 3 = 58 miles each hour. | 62 − 58 = 4.',
+      'The train is faster. It goes 62 miles an hour, and that is 4 miles an hour more than the car.', 'Do not compare 62 with 116 or 290. Those are miles for 2 and for 5 hours. Find the miles for ONE hour first.'),
+    w('what do the numbers mean?', 'A pool is being filled. After x hours, the water is y = 1.5x + 6 inches deep. What do the numbers 1.5 and 6 tell you?',
+      'The 1.5 is in front of x, so it is the slope. | It means that the water rises 1.5 inches each hour. | The 6 is by itself. It is the value for x = 0.',
+      'The water was 6 inches deep at the start, and it rises 1.5 inches each hour.', 'Do not add 1.5 and 6. One is a change for each hour, and the other one is a depth at the start.')],
+  turn: [
+    { q: 'Which line is steeper than the line y = 4x + 9?', a: 'y = 5x + 1',
+      why: 'Step 1: The slope of y = 4x + 9 is 4.\nStep 2: A steeper line needs a slope of more than 4.\nStep 3: y = 5x + 1 has the slope 5, so it is steeper.',
+      wrong: [['y = 3x + 20', 'The 20 is where the line starts. Which number is the slope?'], ['y = 4x + 30', 'This line starts higher. But is it steeper?'], ['y = 0.5x + 9', 'Compare 0.5 with 4.']] },
+    { q: 'After x minutes, there are y = 2,400 − 150x gallons in a tank. What does the −150 tell you?', a: 'The tank loses 150 gallons each minute.',
+      why: 'Step 1: The −150 is in front of x, so it is the slope.\nStep 2: It is negative, so the amount gets smaller.\nStep 3: The tank loses 150 gallons each minute.',
+      wrong: [['The tank has 150 gallons at the start.', 'What is y if x is 0?'], ['The tank gains 150 gallons each minute.', 'Look at the sign.'], ['The tank is empty after 150 minutes.', 'How many gallons does the tank lose in 10 minutes?']] }],
+  tip: 'In front of x: the change for each step. Alone: the value at the start.' });
 
 /* ---------- Ratios, proportions and percents ---------- */
 T('prop', {
@@ -974,19 +1107,55 @@ T('fin', {
   tip: 'Sale first, tax last. 25% off means that you pay 75%.' });
 
 T('wcap', {
-  hook: 'To measure the same thing with a smaller unit, you need more of them. 2.5 kilograms is 2,500 grams, because a gram is tiny. So when you change to a smaller unit you multiply, and when you change to a larger unit you divide.',
-  bridge: 'For the shelf, you needed the fact that 12 inches make a foot. The box below lists the facts you use most often. The steps show how to use them in both directions.',
-  steps: ['Find the fact that has both of your units. A newborn baby weighs 7 1/2 pounds, and the nurse writes ounces: 1 lb = 16 oz.', 'An ounce is smaller than a pound, so you need more of them. Multiply: 7.5 × 16 = 120 ounces.', 'The other way, divide. A hallway is 450 centimeters long. 1 m = 100 cm, so it is 450 ÷ 100 = 4.5 meters long.', 'Metric facts are always 10, 100 or 1,000, so the digits stay the same and only move. For feet, pounds and gallons, you need the number from the box.'],
+  emoji: '⚖️', title: 'From one unit to another',
+  about: 'To a smaller unit, you multiply. To a larger unit, you divide. The facts, such as 1 ton = 2,000 pounds, tell you the number.',
+  hook: 'Imagine that you fill a bathtub with a bucket, and then again with a small cup. It is the same amount of water, but you need many more cups than buckets. Units work the same way. If you change to a smaller unit, you need more of them, so you multiply. If you change to a larger unit, you need fewer of them, so you divide. The fact that connects the two units tells you the number.',
+  pic: null, ask: 'Are there 45 cups of lemonade in the cooler?',
+  fig: { k: 'card', t: 'Lemonade stand', s: '1 gallon = 128 fluid ounces', rows: [['Lemonade', '3 gallons'], ['One cup', '8 fluid ounces'], ['=Cups in the cooler', '?']] },
+  cap: 'The lemonade is measured in gallons, but a cup is measured in fluid ounces.',
+  bridge: 'For the elephant, one step was enough. For the lemonade, you change the unit first, and then you find the number of cups.',
+  steps: ['The units must match. A fluid ounce is smaller than a gallon, so multiply.', '1 gallon is 128 fluid ounces, so 3 gallons are 3 × 128 = 384 fluid ounces.', 'Each cup takes 8 fluid ounces: 384 ÷ 8 = 48.', 'Compare: 48 is more than 45.'],
+  ans: 'Yes, there are 48 cups of lemonade in the cooler, and that is 3 more than 45.',
   watch: [
-    w('', 'A shelf is 45 inches long. The store cuts boards only in whole feet and inches. How should you write the length for the store?',
-      '1 foot = 12 inches. A foot is larger than an inch, so there will be fewer feet: divide by 12. | 12 × 3 = 36 inches, so there are 3 full feet. | 45 − 36 = 9 inches are left. | As a fraction of a foot, that is 9/12 = 3/4. So 45 inches is also 3 3/4 feet.',
-      'You should write 3 feet 9 inches. That is the same as 3 3/4 feet.', 'Do not read 45 ÷ 12 = 3.75 as 3 feet 75 inches. It means 3 feet and 0.75 of a foot.'),
-    w('metric units', 'A science teacher has 2.5 liters of vinegar. Each group needs 175 milliliters, and there are 15 groups. Is there enough vinegar for all of them?',
-      'The units must match. 1 liter = 1,000 milliliters, so 2.5 liters = 2.5 × 1,000 = 2,500 milliliters. | Find what all the groups need: 15 × 175 = 2,625 milliliters. | Compare: 2,625 is more than 2,500.',
-      'No, the teacher is 125 milliliters short. The groups need 2,625 milliliters, but there are only 2,500.')],
-  ex: { q: 'A puppy weighs 2.75 kilograms. The vet needs the weight in grams. What should the vet write?', a: '2,750 grams', why: 'Step 1: 1 kilogram = 1,000 grams.\nStep 2: A gram is smaller than a kilogram, so you need more of them. Multiply: 2.75 × 1,000 = 2,750.\nStep 3: The vet should write 2,750 grams.\nWhy not 275 grams? That is only 100 times 2.75. There are 1,000 grams in a kilogram.' },
-  wrong: ['275 grams', '27.5 grams', '0.00275 grams'],
-  tip: 'Smaller unit, bigger number. If you change to a smaller unit and your number gets smaller, you used the wrong operation.' });
+    w('to a smaller unit', 'An elephant weighs 5.5 tons. How many pounds is that? One ton is 2,000 pounds.',
+      'A pound is smaller than a ton, so you need more of them. Multiply. | 5.5 × 2,000 = 11,000.',
+      'The elephant weighs 11,000 pounds.', 'Do not divide here. 5.5 ÷ 2,000 is less than 1, and no elephant weighs less than one pound.'),
+    w('to a larger unit', 'A bakery used 1,400 ounces of butter in a week. How many pounds is that? One pound is 16 ounces.',
+      'A pound is larger than an ounce, so you need fewer of them. Divide. | 1,400 ÷ 16 = 87.5.',
+      'The bakery used 87.5 pounds of butter.', 'Do not read 87.5 as 87 pounds 5 ounces. The 0.5 is half of a pound, and that is 8 ounces.')],
+  turn: [
+    { q: 'A dog weighs 23.5 kilograms. How many grams is that? (1 kilogram = 1,000 grams)', a: '23,500 grams',
+      why: 'Step 1: A gram is smaller than a kilogram, so multiply.\nStep 2: 23.5 × 1,000 = 23,500 grams.',
+      wrong: [['2,350 grams', 'How many grams make a kilogram?'], ['0.0235 gram', 'Do you need more grams or fewer grams than kilograms?'], ['235 grams', 'You multiplied by 10. Look at the fact again.']] },
+    { q: 'A tank holds 220 quarts of water. How many gallons is that? (1 gallon = 4 quarts)', a: '55 gallons',
+      why: 'Step 1: A gallon is larger than a quart, so divide.\nStep 2: 220 ÷ 4 = 55 gallons.',
+      wrong: [['880 gallons', 'Is a gallon larger or smaller than a quart?'], ['110 gallons', 'How many quarts make a gallon?'], ['216 gallons', 'You subtracted 4. What do you do with 4 quarts for each gallon?']] }],
+  lead: 'In real life, a weight is often given in two units, such as 43 pounds 9 ounces. The next lesson shows how to add and subtract with them.',
+  tip: 'Smaller unit: multiply. Larger unit: divide.' }, {
+  emoji: '🧳', title: 'Add, subtract and compare',
+  about: 'Before you add, subtract or compare, change all amounts to the same unit. The smaller unit is often easier.',
+  hook: 'A weight such as 43 pounds 9 ounces has two units. You can add and subtract with it, but you must be careful. A pound has 16 ounces, not 10. So the usual way to borrow does not work here. It is often easiest to change everything to the smaller unit. Then you have only whole numbers. At the end, change the answer back.',
+  pic: null, ask: 'How much more can Grace put into her suitcase?',
+  fig: { k: 'card', t: 'Airline scale', s: '1 pound = 16 ounces', rows: [['Suitcase now', '43 pounds 9 ounces'], ['Limit', '50 pounds'], ['=Room left', '?']] },
+  cap: 'Grace’s suitcase may weigh at most 50 pounds.',
+  bridge: 'For the vinegar, you changed liters to milliliters before you compared. For the suitcase, you change pounds to ounces before you subtract.',
+  steps: ['Change the suitcase to ounces: 43 × 16 = 688, and 688 + 9 = 697 ounces.', 'Change the limit to ounces: 50 × 16 = 800 ounces.', 'Subtract: 800 − 697 = 103 ounces.', 'Change back: 6 × 16 = 96, and 103 − 96 = 7. So 103 ounces are 6 pounds 7 ounces.'],
+  ans: 'Grace can put in 6 pounds 7 ounces more.',
+  watch: [
+    w('enough vinegar?', 'A science teacher has 2.5 liters of vinegar. Each group needs 175 milliliters, and there are 15 groups. Is there enough vinegar for all of them? One liter is 1,000 milliliters.',
+      'The units must match. 2.5 liters are 2.5 × 1,000 = 2,500 milliliters. | All of the groups together need 15 × 175 = 2,625 milliliters. | 2,625 is more than 2,500, and 2,625 − 2,500 = 125.',
+      'No, there is not enough vinegar. The groups need 2,625 milliliters, but the teacher has only 2,500 milliliters. So 125 milliliters are missing.', 'Do not compare 2.5 with 2,625. The first number is in liters, and the second one is in milliliters.'),
+    w('three packages', 'Three packages weigh 2 pounds 11 ounces, 4 pounds 10 ounces and 3 pounds 13 ounces. How much do they weigh together? One pound is 16 ounces.',
+      'Add the pounds: 2 + 4 + 3 = 9. | Add the ounces: 11 + 10 + 13 = 34. | 34 ounces are 2 pounds 2 ounces, because 2 × 16 = 32. | 9 + 2 = 11 pounds, and 2 ounces are left.',
+      'Together, the packages weigh 11 pounds 2 ounces.', 'Do not turn 34 ounces into 3 pounds 4 ounces. A pound has 16 ounces, not 10.')],
+  turn: [
+    { q: 'A pot has 2 gallons 1 quart of soup in it. How many cups is that? (1 gallon = 4 quarts, 1 quart = 4 cups)', a: '36 cups',
+      why: 'Step 1: 2 gallons are 2 × 4 = 8 quarts, and one more quart makes 9 quarts.\nStep 2: 9 × 4 = 36 cups.',
+      wrong: [['32 cups', 'What happened to the 1 quart?'], ['12 cups', 'How many cups are in ONE gallon?'], ['9 cups', 'That is the number of quarts. How many cups is it?']] },
+    { q: 'A kitten weighed 1 pound 15 ounces. Now it weighs 4 pounds 6 ounces. How much did it gain? (1 pound = 16 ounces)', a: '2 pounds 7 ounces',
+      why: 'Step 1: The first weight is 1 × 16 + 15 = 31 ounces.\nStep 2: The second weight is 4 × 16 + 6 = 70 ounces.\nStep 3: 70 − 31 = 39 ounces, and that is 2 pounds 7 ounces.',
+      wrong: [['3 pounds 9 ounces', 'You subtracted 6 from 15. Which weight comes first?'], ['2 pounds 1 ounce', 'How many ounces does a pound have, 10 or 16?'], ['3 pounds 7 ounces', 'You borrowed a pound for the ounces. How many pounds are left?']] }],
+  tip: 'Same unit first. Then add, subtract or compare.' });
 
 /* ---------- Geometry ---------- */
 T('area', {
@@ -1335,7 +1504,7 @@ T('tri', {
       'Draw the bridge first. Its length is fixed: 240 feet. | At one end, draw a line at an angle of 65°. At the other end, draw a line at an angle of 50°. | On the same side of the bridge, these two lines cross at only one point. That is where the tower stands.',
       'Yes. Two angles and the side between them fit exactly one triangle, so there is only one place for the tower.', 'Do not think that you always need all three sides. Two angles and the side between them are enough, too.'),
     w('facts that do not fit together', 'A worker writes on a plan: "Triangle with a right angle, an angle of 35°, and an angle of 65°." Can anyone build this triangle?',
-      'A right angle has 90°. | Add the three angles: 90 + 35 + 65 = 190. | The angles of a triangle add up to exactly 180°, and 190 is 10 too much. | With a right angle and 35°, the third angle must be 180 − 125 = 55°.',
+      'A right angle measures 90°. | Add the three angles: 90 + 35 + 65 = 190. | The angles of a triangle add up to exactly 180°, and 190 is 10 too much. | With a right angle and 35°, the third angle must be 180 − 125 = 55°.',
       'No, nobody can build it, because the angles add up to 190°. The third angle should be 55° instead of 65°.', 'Do not start to draw before you add. The sum tells you at once that something is wrong.')],
   turn: [
     { q: 'How many different triangles have angles of 35°, 55° and 90°?', a: 'many triangles of different sizes',
@@ -1374,7 +1543,7 @@ T('tri', {
 T('angles', {
   emoji: '✂️', title: 'Which angles go together?',
   about: 'Angles that make a corner add up to 90° (complementary). Angles that make a straight line add up to 180° (supplementary). When two lines cross, the angles across from each other are equal (vertical angles).',
-  hook: 'Often you know one angle, and you can find the others without measuring. A square corner has 90°. If two angles fill it, they are called complementary. A straight line has 180°. If two angles fill it, they are called supplementary. And when two straight lines cross, like the blades of scissors, the angles across from each other are equal. They are called vertical angles.',
+  hook: 'Often you know one angle, and you can find the others without measuring. A square corner measures 90°. If two angles fill it, they are called complementary. A straight line measures 180°. If two angles fill it, they are called supplementary. And when two straight lines cross, like the blades of scissors, the angles across from each other are equal. They are called vertical angles.',
   pic: null, ask: 'Two streets cross at an angle of 64°. What is the measure of the angle next to it?',
   fig: { k: 'xang', deg: 64, lab1: '64°', lab2: '?', ask: 's' },
   cap: 'The 64° angle and the angle with the question mark lie next to each other on one straight street.',
@@ -1425,7 +1594,7 @@ T('angles', {
 T('tsum', {
   emoji: '🔺', title: 'Three angles, 180 degrees',
   about: 'The three angles of every triangle add up to 180°. If you know two of them, you can find the third one.',
-  hook: 'Draw any triangle on paper and cut it out. Tear off the three corners, and put them side by side so that their points touch. They always make a straight line. A straight line has 180°. So the three angles of every triangle add up to 180°, whether it is tiny or huge, thin or wide. That is why two angles are enough: the third one gets the rest.',
+  hook: 'Draw any triangle on paper and cut it out. Tear off the three corners, and put them side by side so that their points touch. They always make a straight line. A straight line measures 180°. So the three angles of every triangle add up to 180°, whether it is tiny or huge, thin or wide. That is why two angles are enough: the third one gets the rest.',
   pic: null, ask: 'What is the measure of angle x?',
   fig: { k: 'tang', a: [48, 77, 'x'] },
   cap: 'You know two angles of this triangle, 48° and 77°.',
@@ -1444,7 +1613,7 @@ T('tsum', {
       why: 'Step 1: The two equal angles get what is left: 180 − 47 = 133 degrees.\nStep 2: Each of them gets half: 133 ÷ 2 = 66.5.\nStep 3: Each of the equal angles is 66.5°.',
       wrong: [['133°', 'That is both of them together. How large is one?'], ['47°', 'The 47° belongs to the third angle. Which two are equal?'], ['86°', 'You took 47° away two times. How often is the 47° there?']] },
     { q: 'In a right triangle, one angle is 28°. What is the measure of the third angle?', a: '62°',
-      why: 'Step 1: The right angle has 90°, and 90 + 28 = 118.\nStep 2: 180 − 118 = 62.\nStep 3: The third angle is 62°.',
+      why: 'Step 1: The right angle measures 90°, and 90 + 28 = 118.\nStep 2: 180 − 118 = 62.\nStep 3: The third angle is 62°.',
       wrong: [['152°', 'Which angle does every right triangle have?'], ['118°', 'That is the sum of the two known angles. What is left?'], ['72°', 'Check your subtraction: 90 − 28.']] }],
   lead: 'In the next lesson, you extend a side of a triangle and look at the angle outside. You also use an equation when the angles are given with x.',
   tip: 'Check at the end: do all three angles add up to 180°?' }, {
@@ -1654,7 +1823,7 @@ T('volps', {
   tip: 'Does it end in a point? Then divide by 3.' }, {
   emoji: '⚽', title: 'Balls, and solids that are put together',
   about: 'The volume of a ball is 4/3 × π × radius × radius × radius. If a solid has two parts, such as a cone with half a ball on top, find both volumes and add them.',
-  hook: 'A ball is called a sphere in math. It has no base and no height, only a radius: the distance from the center to the outside. Its volume is 4/3 × π × radius × radius × radius. Why does the radius stand there three times? Because a ball grows in three directions. If you double the radius, the ball becomes 2 times as wide, 2 times as deep and 2 times as tall. So it holds 2 × 2 × 2 = 8 times as much.',
+  hook: 'A ball is called a sphere in math. It has no base and no height, only a radius: the distance from the center to the outside. Its volume is 4/3 × π × radius × radius × radius. Why is the radius there three times? Because a ball grows in three directions. If you double the radius, the ball becomes 2 times as wide, 2 times as deep and 2 times as tall. So it holds 2 × 2 × 2 = 8 times as much.',
   pic: null, ask: 'How much air is in a basketball, in cubic inches?',
   fig: { k: 'card', t: 'Basketball', s: 'Youth size', rows: [['Distance across', '9 inches'], ['Radius', '?'], ['Color', 'orange'], ['Use for π', '3.14']] },
   cap: 'The paper gives you the distance across, and this is the diameter.',

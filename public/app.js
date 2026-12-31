@@ -39,7 +39,7 @@ const nearG = (s, g) => { const gs = gradesFor(s); return gs.includes(g) ? g : g
 /*@end*/
 const app = document.getElementById('app');
 const KEY = 'owl.test.math.v3';
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).replace(/−\$(?=\d)/g, '−\u2060$').replace(/\|−(?=\d)/g, '|\u2060−'); // −$45 and |−12| stay on one line
 const escB = s => esc(s).replace(/&lt;(\/?(?:b|i|u)|br)&gt;/g, '<$1>'); // question text may set a word in bold, italics or underline
 const escLn = s => escB(s).replace(/\n/g, '<br>'); // keeps the line breaks of a question that sets equations or steps on lines of their own
 let bank, cats, sets, items, tick = null;

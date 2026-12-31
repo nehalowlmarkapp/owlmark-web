@@ -454,7 +454,7 @@ function simSets(){
 const topicPool = (t, deep = false) => t.sim ? Object.values(byId).filter(it => !it.stretch && !it.pt && setKey(it) === t.sim) : Object.values(byId).filter(it => !it.stretch && !it.reason && !it.pt && !it.tst && (deep || !it.rsv) && TOPICS.match(t, it)); // reasoning questions built for state tests stay on tests
 // Question "families": the same stem with only numbers or names changed (e.g. five picture graphs about books read).
 // spread() picks unseen questions first but keeps any one family to as few repeats as the pool allows.
-const stemFam = it => String(it.q || it.stem || '').replace(/<[^>]+>/g, '').replace(/[\d.,/]+/g, '#').replace(/\b[A-Z][a-z]+\b/g, 'N').slice(0, 40);
+const stemFam = it => String(it.q || it.stem || '').replace(/<[^>]+>/g, '').replace(/[−-]?\d[\d.,/]*/g, '#').replace(/\b[A-Z][a-z]+\b/g, 'N').slice(0, 40);
 // A "rich" question tells a story in several sentences or uses a table/graph with a question about it.
 const isRich = it => { const t = String(it.stem || '').replace(/<[^>]+>/g, ''); return (t.match(/[.?!](\s|$)/g) || []).length >= 3 || t.split(/\s+/).length >= 28 || /^g[K1-8](r|ops)-/.test(it.id); };
 // A story question told twice in one set feels padded even when its numbers differ. Two stories repeat each other
@@ -628,7 +628,8 @@ function lvFill(a, b, L, set){
   const seen = seenGet(), seq = st.seq, was = seq.slice(), h = (st.t0 | 0) + a, ts = one ? null : topicsFor();
   const rnd = id => { let x = h; for (const c of String(id)) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1000 / 1000; };
   const told = seq.slice(0, a).map(id => byId[id]).filter(Boolean), ok = it => it.type !== 'write';
-  const cost = it => lvOff(it) + (seen.has(it.id) ? 2.5 : 0) + (told.some(x => x !== it && sameStory(x, it)) ? 5 : 0) + .9 * told.filter(x => x !== it && !x.psg && stemFam(x) === stemFam(it)).length + .3 * Math.min(4, askedN(told, it)) + (belowLv(it) ? .8 : 0) + .4 * rnd(it.id);
+  const like = n => .9 * n + Math.max(0, n - 1); // the same question with other numbers: a third one costs as much as a step up in level
+  const cost = it => lvOff(it) + (seen.has(it.id) ? 2.5 : 0) + (told.some(x => x !== it && sameStory(x, it)) ? 5 : 0) + like(told.filter(x => x !== it && !x.psg && stemFam(x) === stemFam(it)).length) + .3 * Math.min(4, askedN(told, it)) + (belowLv(it) ? .8 : 0) + .4 * rnd(it.id);
   if (one){
     const asked = new Set(seq.slice(0, a)), base = topicPool(one, true).filter(it => ok(it) && !asked.has(it.id)), n = b - a, got = [];
     const pr = curPart && curPart.id === one.id && curPart.re, fit = pr ? base.filter(x => pr.test(x.stem || '')) : [], pool = fit.length >= seq.length - a ? fit : base;

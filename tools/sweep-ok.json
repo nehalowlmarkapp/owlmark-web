@@ -58,5 +58,10 @@
  "7|primef|0 opening",
  "7|exp|0 opening",
  "7|exp|0 steps",
- "7|exp|1 opening"
+ "7|exp|1 opening",
+ "7|sci|0 opening",
+ "7|sci|1 opening",
+ "7|slope|1 opening",
+ "7|twovar|1 opening",
+ "7|abs|0 opening"
 ]

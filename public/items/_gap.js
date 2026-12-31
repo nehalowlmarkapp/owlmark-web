@@ -119,7 +119,10 @@ F.fgr = (f, { svg, T, esc }) => {
   for (let y = 0; y <= f.ym + 1e-9; y += f.ys) c += `<line x1="${L}" y1="${Y(y)}" x2="${L + W}" y2="${Y(y)}" stroke="#c6d6d9"/>` + T(L - 7, Y(y) + 5, +y.toFixed(2), 'font-size="13" text-anchor="end"');
   c += `<path d="M${L} ${Tp} V${Tp + H} H${L + W}" fill="none" stroke="${INK}" stroke-width="2"/>`;
   (f.ln || []).forEach((l, i) => { c += `<polyline points="${l.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}" fill="none" stroke="${col[i % 2]}" stroke-width="3.5"/>`; if (f.nm) c += T(X(f.np[i][0]), Y(f.np[i][1]) + 5, f.nm[i], B7 + ` font-size="15" fill="${col[i % 2]}"`); });
-  (f.dots || []).forEach(q => { c += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="5" fill="${TEAL}"/>`; if (q[2]) c += T(X(q[0]) + 8, Y(q[1]) - 7, q[2], B7 + ' font-size="13" text-anchor="start"'); });
+  (f.dots || []).forEach(q => { c += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="5" fill="${TEAL}"/>`; if (q[2]) { /* on a rising line, the label goes to the upper left (or lower right near the y-axis), so the line does not cross it */
+    const up = (f.ln || []).some(l => l.some((a, i) => { const b = l[i + 1]; return b && b[1] > a[1] && b[0] > a[0] && q[0] >= a[0] && q[0] <= b[0] && Math.abs(a[1] + (b[1] - a[1]) * (q[0] - a[0]) / (b[0] - a[0]) - q[1]) < f.ym / 60; })), wide = String(q[2]).length * 7 + 12;
+    const [dx, dy, an] = !up ? [8, -7, 'start'] : (q[0] / f.xm * W > wide ? [-8, -7, 'end'] : (q[1] / f.ym * H > 20 ? [8, 17, 'start'] : [8, -7, 'start']));
+    c += T(X(q[0]) + dx, Y(q[1]) + dy, q[2], B7 + ` font-size="13" text-anchor="${an}"`); } });
   c += T(L + W / 2, Tp + H + 38, f.xl, B7 + ' font-size="14"');
   return `<p style="margin:0 0 4px;font-weight:700">${esc(f.yl)}</p>` + svg(L + W + 16, Tp + H + 46, `Graph. Across: ${f.xl}. Up: ${f.yl}. ` + (f.ln || []).map((l, i) => `${f.nm ? f.nm[i] : 'Line'} goes ${l.map(q => `(${q[0]}, ${q[1]})`).join(' to ')}`).join('. ') + (f.dots || []).map(q => ` (${q[0]}, ${q[1]})`).join(','), c);
 };
