@@ -4005,6 +4005,12 @@ function tlReset(){ clearInterval(qtick); qtick = null; TL.panel = null; TL.x = 
 let skipAsk = null, psgOpen = false;
 // "You have not answered this yet": under the buttons, or just above the bottom bar in the DRC style.
 const flowPut = m => { const nav = document.getElementById('next').closest('.nav2'); if (nav.classList.contains('drnav')) nav.prepend(m); else nav.after(m); };
+// The note after Next ("You have not answered this question yet"). It goes away by itself after a while, with a tap on it, or as soon as the child does something else,
+// because on a phone it lies over the buttons above it (Nehal 2026-12-30). Doing something on the question also means that Next warns again before it skips.
+let flowT = 0; const flowOff = () => { clearTimeout(flowT); const m = document.getElementById('flowmsg'); if (m) m.remove(); };
+const flowSay = t => { flowOff(); const m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); m.innerHTML = `<span>${esc(t)}</span> <button type="button" aria-label="Close this note">✕</button>`; m.onclick = flowOff; flowT = setTimeout(flowOff, 8000); };
+document.addEventListener('pointerup', e => { const el = e.target; if (!el.closest || el.closest('#next, #flowmsg')) return; if (el.closest('button, input, label, canvas, select, textarea')) skipAsk = null; const m = document.getElementById('flowmsg'); if (m) setTimeout(() => { if (m.isConnected) flowOff(); }, 350); }, true); // later than the click, so that nothing moves under the finger
+document.addEventListener('input', () => { if (document.getElementById('flowmsg')) flowOff(); });
 /* ----- Work space: a place to write under every question, in all grades and subjects (Nehal, 2026-12-30) -----
    A grade 5 student's idea (Nehal, 2026-12-27): write the steps on the screen with a stylus instead of on scratch paper.
    Drawn with a stylus, a finger or a mouse. Each question keeps its own page until a new practice starts. The strokes stay
@@ -4021,21 +4027,25 @@ const jotPut = id => { try { sessionStorage.setItem(jotKey(id), JSON.stringify(j
 function jotReset(){ jotMem = {}; jotTool = 'pen'; try { for (let i = sessionStorage.length - 1; i >= 0; i--){ const k = sessionStorage.key(i); if (k && k.indexOf('owl.jotd.') === 0) sessionStorage.removeItem(k); } } catch (e) {} }
 const jotHtml = () => `<div class="jot" id="jot"><button type="button" class="ghost small" data-jot="tog" aria-expanded="${jotOpen}" aria-controls="jotb">${jotLab()}</button>
   <div class="jotb" id="jotb"${jotOpen ? '' : ' hidden'}><p class="note">${jotNote()}</p>
-  <div class="jott" role="toolbar" aria-label="Work space tools"><button type="button" data-jot="pen" aria-pressed="${jotTool === 'pen'}">✏️ Pen</button><button type="button" data-jot="eraser" aria-pressed="${jotTool === 'eraser'}">▱ Eraser</button><button type="button" data-jot="undo">↩ Undo</button><button type="button" data-jot="clear">Clear</button><button type="button" data-jot="more">＋ More room</button></div>
+  <div class="jott" role="toolbar" aria-label="Work space tools"><button type="button" data-jot="pen" aria-pressed="${jotTool === 'pen'}">✏️ Pen</button><button type="button" data-jot="eraser" aria-pressed="${jotTool === 'eraser'}">▱ Eraser</button><button type="button" data-jot="undo">↩ Undo</button><button type="button" data-jot="clear">Clear</button><button type="button" data-jot="more">＋ More room</button><button type="button" data-jot="less">－ Less room</button></div>
   <canvas id="jotcv" role="img" aria-label="My work space"></canvas></div></div>`;
 function jotMount(it){
   const box = document.getElementById('jot'); if (!box) return;
   const cv = box.querySelector('canvas'), ctx = cv.getContext('2d'), body = box.querySelector('.jotb'), tog = box.querySelector('[data-jot="tog"]'), d = jotGet(it.id);
   let W = 0, H = 0, cur = null, pid = null;
   const shown = () => { const c = d.s.map(x => !!x.c).lastIndexOf(true); return d.s.slice(c + 1); };
+  // How many extra pieces of room the drawing needs. The page starts at its usual length each time the question is opened, and only stays longer when the child wrote that far down.
+  const base = () => innerWidth < 600 ? 240 : 320, need = () => { let y = 0; for (const s of shown()) if (!s.e) for (let i = 1; i < s.p.length; i += 2) if (s.p[i] > y) y = s.p[i]; return Math.min(3, Math.max(0, Math.ceil((y + 6 - base()) / 200))); };
+  d.h = need();
+  const sizes = () => { box.querySelector('[data-jot="more"]').disabled = d.h >= 3; box.querySelector('[data-jot="less"]').disabled = d.h <= need(); }; // Less room never hides what the child wrote
   const stroke = s => { const p = s.p; ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over'; ctx.lineWidth = s.e ? 24 : 2.6; ctx.beginPath(); ctx.moveTo(p[0], p[1]); if (p.length < 4) ctx.lineTo(p[0] + .01, p[1]); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]); ctx.stroke(); };
   const draw = () => { if (!W) return; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H); ctx.strokeStyle = getComputedStyle(cv).color; shown().forEach(stroke); ctx.globalCompositeOperation = 'source-over'; };
   // The canvas is as wide as the question. Its drawing surface follows the screen's pixel density (and the test's Zoom tool), so ink stays sharp.
-  const fit = () => { H = (innerWidth < 600 ? 240 : 320) + (d.h || 0) * 200; cv.style.height = H + 'px'; W = cv.clientWidth; if (!W) return;
+  const fit = () => { H = base() + (d.h || 0) * 200; cv.style.height = H + 'px'; W = cv.clientWidth; if (!W) return;
     const r = cv.getBoundingClientRect(), k = Math.min(4, Math.max(1, r.width / W) * (window.devicePixelRatio || 1)); cv.width = Math.round(W * k); cv.height = Math.round(H * k); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineCap = ctx.lineJoin = 'round'; draw();
-    const m = box.querySelector('[data-jot="more"]'); if (m) m.disabled = (d.h || 0) >= 3; };
+    sizes(); };
   const at = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * W * 2) / 2, Math.round((e.clientY - r.top) / r.height * H * 2) / 2]; };
-  const end = e => { if (e.pointerId !== pid) return; pid = null; if (cur){ d.s.push(cur); cur = null; if (d.s.length > 1500) d.s.splice(0, d.s.length - 1500); jotPut(it.id); } };
+  const end = e => { if (e.pointerId !== pid) return; pid = null; if (cur){ d.s.push(cur); cur = null; if (d.s.length > 1500) d.s.splice(0, d.s.length - 1500); jotPut(it.id); sizes(); } };
   cv.onpointerdown = e => { if (pid != null || (e.pointerType === 'mouse' && e.button > 0)) return;
     if (e.pointerType === 'pen') jotPen = true; else if (jotPen && e.pointerType === 'touch') return; // a hand resting beside the stylus
     e.preventDefault(); pid = e.pointerId; try { cv.setPointerCapture(pid); } catch (x) {}
@@ -4045,10 +4055,12 @@ function jotMount(it){
   cv.onpointerup = end; cv.onpointercancel = end;
   box.querySelectorAll('.jott [data-jot]').forEach(b => b.onclick = () => { const k = b.dataset.jot;
     if (k === 'pen' || k === 'eraser'){ jotTool = k; box.querySelectorAll('[data-jot="pen"],[data-jot="eraser"]').forEach(x => x.setAttribute('aria-pressed', x.dataset.jot === k)); return; }
-    if (k === 'undo'){ if (!d.s.length) return; d.s.pop(); }
+    let grow = k === 'more' || k === 'less';
+    if (k === 'undo'){ if (!d.s.length) return; d.s.pop(); if (need() > (d.h || 0)){ d.h = need(); grow = true; } }
     else if (k === 'clear'){ if (!shown().length) return; d.s.push({ c: 1 }); } // Undo brings the page back
-    else if (k === 'more') d.h = Math.min(3, (d.h || 0) + 1);
-    jotPut(it.id); if (k === 'more') fit(); else draw(); });
+    else if (k === 'more') d.h = Math.min(3, d.h + 1);
+    else if (k === 'less') d.h = Math.max(need(), d.h - 1);
+    jotPut(it.id); if (grow) fit(); else { draw(); sizes(); } });
   // A finger tap on Pen turns finger writing back on after a stylus was used.
   box.querySelector('[data-jot="pen"]').onpointerdown = e => { if (e.pointerType === 'touch') jotPen = false; };
   tog.onclick = () => { jotOpen = !jotOpen; try { localStorage.setItem('owl.jot', jotOpen ? '1' : '0'); } catch (e) {} body.hidden = !jotOpen; tog.setAttribute('aria-expanded', jotOpen); tog.textContent = jotLab(); if (jotOpen) fit(); };
@@ -4174,9 +4186,9 @@ function question(){
       if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = Array.isArray(v) ? JSON.parse(JSON.stringify(v)) : v; if (!Array.isArray(v)) st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
       st.chk = st.chk || {}; st.chk[it.id] = 1; if (st.i + 1 < st.seq.length) lvReady(st.i + 1, () => { lvNext(st.i + 1); save(); }); save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     const why = tlOn() && tlBlock(it);
-    if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); } m.textContent = why; setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
-    if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id){ skipAsk = it.id; let m = document.getElementById('flowmsg'); if (!m){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); }
-      m.textContent = begun(st.ans[it.id]) ? 'This question is not finished yet. Finish it, or press Next again to go on.' : 'You have not answered this question yet. Answer it, or press Next again to skip it.'; return; }
+    if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; flowSay(why); setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
+    if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id){ skipAsk = it.id;
+      flowSay(begun(st.ans[it.id]) ? 'This question is not finished yet. Finish it, or press Next again to go on.' : 'You have not answered this question yet. Answer it, or press Next again to skip it.'); return; }
     skipAsk = null;
     if (tlFinish()) return;
     go(1);
