@@ -1225,13 +1225,16 @@ function progressOf(h, last, k){
 const delta = d => d > 0 ? `<span class="up">▲ ${d}</span>` : d < 0 ? `<span class="down">▼ ${-d}</span>` : '<span class="flat">no change</span>';
 
 /* Scores over time. Nehal, 2026-12-31: "add Skills as one combined score and one line that combines all three". So full-length tests, weekly
-   tests and skills practice (Daily 10 minutes and topic practice, one combined score a week) share one line. The dots stand at their dates. */
+   tests and skills practice (Daily 10 minutes and topic practice, one combined score a week) share one line. The dots stand at their dates.
+   A test left mostly blank is an empty circle off the line (Nehal, 2026-12-31: "Yes, show them but off the line"). Results say how much was
+   blank since that day; an older test under 10% counts as left blank, because guessing alone gives more. */
+const notDone = x => x.blank != null ? x.blank > 50 : pctOf(x) < 10;
 function scoreChart(tests, prac){
   const W = innerWidth < 600 ? 330 : 620, H = 210, L = 42, R = 20, Tp = 22, B = 26, WK = 7 * 864e5, when = x => x.t1 || x.t0, kind = x => x.mode === 'full' ? 'df' : x.mode === 'weekly' ? 'dw' : 'ds';
   const lastT = Math.max(0, ...tests.map(when), ...prac.map(when)); let T = tests.slice(-12).filter(x => when(x) > lastT - 26 * WK);
   const from = Math.min(lastT - 12 * WK, ...T.map(when)), wks = {};
   for (const x of prac) if (when(x) >= from){ const d = new Date(when(x)), w = +new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7), a = wks[w] = wks[w] || { n: 0, got: 0, s: 0 }; a.n += x.n || 0; a.got += x.got || 0; a.s += when(x) * (x.n || 0); }
-  const pts = [...T.map(x => ({ t: when(x), p: pctOf(x), c: kind(x), g: x.grade })), ...Object.values(wks).filter(a => a.n >= 5).map(a => ({ t: a.s / a.n, p: pctN(a.got, a.n), c: 'dk', n: a.n }))].sort((a, b) => a.t - b.t);
+  const pts = [...T.map(x => ({ t: when(x), p: pctOf(x), c: kind(x), g: x.grade, nf: notDone(x) })), ...Object.values(wks).filter(a => a.n >= 5).map(a => ({ t: a.s / a.n, p: pctN(a.got, a.n), c: 'dk', n: a.n }))].sort((a, b) => a.t - b.t);
   if (!pts.length) return '';
   // Dots stand at their dates, but never closer than a few pixels, so two tests on one day can both be seen.
   const room = W - L - R - 16, t0 = pts[0].t, span = pts[pts.length - 1].t - t0, gap = Math.min(16, room / pts.length); let far = 0;
@@ -1239,17 +1242,19 @@ function scoreChart(tests, prac){
   pts.forEach(q => { q.x = L + 8 + (pts.length === 1 ? room / 2 : q.x * Math.min(1, room / far)); q.y = Tp + (100 - q.p) * (H - Tp - B) / 100; });
   const f = v => v.toFixed(1), name = { df: 'Full-length test', dw: 'Weekly practice test', ds: 'Quick sample', dk: 'Skills practice' }, md = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const grid = [0, 50, 80, 100].map(p => { const v = f(Tp + (100 - p) * (H - Tp - B) / 100); return `<line x1="${L}" x2="${W - R}" y1="${v}" y2="${v}" class="${p === 80 ? 'goal' : 'gl'}"/><text x="${L - 6}" y="${+v + 4}" text-anchor="end" class="ax">${p}%</text>`; }).join('');
-  const lines = pts.length > 1 ? `<path d="${pts.map((q, i) => (i ? 'L' : 'M') + f(q.x) + ' ' + f(q.y)).join(' ')}" class="ln"/>` : '';
-  const dots = pts.map(q => { const t = `<title>${name[q.c]}, ${md(q.t)}: ${q.p}%${q.n ? ` of ${q.n} questions that week` : q.g ? ` (${gname(q.g)})` : ''}</title>`;
-    return q.c === 'dk' ? `<rect x="${f(q.x - 4.5)}" y="${f(q.y - 4.5)}" width="9" height="9" rx="1.5" class="dk">${t}</rect>` : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${q.c === 'df' ? 6 : 5}" class="${q.c}">${t}</circle>`; }).join('');
-  // The percent stands beside its dot where there is room: tests first, the newest first.
+  const on = pts.filter(q => !q.nf), lines = on.length > 1 ? `<path d="${on.map((q, i) => (i ? 'L' : 'M') + f(q.x) + ' ' + f(q.y)).join(' ')}" class="ln"/>` : '';
+  const dots = pts.map(q => { const t = `<title>${name[q.c]}, ${md(q.t)}: ${q.p}%${q.n ? ` of ${q.n} questions that week` : q.g ? ` (${gname(q.g)})` : ''}${q.nf ? ', not finished' : ''}</title>`;
+    return q.c === 'dk' ? `<rect x="${f(q.x - 4.5)}" y="${f(q.y - 4.5)}" width="9" height="9" rx="1.5" class="dk">${t}</rect>` : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${q.c === 'df' ? 6 : 5}" class="${q.c}${q.nf ? ' nf' : ''}">${t}</circle>`; }).join('');
+  // The percent stands beside its dot where there is room, off the line if it can: tests first, the newest first.
   const used = pts.map(q => [q.x - 6, q.y - 6, q.x + 6, q.y + 6]), free = b => b[0] >= L - 5 && b[2] <= W && b[1] >= 0 && b[3] <= H - B + 6 && !used.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]);
-  const labs = pts.slice().reverse().sort((a, b) => (a.c === 'dk') - (b.c === 'dk')).map(q => { const w = `${q.p}%`.length * 7.5 / 2;
-    for (const dy of q.c === 'dk' ? [20, -9] : [-9, 20]){ const b = [q.x - w, q.y + dy - 11, q.x + w, q.y + dy + 1]; if (free(b)){ used.push(b); return `<text x="${f(q.x)}" y="${f(q.y + dy)}" text-anchor="middle" class="vl">${q.p}%</text>`; } } return ''; }).join('');
+  const crossed = b => on.some((q, i) => { const o = on[i - 1]; if (!o || b[0] >= q.x || b[2] <= o.x) return false; const at = v => o.y + (q.y - o.y) * (Math.min(Math.max(v, o.x), q.x) - o.x) / (q.x - o.x), y1 = at(b[0]), y2 = at(b[2]); return Math.min(y1, y2) < b[3] && Math.max(y1, y2) > b[1]; });
+  const labs = on.slice().reverse().sort((a, b) => (a.c === 'dk') - (b.c === 'dk')).map(q => { const w = `${q.p}%`.length * 7.5 / 2;
+    const at = (q.c === 'dk' ? [20, -9] : [-9, 20]).map(dy => [dy, [q.x - w, q.y + dy - 11, q.x + w, q.y + dy + 1]]).filter(a => free(a[1])), best = at.find(a => !crossed(a[1])) || at[0];
+    if (!best) return ''; used.push(best[1]); return `<text x="${f(q.x)}" y="${f(q.y + best[0])}" text-anchor="middle" class="vl">${q.p}%</text>`; }).join('');
   const ends = []; const dates = [pts[0], pts[pts.length - 1], ...pts.slice(1, -1)].map(q => { const x = Math.min(Math.max(q.x, L + 12), W - 22); if (ends.some(e => Math.abs(e - x) < 56)) return ''; ends.push(x); return `<text x="${f(x)}" y="${H - 6}" text-anchor="middle" class="ax">${md(q.t)}</text>`; }).join('');
   const has = c => pts.some(q => q.c === c);
-  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escA(`Scores, oldest to newest: ${pts.map(q => `${name[q.c]} ${md(q.t)} ${q.p}%`).join(', ')}. The goal is 80%.`)}">${grid}${lines}${dots}${labs}${dates}</svg>
-    <p class="note legend">${['df', 'dw', 'ds', 'dk'].filter(has).map(c => `<span><i class="${c}"></i>${name[c]}${c === 'dk' ? ', by week' : ''}</span>`).join('')}<span><i class="dg"></i>Goal 80%</span></p>`;
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escA(`Scores, oldest to newest: ${pts.map(q => `${name[q.c]} ${md(q.t)} ${q.p}%${q.nf ? ' (not finished)' : ''}`).join(', ')}. The goal is 80%.`)}">${grid}${lines}${dots}${labs}${dates}</svg>
+    <p class="note legend">${['df', 'dw', 'ds', 'dk'].filter(has).map(c => `<span><i class="${c}"></i>${name[c]}${c === 'dk' ? ', by week' : ''}</span>`).join('')}${pts.some(q => q.nf) ? '<span><i class="nf"></i>Not finished: mostly blank</span>' : ''}<span><i class="dg"></i>Goal 80%</span></p>`;
 }
 // The chart's card on the child's page, for the subject of the page.
 function scoreCard(s, tests, prac){
@@ -3904,7 +3909,7 @@ function report(){
   if (st.seenAt !== st.t0 && !st.preview){ st.seenAt = st.t0; seenAdd(st.seq); if (st.planDay){ const sv = plGet(); if (sv){ sv.done[st.planDay] = Date.now(); plSet(sv); } } save(); }
   if (kid && st.saved !== st.t0 && !st.preview){
     lpBuild(kid, res); st.saved = st.t0; save();
-    const rec = { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, subj: st.subject, mode: modeKey(), got, n: tot,
+    const rec = { kid: kid.id, t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, subj: st.subject, mode: modeKey(), got, n: tot, blank: Math.round(res.filter(r => !begun(r.a)).length / Math.max(1, res.length) * 100),
       cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n, b.lv]])), mk: mistakeKinds(miss), tops: (ts => res.reduce((o, r) => { const t = ts.find(t => TOPICS.match(t, r.it)); if (t){ const v = o[t.id] = o[t.id] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}))(topicsFor()), missed: [...new Set(miss.map(r => r.it.align['FL-BEST'] || Object.values(r.it.align || {})[0]).filter(Boolean))].sort(),
       skills: res.reduce((o, r) => { const c = (r.it.align || {})['FL-BEST'] || Object.values(r.it.align || {})[0]; if (c) { const v = o[c] = o[c] || [0, 0]; v[1] += r.mx; v[0] += r.pt; } return o; }, {}) };
     apiCall('/api/results', 'POST', rec).then(loadFam).catch(x => { const n = document.getElementById('savenote');
