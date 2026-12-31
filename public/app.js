@@ -639,13 +639,15 @@ const whoSet = (id, v) => { try { sessionStorage.setItem('owl.who.' + id, v); } 
 const pvFor = id => fam.state === 'in' && !fam.kidMode && id && whoIs(id) === 'me' ? 1 : 0;
 // In-page yes/no question. Browser pop-ups (window.confirm) can be blocked or hidden, which made buttons look dead.
 let askOk = false;
-function askYes(title, text, yes, no, then){
+// "Keep my unfinished practice": up to the "practice in progress" card, with "Keep going" ready to press (Nehal 2026-12-31).
+function wipTop(root){ const c = root.querySelector('.asec.wip'), b = c && c.querySelector('[data-do="resume"]'); if (!c) return; window.scrollTo({ top: 0, behavior: 'instant' }); if (c.getBoundingClientRect().bottom > innerHeight) { c.style.scrollMarginTop = '96px'; c.scrollIntoView({ block: 'start', behavior: 'instant' }); } if (b) b.focus({ preventScroll: true }); }
+function askYes(title, text, yes, no, then, keep){
   const d = document.createElement('div'); d.className = 'whoask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
   d.innerHTML = `<div class="whobox"><h3>${esc(title)}</h3><p class="note">${esc(text)}</p><button class="sun" type="button" data-y="1">${esc(yes)}</button><button class="ghost" type="button" data-y="">${esc(no)}</button></div>`;
   document.body.appendChild(d);
   const close = () => { d.remove(); document.removeEventListener('keydown', key); }, key = e => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', key);
-  d.querySelectorAll('button').forEach(b => b.onclick = () => { close(); if (b.dataset.y){ askOk = true; try { then(); } finally { askOk = false; } } });
+  d.querySelectorAll('button').forEach(b => b.onclick = () => { close(); if (b.dataset.y){ askOk = true; try { then(); } finally { askOk = false; } } else if (keep) keep(); });
   d.querySelector('button.ghost').focus();
 }
 function whoAsk(k, then){
@@ -4231,6 +4233,31 @@ function kidPick(){
     k.c = v; k.picked = 1; navSync(); render(); practiceOn(false); renderFamily(); window.scrollTo(0, 0); // land on their own page (daily 10 minutes first)
   };
 }
+// Later on, the child taps the round picture on their own page to pick another one (Nehal 2026-12-31).
+function kidRepick(){
+  const k = fam.kidMode && fam.kids[0]; if (!k || document.getElementById('avask')) return;
+  const d = document.createElement('div'); d.id = 'avask'; d.className = 'whoask skask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'avh');
+  d.innerHTML = `<div class="whobox skbox"><div class="skin kidpick"><h3 id="avh">Pick a new picture</h3><p class="note">It shows up next to your name.</p>${stickerPick(k)}<p class="err" id="averr" role="alert"></p></div>
+    <div class="row-b"><button class="ghost" type="button" data-v="">Cancel</button><button class="sun" type="button" data-v="1">Save</button></div></div>`;
+  const back = () => { const b = document.getElementById('avbtn'); if (b) b.focus({ preventScroll: true }); }, shut = () => { d.remove(); document.body.classList.remove('skopen'); back(); };
+  const [no, yes] = d.querySelectorAll('[data-v]');
+  no.onclick = shut; d.addEventListener('click', e => { if (e.target === d) shut(); });
+  yes.onclick = async () => {
+    const r = d.querySelector('input[name=ks]:checked'), v = r ? Number(r.value) : (k.c || 0); if (v === k.c) return shut();
+    yes.disabled = true; yes.textContent = 'Saving…';
+    try { await apiCall('/api/kid/sticker', 'POST', { sticker: v }); }
+    catch (e) { yes.disabled = false; yes.textContent = 'Save'; d.querySelector('#averr').textContent = e.message; return; }
+    k.c = v; navSync(); renderFamily(); shut();
+  };
+  d.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){ e.stopPropagation(); return shut(); } if (e.key !== 'Tab') return;
+    const f = [d.querySelector('input[name=ks]:checked'), d.querySelector('[data-avswap]'), no, yes].filter(Boolean), i = f.indexOf(document.activeElement);
+    e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); });
+  document.body.appendChild(d); document.body.classList.add('skopen');
+  avShow(d, (k.c || 0) % AVATARS.length >= AV_TEEN); // open on the set that holds today's picture
+  const on = d.querySelector('input[name=ks]:checked'); if (on) on.focus();
+}
+document.addEventListener('click', e => { if (e.target.closest('#avbtn')) kidRepick(); });
 function navSync(){
   document.body.classList.toggle('signed-in', fam.state === 'in');
   const n = document.getElementById('navacct'); if (!n) return;
@@ -5173,7 +5200,7 @@ function childPage(k){
     ${lpOn(k, 'math', k.grade) ? `<p><b>Lost Points Report.</b> After a full-length math test, a short re-check asks two new questions on each skill that lost the most points. Two right means ${esc(k.nick)} knows the skill, so the report looks at how the point was lost: answered very fast, changed from a right answer, an unfamiliar question format, near the end, or left blank. It is an estimate, not an official score.</p>` : ''}
     <p><b>Goals</b> reset every Monday. Change them, the grade or the state with Edit. Questions? Write to admin@owlmarkapp.com.</p></details>`;
   const html = `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${avBg(c.c)}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>${fam.kids.length >= 3 ? `<p class="note capn"><small>${KID_CAP}</small></p>` : ''}`}
-    <div class="chead"><span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${esc(kidWhere(k))}`}${kidV ? (b => b && family(subj) ? `<br>${esc(b)}: no plan days this week. Do your 10 minutes, then try your test-ready path. The yellow button shows what to do next.` : '<br>Do your 10 minutes first, then the next day of your plan. The yellow button shows what to do next.')(planBreak(k, subj)) : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div></div>
+    <div class="chead">${kidV ? `<button type="button" class="av big avbtn" id="avbtn" style="background:${avBg(k.c)}" aria-label="Change my picture. Now: ${av[1]}" title="Change my picture">${av[0]}<i aria-hidden="true">✏️</i></button>` : `<span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span>`}<div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${esc(kidWhere(k))}`}${kidV ? (b => b && family(subj) ? `<br>${esc(b)}: no plan days this week. Do your 10 minutes, then try your test-ready path. The yellow button shows what to do next.` : '<br>Do your 10 minutes first, then the next day of your plan. The yellow button shows what to do next.')(planBreak(k, subj)) : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div></div>
     ${kidV ? '' : fbStrip(true)}
     ${kidV ? '' : (w => `<p class="wholine who-${w || 'ask'}">${w === 'kid' ? `🧒 <b>${esc(k.nick)} is practicing.</b> New answers count in ${esc(k.nick)}'s scores.<br>Are you a parent, just looking?` : w === 'me' ? `👀 <b>Parent preview.</b> Practice you start here is not saved and does not change ${esc(k.nick)}'s scores, plan or skills.` : `The Start buttons below count as <b>${esc(k.nick)}'s work</b>. We'll ask who is practicing before the first one.`} ${w ? `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="${w === 'kid' ? 'me' : 'kid'}">${w === 'kid' ? "Use parent preview, nothing is saved" : `${esc(k.nick)} is practicing now`}</button>` : `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="me">I'm just looking</button>`}</p>`)(whoIs(k.id))}
     ${kidV ? '' : guide}
@@ -5509,7 +5536,7 @@ function renderFamily(){
       if (['daily', 'pday', 'pathtest', 'recheck', 'practice', 'topics', 'test', 'topic'].includes(b.dataset.do) && whoAsk(k, () => b.click())) return;
       if (b.dataset.do === 'discard'){ const n = Object.keys(st.ans || {}).length; if (n && !askOk){ askYes('Discard this practice?', `${n} answer${n === 1 ? '' : 's'} will be erased.`, 'Yes, discard it', 'Keep it', () => b.click()); return; } st = fresh(st.grade, st.kid, st.subject); save(); renderFamily(); return; }
       // Starting something new replaces unfinished practice: ask first, so work is never lost by surprise.
-      if (['daily', 'pday', 'pathtest', 'recheck', 'practice', 'topics', 'test', 'topic'].includes(b.dataset.do) && st.started && !st.done && !st.pre && st.kid === (k ? k.id : st.kid) && Object.keys(st.ans || {}).length && !askOk){ askYes('Start something new?', `You have unfinished practice with ${Object.keys(st.ans).length} answer${Object.keys(st.ans).length === 1 ? '' : 's'} saved. Starting something new erases it.`, 'Yes, start something new', 'Keep my unfinished practice', () => b.click()); return; }
+      if (['daily', 'pday', 'pathtest', 'recheck', 'practice', 'topics', 'test', 'topic'].includes(b.dataset.do) && st.started && !st.done && !st.pre && st.kid === (k ? k.id : st.kid) && Object.keys(st.ans || {}).length && !askOk){ askYes('Start something new?', `You have unfinished practice with ${Object.keys(st.ans).length} answer${Object.keys(st.ans).length === 1 ? '' : 's'} saved. Starting something new erases it.`, 'Yes, start something new', 'Keep my unfinished practice', () => b.click(), () => wipTop(famEl)); return; }
       if (b.dataset.do === 'daily'){ startDaily(id, b.dataset.s); return; }
       if (b.dataset.do === 'pday'){ pane = 'plan'; planWeek = null; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); practiceOn(true); render(); goPractice();
         const go = document.querySelector(`#app [data-pday="${b.dataset.day}"]`); if (go) go.click(); return; }
