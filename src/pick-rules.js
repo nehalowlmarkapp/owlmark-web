@@ -24,7 +24,7 @@ const FORMULAS = [
   [/perimeter/i, /triangle/i, 'Perimeter of a triangle = side + side + side'],
   [/perimeter/i, /./, 'Perimeter = add the lengths of all the sides'],
   [/circumference/i, /./, 'Circumference = π × diameter (or 2 × π × radius)'],
-  [/\barea\b/i, /circle/i, 'Area of a circle = π × radius × radius'],
+  [/\barea\b/i, /circle|circular|\bround (?!up|down)|π/i, 'Area of a circle = π × radius × radius'],
   [/\barea\b/i, /triangle/i, 'Area of a triangle = 1/2 × base × height'],
   [/\barea\b/i, /parallelogram/i, 'Area of a parallelogram = base × height'],
   [/\barea\b/i, /trapezoid/i, 'Area of a trapezoid = 1/2 × (base 1 + base 2) × height'],
@@ -37,13 +37,17 @@ const FORMULAS = [
   [/volume/i, /box|prism|tank|container|aquarium|crate/i, 'Volume of a box = length × width × height'],
 ];
 function formulaOf(it){
-  if (st.subject === 'read' || it.psg || it.noF) return ''; // noF: the explanation already starts with the right formula (items/tx-math7.js)
+  if (st.subject === 'read' || it.psg || it.noF || it.hint || it.cn) return '';   // hint, cn: written by hand, with its own steps. // noF: the explanation already starts with the right formula (items/tx-math7.js)
   const stem = String(it.stem || '').replace(/<[^>]+>/g, ''), why = String(it.why || '');
   if (/small square|unit squares?|count the squares|tiles?\b|which (shape|figure)|true|estimate/i.test(stem)) return '';
   // The formula only helps when the question asks to FIND the area, perimeter or volume from side lengths. Skip questions that
   // give it (find a side, a root), split it into equal parts (fractions) or are about another skill (scientific notation).
   if (/shaded|area of an? [a-z]+ is\b|larger area|which rule/i.test(stem)) return ''; // about a part of a shape, or the area is given
   if (/(area|volume|perimeter|circumference) (of|is|=) (about |exactly )?[\d√]|has an? (area|volume|perimeter) of|equal area|fraction of|scientific notation|× 10|how long is each (side|edge)|side length is/i.test(stem)) return '';
+  // Grade 4 and up: only when the question itself asks for the area, volume or way around, and no other idea is needed first (surface area,
+  // a scale factor, a cut, a claim to test). A formula for the wrong shape in front of good steps does more harm than no formula.
+  if (+st.grade >= 4){ const ask = (stem.match(/[^.?!]*\?/g) || [stem]).join(' ');
+    if (!/perimeter|circumference|\barea\b|volume/i.test(ask) || /surface area|\blabel|crust|\bnet\b|\bpath\b|cut|similar|dilat|enlarge|scale|congruent|claim|says|pyramid|slice|same (base|area|volume|perimeter)|doubled|triple|twice|as large|as long|symmetry|polygon|expression|stone|\brock\b|unit cube|layer|cubes\b|third side|diagonal|corners?\b|vertices|mistake|forget|wrong|moved|which question|describes|floor plan|largest|table shows|\blines? |function|\bprism.{0,40}triang|triang.{0,20}\bprism|\bends? with\b/i.test(stem)) return ''; }
   if ((stem.match(/rectang|triangle|circle|semicircle|square(?! (units?|feet|foot|inch(es)?|meters?|centimeters?|yards?|cm|m|ft|in)\b)|trapezoid|parallelogram/gi) || []).map(w => w.toLowerCase().slice(0, 5)).filter((w, i, a) => a.indexOf(w) === i).length > 1) return ''; // composite shapes: no single formula
   const f = FORMULAS.find(([a, b]) => a.test(stem) && b.test(stem)); if (!f) return '';
   // Already there? ("Area = length × width", "C = π × d", "P = 2 × (l + w)")
@@ -53,7 +57,8 @@ function formulaOf(it){
   const named = +st.grade >= 4 && /(perimeter|area|volume|circumference) of (a|an|the) [a-z ]{3,24}=\s*(\(?\s*)?(1\/2|1\/3|4\/3|½|⅓|π|pi\b|2\s*×|side|length|base|area of the base)/i.test(why.split('\n').slice(0, 2).join(' '));
   return has || named ? { f: f[2], has: true } : f[2];
 }
-function withFormula(it){ const f = formulaOf(it); return !f ? it : f.has ? { ...it, formula: f.f } : { ...it, formula: f, why: `Start with the formula: ${f}.\n` + String(it.why || '') }; }
+function withFormula(it){ const f = formulaOf(it); const y = String(it.why || ''), own = +st.grade >= 4 && /^Step 1:/.test(y);   // steps with numbers of their own: the formula becomes Step 1
+  return !f ? it : f.has ? { ...it, formula: f.f } : { ...it, formula: f, why: own ? `Step 1: Start with the formula: ${f}.\n` + y.replace(/^Step (\d+):/gm, (m, n) => `Step ${+n + 1}:`) : `Start with the formula: ${f}.\n` + y }; }
 function mix(it, sh = bank.shuffle){
   if (!sh || it.type !== 'mc' || it.fixed) return it;
   let h = 2166136261; for (const ch of it.id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);

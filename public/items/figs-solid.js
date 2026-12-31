@@ -105,6 +105,7 @@ F.slice = (f, { svg, T }) => {
   } else { const up = q => [q[0], q[1] - 95], [a, b, d, e] = [A, C, D, E].map(up);
     c = poly([A, C, b, a]) + poly([C, D, d, b], '#cfe6e9') + poly([a, b, d, e], '#f3f9fa') + line(A, E, dash) + line(E, D, dash) + line(E, e, dash) + cutBox(f.cut === 'h' ? [mid(A, a), mid(C, b), mid(D, d), mid(E, e)] : [mid(A, C), mid(E, D), mid(e, d), mid(a, b)]); name = 'Rectangular prism'; }
   if (f.l) c += T(135, 213, u(f.l, f), B) + T(266, 184, u(f.w, f), L) + (f.t === 'pyr' ? '' : T(42, 148, u(f.h, f), R));
-  return svg(360, 222, `${name}${f.l ? ` ${u(f.l, f)} long and ${u(f.w, f)} wide` + (f.h && f.t !== 'pyr' ? ` and ${u(f.h, f)} tall` : '') : ''}, cut by a flat slice ${f.cut === 'h' ? 'parallel to the base' : f.t === 'pyr' ? 'straight down through the top point' : 'straight down, parallel to the ends'}`, c);
+  const pad = f.l && f.t !== 'pyr' && u(f.h, f).length > 5 ? 26 : 0; if (pad) c = `<g transform="translate(${pad} 0)">${c}</g>`;   // room for a long label on the left
+  return svg(360 + pad, 222, `${name}${f.l ? ` ${u(f.l, f)} long and ${u(f.w, f)} wide` + (f.h && f.t !== 'pyr' ? ` and ${u(f.h, f)} tall` : '') : ''}, cut by a flat slice ${f.cut === 'h' ? 'parallel to the base' : f.t === 'pyr' ? 'straight down through the top point' : 'straight down, parallel to the ends'}`, c);
 };
 }
