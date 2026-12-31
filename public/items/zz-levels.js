@@ -1,0 +1,46 @@
+/* Levels set by hand after a review against real state test results (Nehal, 2026-12-30: "review every question and the difficulty level ...
+   Take state's sample questions as the benchmark"). Loaded last, so it sees every question. It only writes it.lh (1 to 5): qLv() in
+   src/levels.js takes it before its own rule, and tools/build-site.cjs drops the mark, so no level is ever in a published file.
+   An entry is a question id, a range "g7o-0018..22", or a start "g7r-hike*". The state tests' own
+   questions and their topic copies ("tp-" in front) count, too. The build stops when an entry fits no question.
+   set(id text) in RSV puts a question into the reserve (it.rsv, see _tidy.js). */
+(() => {
+  const B = window.OWL_BANK || {}, MISS = window.OWL_LV_MISS = [];
+  const mark = (g, text, f) => { const items = ((B[g] || {}).items || []).concat(...Object.values((window.OWL_STATE || {}).items || {})); if (!(B[g] || {}).items) return;
+    for (const e of text.split(/\s+/).filter(Boolean)){
+      const r = /^(.*?)(\d+)\.\.(\d+)$/.exec(e); let n = 0;
+      const ok = r ? id => { const m = id.startsWith(r[1]) && /^\d+$/.test(id.slice(r[1].length)) ? +id.slice(r[1].length) : -1; return m >= +r[2] && m <= +r[3]; }
+        : e.endsWith('*') ? id => id.startsWith(e.slice(0, -1)) : id => id === e;
+      items.forEach(it => { if (ok(it.id) || (it.id.startsWith('tp-') && ok(it.id.slice(3)))){ f(it); n++; } });
+      if (!n) MISS.push(g + ' ' + e); } };
+  const LV = (g, n, text) => mark(g, text, it => { it.lh = n; });
+  const RSV = (g, text) => mark(g, text, it => { it.rsv = 1; });
+
+  // The number copies of an old question machine: the first n of each start stay in front, the others go to the reserve.
+  const KEEP = (g, n, text) => { const items = (B[g] || {}).items || []; if (items.length) for (const e of text.split(/\s+/).filter(Boolean)){ let k = 0, f = 0;
+    items.forEach(it => { if (it.id.startsWith(e) && /^-?\d+$/.test(it.id.slice(e.length))){ f++; if (!it.rsv && ++k > n) it.rsv = 1; } }); if (!f) MISS.push(g + ' ' + e); } };
+
+  // Grade 7 math, against the 2025 and 2026 MCAS results (share of children in the state who got each question right).
+  LV('7', 2, `7gen-k1* 7gen-pct1* 7gen-propw1* g7q1-002 g7q4-001 tx7m-0133..134 nm7m-0034..35 tx7m-0024..25 tx7m-0037..38 tx7m-0041..44
+    tx7m-0057 tx7m-0001..2 tx7m-0059..60 tx7m-0126..127 ok7m-0088..89 g7q2-001 nm7m-0007..8 g7q5-011 nm7m-0018
+    7gen-pct2-07* 7gen-laws2-02* g7h-0050 g7q-0019`);
+  LV('7', 3, `g7q1-017 7gen-lexp2* g7x-0002 g7x-0008 g7x-0017..19 7gen-ooo2* 7gen-ooo3* 7gen-rat3* g7r-hike* g7r-stock* 7gen-forms3* 7gen-ratw3*
+    g7r-pizza* g7o-0027 g7r-chg* 7gen-ineq3* g7r-shirt* g7o-0007..11 nm7m-0003..4 fs7s-008 7gen-scale3* tx7m-0097..98 ok7m-0031..32
+    ok7m-0023..24 ok7m-0078..79 nm7m-0040..41 nm7m-0044..47 fs7p-003 g7na-005..006 g7na-009..010 7gen-cylsa2* tx7m-0026..29 g7r-mph*
+    tx7m-0112..117 ok7m-0084..85 tx7m-0120..121 tx7m-0124..125 nm7m-0009..15 g7q2-002 g7q5-001 g7r-law*
+    g7f-0001 g7h-0025..27 g7q-0009 g7j-0023 g7q1-005 g7q1-015 g7q4-004 g7q4-006 g7q4-011 g7h-0028 g7i-0009..10 g7h-0030 g7h-0033
+    g7h-0005 g7i-0001..2 g7h-0007 g7h-0009 g7y-0032 g7h-0016 g7h-0020..21 g7i-0017 g7h-0036 g7h-0045 g7i-0019 g7h-0048 g7f-0014 g7h-0053
+    g7h-0010 g7h-0012 g7h-0034 g7i-0013..14 g7h-0044 g7h-0049 g7j-0042 g7q2-014 g7q5-014 g7q3-008 g7nd-012
+    g7j-0022 g7j-0028 g7j-0004 g7y-0030`);
+  LV('7', 4, `g7o-0018..22 g7t-0014..15 g7t-0020..22 g7v-0055..59
+    g7y-0010 g7y-0008 g7j-0005 g7h-0031 g7f-0021 g7j-0016 g7h-0019 g7j-0017 g7j-0019 g7j-0012 g7y-0040 g7f-0016 g7nb-017 g7nb-019 g7nb-021
+    g7j-0002..3 g7j-0029 g7f-0009 g7j-0036 g7j-0038..39 g7j-0041 g7j-0044 g7y-0029 g7f-0029`);
+  RSV('7', 'g7ab-0003 g7c-0004');
+  // One-line stories with new numbers each time. The questions of g7-real.js and g7-life*.js stand in front now.
+  KEEP('7', 1, `7gen-repr1 7gen-pct1 7gen-pct2 7gen-pct3 7gen-sample 7gen-sys 7gen-two3 7gen-comp 7gen-circ2 7gen-cylsa3 7gen-cylv2 7gen-theo2 7gen-ratw2 7gen-ratw3
+    7gen-prop2 7gen-k3 7gen-propw1 7gen-propw2 7gen-scale2 7gen-exp3 g7r-rect g7r-gym g7r-trap g7r-wheel g7r-pool g7r-can g7r-bag g7r-hike g7r-stock g7r-free
+    g7r-pizza g7r-shirt g7r-int g7r-chg g7r-mph g7r-mpg g7r-scale g7r-samp g7r-spin tp-tx-7-interest7 tp-tx-7-salestax tp-tx-7-networth tp-tx-7-deal
+    tp-tx-7-inctax tp-tx-7-budget7 b7sim-g8r-shadow b7sim-8gen-sim2 b7slope-g8r-plant b7wcap-g5r b7prism-g6r-box b7abs-g6r-debt b7abs-6gen-absw2`);
+  KEEP('7', 6, `7gen-laws1 7gen-laws2 7gen-laws3 7gen-ooo2 7gen-ooo3 7gen-rat1 7gen-rat2 7gen-lexp1 7gen-lexp2 7gen-lexp3 7gen-ineq2 7gen-ineq3 7gen-two1 7gen-space
+    7gen-measure 7gen-pie b7sci-8gen-sci3 g7r-law`);
+})();

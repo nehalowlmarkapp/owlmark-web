@@ -9,7 +9,7 @@
 // means there, one sentence to correct, a fact the text or speaker states). Extra hard: a hard question about two texts, or one with two answers.
 const inOne = it => { const c = String((it.align || {}).CCSS || ''); return !!it.psg && (/^L\.[3-8]\.[124]/.test(c) || (/^(RL|RI|SL)\.[3-8]\.[123]\b/.test(c) && /^According to (the|paragraph|"|Text \d, (?!which TWO))/.test(it.stem || ''))); };
 const inTwo = it => !!it.psg && /^(RL|RI|SL|W|L)\.[3-8]\./.test(String((it.align || {}).CCSS || '')) && (Array.isArray(it.psg) && it.psg.length > 1 || it.type === 'multi' || it.type === 'ebsr');
-export const qLv = it => { const d = it.diff || 2, steps = (String(it.why || '').match(/(^|\n)Step \d+:/g) || []).length;
+export const qLv = it => { if (it.lh) return it.lh; /* set by hand, items/zz-levels.js */ const d = it.diff || 2, steps = (String(it.why || '').match(/(^|\n)Step \d+:/g) || []).length;
   return d <= 1 ? 1 : d === 2 ? (it.one || it.ez || inOne(it) ? 2 : 3) : d === 3 ? (it.think ? 4 : 3) : d >= 5 || steps >= 4 || inTwo(it) ? 5 : 4; };
 
 /* THE 10-QUESTION PRACTICE (Nehal 2026-12-30): "two right in a row moves up a level, and one miss moves down a level. A right answer on the

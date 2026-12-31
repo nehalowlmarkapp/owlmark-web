@@ -88,6 +88,7 @@ const code = v => { const t = kind(v); if (t === 'RegExp') return String(v); if 
   if (v === undefined) return 'null'; if (['String', 'Number', 'Boolean', 'Null'].includes(t)) return JSON.stringify(v); return stop(`${t} in the topic data`); };
 const hash = s => crypto.createHash('sha1').update('owl-sample-' + s).digest('hex');
 const unitOf = it => it.psg ? [].concat(it.psg).join('+') : it.id;
+if ((W.OWL_LV_MISS || []).length) stop(`items/zz-levels.js names questions that are not in the bank: ${W.OWL_LV_MISS.slice(0, 8).join(', ')}`);
 // The five levels of a question. The rule is in src/levels.js, which stays on the server; the bank gets only its result (it.lv, see put()). A text
 // counts as easy as the three easiest questions about it, because the free quick practice asks three about each.
 const qLv = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/levels.js'), 'utf8').replace(/^export /gm, '') + '\n;qLv', { URL });
@@ -127,7 +128,7 @@ fs.cpSync(PUB, OUT, { recursive: true, filter: p => { const r = path.relative(PU
 // Some practice questions use a passage that is kept with the state tests (the writing drafts): it travels with them.
 const stateOnly = (k, q) => !(B[k].passages && B[k].passages[q]) && !!ST.passages[q];
 // Every question gets its level here (lv 1 to 5), so that the rule itself never travels.
-const withLv = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? v.map(x => x && x.id && x.type ? { ...x, lv: qLv(x) } : x) : v]));
+const withLv = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? v.map(x => { if (!x || !x.id || !x.type) return x; const { lh, ...o } = x; return { ...o, lv: qLv(x) }; }) : v]));
 const put = (f, o0) => { const o = withLv(o0), p = path.join(OUT, '_bank', '_new', f), s = JSON.stringify(o, (k, v) => { if (!['String', 'Number', 'Boolean', 'Null', 'Undefined', 'Array', 'Object'].includes(kind(v)) || (typeof v === 'number' && !isFinite(v))) stop(`${kind(v)} inside the questions of ${f} (${k})`); return v; }); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); return s; };
 const ver = crypto.createHash('sha1'), ORDER = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
 for (const k in B) {
