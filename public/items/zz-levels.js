@@ -87,4 +87,18 @@
     g5r-256 g5r-257 g5r-264 g5r-265 g5r-266 g5r-269 g5r-270 g5r-271 g5r-279 g5r-280 g5r-281 g5r-286 g5r-295 g5r-296 g5r-297 g5r-305 g5r-306 g5r-307 g5r-312
     g5r-313 g5r-314 g5r-318 g5r-319 g5r-325 g5r-328 g5r-329 g5r-330 g5r-340 g5r-341 g5r-343 g5r-349 g5r-355 g5r-356 g5r-357 g5r-366`);
   KEEP('5', 6, `5gen-mult1 5gen-mult2 5gen-div1 5gen-div2 5gen-div3 5gen-decmd2 5gen-decmd3 5gen-conv1 5gen-conv2 5gen-conv3 5gen-lgraph1 5gen-lgraph2 5gen-lgraph3 5gen-lpf1`);
+
+  // Grade 4 math, against the 2025 and 2026 MCAS results.
+  LV('4', 3, `4gen-tenhund3* g4m-0020 g4m-0133 4gen-round3* g4m-0006 g4m-0111 g4r-68..71 4gen-rem3* g4m-0113..114 4gen-prime2* g4o-0018..20 4gen-patx3*
+    fs4p-001..003 fs4p-006..008 4gen-mult2* g4m-0005 4gen-m322* 4gen-missang2* 4gen-missang3* 4gen-addsub3* g4m-0019 g4na-009 4gen-area3* g4m-0029 g4m-0147
+    g4o-0007..9`);
+  LV('4', 4, `g4h-0021 g4j-0013 g4h-0022 g4h-0052 g4j-0037 g4j-0051 g4j-0055 g4h-0077 g4y-0004 g4j-0047 g4aa-0002 g4h-0082 g4h-0044 g4j-0029 g4j-0032
+    g4aa-0007 g4j-0002 g4j-0020 g4j-0005`);
+  RSV('4', `g4r-6 g4r-7 g4r-10 g4r-18 g4r-25 g4r-33 g4r-42 g4r-43 g4r-45 g4r-56 g4r-57 g4r-62 g4r-63 g4r-65 g4r-74 g4r-76 g4r-77 g4r-78 g4r-79 g4r-81 g4r-90 g4r-96
+    g4r-100 g4r-101 g4r-105 g4r-106 g4r-107 g4r-115 g4r-116 g4r-117 g4r-126 g4r-128 g4r-129 g4r-141 g4r-144 g4r-148 g4r-149 g4r-157 g4r-158 g4r-159 g4r-167
+    g4r-168 g4r-169 g4r-172 g4r-173 g4r-175 g4r-186 g4r-188 g4r-189 g4r-194 g4r-195 g4r-196 g4r-197 g4r-198 g4r-199 g4r-202 g4r-203 g4r-204 g4r-213 g4r-214
+    g4r-215 g4r-234 g4r-236 g4r-237 g4r-242 g4r-243 g4r-247 g4r-252 g4r-259 g4r-260 g4r-261 g4r-270 g4r-271 g4r-272 g4r-275 g4r-276 g4r-277 g4r-285 g4r-286
+    g4r-287 g4r-294 g4r-295 g4r-296 g4r-302 g4r-303 g4r-304 g4r-307 g4r-310 g4r-311 g4r-319 g4r-328 g4r-331 g4r-332 g4r-333 g4r-339 g4r-342 g4r-344 g4r-348
+    g4r-350 g4r-351 g4r-357 g4r-358 g4r-359 g4r-368 g4r-373 g4r-374 g4r-375`);
+  KEEP('4', 6, `4gen-mult1 4gen-mult2 4gen-mult3 4gen-m322 4gen-m323 4gen-div1 4gen-div2 4gen-div3 4gen-rem2 4gen-conv1 4gen-conv2 4gen-conv3 4gen-cmp2 4gen-fcmp2 4gen-tenth2`);
 })();
