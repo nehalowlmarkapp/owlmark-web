@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -326,34 +326,55 @@ T('expr', {
   tip: 'The number in front of the parentheses visits every term inside. If you factor, multiply out again to check.' });
 
 T('eq', {
-  hook: 'An equation says that two amounts are equal, like a scale that balances. To find x, you take away everything around it, and you do the same thing to both sides so that the scale stays level. In 3x + 5 = 20, x was multiplied by 3 first, and then 5 was added. You undo the last step first, the way you take off your shoes before your socks.',
-  bridge: 'Dana’s equation was solved in two moves: first the fee was taken away, and then you divided. The box below shows the same two moves with small numbers, so that you can see the pattern.',
-  steps: ['Look at the side with x: 3x + 5. The + 5 came last, so undo it first. Take away 5 from both sides: 3x = 15.', 'Now x is only multiplied by 3. Undo that and divide both sides by 3: x = 5.', 'Check. Put 5 back in for x: 3 × 5 + 5 = 20. ✓', 'In a story, first write what the letter stands for, then write the equation, and then make the same two moves.'],
+  emoji: '⚖️', title: 'Undo two steps',
+  about: 'An equation says that two amounts are equal. To find x, undo what was done to it, the last step first. Do the same thing to both sides, so that they stay equal.',
+  hook: 'An equation is like a scale that balances: the left side is worth as much as the right side. You want x to stand alone. So you take away everything around it, and you do the same thing to both sides, so that the scale stays level. Undo the last step first. In the morning, you put on your socks and then your shoes. In the evening, the shoes come off first.',
+  pic: null, ask: 'Eight crates of the same kind stand on a wooden pallet. The pallet weighs 85 pounds. Together, everything weighs 1,045 pounds. How much does one crate weigh?',
+  fig: { k: 'card', t: 'Truck scale', s: 'All crates weigh the same', rows: [['Pallet', '85 pounds'], ['8 crates', '8x'], ['=Together', '1,045 pounds']] },
+  cap: 'x is the weight of one crate. The scale shows 8x + 85 = 1,045.',
+  bridge: 'For the climbing gym, you took away the fee for joining first. Here you take away the pallet first. The two steps are the same.',
+  steps: ['Look at what was done to x: it was multiplied by 8, and then 85 was added. The 85 came last, so undo it first.', 'Take away 85 from both sides: 8x = 960. The 8 crates weigh 960 pounds without the pallet.', 'Now undo the 8. Divide both sides by 8: x = 120.', 'Put it back in to check: 8 × 120 = 960, and 960 + 85 = 1,045. ✓'],
+  ans: 'One crate weighs 120 pounds.',
   watch: [
-    w('', 'A climbing gym charges $45 once to join. After that, each class costs $18.50. Dana has paid $211.50 in all. How many classes did she take?',
-      'Let c be the number of classes. The classes cost 18.50c dollars, and joining cost $45: 18.50c + 45 = 211.50. | Take away the joining fee from both sides: 18.50c = 166.50. Now you see what Dana paid for classes only. | Each class is $18.50, so divide both sides by 18.50: c = 9. | Check: 9 × 18.50 = 166.50, and 166.50 + 45 = 211.50. ✓',
-      'Dana took 9 classes.', 'Do not divide 211.50 by 18.50 first. Part of the $211.50 paid for joining, not for classes.'),
-    w('with parentheses', 'Three friends go to the movies. Each one buys a ticket and an $8.75 popcorn, and together they pay $69.75. Solve 3(x + 8.75) = 69.75 to find the price of one ticket.',
-      'x + 8.75 is what one friend pays for a ticket and a popcorn. Three friends pay $69.75, so divide both sides by 3: x + 8.75 = 23.25. | Take away the $8.75 popcorn from both sides: x = 14.50. | Check: 14.50 + 8.75 = 23.25, and 3 × 23.25 = 69.75. ✓',
-      'One movie ticket costs $14.50.')],
-  ex: { q: 'A teacher buys 6 boxes of markers. After a year, 15 markers are dried out, and the other 129 still work. Solve 6x − 15 = 129 to find how many markers were in each box.', a: '24 markers', why: 'Step 1: The 15 was subtracted last, so undo it first. Add 15 to both sides: 6x = 144. That is all the markers she bought.\nStep 2: They came in 6 boxes, so divide by 6: x = 24.\nStep 3: Check: 6 × 24 − 15 = 144 − 15 = 129. ✓ There were 24 markers in each box.\nWhy not 19? You get 19 if you subtract 15 again. To undo a subtraction, you add.' },
-  wrong: ['19 markers', '144 markers', '36 markers'],
+    w('a fee that you pay once', 'A climbing gym charges $45 once to join. After that, each class costs $18.50. Dana has paid $211.50 in all. How many classes did she take?',
+      'Let c be the number of classes. The classes cost 18.50c dollars, and joining cost $45: 18.50c + 45 = 211.50. | Take away the $45 from both sides: 18.50c = 166.50. This is what Dana paid for classes only. | Divide both sides by the price of one class, 18.50: c = 9. | Check it: 9 × 18.50 = 166.50, and 166.50 + 45 = 211.50. ✓',
+      'Dana took 9 classes.', 'Do not divide $211.50 by $18.50 first. A part of the money was for joining, not for classes.'),
+    w('with parentheses', 'Three friends go to the movies. Each one buys a ticket and popcorn for $8.75. Together, they pay $69.75. What does one ticket cost?',
+      'Let x be the price of one ticket. Each friend pays x + 8.75, so all three pay 3(x + 8.75) = 69.75. | Divide both sides by 3: x + 8.75 = 23.25. This is what one friend pays. | Take away the popcorn from both sides: x = 14.50. | Check it: 14.50 + 8.75 = 23.25, and 3 × 23.25 = 69.75. ✓',
+      'One movie ticket costs $14.50.', 'Do not take away only one popcorn from the $69.75. There are three of them in it.')],
+  turn: [
+    { q: 'Ben joins a swim club. He pays $60 once and $12.50 for each visit. So far, he has paid $247.50. How many visits is that?', a: '15 visits',
+      why: 'Step 1: Let v be the number of visits: 12.50v + 60 = 247.50.\nStep 2: Take away the $60: 12.50v = 187.50.\nStep 3: Divide by 12.50: v = 15. So Ben has paid for 15 visits.',
+      wrong: [['19.8 visits', 'You divided the whole $247.50 by $12.50. What part of it is not for visits?'], ['24.6 visits', 'You added the $60. It is already a part of the $247.50.'], ['3.4 visits', 'You divided by $72.50. The $60 is paid only once.']] },
+    { q: 'Solve 4(x + 12.5) = 74.', a: 'x = 6',
+      why: 'Step 1: Divide both sides by 4: x + 12.5 = 18.5.\nStep 2: Take away 12.5 from both sides: x = 6.\nStep 3: Check it: 6 + 12.5 = 18.5, and 4 × 18.5 = 74.',
+      wrong: [['x = 15.375', 'You took away 12.5 before you divided. First undo the 4 in front of the parentheses.'], ['x = 31', 'You added 12.5. To undo an addition, subtract.'], ['x = 18.5', 'That is x + 12.5. One step is missing.']] }],
+  lead: 'Now you can solve the equation. In the next lesson, you get only a story or a price card, and you write the equation yourself.',
   tip: 'Put your answer back into the first equation. If both sides match, you know that you are right.' }, {
-  pic: null, cap: 'The $5.50 is paid once. The $7.25 is paid again for every game.',
-  hook: 'Many real costs have two parts. One part you pay once, like shoes at a bowling alley. The other part grows with every game, every hour or every mile. The word “per” or “each” tells you which number is multiplied by the unknown.',
-  bridge: 'A plumber’s bill has a part you pay once and a part that grows. So does an evening at a bowling alley. Read the price card, and then see how it turns into an equation.',
+  emoji: '🎳', title: 'From a story to an equation',
+  about: 'Many costs have two parts. One part is paid once, and the other part is paid again for each hour, each mile or each game. The second part is multiplied by the unknown number.',
+  hook: 'Many real costs have two parts. One part you pay once, like the shoes at a bowling alley. The other part you pay again and again, for every game, every hour or every mile. Look for the words “each”, “every” and “per”. They tell you which number is multiplied by the unknown.',
+  pic: null, ask: 'Lee goes bowling and pays $34.50 in all. The card shows the prices. How many games did Lee play?',
   fig: { k: 'card', t: 'Bowling alley', s: 'Prices for one person', rows: [['Shoes, once', '$5.50'], ['Each game', '$7.25'], ['=Lee paid', '$34.50']] },
-  steps: ['Find what is paid once. On the card, that is $5.50 for the shoes.', 'Find what is paid again and again. That is $7.25 for each game, so g games cost 7.25g dollars.', 'Write the equation. Games plus shoes make the total: 7.25g + 5.50 = 34.50.', 'Take away the shoes from both sides: 7.25g = 29. Lee paid $29 for games.', 'Divide by the price of one game: 29 ÷ 7.25 = 4. Lee played 4 games.'],
+  cap: 'The $5.50 is paid once. The $7.25 is paid again for every game.',
+  bridge: 'A plumber’s bill has a part you pay once and a part that grows. So does an evening at a bowling alley.',
+  steps: ['Say what the letter stands for: g is the number of games.', 'Each game costs $7.25, so g games cost 7.25g dollars. The shoes cost $5.50 once. Together: 7.25g + 5.50 = 34.50.', 'Take away the shoes from both sides: 7.25g = 29. Lee paid $29 for games.', 'Divide by the price of one game: 29 ÷ 7.25 = 4, so g = 4.'],
+  ans: 'Lee played 4 games.',
   watch: [
-    w('', 'A plumber charges $95 to come to the house. Then she charges $110 for every hour she works. The bill is $397.50. How long did she work?',
-      'The $95 is paid once. The $110 is paid for each hour, h. So 110h + 95 = 397.50. | Take away the $95 from both sides: 110h = 302.50. That is the money for her time. | Divide by $110 an hour: h = 2.75. | 0.75 of an hour is 45 minutes. | Check: 2.75 × 110 = 302.50, and 302.50 + 95 = 397.50. ✓',
-      'The plumber worked 2.75 hours. That is 2 hours and 45 minutes.', 'Do not divide the bill by $205, the sum of the two prices. You pay the $95 only once, no matter how long she stays.'),
+    w('a price for each hour', 'A plumber charges $95 to come to the house. Then she charges $110 for every hour of work. The bill is $397.50. How long did she work?',
+      'Let h be the number of hours. The $95 is paid once, and the $110 is paid for each hour: 110h + 95 = 397.50. | Take away the $95 from both sides: 110h = 302.50. This is the money for her time. | Divide by 110: h = 2.75. | 0.75 of an hour is 0.75 × 60 = 45 minutes.',
+      'The plumber worked 2.75 hours. That is 2 hours and 45 minutes.', 'Do not divide the bill by $205, the two prices together. You pay the $95 only once, no matter how long she stays.'),
     w('an amount that goes down', 'Mia had $150 on a gift card. She uses it to pay for music, and that costs $17.99 a month. Now $42.06 is left. How many months has she paid for?',
-      'She started with 150 and loses 17.99 each month, m: 150 − 17.99m = 42.06. | Take away 150 from both sides: −17.99m = −107.94. | Divide both sides by −17.99: m = 6. | Check: 6 × 17.99 = 107.94, and 150 − 107.94 = 42.06. ✓',
-      'Mia has paid for 6 months.')],
-  ex: { q: 'A taxi charges $4.50 to start and $3.25 for each mile. A ride costs $30.50. How many miles long is the ride?', a: '8 miles', why: 'Step 1: The $4.50 is paid once, and the $3.25 for each mile, m: 3.25m + 4.50 = 30.50.\nStep 2: Take away the start: 3.25m = 26.\nStep 3: Divide by $3.25 a mile: m = 8. The ride is 8 miles long.\nWhy not about 9.4 miles? That is 30.50 ÷ 3.25. It treats the start fee as if it paid for miles.' },
-  wrong: ['about 9.4 miles', 'about 3.9 miles', '26 miles'],
-  tip: 'Write in words what your letter stands for: “h = the number of hours”. Then your last line is already the answer.' });
+      'Let m be the number of months. She started with $150 and loses $17.99 each month: 150 − 17.99m = 42.06. | Take away 150 from both sides: −17.99m = −107.94. | Divide both sides by −17.99: m = 6. | Check it: 6 × 17.99 = 107.94, and 150 − 107.94 = 42.06. ✓',
+      'Mia has paid for 6 months.', 'Do not lose the minus sign in front of 17.99m. It says that the money on the card gets less.')],
+  turn: [
+    { q: 'An electrician charges $85 to come to the house and $96 for each hour of work. The bill is $325. How long did the work take?', a: '2.5 hours',
+      why: 'Step 1: Let h be the number of hours: 96h + 85 = 325.\nStep 2: Take away the $85: 96h = 240.\nStep 3: Divide by 96: h = 2.5. The work took 2.5 hours.',
+      wrong: [['3.4 hours', 'You divided the whole bill by 96. What part of it is not for the hours?'], ['1.8 hours', 'You divided by 181, the two prices together. The $85 is paid only once.'], ['4.3 hours', 'You added the $85. It is already a part of the bill.']] },
+    { q: 'A pool has 2,400 gallons of water in it. A pump takes out 135 gallons each hour. Now 1,050 gallons are left. For how many hours has the pump been on?', a: '10 hours',
+      why: 'Step 1: Let h be the number of hours: 2,400 − 135h = 1,050.\nStep 2: Find how much water is gone: 2,400 − 1,050 = 1,350, so 135h = 1,350.\nStep 3: Divide by 135: h = 10. The pump has been on for 10 hours.',
+      wrong: [['7.8 hours', 'You divided the water that is LEFT by 135. How much water is gone?'], ['17.8 hours', 'That would empty the whole pool. How much water is still in it?'], ['25.6 hours', 'You added the two amounts of water. How much is gone?']] }],
+  tip: 'First write down what the letter stands for. Then you know what your answer means at the end.' });
 
 T('ineq', {
   hook: 'An equation usually has one answer. An inequality has many: x > −3 means every number greater than −3. You solve it like an equation, with one difference. When you multiply or divide both sides by a negative number, the sign turns around. Try it with 2 < 5. Multiply both sides by −1 and you get −2 and −5, and now −2 is the greater one.',
