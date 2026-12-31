@@ -42,5 +42,7 @@
  "7|circle|0 opening",
  "7|stats|1 opening",
  "7|sample|0 steps",
- "7|sample|1 opening"
+ "7|sample|1 opening",
+ "7|prob|1 opening",
+ "7|simul|1 opening"
 ]
