@@ -5295,7 +5295,7 @@ function fbStrip(top){
   // Beta families invited over the holidays: no ask before Jan 15, 2027 (Nick), then 14 days after sign-up.
   const due = fam.since && Date.now() >= FB_FROM && Date.now() - fam.since >= 14 * FB_DAY && !fam.fbAt && Date.now() - skip > 7 * FB_DAY;
   if (top) return due ? `<div class="banner fbask"><span><span class="bem" aria-hidden="true">🦉</span> <b>How is Owlmark going so far?</b> Two minutes of feedback helps us fix what matters most to your family.</span><span class="row-b"><button class="sun small" type="button" data-fb="open">Share feedback</button><button class="linkbtn" type="button" data-fb="skip">Not now</button></span></div>` : '';
-  return due ? '' : `<p class="note fbline">${fam.fbAt ? 'Thanks for your feedback! ' : ''}<button class="linkbtn" type="button" data-fb="open">💬 Send us feedback</button>: what's working, what's confusing, what you'd like next.${Date.now() < BETA_TO ? ' Beta tester? <button class="linkbtn" type="button" data-fb="beta">Fill in the 2-minute beta survey</button>.' : ''}</p>`;
+  return due ? '' : `<p class="note fbline">${fam.fbAt ? 'Thanks for your feedback! ' : ''}<button class="linkbtn" type="button" data-fb="open">💬 Send us feedback</button>: what's working, what's confusing, what you'd like next.</p>${Date.now() < BETA_TO ? '<p class="note fbline">Beta tester? <button class="linkbtn" type="button" data-fb="beta">Fill in the 2-minute beta survey</button>.</p>' : ''}`;
 }
 const BETA_Q = [
   ['start', 'How easy was it to sign up and add your child?', [['easy', 'Very easy'], ['ok', 'OK'], ['hard', 'Hard']]],
