@@ -118,4 +118,39 @@
     g3ops-95 g3ops-96 g3ops-97 g3ops-98 g3ops-99 g3ops-100 g3ops-101 g3ops-102 g3ops-103 g3ops-104 g3ops-105 g3ops-106 g3ops-107 g3ops-108 g3ops-109
     g3ops-117 g3ops-119 g3ops-121 g3ops-123 g3ops-125 g3ops-127 g3ops-129`);
   KEEP('3', 6, `3gen-sbar1 3gen-sbar2 3gen-sbar3 3gen-pgraph2 3gen-pgraph3 3gen-mkpic2 3gen-lplot3 3gen-fact1 3gen-fact2 3gen-fact3 3gen-read1 3gen-read2 3gen-read3 3gen-word1 3gen-word2 3gen-equivx2`);
+
+  // Grade 2 math. No state publishes results for grade 2, so the grade's standards and the state's own K-2 guides are the measure.
+  LV('2', 1, `2gen-even2-01..06 2gen-more2* 2gen-part2* g2m-0119 2gen-array2* m2p-007 m2p-017 g2r-168`);
+  LV('2', 3, `g2h-0001..002 g2h-0013 g2h-0010 g2h-0020 g2i-0002 g2h-0024 g2i-0005 g2h-0049 g2h-0057 g2h-0059 g2i-0009 g2h-0061 g2h-0068 g2h-0072 g2i-0017 g2h-0069 g2i-0015
+    g2h-0078 g2j-0033 g2h-0089 g2j-0039 g2q3-006`);
+  LV('2', 5, `g2y-0001 g2h-0004 g2h-0012 g2y-0005 g2j-0004 g2y-0008..009 g2i-0003 g2j-0005 g2i-0008 g2h-0018 g2y-0006 g2h-0028 g2j-0010 g2y-0011 g2j-0013 g2y-0013..014 g2h-0034
+    g2j-0016 g2y-0016..017 g2h-0036 g2i-0022 g2j-0020 g2h-0044 g2y-0021 g2y-0023 g2j-0025 g2h-0058 g2y-0025 g2i-0012 g2y-0026..027 g2h-0067 g2j-0027 g2y-0028..029
+    g2y-0030..031 g2h-0077 g2i-0030 g2y-0032 g2i-0025 g2j-0034 g2y-0035..036 g2i-0029 g2j-0036..037 g2y-0034 g2h-0087`);
+  RSV('2', `g2r-5 g2r-15 g2r-16 g2r-20 g2r-21 g2r-22 g2r-27 g2r-32 g2r-33 g2r-34 g2r-37 g2r-43 g2r-44 g2r-47 g2r-50 g2r-51 g2r-54 g2r-55 g2r-56 g2r-61 g2r-62
+    g2r-63 g2r-67 g2r-68 g2r-69 g2r-72 g2r-73 g2r-74 g2r-78 g2r-79 g2r-80 g2r-83 g2r-90 g2r-93 g2r-94 g2r-99 g2r-100 g2r-101 g2r-104 g2r-105 g2r-119
+    g2r-120 g2r-121 g2r-129 g2r-133 g2r-134 g2r-135 g2r-136 g2r-139 g2r-140 g2r-141 g2r-142 g2r-143 g2r-144 g2r-145 g2r-150 g2r-157 g2r-158 g2r-159 g2r-163
+    g2r-164 g2r-165 g2r-174 g2r-175 g2r-176`);
+  KEEP('2', 6, `2gen-words3 2gen-words2 2gen-words1 2gen-add22 2gen-add33 2gen-unk3 2gen-unk2 2gen-diff1 2gen-diff2 2gen-shape2 2gen-order2 2gen-fact2`);
+
+  // Grade 1 math, measured like grade 2.
+  LV('1', 1, `g1m-0102 1gen-expand2* m1q-001 1gen-more2-01..06 1gen-eqparts-01..06 1gen-add23* g1m-0026 g1m-0146`);
+  LV('1', 3, `g1h-0015 g1i-0001 g1h-0018..019 g1i-0004 g1h-0027 g1i-0008 g1h-0031 g1i-0007 g1i-0010 g1h-0057..058 g1h-0061..062 g1i-0014 g1h-0063 g1h-0065 g1i-0018..019 g1i-0021
+    g1h-0075 g1h-0077 g1h-0079 g1i-0023..024 g1h-0081 g1h-0083 g1h-0085 g1i-0029 g1i-0031 g1h-0087 g1i-0034`);
+  LV('1', 5, `g1y-0001 g1y-0003 g1h-0005 g1y-0005 g1aa-0002 g1j-0006 g1y-0007 g1i-0002 g1y-0009 g1y-0012 g1h-0021 g1y-0013..014 g1i-0009 g1y-0015 g1h-0033 g1y-0017 g1y-0018..019
+    g1h-0041 g1y-0020..021 g1j-0019 g1h-0044 g1aa-0007..008 g1y-0024 g1y-0025..026 g1i-0013 g1y-0027 g1i-0020 g1h-0068 g1y-0029 g1aa-0003 g1i-0036 g1j-0026 g1aa-0009 g1i-0026
+    g1y-0031 g1y-0033 g1aa-0005 g1i-0027 g1y-0035 g1h-0089 g1j-0027`);
+  RSV('1', `g1r-3 g1r-4 g1r-5 g1r-8 g1r-9 g1r-11 g1r-15 g1r-21 g1r-24 g1r-25 g1r-26 g1r-32 g1r-47 g1r-48 g1r-49 g1r-58 g1r-61 g1r-62 g1r-63 g1r-66 g1r-67 g1r-68
+    g1r-73 g1r-74 g1r-75 g1r-80 g1r-82 g1r-83 g1r-92 g1r-93 g1r-95 g1r-99 g1r-100 g1r-101 g1r-104 g1r-105 g1r-106 g1r-107 g1r-110 g1r-114 g1r-121 g1r-123
+    g1r-127 g1r-130 g1r-132 g1r-133 g1r-147 g1r-161 g1r-162 g1r-163`);
+  KEEP('1', 6, `1gen-which 1gen-solid 1gen-skip3 1gen-cmp1 1gen-more2 1gen-word1 1gen-unk3 1gen-eqparts 1gen-clips1 1gen-clips2 1gen-order2 1gen-order3 1gen-shape2`);
+
+  // Kindergarten math, measured like grade 2.
+  LV('K', 1, `kgen-count2-01..05 gKm-0113 gKr-29 gKm-0108 gKm-0009..10 gKm-0114..115 kgen-fact3* gKm-0024 gKm-0137 gKq1-002..003 gKm-0155`);
+  LV('K', 3, `gKh-0080 gKh-0014 gKh-0084..085 gKh-0024 gKh-0089 gKh-0032..033 gKh-0037 gKh-0104..105 gKj-0004 gKh-0045 gKh-0047 gKh-0119..120 gKh-0123 gKq2-009 gKq1-012
+    gKh-0051..052 gKh-0128 gKh-0131 gKh-0127 gKh-0057..058 gKh-0138 mKc-014..015 mKc-017`);
+  LV('K', 5, `gKh-0069 gKh-0005 gKh-0076 gKh-0071 gKh-0018 gKh-0086 gKj-0007 gKaa-0004 gKaa-0001 gKaa-0003 gKy-0007 gKh-0030 gKaa-0012 gKy-0009..010 gKh-0109 gKy-0011 gKaa-0006
+    gKh-0118 gKh-0113 gKaa-0007 gKaa-0013 gKh-0048 gKaa-0011 gKq1-011 gKq1-017 gKq2-012 gKh-0055 gKy-0014 gKh-0132..133 gKh-0141 gKh-0136 gKh-0061 mKp-021 mKq-015`);
+  RSV('K', `gKr-4 gKr-12 gKr-17 gKr-21 gKr-22 gKr-23 gKr-24 gKr-41 gKr-44 gKr-54 gKr-55 gKr-71 gKr-77 gKr-85 gKr-88 gKr-89 gKr-91 gKr-101 gKr-115 gKr-116 gKr-117
+    gKr-118 gKr-121 gKr-122 gKr-130 gKr-131 gKr-132`);
+  KEEP('K', 6, `kgen-count2 kgen-cmp3 kgen-shape2 kgen-solid kgen-len2 kgen-seq2 kgen-ord2 kgen-line2`);
 })();
