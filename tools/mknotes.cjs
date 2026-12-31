@@ -25,6 +25,9 @@ for (const g of Object.keys(SHARE)) for (const [k, v] of Object.entries(SHARE[g]
   win.OWL_NOTES[g][k] = { ...n, ...change }; HOME[g + ' ' + k] = [hg, hk]; BORN[g + ' ' + k] = BORN[hg + ' ' + hk];
 }
 const NOTES = win.OWL_NOTES || {}, GROUPS = win.OWL_NOTE_GROUPS || {}, FREE = win.OWL_NOTE_FREE || {};
+// A large unit's line names its parts (tools/note-cues.cjs). It travels with the set's list of units.
+for (const [g, u] of Object.entries(require('./note-cues.cjs'))) for (const [h, cue] of Object.entries(u)){
+  const x = (GROUPS[g] || { groups: [] }).groups.find(y => y[0] === h); if (!x) throw new Error(`note-cues.cjs: the set ${g} has no unit "${h}"`); x[2] = cue; }
 const pub = {}, full = {}; let nFree = 0, nLock = 0, nMain = 0; // nMain leaves out the state social studies sets, the way the home page counts (133)
 for (const g of Object.keys(NOTES)){
   pub[g] = {}; full[g] = {};
@@ -128,7 +131,11 @@ for (const g of Object.keys(pub)){
   const desc = [', with worked examples and quick checks.', ', with examples and quick checks.', '.'].map(x => d0 + x).find(x => x.length <= 155) || d0 + '.';
   if (title.length > 60 || desc.length > 155) console.log('LONG', g, title.length, desc.length);
   fs.writeFileSync(path.join(ROOT, 'public' + gp + '.html'), page({ url: gp, g, html: R.list(g), title, desc,
-    ld: crumbs([['Home', '/'], ['Owl Notes', '/owl-notes/'], [R.label(g), gp]]) }));
+    ld: { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'CollectionPage', '@id': SITE + gp + '#page', name: `${inState(g)}${Ogr(g)} ${Subj} Study Guides (Owl Notes)`, url: SITE + gp, inLanguage: 'en', isPartOf: { '@id': SITE + '/owl-notes/#collection' }, about: { '@type': 'Thing', name: `${inState(g)}${ogr(g)} ${R.subj(g)}` },
+        mainEntity: { '@type': 'ItemList', numberOfItems: n, itemListElement: R.order(g).map((k, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + R.npath(g, k), name: pub[g][k].name })) } },
+      { '@type': 'FAQPage', '@id': SITE + gp + '#faq', mainEntity: R.faq(g).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      { ...crumbs([['Home', '/'], ['Owl Notes', '/owl-notes/'], [R.label(g), gp]]), '@context': undefined }] } }));
   urls.push(gp);
   for (const k of R.order(g)){ const x = pub[g][k], np = R.npath(g, k), h = HOME[g + ' ' + k], home = h ? R.npath(h[0], h[1]) : ''; // a shared note's main page is the one in its home set
     fs.writeFileSync(path.join(ROOT, 'public' + np + '.html'), page({ url: np, home, g, k, html: R.note(g, k), title: noteTitle(x.name, g),
