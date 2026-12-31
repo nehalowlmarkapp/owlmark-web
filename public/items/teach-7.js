@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -15,18 +15,80 @@ const w = (title, q, steps, a, careful, x = {}) => ({ title, q, steps: steps.spl
 
 /* ---------- Number and operations ---------- */
 T('ops', {
-  hook: 'A rational number is any number you can write as a fraction. So 3, −2, 0.5 and −3/4 are all rational. You already know the sign rules for integers. Here is the good news: fractions and decimals follow the very same rules, because a sign only tells you on which side of 0 the number is.',
-  bridge: 'The freezer problem used two rules: first you multiplied, and then you added two numbers with different signs. The box below shows a short example of each rule, and the steps explain them.',
+  emoji: '🌡️', title: 'Add and subtract',
+  about: 'Fractions and decimals follow the same sign rules as whole numbers. If the signs are the same, add the sizes. If they are different, subtract the sizes and keep the sign of the larger one. To subtract a number, add its opposite.',
+  hook: 'A rational number is any number you can write as a fraction. So 3, −2, 0.5 and −3/4 are all rational. Here is the good news: fractions and decimals follow the same sign rules as whole numbers. The sign only tells you on which side of 0 the number is. Think of a thermometer. Adding a positive number takes you up, and adding a negative number takes you down.',
+  pic: null, ask: 'In the evening, a thermometer shows −6.5 °C. By midnight, the temperature rises by 2.75 degrees. What does the thermometer show then?',
+  fig: { k: 'card', t: 'Thermometer', s: '', rows: [['In the evening', '−6.5 °C'], ['Change', '+2.75 degrees'], ['At midnight', '? °C']] },
+  cap: 'The temperature starts below 0 and goes up.',
+  bridge: 'For Mina’s account, taking a fee away became an addition: −84.50 + 35. The thermometer below shows one more sum of two numbers with different signs.',
+  steps: ['A rise is added: −6.5 + 2.75.', 'The signs are different, so subtract the sizes: 6.5 − 2.75 = 3.75.', 'Keep the sign of the larger size. 6.5 is larger, and it is negative. So the sum is −3.75.', 'Ask if it makes sense. The temperature goes up, but 2.75 degrees are not enough to get to 0. ✓'],
+  ans: 'At midnight, the thermometer shows −3.75 °C.',
   watch: [
-    w('', 'A lab keeps samples in a freezer at −18.5°C. The samples are spoiled if the freezer gets warmer than −12°C. The power goes out, and the temperature inside rises 2.25 degrees every hour. Are the samples still safe after 4 hours?',
-      'Find the total rise: 4 hours × 2.25 degrees = 9 degrees. | A rise is added to the start, so write −18.5 + 9. | The signs are different. Subtract the sizes, 18.5 − 9 = 9.5, and keep the sign of the larger size. 18.5 is larger, and it is negative, so the freezer is at −9.5°C. | Compare with the limit. On a thermometer, −9.5 is above −12, so −9.5°C is warmer.',
-      'No, the samples are not safe. After 4 hours the freezer is at −9.5°C, and that is warmer than the limit of −12°C.', 'Do not think that −9.5 is colder than −12 because 9.5 is less than 12. With negative numbers, the one closer to 0 is the greater one.'),
-    w('many operations in one line', 'Evaluate −3 + 2 × |1 − 6|.',
-      'The absolute value bars work like parentheses, so go inside them first: 1 − 6 = −5. | |−5| is the distance from 0 to −5, which is 5. | Multiply before you add: 2 × 5 = 10. | Now add: −3 + 10 = 7.',
-      '−3 + 2 × |1 − 6| = 7', 'Do not start with −3 + 2. The 2 is multiplied by what comes after it, so that part goes first.')],
-  ex: { q: 'A bank takes a fee of $2.75 out of Rae’s account every month. Which number shows the change in her account after 6 months?', a: '−16.50', why: 'Step 1: Money goes out, so each fee is a change of −2.75 dollars.\nStep 2: It happens 6 times: 6 × (−2.75). Different signs make a negative product.\nStep 3: 6 × 2.75 = 16.50, so the change is −16.50. Rae has $16.50 less.\nWhy not 16.50? That would mean that the bank gives her money.' },
-  wrong: ['16.50', '−8.75', '3.25'],
-  tip: 'Do the problem in two passes. First decide the sign of the answer. Then work with the sizes.' });
+    w('subtract a negative number', 'Mina’s account is at −$84.50, so she owes the bank money. By mistake, the bank had charged her a fee of $35, and now it takes this fee away again. What is her balance then?',
+      'The fee was a change of −35. Taking it away means that you subtract −35: −84.50 − (−35). | Subtracting a number is the same as adding its opposite: −84.50 + 35. | The signs are different, so subtract the sizes: 84.50 − 35 = 49.50. | 84.50 is the larger size, and it is negative. So the balance is −49.50.',
+      'Mina’s balance is −$49.50. She still owes the bank money, but $35 less than before.', 'Do not think that two minus signs always give a plus at the end. Here they turn the subtraction into an addition, and the answer is still negative.'),
+    w('with fractions', 'A water tank loses 3/4 of an inch on Monday and 5/8 of an inch on Tuesday. What is the change in the water level in the two days?',
+      'A loss is negative, so add −3/4 and −5/8. | Write both fractions in eighths: −6/8 + (−5/8). | The signs are the same, so add the sizes and keep the minus sign: 6/8 + 5/8 = 11/8. | Write it as a mixed number: −11/8 = −1 3/8.',
+      'The change is −1 3/8 inches, so the water level is 1 3/8 inches lower.', 'Do not add the bottom numbers. First write both fractions with the same bottom number, and then add only the tops.')],
+  turn: [
+    { q: 'A diver is at −18.5 meters. The diver goes up 7.25 meters. What is the new position?', a: '−11.25 meters',
+      why: 'Step 1: Up means plus: −18.5 + 7.25.\nStep 2: The signs are different, so subtract the sizes: 18.5 − 7.25 = 11.25.\nStep 3: 18.5 is the larger size, and it is negative. So the new position is −11.25 meters.',
+      wrong: [['11.25 meters', 'The size is right. Is the diver above or below the water?'], ['−25.75 meters', 'You went down. The diver goes up.'], ['25.75 meters', 'You added the two sizes. From −18.5, go up toward 0.']] },
+    { q: 'Calculate −2 1/2 − (−3/4).', a: '−1 3/4',
+      why: 'Step 1: Subtracting −3/4 is the same as adding 3/4: −2 1/2 + 3/4.\nStep 2: Write both in fourths: −10/4 + 3/4 = −7/4.\nStep 3: −7/4 = −1 3/4.',
+      wrong: [['−3 1/4', 'You went down by 3/4. What is subtracting a negative number the same as?'], ['1 3/4', 'The size is right. Which number has the larger size?'], ['3 1/4', 'You added the two sizes. The signs are different after you write it as an addition.']] }],
+  lead: 'Multiplying and dividing have a sign rule of their own. It is shorter, and it comes next.',
+  tip: 'To subtract a number, add its opposite. Then you need only the rule for adding.' }, {
+  emoji: '✖️', title: 'Multiply and divide',
+  about: 'For × and ÷, look at the signs first. Same signs give a positive answer, and different signs give a negative answer. Then work with the sizes.',
+  hook: 'Why is 4 × (−3) negative? It means −3 four times: −3 − 3 − 3 − 3 = −12. And why is −4 × (−3) positive? It is the opposite of 4 × (−3), and the opposite of −12 is 12. So the rule for × and ÷ is short: same signs give a positive answer, and different signs give a negative answer.',
+  pic: null, ask: 'A family pays $14.99 a month for a movie app. What is the change in the family’s money after 12 months?',
+  fig: { k: 'card', t: 'Movie app', s: 'Paid from the account', rows: [['Each month', '−$14.99'], ['After 12 months', '?']] },
+  cap: 'Each payment is a negative change, because money goes out.',
+  bridge: 'For the submarine, you divided a negative number. Here you multiply one: the same payment goes out 12 times.',
+  steps: ['Money that goes out is negative, so one payment is −14.99.', 'It happens 12 times: 12 × (−14.99).', 'Decide the sign first. The signs are different, so the product is negative.', 'Multiply the sizes: 12 × 14.99 = 179.88. So the change is −179.88.'],
+  ans: 'After 12 months, the change is −$179.88. The family has $179.88 less.',
+  watch: [
+    w('divide to find one part', 'A small submarine goes from −15.5 meters to −64.25 meters in 7.5 minutes, always at the same speed. What is the change in its position in one minute?',
+      'Find the change in the position: end minus start is −64.25 − (−15.5) = −64.25 + 15.5 = −48.75 meters. | Divide by the time: −48.75 ÷ 7.5. The signs are different, so the quotient is negative. | Divide the sizes: 48.75 ÷ 7.5 = 6.5.',
+      'The position changes by −6.5 meters in one minute. The submarine goes down 6.5 meters each minute.', 'Do not forget the sign at the end. The size 6.5 is right, but +6.5 would mean that the submarine goes up.'),
+    w('two negative fractions', 'Calculate −3 3/4 ÷ (−5/8).',
+      'The signs are the same, so the quotient is positive. | Write the mixed number as one fraction: 3 3/4 = 15/4. | Multiply by the reciprocal of 5/8: 15/4 × 8/5 = 120/20 = 6.',
+      '−3 3/4 ÷ (−5/8) = 6', 'Do not turn the first fraction upside down. Only the number that you divide by changes: 5/8 becomes 8/5.')],
+  turn: [
+    { q: 'In a quiz, each wrong answer changes the score by −2.5 points. Leo has 14 wrong answers. What is the change in his score?', a: '−35 points',
+      why: 'Step 1: The change happens 14 times: 14 × (−2.5).\nStep 2: The signs are different, so the product is negative.\nStep 3: 14 × 2.5 = 35, so the change is −35 points.',
+      wrong: [['35 points', 'The size is right. Does Leo win or lose these points?'], ['−16.5 points', 'You added 14 and 2.5. Each of the 14 answers costs 2.5 points.'], ['−28 points', 'You used 2 points for each answer. It is 2.5.']] },
+    { q: 'Calculate −7.2 ÷ (−0.16).', a: '45',
+      why: 'Step 1: The signs are the same, so the quotient is positive.\nStep 2: Multiply both numbers by 100 to get whole numbers: 720 ÷ 16 = 45.\nStep 3: −7.2 ÷ (−0.16) = 45.',
+      wrong: [['−45', 'The size is right. What is the sign if both signs are the same?'], ['4.5', 'Check the decimal point: 4.5 × 0.16 is only 0.72.'], ['1.152', 'You multiplied. How many times does 0.16 fit into 7.2?']] }],
+  lead: 'Now you know the rules for +, −, × and ÷. In the next lesson, you use several of them in one problem.',
+  tip: 'First decide the sign. Then work with the sizes.' }, {
+  emoji: '🧊', title: 'Several operations',
+  about: 'When a problem has several operations, the order matters. Work inside parentheses and absolute value bars first, then exponents, then × and ÷, and at the end + and −.',
+  hook: 'Many problems need more than one operation. Then the order matters: first parentheses and absolute value bars, then exponents, then × and ÷, and at the end + and −. The absolute value of a number is its distance from 0, so it is never negative: |−5| = 5, because −5 is 5 steps away from 0.',
+  pic: null, ask: 'A lab keeps samples in a freezer. The samples are safe as long as it is not warmer than −12 °C. The power goes out. Are the samples still safe after 4 hours?',
+  fig: { k: 'card', t: 'Freezer 2', s: 'Limit: −12 °C', rows: [['When the power goes out', '−18.5 °C'], ['Change each hour', '+2.25 degrees'], ['After 4 hours', '? °C']] },
+  cap: 'First find the change in 4 hours. Then add it to the start.',
+  bridge: 'For the store, you put several changes together. The freezer below works the same way: find the change in 4 hours, and then add it to the start.',
+  steps: ['Find the change in 4 hours: 4 × 2.25 = 9 degrees.', 'Add it to the start: −18.5 + 9. The signs are different, so subtract the sizes: 18.5 − 9 = 9.5. The larger size is negative, so the freezer is at −9.5 °C.', 'Compare it with the limit. On a thermometer, −9.5 is above −12, so −9.5 °C is warmer.'],
+  ans: 'No, the samples are not safe. After 4 hours, the freezer is at −9.5 °C, and that is warmer than the limit of −12 °C.',
+  watch: [
+    w('many operations in one line', 'What is the value of −15 + 4 × |2.5 − 9|?',
+      'The absolute value bars work like parentheses, so go inside them first: 2.5 − 9 = −6.5. | The absolute value is the distance from 0: |−6.5| = 6.5. | Multiply before you add: 4 × 6.5 = 26. | Now add: −15 + 26 = 11.',
+      '−15 + 4 × |2.5 − 9| = 11', 'Do not start with −15 + 4. The 4 belongs to the product after it, so the product comes first.'),
+    w('profit and loss', 'A store loses $1,250.50 in each of the first 3 months of the year. In the next 5 months, it has a profit of $2,180.25 each month. What is the total after these 8 months?',
+      'The losses are negative: 3 × (−1,250.50) = −3,751.50. | The profits are positive: 5 × 2,180.25 = 10,901.25. | Add the two parts: −3,751.50 + 10,901.25. The signs are different, so subtract the sizes: 10,901.25 − 3,751.50 = 7,149.75. | The larger size is positive, so the total is positive.',
+      'After 8 months, the store has a total profit of $7,149.75.', 'Do not add −1,250.50 and 2,180.25 first. The losses are for 3 months, and the profits are for 5 months.')],
+  turn: [
+    { q: 'A plane flies at 31,500 feet. It goes down 1,850 feet each minute for 6 minutes, and then up 700 feet. How high is it now?', a: '21,100 feet',
+      why: 'Step 1: The change in 6 minutes is 6 × (−1,850) = −11,100 feet.\nStep 2: Add it to the start: 31,500 − 11,100 = 20,400 feet.\nStep 3: Then the plane goes up: 20,400 + 700 = 21,100 feet.',
+      wrong: [['19,700 feet', 'You subtracted the 700 feet. At the end, the plane goes up.'], ['30,350 feet', 'You counted the 1,850 feet only once. The plane goes down for 6 minutes.'], ['20,400 feet', 'That is the height after the 6 minutes. What happens then?']] },
+    { q: 'What is the value of 6 − 3 × (−4.5 + 2)?', a: '13.5',
+      why: 'Step 1: Work inside the parentheses first: −4.5 + 2 = −2.5.\nStep 2: Multiply: −3 × (−2.5) = 7.5.\nStep 3: Add: 6 + 7.5 = 13.5.',
+      wrong: [['−7.5', 'You subtracted 3 from 6 first. Multiply before you subtract.'], ['−1.5', 'Check the sign: −3 × (−2.5) has two equal signs.'], ['25.5', 'Check the parentheses: −4.5 + 2 is −2.5, not −6.5.']] }],
+  tip: 'Write one line for each step, and take the sign of every number with you.' });
 
 T('conv', {
   emoji: '🔁', title: 'One amount, three forms',
