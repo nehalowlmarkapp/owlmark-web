@@ -74,4 +74,17 @@
     g6r-temp g6r-dive g6r-sub g6r-avg b6prob-g7r-spin b6prob-g7r-bag`);
   KEEP('6', 6, `6gen-rate1 6gen-rate2 6gen-decm1 6gen-decm2 6gen-decm3 6gen-words1 6gen-eval3 6gen-eqas1 6gen-eqas2 6gen-eqmd1 6gen-eqmd2 6gen-ineq1 6gen-opp1 6gen-opp2
     6gen-order2 6gen-intas3 6gen-intmd1 6gen-intmd2 6gen-cdist 6gen-pow2 6gen-pow3 6gen-fdp2 6gen-box2 6gen-box3`);
+
+  // Grade 5 math, against the 2025 and 2026 MCAS results.
+  LV('5', 3, `5gen-fadd2* g5m-0134 5gen-fdiv3* g5r-170..173 g5r-176..178 g5m-0017 g5m-0133 g5m-0001 g5m-0102 g5r-14..18 5gen-tri2* 5gen-quad52* g5m-0028
+    g5f-0023 g5h-0099 g5h-0102 g5h-0025..27 g5f-0022 g5h-0022 g5h-0001`);
+  LV('5', 4, `g5h-0028 g5h-0048 g5j-0037 g5h-0104 g5j-0073 g5y-0003 g5h-0081 g5h-0087 g5h-0109..110 g5j-0052 g5aa-0007`);
+  // One-line stories with new numbers each time: two of each stay in front.
+  RSV('5', `g5r-7 g5r-8 g5r-9 g5r-26 g5r-35 g5r-43 g5r-44 g5r-45 g5r-51 g5r-52 g5r-53 g5r-56 g5r-57 g5r-59 g5r-69 g5r-70 g5r-71 g5r-74 g5r-75 g5r-76 g5r-77 g5r-78
+    g5r-79 g5r-80 g5r-81 g5r-84 g5r-86 g5r-87 g5r-95 g5r-96 g5r-97 g5r-103 g5r-104 g5r-105 g5r-108 g5r-110 g5r-111 g5r-112 g5r-113 g5r-116 g5r-120 g5r-121
+    g5r-126 g5r-130 g5r-132 g5r-133 g5r-141 g5r-142 g5r-143 g5r-153 g5r-158 g5r-159 g5r-161 g5r-173 g5r-178 g5r-185 g5r-186 g5r-187 g5r-192 g5r-193 g5r-194
+    g5r-204 g5r-205 g5r-206 g5r-209 g5r-213 g5r-214 g5r-220 g5r-221 g5r-222 g5r-225 g5r-226 g5r-227 g5r-236 g5r-237 g5r-240 g5r-243 g5r-244 g5r-245 g5r-253
+    g5r-256 g5r-257 g5r-264 g5r-265 g5r-266 g5r-269 g5r-270 g5r-271 g5r-279 g5r-280 g5r-281 g5r-286 g5r-295 g5r-296 g5r-297 g5r-305 g5r-306 g5r-307 g5r-312
+    g5r-313 g5r-314 g5r-318 g5r-319 g5r-325 g5r-328 g5r-329 g5r-330 g5r-340 g5r-341 g5r-343 g5r-349 g5r-355 g5r-356 g5r-357 g5r-366`);
+  KEEP('5', 6, `5gen-mult1 5gen-mult2 5gen-div1 5gen-div2 5gen-div3 5gen-decmd2 5gen-decmd3 5gen-conv1 5gen-conv2 5gen-conv3 5gen-lgraph1 5gen-lgraph2 5gen-lgraph3 5gen-lpf1`);
 })();
