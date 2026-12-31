@@ -28,5 +28,6 @@
  "3|fracset|0 opening",
  "4|compare|0 opening",
  "6|prob|0 opening",
- "8|judge|0 opening"
+ "8|judge|0 opening",
+ "7|pcterr|2 opening"
 ]
