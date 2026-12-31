@@ -68,7 +68,7 @@ function offs(L) { const o = [];
 // b = { k: free | set | week | full, s: state, u: subject, y: 1 for a K-2 bank with the short adaptive test, n: length, h: earlier scores, z: 1 for a weak skill, q }
 export function nextLevel(b) {
   const q = b.q, h = b.h;
-  if (b.k === 'full') { const kind = kindOf(b.s, b.u, b.y), L = full(kind, { s: b.s, u: b.u, star: b.y, n: b.n, h, q }); return { L, e: L < 2.6 && kind !== 'same' ? 1 : 0 }; }
+  if (b.k === 'full') { const kind = kindOf(b.s, b.u, b.y), L = full(kind, { s: b.s, u: b.u, star: b.y, n: b.n, h, q }); return { L, e: L < 2.6 && kind !== 'same' ? 1 : 0, m: kind === 'same' ? 1 : 0 }; }
   if (b.k === 'free') return { L: Math.min(PATH(q.length), after(LV0, q, PATH)) };
   let L = after(b.z ? LV0 : start(h), q); if (b.k !== 'week') return { L, o: offs(L) };
   const n5 = q.filter(x => x[1] === 5).length, top = n5 >= WK_TOP; L = Math.min(top ? 4 : 5, L); return { L, o: offs(L), top: top ? 1 : 0, room: WK_TOP - n5 };
