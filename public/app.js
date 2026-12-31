@@ -3655,7 +3655,7 @@ function shown(it, a){
   if (it.type === 'multi') return a.map(j => it.choices[j]).join('; ');
   if (it.type === 'hot') return a.map(j => it.opts[j]).join(' / ');
   if (it.type === 'ebsr') return it.parts.map((p, k) => `Part ${'AB'[k]}: ${shown(p, a[k])}`).join(' · ');
-  if (it.type === 'entry') return `${a} ${it.unit || ''}`.trim();
+  if (it.type === 'entry') return `${a} ${it.unit || ''}`.trim().replace(/ (?=[%°])/, '');
   if (it.type === 'write') return String(a);
   if (it.type === 'fill') return fillText(it, a);
   if (it.type === 'shade') return `${a.filter(Boolean).length} of ${it.parts} parts shaded`;
@@ -3670,7 +3670,7 @@ function key(it){
   if (it.type === 'multi') return it.answer.map(j => it.choices[j]).join('; ');
   if (it.type === 'hot') return it.answer.map(j => it.opts[j]).join(' / ');
   if (it.type === 'ebsr') return it.parts.map((p, k) => `Part ${'AB'[k]}: ${key(p)}`).join(' · ');
-  if (it.type === 'entry') return `${it.frac || it.shownAns ? (it.shownAns || it.answer) : it.answer.toLocaleString()} ${it.unit || ''}`.trim();
+  if (it.type === 'entry') return `${it.frac || it.shownAns ? (it.shownAns || it.answer) : it.answer.toLocaleString()} ${it.unit || ''}`.trim().replace(/ (?=[%°])/, '');
   if (it.type === 'fill') return fillText(it, it.answer);
   if (it.type === 'shade') return `${it.answer} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${it.answer[j]}` : `${r[0]} ${it.answer[j]} ${r[1]}`).join(it.opts ? '; ' : ', ');

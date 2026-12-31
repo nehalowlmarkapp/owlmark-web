@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq', 'ineq', 'angles', 'tri', 'circle', 'area', 'prism', 'cyl', 'stats', 'sample', 'prob', 'comp', 'simul', 'volps', 'solid', 'sim', 'dil', 'trans', 'tsum'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq', 'ineq', 'angles', 'tri', 'circle', 'area', 'prism', 'cyl', 'stats', 'sample', 'prob', 'comp', 'simul', 'volps', 'solid', 'sim', 'dil', 'trans', 'tsum', 'graphs', 'roots', 'fin', 'primef'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -207,18 +207,55 @@ T('exp', {
   tip: 'Not sure which rule to use? Write the powers out with small numbers and count the factors.' });
 
 T('roots', {
-  hook: 'To find the area of a square room, you multiply the side by itself. A square root goes the other way: you know the area, and you want the side. The square root of 81 is 9, because a square with sides of 9 has an area of 81.',
-  bridge: 'You knew the area of the court and went back to its side. That is a square root. The steps show what the sign √ means and which squares are worth knowing by heart.',
+  emoji: '🟨', title: 'From the area back to the side',
+  about: 'A square root goes from the area of a square back to its side. √81 is 9, because 9 × 9 = 81.',
+  hook: 'If you know the side of a square, you can find its area: multiply the side by itself. A square with sides of 9 feet has an area of 9 × 9 = 81 square feet. A square root goes the other way. You know the area, 81, and you want the side. The sign for it is √, and you say “the square root of 81.” So √81 = 9. Numbers like 81 are called perfect squares, because their root is a whole number.',
+  pic: null, ask: 'The square has an area of 196 square feet. How long is one side?',
+  fig: { k: 'plan', pts: [[0, 0], [10, 0], [10, 10], [0, 10]], lab: [[5, 0, '? feet', 'b'], [0, 5, '? feet', 'l'], [5, 5, '196 sq ft', 'c']] },
+  cap: 'All four sides are equally long. The area inside is 196 square feet.',
+  bridge: 'With the game court, you went from the area back to the side. Do the same with the square in the picture.',
+  steps: ['Side × side must be 196. So look for a number that gives 196 when you multiply it by itself.', 'Try 13: 13 × 13 = 169. That is too small.', 'Try 14: 14 × 14 = 196. That is right.', 'So √196 = 14.'],
+  ans: 'One side is 14 feet long.',
   watch: [
-    w('', 'A school paints a square game court. It covers 256 square feet. The coach wants tape along all four sides, and one roll of tape is 60 feet long. Is one roll enough?',
-      'The court is a square, so side × side = 256. The side is √256. | Try numbers: 15 × 15 = 225 is too small, and 16 × 16 = 256 fits. So each side is 16 feet long. | Tape goes around the court: 4 × 16 = 64 feet. | Compare with the roll: 64 feet is more than 60 feet.',
-      'No, one roll is not enough. The coach needs 64 feet of tape, and that is 4 feet more than one roll has.', 'Do not divide 256 by 4 to get the side. That works when you know the distance around, but 256 is the area.'),
-    w('between two whole numbers', 'A square garden has an area of 150 square yards. Between which two whole numbers is the length of its side?',
-      '150 is not a perfect square, so look for the perfect squares next to it. | 12 × 12 = 144 is just below 150, and 13 × 13 = 169 is above it. | So √150 is between 12 and 13. It is close to 12, because 150 is much closer to 144.',
-      'The side is between 12 and 13 yards long, just a little more than 12.')],
-  ex: { q: 'A square patio has an area of 225 square feet. How long is one side?', a: '15 feet', why: 'Step 1: The patio is a square, so side × side = 225.\nStep 2: 15 × 15 = 225, so √225 = 15.\nStep 3: One side of the patio is 15 feet long.\nWhy not 56.25 feet? That is 225 ÷ 4. You divide by 4 only when you know the distance around.' },
-  wrong: ['56.25 feet', '112.5 feet', '25 feet'],
-  tip: 'Check a square root by multiplying it by itself. You must get the number under the √ sign.' });
+    w('a game court', 'A school paints a square game court with an area of 256 square feet. The coach wants tape along all four sides, and one roll of tape is 60 feet long. Is one roll enough?',
+      'Side × side = 256. Try numbers: 15 × 15 = 225 is too small, and 16 × 16 = 256 is right. So one side is 16 feet long. | The tape goes around all four sides: 4 × 16 = 64 feet. | One roll is 60 feet long, and 64 is more than 60.',
+      'No, one roll is not enough. The coach needs 64 feet of tape, and that is 4 feet more than one roll has.', 'Do not divide 256 by 4 to find the side. That works if you know the distance around, but 256 is the area.'),
+    w('two roots together', 'What is √(64 + 36), and is it the same as √64 + √36?',
+      'Under the first root, add first: 64 + 36 = 100, and √100 = 10. | For the second one, find each root alone: √64 = 8 and √36 = 6. | 8 + 6 = 14.',
+      'No, they are not the same. √(64 + 36) is 10, but √64 + √36 is 14.', 'Do not split a root of a sum into two roots.')],
+  turn: [
+    { q: 'A square patio has an area of 225 square feet. How long is one side?', a: '15 feet',
+      why: 'Step 1: Side × side = 225.\nStep 2: 14 × 14 = 196 is too small, and 15 × 15 = 225 is right.\nStep 3: One side is 15 feet long.',
+      wrong: [['56.25 feet', 'You divided by 4. Do you know the area or the distance around?'], ['112.5 feet', 'You divided by 2. Which number times ITSELF is 225?'], ['25 feet', 'Test it: what is 25 × 25?']] },
+    { q: 'What is √121 + √49?', a: '18',
+      why: 'Step 1: 11 × 11 = 121, so √121 = 11.\nStep 2: 7 × 7 = 49, so √49 = 7.\nStep 3: 11 + 7 = 18.',
+      wrong: [['170', 'You left out the roots. What is √121?'], ['about 13', 'You added first and took one root. Here there are two roots.'], ['77', 'You multiplied 11 and 7. Look at the sign between the roots.']] }],
+  lead: 'Not every number is a perfect square. The next lesson shows how to find out about how large √150 is.',
+  tip: 'Check a root: multiply it by itself. You must get the number under the √ sign.' }, {
+  emoji: '🎯', title: 'Roots between two whole numbers',
+  about: 'If a number is not a perfect square, its root is between two whole numbers. Look for the perfect squares just below and just above it.',
+  hook: 'What is √50? No whole number times itself is 50. But 7 × 7 = 49 is just below 50, and 8 × 8 = 64 is just above it. So √50 must be between 7 and 8. You can say even more: 50 is much closer to 49 than to 64, so √50 is only a little more than 7. This is often all that you need to answer a real question, even without a calculator.',
+  pic: null, ask: 'About how long is one side of the garden?',
+  fig: { k: 'card', t: 'Square garden', s: 'Garden plan', rows: [['Area', '150 square yards'], ['Side', '?'], ['Soil', 'sandy']] },
+  cap: 'The garden is a square, so its side is √150 yards long.',
+  bridge: 'You compared √90 with whole numbers. Find the numbers next to √150 in the same way.',
+  steps: ['Look for perfect squares next to 150: 12 × 12 = 144, and 13 × 13 = 169.', '150 is between 144 and 169. So √150 is between 12 and 13.', 'Which one is closer? Test the middle: 12.5 × 12.5 = 156.25, and that is more than 150. So √150 is less than 12.5.', 'Try 12.2: 12.2 × 12.2 = 148.84. Try 12.3: 12.3 × 12.3 = 151.29. So √150 is between 12.2 and 12.3.'],
+  ans: 'One side of the garden is a little more than 12 yards long, about 12.2 yards.',
+  watch: [
+    w('does it fit?', 'A square table top has an area of 90 square feet. The door of the hall is 9 feet wide. Does the table top fit through the door if you do not tilt it?',
+      'One side of the table top is √90 feet long. | 9 × 9 = 81, and 81 is less than 90. So √90 is more than 9.',
+      'No, it does not fit. Each side is longer than 9 feet, and the door is only 9 feet wide.', 'Do not compare 90 with 9. The 90 is an area, and the 9 is a length.'),
+    w('put them in order', 'Put these numbers in order from least to greatest: √60, 7.5 and √64.',
+      'Compare the squares of the numbers. The squares of √60 and √64 are 60 and 64. | 7.5 × 7.5 = 56.25. | In order, the squares are 56.25, 60 and 64.',
+      'In order, the numbers are 7.5, √60 and √64.', 'Do not compare 60 with 7.5. The 60 is under the root, so its value is much smaller than 60.')],
+  turn: [
+    { q: 'Between which two whole numbers is √110?', a: '10 and 11',
+      why: 'Step 1: 10 × 10 = 100 is just below 110.\nStep 2: 11 × 11 = 121 is just above 110.\nStep 3: So √110 is between 10 and 11.',
+      wrong: [['54 and 56', 'You took half of 110. Which number times ITSELF is about 110?'], ['11 and 12', 'What is 11 × 11? Is it more or less than 110?'], ['9 and 10', 'What is 10 × 10? Is it more or less than 110?']] },
+    { q: 'A square sheet of plywood has an area of 40 square feet. Is one side longer or shorter than 6.5 feet?', a: 'It is shorter, because 6.5 × 6.5 = 42.25.',
+      why: 'Step 1: One side is √40 feet long.\nStep 2: 6.5 × 6.5 = 42.25, and that is more than 40.\nStep 3: So the side is shorter than 6.5 feet.',
+      wrong: [['It is longer, because 40 is more than 6.5.', 'The 40 is an area. What is the area of a square with sides of 6.5 feet?'], ['It is longer, because 40 ÷ 4 = 10.', 'Dividing by 4 works for the distance around. What do you know here?'], ['It is exactly 6.5 feet long.', 'Test it: what is 6.5 × 6.5?']] }],
+  tip: 'First find the two perfect squares next to the number. Then test the middle.' });
 
 T('abs', {
   hook: 'Absolute value answers one question: how far is this number from 0? If you walk 5 blocks east or 5 blocks west, you have walked 5 blocks both times. In the same way |5| = 5 and |−5| = 5. A distance is never negative, so an absolute value is never negative.',
@@ -235,18 +272,55 @@ T('abs', {
   tip: 'Different sides of 0: add the distances. Same side of 0: subtract them.' });
 
 T('primef', {
-  hook: 'Every whole number greater than 1 is either prime or built from primes by multiplying. That gives two useful tools. The greatest common factor (GCF) is the biggest number that divides both numbers. The least common multiple (LCM) is the smallest number that both of them divide into.',
-  bridge: 'For the cookout you needed the LCM, the first number on both lists of multiples. Its partner is the GCF, the greatest number on both lists of factors. The box below shows the factors of 12 and 18, and the steps use these numbers for both.',
+  emoji: '🧱', title: 'Break a number into primes',
+  about: 'Every whole number greater than 1 is prime, or it is a product of primes. Primes are the building blocks of numbers.',
+  hook: 'Think of building blocks. Some numbers can be split into smaller factors: 12 is 3 × 4, and 4 is 2 × 2. Other numbers, such as 2, 3, 5, 7 and 11, cannot be split any more. Their only factors are 1 and themselves. They are called prime numbers. If you split a number until only primes are left, you have its prime factorization. 12 = 2 × 2 × 3, or shorter, 2² × 3. The small 2 tells you that the factor 2 is there two times.',
+  pic: null, ask: 'What is the prime factorization of 360?',
+  fig: { k: 'card', t: 'Split 360 step by step', s: 'Start with two easy factors', rows: [['360', '36 × 10'], ['36', '? × ? × ? × ?'], ['10', '? × ?']] },
+  cap: 'You may start with any two factors that make 360. Here, it is 36 × 10.',
+  bridge: 'For the locker code, you divided by one prime after the other. With a large number, it is often faster to start with two easy factors.',
+  steps: ['Split 36: 36 = 6 × 6, and each 6 is 2 × 3. So 36 = 2 × 2 × 3 × 3.', 'Split 10: 10 = 2 × 5.', 'Now all factors are prime. Put them in order: 2 × 2 × 2 × 3 × 3 × 5.', 'Write it with exponents: the 2 is there three times, and the 3 is there two times.'],
+  ans: 'The prime factorization of 360 is 2³ × 3² × 5.',
   watch: [
-    w('', 'Veggie dogs come in packs of 10, and buns come in packs of 8. For a cookout, Mr. Hall wants the same number of dogs and buns, with none left over. What is the fewest of each that he can buy? How many packs of each is that?',
-      'The number of dogs is a multiple of 10, and the number of buns is a multiple of 8. So you need a multiple of both: the LCM. | Multiples of 10: 10, 20, 30, 40. | Multiples of 8: 8, 16, 24, 32, 40. | 40 is the first number on both lists. | Packs of dogs: 40 ÷ 10 = 4. Packs of buns: 40 ÷ 8 = 5.',
-      'Mr. Hall needs at least 40 dogs and 40 buns. That is 4 packs of dogs and 5 packs of buns.', 'Do not use the GCF. The GCF of 10 and 8 is 2, but nobody can buy only 2 buns out of a pack of 8. When two things grow until they match, use the LCM.'),
-    w('when you split things up', 'For a charity run, the student council has 84 granola bars and 126 bottles of water. They pack bags that are all the same, and they use everything. What is the greatest number of bags? What is in each one?',
-      'The number of bags must divide both 84 and 126. The greatest one is the GCF. | Factors of 84: 1, 2, 3, 4, 6, 7, 12, 14, 21, 28, 42, 84. | 84 does not divide 126, but 42 does: 126 ÷ 42 = 3. So the GCF is 42. | In each bag: 84 ÷ 42 = 2 granola bars and 126 ÷ 42 = 3 bottles.',
-      'They can pack 42 bags, each with 2 granola bars and 3 bottles of water.')],
-  ex: { q: 'A florist has 48 roses and 72 tulips. She wants to make as many equal bunches as possible and use every flower. How many bunches can she make?', a: '24', why: 'Step 1: She splits flowers into equal bunches, so the number of bunches must divide both 48 and 72. The greatest one is the GCF.\nStep 2: 24 divides both: 48 ÷ 24 = 2 and 72 ÷ 24 = 3. No larger number does.\nStep 3: She can make 24 bunches, each with 2 roses and 3 tulips.\nWhy not 12? With 12 bunches she uses every flower, too, but she can make more.' },
-  wrong: ['12', '144', '120'],
-  tip: 'Splitting into equal groups? Use the GCF. Waiting for two things to match? Use the LCM.' });
+    w('a locker code', 'The code for Nia’s locker is made of the prime factors of 126, from the least to the greatest. What is the code?',
+      'Start with the smallest prime: 126 ÷ 2 = 63. | 63 is odd, so go on with 3: 63 ÷ 3 = 21, and 21 ÷ 3 = 7. | 7 is prime, so you can stop. The prime factors are 2, 3, 3 and 7.',
+      'The code is 2-3-3-7, because 126 = 2 × 3 × 3 × 7.', 'Do not write the 3 only one time. If you can divide by 3 two times, it is there two times.'),
+    w('can it be a row?', 'A theater has 2² × 3 × 5 × 7 seats. All rows have the same number of seats. Can there be 35 seats in each row?',
+      'The number of seats in a row must be a factor of all the seats. | 35 = 5 × 7, and both 5 and 7 are in the list. So 35 is a factor. | The rest, 2² × 3 = 12, tells how many rows there are.',
+      'Yes, there can be 35 seats in each row. Then the theater has 12 rows.', 'Do not multiply everything first. The primes already show which numbers are factors.')],
+  turn: [
+    { q: 'What is the prime factorization of 150?', a: '2 × 3 × 5²',
+      why: 'Step 1: Start with two easy factors: 150 = 15 × 10.\nStep 2: Split both: 15 = 3 × 5, and 10 = 2 × 5.\nStep 3: In order, it is 2 × 3 × 5 × 5, or 2 × 3 × 5².',
+      wrong: [['2 × 3 × 25', 'Are all of these factors prime?'], ['2 × 3² × 5', 'What is this product? Which prime is there two times?'], ['6 × 5²', 'Are all of these factors prime?']] },
+    { q: 'A school puts 2³ × 3 × 5 chairs into equal rows. Which number of chairs can be in each row?', a: '24',
+      why: 'Step 1: The number must use only the primes that are there: three times 2, one time 3 and one time 5.\nStep 2: 24 = 2 × 2 × 2 × 3, and all of this is there.\nStep 3: So there can be 24 chairs in each row. Then there are 5 rows.',
+      wrong: [['9', 'How many 3s do you need for 9? How many are there?'], ['16', 'How many 2s do you need for 16? How many are there?'], ['25', 'How many 5s do you need for 25? How many are there?']] }],
+  lead: 'Now you can use the primes. They help you to share things evenly, and to find out when two things happen at the same time again.',
+  tip: 'Split until every factor is prime. Then multiply to check.' }, {
+  emoji: '🚌', title: 'Greatest common factor or least common multiple?',
+  about: 'The greatest common factor helps you to share things evenly. The least common multiple tells you when two things match again.',
+  hook: 'Two questions sound alike but need different tools. “How many equal bags can I pack?” Here, you SPLIT things up, so you need a number that divides both amounts: the greatest common factor, or GCF. “When do both buses leave together again?” Here, the numbers GROW until they match, so you need a multiple of both: the least common multiple, or LCM. For the GCF, take only the primes that both numbers have. For the LCM, take every prime as often as one of the numbers needs it.',
+  pic: null, ask: 'When do both buses leave at the same time again?',
+  fig: { k: 'card', t: 'Bus stop', s: 'Both buses leave at 7:00 a.m.', rows: [['Route 4', 'every 18 minutes'], ['Route 9', 'every 30 minutes']] },
+  cap: 'Route 4 leaves after 18, 36 and 54 minutes. Route 9 leaves after 30, 60 and 90 minutes.',
+  bridge: 'At the cookout, two numbers of packs had to match. At the bus stop, two times have to match. That is the LCM again.',
+  steps: ['The times grow until they match, so you need the LCM of 18 and 30.', 'Write both with primes: 18 = 2 × 3 × 3, and 30 = 2 × 3 × 5.', 'Take each prime as often as one of the numbers needs it: one 2, two 3s and one 5. 2 × 3 × 3 × 5 = 90.', '90 minutes are 1 hour and 30 minutes. Add them to 7:00 a.m.'],
+  ans: 'Both buses leave at the same time again at 8:30 a.m.',
+  watch: [
+    w('hot dogs and buns', 'Hot dogs come in packs of 10, and buns come in packs of 8. For a cookout, Mr. Hall wants the same number of hot dogs and buns, with none left over. What is the least number of each that he can buy?',
+      'The number of hot dogs is a multiple of 10, and the number of buns is a multiple of 8. So you need the LCM. | Primes: 10 = 2 × 5, and 8 = 2 × 2 × 2. | Take three 2s for the 8 and one 5 for the 10: 2 × 2 × 2 × 5 = 40.',
+      'Mr. Hall must buy at least 40 hot dogs and 40 buns. That is 4 packs of hot dogs and 5 packs of buns.', 'Do not use the GCF here. The GCF of 10 and 8 is 2, but nobody can buy just 2 buns from a pack of 8.'),
+    w('bags for a charity run', 'For a charity run, the students have 90 granola bars and 150 bottles of water. They pack as many equal bags as possible and use everything. How many bags do they pack, and what is in each one?',
+      'The number of bags must divide 90 and 150. The greatest one is the GCF. | Primes: 90 = 2 × 3 × 3 × 5, and 150 = 2 × 3 × 5 × 5. | Both have one 2, one 3 and one 5: 2 × 3 × 5 = 30 bags. | In each bag: 90 ÷ 30 = 3 bars and 150 ÷ 30 = 5 bottles.',
+      'They pack 30 bags, each with 3 granola bars and 5 bottles of water.', 'Do not take a prime that only one of the numbers has two times. 90 has two 3s, but 150 has only one.')],
+  turn: [
+    { q: 'An art teacher has 72 markers and 120 pencils. She packs as many equal boxes as possible and uses everything. How many boxes does she pack?', a: '24',
+      why: 'Step 1: She splits things up, so you need the GCF.\nStep 2: 72 = 2 × 2 × 2 × 3 × 3, and 120 = 2 × 2 × 2 × 3 × 5.\nStep 3: Both have three 2s and one 3: 2 × 2 × 2 × 3 = 24 boxes.',
+      wrong: [['12', '12 works, but she can pack more. How many 2s do both numbers have?'], ['360', 'She cannot pack more boxes than she has markers. Do you need a factor or a multiple?'], ['8', '8 works, but she can pack more. Is there another prime that both have?']] },
+    { q: 'One light blinks every 40 seconds, and another one blinks every 60 seconds. They blink together now. After how many seconds do they blink together again?', a: '120 seconds',
+      why: 'Step 1: The times grow until they match, so you need the LCM.\nStep 2: 40 = 2 × 2 × 2 × 5, and 60 = 2 × 2 × 3 × 5.\nStep 3: Take three 2s, one 3 and one 5: 2 × 2 × 2 × 3 × 5 = 120 seconds.',
+      wrong: [['20 seconds', 'Does the first light blink after 20 seconds?'], ['2,400 seconds', 'They blink together then, but does it happen earlier, too?'], ['100 seconds', 'You added the times. Is 100 a multiple of 40?']] }],
+  tip: 'Splitting into equal groups? Use the GCF. Waiting until two things match? Use the LCM.' });
 
 T('sci', {
   hook: 'Scientists work with numbers like 150,000,000 kilometers, the distance to the Sun. All those zeros are easy to miscount. Scientific notation writes the number as a number from 1 up to 10, times a power of 10: 1.5 × 10⁸. The exponent tells you at a glance how big the number is.',
@@ -787,21 +861,80 @@ T('urate', {
   tip: 'Before you divide, say what ONE means: one hour, one pound or one whole job. Then divide by the number that belongs to it.' });
 
 T('fin', {
-  hook: 'Money problems use the math you already know, with some new words. Simple interest is always a percent of the money you started with. Compound interest is a percent of all the money that is there now, so you also earn interest on earlier interest. That is why savings grow a little faster every year.',
-  pic: null, cap: 'Both accounts start with $1,000 and pay 4% a year.',
-  bridge: 'Kim’s bank paid compound interest. To see the difference, put two savings accounts next to each other. One pays simple interest, and the other pays compound interest.',
-  fig: { k: 'card', cards: [{ t: 'Simple interest', rows: [['Start', '$1,000.00'], ['After year 1', '$1,040.00'], ['=After year 2', '$1,080.00']] }, { t: 'Compound interest', rows: [['Start', '$1,000.00'], ['After year 1', '$1,040.00'], ['=After year 2', '$1,081.60']] }] },
-  steps: ['Year 1 is the same in both accounts: 4% of $1,000 is $40, so both have $1,040.', 'In year 2, simple interest is again 4% of the first $1,000. That is $40 more: $1,080.', 'In year 2, compound interest is 4% of all the money that is there, $1,040. That is $41.60 more: $1,081.60. The extra $1.60 is interest on the first $40.', 'A shorter way for compound interest: multiply by 1.04 once for every year. $1,000 × 1.04 × 1.04 = $1,081.60.', 'Another money word is net worth. It is what you own (assets) minus what you owe (liabilities).'],
+  emoji: '💼', title: 'Net worth and a budget',
+  about: 'Net worth is what you own minus what you owe. A budget is a plan for the money that comes in each month.',
+  hook: 'Two people can earn the same money and still be in very different places. One has savings, and the other one has loans to pay back. Net worth shows this in one number. Add up everything that a person owns: money in the bank, a car, a house. These things are called assets. Then subtract everything that the person still owes: loans and credit cards. These are called liabilities. What is left is the net worth.',
+  pic: null, ask: 'What is the net worth of Ms. Ortiz?',
+  fig: { k: 'card', t: 'Ms. Ortiz', s: 'January 1', rows: [['Owns: house', '$265,000'], ['Owns: savings', '$12,400'], ['Owes: home loan', '$198,500'], ['Owes: credit card', '$2,650'], ['=Net worth', '?']] },
+  cap: 'She owns the house, but she still owes a part of its price to the bank. So the house is in both lists.',
+  bridge: 'Lena’s list was short. Ms. Ortiz has a longer list, but it works in the same way.',
+  steps: ['Add what she owns: 265,000 + 12,400 = 277,400 dollars.', 'Add what she owes: 198,500 + 2,650 = 201,150 dollars.', 'Subtract: 277,400 − 201,150 = 76,250 dollars.'],
+  ans: 'The net worth of Ms. Ortiz is $76,250.',
   watch: [
-    w('two years of compound interest', 'Kim saves $2,500. The bank pays 4.2% interest, compounded once a year. How much does she have after 2 years? How much more is that than with simple interest?',
-      'Year 1: 4.2% of $2,500 is 0.042 × $2,500 = $105, so she has $2,605. | Year 2: now the 4.2% is taken from $2,605. That is $109.41, so she has $2,714.41. | With simple interest, both years pay $105: $2,500 + $210 = $2,710. | The difference: $2,714.41 − $2,710 = $4.41.',
-      'Kim has $2,714.41 after 2 years. That is $4.41 more than with simple interest.', 'Do not add $105 twice. In year 2 she also earns interest on the first $105.'),
-    w('net worth', 'Ray has a car worth $8,400 and $1,275 in the bank. He still owes $5,150 on his car loan and $380 on his credit card. What is his net worth?',
-      'Assets are what he owns: $8,400 + $1,275 = $9,675. | Liabilities are what he owes: $5,150 + $380 = $5,530. | Net worth is assets minus liabilities: $9,675 − $5,530 = $4,145.',
-      'Ray has a net worth of $4,145.')],
-  ex: { q: 'How much simple interest does $1,850 earn at 3.5% a year in 4 years?', a: '$259', why: 'Step 1: One year brings 3.5% of $1,850: 0.035 × $1,850 = $64.75.\nStep 2: Simple interest is the same every year, so four years bring 4 × $64.75 = $259.\nWhy not $2,109? That is the $1,850 and the interest together. The question asks only for the interest.' },
-  wrong: ['$64.75', '$2,109', '$2,590'],
-  tip: 'Make two columns: “owns” and “owes”. Put every amount in one of them before you add.' });
+    w('a first car', 'Lena is 17. She owns a used car that is worth $4,800, and she has $1,350 in the bank. She still owes her parents $2,900 for the car. What is her net worth?',
+      'Add what she owns: 4,800 + 1,350 = 6,150 dollars. | She owes 2,900 dollars. | Subtract: 6,150 − 2,900 = 3,250 dollars.',
+      'Lena’s net worth is $3,250.', 'Do not leave out the car because she owes money for it. She owns the car, and she owes the $2,900. Both belong in the list.'),
+    w('a family budget', 'A family takes home $4,600 a month. It plans $1,610 for rent, $828 for food, $690 for the car and $460 for savings. The rest is for other things. What percent of the budget is that?',
+      'Add the four parts: 1,610 + 828 + 690 + 460 = 3,588 dollars. | Find the rest: 4,600 − 3,588 = 1,012 dollars. | Compare the rest with the WHOLE budget: 1,012 ÷ 4,600 = 0.22.',
+      'The family has $1,012 for other things, and that is 22% of its budget.', 'Do not divide by $3,588. A percent of the budget compares a part with all of the $4,600.')],
+  turn: [
+    { q: 'Dan has a laptop worth $900 and $2,450 in the bank. He owes $1,100 on a credit card and $3,000 on a student loan. What is his net worth?', a: '−$750',
+      why: 'Step 1: Dan owns 900 + 2,450 = 3,350 dollars.\nStep 2: He owes 1,100 + 3,000 = 4,100 dollars.\nStep 3: 3,350 − 4,100 = −750. His net worth is negative, because he owes more than he owns.',
+      wrong: [['$750', 'Which is larger, what he owns or what he owes?'], ['$7,450', 'You added everything. What do debts do to the net worth?'], ['$3,350', 'That is what he owns. What does he owe?']] },
+    { q: 'A family takes home $5,200 a month and pays $1,820 in rent. What percent of the budget is the rent?', a: '35%',
+      why: 'Step 1: Compare the rent with the whole budget: 1,820 ÷ 5,200 = 0.35.\nStep 2: 0.35 is 35 hundredths, so it is 35%.\nStep 3: The rent is 35% of the budget.',
+      wrong: [['65%', 'That is the part for everything else.'], ['0.35%', 'You have the decimal 0.35. How do you write it as a percent?'], ['about 2.9%', 'You divided the budget by the rent. Which number is the whole?']] }],
+  lead: 'Money in a bank can grow by itself, because the bank pays interest. The next lesson shows two ways to count it.',
+  tip: 'Net worth = what you own − what you owe.' }, {
+  emoji: '📈', title: 'Simple and compound interest',
+  about: 'Interest is money that is paid for using someone’s money. Simple interest is the same every year. Compound interest grows, because you also get interest on the interest.',
+  hook: 'If you keep money in a savings account, the bank pays you for it. This pay is called interest. If you borrow money, you pay the interest. There are two ways to count it. Simple interest is always counted from the FIRST amount, so it is the same every year. Compound interest is counted from everything that is in the account, and that includes the interest from the years before. So it gets a little larger every year.',
+  pic: null, ask: 'After 3 years, how much more money is in Account C than in Account S?',
+  fig: { k: 'card', t: 'Two savings accounts', s: 'Both start with $5,000', rows: [['Account S', '4% simple interest'], ['Account C', '4% compound interest'], ['Interest is paid', 'once a year'], ['Time', '3 years']] },
+  cap: 'S stands for simple, and C stands for compound. The percent is the same.',
+  bridge: 'Ruth pays the same interest every year. Account S in the next example works in the same way, but Account C does not.',
+  steps: ['Account S gets 4% of $5,000 every year: 0.04 × 5,000 = 200 dollars. After 3 years, it has 5,000 + 3 × 200 = 5,600 dollars.', 'Account C, year 1: 1.04 × 5,000 = 5,200 dollars. This is the same as in Account S.', 'Year 2: take the NEW amount, 1.04 × 5,200 = 5,408 dollars. Year 3: 1.04 × 5,408 = 5,624.32 dollars.', 'Compare: 5,624.32 − 5,600 = 24.32 dollars.'],
+  ans: 'After 3 years, Account C has $24.32 more than Account S: $5,624.32 compared to $5,600.',
+  watch: [
+    w('a loan with simple interest', 'Ruth borrows $2,400 from a bank to repair her roof. She pays 6.5% simple interest a year and pays everything back after 2 years. How much does she pay back in all?',
+      'Interest for one year: 6.5% of 2,400 is 0.065 × 2,400 = 156 dollars. | Interest for 2 years: 2 × 156 = 312 dollars. | She also pays back the loan: 2,400 + 312 = 2,712 dollars.',
+      'Ruth pays back $2,712 in all: the loan of $2,400 and $312 of interest.', 'Do not stop at $312. That is only the interest, and she must pay back the loan, too.'),
+    w('a savings account with compound interest', 'Grandparents put $10,000 into a savings account for college. It pays 3% compound interest once a year. How much is in the account after 2 years?',
+      'Year 1: 1.03 × 10,000 = 10,300 dollars. The 1.03 means 100% of the money and 3% more. | Year 2: 1.03 × 10,300 = 10,609 dollars.',
+      'After 2 years, there are $10,609 in the account.', 'Do not add $300 two times. In year 2, the account also gets 3% of the first $300, and that is $9 more.')],
+  turn: [
+    { q: 'You put $3,600 into an account with 5% simple interest a year. How much interest do you get in 4 years?', a: '$720',
+      why: 'Step 1: Interest for one year: 0.05 × 3,600 = 180 dollars.\nStep 2: It is the same every year: 4 × 180 = 720 dollars.\nStep 3: You get $720 of interest in 4 years.',
+      wrong: [['$180', 'That is for one year. How many years are there?'], ['$4,320', 'That is all of the money. How much of it is interest?'], ['$72', 'As a decimal, 5% is 0.05. What is 0.05 × 3,600?']] },
+    { q: 'You put $8,000 into an account with 2% compound interest, paid once a year. How much is in the account after 2 years?', a: '$8,323.20',
+      why: 'Step 1: Year 1: 1.02 × 8,000 = 8,160 dollars.\nStep 2: Year 2: 1.02 × 8,160 = 8,323.20 dollars.\nStep 3: After 2 years, there are $8,323.20 in the account.',
+      wrong: [['$8,320', 'You used the same interest in both years. What amount counts in year 2?'], ['$8,160', 'That is after one year.'], ['$323.20', 'That is the interest. How much is in the account in all?']] }],
+  lead: 'You can also keep more money when you shop. The next lesson is about sales, coupons and taxes.',
+  tip: 'Simple: always use the first amount. Compound: use the new amount each year.' }, {
+  emoji: '🧾', title: 'Sales, coupons and taxes',
+  about: 'The number on the price tag is often not what you pay. A sale or a coupon makes the price smaller, and the sales tax makes it larger.',
+  hook: 'The number on a price tag is often not the number that you pay. First, a sale or a coupon takes something off. If a sale takes 30% off, you still pay 70%. Then the store adds the sales tax. The tax is a percent of the price that you really pay, so it comes last. With an 8% tax, you pay 108% of that price. People also pay income tax, a tax on the money that they earn.',
+  pic: null, ask: 'How much do you pay for the coat at the register?',
+  fig: { k: 'card', t: 'Winter coat', s: 'January sale', rows: [['Price tag', '$160.00'], ['Sale', '25% off'], ['Sales tax', '8.25%'], ['=You pay', '?']] },
+  cap: 'The sale comes first. The tax is counted from the sale price.',
+  bridge: 'With the shoes, you found the price after a coupon. At the register, there is one more step: the sales tax.',
+  steps: ['The sale takes 25% off, so you pay 100 − 25 = 75 percent of the price.', 'The sale price is 0.75 × 160 = 120 dollars.', 'The tax is 8.25% of the sale price: 0.0825 × 120 = 9.90 dollars.', 'Add the tax: 120 + 9.90 = 129.90 dollars.'],
+  ans: 'You pay $129.90 for the coat.',
+  watch: [
+    w('which coupon?', 'A pair of running shoes costs $96. You may use one coupon: 20% off or $15 off. With which coupon do you pay less, and how much less?',
+      'With 20% off, you pay 80% of the price: 0.80 × 96 = 76.80 dollars. | With $15 off, you pay 96 − 15 = 81 dollars. | Compare: 81 − 76.80 = 4.20 dollars.',
+      'You pay $4.20 less with the coupon for 20% off: $76.80 instead of $81.', 'Do not compare 20 with 15. One number is a percent, and the other one is dollars.'),
+    w('a tax on pay', 'Ana earns $41,600 a year. In a made-up tax plan, the first $15,000 is not taxed, and the rest is taxed at 10%. How much money does Ana keep?',
+      'Find the part that is taxed: 41,600 − 15,000 = 26,600 dollars. | The tax is 10% of this part: 0.10 × 26,600 = 2,660 dollars. | Subtract the tax from ALL of her pay: 41,600 − 2,660 = 38,940 dollars.',
+      'Ana pays $2,660 in taxes and keeps $38,940.', 'Do not take 10% of all $41,600. The first $15,000 is not taxed.')],
+  turn: [
+    { q: 'A TV costs $650. You may use one coupon: 10% off or $50 off. With which coupon do you pay less, and how much less?', a: '10% off, $15 less',
+      why: 'Step 1: With 10% off, you pay 0.90 × 650 = 585 dollars.\nStep 2: With $50 off, you pay 650 − 50 = 600 dollars.\nStep 3: 600 − 585 = 15, so you pay $15 less with 10% off.',
+      wrong: [['$50 off, $15 less', 'What do you pay with each coupon? Which number is smaller?'], ['10% off, $65 less', 'That is less than the full price. Compare it with the OTHER coupon.'], ['$50 off, $40 less', 'The 10 is a percent. What is 10% of $650?']] },
+    { q: 'Mr. Diaz earns $38,500 a year. The first $14,500 is not taxed, and the rest is taxed at 12%. How much tax does he pay?', a: '$2,880',
+      why: 'Step 1: The part that is taxed: 38,500 − 14,500 = 24,000 dollars.\nStep 2: 12% of this part: 0.12 × 24,000 = 2,880 dollars.\nStep 3: Mr. Diaz pays $2,880 in tax.',
+      wrong: [['$4,620', 'You took 12% of all his pay. Which part is not taxed?'], ['$1,740', 'You taxed the first $14,500. Which part IS taxed?'], ['$24,000', 'That is the part of his pay that is taxed. What is 12% of it?']] }],
+  tip: 'Sale first, tax last. 25% off means that you pay 75%.' });
 
 T('wcap', {
   hook: 'To measure the same thing with a smaller unit, you need more of them. 2.5 kilograms is 2,500 grams, because a gram is tiny. So when you change to a smaller unit you multiply, and when you change to a larger unit you divide.',
@@ -1611,21 +1744,55 @@ T('sample', {
   tip: 'Part of the sample × size of the whole group = estimate.' });
 
 T('graphs', {
-  hook: 'Each kind of graph answers one kind of question. A circle graph shows how a whole is split into parts. A line graph shows how something changes over time. Bars compare separate groups. Choose the graph that lets a reader see the answer without computing.',
-  pic: null, fig: { k: 'pie', title: 'How Maya spends $240 a month', parts: [['Savings', 50], ['Food', 25], ['Games', 25]] },
+  emoji: '🥧', title: 'Read and draw a circle graph',
+  about: 'A circle graph shows how one whole is split into parts. The whole circle is 100% of the data, and it has 360 degrees.',
+  hook: 'Think of a pizza. The whole pizza is everything, and each slice is a part of it. A circle graph works in the same way. The whole circle stands for all of the data, for example all of the money that a family spends. The size of each part tells you how much of the whole it is. You can say this size in two ways: in percent, where the whole is 100, or in degrees, where the whole is 360.',
+  pic: null, ask: 'How many dollars does Maya save each month, and what is the angle of this part?',
+  fig: { k: 'pie', title: 'How Maya uses $240 a month', parts: [['Savings', 45], ['Food', 30], ['Games', 25]] },
   cap: 'Maya earns $240 a month by walking dogs. The whole circle stands for the $240.',
-  bridge: 'In the family’s circle graph, one slice was given in percent and the other in degrees. Maya’s circle graph is simpler. The steps show how percents, dollars and degrees belong together.',
-  steps: ['The whole circle is 100%, and here that is $240. Check the slices: 50% + 25% + 25% = 100%.', 'For the dollars, take the percent of the whole. Savings: 0.50 × $240 = $120. Food: 0.25 × $240 = $60.', 'For the size of a slice, take the percent of 360°. Savings: 0.50 × 360° = 180°, half of the circle. Food: 0.25 × 360° = 90°, a quarter of it.', 'Other questions need other graphs. Change over time: a line graph. Separate groups: a bar graph. Numbers in equal intervals: a histogram.'],
+  bridge: 'In the circle graph of the family, you used percent and degrees. Do the same with Maya’s money.',
+  steps: ['Find the part in the circle graph. Savings are 45% of the money.', 'For the dollars, take 45% of $240: 0.45 × 240 = 108.', 'For the angle, take 45% of 360 degrees: 0.45 × 360 = 162.', 'Test it: 162 degrees is a little less than half of the circle, and $108 is a little less than half of $240. ✓'],
+  ans: 'Maya saves $108 each month, and the part for savings has an angle of 162°.',
   watch: [
-    w('', 'A family spends $5,400 a month. In their circle graph, the slice for rent is 36%, and the slice for food is 54° wide. How many dollars go to rent, and how many go to food?',
-      'Rent is 36% of the whole: 0.36 × $5,400 = $1,944. | Food is given in degrees. The whole circle has 360°, so the slice is 54 ÷ 360 = 0.15 of it. | 0.15 × $5,400 = $810.',
-      'Each month, the family spends $1,944 on rent and $810 on food.', 'Do not read 54° as 54%. The slice is 54 of 360 degrees, and that is only 15% of the circle.'),
-    w('choose the graph', 'Zoe measured the temperature every hour from 8 a.m. to 6 p.m. She wants to show when it rose the fastest. Which graph should she use?',
-      'She wants to show a change over time. | On a line graph, the steepest part is where the temperature rose the fastest. | A circle graph cannot show this, because the temperatures are not parts of a whole.',
-      'Zoe should use a line graph.')],
-  ex: { q: 'A class measures a sunflower every Monday for 10 weeks. Which graph best shows how the plant grew?', a: 'line graph', why: 'Step 1: The height is measured again and again, so the question is about change over time.\nStep 2: A line graph shows change over time. You see at once when the plant grew fast.\nWhy not a circle graph? The ten heights are not parts of one whole.' },
-  wrong: ['circle graph', 'histogram', 'box plot'],
-  tip: 'Parts of a whole: circle graph. Change over time: line graph. Separate groups: bar graph. Numbers in intervals: histogram.' });
+    w('a family budget', 'A family spends $5,400 a month and shows this in a circle graph. The part for rent is 36%. The part for food has an angle of 54°. How many dollars does the family spend on rent, and how many on food?',
+      'Rent is given in percent: 36% of $5,400 is 0.36 × 5,400 = 1,944 dollars. | Food is given in degrees. A whole circle has 360°, so it is 54 ÷ 360 = 0.15 of the money. | 0.15 × 5,400 = 810 dollars.',
+      'The family spends $1,944 on rent and $810 on food each month.', 'Do not read 54° as 54%. An angle of 54° is only 15% of the circle.'),
+    w('from a survey to an angle', 'You asked 40 students how they get to school. 14 of them take the bus. You want to draw a circle graph. What angle do you draw for the bus?',
+      'What part of the students take the bus? 14 ÷ 40 = 0.35. | They get the same part of the circle: 0.35 × 360 = 126.',
+      'Draw an angle of 126° for the bus.', 'Do not draw 35°. That is the percent, and a circle has 360 degrees, not 100.')],
+  turn: [
+    { q: 'A town spends $2,500,000 a year. In a circle graph, the part for parks has an angle of 72°. How much does the town spend on parks?', a: '$500,000',
+      why: 'Step 1: What part of the circle is it? 72 ÷ 360 = 0.2.\nStep 2: Take the same part of the money: 0.2 × 2,500,000 = 500,000.\nStep 3: The town spends $500,000 on parks.',
+      wrong: [['$1,800,000', 'You used 72 percent. The part has 72 degrees.'], ['$180,000', 'Compare 72 with 360. What part is it?'], ['$2,000,000', 'That is the money for everything else.']] },
+    { q: 'In a survey of 80 people, 22 choose tea. What is the angle for tea in a circle graph?', a: '99°',
+      why: 'Step 1: What part of the people choose tea? 22 ÷ 80 = 0.275.\nStep 2: Take the same part of the circle: 0.275 × 360 = 99.\nStep 3: The angle for tea is 99°.',
+      wrong: [['27.5°', 'That is the percent. How many degrees does a whole circle have?'], ['22°', 'That is the number of people. What part of all the people are they?'], ['261°', 'That is the angle for all the other people.']] }],
+  lead: 'A circle graph is good for parts of one whole. But not every question is about parts. The next lesson shows you which graph to choose, and how a graph can trick you.',
+  tip: 'Percent: the whole is 100. Degrees: the whole is 360.' }, {
+  emoji: '📊', title: 'Choose a graph, and do not get tricked',
+  about: 'Each kind of graph answers one kind of question. And some graphs look different from what the numbers say, for example if the numbers on the side do not start at 0.',
+  hook: 'Before you draw a graph, ask what the reader wants to know. How large is each part of a whole? Use a circle graph. How did something change over time? Use a line graph. How do separate groups compare? Use a bar graph. How many values are between 0 and 9, between 10 and 19, and so on? Use a histogram. When you READ a graph, look at the numbers on the side first. If they do not start at 0, a small difference can look huge.',
+  pic: null, ask: 'In the bar graph of the store, the bar for May is 3 times as tall as the bar for April. Did sales become 3 times as large?',
+  fig: { k: 'card', t: 'Bar graph of the store', s: 'The numbers on the side start at $900', rows: [['Sales in April', '$950'], ['Sales in May', '$1,050'], ['Bar for April', '50 above the start'], ['Bar for May', '150 above the start']] },
+  cap: 'The bars show only the part of the sales that is above $900.',
+  bridge: 'You looked at what a graph is good for. The next graph has the right kind of bars, but it can still trick the eye.',
+  steps: ['Look at the bars: 150 ÷ 50 = 3, so the bar for May is 3 times as tall.', 'Look at the sales: $950 in April and $1,050 in May.', 'Find the growth: 1,050 − 950 = 100 dollars.', 'Compare it with April: 100 ÷ 950 is about 0.105, and that is about 10.5%.'],
+  ans: 'No, sales grew only by about 10.5%. The bars look so different because the numbers on the side start at $900 and not at $0.',
+  watch: [
+    w('which graph fits?', 'Zoe measured the temperature every hour from 8 a.m. to 6 p.m. She wants to show when it rose the fastest. Which graph should she use?',
+      'What does the reader want to know? When the temperature rose the fastest. | This is a change over time, so a line graph fits. | The steepest part of the line shows the answer.',
+      'Zoe should use a line graph.', 'Do not use a circle graph here. The temperatures at 8 a.m. and at 9 a.m. are not parts of one whole.'),
+    w('two circles of different size', 'In a circle graph, 30% of the 200 students at Lake School play a sport. At Hill School, it is 20% of 450 students. Which school has more students who play a sport?',
+      'Lake School: 0.30 × 200 = 60 students. | Hill School: 0.20 × 450 = 90 students.',
+      'Hill School has more, 90 students compared to 60, even though its part of the circle is smaller.', 'Do not compare only the percents. The two circles stand for different numbers of students.')],
+  turn: [
+    { q: 'A coach has the ages of 60 runners, from 12 to 71. She wants to show how many runners are 10 to 19, 20 to 29, 30 to 39 and so on. Which graph fits best?', a: 'a histogram',
+      why: 'Step 1: The coach wants to count how many ages are in each group.\nStep 2: The groups are numbers that follow each other: 10 to 19, 20 to 29.\nStep 3: A histogram shows this best.',
+      wrong: [['a line graph', 'Does anything change over time here?'], ['a scatter plot', 'It compares two numbers for each runner. How many numbers do you have for each one?'], ['a pictograph', 'It uses small pictures for separate groups. Are the groups numbers here?']] },
+    { q: 'The numbers on the side of a bar graph start at 500. One bar shows 520, and the other one shows 560. How many times as tall does the second bar LOOK?', a: '3 times',
+      why: 'Step 1: The first bar shows only 520 − 500 = 20 above the start.\nStep 2: The second bar shows 560 − 500 = 60 above the start.\nStep 3: 60 ÷ 20 = 3, so it looks 3 times as tall, even though 560 is only a little more than 520.',
+      wrong: [['about 1.08 times', 'That is how the NUMBERS compare. How much of each bar do you see?'], ['40 times', 'That is the difference. How many times as tall is the bar?'], ['2 times', 'How much is each bar above 500?']] }],
+  tip: 'Look at the numbers on the side before you look at the bars.' });
 
 T('prob', {
   emoji: '🎡', title: 'How likely is it? Count the outcomes',
