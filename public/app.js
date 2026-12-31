@@ -182,11 +182,17 @@ function pickHist(){
 }
 // Starts the practice in st (its kind, topic and time are set). The page stays as it is until the first question is here.
 let pickGo = null, pickS = 0; // pickGo: the practice whose first question is on its way
+// Started from a child's page, a practice opens only when its questions are here: until then the page stays and the button says so
+// (Nehal, 2026-12-31: "Science start daily 10 minutes is flashing another webpage", which was the practice page of before).
+let pickBtn = null;
+const pickSoon = (b, start) => { btnFree(); pickBtn = [b, b.innerHTML]; b.disabled = true; b.textContent = 'Getting your questions…'; if (!b.checkVisibility || !b.checkVisibility()) document.body.insertAdjacentHTML('beforeend', '<p class="getq" role="status">🦉 Getting your questions…</p>'); setTimeout(() => { start(); if (!pickBusy) btnFree(); }, 30); };
+const btnFree = () => { if (pickBtn){ pickBtn[0].disabled = false; pickBtn[0].innerHTML = pickBtn[1]; } pickBtn = null; document.querySelectorAll('.getq').forEach(e => e.remove()); };
+let pickBusy = 0;      // the number of the start that waits for our server
 function pickStart(more, then){
   const s0 = st, me = ++pickS, here = () => st === s0 && me === pickS, go1 = () => { if (!here()) return; pickGo = s0; const pl = planOf(), sv = pl && plGet(), pw = pl && pl.weeks ? (sv ? planNow(sv, pl) : PLANS.current(PLANS.schoolStart(), pl.weeks.length)).n : 1;
     pickCall({ a: 'start', u: st.subject, g: st.grade, s: curState(), m: st.mode, t0: st.t0, tp: st.topic, d: st.daily ? 1 : 0, pd: st.planDay, wn: st.wn, pw, cp: curPart && curPart.id === st.topic ? curPart.i + 1 : 0, hist: pickHist(), seen: seenSend(), ...more })
-      .then(d => { if (!here()) return; pickGo = null; if (!d.add){ st = fresh(st.grade, st.kid, st.subject); save(); render(); return; } byId = {}; st.seq = []; st.started = true; pickPut(d); then(); }, () => { if (here()){ pickGo = null; packOops(go1); } }); };
-  st.started = false; st.seq = []; st.tk = null; st.end = 0; st.n = 0; st.cats = null; st.rep = null; items = []; go1();
+      .then(d => { if (me === pickBusy){ pickBusy = 0; btnFree(); } if (!here()) return; pickGo = null; if (!d.add){ st = fresh(st.grade, st.kid, st.subject); save(); render(); return; } byId = {}; st.seq = []; st.started = true; pickPut(d); then(); }, () => { if (me === pickBusy){ pickBusy = 0; btnFree(); } if (here()){ pickGo = null; packOops(go1); } }); };
+  st.started = false; st.seq = []; st.tk = null; st.end = 0; st.n = 0; st.cats = null; st.rep = null; items = []; pickBusy = me; go1();
 }
 // The page was opened again: the questions of the practice come once more. A practice from before 2026-12-31 has no ticket yet and gets one.
 let pickOp = null;
@@ -886,13 +892,15 @@ function wpSave(list){ const k = kidById(st.kid); save(); if (!k || st.preview) 
   try { localStorage.setItem(key, JSON.stringify(wpTrim(o))); syncMark(key); } catch(e){}
   const w = waGet(k.id, st.t0); if (w){ w.q.forEach(x => { x.m = (st.wp || {})[x.id] || null; }); waSet(k.id, w); } }
 const wpNote = (kid, x) => { const v = wpAll(kid)[x.t0]; return v && v[2] ? `<br><small>Written: ${v[0]}/${v[1]}, parent-scored${v[2] < v[3] ? ` (${v[2]} of ${v[3]} checked)` : ''}</small>` : ''; };
+const waLink = (kid, x) => { const w = waGet(kid, x.t0); return w && waFresh(x.t0) && w.q.length && !waOpen(w) ? `<br><button type="button" class="linkbtn wago" data-wago="${escA(x.t0)}">See the written answer${w.q.length > 1 ? 's' : ''}</button>` : ''; };
 /* Written answers saved for parent scoring (Nehal 2026-12-27: "it is not available on parent's dashboard", then his card pick
    "Save writing, parent turns it on"). A parent turns it on for one child (k.wsave, Account, Children); it is off by default
    and then the writing never leaves the device. When on, each finished practice with written answers makes one record,
    owl.wa.<kid>.<start time>, synced like other progress (the server takes it only while the setting is on) and deleted
    WA_DAYS days after the practice, or at once when the parent turns the setting off:
-   { t0, t1, g, sub, name, at, b: [checklist lengths of blank answers], q: [{ id, p: prompt, t: passage title, a: answer, r: checklist, s: sample answer, m: ticks or null }] }
-   The parent's to-do list (todoCard) shows the prompt, the answer and the checklist from the record itself. */
+   { t0, t1, g, sub, name, at, b: [checklist lengths of blank answers], q: [{ id, p: prompt, t: passage title, a: answer, r: checklist, s: sample answer, m: ticks or null }], d: when the parent pressed Done scoring }
+   The parent's to-do list (todoCard) shows the prompt, the answer and the checklist from the record itself. "Done scoring" (Nehal 2026-12-31)
+   takes it off that list; from then on it stands under Recent activity on the child's page (waDone), for the parent and the child. */
 const WA_DAYS = 30, WA_RE = /^owl\.wa\.(k_[A-Za-z0-9_-]+)\.(\d+)$/;
 const waKey = (kid, t0) => `owl.wa.${kid}.${t0}`, waFresh = t0 => +t0 > Date.now() - WA_DAYS * 864e5;
 const waGet = (kid, t0) => { try { const w = JSON.parse(localStorage.getItem(waKey(kid, t0))); return w && Array.isArray(w.q) ? w : null; } catch(e){ return null; } };
@@ -901,6 +909,7 @@ function waAll(kid){ const out = []; try { for (let i = 0; i < localStorage.leng
 // Same totals as the checklist on the score report: once one answer is scored, a blank answer counts as checked with 0 points.
 const waTot = w => { const on = w.q.filter(x => x.m), b = on.length ? (w.b || []) : []; return { got: on.reduce((n, x) => n + x.m.filter(v => v === 1).length, 0), max: on.reduce((n, x) => n + x.r.length, 0) + b.reduce((n, v) => n + v, 0), n: on.length + b.length, all: w.q.length + (w.b || []).length, left: w.q.length - on.length }; };
 const waLine = t => t.left ? `${t.left} to score` : `scored: ${t.got} of ${t.max} points`;
+const waOpen = w => !w.d || waTot(w).left > 0;   // still on the parent's to-do list
 function waScore(kid, w){ const t = waTot(w), o = wpAll(kid), key = `owl.wp.${kid}.s`; o[w.t0] = [t.got, t.max, t.n, t.all, Date.now()]; try { localStorage.setItem(key, JSON.stringify(wpTrim(o))); syncMark(key); } catch(e){} }
 // Saved writing is removed from this device when it is too old or when the parent has the setting off for that child. While one child is
 // signed in, a brother's or sister's writing is left alone: it may not have reached the account yet.
@@ -3623,6 +3632,7 @@ function question(){
   app.querySelectorAll('[data-m]').forEach(s => s.onchange = () => {
     const v = st.ans[it.id] || []; v[+s.dataset.m] = s.value; st.ans[it.id] = v; save();
   });
+  if (chk && wr) wr.readOnly = true;   // the list and the sample answer are on the screen now, so the answer stays as the child wrote it
   if (chk) app.querySelectorAll('input, select, [data-p], [data-h], [data-bv], [data-ins], [data-np]').forEach(el => el.disabled = true);
   if (hintOn && it.type === 'mc'){ const w = app.querySelector(`input[name=q][value="${st.try1[it.id]}"]`); if (w){ w.disabled = true; w.closest('.opt').classList.add('tried'); } }
   const fin = !tp && (st.i === n-1 || (st.i === items.length-1 && st.end));
@@ -3719,22 +3729,22 @@ function key(it){
 }
 
 // The checklist under a written answer. On a child's own sign-in it stays locked until a parent opens it.
-function wpBox(it, lock){
+function wpBox(it, lock, own){
   const m = (st.wp || {})[it.id], blank = !String(st.ans[it.id] || '').trim();
   return `<fieldset class="wpbox" data-wp="${escA(it.id)}"><legend>Checklist for a strong answer</legend>
-    <p class="note">${blank ? 'Nothing was written, so there is nothing to score.' : lock ? 'A parent scores this answer. Parent: tap the button, then tick each line the answer really does.' : 'Parent: tick each line the answer really does. Each line is 1 point.'}</p>
-    ${!blank && lock ? '<p style="margin:0 0 8px"><button type="button" class="sun small" data-wpopen>A parent is here to score</button></p>' : ''}
+    <p class="note">${blank ? 'Nothing was written, so there is nothing to score.' : own ? 'A parent scores this on their own My kids page. The ticks show here afterward.' : lock ? 'A parent scores this answer. Parent: tap the button, then tick each line the answer really does.' : 'Parent: tick each line the answer really does. Each line is 1 point.'}</p>
+    ${!blank && lock && !own ? '<p style="margin:0 0 8px"><button type="button" class="sun small" data-wpopen>A parent is here to score</button></p>' : ''}
     ${it.rubric.map((x, j) => `<label><input type="checkbox" data-j="${j}"${m && m[j] === 1 ? ' checked' : ''}${blank || lock ? ' disabled' : ''}><span>${esc(x)}</span></label>`).join('')}
     ${blank || lock ? '' : `<label class="wpnone"><input type="checkbox" data-none${m && !m.includes(1) ? ' checked' : ''}><span>None of these yet (0 points)</span></label>`}
     <p class="wppts" role="status"></p></fieldset>`;
 }
-function wpBind(list){
+function wpBind(list, own){
   const app = document.getElementById('app'), sum = document.getElementById('wpsum'); if (!list.length) return;
   const can = list.filter(i => String(st.ans[i.id] || '').trim());
   // A blank answer earns no points; it counts as checked once the parent has scored another answer.
   const paint = () => { const t = wpSum(list), left = can.filter(i => !(st.wp || {})[i.id]).length;
     sum.innerHTML = !can.length ? '<b>Written answers</b><span>None were written.</span>'
-      : `<b>Written answers: ${t.n ? `${t.got} of ${t.max} points` : 'not scored yet'}</b><span>${t.n ? 'Parent-scored, not part of the score above.' : 'A parent can score them with the checklist.'}${left && t.n ? ` ${left} still to check.` : ''}</span>${left ? `<button type="button" class="linkbtn" id="wpgo">${t.n ? 'Keep scoring' : 'Score them now'}</button>` : ''}`;
+      : `<b>Written answers: ${t.n ? `${t.got} of ${t.max} points` : 'not scored yet'}</b><span>${t.n ? 'Parent-scored, not part of the score above.' : own ? 'A parent scores them on their own My kids page.' : 'A parent can score them with the checklist.'}${left && t.n ? ` ${left} still to check.` : ''}</span>${left && !own ? `<button type="button" class="linkbtn" id="wpgo">${t.n ? 'Keep scoring' : 'Score them now'}</button>` : ''}`;
     const go = document.getElementById('wpgo'); if (go) go.onclick = () => { const i = can.find(i => !(st.wp || {})[i.id]), el = i && app.querySelector(`[data-wp="${i.id}"]`); if (el){ el.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }); const f = el.querySelector('input:not(:disabled),button'); if (f) f.focus({ preventScroll: true }); } };
     app.querySelectorAll('[data-wp]').forEach(f => { const m = (st.wp || {})[f.dataset.wp]; f.querySelector('.wppts').textContent = m && String(st.ans[f.dataset.wp] || '').trim() ? `Parent score: ${m.filter(x => x === 1).length} of ${m.length} points` : ''; }); };
   app.querySelectorAll('[data-wp]').forEach(f => { const id = f.dataset.wp, it = list.find(i => i.id === id), boxes = [...f.querySelectorAll('[data-j]')], none = f.querySelector('[data-none]');
@@ -3938,7 +3948,7 @@ function report(){
   res.forEach(r => { const c = itemSkill(r.it), x = bench[c] || (bench[c] = { c, cat: r.it.cat, ok: 0, n: 0, ex: null, ms: [] }); x.n++; if (r.ok) x.ok++; else { const ex = (r.it.heard ? 'Heard: ' + r.it.heard : r.it.stem).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (!x.ex) x.ex = ex; x.ms.push(ex); } });
   const weakB = Object.values(bench).filter(b => b.ok < b.n).sort((a, b) => (a.ok / a.n) - (b.ok / b.n) || a.c.localeCompare(b.c));
   const pace = timed() ? { per: (st.t1 - st.t0) / 60000 / items.length, target: testMinutes() / items.length } : null;
-  const wchk = wres.filter(r => (r.it.rubric || []).length).map(r => r.it), wlock = fam.kidMode && !st.wpOpen;
+  const wchk = wres.filter(r => (r.it.rubric || []).length).map(r => r.it), wown = () => fam.kidMode && kid && !!waGet(kid.id, st.t0), wlk = () => fam.kidMode && (!st.wpOpen || wown());
   const wAny = wchk.some(i => String(st.ans[i.id] || '').trim());
   if (kid && !st.preview && wAny){
     waPut(kid, wres, `${gname(st.grade)} ${prof || !ccMode() ? tinfo('short') : SUBJ[st.subject].name} · ${st.mode === 'full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : 'Topic practice' + (topicOf() ? ': ' + topicOf().name : '')) : 'Quick sample'}`);
@@ -3948,11 +3958,11 @@ function report(){
   const newBadges = kid && !st.preview ? (() => { const before = earned(prevH, kid), cur = { t0: st.t0, t1: st.t1, grade: st.grade, test: bank.short, subj: st.subject, mode: modeKey(), got, n: tot, cats: Object.fromEntries(byCat.map(b => [b.c, [b.ok, b.n]])), missed: [] }; const after = earned([...prevH, cur], kid); return badgesOf(stkList([...prevH, cur], kid)).filter(b => after.has(b[0]) && !before.has(b[0])); })() : [];
 
   app.innerHTML = `
-    ${kid ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="note" id="savenote" style="margin:0">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : unsentGet().some(x => x.kid === kid.id && x.t0 === st.t0) ? UNSENT_NOTE : fam.kidMode ? 'Saved to your account.' : `Saved to ${esc(kid.nick)}'s account.`}</p><a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a></div>` : ''}
-    <div class="rjump" role="group" aria-label="Go to a part of this report"><button type="button" data-rj="rpq">Question review</button><button type="button" data-rj="rpm">What this means</button>${weakB.length ? '<button type="button" data-rj="rps">Skills to practice next</button>' : ''}</div>
+    ${kid ? `<p class="note" id="savenote" role="status">${st.preview ? `👀 <b>Parent preview.</b> This result was not saved, and ${esc(kid.nick)}'s scores, plan and skills did not change.` : unsentGet().some(x => x.kid === kid.id && x.t0 === st.t0) ? UNSENT_NOTE : ''}</p>` : ''}
+    <div class="reptop"><div class="rjump" role="group" aria-label="Go to a part of this report"><button type="button" data-rj="rpq">Question review</button><button type="button" data-rj="rpm">What this means</button>${weakB.length ? '<button type="button" data-rj="rps">Skills to practice next</button>' : ''}</div>${kid ? `<a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a>` : ''}</div>
     <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(prof || !ccMode() ? tinfo('short') : SUBJ[st.subject].name /* Star is Florida's K-2 test */)} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : (topicOf() && topicOf().sim ? 'Simulation practice: ' : 'Topic practice: ') + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
-      <div><div class="big">${got}/${tot}</div><p class="bigu">${ptsNote ? 'points' : `question${tot === 1 ? '' : 's'} right`}</p><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on the ${res.length} question${res.length === 1 ? '' : 's'} scored by Owlmark` : ''}`}${wres.length ? `. Plus ${wres.length === 1 ? '1 written answer' : `${wres.length} written answers`} ${wchk.length ? 'for a parent to score' : 'to read together'}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>${((st.mode === 'weekly' || st.mode === 'full') && (st.rep || {}).hard) && !fam.kidMode ? `<p class="note" style="margin:4px 0 0"><b>How hard it was:</b> ${((st.rep || {}).hard || '')}. ${(st.rep || {}).same ? 'Every child gets the same mix.' : 'The questions follow your child\'s level, so look at this and the score together.'}</p>` : ''}
+      <div><div class="big${pct < 60 ? ' low' : ''}">${got}/${tot}</div><p class="bigu">${ptsNote ? 'points' : `question${tot === 1 ? '' : 's'} right`}</p><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on the ${res.length} question${res.length === 1 ? '' : 's'} scored by Owlmark` : ''}`}${wres.length ? `. Plus ${wres.length === 1 ? '1 written answer' : `${wres.length} written answers`} ${wchk.length ? 'for a parent to score' : 'to read together'}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>${((st.mode === 'weekly' || st.mode === 'full') && (st.rep || {}).hard) && !fam.kidMode ? `<p class="note" style="margin:4px 0 0"><b>How hard it was:</b> ${((st.rep || {}).hard || '')}. ${(st.rep || {}).same ? 'Every child gets the same mix.' : 'The questions follow your child\'s level, so look at this and the score together.'}</p>` : ''}
         ${wchk.length ? '<div class="wpsum" id="wpsum" role="status"></div>' : ''}
         ${kid && !st.preview && wAny ? `<p class="note" style="margin:6px 0 0"><small>${kid.wsave ? `These written answers are saved to the family account for ${WA_DAYS} days, so a parent can also score them from the to-do list on the parent dashboard.` : `${fam.kidMode ? 'Parents: to' : 'To'} score from your own dashboard on any device, turn on "Save written answers" for ${esc(kid.nick)} under Account, Children.`}</small></p>` : ''}
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
@@ -3974,7 +3984,7 @@ function report(){
       ${st.mode === 'sample' ? '<li>This was a short sample. A full-length test gives a much clearer picture of each skill area.</li>' : ''}
     </ul></section>
     ${st.mode === 'sample' && !family() && !fam.kidMode ? upsell('Full-length tests') : ''}
-    ${wres.map((r, wj) => `<section class="rbox"${wj ? '' : ' id="wpfirst"'}><h3>Written response (not in the score)</h3><p class="note">${esc(prof && prof.writeNote || 'Read the answer together and score it with the checklist. On test day, trained readers score this kind of answer with the state\'s own scoring guide, so these points are only a guide.')}</p>${r.it.pt ? `<details class="ptd"><summary>See the task: ${esc(psgOf(r.it.psg).title)}</summary>${passage(r.it.psg)}</details>` : ''}<p><b>Prompt:</b> ${escLn(r.it.stem)}</p><div style="white-space:pre-wrap;background:#f6fafb;color:#10262d;border-radius:12px;padding:12px 14px">${esc(String(st.ans[r.it.id] || '').trim() || 'No answer was written.')}</div><p class="note">${String(st.ans[r.it.id] || '').trim().split(/\s+/).filter(Boolean).length} words</p>${(r.it.rubric || []).length ? wpBox(r.it, wlock) : ''}${r.it.model ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(r.it.model)}</p></details>` : ''}</section>`).join('')}
+    ${wres.map((r, wj) => `<section class="rbox"${wj ? '' : ' id="wpfirst"'}><h3>Written response (not in the score)</h3><p class="note">${esc(prof && prof.writeNote || 'Read the answer together and score it with the checklist. On test day, trained readers score this kind of answer with the state\'s own scoring guide, so these points are only a guide.')}</p>${r.it.pt ? `<details class="ptd"><summary>See the task: ${esc(psgOf(r.it.psg).title)}</summary>${passage(r.it.psg)}</details>` : ''}<p><b>Prompt:</b> ${escLn(r.it.stem)}</p><div style="white-space:pre-wrap;background:#f6fafb;color:#10262d;border-radius:12px;padding:12px 14px">${esc(String(st.ans[r.it.id] || '').trim() || 'No answer was written.')}</div><p class="note">${String(st.ans[r.it.id] || '').trim().split(/\s+/).filter(Boolean).length} words</p>${(r.it.rubric || []).length ? wpBox(r.it, wlk(), wown()) : ''}${r.it.model ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(r.it.model)}</p></details>` : ''}</section>`).join('')}
     ${weakB.length ? `<section class="rbox" id="rps"><h3>Skills to practice next</h3><div class="scroll"><table class="hist"><thead><tr><th>Skill</th><th>Right</th><th>Example question missed</th></tr></thead><tbody>${weakB.map(b => `<tr><td><b>${esc(b.c)}</b><br><small>${esc(cats[b.cat] || '')}</small></td><td class="nw">${b.ok} of ${b.n}</td><td>${esc(b.ex.length > 110 ? b.ex.slice(0, 107) + '...' : b.ex)}</td></tr>`).join('')}</tbody></table></div></section>` : '<section class="rbox"><p>No missed questions. Nice!</p></section>'}
     <section class="rbox" id="rpq"><h3>Question review</h3><p class="note" style="margin-top:-4px">Tap a question to open it. Questions to review again are open.</p>
     <div class="review">${all.map((r,j) => `
@@ -3992,7 +4002,7 @@ function report(){
     <p class="note" style="margin-top:18px">${prof && prof.note ? kidVoice(esc(prof.note)) : ccMode() ? 'Practice results are not official state test scores and do not predict a state test result.' : 'Practice results are not official FAST scores and do not predict a FAST achievement level.'}</p>
     <div class="nav2">${st.mode === 'topic' && !st.planDay && !st.daily ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another topic</button></span>` : !st.planDay && (st.mode === 'weekly' || st.mode === 'full') ? `<span class="row-b"><button class="ghost" id="tagain" type="button">🔁 Try again</button><button class="ghost" id="again" type="button">Pick another test</button></span>` : st.daily ? '<button class="ghost" id="again" type="button">More practice</button>' : `<button class="ghost" id="again" type="button">Try again or pick another ${kid ? 'test' : 'grade'}</button>`}${kid ? `<a class="btn sun" href="${fam.kidMode ? '#family' : '#child/' + esc(kid.id)}">${fam.kidMode ? '🏠 Back to my page' : `See ${esc(kid.nick)}'s progress`}</a>` : `<a class="btn sun" href="${fam.state === 'in' ? '#account' : '#create'}">${fam.state === 'in' ? 'Add a child to save results' : 'Save results with a free account'}</a>`}</div>`;
   app.querySelectorAll('[data-rj]').forEach(b => b.onclick = () => { const x = document.getElementById(b.dataset.rj), h = x && x.querySelector('h3'); if (!x) return; x.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }); if (h){ h.tabIndex = -1; h.focus({ preventScroll: true }); } });
-  wpBind(wchk);
+  wpBind(wchk, wown());
   const lg = document.getElementById('lpgo'); if (lg) lg.onclick = () => startRecheck(kid.id, st.t0);
   const ls = document.getElementById('lpskip'); if (ls) ls.onclick = () => askYes('Skip the re-check?', 'You will see every answer now. Owlmark then cannot tell why these points were lost.', 'Skip it', 'Keep the re-check', () => { lpPut(kid.id, st.t0, { ...lpR, done: 2 }); render(); goPractice(); });
   app.querySelectorAll('.lp [data-do=topic]').forEach(b => b.onclick = () => { const id = b.dataset.t; st = fresh(st.grade, kid.id, 'math'); save(); setup(st.grade); lessonOf(id) ? showLesson(id, () => startTopic(id)) : startTopic(id); });
@@ -4130,7 +4140,7 @@ function partScreen(){
   tlPanel(); if (timed()){ clock(); tick = setInterval(clock, 1000); }
 }
 function packOops(again){
-  clearInterval(tick); tick = null;
+  clearInterval(tick); tick = null; if (curView() === 'family') practiceOn(true);
   document.getElementById('app').innerHTML = `<div class="gstart"><h3>The questions did not load</h3><p>Please check the internet connection and try again. ${st.started ? 'Your answers so far are safe on this device.' : ''}</p><div class="row-b"><button class="sun" type="button" id="packre">Try again</button></div></div>`;
   document.getElementById('packre').onclick = () => { packErr = false; again ? again() : render(); };
 }
@@ -4259,7 +4269,7 @@ document.addEventListener('click', e => { const a = e.target.closest('#app a[hre
 document.addEventListener('click', e => { if (e.target.closest('nav a[href="#family"]') && curView() === 'family'){ practiceOn(false); if (location.hash === '#family') renderFamily(); window.scrollTo(0, 0); } });
 // A link to the page you are already on: go back to the top of it (e.g. "See progress" after a test).
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === location.hash && VIEWS[location.hash.slice(1)]){ practiceOn(false); window.scrollTo(0, 0); } });
-function goPractice(at){ if (curView() === 'family'){ practiceOn(true); prOpen(); } if (document.body.classList.contains('plat-drc')){ window.scrollTo({ top: 0, behavior: 'instant' }); return; } (document.getElementById(at || 'practice') || document.getElementById('practice')).scrollIntoView({ block: 'start' }); }
+function goPractice(at){ const came = curView() === 'family' && !document.getElementById('practice').classList.contains('on'); if (curView() === 'family'){ practiceOn(true); prOpen(); } if (document.body.classList.contains('plat-drc')){ window.scrollTo({ top: 0, behavior: 'instant' }); return; } (document.getElementById(at || 'practice') || document.getElementById('practice')).scrollIntoView(came ? { block: 'start', behavior: 'instant' } : { block: 'start' }); }   // from the child's page it opens at the top, without a scroll
 // "including 2 written answers": the chooser's total then adds up with the test description, which counts them apart.
 // Counted from the state profile: the written questions of a full test, and a performance task's own ("2 or 3" when tasks differ).
 const writeN = () => (packMeta() || {}).wn || 0, writeTxt = () => (packMeta() || {}).wt || '0', ptN = () => (packMeta() || {}).pt || 0; // written answers and performance task of a full test
@@ -5163,7 +5173,7 @@ function planCard(k, subj){
 }
 function startDaily(kid, subj){
   const k = kidById(kid), p = k && dailyParts(k, subj); if (!p) return;
-  pane = 'plan'; st = fresh(p.g, k.id, subj); setup(st.grade); practiceOn(true);
+  pane = 'plan'; st = fresh(p.g, k.id, subj); setup(st.grade);
   Object.assign(st, { preview: pvFor(k.id), mode: 'topic', topic: null, daily: 1, chk: {}, try1: {}, planDay: null, t0: Date.now(), dpart: {}, dtop: {} });
   const l = x => p[x].map(t => t.id); // the 10 are shared out over the parts this child has: 3 review, 4 fix, 3 new when all three are there
   pickStart({ p: { fresh: l('fresh'), fix: l('fix'), now: l('now') } }, () => { save(); render(); goPractice(); });
@@ -5266,7 +5276,7 @@ function childPage(k){
         </div>${family(subj) ? pathCard(k, subj, mine) : ''}<div${kidV && !all.length ? ' hidden' : ''}>
         ${scoreCard(subj, tests, mine.filter(x => !tests.includes(x)))}
         ${pc.six}
-        <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)${wpNote(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div></div>
+        <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)<span data-wprow="${escA(x.t0)}">${wpNote(k.id, x)}</span>${waLink(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${waDone(k, mine)}${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div></div>
       </div>
       <div class="ccol">
         ${family(subj) && subj === 'math' ? wsCard(k) : ''}
@@ -5373,25 +5383,44 @@ document.addEventListener('click', e => {
 
 /* Your to-do list (Nehal 2026-12-27): what is waiting for the parent, at the top of the dashboard. Today: written answers to
    read and score (only for children with "Save written answers" on) and an earned reward to give. Hidden when empty. */
-function waItem(k, w){
-  const t = waTot(w), nk = esc(k.nick), day = new Date(w.t1 || w.t0).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  return `<details class="todo" data-wak="${escA(k.id)}" data-wat="${escA(w.t0)}"><summary><b><span aria-hidden="true">✍️</span> ${t.left ? `Score ${nk}'s written answer${w.q.length > 1 ? 's' : ''}` : `${nk}'s written answer${w.q.length > 1 ? 's' : ''}`}</b><small>${esc(w.name || 'Practice')} · ${day} · <span data-wasum>${waLine(t)}</span></small><span class="todo-go">${t.left ? 'Read and score' : 'Open'} ▾</span></summary>
-    <p class="note">Read each answer, then tick every line the answer really does. Each line is 1 point. Points are saved as you tick. They never change the test score.</p>
+function waItem(k, w, at = 'todo'){
+  const t = waTot(w), nk = esc(k.nick), many = w.q.length > 1, kidV = fam.kidMode, day = new Date(w.t1 || w.t0).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  return `<details class="todo" data-wak="${escA(k.id)}" data-wat="${escA(w.t0)}"><summary><b><span aria-hidden="true">✍️</span> ${at === 'todo' ? `Score ${nk}'s written answer${many ? 's' : ''}` : `${kidV ? 'My' : `${nk}'s`} written answer${many ? 's' : ''}`}</b><small>${esc(w.name || 'Practice')} · ${day} · <span data-wasum>${waLine(t)}</span></small><span class="todo-go">${at === 'todo' ? 'Read and score' : 'Open'} ▾</span></summary>
+    ${kidV ? '<p class="note">A parent read this and ticked what you did. The open circles are ideas for next time.</p>' : `<p class="note">Read each answer, then tick every line the answer really does. Each line is 1 point. Points are saved as you tick. They never change the test score.${at === 'todo' ? ' When you are finished, press Done scoring.' : ''}</p>`}
     ${w.q.map((x, i) => `<section class="waq"><p class="note" style="margin:0">Written answer ${i + 1} of ${w.q.length}${x.t ? ` · about "${esc(x.t)}"` : ''}</p><p><b>Prompt:</b> ${esc(x.p)}</p><div class="wans">${esc(x.a)}</div><p class="note">${String(x.a).split(/\s+/).filter(Boolean).length} words</p>
-      <fieldset class="wpbox" data-waq="${i}"><legend>Checklist for a strong answer</legend>${x.r.map((r, j) => `<label><input type="checkbox" data-waj="${j}"${x.m && x.m[j] === 1 ? ' checked' : ''}><span>${esc(r)}</span></label>`).join('')}
-        <label class="wpnone"><input type="checkbox" data-wanone${x.m && !x.m.includes(1) ? ' checked' : ''}><span>None of these yet (0 points)</span></label><p class="wppts" role="status">${x.m ? `Parent score: ${x.m.filter(v => v === 1).length} of ${x.r.length} points` : ''}</p></fieldset>
-      ${x.s ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(x.s)}</p></details>` : ''}</section>`).join('')}</details>`;
+      ${kidV ? `<div class="wpbox"><b>Checklist for a strong answer</b><ul class="wasee">${x.r.map((r, j) => { const on = x.m && x.m[j] === 1; return `<li class="${on ? 'on' : ''}"><span aria-hidden="true">${on ? '✓' : '○'}</span><span><span class="sr" style="position:absolute;left:-9999px">${on ? 'Done: ' : 'Not yet: '}</span>${esc(r)}</span></li>`; }).join('')}</ul><p class="wppts">${x.m ? `Parent score: ${x.m.filter(v => v === 1).length} of ${x.r.length} points` : ''}</p></div>`
+      : `<fieldset class="wpbox" data-waq="${i}"><legend>Checklist for a strong answer</legend>${x.r.map((r, j) => `<label><input type="checkbox" data-waj="${j}"${x.m && x.m[j] === 1 ? ' checked' : ''}><span>${esc(r)}</span></label>`).join('')}
+        <label class="wpnone"><input type="checkbox" data-wanone${x.m && !x.m.includes(1) ? ' checked' : ''}><span>None of these yet (0 points)</span></label><p class="wppts" role="status">${x.m ? `Parent score: ${x.m.filter(v => v === 1).length} of ${x.r.length} points` : ''}</p></fieldset>`}
+      ${x.s ? `<details><summary>See a sample strong answer</summary><p style="white-space:pre-wrap">${esc(x.s)}</p></details>` : ''}</section>`).join('')}
+    ${at === 'todo' ? '<div class="wafin"><button type="button" class="sun" data-wadone>Done scoring</button><p class="err" role="alert"></p></div>' : ''}</details>`;
 }
+// Under Recent activity on the child's page: the written answers a parent has finished scoring, while they are kept.
+function waDone(k, mine){
+  const on = new Set(mine.map(x => +x.t0)), L = waAll(k.id).filter(w => !waOpen(w) && on.has(+w.t0)); if (!L.length) return '';
+  return `<details class="todo-done" id="wadone"><summary>${fam.kidMode ? 'My written answers' : 'Written answers you scored'} in the last ${WA_DAYS} days (${L.length})</summary>${L.map(w => waItem(k, w, 'page')).join('')}</details>`;
+}
+let waSaid = '';   // the line shown on the to-do list right after Done scoring
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-wadone],[data-wago]'); if (!b) return;
+  if (b.dataset.wago !== undefined){ const box = document.getElementById('wadone'), d = box && [...box.querySelectorAll('[data-wat]')].find(x => x.dataset.wat === b.dataset.wago); if (!d) return;
+    box.open = d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); d.querySelector('summary').focus({ preventScroll: true }); return; }
+  const d = b.closest('[data-wak]'), k = d && kidById(d.dataset.wak), w = k && !fam.kidMode && waGet(k.id, d.dataset.wat); if (!w) return;
+  const t = waTot(w);
+  if (t.left){ d.querySelector('.wafin .err').textContent = w.q.length > 1 ? `${t.left} answer${t.left > 1 ? 's are' : ' is'} not scored yet. Tick a line, or "None of these yet", for each one.` : 'Tick a line first, or "None of these yet".'; const f = d.querySelectorAll('[data-waq]')[w.q.findIndex(x => !x.m)]; if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  w.d = Date.now(); waSet(k.id, w); waScore(k.id, w);
+  waSaid = `<p class="infonote" role="status" id="wasaid" tabindex="-1" style="margin:0 0 8px">✓ Saved: ${t.got} of ${t.max} points for ${esc(k.nick)}. You can see the answer again on <a href="#child/${escA(k.id)}">${esc(k.nick)}'s page</a>, under Recent activity.</p>`;
+  renderFamily(); const n = document.getElementById('wasaid'); if (n){ n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'center' }); }
+});
+window.addEventListener('hashchange', () => { waSaid = ''; });
 function todoCard(){
   if (fam.kidMode || fam.state !== 'in') return '';
-  const rows = fam.kids.filter(k => k.wsave).flatMap(k => waAll(k.id).map(w => ({ k, w, left: waTot(w).left }))), open = rows.filter(r => r.left), done = rows.filter(r => !r.left);
+  const rows = fam.kids.filter(k => k.wsave).flatMap(k => waAll(k.id).filter(waOpen).map(w => ({ k, w })));
   const rw = fam.kids.flatMap(k => { const c = earned(fam.hist[k.id] || [], k).size; return rwOf(k).filter(r => c - (r.b || 0) >= r.n).map(r => ({ k, r })); });
-  if (!rows.length && !rw.length) return '';
+  if (!rows.length && !rw.length && !waSaid) return '';
   return `<div class="asec todos" id="todo"><h3>📋 Your to-do list</h3>
-    ${open.length || rw.length ? '' : '<p class="note" style="margin:0 0 8px">Nothing is waiting for you.</p>'}
+    ${waSaid}${rows.length || rw.length ? '' : '<p class="note" style="margin:0">Nothing else is waiting for you.</p>'}
     ${rw.map(({ k, r }) => `<p class="todo todo-rw"><span><b><span aria-hidden="true">🎁</span> Give ${esc(k.nick)} the reward: ${esc(r.t)}</b><small>${esc(k.nick)} earned it. Then press "Mark as given" on <a href="#child/${escA(k.id)}">${esc(k.nick)}'s page</a>.</small></span></p>`).join('')}
-    ${open.map(r => waItem(r.k, r.w)).join('')}
-    ${done.length ? `<details class="todo-done"><summary>Written answers scored in the last ${WA_DAYS} days (${done.length})</summary>${done.map(r => waItem(r.k, r.w)).join('')}</details>` : ''}
+    ${rows.map(r => waItem(r.k, r.w)).join('')}
     ${rows.length ? `<p class="note" style="margin:8px 0 0"><small>Written answers are kept for ${WA_DAYS} days because "Save written answers" is on. You can turn it off for each child under Account, Children, which deletes the saved writing.</small></p>` : ''}</div>`;
 }
 document.addEventListener('change', e => {
@@ -5404,6 +5433,8 @@ document.addEventListener('change', e => {
   waSet(kid, w); waScore(kid, w);
   box.querySelector('.wppts').textContent = x.m ? `Parent score: ${x.m.filter(v => v === 1).length} of ${x.r.length} points` : '';
   const sm = d.querySelector('[data-wasum]'); if (sm) sm.textContent = waLine(waTot(w));
+  const er = d.querySelector('.wafin .err'); if (er) er.textContent = '';
+  const row = document.querySelector(`[data-wprow="${w.t0}"]`); if (row) row.innerHTML = wpNote(kid, w);
 });
 /* Family reward: a parent picks a real treat earned with new stickers. Kids see it on their page (read only). */
 let rwEdit = null; // { id, slot } while a parent is writing or changing a reward
@@ -5589,18 +5620,18 @@ function renderFamily(){
       if (b.dataset.do === 'discard'){ const n = Object.keys(st.ans || {}).length; if (n && !askOk){ askYes('Discard this practice?', `${n} answer${n === 1 ? '' : 's'} will be erased.`, 'Yes, discard it', 'Keep it', () => b.click()); return; } st = fresh(st.grade, st.kid, st.subject); save(); renderFamily(); return; }
       // Starting something new replaces unfinished practice: ask first, so work is never lost by surprise.
       if (['daily', 'pday', 'pathtest', 'recheck', 'practice', 'topics', 'test', 'topic'].includes(b.dataset.do) && st.started && !st.done && !st.pre && st.kid === (k ? k.id : st.kid) && Object.keys(st.ans || {}).length && !askOk){ askYes('Start something new?', `You have unfinished practice with ${Object.keys(st.ans).length} answer${Object.keys(st.ans).length === 1 ? '' : 's'} saved. Starting something new erases it.`, 'Yes, start something new', 'Keep my unfinished practice', () => b.click(), () => wipTop(famEl)); return; }
-      if (b.dataset.do === 'daily'){ startDaily(id, b.dataset.s); return; }
-      if (b.dataset.do === 'pday'){ pane = 'plan'; planWeek = null; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); practiceOn(true); render(); goPractice();
-        const go = document.querySelector(`#app [data-pday="${b.dataset.day}"]`); if (go) go.click(); return; }
+      if (b.dataset.do === 'daily'){ pickSoon(b, () => startDaily(id, b.dataset.s)); return; }
+      if (b.dataset.do === 'pday'){ pickSoon(b, () => { pane = 'plan'; planWeek = null; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); render();
+        const go = document.querySelector(`#app [data-pday="${b.dataset.day}"]`); if (go) go.click(); if (!pickBusy) goPractice(); }); return; }
       if (b.dataset.do === 'recheck'){ startRecheck(k.id, +b.dataset.t); return; }
-      if (b.dataset.do === 'pathtest'){ pane = 'test'; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); practiceOn(true); startTest('full'); return; }
+      if (b.dataset.do === 'pathtest'){ pickSoon(b, () => { pane = 'test'; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); startTest('full'); }); return; }
       if (b.dataset.do === 'seerep'){ practiceOn(true); render(); renderFamily(); goPractice(); return; }
       if (b.dataset.do === 'resume'){ famSubj = st.subject || famSubj; practiceOn(true); renderFamily(); goPractice(); return; }
       if (['practice', 'topics', 'test'].includes(b.dataset.do)){ pane = { practice: 'plan', topics: 'topic', test: 'test' }[b.dataset.do];   // yellow follows the open section
         b.parentElement.querySelectorAll('[data-do=practice],[data-do=topics],[data-do=test]').forEach(x => { const on = x === b; x.classList.toggle('sun', on); x.classList.toggle('ghost', !on); }); }
       if (b.dataset.do === 'practice' || b.dataset.do === 'topics'){ st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); render(); goPractice(); return; }
       if (b.dataset.do === 'test'){ st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); render(); goPractice('testsec'); return; }
-      if (b.dataset.do === 'topic'){ pane = 'plan'; st = fresh(b.dataset.g, id, b.dataset.s); if (!family(b.dataset.s)) { save(); render(); goPractice(); return; } setup(st.grade); practiceOn(true); const tid = b.dataset.t; if (lessonOf(tid)){ const go = () => startTopic(tid); go.n = TOPIC_N; showLesson(tid, go); goPractice(); } else startTopic(tid); }
+      if (b.dataset.do === 'topic'){ pane = 'plan'; st = fresh(b.dataset.g, id, b.dataset.s); if (!family(b.dataset.s)) { save(); render(); goPractice(); return; } setup(st.grade); const tid = b.dataset.t; if (lessonOf(tid)){ practiceOn(true); const go = () => startTopic(tid); go.n = TOPIC_N; showLesson(tid, go); goPractice(); } else pickSoon(b, () => startTopic(tid)); }
     });
     bindActions(famEl, renderFamily);
     return;
@@ -5624,8 +5655,8 @@ function renderFamily(){
     if (b.dataset.do === 'topic') toChild(id);
     switch (b.dataset.do){
       case 'topic': { if (!family(b.dataset.s)) { st = fresh(b.dataset.g, id || null, b.dataset.s); save(); render(); goPractice(); return; }
-        st = fresh(b.dataset.g, id || null, b.dataset.s); setup(st.grade); practiceOn(true); const tid = b.dataset.t;
-        if (lessonOf(tid)){ const go = () => startTopic(tid); go.n = TOPIC_N; showLesson(tid, go); goPractice(); } else startTopic(tid); return; }
+        st = fresh(b.dataset.g, id || null, b.dataset.s); setup(st.grade); const tid = b.dataset.t;
+        if (lessonOf(tid)){ practiceOn(true); const go = () => startTopic(tid); go.n = TOPIC_N; showLesson(tid, go); goPractice(); } else pickSoon(b, () => startTopic(tid)); return; }
       case 'view': famView = famView === id ? null : id; break;
       case 'edit': famEdit = id; location.hash = 'account'; return;
     }
