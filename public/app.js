@@ -791,7 +791,7 @@ function lvBody(at){
 function lvSend(b){
   const k = JSON.stringify(b); let e = LVQ.get(k); if (e && !(e.bad && Date.now() - e.bad > 4000)) return e;
   e = { r: null, bad: 0 }; LVQ.set(k, e); if (LVQ.size > 40) LVQ.delete(LVQ.keys().next().value);
-  e.p = fetch('/api/next', { method: 'POST', credentials: 'omit', headers: { 'content-type': 'application/json' }, body: k }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.L) e.r = d; else e.bad = Date.now(); }).catch(() => { e.bad = Date.now(); });
+  e.p = fetch('/api/next', { method: 'POST', credentials: 'omit', headers: { 'content-type': 'application/json' }, body: k }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.L){ e.r = d; if (d.m !== undefined) st.lvM = d.m; } else e.bad = Date.now(); }).catch(() => { e.bad = Date.now(); });
   return e;
 }
 // The reply for this place if it is here; else the level the set has now.
@@ -1916,7 +1916,7 @@ const figs = {
     return svg(X + Math.max(...f.rows.map(r => r[1])) * S + 6, f.rows.length * 78, f.rows.map(([a, n]) => `${a}: ${n} cubes long`).join('. '), c);
   },
   bal(f){
-    const d = (f.tilt || 0) * 20, L = 74 - d, R = 74 + d, E = ([e, n], x, y) => { let c = ''; for (let i = 0; i < n; i++) c += `<text x="${x + (i - (n - 1) / 2) * 26}" y="${y - 16}" text-anchor="middle" dominant-baseline="central" font-size="${n > 1 ? 24 : 34}">${esc(e)}</text>`; return c; };
+    const d = (f.tilt || 0) * 20, L = 74 - d, R = 74 + d, E = ([e, n], x, y) => { const w = n > 4 ? 104 / (n - 1) : 26; let c = ''; for (let i = 0; i < n; i++) c += `<text x="${x + (i - (n - 1) / 2) * w}" y="${y - 16}" text-anchor="middle" dominant-baseline="central" font-size="${n > 4 ? Math.round(w * .92) : n > 1 ? 24 : 34}">${esc(e)}</text>`; return c; };
     const pan = (x, y) => `<path d="M${x - 56} ${y} h112 l-14 14 h-84z" fill="#ffc93c" stroke="#10262d" stroke-width="2"/>`;
     return svg(300, 162, `A balance scale. ${f.tilt ? `The side with ${f.tilt < 0 ? f.l[0] : f.r[0]} is lower` : 'It is flat, so both sides weigh the same'}`, `<line x1="66" y1="${L + 14}" x2="234" y2="${R + 14}" stroke="#0f4c5c" stroke-width="6"/><path d="M150 88 L126 150 h48z" fill="#0f4c5c"/><circle cx="150" cy="88" r="7" fill="#ffc93c" stroke="#10262d" stroke-width="2"/>` + pan(66, L) + pan(234, R) + E(f.l, 66, L) + E(f.r, 234, R));
   },
@@ -5338,11 +5338,11 @@ function dailyCard(k, subj){
     <div class="row-b"><button class="${done ? 'ghost' : 'sun'}" type="button" data-do="daily" data-id="${esc(k.id)}" data-s="${subj}">${done ? 'Do another 10' : `Start ${kidV ? 'my' : 'today’s'} 10 minutes`}</button></div>
     <p class="note"><small>About ${DAILY_N} ${SUBJ[subj].name.toLowerCase()} questions picked for ${kidV ? 'you' : esc(k.nick)}, with a hint and a second try on each. A finished topic set or plan day in ${SUBJ[subj].name.toLowerCase()} counts as the day's 10 minutes too.</small></p></div>`;
 }
-/* Printable worksheets (Nehal 2026-12-24): paid plans, math, grades 3 to 8. Finishing the Daily 10 unlocks one worksheet for
+/* Printable worksheets (Nehal 2026-12-24): paid plans, math, Kindergarten to grade 8 (K to 2 since 2026-12-30). Finishing the Daily 10 unlocks one worksheet for
    that child that day; one "weekly" sheet (kind "any") needs no practice first. The server keeps the count (src/worksheet.js).
    The daily sheet has up to 10 new questions on two pages at most. The weekly one has 20, like the weekly practice test. The answers are not on it: the code on the sheet opens them here,
    in the account it was made for. There is no download button on purpose. */
-const WS_G = ['3', '4', '5', '6', '7', '8'], WS_N = 10, WS_PAGES = 8, wsGot = {}, wsAsked = {}; // wsGot: child -> { now, used } from the server
+const WS_G = ['K', '1', '2', '3', '4', '5', '6', '7', '8'], WS_N = 10, WS_PAGES = 8, wsGot = {}, wsAsked = {}; // wsGot: child -> { now, used } from the server
 const wsFor = k => family('math') && WS_G.includes(k.grade);
 const wsTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){ return ''; } };
 const wsLoad = async (k, again) => { if (!again && wsGot[k.id] && wsGot[k.id].day === dToday()) return wsGot[k.id];
@@ -5356,26 +5356,30 @@ function wsCard(k){
   const g = wsGot[k.id], ok = g && g.day === dToday(), kidV = !!fam.kidMode, has = kd => ok && g.now.find(x => x.kind === kd), done = dailyDone(k), day = has('day'), any = has('any'), nk = esc(k.nick);
   const btn = (kd, label, cls) => `<button class="${cls}" type="button" data-ws="${kd}" data-id="${esc(k.id)}">${label}</button>`;
   return `<div class="asec wscard"><h3>🖨️ ${kidV ? 'Your worksheet' : 'Printable worksheet'}</h3>
-    <p class="note">${day ? `Today's worksheet is ready. You can print it again until the end of today.` : done ? (kidV ? 'You finished your 10 minutes, so today\'s worksheet is unlocked!' : `${nk} finished 10 minutes today, so today's worksheet is unlocked. It has up to 10 new questions, picked from today's practice.`)
+    <p class="note">${day ? `Today's worksheet is ready. You can print it again until the end of today.` : done ? (kidV ? 'You finished your 10 minutes, so today\'s worksheet is unlocked!' : `${nk} finished 10 minutes today, so today's worksheet is unlocked. It has up to ${/^[K12]$/.test(k.grade) ? 8 : WS_N} new questions, picked from today's practice.`)
       : `🔒 ${kidV ? 'Finish your 10 minutes today to unlock a paper worksheet.' : `Unlocks when ${nk} finishes 10 minutes of practice today. One new worksheet each day.`}`}</p>
     <div class="row-b">${day ? btn('day', 'Open today\'s worksheet', 'sun') : done ? btn('day', 'Make today\'s worksheet', 'sun') : ''}${kidV ? '' : any ? btn('any', 'Open this week\'s worksheet', 'ghost') : btn('any', 'Make this week\'s worksheet', 'ghost')}</div>
     <p class="err" role="alert"></p>
-    ${kidV ? '' : `<p class="note"><small>${any ? `You can print this week's worksheet again until the end of ${wsDay(6)}. A new one is ready on ${wsDay(7)}.` : 'The weekly worksheet needs no practice first. Each child gets one a week, with ' + WEEKLY_N + ' questions on the same topics as the weekly practice test. You can print it again until the end of ' + wsDay(6) + '.'} Answers are not on the paper. Scan the code on the sheet to open them in your account.</small></p>`}</div>`;
+    ${kidV ? '' : `<p class="note"><small>${any ? `You can print this week's worksheet again until the end of ${wsDay(6)}. A new one is ready on ${wsDay(7)}.` : 'The weekly worksheet needs no practice first. Each child gets one a week, with ' + (k.grade === 'K' ? 12 : WEEKLY_N) + ' questions on the same topics as the weekly practice test. You can print it again until the end of ' + wsDay(6) + '.'} Answers are not on the paper. Scan the code on the sheet to open them in your account.</small></p>`}</div>`;
 }
 // Questions that work on paper: no passage, no "click" or "drag", and an answer you can write, circle or check.
 const WS_T = new Set(['mc', 'multi', 'entry', 'ebsr', 'match']);
-const wsOk = it => WS_T.has(it.type || 'mc') && !it.psg && !it.reason && !it.pt && !it.say && (!it.fig || !!figs[it.fig.k]) && !/\b(click|drag|tap|type|drop-?down|menu|on-?screen|keyboard|listen)\b/i.test([it.stem, ...(it.parts || []).map(x => x.stem)].join(' '));
-const wsItem = (key, it) => mix({ type: 'mc', ...it }, BANK[key].shuffle);
+const wsK2 = key => /^[K12]$/.test(key);
+// Kindergarten to grade 2: "say" only tells the voice how to read "5 + 7 = ?", so those print. A picture question about colors does not: printers may use gray.
+const wsOk = (it, k2) => WS_T.has(it.type || 'mc') && !it.psg && !it.reason && !it.pt && (k2 ? !(it.fig && /\b(colou?rs?|red|blue|green|yellow|orange|purple|pink|brown)\b/i.test([it.stem, ...(it.choices || [])].join(' '))) : !it.say) && (!it.fig || !!figs[it.fig.k]) && !/\b(click|drag|tap|type|drop-?down|menu|on-?screen|keyboard|listen)\b/i.test([it.stem, ...(it.parts || []).map(x => x.stem)].join(' '));
+const wsWr = it => (it.type || 'mc') === 'mc' && it.choices.every(c => /^\d{1,4}$/.test(c)) && !/\bwhich\b/i.test(it.stem) && /\?|\u25a1|_/.test(it.stem) && [...it.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 2 === 0;
+// wr (K to 2): about half of the questions with a number for an answer leave out the choices, so the child writes the number.
+const wsItem = (key, it) => { const x = mix({ type: 'mc', ...it }, BANK[key].shuffle); return wsK2(key) && wsWr(it) ? { ...x, wr: true } : x; };
 function wsPick(k, kind, used){
   const p = dailyParts(k, 'math'); if (!p) return null;
-  const ts = TOPICS[p.key] || [], all = BANK[p.key].items.filter(it => !it.rsv && wsOk(it)), pool = t => all.filter(it => TOPICS.match(t, it));
+  const ts = TOPICS[p.key] || [], all = BANK[p.key].items.filter(it => !it.rsv && wsOk(it, wsK2(p.key))), pool = t => all.filter(it => TOPICS.match(t, it));
   // Today's sheet starts with the skills missed in today's 10 minutes; then what the Daily 10 would pick: fix, new, review.
   const today = kind === 'day' ? (fam.hist[k.id] || []).filter(x => x.mode === 'daily' && subjOfResult(x) === 'math' && dayKey(x.t1 || x.t0) === dToday()) : [];
   const miss = {}; for (const x of today) for (const [id, v] of Object.entries(x.tops || {})) if (v[1] > v[0]) miss[id] = (miss[id] || 0) + v[1] - v[0];
   const list = [...Object.keys(miss).sort((a, b) => miss[b] - miss[a]).map(id => ts.find(t => t.id === id)), ...p.fix, ...p.now, ...p.fresh].filter((t, i, a) => t && a.indexOf(t) === i && pool(t).length >= 4).slice(0, 4);
   if (!list.length) list.push(...ts.filter(t => pool(t).length >= 4).slice(0, 3));
   // The weekly sheet is the weekly practice test on paper: as many questions, from the same topics in the same shares (Nehal 2026-12-24).
-  const N = kind === 'any' ? WEEKLY_N : WS_N; let turns = list;
+  const k2 = wsK2(p.key), N = kind === 'any' ? p.key.endsWith('K') ? 12 : WEEKLY_N : k2 ? 8 : WS_N; let turns = list;
   if (kind === 'any'){
     let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${p.key}`)); } catch(e){}
     const wt = weeklyTopics(planFor(p.key, k.state), sv && sv.done ? sv : null).map(o => ({ ...o, t: ts.find(t => t.id === o.id) })).filter(o => o.t && pool(o.t).length >= 4);
@@ -5389,18 +5393,22 @@ function wsPick(k, kind, used){
     const it = pool(turns[i % turns.length]).filter(x => !told.includes(x)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => old.has(a.id) - old.has(b.id) || seen.has(a.id) - seen.has(b.id) || ra - rb || warm(a) - warm(b) || fc(a) - fc(b) || th(b) - th(a) || isRich(b) - isRich(a) || Math.abs((a.diff || 2) - 2) - Math.abs((b.diff || 2) - 2) || tc(a) - tc(b) || j(a.id) - j(b.id)).map(x => x[0])[0];
     if (it){ told.push(it); fams[stemFam(it)] = fc(it) + 1; types[it.type || 'mc'] = tc(it) + 1; }
   }
+  if (k2) told.sort((a, b) => (a.diff || 2) - (b.diff || 2) || !!a.think - !!b.think); // little ones start with the easy questions
   return { key: p.key, qs: told.map(x => x.id) };
 }
 // How a question looks on paper.
 function wsBody(it){
-  if (it.type === 'mc' || it.type === 'multi') return `${it.type === 'multi' ? `<p class="wsn">${it.n ? `Choose ${NUMW[it.n] || it.n} answers.` : 'Check all the right answers.'}</p>` : ''}<ul class="wsc${it.choices.every(c => String(c).length < 26) ? ' two' : ''}">${it.choices.map((c, i) => `<li><i class="${it.type === 'multi' ? 'sq' : ''}"></i><b>${String.fromCharCode(65 + i)}.</b> <span>${escB(c)}</span></li>`).join('')}</ul>`;
+  if (it.wr) return '<p class="wswr">Write the number: <i></i></p>';
+  if (it.type === 'mc' || it.type === 'multi') return `${it.type === 'multi' ? `<p class="wsn">${it.n ? `Choose ${NUMW[it.n] || it.n} answers.` : 'Check all the right answers.'}</p>` : ''}<ul class="wsc${it.choices.every(c => String(c).length < 26) ? it.choices.every(c => String(c).length < 10) ? ' two four' : ' two' : ''}">${it.choices.map((c, i) => `<li><i class="${it.type === 'multi' ? 'sq' : ''}"></i><b>${String.fromCharCode(65 + i)}.</b> <span>${escB(c)}</span></li>`).join('')}</ul>`;
   if (it.type === 'ebsr') return it.parts.map((p, i) => `<p class="wsp"><b>Part ${'AB'[i]}.</b> ${escB(p.stem)}</p>${wsBody(p)}`).join('');
   if (it.type === 'entry') return `<p class="wsa">Answer: <u></u> ${esc(it.unit || '')}</p>`;
   if (it.type === 'match'){ if (!it.opts) return `<ul class="wsc two">${it.rows.map(r => `<li><span>${r[0]}</span> <i class="big"></i> <span>${r[1]}</span></li>`).join('')}</ul><p class="wsn">Write &lt;, &gt; or = in each circle.</p>`;
     return `<table class="wst"><thead><tr><th></th>${it.opts.map(o => `<th>${esc(o)}</th>`).join('')}</tr></thead><tbody>${it.rows.map(r => `<tr><th>${esc(r[0])}</th>${it.opts.map(() => '<td><i></i></td>').join('')}</tr>`).join('')}</tbody></table>`; }
   return '';
 }
-const wsQ = (it, n) => `<section class="wsq q-${it.type}"><b class="wsnum">${n}</b><div><p class="wss">${escLn(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}${wsBody(it)}</div></section>`;
+// K to 2: a story without a picture gets a box to draw or write in.
+const wsDraw = it => !it.fig && !it.parts && String(it.stem).length > 45 && /\d/.test(it.stem) && /\bhow (many|much|long|far|tall|old)\b|\bhave (now|left)\b/i.test(it.stem) && !/equation/i.test(it.stem);
+const wsQ = (it, n, k2) => `<section class="wsq q-${it.type}"><b class="wsnum">${n}</b><div><p class="wss">${escLn(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}${k2 && wsDraw(it) ? it.wr ? `<div class="wsside"><p class="wsdraw">Draw or write here.</p>${wsBody(it)}</div>` : '<p class="wsdraw">Draw or write here.</p>' + wsBody(it) : wsBody(it)}</div></section>`;
 /* The code on the sheet: a QR code (version 3, error level M, up to 42 letters), made here so that no other service learns
    which sheet was printed. */
 function qrSvg(text){
@@ -5428,12 +5436,12 @@ const wsFonts = async () => { try { await Promise.all(['400 15px Nunito', 'itali
 const wsUrl = id => `https://owlmarkapp.com/#ws/${id}`;
 // Lays the questions out on pages of a fixed size, so the name and the sheet number are on every page in every browser.
 function wsLay(box, k, key, ids, id, max){
-  const its = ids.map(q => BANK[key].items.find(x => x.id === q)).filter(Boolean).map(x => wsItem(key, x)), g = key.slice(-1);
+  const its = ids.map(q => BANK[key].items.find(x => x.id === q)).filter(Boolean).map(x => wsItem(key, x)), g = key.slice(-1), k2 = wsK2(key);
   const names = [...new Set(its.map(it => (TOPICS[key].find(t => TOPICS.match(t, it)) || {}).name).filter(Boolean))].slice(0, its.length > WS_N ? 8 : 4);
-  const page = first => { const d = document.createElement('div'); d.className = 'wspage';
-    d.innerHTML = `${first ? `<header><img src="/logo-owl.svg" alt="" width="52" height="52"><div><h1>${its.length > WS_N ? 'Weekly ' : ''}Math ${gname(g)} worksheet</h1><p>${names.map(esc).join(' · ')}</p><p class="wsname"><b>Name:</b> ${esc(k.nick)} <b>Date:</b> <u></u></p></div><div class="wsqr"><span class="qr"></span><small>Scan for answers<br>(parent sign-in)</small></div></header>` : ''}<main></main><footer>&nbsp;</footer>`; box.appendChild(d); return d; };
+  const page = first => { const d = document.createElement('div'); d.className = 'wspage' + (k2 ? ' wsk2' : '');
+    d.innerHTML = `${first ? `<header><img src="/logo-owl.svg" alt="" width="52" height="52"><div><h1>${its.length > WS_N ? 'Weekly ' : ''}Math ${gname(g)} worksheet</h1><p>${names.map(esc).join(' · ')}</p><p class="wsname"><b>Name:</b> ${esc(k.nick)} <b>Date:</b> <u></u></p>${g === 'K' || g === '1' ? '<p class="wsn">Grown-ups: read each question aloud if your child is still learning to read.</p>' : ''}</div><div class="wsqr"><span class="qr"></span><small>Scan for answers<br>(parent sign-in)</small></div></header>` : ''}<main></main><footer>&nbsp;</footer>`; box.appendChild(d); return d; };
   box.innerHTML = ''; let pg = page(true), used = [];
-  its.forEach(it => { const w = document.createElement('div'); w.innerHTML = wsQ(it, used.length + 1); const q = w.firstChild;
+  its.forEach(it => { const w = document.createElement('div'); w.innerHTML = wsQ(it, used.length + 1, k2); const q = w.firstChild;
     const fits = () => { const m = pg.querySelector('main'); m.appendChild(q); return m.scrollHeight <= m.clientHeight + 1; };
     if (!fits()){ q.remove(); if (max && box.children.length >= max) return; pg = page(false); fits(); } used.push(it.id); });
   const n = box.children.length; [...box.children].forEach((d, i) => { d.querySelector('footer').innerHTML = `<span>Made for ${esc(k.nick)}'s family only. Please do not copy or post.</span><span>owlmarkapp.com · <span class="wsnm"></span>Sheet <b class="wsid"></b> · Page ${i + 1} of ${n}</span>`; });
@@ -5505,7 +5513,7 @@ async function wsAnswers(id){
   } catch(x){ show(`<h3>Worksheet answers</h3><p>${esc(x.message)}</p>`); }
 }
 // On paper the choices have letters, so the answer says which letter to look for.
-const wsKey = it => it.type === 'mc' ? `${String.fromCharCode(65 + it.answer)}. ${key(it)}` : it.type === 'multi' ? it.answer.slice().sort((a, b) => a - b).map(j => `${String.fromCharCode(65 + j)}. ${it.choices[j]}`).join('; ') : it.type === 'ebsr' ? it.parts.map((p, i) => `Part ${'AB'[i]}: ${wsKey(p)}`).join(' · ') : String(key(it)).trim();
+const wsKey = it => it.wr ? String(key(it)).trim() : it.type === 'mc' ? `${String.fromCharCode(65 + it.answer)}. ${key(it)}` : it.type === 'multi' ? it.answer.slice().sort((a, b) => a - b).map(j => `${String.fromCharCode(65 + j)}. ${it.choices[j]}`).join('; ') : it.type === 'ebsr' ? it.parts.map((p, i) => `Part ${'AB'[i]}: ${wsKey(p)}`).join(' · ') : String(key(it)).trim();
 // This week's plan on the child page, right under the daily 10 (Nick 2026-12-16): the kid sees the next plan day
 // and can start it in one tap. The yellow "do this next" border moves here once today's 10 minutes are done.
 // Progress charts on the child page, per subject (Nick 2026-12-16: the weekly email's charts, in the app).

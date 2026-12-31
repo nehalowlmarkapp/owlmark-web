@@ -177,7 +177,7 @@ ${ldTag([{ '@type': 'Article', headline: `${A} vs. ${B}: state tests side by sid
       ['Subjects', 'Math, ELA reading and science', 'Math or ELA reading, plus science and social studies', 'Math, ELA reading, science and social studies'],
       ['Grades', 'Kindergarten to grade 8 (science from grade 3)', 'Kindergarten to grade 8 (science from grade 3)', 'Kindergarten to grade 8 (science from grade 3)'],
       ['Practice each day', '3 quick sample tests a day in each subject, per child', 'Unlimited practice by topic', 'Unlimited practice by topic'],
-      ['Full-length state practice tests', 'No', 'Unlimited', 'Unlimited'], ['Lessons and weekly plan', 'No', 'Yes', 'Yes'], ['Printable math worksheets', 'No', 'Yes, with the Math plan (grades 3 to 8)', 'Yes (grades 3 to 8)'],
+      ['Full-length state practice tests', 'No', 'Unlimited', 'Unlimited'], ['Lessons and weekly plan', 'No', 'Yes', 'Yes'], ['Printable math worksheets', 'No', 'Yes, with the Math plan (Kindergarten to grade 8)', 'Yes (Kindergarten to grade 8)'],
       ['Ads', 'None', 'None', 'None'], ['Tracking cookies or analytics tools', 'None', 'None', 'None'], ['Child email needed', 'No', 'No', 'No'],
       ['Where questions come from', 'Original, written for Owlmark', 'Original, written for Owlmark', 'Original, written for Owlmark']];
     const ask = [['Does it show ads to children?', 'No. There are no ads on any plan.'], ['Does it use tracking cookies or analytics tools?', 'No. The only cookie keeps a family signed in.'],
