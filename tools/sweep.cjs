@@ -71,9 +71,9 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
       }
       // Lesson teaching checks (math): the steps must work with the numbers in the page's own picture or caption,
       // and the opening line should not use different numbers than the picture. Reviewed exceptions: tools/sweep-ok.json.
-      if (subj === 'math') { const L = (window.OWL_LESSONS || {})[g] || {}, nums = x => (String(x == null ? '' : x).match(/\d+(?:[.,]\d+)?/g) || []).map(v => v.replace(',', ''));
+      if (subj === 'math') { const L = (window.OWL_LESSONS || {})[g] || {}, nums = x => (String(x == null ? '' : x).replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(/\d+(?:[.,]\d+)?/g) || []).map(v => v.replace(',', '').replace(/\.00$/, ''));   // $2,000.00 is 2000
         for (const [id, l0] of Object.entries(L)) [l0, ...(l0.parts || [])].forEach((l, i) => { const key = `${g}|${id}|${i}`;
-          const pn = new Set(nums([].concat(l.pic || []).join(' ') + ' ' + (l.cap || '') + ' ' + (l.fig ? JSON.stringify(l.fig).replace(/,/g, ' ') : ''))), st = nums((l.steps || []).join(' ')), hit = new Set(st.filter(v => pn.has(v))).size;
+          const pn = new Set(nums([].concat(l.pic || []).join(' ') + ' ' + (l.cap || '') + ' ' + (l.fig ? JSON.stringify(l.fig, (k, v) => typeof v === 'string' ? v.replace(/(\d),(?=\d{3}(?!\d))/g, '$1') : v).replace(/,/g, ' ') : ''))), st = nums((l.steps || []).join(' ')), hit = new Set(st.filter(v => pn.has(v))).size;
           if (pn.size && hit < Math.min(2, pn.size)) out.teach.push(`${key} steps use ${hit} of the picture's numbers (${[...pn].slice(0, 6).join(', ')})`);
           const hn = nums(l.hook || ''); if (l.mono) nums([].concat(l.pic || []).join('\n').replace(/([\d.]) (?=[\d.])/g, '$1')).forEach(v => pn.add(v));   // column work is drawn with spaces: "4 . 5 0" is 4.50
           if (hn.length && pn.size && !hn.some(v => pn.has(v))) out.teach.push(`${key} opening line numbers (${hn.slice(0, 4).join(', ')}) are not in the picture`); }); }
