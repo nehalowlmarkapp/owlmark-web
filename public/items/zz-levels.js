@@ -73,7 +73,7 @@
   // rewritten grade 8 topics
   RSV('8', 'g8k-0003 g8k-0004 g8k-0007 g8k-0008 g8k-0015 g8k-0016 g8k-0018 g8k-0019');   // replaced by g8-sci.js
   KEEP('8', 2, `8gen-irr1 8gen-irr2 8gen-order 8gen-iexp1 8gen-iexp2 8gen-iexp3 g8r-neg 8gen-scop2 8gen-scop3 8gen-sci2 8gen-sci3`);
-  KEEP('8', 3, `8gen-scop1 8gen-ooo2 8gen-ooo3 g8r-ooo 8gen-space 8gen-mono1 8gen-mono2 8gen-binom2 8gen-binom3 8gen-factor 8gen-meq1 8gen-meq2 8gen-meq3 8gen-ineq 8gen-root1 8gen-root2 8gen-isprop 8gen-slope2 8gen-slope3`);
+  KEEP('8', 3, `8gen-scop1 8gen-ooo2 8gen-ooo3 g8r-ooo 8gen-space 8gen-mono1 8gen-mono2 8gen-binom2 8gen-binom3 8gen-factor 8gen-meq1 8gen-meq2 8gen-meq3 8gen-ineq 8gen-root1 8gen-root2 8gen-isprop 8gen-slope2 8gen-slope3 8gen-write1`);
   LV('8', 1, `8gen-isprop*`);
   LV('8', 2, `8gen-irr1* 8gen-iexp1* 8gen-scop1* 8gen-root1* 8gen-slope3* g8r-drain* 8gen-meq1* 8gen-linr1* g8h-0037 g8na-001 g8na-020
     g8q1-001..002 g8q1-014 g8q5-005 g8p-0013..0019 8gen-sim1* g8v-0033..39 g8q3-001 g8q7-001 g8q7-003 g8q7-016 8gen-mono1* 8gen-pyth1*`);

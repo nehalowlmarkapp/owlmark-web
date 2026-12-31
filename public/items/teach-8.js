@@ -574,4 +574,55 @@ T('slope', {
       wrong: [['Truck A, by 3 miles an hour', 'What is the speed of Truck B? Divide the miles by the hours.'], ['Truck B, by 64 miles an hour', 'You compared 122 miles with 58. How far does Truck B drive in ONE hour?'], ['They are equally fast.', 'What is 122 ÷ 2? Compare it with 58.']] }],
   tip: 'The slope answers the question “How much for one?”. Then look at 0: is there a fee or an amount at the start?' });
 
+T('lineq', {
+  emoji: '📈', title: 'y = mx + b: where you start and how you move',
+  about: 'In y = mx + b, b tells you where the line crosses the y-axis. That is the start. The number m is the slope. It tells you how much y changes for each step to the right.',
+  hook: 'Two numbers are enough to describe a line. The first one is the start: how high is the line at x = 0? That number is called b. The second one is the change: how much does y go up or down for each step to the right? That is the slope, and it is called m. Then you can write the rule y = mx + b. For y = 3x + 7, you start at 7 on the y-axis and go up 3 for each step to the right: 7, 10, 13, 16 and so on.',
+  pic: null, ask: 'Which equation gives the price y for x months at this gym?',
+  fig: { k: 'fgr', xl: 'Months', yl: 'Price ($)', xm: 6, ym: 280, xs: 1, ys: 40, ln: [[[0, 60], [6, 270]]], dots: [[0, 60, '(0, 60)'], [4, 200, '(4, 200)']] },
+  cap: 'The graph shows what you have paid in all after 0 to 6 months.',
+  bridge: 'For y = −2x + 5, you went from the equation to the graph. Now you go the other way, from the graph to the equation.',
+  steps: ['Look at x = 0. The line crosses the y-axis at 60, so b = 60. You pay $60 to join.', 'Find the change. From (0, 60) to (4, 200), the rise is 200 − 60 = 140 and the run is 4.', '140 ÷ 4 = 35, so m = 35. Each month costs $35.', 'Put both numbers into y = mx + b.'],
+  ans: 'The equation is y = 35x + 60. You pay $60 to join and $35 each month.',
+  watch: [
+    w('from the equation to the graph', 'How do you draw the line y = −2x + 5?',
+      'b is 5, so put the first point on the y-axis at (0, 5). | m is −2. That means 2 down for each step to the right: go to (1, 3). | Do it again: 2 down and 1 to the right gives (2, 1). | Draw a straight line through the points.',
+      'The line goes through (0, 5), (1, 3) and (2, 1), and it goes down to the right.', 'Do not start at −2. The number without x is the start, and the number in front of x is the change.'),
+    w('a pool that is emptied', 'A pool holds 24,000 gallons. A pump takes out 750 gallons each hour. Write an equation for the water y after x hours. When is the pool empty?',
+      'At the start, there are 24,000 gallons, so b = 24,000. | Each hour, the water goes down by 750 gallons, so m = −750. | The equation is y = −750x + 24,000. | The pool is empty if y = 0: 750x = 24,000, so x = 32.',
+      'The equation is y = −750x + 24,000, and the pool is empty after 32 hours.', 'Do not forget the minus sign. The water gets less, so the slope is negative.')],
+  turn: [
+    { q: 'A line crosses the y-axis at −3 and goes up by 4 for each step to the right. What is its equation?', a: 'y = 4x − 3',
+      why: 'Step 1: The line crosses the y-axis at −3, so b = −3.\nStep 2: It goes up by 4 for each step, so m = 4.\nStep 3: y = mx + b gives y = 4x − 3.',
+      wrong: [['y = −3x + 4', 'You mixed them up. Which number belongs in front of x?'], ['y = 4x + 3', 'Is −3 above or below 0?'], ['y = −4x − 3', 'Does the line go up or down?']] },
+    { q: 'A restaurant charges y = 18.5x + 120 dollars for a party with x guests. What does the 120 tell you?', a: 'There is a fee of $120, and you pay it once.',
+      why: 'Step 1: 120 has no x, so it does not depend on the number of guests.\nStep 2: For 0 guests, y is 120.\nStep 3: So $120 is a fee that you pay once. Each guest costs $18.50 more.',
+      wrong: [['Each guest costs $120.', 'Which number is multiplied by the guests?'], ['At most 120 guests can come.', 'The number of guests is x. 120 is a part of the price.'], ['The party costs $120 in all.', 'That is true only for 0 guests.']] }],
+  lead: 'What if the graph does not show you the start? The next lesson finds the equation from two points or a table.',
+  tip: 'b is where you begin. m is how you move.' }, {
+  emoji: '🏔️', title: 'The equation from two points or a table', re: 'through|points|table|passes',
+  about: 'If you know two points of a line, you can find its equation. First find the slope m. Then go back to x = 0 to find b.',
+  hook: 'A driver knows two things. After 2 hours, the car is 190 miles from home, and after 5 hours, it is 355 miles from home. That is enough to find the whole rule. From hour 2 to hour 5, the car drives 355 − 190 = 165 miles in 3 hours. That is 55 miles each hour, so m = 55. Now go back to the start: 2 hours before, the car was 2 × 55 = 110 miles closer to home, at 190 − 110 = 80 miles. So b = 80, and the rule is y = 55x + 80.',
+  pic: null, ask: 'Which equation gives the temperature y at a height of x thousand feet?',
+  fig: { k: 'card', t: 'Hike on Bear Mountain', s: '', h: ['Height in thousand feet', 'Temperature'], rows: [['2', '61°F'], ['5', '50.5°F'], ['8', '40°F']] },
+  cap: 'It gets colder as you climb, and always by the same amount.',
+  bridge: 'With (3, 10) and (7, 26), you had two points. In the table of the hike, each row is a point, too. Any two rows are enough.',
+  steps: ['Take two rows as points: (2, 61) and (8, 40).', 'The slope is (40 − 61) ÷ (8 − 2) = −21 ÷ 6 = −3.5. It gets 3.5°F colder for each 1,000 feet.', 'Go back from x = 2 to x = 0. Two steps back means 2 × 3.5 = 7°F warmer: 61 + 7 = 68. So b = 68.', 'Test the row in the middle: −3.5 × 5 + 68 = 50.5. It fits.'],
+  ans: 'The equation is y = −3.5x + 68. At a height of 0 feet, it would be 68°F.',
+  watch: [
+    w('from two points', 'Find the equation of the line through (3, 10) and (7, 26).',
+      'The slope is (26 − 10) ÷ (7 − 3) = 16 ÷ 4 = 4, so y = 4x + b. | Put in the point (3, 10): 10 = 4 × 3 + b, so 10 = 12 + b. | Subtract 12 on both sides: b = −2.',
+      'The equation is y = 4x − 2. Check it with the other point: 4 × 7 − 2 = 26.', 'Do not use 10 as b. That is the y-value at x = 3, and b is the y-value at x = 0.'),
+    w('an equation in another form', 'What are the slope and the y-intercept of the line 3x + 2y = 24?',
+      'Solve the equation for y. Subtract 3x on both sides: 2y = −3x + 24. | Divide every part by 2: y = −1.5x + 12. | Now you can read m and b.',
+      'The slope is −1.5, and the line crosses the y-axis at 12.', 'Do not read 3 as the slope. That works only if y is by itself on one side.')],
+  turn: [
+    { q: 'What is the equation of the line through (2, 1) and (6, 15)?', a: 'y = 3.5x − 6',
+      why: 'Step 1: The slope is (15 − 1) ÷ (6 − 2) = 14 ÷ 4 = 3.5.\nStep 2: Put in (2, 1): 1 = 3.5 × 2 + b, so 1 = 7 + b and b = −6.\nStep 3: y = 3.5x − 6.',
+      wrong: [['y = 3.5x + 1', '1 is the y-value at x = 2. What is y at x = 0?'], ['y = 3.5x + 6', 'Go back from x = 2 to x = 0. Is y still positive?'], ['y = 14x − 27', '14 is the rise. Divide it by the run.']] },
+    { q: 'A cab ride of 3 miles costs $13.50, and a ride of 8 miles costs $26. Which equation gives the price y for x miles?', a: 'y = 2.5x + 6',
+      why: 'Step 1: 5 more miles cost 26 − 13.50 = 12.50 dollars, so one mile costs 12.50 ÷ 5 = 2.50 dollars.\nStep 2: 3 miles cost 3 × 2.50 = 7.50 dollars. The rest is the fee: 13.50 − 7.50 = 6.\nStep 3: y = 2.5x + 6.',
+      wrong: [['y = 4.5x', 'Test 8 miles: 4.5 × 8 = 36. Is that $26?'], ['y = 2.5x + 13.5', '$13.50 is the price for 3 miles. How much of it is the fee?'], ['y = 3.25x', 'Test 3 miles: 3.25 × 3 = 9.75. Is that $13.50?']] }],
+  tip: 'First the slope. Then go back to x = 0. Test the equation with the point that you did not use.' });
+
 }
