@@ -5475,8 +5475,11 @@ document.addEventListener('click', e => {
 /* My kids: one card per child. The name and the yellow button both open the child's Overview, where practice starts and unfinished
    practice waits at the top (Nehal 2026-12-31: "Both to open Overview"). Adding the first child happens here; editing and removing are on Account. */
 // Nehal, 2026-12-31: telling a parent to remove a child first "is not a nice comment".
-const KID_CAP = '3 of 3 child profiles used. Every plan includes up to 3 children. To add an additional child, please contact us at <a href="mailto:admin@owlmarkapp.com?subject=Add%20an%20additional%20child">admin@owlmarkapp.com</a>.';
+const KID_CAP = '3 of 3 child profiles used. Every plan includes up to 3 children. To add an additional child, please <a href="#contact" data-topic-pick="Question" data-kidmore="1">contact us</a>.';
 document.addEventListener('click', e => { if (e.target.closest('[data-capto]')) { acctTab = 'kids'; famEdit = null; } });
+// From the three-children note to the contact form: the parent's email and a first sentence are filled in, unless something is typed there already.
+document.addEventListener('click', e => { if (!e.target.closest('[data-kidmore]')) return; const m = document.getElementById('cmsg'), em = document.getElementById('cemail');
+  if (em && !em.value) em.value = fam.email || ''; if (m && !m.value.trim()) m.value = 'I have 3 children on my account and would like to add an additional child.'; });
 function renderFamily(){
   if (!famEl) return;
   if (curView() !== 'family'){ famEl.innerHTML = ''; return; }
