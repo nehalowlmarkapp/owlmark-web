@@ -3511,8 +3511,12 @@ function question(){
       <button class="ghost" id="back" type="button" ${st.i > minQ() && !tlFlow().noBack ? '' : 'disabled'}>Back</button>${tp && ltid && owlNote(ltid) ? `
       <a class="btn ghost qnote" href="/owl-notes/to/${esc(owlNote(ltid))}" target="_blank" rel="noopener">📒 Owl Notes study guide</a>` : ''}
       <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && st.end) ? 'Finish and see report' : 'Next question'}</button>
-    </div>${curView() === 'family' ? `<p class="qexit"><button class="linkbtn" id="qexit" type="button">⏸ Take a break</button><small class="note">${st.preview ? 'Your place is kept on this device.' : 'Saved on this device. Come back here to finish.'}</small></p>` : ''}`}`;
+    </div>${curView() === 'family' ? `<p class="qexit"><button class="linkbtn" id="qexit" type="button">⏸ Take a break</button><small class="note">${st.preview ? 'Your place is kept on this device.' : (kidById(st.kid) || {}).carry ? 'Saved. You can finish it on another device, too.' : 'Saved on this device. Come back here to finish.'}</small>${st.preview ? '' : `<button class="linkbtn qlose" id="qlose" type="button" aria-expanded="false">When can ${fam.kidMode ? 'my' : 'the'} answers be lost?</button>`}</p>` : ''}`}`;
   jotMount(it);
+  // The privacy note opens only on a tap, under the whole row, so that nothing long stands beside a question (Nehal 2026-12-31).
+  const ql = document.getElementById('qlose'); if (ql) ql.onclick = () => { const o = document.getElementById('qlosep'), k = kidById(st.kid); ql.setAttribute('aria-expanded', String(!o)); if (o){ o.remove(); return; }
+    const d = document.createElement('div'); d.id = 'qlosep'; d.innerHTML = loseNote(!k ? 'guest' : fam.kidMode ? 'kid' : 'parent', k ? esc(k.nick) : '', k && k.carry); d.firstElementChild.open = true;
+    (ql.closest('.qfoot') || ql.closest('.qexit')).after(d); d.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
   const qx = document.getElementById('qexit'); if (qx) qx.onclick = () => { readStop(); save(); practiceOn(false); if (timed()) clock(); renderFamily(); window.scrollTo(0, 0); };
 
   app.querySelectorAll('input[name=q]').forEach(el => el.onchange = () => {
