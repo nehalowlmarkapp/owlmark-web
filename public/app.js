@@ -1650,7 +1650,7 @@ async function loadFam(again){
   skillGo();
   // The practice bank of each child on this page, ahead of the first tap.
   if (fam.state === 'in') setTimeout(async () => { for (const k of (kidById(famChild) ? [kidById(famChild)] : fam.kids)) for (const s of ['math', 'read']) if (family(s)) await packSoon(SUBJ[s].pre + nearG(s, k.grade), k.state || ''); }, 1500);
-  syncPull();
+  syncPull(); backAsk();
 }
 const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -4098,7 +4098,7 @@ function question(){
   const cPart = cpl ? `<div class="cpart">Part ${st.i < cpl.at ? 1 : 2} of 2 · ${cOff ? 'No calculator' : 'Calculator allowed'}</div>` : cOff ? '<div class="cpart">No calculator on this question</div>' : it.pt ? `<div class="cpart">Performance task · question ${items.filter((x, j) => x.pt && j <= st.i).length} of ${items.filter(x => x.pt).length}</div>` : '';
   if (TL.panel === 'calc' && !calcKind()) TL.panel = null;
   app.innerHTML = `
-    ${practiceHead(tp)}<div class="bar"><span>${qLabel}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${qPct}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${it.psg && (psgOf(setKey(it)) || {}).all4 ? 'Mixed task: ' : ''}${esc(cats[it.cat])}</span>`}${!tp && tlOn() ? `<span class="note" id="qans">${qAns} answered</span>` : ''}${isSimQ(it) && !(prof && prof.simFixed && ['full', 'sample', 'weekly'].includes(st.mode)) ? '<span class="lv m">🔬 Simulation</span>' : ''}</div>
+    ${practiceHead(tp)}<div class="bar">${whoQ()}<span>${qLabel}${tlOn() && tl().mk[it.id] ? ' <span title="Marked for review">🚩</span>' : ''}</span><div class="track"><i style="width:${qPct}%"></i></div>${tlFlow().qsec ? '<span id="qtmr" aria-live="off"></span>' : ''}${timed() ? '<span id="tmr" aria-live="off"></span>' : tp && st.daily ? `<span class="note">${DPART[(st.dpart || {})[it.id]] || ''}</span>` : tp && topicOf() ? '' : `<span class="note">${it.psg && (psgOf(setKey(it)) || {}).all4 ? 'Mixed task: ' : ''}${esc(cats[it.cat])}</span>`}${!tp && tlOn() ? `<span class="note" id="qans">${qAns} answered</span>` : ''}${isSimQ(it) && !(prof && prof.simFixed && ['full', 'sample', 'weekly'].includes(st.mode)) ? '<span class="lv m">🔬 Simulation</span>' : ''}</div>
     ${tlOn() ? tlBar(it) : ''}${cPart}<div class="tq${tlOn() && tzv() >= 2 ? ' big' : ''}${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzv() > 1 ? ` style="zoom:${tzv()}"` : ''}>
     ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"${hiStyle()}` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? `Make the ${it.pt ? 'task' : 'passage'} box smaller` : `Show the whole ${it.pt ? 'task' : 'passage'}`}</button><div>${qa}</div></div>` : qa}
     </div>${drOn() ? drNav(it) : `<div class="nav2">
@@ -4557,9 +4557,17 @@ function report(){
 
 function reset(e){
   if (e && e.type === 'click' && st.started && !st.done && Object.keys(st.ans || {}).length && !askOk){ askYes('Start over?', 'Your answers so far will be erased.', 'Yes, start over', 'Keep going', () => reset(e)); return; }
-  resumeAsk = false; st = fresh(st.grade, st.kid); save(); render(); }
+  resumeAsk = false; inTest(false); st = fresh(st.grade, st.kid); save(); render(); }
 // A test left unfinished on this device: ask before dropping back into it (guests; a child's page has its own Keep going button).
 let resumeAsk = hadOpen;
+/* A visitor's unfinished practice (Nehal 2026-12-30: "How can a user know that he can keep going"). A reload in the middle of it goes straight back
+   to the question; owl.intest says that the practice was on the screen of this browser tab. Coming back later, a thin bar at the top of the homepage leads to it. */
+const inTest = on => { try { on ? sessionStorage.setItem('owl.intest', '1') : sessionStorage.removeItem('owl.intest'); } catch (e) {} };
+let jumpBack = (() => { try { const n = performance.getEntriesByType('navigation')[0]; return hadOpen && ['', '#practice'].includes(location.hash) && sessionStorage.getItem('owl.intest') === '1' && !!n && n.type !== 'navigate'; } catch (e) { return false; } })();
+if (jumpBack){ resumeAsk = false; try { history.scrollRestoration = 'manual'; } catch (e) {} }
+const toTest = () => { if (document.body.classList.contains('plat-drc')) window.scrollTo({ top: 0, behavior: 'instant' }); else { const nav = document.querySelector('body > nav'); window.scrollTo({ top: Math.max(0, document.getElementById('app').getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 0) - 12), behavior: 'instant' }); } };
+function wipBar(){ const b = document.getElementById('wipbar'); if (!b) return; b.hidden = !(resumeAsk && st.started && !st.done && !st.kid && !curView());
+  if (!b.hidden) b.querySelector('button').onclick = () => { resumeAsk = false; render(); toTest(); }; }
 function resumeCard(){
   const app = document.getElementById('app'), tp = st.mode === 'topic', done = wipN(st), tot = (st.seq || []).length;
   const what = st.daily ? 'daily 10 minutes' : tp ? 'topic practice' : st.mode === 'full' ? 'full-length practice test' : st.mode === 'weekly' ? 'weekly practice' : st.mode === 'recheck' ? 're-check' : 'quick sample';
@@ -4569,10 +4577,12 @@ function resumeCard(){
   document.getElementById('rsnew').onclick = () => { resumeAsk = false; st = fresh(st.grade, st.kid); save(); render(); };
 }
 // Before question 1 of any test: what to expect, and that it can be finished later. The clock starts on the button.
+// Whose practice this is, on top of every question (children who share a computer).
+const whoQ = () => { const k = kidById(st.kid); return k && !st.preview ? `<span class="whoq">${avatar(k)[0]} ${esc(k.nick)} · ${gname(k.grade)}</span>` : ''; };
 function preTest(){
   const app = document.getElementById('app'), m = st.mode, mins = testMinutes(), n = m === 'weekly' ? (st.wq || st.seq || []).length || sets.weekly.length : (sets[m] || sets.sample).length;
   const name = m === 'full' ? 'Full-length practice test' : m === 'weekly' ? 'Weekly practice' : 'Quick sample';
-  app.innerHTML = `<div class="gstart pretest"><p class="note" style="margin:0">${gname(st.grade)} ${SUBJ[st.subject] ? SUBJ[st.subject].name.toLowerCase() : ''}</p><h3 style="margin-top:4px">${name}: before you start</h3>
+  app.innerHTML = `<div class="gstart pretest">${whoQ()}<p class="note" style="margin:0">${gname(st.grade)} ${SUBJ[st.subject] ? SUBJ[st.subject].name.toLowerCase() : ''}</p><h3 style="margin-top:4px">${name}: before you start</h3>
     <ul class="prelist">
       <li>📋 <b>${n} questions${m === 'full' ? wrN() : ''}.</b>${m === 'full' ? (prof && prof.general ? ' This is a long practice test, so it takes a while.' : prof && prof.lenNote ? ' ' + prof.lenNote : ' This is as long as the real test, so it takes a while.') : ''}</li>
       <li>⏱️ ${mins ? `<b>${mins >= 120 ? `${mins} minutes (${+(mins / 60).toFixed(1)} hours)` : mins + ' minutes'} on the clock.</b> That is the most time allowed, not how long it should take. The clock starts when you press Start.` : '<b>No timer.</b> Take your time.'}</li>
@@ -4634,6 +4644,7 @@ function packOops(){
 }
 function render(){
   sigFlush();
+  wipBar(); if (jumpBack) toTest(); // the practice comes on screen at once, while its questions are still loading
   // An unfinished practice waits for the family when we do not know the child's state yet (saved before 2026-12-30).
   if (st.kid && st.started && st.home === undefined && fam.state === 'loading'){ document.getElementById('app').innerHTML = '<p class="note" role="status">Loading your practice…</p>'; return; }
   if (!BANK[bkey(st.grade)]) st = fresh(gradesFor(st.subject)[0] || '3', st.kid);
@@ -4643,7 +4654,7 @@ function render(){
   // A saved test can name questions this visitor no longer gets (the plan ended, or the sample changed): go on with the others.
   if (PACKS && st.started && st.seq.some(id => !byId[id])){ const l = st.seq.filter(id => byId[id]); if (st.done || !l.length) st = fresh(st.grade, st.kid); else { st.i = l.indexOf(st.seq.slice(st.i).find(id => byId[id]) || l[l.length - 1]); st.seq = l; } save(); }
   if (st.started && !st.seq.length) extend();
-  if (resumeAsk && st.started && !st.done && !st.kid && curView() !== 'family') return resumeCard();
+  if (resumeAsk && st.started && !st.done && !st.kid && curView() !== 'family'){ inTest(false); return resumeCard(); }
   items = st.started ? st.seq.map(id => byId[id]).filter(Boolean) : (sets[st.mode] || sets.sample);
   // Nothing to ask (a practice opened before its questions were here): pick the set again, or go back to the start screen. Never an empty page.
   if (st.started && !st.done && !items.length){ const t = st.mode === 'topic' && topicOf(); if (t) items = (st.seq = topicSeq(t)).map(id => byId[id]).filter(Boolean); if (!items.length){ st = fresh(st.grade, st.kid, st.subject); items = sets[st.mode] || sets.sample; } save(); }
@@ -4658,6 +4669,7 @@ function render(){
   else { question(); if (timed()){ clock(); tick = setInterval(clock, 1000); } else tick = setInterval(() => { if (st.started && !st.done && !(st.pz && drOn())) awayTick(); }, 5000); }
   if (kidById(st.kid) && !fam.kidMode && (st.started ? st.preview : whoIs(st.kid) === 'me')) document.getElementById('app').insertAdjacentHTML('afterbegin', `<p class="pvbar">👀 Parent preview · nothing here is saved to ${esc(kidById(st.kid).nick)}'s progress</p>`);
   focusMode(!!st.started);
+  inTest(st.started && !st.done && !st.kid); if (jumpBack){ jumpBack = false; toTest(); }
 }
 // While a child works on a lesson, questions or a report, the practice is the whole page: the dashboard is hidden.
 function focusMode(on){ const p = document.getElementById('practice'); if (p) p.classList.toggle('busy', on); }
@@ -4744,7 +4756,7 @@ function route(){
   if (h === 'account-pw') pwOpen = true;
   if (v && v !== prev) window.scrollTo(0, 0);
   if (!v && prev && h){ const el = document.getElementById(h); if (el) el.scrollIntoView(); }
-  navSync(); renderSign(); renderFamily(); renderAccount();
+  navSync(); renderSign(); renderFamily(); renderAccount(); wipBar();
 }
 window.addEventListener('hashchange', route);
 // "See progress" / "Back to my page" on a report: close the practice and show the child's page (also when the address is #child/...).
@@ -4797,7 +4809,7 @@ function kidVoice(t){ if (!kidTalk()) { const k = kidById(st.kid); return k ? t.
   return splitSents(t).map(x => x.replace(/Your child reads on their own/g, 'You read on your own').replace(/\b([Yy])our child can\b/g, (m, y) => y + 'ou can').replace(/let your child work/g, 'let you work'))
     .filter(x => !/your child|sit nearby|grown-?up|parent/i.test(x)).join(' '); }
 function goneClean(flash){ lpClean(true); if (flash) wipClean(); st = fresh('3', null, 'math'); save(); famDone = null; kidCred = null; try { localStorage.removeItem('owl.gstate'); if (flash) sessionStorage.setItem('owl.flash', flash); } catch(e){} }
-async function signOut(){
+async function signOut(to){
   // Show right away that the tap worked: the server call can take a moment on a slow connection.
   document.querySelectorAll('#navout, [data-a=logout]').forEach(x => { x.disabled = true; x.textContent = 'Signing out…'; });
   try { await apiCall('/api/auth/logout', 'POST', {}); } catch(e){}
@@ -4805,8 +4817,32 @@ async function signOut(){
   fam = { state: 'out', kids: [], hist: {} }; st.kid = null; save(); famAsk = null; famEdit = null; inHint(false); try { localStorage.removeItem('owl.notes.paid'); } catch(e){}
   goneClean();
   // A clean load is the only sure way to clear plan buttons, the chooser and sample counts from the signed-in view.
-  location.replace(location.pathname);
+  try { localStorage.removeItem(BACKK); } catch (e) {}
+  if (typeof to === 'string' && to){ history.replaceState(null, '', location.pathname + to); location.reload(); } else location.replace(location.pathname);
 }
+/* Coming back to a browser where someone is still signed in (Nehal 2026-12-30: "a prompt should confirm the user as keep working or sign out").
+   A sister or brother on the same laptop used to practice in the other child's account without noticing. After BACK_MS without a tap, a key or scrolling the
+   page asks once, for a child and for a parent. The time of the last tap is kept on the device only. While the question is open the test clock waits. */
+const BACK_MS = 30 * 60000, BACKK = 'owl.lastuse'; let backAt = 0, backBox = null;
+const backGet = () => { try { return +localStorage.getItem(BACKK) || 0; } catch (e) { return 0; } };
+const backPut = () => { backAt = Date.now(); try { localStorage.setItem(BACKK, backAt); } catch (e) {} };
+function backAsk(){
+  if (fam.state !== 'in' || backBox || document.hidden) return false;
+  const last = backGet(); if (!last){ backPut(); return false; } if (Date.now() - last < BACK_MS) return false;
+  const k = fam.kidMode && fam.kids[0], t = Date.now(), d = backBox = document.createElement('div'); if (k && !k.picked){ backBox = null; backPut(); return false; }
+  d.className = 'whoask backask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'backh');
+  d.innerHTML = `<div class="whobox"><h3 id="backh">${k ? `<span class="bav" style="background:${avBg(k.c)}">${avatar(k)[0]}</span> Is this ${esc(k.nick)}?` : 'Welcome back! Keep working?'}</h3>
+    <p class="note">${k ? `${esc(k.nick)} (${gname(k.grade)}) is still signed in here. If you are someone else, please sign out first.` : `You are still signed in to your family's account${fam.email ? ` (<b>${esc(fam.email)}</b>)` : ''}. On a shared computer, sign out when you are done.`}</p>
+    <button class="sun" type="button" data-b="1">${k ? `Yes, I'm ${esc(k.nick)}. Keep working` : 'Keep working'}</button><button class="ghost" type="button" data-b="">${k ? 'No, sign out' : 'Sign out'}</button></div>`;
+  const keep = () => { if (st.started && !st.done && !st.aw && !st.pz){ st.t0 += Date.now() - t; st.seen = Date.now(); save(); } d.remove(); backBox = null; backPut(); };
+  d.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const b = [...d.querySelectorAll('button')], i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + 1) % 2].focus(); });
+  const [yes, no] = d.querySelectorAll('button'); yes.onclick = keep; no.onclick = () => { yes.disabled = no.disabled = true; no.textContent = 'Signing out…'; signOut(k ? '#kid' : ''); };
+  document.body.appendChild(d); yes.focus(); backClose = keep; return true;
+}
+let backClose = null;
+['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(n => document.addEventListener(n, e => { if (backBox || fam.state !== 'in') return; if (backAsk()){ if (e.cancelable && (n === 'keydown' || n === 'pointerdown')) e.preventDefault(); e.stopPropagation(); return; } if (Date.now() - backAt > 20000) backPut(); }, { capture: true, passive: n === 'wheel' || n === 'touchmove' }));
+document.addEventListener('visibilitychange', () => { backAsk(); }); addEventListener('pageshow', () => { backAsk(); }); addEventListener('focus', () => { backAsk(); });
+addEventListener('storage', e => { if (e.key === BACKK && backBox && Date.now() - +e.newValue < BACK_MS) backClose(); }); // answered in another tab
 const offlinePanel = '<div class="panel" style="max-width:560px"><h3>Parent accounts</h3><p>Sign-in works on owlmarkapp.com. This copy of the page cannot reach our server.</p></div>';
 const pwIn = (id, ac) => `<div class="pwrow"><input id="${id}" type="password" autocomplete="${ac}" maxlength="200" spellcheck="false"><button type="button" class="ghost" data-show="${id}" aria-pressed="false">Show</button></div>`;
 const bindShow = root => root.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { const i = document.getElementById(b.dataset.show), on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', on); });
@@ -4863,7 +4899,7 @@ function renderSign(){
       const login = document.getElementById('auk').value.trim(), password = document.getElementById('aup').value.trim();
       er.textContent = !login ? 'Please type your username.' : !password ? 'Please type your password.' : ''; if (er.textContent) return;
       busy(btn, true, 'Signing in...');
-      try { await apiCall('/api/auth/kid', 'POST', { login, password }); await loadFam(); if (fam.state === 'out'){ signMsg = NOKEEP; renderSign(); return; } history.replaceState(null, '', location.pathname + '#kid'); route(); render(); window.scrollTo(0, 0); }
+      try { await apiCall('/api/auth/kid', 'POST', { login, password }); backPut(); await loadFam(); if (fam.state === 'out'){ signMsg = NOKEEP; renderSign(); return; } history.replaceState(null, '', location.pathname + '#kid'); route(); render(); window.scrollTo(0, 0); }
       catch(x){ er.textContent = x.message; busy(btn, false, label); }
       return;
     }
@@ -4880,7 +4916,7 @@ function renderSign(){
       if (m === 'forgot'){ await apiCall('/api/auth/start', 'POST', { email, reset: true }); signMsg = `If there is an Owlmark account for ${email}, we sent it a link to choose a new password.`; renderSign(); return; }
       if (m === 'create') await apiCall('/api/auth/register', 'POST', { email, password, adult, terms, website: document.getElementById('auweb').value });
       else await apiCall('/api/auth/login', 'POST', { email, password });
-      const next = signNext || 'family'; famNote = ''; await loadFam(); // loadFam's route() uses up signNext
+      const next = signNext || 'family'; famNote = ''; backPut(); await loadFam(); // loadFam's route() uses up signNext
       if (fam.state === 'out'){ signMsg = NOKEEP; renderSign(); return; }
       location.hash = next; signNext = '';
     } catch(x){ er.textContent = x.message; busy(btn, false, label); }
