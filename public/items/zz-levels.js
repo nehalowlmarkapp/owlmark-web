@@ -42,6 +42,7 @@
   RSV('7', '7gen-forms1* 7gen-forms2* 7gen-forms3*');   // replaced by g7-conv.js
   RSV('7', '7gen-scale2* 7gen-scale3* g7v-0020 g7v-0021 g7v-0022');   // replaced by g7-scale.js
   RSV('7', '7gen-rat1* 7gen-rat2* 7gen-rat3* 7gen-ooo2* 7gen-ooo3*');   // replaced by g7-ops.js
+  RSV('7', '7gen-ratw2* 7gen-ratw3*');   // replaced by g7-word.js
   RSV('7', '7gen-prop1* 7gen-prop2*');   // the same for proportions, replaced by g7-prop.js
   // One-line stories with new numbers each time. The questions of g7-real.js and g7-life*.js stand in front now.
   KEEP('7', 1, `7gen-repr1 7gen-pct1 7gen-pct2 7gen-pct3 7gen-sample 7gen-sys 7gen-two3 7gen-comp 7gen-circ2 7gen-cylsa3 7gen-cylv2 7gen-theo2 7gen-ratw2 7gen-ratw3

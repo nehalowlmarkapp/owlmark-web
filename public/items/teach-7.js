@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -142,18 +142,55 @@ T('conv', {
   tip: 'To compare, write every number as a decimal and give all of them the same number of places.' });
 
 T('word', {
-  hook: 'Negative numbers describe real amounts: a temperature below 0, money that you owe, a place below sea level. The hard part of these problems is not the arithmetic. It is deciding which amounts are positive and which are negative before you start.',
-  bridge: 'Leo’s balance went below 0. A temperature can do the same thing. The number line shows a temperature that drops from 6°F, and the steps work for any story with negative numbers.',
+  emoji: '🏦', title: 'From the story to the signs',
+  about: 'Many real amounts can be below 0: a bank balance, a temperature, a place under the ground. In a word problem, you first decide which amounts are positive and which are negative. Then you write one expression and calculate.',
+  hook: 'A story does not tell you the signs. You have to find them. Ask one question about every number: does it bring the amount up or down? Money that comes in, a rise and a profit are positive. Money that goes out, a drop and a loss are negative. When you have the signs, the rest is adding and multiplying that you already know.',
+  pic: null, ask: 'At 7 a.m., the temperature is −12.5 °F. At 2 p.m., it is 19 °F. By how many degrees did the temperature change?',
+  fig: { k: 'card', t: 'Weather station', s: 'One day in January', rows: [['7 a.m.', '−12.5 °F'], ['2 p.m.', '19 °F'], ['Change', '? degrees']] },
+  cap: 'You know the start and the end. You are looking for the change.',
+  bridge: 'Leo’s balance started above 0 and ended below it. The temperature below does the opposite. This time, you know the start and the end, and you look for the change.',
+  steps: ['A change is always the end minus the start. The end is 19, and the start is −12.5: 19 − (−12.5).', 'Subtracting a negative number is the same as adding: 19 + 12.5 = 31.5.', 'Decide what the sign means. The change is positive, so it got warmer.', 'Check it on a thermometer: it is 12.5 degrees up to 0, and then 19 more. That makes 31.5. ✓'],
+  ans: 'The temperature rose by 31.5 degrees.',
   watch: [
-    w('', 'Leo has $84.50 in his bank account. On Monday he pays $61.75 for sneakers with his card. On Tuesday he pays $39.99 for a game. His bank lets the account go below $0. What is his balance now?',
-      'Leo spends money, so both payments are negative changes: −61.75 and −39.99. | Put the two changes together: −61.75 + (−39.99) = −101.74. | Add the change to the start: 84.50 + (−101.74). | The signs are different. Subtract the sizes: 101.74 − 84.50 = 17.24. | 101.74 is the larger size and it is negative, so the balance is −17.24.',
-      'Leo’s balance is −$17.24. That means he owes the bank $17.24.', 'Do not stop at “−17.24”. Always say what a negative answer means in the story. Here it means that Leo owes money.'),
-    w('how much did it change?', 'At 6 a.m. it was −17°F. At noon it was 24°F. How many degrees did the temperature rise?',
-      'A change is end − start: 24 − (−17). | Subtracting a negative is the same as adding: 24 + 17 = 41. | See it on a thermometer: 17 degrees up to 0, and then 24 more.',
-      'The temperature rose 41 degrees.', 'Do not subtract 24 − 17. The two temperatures are on different sides of 0, so the distance between them is greater than 24.')],
-  ex: { q: 'A research submarine is at −2,350 feet. It rises 875 feet. Where is it now?', a: '−1,475 feet', why: 'Step 1: Rising is a positive change, so write −2,350 + 875.\nStep 2: The signs are different. Subtract the sizes: 2,350 − 875 = 1,475.\nStep 3: 2,350 is the larger size, and it is negative. So the submarine is at −1,475 feet, or 1,475 feet below the surface.\nWhy not −3,225? That would be deeper, but the submarine went up.' },
-  wrong: ['−3,225 feet', '1,475 feet', '−1,525 feet'],
-  tip: 'Before you compute, ask: “Will my answer be above 0 or below 0?” Then check that it is.' });
+    w('money goes out', 'Leo has $84.50 in his bank account. On Monday, he pays $61.75 for sneakers with his card. On Tuesday, he pays $39.99 for a game. His bank lets the account go below $0. What is his balance now?',
+      'Leo spends money, so both payments are negative: −61.75 and −39.99. | Put the two payments together: −61.75 + (−39.99) = −101.74. | Add them to the start: 84.50 + (−101.74). The signs are different, so subtract the sizes: 101.74 − 84.50 = 17.24. | 101.74 is the larger size, and it is negative. So the balance is −17.24.',
+      'Leo’s balance is −$17.24. He owes the bank $17.24, because he spent more than he had.', 'Do not stop at “−17.24”. Say what the minus sign means in the story. Here it means that Leo owes money.'),
+    w('the same change again and again', 'A drill for a water well starts 3.5 feet above the ground. It goes down 14.25 feet each hour. Where is the tip of the drill after 6 hours?',
+      'The ground is at 0, so the start is 3.5. | Going down is negative, so each hour is a change of −14.25 feet. | The same change happens 6 times: 6 × (−14.25) = −85.5. | Add it to the start: 3.5 + (−85.5) = −82.',
+      'After 6 hours, the tip of the drill is at −82 feet. That is 82 feet below the ground.', 'Do not forget the start. The drill moves 85.5 feet, but the first 3.5 feet are above the ground.')],
+  turn: [
+    { q: 'A bike shop makes a profit of $1,840 in March and a loss of $2,315 in April. What is the total for the two months?', a: '−$475',
+      why: 'Step 1: A profit is positive, and a loss is negative: 1,840 + (−2,315).\nStep 2: The signs are different, so subtract the sizes: 2,315 − 1,840 = 475.\nStep 3: The loss is the larger size, so the total is −$475. The shop lost $475 in the two months.',
+      wrong: [['$475', 'The size is right. Which is larger, the profit or the loss?'], ['$4,155', 'You added the two sizes. A loss is negative.'], ['−$4,155', 'You counted both months as a loss. March was a profit.']] },
+    { q: 'A walk-in freezer is at 3.5 °C when it is turned on. The temperature drops 2.25 degrees each hour. What is the temperature after 6 hours?', a: '−10 °C',
+      why: 'Step 1: The change in 6 hours is 6 × (−2.25) = −13.5 degrees.\nStep 2: Add it to the start: 3.5 + (−13.5) = −10.\nStep 3: So the temperature is −10 °C after 6 hours.',
+      wrong: [['−13.5 °C', 'That is the change in 6 hours. The freezer starts at 3.5 °C.'], ['1.25 °C', 'You used only one hour. It drops 2.25 degrees in EACH hour.'], ['17 °C', 'You went up. The temperature drops.']] }],
+  lead: 'Now you can turn a story into signs. In the next lesson, the answer is not only a number. You use the number to decide something.',
+  tip: 'Before you calculate, ask: “Will my answer be above 0 or below 0?” At the end, check if it is.' }, {
+  emoji: '⚖️', title: 'Several steps and a decision',
+  about: 'Real problems have several steps, and they often end with a decision. Find the amount first, compare it with the limit, and then answer the question in words.',
+  hook: 'Can she pay for it? Is there enough water? Did the store make money? A question like this needs a number first and a decision after it. So work in two parts. First find the amount, one step at a time. Then compare it with the limit in the story, and say what it means.',
+  pic: null, ask: 'Dana’s bank charges a fee when the balance is below $0. On Friday, Dana also wants to buy a jacket for $75. Can she pay for it without going below $0?',
+  fig: { k: 'card', t: 'Dana’s account', s: 'Balance on Monday: $142.75', rows: [['Groceries', '−$96.30'], ['Paycheck', '+$210.00'], ['Electric bill', '−$187.60'], ['Balance on Friday', '?']] },
+  cap: 'Start with Monday’s balance, and go down the card line by line.',
+  bridge: 'For the water tank, there was a limit of 150 gallons. For Dana’s account, the limit is $0. Find the balance first, and then compare.',
+  steps: ['Take away the groceries: 142.75 − 96.30 = 46.45 dollars.', 'Add the paycheck: 46.45 + 210 = 256.45 dollars.', 'Take away the electric bill: 256.45 − 187.60 = 68.85 dollars. This is the balance on Friday.', 'Now decide. The jacket costs $75, and 68.85 − 75 = −6.15. That is below 0.'],
+  ans: 'No, Dana cannot buy the jacket on Friday. She has only $68.85, so she is $6.15 short.',
+  watch: [
+    w('stop before the limit', 'A water tank on a farm holds 1,200 gallons, and it is 5/8 full. The farm uses 86.5 gallons each day. At least 150 gallons must stay in the tank in case of a fire. For how many full days is there enough water?',
+      'Find the water in the tank: 5/8 of 1,200 is 1,200 ÷ 8 × 5 = 750 gallons. | Find how much the farm may use: 750 − 150 = 600 gallons. | Divide by the water for one day: 600 ÷ 86.5 is about 6.9. | Only full days count, so there is enough for 6 days.',
+      'There is enough water for 6 full days. On the seventh day, the tank would go below 150 gallons.', 'Do not round 6.9 up to 7. On the seventh day, the farm would need water that must stay in the tank.'),
+    w('an average with losses', 'A small store writes down its result for each month: −$1,245.50, −$318.25, $960 and $2,173.75. What is the average (mean) result for one month?',
+      'Add the two losses: −1,245.50 + (−318.25) = −1,563.75. | Add the two profits: 960 + 2,173.75 = 3,133.75. | Put both together: −1,563.75 + 3,133.75 = 1,570. | Divide by the 4 months: 1,570 ÷ 4 = 392.50.',
+      'On average, the store makes a profit of $392.50 a month, even though two of the months were losses.', 'Do not leave out the minus signs. Without them, the two losses would count as profits.')],
+  turn: [
+    { q: 'A fuel tank holds 640 gallons, and it is 3/4 full. A generator uses 52.5 gallons each day. At least 100 gallons must stay in the tank. For how many full days is there enough fuel?', a: '7 days',
+      why: 'Step 1: The tank has 640 ÷ 4 × 3 = 480 gallons.\nStep 2: The generator may use 480 − 100 = 380 gallons.\nStep 3: 380 ÷ 52.5 is about 7.2.\nStep 4: Only full days count, so there is enough fuel for 7 days.',
+      wrong: [['8 days', 'Check it: 8 × 52.5 = 420 gallons. May the generator use that much?'], ['9 days', 'You forgot the 100 gallons that must stay in the tank.'], ['10 days', 'You started with a full tank. It is only 3/4 full.']] },
+    { q: 'At midnight on five days, a thermometer shows −6.5 °C, −2 °C, 3.5 °C, −8 °C and 0.5 °C. What is the average (mean) temperature?', a: '−2.5 °C',
+      why: 'Step 1: Add the numbers below 0: −6.5 + (−2) + (−8) = −16.5.\nStep 2: Add the numbers above 0: 3.5 + 0.5 = 4.\nStep 3: Put both together: −16.5 + 4 = −12.5.\nStep 4: Divide by 5: −12.5 ÷ 5 = −2.5. The average is −2.5 °C.',
+      wrong: [['2.5 °C', 'The size is right. Is the sum positive or negative?'], ['−4.1 °C', 'You counted all five temperatures as negative. Two of them are above 0.'], ['−2 °C', 'That is the median, the middle number. For the mean, add all five and divide.']] }],
+  tip: 'Read the question again at the end. Does your answer say yes or no, how many full days, or how much money?' });
 
 T('exp', {
   hook: 'An exponent is a short way to write repeated multiplication: 2³ means 2 × 2 × 2. The exponent only counts how many times the base is used as a factor. Each law on this page is just a quick way of counting factors, so you never have to learn it by heart without knowing why it works.',
