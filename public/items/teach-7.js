@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -249,36 +249,54 @@ T('prop', {
   tip: 'Before you compute, decide if the answer must be larger or smaller than the number you know. More people need more rice.' });
 
 T('propr', {
-  hook: 'Two amounts are proportional if one is always the same number times the other. When every gallon of gas costs $3.15, the cost is always 3.15 times the number of gallons. That number, 3.15, is called the constant of proportionality, k. If there is a starting fee, the two amounts are not proportional, because you pay the fee even when you buy nothing.',
-  pic: null, fig: { k: 'xy', hx: 'Gallons (x)', hy: 'Cost $ (y)', x: [2, 5, 12], y: ['6.30', '15.75', '37.80'] },
-  cap: 'Gas at one station. In every column, y ÷ x is 3.15.',
-  bridge: 'Hours and pay were proportional. Now look at a table from a gas station. The steps show how to test it, and how the table, the equation and the graph belong together.',
-  steps: ['Divide y by x in every column: 6.30 ÷ 2 = 3.15, 15.75 ÷ 5 = 3.15 and 37.80 ÷ 12 = 3.15.', 'It is the same number every time, so the cost is proportional to the gallons, and k = 3.15.', 'Write the equation y = kx. Here it is y = 3.15x.', 'The number k is also the unit rate: one gallon costs $3.15.', 'On a graph, the points lie on a straight line through (0, 0), because 0 gallons cost $0.'],
+  title: 'Tables and equations',
+  about: 'Two amounts are proportional if one is always the same number times the other, like the price of gas and the gallons you buy. This number is called the constant of proportionality. You can see it in a table, in an equation and on a graph.',
+  hook: 'Two amounts are proportional if one is always the same number times the other. If every gallon of gas costs the same, the price and the gallons are proportional. The number you multiply by is called the constant of proportionality, k.',
+  pic: null, ask: 'Here is what three drivers paid at the same gas station. Is the cost proportional to the gallons? If it is, what is the equation?',
+  fig: { k: 'xy', hx: 'Gallons (x)', hy: 'Cost $ (y)', x: [2, 5, 12], y: ['6.30', '15.75', '37.80'] },
+  cap: 'Three drivers at one gas station',
+  bridge: 'Hours and pay were proportional. Now look at a table from a gas station. The steps show how to test it, and how the table and the equation belong together.',
+  steps: ['Divide the cost by the gallons in every column: 6.30 ÷ 2 = 3.15, 15.75 ÷ 5 = 3.15 and 37.80 ÷ 12 = 3.15.', 'It is the same number every time, so the cost is proportional to the gallons, and k = 3.15.', 'The number k is also the unit rate. It means that one gallon costs $3.15.', 'Write the equation y = kx. Here it is y = 3.15x.'],
+  ans: 'Yes, the cost is proportional to the gallons. The equation is y = 3.15x, because every gallon costs $3.15.',
   watch: [
-    w('', 'Nora’s pay slips say: 4 hours, $58.00. 6.5 hours, $94.25. 9 hours, $130.50. Is her pay proportional to her hours? If it is, write an equation.',
+    w('a table', 'Nora’s pay slips say: 4 hours, $58.00. 6.5 hours, $94.25. 9 hours, $130.50. Is her pay proportional to her hours? If it is, write an equation.',
       'Divide the pay by the hours on every slip. | 58.00 ÷ 4 = 14.50, 94.25 ÷ 6.5 = 14.50 and 130.50 ÷ 9 = 14.50. | It is 14.50 every time, so the pay is proportional to the hours. | 14.50 is the constant of proportionality. It is what she earns in one hour, so the equation is y = 14.50x.',
       'Yes, her pay is proportional to her hours. The equation is y = 14.50x, where x is the hours and y is the pay in dollars.', 'Do not check only two slips. They can match by luck, and the third one can break the pattern.'),
     w('a starting fee breaks it', 'A taxi charges $4.50 to start and $3.25 for each mile. Is the cost proportional to the miles?',
       'Find some costs: 1 mile costs $7.75, and 2 miles cost $11.00. | Divide the cost by the miles: 7.75 ÷ 1 = 7.75, but 11.00 ÷ 2 = 5.50. | The results are different. | The reason is the $4.50: you pay it even for 0 miles.',
-      'No, the cost is not proportional to the miles, because every ride has a $4.50 starting fee.')],
-  ex: { q: 'A graph shows the cost of apples by the pound. It is a straight line through (0, 0) and (6, 11.94). What is the constant of proportionality?', a: '1.99', why: 'Step 1: The line is straight and goes through (0, 0), so the cost is proportional to the pounds.\nStep 2: k = y ÷ x = 11.94 ÷ 6 = 1.99.\nStep 3: It means that one pound of apples costs $1.99.\nWhy not about 0.50? That is 6 ÷ 11.94, the pounds you get for one dollar.' },
-  wrong: ['about 0.50', '5.94', '71.64'],
+      'No, the cost is not proportional to the miles, because every ride has a $4.50 starting fee.', 'Do not say yes just because every mile costs the same. Always ask if something is paid before the first mile.')],
+  turn: [
+    { q: 'A machine fills bottles. After 4 minutes it has filled 1,480 bottles, after 7 minutes 2,590 bottles, and after 12 minutes 4,440 bottles. Which equation gives the number of bottles, y, after x minutes?', a: 'y = 370x',
+      why: 'Step 1: Divide the bottles by the minutes: 1,480 ÷ 4 = 370, 2,590 ÷ 7 = 370 and 4,440 ÷ 12 = 370.\nStep 2: It is 370 every time, so the bottles are proportional to the minutes, and k = 370.\nStep 3: The equation is y = 370x. The machine fills 370 bottles in one minute.',
+      wrong: [['y = 1,480x', '1,480 bottles belong to 4 minutes. How many does the machine fill in ONE minute?'], ['x = 370y', 'The letters are switched. After one minute, which letter should be 370?'], ['y = x + 1,476', 'This fits only the first pair. Try 7 minutes: does it give 2,590?']] },
+    { q: 'A gym charges $25 to join and then $18 for every month. Is the total cost proportional to the months?', a: 'No, because you pay $25 to join.',
+      why: 'Step 1: After 1 month, the total is $25 + $18 = $43. After 2 months, it is $25 + $36 = $61.\nStep 2: Divide the cost by the months: 43 ÷ 1 = 43, but 61 ÷ 2 = 30.50.\nStep 3: The results are different, so the cost is not proportional to the months. The reason is the $25 that you pay to join.',
+      wrong: [['Yes, because every month costs $18.', 'Every month does cost the same. But is something paid before the first month?'], ['Yes, because the cost goes up every month.', 'Many things go up and are not proportional. Divide the cost by the months after 1 month and after 2 months.'], ['No, because $18 is less than $25.', 'The answer is no, but the size of the two prices does not matter. What do you pay for 0 months?']] }],
+  lead: 'You can now test a table and a story. In the next lesson, you test a graph.',
   tip: 'Ask what happens at 0. If 0 of one amount does not give 0 of the other, they are not proportional.' }, {
   emoji: '📈',
   hook: 'You can see a proportional relationship on a graph. It is a straight line, and it goes through (0, 0), because 0 of one amount gives 0 of the other. The point where x = 1 is the most useful one: its height is the unit rate.',
-  pic: null, fig: { k: 'fgr', xl: 'Hours', yl: 'Miles', xm: 4, ym: 12, xs: 1, ys: 1, ln: [[[0, 0], [4, 10]]], dots: [[0, 0], [1, 2.5], [2, 5], [4, 10]] },
-  cap: 'A hiker’s trip. The line is straight and starts at (0, 0).',
+  pic: null, ask: 'The graph shows how far a hiker has walked. Is the distance proportional to the time, and how fast does the hiker walk?',
+  fig: { k: 'fgr', xl: 'Hours', yl: 'Miles', xm: 4, ym: 12, xs: 1, ys: 1, ln: [[[0, 0], [4, 10]]], dots: [[0, 0], [1, 2.5], [2, 5], [4, 10]] },
+  cap: 'A hiker’s trip',
   bridge: 'The cyclist’s line went through (0, 0), but the line of the savings jar did not. The graph below shows a hiker. The steps tell you what to look for on any graph.',
-  steps: ['Is the line straight? Yes. All the dots lie on one line.', 'Does it go through (0, 0)? Yes. In 0 hours the hiker walks 0 miles. So the distance is proportional to the time.', 'Find the dot where x = 1. Its height is 2.5, so the hiker walks 2.5 miles in one hour. That is the unit rate.', 'If the graph has no easy dot at x = 1, use another one and divide y by x: at (4, 10), 10 ÷ 4 = 2.5.'],
+  steps: ['Is the line straight? Yes. All the dots lie on one line.', 'Does it go through (0, 0)? Yes. In 0 hours the hiker walks 0 miles. So the distance is proportional to the time.', 'Find the dot where x = 1. Its height is 2.5. That is the unit rate, the miles for one hour.', 'If the graph has no easy dot at x = 1, use another one and divide y by x: at (4, 10), 10 ÷ 4 = 2.5.'],
+  ans: 'Yes, the distance is proportional to the time. The hiker walks 2.5 miles per hour, and the point (1, 2.5) shows it.',
   watch: [
-    w('', 'A graph shows how far a cyclist has gone. It is a straight line from (0, 0) to (2.5, 35), with hours on the x-axis and miles on the y-axis. How fast does the cyclist ride? Which point on the graph shows this?',
-      'The line is straight and goes through (0, 0), so the distance is proportional to the time. | Speed is the miles for ONE hour: 35 ÷ 2.5 = 14. | The point for one hour has x = 1, so its height is 14.',
-      'The cyclist rides 14 miles per hour. The point (1, 14) shows it.', 'Do not read 35 as the speed. The point (2.5, 35) means 35 miles in 2.5 hours, not in one hour.'),
+    w('read the unit rate', 'A graph shows how far a cyclist has gone. It is a straight line from (0, 0) to (2.5, 35), with hours on the x-axis and miles on the y-axis. How fast does the cyclist ride?',
+      'The line is straight and goes through (0, 0), so the distance is proportional to the time. | Speed is the miles for ONE hour: 35 ÷ 2.5 = 14. | On the graph, the point with x = 1 has a height of 14.',
+      'The cyclist rides 14 miles per hour. The point (1, 14) on the line shows it.', 'Do not read 35 as the speed. The point (2.5, 35) means 35 miles in 2.5 hours, not in one hour.'),
     w('straight, but not proportional', 'Another graph shows the dollars in a savings jar after x weeks. It is a straight line through (0, 45), (1, 70) and (2, 95). Is the money proportional to the weeks?',
-      'Look at x = 0. The line starts at 45, not at 0. | So there were $45 in the jar before the first week. | The ratios show it, too: 70 ÷ 1 = 70, but 95 ÷ 2 = 47.5. They are not equal.',
-      'No. Even though the line is straight, the money is not proportional to the weeks, because the line does not go through (0, 0).')],
-  ex: { q: 'A graph shows the water from a kitchen faucet. It has minutes on the x-axis and gallons on the y-axis. It is a straight line through (0, 0) and (4, 8.8). What is y when x = 1?', a: '2.2', why: 'Step 1: The line goes through (0, 0), so it is proportional, and y ÷ x is the same everywhere.\nStep 2: 8.8 ÷ 4 = 2.2, so the point (1, 2.2) is on the line.\nStep 3: It means that the faucet gives 2.2 gallons in one minute.\nWhy not 4.8? That is 8.8 − 4. A proportional relationship is about dividing, not subtracting.' },
-  wrong: ['4.8', 'about 0.45', '35.2'],
+      'Look at x = 0. The line starts at 45, not at 0. | So there were $45 in the jar before the first week. | Dividing shows it, too: 70 ÷ 1 = 70, but 95 ÷ 2 = 47.5. The results are not equal.',
+      'No. Even though the line is straight, the money is not proportional to the weeks, because the line does not go through (0, 0).', 'Do not stop when you see a straight line. Look at the point where x is 0, too.')],
+  turn: [
+    { q: 'A graph shows the water from a kitchen faucet, with minutes on the x-axis and gallons on the y-axis. It is a straight line through (0, 0) and (4, 8.8). How many gallons does the faucet give in one minute?', a: '2.2 gallons',
+      why: 'Step 1: The line is straight and goes through (0, 0), so the gallons are proportional to the minutes.\nStep 2: Divide the gallons by the minutes: 8.8 ÷ 4 = 2.2.\nStep 3: So the faucet gives 2.2 gallons in one minute. The point (1, 2.2) is on the line.',
+      wrong: [['4.8 gallons', 'You subtracted 4 from 8.8. To find the gallons for one minute, share the 8.8 gallons equally among the 4 minutes.'], ['about 0.45 gallon', 'You divided the minutes by the gallons. Which number tells the water?'], ['35.2 gallons', 'You multiplied. In one minute there is less water than in 4 minutes.']] },
+    { q: 'A graph shows the cost of a school trip, with students on the x-axis and dollars on the y-axis. It is a straight line through (0, 150), (10, 400) and (20, 650). Is the cost proportional to the number of students?', a: 'No, because the line starts at $150.',
+      why: 'Step 1: Look at x = 0. The line starts at (0, 150), not at (0, 0).\nStep 2: So the trip costs $150 even before the first student signs up. It may be the price of the bus.\nStep 3: Dividing shows it, too: 400 ÷ 10 = 40, but 650 ÷ 20 = 32.50. So the cost is not proportional to the number of students.',
+      wrong: [['Yes, because the line is straight.', 'A straight line is only half of the test. Where does this line start?'], ['Yes, because every student adds $25.', 'Every student does add $25. But what does the trip cost with 0 students?'], ['No, because the cost goes up too fast.', 'The answer is no, but it does not matter how fast the cost goes up. Look at the point where x is 0.']] }],
+  lead: 'A proportional relationship can be a table, an equation or a graph. In all three, look for the same number: the amount for one.',
   tip: 'Put your finger on x = 1 and go up to the line. The height you read is the unit rate.' });
 
 T('propw', {

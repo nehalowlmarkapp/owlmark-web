@@ -36,6 +36,8 @@
     g7y-0010 g7y-0008 g7j-0005 g7h-0031 g7f-0021 g7j-0016 g7h-0019 g7j-0017 g7j-0019 g7j-0012 g7y-0040 g7f-0016 g7nb-017 g7nb-019 g7nb-021
     g7j-0002..3 g7j-0029 g7f-0009 g7j-0036 g7j-0038..39 g7j-0041 g7j-0044 g7y-0029 g7f-0029`);
   RSV('7', 'g7ab-0003 g7c-0004');
+  // Proportional relationships: bare template questions with small numbers, replaced by g7-propr.js (2026-12-31).
+  RSV('7', '7gen-isprop* 7gen-k1* 7gen-k2* 7gen-k3* 7gen-repr1* 7gen-repr2* g7r-tbl*');
   // One-line stories with new numbers each time. The questions of g7-real.js and g7-life*.js stand in front now.
   KEEP('7', 1, `7gen-repr1 7gen-pct1 7gen-pct2 7gen-pct3 7gen-sample 7gen-sys 7gen-two3 7gen-comp 7gen-circ2 7gen-cylsa3 7gen-cylv2 7gen-theo2 7gen-ratw2 7gen-ratw3
     7gen-prop2 7gen-k3 7gen-propw1 7gen-propw2 7gen-scale2 7gen-exp3 g7r-rect g7r-gym g7r-trap g7r-wheel g7r-pool g7r-can g7r-bag g7r-hike g7r-stock g7r-free
