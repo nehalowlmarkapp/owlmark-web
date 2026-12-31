@@ -15,7 +15,7 @@
   // The number of steps in the written solution that work something out.
   const worked = it => text(it.why).split(/\bWhy\b|\bCheck\b/)[0].split(/Step \d+:/).slice(1).filter(s => /=/.test(s)).length;
   const isOne = (it, k2) => {
-    const t = it.type || 'mc'; if (it.think || it.psg || it.explain || it.pt || (t !== 'mc' && t !== 'entry')) return false;
+    const t = it.type || 'mc'; if (it.md || it.think || it.psg || it.explain || it.pt || (t !== 'mc' && t !== 'entry')) return false;
     const s = text(it.stem), n = s.split(' ').length, sents = (s.match(/[.?!](\s|$)/g) || []).length;
     if (REASON.test(s) && n >= 7) return false;
     const w = worked(it), labelled = /Step 3:/.test(it.why || '');
