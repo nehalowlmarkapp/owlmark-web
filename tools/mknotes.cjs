@@ -144,11 +144,44 @@ for (const g of Object.keys(pub)){
 }
 // The index lists every set. With one set it is that set's list; with more, a short menu of sets.
 const sets = Object.keys(pub);
-const menuList = l => `<ul class="on-list">${l.map(g => `<li><a href="${R.gpath(g)}">${e(R.label(g).replace(/^g/, 'G'))}${{ H8: ' (Texas)', V8: ' (Massachusetts)' }[g] || ''} <span class="on-lock">${Object.keys(pub[g]).length} notes</span></a></li>`).join('')}</ul>`;
 const stateSets = sets.filter(own).sort((a, b) => R.label(a) < R.label(b) ? -1 : 1);
-const menu = `<h1>Owl Notes</h1><p class="on-sub">Study notes for every skill, with a Think harder page for every math, reading and science skill from Kindergarten to grade 8 (science starts in grade 3). Pick a grade and subject, or search every note.</p><p class="on-sub"><b>${nMain} math, reading and science notes are free to read and print in full.</b> Every other note shows a free preview.</p><div class="on-cta">${R.finder('Search all notes')}</div><p class="on-found" id="onfound" role="status" hidden></p><div id="onmore"></div><div class="on-menu">${menuList(sets.filter(g => !own(g)))}${stateSets.length ? `<h2 class="on-grp">Social studies by state</h2><p class="on-sub">States teach different social studies in the same grade, so these notes follow each state's own course.</p>${menuList(stateSets)}` : ''}</div>`;
-if (first) fs.writeFileSync(path.join(OUT, 'index.html'), page({ url: sets.length > 1 ? '/owl-notes/' : R.gpath(first), g: first, k: sets.length > 1 ? '-menu' : '', html: sets.length > 1 ? menu : R.list(first), title: 'Owl Notes: one-page study notes | Owlmark',
-  desc: 'Owl Notes are one-page study notes for each skill: the big idea, a picture, worked examples, test tips and quick checks.' }));
+/* The front page (from the search audit Nehal sent, 2026-12-31). Every number is counted here, never typed: a set gets notes, the page follows.
+   Core subjects from Kindergarten to grade 8, then one card per state from A to Z. H8 and V8 are the Texas and Massachusetts sets. */
+const STATE1 = { H8: 'Texas', V8: 'Massachusetts' }, stateName = g => STATE1[g] || R.stateOf(g);
+const nAll = l => l.reduce((n, g) => n + Object.keys(pub[g]).length, 0), nOpen = l => l.reduce((n, g) => n + Object.values(pub[g]).filter(x => !x.locked).length, 0);
+const gradeAt = g => R.gnum(g) === 'K' ? 0 : +R.gnum(g), byGrade = l => l.sort((a, b) => gradeAt(a) - gradeAt(b));
+const social = sets.filter(stateName), core = sets.filter(g => !stateName(g));
+const SUBJ = [['math', 'Math'], ['reading', 'Reading'], ['science', 'Science']].map(([id, h]) => ({ id, h, l: byGrade(core.filter(g => R.subj(g) === id)) }));
+if (SUBJ.flatMap(x => x.l).length !== core.length) throw new Error('The Owl Notes front page leaves out a set');
+const states = [...new Set(social.map(stateName))].sort(), few = g => gradeAt(g) ? 'grade ' + R.gnum(g) : 'Kindergarten';
+const cnt = l => `<span class="on-n">${nAll(l)} notes<span class="on-pay">, ${nOpen(l)} free</span></span>`;
+const range = l => `${cap(few(l[0]))} to ${few(l[l.length - 1])}`;
+const FAQ = [
+  ['Which grades and subjects do Owl Notes cover?', `Math and reading from Kindergarten to grade 8, and science from grade 3 to grade 8: ${nAll(core)} notes. Another ${nAll(social)} notes cover social studies and civics in ${states.length} states.`],
+  ['Which notes are free?', `About one in four. ${nOpen(core)} of the ${nAll(core)} math, reading and science notes and ${nOpen(social)} of the ${nAll(social)} state social studies notes are free to read and print in full, without an account. Every other note shows a free preview: the big idea, the picture, the rules and the first worked example. A paid plan opens the rest.`],
+  ['Why are social studies notes split by state?', 'States teach different social studies in the same grade. One state may teach world history in grade 7 while another teaches civics. So each set follows its own state\'s course.'],
+  ['What is a Think harder page?', 'It is a second page that comes with every math, reading and science note. It has a harder question and extra challenges for a child who knows the basics.'],
+];
+const cards = l => `<ul class="on-list">${l.map(g => `<li><a href="${R.gpath(g)}">${e(R.label(g).replace(/^g/, 'G'))} ${cnt([g])}</a></li>`).join('')}</ul>`;
+const menu = `<h1>Owl Notes: One-Page Study Notes (K–8)</h1>
+<p class="on-sub">Owl Notes are study notes for one skill at a time: the big idea, a picture, worked examples, test tips and quick checks. They cover math and reading from Kindergarten to grade 8, science from grade 3 to grade 8, and social studies and civics for ${states.length} states.</p>
+<p class="on-sub on-pay"><b>Free to read and print in full: ${nOpen(core)} of the ${nAll(core)} math, reading and science notes, and ${nOpen(social)} of the ${nAll(social)} state social studies notes.</b> Every other note shows a free preview.</p>
+<div class="on-cta">${R.finder('Search all notes')}</div><p class="on-found" id="onfound" role="status" hidden></p><div id="onmore"></div><div class="on-menu">
+<div class="on-jump" role="navigation" aria-label="Subjects on this page">${SUBJ.map(x => `<a href="#${x.id}">${x.h}</a>`).join('')}<a href="#social-studies">Social studies</a><a href="#faq">Questions</a></div>
+${SUBJ.map(x => `<section id="${x.id}"><h2 class="on-grp">${x.h} study notes</h2><p class="on-grpd">${range(x.l)}: ${nAll(x.l)} notes<span class="on-pay">, ${nOpen(x.l)} free in full</span></p>${cards(x.l)}</section>`).join('\n')}
+<section id="social-studies"><h2 class="on-grp">Social studies and civics by state</h2><p class="on-grpd">${states.length} states: ${nAll(social)} notes<span class="on-pay">, ${nOpen(social)} free in full</span>. Each set follows that state's own course.</p>
+<ul class="on-list on-states">${states.map(s => `<li><h3>${e(s)}</h3>${byGrade(social.filter(g => stateName(g) === s)).map(g => `<a href="${R.gpath(g)}"><b>${cap(few(g))} ${e(R.subj(g))}</b> ${cnt([g])}</a>`).join('')}</li>`).join('')}</ul></section>
+<section id="faq"><h2 class="on-grp">Questions about Owl Notes</h2><div class="on-faq">${FAQ.map(([q, a]) => `<div><h3>${e(q)}</h3><p>${e(a)}</p></div>`).join('')}</div></section></div>`;
+// Structured data from the same lists. Google stopped showing FAQ results in 2026, so the FAQ part is for other readers of the page, such as AI search.
+const hubUrl = SITE + '/owl-notes/', hubLd = { '@context': 'https://schema.org', '@graph': [
+  { '@type': 'CollectionPage', '@id': hubUrl + '#collection', name: 'Owl Notes: one-page study notes', url: hubUrl, inLanguage: 'en',
+    description: `${nAll(core)} math, reading and science study notes for Kindergarten to grade 8, and ${nAll(social)} social studies and civics notes for ${states.length} states.`,
+    publisher: { '@type': 'Organization', name: 'Owlmark', url: SITE },
+    mainEntity: { '@type': 'ItemList', numberOfItems: sets.length, itemListElement: [...SUBJ.flatMap(x => x.l), ...states.flatMap(s => byGrade(social.filter(g => stateName(g) === s)))].map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + R.gpath(g), name: (STATE1[g] ? STATE1[g] + ' g' : R.label(g).charAt(0)) + R.label(g).slice(1) + ' study notes' })) } },
+  { '@type': 'FAQPage', '@id': hubUrl + '#faq', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { ...crumbs([['Home', '/'], ['Owl Notes', '/owl-notes/']]), '@context': undefined }] };
+if (first) fs.writeFileSync(path.join(OUT, 'index.html'), page({ url: sets.length > 1 ? '/owl-notes/' : R.gpath(first), g: first, k: sets.length > 1 ? '-menu' : '', html: sets.length > 1 ? menu : R.list(first), title: 'Owl Notes: K–8 Study Guides & Printable Notes | Owlmark', ld: sets.length > 1 ? hubLd : null,
+  desc: `Printable study notes for math, reading, science and social studies, Kindergarten to grade 8. ${nOpen(core)} core notes are free in full, with pictures and examples.` }));
 // What the search box looks through: each note's name, its "Words to know" and the line on its card. All of it is already public on the list pages.
 fs.writeFileSync(path.join(OUT, 'search.json'), JSON.stringify({ sets: sets.map(g => [g, R.label(g).replace(/^g/, 'G') + ({ H8: ' (Texas)', V8: ' (Massachusetts)' }[g] || ''), R.gpath(g)]),
   notes: sets.flatMap((g, i) => R.order(g).map(k => { const n = pub[g][k]; return [i, n.name, R.slug(n.name), R.terms(n), R.lead(n.big), n.locked ? 0 : 1]; })) }));
