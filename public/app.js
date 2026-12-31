@@ -4199,24 +4199,15 @@ function route(){
   // Arriving at the family area on a child's own page reopens that child's unfinished practice. Moving between
   // My kids and a child's page always closes the practice, so the page matches its address.
   const page = fam.state === 'in' ? (cm ? h0 : v || 'home') : 'wait';
-  if (page !== pageAt){ const arrive = v !== prev || pageAt === 'wait'; pageAt = page;
+  if (page !== pageAt){ const arrive = v !== prev || pageAt === 'wait', card = cm && pageAt === 'family'; pageAt = page;
+    if (card) setTimeout(() => window.scrollTo(0, 0), 0);   // a tap low on a card in My kids still opens the child's page at its top
     practiceOn(arrive && v === 'family' && !!(st.started && (!st.done || repBack) && st.kid) && (famChild ? famChild === st.kid : fam.kids.length === 1)); }
   if (h === 'account-pw') pwOpen = true;
   if (v && v !== prev) window.scrollTo(0, 0);
   if (!v && prev && h){ const el = document.getElementById(h); if (el) el.scrollIntoView(); }
-  navSync(); renderSign(); renderFamily(); renderAccount(); wipBar(); planPage();
+  navSync(); renderSign(); renderFamily(); renderAccount(); wipBar();
 }
 window.addEventListener('hashchange', route);
-/* A parent who opens a child from My kids lands on that child's weekly plan; Overview is the first button of the same bar (Nehal 2026-12-31).
-   Links from other places ("See progress", emails, the child pills) still open the overview, and so does a child with answers in an unfinished
-   practice, because that page has the "Keep going" card and a new practice would erase them. No extra history step: Back leads to My kids. */
-let planGo = null;
-document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#famapp .kids a[href^="#child/"]'); planGo = a && !e.ctrlKey && !e.metaKey && !e.shiftKey ? a.getAttribute('href').split('/')[1] : null; }, true);
-function planPage(){
-  const k = planGo && !fam.kidMode && famChild === planGo ? kidById(planGo) : null; planGo = null;
-  if (!k || Object.keys((wipOf(k.id) || {}).ans || {}).length || !hasPlan(famSubj, k.grade)) return;
-  pane = 'plan'; planWeek = null; st = fresh(nearG(famSubj, k.grade), k.id, famSubj); save(); render(); practiceOn(true); window.scrollTo(0, 0);
-}
 // Who is practicing? Asked before the first set also when the parent starts it from the plan, a topic or a test page.
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#app [data-pday], #app [data-topic], #app [data-lesson], #app #go'), k = b && curView() === 'family' && kidById(st.kid);
   if (k && !b.disabled && (b.id === 'go' || family()) && whoAsk(k, () => b.click())){ e.preventDefault(); e.stopPropagation(); } }, true);
@@ -5436,7 +5427,8 @@ document.addEventListener('click', e => {
   if (b.dataset.rw) rewardAct(b); else { const k = kidById(b.dataset.id); if (k) printCert(k, b.dataset.cert, b.dataset.s); }
 }, true);
 
-/* My kids: one card per child with Practice and Progress. Adding the first child happens here; editing and removing are on Account. */
+/* My kids: one card per child. The name and the yellow button both open the child's Overview, where practice starts and unfinished
+   practice waits at the top (Nehal 2026-12-31: "Both to open Overview"). Adding the first child happens here; editing and removing are on Account. */
 const KID_CAP = '3 of 3 child profiles used. Every plan includes up to 3 children. To add a different child, first remove one under <a href="#account" data-capto="1">Account, Children</a>.';
 document.addEventListener('click', e => { if (e.target.closest('[data-capto]')) { acctTab = 'kids'; famEdit = null; } });
 function renderFamily(){
@@ -5458,7 +5450,7 @@ function renderFamily(){
     const all = fam.hist[k.id] || [], h = all.filter(x => !/^(topic|daily)/.test(String(x.mode))), tps = all.filter(x => String(x.mode).startsWith('topic')), last = h[h.length-1], have = earned(all, k);
     const tname = x => { const t = (TOPICS[SUBJ[subjOfResult(x)].pre + x.grade] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : String(x.mode).startsWith('topic:sim-') ? 'Simulation practice' : 'Topic practice'; };
     const weak = [...new Set(h.slice(-3).flatMap(x => x.missed))].slice(0, 8);
-    const open = famView === k.id, av = avatar(k), wip = !!wipOf(k.id);
+    const open = famView === k.id, av = avatar(k);
     const subs = Object.keys(SUBJ).map(s => { const r = all.filter(x => subjOfResult(x) === s), n = r.reduce((a, x) => a + (x.n || 0), 0); return { s, n, p: pctN(r.reduce((a, x) => a + (x.got || 0), 0), n) }; })
       .filter(x => x.n || hasSubj(x.s, k.state, k.grade));
     const pr = open && last ? progressOf(h, last, k) : null;
@@ -5468,7 +5460,7 @@ function renderFamily(){
       ${all.length ? `<ul class="ksubs">${subs.map(x => `<li><b>${SUBJ[x.s].name}</b><span>${x.n ? `<b class="${lvCls(x.p)}">${x.p}%</b> right · ${x.n} question${x.n === 1 ? '' : 's'}` : 'No practice yet'}</span></li>`).join('')}</ul><p class="note"><small>All practice so far. Last practiced ${fmtDate(Math.max(...all.map(x => x.t1 || x.t0)))}.</small></p>` : `<p class="note">No practice yet. Finish a set to earn the first ${stkW(k, 1)}!</p>`}
       ${goalBar(k)}
       ${weak.length && !open ? `<p class="note"><b>Practice next:</b> ${skillLinks(weak, k)}</p>` : ''}
-      <div class="row-b"><button class="sun" type="button" data-do="${wip ? 'resume' : 'practice'}" data-id="${esc(k.id)}">${wip ? '▶︎ Keep going' : 'Practice'}</button><a class="btn ghost small" href="#child/${esc(k.id)}">Open ${esc(k.nick)}'s page</a><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button></div>
+      <div class="row-b"><a class="btn sun small" href="#child/${esc(k.id)}">${esc(k.nick)}'s page</a><button class="ghost" type="button" data-do="edit" data-id="${esc(k.id)}">Edit</button></div>
       ${open && !family('any') ? `<div class="prog">${upsell('Progress and the sticker book')}</div>` : ''}
       ${open && family('any') ? `<div class="prog">
         ${h.length ? `<h4>Scores over time</h4>${trendChart(h)}` : ''}
