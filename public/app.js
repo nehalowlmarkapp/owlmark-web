@@ -1961,6 +1961,13 @@ function speak(it, btn){
   return readOut([it.say || it.stem, ...(it.sayChoices !== false ? (it.choices || []).map((c, j) => `${String.fromCharCode(65+j)}. ${c}`) : [])], btn);
 }
 
+// Typed answers in kindergarten to grade 2 (Nehal, 2026-12-31: a first grader was lost at the first one): a line above the box, a keyboard
+// picture inside, a yellow border, and number buttons below. Their answers are whole numbers, so the device keyboard stays closed;
+// a bonus question from grade 3 can need more, so it keeps the device keyboard.
+const kbdPic = '<svg class="kbd" viewBox="0 0 34 24" aria-hidden="true"><rect x="1.5" y="1.5" width="31" height="21" rx="4"/><path d="M7 8h.01M12 8h.01M17 8h.01M22 8h.01M27 8h.01M7 13h.01M12 13h.01M17 13h.01M22 13h.01M27 13h.01M11 18h12"/></svg>';
+const kidPad = it => gnum() <= 2 && !it.stretch && !(it.eqn || it.frac || it.expr || it.rule);
+const numPad = () => `<div class="npad" role="group" aria-label="Number buttons">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button type="button" class="ghost" data-np="${n}">${n}</button>`).join('')}<button type="button" class="ghost npx" data-np="x" aria-label="Erase the last number">⌫ Erase</button></div>`;
+
 const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five'];
 // hk: the key that the Highlight tool stores this question's (or this part's) colored words under.
 const hlA = k => tlOn() && !drOn() && !/undefined/.test(k) ? ` data-hl="${escA(k)}"` : '';
@@ -1981,8 +1988,8 @@ function body(it, a, nm = 'q', hk = it.id){
   }
   if (it.type === 'ebsr') return it.parts.map((p, k) => `<section class="ebsr"><h4>Part ${'AB'[k]}</h4><div class="stem"${hlA(`e:${hk}:${k}`)}>${escB(p.stem)}</div>${body(p, (a || [])[k], 'q' + k, hk + ':' + k)}</section>`).join('');
  // Written response (state tests such as STAAR's extended constructed response): not scored here; the parent report shows it with a checklist.
-  if (it.type === 'write') return `${it.plan ? `<ul class="wplan">${it.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<label for="wr" class="note">Type your answer below. ${esc(it.len || '')}</label><textarea id="wr" rows="12" style="width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid #cfe0e3;margin-top:6px">${esc(a ?? '')}</textarea><p class="note" id="wrn">${String(a || '').trim().split(/\s+/).filter(Boolean).length} words</p>`;
-  if (it.type === 'entry') return `<div class="entry"><label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label><input id="ent" inputmode="${bank && bank.ms || it.frac || it.expr || it.eqn ? 'text' : (it.rule && it.rule.dec) || gnum() >= 4 ? 'decimal' : 'numeric'}" autocomplete="off" value="${escA(a ?? '')}"><span>${esc(it.unit)}</span></div>${ansKeys(it)}${it.eqn ? `<p class="note">${it.eqn.kind === 'expr' ? 'Type an expression, like 3 × 4 + 2.' : it.eqn.kind === 'ineq' ? `Type an inequality, like ${it.eqn.v} > 3. You can type <= for ≤ and >= for ≥.` : it.eqn.kind === 'lin' ? `Type an equation with ${it.eqn.y} and ${it.eqn.v}, like ${it.eqn.y} = 4${it.eqn.v} + 9.` : `Type an equation, like ${it.eqn.v ? `3 × ${it.eqn.v} = 12` : '3 × 4 = 12'}.`} Tap a symbol to add it. You can also type * for × and / for ÷.</p>` : it.rule ? '<p class="note">More than one answer can be right. Type one number that works.</p>' : it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : it.expr ? `<p class="note">Type an expression, like 3x + 2 or 4(x − 1). Use ^ for exponents: x^2 means x². ${it.form === 'simple' ? 'Combine like terms, with no parentheses.' : it.form === 'factor' ? 'Write it as a number times a sum in parentheses.' : ''}</p>` : ''}`;
+  if (it.type === 'write') return `${it.plan ? `<ul class="wplan">${it.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${gnum() <= 2 ? `<label for="wr" class="kidl">${kbdPic} Type your answer in this box</label>${it.len ? `<p class="note" style="margin:0">${esc(it.len)}</p>` : ''}` : `<label for="wr" class="note">Type your answer below. ${esc(it.len || '')}</label>`}<textarea id="wr" rows="12"${gnum() <= 2 ? ' class="kidw"' : ''} style="width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid #cfe0e3;margin-top:6px">${esc(a ?? '')}</textarea><p class="note" id="wrn">${String(a || '').trim().split(/\s+/).filter(Boolean).length} words</p>`;
+  if (it.type === 'entry') return `${gnum() <= 2 ? '<label for="ent" class="kidl">Type your answer in this box</label>' : ''}<div class="entry${gnum() <= 2 ? ' kide' : ''}">${gnum() <= 2 ? kbdPic : '<label for="ent" class="sr" style="position:absolute;left:-9999px">Your answer</label>'}<input id="ent" inputmode="${kidPad(it) ? 'none' : bank && bank.ms || it.frac || it.expr || it.eqn ? 'text' : (it.rule && it.rule.dec) || gnum() >= 4 ? 'decimal' : 'numeric'}" autocomplete="off" value="${escA(a ?? '')}"><span>${esc(it.unit)}</span></div>${kidPad(it) ? numPad() : ''}${ansKeys(it)}${it.eqn ? `<p class="note">${it.eqn.kind === 'expr' ? 'Type an expression, like 3 × 4 + 2.' : it.eqn.kind === 'ineq' ? `Type an inequality, like ${it.eqn.v} > 3. You can type <= for ≤ and >= for ≥.` : it.eqn.kind === 'lin' ? `Type an equation with ${it.eqn.y} and ${it.eqn.v}, like ${it.eqn.y} = 4${it.eqn.v} + 9.` : `Type an equation, like ${it.eqn.v ? `3 × ${it.eqn.v} = 12` : '3 × 4 = 12'}.`} Tap a symbol to add it. You can also type * for × and / for ÷.</p>` : it.rule ? '<p class="note">More than one answer can be right. Type one number that works.</p>' : it.frac ? '<p class="note">Type a fraction with a slash, like 3/4. For a mixed number, put a space: 1 3/4.</p>' : it.expr ? `<p class="note">Type an expression, like 3x + 2 or 4(x − 1). Use ^ for exponents: x^2 means x². ${it.form === 'simple' ? 'Combine like terms, with no parentheses.' : it.form === 'factor' ? 'Write it as a number times a sum in parentheses.' : ''}</p>` : ''}`;
   // Fraction model (like FAST): tap or drag across parts to shade. it.bars = how many wholes; it.cols = columns per row (10 for a hundred grid).
   if (it.type === 'shade'){
     const s = a || Array(it.parts).fill(false), bars = it.bars || 1, per = it.parts / bars, cols = it.cols || per, sq = cols < per;
@@ -3592,6 +3599,7 @@ function question(){
     shw.querySelectorAll('[data-p]').forEach(b => b.onclick = e => { if (e.detail === 0){ paint = null; setP(b); paint = null; } }); // keyboard: Enter or Space
   }
   if (ent) keysBind(app, ent, () => { st.ans[it.id] = ent.value; save(); });
+  if (ent) app.querySelectorAll('[data-np]').forEach(b => b.onclick = () => { const k = b.dataset.np; ent.value = k === 'x' ? ent.value.slice(0, -1) : (ent.value + k).slice(0, 7); st.ans[it.id] = ent.value; save(); });
   const brw = app.querySelector('[data-bars]');
   if (brw && !chk){ const inc = it.inc || it.step || 1, setB = (j, v) => { if (it.given && it.given[j] != null) return; const V = barsVals(it, st.ans[it.id]); V[j] = Math.max(0, Math.min(it.max, Math.round(v / inc) * inc)); st.ans[it.id] = V; save(); question(); };
     app.querySelectorAll('[data-bv]').forEach(b => b.onclick = () => { const [j, d] = b.dataset.bv.split(',').map(Number); setB(j, barsVals(it, st.ans[it.id])[j] + d * inc); const nb = app.querySelector(`[data-bv="${j},${d}"]`); if (nb) nb.focus({ preventScroll: true }); });
@@ -3615,7 +3623,7 @@ function question(){
   app.querySelectorAll('[data-m]').forEach(s => s.onchange = () => {
     const v = st.ans[it.id] || []; v[+s.dataset.m] = s.value; st.ans[it.id] = v; save();
   });
-  if (chk) app.querySelectorAll('input, select, [data-p], [data-h], [data-bv], [data-ins]').forEach(el => el.disabled = true);
+  if (chk) app.querySelectorAll('input, select, [data-p], [data-h], [data-bv], [data-ins], [data-np]').forEach(el => el.disabled = true);
   if (hintOn && it.type === 'mc'){ const w = app.querySelector(`input[name=q][value="${st.try1[it.id]}"]`); if (w){ w.disabled = true; w.closest('.opt').classList.add('tried'); } }
   const fin = !tp && (st.i === n-1 || (st.i === items.length-1 && st.end));
   const tlFinish = tlOn() ? tlBind(it, fin) : () => false;
