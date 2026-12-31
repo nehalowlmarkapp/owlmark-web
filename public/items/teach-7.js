@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -275,19 +275,55 @@ T('sci', {
 
 /* ---------- Expressions and equations ---------- */
 T('expr', {
-  hook: 'Two expressions are equivalent if they give the same value for every number you put in for x. To simplify means to write the shortest expression that is still equivalent. You can combine 4x and 2x, because both count x’s. You cannot combine 4x and 3, because 3 is only a number.',
-  bridge: 'In the gym problem, one minus sign changed two terms. That is where most mistakes happen, so the box below shows one more example, line by line, and the steps explain each line.',
-  steps: ['The minus sign stands in front of (x − 5), so you take away everything in the parentheses. Taking away x gives −x. Taking away −5 gives +5.', 'Write it without parentheses: 4x + 3 − x + 5. This is the second line in the box.', 'Group the like terms. The x-terms are 4x − x = 3x, and the numbers are 3 + 5 = 8.', 'The simplest form is 3x + 8.', 'Check with an easy number, such as x = 1. The first line gives (4 + 3) − (1 − 5) = 7 − (−4) = 11, and the last line gives 3 × 1 + 8 = 11. ✓'],
+  emoji: '🧮', title: 'Combine like terms',
+  about: 'Two expressions are equivalent if they have the same value for every number you put in for x. To make an expression short, put the like terms together: x-terms with x-terms, and numbers with numbers.',
+  hook: 'Two expressions are equivalent if they have the same value for every number you put in for x. To simplify means to write the shortest one. You can put 4x and 3x together, because both count x’s: that makes 7x. You cannot put 4x and 3 together, because 3 is only a number. Terms that you can put together are called like terms.',
+  pic: null, ask: 'A soccer team orders jerseys two times. Every jersey costs x dollars. Which expression shows the price of both orders together?',
+  fig: { k: 'card', t: 'Team orders', s: 'Each jersey: x dollars', rows: [['First order', '4 jerseys + $30 shipping'], ['Second order', '3 jerseys + $18 shipping'], ['Both together', '?']] },
+  cap: 'You do not know the price of a jersey yet, so call it x.',
+  bridge: 'For the gym passes, you subtracted one expression from another. For these two orders, you add. Look for the like terms again.',
+  steps: ['Write each order with x: the first one costs 4x + 30, and the second one costs 3x + 18.', 'Put the x-terms together. 4 jerseys and 3 jerseys are 7 jerseys: 4x + 3x = 7x.', 'Put the numbers together: 30 + 18 = 48.', 'Test it with a real price. If a jersey costs $45, the orders cost 4 × 45 + 30 = 210 and 3 × 45 + 18 = 153. Together, that is 363. And 7 × 45 + 48 = 363. ✓'],
+  ans: 'Both orders together cost 7x + 48 dollars.',
   watch: [
-    w('', 'At a gym, x is the price of one month in dollars. The adult yearly pass costs 12x − 40 dollars, because you get $40 off. The student yearly pass costs 10x + 15 dollars, because a student pays for only 10 months and for a $15 card. How much more does the adult pass cost? Write it in simplest form.',
-      '“How much more” means subtract the whole student price: (12x − 40) − (10x + 15). | You take away both parts of the student price, so both signs change: 12x − 40 − 10x − 15. | Put the x-terms together: 12x − 10x = 2x. | Put the numbers together: −40 − 15 = −55. | Test it with a month that costs $60: 12 × 60 − 40 = 680 and 10 × 60 + 15 = 615. The difference is 65, and 2 × 60 − 55 = 65. ✓',
-      'The adult pass costs 2x − 55 dollars more than the student pass.', 'The numbers are −40 − 15, not −40 + 15. The parentheses mean that you take away 10x and also take away 15.'),
-    w('factoring goes the other way', 'A coach orders the same gear for every player. The bill is 24x + 36 dollars, where x is the price of one pair of socks. There are 12 players. Factor the bill to see what each player gets.',
-      'Factoring undoes the distributive property. Look for the greatest number that divides both terms. | The GCF of 24 and 36 is 12, and that is also the number of players. | 24x ÷ 12 = 2x and 36 ÷ 12 = 3. | Write the 12 in front: 12(2x + 3). | Check by multiplying: 12 × 2x = 24x and 12 × 3 = 36. ✓',
-      'The bill is 12(2x + 3) dollars. Each player gets two pairs of socks and something else that costs $3.')],
-  ex: { q: 'Mr. Diaz puts a fence along two sides of his garden. One side is 2.5x + 6 feet long, and the other is 4x − 1.5 feet long. How much fence does he need for the two sides together?', a: '6.5x + 4.5 feet', why: 'Step 1: “Together” means add: (2.5x + 6) + (4x − 1.5).\nStep 2: Add the x-terms: 2.5x + 4x = 6.5x.\nStep 3: Add the numbers: 6 − 1.5 = 4.5. He needs 6.5x + 4.5 feet of fence.\nWhy not 6.5x + 7.5? The 1.5 has a minus sign in front of it, so it makes the length smaller.' },
-  wrong: ['6.5x + 7.5 feet', '11x feet', '1.5x + 4.5 feet'],
-  tip: 'Test your answer. Put x = 2 into the first expression and into yours. The two values must match.' });
+    w('subtract an expression', 'At a gym, x is the price of one month in dollars. The adult yearly pass costs 12x − 40 dollars, because you get $40 off. The student yearly pass costs 10x + 15 dollars, because a student pays for only 10 months and for a $15 card. How much more does the adult pass cost?',
+      '“How much more” means that you subtract the whole student price: (12x − 40) − (10x + 15). | You take away both parts of the student price, so both signs change: 12x − 40 − 10x − 15. | Put the x-terms together: 12x − 10x = 2x. | Put the numbers together: −40 − 15 = −55.',
+      'The adult pass costs 2x − 55 dollars more than the student pass.', 'Do not write −40 + 15. The parentheses mean that you take away 10x and also take away 15.'),
+    w('decimals and a double minus', 'Simplify (−3.5x + 8) − (1.25x − 12).',
+      'Take away both terms of the second expression. Taking away −12 is the same as adding 12: −3.5x + 8 − 1.25x + 12. | Put the x-terms together: −3.5x − 1.25x = −4.75x. | Put the numbers together: 8 + 12 = 20.',
+      '(−3.5x + 8) − (1.25x − 12) = −4.75x + 20', 'Do not change only the first sign. The minus sign in front of the parentheses changes every sign inside.')],
+  turn: [
+    { q: 'Phone plan A costs 35x + 60 dollars for x months, and plan B costs 28x + 95 dollars. Which expression shows how much more plan A costs than plan B?', a: '7x − 35',
+      why: 'Step 1: “How much more” means that you subtract the whole plan B: 35x + 60 − 28x − 95.\nStep 2: Put the x-terms together: 35x − 28x = 7x.\nStep 3: Put the numbers together: 60 − 95 = −35.\nStep 4: Plan A costs 7x − 35 dollars more.',
+      wrong: [['7x + 155', 'You took away 28x, but you added the 95. Take away both terms.'], ['7x + 35', 'Check the sign: 60 − 95.'], ['63x + 155', 'You added the two plans. “How much more” means that you subtract.']] },
+    { q: 'Simplify (2.5x − 6) − (4x − 1.5).', a: '−1.5x − 4.5',
+      why: 'Step 1: Take away both terms: 2.5x − 6 − 4x + 1.5.\nStep 2: Put the x-terms together: 2.5x − 4x = −1.5x.\nStep 3: Put the numbers together: −6 + 1.5 = −4.5.\nStep 4: The result is −1.5x − 4.5.',
+      wrong: [['−1.5x − 7.5', 'What is taking away −1.5 the same as?'], ['1.5x − 4.5', 'Check the sign: 2.5 − 4.'], ['6.5x − 7.5', 'You added the two expressions. There is a minus sign between them.']] }],
+  lead: 'Now you can put like terms together. In the next lesson, a number stands in front of the parentheses.',
+  tip: 'Test your answer. Put the same number for x into the first expression and into yours. The two values must match.' }, {
+  emoji: '📦', title: 'Multiply out and factor',
+  about: 'A number in front of parentheses multiplies every term inside. That is the distributive property. Factoring goes the other way: you take out a number that all of the terms have in common.',
+  hook: 'Think of 24 students who each get the same package: a shirt and a print. All 24 pay for a shirt, and all 24 pay for a print. So the number in front of the parentheses multiplies every term inside, not only the first one. This is called the distributive property. If you go back the other way, you factor.',
+  pic: null, ask: 'Each of 24 students buys a shirt for x dollars and a print for $4.50. Which expression without parentheses shows the whole bill?',
+  fig: { k: 'card', t: 'Class order', s: '24 students', rows: [['Shirt, each', 'x dollars'], ['Print, each', '$4.50'], ['Whole bill', '24(x + 4.50)']] },
+  cap: 'One student pays x + 4.50 dollars. There are 24 of them.',
+  bridge: 'In the last problem, the −6 multiplied both terms. In this class order, the number in front tells how many students pay.',
+  steps: ['The bill is 24 times what one student pays: 24(x + 4.50).', 'All 24 students pay for a shirt: 24 × x = 24x.', 'All 24 students pay for a print: 24 × 4.50 = 108.', 'Write both parts: 24x + 108. Test it with a shirt for $10: 24 × 14.50 = 348, and 240 + 108 = 348. ✓'],
+  ans: 'The whole bill is 24x + 108 dollars.',
+  watch: [
+    w('a negative number in front', 'Write −6(2.5x − 4) + 9x in simplest form.',
+      'Multiply the first term: −6 × 2.5x = −15x. | Multiply the second term, and take its sign with it: −6 × (−4) = 24. | Now the expression is −15x + 24 + 9x. | Put the x-terms together: −15x + 9x = −6x.',
+      '−6(2.5x − 4) + 9x = −6x + 24', 'Do not write −15x − 24. Two negative numbers have a positive product, so −6 × (−4) is +24.'),
+    w('factoring goes the other way', 'A coach orders the same gear for each of 12 players. The bill is 24x + 36 dollars, where x is the price of one pair of socks. What does each player get?',
+      'Each player gets the same, so write the bill as 12 times something. | Divide both terms by 12: 24x ÷ 12 = 2x, and 36 ÷ 12 = 3. | Write the 12 in front: 12(2x + 3). | Multiply out to check: 12 × 2x = 24x, and 12 × 3 = 36. ✓',
+      'The bill is 12(2x + 3) dollars. Each player gets two pairs of socks and something else for $3.', 'Do not divide only the first term. The 12 players share both parts of the bill.')],
+  turn: [
+    { q: 'Simplify −4(1.5x − 7) + 10x.', a: '4x + 28',
+      why: 'Step 1: Multiply both terms by −4: −4 × 1.5x = −6x, and −4 × (−7) = 28.\nStep 2: Now the expression is −6x + 28 + 10x.\nStep 3: Put the x-terms together: −6x + 10x = 4x. The result is 4x + 28.',
+      wrong: [['4x − 28', 'Check the sign: −4 × (−7).'], ['4x − 7', 'The −4 multiplies the second term, too.'], ['−16x + 28', 'Check the x-terms: −6x + 10x.']] },
+    { q: 'Eight friends go to a climbing gym together. The bill is 56x + 72 dollars, where x is the price of one hour. Everybody pays the same. Which expression shows the bill in 8 equal parts?', a: '8(7x + 9)',
+      why: 'Step 1: Divide both terms by 8: 56x ÷ 8 = 7x, and 72 ÷ 8 = 9.\nStep 2: Write the 8 in front: 8(7x + 9).\nStep 3: So each friend pays for 7 hours, and $9 more, for example for shoes.',
+      wrong: [['8(7x + 72)', 'You divided only the first term by 8.'], ['4(14x + 18)', 'This has the right value, but it shows 4 equal parts. There are 8 friends.'], ['128x', '56x and 72 are not like terms, so they stay apart.']] }],
+  tip: 'The number in front of the parentheses visits every term inside. If you factor, multiply out again to check.' });
 
 T('eq', {
   hook: 'An equation says that two amounts are equal, like a scale that balances. To find x, you take away everything around it, and you do the same thing to both sides so that the scale stays level. In 3x + 5 = 20, x was multiplied by 3 first, and then 5 was added. You undo the last step first, the way you take off your shoes before your socks.',

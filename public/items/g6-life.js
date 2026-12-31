@@ -24,7 +24,7 @@ window.OWL_MATH_LV('6', 'g6lf-', ({ lv, tbl }) => {
 
   // ---------- Unit rates and conversions ----------
   C = ['rate', 'AR.3.5', '', 'Why find the amount for one? With the amount for 1 hour or 1 item, you can find any other amount.'];
-  Z('5 tickets cost $20. How much does 1 ticket cost?', ['$4', '$15', '$5', '$25'], 'The $20 are shared equally by the 5 tickets. | Divide: 20 ÷ 5. | 1 ticket costs $4.');
+  Z('5 tickets cost $20. How much does 1 ticket cost?', ['$4', '$15', '$5', '$25'], 'The $20 is shared equally by the 5 tickets. | Divide: 20 ÷ 5. | 1 ticket costs $4.');
   Z('How many minutes are in 3 hours?', ['180', '63', '30', '300'], '1 hour has 60 minutes. | Take 60 three times. | 3 × 60 = 180 minutes.');
   Z('Tim walks 4 miles in 1 hour. How far does he walk in 2 hours at the same speed?', ['8 miles', '6 miles', '2 miles', '4 miles'], 'Each hour brings 4 miles. | For 2 hours, take 4 miles two times. | 2 × 4 = 8 miles.');
   Z('How many inches are in 2 feet?', ['24', '12', '14', '20'], '1 foot has 12 inches. | Take 12 two times. | 2 × 12 = 24 inches.');
