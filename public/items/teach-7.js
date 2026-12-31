@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq', 'ineq'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -377,19 +377,55 @@ T('eq', {
   tip: 'First write down what the letter stands for. Then you know what your answer means at the end.' });
 
 T('ineq', {
-  hook: 'An equation usually has one answer. An inequality has many: x > −3 means every number greater than −3. You solve it like an equation, with one difference. When you multiply or divide both sides by a negative number, the sign turns around. Try it with 2 < 5. Multiply both sides by −1 and you get −2 and −5, and now −2 is the greater one.',
-  bridge: 'In the tank problem, you divided by −35, and ≥ turned into ≤. The number line shows the same rule in a shorter example, −2x < 6. It also shows how to draw all the answers.',
-  steps: ['In −2x < 6, x is multiplied by −2. To get x alone, divide both sides by −2.', '−2 is negative, so the sign turns around: < becomes >. And 6 ÷ (−2) = −3. So x > −3.', 'Draw it. −3 itself is not an answer, so its circle is open. All greater numbers are answers, so the arrow goes to the right.', 'Check with a number under the arrow, such as 0: −2 × 0 = 0, and 0 < 6 is true. ✓'],
+  emoji: '🎡', title: 'Find all of the answers',
+  about: 'An inequality has many answers, not only one. “At most” means this number or less (≤), and “at least” means this number or more (≥). You solve it with the same steps as an equation.',
+  hook: 'An equation usually has one answer. An inequality has many. If an elevator may carry at most 2,500 pounds, then 2,500 pounds are fine, and so is everything below. “At most” and “no more than” mean ≤. “At least” means ≥. The line under the sign says that the number itself is allowed, too. You solve an inequality with the same steps as an equation.',
+  pic: null, ask: 'Jo has $50 for the fair. The sign shows the prices. How many rides can Jo take at most?',
+  fig: { k: 'card', t: 'County fair', s: 'Jo has $50.00', rows: [['Entrance, once', '$12.00'], ['Each ride', '$4.75'], ['Rides', 'at most ?']] },
+  cap: 'The entrance and the rides together may cost at most $50.',
+  bridge: 'In the elevator, the weight had a limit. At the fair, money is the limit. The steps are the same.',
+  steps: ['Say what the letter stands for: r is the number of rides. The rides cost 4.75r dollars.', 'The entrance and the rides may cost at most $50: 4.75r + 12 ≤ 50.', 'Take away the 12 from both sides: 4.75r ≤ 38.', 'Divide both sides by 4.75: r ≤ 8. This number is positive, so the sign stays as it is.', 'Check it: 8 rides cost 8 × 4.75 + 12 = 50. ✓ With 9 rides, it would be $54.75, and that is too much.'],
+  ans: 'Jo can take at most 8 rides.',
   watch: [
-    w('', 'A water tank for horses holds 500 gallons. The horses drink 35 gallons a day. The farmer never wants fewer than 150 gallons in the tank. For how many days can she wait before she fills it again?',
-      'After d days, 500 − 35d gallons are left. There must be at least 150: 500 − 35d ≥ 150. | Take away 500 from both sides: −35d ≥ −350. | Divide both sides by −35. That is a negative number, so ≥ turns into ≤: d ≤ 10. | Check: after 10 days, 500 − 350 = 150 gallons are left. After 11 days, it is only 115. ✓',
-      'She can wait at most 10 days.', 'Do not forget to turn the sign. Then you get d ≥ 10. That would say that the tank has enough water only after day 10, and that makes no sense.'),
-    w('dividing by a positive number', 'It costs $12 to get into the fair, and each ride costs $4.75. Jo has $50. Solve 4.75r + 12 ≤ 50 to find how many rides, r, she can take.',
-      'Take away the $12 from both sides: 4.75r ≤ 38. That is the money for rides. | Divide both sides by 4.75. It is positive, so the sign stays: r ≤ 8. | Check with 8 rides: 8 × 4.75 = 38, and 38 + 12 = 50. ✓',
-      'r ≤ 8, so Jo can take 8 rides at most.')],
-  ex: { q: 'A freight elevator can carry at most 2,500 pounds. A worker who weighs 180 pounds rides up with b boxes of 40 pounds each. Which inequality gives the number of boxes?', a: 'b ≤ 58', why: 'Step 1: Boxes and worker together may weigh at most 2,500 pounds: 40b + 180 ≤ 2,500.\nStep 2: Take away the worker: 40b ≤ 2,320.\nStep 3: Divide by 40. It is positive, so the sign stays: b ≤ 58. He can take up to 58 boxes.\nWhy not b ≤ 62.5? That is 2,500 ÷ 40. It forgets that the worker is in the elevator, too.' },
-  wrong: ['b ≤ 62.5', 'b ≥ 58', 'b ≤ 67'],
-  tip: 'Pick one number from your answer and try it in the first inequality. It takes five seconds and catches a wrong sign.' });
+    w('at most', 'A freight elevator may carry at most 2,500 pounds. A worker who weighs 185 pounds rides up with boxes of 42.5 pounds each. How many boxes can go with the worker?',
+      'Let b be the number of boxes. The boxes and the worker together may weigh at most 2,500 pounds: 42.5b + 185 ≤ 2,500. | Take away the worker from both sides: 42.5b ≤ 2,315. | Divide both sides by 42.5: b ≤ 54.5 (rounded). | Only whole boxes count, and 55 boxes would be too heavy. So round down to 54.',
+      'At most 54 boxes can go up with the worker.', 'Do not forget the worker. If you divide 2,500 by 42.5, you get 58 boxes, and then the elevator is too heavy.'),
+    w('at least', 'Ken wants to buy a bike for $600. He has $85 and saves $35 each week. After how many weeks does he have enough money?',
+      'Let w be the number of weeks. He needs at least $600: 85 + 35w ≥ 600. | Take away 85 from both sides: 35w ≥ 515. | Divide both sides by 35: w ≥ 14.7 (rounded). | After 14 weeks, he has only $575. So round up to 15.',
+      'Ken has enough money after 15 weeks.', 'Do not always round down. “At most” means round down, and “at least” means round up.')],
+  turn: [
+    { q: 'A small elevator may carry at most 1,000 pounds. Two movers weigh 365 pounds together. Each box weighs 42.5 pounds. How many boxes can go up with the two movers?', a: '14 boxes',
+      why: 'Step 1: Let b be the number of boxes: 42.5b + 365 ≤ 1,000.\nStep 2: Take away the movers: 42.5b ≤ 635.\nStep 3: Divide by 42.5: b ≤ 14.9 (rounded).\nStep 4: Only whole boxes count, so at most 14 boxes can go up.',
+      wrong: [['15 boxes', 'Check it: 15 × 42.5 + 365 = 1,002.5 pounds. Is that allowed?'], ['23 boxes', 'You forgot the two movers.'], ['32 boxes', 'You added the movers to the limit. They take away some of the room.']] },
+    { q: 'Mia wants to earn at least $450 for a trip. She already has $120, and she gets $18 an hour for babysitting. How many full hours must she work?', a: '19 hours',
+      why: 'Step 1: Let h be the number of hours: 18h + 120 ≥ 450.\nStep 2: Take away the $120: 18h ≥ 330.\nStep 3: Divide by 18: h ≥ 18.3 (rounded).\nStep 4: With 18 hours, she has only $444. So she must work 19 hours.',
+      wrong: [['18 hours', 'Check it: 18 × 18 + 120 = 444. Is that at least $450?'], ['25 hours', 'You forgot the $120 that she already has.'], ['32 hours', 'You added the $120 to the goal. She already has this money.']] }],
+  lead: 'So far, you divided by positive numbers, and the sign stayed. The next lesson shows what happens with a negative number.',
+  tip: 'Test your answer: try the last number that works and the next one. One must fit, and the other must not.' }, {
+  emoji: '🔄', title: 'When the sign turns around',
+  about: 'If you multiply or divide both sides of an inequality by a negative number, the sign turns around. An open circle on the number line means that the number itself is not an answer.',
+  hook: 'Start with something that is true: 2 < 5. Multiply both sides by −1, and you get −2 and −5. Which one is less now? −5 is, because it is farther to the left. So 2 < 5 turns into −2 > −5. This happens every time you multiply or divide both sides by a negative number: the sign turns around.',
+  pic: null, ask: 'Solve −4x + 10 < 34. Which numbers are answers?',
+  fig: { k: 'zline', from: -10, to: 2, ray: { x: -6, dir: '>', closed: false } },
+  cap: 'This picture shows all of the answers. The steps show how you find them.',
+  bridge: 'For the tank, the sign turned around because you divided by −175. Here it happens again, and a picture shows the answers.',
+  steps: ['Take away 10 from both sides: −4x < 24. You only subtracted, so the sign stays.', 'Divide both sides by −4. It is negative, so < turns into >: x > −6.', 'Draw it. −6 itself is not an answer, so the circle at −6 is open. The larger numbers are answers, so the arrow goes to the right.', 'Test a number on the arrow, such as 0: −4 × 0 + 10 = 10, and 10 < 34 is true. ✓'],
+  ans: 'All numbers greater than −6 are answers: x > −6.',
+  watch: [
+    w('an amount that goes down', 'A water tank for horses has 2,500 gallons in it. The horses drink 175 gallons a day. The farmer always wants at least 750 gallons in the tank. For how many days can she wait before she fills it again?',
+      'After d days, 2,500 − 175d gallons are left. That must be at least 750: 2,500 − 175d ≥ 750. | Take away 2,500 from both sides: −175d ≥ −1,750. | Divide both sides by −175. It is negative, so ≥ turns into ≤: d ≤ 10. | Check it: after 10 days, 2,500 − 1,750 = 750 gallons are left. After 11 days, there are only 575. ✓',
+      'She can wait at most 10 days.', 'Do not forget to turn the sign around. d ≥ 10 would mean that there is enough water only after day 10, and that makes no sense.'),
+    w('below the water', 'A small submarine is at −120 feet. It goes down 45 feet each minute. It must not go below −750 feet. For how many minutes can it go down?',
+      'After m minutes, the submarine is at −120 − 45m. That must not be less than −750: −120 − 45m ≥ −750. | Add 120 to both sides: −45m ≥ −630. | Divide both sides by −45. It is negative, so ≥ turns into ≤: m ≤ 14.',
+      'The submarine can go down for at most 14 minutes.', 'Do not turn the sign around when you add 120. Only multiplying or dividing by a negative number turns it around.')],
+  turn: [
+    { q: 'Ava has $200 on a gift card. Lunch costs her $14.50 a week. She wants to keep at least $40 on the card. For how many weeks can she buy lunch?', a: '11 weeks',
+      why: 'Step 1: Let w be the number of weeks: 200 − 14.50w ≥ 40.\nStep 2: Take away 200: −14.50w ≥ −160.\nStep 3: Divide by −14.50, and turn the sign around: w ≤ 11.03 (rounded).\nStep 4: So she can buy lunch for 11 weeks.',
+      wrong: [['12 weeks', 'Check it: 200 − 12 × 14.50 = 26. Is that at least $40?'], ['13 weeks', 'You forgot the $40 that she wants to keep.'], ['16 weeks', 'You added the $40 to the $200. She wants to keep $40 of it.']] },
+    { q: 'Solve −5x − 8 ≥ 27.', a: 'x ≤ −7',
+      why: 'Step 1: Add 8 to both sides: −5x ≥ 35.\nStep 2: Divide by −5, and turn the sign around: x ≤ −7.\nStep 3: Test −10: −5 × (−10) − 8 = 42, and 42 ≥ 27 is true.',
+      wrong: [['x ≥ −7', 'You divided by a negative number. What happens to the sign?'], ['x ≤ 7', 'Check the sign of the number: 35 ÷ (−5).'], ['x ≤ −3.8', 'You subtracted 8. What undoes the − 8?']] }],
+  tip: 'Test one easy number, such as 0, in the first inequality. It shows at once if your sign points the right way.' });
 
 T('twovar', {
   hook: 'In many situations, one amount depends on another. The longer you rent a bike, the more you pay. The hours are the independent variable: you choose them. The cost is the dependent variable: it follows from the hours. A table, a graph and an equation can all show the same rule.',
