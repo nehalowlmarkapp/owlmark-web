@@ -5295,7 +5295,7 @@ function fbStrip(top){
   // Beta families invited over the holidays: no ask before Jan 15, 2027 (Nick), then 14 days after sign-up.
   const due = fam.since && Date.now() >= FB_FROM && Date.now() - fam.since >= 14 * FB_DAY && !fam.fbAt && Date.now() - skip > 7 * FB_DAY;
   if (top) return due ? `<div class="banner fbask"><span><span class="bem" aria-hidden="true">🦉</span> <b>How is Owlmark going so far?</b> Two minutes of feedback helps us fix what matters most to your family.</span><span class="row-b"><button class="sun small" type="button" data-fb="open">Share feedback</button><button class="linkbtn" type="button" data-fb="skip">Not now</button></span></div>` : '';
-  return due ? '' : `<p class="note fbline">${fam.fbAt ? 'Thanks for your feedback! ' : ''}<button class="linkbtn" type="button" data-fb="open">💬 Send us feedback</button>: what's working, what's confusing, what you'd like next.${Date.now() < BETA_TO ? ' Beta tester? <button class="linkbtn" type="button" data-fb="beta">Fill in the 2-minute beta survey</button>.' : ''}</p>`;
+  return due ? '' : `<p class="note fbline">${fam.fbAt ? 'Thanks for your feedback! ' : ''}<button class="linkbtn" type="button" data-fb="open">💬 Send us feedback</button>: what's working, what's confusing, what you'd like next.</p>${Date.now() < BETA_TO ? '<p class="note fbline">Beta tester? <button class="linkbtn" type="button" data-fb="beta">Fill in the 2-minute beta survey</button>.</p>' : ''}`;
 }
 const BETA_Q = [
   ['start', 'How easy was it to sign up and add your child?', [['easy', 'Very easy'], ['ok', 'OK'], ['hard', 'Hard']]],
@@ -5474,8 +5474,12 @@ document.addEventListener('click', e => {
 
 /* My kids: one card per child. The name and the yellow button both open the child's Overview, where practice starts and unfinished
    practice waits at the top (Nehal 2026-12-31: "Both to open Overview"). Adding the first child happens here; editing and removing are on Account. */
-const KID_CAP = '3 of 3 child profiles used. Every plan includes up to 3 children. To add a different child, first remove one under <a href="#account" data-capto="1">Account, Children</a>.';
+// Nehal, 2026-12-31: telling a parent to remove a child first "is not a nice comment".
+const KID_CAP = '3 of 3 child profiles used. Every plan includes up to 3 children. To add an additional child, please <a href="#contact" data-topic-pick="Question" data-kidmore="1">contact us</a>.';
 document.addEventListener('click', e => { if (e.target.closest('[data-capto]')) { acctTab = 'kids'; famEdit = null; } });
+// From the three-children note to the contact form: the parent's email and a first sentence are filled in, unless something is typed there already.
+document.addEventListener('click', e => { if (!e.target.closest('[data-kidmore]')) return; const m = document.getElementById('cmsg'), em = document.getElementById('cemail');
+  if (em && !em.value) em.value = fam.email || ''; if (m && !m.value.trim()) m.value = 'I have 3 children on my account and would like to add an additional child.'; });
 function renderFamily(){
   if (!famEl) return;
   if (curView() !== 'family'){ famEl.innerHTML = ''; return; }
@@ -5652,7 +5656,7 @@ function renderAccount(){
     : `<div class="kline"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gname(k.grade)}${k.state ? ' · ' + esc(kidWhere(k)) : ''}${k.goal ? ` · goal ${k.goal} a week` : ''}<br>${k.login ? `Kid username: <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : 'No kid login yet'}</small></span><button class="ghost" type="button" data-do="klogin" data-id="${escA(k.id)}">${k.login ? 'New kid password' : 'Make kid login'}</button><button class="ghost" type="button" data-do="edit" data-id="${escA(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${escA(k.id)}">Remove</button></div>${kidCred && kidCred.id === k.id ? `<div class="kcred">${loginCard(k.nick, kidCred.login, kidCred.password)}<p class="note" style="margin:8px 0 4px">${kidCred.emailed ? '📧 We also emailed this login to you.' : 'Write this down or print it. We could not email it to you this time.'}</p><button class="linkbtn" type="button" data-do="kprint" data-id="${escA(k.id)}">Print login card</button></div>` : ''}`; };
   const kidsSec = `<div class="asec" id="kidsec"><h3>Children</h3>${savedNote && !famEdit ? `<p class="infonote" role="status" style="margin:0 0 12px">✓ ${esc(savedNote)}</p>` : ''}
     ${famEdit ? `<h4>${editing ? 'Edit ' + esc(editing.nick) : 'Add a child'}</h4>${kidForm(editing)}`
-      : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Each child gets their own username and a simple password for Kid sign in, which can only practice: kids can't see this Account page or billing. Kids never need an email.</p>${fam.kids.length >= 3 ? '<p class="note"><b>3 of 3 child profiles used.</b> To add a different child, remove one first. Removing a child deletes their results.</p>' : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;
+      : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Each child gets their own username and a simple password for Kid sign in, which can only practice: kids can't see this Account page or billing. Kids never need an email.</p>${fam.kids.length >= 3 ? `<p class="note">${KID_CAP.replace(' Every plan includes up to 3 children.', '')}</p>` : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;
   const rp = fam.report || { on: true, recipients: [] };
   const repSec = `<div class="asec" id="repsec"><h3>Weekly progress email</h3>
     <label class="swl long"><input type="checkbox" role="switch" class="sw" id="repon" ${rp.on ? 'checked' : ''}><i class="swt" aria-hidden="true"></i><span>Email me a progress report every Sunday at about 9 AM Eastern Time, one email per child: days practiced, scores with charts for each subject, skills going well, and what to practice next.</span></label>
