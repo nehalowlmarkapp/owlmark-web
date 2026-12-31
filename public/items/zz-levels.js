@@ -178,6 +178,25 @@
     r7r-0232 r7t-0008 r7t-0046 r7t-0050 r7r-0076 r7r-0188 r7r-0223 r7t-0014 r7t-0018`);
   LV('R8', 2, `r8r-0005 r8r-0038 r8r-0085 r8r-0137 r8r-0151 r8r-0281 r8r-0283 r8r-0285 r8r-0287 r8r-0302 r8r-0243 r8t-0049 r8r-0030 r8r-0130 r8r-0193 r8t-0003 r8t-0012 r8t-0016
     r8t-0032 r8r-0160 r8r-0205 r8r-0254`);
+  // Kindergarten to grade 2 reading (no state publishes results here): read one by one against the end-of-year standards.
+  LV('RK', 1, `wrk-snd-003 wrk-snd-005 wrk-snd-010 wrk-snd-012 wrk-snd-014 wrk-enc-028 wrk-enc-032 wrk-enc-034 wrk-enc-036 wrk-enc-046 rKr-0015 rKr-0016
+    rkgen-sight-07 rkgen-sight-14 rkgen-sight-15 rkgen-sight-16`);
+  LV('RK', 2, `rkgen-rhyme-29 rkgen-rhyme-30 rKr-0002 rKr-0030 rKr-0032 rKr-0036 rKr-0038 rKr-0040 rKr-0205`);
+  LV('RK', 3, `rKh-0003 rKh-0004 rKh-0005 rKh-0008 rKh-0017 rKh-0020 rKh-0022 rKh-0023 rKh-0024 rKh-0027 rKh-0046 rKh-0049 rKh-0051 rKh-0053 rKh-0054 rKh-0057
+    rKh-0059 rKh-0060 rKh-0063 rKh-0066 rKh-0069 rKh-0070 rKh-0072 rKl-0005 rKl-0009 rKl-0010 rKl-0016 rKk-0003 rKy-0007 rKy-0009 rKy-0012 rKy-0013
+    rKy-0015 rKy-0016`);
+  LV('R1', 1, `wr1-snd-003 wr1-snd-005 wr1-snd-008 wr1-snd-010 wr1-snd-013 wr1-snd-015 r1gen-sight-20 r1gen-sight-23`);
+  LV('R1', 2, `r1r-0002 r1r-0006 r1r-0017 r1r-0019 r1r-0031 r1r-0021 r1r-0049 r1r-0036 r1r-0226 r1r-0030 r1r-0037 r1r-0202 r1r-0204 r1r-0212 r1r-0215 r1r-0219
+    r1r-0227 r1r-0228 r1r-0026 r1r-0034 r1r-0046 r1r-0065 r1r-0067 r1r-0222 r1r-0223 r1r-0225 r1r-0025 r1r-0045 r1gen-rhyme-07 r1gen-digraph-16
+    r1gen-opp-25`);
+  LV('R1', 3, `r1h-0025 r1h-0001 r1h-0002 r1h-0003 r1h-0004 r1h-0008 r1h-0010 r1h-0013 r1h-0016 r1h-0018 r1h-0022 r1h-0023 r1h-0028 r1h-0045 r1h-0046 r1h-0049
+    r1h-0050 r1h-0051 r1h-0052 r1h-0057 r1h-0062 r1h-0066 r1h-0067 r1h-0068 r1h-0071 r1h-0088 r1p-0006 r1k-0006 r1k-0007 r1k-0008 r1k-0011 r1k-0012
+    r1k-0022 r1k-0024 r1k-0026 r1l-0004 r1l-0005 r1l-0013 r1l-0016 r1y-0001 r1y-0004 r1y-0015 r1y-0018 r1y-0020 r1y-0022 r1sa-0001 r1sa-0006`);
+  LV('R2', 1, `wr2-dec-007 wr2-dec-008 wr2-dec-009 wr2-dec-026 wr2-dec-027 wr2-enc-051 wr2-enc-052 wr2-enc-053 wr2-enc-054 wr2-enc-055`);
+  LV('R2', 2, `r2gen-syn-22 r2r-0044 r2r-0042 r2r-0202 r2r-0203 r2r-0205 r2r-0215 r2r-0235 r2r-0236 r2r-0230 r2r-0228 r2r-0054 r2r-0057 r2r-0020 r2r-0225 r2r-0052
+    r2r-0021 r2r-0068 r2r-0074 r2r-0248 r2r-0254 r2r-0273 r2r-0276 r2r-0084 r2r-0249 r2r-0029 r2r-0033 r2r-0076 r2r-0264 r2r-0266 r2r-0269 r2r-0081
+    r2r-0245`);
+  LV('R2', 3, `r2h-0001 r2h-0004 r2h-0006 r2h-0007 r2h-0008 r2h-0009 r2h-0025 r2h-0026 r2h-0027 r2h-0029 r2k-0001 r2k-0003 r2k-0005 r2k-0010 r2k-0012 r2p-0005`);
   // Sorting the parts of speech is hard for the state's children (32 to 64 of 100). The other number machines of the language part are easier than their label.
   LV('R4', 3, 'r4lang-prep* r4lang-help*'); LV('R5', 3, 'r5lang-prep* r5lang-help*'); LV('R4', 2, 'r4lang-multi* r4lang-rootw*');
   LV('R5', 1, 'r5lang-multi*'); LV('R6', 1, 'r6lang-multi*');
