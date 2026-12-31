@@ -127,7 +127,7 @@ for (const g of Object.keys(pub)){
   // Hub title and description lead with what parents search for (grade, subject, "study guides", "printable notes"). Titles stay under 60 characters.
   const Subj = GROUPS[g].subject || 'Math', og = `${inState(g)}${ogr(g)} ${R.subj(g)}`, nFree = (FREE[g] || []).length;
   let title = `${inState(g)}${Ogr(g)} ${Subj} Study Guides & Printable Notes | Owlmark`; if (title.length > 60) title = `${inState(g)}${Ogr(g)} ${Subj} Study Guides | Owlmark`;
-  const d0 = `Free and printable ${og} study guides. ${n} one-page notes (${nFree} free in full) on ${TOP[g] || 'every skill'}`;
+  const d0 = `Free and printable ${og} study guides. ${n} study notes (${nFree} free in full) on ${TOP[g] || 'every skill'}`;
   const desc = [', with worked examples and quick checks.', ', with examples and quick checks.', '.'].map(x => d0 + x).find(x => x.length <= 155) || d0 + '.';
   if (title.length > 60 || desc.length > 155) console.log('LONG', g, title.length, desc.length);
   fs.writeFileSync(path.join(ROOT, 'public' + gp + '.html'), page({ url: gp, g, html: R.list(g), title, desc,
@@ -170,7 +170,7 @@ const FAQ = [
   ['What is a Think harder page?', 'It is a second page that comes with every math, reading and science note. It has a harder question and extra challenges for a child who knows the basics.'],
 ];
 const cards = l => `<ul class="on-list">${l.map(g => `<li><a href="${R.gpath(g)}">${e(R.label(g).replace(/^g/, 'G'))} ${cnt([g])}</a></li>`).join('')}</ul>`;
-const menu = `<h1>Owl Notes: One-Page Study Notes (K–8)</h1>
+const menu = `<h1>Owl Notes: Printable Study Notes (K–8)</h1>
 <p class="on-sub">Owl Notes are study notes for one skill at a time: the big idea, a picture, worked examples, test tips and quick checks. They cover math and reading from Kindergarten to grade 8, science from grade 3 to grade 8, and social studies and civics for ${states.length} states.</p>
 <p class="on-sub on-pay"><b>Free to read and print in full: ${nOpen(core)} of the ${nAll(core)} math, reading and science notes, and ${nOpen(social)} of the ${nAll(social)} state social studies notes.</b> Every other note shows a free preview.</p>
 <div class="on-cta">${R.finder('Search all notes')}</div><p class="on-found" id="onfound" role="status" hidden></p><div id="onmore"></div><div class="on-menu">
@@ -181,7 +181,7 @@ ${SUBJ.map(x => `<section id="${x.id}"><h2 class="on-grp">${x.h} study notes</h2
 <section id="faq"><h2 class="on-grp">Questions about Owl Notes</h2><div class="on-faq">${FAQ.map(([q, a]) => `<div><h3>${e(q)}</h3><p>${e(a)}</p></div>`).join('')}</div></section></div>`;
 // Structured data from the same lists. Google stopped showing FAQ results in 2026, so the FAQ part is for other readers of the page, such as AI search.
 const hubUrl = SITE + '/owl-notes/', hubLd = { '@context': 'https://schema.org', '@graph': [
-  { '@type': 'CollectionPage', '@id': hubUrl + '#collection', name: 'Owl Notes: one-page study notes', url: hubUrl, inLanguage: 'en',
+  { '@type': 'CollectionPage', '@id': hubUrl + '#collection', name: 'Owl Notes: printable study notes', url: hubUrl, inLanguage: 'en',
     description: `${nAll(core)} math, reading and science study notes for Kindergarten to grade 8, and ${nAll(social)} social studies and civics notes for ${states.length} states.`,
     publisher: { '@type': 'Organization', name: 'Owlmark', url: SITE },
     mainEntity: { '@type': 'ItemList', numberOfItems: sets.length, itemListElement: [...SUBJ.flatMap(x => x.l), ...states.flatMap(s => byGrade(social.filter(g => stateName(g) === s)))].map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + R.gpath(g), name: (STATE1[g] ? STATE1[g] + ' g' : R.label(g).charAt(0)) + R.label(g).slice(1) + ' study notes' })) } },
