@@ -235,6 +235,16 @@ fs.writeFileSync(path.join(OUT, 'index.html'), SH.html(html).replace(TAG, () => 
 
 for (const k in B) for (const it of B[k].items) for (const q of [].concat(it.psg || [])) if (!(B[k].passages && B[k].passages[q]) && !ST.passages[q]) stop(`${it.id} has no passage (${q})`);
 
+// Short addresses for the app's links to a topic's Owl Note (/owl-notes/to/7-pct), so that the note opens at once. The app knows topic ids, not the
+// names in the addresses. Cloudflare reads at most 2,000 of these lines.
+{ const f = path.join(OUT, '_redirects'), D = path.join(OUT, 'owl-notes'), to = [];
+  for (const g of fs.readdirSync(D).filter(x => x !== 'data' && fs.statSync(path.join(D, x)).isDirectory())) for (const n of fs.readdirSync(path.join(D, g)).filter(x => x.endsWith('.html'))) {
+    const m = /<body data-g="([^"]+)" data-k="([^"]+)"/.exec(fs.readFileSync(path.join(D, g, n), 'utf8')); if (m) to.push(`/owl-notes/to/${m[1]}-${m[2]} /owl-notes/${g}/${n.slice(0, -5)} 302`); }
+  const s = fs.readFileSync(f, 'utf8').trimEnd() + '\n' + to.join('\n') + '\n', L = s.split('\n').filter(x => x && x[0] !== '#');
+  if (!to.length || new Set(L.map(x => x.split(' ')[0])).size !== L.length) stop('the short addresses of the Owl Notes are missing or double');
+  if (L.length > 2000) stop(`_redirects has ${L.length} lines, Cloudflare reads 2,000`);
+  fs.writeFileSync(f, s); }
+
 /* ---------- 5. Checks: the engine runs, and no question is in a public file ---------- */
 const E = page(); try { vm.runInContext(engOut, E, { filename: 'engine.js' }); } catch (e) { stop('engine.js does not run: ' + e.stack); }
 if (nItems(E)) stop('engine.js holds questions, passages or lessons');

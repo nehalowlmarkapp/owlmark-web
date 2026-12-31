@@ -20,6 +20,7 @@ const stmt = (q, args = []) => ({ q, args, bind: (...a) => stmt(q, a),
   async all() { return { results: db.prepare(q).all(...fix(args)).map(r => ({ ...r })) }; } });
 const DB = { prepare: q => stmt(q), async batch(list) { const out = []; for (const s of list) { const sel = /^\s*select/i.test(s.q); out.push(sel ? await s.all() : await s.run()); } return out; } };
 const ASSETS = { async fetch(req) { const u = new URL(typeof req === 'string' ? req : req.url); let p = decodeURIComponent(u.pathname); if (p.endsWith('/')) p += 'index.html';
+  const go = fs.existsSync(ROOT + '/dist/_redirects') && fs.readFileSync(ROOT + '/dist/_redirects', 'utf8').split('\n').map(l => l.split(' ')).find(l => l[0] === p); if (go) return new Response(null, { status: +go[2], headers: { location: go[1] } });
   let f = path.join(ROOT, 'dist', p); if (!f.startsWith(ROOT + '/dist')) return new Response('no', { status: 403 });
   if (p === '/app.js' && !SHIP) f = path.join(ROOT, 'public', 'app.js');
   if ((!fs.existsSync(f) || fs.statSync(f).isDirectory()) && fs.existsSync(f + '.html')) f += '.html';

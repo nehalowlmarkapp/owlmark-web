@@ -271,7 +271,7 @@ button.sun small,.btn.sun small,.sun small{color:inherit}
 .plan li{margin:6px 0}
 
 /* family */
-.maybein .navacct,.maybein nav .links{visibility:hidden}.ksubs{list-style:none;margin:0;padding:0}.ksubs li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.dbadge{display:inline-block;margin:10px 0 0;padding:4px 12px;border-radius:999px;background:var(--line);font-size:15px;font-weight:700}.capn{margin:-8px 0 16px}.repv{margin:14px 0}.repv iframe{width:100%;height:min(75vh,760px);border:2px solid var(--line);border-radius:14px;background:#e3f0f1}
+.backin .band:not(#practice):not(footer),.backin #practice .ph{display:none}.backin #practice{min-height:90vh}.backin #app:empty::before{content:"Loading your practice…"}.maybein .navacct,.maybein nav .links{visibility:hidden}.ksubs{list-style:none;margin:0;padding:0}.ksubs li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.dbadge{display:inline-block;margin:10px 0 0;padding:4px 12px;border-radius:999px;background:var(--line);font-size:15px;font-weight:700}.capn{margin:-8px 0 16px}.repv{margin:14px 0}.repv iframe{width:100%;height:min(75vh,760px);border:2px solid var(--line);border-radius:14px;background:#e3f0f1}
 .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
 .kid{border:2px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px;align-content:start}
 .kid h3{margin:0}.kid p{margin:0}
@@ -631,8 +631,10 @@ body.plat-drc.tpopen .nav2.drnav{width:auto;justify-content:space-between;bottom
 <body>
 <script>/* Signed-in families land on "Loading your family…", not on the signed-out homepage (see inHint in app.js). */
 (function(){var h=location.hash.slice(1),s=0;try{s=localStorage.getItem("owl.in")==="1"}catch(e){}
-if(s&&!/[?&]state=/.test(location.search)){document.documentElement.classList.add("maybein");if(!h)h="family"}
-var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":"";if(v)document.body.dataset.view=v})()</script>
+if(s&&!/[?&]state=/.test(location.search)){document.documentElement.classList.add("maybein");if(!h||/^(signin|create|forgot|kid)$/.test(h))h="family"}
+var v=/^(family|child\/)/.test(h)?"family":/^account/.test(h)?"account":/^(signin|create|forgot|kid)$/.test(h)?"signin":"";if(v)document.body.dataset.view=v;
+/* A visitor who reloads in the middle of practice, or on a report, sees the practice at once, not the homepage above it (backShow in app.js). */
+else try{var n=performance.getEntriesByType("navigation")[0],q=JSON.parse(sessionStorage.getItem("owl.inrep")||"null");if((!h||h==="practice")&&n&&n.type!=="navigate"&&(sessionStorage.getItem("owl.intest")==="1"||q))document.documentElement.classList.add("backin")}catch(e){}})()</script>
 
 <nav>
   <div class="wrap">
@@ -899,7 +901,7 @@ if(window.IntersectionObserver)new IntersectionObserver(function(l){if(n.hidden|
 </section>
 
 <section class="band apponly" id="signin">
-  <div class="wrap"><div id="signapp"></div></div>
+  <div class="wrap"><div id="signapp"><p class="note">Loading…</p></div></div>
 </section>
 
 <section class="band apponly" id="family">
@@ -1710,6 +1712,6 @@ if(window.IntersectionObserver)new IntersectionObserver(function(l){if(n.hidden|
 <script>/* If the app could not start (an old browser that cannot read it, or a file that did not load), say so: every button would do nothing. Plain old JavaScript on purpose. */
 if(!window.OWL_DEBUG){(function(){var d=document.createElement("div");d.id="noboot";d.setAttribute("role","alert");d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#fff;color:#10262d;border:3px solid #ffc93c;border-radius:14px;padding:14px 16px;font:16px/1.45 Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)";
 d.innerHTML='<b>Owlmark could not start in this browser.</b> Please <a href="" style="color:#0f4c5c">reload the page</a>. If that does not help, update your iPad, phone or browser, or try another device. You can also write to <a href="mailto:admin@owlmarkapp.com" style="color:#0f4c5c">admin@owlmarkapp.com</a>.';
-document.body.appendChild(d);document.documentElement.className=document.documentElement.className.replace("maybein","")})()}</script>
+document.body.appendChild(d);document.documentElement.className=document.documentElement.className.replace(/maybein|backin/g,"")})()}</script>
 </body>
 </html>

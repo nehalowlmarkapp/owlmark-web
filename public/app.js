@@ -514,7 +514,7 @@ function lesson3(id, t, L, start, page, pi, NP, partTitle, PL){
       ${L.turn.map((x, k) => `<div class="lex lturn"><h4 style="margin:0 0 6px">✏️ Your turn${L.turn.length > 1 ? ` · Question ${k + 1}` : ''}</h4><p>${esc(x.q)}</p><div class="lchk" role="group" aria-label="Choices">${ord(x.wrong.length + 1, k).map((o, j) => `<button type="button" class="ghost" data-lt="${k}" data-lc="${o}">${String.fromCharCode(65 + j)}. ${esc(o ? x.wrong[o - 1][0] : x.a)}</button>`).join('')}</div><div id="lfb${k}" role="status" data-rdbox></div></div>`).join('')}
       ${L.lead ? `<p class="llead">${esc(L.lead)}</p>` : ''}
       ${end(bt('lprev', 'Back'), more ? sun('lnl', 'Next lesson') : start && !mid ? sun('lgo', 'Practice questions') : '')}
-      ${!more && owlNote(id) ? `<p class="note onlink"><a href="/owl-notes/#${esc(owlNote(id))}" target="_blank" rel="noopener">📒 Owl Note for this skill</a> <span>one page to review and print</span></p>` : ''}</div>`;
+      ${!more && owlNote(id) ? `<p class="note onlink"><a href="/owl-notes/to/${esc(owlNote(id))}" target="_blank" rel="noopener">📒 Owl Note for this skill</a> <span>one page to review and print</span></p>` : ''}</div>`;
     const tries = L.turn.map(() => 0);
     app.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => {
       const k = +b.dataset.lt, o = +b.dataset.lc, x = L.turn[k], fb = document.getElementById('lfb' + k), all = [...app.querySelectorAll(`[data-lt="${k}"]`)]; tries[k]++; b.classList.add(o ? 'wrong' : 'right');
@@ -536,7 +536,7 @@ function showLesson(id, start, page = 1, pi = null){
   focusMode(true); lesAt = { id, page, pi, go: start ? 1 : 0, day: start && start.day || null, n: start && start.n || 0 };
   const P3 = Array.isArray(L.turn); if (!P3 && page > 2) page = lesAt.page = 2;
   if (P3) return lesson3(id, t, L, start, Math.min(3, page), pi, NP, partTitle, PL);
-  const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}  · page ${page} of 2</p><h3 class="wq">${esc(t.name)}${partTitle && page === 2 ? `<span class="lpt">Lesson ${pi + 1} of ${NP}: ${esc(partTitle)}</span>` : ''}</h3>${owlNote(id) ? `<p class="note onlink"><a href="/owl-notes/#${esc(owlNote(id))}" target="_blank" rel="noopener">📒 Owl Note for this skill</a> <span>one page to review and print</span></p>` : ''}${NP > 1 && page === 1 ? `<div class="lparts" role="group" aria-label="Lesson parts"><span class="lplab">Lessons in this topic<small>Tap one to switch lessons.</small></span>${PL.map((x, k) => `<button type="button" class="ghost${k === pi ? ' on' : ''}" data-lp="${k}" aria-pressed="${k === pi}">${k + 1}. ${esc(x.title || (k === 0 ? 'The basics' : 'Part ' + (k + 1)))}</button>`).join('')}</div>` : ''}${page === 2 && ['K', '1', '2'].includes(String(st.grade)) && window.speechSynthesis ? '<button class="ghost" type="button" id="lsay" style="margin:6px 0">🔊 Read this page to me</button>' : ''}`;
+  const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}  · page ${page} of 2</p><h3 class="wq">${esc(t.name)}${partTitle && page === 2 ? `<span class="lpt">Lesson ${pi + 1} of ${NP}: ${esc(partTitle)}</span>` : ''}</h3>${owlNote(id) ? `<p class="note onlink"><a href="/owl-notes/to/${esc(owlNote(id))}" target="_blank" rel="noopener">📒 Owl Note for this skill</a> <span>one page to review and print</span></p>` : ''}${NP > 1 && page === 1 ? `<div class="lparts" role="group" aria-label="Lesson parts"><span class="lplab">Lessons in this topic<small>Tap one to switch lessons.</small></span>${PL.map((x, k) => `<button type="button" class="ghost${k === pi ? ' on' : ''}" data-lp="${k}" aria-pressed="${k === pi}">${k + 1}. ${esc(x.title || (k === 0 ? 'The basics' : 'Part ' + (k + 1)))}</button>`).join('')}</div>` : ''}${page === 2 && ['K', '1', '2'].includes(String(st.grade)) && window.speechSynthesis ? '<button class="ghost" type="button" id="lsay" style="margin:6px 0">🔊 Read this page to me</button>' : ''}`;
   if (page === 1){
     app.innerHTML = `<div class="lesson">${head}
       ${OWL_TALK}
@@ -3504,7 +3504,7 @@ function question(){
     ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"${hiStyle()}` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? `Make the ${it.pt ? 'task' : 'passage'} box smaller` : `Show the whole ${it.pt ? 'task' : 'passage'}`}</button><div>${qa}</div></div>` : qa}
     </div>${drOn() ? drNav(it) : `<div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i > minQ() && !tlFlow().noBack ? '' : 'disabled'}>Back</button>${tp && ltid && owlNote(ltid) ? `
-      <a class="btn ghost qnote" href="/owl-notes/#${esc(owlNote(ltid))}" target="_blank" rel="noopener">📒 Owl Notes study guide</a>` : ''}
+      <a class="btn ghost qnote" href="/owl-notes/to/${esc(owlNote(ltid))}" target="_blank" rel="noopener">📒 Owl Notes study guide</a>` : ''}
       <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && st.end) ? 'Finish and see report' : 'Next question'}</button>
     </div>${curView() === 'family' ? `<p class="qexit"><button class="linkbtn" id="qexit" type="button">⏸ Take a break</button><small class="note">${st.preview ? 'Your place is kept on this device.' : 'Saved on this device. Come back here to finish.'}</small></p>` : ''}`}`;
   jotMount(it);
@@ -3973,9 +3973,11 @@ const repNote = () => { try { if (repBack) return; repOn() ? sessionStorage.setI
 let repBack = (() => { try { const n = performance.getEntriesByType('navigation')[0], r = JSON.parse(sessionStorage.getItem('owl.inrep') || 'null'); return r && st && st.started && st.done && r.t0 === st.t0 && n && n.type !== 'navigate' ? r : null; } catch (e) { return null; } })();
 if (repBack) try { history.scrollRestoration = 'manual'; } catch (e) {}
 addEventListener('pagehide', repNote); document.addEventListener('visibilitychange', () => { if (document.hidden) repNote(); });
-function repPut(){ const r = repBack; if (!r || fam.state === 'loading') return; if (!st.done || st.t0 !== r.t0){ repBack = null; return; }
+// The first script in index.html hides the homepage during such a reload (class "backin"); it comes back as soon as the page stands at the practice.
+const backShow = () => document.documentElement.classList.remove('backin'); setTimeout(backShow, 10000);
+function repPut(){ const r = repBack; if (!r || fam.state === 'loading') return; if (!st.done || st.t0 !== r.t0){ repBack = null; backShow(); return; }
   const d = [...document.querySelectorAll('#app details.rv')]; if (!d.length && st.mode !== 'recheck') return; // the questions are still on their way
-  repBack = null; if (d.length === (r.op || []).length) d.forEach((x, i) => { x.open = !!r.op[i]; });
+  repBack = null; backShow(); if (d.length === (r.op || []).length) d.forEach((x, i) => { x.open = !!r.op[i]; });
   const go = () => window.scrollTo({ top: Math.max(0, document.getElementById('app').getBoundingClientRect().top + window.scrollY + (Number(r.y) || 0)), behavior: 'instant' }); go(); requestAnimationFrame(go); }
 /* The place of a signed-in family after a reload (Nehal 2026-12-31: "I was on Percent lesson before reloading the browser"). When the page goes away,
    this browser tab notes what was on the screen: a lesson, a skill card, a question, the list of topics or tests, or how far down the child's page was.
@@ -4087,7 +4089,7 @@ function packOops(again){
 }
 function render(){
   sigFlush();
-  wipBar(); if (jumpBack) toTest(); // the practice comes on screen at once, while its questions are still loading
+  wipBar(); if (jumpBack){ backShow(); toTest(); } else if (!repBack) backShow(); // the practice comes on screen at once, while its questions are still loading
   // An unfinished practice waits for the family when we do not know the child's state yet (saved before 2026-12-30).
   if (st.kid && st.started && st.home === undefined && fam.state === 'loading'){ document.getElementById('app').innerHTML = '<p class="note" role="status">Loading your practice…</p>'; return; }
   if (!BANK[bkey(st.grade)]) st = fresh(gradesFor(st.subject)[0] || '3', st.kid);
@@ -4163,7 +4165,8 @@ addEventListener('popstate', () => { const p = document.getElementById('practice
 let pageAt = '';   // the page route() last showed: 'home', 'family', 'child/<id>', 'account', ...
 function toChild(id){ const h = '#child/' + id; if (location.hash !== h) history.pushState(null, '', h); route(); window.scrollTo(0, 0); }
 function route(){
-  const h0 = location.hash.slice(1) || (fam.state === 'loading' && document.documentElement.classList.contains('maybein') ? 'family' : ''), cm = /^child\/(k_[A-Za-z0-9_-]+)$/.exec(h0), h = cm ? 'family' : h0, v = VIEWS[h] || '';
+  // While we wait for the server, a device that was signed in shows "Loading your family…", also when the address still says #kid or #signin.
+  const may = fam.state === 'loading' && document.documentElement.classList.contains('maybein'), h0 = may && (!location.hash || VIEWS[location.hash.slice(1)] === 'signin') ? 'family' : location.hash.slice(1), cm = /^child\/(k_[A-Za-z0-9_-]+)$/.exec(h0), h = cm ? 'family' : h0, v = VIEWS[h] || '';
   famChild = cm ? cm[1] : null;
   if (h === 'signin') signMode = 'in'; else if (h === 'create') signMode = 'create'; else if (h === 'forgot') signMode = 'forgot'; else if (h === 'kid') signMode = 'kid';
   // A kid sign-in only ever sees its own page: stickers, progress and practice.
@@ -5048,7 +5051,7 @@ function skillCard(from, k, root){
       <h4>In plain words</h4><p>${L.emoji ? `<span aria-hidden="true">${L.emoji}</span> ` : ''}${esc(L.about || L.hook)}</p>
       ${shown ? `<h4>A worked example</h4>${shown}` : ''}
       ${L.card ? '<p class="note">🔒 The full lesson, step by step, comes with a paid plan. <a href="/pricing">See the plans</a></p>' : `${shown ? `<p class="skbr">${esc(L.bridge || (/^[HV]/.test(key) ? 'You have seen one question. The card below shows the bigger picture, and the steps help you read it.' : 'You have seen one example. These steps help you with every question like it.'))}</p>` : ''}<details><summary>How to ${subj === 'math' ? 'solve' : 'do'} it, step by step</summary>${L.ask ? `<p class="lq">${esc(L.ask)}</p>` : ''}${pics(L)}${li(L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => x.charAt(0).toUpperCase() + x.slice(1)))}${L.ans ? `<p class="lans">✅ ${esc(L.ans)}</p>` : ''}${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}</details>`}</div>
-    <div class="row-b"><button class="sun" type="button" data-go="1">Practice this skill</button>${note ? `<a class="btn ghost" href="/owl-notes/#${esc(key)}-${esc(tid)}" target="_blank" rel="noopener">📒 Owl Note</a>` : ''}</div></div>`;
+    <div class="row-b"><button class="sun" type="button" data-go="1">Practice this skill</button>${note ? `<a class="btn ghost" href="/owl-notes/to/${esc(key)}-${esc(tid)}" target="_blank" rel="noopener">📒 Owl Note</a>` : ''}</div></div>`;
   document.body.appendChild(d); document.body.classList.add('skopen');
   const key2 = e => { if (e.key === 'Escape') return close(true);
       if (e.key !== 'Tab') return; const f = [...d.querySelectorAll('button, a[href], summary')], a = f[0], z = f[f.length - 1];   // Tab stays inside the card
