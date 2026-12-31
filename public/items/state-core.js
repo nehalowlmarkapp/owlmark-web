@@ -7,6 +7,9 @@
    Practice only: Owlmark is not affiliated with or endorsed by any state education agency or test vendor. */
 {
 const ST = window.OWL_STATE = window.OWL_STATE || { tests: {}, items: {}, passages: {}, lazy: {} };
+// Notes that rules make once from the questions that are loaded (which question opens a set, which sets have a simulation...). On our server many
+// banks take turns, so src/pick-rules.js empties and refills them (OWL_MEMOS). Use OWL_MEMO() for every such note, never a plain {}.
+const MEMOS = window.OWL_MEMOS = window.OWL_MEMOS || []; window.OWL_MEMO = window.OWL_MEMO || (() => { const o = {}; MEMOS.push(o); return o; });
 
 // Seeded random numbers, so a generated question id always means the same question.
 const rng = seed => { let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);

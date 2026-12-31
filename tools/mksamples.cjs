@@ -1,5 +1,5 @@
 /* Collects the sample questions shown on the grade-level state pages into tools/state-samples.json.
-   It opens the app itself for each state, grade and subject (serve public/ on port 8811 first), so every sample is a
+   It opens the app itself for each state, grade and subject (node tools/local-server.mjs 8811 static first), so every sample is a
    question that is really on that state's practice test, with that state's category names. Then run tools/mkstate.cjs.
      node tools/mkstate.cjs --list > /tmp/list.json && node tools/mksamples.cjs /tmp/list.json
    Run node tools/build-site.cjs first: samples are taken first from the questions that a free account can see, so these public pages
@@ -10,7 +10,7 @@ const F = path.join(__dirname, 'state-samples.json'), list = JSON.parse(fs.readF
 const DIST = path.join(__dirname, '../dist/_bank'), BD = fs.readdirSync(DIST).find(d => d !== '_new'), freeOf = k => { const f = path.join(DIST, BD, 'free', k + '.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).items.map(i => i.id) : []; }, FREE = {}, USE = {};
 const pick = ([key, n, free, use]) => {
   const isFree = new Set(free), used = id => use[id] || 0;
-  const D = OWL_DEBUG(), pr = D.prof || null, hash = s => { let h = 7; for (const c of s) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; return h >>> 0; };
+  const D = { ...OWL_DEBUG(), ...OWL_ALL() }, pr = D.prof || null, hash = s => { let h = 7; for (const c of s) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; return h >>> 0; };
   const sci = key.endsWith('-sci');
   if (sci ? !pr || D.st.subject !== 'sci' || (pr.key !== key.split('-')[0] && pr.key !== 'SCI') : pr && pr.key !== key.split('-')[0]) return null;
   const plain = v => typeof v === 'string' && !/[<>]/.test(v);
@@ -63,7 +63,7 @@ const pick = ([key, n, free, use]) => {
     const p = await b.newPage();
     while (i < list.length){
       const [st, g, s] = list[i++], key = `${st}-${g}-${s}`;
-      try { await p.goto(`http://localhost:8811/?state=${st}&grade=${g}&subject=${s}#practice`); await p.waitForFunction(() => window.OWL_DEBUG && Object.keys(OWL_DEBUG().byId || {}).length > 50, null, { timeout: 20000 });
+      try { await p.goto(`${process.env.OWL_BASE || 'http://localhost:8811'}/?state=${st}&grade=${g}&subject=${s}#practice`); await p.waitForFunction(() => window.OWL_ALL && Object.keys(OWL_ALL().byId).length > 50, null, { timeout: 20000 });
         const bk = (s === 'sci' ? 'S' : s === 'read' ? 'R' : '') + g, free = FREE[bk] = FREE[bk] || freeOf(bk);
         const r = await p.evaluate(pick, [key, s === 'read' ? 4 : 5, free, USE]); if (r) { r.ids.forEach(id => { USE[id] = (USE[id] || 0) + 1; }); r.paid = r.ids.filter(id => !id.startsWith('p:') && !free.includes(id)).length; delete r.ids; out[key] = r; } else console.log('skip', key); }
       catch (e) { console.log('fail', key, e.message.slice(0, 80)); }

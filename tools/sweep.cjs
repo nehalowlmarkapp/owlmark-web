@@ -20,7 +20,8 @@ const ROOT = path.join(__dirname, '..', 'public'), ALL = process.argv.includes('
 const outI = process.argv.indexOf('--out'), OUT = outI > 0 ? process.argv[outI + 1] : 'sweep-report.md';
 const jobI = process.argv.indexOf('--jobs'), JOBS = Math.max(1, (jobI > 0 && +process.argv[jobI + 1]) || Math.min(8, os.availableParallelism())), JOB_MIN = 8;   // a normal job takes 2 minutes or less
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
-const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html';
+const APP = require('./pick-src.cjs').staticApp(); // app.js with the server's picking code next to it: here every question is in the page
+const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (f === path.join(ROOT, 'app.js')) { r.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'max-age=86400' }); r.end(APP); return; }
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': f.endsWith('.html') ? 'no-store' : 'max-age=86400' }); r.end(d); }); });
 // One regex lookbehind anywhere in a script makes Safari before 16.4 refuse the whole file (beta family on an iPad could not
 // sign in, 2026-12-23). Chromium reads it fine, so nothing else in this sweep would notice.
@@ -46,7 +47,7 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
       try { if (subj === 'sci' || subj === 'soc') localStorage.setItem('owl.gstate', subj === 'soc' && g === '7' ? 'CO' : 'TX'); else if (subj === 'civ' || subj === 'socde' || subj === 'socfl' || subj === 'socga' || subj === 'socin' || subj === 'socky' || subj === 'socla' || subj === 'socmd' || subj === 'socmi' || subj === 'soctn' || subj === 'socva' || subj === 'socwi') localStorage.setItem('owl.gstate', { civ: 'MA', socde: 'DE', socfl: 'FL', socga: 'GA', socin: 'IN', socky: 'KY', socla: 'LA', socmd: 'MD', socmi: 'MI', soctn: 'TN', socva: 'VA', socwi: 'WI' }[subj]); else localStorage.removeItem('owl.gstate'); } catch (e) {}
       const D = OWL_DEBUG(); try { D.pick(subj, g); } catch (e) { return { skip: e.message }; }
       if (OWL_DEBUG().st.subject !== subj) return { skip: 'no ' + subj + ' in grade ' + g };
-      const out = { items: [], lessons: [], topics: [], teach: [], n: 0, nl: 0 }, items = Object.values(OWL_DEBUG().byId), txt = h => String(h == null ? '' : h).replace(/<[^>]+>/g, '').trim();
+      const out = { items: [], lessons: [], topics: [], teach: [], n: 0, nl: 0 }, all = OWL_ALL(), items = Object.values(all.byId), txt = h => String(h == null ? '' : h).replace(/<[^>]+>/g, '').trim();
       for (const it of items) {
         out.n++; const bad = [];
         if (it.type === 'mc') {
@@ -55,15 +56,15 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
           if (new Set(ch).size !== ch.length) bad.push('duplicate choices');
           if (!(it.answer >= 0 && it.answer < ch.length)) bad.push('answer key out of range');
           const a = ch[it.answer] || '';
-          if (!/,\s/.test(a) && !/\s{2,}/.test(a) && /^-?[\d,.]+$/.test(a.replace(/[$%¢ ]/g, '')) && a.length && it.why && !String(it.why).replace(/,/g, '').includes(a.replace(/[$%¢ ,]/g, ''))) bad.push(`answer ${a} not in explanation`);
-          try { const h = txt(D.stepHint(it) || ''); if (h && a.length >= 3 && /\d/.test(a) && h.includes(a) && !txt(it.stem || '').includes(a)) bad.push(`hint shows the answer (${a})`); } catch (e) {}
+          if (!/,\s/.test(a) && !/\s{2,}/.test(a) && /^-?[\d,.]+$/.test(a.replace(/[$%¢ ]/g, '')) && a.length && it.why && !String(it.why).replace(/,/g, '').includes(a.replace(/[$%¢ ,]/g, '')) && !String(it.why).includes(a)) bad.push(`answer ${a} not in explanation`);
+          try { const h = txt(D.stepHint(it) || ''); if (h && a.length >= 3 && /\d/.test(a) && (' ' + h).split(a).slice(0, -1).some(x => !/\d$/.test(x)) && !txt(it.stem || '').includes(a)) bad.push(`hint shows the answer (${a})`); } catch (e) {}
         }
         if (!it.why && it.type !== 'write' && !it.psg) bad.push('no explanation');
         try { if (['mc', 'entry'].includes(it.type) && !String(D.stepHint(it) || '').trim()) bad.push('no step-1 hint'); } catch (e) { bad.push('hint error: ' + e.message); }
         if (bad.length) out.items.push(`${it.id}: ${bad.join('; ')} | ${txt(it.stem || it.q || '').slice(0, 90)}`);
       }
       for (const t of D.topicsFor()) {
-        let pool = []; try { pool = D.topicPool(t); } catch (e) {}
+        let pool = []; try { pool = all.topicPool(t); } catch (e) {}
         if (pool.length < 10) out.topics.push(`${t.id} "${t.name}": ${pool.length} questions`);
         const L = D.lessonOf(t.id); if (!L) { out.lessons.push(`${t.id}: no lesson`); continue; }
         for (const pg of [1, 2]) { try { D.showLesson(t.id, () => {}, pg); out.nl++; const el = document.querySelector('.lesson'); if (!el || el.innerText.trim().length < 40) out.lessons.push(`${t.id} page ${pg}: empty`); else if (/undefined|NaN|\[object/.test(el.innerText)) out.lessons.push(`${t.id} page ${pg}: shows "undefined/NaN"`); } catch (e) { out.lessons.push(`${t.id} page ${pg}: ${e.message}`); } }
@@ -101,16 +102,16 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   for (const subj of ['math', 'read', 'sci', 'soc', 'socde', 'socfl', 'socga', 'socin', 'socky', 'socla', 'socmd', 'socmi', 'soctn', 'socva', 'socwi', 'civ']) if (!OWN[subj] || OWN[subj] === st) for (const g of GR) {
     J.where = where = `test ${st} ${subj} ${g}`;
     await p.goto(`${base}/?state=${st}&grade=${g}&subject=${subj}`); await p.waitForTimeout(400);
-    const r = await p.evaluate(subj => {
+    const r = await p.evaluate(async subj => {
       const D0 = OWL_DEBUG(); if (!D0.st || D0.st.grade == null || ((subj === 'sci' || subj === 'soc' || subj === 'socde' || subj === 'socfl' || subj === 'socga' || subj === 'socin' || subj === 'socky' || subj === 'socla' || subj === 'socmd' || subj === 'socmi' || subj === 'soctn' || subj === 'socva' || subj === 'socwi' || subj === 'civ') && D0.st.subject !== subj)) return { skip: 1 }; // science exists only for some states and grades
-      try { startTest('full'); } catch (e) { return { err: 'start: ' + e.message }; }
+      try { startTest('full'); await goReady(); } catch (e) { return { err: 'start: ' + e.message }; }
       const D = OWL_DEBUG(), s = D.st, byId = D.byId; s.pre = 0;   // skip the before-you-start screen so every question is drawn
       const P = typeof D.prof === 'function' ? D.prof() : D.prof;
       const out = { bad: [] };
       for (let k = 0; k < 90 && s.i < 70; k++) { const id = s.seq[s.i]; if (!id) break; const it = byId[id];
         if (!it) { out.bad.push(`missing item ${id}`); s.i++; continue; }
         try { D.render(); const app = document.getElementById('app'); if (!app || app.innerText.trim().length < 10) out.bad.push(`blank screen at question ${s.i + 1} (${id})`); else if (/undefined|NaN|\[object Object|<\/?(?:b|i|u|em|strong|br|span|sup|sub)>/.test(app.innerText)) out.bad.push(`"undefined/NaN" on screen at question ${s.i + 1} (${id})`); } catch (e) { out.bad.push(`render ${id}: ${e.message}`); }
-        s.ans[id] = it.type === 'mc' ? it.answer : 'x'; s.i++; if (s.i >= s.seq.length) try { extend(); } catch (e) { out.bad.push('extend: ' + e.message); break; } }
+        s.ans[id] = it.type === 'mc' ? it.answer : 'x'; s.i++; if (s.i >= s.seq.length) try { await more(); } catch (e) { out.bad.push('more: ' + e.message); break; } }
       const n = s.seq.length, len = P && P.len, dup = n - new Set(s.seq).size;
       if (len && (n < len * 0.8 || n > len * 1.25)) out.bad.push(`length ${n}, expected about ${len}`);
       if (dup) out.bad.push(`${dup} repeated questions`);
@@ -125,8 +126,8 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   for (const [vw, vh] of [[1280, 800], [820, 1180]]) for (const g of ['3', '6']) {
     J.where = `layout FL read ${g} at ${vw}px`;
     await p.setViewportSize({ width: vw, height: vh }); await p.goto(`${base}/?state=FL&grade=${g}&subject=read`); await p.waitForTimeout(400);
-    const r = await p.evaluate(() => { try { startTest('full'); const D = OWL_DEBUG(), s = D.st; s.pre = 0;
-      for (let k = 0; k < 40; k++) { D.render(); const g = document.querySelector('.psg'); if (g) { const kids = [...g.children].filter(x => x.getBoundingClientRect().height > 0), box = g.querySelector('.psg-box').getBoundingClientRect(), q = kids.find(x => !x.classList.contains('psg-box')).getBoundingClientRect(); return { n: kids.length, side: q.left >= box.right - 2 }; } s.i++; }
+    const r = await p.evaluate(async () => { try { startTest('full'); await goReady(); const D = OWL_DEBUG(), s = D.st; s.pre = 0;
+      for (let k = 0; k < 40; k++) { D.render(); const g = document.querySelector('.psg'); if (g) { const kids = [...g.children].filter(x => x.getBoundingClientRect().height > 0), box = g.querySelector('.psg-box').getBoundingClientRect(), q = kids.find(x => !x.classList.contains('psg-box')).getBoundingClientRect(); return { n: kids.length, side: q.left >= box.right - 2 }; } s.i++; if (s.i >= s.seq.length && !await more()) break; }
       return { none: 1 }; } catch (e) { return { err: e.message }; } });
     if (r.err || r.none) found.tests.push(`layout FL read ${g} at ${vw}px: ${r.err || 'no passage question found'}`);
     else if (!r.side || r.n !== 2) found.tests.push(`layout FL read ${g} at ${vw}px: question is not beside the passage (${r.n} visible parts in the passage row)`);
@@ -135,7 +136,7 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
   const b0 = await launch(), p0 = await b0.newPage(); await p0.goto(base + '/'); await p0.waitForTimeout(2500);
   const states = await p0.evaluate(() => Object.keys((window.OWL_STATE || {}).tests || {})); await b0.close();
   const day = Math.floor(Date.now() / 864e5), rot = states.filter(s => !['TX', 'MA', 'CO', 'DE', 'GA', 'IN', 'KY', 'LA', 'MD', 'MI', 'TN', 'VA', 'WI'].includes(s)).filter((s, i) => ALL || i % 10 === day % 10);
-  const jobs = [['question bank', bank], ['page layout', layout], ...['FL', 'TX', 'MA', 'CO', 'DE', 'GA', 'IN', 'KY', 'LA', 'MD', 'MI', 'TN', 'VA', 'WI', ...rot].map(st => ['state ' + st, stateTests(st)])], done = [];
+  const only = process.argv.indexOf('--only'), jobs = [['question bank', bank], ['page layout', layout], ...['FL', 'TX', 'MA', 'CO', 'DE', 'GA', 'IN', 'KY', 'LA', 'MD', 'MI', 'TN', 'VA', 'WI', ...rot].map(st => ['state ' + st, stateTests(st)])].filter(j => only < 0 || j[0].includes(process.argv[only + 1])), done = [];   // --only bank: just the parts with this word
   let next = 0;
   const worker = async () => { let b = null;
     while (next < jobs.length) { const i = next++, [name, run] = jobs[i], J = done[i] = newJob();

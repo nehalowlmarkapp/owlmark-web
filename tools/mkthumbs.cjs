@@ -1,5 +1,5 @@
 // Small pictures of one free, printable Owl Note per grade and subject, shown at the foot of each Owl Notes hub page.
-// Run after tools/mknotes.cjs, with the site served locally:  (cd public && python3 -m http.server 8811) & node tools/mkthumbs.cjs
+// Run after tools/mknotes.cjs, with the site served locally:  node tools/local-server.mjs 8811 static & node tools/mkthumbs.cjs
 // Writes public/notes-img/<hub>.jpg (450 x 582, shown at up to 220 wide). Needs Playwright and Python with Pillow.
 const ONLY = process.argv.slice(2); // sets to redo (all when none is named), for example: node tools/mkthumbs.cjs H7 HD4
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');

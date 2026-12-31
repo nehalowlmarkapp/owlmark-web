@@ -2,7 +2,7 @@
 //   codes:  benchmark code -> skill (topic) name
 //   topics: bank key -> { topic id -> name },  shorts: bank key -> test short name (as saved in results.test)
 // Re-run after changing topics or banks:
-//   (cd public && python3 -m http.server 8811) & node tools/skills-map.js
+//   node tools/local-server.mjs 8811 static & node tools/skills-map.js
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {

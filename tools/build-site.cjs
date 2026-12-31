@@ -142,6 +142,7 @@ for (const k in B) {
   ver.update(put(`full/${k}.json`, tier(B[k].items, sample(full, NEXT_N * 4), 'full')));
   ver.update(put(`free/${k}.json`, tier(sample(B[k].items, FREE_N), sample(full, NEXT_N), 'free')));
   ver.update(put(`guest/${k}.json`, tier(sample(B[k].items, GUEST_N), sample(full, NEXT_N), '')));
+  for (const t of ['full', 'free']) if (LS[k]) put(`${t}/les/${k}.json`, t === 'full' ? LS[k] : cards(LS[k])); // the page gets these, never the files above
 }
 // State-only questions: which lists each state's test uses. Lists the app works out from the bank itself (ST.lazy) are not stored.
 const real = Object.keys(ST.items).filter(p => !lazyKeys.includes(p.slice(0, p.lastIndexOf('-')))), pools = {};
@@ -207,7 +208,7 @@ eachTest((code, s, g, at) => {
 });
 const sum = ver.digest('hex'), v = sum.slice(0, 12), dir = crypto.createHash('sha256').update('owl-bank-folder-' + sum).digest('hex').slice(0, 40);
 fs.renameSync(path.join(OUT, '_bank', '_new'), path.join(OUT, '_bank', dir));
-fs.writeFileSync(path.join(ROOT, 'src', 'bank-index.json'), JSON.stringify({ v, dir, banks: Object.keys(B), pools }));
+// (src/bank-index.json is written below, when the engine is known)
 
 // Many states share one plan: it is written once, and "same" names the other states that use it.
 const plans = plain(PL), same = {}, seenPlan = {};
@@ -223,6 +224,9 @@ ${extra}Object.assign(OWL_TOPICS, OWL_DATA.topics); Object.assign(OWL_CCSS, OWL_
 OWL_STATE.items = {}; delete window.OWL_DATA;
 `;
 const SH = require('./shrink.cjs'), engOut = SH.js(eng);
+// The picking code runs on our server only (src/pick.js): the same engine, the parts of app.js that both sides need, and src/pick-rules.js.
+const pickSrc = require('./pick-src.cjs').worker(engOut), e = crypto.createHash('sha1').update(pickSrc).digest('hex').slice(0, 8);
+fs.writeFileSync(path.join(ROOT, 'src', 'pick-engine.js'), pickSrc); fs.writeFileSync(path.join(ROOT, 'src', 'bank-index.json'), JSON.stringify({ v, e, dir, banks: Object.keys(B), pools }));
 fs.writeFileSync(path.join(OUT, 'engine.js'), engOut);
 fs.writeFileSync(path.join(OUT, 'app.js'), SH.js(fs.readFileSync(path.join(PUB, 'app.js'), 'utf8'), true)); fs.writeFileSync(path.join(OUT, 'owl-notes.js'), SH.js(fs.readFileSync(path.join(PUB, 'owl-notes.js'), 'utf8')));
 let first = true;

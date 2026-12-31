@@ -2,7 +2,7 @@
 // with a change made while an earlier one is on its way, after a failed request, and when the page is closed.
 // Run: node tools/local-server.mjs 8822 fresh   then   NODE_PATH=$(npm root -g) node tools/check-sync.cjs
 const { chromium } = require('playwright');
-const B = 'http://localhost:' + (process.env.PORT || 8822);
+const B = 'http://localhost:' + (process.env.PORT || process.argv[2] || 8822);
 (async () => {
   const b = await chromium.launch(), bad = [], q = async s => (await fetch(`${B}/__sql?${encodeURIComponent(s)}`)).json();
   const open = async () => { const c = await b.newContext(); await c.addInitScript(() => { window.OWL_DEBUG = 1; }); await c.addCookies([{ name: 'owl_sid', value: 'psid', url: B }]); const p = await c.newPage(); p.on('pageerror', e => bad.push('page error: ' + e.message)); await p.goto(B + '/#family'); await p.waitForFunction(() => document.querySelector('.kidcard, .kid, [data-kid]'), null, { timeout: 15000 }); await p.waitForTimeout(500); return p; };

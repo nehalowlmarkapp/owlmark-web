@@ -40,12 +40,38 @@ async function tierFor(p, env, pre, grade, state, alert) {
   if (!pl.active || (pl.subject && pl.subject !== SUBJECT[pre] && !['sci', 'soc', 'civ'].includes(SUBJECT[pre]))) return { tier: 'free' }; // social studies and civics too (Nehal 2026-12-28)
   return { tier: 'full', states: kids.map(k => k.state || '') };
 }
-// GET /api/bank?k=<bank>&s=<state>[&only=p]. only=p sends just the state's own questions (the bank is already there).
-export async function bank(p, env, url, req, fail, alert) {
+const listOf = (s, k) => Object.prototype.hasOwnProperty.call(ix.pools, `${s}|${k}`) ? ix.pools[`${s}|${k}`] : [];
+const PRE = { math: '', read: 'R', sci: 'S', soc: 'H', civ: 'V', socde: 'HD', socfl: 'HF', socga: 'HG', socin: 'HI', socky: 'HK', socla: 'HL', socmd: 'HM', socmi: 'HN', soctn: 'HT', socva: 'HV', socwi: 'HW' };
+// What this visitor gets of a subject and grade: tier for the bank, ptier for the state's own questions, which come in full only for a state
+// one of these children lives in. For src/pick.js.
+export async function access(p, env, u, g, s, alert) {
+  const pre = Object.prototype.hasOwnProperty.call(PRE, u) ? PRE[u] : null; if (pre === null || !ix.banks.includes(pre + g)) return null;
+  const t = await tierFor(p, env, pre, g, s, alert); return { tier: t.tier, ptier: t.tier === 'full' && !t.states.includes(s) ? 'free' : t.tier };
+}
+// The questions themselves, for src/pick.js only: they never go to a page as a whole.
+export async function files(env, tier, ptier, k, s) {
+  const get = async f => { const r = await file(env, f); if (!r.ok) throw new Error('question file missing: ' + f); return r.json(); }, list = listOf(s, k);
+  const [b, ...ps] = await Promise.all([get(`${tier}/${k}.json`), ...list.map(x => get(`${ptier}/p/${x}.json`))]); return { bank: b, pools: Object.fromEntries(list.map((x, i) => [x, ps[i]])) };
+}
+// GET /api/bank?m=1&k=<bank>&s=<state>[&only=m]: what the page must know before a practice (how long the tests are, the simulation sets) and the
+// lessons that go with the account. only=m: without the lessons, they are already there. No questions (Nehal 2026-12-30: picking is on the server).
+async function facts(p, env, k, s, only, req, fail, alert, meta) {
+  const m = k.match(/^(H[DFGIKLMNTVW]|[RSHV]?)([K0-9])$/), u = Object.keys(PRE).find(x => PRE[x] === m[1]), a = await access(p, env, u, m[2], s, alert);
+  const tag = `"m${ix.v}-${ix.e}-${a.tier}-${a.ptier}-${k}-${s}-${only ? 'm' : ''}"`, head = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-cache', vary: 'Cookie', etag: tag, 'x-robots-tag': 'noindex' };
+  if ((req.headers.get('if-none-match') || '').replace(/^W\//, '') === tag) return new Response(null, { status: 304, headers: head });
+  const les = async () => { const r = await file(env, `${a.tier}/les/${k}.json`); return r.ok ? r.text() : 'null'; };
+  const [d, l] = await Promise.all([meta(env, a.tier, a.ptier, u, m[2], s), only ? 'null' : les()]); if (!d) return fail(404, 'No questions for that grade yet.');
+  return new Response(`{"ok":true,"tier":"${a.tier}","meta":${JSON.stringify(d)},"lessons":${l}}`, { headers: head });
+}
+// GET /api/bank?k=<bank>&s=<state>[&only=p], without m=1: a page that was opened before the picking moved here still asks this way. Closed from January 3, 2027.
+const OLD_UNTIL = Date.UTC(2027, 0, 3, 5);
+export async function bank(p, env, url, req, fail, alert, meta) {
   const k = url.searchParams.get('k') || '', s = url.searchParams.get('s') || '', only = url.searchParams.get('only') === 'p';
   if (!ix.banks.includes(k)) return fail(404, 'No questions for that grade yet.');
+  if (url.searchParams.get('m') === '1') return facts(p, env, k, /^[A-Z]{2}$/.test(s) ? s : '', url.searchParams.get('only') === 'm', req, fail, alert, meta);
+  if (Date.now() > OLD_UNTIL) return fail(410, 'Please reload the page.');
   const m = k.match(/^(H[DFGIKLMNTVW]|[RSHV]?)([K0-9])$/), t = await tierFor(p, env, m[1], m[2], s, alert);
-  const list = Object.prototype.hasOwnProperty.call(ix.pools, `${s}|${k}`) ? ix.pools[`${s}|${k}`] : [];
+  const list = listOf(s, k);
   // The state's own questions come in full only for a state one of these children lives in.
   const ptier = t.tier === 'full' && !t.states.includes(s) ? 'free' : t.tier;
   const tag = `"${ix.v}-${t.tier}-${ptier}-${k}-${list.length ? s : ''}-${only ? 'p' : ''}"`;

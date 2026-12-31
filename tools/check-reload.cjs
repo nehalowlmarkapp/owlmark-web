@@ -14,8 +14,8 @@ const PLAY = [['math', '4', 'FL', 'full'], ['math', '5', 'MD', 'full'], ['math',
     while ((i = todo.shift()) !== undefined) { await sql(`DELETE FROM bank_use`); const [s, g, st, mode] = PLAY[i], kid = 'k_r' + i; who = `${st} grade ${g} ${s} ${mode}`;
       try {
         await p.goto(B + '/', { waitUntil: 'load' }); await p.waitForFunction(() => window.OWL_DEBUG && OWL_DEBUG().fam.state === 'in', null, { timeout: 15000 });
-        await p.evaluate(async ([kid, s, g, mode]) => { const W = ms => new Promise(r => setTimeout(r, ms)); OWL_DEBUG().pick(s, g, kid); for (let t = 0; t < 60 && !Object.keys(OWL_DEBUG().byId || {}).length; t++) await W(200); await W(400);
-          startTest(mode); const D = OWL_DEBUG(), z = D.st; z.pre = 0; for (let q = 0; q < 8; q++) { const it = D.byId[z.seq[z.i]]; if (!it) break; if ((it.type || 'mc') === 'mc') z.ans[it.id] = it.answer; z.i++; if (z.i >= z.seq.length && !extend()) break; } if (z.i >= z.seq.length) z.i = z.seq.length - 1; D.render(); save(); }, [kid, s, g, mode]);
+        await p.evaluate(async ([kid, s, g, mode]) => { const W = ms => new Promise(r => setTimeout(r, ms)); OWL_DEBUG().pick(s, g, kid); for (let t = 0; t < 60 && !goBank(); t++) await W(200); await W(400);
+          startTest(mode); await goReady(); const D = OWL_DEBUG(), z = D.st; z.pre = 0; for (let q = 0; q < 8; q++) { const it = D.byId[z.seq[z.i]]; if (!it) break; if ((it.type || 'mc') === 'mc') z.ans[it.id] = it.answer; z.i++; if (z.i >= z.seq.length && !await more()) break; } if (z.i >= z.seq.length) z.i = z.seq.length - 1; D.render(); save(); }, [kid, s, g, mode]);
         const a = await look(p);
         for (const how of ['reload', 'lost connection']) {
           if (how !== 'reload') { let n = 0; await p.route('**/api/me', r => n++ ? r.continue() : r.abort()); }

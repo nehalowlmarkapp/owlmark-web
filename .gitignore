@@ -2,5 +2,6 @@ node_modules/
 .wrangler/
 dist/
 src/bank-index.json
+src/pick-engine.js
 .dev.vars
 .env*

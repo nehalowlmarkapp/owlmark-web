@@ -26,9 +26,9 @@ const PLAY = [['math', 'K', 'FL'], ['math', '3', 'FL'], ['math', '4', 'MA'], ['m
     while ((i = todo.shift()) !== undefined) { await sql(`DELETE FROM bank_use`); const [s, g, st] = PLAY[i], name = `${st} grade ${g} ${s}`;
       try {
         await p.goto(B + '/', { waitUntil: 'load' }); await p.waitForFunction(() => window.OWL_DEBUG && OWL_DEBUG().fam.state === 'in', null, { timeout: 15000 });
-        const r = await p.evaluate(async ([kid, s, g]) => { const W = ms => new Promise(r => setTimeout(r, ms)); OWL_DEBUG().pick(s, g, kid); for (let t = 0; t < 60 && !Object.keys(OWL_DEBUG().byId || {}).length; t++) await W(200); await W(500);
-          startTest('weekly'); const D = OWL_DEBUG(), z = D.st; z.pre = 0;
-          for (let q = 0; q < 60; q++) { const it = D.byId[z.seq[z.i]]; if (!it) break; if ((it.type || 'mc') === 'mc') z.ans[it.id] = q % 2 ? it.answer : (it.answer + 1) % it.choices.length; z.i++; if (z.i >= z.seq.length && !extend()) break; }
+        const r = await p.evaluate(async ([kid, s, g]) => { const W = ms => new Promise(r => setTimeout(r, ms)); OWL_DEBUG().pick(s, g, kid); for (let t = 0; t < 60 && !goBank(); t++) await W(200); await W(500);
+          startTest('weekly'); await goReady(); const D = OWL_DEBUG(), z = D.st; z.pre = 0;
+          for (let q = 0; q < 60; q++) { const it = D.byId[z.seq[z.i]]; if (!it) break; if ((it.type || 'mc') === 'mc') z.ans[it.id] = q % 2 ? it.answer : (it.answer + 1) % it.choices.length; z.i++; if (z.i >= z.seq.length && !await more()) break; }
           z.i = z.seq.length - 1; z.done = true; z.t1 = Date.now(); D.render(); for (let t = 0; t < 40 && !(OWL_DEBUG().fam.hist[kid] || []).length; t++) await W(150);
           const F = OWL_DEBUG(), x = (F.fam.hist[kid] || [])[0]; return { sub: F.st.subject, x, as: x && F.subjOfResult(x), seen: F.seenGet().size }; }, ['k_t' + i, s, g]);
         if (r.sub !== s) bad.push(`${name}: the app opened ${r.sub}`); else if (!r.x) bad.push(`${name}: the result was not saved`);

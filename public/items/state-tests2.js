@@ -37,7 +37,7 @@ ST.mathCC = mathCC; // used by state files loaded later (items/state-in.js); ST.
 
 /* Reading passages carry no genre, so a passage counts as literature or informational text by which kind of
    question most often uses it (vocabulary questions then follow their passage). */
-const GENRE = {};
+const GENRE = window.OWL_MEMO();
 function genre(it, g){
   if (it.cat === 'lit' || it.cat === 'inf') return it.cat;
   const gk = 'R' + g;
@@ -434,7 +434,7 @@ Object.assign(M.grades, { K: mg(26, { CC: 8, OA: 5, NBT: 2, MD: 4, G: 7 }), 1: m
 
 const RN = { lit: 'Reading: Stories and Poems', inf: 'Reading: Articles', found: 'Reading: Foundational Skills', write: 'Writing', lang: 'Language' };
 // A passage is an article when any of its questions uses an informational-text benchmark (R.2.x).
-const INF = {}, isInf = (it, g) => { const m = INF[g] = INF[g] || new Set(window.OWL_BANK['R' + g].items.filter(x => x.psg && /\.R\.2\.\d$/.test((x.align && x.align['FL-BEST']) || '')).flatMap(x => [].concat(x.psg))); return [].concat(it.psg).some(p => m.has(p)); };
+const INF = window.OWL_MEMO(), isInf = (it, g) => { const m = INF[g] = INF[g] || new Set(window.OWL_BANK['R' + g].items.filter(x => x.psg && /\.R\.2\.\d$/.test((x.align && x.align['FL-BEST']) || '')).flatMap(x => [].concat(x.psg))); return [].concat(it.psg).some(p => m.has(p)); };
 const rcat = (it, g) => { if (it.own === true) return it.cat; // the writing questions in items/mi-k2.js and the grade 2 phonics questions
   if (it.psg) return isInf(it, g) ? 'inf' : 'lit';
   if (it.wk) return it.wk === 'enc' ? 'lang' : 'found';           // spelling is a language standard (L.2); word reading and sounds are foundational

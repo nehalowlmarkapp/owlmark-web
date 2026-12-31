@@ -14,6 +14,7 @@ import { voiceGet, voicePut } from './voice.js';
 import { NOTES_FULL } from './notes-full.js';
 import { bank } from './bank.js';
 import { next } from './levels.js';
+import { pick, meta, unseal } from './pick.js';
 import { worksheet, KEEP_DAYS as SHEET_DAYS } from './worksheet.js';
 import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './billing.js';
 import { videoGet } from './video.js';
@@ -757,9 +758,10 @@ async function api(req, env, url, ctx) {
   if ((path === '/api/report/confirm' || path === '/api/report/stop') && m === 'POST') return reportPublic(req, env, H, path);
 
   const p = await parentFrom(req, env);
-  if (path === '/api/bank' && m === 'GET') return bank(p, env, url, req, fail, (subj, text) => ctx.waitUntil(sendEmail(env, 'admin@owlmarkapp.com', subj, text).catch(() => console.error('bank email failed')))); // visitors get a small sample
+  if (path === '/api/bank' && m === 'GET') return bank(p, env, url, req, fail, (subj, text) => ctx.waitUntil(sendEmail(env, 'admin@owlmarkapp.com', subj, text).catch(() => console.error('bank email failed'))), meta); // no questions, only what the page must know before a practice
+  if (path === '/api/pick' && m === 'POST') return pick(p, env, req, json, fail, (subj, text) => ctx.waitUntil(sendEmail(env, 'admin@owlmarkapp.com', subj, text).catch(() => console.error('bank email failed')))); // the questions of a practice, one step at a time
   if (!p) return fail(401, 'Please sign in.');
-  if (path === '/api/worksheet' && (m === 'GET' || m === 'POST')) return worksheet(p, env, url, req, json, fail); // checks a child's own sign-in itself
+  if (path === '/api/worksheet' && (m === 'GET' || m === 'POST')) return worksheet(p, env, url, req, json, fail, unseal); // checks a child's own sign-in itself
   if (p.kid_id) {
     // A kid sign-in can only see its own practice and save its own results.
     if (path === '/api/me' && m === 'GET') return kidMe(p, env);

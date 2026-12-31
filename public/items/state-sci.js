@@ -381,7 +381,7 @@ if (ST) { const baseA = ST.profile; ST.profile = (state, subject, grade) => subj
 const SCI3 = { me: 'ps', fme: 'ps', es: 'es', oe: 'ls', ps: 'ps', ls: 'ls' };
 const sci3Own = it => (typeof it.md === 'string' && SCI3[it.md]) || SCI3[it.cat] || 'ps';
 // A whole investigation set counts in one science: the science of its first question (one Maryland set mixes life and physical questions).
-const SETCAT = {}, psgKey = it => [].concat(it.psg)[0];
+const SETCAT = window.OWL_MEMO(), psgKey = it => [].concat(it.psg)[0];
 const setCat = it => { const k = psgKey(it); if (SETCAT[k] === undefined){ let f = null; for (const b of Object.values(window.OWL_BANK || {})){ f = b && b.items && b.items.find(x => x.psg && psgKey(x) === k); if (f) break; } SETCAT[k] = sci3Own(f || it); } return SETCAT[k]; };
 const sci3Cat = it => it.psg && !it.ma ? setCat(it) : sci3Own(it);
 const sci3Solo = it => !it.psg && !it.ma && !it.nos && !it.fl && !/^S5L[134]/.test(gaCode(it) || '') && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
@@ -607,11 +607,11 @@ const CT5SET = { mdsugar: 'PS1', mdpowder: 'PS1', mdmagnet: 'PS2', mdswing: 'PS2
   mdlamps: 'ESS1', mdnoon: 'ESS1', mdlake: 'ESS2', mdcreek: 'ESS2', mdlakes: 'ESS2', mdsalt: 'ESS3', mdtoss: 'PS2', mdcurds: 'PS1', mdsorter: 'PS1', mdhummer: 'PS3', mddung: 'LS2', mdmoss: 'LS1', mdmush: 'LS2', mdsalmon: 'LS2', mdmussel: 'LS2', mdsmell: 'PS1', mdsand: 'PS1', mdbutter: 'PS1', mdplaster: 'PS1', mdorange: 'PS2', mdsun: 'ESS1', mdcups: 'ESS2' };
 // Earth and Human Activity (ESS3) in the grade 5 bank: natural resources by code, and these questions on natural hazards and on protecting the land.
 const CT5E3 = /^5-ESS3-|^4\.11A$|^SC\.4\.E\.6\.3$/, CT5HAZ = new Set(['s5-0032', 's5-0461', 's5-0463', 's5-0465', 's5-0613', 's5-0622', 's5-0623', 's5-0626']);
-const CT5DCI = {}, ctText = it => [it.stem, ...(it.choices || [])].join(' ');
+const CT5DCI = window.OWL_MEMO(), ctText = it => [it.stem, ...(it.choices || [])].join(' ');
 const ct5Dci = it => { if (CT5DCI[it.id] === undefined){ const c = gaCode(it) || '', n = /^[345]-(PS|LS|ESS)(\d)-\d$/.exec(c), TP = window.OWL_TOPICS, t = TP && (TP.S5 || []).find(x => TP.match(x, it));
   CT5DCI[it.id] = n ? n[1] + n[2] : CT5E3.test(c) || CT5HAZ.has(it.id) ? 'ESS3' : (t && CT5T[t.id]) || ''; } return CT5DCI[it.id]; };
 const ct8Dci = it => { const n = /^MS-(PS|LS|ESS)(\d)-\d$/.exec(gaCode(it) || ''); return n ? n[1] + n[2] : ''; };
-const CT8SET = {}, ct8SetDci = it => { const k = psgKey(it); if (CT8SET[k] === undefined){ const f = ((window.OWL_BANK.S8 || {}).items || []).find(x => x.psg && psgKey(x) === k); CT8SET[k] = f && f.md && !f.ma ? ct8Dci(f) : ''; } return CT8SET[k]; };
+const CT8SET = window.OWL_MEMO(), ct8SetDci = it => { const k = psgKey(it); if (CT8SET[k] === undefined){ const f = ((window.OWL_BANK.S8 || {}).items || []).find(x => x.psg && psgKey(x) === k); CT8SET[k] = f && f.md && !f.ma ? ct8Dci(f) : ''; } return CT8SET[k]; };
 const ctSci = d => ({ P: 'ps', L: 'ls', E: 'es' })[(d || '')[0]];
 const ctOut = it => /\bdens|planet|galax|solar system|full moon|new moon|crescent|\bphases?\b|tilted axis|Everglades|\b(Alabama|Alaska|Arizona|Arkansas|California|Colorado|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Wisconsin|Wyoming)\b/.test(ctText(it).replace(/\bPhase\b/g, 'phase').replace(/Full Moon|New Moon/gi, 'full moon'));
 const ct1 = it => !it.psg && !it.ma && !it.nos && !it.fl && !/^S5L[134]/.test(gaCode(it) || '') && (it.points || 1) === 1 && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot', 'bars'].includes(it.type); // 'bars' (build a bar graph) stays only in the states listed in GRAPH_OK at the end of this file
@@ -668,7 +668,7 @@ const DE8SETS = new Set(['g8ramp', 'g8rope', 'g6cup', 'g6heat', 'g6towns', 'g6pa
 const DEIIC = new Set(['mdsugar', 'mdpowder', 'mdbottle', 'mdcurds', 'g8ramp', 'g6heat', 'g8hail']); // sets used whole, as the integrative cluster
 const deSolo = it => !it.psg && !it.ma && !it.nos && ['mc', 'ebsr', 'multi', 'drag', 'drop', 'match', 'hot'].includes(it.type);
 // The question a regular cluster leaves out: the one Colorado's clusters also leave out where that was chosen by hand, else the fifth.
-const DEOUT = {};
+const DEOUT = window.OWL_MEMO();
 const deOut = (it, bank) => { const k = bank + ' ' + psgKey(it); if (!DEOUT[k]){ const all = noPool(((window.OWL_BANK[bank] || {}).items || [])).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write');
   const kept = all.filter(x => COKEEP.has(x.id)); DEOUT[k] = new Set((kept.length === 4 ? all.filter(x => !COKEEP.has(x.id)) : all.slice(4)).map(x => x.id)); } return DEOUT[k].has(it.id); };
 const de5On = it => it.psg ? AR5SETS.has(psgKey(it)) && (DEIIC.has(psgKey(it)) || !deOut(it, 'S5')) : deSolo(it) && !it.rev && !it.ga && !it.fl && AR5.test(gaCode(it) || '') && !coDens(it);
@@ -955,7 +955,7 @@ const IA_W = ['mdsugar', 'mdmarble', 'mdbox', 'mdradish', 'mdbeak', 'mdwater', '
   'g8ramp', 'g7models', 'g8carts', 'g8snails', 'g7elodea', 'g7deer', 'g8petal', 'g8cliff', 'g6towns', 'g7ridge', 'g8tusk', 'g8whale', 'g8sands', 'g8rust', 'g8carbon', 'g8wagon', 'g8quiet', 'g8comet'];
 const iaW = it => IA_W.includes(psgKey(it));
 // The questions of a set that stay: the four Delaware keeps, and in a grade 8 set with a written answer the first three of those.
-const IAKEEP = {};
+const IAKEEP = window.OWL_MEMO();
 const iaKeep = (it, bank, n) => { const k = bank + ' ' + psgKey(it); if (!IAKEEP[k]) IAKEEP[k] = noPool(((window.OWL_BANK[bank] || {}).items || [])).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write' && !deOut(x, bank)).map(x => x.id);
   return IAKEEP[k].indexOf(it.id) > -1 && IAKEEP[k].indexOf(it.id) < n; };
 const ia5On = it => dc5On(it) && (it.type === 'write' ? iaW(it) : iaKeep(it, 'S5', 4));
@@ -1075,7 +1075,7 @@ const KYSET = { g4marble: 'psE', g4tank: 'psE', g3swing: 'psE', g4oven: 'psS', g
 const kyRole = it => KYSET[psgKey(it)] || '';
 // The three questions a short cluster keeps: its first multiple-choice question, its choose-more-than-one question and its
 // drag or drop-down question where the set has them, in the set's own order.
-const KYQ = {};
+const KYQ = window.OWL_MEMO();
 const kyKept = (it, g) => { const k = g + ' ' + psgKey(it); if (!KYQ[k]){ const all = noPool(((window.OWL_BANK['S' + g] || {}).items || [])).concat(kyX(g)).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write');
     const pick = [all.find(x => x.type === 'mc'), all.find(x => x.type === 'multi'), all.find(x => ['drop', 'drag', 'ebsr', 'match', 'hot'].includes(x.type))].filter(Boolean);
     for (const x of all) if (pick.length < 3 && !pick.includes(x)) pick.push(x);
@@ -1161,7 +1161,7 @@ const LACODE = {
   6: /^MS-(PS1-1|PS2-[1-5]|PS3-[12]|PS4-[12]|ESS1-[123]|ESS3-4|LS1-[12]|LS2-[123])$/,
   7: /^MS-(PS1-[245]|PS3-4|ESS2-[456]|ESS3-5|LS1-[367]|LS2-[45]|LS3-2|LS4-[45])$/,
   8: /^MS-(PS1-[136]|PS3-[35]|ESS1-4|ESS2-[123]|ESS3-[123]|LS1-[45]|LS3-1|LS4-[1236])$/ };
-const LASZ = { N: 4, C: 4, T: 5 }, LAQ = {};
+const LASZ = { N: 4, C: 4, T: 5 }, LAQ = window.OWL_MEMO();
 // The questions a set keeps: its first multiple-choice question, its choose-more-than-one question and its drag or
 // drop-down question where the set has them, then the next ones in the set's own order.
 const laKept = (it, g, n) => { const k = g + ' ' + n + ' ' + psgKey(it); if (!LAQ[k]){ const all = noPool(((window.OWL_BANK['S' + g] || {}).items || [])).concat(laX(g)).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write');
@@ -1595,7 +1595,7 @@ const NV_W = new Set(['mdradish', 'mdbeak', 'mdowl', 'mdjar', 'mdfrog', 'mdwater
   'g8snails', 'g7elodea', 'g7deer', 'g8petal', 'g8horses', 'g8cliff', 'g6towns', 'g7ridge', 'g7mines', 'g8embryo', 'g8tusk', 'g8whale', 'g8isles', 'g8tsun', 'g8rise', 'g8wagon', 'g8field']);
 const nvW = it => NV_W.has(psgKey(it));
 // The questions of a set that stay: all five on-screen questions, or the first four and the written answer.
-const NVKEEP = {};
+const NVKEEP = window.OWL_MEMO();
 const nvKeep = (it, bank) => { const k = bank + ' ' + psgKey(it); if (!NVKEEP[k]) NVKEEP[k] = noPool(((window.OWL_BANK[bank] || {}).items || [])).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write').map(x => x.id);
   return it.type === 'write' ? nvW(it) : NVKEEP[k].indexOf(it.id) > -1 && NVKEEP[k].indexOf(it.id) < (nvW(it) ? 4 : 5); };
 const nv5On = it => it.psg ? !!CT5SET[psgKey(it)] && !!it.md && !it.ma && nvKeep(it, 'S5') : ct1(it) && !!ct5Dci(it) && !ctOut(it);
@@ -1828,7 +1828,7 @@ const NCSET = { 5: { mdsugar: 'ps', mdbottle: 'ps', mdpowder: 'ps', mdswing: 'ps
     mdtoss: 'ps', mdcurds: 'ps', mdsorter: 'ps', mdhummer: 'ls', mddung: 'ls', mdmush: 'ls', mdsalmon: 'ls', mdmussel: 'ls', mdbutter: 'ps', mdplaster: 'ps', mdorange: 'ps' },
   8: { g8trilo: 'ls', g8mammal: 'ls', g7acorn: 'ls', g7deer: 'ls', g7compost: 'ls', g7lake: 'ls', g7turtle: 'ls', g7elodea: 'ls', g8snails: 'ls', g8resist: 'ls', g8limbs: 'ls', g8horses: 'ls', g8embryo: 'ls', g8tusk: 'ls', g8whale: 'ls',
     g8cliff: 'es', g8canyon: 'es', g6towns: 'es', g6pans: 'es', g7mines: 'es' } };
-const NCOBJ = {}, ncObj = (it, g) => { if (NCOBJ[it.id] === undefined){ const c = gaCode(it) || ''; let o = it.nc ? (c.split('.')[1] === String(g) ? c : '') : Object.keys(NC[g]).find(k => NC[g][k].test(c)) || '';
+const NCOBJ = window.OWL_MEMO(), ncObj = (it, g) => { if (NCOBJ[it.id] === undefined){ const c = gaCode(it) || ''; let o = it.nc ? (c.split('.')[1] === String(g) ? c : '') : Object.keys(NC[g]).find(k => NC[g][k].test(c)) || '';
     if (o === 'ESS.5.1.3' && !/ocean|sea\b|coast|climate|weather|rain|storm/i.test(ctText(it))) o = ''; if (c === 'OWLM.GERM' && /five continents|Ten people in a town/.test(it.stem)) o = 'LS.8.1.2'; // epidemics and pandemics
     if (c === 'OWLM.SHED' && /fertilizer|dirty runoff|landfill|motor oil/.test(it.stem)) o = 'ESS.8.3.2'; // water quality and care
     NCOBJ[it.id] = o; } return NCOBJ[it.id]; };
@@ -1942,7 +1942,7 @@ const OH = {
     '5.LS.1': /^(5\.12A|4\.12B|3\.12B|5-LS2-1)$/, '5.LS.2': /^(5-PS3-1|5-LS1-1)$/, '5.PS.1': /^(5\.7[AB]|3\.7A|PS\.5\.2\.2)$/, '5.PS.2': /^5\.8C$/ },
   8: { '8.ESS.1': /^OWLM\.INTERIOR$/, '8.ESS.2': /^MS-ESS2-3$/, '8.ESS.3': /^MS-ESS2-2$/, '8.ESS.4': /^MS-ESS1-4$/, '8.LS.1': /^MS-LS4-[12346]$/, '8.LS.2': /^(MS-LS3-2|OWLM\.DIVIDE)$/, '8.LS.3': /^(MS-LS3-1|8\.MS-LS3-4\(MA\))$/,
     '8.PS.1': /^(MS-PS2-[345]|S8P5\.b)$/, '8.PS.2': /^MS-PS2-[12]$/ } };
-const OHOBJ = {}, ohObj = (it, g) => { if (OHOBJ[it.id] === undefined){ const c = gaCode(it) || ''; let o = it.oh ? (c[0] === String(g) ? c : '') : Object.keys(OH[g]).find(k => OH[g][k].test(c)) || '';
+const OHOBJ = window.OWL_MEMO(), ohObj = (it, g) => { if (OHOBJ[it.id] === undefined){ const c = gaCode(it) || ''; let o = it.oh ? (c[0] === String(g) ? c : '') : Object.keys(OH[g]).find(k => OH[g][k].test(c)) || '';
     if (!o && g === 5 && c === 'SC.5.P.10.1' && /\b(sound|pitch|vibrat)/i.test(ctText(it))) o = '5.PS.2'; OHOBJ[it.id] = o; } return OHOBJ[it.id]; };
 const ohSci = o => ({ E: 'es', L: 'ls', P: 'ps' })[((o || '').split('.')[1] || '')[0]];
 const ohCat = g => it => ohSci(ohObj(it, g)) || sci3Own(it);
@@ -2012,7 +2012,7 @@ const okSci = s => s === '5.PS3.1' ? 'ls' : s === '5.PS2.1' ? 'es' : ({ P: 'ps',
 const okStd = g => it => (it.psg && OKSET[g][psgKey(it)]) || '';
 // The three questions a cluster keeps: two multiple-choice questions and one technology-style question, taking the
 // questions written to the cluster's own standard first.
-const OKQ = {}, okKept = (it, g) => { const k = psgKey(it); if (!OKQ[k]){ const all = noPool(window.OWL_BANK['S' + g].items).filter(x => x.psg && psgKey(x) === k && x.type !== 'write');
+const OKQ = window.OWL_MEMO(), okKept = (it, g) => { const k = psgKey(it); if (!OKQ[k]){ const all = noPool(window.OWL_BANK['S' + g].items).filter(x => x.psg && psgKey(x) === k && x.type !== 'write');
     const code = (g === 5 ? '5-' : 'MS-') + OKSET[g][k].slice(2).replace('.', '-'), pref = all.filter(x => gaCode(x) === code).concat(all.filter(x => gaCode(x) !== code));
     const mcs = pref.filter(x => x.type === 'mc'), tei = pref.filter(x => x.type !== 'mc'), pick = [mcs[0], tei[0], mcs[1]].filter(Boolean);
     for (const x of pref) if (pick.length < 3 && !pick.includes(x)) pick.push(x);
@@ -2112,7 +2112,7 @@ if (ST) { const baseOR = ST.profile; ST.profile = (state, subject, grade) => sub
    questions from items/s5-pa.js or s8-pa.js (one per standard) + one design set that keeps 4 one-point questions.
    Order: physical set at question 4, design set at 16, life set at 24, Earth set at 34. */
 const PA_TE = { 5: new Set(['cooler', 'bumper', 'bridge', 'mdalarm']), 8: new Set(['m8bat', 'm8radio', 'm8trike', 'm8bridge']) };
-const PAQ = {};
+const PAQ = window.OWL_MEMO();
 // A set keeps four one-point questions: its first multiple-choice question, its first choose-more-than-one question,
 // its first other question type, then the next ones in order.
 const paKept = (it, g) => { const k = g + ' ' + psgKey(it); if (!PAQ[k]){ const all = noPool(((window.OWL_BANK['S' + g] || {}).items || [])).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write' && (x.points || 1) === 1);
@@ -2130,7 +2130,7 @@ const paPlan = (g, dci, more) => ({ len: 42, mix: { ps: 10, ls: 10, es: 10, te: 
     .concat(CTDCI.map(d => ({ n: 2, test: it => !it.psg && !it.pa && dci(it) === d }))).concat(more || []) });
 // Grade 5: at most one stand-alone science question per standard code (grade 8 has the same rule in ct8PeCaps). The
 // codes are read from the bank when the test is built.
-const PAC = {}, paCodeCaps = g => PAC[g] || (PAC[g] = +g !== 5 ? [] : [...new Set(window.OWL_BANK.S5.items.filter(x => !x.psg && !x.pa).map(x => gaCode(x) || ''))].filter(Boolean).map(c => ({ n: 1, test: it => !it.psg && !it.pa && gaCode(it) === c })));
+const PAC = window.OWL_MEMO(), paCodeCaps = g => PAC[g] || (PAC[g] = +g !== 5 ? [] : [...new Set(window.OWL_BANK.S5.items.filter(x => !x.psg && !x.pa).map(x => gaCode(x) || ''))].filter(Boolean).map(c => ({ n: 1, test: it => !it.psg && !it.pa && gaCode(it) === c })));
 const sciPA = {
   short: 'PSSA Science', test: 'PSSA Science practice', minutes: 0, slack: 0, writeN: 3, sciCalc: true,
   grades: {
@@ -2227,7 +2227,7 @@ const SCORD = { 4: ['PS3-1', 'LS1-1', 'PS4-1', 'ESS2-1', 'PS3-2', 'ESS1-1', 'PS4
   6: ['PS1-4', 'LS1-1', 'ESS1-4', 'ESS2-1', 'PS3-3', 'LS1-2', 'ESS2-2', 'ESS2-4', 'PS3-4', 'LS1-3', 'ESS2-3', 'ESS2-5', 'PS4-2', 'LS1-8', 'ESS2-6', 'ESS3-2'] };
 const scPe = (g, it) => { const m = /^(?:4|MS)-((?:PS|LS|ESS)\d-\d)$/.exec(gaCode(it) || ''); return m && (+g === 4) === /^4-/.test(gaCode(it)) ? m[1] : ''; };
 const scCat = g => it => { if (it.psg) return SCSETS[g][psgKey(it)] || ''; const pe = scPe(g, it); return Object.keys(SCPE[g]).find(c => SCPE[g][c].includes(pe)) || ''; };
-const SCQ = {};
+const SCQ = window.OWL_MEMO();
 // A set keeps three one-point questions: its first multiple-choice question, its first choose-more-than-one question
 // and its first other question type, then the next ones in order.
 const scKept = (it, g) => { const k = g + ' ' + psgKey(it); if (!SCQ[k]){ const all = noPool(((window.OWL_BANK['S' + g] || {}).items || [])).concat(scX(g)).filter(x => x.psg && psgKey(x) === psgKey(it) && x.type !== 'write' && (x.points || 1) === 1);
@@ -2285,7 +2285,7 @@ if (ST) { const baseSC = ST.profile; ST.profile = (state, subject, grade) => sub
    BUILD: the same pools and caps as New Hampshire (same blueprint numbers), with the sciences mixed: two stand-alone
    questions and then a set of 5 questions, six times; sets go life, Earth and space, physical, twice; 42 questions.
    Grade 8 leaves out questions and sets on the three expectations that are not on South Dakota's blueprint. */
-const SD_NOT = /^MS-(LS1-8|LS4-3|ESS1-4)$/, SDSET = {};
+const SD_NOT = /^MS-(LS1-8|LS4-3|ESS1-4)$/, SDSET = window.OWL_MEMO();
 const sdSetOut = it => { const k = psgKey(it); if (SDSET[k] === undefined){ const f = ((window.OWL_BANK.S8 || {}).items || []).find(x => x.psg && psgKey(x) === k); SDSET[k] = !!f && SD_NOT.test(gaCode(f) || ''); } return SDSET[k]; };
 const sd8On = it => ct8On(it) && !(it.psg ? sdSetOut(it) : SD_NOT.test(gaCode(it) || ''));
 const sciSD = {
@@ -2335,7 +2335,7 @@ const TNSTD = { 3: 'PS1.1 PS1.2 PS1.3 PS2.1 PS3.1 PS3.2 PS3.3 LS1.1 LS1.2 LS2.1 
 // A question's Tennessee standard: copies carry it in tnc, questions written for Tennessee in their code.
 const tnCode = (g, it) => { const c = it.tnc || (it.tn ? gaCode(it) || '' : ''); return c.slice(0, 2) === g + '.' && TNSTD[g].split(' ').includes(c.slice(2)) ? c : ''; };
 const tnSci = c => ({ P: 'ps', L: 'ls', E: 'es' })[c[2]];
-const TNQ = {};
+const TNQ = window.OWL_MEMO();
 // A cluster keeps K questions: its first multiple-choice question, its first choose-more-than-one question and its
 // first other question type, then the next ones in order. A set with fewer than K questions is left out.
 const tnKept = (g, K, it) => { const k = g + ' ' + psgKey(it); if (!TNQ[k]){ const all = tnX(g).filter(x => x.psg && psgKey(x) === psgKey(it));
@@ -2398,7 +2398,7 @@ if (ST) { const baseTN = ST.profile; ST.profile = (state, subject, grade) => sub
    BUILD: every question is a cluster question. items/s-ut.js lists each grade's clusters with their Utah strand; the
    plan below gives each strand the blueprint's number of clusters, the strands taking turns. */
 const utX = g => (window.OWL_UT_SCI || {})[g] || [];
-const UTQ = {}, UTK = 5;
+const UTQ = window.OWL_MEMO(), UTK = 5;
 // A cluster keeps five questions: its first multiple-choice question, its first choose-more-than-one question and its
 // first other question type, then the next ones in order.
 const utKept = (g, it) => { const k = g + ' ' + psgKey(it); if (!UTQ[k]){ const all = utX(g).filter(x => psgKey(x) === psgKey(it));
@@ -2617,7 +2617,7 @@ const WV5SETG = { mdsugar: 5, mdpowder: 5, mdbottle: 5, mdspoon: 5, mdcup: 5, md
 const WV5DG = { PS1: 5, PS3: 4, PS4: 4, LS3: 3, LS4: 3 };
 const wv5G = it => { if (it.psg) return WV5SETG[psgKey(it)] || 0; const n = /^([345])-(PS|LS|ESS)\d-\d$/.exec(gaCode(it) || ''); return n ? +n[1] : WV5DG[ct5Dci(it)] || 0; };
 // West Virginia's grade for each middle school expectation (blueprint table 13).
-const WV8G = { 6: /^MS-(PS4-\d|LS1-[67]|LS2-\d|ESS1-[123]|ESS2-[56]|ESS3-[25])$/, 7: /^MS-(PS2-\d|PS3-\d|LS1-[1238]|ESS1-4|ESS2-[1234]|ESS3-[13])$/, 8: /^MS-(PS1-\d|LS1-[45]|LS3-\d|LS4-\d|ESS3-4)$/ }, WV8SETG = {};
+const WV8G = { 6: /^MS-(PS4-\d|LS1-[67]|LS2-\d|ESS1-[123]|ESS2-[56]|ESS3-[25])$/, 7: /^MS-(PS2-\d|PS3-\d|LS1-[1238]|ESS1-4|ESS2-[1234]|ESS3-[13])$/, 8: /^MS-(PS1-\d|LS1-[45]|LS3-\d|LS4-\d|ESS3-4)$/ }, WV8SETG = window.OWL_MEMO();
 const wv8Pe = pe => [6, 7, 8].find(g => WV8G[g].test(pe || '')) || 0;
 const wv8G = it => { if (!it.psg) return wv8Pe(gaCode(it)); const k = psgKey(it); if (WV8SETG[k] === undefined){ const f = ((window.OWL_BANK.S8 || {}).items || []).find(x => x.psg && psgKey(x) === k); WV8SETG[k] = f ? wv8Pe(gaCode(f)) : 0; } return WV8SETG[k]; };
 const wvCaps = (grades, gr, two) => ['ps', 'ls', 'es'].flatMap(c => grades.flatMap(g => [{ n: c + g === two ? 10 : 5, test: it => !!it.psg && it.cat === c && gr(it) === g }, { n: 3, test: it => !it.psg && it.cat === c && gr(it) === g }]));
@@ -2665,7 +2665,7 @@ if (ST) { const baseWV = ST.profile; ST.profile = (state, subject, grade) => sub
    technology and engineering questions. */
 const WI_EN = { g4coins: 's4-0352', g4flood: 's4-0364', g4oven: 's4-0016', g4code: 's4-0157', g4shake: 's4-0164', g4ring: 's4-0093', g4turtle: 's4-0139', g4seed: 's4-0225', g4pulse: 's4-0226',
   g6idle: 's8-6219', g8bumper: 's8-0550', g6cup: 's8-6128', g7lake: 's8-7082', g8coil: 's8-0016', g8breed: 's8-0562', g6pans: 's8-0847', g7mines: 's8-0848', g7compost: 's8-0849' };
-const WI_ENQ = new Set(Object.values(WI_EN)), WI4_ENC = /^4-(PS3-4|PS4-3|ESS3-2)$/, WI4_NOT = new Set(['s4-0096']), WIKEEP = {};
+const WI_ENQ = new Set(Object.values(WI_EN)), WI4_ENC = /^4-(PS3-4|PS4-3|ESS3-2)$/, WI4_NOT = new Set(['s4-0096']), WIKEEP = window.OWL_MEMO();
 const WI8_ENS = new Set(['s8-6081', 's8-6082', 's8-6083', 's8-6086', 's8-6090', 's8-6091', 's8-6118', 's8-6124', 's8-7087', 's8-0463', 's8-6119', 's8-6120', 's8-6123']);
 const wiPa = it => !!it.pa && /^3\.5\./.test(gaCode(it) || '') && !/Pennsylvania/.test(ctText(it));
 const wiEn = g => it => it.psg ? WI_ENQ.has(it.id) : !!it.wi || (g === 4 ? WI4_ENC.test(gaCode(it) || '') && !WI4_NOT.has(it.id) : WI8_ENS.has(it.id) || wiPa(it));
@@ -2673,7 +2673,7 @@ const wiEn = g => it => it.psg ? WI_ENQ.has(it.id) : !!it.wi || (g === 4 ? WI4_E
 const wiKept = (it, bank) => { const k = psgKey(it), key = bank + ' ' + k; if (!WIKEEP[key]){ const a = noPool(((window.OWL_BANK[bank] || {}).items || [])).filter(x => x.psg && psgKey(x) === k && x.type !== 'write' && !x.wi).map(x => x.id), e = WI_EN[k];
     WIKEEP[key] = e ? a.filter(id => id !== e).slice(0, 3).concat(e) : a.slice(0, 4); } return WIKEEP[key].includes(it.id); };
 // The science of a set is the science of its first question (the engine files an engineering question under 'en').
-const WISCI = {}, wiSci = it => { const k = psgKey(it); if (WISCI[k] === undefined){ const f = ['S4', 'S8'].map(b => ((window.OWL_BANK[b] || {}).items || []).find(x => x.psg && psgKey(x) === k)).find(Boolean); WISCI[k] = f ? (f.cat === 'en' ? '' : f.cat) : ''; } return WISCI[k]; };
+const WISCI = window.OWL_MEMO(), wiSci = it => { const k = psgKey(it); if (WISCI[k] === undefined){ const f = ['S4', 'S8'].map(b => ((window.OWL_BANK[b] || {}).items || []).find(x => x.psg && psgKey(x) === k)).find(Boolean); WISCI[k] = f ? (f.cat === 'en' ? '' : f.cat) : ''; } return WISCI[k]; };
 const wiEnSet = c => it => !!it.psg && wiSci(it) === c && !!WI_EN[psgKey(it)], wiSet = c => it => !!it.psg && wiSci(it) === c && !WI_EN[psgKey(it)];
 const wiPlan = (g, rows) => { const en = wiEn(g), n = {}, quota = [], mix = { ps: 0, ls: 0, es: 0, en: 0 }; let pos = 0;
   const add = (key, test, size) => { n[key] = (n[key] || 0) + size; quota.push(coF(n[key], pos, test)); pos += size; };
@@ -2730,7 +2730,7 @@ const WY_SET = { 4: { g4tank: 'ps', g4rope: 'ps', g4code: 'ps', g4pixel: 'ps', g
 const wyCode = it => it.wyc || gaCode(it) || '', wySci = c => /-PS/.test(c) ? 'ps' : /-LS/.test(c) ? 'ls' : 'es';
 const WY_NAMES = /\b(Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Wisconsin|Everglades)\b/;
 // Grade 8: a set keeps its first four on-screen questions that are on Wyoming's standards.
-const WYKEEP = {};
+const WYKEEP = window.OWL_MEMO();
 const wyKept = it => { const k = psgKey(it); if (!WYKEEP[k]) WYKEEP[k] = noPool(((window.OWL_BANK.S8 || {}).items || [])).filter(x => x.psg && psgKey(x) === k && x.type !== 'write' && !x.wi && WY8.test(gaCode(x) || '')).slice(0, 4).map(x => x.id);
   return WYKEEP[k].includes(it.id); };
 const wy4On = it => it.psg ? !!WY_SET[4][psgKey(it)] && it.type !== 'write' && !it.wi : ct1(it) && WY4.test(wyCode(it)) && !WY_NAMES.test(ctText(it));
@@ -2959,10 +2959,10 @@ const simPlan = it => !!(window.OWL_SIM && window.OWL_SIM.plan && window.OWL_SIM
    makes the first of those sets a simulation set when a new one fits (app.js). The test looks at the whole set,
    because a set's first question may not show the simulation. */
 const SIM_WANT = new Set(['CT', 'MN', 'OR']);
-let SIM_SETS = null;
+const SIM_SETS = window.OWL_MEMO();
 const inSimSet = it => { if (!it.psg || typeof it.psg !== 'string') return false;
-  if (!SIM_SETS){ SIM_SETS = new Set(); for (const k of Object.keys(window.OWL_BANK || {})) if (/^S\d$/.test(k)) for (const x of window.OWL_BANK[k].items || []) if (typeof x.psg === 'string' && isSim(x)) SIM_SETS.add(x.psg); }
-  return SIM_SETS.has(it.psg); };
+  if (!SIM_SETS.all){ const l = SIM_SETS.all = new Set(); for (const k of Object.keys(window.OWL_BANK || {})) if (/^S\d$/.test(k)) for (const x of window.OWL_BANK[k].items || []) if (typeof x.psg === 'string' && isSim(x)) l.add(x.psg); }
+  return SIM_SETS.all.has(it.psg); };
 if (ST) { const baseX = ST.profile;
   ST.profile = (state, subject, grade) => { const P = baseX(state, subject, grade); if (!P || subject !== 'sci') return P;
     const noBars = P.key !== 'SCI' && !GRAPH_OK.has(state), noSim = P.key !== 'SCI' && !SIM_OK.has(state);

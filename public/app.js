@@ -1,4 +1,5 @@
 {
+/*@both*/
 const BANK = window.OWL_BANK, ALLG = ['K','1','2','3','4','5','6','7','8'];
 // Every bank needs a short name: results and the list of seen questions are saved under it. A few banks came without one.
 for (const k in BANK){ const b = BANK[k], what = k[0] === 'S' ? 'Science' : k[0] === 'H' ? 'Social Studies' : k;
@@ -35,6 +36,7 @@ const bkey = g => (SUBJ[st.subject] ? SUBJ[st.subject].pre : '') + g;
 const gradesFor = s => ALLG.filter(g => BANK[SUBJ[s].pre + g]);
 // A child's own grade if the subject has it, else the closest lower grade (a Grade 7 child sees Grade 5 reading until 6-8 reading exists).
 const nearG = (s, g) => { const gs = gradesFor(s); return gs.includes(g) ? g : gs.filter(x => ALLG.indexOf(x) <= ALLG.indexOf(g)).pop() || gs[0] || '3'; };
+/*@end*/
 const app = document.getElementById('app');
 const KEY = 'owl.test.math.v3';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -42,540 +44,184 @@ const escB = s => esc(s).replace(/&lt;(\/?(?:b|i|u)|br)&gt;/g, '<$1>'); // quest
 const escLn = s => escB(s).replace(/\n/g, '<br>'); // keeps the line breaks of a question that sets equations or steps on lines of their own
 let bank, cats, sets, items, tick = null;
 // Paid plans: weekly practice replaces the quick sample with 20 mixed questions on a timer.
+/*@both*/
 const WEEKLY_N = 20;
+/*@end*/
 // Minutes for a timed test: full tests use the test-day time; weekly practice gets the same pace per question
 // (K-2 Star-style tests have no official timer, so about a minute a question).
 const testMinutes = (mode = st.mode) => mode === 'full' ? tinfo('minutes') || 0 : mode === 'weekly' && typeof bank !== 'undefined' && bank && bank.style === 'star' ? 0 /* K-2 weekly practice has no timer (Nick 2026-12-17) */ : mode === 'weekly' ? (n => st && st.subject === 'math' ? Math.max(10, Math.round(35 * n / WEEKLY_N / 5) * 5) /* math weekly practice: 35 minutes for 20 questions (Nick) */ : Math.max(10, Math.round(50 * n / WEEKLY_N / 5) * 5) /* reading weekly practice: 50 minutes for 20 questions in every state (was scaled from each state's test time: 20 to 195 minutes) */)((st && st.started && st.wn) || WEEKLY_N) : 0;
 
-// Authors write the correct choice first; shuffled banks reorder choices with a fixed seed per item,
-// so positions vary but stay the same on every visit (saved answers still line up).
-// Formula questions (perimeter, area, volume, circles): the explanation starts with the formula in words,
-// then puts in the numbers (Nick, 2026-12-16). Skipped when the explanation already states it.
-const FORMULAS = [
-  [/perimeter/i, /square(?! (units?|feet|foot|inch(es)?|meters?|centimeters?|kilometers?|yards?|miles?|cm|m|ft|in)\b)/i, 'Perimeter of a square = side + side + side + side = 4 × side'],
-  [/perimeter/i, /rectang|garden|yard|room|field|fence|frame|rug|poster|pool|park|playground|table|board/i, 'Perimeter of a rectangle = length + width + length + width = (2 × length) + (2 × width)'],
-  [/perimeter/i, /triangle/i, 'Perimeter of a triangle = side + side + side'],
-  [/perimeter/i, /./, 'Perimeter = add the lengths of all the sides'],
-  [/circumference/i, /./, 'Circumference = π × diameter (or 2 × π × radius)'],
-  [/\barea\b/i, /circle/i, 'Area of a circle = π × radius × radius'],
-  [/\barea\b/i, /triangle/i, 'Area of a triangle = 1/2 × base × height'],
-  [/\barea\b/i, /parallelogram/i, 'Area of a parallelogram = base × height'],
-  [/\barea\b/i, /trapezoid/i, 'Area of a trapezoid = 1/2 × (base 1 + base 2) × height'],
-  [/\barea\b/i, /square(?! (units?|feet|foot|inch(es)?|meters?|centimeters?|kilometers?|yards?|miles?|cm|m|ft|in)\b)/i, 'Area of a square = side × side'],
-  [/\barea\b/i, /rectang|garden|yard|room|floor|rug|wall|field|poster|board|patio|park|table/i, 'Area of a rectangle = length × width'],
-  [/volume/i, /cube(?!s)/i, 'Volume of a cube = side × side × side'],
-  [/volume/i, /cylinder/i, 'Volume of a cylinder = π × radius × radius × height'],
-  [/volume/i, /cone/i, 'Volume of a cone = 1/3 × π × radius × radius × height'],
-  [/volume/i, /sphere|ball/i, 'Volume of a sphere = 4/3 × π × radius × radius × radius'],
-  [/volume/i, /box|prism|tank|container|aquarium|crate/i, 'Volume of a box = length × width × height'],
-];
-function formulaOf(it){
-  if (st.subject === 'read' || it.psg || it.noF) return ''; // noF: the explanation already starts with the right formula (items/tx-math7.js)
-  const stem = String(it.stem || '').replace(/<[^>]+>/g, ''), why = String(it.why || '');
-  if (/small square|unit squares?|count the squares|tiles?\b|which (shape|figure)|true|estimate/i.test(stem)) return '';
-  // The formula only helps when the question asks to FIND the area, perimeter or volume from side lengths. Skip questions that
-  // give it (find a side, a root), split it into equal parts (fractions) or are about another skill (scientific notation).
-  if (/shaded|area of an? [a-z]+ is\b|larger area|which rule/i.test(stem)) return ''; // about a part of a shape, or the area is given
-  if (/(area|volume|perimeter|circumference) (of|is|=) (about |exactly )?[\d√]|has an? (area|volume|perimeter) of|equal area|fraction of|scientific notation|× 10|how long is each (side|edge)|side length is/i.test(stem)) return '';
-  if ((stem.match(/rectang|triangle|circle|semicircle|square(?! (units?|feet|foot|inch(es)?|meters?|centimeters?|yards?|cm|m|ft|in)\b)|trapezoid|parallelogram/gi) || []).map(w => w.toLowerCase().slice(0, 5)).filter((w, i, a) => a.indexOf(w) === i).length > 1) return ''; // composite shapes: no single formula
-  const f = FORMULAS.find(([a, b]) => a.test(stem) && b.test(stem)); if (!f) return '';
-  // Already there? ("Area = length × width", "C = π × d", "P = 2 × (l + w)")
-  // Already stated near the top ("Area = 1/2 × base × height"): keep the explanation, still lead the hint with the formula.
-  const has = /(perimeter|area|volume|circumference|\b[PAVC])\s*=\s*(\(?\s*)?(1\/2|1\/3|4\/3|π|pi|2\s*×|side|length|base|l\b|s\b|b\b)/i.test(why.split('\n').slice(0, 3).join(' '));
-  // Grade 4 and up: also when the first lines name the shape ("Area of a parallelogram = base × height"), so the same line does not come twice.
-  const named = +st.grade >= 4 && /(perimeter|area|volume|circumference) of (a|an|the) [a-z ]{3,24}=\s*(\(?\s*)?(1\/2|1\/3|4\/3|½|⅓|π|pi\b|2\s*×|side|length|base|area of the base)/i.test(why.split('\n').slice(0, 2).join(' '));
-  return has || named ? { f: f[2], has: true } : f[2];
-}
-function withFormula(it){ const f = formulaOf(it); return !f ? it : f.has ? { ...it, formula: f.f } : { ...it, formula: f, why: `Start with the formula: ${f}.\n` + String(it.why || '') }; }
-function mix(it, sh = bank.shuffle){
-  if (!sh || it.type !== 'mc' || it.fixed) return it;
-  let h = 2166136261; for (const ch of it.id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
-  const order = it.choices.map((_, j) => j);
-  for (let j = order.length - 1; j > 0; j--){ const k = Math.floor(rnd() * (j + 1)); [order[j], order[k]] = [order[k], order[j]]; }
-  const traps = it.traps ? Object.fromEntries(order.map((o, j) => [j, it.traps[o]]).filter(x => x[1])) : undefined;
-  return { ...it, choices: order.map(o => it.choices[o]), answer: order.indexOf(it.answer), traps };
-}
 /* State tests (items/state-core.js, state-tests.js): when a child's state has a named test (Texas STAAR, ...),
    the full-length test is built like it: length, reporting categories, question types, timing and wording.
    prof is that state's profile for the current subject and grade, or null (Florida FAST or Common Core). */
+/*@both*/
 const STATE = window.OWL_STATE || null;
 let prof = null;
+/*@end*/
 // Guests (no child picked) can choose a state on the homepage's state picker; saved on this device only.
 const gState = () => { try { return localStorage.getItem('owl.gstate') || ''; } catch(e){ return ''; } };
 // st.home: the state of the child whose practice this is, kept with the practice itself. A page that is opened again draws the unfinished
 // practice before the family has loaded; without the state it lost the state's own questions, sent social studies back to math, and
 // stopped working in grade 3 and 4 science (found 2026-12-30, tools/check-reload.cjs).
 const curState = () => { const k = st && st.kid && typeof fam !== 'undefined' && fam && (fam.kids || []).find(x => x.id === st.kid); return k ? k.state : st && st.kid ? st.home || '' : gState(); };
+/*@both*/
 function stateProf(g){
   if (!STATE || !STATE.profile || typeof fam === 'undefined' || !fam || !st) return null;
   const code = curState(), p = code && (code !== 'FL' || (SUBJ[st.subject] || {}).only) ? STATE.profile(code, st.subject, g) : null; // Florida math and reading are the built-in tests; science has no Florida test yet, so it uses the general one
   if (p && typeof p.about === 'function') p.about = p.about(g);
   return p;
 }
-// The length of a full-length test as named to visitors: with only a sample here (no plan), the test itself is longer than what we have.
-const fullN = () => PACKS && packGot[bankKey()] !== 'full' ? (prof && prof.len) || (bank.len && bank.len.full) || sets.full.length : sets.full.length;
+/*@end*/
+const fullN = () => (packMeta() || {}).fn || 0; // the length of a full-length test as named to visitors
+/*@both*/
 const psgOf = id => (bank && bank.passages && bank.passages[id]) || (STATE && STATE.passages && STATE.passages[id]); // state-only passages live in OWL_STATE
 const tinfo = k => prof && prof[k] !== undefined ? prof[k] : bank[k]; // test name, length and timing: the state's test if there is one
-/* Science weekly and topic practice also use questions that are not on the child's state test, and a state's own sorting is written for its
-   test questions only (Beta8 tester, 2026-12-27: genes and natural selection were reported under Physical Science in Massachusetts).
-   So a question that is not on the test keeps the state's category only when that category belongs to the question's own science. */
-const SCI_HOME = { me: 'ps', fme: 'ps', ps: 'ps', oe: 'ls', ls: 'ls', es: 'es' }, SCI_NAMES = { ps: 'Physical science', ls: 'Life science', es: 'Earth and space science' };
-const sciOf = name => /life|living|organism/i.test(name) ? 'ls' : /earth|space|universe/i.test(name) ? 'es' : /physical|matter|force|motion|energy|wave|electric/i.test(name) ? 'ps' : '';
-function sciLabel(cats){
-  const names = { ...cats };
-  return (it, c) => { const home = SCI_HOME[it.cat]; if (!home || (names[c] && ['', home].includes(sciOf(names[c])))) return c;
-    const same = Object.keys(names).find(k => sciOf(names[k]) === home && /^(practices in )?(physical|life|earth)/i.test(names[k])); if (same) return same;
-    cats['x' + home] = SCI_NAMES[home]; return 'x' + home; };
+/*@end*/
+const SCI_NAMES = { ps: 'Physical science', ls: 'Life science', es: 'Earth and space science' };
+/* Topic practice (Family plan): a short set of questions on one skill, easy to hard, with feedback after each answer. */
+/*@both*/
+const TOPICS = window.OWL_TOPICS || {};
+// Standards: Florida B.E.S.T. (default) or Common Core for families in other states. Common Core codes come from the topic a question belongs to.
+const CCSS = window.OWL_CCSS || {};
+/*@end*/
+let STD = (() => { try { return localStorage.getItem('owl.std') === 'cc' ? 'cc' : 'fl'; } catch(e){ return 'fl'; } })();
+/* Where the questions come from. They are never all in the page: a practice gets its questions from our server one step at a time (pickCall, below), and
+   how they are chosen stays there (src/pick-rules.js; Nehal, 2026-12-30). need(bank, state) gets what the page must know about a grade and subject before that:
+   how long its tests are, its simulation sets, and the lessons of a paid plan. It waits for the answer, because the page is drawn from it at once.
+   packSoon() gets it ahead of time in the background, so there is rarely anything to wait for. On a test page that has all questions
+   (tools/local-server.mjs with "static"), window.OWL_PICK answers in place of the server. */
+const LESSONS = window.OWL_LESSONS || {};
+const PACKS = window.OWL_PACKS || null, packGot = {}, packMt = {};   // got: bank -> kind of account; mt: 'R5|TX' -> what need() brought
+const CCBANK = new Set(PACKS ? PACKS.ccOn : Object.keys(BANK));
+let packErr = false;
+const packUrl = (k, s, p) => `/api/bank?m=1&k=${encodeURIComponent(k)}&s=${encodeURIComponent(s)}${p ? '&only=m' : ''}`;
+const packHas = (k, s) => !!packMt[k + '|' + s];
+const packMeta = () => packMt[bankKey() + '|' + curState()];
+const lessonHold = k => { LESSONS[k] = Object.fromEntries((PACKS.lessonIds[k] || []).map(id => [id, { hold: true }])); };
+function packIn(k, s, d){ if (d.lessons) LESSONS[k] = d.lessons; packGot[k] = d.tier; packMt[k + '|' + s] = d.meta; }
+function packDrop(k){ delete packGot[k]; lessonHold(k); for (const x of Object.keys(packMt)) if (x.startsWith(k + '|')) delete packMt[x]; }
+const subjOfBank = k => Object.keys(SUBJ).find(x => SUBJ[x].pre === k.slice(0, -1));
+function need(k, s){
+  s = s || ''; if (!BANK[k] || packHas(k, s)) return true;
+  if (!PACKS){ const d = window.OWL_PICK({ a: 'meta', u: subjOfBank(k), g: k.slice(-1), s }); if (d.meta) packMt[k + '|' + s] = d.meta; return !!d.meta; }
+  if (packErr && Date.now() - packErr < 1500) return false; // one try at a time while the internet is away
+  try {
+    const x = new XMLHttpRequest(); x.open('GET', packUrl(k, s, packGot[k]), false); x.send();
+    const d = x.status === 200 && JSON.parse(x.responseText); if (!d || !d.ok) throw new Error('questions: ' + x.status);
+    packIn(k, s, d); packErr = false; return true;
+  } catch(e){ packErr = Date.now(); return false; }
 }
+async function packSoon(k, s){
+  s = s || ''; if (!PACKS || !BANK[k] || packHas(k, s)) return;
+  try { const r = await fetch(packUrl(k, s, packGot[k]), { credentials: 'same-origin' }), d = r.ok && await r.json(); if (d && d.ok && !packHas(k, s)) packIn(k, s, d); } catch(e){}
+}
+// After signing in or out, buying a plan or changing a child's grade, what no longer fits this visitor is let go.
+function packCheck(){
+  if (!PACKS || !['in', 'out'].includes(fam.state)) return false;
+  let n = 0;
+  for (const k of Object.keys(packGot)){ const s = subjOfBank(k), g = k.slice(-1);
+    const mine = fam.state === 'in' && fam.kids.some(c => nearG(s, c.grade) === g), want = mine ? family(s) ? 'full' : 'free' : fam.state === 'in' && fam.kids.some(c => ALLG.indexOf(c.grade) === ALLG.indexOf(g) + 1) ? 'free' : 'guest'; // the same rule as tierFor in src/bank.js
+    if (packGot[k] !== want){ packDrop(k); n++; } }
+  return n > 0;
+}
+if (PACKS) Object.keys(BANK).forEach(lessonHold);
+// The grade and subject that is open: its test's rules, areas and lengths.
+let byId = {}, sims0 = null; // byId: the questions of the practice that is open, as they came
 function setup(g){
   if (st && SUBJ[st.subject] && SUBJ[st.subject].only && !hasSubj(st.subject, curState(), g)) st.subject = 'math'; // e.g. the state was changed to one without a science test
-  need(BANK[bkey(g)] ? bkey(g) : '3', curState());
-  bank = BANK[bkey(g)] || BANK['3']; prof = stateProf(g); cats = Object.fromEntries(Object.entries((prof ? prof.cats : bank.cats) || {}).map(([k, v]) => [k, PLAIN_CAT[v] || v]));
-  const sciCat = prof && st.subject === 'sci' ? sciLabel(cats) : null;
-  // onTest and cat look at the question as written (its own category), before it is re-sorted into the state's categories.
-  // Alternates (items/rich-lr.js): a profile with alt: true gets the richer version of a question and not its plain twin; other states the reverse.
-  const every = (prof ? bank.items.concat((prof.extra || []).filter(i => prof.alt ? !i.twin : !i.alt)) : bank.items).map(i => withFormula(mix({ type: 'mc', ...i, ...(prof ? { own: i.cat, ...(on => ({ cat: sciCat && !on ? sciCat(i, prof.cat(i, g)) : prof.cat(i, g), onT: on }))(prof.onTest ? !!prof.onTest(i, g) : !i.practice) } : {}) }))),
-    all = every.filter(i => !i.explain && !i.pt && !i.rsv && (prof ? i.onT && !i.topicOnly : !i.practice && !i.gap && !(window.OWL_OWN_OFF && /^(math|read)$/.test(st.subject) && OWL_OWN_OFF(i, SUBJ[st.subject].pre + g, curState())))); // i.gap: a skill Florida's grade does not teach (items/_gap.js); practice-only questions appear in topic sets, not tests
-  // full test: round-robin across categories so topics are mixed like test day
-  const grp = Object.keys(cats).filter(c => !SCI_NAMES[c.slice(1)]).map(c => all.filter(i => i.cat === c)), full = [];
-  for (let k = 0; k < all.length && full.length < all.length; k++) grp.forEach(x => x[k] && full.push(x[k]));
-  if (full.length < all.length) all.forEach(i => { if (!full.includes(i)) full.push(i); }); // a question whose category has no name here (never loop on it: 2026-12-30)
-  const flagged = all.filter(i => i.sample);
-  const lenS = (prof && prof.sampleLen) || (bank.len && bank.len.sample) || (flagged.length || 10), lenF = Math.min(all.length, (prof && prof.len) || (bank.len && bank.len.full) || all.length);
-  sets = { sample: full.slice(0, lenS), weekly: full.slice(0, Math.min(WEEKLY_N, lenF)), full: full.slice(0, lenF) };
-  byId = Object.fromEntries(every.map(i => [i.id, i]));
-  // Adaptive units: a standalone question, or all questions that share a reading passage (kept in order).
-  const seen = {}, lead = new Set(); units = [];
-  // What a full test is made from, whatever mode is open now: the chooser names its written answers before a test starts.
-  fullLead = all.filter(i => { const k = i.psg ? [].concat(i.psg).join('+') + (i.solo ? '#' + i.id : '') : i.id; return !lead.has(k) && lead.add(k); });
-  // prof.fullOnly: questions kept for full-length tests (a Civics task set of 11 questions would swallow a quick sample).
-  const pool = st.mode !== 'full' && prof && prof.fullOnly ? all.filter(i => !prof.fullOnly(i)) : all;
-  for (const it of pool){
-    if (it.psg){ const key = [].concat(it.psg).join('+') + (it.solo ? '#' + it.id : ''), p0 = [].concat(it.psg)[0];
-      if (!seen[key]){ seen[key] = { ids: [], cat: it.cat, diff: (psgOf(p0) && psgOf(p0).diff) || it.diff || 2, words: psgWords(it.psg) }; units.push(seen[key]); }
-      seen[key].ids.push(it.id); }
-    else units.push({ ids: [it.id], cat: it.cat, diff: it.diff || 2 });
-  }
-  share = {}; for (const u of units) share[u.cat] = (share[u.cat] || 0) + u.ids.length;
-  if (bank.mix) share = { ...bank.mix }; // banks with generated questions keep their test blueprint
-  if (prof && prof.mix) share = { ...prof.mix }; // state test blueprint
-  // Florida reading, grades 3 to 8 (FLDOE "Test Design Summary and Blueprint: FAST ELA Reading", updated December 1, 2026): prose and poetry 25-35%,
-  // informational text 25-35%, reading across genres and vocabulary 35-50%. Without this the bank's own mix gave the last part 11 to 28%.
-  flRead = !prof && !bank.mix && st.subject === 'read' && +st.grade >= 3 && !!share.voc; if (flRead) share = { lit: 11, inf: 11, voc: 14 };
-  // Math performance tasks (items/m-perf.js; Smarter Balanced states): one whole task ends a full-length test. Its questions
-  // come out of the length and the category counts, so the questions before it are fewer.
-  const pt = {}; if (prof && prof.perf) every.forEach(i => { if (i.pt) (pt[i.psg] = pt[i.psg] || []).push(i.id); });
-  fullTasks = Object.values(pt).map(ids => ({ ids })); tasks = st.mode === 'full' ? fullTasks : [];
-  if (tasks.length) tasks[0].ids.forEach(id => { const c = byId[id].cat; if (share[c] > 1) share[c]--; });
-  // Stretch: when a child aces hard questions in an area, offer easy or medium questions from the next grade.
-  sunits = []; stretchGrade = null;
-  const order = ALLG, nx = order[order.indexOf(g) + 1], map = STRETCH[g];
-  if (!prof && st.subject === 'math' && nx && BANK[nx] && map && !bank.items.some(i => i.psg)){
-    stretchGrade = nx;
-    for (const it of PACKS ? bank.nx || [] : BANK[nx].items){
-      const to = Object.keys(map).filter(c => map[c] === it.cat);
-      if (!to.length || it.psg || it.rsv || it.topicOnly || it.gap || (it.diff || 2) > 2 || byId[it.id]) continue;
-      const c = to[sunits.filter(u => to.includes(u.cat)).length % to.length]; // share one next-grade area between two areas
-      byId[it.id] = { ...mix({ type: 'mc', ...it }, BANK[nx].shuffle), cat: c, stretch: nx };
-      // K-2 tests are all multiple choice, so their bonus questions are too: a bare answer box with no choices can look broken to a Grade 2 child (likely cause of a 2026-12-21 family report).
-      // The others stay in byId so a practice already in progress can still show them.
-      if (bank.style === 'star' && (it.type || 'mc') !== 'mc') continue;
-      sunits.push({ ids: [it.id], cat: c, diff: 4, stretch: true });
-    }
-  }
+  const k = BANK[bkey(g)] ? bkey(g) : '3', ok = need(k, curState()); bank = BANK[k]; prof = stateProf(g);
+  cats = Object.fromEntries(Object.entries((prof ? prof.cats : bank.cats) || {}).map(([k, v]) => [k, PLAIN_CAT[v] || v])); if (st && st.cats && st.started) Object.assign(cats, st.cats);
+  const m = ok && packMeta() || { len: [0, 0, 0], sims: [] }; sets = { sample: { length: m.len[0] }, weekly: { length: m.len[1] }, full: { length: m.len[2] } };
 }
-// Which next-grade area feeds each area's stretch questions.
-const STRETCH = {
-  K: { num: 'num', alg: 'alg', geo: 'geo' }, 1: { num: 'num', alg: 'alg', geo: 'geo' },
-  2: { num: 'add', alg: 'mult', geo: 'geo' }, 3: { add: 'whole', mult: 'whole', frac: 'fd', geo: 'geo' },
-  4: { whole: 'whole', fd: 'fd', geo: 'geo' }, 5: { whole: 'nso', fd: 'nso', alg: 'ar', geo: 'gdp' },
-  6: { nso: 'nsa', ar: 'prop', gdp: 'geo' }, 7: { nsa: 'alg', prop: 'lin', geo: 'geo', dp: 'nsp' }
-};
-let sunits = [], stretchGrade = null;
-
-/* Adaptive engine, modeled on how FLDOE describes FAST (CAT FAQs): the blueprint picks the area, and one overall
-   level (1 easy, 2 medium, 3 hard, 4 challenge) picks the difficulty. The level follows the child's results on the
-   whole test, not on each area. It starts at 2 (medium) in Grades 3-8 and at 1 (easy) in K-2 (Star tests start easy).
-   After each question (or passage set) the level goes up if most answers were right and down if not.
-   Per-area levels are still kept for the parent report. */
-let flRead = false, byId = {}, units = [], share = {}, tasks = [], fullLead = [], fullTasks = [];
-const unitOf = id => units.find(u => u.ids.includes(id)) || sunits.find(u => u.ids.includes(id));
-// FAST Grades 3-8 never go above grade level (CAT FAQ #5), so full tests there have no challenge questions.
-// K-2 Star tests do reach above grade, and weekly practice keeps them too.
-// Kindergarten quick samples stay on grade: a first-time 5-year-old should not meet Grade 1 questions.
-const stretchOk = () => (st.mode !== 'full' || bank.style === 'star') && !(st.grade === 'K' && st.mode === 'sample');
-function levels(seq, ans){
-  const lv = {}, done = new Set(), topAll = sunits.length && stretchOk() ? 4 : 3;
-  lv._all = bank.style === 'star' ? 1 : 2;
-  for (const id of seq){
-    const u = unitOf(id); if (!u || done.has(u)) continue;
-    const got = u.ids.filter(x => seq.includes(x)); if (got.length < u.ids.length && !slotsOf()) continue; // with slots a test asks only some of a set's questions
-    done.add(u);
-    const ok = got.filter(x => correct(byId[x], ans[x])).length / got.length;
-    const cur = lv[u.cat] || 2;
-    const top = sunits.some(x => x.cat === u.cat) ? 4 : 3;
-    lv[u.cat] = Math.max(1, Math.min(top, cur + (ok >= .5 ? 1 : -1)));
-    lv._all = Math.max(1, Math.min(topAll, lv._all + (ok >= .5 ? 1 : -1)));
-  }
-  return lv;
-}
+const simSets = () => (packMeta() || { sims: [] }).sims; // the simulation sets of this grade
+const topicPool = t => Object.values(byId).filter(it => t.sim ? setKey(it) === t.sim : TOPICS.match(t, it)); // among the questions of this practice
 // Questions a child (or this device's guest) already answered in a finished test. New tests prefer unseen ones.
 const seenKey = () => `owl.seen.${st.kid || 'guest'}.${bank.short}.${st.grade}`;
 // Until 2026-12-30 grade 3 and 4 science had no short name, so its list was kept under the word "undefined": it still counts.
 function seenGet(){ try { return new Set([...JSON.parse(localStorage.getItem(`owl.seen.${st.kid || 'guest'}.undefined.${st.grade}`) || '[]'), ...JSON.parse(localStorage.getItem(seenKey()) || '[]')]); } catch(e){ return new Set(); } }
 function seenAdd(ids){ try { const s = [...seenGet(), ...ids]; localStorage.setItem(seenKey(), JSON.stringify([...new Set(s)].slice(-3000))); syncMark(seenKey()); } catch(e){} }
-// Long passage sets first in full-length reading tests (tester feedback 2026-12-17: passages shorter than the real test).
-// Words per passage set (paired texts added together); FLDOE allows up to 700 / 900 / 1,000 words per text in G3 / G4 / G5,
-// and released FAST passages run about 450-950. Long sets are in items/r35-long.js.
-const LONG_W = { 3: 450, 4: 550, 5: 585 };
-// How hard the text itself reads, against the child's grade: -0.7 (well below) to 0.6 (well above). Words per sentence and syllables per word
-// (the Flesch-Kincaid formula); poems and very short texts count as 0, because the formula does not work there.
-const syllables = w => { w = w.toLowerCase().replace(/[^a-z]/g, ''); if (!w) return 0; const m = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '').match(/[aeiouy]{1,2}/g); return m ? m.length : 1; };
-const txtGrade = {}, txtLv = psg => { const l = [].concat(psg).map(k => { if (txtGrade[k] !== undefined) return txtGrade[k];
-    const p = psgOf(k) || {}, t = (p.paras || []).join(' ').replace(/<[^>]+>/g, ' '), s = (t.match(/[.!?]+/g) || []).length, w = t.split(/\s+/).filter(Boolean), y = w.reduce((a, x) => a + syllables(x), 0);
-    return txtGrade[k] = p.poem || p.lines || w.length < 60 || !s || w.length / s > 32 ? null : .39 * w.length / s + 11.8 * y / w.length - 15.59; }).filter(x => x !== null);
-  return l.length && +st.grade >= 3 ? Math.max(-.7, Math.min(.6, (l.reduce((a, b) => a + b, 0) / l.length - st.grade + 1) / 4)) : 0; };
-const psgWords = p => [].concat(p).reduce((n, k) => n + (((psgOf(k) || {}).paras) || []).join(' ').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length, 0);
-// Unseen questions about unseen texts first, then unseen questions, then anything: a text read in weekly practice does not
-// come back in a full test while another is free, even with other questions (beta tester, 2026-12-23).
-const prefer = (list, seen) => { const n = list.filter(u => !u.ids.some(id => seen.has(id))); if (!n.length) return list;
-  const read = new Set(); seen.forEach(id => { const i = byId[id]; if (i && i.psg) [].concat(i.psg).forEach(k => read.add(k)); });
-  const m = read.size ? n.filter(u => ![].concat(byId[u.ids[0]].psg || []).some(k => read.has(k))) : n; return m.length ? m : n; };
-// A question rich enough for a full-length test: a multi-step story, a two-part or multi-format item, or one read from a figure.
-const isOpen = it => !!(it.eqn || it.rule || it.type === 'bars' || (it.type === 'plot' && it.answer && it.answer.shape));
-const isWordy = it => String(it.stem || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length >= 35;
-// Arithmetic that is unreasonable by hand: work with pi, or multiplying or dividing by numbers of three or more digits.
-const calcHeavy = it => { if (it._ch !== undefined) return it._ch; const w = String(it.why || ''), sig = x => x.replace(/[^\d]/g, '').replace(/^0+|0+$/g, '').length;
-  let hv = /π|3\.14|∛/.test((it.stem || '') + w); for (const m of w.matchAll(/([\d.,]*\d)\s*([×÷])\s*([\d.,]*\d)/g)) if (m[2] === '×' ? sig(m[1]) + sig(m[3]) >= 5 : sig(m[3]) >= 3) hv = true;
-  Object.defineProperty(it, '_ch', { value: hv }); return hv; };
-const fullRich = it => isRich(it) || isOpen(it) || (it.points || 1) > 1 || ['ebsr', 'multi', 'match', 'drop', 'drag', 'plot', 'shade', 'bars', 'write'].includes(it.type) || !!it.fig;
-// An item can name its own pattern (it.tk, the table-and-graph tasks in m-data.js): its variants tell different stories, so their first words differ.
-const tmplKey = it => it.tk ? it.tk + '|' + it.type : String(it.stem || '').replace(/<[^>]+>/g, ' ').replace(/[0-9][0-9,.\/]*/g, '#').replace(/\b[A-Z][a-z]+('s)?\b/g, 'N').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 70) + '|' + it.type;
-// Short tests (prof.slots; California's adjusted form): for each area, the passage sets a full test uses, in order. A slot
-// says how many questions are asked about that set (n) and, for reading, whether it is a story or poem (lit) or an article (inf).
-// Real tests ask about 4 questions per passage; our sets have up to 13, so only some of each set's questions are asked.
-const slotsOf = () => prof && prof.slots && st.mode === 'full' ? prof.slots[st.grade] : null;
-const setKind = u => u.ids.some(id => byId[id].own === 'inf') ? 'inf' : u.ids.some(id => byId[id].own === 'lit') ? 'lit' : '';
-function askFrom(u, n){
-  if (u.ids.length <= n) return u.ids;
-  const seen = seenGet(), off = (st.t0 | 0) >>> 0, turn = u.ids.map((id, i) => u.ids[(i + off) % u.ids.length]).sort((a, b) => seen.has(a) - seen.has(b)), out = [];
-  const add = (max, test) => { for (const id of turn) if (out.length < max && !out.includes(id) && test(byId[id])) out.push(id); };
-  add(Math.ceil(n / 2), it => it.type !== 'mc'); // the richer kinds first, up to half
-  add(n, it => it.own !== 'voc' || !out.some(id => byId[id].own === 'voc')); // then the rest, with one word-meaning question at most
-  add(n, () => true);
-  return u.ids.filter(id => out.includes(id)); // asked in the order they were written
+// Our server gets that list as four letters a question, a sum that cannot be turned back into the number (the same sum is in src/pick-rules.js).
+const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', h4 = id => { let x = 2166136261; for (let i = 0; i < id.length; i++) x = Math.imul(x ^ id.charCodeAt(i), 16777619); x = (x ^ (x >>> 13)) >>> 0; return A64[x & 63] + A64[x >>> 6 & 63] + A64[x >>> 12 & 63] + A64[x >>> 18 & 63]; };
+const seenSend = (l = seenGet()) => [...l].map(h4).join('');
+/* THE NEXT QUESTION comes from our server (src/pick.js). The page sends the ticket of the practice (st.tk, sealed: the page cannot read it) and which answers
+   were right, and gets the next question, or the next text with its questions. It asks as soon as an answer is given (pickPre in save), so the
+   question is there before the child presses Next. */
+const pickCall = b => window.OWL_PICK ? Promise.resolve().then(() => JSON.parse(JSON.stringify(window.OWL_PICK(b)))) : fetch('/api/pick', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })
+  .then(async r => { const d = await r.json().catch(() => null); if (r.ok && d && d.ok) return d; throw Object.assign(new Error((d && d.error) || 'pick'), { status: r.status }); });
+const PICKS = new Map(); let pickW = 0, pickPreT = 0;
+const pickAns = () => st.seq.map(id => { const it = byId[id]; return !it || !correct(it, st.ans[id]) ? 0 : st.mode === 'topic' && st.try1 && st.try1[id] !== undefined ? 2 : 1; });
+function pickIn(d){ for (const it of d.items || []) byId[it.id] = it; if (STATE) Object.assign(STATE.passages, d.psg); if (d.cats) for (const c in d.cats) if (!cats[c]) (st.cats = st.cats || {})[c] = cats[c] = d.cats[c]; }
+// Puts the reply into the practice that is open.
+function pickPut(d){
+  pickIn(d); st.seq = st.seq.concat(d.add); st.tk = d.tk || st.tk; st.n = d.n; st.end = d.end;
+  if (d.dp){ Object.assign(st.dpart = st.dpart || {}, d.dp); Object.assign(st.dtop = st.dtop || {}, d.dt); } items = st.seq.map(id => byId[id]).filter(Boolean);
 }
-// The performance task that will end this test (the same one each time it is asked during the test).
-const nextTask = () => { const c = prefer(tasks, seenGet()); return c[((st.t0 | 0) >>> 0) % c.length]; };
-function extend(){
-  if (st.mode === 'topic' || st.mode === 'recheck') return false;
-  if (st.mode === 'weekly' && st.wq && st.seq.length < st.wq.length) return wkNext();
-  const target = st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length;
-  const extra = st.seq.filter(id => byId[id] && byId[id].stretch).length; // challenge questions are extra, not part of the scored length
-  if (st.seq.length - extra >= target) return false;
-  if (tasks.length && st.seq.length - extra >= target - tasks[0].ids.length){ // time for the performance task
-    if (st.seq.some(id => byId[id] && byId[id].pt)) return false;
-    st.seq.push(...nextTask().ids); return true; }
-  const used = new Set(st.seq), lv = levels(st.seq, st.ans);
-  const capped = prof && prof.cap && st.mode === 'full' ? prof.cap.filter(x => st.seq.filter(id => byId[id] && x.test(byId[id])).length >= x.n) : []; // state tests: no more essays than test day has
-  let free = units.filter(u => !u.ids.some(id => used.has(id)) && !capped.some(x => x.test(byId[u.ids[0]])));
-  const slots = slotsOf(), slot = {};
-  if (slots){
-    for (const c of Object.keys(slots)) slot[c] = slots[c][new Set(st.seq.filter(id => byId[id] && byId[id].cat === c && byId[id].type !== 'write').map(unitOf)).size];
-    const isXlSet = u => [].concat(byId[u.ids[0]].psg || []).some(k => (psgOf(k) || {}).xl); // very long texts written for 12 questions
-    free = free.filter(u => { const s = slot[u.cat], it = byId[u.ids[0]]; return it.type === 'write' ? u.cat === 'write' : s && u.ids.length >= s.n && !!it.psg === s.n > 1 && (!s.kind || setKind(u) === s.kind) && !isXlSet(u); });
-  }
-  const size = u => slots && slot[u.cat] ? Math.min(u.ids.length, slot[u.cat].n) : u.ids.length;
-  // K-2 word questions (items/k2-words.js): one question can show the spelling another one asks for, so each word comes up once.
-  const words = new Set(st.seq.map(id => byId[id] && byId[id].word).filter(Boolean)), newW0 = words.size ? free.filter(u => !words.has(byId[u.ids[0]].word)) : free;
-  if (newW0.length) free = newW0;
-  if (!free.length) return false;
-  // State reading shape (prof.shape; Texas STAAR blueprint: two single reading passages + one paired passage, and a constant
-  // maximum reading load for the whole test). Once the shape is filled, another passage set is allowed only while the reading
-  // part is still more than 4 questions short. A short written answer is about a passage already in the test.
-  const sh = prof && prof.shape && st.mode === 'full' && st.subject === 'read' ? prof.shape : null;
-  if (sh){
-    const isSet = it => !!(it && it.psg && it.type !== 'write' && it.cat === sh.cat), kOf = it => [].concat(it.psg).join('+');
-    const setsIn = new Set(st.seq.map(id => byId[id]).filter(isSet).map(kOf)), psgIn = new Set(); st.seq.forEach(id => [].concat((byId[id] || {}).psg || []).forEach(k => psgIn.add(k)));
-    let singles = 0, pairs = 0, wordsIn = 0; setsIn.forEach(k => k.includes('+') ? pairs++ : singles++); psgIn.forEach(k => { wordsIn += psgWords(k) || 0; });
-    const max = (sh.max || {})[st.grade] || 1e9, need = (sh.read || {})[st.grade] || 0, readN = st.seq.filter(id => byId[id] && byId[id].cat === sh.cat).length;
-    const full = singles >= sh.singles && pairs >= sh.pairs, more = full && readN < need - 4;
-    const newW = it => [].concat(it.psg).filter(k => !psgIn.has(k)).reduce((a, k) => a + (psgWords(k) || 0), 0);
-    const sets = free.filter(u => isSet(byId[u.ids[0]])), rest = free.filter(u => !isSet(byId[u.ids[0]]));
-    let okSets = sets.filter(u => { const pr = Array.isArray(byId[u.ids[0]].psg); return more || (pr ? pairs < sh.pairs && singles > 0 : singles < sh.singles && (singles === 0 || pairs >= sh.pairs)); }); // order: single, pair, single
-    if (okSets.length){ const fit = okSets.filter(u => wordsIn + newW(byId[u.ids[0]]) <= max); okSets = fit.length ? fit : [okSets.slice().sort((a, b) => newW(byId[a.ids[0]]) - newW(byId[b.ids[0]]))[0]];
-      const top = Math.max(...okSets.map(u => u.ids.length)), big = okSets.filter(u => u.ids.length >= (!singles && !more ? Math.min(top, 10) : 7)); if (big.length) okSets = big; } // the first single is a long set where the grade has one
-    const sa = rest.filter(u => { const it = byId[u.ids[0]]; return it.type === 'write' && typeof it.psg === 'string' && it.cat === sh.cat; }), saIn = sa.filter(u => psgIn.has(byId[u.ids[0]].psg));
-    const rest2 = saIn.length ? rest.filter(u => !sa.includes(u) || saIn.includes(u)) : rest;
-    const f2 = okSets.concat(rest2); if (f2.length) free = f2;
-  }
-  // Forced state quotas (Oklahoma short answers mid-test, the essay near the end): once due, the next question is one of these.
-  // An essay about two texts goes in the same test as the questions on those texts: if a paired set is already in this test, its
-  // own essay is chosen; a grade-level paired essay whose texts are not in the test waits while another essay is free.
-  const pkey = it => Array.isArray(it.psg) ? it.psg.join('+') : '', pairsIn = new Set(st.seq.map(id => byId[id]).filter(it => it && it.type !== 'write' && Array.isArray(it.psg)).map(pkey));
-  const pairPref = list => { const mine = list.filter(u => { const it = byId[u.ids[0]]; return it.type === 'write' && pairsIn.has(pkey(it)); }); if (mine.length) return mine;
-    const rest = list.filter(u => { const it = byId[u.ids[0]]; return !(it.type === 'write' && it.lvl && Array.isArray(it.psg)); }); return rest.length ? rest : list; };
-  // Written answers still owed by a state quota keep their place, so the test ends on its named length with every written answer in it.
-  const isW = it => !!it && it.type === 'write', owed = st.mode === 'full' && st.subject === 'read' && free.some(u => isW(byId[u.ids[0]])) ? Math.max(0, writeN() - st.seq.filter(id => isW(byId[id])).length) : 0;
-  const left = target - (st.seq.length - extra) - owed, wrote = x => st.seq.filter(id => byId[id] && x.test(byId[id])).length;
-  const wq = owed && left <= 0 ? ((prof && prof.quota) || []).find(x => free.some(u => isW(byId[u.ids[0]]) && x.test(byId[u.ids[0]])) && wrote(x) < x.n) || { test: isW } : null;
-  const fq = wq || (prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.force && st.seq.length >= (x.from || 0) && wrote(x) < x.n));
-  // A forced quota marked inMix (Georgia grade 8 science two-point questions) takes its question from a category that still has
-  // room in the blueprint mix, so a forced question never pushes one category over its count.
-  if (fq){ let fc = free.filter(u => fq.test(byId[u.ids[0]]));
-    if (fq.inMix){ const a0 = {}; st.seq.forEach(id => { const c0 = byId[id].cat; a0[c0] = (a0[c0] || 0) + 1; }); const ok = fc.filter(u => (a0[u.cat] || 0) < (share[u.cat] || 0)); if (ok.length) fc = ok; }
-    // prof.wantSet (science sets with a simulation in Connecticut, Minnesota and Oregon, whose sets all come from forced
-    // quotas): until the test has such a set, a forced set is one of that kind the child has not seen, when one fits.
-    const sn1 = seenGet(); let c = pairPref(prefer(fc, sn1));
-    if (prof.wantSet && !st.seq.some(id => byId[id] && prof.wantSet(byId[id]))){ const isNew = u => !u.ids.some(id => sn1.has(id)), anyNew = c.some(isNew), w = c.filter(u => (isNew(u) || !anyNew) && prof.wantSet(byId[u.ids[0]])); if (w.length) c = w; }
-    if (c.length){ st.seq.push(...c[((st.t0 | 0) >>> 0) % c.length].ids); return true; } }
-  // Written "explain your reasoning" math questions, in states whose test has them (prof.explain per full test): spread
-  // through the middle and end of the test. Not scored by the app; shown on the report with a checklist.
-  if (prof && prof.explain && st.mode === 'full' && st.subject === 'math'){
-    const xn = st.seq.filter(id => byId[id] && byId[id].explain).length, n = st.seq.length - extra;
-    if (xn < prof.explain && n >= Math.floor(target * (xn + 1) / (prof.explain + 1)) && !(byId[st.seq[st.seq.length - 1]] || {}).explain){
-      const sn = seenGet(), xp = Object.values(byId).filter(i => i.explain && !used.has(i.id)), fresh = xp.filter(i => !sn.has(i.id)), c = fresh.length ? fresh : xp;
-      if (c.length){ st.seq.push(c[(((st.t0 | 0) >>> 0) + xn * 7) % c.length].id); return true; } } }
-  // With 1 or 2 questions left, ask questions that stand alone, not a whole new passage for one question.
-  if (left < 3 && !slots){ const alone = free.filter(u => u.ids.length === 1 && !byId[u.ids[0]].psg && byId[u.ids[0]].type !== 'write' && share[u.cat]); if (alone.length) free = alone; }
-  const asked = {}; st.seq.forEach(id => { if (st.mode === 'full' && byId[id].stretch) return; const c = byId[id].cat; asked[c] = (asked[c] || 0) + 1; }); // bonus questions do not count for a part of the plan
-  // Near the end, prefer a passage short enough to keep the test within 4 questions of its length (FAST: 36-40).
-  const room = target - (st.seq.length - extra) + (prof && prof.slack != null && st.mode === 'full' ? prof.slack : 4), // prof.exact (Arkansas K-2): a passage must also fit in what its own category still has to ask, so every part keeps its length.
-    exact = prof && prof.exact && st.mode === 'full', over = u => Math.max(0, size(u) - (exact ? Math.min(room, (share[u.cat] || 0) - (asked[u.cat] || 0)) : room));
-  // Units held for later by a state quota (an essay that waits for the end) do not make their category eligible yet.
-  const held0 = prof && prof.quota && st.mode === 'full' ? prof.quota.filter(x => x.from && st.seq.length < x.from) : [];
-  const avail = free.filter(u => !held0.some(x => x.test(byId[u.ids[0]]))), pool0 = avail.length ? avail : free;
-  const fits = pool0.filter(u => !over(u));
-  const catsFree = [...new Set((fits.length ? fits : pool0).map(u => u.cat))];
-  // The no-calculator part of a two-part math test: some states ask only certain categories there.
-  const cp = calcPlan(), offNow = calcOffAt(st.seq.length) && !!cp, cOnly = offNow && cp.cats ? catsFree.filter(c => cp.cats.includes(c)) : [];
-  // One-task samples (prof.sampleLen; Massachusetts science): start with the category the child has seen least, so samples rotate
-  // through Earth, Life, Physical and Technology/Engineering tasks and do not always open with the first category.
-  const sn0 = prof && prof.sampleLen && st.mode === 'sample' ? seenGet() : null, seenIn = c => sn0 ? units.filter(u => u.cat === c).reduce((n, u) => n + u.ids.filter(id => sn0.has(id)).length, 0) : 0;
-  // Questions a state quota brings later (Iowa: nine language questions at the end) keep their places, or word questions on the
-  // passages would use them up and the part would run over (2026-12-30: 19 of 14 in Iowa).
-  const owe = {}; if (st.mode === 'full' && st.subject === 'read' && prof && prof.mix && !prof.xl && !slots && !sh && prof.quota){ const m = new Map(); for (const x of prof.quota) if (x.force && x.cat && x.test) m.set(x.test, { cat: x.cat, n: Math.max(x.n, (m.get(x.test) || { n: 0 }).n) });
-    for (const [t, x] of m) owe[x.cat] = (owe[x.cat] || 0) + Math.max(0, x.n - st.seq.filter(id => byId[id] && t(byId[id])).length); }
-  const cat = (cOnly.length ? cOnly : catsFree).sort((a, b) => ((asked[a] || 0) + (owe[a] || 0)) / share[a] - ((asked[b] || 0) + (owe[b] || 0)) / share[b] || seenIn(a) - seenIn(b) || Object.keys(cats).indexOf(a) - Object.keys(cats).indexOf(b))[0];
-  const smp = st.mode === 'sample', ful = st.mode === 'full', lvR = ful || smp ? lvAsk(lvBody(st.seq.length)) : null, want = lvR ? lvR.L : lv._all;
-  const last = byId[st.seq[st.seq.length - 1]];
-  if ((ful ? want >= 4.5 : want === 4) && !smp && stretchOk() && extra < Math.ceil(target / 6) && !(last && last.stretch)){
-    const s = prefer(sunits.filter(u => u.cat === cat && !used.has(u.ids[0])), seenGet());
-    if (s.length){ let h2 = (st.t0 | 0) ^ st.seq.length; const pk = s[Math.abs(h2) % s.length]; st.seq.push(...pk.ids); return true; }
-  }
-  let h = (st.t0 | 0) ^ st.seq.length * 2654435761; const jitter = id => { let x = h; for (const ch of id) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return ((x >>> 0) % 1000) / 1e4; };
-  // State tests with a set share of non-multiple-choice questions (STAAR: about 1 in 4): prefer those while below the share.
-  // Above the share by more than 15 points, prefer multiple choice instead (some banks are mostly typed answers).
-  const nmN = st.seq.filter(id => byId[id] && byId[id].type !== 'mc').length, nmT = prof && prof.nonMC && !prof.kinds && st.mode === 'full' ? prof.nonMC : 0;
-  // FAST math (2025 released tests): about half multiple choice, a quarter typed answers, a fifth multiselect / table / drop-down.
-  // Prefer the kind of question furthest below its share, when one is within a level of the wanted difficulty.
-  const kindOf = u => { const t = byId[u.ids[0]].type; return t === 'mc' ? 'mc' : t === 'entry' ? 'entry' : 'tei'; };
-  // State profiles can set their own mix (prof.kinds; STAAR 2026 released tests: mostly multiple choice, drag-and-drop the most common other kind, few typed answers).
-  const MIX = st.mode !== 'full' || st.subject !== 'math' ? null : prof && prof.kinds ? prof.kinds : !nmT && bank.style === 'fast' ? { mc: .5, entry: .28, tei: .22 } : null;
-  const kN = {}; if (MIX) st.seq.forEach(id => { const k = kindOf({ ids: [id] }); kN[k] = (kN[k] || 0) + 1; });
-  const need = MIX ? Object.keys(MIX).sort((a, b) => ((kN[a] || 0) - MIX[a] * (st.seq.length + 1)) - ((kN[b] || 0) - MIX[b] * (st.seq.length + 1)))[0] : null;
-  const kpen = u => MIX && kindOf(u) !== need ? (prof && prof.kinds ? 2.1 : 1.1) : 0; // a needed kind one level off beats another kind at the exact level
-  const mcShare = u => u.ids.filter(id => byId[id].type === 'mc').length / u.ids.length; // passage sets count by their share of multiple choice
-  const nmc = !nmT ? () => 0 : nmN < nmT * (st.seq.length + 1) ? mcShare : nmN > (nmT + .15) * (st.seq.length + 1) ? (u => 1 - mcShare(u)) : () => 0;
-  // State quotas inside a category (STAAR: some category-4 questions are personal financial literacy).
-  const q = prof && prof.quota && st.mode === 'full' && prof.quota.find(x => x.cat === cat && (!x.from || st.seq.length >= x.from) && st.seq.filter(id => byId[id] && x.test(byId[id])).length < x.n);
-  const held = prof && prof.quota && st.mode === 'full' ? prof.quota.filter(x => x.from && st.seq.length < x.from) : []; // e.g. the essay waits for the end of the test
-  const inCat0 = free.filter(u => u.cat === cat), inCat1 = inCat0.filter(u => !held.some(x => x.test(byId[u.ids[0]]))), inCat = inCat1.length ? inCat1 : inCat0, qs = q ? pairPref(inCat.filter(u => q.test(byId[u.ids[0]]))) : [];
-  // Reading: a child who has seen every set that opens with this part gets a new set with such questions further inside, before an old
-  // set comes back (2026-12-30: some states repeated a passage in the second or third full test while many sets were still new).
-  const sn2 = st.mode === 'full' && st.subject === 'read' && !slots && !sh && !qs.length ? seenGet() : null, newU = u => !u.ids.some(id => sn2.has(id)) && ![].concat(byId[u.ids[0]].psg || []).some(k => sawP.has(k)), sawP = new Set();
-  if (sn2) sn2.forEach(id => { const i = byId[id]; if (i && i.psg) [].concat(i.psg).forEach(k => sawP.add(k)); });
-  const inside = sn2 && sn2.size && !inCat.some(newU) ? pool0.filter(u => u.ids.length > 1 && newU(u) && !over(u) && u.ids.some(id => byId[id].cat === cat)) : [];
-  const lw = st.mode === 'full' && st.subject === 'read' && LONG_W[st.grade], smpAll = smp && !(prof && prof.sampleLen) ? free.filter(u => share[u.cat] && byId[u.ids[0]].type !== 'write') : [],
-    pool1 = smpAll.length ? smpAll : prefer(qs.length ? qs : inside.length ? inside : inCat, seenGet());
-  const long0 = lw ? pool1.filter(u => (u.words || 0) >= lw && !over(u)) : [], longL = long0.filter(u => byId[u.ids[0]].lvl), long1 = longL.length ? longL : long0; // long sets written at grade level (items/r5-level.js) go first
-  // Grades 6-8: passage sets written at grade reading level (items with lvl: true, items/r8-level.js) go first in full tests.
-  const lvl0 = !long1.length && st.mode === 'full' && st.subject === 'read' && +st.grade >= 6 ? pool1.filter(u => byId[u.ids[0]].lvl && !over(u)) : [];
-  // Every grade 6-8 full reading test gets one paired-text set with cross-text questions (state practice tests in CA, NH, CO, WY
-  // all have them; outside tester's list, 2026-12-22): until one is in the test, a paired set written at grade level goes first.
-  const isPair = u => Array.isArray(byId[u.ids[0]].psg) && byId[u.ids[0]].type !== 'write', hasPair = st.seq.some(id => byId[id] && Array.isArray(byId[id].psg) && byId[id].type !== 'write');
-  const pair0 = hasPair ? [] : lvl0.filter(isPair), lvl1 = pair0.length ? pair0 : lvl0;
-  // Full-length math tests are built from the richer questions (Nick, 2026-12-20: official practice tests are mostly multi-step
-  // stories, two-part and multi-format items; ours were half one-line computations). A plain one-liner is allowed for about
-  // 1 question in 7, like the few short items on real tests; past that a richer question up to a level away wins. The same
-  // question pattern (same wording with other numbers or names) is not used twice in a test while another pattern is free.
-  const fullM = st.mode === 'full' && st.subject === 'math';
-  const plainN = fullM ? st.seq.filter(id => byId[id] && !fullRich(byId[id])).length : 0, tk = fullM ? new Set(st.seq.map(id => byId[id] && tmplKey(byId[id]))) : null,
-    tkOld = fullM ? new Set([...seenGet()].slice(-80).map(id => byId[id] && tmplKey(byId[id]))) : null; // patterns from the latest practice sets: another pattern goes first, so a test is not a repeat of them
-  // Two-part tasks worth 2 points (items/m-tasks.js, m-two.js): about 1 question in 5, spread through the test.
-  // A state profile can ask for fewer (prof.two = share of the test).
-  const twoN = fullM ? st.seq.filter(id => byId[id] && (byId[id].points || 1) > 1).length : 0, twoDue = twoN < Math.floor((st.seq.length + 2) * (prof && prof.two || .2));
-  // Open questions (build an equation, more than one right answer, draw a shape, build a graph; items/m-open.js): about
-  // 1 question in 8 where the grade has them, spread through the test.
-  const openN = fullM ? st.seq.filter(id => byId[id] && isOpen(byId[id])).length : 0, openDue = openN < Math.floor((st.seq.length + 4) / 8);
-  // States whose tests have almost no typed answers (Texas: 1 or 2 equation-editor questions) get at most one typed open question.
-  const fewTyped = fullM && prof && prof.kinds && prof.kinds.entry < .06, typedN = fewTyped ? st.seq.filter(id => byId[id] && byId[id].type === 'entry').length : 0;
-  // Grades 6-8 (state practice tests compared 2026-12-22): about 1 select-all question in 12, and 1 longer story in 4
-  // (more where the state's own questions are wordy: prof.wordy).
-  const multiN = fullM ? st.seq.filter(id => byId[id] && byId[id].type === 'multi').length : 0, multiDue = multiN < Math.floor((st.seq.length + 8) / 12);
-  const wordyN = fullM ? st.seq.filter(id => byId[id] && isWordy(byId[id])).length : 0, wordyDue = wordyN < (prof && prof.wordy || .25) * (st.seq.length + 1);
-  // Skills are spread through a full math test (2026-12-27, measured against the 2025 and 2026 MCAS forms, where each
-  // standard has 1 or 2 of the 40 questions): inside a reporting category the richest questions used to win every time, so
-  // some skills came up four times a test (graphs, money) and others never did (liquid volume and mass, volume, area).
-  // Each question already in the test from the same benchmark now counts against another one from it.
-  const skillOf = it => it && it.align && (it.align['FL-BEST'] || it.align.CCSS) || '', skillN = {};
-  if (fullM) st.seq.forEach(id => { const c = skillOf(byId[id]); if (c) skillN[c] = (skillN[c] || 0) + 1; });
-  // The task at the end is about one or two skills, up to five questions: the questions before it leave those skills alone,
-  // and ask less about the skills next to them (before 2026-12-30, 7 of 22 questions in a short grade 3 test were about time).
-  const taskNear = {}; if (fullM && tasks.length) nextTask().ids.forEach(id => { const c = skillOf(byId[id]); if (c){ skillN[c] = (skillN[c] || 0) + 1; const r = c.replace(/\.[^.]*$/, ''); taskNear[r] = (taskNear[r] || 0) + .25; } });
-  // Thinking questions lead; one-step warm-ups are at most about 1 in 10 of a full test and 2 in 10 of a short one.
-  const oneN = st.seq.filter(id => byId[id] && byId[id].one).length, oneMax = Math.floor((st.seq.length + 1) * (fullM ? .1 : .2)), thinkN = st.seq.filter(id => byId[id] && byId[id].think).length, thinkDue = thinkN < (st.seq.length + 1) * (fullM ? .45 : .5);
-  const low = ful && want < 2.6, tpen = it => (it.one && oneN >= oneMax && !low ? 4 : 0) - (it.think && thinkDue && !(ful && want < 3.4) ? 1.6 : 0); // a child who needs easier questions gets them in a full test too
-  const shAll = Object.values(share).reduce((a, b) => a + b, 0) || 1, catPen = u => 1.4 * Math.max(0, (asked[u.cat] || 0) + .5 - (share[u.cat] || 0) / shAll * target); // free practice: any area at the right level, spread like the state's plan
-  const rpen = u => { if (smp) return smpAll.length ? catPen(u) + (tkS.has(tmplKey(byId[u.ids[0]])) ? 2 : 0) : 0; if (!fullM) return tpen(byId[u.ids[0]]); const it = byId[u.ids[0]], two = (it.points || 1) > 1;
-    return tpen(it) + .9 * (skillN[skillOf(it)] || 0) + (taskNear[skillOf(it).replace(/\.[^.]*$/, '')] || 0) + (isOpen(it) ? (openDue && !(fewTyped && typedN && it.type === 'entry') ? -1.2 : 1.2) : 0) + (fullRich(it) || low ? 0 : plainN >= Math.floor((st.seq.length + 1) / 7) ? 1.6 : 0) + (tk.has(tmplKey(it)) ? 3 : tkOld.has(tmplKey(it)) ? .9 : 0) + (two ? (twoDue ? -1.2 : 1.2) : 0)
-      + (+st.grade >= 6 ? (it.type === 'multi' ? (multiDue ? -1.3 : .8) : 0) + (isWordy(it) ? (wordyDue ? -.9 : 0) : 0) : 0) // grades 6-8: select-all and longer stories
-      + (offNow && calcHeavy(it) ? 4.5 : 0); }; // nothing that really needs a calculator in the no-calculator part
-  // One long passage set per test where the state's design has one (Massachusetts and Rhode Island: a long set with 12 questions).
-  // Passages flagged xl: true (about 1,300+ words, 12 questions; items/r34-level.js and r5- to r8-level.js) go first until the test has one.
-  const isXl = it => { const k = it && [].concat(it.psg || [])[0], q = k && psgOf(k); return !!(q && q.xl); };
-  const xl1 = prof && prof.xl && st.mode === 'full' && st.subject === 'read' && !st.seq.some(id => isXl(byId[id])) ? pool1.filter(u => isXl(byId[u.ids[0]]) && !over(u)) : [];
-  // One long (xl) set per test: once the test has one, the other xl sets wait for a later test.
-  const hasXl = st.mode === 'full' && st.subject === 'read' && st.seq.some(id => isXl(byId[id])), plan = st.mode === 'full' && st.subject === 'read' && (flRead || !prof && /^[K12]$/.test(st.grade) || prof && prof.mix && !prof.xl) && !slots && !sh, // a test with a planned number of questions for each part
-    nx = l => hasXl || (plan && (share[cat] || 0) - (asked[cat] || 0) < 10) ? l.filter(u => !isXl(byId[u.ids[0]])) : l; // no 12-question set for a part that needs only a few more
-  // Which questions of a set still have room in the plan, and how many of its first 5 questions would not (fewer is better).
-  const roomIn = ids => { const a = { ...asked }; for (const k in owe) a[k] = (a[k] || 0) + owe[k]; return ids.filter(id => { const c = byId[id].cat; return (a[c] = (a[c] || 0) + 1) <= (share[c] || 0); }); };
-  // The plan comes before the level (Nehal 2026-12-30: "we still have to make sure the blueprints are followed for each grade and state").
-  // Early in the test, a part that would run far ahead of its pace waits: otherwise one rich set uses up its places and later sets go over.
-  const paceN = u => { if (!plan || u.ids.length < 2) return 0; const c = {}, n = st.seq.length + Math.min(6, u.ids.length); u.ids.forEach(id => { const k = byId[id].cat; c[k] = (c[k] || 0) + 1; }); return Object.keys(c).reduce((m, k) => m + Math.max(0, (asked[k] || 0) + c[k] - (share[k] || 0) * n / target - 2), 0); };
-  const outN = u => u.ids.length < 2 ? 0 : plan ? Math.max(0, Math.min(4, u.ids.length) - roomIn(u.ids).length) : ful && st.subject === 'sci' ? Math.max(0, u.ids.length - roomIn(u.ids).length) : 0;
-  const planIds = l => { const xl = isXl(byId[l[0]]), least = xl ? 6 : 4, most = xl ? 8 : 7, a = { ...asked }, out = new Set(), off = id => Math.abs(qLv(byId[id]) - want), near = l.map((id, i) => [id, off(id) + i / 100 - (flRead && byId[id].cat === 'voc' ? 9 : 0)]).sort((x, y) => x[1] - y[1]).map(x => x[0]); for (const k in owe) a[k] = (a[k] || 0) + owe[k];
-    // Florida: word meanings, figurative language and comparing texts are 35 to 50% of the test and the hardest part to fill, so they come first.
-    for (const id of near){ const c = byId[id].cat; if (out.size < most && (a[c] || 0) < (share[c] || 0)){ out.add(id); a[c] = (a[c] || 0) + 1; } }
-    // Do not leave one to three questions of the plan for a text of its own: give back a few here, or take them along.
-    const cs = new Set(l.map(id => byId[id].cat)), gap = [...cs].reduce((n, c) => n + Math.max(0, (share[c] || 0) - (a[c] || 0)), 0);
-    if (gap > 0 && gap < 4){ const back = 4 - gap; if (out.size - back >= least) for (const id of [...out].slice(-back)) out.delete(id); else for (const id of near) if (!out.has(id) && (a[byId[id].cat] || 0) < (share[byId[id].cat] || 0) && out.size < most + gap){ out.add(id); a[byId[id].cat] = (a[byId[id].cat] || 0) + 1; } }
-    for (const id of near) if (out.size < least) out.add(id);
-    return l.filter(id => out.has(id)); };
-  const easyT = ful && st.subject === 'read' && !!lvR.e; // a child who needs easier texts does not get the long or grade-level ones first
-  const longN = easyT ? [] : nx(long1), lvlN = easyT ? [] : nx(lvl1), poolN = nx(pool1);
-  // Free quick practice goes by the five levels (lvAfter) and by short texts; a text brings three or four questions, so that the level can change between texts.
-  const smpN = smp && !(prof && prof.sampleLen) ? (left > 4 ? 3 : left) : 0, lvIds = u => smpN && u.ids.length > smpN ? u.ids.slice().sort((x, y) => Math.abs(qLv(byId[x]) - want) - Math.abs(qLv(byId[y]) - want)).slice(0, smpN) : u.ids;
-  // One question on a text that is not in the test yet is a lot of reading for one answer: such a text comes last.
-  const textIn = new Set(ful && st.subject === 'read' ? st.seq.flatMap(id => [].concat((byId[id] || {}).psg || [])) : []), loneT = u => { const it = byId[u.ids[0]]; return u.ids.length === 1 && it.psg && it.type !== 'write' && ![].concat(it.psg).some(k => textIn.has(k)) ? 7 : 0; };
-  const fulD = u => { const l = (plan && u.ids.length > 4 ? planIds(u.ids) : u.ids).filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length + (st.subject === 'read' && byId[l[0]].psg ? txtLv(byId[l[0]].psg) : 0) : want; return 1.5 * Math.abs(m - want) + 2 * Math.max(0, m - want - 1) + (st.subject === 'read' ? loneT(u) : 0); };
-  const lvD = u => { if (ful) return fulD(u); if (!smp) return Math.abs(u.diff - want); const l = lvIds(u).filter(id => byId[id].type !== 'write'), m = l.length ? l.reduce((n, id) => n + qLv(byId[id]), 0) / l.length : 3;
-    return 2 * Math.abs(m - want) + 4 * Math.max(0, m - want - .7) + (smpN && u.words > 350 ? Math.min(1.5, (u.words - 350) / 400) : 0) + (l.length ? 0 : 6) + (smpAll.length && u.ids.some(id => smpSeen.has(id)) ? 3.2 : 0) + (u.ids.some(id => byId[id].rsv) ? (want > 2 ? 1.5 : .6) : 0); };
-  const smpSeen = smp ? seenGet() : null; // a question one level off comes before one the child has answered; one two levels off does not
-  const tkS = smp ? new Set(st.seq.map(id => byId[id] && tmplKey(byId[id]))) : new Set();
-  const pick = (xl1.length ? xl1 : longN.length ? longN : lvlN.length ? lvlN : poolN.length ? poolN : pool1).sort((a, b) => over(a) - over(b) || (plan ? 0 : nmc(a) - nmc(b)) || (plan ? 3 * nmc(a) - 3 * nmc(b) : 0) + (lvD(a) + kpen(a) + rpen(a) + 4 * outN(a) + 2 * paceN(a)) - (lvD(b) + kpen(b) + rpen(b) + 4 * outN(b) + 2 * paceN(b)) || jitter(a.ids[0]) - jitter(b.ids[0]))[0];
-  // The test ends on its named length: the last passage sets ask only as many of their questions as still fit, and no set
-  // leaves just 1 or 2 questions over for one more passage (beta tester, 2026-12-23: "labelled 39, presented 41").
-  const single = free.some(u => u !== pick && u.ids.length === 1 && !byId[u.ids[0]].psg && byId[u.ids[0]].type !== 'write' && share[u.cat]);
-  let ask = size(pick); if (ask > 1 && !byId[pick.ids[0]].pt){ if (ask > left) ask = Math.max(1, left); else if (!single && left - ask > 0 && left - ask < 3 && ask > 4) ask -= 3 - (left - ask); }
-  let ids = ask < pick.ids.length && byId[pick.ids[0]].type !== 'write' ? askFrom(pick, ask) : pick.ids;
-  if (smpN && pick.ids.length > smpN){ const k = lvIds(pick); ids = pick.ids.filter(id => k.includes(id)); }
-  // A passage set carries questions for more than one part of the state's plan. Questions for a part that already has its number are
-  // left out, as long as the passage keeps at least 5 questions (a very long one 8). Main-features review, 2026-12-29: some reading
-  // tests had twice the planned questions in one part. Sets a state asks for as a whole stay together.
-  // A set with one kind of question (listening, research) asks only as many as the state's plan still has for it (Wyoming listening: 0 to 6% of the test, so 2 questions, not 4).
-  if (plan && ids.length > 1 && ids.every(id => byId[id].cat === byId[ids[0]].cat)){ const c = byId[ids[0]].cat, r = (share[c] || 0) - (asked[c] || 0) - (owe[c] || 0); if (r >= 2 && r < ids.length || c === 'listen' && r === 1) ids = askFrom(pick, r); else if (r - ids.length === 1 && ids.length > 3) ids = askFrom(pick, ids.length - 1); } // never leave a new text for one question
-  // Which of its questions: the ones nearest the wanted level first (2026-12-30), so that a text with easy and hard questions fits both children.
-  if (plan && ids.length > 4) ids = planIds(ids);
-  // One or two questions left for the end of the test, and no question without a text to fill them: this text takes them along.
-  if (plan && byId[ids[0]].psg && byId[ids[0]].type !== 'write' && !single && left - ids.length > 0 && left - ids.length < 3){
-    const k = new Set(ids), room = id => (asked[byId[id].cat] || 0) + ids.filter(x => byId[x].cat === byId[id].cat).length < (share[byId[id].cat] || 0) ? 0 : 3;
-    const more = pick.ids.filter(id => !k.has(id) && byId[id].type !== 'write').sort((x, y) => room(x) + Math.abs(qLv(byId[x]) - want) - room(y) - Math.abs(qLv(byId[y]) - want)).slice(0, left - ids.length); more.forEach(id => k.add(id));
-    if (more.length) ids = pick.ids.filter(id => k.has(id)); }
-  // Tests without a plan by kind of text (Massachusetts, Rhode Island and more): a long set asks at most 12 questions, another text at most 9, or what the part still needs.
-  // Texas (shape): two single texts and one pair share the reading questions, so that the first two texts do not use them all up.
-  if (ful && st.subject === 'read' && !plan && !slots && ids.length > 5 && byId[ids[0]].psg && byId[ids[0]].type !== 'write'){
-    const c = byId[ids[0]].cat, same = ids.every(id => byId[id].cat === c), r = same ? (share[c] || 0) - (asked[c] || 0) : 0; let max = isXl(byId[ids[0]]) ? 12 : r > 4 && r < 12 ? r : 9;
-    if (sh && same && c === sh.cat){ const got = new Set(st.seq.map(id => byId[id]).filter(x => x && x.psg && x.type !== 'write' && x.cat === c).map(x => [].concat(x.psg).join('+'))).size, of = sh.singles + sh.pairs - got, wait = got < 1 ? 2 : got < 2 ? 1 : 0; // one or two places wait for the short answer and the dictionary question
-      max = of > 0 ? Math.max(5, Math.min(10, Math.ceil((r - wait) / of))) : Math.max(5, r); }
-    if (ids.length > max){ const k = new Set(ids.map((id, i) => [id, Math.abs(qLv(byId[id]) - want) + i / 100]).sort((x, y) => x[1] - y[1]).slice(0, max).map(x => x[0])); ids = ids.filter(id => k.has(id)); } }
-  st.seq.push(...ids);
-  return true;
+function pickSend(all){
+  const b = { a: 'next', tk: st.tk, ans: pickAns(), ...(all ? { all: 1 } : {}) }, k = JSON.stringify(b); let e = PICKS.get(k); if (e && !e.bad) return e;
+  e = { r: null, bad: null }; PICKS.set(k, e); if (PICKS.size > 12) PICKS.delete(PICKS.keys().next().value);
+  e.p = pickCall({ ...b, seen: seenSend() }).then(d => { e.r = d; }, x => { e.bad = x; }); return e;
 }
-
-/* Topic practice (Family plan): a short set of questions on one skill, easy to hard, with feedback after each answer. */
-const TOPICS = window.OWL_TOPICS || {};
-// Standards: Florida B.E.S.T. (default) or Common Core for families in other states. Common Core codes come from the topic a question belongs to.
-const CCSS = window.OWL_CCSS || {};
-let STD = (() => { try { return localStorage.getItem('owl.std') === 'cc' ? 'cc' : 'fl'; } catch(e){ return 'fl'; } })();
-const CCID = {}, CCBANK = new Set();
-const ccTag = (k, l) => { for (const it of l){
-  if (it.align && it.align.CCSS){ CCID[it.id] = it.align.CCSS; CCBANK.add(k); continue; }   // item-level tag (reading)
-  const t = CCSS[k] && TOPICS[k] && TOPICS[k].find(t => TOPICS.match(t, it)); if (t && CCSS[k][t.id]){ CCID[it.id] = CCSS[k][t.id].cc.join(', ') || 'Extra practice'; CCBANK.add(k); } } };
-const ccTagState = l => { for (const it of l) if (it.align && it.align.CCSS) CCID[it.id] = it.align.CCSS; }; // state-only questions carry their own Common Core codes
-/* Where the questions come from. On the published site they are not in the page: the build (tools/build-site.cjs) leaves
-   window.OWL_PACKS, and need(bank, state) gets one bank ('3', 'R5', 'S8') from our server the first time it is used. The
-   server decides how much this visitor gets (src/bank.js). Straight from public/ (the nightly check, local work) all
-   questions are already here and need() does nothing.
-   need() waits for the answer, because everything after it (picking questions, building a test) reads the bank at once.
-   packSoon() gets a bank ahead of time in the background, so there is rarely anything to wait for. */
-const LESSONS = window.OWL_LESSONS || {};
-const PACKS = window.OWL_PACKS || null, packGot = {}, packPools = {}, packKept = new Set();   // got: bank -> tier; pools: 'TX|3' -> tier
-let packErr = false;
-const packUrl = (k, s, p) => `/api/bank?k=${encodeURIComponent(k)}&s=${encodeURIComponent(s)}${p ? '&only=p' : ''}`;
-const packPoolKey = (k, s) => PACKS.pools[s + '|' + k] ? s + '|' + k : '';
-const packHas = (k, s) => !!packGot[k] && (!packPoolKey(k, s) || !!packPools[packPoolKey(k, s)]);
-// Lists a state test works out from the bank (ST.lazy) are made again when questions arrive or leave.
-const packLazy = () => { for (const p of Object.keys(STATE.lazy)) for (const x of Object.keys(STATE.items)) if (x.startsWith(p + '-') && !packKept.has(x)) delete STATE.items[x]; };
-const lessonHold = k => { LESSONS[k] = Object.fromEntries((PACKS.lessonIds[k] || []).map(id => [id, { hold: true }])); };
-// "TX-3" is a list in OWL_STATE.items; "OWL_CO_SCI~5" is a test's own list, window.OWL_CO_SCI[5].
-const packPut = (p, l) => { const [n, x] = p.split('~'), o = x ? (window[n] = window[n] || {}) : STATE.items; if (l) o[x || p] = l; else delete o[x || p]; };
-function packIn(k, s, d){
-  if (d.bank){ BANK[k].items = d.bank.items; if (d.bank.passages) BANK[k].passages = d.bank.passages; BANK[k].nx = d.bank.nx || []; Object.assign(STATE.passages, d.bank.shared);
-    if (d.bank.lessons) LESSONS[k] = d.bank.lessons; ccTag(k, d.bank.items); packGot[k] = d.tier; }
-  for (const [p, x] of Object.entries(d.pools || {})){
-    // "TOP.NE-S8": more questions of this bank for one state's quick sample (tools/build-site.cjs says why).
-    if (p.startsWith('TOP.')){ const has = new Set(BANK[k].items.map(i => i.id)), add = x.items.filter(i => !has.has(i.id)); BANK[k].items = BANK[k].items.concat(add); Object.assign(STATE.passages, x.passages); ccTag(k, add); continue; }
-    packPut(p, x.items); Object.assign(STATE.passages, x.passages); packKept.add(p); ccTagState(x.items); }
-  if (packPoolKey(k, s)) packPools[packPoolKey(k, s)] = d.tier;
-  packLazy();
+// "The internet connection dropped": the page keeps trying and goes on by itself.
+function pickSay(t){ const nb = document.getElementById('next'); let m = document.getElementById('flowmsg'); if (!m && nb){ m = document.createElement('p'); m.id = 'flowmsg'; m.className = 'flowmsg'; m.setAttribute('role', 'status'); flowPut(m); } if (m) m.textContent = t; }
+// Gets what comes after the last question that is here. then(true): there is more; then(false): that was all.
+function pickMore(then, all){
+  if (st.end || !st.tk) return then(false);
+  const me = ++pickW, s0 = st, tk = st.tk, go1 = n => { const e = pickSend(all), use = () => { if (me !== pickW || st !== s0 || st.tk !== tk) return; if (e.r){ clearTimeout(w); pickPut(e.r); save(); return then(e.r.add.length > 0); }
+      if (e.bad && e.bad.status === 410) return then(false); if (!all || n > 3) pickSay('The internet connection dropped. Your answers are safe. Trying again…'); if (all && n > 5) return then(false); setTimeout(() => { if (me === pickW && st === s0) go1(n + 1); }, Math.min(8000, 800 * n)); };
+    if (e.r) use(); else e.p.then(use); };
+  const w = setTimeout(() => { if (me === pickW && st === s0) pickSay('Getting the next question…'); }, 700); go1(1);
 }
-function packDrop(k){
-  delete packGot[k]; BANK[k].items = []; BANK[k].nx = []; if (BANK[k].passages) BANK[k].passages = {}; lessonHold(k);
-  for (const x of Object.keys(packPools)) if (x.endsWith('|' + k)){ PACKS.pools[x].forEach(p => { if (p.startsWith('TOP.')) return; packPut(p, null); packKept.delete(p); }); delete packPools[x]; }
-  packLazy();
+// After every saved answer: ask for what comes after the last question, before the child presses Next.
+function pickPre(){ clearTimeout(pickPreT); if (!st || !st.started || st.done || st.end || !st.tk || st.pre || !st.seq || st.i !== st.seq.length - 1) return;
+  pickPreT = setTimeout(() => { try { const id = st.seq[st.i]; if (st.started && !st.done && !st.end && st.i === st.seq.length - 1 && byId[id] && (st.mode === 'topic' ? st.chk && st.chk[id] : st.ans[id] !== undefined)) pickSend(); } catch(e){} }, st.mode === 'topic' ? 0 : 120); }
+// The scores that decide where a practice starts: this subject and grade, the latest ones.
+function pickHist(){
+  const l = ((fam.hist || {})[st.kid] || []).filter(x => subjOfResult(x) === st.subject && x.grade === st.grade && x.n > 0 && x.got >= 0).sort((x, y) => (x.t1 || x.t0 || 0) - (y.t1 || y.t0 || 0)), t = l.filter(x => x.mode === 'topic:' + st.topic).slice(-14);
+  return l.filter((x, i) => i >= l.length - 24 || t.includes(x)).map(x => [x.mode, x.got, x.n, x.t1 || x.t0 || 0]);
 }
-function need(k, s){
-  if (!PACKS || !BANK[k] || packHas(k, s || '')) return true;
-  try {
-    const x = new XMLHttpRequest(); x.open('GET', packUrl(k, s || '', packGot[k]), false); x.send();
-    const d = x.status === 200 && JSON.parse(x.responseText); if (!d || !d.ok) throw new Error('questions: ' + x.status);
-    packIn(k, s || '', d); packErr = false; return true;
-  } catch(e){ packErr = true; return false; }
+// Starts the practice in st (its kind, topic and time are set). The page stays as it is until the first question is here.
+let pickGo = null, pickS = 0; // pickGo: the practice whose first question is on its way
+function pickStart(more, then){
+  const s0 = st, me = ++pickS, here = () => st === s0 && me === pickS, go1 = () => { if (!here()) return; pickGo = s0; const pl = planOf(), sv = pl && plGet(), pw = pl && pl.weeks ? (sv ? planNow(sv, pl) : PLANS.current(PLANS.schoolStart(), pl.weeks.length)).n : 1;
+    pickCall({ a: 'start', u: st.subject, g: st.grade, s: curState(), m: st.mode, t0: st.t0, tp: st.topic, d: st.daily ? 1 : 0, pd: st.planDay, wn: st.wn, pw, cp: curPart && curPart.id === st.topic ? curPart.i + 1 : 0, hist: pickHist(), seen: seenSend(), ...more })
+      .then(d => { if (!here()) return; pickGo = null; if (!d.add){ st = fresh(st.grade, st.kid, st.subject); save(); render(); return; } byId = {}; st.seq = []; st.started = true; pickPut(d); then(); }, () => { if (here()){ pickGo = null; packOops(go1); } }); };
+  st.started = false; st.seq = []; st.tk = null; st.end = 0; st.n = 0; st.cats = null; st.rep = null; items = []; go1();
 }
-async function packSoon(k, s){
-  if (!PACKS || !BANK[k] || packHas(k, s || '')) return;
-  const only = !!packGot[k];
-  try { const r = await fetch(packUrl(k, s || '', only), { credentials: 'same-origin' }), d = r.ok && await r.json(); if (d && d.ok && !packHas(k, s || '') && only === !!packGot[k]) packIn(k, s || '', d); } catch(e){}
+// The page was opened again: the questions of the practice come once more. A practice from before 2026-12-31 has no ticket yet and gets one.
+let pickOp = null;
+function pickOpen(){
+  const s0 = st, app = document.getElementById('app'); if (pickOp && pickOp.s === s0 && !pickOp.bad) return; const me = pickOp = { s: s0, bad: 0 };
+  app.innerHTML = '<p class="note" role="status">Loading your practice…</p>'; clearInterval(tick); tick = null;
+  const old = () => ({ a: 'old', u: st.subject, g: st.grade, s: curState(), m: st.mode, t0: st.t0, tp: st.topic, d: st.daily ? 1 : 0, pd: st.planDay, wn: st.wn, x: { ids: st.seq, r: st.done || st.mode !== 'topic' ? st.seq.length : Math.max(st.i + 1, st.lvEnd || 0), le: st.lvEnd, lh: st.lvh, l0: st.lv0, lN: st.lvN, dp: st.dpart, dt: st.dtop, wq: st.wq, wt: st.wt } });
+  pickCall(st.tk ? { a: 'open', tk: st.tk } : old()).then(d => { if (st !== s0) return; pickOp = null; if (!d.add || !d.add.length){ st = fresh(st.grade, st.kid, st.subject); save(); return render(); }
+    const at = st.seq[st.i]; pickIn(d); st.seq = d.add; st.tk = d.tk || st.tk; st.n = d.n; st.end = d.end; st.i = Math.max(0, st.seq.indexOf(at)); for (const x of ['wq', 'wt', 'lvEnd', 'lvh', 'lv0', 'lvN']) delete st[x]; if (st.seq.some(id => !byId[id])) st.seq = st.seq.filter(id => byId[id]); save(); render(); },
+    x => { if (st !== s0) return; me.bad = 1; if (x.status === 410 || x.status === 400){ pickOp = null; st = fresh(st.grade, st.kid, st.subject); save(); return render(); } packOops(); });
 }
-// After signing in or out, buying a plan or changing a child's grade, a bank that no longer fits this visitor is let go.
-function packCheck(){
-  if (!PACKS || !['in', 'out'].includes(fam.state)) return false;
-  let n = 0;
-  for (const k of Object.keys(packGot)){ const s = Object.keys(SUBJ).find(x => SUBJ[x].pre === k.slice(0, -1)), g = k.slice(-1);
-    const mine = fam.state === 'in' && fam.kids.some(c => nearG(s, c.grade) === g), want = mine ? family(s) ? 'full' : 'free' : fam.state === 'in' && fam.kids.some(c => ALLG.indexOf(c.grade) === ALLG.indexOf(g) + 1) ? 'free' : 'guest'; // the same rule as tierFor in src/bank.js
-    if (packGot[k] !== want){ packDrop(k); n++; } }
-  return n > 0;
+// The practice is over: words for the report that depend on the questions asked. Without internet the report goes on without them.
+function pickDone(){
+  const s0 = st, end = r => { if (st !== s0 || st.rep) return; st.rep = r; save(); render(); }; if (st.repW) return; Object.defineProperty(st, 'repW', { value: 1, enumerable: false });
+  pickCall({ a: 'done', tk: st.tk, ans: pickAns() }).then(d => end({ lv: d.lv || {}, hard: d.hard || '', same: d.same }), () => end({ lv: {}, hard: '' })); setTimeout(() => end({ lv: {}, hard: '' }), 4000);
 }
-if (PACKS){ PACKS.ccOn.forEach(k => CCBANK.add(k)); Object.keys(BANK).forEach(lessonHold); }
-else { for (const k of Object.keys(BANK)) ccTag(k, BANK[k].items); if (STATE) Object.values(STATE.items).forEach(ccTagState); }
 const ccMode = () => STD === 'cc' && CCBANK.has(Object.keys(BANK).find(x => BANK[x] === bank));
-const stdCode = it => ccMode() ? (CCID[it.id] || 'Extra practice') : it.align['FL-BEST'];
+const stdCode = it => ccMode() ? (it.cc || 'Extra practice') : it.align['FL-BEST'];
 // Some states teach their own science topics in a grade (a topic's home names them, e.g. 'FL'). A family there sees that
 // list first; everyone else sees the national list first. topicsOf = the list this state teaches, topicsAll = that list, then the rest.
 // window.OWL_SCI_LIST['S3~TX'] = 'inquiry matter ...' gives a state's list in its own order (items/state-sci.js, SCI_OWN).
+/*@both*/
 const topicsOf = (key, s) => { const a = TOPICS[key] || [], sl = (window.OWL_SCI_LIST || {})[key + '~' + s]; if (sl) return sl.split(' ').map(id => a.find(t => t.id === id)).filter(Boolean); if (!a.some(t => t.home)) return a; const own = a.filter(t => ` ${t.home || ''} ${t.also || ''} `.includes(` ${s} `)); return own.length ? own : a.filter(t => !t.home); };
 const topicsAll = (key, s) => { const a = TOPICS[key] || [], c = topicsOf(key, s); return c.length === a.length ? a : c.concat(a.filter(t => !c.includes(t) && (!t.only || t.only.split(' ').includes(s)))); }; // only: 'FL' = a topic about one state, shown nowhere else
+/*@end*/
 // A state with its own grade 8 list sees plain names: "Grade 7 review: Atoms" is only right where the grade 7 list is the state's, too.
 // The child whose page is open, not the one who practiced last on this device (a second device showed another name, 2026-12-30).
 function pageState(){ try { const k = curView() === 'family' && famChild && kidById(famChild); if (k) return k.state || ''; } catch(e){} return curState(); }
+/*@both*/
 for (const t of TOPICS.S8 || []) if (/^Grade \d review: /.test(t.name)) { const long = t.name, short = long.replace(/^Grade \d review: /, ''); Object.defineProperty(t, 'name', { enumerable: true, configurable: true, get: () => (window.OWL_SCI_LIST || {})['S8~' + pageState()] ? short : long }); }
 const topicsFor = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return k ? topicsAll(k, curState()) : []; };
 const topicsAlso = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank), a = (window.OWL_SCI_ALSO || {})[k + '~' + curState()]; return a ? { from: a.from, list: a.ids.split(' ').map(id => (TOPICS[k] || []).find(t => t.id === id)).filter(Boolean) } : { from: '', list: [] }; }; // earlier grades that the state's test also covers
 const topicsCore = () => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return k ? topicsOf(k, curState()) : []; };
 const ccEntry = t => { const k = Object.keys(BANK).find(x => BANK[x] === bank); return CCSS[k] && CCSS[k][t.id]; };
-const ccOf = t => ccEntry(t) ? ccEntry(t).cc.join(', ') : [...new Set(topicPool(t).flatMap(it => String((it.align && it.align.CCSS) || '').split(', ')).filter(Boolean))].sort().slice(0, 4).join(', '); // reading topics: codes from their questions
+/*@end*/
+const ccOf = t => ccEntry(t) ? ccEntry(t).cc.join(', ') : ((packMeta() || {}).cc || {})[t.id] || ''; // reading topics: codes from their questions, worked out on the server
 const ccNote = t => ccMode() && ccEntry(t) && ccEntry(t).note ? ` title="${esc(ccEntry(t).note)}"` : '';
 // Extra search words for topics, so parents and kids can type everyday words ("times", "clock", "money").
 const TOPIC_WORDS = [
@@ -588,317 +234,28 @@ const TOPIC_WORDS = [
 const topicWords = t => TOPIC_WORDS.filter(([re]) => re.test(t.id + ' ' + t.name)).map(x => x[1]).join(' ') + (ccMode() ? ' ' + (ccOf(t) || '') : '');
 /* Simulation practice (Beta8 tester, 2026-12-27: nothing on the page said "simulation", and a search for the word found nothing). Every
    investigation set whose questions use a simulation (items/sci-sim.js) can be practiced on its own: its questions stay together, in order. */
+/*@both*/
 const isSimQ = it => !!(it && it.fig && it.fig.k === 'sim');
 const setKey = it => String([].concat(it.psg || [])[0] || '');
-let simList = [], simFrom = null;
-function simSets(){
-  if (simFrom === byId) return simList;
-  const by = new Map(), bare = n => n.replace(/^(The|A|An) /, '');
-  if (st.subject === 'sci') for (const it of Object.values(byId)) if (it.psg && !it.stretch && !it.pt){ const k = setKey(it); if (!by.has(k)) by.set(k, []); by.get(k).push(it); }
-  simFrom = byId;
-  return simList = [...by].filter(([k, its]) => psgOf(k) && its.filter(isSimQ).length >= 2)
-    .map(([k, its]) => ({ id: 'sim-' + k, name: String(psgOf(k).title || 'Investigation').replace(/^Task:\s*/, ''), sim: k, codes: [], onT: its.some(i => i.onT) }))
-    .sort((a, b) => b.onT - a.onT || bare(a.name).localeCompare(bare(b.name)));
-}
+/*@end*/
 const SIM_WORDS = 'simulation simulations simulator interactive virtual lab labs experiment experiments investigation investigations';
+/*@both*/
 const topicOf = () => topicsFor().find(t => t.id === st.topic) || (String(st.topic).startsWith('sim-') ? simSets().find(t => t.id === st.topic) : undefined);
+/*@end*/
 const modeKey = () => st.mode === 'topic' ? (st.daily ? 'daily' : `topic:${st.topic}`) : st.mode;
-/* Marks from items/_tidy.js: it.one = a one-step warm-up, it.rsv = a reserve copy, it.think = a hand-written thinking question.
-   Reserve copies are left out unless deep is asked for: a child who needs more basic practice, or who has finished the rest of a skill. */
-const topicPool = (t, deep = false) => t.sim ? Object.values(byId).filter(it => !it.stretch && !it.pt && setKey(it) === t.sim) : Object.values(byId).filter(it => !it.stretch && !it.reason && !it.pt && !it.tst && (deep || !it.rsv) && TOPICS.match(t, it)); // reasoning questions built for state tests stay on tests
 // Weekly plan days are short: at most 10 questions a day (Nick, 2026-12-15). Full-test days stay full length.
+/*@both*/
 const PLAN_DAY_N = 10;
 const TOPIC_N = 10; // Topic sets: 10 questions (Nick, 2026-12-16). Kids can try again for more.
-// Question "families": the same stem with only numbers or names changed (e.g. five picture graphs about books read).
-// spread() picks unseen questions first but keeps any one family to as few repeats as the pool allows.
-const stemFam = it => String(it.q || it.stem || '').replace(/<[^>]+>/g, '').replace(/[\d.,/]+/g, '#').replace(/\b[A-Z][a-z]+\b/g, 'N').slice(0, 40);
-// A "rich" question tells a story in several sentences or uses a table/graph with a question about it.
-const isRich = it => { const t = String(it.stem || '').replace(/<[^>]+>/g, ''); return (t.match(/[.?!](\s|$)/g) || []).length >= 3 || t.split(/\s+/).length >= 28 || /^g[K1-8](r|ops)-/.test(it.id); };
-// A story question told twice in one set feels padded even when its numbers differ. Two stories repeat each other
-// when they share most of their words (numbers and names left out). Short drills ("8 + 5 = ?") are not stories.
-const STORY = new Map();
+/*@end*/
 // Splits text after . ! or ? when `next` (a character class) starts the next piece. Written without a regex lookbehind:
 // Safari before 16.4 cannot read a file that has one, so the whole app, sign-in included, did nothing on older iPads
 // (beta family, 2026-12-23). tools/sweep.cjs checks every script for this.
 const splitSents = (t, next) => { const out = []; let from = 0; for (const m of t.matchAll(new RegExp(`[.!?](\\s+)${next ? `(?=${next})` : ''}`, 'g'))){ out.push(t.slice(from, m.index + 1)); from = m.index + m[0].length; } return out.concat(t.slice(from)); };
-function storyWords(it){
-  let w = STORY.get(it); if (w !== undefined) return w;
-  const l = String(it.q || it.stem || '').replace(/<[^>]+>/g, ' ').replace(/[A-Z][a-z]+/g, (m, i, s) => /^\S\s$/.test(s.slice(Math.max(0, i - 2), i)) ? ' ' : m).toLowerCase().match(/[a-z]{3,}/g) || [];
-  w = l.length >= 9 ? new Set(l) : null; STORY.set(it, w); return w;
-}
-function sameStory(a, b){
-  if (a.passage || b.passage) return false; // questions about one text belong together
-  if (a.word && b.word) return a.word === b.word; // K-2 word questions (items/k2-words.js): never the same word twice in a set
-  const A = storyWords(a), B = storyWords(b); if (!A || !B) return false;
-  let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return n / (A.size + B.size - n) >= .6;
-}
-// What a question asks for: its last sentence without numbers, names and quotes. "Which appeal does this sentence use?"
-// about five different sentences is still the same task five times. A few tasks are worded many ways, so they get one name.
-const TASKS = [[/\b(appeals?|ethos|pathos|logos)\b/i, 'appeal'], [/\blinear\b/i, 'linear'], [/\b(domain|range) of the function/i, 'domain']];
-const askOf = it => { const t = String(it.stem || '').replace(/<[^>]+>/g, ' '), c = TASKS.find(([re]) => re.test(t)); if (c) return c[1]; if (it.psg) return null;
-  const l = t.replace(/"[^"]*"|\{[^}]*\}/g, ' ').split(/[.?!:]\s+/).map(x => x.trim()).filter(Boolean).pop() || ''; return l.replace(/\b[A-Z][a-z]+\b/g, 'N').replace(/[^A-Za-z ]+/g, ' ').replace(/\s+/g, ' ').trim() || null; };
-const askedN = (told, it) => { const k = askOf(it); return k ? told.filter(x => askOf(x) === k).length : 0; };
-// Picks n from a sorted list: a story already told in this set comes last, then questions seen before, then a task
-// already asked in this set (the most asked last), then list order. cap = the most times one task may be asked.
-/* Grades 6 to 8 also hold question makers shared with grades 3 to 5 (prefixes like "washable", its/it's, "Marcus, pass the salt").
-   They stay for topic review, but mixed sets reach for the grade's own ones first. */
-const OWN68 = new Set(['appeal', 'device', 'conn', 'root68', 'case', 'intens', 'struct', 'mod', 'verbal', 'voice', 'mood', 'nonr', 'coord', 'dash', 'perf']);
-const belowLv = it => { const m = /^r([678])lang-([A-Za-z0-9]+)-/.exec(it.id); return !!m && (!OWN68.has(m[2]) || (m[1] === '8' && (m[2] === 'case' || m[2] === 'intens'))); };
-function pickFresh(list, n, seen, told, used = new Set(), cap = 99){
-  const out = [];
-  while (out.length < n){
-    let best = null, bs = Infinity;
-    for (const it of list){ if (used.has(it.id) || (cap < 99 && askedN(told, it) >= cap)) continue;
-      const v = (told.some(x => sameStory(x, it)) ? 20 : 0) + (seen.has(it.id) ? 10 : 0) + (belowLv(it) ? 6 : 0) + Math.min(9, askedN(told, it)); if (v < bs){ best = it; bs = v; if (!v) break; } }
-    if (!best) break;
-    used.add(best.id); told.push(best); out.push(best);
-  }
-  return out;
-}
-function spread(sorted, n, seen, cnt = {}, told = [], onlyNew = false){
-  const again = it => told.some(x => sameStory(x, it));
-  const out = [], pass = list => { for (let cap = 1; out.length < n && cap <= n; cap++) for (const it of list){ if (out.length >= n) break; const f = stemFam(it); if (!out.includes(it) && (cnt[f] || 0) < cap && (!fresh || !again(it))){ cnt[f] = (cnt[f] || 0) + 1; out.push(it); told.push(it); } } };
-  let fresh = true; // new stories first (even a story seen in an earlier set beats telling one twice in this set)
-  pass(sorted.filter(it => !seen.has(it.id))); pass(sorted.filter(it => seen.has(it.id)));
-  if (out.length < n && !onlyNew){ fresh = false; pass(sorted); }
-  return out;
-}
-/* A simulation is worth opening when several questions use it, as on the state tests (Beta8 tester, 2026-12-27). In mixed practice the
-   first simulation that comes up brings 3 or 4 of its questions, asked one after another in the order they were written. Any other
-   simulation picked for one lone question gives its place up. n = questions kept together, spare = questions that can fill a gap. */
-function chainSims(seq, n, len, spare = [], kinds = 1){
-  const has = seq.filter(id => isSimQ(byId[id]) && byId[id].psg); if (!has.length) return seq;
-  const seen = seenGet(), ok = it => !it.stretch && !it.reason && !it.pt && it.type !== 'write', keep = [];
-  for (const id of has){ const k = setKey(byId[id]); if (keep.length < kinds && !keep.some(b => b.k === k)){ const all = Object.values(byId).filter(it => ok(it) && setKey(it) === k); // the set's simulation questions come first, then others about the same investigation
-    const pick = all.slice().sort((a, b) => isSimQ(b) - isSimQ(a) || seq.includes(b.id) - seq.includes(a.id) || seen.has(a.id) - seen.has(b.id)).slice(0, n); if (pick.length >= 3) keep.push({ k, at: id, ids: all.filter(it => pick.includes(it)).map(it => it.id) }); } }
-  if (!keep.length) return seq;
-  const block = new Set(keep.flatMap(b => b.ids)), out = [];
-  for (const id of seq){ const b = keep.find(x => x.at === id); if (b) out.push(...b.ids); else if (!has.includes(id) && !block.has(id)) out.push(id); }
-  // The places come first from questions on the same skill, so one skill does not fill the set.
-  const tOf = id => (topicsFor().find(t => TOPICS.match(t, byId[id])) || {}).id, bt = new Set([...block].map(tOf));
-  for (const same of [true, false]) for (let i = out.length - 1; i >= 0 && out.length > len; i--) if (!block.has(out[i]) && (!same || bt.has(tOf(out[i])))) out.splice(i, 1);
-  for (const id of spare) if (out.length < len && !out.includes(id) && !isSimQ(byId[id])) out.push(id);
-  return out;
-}
-/* How a child is doing: 3 = most answers right, 1 = most wrong, 2 = in between or not known yet. Looks at the last sets on this skill first
-   (at least 10 answers), then at the last results in the subject. */
-function levelOf(kid, subj, g, tid){
-  const all = ((fam.hist || {})[kid] || []).filter(x => subjOfResult(x) === subj && x.grade === g && x.n > 0 && x.got >= 0).sort((x, y) => (x.t1 || x.t0 || 0) - (y.t1 || y.t0 || 0));
-  for (const [l, least] of [[tid ? all.filter(x => x.mode === 'topic:' + tid).slice(-2) : [], 10], [all.slice(-6), 20]]){ const n = l.reduce((a, x) => a + x.n, 0); if (n >= least){ const p = l.reduce((a, x) => a + x.got, 0) / n; return p >= .8 ? 3 : p < .5 ? 1 : 2; } }
-  return 2;
-}
-/* A topic set for a skill that has thinking questions (Nehal, 2026-12-28: old easy questions "keep popping up in bunch").
-   New and multi-step questions come first. One-step warm-ups: at most 1 of 10 (2 in K to 2), none for a child who is doing well, up to 5 for a
-   child who needs the basics. Reserve copies fill a place only when nothing better is new. */
-function thinkSeq(t, all, seen, j){
-  const lv = levelOf(st.kid, st.subject, st.grade, t.id), ok = it => !seen.has(it.id), cnt = {}, told = [], out = [];
-  const inv = st.subject === 'sci' && all >= 8 ? oneSet(t, lv === 1 ? 3 : 4, seen, j) : [], want = all - inv.length; told.push(...inv);
-  const pool = topicPool(t, true).filter(x => !inv.length || !x.psg).sort((a, b) => j(a.id) - j(b.id)), part = f => pool.filter(f);
-  const T = part(it => it.think), M = part(it => !it.think && !it.one && !it.rsv), O = part(it => it.one && !it.rsv), RM = part(it => it.rsv && !it.one), RO = part(it => it.rsv && it.one);
-  const near = l => l.slice().sort((a, b) => Math.abs((a.diff || 2) - (lv === 1 ? 2 : lv + 1)) - Math.abs((b.diff || 2) - (lv === 1 ? 2 : lv + 1)) || j(a.id) - j(b.id));
-  const add = (l, n) => { n = Math.min(n, want - out.length); if (n > 0) out.push(...spread(l.filter(x => !out.includes(x) && ok(x)), n, seen, cnt, told, true)); };
-  const share = n => Math.round(want * n / 10), warm = share(lv === 3 ? 0 : lv === 2 ? (+st.grade >= 3 ? 1 : 2) : 5);
-  add(O, warm); add(near(T), share([0, 3, 6, 8][lv])); add(near(M.filter(x => !x.psg)), want); add(near(T), want); add(near(M), want);
-  if (lv === 1) add(RO, share(2)); add(RM, want); add(O, share(lv === 1 ? 5 : 4) - out.filter(x => x.one).length);
-  // Everything better has been seen: the thinking questions come round again before a fifth warm-up does (a sixth, for a child who needs the basics).
-  if (out.length < want) out.push(...spread(near(T.concat(M)).filter(x => !out.includes(x)), want - out.length, new Set(), cnt, told));
-  if (out.length < want) out.push(...spread(pool.filter(x => !out.includes(x)), want - out.length, seen, cnt, told));
-  // A small skill can run out of different-looking questions: fill the set with what is left, warm-ups last.
-  if (out.length < want) out.push(...near(T.concat(M)).concat(RM, O).filter(x => !out.includes(x)).slice(0, want - out.length));
-  const seq = out.slice(0, want).sort((a, b) => (b.one || 0) - (a.one || 0) || (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id));
-  if (inv.length) seq.splice(Math.floor(seq.length / 2), 0, ...inv); // single questions, the investigation, then the hardest ones
-  return seq.map(i => i.id);
-}
-/* One investigation for a science topic set: n questions on the same text and data, one after the other in the order they were written, with
-   the simulation questions first in line. A set the child has not seen comes first. Written answers stay in the tests, where a parent scores them. */
-function oneSet(t, n, seen, j){
-  const by = new Map(), mine = {}, topic = topicPool(t);
-  for (const it of topic) if (it.psg){ const k = setKey(it); mine[k] = (mine[k] || 0) + 1; }
-  for (const it of Object.values(byId)) if (it.psg && mine[setKey(it)] > 1 && !it.stretch && !it.reason && !it.pt && it.type !== 'write'){ const k = setKey(it), l = by.get(k) || by.set(k, []).get(k); if (!l.some(x => x.stem === it.stem && (x.parts || [{}])[0].stem === (it.parts || [{}])[0].stem)) l.push(it); }
-  const gs = [...by.entries()].map(([k, l]) => ({ l, k, f: l.filter(x => !seen.has(x.id)) })).filter(g => g.f.length >= 3).sort((a, b) => (b.f.length === b.l.length) - (a.f.length === a.l.length) || j(a.k) - j(b.k));
-  if (!gs.length) return [];
-  const own = new Set(topic.map(x => x.id)), g = gs[0], pick = g.f.slice().sort((a, b) => !!isSimQ(b) - !!isSimQ(a) || own.has(b.id) - own.has(a.id) || j(a.id) - j(b.id)).slice(0, n);
-  return g.f.filter(x => pick.includes(x));
-}
-/* Mixed sets (weekly practice): warm-ups past the limit give their place to a thinking or multi-step question on the same skill. */
-function thinWarm(ids, max = Math.round(ids.length / 5)){
-  if (!ids.some(id => byId[id] && byId[id].one)) return ids;
-  const seen = seenGet(), used = new Set(ids), ts = topicsFor(), told = ids.map(id => byId[id]).filter(Boolean), lv = levelOf(st.kid, st.subject, st.grade); let n = 0; if (lv === 1) max *= 2;
-  return ids.map(id => { const it = byId[id]; if (!it || !it.one || ++n <= max) return id;
-    const t = ts.find(t => TOPICS.match(t, it)), c = t ? topicPool(t).filter(x => !x.one && !x.psg && !used.has(x.id) && !told.some(y => y !== it && sameStory(y, x))).sort((a, b) => seen.has(a.id) - seen.has(b.id) || !!b.think - !!a.think || told.filter(y => stemFam(y) === stemFam(a)).length - told.filter(y => stemFam(y) === stemFam(b)).length || mixId(a.id) - mixId(b.id))[0] : null;
-    if (!c) return id; used.add(c.id); told.push(c); return c.id; });
-}
-/* Skills practiced on passages: a set stays with three to five texts and asks a few questions about each, one text after the other, so a child
-   digs into a text and does not read ten of them for ten questions. New questions and thinking questions come first. */
-function passSeq(t, want, seen, j){
-  const lv = levelOf(st.kid, st.subject, st.grade, t.id), goal = lv === 1 ? 1.7 : lv === 3 ? 3 : 2.6, by = new Map(), out = [];
-  for (const it of topicPool(t)) if (it.psg){ const k = String(it.psg); if (!by.has(k)) by.set(k, []); by.get(k).push(it); }
-  const off = l => Math.abs(l.reduce((a, x) => a + (x.diff || 2), 0) / l.length - goal), fresh = l => l.filter(x => !seen.has(x.id));
-  const gs = [...by.entries()].map(([k, l]) => { const f = fresh(l); return { l, f, s: (f.length ? 0 : 100) + (f.length < 2 ? 2 : 0) + off(f.length ? f : l) * 2 - (lv > 1 && f.some(x => x.think) ? 2 : 0) + j(k) / 7e5 }; }).sort((a, b) => a.s - b.s);
-  const take = (g, l, n) => { const q = l.filter(x => !out.includes(x)).sort((a, b) => (b.think || 0) - (a.think || 0) || Math.abs((a.diff || 2) - goal) - Math.abs((b.diff || 2) - goal) || j(a.id) - j(b.id)).slice(0, n); out.push(...q); };
-  for (const g of gs) if (out.length < want) take(g, g.f.length ? g.f : g.l, Math.min(4, want - out.length));
-  for (const g of gs) if (out.length < want) take(g, g.l, want - out.length);
-  if (out.length < want) out.push(...topicPool(t).filter(x => !out.includes(x)).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)).slice(0, want - out.length));
-  // easier texts first, and inside a text easier questions first
-  const ks = [...new Set(out.map(x => String(x.psg || x.id)))], avg = k => { const l = out.filter(x => String(x.psg || x.id) === k); return l.reduce((a, x) => a + (x.diff || 2), 0) / l.length; };
-  ks.sort((a, b) => avg(a) - avg(b));
-  return ks.flatMap(k => out.filter(x => String(x.psg || x.id) === k).sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id))).map(x => x.id);
-}
-const mixId = id => { let x = st.t0 | 0; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return x >>> 0; };
-function topicSeq(t){
-  if (t.sim) return topicPool(t).map(i => i.id);
-  const want = st.planDay ? PLAN_DAY_N : TOPIC_N, seen = seenGet(), h = st.t0 | 0;
-  const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
-  if (!curPart && topicPool(t).filter(it => it.psg).length > topicPool(t).length * .8) return passSeq(t, want, seen, j);
-  if (!curPart && topicPool(t).some(it => it.think)) return thinkSeq(t, want, seen, j);
-  // About 6 of every 10 are story or multi-step questions when the topic has them (Nick, 2026-12-16: "too simplistic").
-  // A lesson part with a pattern puts its matching questions first (when there are enough of them).
-  const pr = curPart && curPart.id === t.id && curPart.re, inPart = it => pr && pr.test(it.stem || '') ? 0 : 1, base = topicPool(t), fit = pr ? base.filter(x => !inPart(x)).length : 0;
-  const pool = (fit >= want ? base.filter(x => !inPart(x)) : base).sort((a, b) => (fit >= 4 ? inPart(a) - inPart(b) : 0) || seen.has(a.id) - seen.has(b.id) || belowLv(a) - belowLv(b) || j(a.id) - j(b.id)), rich = pool.filter(isRich), cnt = {}, told = [];
-  const r1 = spread(rich, Math.min(rich.length, Math.ceil(want * 0.6)), seen, cnt, told, true), pick = r1.concat(spread(pool.filter(x => !r1.includes(x)), want - r1.length, seen, cnt, told));
-  return chainSims(pick.sort((a, b) => (a.diff || 2) - (b.diff || 2) || j(a.id) - j(b.id)).map(i => i.id), 4, want, pool.map(i => i.id));
-}
-/* HOW HARD THE NEXT QUESTION IS is decided on our server (src/levels.js; Nehal 2026-12-30: "Move rules to server side"). This page sends which
-   answers were right or wrong, without a name, an account or the questions, and gets a level back. The rules must not come back into this file.
-   The question goes out as soon as an answer is given (lvPre in save), so the reply is there before the child presses Next. No reply in time
-   (no internet): the set goes on at the level it has, and the next question asks again with all answers so far. */
-const qLv = it => it.lv || 3; // written into the bank by tools/build-site.cjs
-const LVQ = new Map(); let lvO = null, lvWait = 0, lvPreT = 0;
-// The answers of these questions as the server wants them: [0 wrong, 1 right, 2 right on the second try, 3 not scored; level; number of the text or 0].
-function lvList(ids, full){
-  let g = 0, last = ''; return ids.map(id => { const it = byId[id], k = it && it.psg ? setKey(it) : ''; if (k && k !== last) g++; last = k;
-    const no = !it || it.type === 'write' || (full && it.stretch), ok = !no && correct(it, st.ans[id]); return [no ? 3 : !ok ? 0 : !full && st.try1 && st.try1[id] !== undefined ? 2 : 1, it ? qLv(it) : 3, k ? g : 0]; });
-}
-// Earlier scores that decide where a set starts: the same skill, or the whole subject.
-function lvHist(tid){
-  return ((fam.hist || {})[st.kid] || []).filter(x => subjOfResult(x) === st.subject && x.grade === st.grade && x.n >= 5 && x.got >= 0 && (!tid || x.mode === 'topic:' + tid)).sort((x, y) => (x.t1 || x.t0 || 0) - (y.t1 || y.t0 || 0)).slice(-12);
-}
-const lvWeak = id => (st.dpart || {})[id] === 'fix';
-// The request for place at of the set that is open, or null when that place needs none.
-function lvBody(at){
-  const b = { k: '', s: curState() || 'FL', u: st.subject, h: st.lvh || [], q: [] };
-  if (st.mode === 'topic'){
-    if (!st.lv0 || at >= st.seq.length || at < (st.lvEnd || 0)) return null;
-    const one = st.daily ? null : topicOf(), done = st.seq.slice(0, at); if (!st.daily && (!one || one.sim)) return null;
-    b.k = 'set'; const w = st.daily && lvWeak(st.seq[at]); if (w){ b.z = 1; b.h = []; } b.q = lvList(st.daily ? done.filter(id => lvWeak(id) === w) : done); return b; }
-  if (at < st.seq.length) return null;
-  if (st.mode === 'weekly'){ if (!st.wq || at >= st.wq.length) return null; b.k = 'week'; b.q = lvList(st.seq); return b; }
-  if (st.mode !== 'sample' && st.mode !== 'full') return null;
-  const n = (sets[st.mode] || sets.sample).length; if (st.seq.filter(id => !(byId[id] || {}).stretch).length >= n) return null;
-  b.k = st.mode === 'full' ? 'full' : 'free'; b.q = lvList(st.seq, st.mode === 'full'); if (b.k === 'free') return b;
-  b.n = n; if (bank.style === 'star') b.y = 1; if (b.s === 'NC') b.h = lvHist(null).map(x => [x.got, x.n]); return b; // NC picks a form from earlier scores
-}
-function lvSend(b){
-  const k = JSON.stringify(b); let e = LVQ.get(k); if (e && !(e.bad && Date.now() - e.bad > 4000)) return e;
-  e = { r: null, bad: 0 }; LVQ.set(k, e); if (LVQ.size > 40) LVQ.delete(LVQ.keys().next().value);
-  e.p = fetch('/api/next', { method: 'POST', credentials: 'omit', headers: { 'content-type': 'application/json' }, body: k }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.L){ e.r = d; if (d.m !== undefined) st.lvM = d.m; } else e.bad = Date.now(); }).catch(() => { e.bad = Date.now(); });
-  return e;
-}
-// The reply for this place if it is here; else the level the set has now.
-function lvAsk(b){
-  const e = b && LVQ.get(JSON.stringify(b)); let r = e && e.r; if (r){ st.lvN = r.L; if (r.m !== undefined) st.lvM = r.m; } else { const L = st.lvN || (st.mode === 'full' ? 3 : 2); r = { L, room: 1 }; }
-  lvO = r.o || Array.from({ length: 40 }, (_, c) => { const d = c % 5 + 1 - r.L; return d > 0 ? 3 * d : -d; }); return r;
-}
-// Runs then() as soon as the reply for place at is here, at the latest after 2 seconds. True: it was here already (then() has run).
-function lvReady(at, then){
-  const b = lvBody(at), e = b && lvSend(b); if (!e || e.r || e.bad){ then(); return true; }
-  const me = ++lvWait, t0 = st.t0, i = st.i, go1 = () => { if (me !== lvWait) return; lvWait++; if (st.t0 === t0 && st.i === i) then(); };
-  e.p.then(go1); setTimeout(go1, 2000); return false;
-}
-// After every saved answer: ask for the place after the last question, before the child presses Next.
-function lvPre(){ clearTimeout(lvPreT); if (!st.started || st.done || st.mode === 'topic' || !Array.isArray(st.seq) || st.i !== st.seq.length - 1) return;
-  lvPreT = setTimeout(() => { try { if (st.started && !st.done && st.i === st.seq.length - 1 && st.ans[st.seq[st.i]] !== undefined){ const b = lvBody(st.seq.length); if (b) lvSend(b); } } catch(e){} }, 120); }
-const lvOff = it => lvO[qLv(it) - 1 + (it.think ? 5 : 0) + (it.one ? 10 : 0) + (it.rsv ? 20 : 0)];
-// Fills places a to b (b not included) of the set that is open with questions near level L. Nothing before place a is touched.
-function lvFill(a, b, L, set){
-  const one = st.mode === 'topic' && !st.daily ? topicOf() : null; if (one && one.sim) return;
-  const seen = seenGet(), seq = st.seq, was = seq.slice(), h = (st.t0 | 0) + a, ts = one ? null : topicsFor();
-  const rnd = id => { let x = h; for (const c of String(id)) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1000 / 1000; };
-  const told = seq.slice(0, a).map(id => byId[id]).filter(Boolean), ok = it => it.type !== 'write';
-  const cost = it => lvOff(it) + (seen.has(it.id) ? 2.5 : 0) + (told.some(x => x !== it && sameStory(x, it)) ? 5 : 0) + .9 * told.filter(x => x !== it && !x.psg && stemFam(x) === stemFam(it)).length + .3 * Math.min(4, askedN(told, it)) + (belowLv(it) ? .8 : 0) + .4 * rnd(it.id);
-  if (one){
-    const asked = new Set(seq.slice(0, a)), base = topicPool(one, true).filter(it => ok(it) && !asked.has(it.id)), n = b - a, got = [];
-    const pr = curPart && curPart.id === one.id && curPart.re, fit = pr ? base.filter(x => pr.test(x.stem || '')) : [], pool = fit.length >= seq.length - a ? fit : base;
-    const l0 = Object.values(byId), texty = !curPart && topicPool(one).filter(it => it.psg).length > topicPool(one).length * .8;
-    // The questions of one text (or one science investigation) stay together: the best text for this level, then the next one.
-    const fromTexts = (list, least) => { const by = new Map(); for (const it of list) if (it.psg){ const k = setKey(it); (by.get(k) || by.set(k, []).get(k)).push(it); }
-      const read = new Set([...asked].map(id => byId[id]).filter(x => x && x.psg).map(setKey)), lastK = a && byId[seq[a - 1]] && byId[seq[a - 1]].psg ? setKey(byId[seq[a - 1]]) : '';
-      while (got.length < n){ const need = n - got.length; let best = null;
-        for (const [k, l] of by){ const c = l.filter(x => !got.includes(x)).sort((x, y) => cost(x) - cost(y)).slice(0, Math.min(need, 4)); if (c.length < least) continue;
-          const v = c.reduce((m, x) => m + cost(x), 0) / c.length + (need - c.length) * .45 + (read.has(k) && k !== lastK ? 2 : 0) + .4 * rnd(k); if (!best || v < best.v) best = { v, c, k }; }
-        if (!best) return; got.push(...best.c.sort((x, y) => (st.subject === 'sci' ? 0 : qLv(x) - qLv(y)) || l0.indexOf(x) - l0.indexOf(y))); told.push(...best.c); by.delete(best.k); } };
-    if (texty) fromTexts(pool, 1);
-    else if (set){ // the middle of a science set is one investigation, as on the state tests
-      const mine = {}; for (const it of pool) if (it.psg) mine[setKey(it)] = (mine[setKey(it)] || 0) + 1;
-      fromTexts(l0.filter(it => it.psg && mine[setKey(it)] > 1 && !asked.has(it.id) && !seen.has(it.id) && !it.stretch && !it.reason && !it.pt && ok(it)), 3); if (!got.length) return 0;
-      // Too hard right now: ask single questions and look again after the next answer, as long as this skill has enough single ones near the child's level.
-      if (got.reduce((m, x) => m + qLv(x), 0) > got.length * (L + 1) && pool.filter(it => !it.psg && qLv(it) <= L + 1).length >= seq.length - a) return 0; }
-    const lone = pool.filter(it => !it.psg), rest = lone.length >= n ? lone : pool.filter(it => !isSimQ(it));
-    while (got.length < n){ let best = null, bv = Infinity; for (const it of rest.length > got.length ? rest : pool) if (!got.includes(it)){ const v = cost(it) + (it.psg ? .8 : 0); if (v < bv){ bv = v; best = it; } } if (!best) break; got.push(best); told.push(best); }
-    if (got.length < n) return 0;
-    if (!got.some(x => x.psg)) got.sort((x, y) => qLv(x) - qLv(y) || rnd(x.id) - rnd(y.id));
-    const ids = got.map(x => x.id), out = seq.slice(0, a).concat(ids), spare = seq.slice(a).filter(id => !ids.includes(id)); // the places after this group are filled again when it is over
-    st.seq = out.concat(spare.slice(0, seq.length - out.length));
-  } else for (let i = a; i < b; i++){ // daily and weekly mixes: each place keeps its skill
-    const it = byId[seq[i]]; if (!it || !ok(it) || isSimQ(it) || 0){ if (it) told.push(it); continue; }
-    const t = ts.find(x => st.daily ? x.id === (st.dtop || {})[it.id] : TOPICS.match(x, it)); if (!t){ told.push(it); continue; }
-    const key = it.psg ? setKey(it) : '', others = new Set(seq.filter((id, k) => k !== i && byId[id] && byId[id].psg).map(id => setKey(byId[id]))), used = new Set(seq.filter((_, k) => k !== i));
-    const th = x => THEMES.findIndex(re => re.test(`${x.stem || ''} ${x.text || ''}`)), many = k => k >= 0 && seq.filter((id, m) => m !== i && byId[id] && th(byId[id]) === k).length >= THEME_MAX;
-    const no5 = x => set === 5 && qLv(x) === 5; let best = it, bv = no5(it) ? 1e9 : cost(it) - .05;
-    for (const x of topicPool(t, L <= 2)){ if (used.has(x.id) || no5(x) || !ok(x) || isSimQ(x) || (key && others.has(key) ? !x.psg || setKey(x) !== key : x.psg && others.has(setKey(x))) || (st.subject === 'sci' && many(th(x)))) continue; const v = cost(x) + (x.psg && !it.psg ? .8 : 0); if (v < bv){ bv = v; best = x; } }
-    told.push(best); if (best === it) continue;
-    seq[i] = best.id; for (const m of [st.dpart, st.dtop]) if (m && m[it.id] !== undefined){ m[best.id] = m[it.id]; delete m[it.id]; }
-  }
-  items = st.seq.map(id => byId[id]).filter(Boolean); return b - a;
-}
-// Picks the next question, text or investigation of a topic set or a daily 10. Called when the set starts and after each checked answer.
-function lvNext(at){
-  const b = st.mode === 'topic' ? lvBody(at) : null; if (!b) return;
-  const one = st.daily ? null : topicOf(), done = st.seq.slice(0, at), left = st.seq.length - at, L = lvAsk(b).L; let n = 1, got = 0;
-  if (!st.daily){ const tp = topicPool(one); if (!curPart && tp.filter(it => it.psg).length > tp.length * .8) n = left > 4 ? 3 : left; }
-  if (one && st.subject === 'sci' && at >= 3 && left > 3 && !curPart && !done.some(id => byId[id] && byId[id].psg)) got = lvFill(at, at + 3, L, 1);
-  if (!got) got = lvFill(at, at + n, L);
-  st.lvEnd = at + (got || n);
-}
-/* THE WEEKLY 20 (Nehal 2026-12-30): the same rule as the daily 10, with no hints and a limit on the hardest questions. The whole set is planned at
-   the start (st.wq: which skill each place is for), and each question is chosen when the child gets to it. A changed answer counts from the next
-   new question on. Reading asks 3 or 4 questions on each text (st.wt: [place, how many]); before, it had up to 14 texts with one question each. */
-// Which questions (so which skills) the set is planned with: the last plan weeks, or the state's own mix of topics in a subject without a weekly plan (social studies).
-function wkPlan(){ const l = weeklySeq(st.wn || WEEKLY_N); if (l.length) return l; st.wq = null; st.seq = []; while (extend()); const ids = st.seq.filter(id => !byId[id].stretch); st.seq = []; return ids; }
-function wkStart(ids){
-  st.wt = [];
-  if (st.subject === 'read'){ const txt = ids.filter(id => byId[id].psg), lone = ids.filter(id => !byId[id].psg);
-    if (txt.length > 1){ const n = Math.ceil(txt.length / 4), out = [];
-      for (let b = 0; b < n; b++){ out.push(...lone.slice(Math.round(lone.length * b / (n + 1)), Math.round(lone.length * (b + 1) / (n + 1)))); const m = Math.floor(txt.length / n) + (b < txt.length % n ? 1 : 0); st.wt.push([out.length, m]); out.push(...Array(m).fill(null)); }
-      out.push(...lone.slice(Math.round(lone.length * n / (n + 1)))); let k = 0; ids = out.map(id => id === null ? txt[k++] : id); } }
-  st.wq = ids; st.seq = []; st.lv0 = 1; st.lvh = lvHist(null).map(x => +(x.got / x.n).toFixed(2));
-}
-// The best text for this level with n questions, most of them on the skills of these plan weeks.
-function wkText(a, n, L, top, room){ // room: how many more extra hard questions this practice may have
-  const seen = seenGet(), used = new Set(st.seq), h = (st.t0 | 0) + a, ts = weeklyTopics().map(o => ({ ...o, t: topicsFor().find(x => x.id === o.id) })).filter(o => o.t);
-  const rnd = id => { let x = h; for (const c of String(id)) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1000 / 1000; };
-  const read = new Set(st.seq.flatMap(id => [].concat((byId[id] || {}).psg || []))), core = topicsFor(), by = new Map();
-  for (const it of Object.values(byId)) if (it.psg && it.type !== 'write' && !it.stretch && !it.reason && !it.pt && !it.tst && (L <= 2 || !it.rsv) && !used.has(it.id) && ![].concat(it.psg).some(k => read.has(k) || (psgOf(k) || {}).xl) && !(top && qLv(it) === 5)){ const k = [].concat(it.psg).join('+'); (by.get(k) || by.set(k, []).get(k)).push(it); }
-  const old = new Set([...seen].map(id => byId[id]).filter(x => x && x.psg).flatMap(x => [].concat(x.psg))), have = {}; for (const id of st.seq){ const t = byId[id] && ts.find(o => TOPICS.match(o.t, byId[id])); if (t) have[t.id] = (have[t.id] || 0) + 1; }
-  let best = null, bv = Infinity;
-  for (const [k, l] of by){ const cost = it => { const o = ts.find(x => TOPICS.match(x.t, it)); return lvOff(it) + (seen.has(it.id) ? 2.5 : 0) + (o ? .15 * (have[o.id] || 0) - (o.cur ? .5 : 0) : core.some(x => TOPICS.match(x, it)) ? 1.2 : 2.5) + (belowLv(it) ? .8 : 0); };
-    const c = []; for (const it of l.map(it => [cost(it), it]).sort((x, y) => x[0] - y[0]).map(x => x[1])) if (c.length < n && !c.some(x => stemFam(x) === stemFam(it)) && (qLv(it) < 5 || c.filter(x => qLv(x) === 5).length < room)) c.push(it); if (c.length < Math.min(n, 2)) continue;
-    const v = c.reduce((m, x) => m + cost(x), 0) / c.length + (n - c.length) * .8 + (k.split('+').some(x => old.has(x)) ? 1.5 : 0) + (k.includes('+') && L <= 2 ? .6 : 0) + .5 * rnd(k); if (v < bv){ bv = v; best = c; } }
-  const l0 = Object.values(byId); return best ? best.sort((x, y) => l0.indexOf(x) - l0.indexOf(y)).map(x => x.id) : [];
-}
-function wkNext(){
-  const a = st.seq.length; if (!st.wq || a >= st.wq.length) return false;
-  const r = lvAsk(lvBody(a)), L = r.L, top = !!r.top, blk = (st.wt || []).find(b => b[0] === a);
-  const ids = blk ? wkText(a, blk[1], L, top, r.room) : [], n = blk ? Math.max(1, ids.length) : 1;
-  st.seq = st.seq.concat(ids, st.wq.slice(a + ids.length));
-  if (!ids.length) lvFill(a, a + 1, L, top ? 5 : 0);
-  else if (n < blk[1]) st.wt.push([a + n, blk[1] - n]); // a short text: the rest of its places go to another one
-  st.wq = st.seq; st.seq = st.wq.slice(0, a + n); items = st.seq.map(id => byId[id]).filter(Boolean); return true;
-}
-function lvStart(then){ if (!st.seq.length) return then(); st.lv0 = 1; st.lvh = lvHist(st.daily ? null : st.topic).map(x => +(x.got / x.n).toFixed(2)); st.lvEnd = 0; st.lvN = 0; lvReady(0, () => { lvNext(0); then(); }); }
 // Weekly practice (paid plans): 20 questions mixed from the plan topics of the last four weeks, this week included,
 // and from earlier weeks when those four hold fewer than 5 topics.
 // The current week gets the biggest share; unseen questions come first. Empty if the bank has no plan.
+/*@both*/
 function weeklyTopics(pl = planOf(), sv = pl && plGet(), min = 5){
   if (!pl || !pl.weeks) return [];
   const n = sv ? planNow(sv, pl).n : PLANS.current(PLANS.schoolStart(), pl.weeks.length).n;
@@ -907,50 +264,7 @@ function weeklyTopics(pl = planOf(), sv = pl && plGet(), min = 5){
   for (let w = n; w >= 1 && (w > n - 4 || out.length < min); w--) for (const d of (pl.weeks[w - 1] || {}).days || []) if (d.topic && !d.review && !out.some(o => o.id === d.topic)) out.push({ id: d.topic, cur: w === n });
   return out;
 }
-// Share out the 20: the current week's topics count double.
-function weeklyShare(ts, N){
-  const wt = ts.map(o => o.cur ? 2 : 1), tot = wt.reduce((a, b) => a + b, 0), want = ts.map((_, i) => Math.floor(N * wt[i] / tot));
-  for (let i = 0; want.reduce((a, b) => a + b, 0) < N; i = (i + 1) % ts.length) want[i]++;
-  return want;
-}
-const THEME_MAX = 3, THEMES = [/fossil|trilobite|dinosaur/i, /volcan|\blava\b|magma/i, /earthquake/i, /\bmoons?\b|eclipse/i, /magnet/i, /\bramps?\b|roller coaster/i, /\bpeas?\b/i];
-function weeklySeq(N = WEEKLY_N){
-  // Science: no topic gets more than 3 of the 20 (Beta8 tester, 2026-12-27), which takes at least 7 topics, so older plan weeks add some,
-  // then grade 8's review topics from grades 6 and 7. Never a topic the plan has not reached: with fewer than 7 topics the limit is the smallest that fills the set.
-  const sci = st.subject === 'sci', pl0 = planOf(), least = Math.ceil(N / 3), ts0 = weeklyTopics(pl0, pl0 && plGet(), sci ? least : 5);
-  if (sci && ts0.length && ts0.length < least){ const mix = id => [...id + (st.t0 | 0)].reduce((x, c) => Math.imul(x ^ c.charCodeAt(0), 16777619), 7) >>> 0;
-    for (const t of topicsFor().filter(t => /^Grade \d review/.test(t.name) && !ts0.some(o => o.id === t.id) && topicPool(t).length >= 10).sort((a, b) => mix(a.id) - mix(b.id)).slice(0, least - ts0.length)) ts0.push({ id: t.id, cur: false }); }
-  const ts = ts0.map(o => ({ ...o, t: topicsFor().find(t => t.id === o.id) })).filter(o => o.t), top = Math.max(1, Math.ceil(N / Math.max(1, ts.length)), Math.min(3, N));
-  if (!ts.length) return [];
-  const seen = seenGet(), h = st.t0 | 0, j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
-  const pools = ts.map(o => topicPool(o.t).sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id)));
-  const want = weeklyShare(ts, N);
-  if (sci) for (let i = 0; i < want.length; i++) while (want[i] > top){ const k = want.indexOf(Math.min(...want)); if (want[k] >= top) break; want[i]--; want[k]++; }
-  const used = new Set(), told = [], lists = pools.map((p, i) => pickFresh(p, want[i], seen, told, used, 3));
-  // Top up from any topic with questions left, then interleave so topics are mixed.
-  for (const cap of [3, 99]) for (let i = 0, k = 0; lists.reduce((a, l) => a + l.length, 0) < N && k < ts.length * N; k++, i = (i + 1) % ts.length){ const [it] = pickFresh(pools[i], 1, seen, told, used, cap); if (it) lists[i].push(it); }
-  const seq = []; for (let r = 0; seq.length < N && lists.some(l => l[r]); r++) lists.forEach(l => { if (l[r] && seq.length < N) seq.push(l[r].id); });
-  if (st.subject !== 'sci') return seq;
-  // Science: at most 3 questions about one scene (fossils, volcanoes...) while other questions are left (Beta8 tester, 2026-12-27: 7 of 20 on fossils).
-  const themeOf = it => { const x = `${it.stem || ''} ${it.text || ''} ${it.psg ? (psgOf(setKey(it)) || {}).title || '' : ''}`, i = THEMES.findIndex(re => re.test(x)); return i; }, count = {};
-  const rest = []; for (let r = 0; pools.some(p => p[r]); r++) pools.forEach(p => { if (p[r] && !used.has(p[r].id)) rest.push(p[r]); });
-  const poolOf = it => pools.findIndex(p => p.includes(it)), per = {}; for (const id of seq){ const p = poolOf(byId[id]); per[p] = (per[p] || 0) + 1; }
-  const room = x => (per[poolOf(x)] || 0) < top;
-  for (let i = 0; i < seq.length; i++){ const th = themeOf(byId[seq[i]]); if (th < 0) continue; if ((count[th] || 0) < THEME_MAX){ count[th] = (count[th] || 0) + 1; continue; }
-    const k = rest.findIndex(x => { const y = themeOf(x); return !seen.has(x.id) && room(x) && (y < 0 || (count[y] || 0) < THEME_MAX) && askedN(told, x) < 3 && !told.some(z => sameStory(z, x)); });
-    if (k >= 0){ const [x] = rest.splice(k, 1), y = themeOf(x); if (y >= 0) count[y] = (count[y] || 0) + 1; told.push(x); per[poolOf(byId[seq[i]])]--; per[poolOf(x)] = (per[poolOf(x)] || 0) + 1; seq[i] = x.id; } }
-  // One simulation with 3 or 4 of its questions, in the middle of the set, when this week's topics have one.
-  if (!seq.some(id => isSimQ(byId[id]) && byId[id].psg) && !(prof && prof.simFixed)){ const x = pools.flat().filter(it => isSimQ(it) && it.psg && it.type !== 'write').sort((a, b) => seen.has(a.id) - seen.has(b.id) || j(a.id) - j(b.id))[0]; if (x && seq.length >= 8) seq.splice(seq.length >> 1, 1, x.id); }
-  const out = chainSims(seq, 3, N, rest.sort((a, b) => room(b) - room(a)).map(i => i.id));
-  // The simulation's questions can push their topic over the limit again: trade the skill's other questions for ones on skills with room.
-  { const by = {}; for (const id of out){ const p = poolOf(byId[id]); by[p] = (by[p] || 0) + 1; }
-    const themes = {}; for (const id of out){ const y = themeOf(byId[id]); if (y >= 0) themes[y] = (themes[y] || 0) + 1; }
-    for (let i = out.length - 1; i >= 0; i--){ const o = byId[out[i]], p = poolOf(o); if (by[p] <= top || (o.psg && out.some(id => isSimQ(byId[id]) && setKey(byId[id]) === setKey(o)) && (isSimQ(o) || out.filter(id => setKey(byId[id]) === setKey(o)).length <= 3))) continue;
-      const ok = c => !out.includes(c.id) && !isSimQ(c) && !((themes[themeOf(c)] || 0) >= THEME_MAX) && !out.some(id => sameStory(byId[id], c));
-      const x = pools.map((l, k) => [l, k]).sort((a, b) => (by[a[1]] || 0) - (by[b[1]] || 0)).filter(([, k]) => (by[k] || 0) < top).map(([l]) => l.find(ok) || l.find(c => !out.includes(c.id) && !isSimQ(c))).filter(Boolean).sort((a, b) => seen.has(a.id) - seen.has(b.id))[0]; if (!x) continue;
-      const y0 = themeOf(o), y1 = themeOf(x); if (y0 >= 0) themes[y0]--; if (y1 >= 0) themes[y1] = (themes[y1] || 0) + 1; by[p]--; const q = poolOf(x); by[q] = (by[q] || 0) + 1; out[i] = x.id; } }
-  return out;
-}
+/*@end*/
 /* Mini-lessons (items/lessons.js): a short Learn it page with a real-life example and a picture, shown before
    the first plan day of a topic, or any time from the Lesson button. */
 const lessonOf = id => { const L = (LESSONS[bankKey()] || {})[id]; return L && !L.hold && !L.card ? L : undefined; }; // card: a free account has only the example for the skill card
@@ -1127,7 +441,9 @@ function owlTalk(L){
 /* Lesson series: a topic that bundles several skills has extra parts (L.parts), each a full two-page lesson with its own
    title and an optional pattern (re) that points the practice set at that part's questions. Each time a child starts
    practice from a lesson, the next part comes up the following time (saved per child, per topic). */
+/*@both*/
 const lessonParts = L => L ? [L, ...(L.parts || [])] : [];
+/*@end*/
 const lpKey = id => `owl.lpart.${st.kid || 'guest'}.${bankKey()}.${id}`;
 const lpNext = id => { const n = lessonParts(lessonOf(id)).length; let v = -1; try { v = +localStorage.getItem(lpKey(id)); if (!isFinite(v) || localStorage.getItem(lpKey(id)) === null) v = -1; } catch(e){} return n ? (v + 1) % n : 0; };
 let curPart = null; // { id, i, re } of the lesson part the current topic set follows
@@ -1211,10 +527,12 @@ function showLesson(id, start, page = 1, pi = null){
   goPractice();
 }
 /* Weekly practice plan (Family plan): 36 weeks, three practice days a week. Progress is kept on this device per child. */
+/*@both*/
 const PLANS = window.OWL_PLANS || {};
 const bankKey = () => Object.keys(BANK).find(x => BANK[x] === bank);
 const planFor = (key, s) => PLANS[`${key}~${s}`] || PLANS[key]; // a state with its own topic list has its own plan, e.g. 'S3~FL'
 const planOf = () => planFor(bankKey(), curState());
+/*@end*/
 const plKey = () => `owl.plan.${st.kid || 'guest'}.${bankKey()}`;
 function plGet(){ let v = null; try { v = JSON.parse(localStorage.getItem(plKey())) || null; } catch(e){} if (v && v.v !== 2 && PLANS.schoolStart){ v = { ...v, start: PLANS.schoolStart(), shift: 0, v: 2 }; plSet(v); } return v; }  // older plans started at week 1 on the start day
 function plSet(v){ try { v ? localStorage.setItem(plKey(), JSON.stringify({ ...v, at: Date.now() })) : localStorage.removeItem(plKey()); syncMark(plKey()); } catch(e){} }
@@ -1294,7 +612,7 @@ function whoAsk(k, then){
 function startTopic(id, day){
   resumeAsk = false; st.preview = pvFor(st.kid);
   st.mode = 'topic'; st.topic = id; st.daily = 0; st.chk = {}; st.try1 = {}; st.planDay = day || null;
-  st.started = true; jotReset(); st.t0 = Date.now(); st.seq = topicSeq(topicOf()); lvStart(() => { save(); render(); goPractice(); });
+  jotReset(); st.t0 = Date.now(); pickStart({}, () => { save(); render(); goPractice(); });
 }
 // Free plan: 3 quick samples per child (or guest device) per subject per day. Family is unlimited.
 const SAMPLE_CAP = 3;
@@ -1310,8 +628,7 @@ function startTest(mode, day){
   resumeAsk = false; st.preview = pvFor(st.kid);
   if (mode === 'sample' && !family()){ if (sampleCapped()) { render(); return; } try { localStorage.setItem(capKey(), samplesToday() + 1); syncMark(capKey()); } catch(e){} }
   st.mode = mode; st.daily = 0; st.planDay = day || null; st.wn = mode === 'weekly' && day ? PLAN_DAY_N : null;
-  st.started = true; jotReset(); st.pre = 1; st.t0 = Date.now(); st.seq = []; st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); save(); setup(st.grade); st.wq = null; st.lvN = 0; if (mode === 'weekly') wkStart(thinWarm(wkPlan()));
-  lvReady(0, () => { if (!st.seq.length) extend(); save(); render(); goPractice(); });
+  jotReset(); st.pre = 1; st.t0 = Date.now(); st.tl = null; st.part2 = 0; st.partAsk = 0; tlReset(); setup(st.grade); pickStart({}, () => { save(); render(); goPractice(); });
 }
 let st = null; st = load() || fresh();
 const hadOpen = !!(st && st.started && !st.done && !st.kid);
@@ -1322,7 +639,7 @@ function fresh(g, kid, subject){ return { kid: kid || null, home: homeOf(kid), s
 // refresh used to open whichever child had tapped last.
 function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)), me = sessionStorage.getItem('owl.tab'); if (me && !(s && s.kid === me)){ const w = JSON.parse(localStorage.getItem('owl.wip.' + me)); if (w && w.kid === me && w.started && !w.done) return w; } return s; } catch(e){ return null; } }
 var svAt = 0; // when this tab last saved
-function save(){ if (document.hidden && tabNewer()) return; lvPre(); svAt = Date.now(); try { sessionStorage.setItem('owl.tab', st.kid || ''); localStorage.setItem(KEY, JSON.stringify(st)); if (st.kid) wipCloud(); if (st.kid) wipOpen(st) ? localStorage.setItem(WIPK + st.kid, JSON.stringify({ ...st, sv: svAt })) : localStorage.removeItem(WIPK + st.kid); } catch(e){} qaCount(); }
+function save(){ if (document.hidden && tabNewer()) return; pickPre(); svAt = Date.now(); try { sessionStorage.setItem('owl.tab', st.kid || ''); localStorage.setItem(KEY, JSON.stringify(st)); if (st.kid) wipCloud(); if (st.kid) wipOpen(st) ? localStorage.setItem(WIPK + st.kid, JSON.stringify({ ...st, sv: svAt })) : localStorage.removeItem(WIPK + st.kid); } catch(e){} qaCount(); }
 /* The same test open in two tabs: the tab that comes to the front takes over what the other one saved, so neither writes older answers
    over newer ones, and a test finished in one tab is not open in the other. The start time moves when the clock waits, so a test is
    known by its first questions. */
@@ -1641,8 +958,8 @@ async function loadFam(again){
   const held = !!st.kid && st.home === undefined;
   if (st.kid && kidById(st.kid)) st.home = homeOf(st.kid);
   if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
-  if (!family() && !st.started && (st.mode === 'full' || st.mode === 'weekly')){ st.mode = 'sample'; save(); }
-  if (family() && !st.started && st.mode === 'sample'){ st.mode = 'weekly'; save(); }
+  if (!family() && !st.started && pickGo !== st && (st.mode === 'full' || st.mode === 'weekly')){ st.mode = 'sample'; save(); }
+  if (family() && !st.started && pickGo !== st && st.mode === 'sample'){ st.mode = 'weekly'; save(); }
   syncPricing();
   if (firstLoad && fam.state === 'in' && !fam.kidMode && (!location.hash || location.hash === '#')) history.replaceState(null, '', location.pathname + location.search + '#family');
   firstLoad = false;
@@ -1787,6 +1104,7 @@ const homeTip = (stems, c) => { const t = stems.join(' '); const m = st.subject 
 const itemSkill = it => { if (it.skill) return it.skill; const m = st.subject === 'math' && !(bank && bank.ms) && HOME_TIPS.find(([re]) => re.test(it.stem)); if (m) return m[1];
   const code = it.align && it.align['FL-BEST'], ts = topicsFor(), tp = st.mode === 'topic' && !st.daily && topicOf(), t = (tp && !tp.sim && topicPool(tp).some(x => x.id === it.id) ? tp : null) || ts.find(t => TOPICS.match(t, it)) || ts.find(t => t.codes && t.codes.includes(code)); return t ? t.name : cats[it.cat] || 'Other skills'; };
 // Official reporting-category names, said simply for parents (including parents learning English).
+/*@both*/
 const PLAIN_CAT = {
   'Number sense and additive reasoning': 'Numbers, adding and subtracting',
   'Number sense and multiplicative reasoning': 'Multiplying and dividing',
@@ -1806,16 +1124,9 @@ const PLAIN_CAT = {
   'Reading Prose and Poetry': 'Reading stories and poems',
   'Reading Informational Text': 'Reading nonfiction (true facts)',
   'Reading Across Genres and Vocabulary': 'Comparing texts and word meanings' };
+/*@end*/
 const tipFor = c => (prof && prof.tips && prof.tips[c]) || (bank && bank.tips && bank.tips[c]) || TIPS[c] || 'Review the explanations for the missed questions together, then try a few similar ones.';
 // Where the adaptive engine finished in each skill area.
-// How hard the questions of a weekly practice were, in words for the parent (Nehal 2026-12-30): the level most questions came from when it holds
-// at least 8 of 20, else the two biggest ones. It is worked out from the questions asked and is not saved with the score.
-const LV_NAME = ['', 'very easy', 'easy', 'medium', 'hard', 'very hard'];
-function lvSay(ids){
-  const n = [0, 0, 0, 0, 0, 0]; let all = 0; for (const id of ids) if (byId[id] && byId[id].type !== 'write' && !byId[id].stretch){ n[qLv(byId[id])]++; all++; }
-  const o = [1, 2, 3, 4, 5].filter(v => n[v]).sort((a, b) => n[b] - n[a] || b - a); if (!o.length) return '';
-  return o.length === 1 || (n[o[0]] >= all * .4 && n[o[0]] > n[o[1]]) ? `mostly ${LV_NAME[o[0]]} questions` : `a mix of ${LV_NAME[Math.min(o[0], o[1])]} and ${LV_NAME[Math.max(o[0], o[1])]} questions`;
-}
 const LVL = { 1: 'working on basic questions', 2: 'working on on-grade questions', 3: 'ready for challenge questions', 4: 'ready for next-grade questions' };
 const level = p => p >= 80 ? ['Strength', 'y'] : p >= 50 ? ['Growing', 'm'] : ['Focus', 'n'];
 
@@ -2445,7 +1756,7 @@ const SIM_SHOW = 8;
 function simPane(){
   const l = simSets(); if (!l.length) return '';
   return `<div id="simpane"><h4 class="simh">🔬 Practice with simulations</h4><p class="note">Choose the settings, run the trials and use your own data table. All the questions in a set are about one investigation.</p>
-    <div class="topics">${l.map((t, i) => `<button type="button" class="topic" data-topic="${esc(t.id)}" data-q="${esc((t.name + ' ' + SIM_WORDS + ' ' + [...new Set(topicPool(t).map(it => (topicsFor().find(x => TOPICS.match(x, it)) || {}).name).filter(Boolean))].join(' ')).toLowerCase())}"${i >= SIM_SHOW ? ` data-more${simAll ? '' : ' hidden'}` : ''} ${family() ? '' : 'disabled'}>${esc(t.name)}</button>`).join('')}</div>
+    <div class="topics">${l.map((t, i) => `<button type="button" class="topic" data-topic="${esc(t.id)}" data-q="${esc((t.name + ' ' + SIM_WORDS + ' ' + t.q).toLowerCase())}"${i >= SIM_SHOW ? ` data-more${simAll ? '' : ' hidden'}` : ''} ${family() ? '' : 'disabled'}>${esc(t.name)}</button>`).join('')}</div>
     ${l.length > SIM_SHOW ? `<p><button type="button" class="linkbtn" id="simmore" aria-expanded="${simAll}">${simAll ? 'Show fewer simulations' : `Show all ${l.length} simulations`}</button></p>` : ''}<h4 class="simh">All topics</h4></div>`;
 }
 function intro(){
@@ -2537,7 +1848,7 @@ function clock(){
   const el = document.getElementById('tmr'); if (!el || awayTick()) return;
   const ms = left(), m = Math.floor(ms/60000), s = Math.floor(ms/1000)%60;
   el.textContent = `${m}:${String(s).padStart(2,'0')} left`;
-  if (ms <= 0){ while (extend()); st.done = true; st.t1 = Date.now(); save(); render(); }
+  if (ms <= 0 && clock.at !== st.t0){ const s0 = st, t = clock.at = st.t0, fin = () => { if (st === s0 && !st.done && st.t0 === t){ st.done = true; st.t1 = Date.now(); save(); render(); } }; clearInterval(tick); tick = null; pickMore(fin, 1); }
 }
 function speak(it, btn){
   // sayChoices: false keeps the child decoding the printed words on their own (phonics, word reading)
@@ -3238,6 +2549,7 @@ const gnum = () => ALLG.indexOf(st.grade); // K = 0
 // Calculator: FAST pattern (four-function in grade 6, scientific in 7-8); a state test's calc setting wins (Texas: grade 8 only).
 // Two-part tests (items/state-calc.js): in many states part of the grade 6-8 math test has no calculator. calcPlan() gives
 // the size of the first part and which part has none; full-length tests only. Question numbers here count from 0.
+/*@both*/
 function calcPlan(){
   const o = st && st.mode === 'full' && st.subject === 'math' && prof && prof.calcOff; if (!o || o.items) return null;
   const n = (sets.full || []).length; if (!n || o.off >= n) return null;
@@ -3245,6 +2557,7 @@ function calcPlan(){
 }
 const calcOffAt = i => { const p = calcPlan(); if (p) return p.last ? i >= p.at : i < p.at;
   const o = st && st.mode === 'full' && st.subject === 'math' && prof && prof.calcOff, it = o && o.items && byId[st.seq[i]]; return !!(it && o.items.includes(it.cat)); };
+/*@end*/
 // After Part 2 starts, Part 1 is closed, like test day. minQ() = the first question that can still be opened.
 const partQ = () => { const p = st && st.part2 ? calcPlan() : null; return p ? p.at : 0; };
 // On a test without going back it is the question on the screen, or the first one of its reading passage.
@@ -3479,7 +2792,7 @@ function tlItemsHtml(){
   return `<p class="note" style="margin:0 0 8px">${tlFlow().noBack || (once && st.subject !== 'read') ? 'On this test you answer each question once and keep going, like test day.' : once ? 'You can go back to the questions about this passage. Earlier ones are closed, like test day.' : 'Tap a number to go to that question.'}</p><div class="qgrid">${items.map((it, j) => { const a = hasAns(it, st.ans[it.id]), mk = T.mk[it.id], nt = (T.nt[it.id] || '').trim();
     return `<button type="button" data-qj="${j}" ${(tlFlow().noBack && j !== st.i) || j < lo || j > hi ? 'disabled' : ''} class="${a ? 'ans' : 'skip'}${j === st.i ? ' cur' : ''}${mk ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? ', answered' : ', not answered'}${mk ? ', marked for review' : ''}${nt ? ', has a note' : ''}">${j + 1}${mk ? '<i class="qf">🚩</i>' : ''}${nt ? '<i class="qn">✎</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
     <p class="note qkey"><span class="ans">1</span> answered <span class="skip">1<i class="qs">!</i></span> not answered <span>🚩</span> marked <span>✎</span> note</p>
-    ${partQ() ? '<p class="note">Part 1 is closed. You can still open every question in Part 2.</p>' : ''}${n < st.seq.length || (st.mode !== 'topic' && n < (sets[st.mode] || sets.sample).length) ? '<p class="note">More questions appear as you go. This test picks the next question from your answers.</p>' : ''}`;
+    ${partQ() ? '<p class="note">Part 1 is closed. You can still open every question in Part 2.</p>' : ''}${n < (st.n || 0) && !st.end ? '<p class="note">More questions appear as you go. This test picks the next question from your answers.</p>' : ''}`;
 }
 // End of test, like the real flow: a review screen with every question number (flags on marked ones), then End test, then a yes/no check.
 function tlReviewHtml(){
@@ -3948,7 +3261,7 @@ window.addEventListener('hashchange', () => drFull(false));
 /* ----- pages: pause, review, submit check ----- */
 function drOpen(p){ TL.page = p; TL.panel = null; hlPop(null); render(); goPractice(); }
 // The test can end once every question has been given out (it picks later questions from earlier answers).
-const drAllOut = () => { const cp = calcPlan(); return !(cp && !st.part2) && (st.seq.length >= (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) || !units.some(u => !u.ids.some(id => st.seq.includes(id)))); };
+const drAllOut = () => { const cp = calcPlan(); return !(cp && !st.part2) && !!st.end; };
 function drUnpause(){ const now = Date.now(); st.t0 += now - st.pz; st.seen = now; st.pz = 0; clearInterval(drTick); drTick = null; save(); } // paused time does not count
 function drExit(){ drUnpause(); drFull(false); if (curView() === 'family'){ practiceOn(false); renderFamily(); window.scrollTo(0, 0); } else { resumeAsk = true; render(); goPractice(); } }
 function drPage(){
@@ -4089,7 +3402,7 @@ function question(){
   if (!items[st.i]) return render(); // render() brings the place back inside the set
   if (drPage()) return; // paused, or on the review page (DRC style)
   sigStart(items[st.i]);
-  const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp || st.mode === 'recheck' ? items.length : Math.max(items.length, (st.mode === 'weekly' && st.wn ? st.wn : (sets[st.mode] || sets.sample).length) + items.filter(x => x.stretch).length);
+  const tp = st.mode === 'topic', it = items[st.i], a = st.ans[it.id], n = tp || st.mode === 'recheck' ? st.n || items.length : Math.max(items.length, (st.n || 0) + items.filter(x => x.stretch).length);
   // Bonus (next-grade challenge) questions are extra: the count stays "of 10" and they are labeled as a bonus.
   const nS = tp ? 0 : items.filter(x => x.stretch).length, qBase = Math.max(1, n - nS), qCur = tp ? st.i + 1 : items.slice(0, st.i + 1).filter(x => !x.stretch).length;
   const qLabel = it.stretch ? '⭐ Bonus question' : `Question ${qCur} of ${qBase}`, qPct = Math.min(100, ((it.stretch ? qCur : qCur - 1) / qBase) * 100);
@@ -4117,7 +3430,7 @@ function question(){
     ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"${hiStyle()}` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? `Make the ${it.pt ? 'task' : 'passage'} box smaller` : `Show the whole ${it.pt ? 'task' : 'passage'}`}</button><div>${qa}</div></div>` : qa}
     </div>${drOn() ? drNav(it) : `<div class="nav2">
       <button class="ghost" id="back" type="button" ${st.i > minQ() && !tlFlow().noBack ? '' : 'disabled'}>Back</button>
-      <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))) ? 'Finish and see report' : 'Next question'}</button>
+      <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && st.end) ? 'Finish and see report' : 'Next question'}</button>
     </div>${curView() === 'family' ? `<p class="qexit"><button class="linkbtn" id="qexit" type="button">⏸ Take a break</button><small class="note">${st.preview ? 'Your place is kept on this device.' : 'Saved on this device. Come back here to finish.'}</small></p>` : ''}`}`;
   jotMount(it);
   const qx = document.getElementById('qexit'); if (qx) qx.onclick = () => { readStop(); save(); practiceOn(false); if (timed()) clock(); renderFamily(); window.scrollTo(0, 0); };
@@ -4190,7 +3503,7 @@ function question(){
   });
   if (chk) app.querySelectorAll('input, select, [data-p], [data-h], [data-bv], [data-ins]').forEach(el => el.disabled = true);
   if (hintOn && it.type === 'mc'){ const w = app.querySelector(`input[name=q][value="${st.try1[it.id]}"]`); if (w){ w.disabled = true; w.closest('.opt').classList.add('tried'); } }
-  const fin = !tp && (st.i === n-1 || (st.i === items.length-1 && !units.some(u => !u.ids.some(id => st.seq.includes(id)))));
+  const fin = !tp && (st.i === n-1 || (st.i === items.length-1 && st.end));
   const tlFinish = tlOn() ? tlBind(it, fin) : () => false;
   const rl = document.getElementById('relesson'); if (rl) rl.onclick = () => showLesson(ltid, () => { render(); goPractice(); }, 1, curPart && curPart.id === ltid ? curPart.i : null);
   document.getElementById('back').onclick = () => go(-1);
@@ -4198,7 +3511,7 @@ function question(){
     if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = it.type === 'write' ? 'Write an answer first' : 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
       if (Array.isArray(v) && it.type !== 'write' && !hasAns(it, v)){ const nb = document.getElementById('next'); nb.textContent = 'Finish your answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = retry ? 'Check again' : 'Check answer'; }, 1800); return; } // a half-done answer does not use up a try
       if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = Array.isArray(v) ? JSON.parse(JSON.stringify(v)) : v; if (!Array.isArray(v)) st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
-      st.chk = st.chk || {}; st.chk[it.id] = 1; if (st.i + 1 < st.seq.length) lvReady(st.i + 1, () => { lvNext(st.i + 1); save(); }); save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
+      st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     const why = tlOn() && tlBlock(it);
     if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; flowSay(why); setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
     if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id && TL.panel !== 'review'){ skipAsk = it.id;
@@ -4238,13 +3551,13 @@ function qrepMount(it){
   (document.getElementById('flowmsg') || nb.closest('.nav2') || nb.parentNode).after(foot); foot.append(box); if (brk) foot.append(brk);
 }
 
-function go(d, asked){
+function go(d){
   readStop(); sigFlush();
-  if (d > 0 && !asked && (st.mode === 'topic' || st.i + d >= st.seq.length)){ lvReady(st.i + d, () => { lvNext(st.i + d); go(d, 1); }); return; } // the reply is nearly always here already
+  if (d > 0 && st.i + d >= st.seq.length && !st.end){ pickMore(() => { if (st.i + d >= st.seq.length) st.end = 1; go(d); }); return; } // the next question is nearly always here already
   // Moving from Part 1 to Part 2 of a two-part math test: show the changeover screen first. Part 1 cannot be reopened after it.
-  const cp = calcPlan(); if (cp && !st.part2 && d > 0 && st.i < cp.at && st.i + d >= cp.at){ st.partAsk = 1; if (st.seq.length <= cp.at) extend(); TL.panel = null; save(); render(); goPractice(); return; }
+  const cp = calcPlan(); if (cp && !st.part2 && d > 0 && st.i < cp.at && st.i + d >= cp.at){ st.partAsk = 1; TL.panel = null; save(); render(); goPractice(); return; }
   st.i = Math.max(minQ(), st.i + d);
-  if (st.i >= st.seq.length && !extend()){ st.i = st.seq.length-1; st.done = true; st.t1 = Date.now(); }
+  if (st.i >= st.seq.length){ st.i = st.seq.length-1; st.done = true; st.t1 = Date.now(); }
   save(); render();
   goPractice();
 }
@@ -4320,7 +3633,7 @@ function wpBind(list){
       not learned yet, one of each = not sure. So the reason is tested, not guessed from the clock alone.
    The account gets totals per reason and skill plus the re-check question ids (owl.lp.<kid>.s), never answers or times.
    Pilot: math, grades 3-8, Florida, Texas and Massachusetts, on a paid plan. */
-const LP_STATES = ['FL', 'TX', 'MA'], LP_SKILLS = 5, LP_DAYS = 7, LP_IDLE = 180000;
+const LP_STATES = ['FL', 'TX', 'MA'], LP_DAYS = 7, LP_IDLE = 180000;
 const LP_WHY = {
   learn: ['Not learned yet', 'Start with the lesson, then a practice set. Extra tests will not fix these.'],
   fast: ['Knew it, but answered very fast', 'Before pressing Next, read the question once more and ask, "Did I answer what it asked?"'],
@@ -4357,7 +3670,7 @@ const lpTopic = it => topicsFor().find(t => TOPICS.match(t, it));
 const lpFast = (it, ms, med) => ms > 0 && (ms < 3000 + String(it.stem || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length * 250 || (ms < med * .3 && ms < 20000));
 function lpBuild(k, res){
   if (!lpOn(k) || st.mode !== 'full' || st.preview || !st.sig || lpAll(k.id)[st.t0]) return;
-  const S = st.sig, ms = res.map(r => (S[r.it.id] || {}).ms || 0).filter(Boolean).sort((a, b) => a - b), med = ms[ms.length >> 1] || 0;
+  const key = bankKey(), t1 = st.t1, S = st.sig, ms = res.map(r => (S[r.it.id] || {}).ms || 0).filter(Boolean).sort((a, b) => a - b), med = ms[ms.length >> 1] || 0;
   const cut = Math.floor(res.length * .75), share = l => l.reduce((s, r) => s + r.pt, 0) / Math.max(1, l.reduce((s, r) => s + r.mx, 0));
   const dip = res.length >= 20 && share(res.slice(0, cut)) - share(res.slice(cut)) >= .15;
   const tag = (r, i) => { const g = S[r.it.id] || {}; return !begun(r.a) ? 'blank' : g.r && g.c ? 'chg' : lpFast(r.it, g.ms || 0, med) ? 'fast' : !lpPlain(r.it) ? 'fmt' : dip && i >= cut ? 'late' : 'slip'; };
@@ -4365,20 +3678,15 @@ function lpBuild(k, res){
   res.forEach((r, i) => { const g = S[r.it.id] || {}; if (r.ok){ if (g.c && g.w) ch[1]++; return; }
     const w = tag(r, i), n = r.mx - r.pt, t = lpTopic(r.it); lost += n; if (g.r && g.c) ch[0]++; if (w === 'fast') fast++;
     if (!t){ nc += n; return; } const x = by[t.id] = by[t.id] || { t, n: 0, p: {}, m: [] }; x.n += n; x.p[w] = (x.p[w] || 0) + n; x.m.push(r.it); });
-  const used = new Set(st.seq), sk = {};
-  for (const x of Object.values(by).sort((a, b) => b.n - a.n)){ const q = Object.keys(sk).length < LP_SKILLS ? lpPick(x, used) : [];
-    if (q.length < 2) nc += x.n; else { q.forEach(id => used.add(id)); sk[x.t.id] = { n: x.n, p: x.p, q }; } }
-  if (!Object.keys(sk).length) return;
-  lpPut(k.id, st.t0, { b: bankKey(), t1: st.t1, lost, nc, sk, ch, fast });
-  try { localStorage.setItem(`owl.lprv.${k.id}`, JSON.stringify(st)); } catch(e){}   // this device only: reopens the test's explanations after the re-check
-}
-// Two new plain questions on the same skill: same standard and close in difficulty to the missed ones, one typed and one multiple choice when possible.
-function lpPick(x, used){
-  const code = it => (it.align || {})['FL-BEST'] || Object.values(it.align || {})[0], codes = new Set(x.m.map(code)), d = x.m.reduce((s, i) => s + (i.diff || 2), 0) / x.m.length, seen = seenGet();
-  const pool = topicPool(x.t).filter(it => lpPlain(it) && !used.has(it.id) && !x.m.some(m => sameStory(m, it))), out = [];
-  const cost = it => (seen.has(it.id) ? 40 : 0) + (codes.has(code(it)) ? 0 : 10) + Math.abs((it.diff || 2) - d) * 3 + (out[0] ? (out[0].type === it.type ? 2 : 0) + (stemFam(out[0]) === stemFam(it) || sameStory(out[0], it) ? 5 : 0) : 0);
-  while (out.length < 2){ const c = pool.filter(it => !out.includes(it)).map(it => [cost(it), Math.random(), it]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; if (!c) break; out.push(c[2]); }
-  return out.map(it => it.id);
+  const t0 = st.t0, seq = st.seq, l = Object.values(by).sort((a, b) => b.n - a.n), copy = JSON.stringify(st); if (!l.length) return;
+  // Two new questions on each skill with the most points lost: the server picks them (recheck) and gives a ticket that opens them.
+  pickCall({ a: 'recheck', tk: st.tk, m: l.map(x => [x.t.id, x.m.map(it => it.id)]), seen: seenSend() }).then(d => {
+    const sk = {}; for (const x of l) if (d.q[x.t.id]) sk[x.t.id] = { n: x.n, p: x.p, q: d.q[x.t.id] }; else nc += x.n;
+    if (!Object.keys(sk).length || lpAll(k.id)[t0]) return;
+    lpPut(k.id, t0, { b: key, t1, lost, nc, sk, ch, fast, tk: d.tk });
+    try { localStorage.setItem(`owl.lprv.${k.id}`, copy); } catch(e){}   // this device only: reopens the test's explanations after the re-check
+    if (st.t0 === t0 && st.seq === seq && st.done) render();
+  }, () => {});
 }
 // A skill practiced since the test can no longer show what the child knew on test day, so the re-check leaves it out.
 const lpLive = (kid, r) => Object.keys(r.sk).filter(id => !(fam.hist[kid] || []).some(x => x.t0 > r.t1 && (x.mode === 'topic:' + id || (x.mode === 'daily' && x.tops && x.tops[id]))));
@@ -4387,10 +3695,11 @@ const lpLast = (k, subj) => { const o = lpAll(k.id), t = Object.keys(o).filter(t
 function startRecheck(kid, t0){
   const r = lpAll(kid)[t0], b = r && Object.keys(SUBJ).find(s => SUBJ[s].pre + r.b.slice(SUBJ[s].pre.length) === r.b && s === 'math'); if (!b || !lpOpen(kid, r)) return;
   resumeAsk = false; st = fresh(r.b.slice(SUBJ[b].pre.length), kid, b); st.mode = 'recheck'; setup(st.grade);
-  const ids = lpLive(kid, r).filter(id => r.sk[id].q.every(q => byId[q])); if (!ids.length) return;
-  st.preview = pvFor(kid); st.started = true; jotReset(); st.lp = t0; st.t0 = Date.now(); st.tl = null; tlReset();
-  st.seq = [0, 1].flatMap(j => ids.map(id => r.sk[id].q[j])); save();
-  if (curView() === 'family') practiceOn(true); render(); goPractice();
+  const ids = lpLive(kid, r); if (!ids.length) return;
+  st.preview = pvFor(kid); jotReset(); st.lp = t0; st.t0 = Date.now(); st.tl = null; tlReset(); byId = {}; items = [];
+  const s0 = st, seq = [0, 1].flatMap(j => ids.map(id => r.sk[id].q[j])), then = d => { if (st !== s0) return; pickIn(d); const l = seq.filter(id => byId[id]); if (!l.length){ st = fresh(st.grade, st.kid, st.subject); save(); return render(); }
+    st.started = true; st.seq = l; st.tk = d.tk || r.tk; st.n = l.length; st.end = 1; save(); if (curView() === 'family') practiceOn(true); render(); goPractice(); };
+  const go1 = () => pickCall(r.tk ? { a: 'open', tk: r.tk } : { a: 'old', u: st.subject, g: st.grade, s: curState(), m: 'recheck', t0: st.t0, x: { ids: seq } }).then(then, () => { if (st === s0){ if (curView() === 'family') practiceOn(true); packOops(go1); } }); go1();
 }
 function lpSum(r){
   const o = {}, add = (w, n) => { if (n) o[w] = (o[w] || 0) + n; }; add('nc', r.nc);
@@ -4479,7 +3788,7 @@ function report(){
       : ['Needs help', `${tpName} is still new for ${me ? 'you' : who}. Read the lesson${tg}, then try the set again.`]));
   }
   const mins = Math.max(1, Math.round((st.t1 - st.t0) / 60000));
-  const lvNow = levels(st.seq, st.ans);
+  const lvNow = (st.rep || {}).lv || {};
   const byCat = Object.keys(cats).map(c => { const r = res.filter(x => x.it.cat === c); return { c, n: r.reduce((s, x) => s + x.mx, 0), ok: r.reduce((s, x) => s + x.pt, 0), lv: lvNow[c] || 2 }; }).filter(b => b.n);
   const miss = res.filter(r => !r.ok);
   const kid = kidById(st.kid);
@@ -4521,7 +3830,7 @@ function report(){
     <div class="rjump" role="group" aria-label="Go to a part of this report"><button type="button" data-rj="rpq">Question review</button><button type="button" data-rj="rpm">What this means</button>${weakB.length ? '<button type="button" data-rj="rps">Skills to practice next</button>' : ''}</div>
     <h3>${fam.kidMode ? 'Your score report' : 'Parent score report'} · ${gname(st.grade)} ${esc(prof || !ccMode() ? tinfo('short') : SUBJ[st.subject].name /* Star is Florida's K-2 test */)} · ${st.mode==='full' ? 'Full-length practice' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'topic' ? (st.daily ? 'Daily 10 minutes' : (topicOf() && topicOf().sim ? 'Simulation practice: ' : 'Topic practice: ') + esc(topicOf() ? topicOf().name : '')) : 'Quick sample'}</h3>
     <div class="score">
-      <div><div class="big">${got}/${tot}</div><p class="bigu">${ptsNote ? 'points' : `question${tot === 1 ? '' : 's'} right`}</p><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on the ${res.length} question${res.length === 1 ? '' : 's'} scored by Owlmark` : ''}`}${wres.length ? `. Plus ${wres.length === 1 ? '1 written answer' : `${wres.length} written answers`} ${wchk.length ? 'for a parent to score' : 'to read together'}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>${(st.mode === 'weekly' && st.wq || st.mode === 'full') && !fam.kidMode ? `<p class="note" style="margin:4px 0 0"><b>How hard it was:</b> ${lvSay(st.seq)}. ${st.mode === 'full' && st.lvM ? 'Every child gets the same mix.' : 'The questions follow your child\'s level, so look at this and the score together.'}</p>` : ''}
+      <div><div class="big">${got}/${tot}</div><p class="bigu">${ptsNote ? 'points' : `question${tot === 1 ? '' : 's'} right`}</p><span class="band-label">${band[0]}</span><p class="note" style="margin:0">${ptsNote ? `${got} of ${tot} points on ${res.length} question${res.length > 1 ? 's' : ''} (some are worth 2 points) · ${pct}%` : `${pct}% correct${wres.length ? ` on the ${res.length} question${res.length === 1 ? '' : 's'} scored by Owlmark` : ''}`}${wres.length ? `. Plus ${wres.length === 1 ? '1 written answer' : `${wres.length} written answers`} ${wchk.length ? 'for a parent to score' : 'to read together'}, not in this score` : ''}${st.mode === 'topic' ? '' : ` · ${mins} minute${mins>1?'s':''}`}</p>${((st.mode === 'weekly' || st.mode === 'full') && (st.rep || {}).hard) && !fam.kidMode ? `<p class="note" style="margin:4px 0 0"><b>How hard it was:</b> ${((st.rep || {}).hard || '')}. ${(st.rep || {}).same ? 'Every child gets the same mix.' : 'The questions follow your child\'s level, so look at this and the score together.'}</p>` : ''}
         ${wchk.length ? '<div class="wpsum" id="wpsum" role="status"></div>' : ''}
         ${kid && !st.preview && wAny ? `<p class="note" style="margin:6px 0 0"><small>${kid.wsave ? `These written answers are saved to the family account for ${WA_DAYS} days, so a parent can also score them from the to-do list on the parent dashboard.` : `${fam.kidMode ? 'Parents: to' : 'To'} score from your own dashboard on any device, turn on "Save written answers" for ${esc(kid.nick)} under Account, Children.`}</small></p>` : ''}
         ${prev ? `<p class="note" style="margin:6px 0 0">Last time: ${pctOf(prev)}% · ${delta(pct - pctOf(prev))}</p>` : ''}</div>
@@ -4609,7 +3918,7 @@ function resumeCard(){
 // Whose practice this is, on top of every question (children who share a computer).
 const whoQ = () => { const k = kidById(st.kid); return k && !st.preview ? `<span class="whoq">${avatar(k)[0]} ${esc(k.nick)} · ${gname(k.grade)}</span>` : ''; };
 function preTest(){
-  const fl = tlFlow(), app = document.getElementById('app'), m = st.mode, mins = testMinutes(), n = m === 'weekly' ? (st.wq || st.seq || []).length || sets.weekly.length : (sets[m] || sets.sample).length;
+  const fl = tlFlow(), app = document.getElementById('app'), m = st.mode, mins = testMinutes(), n = m === 'weekly' ? st.n || sets.weekly.length : (sets[m] || sets.sample).length;
   const name = m === 'full' ? 'Full-length practice test' : m === 'weekly' ? 'Weekly practice' : 'Quick sample';
   app.innerHTML = `<div class="gstart pretest">${whoQ()}<p class="note" style="margin:0">${gname(st.grade)} ${SUBJ[st.subject] ? SUBJ[st.subject].name.toLowerCase() : ''}</p><h3 style="margin-top:4px">${name}: before you start</h3>
     <ul class="prelist">
@@ -4621,7 +3930,7 @@ ${fl.must ? '' : `
       <li>↩️ You can go back and change an answer inside the part you are working on.</li>`}`)(calcPlan()) : fl.must ? '' : '<li>↩️ You can go back and change an answer before you finish.</li>'}
       ${fl.must ? `<li>✅ <b>Answer each question before you go on, like test day.</b> ${fl.noBack || fl.once ? (fl.once && st.subject === 'read' ? 'You can go back to questions about the same passage, but not to earlier ones.' : 'You cannot go back to it later, so check your answer first.') : `You can go back and change an answer${calcPlan() ? ' inside the part you are working on' : ''}.`}</li>` : ''}
       ${m !== 'sample' && st.subject === 'math' && +st.grade >= 6 ? '<li>⌨️ <b>Some answers are typed.</b> <button type="button" class="linkbtn" id="prewarm">Try the answer box first</button> (about 2 minutes, not scored).</li>' : ''}
-      ${m === 'full' && tasks.length ? `<li>🧩 <b>The last ${tasks[0].ids.length} questions are a performance task.</b> They are all about one real-life situation. Some ask your child to explain in writing; a parent can score those with a checklist.</li>` : ''}
+      ${m === 'full' && ptN() ? `<li>🧩 <b>The last ${ptN()} questions are a performance task.</b> They are all about one real-life situation. Some ask your child to explain in writing; a parent can score those with a checklist.</li>` : ''}
       ${m === 'full' ? `<li>🔢 <b>How the score works.</b> ${prof && prof.scoreNote ? esc(prof.scoreNote) : 'Some questions are worth 2 points, so the score can be out of more points than there are questions.'}${writeN() ? ` The ${writeN() === 1 ? 'written answer is' : `${writeTxt()} written answers are`} not in the score; a parent can score ${writeN() === 1 ? 'it' : 'them'} with a checklist.` : ''}</li>` : ''}
       ${!(prof && prof.simFixed) && (m === 'full' ? simSets().some(t => t.onT) : (st.seq || []).some(id => isSimQ(byId[id]))) ? '<li>🔬 <b>Questions marked Simulation have an investigation to run.</b> Choose the settings, run each trial and use your own data table to answer.</li>' : ''}
       <li>💡 A test has no hints. At the end you see your score and how to solve every question.</li>
@@ -4668,10 +3977,10 @@ function partScreen(){
   document.getElementById('p2go').onclick = () => { st.partAsk = 0; st.part2 = 1; st.i = p.at; save(); render(); goPractice(); };
   tlPanel(); if (timed()){ clock(); tick = setInterval(clock, 1000); }
 }
-function packOops(){
+function packOops(again){
   clearInterval(tick); tick = null;
   document.getElementById('app').innerHTML = `<div class="gstart"><h3>The questions did not load</h3><p>Please check the internet connection and try again. ${st.started ? 'Your answers so far are safe on this device.' : ''}</p><div class="row-b"><button class="sun" type="button" id="packre">Try again</button></div></div>`;
-  document.getElementById('packre').onclick = () => { render(); };
+  document.getElementById('packre').onclick = () => { packErr = false; again ? again() : render(); };
 }
 function render(){
   sigFlush();
@@ -4682,13 +3991,10 @@ function render(){
   setup(st.grade);
   if (packErr) return packOops(); // before anything looks at the saved place in a test, so that place is kept
   if (st.started && !Array.isArray(st.seq)){ st = fresh(st.grade, st.kid); save(); }
-  // A saved test can name questions this visitor no longer gets (the plan ended, or the sample changed): go on with the others.
-  if (PACKS && st.started && st.seq.some(id => !byId[id])){ const l = st.seq.filter(id => byId[id]); if (st.done || !l.length) st = fresh(st.grade, st.kid); else { st.i = l.indexOf(st.seq.slice(st.i).find(id => byId[id]) || l[l.length - 1]); st.seq = l; } save(); }
-  if (st.started && !st.seq.length) extend();
   if (resumeAsk && st.started && !st.done && !st.kid && curView() !== 'family'){ inTest(false); return resumeCard(); }
-  items = st.started ? st.seq.map(id => byId[id]).filter(Boolean) : (sets[st.mode] || sets.sample);
-  // Nothing to ask (a practice opened before its questions were here): pick the set again, or go back to the start screen. Never an empty page.
-  if (st.started && !st.done && !items.length){ const t = st.mode === 'topic' && topicOf(); if (t) items = (st.seq = topicSeq(t)).map(id => byId[id]).filter(Boolean); if (!items.length){ st = fresh(st.grade, st.kid, st.subject); items = sets[st.mode] || sets.sample; } save(); }
+  if (st.started && (!st.tk || !st.seq.length || st.seq.some(id => !byId[id]))) return st.seq.length ? pickOpen() : (st = fresh(st.grade, st.kid, st.subject), save(), render()); // the page was opened again
+  if (st.done && !st.rep && st.mode !== 'recheck') return pickDone();
+  items = st.started ? st.seq.map(id => byId[id]).filter(Boolean) : [];
   if (st.i >= items.length) st.i = Math.max(0, items.length - 1);
   if (!Number.isInteger(st.i) || st.i < 0) st.i = 0;
   clearInterval(tick); tick = null;
@@ -4799,15 +4105,7 @@ document.addEventListener('click', e => { const a = e.target.closest('a[href^="#
 function goPractice(at){ if (curView() === 'family'){ practiceOn(true); prOpen(); } if (document.body.classList.contains('plat-drc')){ window.scrollTo({ top: 0, behavior: 'instant' }); return; } (document.getElementById(at || 'practice') || document.getElementById('practice')).scrollIntoView({ block: 'start' }); }
 // "including 2 written answers": the chooser's total then adds up with the test description, which counts them apart.
 // Counted from the state profile: the written questions of a full test, and a performance task's own ("2 or 3" when tasks differ).
-const writeN = () => { if (!prof) return 0; if (prof.writeN) return prof.writeN; // a profile whose written answers sit inside its sets states the count (Colorado science)
-  if (st.subject === 'math') return prof.explain || (fullTasks.length ? Math.max(...fullTasks.map(taskW)) : 0);
-  const W = fullLead.filter(i => i.type === 'write'); if (!W.length) return 0;
-  // Quotas about the same questions (1 by question 12, 2 by question 26) count once; quotas about different ones add up.
-  const by = {}; (prof.quota || []).forEach(x => { const m = fullLead.filter(x.test); if (m.length && m.every(i => i.type === 'write')){ const k = m.map(i => i.id).join(); by[k] = Math.max(by[k] || 0, x.n); } });
-  const n = Math.max((prof.mix && prof.mix.resp) || 0, Object.values(by).reduce((a, v) => a + v, 0));
-  return Math.min(n, ...(prof.cap || []).filter(x => W.every(x.test)).map(x => x.n)); };
-const taskW = t => t.ids.filter(id => byId[id].type === 'write').length;
-const writeTxt = () => { const n = writeN(), lo = st.subject === 'math' && !(prof && prof.explain) && fullTasks.length ? Math.min(...fullTasks.map(taskW)) : n; return lo < n ? `${lo} or ${n}` : String(n); };
+const writeN = () => (packMeta() || {}).wn || 0, writeTxt = () => (packMeta() || {}).wt || '0', ptN = () => (packMeta() || {}).pt || 0; // written answers and performance task of a full test
 const wrN = () => { const w = writeN(); return w ? `, including ${writeTxt()} written answer${w === 1 ? '' : 's'}` : ''; };
 // A kid's first sign-in: pick their own sticker, then practice.
 function kidPick(){
@@ -5441,40 +4739,22 @@ function wsCard(k){
     <p class="err" role="alert"></p>
     ${kidV ? '' : `<p class="note"><small>${any ? `You can print this week's worksheet again until the end of ${wsDay(6)}. A new one is ready on ${wsDay(7)}.` : 'The weekly worksheet needs no practice first. Each child gets one a week, with ' + (k.grade === 'K' ? 12 : WEEKLY_N) + ' questions on the same topics as the weekly practice test. You can print it again until the end of ' + wsDay(6) + '.'} Answers are not on the paper. Scan the code on the sheet to open them in your account.</small></p>`}</div>`;
 }
-// Questions that work on paper: no passage, no "click" or "drag", and an answer you can write, circle or check.
-const WS_T = new Set(['mc', 'multi', 'entry', 'ebsr', 'match']);
-const wsK2 = key => /^[K12]$/.test(key);
-// Kindergarten to grade 2: "say" only tells the voice how to read "5 + 7 = ?", so those print. A picture question about colors does not: printers may use gray.
-const wsOk = (it, k2) => WS_T.has(it.type || 'mc') && !it.psg && !it.reason && !it.pt && (k2 ? !(it.fig && /\b(colou?rs?|red|blue|green|yellow|orange|purple|pink|brown)\b/i.test([it.stem, ...(it.choices || [])].join(' '))) : !it.say) && (!it.fig || !!figs[it.fig.k]) && !/\b(click|drag|tap|type|drop-?down|menu|on-?screen|keyboard|listen)\b/i.test([it.stem, ...(it.parts || []).map(x => x.stem)].join(' '));
-const wsWr = it => (it.type || 'mc') === 'mc' && it.choices.every(c => /^\d{1,4}$/.test(c)) && !/\bwhich\b/i.test(it.stem) && /\?|\u25a1|_/.test(it.stem) && [...it.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 2 === 0;
-// wr (K to 2): about half of the questions with a number for an answer leave out the choices, so the child writes the number.
-const wsItem = (key, it) => { const x = mix({ type: 'mc', ...it }, BANK[key].shuffle); return wsK2(key) && wsWr(it) ? { ...x, wr: true } : x; };
+// The skills a sheet should be about, in order; the server picks the questions (sheetPick in src/pick-rules.js).
 function wsPick(k, kind, used){
   const p = dailyParts(k, 'math'); if (!p) return null;
-  const ts = TOPICS[p.key] || [], all = BANK[p.key].items.filter(it => !it.rsv && wsOk(it, wsK2(p.key))), pool = t => all.filter(it => TOPICS.match(t, it));
   // Today's sheet starts with the skills missed in today's 10 minutes; then what the Daily 10 would pick: fix, new, review.
   const today = kind === 'day' ? (fam.hist[k.id] || []).filter(x => x.mode === 'daily' && subjOfResult(x) === 'math' && dayKey(x.t1 || x.t0) === dToday()) : [];
   const miss = {}; for (const x of today) for (const [id, v] of Object.entries(x.tops || {})) if (v[1] > v[0]) miss[id] = (miss[id] || 0) + v[1] - v[0];
-  const list = [...Object.keys(miss).sort((a, b) => miss[b] - miss[a]).map(id => ts.find(t => t.id === id)), ...p.fix, ...p.now, ...p.fresh].filter((t, i, a) => t && a.indexOf(t) === i && pool(t).length >= 4).slice(0, 4);
-  if (!list.length) list.push(...ts.filter(t => pool(t).length >= 4).slice(0, 3));
-  // The weekly sheet is the weekly practice test on paper: as many questions, from the same topics in the same shares (Nehal 2026-12-24).
-  const k2 = wsK2(p.key), N = kind === 'any' ? p.key.endsWith('K') ? 12 : WEEKLY_N : k2 ? 8 : WS_N; let turns = list;
-  if (kind === 'any'){
-    let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${p.key}`)); } catch(e){}
-    const wt = weeklyTopics(planFor(p.key, k.state), sv && sv.done ? sv : null).map(o => ({ ...o, t: ts.find(t => t.id === o.id) })).filter(o => o.t && pool(o.t).length >= 4);
-    if (wt.length){ const want = weeklyShare(wt, N); turns = []; for (let r = 0; turns.length < N; r++) wt.forEach((o, i) => { if (r < want[i]) turns.push(o.t); }); }
-  }
-  let seen = new Set(); try { seen = new Set(JSON.parse(localStorage.getItem(`owl.seen.${k.id}.${BANK[p.key].short}.${p.g}`) || '[]')); } catch(e){}
-  const old = new Set(used), h = Date.now() | 0, j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
-  const told = [], fams = {}, types = {};
-  for (let i = 0; told.length < N && i < N * 4; i++){
-    const fc = x => fams[stemFam(x)] || 0, tc = x => types[x.type || 'mc'] || 0, warm = x => x.one && told.filter(y => y.one).length >= N / 5 ? 1 : 0, th = x => x.think && told.filter(y => y.think).length < N * .4 ? 1 : 0;
-    const it = pool(turns[i % turns.length]).filter(x => !told.includes(x)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => old.has(a.id) - old.has(b.id) || seen.has(a.id) - seen.has(b.id) || ra - rb || warm(a) - warm(b) || fc(a) - fc(b) || th(b) - th(a) || isRich(b) - isRich(a) || Math.abs((a.diff || 2) - 2) - Math.abs((b.diff || 2) - 2) || tc(a) - tc(b) || j(a.id) - j(b.id)).map(x => x[0])[0];
-    if (it){ told.push(it); fams[stemFam(it)] = fc(it) + 1; types[it.type || 'mc'] = tc(it) + 1; }
-  }
-  if (k2) told.sort((a, b) => (a.diff || 2) - (b.diff || 2) || !!a.think - !!b.think); // little ones start with the easy questions
-  return { key: p.key, qs: told.map(x => x.id) };
+  const l = [...Object.keys(miss).sort((a, b) => miss[b] - miss[a]), ...[...p.fix, ...p.now, ...p.fresh].map(t => t.id)]; let w = [];
+  if (kind === 'any'){ let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${p.key}`)); } catch(e){}
+    w = weeklyTopics(planFor(p.key, k.state), sv && sv.done ? sv : null).map(o => [o.id, o.cur ? 1 : 0]); }
+  let seen = []; try { seen = JSON.parse(localStorage.getItem(`owl.seen.${k.id}.${BANK[p.key].short}.${p.g}`) || '[]'); } catch(e){}
+  return pickCall({ a: 'sheet', u: 'math', g: p.g, s: k.state || '', kind, l, w, used: used.slice(0, 1500), seen: seenSend(seen), t0: Date.now() }).then(d => ({ key: p.key, qs: d.qs, items: d.items, tk: d.tk }));
 }
+const wsK2 = key => /^[K12]$/.test(key);
+// wr (K to 2): about half of the questions with a number for an answer leave out the choices, so the child writes the number.
+const wsWr = it => (it.type || 'mc') === 'mc' && it.choices.every(c => /^\d{1,4}$/.test(c)) && !/\bwhich\b/i.test(it.stem) && /\?|\u25a1|_/.test(it.stem) && [...it.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 2 === 0;
+const wsItem = (key, it) => it && wsK2(key) && wsWr(it) ? { ...it, wr: true } : it;
 // How a question looks on paper.
 function wsBody(it){
   if (it.wr) return '<p class="wswr">Write the number: <i></i></p>';
@@ -5514,8 +4794,8 @@ function qrSvg(text){
 const wsFonts = async () => { try { await Promise.all(['400 15px Nunito', 'italic 400 13px Nunito', '700 15px Nunito', '600 24px Fredoka'].map(f => document.fonts.load(f, 'Aa1÷−√²'))); } catch(e){} };
 const wsUrl = id => `https://owlmarkapp.com/#ws/${id}`;
 // Lays the questions out on pages of a fixed size, so the name and the sheet number are on every page in every browser.
-function wsLay(box, k, key, ids, id, max){
-  const its = ids.map(q => BANK[key].items.find(x => x.id === q)).filter(Boolean).map(x => wsItem(key, x)), g = key.slice(-1), k2 = wsK2(key);
+function wsLay(box, k, key, list, ids, id, max){
+  const its = ids.map(q => list.find(x => x.id === q)).filter(Boolean).map(x => wsItem(key, x)), g = key.slice(-1), k2 = wsK2(key);
   const names = [...new Set(its.map(it => (TOPICS[key].find(t => TOPICS.match(t, it)) || {}).name).filter(Boolean))].slice(0, its.length > WS_N ? 8 : 4);
   const page = first => { const d = document.createElement('div'); d.className = 'wspage' + (k2 ? ' wsk2' : '');
     d.innerHTML = `${first ? `<header><img src="/logo-owl.svg" alt="" width="52" height="52"><div><h1>${its.length > WS_N ? 'Weekly ' : ''}Math ${gname(g)} worksheet</h1><p>${names.map(esc).join(' · ')}</p><p class="wsname"><b>Name:</b> ${esc(k.nick)} <b>Date:</b> <u></u></p>${g === 'K' || g === '1' ? '<p class="wsn">Grown-ups: read each question aloud if your child is still learning to read.</p>' : ''}</div><div class="wsqr"><span class="qr"></span><small>Scan for answers<br>(parent sign-in)</small></div></header>` : ''}<main></main><footer>&nbsp;</footer>`; box.appendChild(d); return d; };
@@ -5546,19 +4826,20 @@ function wsView(){
   v.shut = shut; addEventListener('resize', wsFit); document.body.appendChild(v); document.body.classList.add('wson'); document.addEventListener('keydown', esc1);
   v.querySelector('#wsclose').onclick = shut; v.querySelector('#wsprint').onclick = () => window.print(); return { v, shut, box: v.querySelector('.wspages') };
 }
+const wsItems = id => pickCall({ a: 'sheet', id });
 async function wsOpen(k, kind, btn){
   const err = btn.closest('.asec').querySelector('.err'), say = t => { if (err && err.isConnected) err.textContent = t; };
   say(''); btn.disabled = true; let view = null;
   try {
     const g = await wsLoad(k, true), key = SUBJ.math.pre + nearG('math', k.grade); let s = g.now.find(x => x.kind === kind);
-    if (!need(s ? s.grade : key, k.state || '')) throw new Error('The questions did not load. Check your internet connection and try again.');
+    const oops = () => { throw new Error('The questions did not load. Check your internet connection and try again.'); }, d = s ? await wsItems(s.id).catch(oops) : await Promise.resolve(wsPick(k, kind, g.used)).catch(oops);
     view = wsView(); await wsFonts();
-    if (s) wsLay(view.box, k, s.grade, s.qs, s.id);
+    if (s) wsLay(view.box, k, s.grade, d.items, s.qs, s.id);
     else {
-      const p = wsPick(k, kind, g.used), qs = p && wsLay(view.box, k, p.key, p.qs, '', kind === 'any' ? WS_PAGES : 2); if (!qs || qs.length < 4) throw new Error('We could not make this worksheet. Please try again.');
-      s = (await apiCall('/api/worksheet', 'POST', { kid: k.id, kind, tz: wsTz(), qs })).sheet;
+      const p = d, qs = p && wsLay(view.box, k, p.key, p.items, p.qs, '', kind === 'any' ? WS_PAGES : 2); if (!qs || qs.length < 4) throw new Error('We could not make this worksheet. Please try again.');
+      s = (await apiCall('/api/worksheet', 'POST', { kid: k.id, kind, tz: wsTz(), qs, tk: p.tk })).sheet;
       // Another device may have made today's sheet a moment ago: then that one is shown.
-      wsLay(view.box, k, s.grade, s.qs, s.id); g.now = g.now.filter(x => x.kind !== kind).concat(s); g.used = g.used.concat(s.qs);
+      wsLay(view.box, k, s.grade, s.qs.every(q => p.items.some(x => x.id === q)) ? p.items : (await wsItems(s.id)).items, s.qs, s.id); g.now = g.now.filter(x => x.kind !== kind).concat(s); g.used = g.used.concat(s.qs);
       // Printed questions count as seen, so practice on the screen brings other ones first.
       try { const sk = `owl.seen.${k.id}.${BANK[s.grade].short}.${s.grade}`, l = JSON.parse(localStorage.getItem(sk) || '[]'); localStorage.setItem(sk, JSON.stringify([...new Set([...l, ...s.qs])].slice(-3000))); syncMark(sk); } catch(e){}
       renderFamily();
@@ -5584,9 +4865,7 @@ async function wsAnswers(id){
   show('<h3>Worksheet answers</h3><p class="note">Loading…</p>');
   try {
     const s = (await apiCall('/api/worksheet?id=' + encodeURIComponent(id))).sheet, k = kidById(s.kid) || { nick: 'your child', state: '' };
-    if (!need(s.grade, k.state || '')) throw new Error('The questions did not load. Check your internet connection and try again.');
-    // A grade the child has since left comes as a sample, so some of its questions may be missing.
-    const its = s.qs.map(q => BANK[s.grade].items.find(x => x.id === q)), gone = its.filter(x => !x).length;
+    const d2 = await wsItems(id).catch(() => { throw new Error('The questions did not load. Check your internet connection and try again.'); }), its = s.qs.map(q => d2.items.find(x => x.id === q)), gone = its.filter(x => !x).length;
     show(`<h3>Answers for ${esc(k.nick)}'s worksheet</h3><p class="note">${gname(s.grade)} math · made ${fmtDate(s.t)} · sheet ${esc(s.id)}</p><p class="note">Tap a question to see how to solve it.</p><div class="review">${its.map((x, i) => { if (!x) return ''; const it = wsItem(s.grade, x);
       return `<details class="rv"><summary><h3><span>${i + 1}.</span> ${escB(wsKey(it))}</h3></summary><p><b>Question:</b> ${escLn(it.stem)}</p>${it.fig ? `<div class="fig">${figs[it.fig.k](it.fig)}</div>` : ''}<div class="wbox"><b>How to solve it:</b> ${colWork(it) || whyHtml(it.why)}</div></details>`; }).join('')}</div>${gone ? `<p class="note">${gone} question${gone > 1 ? 's are' : ' is'} no longer available here.</p>` : ''}`);
   } catch(x){ show(`<h3>Worksheet answers</h3><p>${esc(x.message)}</p>`); }
@@ -5700,37 +4979,9 @@ function planCard(k, subj){
 function startDaily(kid, subj){
   const k = kidById(kid), p = k && dailyParts(k, subj); if (!p) return;
   pane = 'plan'; st = fresh(p.g, k.id, subj); setup(st.grade); practiceOn(true);
-  Object.assign(st, { preview: pvFor(k.id), mode: 'topic', topic: null, daily: 1, chk: {}, try1: {}, planDay: null, started: true, t0: Date.now(), dpart: {}, dtop: {} });
-  const seen = seenGet(), used = new Set(), fams = {}, h = st.t0 | 0;
-  const j = id => { let x = h; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) % 1e6; };
-  // Share the 10 out over the parts this child has (3 review, 4 fix, 3 new when all three are there).
-  const W = { fresh: 3, fix: 4, now: 3 }, have = Object.keys(W).filter(x => p[x].length), tot = have.reduce((a, x) => a + W[x], 0), want = {};
-  let rest = DAILY_N; have.forEach((x, i) => { want[x] = i === have.length - 1 ? rest : Math.round(DAILY_N * W[x] / tot); rest -= want[x]; });
-  const seq = [], told = [];
-  // Start level from the child's last results in this subject and grade (at least 20 answers): a child who gets most
-  // right starts on hard questions, a child who misses most starts on easy ones. No results yet: medium, and
-  // lvNext() then changes the level after each answer. A question family (same question, other numbers) is used at most
-  // twice before the level is looked at, so a set never becomes five look-alike questions.
-  const rec = (fam.hist[k.id] || []).filter(x => subjOfResult(x) === subj && x.grade === p.g && x.n > 0 && x.got >= 0).sort((x, y) => (x.t1 || x.t0 || 0) - (y.t1 || y.t0 || 0)).slice(-6);
-  const recN = rec.reduce((n, x) => n + x.n, 0), acc = recN >= 20 ? rec.reduce((n, x) => n + x.got, 0) / recN : null;
-  const lvOf = part => acc === null ? 2 : acc >= .85 ? 3 : acc >= .7 ? (part === 'now' ? 2 : 3) : acc < .5 ? 1 : 2;
-  const take = (part, ts, n) => {
-    const out = [];
-    for (let i = 0; out.length < n && ts.length && i < n * 3; i++){
-      const t = ts[i % ts.length], lv = lvOf(part), nT = told.filter(x => x.think).length, nO = told.filter(x => x.one).length;
-      const extra1 = x => x.one && nO >= (lv === 1 ? 5 : lv === 2 ? 2 : 0) ? 1 : 0, rk = x => x.think ? (nT < (lv === 1 ? 2 : lv === 2 ? 5 : 8) ? 2 : 0) : isRich(x) ? 1 : 0; // warm-ups past the limit go last; thinking questions lead
-      const fc = x => fams[stemFam(x)] || 0;
-      const far2 = x => Math.abs((x.diff || 2) - lv) >= 2 ? 1 : 0; // no easy questions for a child on hard, no hard ones for a child on easy
-      const it = topicPool(t).filter(x => !used.has(x.id)).map(x => [x, told.some(y => sameStory(y, x)) ? 1 : 0]).sort(([a, ra], [b, rb]) => ra - rb || extra1(a) - extra1(b) || seen.has(a.id) - seen.has(b.id) || far2(a) - far2(b) || askedN(told, a) - askedN(told, b) || rk(b) - rk(a) || (fc(a) >= 2) - (fc(b) >= 2) || Math.abs((a.diff || 2) - lv) - Math.abs((b.diff || 2) - lv) || fc(a) - fc(b) || j(a.id) - j(b.id)).map(x => x[0])[0];
-      if (it){ used.add(it.id); told.push(it); fams[stemFam(it)] = fc(it) + 1; out.push(it); st.dpart[it.id] = part; st.dtop[it.id] = t.id; }
-    }
-    return out.sort((a, b) => (a.diff || 2) - (b.diff || 2)).map(x => x.id);
-  };
-  for (const part of have) seq.push(...take(part, p[part], want[part]));
-  if (seq.length < DAILY_N) seq.push(...take('now', topicsCore(), DAILY_N - seq.length));
-  st.seq = chainSims(seq.slice(0, DAILY_N), 3, DAILY_N);
-  { const s0 = seq.find(id => isSimQ(byId[id]) && byId[id].psg && st.dpart[id]); st.seq.forEach(id => { if (!st.dpart[id] && s0){ st.dpart[id] = st.dpart[s0]; st.dtop[id] = st.dtop[s0]; } }); }
-  lvStart(() => { save(); render(); goPractice(); });
+  Object.assign(st, { preview: pvFor(k.id), mode: 'topic', topic: null, daily: 1, chk: {}, try1: {}, planDay: null, t0: Date.now(), dpart: {}, dtop: {} });
+  const l = x => p[x].map(t => t.id); // the 10 are shared out over the parts this child has: 3 review, 4 fix, 3 new when all three are there
+  pickStart({ p: { fresh: l('fresh'), fix: l('fix'), now: l('now') } }, () => { save(); render(); goPractice(); });
 }
 /* Test-ready path (Nick 2026-12-17): check-up test -> fix-it plan of the weakest skills from that test
    (lesson + topic set each) -> retest with new questions -> before/after, then a new plan from the retest.
@@ -6350,7 +5601,7 @@ if (/[?&]billing=done/.test(location.search)){
 })();
 route();
 loadFam();
-window.OWL_DEBUG = () => ({ items, byId, st, stepHint, hintTip, topicsFor, topicsCore, topicsAlso, lessonOf, render, figs, fam, showLesson, topicPool, mistakeKind, fingerCard, skillStatus, diagnose, colWork, boardHtml, credit, prof, TL, subjOfResult, readiness, progressOf, seenGet, pick: (s, g, kid) => { st = fresh(g, kid || null, s); setup(g); } });
+window.OWL_DEBUG = () => ({ packMeta, curState, pickGo, items, byId, st, stepHint, hintTip, topicsFor, topicsCore, topicsAlso, lessonOf, render, figs, fam, showLesson, topicPool, mistakeKind, fingerCard, skillStatus, diagnose, colWork, boardHtml, credit, prof, TL, subjOfResult, readiness, progressOf, seenGet, pick: (s, g, kid) => { st = fresh(g, kid || null, s); setup(g); } });
 document.getElementById('restart').onclick = reset;
 
 render();

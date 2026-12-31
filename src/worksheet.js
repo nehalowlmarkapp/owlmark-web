@@ -15,7 +15,7 @@ const monday = d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUT
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
 const out = r => ({ id: r.id, kid: r.kid_id, kind: r.kind, slot: r.slot, grade: r.grade, qs: JSON.parse(r.qs), t: r.created_at });
 
-export async function worksheet(p, env, url, req, json, fail) {
+export async function worksheet(p, env, url, req, json, fail, unseal) {
   const plan = await planOf(p, env), paid = plan.active && (!plan.subject || plan.subject === 'math'), m = req.method;
   // The answer page: only the family the sheet was made for. A child's own sign-in does not get the answers.
   const id = url.searchParams.get('id');
@@ -42,6 +42,8 @@ export async function worksheet(p, env, url, req, json, fail) {
   const kind = d.kind === 'any' ? 'any' : 'day';
   const qs = Array.isArray(d.qs) ? [...new Set(d.qs.map(String))] : [];
   if (!GRADES.has(kid.grade)) return fail(400, 'Worksheets are ready for Kindergarten to grade 8.');
+  // The questions must come from the list our server picked for this sheet (src/pick.js), so nobody can ask for a question by its number.
+  const tk = await unseal(d.tk, env); if (!tk || tk.v !== 2 || !qs.every(q => tk.qs.includes(q))) return fail(400, 'Please reload the page and try again.');
   if (qs.length < MIN_Q || qs.length > MAX_Q[kind] || !qs.every(q => /^[A-Za-z0-9_-]{1,40}$/.test(q))) return fail(400, 'Please try again.');
   if (kind === 'any' && p.kid_id) return fail(403, 'Ask your grown-up for this one.');
   if (kind === 'day') {

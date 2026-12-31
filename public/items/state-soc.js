@@ -15,7 +15,7 @@ const ST = window.OWL_STATE, B = window.OWL_BANK.H8;
 if (ST && ST.tests.TX && B){
   // A source set is named by the category of its first question (the app builds one unit per reading).
   // Looked up when a test is built: on the live site the questions arrive after this file has run.
-  const FIRST = {}, first = p => FIRST[p] || (FIRST[p] = (window.OWL_BANK.H8.items.find(x => x.psg === p) || {}).cat);
+  const FIRST = window.OWL_MEMO(), first = p => FIRST[p] || (FIRST[p] = (window.OWL_BANK.H8.items.find(x => x.psg === p) || {}).cat);
   // Set A: a History or Government set. Set B: a Geography and Culture or an Economics set (those two categories have
   // the fewest stand-alone questions, so their set comes first and the rest of the category is filled around it).
   const isA = c => c === 'h' || c === 'c', setA = it => !!it.psg && isA(first(it.psg)), setB = it => !!it.psg && !isA(first(it.psg));

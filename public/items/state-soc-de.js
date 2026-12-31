@@ -14,7 +14,7 @@ const ST = window.OWL_STATE, BK = window.OWL_BANK;
 if (ST && ST.tests.DE){
   // A source set is known by the category of its first question. Each test has one set from each half of the course (A and B).
   // Looked up when a test is built: on the live site the questions arrive after this file has run.
-  const FIRST = {}, first = it => FIRST[it.id] || (FIRST[it.id] = (BK['HD' + it.id[2]].items.find(x => x.psg === it.psg) || it).cat);
+  const FIRST = window.OWL_MEMO(), first = it => FIRST[it.id] || (FIRST[it.id] = (BK['HD' + it.id[2]].items.find(x => x.psg === it.psg) || it).cat);
   const A = { 4: ['c'], 5: ['e'], 6: ['g1', 'g2'], 7: ['c'], 8: ['h2', 'h3'] }, half = it => A[it.id[2]].includes(first(it)), setA = it => !!it.psg && half(it), setB = it => !!it.psg && !half(it);
   const rich = it => !it.psg && it.type !== 'mc', LEN = 30, N = 6;
   const G = {
