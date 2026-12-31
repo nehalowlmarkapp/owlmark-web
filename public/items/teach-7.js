@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq', 'ineq'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq', 'ineq', 'angles'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -1014,19 +1014,55 @@ T('tri', {
   tip: 'Count the faces that the knife goes through. Each flat face gives the slice one straight edge.' });
 
 T('angles', {
-  hook: 'When two lines cross, they make four angles, and one of them is enough to find the rest. Next to each other on a straight line, two angles make half a turn, 180°. Across from each other they are equal, because both make 180° with the same neighbor.',
-  bridge: 'You used two ideas: angles on a straight line, and angles across from each other. The picture shows both at the place where two lines cross.',
-  steps: ['Look at the two angles of 60°. They are across from each other, so they are equal. Their name is vertical angles.', 'An angle next to a 60° angle lies with it on a straight line. Together they make 180°, so it is 180° − 60° = 120°. Two angles that make 180° are supplementary.', 'Two angles that make a square corner add up to 90°. They are complementary.', 'Go all the way around the point: 60° + 120° + 60° + 120° = 360°.', 'If an angle has an x in it, write an equation with the right total. Then solve it.'],
+  emoji: '✂️', title: 'Which angles go together?',
+  about: 'Angles that make a corner add up to 90° (complementary). Angles that make a straight line add up to 180° (supplementary). When two lines cross, the angles across from each other are equal (vertical angles).',
+  hook: 'Often you know one angle, and you can find the others without measuring. A square corner has 90°. If two angles fill it, they are called complementary. A straight line has 180°. If two angles fill it, they are called supplementary. And when two straight lines cross, like the blades of scissors, the angles across from each other are equal. They are called vertical angles.',
+  pic: null, ask: 'Two streets cross at an angle of 64°. How large is the angle next to it?',
+  fig: { k: 'xang', deg: 64, lab1: '64°', lab2: '?', ask: 's' },
+  cap: 'The 64° angle and the angle with the question mark lie next to each other on one straight street.',
+  bridge: 'The two pieces of wood filled a corner, so they made 90°. Two crossing streets are different: here, two angles share a straight line, and that is 180°.',
+  steps: ['Ask how the two angles belong together. They lie side by side on a straight line, so they are supplementary.', 'Two angles on a straight line add up to 180°.', 'Subtract the angle that you know: 180 − 64 = 116.', 'Look at the other two angles, too. Each one is across from an angle that you know, so they are 64° and 116°.', 'Check it: 64 + 116 + 64 + 116 = 360, one full turn. ✓'],
+  ans: 'The angle next to the 64° angle is 116°.',
   watch: [
-    w('', 'A playground slide meets the ground. The angle under the slide is (2x + 6)°. The angle next to it, along the ground, is 142°. The two angles make a straight line. How steep is the slide?',
-      'Two angles on a straight line add up to 180°: 2x + 6 + 142 = 180. | Put the numbers together: 2x + 148 = 180. | Take away 148: 2x = 32, so x = 16. | The question asks for the angle, not for x: 2 × 16 + 6 = 38.',
-      'The slide makes an angle of 38° with the ground.', 'Do not stop at x = 16. Put x back into the angle, and read the question again.'),
-    w('across from each other', 'Two roads cross. One angle between them is (4x − 7)°, and the angle across from it is 65°. What is x, and how large are the other two angles?',
-      'Angles across from each other are equal: 4x − 7 = 65. | Add 7 and then divide by 4: 4x = 72, so x = 18. | Each of the other two angles is next to a 65° angle on a straight line: 180° − 65° = 115°.',
-      'x is 18, and the other two angles are 115° each.')],
-  ex: { q: 'A carpenter puts a diagonal board across a square corner. It cuts the corner into two angles, and one of them is 38.5°. How large is the other one?', a: '51.5°', why: 'Step 1: A square corner is 90°, so the two angles add up to 90°. They are complementary.\nStep 2: 90° − 38.5° = 51.5°. The other angle is 51.5°.\nWhy not 141.5°? That would be right for a straight line, 180°.' },
-  wrong: ['141.5°', '61.5°', '38.5°'],
-  tip: 'C comes before S, and 90 comes before 180. Complementary angles make 90°, and supplementary angles make 180°.' });
+    w('a corner', 'A carpenter fills the square corner of a window with two pieces of wood. One piece is cut at 33.5°. At what angle must the other piece be cut?',
+      'The two pieces fill a square corner, so their angles are complementary. | Complementary angles add up to 90°. | Subtract the angle that you know: 90 − 33.5 = 56.5. | Check it: 33.5 + 56.5 = 90. ✓',
+      'The other piece must be cut at 56.5°.', 'Do not use 180° here. The two pieces fill a corner, not a straight line.'),
+    w('two lines that cross', 'The legs of a folding chair cross like an X. The angle at the top of the X is 82°. How large are the angle at the bottom and the two angles at the sides?',
+      'The top and the bottom are across from each other. They are vertical angles, so they are equal: the bottom angle is 82°, too. | A side angle lies next to the top angle on a straight leg. Together, they make 180°. | Subtract: 180 − 82 = 98. | The two side angles are across from each other, so both of them are 98°.',
+      'The angle at the bottom is 82°, and each of the two side angles is 98°.', 'Do not think that all four angles are equal. Only the angles ACROSS from each other are equal.')],
+  turn: [
+    { q: 'A garden path meets a straight fence. On one side, the angle between the path and the fence is 57.5°. How large is the angle on the other side of the path?', a: '122.5°',
+      why: 'Step 1: The two angles lie next to each other on the straight fence, so they are supplementary.\nStep 2: Supplementary angles add up to 180°.\nStep 3: 180 − 57.5 = 122.5, so the other angle is 122.5°.',
+      wrong: [['32.5°', 'You used 90°. Does the fence make a corner or a straight line?'], ['57.5°', 'Only angles across from each other are always equal. These two are side by side.'], ['302.5°', 'You used a full turn, 360°. A straight line has less.']] },
+    { q: 'Two paths cross in a park. One of the four angles is 38°. What are the sizes of the other three angles?', a: '38°, 142° and 142°',
+      why: 'Step 1: The angle across from the 38° angle is equal to it: 38°.\nStep 2: An angle next to it makes a straight line with it: 180 − 38 = 142.\nStep 3: The two angles next to it are across from each other, so both are 142°.',
+      wrong: [['38°, 52° and 52°', 'You used 90° for the angles side by side. The paths are straight lines.'], ['142°, 142° and 142°', 'One of the three angles is across from the 38° angle. What do you know about it?'], ['38°, 38° and 38°', 'Angles next to each other make 180° together. Do 38° and 38° do that?']] }],
+  lead: 'So far, one angle was always given. In the next lesson, both angles have an x in them, and you write an equation.',
+  tip: 'C comes before S, and 90 comes before 180. So complementary is 90°, and supplementary is 180°.' }, {
+  emoji: '📐', title: 'Write an equation for angles',
+  about: 'If angles are written with an x, first name the pair. The name gives you the equation: the sum is 90°, the sum is 180°, or the two angles are equal.',
+  hook: 'Sometimes a drawing gives no plain numbers, only expressions such as (2x + 14)°. Then the pair of angles tells you which equation to write. Do they make a corner? Their sum is 90. Do they make a straight line? Their sum is 180. Are they across from each other? Then put an equal sign between them. After that, it is an equation like any other.',
+  pic: null, ask: 'Two lines cross. How large is each of the two marked angles?',
+  fig: { k: 'xang', deg: 56, lab1: '(3x + 5)°', lab2: '(4x − 12)°', ask: 'v', r2: 70 },
+  cap: 'The two marked angles are across from each other.',
+  bridge: 'The two parts of the ramp made 180° together. In this picture, the angles are across from each other, so they are equal.',
+  steps: ['Name the pair. The marked angles are across from each other, so they are vertical angles, and they are equal.', 'Write the equation: 3x + 5 = 4x − 12.', 'Subtract 3x from both sides: 5 = x − 12. Add 12 to both sides: 17 = x.', 'x is not the angle yet. Put 17 into the first expression: 3 × 17 + 5 = 56.', 'Check it with the second expression: 4 × 17 − 12 = 56. ✓'],
+  ans: 'Each of the two marked angles is 56°.',
+  watch: [
+    w('a straight line', 'A loading ramp leans on the flat ground. The angle under the ramp is x°. The angle on the other side of the ramp, down to the ground in front of it, is (11x + 6)°. How steep is the ramp?',
+      'The two angles lie next to each other on the straight ground, so they add up to 180°. | Write the equation: x + 11x + 6 = 180. | Put like terms together: 12x + 6 = 180. | Subtract 6, and then divide by 12: 12x = 174, so x = 14.5. | Check it: 11 × 14.5 + 6 = 165.5, and 14.5 + 165.5 = 180. ✓',
+      'The ramp makes an angle of 14.5° with the ground.', 'Do not set the two angles equal. They are side by side, so you add them.'),
+    w('all the way around', 'The hub of a wind turbine has three blades with three equal angles between them. A worker marks one of these angles as (4x − 10)°. What is x?',
+      'All the way around a point, there are 360°. | The three angles are equal: 360 ÷ 3 = 120 degrees each. | Write the equation: 4x − 10 = 120. | Add 10, and then divide by 4: 4x = 130, so x = 32.5.',
+      'x is 32.5, and each angle between the blades is 120°.', 'Do not use 180°. The blades go all the way around the middle, and that is 360°.')],
+  turn: [
+    { q: 'Two angles are supplementary. One is (5x + 8)°, and the other one is (3x + 12)°. How large is the larger angle?', a: '108°',
+      why: 'Step 1: Supplementary angles add up to 180°: 5x + 8 + 3x + 12 = 180.\nStep 2: Put like terms together: 8x + 20 = 180.\nStep 3: Subtract 20 and divide by 8: x = 20.\nStep 4: The angles are 5 × 20 + 8 = 108 and 3 × 20 + 12 = 72, so the larger one is 108°.',
+      wrong: [['20°', 'That is x. Put it into both expressions.'], ['72°', 'That is the smaller angle.'], ['51.75°', 'You used 90°. Supplementary angles make a straight line.']] },
+    { q: 'An angle and its complement are in the ratio 2 to 3. How large is the smaller angle?', a: '36°',
+      why: 'Step 1: Complementary angles add up to 90°.\nStep 2: The ratio 2 to 3 means 2 + 3 = 5 equal parts: 2x + 3x = 90.\nStep 3: 5x = 90, so x = 18.\nStep 4: The smaller angle has 2 parts: 2 × 18 = 36, so it is 36°.',
+      wrong: [['18°', 'That is one part. The smaller angle has 2 parts.'], ['54°', 'That is the larger angle, with 3 parts.'], ['72°', 'You used 180°. Complementary angles make a corner.']] }],
+  tip: 'Read the last sentence of the question again. Does it ask for x, or for the angle?' });
 
 T('tsum', {
   hook: 'Draw any triangle on paper, tear off its three corners and put them side by side. They always make a straight line. So the three angles of every triangle add up to 180°, whether it is tiny or huge. If you know two angles, you can always find the third.',
