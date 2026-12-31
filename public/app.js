@@ -399,11 +399,13 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 addEventListener('pagehide', () => { if (rdNow) readStop(); });
 const OWL_TALK = `<div class="owlx"><svg class="owlfig" viewBox="100 124 190 210" aria-hidden="true"><g class="obody"><ellipse cx="195" cy="230" rx="88" ry="96" fill="#a06a47"/><ellipse cx="195" cy="262" rx="54" ry="58" fill="#f3d9b5"/><path d="M158 264q12 10 24 0M200 270q12 10 24 0M170 286q12 10 24 0M204 300q10 8 20 0" stroke="#c99f74" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M118 150 L143 180 L135 132Z M272 150 L247 180 L255 132Z" fill="#a06a47"/><g class="oeyes"><circle cx="160" cy="190" r="34" fill="#fff"/><circle cx="230" cy="190" r="34" fill="#fff"/><circle cx="165" cy="191" r="18" fill="#10262d"/><circle cx="225" cy="191" r="18" fill="#10262d"/><circle cx="172" cy="183" r="7" fill="#fff"/><circle cx="232" cy="183" r="7" fill="#fff"/><circle cx="159" cy="198" r="3" fill="#fff"/><circle cx="219" cy="198" r="3" fill="#fff"/></g><circle cx="160" cy="190" r="35" fill="none" stroke="#10262d" stroke-width="4"/><circle cx="230" cy="190" r="35" fill="none" stroke="#10262d" stroke-width="4"/><circle cx="137" cy="232" r="10" fill="#ff8f7a" opacity=".55"/><circle cx="253" cy="232" r="10" fill="#ff8f7a" opacity=".55"/><path class="ojaw" d="M187 230 L203 230 L195 244Z" fill="#c23a22"/><path d="M184 220 L206 220 L195 234Z" fill="#e8492e"/><path class="owing" d="M115 228 q-30 40 10 80 q20 -40 -10 -80Z" fill="#7a4d32"/><path d="M275 228 q30 40 -10 80 q-20 -40 10 -80Z" fill="#7a4d32"/><path d="M165 318 l-8 10 M175 318 l0 12 M185 318 l8 10 M210 318 l-8 10 M220 318 l0 12 M230 318 l8 10" stroke="#ffb02e" stroke-width="6" stroke-linecap="round"/></g></svg>
   <div class="owlside"><p class="owlbub" id="obub" role="status">Hi! I'm your Owlmark owl. Tap play and I'll teach you this lesson.</p><div class="orow"><button class="sun" type="button" id="oplay">▶︎ Watch the owl explain</button><span class="ospd" role="group" aria-label="Voice speed">${VRATES.map(v => `<button type="button" class="ghost" data-vr="${v}">${v}x</button>`).join('')}</span></div></div></div>`;
+// Math is solved (Nehal 2026-12-31). Kindergarten to grade 3 keeps the old words until the new ones are recorded.
+const howTo = () => st.subject === 'math' && !/^[K123]$/.test(st.grade) ? 'solve' : 'do';
 // What the owl says on lesson page 1: [the part it points at, its words].
 function owlLines(L){
   const lines = [[app.querySelector('.lhook'), L.hook]];
   if (L.cap) lines.push([app.querySelector('.lcap'), L.cap]);
-  lines.push([app.querySelector('.lesson h4'), 'Here is how to do it.']);
+  lines.push([app.querySelector('.lesson h4'), `Here is how to ${howTo()} it.`]);
   app.querySelectorAll('.lsteps li').forEach((li, i) => lines.push([li, `Step ${i + 1}. ${li.textContent}`]));
   if (L.tip) lines.push([app.querySelector('.ltip'), `Owl tip! ${L.tip}`]);
   return lines;
@@ -494,7 +496,7 @@ function showLesson(id, start, page = 1, pi = null){
       ${OWL_TALK}
       <div class="lhook"><span class="lem" aria-hidden="true">${L.emoji || '💡'}</span><p>${esc(L.hook)}</p></div>
       ${pics(L)}
-      <h4>How to do it</h4><ol class="lsteps">${L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join('')}</ol>
+      <h4>How to ${howTo()} it</h4><ol class="lsteps">${L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join('')}</ol>
       ${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}
       <div class="row-b" style="margin-top:18px"><button class="sun" type="button" id="lnext">Next: Watch me</button><button class="ghost" type="button" id="lback">Back</button></div></div>`;
     document.getElementById('lnext').onclick = () => showLesson(id, start, 2, pi);
@@ -4949,7 +4951,7 @@ function skillCard(from, k, root){
       <p class="note">${esc(gname(g))} ${esc(SUBJ[subj].name.toLowerCase())} skill</p><h3 id="skh">${esc(t.name)}</h3>
       <h4>In plain words</h4><p>${L.emoji ? `<span aria-hidden="true">${L.emoji}</span> ` : ''}${esc(L.hook)}</p>
       ${shown ? `<h4>A worked example</h4>${shown}` : ''}
-      ${L.card ? '<p class="note">🔒 The full lesson, step by step, comes with a paid plan. <a href="/pricing">See the plans</a></p>' : `${shown ? `<p class="skbr">${esc(L.bridge || (/^[HV]/.test(key) ? 'You have seen one question. The card below shows the bigger picture, and the steps help you read it.' : 'You have seen one example. These steps help you with every question like it.'))}</p>` : ''}<details><summary>How to do it, step by step</summary>${pics(L)}${li(L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => x.charAt(0).toUpperCase() + x.slice(1)))}${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}</details>`}</div>
+      ${L.card ? '<p class="note">🔒 The full lesson, step by step, comes with a paid plan. <a href="/pricing">See the plans</a></p>' : `${shown ? `<p class="skbr">${esc(L.bridge || (/^[HV]/.test(key) ? 'You have seen one question. The card below shows the bigger picture, and the steps help you read it.' : 'You have seen one example. These steps help you with every question like it.'))}</p>` : ''}<details><summary>How to ${subj === 'math' ? 'solve' : 'do'} it, step by step</summary>${pics(L)}${li(L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => x.charAt(0).toUpperCase() + x.slice(1)))}${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}</details>`}</div>
     <div class="row-b"><button class="sun" type="button" data-go="1">Practice this skill</button>${note ? `<a class="btn ghost" href="/owl-notes/#${esc(key)}-${esc(tid)}" target="_blank" rel="noopener">📒 Owl Note</a>` : ''}</div></div>`;
   document.body.appendChild(d); document.body.classList.add('skopen');
   const key2 = e => { if (e.key === 'Escape') return close(true);
