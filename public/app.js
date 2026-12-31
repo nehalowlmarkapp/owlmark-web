@@ -481,12 +481,13 @@ const NOTE_FOR = { 'math-2': { rows: 'arrays' }, 'math-8': { compf: 'func', cong
 const owlNote = id0 => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`], id = (NOTE_FOR[`${st.subject}-${st.grade}`] || {})[id0] || id0; if (s && s.has(id)) return `${bkey(st.grade)}-${id}`;
   const t = st.subject === 'sci' && topicsFor().find(x => x.id === id), o = t && t.ng && OWL_NOTE_IDS[`sci-${t.ng}`]; return o && o.has(id) ? `S${t.ng}-${id}` : ''; };
 const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt || (!o.mono && o.pic.some(l => /[A-Za-z]{3}/.test(l)) && !o.pic.some(l => /\p{Extended_Pictographic}/u.test(l))) ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
+let lesAt = null; // the lesson that was drawn last, for placeNote
 function showLesson(id, start, page = 1, pi = null){
   readStop();
   const L0 = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L0 || !t) return start && start();
   const PL = lessonParts(L0), NP = PL.length; if (pi === null) pi = curPart && curPart.id === id && !start ? curPart.i : lpNext(id); pi = Math.max(0, Math.min(NP - 1, pi));
   const L = PL[pi], partTitle = NP > 1 ? (L.title || (pi === 0 ? 'The basics' : '')) : '';
-  focusMode(true);
+  focusMode(true); lesAt = { id, page, pi, go: start ? 1 : 0, day: start && start.day || null, n: start && start.n || 0 };
   const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}  · page ${page} of 2</p><h3 class="wq">${esc(t.name)}${partTitle && page === 2 ? `<span class="lpt">Lesson ${pi + 1} of ${NP}: ${esc(partTitle)}</span>` : ''}</h3>${owlNote(id) ? `<p class="note onlink"><a href="/owl-notes/#${esc(owlNote(id))}" target="_blank" rel="noopener">📒 Owl Note for this skill</a> <span>one page to review and print</span></p>` : ''}${NP > 1 && page === 1 ? `<div class="lparts" role="group" aria-label="Lesson parts"><span class="lplab">Lessons in this topic<small>Tap one to switch lessons.</small></span>${PL.map((x, k) => `<button type="button" class="ghost${k === pi ? ' on' : ''}" data-lp="${k}" aria-pressed="${k === pi}">${k + 1}. ${esc(x.title || (k === 0 ? 'The basics' : 'Part ' + (k + 1)))}</button>`).join('')}</div>` : ''}${page === 2 && ['K', '1', '2'].includes(String(st.grade)) && window.speechSynthesis ? '<button class="ghost" type="button" id="lsay" style="margin:6px 0">🔊 Read this page to me</button>' : ''}`;
   if (page === 1){
     app.innerHTML = `<div class="lesson">${head}
@@ -964,7 +965,7 @@ async function loadFam(again){
   if (firstLoad && fam.state === 'in' && !fam.kidMode && (!location.hash || location.hash === '#')) history.replaceState(null, '', location.pathname + location.search + '#family');
   firstLoad = false;
   route(); if (!st.started || held || packNew || repBack || (st.done && st.kid && st.saved !== st.t0)) render();
-  skillGo();
+  placePut(); skillGo();
   // The practice bank of each child on this page, ahead of the first tap.
   if (fam.state === 'in') setTimeout(async () => { for (const k of (kidById(famChild) ? [kidById(famChild)] : fam.kids)) for (const s of ['math', 'read']) if (family(s)) await packSoon(SUBJ[s].pre + nearG(s, k.grade), k.state || ''); }, 1500);
   syncPull(); backAsk();
@@ -1823,7 +1824,7 @@ function intro(){
     const cur = planNow(sv, pl).n, w = planWeek || cur, d = PLANS.schedule(pl, sv.start).weeks[w - 1].days[+b.dataset.pday], day = `${w}-${b.dataset.pday}`;
     if (d.test) startTest(d.test === 'sample' && family() ? 'weekly' : d.test, day);
     // First day of a new topic: show its lesson first (unless done already).
-    else if (!d.review && !sv.done[day] && lessonOf(d.topic) && (+b.dataset.pday === 0 || PLANS.schedule(pl, sv.start).weeks[w - 1].days[0].topic !== d.topic)) showLesson(d.topic, () => startTopic(d.topic, day));
+    else if (!d.review && !sv.done[day] && lessonOf(d.topic) && (+b.dataset.pday === 0 || PLANS.schedule(pl, sv.start).weeks[w - 1].days[0].topic !== d.topic)) showLesson(d.topic, Object.assign(() => startTopic(d.topic, day), { day }));
     else startTopic(d.topic, day); });
   app.querySelectorAll('[data-lesson]').forEach(b => b.onclick = () => showLesson(b.dataset.lesson, family() ? () => startTopic(b.dataset.lesson) : null));
   app.querySelectorAll('[data-pane]').forEach(b => b.onclick = () => { pane = b.dataset.pane; if (st.mode === 'full') st.mode = 'sample'; render(); goPractice(); });
@@ -3903,6 +3904,34 @@ function repPut(){ const r = repBack; if (!r || fam.state === 'loading') return;
   const d = [...document.querySelectorAll('#app details.rv')]; if (!d.length && st.mode !== 'recheck') return; // the questions are still on their way
   repBack = null; if (d.length === (r.op || []).length) d.forEach((x, i) => { x.open = !!r.op[i]; });
   const go = () => window.scrollTo({ top: Math.max(0, document.getElementById('app').getBoundingClientRect().top + window.scrollY + (Number(r.y) || 0)), behavior: 'instant' }); go(); requestAnimationFrame(go); }
+/* The place of a signed-in family after a reload (Nehal 2026-12-31: "I was on Percent lesson before reloading the browser"). When the page goes away,
+   this browser tab notes what was on the screen: a lesson, a skill card, a question, the list of topics or tests, or how far down the child's page was.
+   A reload opens it again; a fresh visit does not. Nothing is sent anywhere. */
+const placeNow = () => { if (curView() !== 'family' || fam.state !== 'in') return null;
+  const h = location.hash, sub = famSubj, app = document.getElementById('app'), base = { h, sub, t: Date.now(), y: Math.round(window.scrollY) }, c = document.querySelector('.skask');
+  if (c && c.skat) return { ...base, w: 'card', card: c.skat, top: c.querySelector('.skin').scrollTop, open: !!c.querySelector('details[open]') };
+  if (!document.getElementById('practice').classList.contains('on')) return { ...base, w: 'page' };
+  if (repOn()) return null;
+  const b = { ...base, kid: st.kid, g: st.grade, s: st.subject, t0: st.t0, mid: st.started && !st.done ? 1 : 0 };
+  if (lesAt && app.querySelector('.lesson')) return { ...b, w: 'lesson', les: lesAt };
+  return b.mid ? { ...b, w: 'q' } : { ...b, w: 'pane', pane, wk: planWeek }; };
+const placeNote = () => { try { if (placeBack) return; const n = placeNow(); n ? sessionStorage.setItem('owl.place', JSON.stringify(n)) : sessionStorage.removeItem('owl.place'); } catch (e) {} };
+let placeBack = (() => { try { const n = performance.getEntriesByType('navigation')[0], r = JSON.parse(sessionStorage.getItem('owl.place') || 'null'); return r && !repBack && r.h === location.hash && Date.now() - r.t < 432e5 && n && n.type !== 'navigate' ? r : null; } catch (e) { return null; } })();
+if (placeBack) try { history.scrollRestoration = 'manual'; } catch (e) {}
+addEventListener('pagehide', placeNote); document.addEventListener('visibilitychange', () => { if (document.hidden) placeNote(); });
+function placePut(){ const r = placeBack; if (!r || fam.state === 'loading') return; placeBack = null; if (fam.state !== 'in' || curView() !== 'family' || r.h !== location.hash) return;
+  const same = st.kid === r.kid && st.started && !st.done && st.t0 === r.t0, y = () => { const go = () => window.scrollTo({ top: r.y || 0, behavior: 'instant' }); go(); requestAnimationFrame(go); setTimeout(go, 250); };
+  if (r.sub) famSubj = r.sub;
+  if (r.w === 'page' || r.w === 'card'){ practiceOn(false); renderFamily(); y(); const k = r.card && kidById(r.card.id); if (!k) return;
+    const { s, g, t } = r.card, b = [...famEl.querySelectorAll('[data-skc]')].find(x => x.dataset.t === t && x.dataset.g === g && x.dataset.s === s) || Object.assign(document.createElement('button'), {}); Object.assign(b.dataset, { id: k.id, s, g, t });
+    skillCard(b, k, famEl); const d = document.querySelector('.skask'); if (d){ const x = d.querySelector('details'); if (x) x.open = r.open; d.querySelector('.skin').scrollTop = r.top || 0; } return; }
+  const k = kidById(r.kid); if (!k || (r.mid && !same)) return; // finished or changed on another device meanwhile
+  practiceOn(true); prOpen();
+  if (r.w === 'q'){ render(); renderFamily(); y(); return; }
+  if (!r.mid){ pane = r.pane || 'plan'; planWeek = r.wk || null; st = fresh(r.g, k.id, r.s); save(); setup(st.grade); }
+  render(); renderFamily();
+  if (r.w === 'lesson' && lessonOf(r.les.id)){ const L = r.les, go = !L.go ? null : r.mid ? () => { render(); goPractice(); } : Object.assign(() => startTopic(L.id, L.day), { day: L.day, ...(L.n ? { n: L.n } : {}) }); showLesson(L.id, go, L.page, L.pi); }
+  y(); }
 const repSee = k => st.started && st.done && st.kid === k.id && !st.preview && st.mode !== 'recheck' && !document.getElementById('practice').classList.contains('on');
 const toTest = () => { if (document.body.classList.contains('plat-drc')) window.scrollTo({ top: 0, behavior: 'instant' }); else { const nav = document.querySelector('body > nav'); window.scrollTo({ top: Math.max(0, document.getElementById('app').getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 0) - 12), behavior: 'instant' }); } };
 function wipBar(){ const b = document.getElementById('wipbar'); if (!b) return; b.hidden = !(resumeAsk && st.started && !st.done && !st.kid && !curView());
@@ -4915,12 +4944,12 @@ function skillCard(from, k, root){
   const W = [].concat(L.watch || [])[0], ex = L.ex, note = (OWL_NOTE_IDS[`${subj}-${g}`] || new Set()).has(tid), li = a => `<ol class="lsteps">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
   const shown = W ? `<p class="lq">${esc(W.q)}</p>${W.board ? boardHtml(W.board) : pics(W) + li(W.steps)}<p class="lans">✅ ${esc(W.a)}</p>${W.careful ? `<p class="lcare"><span class="bem" aria-hidden="true">⚠️</span> <b>Common mistake:</b> ${esc(W.careful)}</p>` : ''}`
     : ex ? `<p class="lq">${esc(ex.q)}</p>${li(String(ex.why || '').split('\n').filter(Boolean))}<p class="lans">✅ ${esc(ex.a)}</p>` : '';
-  const d = document.createElement('div'); d.className = 'whoask skask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'skh');
+  const d = document.createElement('div'); d.className = 'whoask skask'; d.skat = { id: k.id, s: subj, g, t: tid }; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'skh');
   d.innerHTML = `<div class="whobox skbox"><button type="button" class="skx" data-x="1" aria-label="Close">✕</button><div class="skin">
       <p class="note">${esc(gname(g))} ${esc(SUBJ[subj].name.toLowerCase())} skill</p><h3 id="skh">${esc(t.name)}</h3>
       <h4>In plain words</h4><p>${L.emoji ? `<span aria-hidden="true">${L.emoji}</span> ` : ''}${esc(L.hook)}</p>
       ${shown ? `<h4>A worked example</h4>${shown}` : ''}
-      ${L.card ? '<p class="note">🔒 The full lesson, step by step, comes with a paid plan. <a href="/pricing">See the plans</a></p>' : `<details><summary>How to do it, step by step</summary>${pics(L)}${li(L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => x.charAt(0).toUpperCase() + x.slice(1)))}${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}</details>`}</div>
+      ${L.card ? '<p class="note">🔒 The full lesson, step by step, comes with a paid plan. <a href="/pricing">See the plans</a></p>' : `${shown ? `<p class="skbr">${esc(L.bridge || (/^[HV]/.test(key) ? 'You have seen one question. The card below shows the bigger picture, and the steps help you read it.' : 'You have seen one example. These steps help you with every question like it.'))}</p>` : ''}<details><summary>How to do it, step by step</summary>${pics(L)}${li(L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => x.charAt(0).toUpperCase() + x.slice(1)))}${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}</details>`}</div>
     <div class="row-b"><button class="sun" type="button" data-go="1">Practice this skill</button>${note ? `<a class="btn ghost" href="/owl-notes/#${esc(key)}-${esc(tid)}" target="_blank" rel="noopener">📒 Owl Note</a>` : ''}</div></div>`;
   document.body.appendChild(d); document.body.classList.add('skopen');
   const key2 = e => { if (e.key === 'Escape') return close(true);
@@ -5075,7 +5104,7 @@ function childPage(k){
   const html = `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${esc(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${avBg(c.c)}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>${fam.kids.length >= 3 ? `<p class="note capn"><small>${KID_CAP}</small></p>` : ''}`}
     <div class="chead"><span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${esc(kidWhere(k))}`}${kidV ? (b => b && family(subj) ? `<br>${esc(b)}: no plan days this week. Do your 10 minutes, then try your test-ready path. The yellow button shows what to do next.` : '<br>Do your 10 minutes first, then the next day of your plan. The yellow button shows what to do next.')(planBreak(k, subj)) : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${esc(k.id)}">Edit</a>`}</p></div></div>
     ${kidV ? '' : fbStrip(true)}
-    ${kidV ? '' : (w => `<p class="wholine who-${w || 'ask'}">${w === 'kid' ? `🧒 <b>${esc(k.nick)} is practicing.</b> Practice started here is saved to ${esc(k.nick)}'s progress.` : w === 'me' ? `👀 <b>Parent preview.</b> Practice you start here is not saved and does not change ${esc(k.nick)}'s scores, plan or skills.` : `The Start buttons below count as <b>${esc(k.nick)}'s work</b>. We'll ask who is practicing before the first one.`} ${w ? `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="${w === 'kid' ? 'me' : 'kid'}">${w === 'kid' ? "Switch to parent preview" : `${esc(k.nick)} is practicing now`}</button>` : `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="me">I'm just looking</button>`}</p>`)(whoIs(k.id))}
+    ${kidV ? '' : (w => `<p class="wholine who-${w || 'ask'}">${w === 'kid' ? `🧒 <b>${esc(k.nick)} is practicing.</b> New answers count in ${esc(k.nick)}'s scores.<br>Are you a parent, just looking?` : w === 'me' ? `👀 <b>Parent preview.</b> Practice you start here is not saved and does not change ${esc(k.nick)}'s scores, plan or skills.` : `The Start buttons below count as <b>${esc(k.nick)}'s work</b>. We'll ask who is practicing before the first one.`} ${w ? `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="${w === 'kid' ? 'me' : 'kid'}">${w === 'kid' ? "Use parent preview, nothing is saved" : `${esc(k.nick)} is practicing now`}</button>` : `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="me">I'm just looking</button>`}</p>`)(whoIs(k.id))}
     ${kidV ? '' : guide}
     ${khelp}${wipCard}${seeCard}
     ${subjNav(k, subj, 'home')}
