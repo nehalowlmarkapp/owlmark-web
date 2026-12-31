@@ -29,7 +29,7 @@ window.OWL_MATH_LV = (key, pre, build) => {
     if (v === 5 ? st.length < 4 : st.length > (v > 2 ? 4 : 3)) throw new Error(`${pre}${n + 1}: the number of steps does not fit the level`);
     const it = { id: pre + String(n + 1).padStart(4, '0'), cat: cat || catOf(`MA.${key}.${code}`), tp, align: { 'FL-BEST': cat ? code : `MA.${key}.${code}` }, ...ROM[v], stem, why: st.map((t, i) => `Step ${i + 1}: ${t}`).join('\n') + '\n' + (own || note), ...rest };
     if (Array.isArray(ans)){ const c = ans.slice(1).map(String), at = B.shuffle ? 0 : n % ans.length; c.splice(at, 0, String(ans[0])); Object.assign(it, { type: 'mc', choices: c, answer: at }); }
-    else Object.assign(it, { type: 'entry', answer: ans, ...(u ? { unit: u } : {}) });
+    else Object.assign(it, { type: 'entry', answer: ans, unit: u || '' });
     NEW.push(it); };
   const tbl = (h, rows) => ({ fig: { k: 'tbl', h, rows } }), plot = (label, vals, cnt) => ({ fig: { k: 'lplot', label, vals: vals.map(String), cnt } });
   build({ lv, tbl, plot });

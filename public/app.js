@@ -1862,6 +1862,8 @@ const shapePath = {
 const figs = {
   // Dictionary entry box (STAAR-style dictionary questions) plus the sentence to read.
   dict(f){ return `<div class="dentry"><p><b>${esc(f.syl.replace(/•/g, ''))}</b> <span class="dsyl">${f.syl.includes('•') ? esc(f.syl) : ''}</span> <i>${esc(f.pos)}</i></p><ol>${f.defs.map(d => `<li>${esc(d)}</li>`).join('')}</ol></div><p class="dsent">${esc(f.sent).replace(new RegExp('\\b(' + f.word.replace(/[^a-z]/gi, '') + ')\\b', 'i'), '<u>$1</u>')}</p>`; },
+  // A paper of real life: receipt, pay stub, lab log, fee table. One card or several (cards); a label that starts with "=" is the total line.
+  card(f){ return `<div class="docards">${(f.cards || [f]).map(c => `<div class="docard"><p class="rct"><b>${esc(c.t)}</b>${c.s ? `<small>${esc(c.s)}</small>` : ''}</p><table>${c.h ? `<thead><tr>${c.h.map(x => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead>` : ''}<tbody>${c.rows.map(l => `<tr${String(l[0])[0] === '=' ? ' class="rtot"' : ''}>${l.map((x, i) => i ? `<td>${esc(String(x))}</td>` : `<th scope="row">${esc(String(x).replace(/^=/, ''))}</th>`).join('')}</tr>`).join('')}</tbody></table>${c.n ? `<p class="rcn">${esc(c.n)}</p>` : ''}</div>`).join('')}</div>`; },
   grid(f){
     const S = 48; let c = '';
     for (let r=0;r<f.h;r++) for (let k=0;k<f.w;k++) c += `<rect x="${40+k*S}" y="${20+r*S}" width="${S}" height="${S}" fill="${f.split && r >= f.split ? '#ffe3a3' : '#e3f0f1'}" stroke="#0f4c5c" stroke-width="2"/>`;
@@ -4256,7 +4258,7 @@ function shown(it, a){
   if (it.type === 'multi') return a.map(j => it.choices[j]).join('; ');
   if (it.type === 'hot') return a.map(j => it.opts[j]).join(' / ');
   if (it.type === 'ebsr') return it.parts.map((p, k) => `Part ${'AB'[k]}: ${shown(p, a[k])}`).join(' · ');
-  if (it.type === 'entry') return `${a} ${it.unit}`;
+  if (it.type === 'entry') return `${a} ${it.unit || ''}`.trim();
   if (it.type === 'write') return String(a);
   if (it.type === 'fill') return fillText(it, a);
   if (it.type === 'shade') return `${a.filter(Boolean).length} of ${it.parts} parts shaded`;
@@ -4271,7 +4273,7 @@ function key(it){
   if (it.type === 'multi') return it.answer.map(j => it.choices[j]).join('; ');
   if (it.type === 'hot') return it.answer.map(j => it.opts[j]).join(' / ');
   if (it.type === 'ebsr') return it.parts.map((p, k) => `Part ${'AB'[k]}: ${key(p)}`).join(' · ');
-  if (it.type === 'entry') return `${it.frac || it.shownAns ? (it.shownAns || it.answer) : it.answer.toLocaleString()} ${it.unit}`.trim();
+  if (it.type === 'entry') return `${it.frac || it.shownAns ? (it.shownAns || it.answer) : it.answer.toLocaleString()} ${it.unit || ''}`.trim();
   if (it.type === 'fill') return fillText(it, it.answer);
   if (it.type === 'shade') return `${it.answer} of ${it.parts} parts shaded`;
   if (it.type === 'match') return it.rows.map((r,j) => it.opts ? `${r[0]}: ${it.answer[j]}` : `${r[0]} ${it.answer[j]} ${r[1]}`).join(it.opts ? '; ' : ', ');
