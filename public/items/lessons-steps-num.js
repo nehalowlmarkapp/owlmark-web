@@ -419,7 +419,7 @@
     '7|eq|1': [
       'Find the one-time amount: $5 for shoes.',
       'Find the "per" or "each" amount: $4 per game. It multiplies the unknown number of games: 4g.',
-      'Write: rate × unknown + one-time amount = total, so 4g + 5 = 25.',
+      'Write: (rate × unknown) + one-time amount = total, so 4g + 5 = 25.',
       'Solve: undo + 5 first (4g = 20), then undo × 4 (g = 20 ÷ 4 = 5 games). Check: 4 × 5 + 5 = 25. ✔'],
     '7|ineq|0': [
       'Solve with the same moves as an equation: in −2x < 6, x is multiplied by −2, so divide both sides by −2.',

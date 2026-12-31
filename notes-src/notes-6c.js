@@ -13,7 +13,7 @@ const add = (grp, k, n) => { NOTES[k] = n; const g = G.groups.find(x => x[0] ===
 add('Numbers', 'div', { name: 'Dividing multi-digit numbers',
   big: 'Long division breaks a big division into small ones. You work one place at a time, from left to right, repeating the same four steps.',
   words: [['Dividend', 'The number being divided.'], ['Divisor', 'The number you divide by.'], ['Quotient', 'The answer.'], ['Remainder', 'What is left over when the division is not exact.']],
-  rules: ['Repeat: Divide, Multiply, Subtract, Bring down.', 'Each remainder along the way must be smaller than the divisor.', 'Check: quotient × divisor + remainder = dividend.'],
+  rules: ['Repeat: Divide, Multiply, Subtract, Bring down.', 'Each remainder along the way must be smaller than the divisor.', 'Check: (quotient × divisor) + remainder = dividend.'],
   pic: tbl(['Step', 'For 1,872 ÷ 12'], [['Divide', '12 goes into 18 one time. Write 1.'], ['Multiply', '1 × 12 = 12.'], ['Subtract', '18 − 12 = 6.'], ['Bring down', 'Bring down the 7 to make 67, and start again.']]), cap: 'The first trip around the four steps.',
   ex: { q: 'Find 1,872 ÷ 12.', steps: ['18 ÷ 12 = 1, with 6 left. Bring down 7 to make 67.', '67 ÷ 12 = 5 (5 × 12 = 60), with 7 left. Bring down 2 to make 72.', '72 ÷ 12 = 6 exactly.', 'Check: 156 × 12 = 1,872. ✓'], a: '156' },
   ex2: { q: 'A school orders 1,150 pencils. They are packed in boxes of 24. How many full boxes are there, and how many pencils are left over?', steps: ['115 ÷ 24 = 4 (4 × 24 = 96), with 19 left. Bring down 0 to make 190.', '190 ÷ 24 = 7 (7 × 24 = 168), with 22 left.', 'The quotient is 47 and the remainder is 22.', 'Check: 47 × 24 = 1,128, and 1,128 + 22 = 1,150. ✓'], a: '47 full boxes, with 22 pencils left over' },

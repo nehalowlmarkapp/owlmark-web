@@ -74,7 +74,7 @@ up('7', {
     more: { title: 'percent change', q: 'A plant grew from 40 cm to 50 cm. What is the percent increase?', steps: ['Change = 50 − 40 = 10 cm.', 'Divide by the original: 10 ÷ 40 = 0.25.', '0.25 = 25%.'], a: '25% increase' } },
   units: { careful: 'Multiply when going to a smaller unit (more of them), divide when going to a bigger unit.',
     more: { title: 'rates', q: 'Convert 30 miles per hour to feet per second (1 mile = 5,280 ft).', steps: ['30 miles = 30 × 5,280 = 158,400 feet per hour.', '1 hour = 3,600 seconds.', '158,400 ÷ 3,600 = 44.', 'So 30 mph = 44 feet per second.'], a: '44 ft/s' } },
-  area: { careful: 'Trapezoid area uses both bases: (b₁ + b₂) ÷ 2 × h. Forgetting to halve doubles the answer.',
+  area: { careful: 'Trapezoid area uses both bases: [(b₁ + b₂) ÷ 2] × h. Forgetting to halve doubles the answer.',
     more: { title: 'composite figure', q: 'A shape is a 10 m by 6 m rectangle with a triangle on top (base 10 m, height 4 m). Find its area.', steps: ['Rectangle: 10 × 6 = 60 square meters.', 'Triangle: 1/2 × 10 × 4 = 20 square meters.', 'Total: 60 + 20 = 80 square meters.'], a: '80 square meters' } },
   circle: { careful: 'Area uses the radius. If you are given the diameter, halve it first: d = 12 means r = 6.',
     more: { title: 'circumference', q: 'A wheel has a radius of 10 inches. How far does it roll in one turn? (Use 3.14.)', steps: ['One turn rolls the circumference.', 'C = 2 × π × r = 2 × 3.14 × 10.', '2 × 10 = 20, and 20 × 3.14 = 62.8.', 'So it rolls 62.8 inches.'], a: '62.8 inches' } },

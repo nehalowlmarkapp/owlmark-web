@@ -88,7 +88,7 @@ b.items.push(
     'A right angle is 90°. 90° − 28° = 62°.'),
   E('g4m-0145', G, 'MA.4.GR.2.1', 1, 'A rectangle is 8 meters long and 5 meters wide. What is its area?', 40, 'square meters', 'Area = 8 × 5 = 40 square meters.'),
   E('g4m-0146', G, 'MA.4.GR.2.1', 2, 'A rectangle has a perimeter of 30 feet. Its length is 9 feet. What is its width?', 6, 'feet',
-    'Perimeter = 2 × length + 2 × width. 30 − 18 = 12 for the two widths, so each width is 6 feet.'),
+    'Perimeter = (2 × length) + (2 × width). 30 − 18 = 12 for the two widths, so each width is 6 feet.'),
   M('g4m-0147', G, 'MA.4.GR.2.2', 3, 'Which rectangle has an area of 36 square units and the smallest perimeter?', ['6 by 6', '4 by 9', '3 by 12', '2 by 18'],
     'Perimeters: 6 by 6 is 24, 4 by 9 is 26, 3 by 12 is 30, 2 by 18 is 40. The square has the smallest perimeter.'),
   M('g4m-0148', G, 'MA.4.M.1.1', 1, 'Which unit is best for measuring the length of a soccer field?', ['meters', 'centimeters', 'kilograms', 'milliliters'],

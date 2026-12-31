@@ -307,7 +307,7 @@
   "g4m-0144": "A right angle measures 90°.\nThe two parts together make 90°.\n90° − 28° = 62°.\nThe other angle is 62°.\nWhy subtract? You know the whole and one part.",
   "g4m-0145": "Area = length × width.\n8 × 5 = 40.\nThe area is 40 square meters.\nWhy square meters? Area counts squares that are 1 meter on each side.",
   "g4m-0146": "Perimeter = length + width + length + width.\nThe two lengths: 9 + 9 = 18 feet.\nWhat is left for the two widths: 30 − 18 = 12 feet.\nEach width: 12 ÷ 2 = 6 feet.\nWhy divide by 2? A rectangle has 2 equal widths.",
-  "g4m-0147": "Find the perimeter of each rectangle (2 × length + 2 × width).\n6 by 6: 24. 4 by 9: 26. 3 by 12: 30. 2 by 18: 40.\nAll have area 36, but 6 by 6 has the smallest perimeter, 24.\nWhy the square? The closer a rectangle is to a square, the less fence it needs.",
+  "g4m-0147": "Find the perimeter of each rectangle [(2 × length) + (2 × width)].\n6 by 6: 24. 4 by 9: 26. 3 by 12: 30. 2 by 18: 40.\nAll have area 36, but 6 by 6 has the smallest perimeter, 24.\nWhy the square? The closer a rectangle is to a square, the less fence it needs.",
   "g4m-0148": "A soccer field is very long, about 100 meters.\nCentimeters are tiny, and kilometers are for trips between towns.\nMeters are the best unit.\nWhy not centimeters? The number would be huge, about 10,000.",
   "g4m-0149": "1 hour = 60 minutes.\n3 hours = 3 × 60 minutes.\n3 × 60 = 180.\nThere are 180 minutes in 3 hours.\nWhy multiply? Each hour adds 60 more minutes.",
   "g4m-0150": "1 kilogram = 1,000 grams.\n3 kilograms = 3 × 1,000 grams.\n3 × 1,000 = 3,000 grams.\nWhy does the number get bigger? Grams are much smaller units, so you need more of them.",

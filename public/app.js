@@ -2145,7 +2145,7 @@ const STEP1_MATH = [
   [/\bangles?\b|°/, 'Think about what the angles add up to: a straight line is 180°, a triangle\'s angles add to 180°, and all the way around is 360°.'],
   [/slope|rate of change/i, 'Slope = change in y ÷ change in x. Pick two points and subtract the y values, then the x values.'],
   [/linear|function/i, 'Find how much y changes each time x goes up by 1. Check whether it is the same every time.'],
-  [/system|both (plans|gyms|companies|options)|plan a\b.*plan b|gym a\b.*gym b|same (total|cost|amount)/i, 'Write an equation for each choice, like total = starting fee + cost per month × months. Then find where the totals are equal.'],
+  [/system|both (plans|gyms|companies|options)|plan a\b.*plan b|gym a\b.*gym b|same (total|cost|amount)/i, 'Write an equation for each choice, like total = starting fee + (cost per month × months). Then find where the totals are equal.'],
   [/probability|chance|likely|spinner|number cube|coin.*(flip|toss)|marbles?.*bag/i, 'Count the outcomes the question wants, and count all the possible outcomes. Probability = wanted outcomes ÷ all outcomes.'],
   [/box plot/i, 'Find the five key numbers: least, first quartile, median, third quartile and greatest.'],
   [/\b(mean|median|mode|range|average)\b/i, 'Put the numbers in order from least to greatest first.'],
@@ -2599,7 +2599,7 @@ function refSheet(){
   if (g === 4) F.push(['Perimeter of a rectangle', 'P = l + l + w + w'], ['Area of a rectangle', 'A = l × w']);
   if (g === 5) F.push(['Perimeter of a rectangle', 'P = l + l + w + w or P = 2l + 2w'], ['Area of a rectangle', 'A = l × w'], ['Volume of a rectangular prism', 'V = l × w × h or V = B × h']);
   if (g === 6) F.push(['Volume of a rectangular prism', 'V = l × w × h or V = B × h']);
-  if (g === 7) F.push(['Area of a rectangle', 'A = l × w'], ['Area of a parallelogram', 'A = b × h'], ['Area of a trapezoid', 'A = ½ × h × (b₁ + b₂)'], ['Circumference of a circle', 'C = 2 × π × r or C = π × d'], ['Area of a circle', 'A = π × r²'], ['Volume of a cylinder', 'V = B × h or V = π × r² × h'], ['Simple interest', 'I = p × r × t'], ['Percent error', '|estimate − actual| ÷ actual × 100'], ['Percent of change', '(final − initial) ÷ initial × 100']);
+  if (g === 7) F.push(['Area of a rectangle', 'A = l × w'], ['Area of a parallelogram', 'A = b × h'], ['Area of a trapezoid', 'A = ½ × h × (b₁ + b₂)'], ['Circumference of a circle', 'C = 2 × π × r or C = π × d'], ['Area of a circle', 'A = π × r²'], ['Volume of a cylinder', 'V = B × h or V = π × r² × h'], ['Simple interest', 'I = p × r × t'], ['Percent error', '(|estimate − actual| ÷ actual) × 100'], ['Percent of change', '[(final − initial) ÷ initial] × 100']);
   if (g === 8) F.push(['Slope of a line', 'm = (y₂ − y₁) ÷ (x₂ − x₁)']);
   sec('Formulas', F);
   sec('Length', [['1 foot', '12 inches'], ['1 yard', '3 feet']].concat(g >= 5 ? [['1 mile', '5,280 feet'], ['1 mile', '1,760 yards']] : [], g === 5 ? [['1 centimeter', '10 millimeters']] : [], [['1 meter', '100 centimeters'], ['1 meter', '1,000 millimeters'], ['1 kilometer', '1,000 meters']]));

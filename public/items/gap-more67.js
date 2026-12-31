@@ -167,7 +167,7 @@ ten(N, 2, 'Two angles on a straight line are (x + 15)° and (2x)°. What is x?',
 tmc(N, 3, 'Two lines cross. An angle is (3x + 5)°, and the angle straight across from it is (4x − 20)°. How large is each of these angles?', ['80°', '25°', '100°', '55°'],
   'Step 1: How do two angles that lie across from each other compare?\nStep 2: They are equal: 3x + 5 = 4x − 20.\nStep 3: Take away 3x and add 20: 25 = x.\nStep 4: 3 × 25 + 5 = 80, and 4 × 25 − 20 = 80. ✓ Each angle is 80°.\nWhy not 25°? That is x, and not the angle.');
 tmc(N, 3, 'Two angles are supplementary. One is 5 times as large as the other. What is the larger angle?', ['150°', '144°', '75°', '30°'],
-  'Step 1: Call the smaller angle x. How large is the other one, and what do they make together?\nStep 2: x + 5x = 180, so 6x = 180.\nStep 3: x = 30, and the larger angle is 5 × 30 = 150°.\nWhy not 144°? 180 ÷ 5 × 4 = 144 splits the straight line into 5 parts, but there are 1 + 5 = 6 parts.');
+  'Step 1: Call the smaller angle x. How large is the other one, and what do they make together?\nStep 2: x + 5x = 180, so 6x = 180.\nStep 3: x = 30, and the larger angle is 5 × 30 = 150°.\nWhy not 144°? (180 ÷ 5) × 4 = 144 splits the straight line into 5 parts, but there are 1 + 5 = 6 parts.');
 ttwo(N, 3, 'Look at the picture. A straight line is split into three angles.',
   ['What is x?', ['36', '40', '30', '45']],
   ['Which two angles are complementary?', ['The angles of 54° and x°', 'The right angle and the angle of 54°', 'The right angle and the angle of x°', 'No two of these angles']],

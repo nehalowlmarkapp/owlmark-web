@@ -39,7 +39,7 @@ const X = (k, pic, cap, ex2, life, test, links, more) => { const n = NOTES[k]; i
 
 X('rat', nl(-4, 4, { pts: [[-3, '−3'], [-1.5, '−1.5'], [0.5, '1⁄2'], [2, '2']] }), 'The four numbers from the first example. Reading left to right gives least to greatest.',
   { q: 'Which is greater, −3⁄4 or −0.8?', steps: ['Write both the same way: −3⁄4 = −0.75.', 'Compare −0.75 and −0.80. Both are negative.', 'For negatives, the one closer to 0 is greater. −0.75 is closer to 0.'], a: '−3⁄4 is greater' },
-  'You meet negative numbers in temperatures below zero, floors below ground level, money owed and golf scores under par.',
+  'You see negative numbers in temperatures below zero, floors below ground level, money owed and golf scores under par.',
   'Tests often mix fractions, decimals and negatives in one list. Change them all to decimals first, then picture the number line.',
   ['abs', 'int', 'coord'], [['Order −2, 1.5 and −2.5 from least to greatest.', '−2.5, −2, 1.5'], ['Challenge: Name a number between −1 and −2.', 'Any number such as −1.5 or −1 1⁄4']]);
 X('abs', nl(-6, 6, { pts: [[-5, ''], [5, '']], jumps: [[0, -5, '5 units'], [0, 5, '5 units']] }), '−5 and 5 are both 5 units from 0, so |−5| = |5| = 5.',

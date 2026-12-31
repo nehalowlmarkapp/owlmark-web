@@ -115,7 +115,7 @@ N.limits = { name: 'Protecting rights and limiting them',
   ex2: { q: 'Test style. During World War II, families could buy only a set amount of sugar and gasoline. Why did the government do this?', steps: ['Who else needed those goods during the war?', 'What would happen if families bought all they wanted?', 'So what was the purpose of the limit?'], a: 'To make sure that the armed forces had enough supplies' },
   watch: 'A limit is not the same as taking a right away. Courts ask whether the government had a strong reason and whether the limit was no wider than needed.',
   tip: 'Ask: who is harmed if this right has no limit here?',
-  life: 'You meet limits on rights whenever a rule balances your freedom against the safety of the people around you.',
+  life: 'You see limits on rights whenever a rule balances your freedom against the safety of the people around you.',
   test: 'You may see a short scenario. Decide whether a right is being protected, limited for a fair reason or violated.',
   links: ['rights', 'courts', 'rulelaw'],
   quick: [['Which branch decides whether a limit on a right goes too far?', 'The judicial branch'], ['What is rationing?', 'Limiting how much of a good each person may buy'], ['What does habeas corpus protect against?', 'Being held in jail without a lawful reason'], ['Do people who use civil disobedience avoid the penalty?', 'No. They accept it'], ['Challenge: Why is it risky to let a government decide alone when rights may be limited?', 'It could limit rights for its own benefit, so independent courts must be able to review the decision']] };

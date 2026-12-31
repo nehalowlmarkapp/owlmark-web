@@ -141,7 +141,7 @@ N.executive = { name: 'The governor and state agencies',
   ex2: { q: 'Test style. A person is 34, has been a citizen since birth and moved to Georgia 4 years ago. Can the person be elected governor this year?', steps: ['Age: 34 is more than 30, so yes.', 'Citizen for 15 years: yes.', 'Resident for 6 years: no, only 4.'], a: 'No. The person has not lived in Georgia long enough.' },
   watch: 'The lieutenant governor is not picked by the governor. Be careful, because voters elect this person separately, and the two can be from different parties.',
   tip: 'Learn three numbers in a row: 30, 15, 6. They stand for age, citizen and resident.',
-  life: 'You will meet this branch in person when you get your learner\'s permit.',
+  life: 'You will see this branch at work when you get your learner\'s permit.',
   test: 'Expect a list of facts about a candidate, or a job done by the state and the question "Which branch or agency does this?"',
   links: ['legislature', 'foundations', 'courts'],
   quick: [['How long is a governor\'s term?', '4 years'], ['How many terms in a row may a governor serve?', 'Two'], ['Who leads the state Senate?', 'The lieutenant governor'], ['Which branch do state agencies belong to?', 'The executive branch'], ['Challenge: Why is it useful that the governor can strike one item from a spending bill?', 'The governor can stop one waste of money without stopping the whole budget']] };

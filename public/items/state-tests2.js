@@ -80,7 +80,7 @@ function readCC(o){
     about(g){ return o.about(g, this); },
     writeNote: o.writeNote || 'On test day, trained readers score written answers with a rubric. Read the answer together and check each line.',
     tips: { lit: 'After reading a story together, ask "What lesson does the character learn? Which part shows it?"', inf: 'After reading an article, ask "What is the main idea? Which two details prove it?"',
-      voc: 'When you meet a new word, ask your child to guess its meaning from the sentence, then check together.', lang: 'Proofread a short note together: capitals, end marks, commas and verbs that match.',
+      voc: 'When you see a new word, ask your child to guess its meaning from the sentence, then check together.', lang: 'Proofread a short note together: capitals, end marks, commas and verbs that match.',
       resp: 'Practice answers that state an idea, give evidence from the text, and explain it.', listen: 'Listen to a short podcast or audiobook together, then ask two questions without replaying.',
       research: 'When your child looks something up, ask "Which source is best? Which part answers your question?"', ...(o.tips || {}) },
     note: disclaim(o.nm, o.agency) };

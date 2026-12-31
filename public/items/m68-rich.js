@@ -147,7 +147,7 @@ if (window.OWL_BANK['7']){ const g = '7';
       w: `When you multiply powers with the same base, add the exponents: ${m} + ${n} = ${m + n}.\nSo ${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[m]} × ${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[n]} = ${b}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[m + n]}.\nWhen you divide powers with the same base, subtract: ${m + n} − ${k} = ${m + n - k}.\n${b} to the power ${m + n - k} = ${N(b ** (m + n - k))}.` }; });
   A7('MA.7.AR.1.2', 3, 'rx-rect', 8, () => { const a = ri(2, 5), b = ri(1, 6), c = ri(1, 4);
     return { s: `A rectangle is (${a}x + ${b}) feet long and (x + ${c}) feet wide. Which expression gives its perimeter in simplest form?`, a: `${2 * a + 2}x + ${2 * (b + c)}`, d: [`${a + 1}x + ${b + c}`, `${2 * a + 2}x + ${b + c}`, `${a}x + ${2 * (b + c)}`],
-      w: `Perimeter of a rectangle = 2 × length + 2 × width.\n2(${a}x + ${b}) + 2(x + ${c}) = ${2 * a}x + ${2 * b} + 2x + ${2 * c}.\nCombine like terms: ${2 * a + 2}x + ${2 * (b + c)}.` }; });
+      w: `Perimeter of a rectangle = (2 × length) + (2 × width).\n2(${a}x + ${b}) + 2(x + ${c}) = ${2 * a}x + ${2 * b} + 2x + ${2 * c}.\nCombine like terms: ${2 * a + 2}x + ${2 * (b + c)}.` }; });
   A7('MA.7.AR.2.2', 3, 'rx-gym', 8, () => { const f = ri(15, 45), m = ri(12, 30), k = ri(4, 10), tot = f + m * k, who = nm();
     return { s: `A gym charges a $${f} sign-up fee plus $${m} per month. ${who} has paid $${tot} in all. How many months has ${who} been a member?`, a: k, entry: true, u: 'months',
       w: `Equation: ${m}x + ${f} = ${tot}, where x is the number of months.\nSubtract the fee from both sides: ${m}x = ${tot} − ${f} = ${tot - f}.\nDivide by ${m}: x = ${tot - f} ÷ ${m} = ${k} months.` }; });

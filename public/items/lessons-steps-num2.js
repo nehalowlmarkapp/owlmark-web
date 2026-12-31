@@ -128,7 +128,7 @@
       'Change the percent to a decimal: 25% = 0.25.',
       'Multiply by the amount to find the part: 0.25 × $40 = $10. That is the discount.',
       'Discounts are subtracted: $40 − $10 = $30 sale price. Tax, tip and markup are added: 8% tax on $30 is 0.08 × 30 = $2.40, so $32.40.',
-      'Percent change = change ÷ original × 100: $40 to $30 is 10 ÷ 40 × 100 = 25% decrease.'],
+      'Percent change = (change ÷ original) × 100: $40 to $30 is (10 ÷ 40) × 100 = 25% decrease.'],
     '7|pct|1': [
       'Find the change: new − original. $40 → $50 is 50 − 40 = $10.',
       'Divide the change by the original amount: 10 ÷ 40 = 0.25.',
@@ -141,7 +141,7 @@
       'Check the size: 1 inch is more than 1 cm, so inches → cm gives a bigger number: 10 inches = 10 × 2.54 = 25.4 cm.'],
     '7|area|0': [
       'Parallelogram: area = base × height. Base 8 ft and height 4 ft: 8 × 4 = 32 square feet.',
-      'Trapezoid: area = (base 1 + base 2) ÷ 2 × height. Bases 10 and 6: (10 + 6) ÷ 2 = 8.',
+      'Trapezoid: area = [(base 1 + base 2) ÷ 2] × height. Bases 10 and 6: (10 + 6) ÷ 2 = 8.',
       'Then times the height 4: 8 × 4 = 32 square feet. A rhombus works like a parallelogram (base × height).',
       'Composite shape: split it into rectangles, triangles and trapezoids, find each area, then add the pieces.'],
     '7|circle|0': [

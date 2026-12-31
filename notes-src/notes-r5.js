@@ -103,7 +103,7 @@ N.struct = { name: 'Text structure and features',
   ex2: { q: 'Test style: Why does the author include a timeline in an article about the history of flight?', steps: ['A timeline shows events in order.', 'The article tells history, which happens in time order.', 'So the timeline helps the reader see the order of events quickly.'], a: 'To show the order of the main events in flight history at a glance.' },
   watch: 'Do not pick chronological just because a text has dates. Ask what the paragraph mostly does. Does it explain causes? Does it compare?',
   tip: 'Structure is the skeleton of the text; signal words are its joints.',
-  life: 'You meet these structures every day. Recipes are chronological, ads often use problem and solution, and reviews compare.',
+  life: 'You see these structures every day. Recipes are chronological, ads often use problem and solution, and reviews compare.',
   test: 'Questions ask how a paragraph "fits into the overall structure". Say what it adds: a cause, a solution or a contrast.',
   links: ['main', 'author', 'research'],
   quick: [['Which structure uses "first, next, finally"?', 'Chronological'], ['Which structure uses "however" and "unlike"?', 'Compare and contrast'], ['What text feature explains a picture?', 'A caption'], ['Which structure fits an article about how to stop litter?', 'Problem and solution'], ['Challenge: Why would an author use bold words?', 'To mark important terms, often defined in the text or glossary']] };
@@ -123,7 +123,7 @@ N.author = { name: 'Author\'s purpose, perspective and claims',
   quick: [['What are the three main purposes for writing?', 'Persuade, inform, entertain'], ['"Everyone should recycle." Claim or evidence?', 'Claim'], ['"Our school threw away 90 pounds of paper last week." Claim or evidence?', 'Evidence'], ['What word means the author\'s attitude toward a topic?', 'Perspective'], ['Challenge: Name a word that often signals a claim.', 'Should (or must, best)']] };
 
 N.ctx = { name: 'Context clues',
-  big: 'When you meet a word you do not know, look at the words and sentences around it. They often give clues to its meaning. Use the clues, make a guess and then test your guess in the sentence.',
+  big: 'When you come to a word you do not know, look at the words and sentences around it. They often give clues to its meaning. Use the clues, make a guess and then test your guess in the sentence.',
   words: [['Context', 'The words and sentences around a word.'], ['Definition clue', 'The text explains the word: "a botanist, or plant scientist,".'], ['Synonym clue', 'A word with a similar meaning nearby.'], ['Antonym clue', 'A word with the opposite meaning nearby: "but", "unlike".'], ['Example clue', 'Examples that show the meaning: "such as".']],
   rules: ['Read the whole sentence and the one before and after.', 'Look for signal words: or, which means, like, such as, but, unlike.', 'Replace the word with your guess. Does the sentence still make sense?'],
   pic: tbl(['Clue type', 'Signal', 'Example'], [['Definition', 'or, which means', 'a nocturnal, or night-active, animal'], ['Synonym', 'also, like', 'She was elated, truly overjoyed.'], ['Antonym', 'but, unlike', 'He was timid, but his sister was bold.'], ['Example', 'such as', 'legumes such as beans and peas']]), cap: 'Four kinds of clues.',

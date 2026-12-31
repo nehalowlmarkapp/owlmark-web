@@ -56,7 +56,7 @@ ds: Ana says the antonym of "unlock" is "open."
 df: To unlock is to open a lock. The opposite is to close it: lock.
 dg: Make an antonym with a prefix: honest => Dishonest | "Dull" has more than one antonym. Name two. => Sharp (for a knife), bright or exciting | Change one word to make it mean the opposite: "Mia was the last one to finish." => Mia was the first one to finish.
 # ctx | Context clues
-b: You will meet words you do not know. The other words in the sentence can help you. These helpers are called context clues.
+b: You will see words you do not know. The other words in the sentence can help you. These helpers are called context clues.
 w: Context = The words around a word. | Clue = Something that helps you find an answer. | Unknown word = A word you do not know yet. | Multiple meanings = More than one meaning, such as bat.
 r: Read the whole sentence, and the one after it. | Look for an example, an opposite or words that explain. | Make a guess. | Put your guess in the sentence and see if it makes sense.
 c: The clue tells how they walked. There was not enough room side by side.

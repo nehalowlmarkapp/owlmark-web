@@ -87,7 +87,7 @@ each([2, 3], d => add(g, U, d === 2 ? 'MA.8.DP.2.2' : 'MA.8.DP.2.3', d, 'rep' + 
   if (d === 2) return { s: `You ${c[0]} twice. What is the probability of getting ${c[1]} both times?`, a: p, d: [fr(c[2], c[3]), fr(2 * c[2], c[3] * c[3]), fr(c[2], 2 * c[3]), fr(c[2] * c[2], 2 * c[3]), fr(1, c[3] * c[3] + 1)], noTop: true,
     w: `The chance of ${c[1]} on one try is ${fr(c[2], c[3])}.\nThe two tries do not affect each other, so multiply: ${fr(c[2], c[3])} × ${fr(c[2], c[3])} = ${p}.\nCheck with the sample space: ${c[3]} × ${c[3]} = ${c[3] * c[3]} equal outcomes, and ${c[2]} × ${c[2]} = ${c[2] * c[2]} of them are ${c[1]} both times.\nWhy is it smaller? Getting it twice in a row is harder than once.` };
   const n = c[3] * c[3] * ri(2, 10); return { entry: true, s: `You ${c[0]} twice, and repeat this ${n} times. About how many times would you expect ${c[1]} both times?`, a: n * c[2] * c[2] / (c[3] * c[3]), u: 'times',
-    w: `Probability of ${c[1]} both times: ${fr(c[2], c[3])} × ${fr(c[2], c[3])} = ${p}.\nExpected count = probability × number of trials: ${p} × ${n}.\n${n} ÷ ${c[3] * c[3]} × ${c[2] * c[2]} = ${n * c[2] * c[2] / (c[3] * c[3])}.\nWhy "about"? Real results vary, but this is the best prediction.` }; }));
+    w: `Probability of ${c[1]} both times: ${fr(c[2], c[3])} × ${fr(c[2], c[3])} = ${p}.\nExpected count = probability × number of trials: ${p} × ${n}.\n(${n} ÷ ${c[3] * c[3]}) × ${c[2] * c[2]} = ${n * c[2] * c[2] / (c[3] * c[3])}.\nWhy "about"? Real results vary, but this is the best prediction.` }; }));
 
 /* ===== Algebraic Reasoning ===== */
 // MA.8.AR.1.1 exponent laws with monomials
