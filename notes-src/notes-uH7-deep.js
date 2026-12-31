@@ -127,7 +127,7 @@ D('consumers', { why: 'Stores know that we look at the big number on the tag. Th
 D('goods', { why: 'Each new kind of money is lighter and needs more trust. A gold coin is worth something by itself. A paper note is worth something only because people believe that others will take it. A number on a phone needs even more trust.',
   read: 'A made-up trader:\nBuys 30 blocks of salt for 4 coins each\nPays 90 coins for camels and guides\nLoses 5 blocks on the way\nSells the rest for 12 coins each',
   q: 'What is the profit? What if there had been no loss?',
-  steps: ['Costs: 30 × 4 + 90 = 210 coins.', 'Sales: 25 × 12 = 300 coins.', 'Profit: 300 − 210 = 90 coins.', 'With no loss: 30 × 12 = 360, and 360 − 210 = 150 coins.'], a: '90 coins. With no loss it would be 150 coins.',
+  steps: ['Costs: 30 × 4 + 90 = 210 coins.', 'Sales: 25 × 12 = 300 coins.', 'Profit: 300 − 210 = 90 coins.', 'With no loss: 30 × 12 = 360, and 360 − 210 = 150 coins.'], a: 'The profit is 90 coins. With no loss it would be 150 coins.',
   said: 'Uma says, "A haircut is a good, because it looks good."', fix: 'It is a service. Someone does it for you, and you cannot put it on a shelf.',
   go: [['When was paper money used in China?', 'During the Song dynasty'], ['Why is barter hard?', 'Each person must want what the other one has.'], ['What made books cheaper?', 'Printing']] });
 })();

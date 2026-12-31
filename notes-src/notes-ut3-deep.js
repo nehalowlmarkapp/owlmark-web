@@ -3,7 +3,7 @@
 (function(){
 window.OWL_NOTE_DEEP('5', 'pct', { why: 'Percents always use the same whole number of parts: 100. That is what makes them easy to compare. It is hard to compare 7⁄20 and 9⁄25, but 35% and 36% are easy.',
   q: 'A class of 25 students voted for a pet. 9 chose a fish. Another class of 20 students voted, and 7 chose a fish. In which class did a greater percent choose a fish?',
-  steps: ['Make both totals 100. 25 × 4 = 100, so 9⁄25 = 36⁄100 = 36%.', '20 × 5 = 100, so 7⁄20 = 35⁄100 = 35%.', '36% is more than 35%.', 'The first class wins by only 1%.'], a: 'The class of 25 students (36%)',
+  steps: ['Make both totals 100. 25 × 4 = 100, so 9⁄25 = 36⁄100 = 36%.', '20 × 5 = 100, so 7⁄20 = 35⁄100 = 35%.', '36% is more than 35%.', 'The first class wins by only 1%.'], a: 'The class of 25 students, with 36% compared to 35% in the class of 20.',
   said: 'Ty says that 50% off and then another 50% off makes a toy free.', fix: 'The second 50% is taken from the new price, not the first one. A $20 toy costs $10, and then $5. Always ask: percent of what?',
   go: [['What is 15% of 60?', '9 (10% is 6 and 5% is 3)'], ['You got 18 out of 20 right. What percent is that?', '90%'], ['A $50 game is 20% off. How much do you pay?', '$40']] });
 window.OWL_NOTE_DEEP('7', 'urate', { why: 'Dividing by 1⁄4 is the same as multiplying by 4, because four quarters fit in one whole. When you divide by a fraction, you are asking how much there would be if that fraction grew to a full 1.',

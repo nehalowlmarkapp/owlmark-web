@@ -198,7 +198,7 @@ q: What do you call a group of lines in a poem? => A stanza | Which words rhyme?
 k: fig story
 dw: A beat is easy for your brain to remember. That is why you still know songs from when you were very little. Poets use the same trick.
 dr: Rain Song\\n\\nTap, tap, tap on the window glass,\\nDrip, drip, drip on the thirsty grass.\\n\\nPuddles are mirrors for the sky,\\nMy yellow boots go splashing by.
-dx: How does the speaker feel about the rain? Which words tell you? | The speaker wears yellow boots. | The boots "go splashing by." People splash when they have fun. => Happy. "Splashing by" shows that the speaker is having fun.
+dx: How does the speaker feel about the rain? Which words tell you? | The speaker wears yellow boots. | The boots "go splashing by." People splash when they have fun. => The speaker feels happy. The words "splashing by" show that the speaker is having fun.
 ds: Alex says that there are real mirrors on the ground.
 df: The puddles look like mirrors, because you can see the sky in them. The poet makes a picture with words.
 dg: How many stanzas are in the poem? => 2 | Which words let you hear the rain? => Tap, tap, tap and drip, drip, drip | Why is the grass "thirsty"? => It is dry and needs water, like a person who wants to drink

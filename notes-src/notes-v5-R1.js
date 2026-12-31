@@ -246,7 +246,7 @@ w: Character = Who the story is about. | Setting = Where and when it happens. | 
 r: Ask: Who? Where? What is the problem? | Tell it in order: beginning, middle, end. | Look for feeling words and for things the characters do. | Ask, "What did the character learn?" | Compare two characters: what is the same, and what is different?
 c: Most stories have these four parts.
 x: Read: "Pip wanted the big nut. He pulled and pulled. Then he asked Mo for help, and they shared it." What lesson does it teach? | The problem: Pip cannot get the nut alone. | He asks for help, and it works. => It is good to ask for help
-y: In the same story, how does Pip feel after the first try? How can you tell? | He "pulled and pulled," but it did not work. | People feel tired or upset when that happens. => Tired or upset, because he pulled and pulled and did not get it
+y: In the same story, how does Pip feel after the first try? How can you tell? | He "pulled and pulled," but it did not work. | People feel tired or upset when that happens. => Pip feels tired or upset. You can tell because he pulled and pulled and did not get it.
 o: A lesson is not the same as what happened. "Pip got a nut" is what happened. "Ask for help" is the lesson.
 t: Somebody wanted something, but there was a problem. So they did something. Then it ended.
 l: You tell a story each time you say what happened at recess.

@@ -110,7 +110,7 @@ g: Take a handful of beans. Guess: even or odd? Then put them in pairs to check.
 q: Is 9 even or odd? => Odd | Is 20 even or odd? => Even | What even number comes after 16? => 18 | 12 = ___ + ___ (the same number) => 6 + 6 | You add two odd numbers. Is the sum even or odd? => Even
 k: facts arrays
 dw: Tens are always even, because 10 makes 5 pairs. So only the ones can leave someone without a partner. That is why you need to look only at the ones digit.
-dx: There are 13 kids. They want to walk in pairs. How many pairs are there, and what is the least number of kids who must come so that all have a partner? | Make pairs: 2, 4, 6, 8, 10, 12. That is 6 pairs. | One kid is left over. | One more kid makes a new pair. => 6 pairs, and 1 more kid
+dx: There are 13 kids. They want to walk in pairs. How many pairs are there, and what is the least number of kids who must come so that all have a partner? | Make pairs: 2, 4, 6, 8, 10, 12. That is 6 pairs. | One kid is left over. | One more kid makes a new pair. => There are 6 pairs, with 1 kid alone. 1 more kid must come.
 ds: Lola says 50 is odd, because 5 is odd.
 df: Look at the ones digit. It is 0, so 50 is even. 25 + 25 = 50.
 dg: Even + odd = even or odd? => Odd | I am odd. I am between 20 and 24. My digits are not in order from small to big. What am I? => 21 | How many even numbers are there from 1 to 10? => 5

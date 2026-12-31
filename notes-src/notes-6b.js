@@ -103,7 +103,7 @@ X('pct', P.bar, 'The jacket example. 25% is one of four equal parts of $40.',
   'First label the part, the whole and the percent. The whole usually comes right after the word "of."',
   ['fdp', 'ratio', 'multi'], [['What is 15% of 80?', '12'], ['Challenge: A $60 game is 20% off, then another $5 comes off. What is the final price?', '$43']]);
 X('expr', tbl(['Words', 'Expression'], [['the sum of n and 8', 'n + 8'], ['6 less than n', 'n − 6'], ['the product of 4 and n', '4n'], ['n divided by 3', 'n ÷ 3'], ['twice n, increased by 5', '2n + 5']]), 'Turning words into symbols.',
-  { q: 'A gym charges $20 to join plus $15 each month. Write an expression for the cost of m months, then find the cost of 6 months.', steps: ['The monthly part changes: 15 × m, or 15m.', 'The joining fee is added once: 15m + 20.', 'Put in m = 6: 15 × 6 + 20 = 90 + 20.'], a: '15m + 20, which is $110 for 6 months' },
+  { q: 'A gym charges $20 to join plus $15 each month. Write an expression for the cost of m months, then find the cost of 6 months.', steps: ['The monthly part changes: 15 × m, or 15m.', 'The joining fee is added once: 15m + 20.', 'Put in m = 6: 15 × 6 + 20 = 90 + 20.'], a: 'The cost of m months is 15m + 20 dollars. For 6 months that is $110.' },
   'Expressions describe any cost with a fixed part and a part that grows: a phone plan, a taxi fare or saving the same amount each week.',
   'Know the vocabulary. In 15m + 20 the terms are 15m and 20, the coefficient is 15, and 20 is the constant.',
   ['equiv', 'eq', 'exp'], [['Evaluate x² + 1 when x = 4.', '17'], ['Challenge: Write an expression for the perimeter of a square with side length s.', '4s']]);
@@ -113,7 +113,7 @@ X('equiv', P.dist, 'An area model: a rectangle 2 tall and x + 4 wide has area 2x
   '"Select ALL the equivalent expressions" is common. Simplify each choice, and test with a number if you are unsure.',
   ['expr', 'eq', 'gcf'], [['5(2n − 1) = ?', '10n − 5'], ['Challenge: Factor 12x + 18y.', '6(2x + 3y)']]);
 X('eq', tbl(['Left side', '', 'Right side'], [['x + 9', '=', '15'], ['x + 9 − 9', '=', '15 − 9'], ['x', '=', '6']]), 'Keeping the balance: the same step on both sides.',
-  { q: 'Sam had some stickers. After giving away 14, he has 23 left. Write and solve an equation to find how many he started with.', steps: ['Let s be the starting number: s − 14 = 23.', 'Undo the subtraction by adding 14 to both sides.', 's = 23 + 14 = 37. Check: 37 − 14 = 23. ✓'], a: 's − 14 = 23, so s = 37 stickers' },
+  { q: 'Sam had some stickers. After giving away 14, he has 23 left. Write and solve an equation to find how many he started with.', steps: ['Let s be the starting number: s − 14 = 23.', 'Undo the subtraction by adding 14 to both sides.', 's = 23 + 14 = 37. Check: 37 − 14 = 23. ✓'], a: 'The equation is s − 14 = 23. Sam started with 37 stickers.' },
   'You can write an equation any time one number is unknown: a missing price, an age or how many more points you need.',
   'Many questions want the equation as well as the answer. Say in words what the variable stands for, then check by putting your answer back in.',
   ['expr', 'ineq', 'intmd'], [['0.5x = 9', 'x = 18'], ['Challenge: 2⁄3 x = 8', 'x = 12']]);
@@ -143,7 +143,7 @@ X('stats', nl(3, 10, { dots: [4, 6, 7, 9, 9], y: 52 }), 'The quiz scores as a do
   'Expect "which measure is best?" and "what happens to the mean if one more value is added?" An outlier moves the mean far more than the median.',
   ['plots', 'decmd', 'multi'], [['Mean of 10, 20, 30 and 40?', '25'], ['Challenge: Four scores have a mean of 8. Three of them are 6, 9 and 10. What is the fourth?', '7']]);
 X('plots', nl(0, 18, { step: 2, box: [2, 5, 8, 11, 16] }), 'The box plot from the first example. The box holds the middle half of the data.',
-  { q: 'Find the five numbers for a box plot of 3, 5, 6, 8, 9, 12, 14.', steps: ['The data are in order. The median is the middle value: 8.', 'Lower half: 3, 5, 6. Its middle is Q1 = 5.', 'Upper half: 9, 12, 14. Its middle is Q3 = 12.', 'Least is 3 and greatest is 14.'], a: '3, 5, 8, 12, 14 (so the IQR is 12 − 5 = 7)' },
+  { q: 'Find the five numbers for a box plot of 3, 5, 6, 8, 9, 12, 14.', steps: ['The data are in order. The median is the middle value: 8.', 'Lower half: 3, 5, 6. Its middle is Q1 = 5.', 'Upper half: 9, 12, 14. Its middle is Q3 = 12.', 'Least is 3 and greatest is 14.'], a: 'Least 3, Q1 5, median 8, Q3 12 and greatest 14' },
   'Graphs let you compare two classes\' test scores, two cities\' temperatures or two teams\' points at a glance.',
   'Two box plots side by side is a favorite. Compare the medians for "which is higher," and the IQR or range for "which varies more."',
   ['stats', 'rat', 'fdp'], [['Least 4 and greatest 20. What is the range?', '16'], ['Challenge: What is the median of 2, 4, 6, 8, 10, 12?', '7']]);

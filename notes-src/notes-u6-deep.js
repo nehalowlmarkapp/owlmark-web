@@ -24,7 +24,7 @@ D('intmd', { why: 'Look at a pattern: 3 × −2 = −6, 2 × −2 = −4, 1 × �
   go: [['What number is missing? ▢ ÷ (−6) = 9', '−54'], ['Is the product of seven negative numbers positive or negative?', 'Negative'], ['What is −48 ÷ 6 × (−2)?', '16']] });
 D('frmd', { why: 'To divide by 2⁄3, ask how many 2⁄3s fit into a number. There are 3 thirds in each whole, and you need 2 thirds each time. So you multiply by 3 and divide by 2. That is the same as multiplying by 3⁄2.',
   q: 'A board is 8 3⁄4 feet long. Eli cuts pieces of 1 1⁄6 feet. How many full pieces can he cut? If he makes the most he can, how much is left?',
-  steps: ['Divide: 8 3⁄4 ÷ 1 1⁄6 = 35⁄4 ÷ 7⁄6.', '35⁄4 × 6⁄7 = 210⁄28 = 7 1⁄2.', 'So there are 7 full pieces and half of a piece.', 'Half of 1 1⁄6 feet is 7⁄12 foot.'], a: '7 pieces, with 7⁄12 foot left',
+  steps: ['Divide: 8 3⁄4 ÷ 1 1⁄6 = 35⁄4 ÷ 7⁄6.', '35⁄4 × 6⁄7 = 210⁄28 = 7 1⁄2.', 'So there are 7 full pieces and half of a piece.', 'Half of 1 1⁄6 feet is 7⁄12 foot.'], a: 'He can cut 7 full pieces, and 7⁄12 foot of the board is left.',
   said: 'Eli says that 7 1⁄2 means that 1⁄2 foot is left.', fix: 'The 1⁄2 is half of a PIECE, not half of a foot. A piece is 1 1⁄6 feet, so 7⁄12 foot is left.',
   go: [['Without dividing, is 5⁄6 ÷ 7⁄8 more or less than 5⁄6?', 'More, because 7⁄8 is less than 1'], ['3⁄5 of a number is 24. What is the number?', '40'], ['A rectangle has an area of 5⁄8 square mile and a side of 3⁄4 mile. How long is the other side?', '5⁄6 mile']] });
 D('decmd', { why: 'Decimals are fractions with a bottom number of 10, 100 and so on. 0.3 × 0.04 is 3⁄10 × 4⁄100 = 12⁄1000. That is why the number of decimal places adds up.',
@@ -64,12 +64,12 @@ D('rate', { why: 'A unit rate tells you about just one: one hour, one mile or on
   go: [['A car goes 60 miles an hour. How many feet does it go in 1 second? (1 mile = 5,280 feet)', '88 feet'], ['A pump moves 7 1⁄2 gallons in 3⁄4 minute. How many gallons a minute is that?', '10'], ['5 workers paint a fence in 6 hours. At the same speed, how long do 3 workers take?', '10 hours']] });
 D('pct', { why: 'A percent is a rate for each 100. 30% of 80 means 30 for each 100, and 80 is less than 100, so the answer is less than 30. Thinking like this helps you see a wrong answer.',
   q: 'Uma has read 60% of a book. She has 96 pages left. She reads 12 pages a day. How many pages has she read already, and in how many days will she finish?',
-  steps: ['She has 100% − 60% = 40% left.', '40% is 96 pages, so 10% is 24 pages.', '60% is 6 × 24 = 144 pages.', 'Days to finish: 96 ÷ 12 = 8.'], a: '144 pages, and 8 days',
+  steps: ['She has 100% − 60% = 40% left.', '40% is 96 pages, so 10% is 24 pages.', '60% is 6 × 24 = 144 pages.', 'Days to finish: 96 ÷ 12 = 8.'], a: 'She has read 144 pages already. She will finish in 8 days.',
   said: 'Vic says that if a price goes up 10% and then down 10%, it is the same as before.', fix: 'Try $100. Up 10% is $110. Then 10% of 110 is $11, so it goes down to $99. The second 10% is taken from a larger number.',
   go: [['18 is 24% of what number?', '75'], ['What percent of 40 is 50?', '125%'], ['20% of a number is 15 less than 50% of it. What is the number?', '50']] });
 D('expr', { why: 'A variable holds a place for a number. An expression with a variable is like a machine: put any number in, follow the steps, and a value comes out.',
   q: 'A pool pass costs $30. Each visit costs $2 with the pass and $5 without it. Write an expression for v visits each way. Which costs less for 8 visits? For 12 visits?',
-  steps: ['With the pass: 30 + 2v. Without it: 5v.', '8 visits: 30 + 16 = 46, and 5 × 8 = 40. No pass is cheaper.', '12 visits: 30 + 24 = 54, and 5 × 12 = 60. The pass is cheaper.', 'At 10 visits they are equal: 50 and 50.'], a: 'No pass for 8 visits, and the pass for 12 visits',
+  steps: ['With the pass: 30 + 2v. Without it: 5v.', '8 visits: 30 + 16 = 46, and 5 × 8 = 40. No pass is cheaper.', '12 visits: 30 + 24 = 54, and 5 × 12 = 60. The pass is cheaper.', 'At 10 visits they are equal: 50 and 50.'], a: 'With the pass: 30 + 2v. Without it: 5v. For 8 visits, no pass costs less. For 12 visits, the pass costs less.',
   said: 'Wes writes "7 less than x" as 7 − x.', fix: 'Try a number. 7 less than 10 is 3, and that is 10 − 7. So write x − 7. The words come in the opposite order.',
   go: [['What is the value of 3a² − 2b when a = 2 and b = 5?', '2'], ['Write an expression for the perimeter of a rectangle with sides n and n + 4.', '4n + 8'], ['When is 2x greater than x²? Try x = 1, 2 and 3.', 'At x = 1 (2 is more than 1). At 2 they are equal.']] });
 D('equiv', { why: 'The distributive property comes from area. A rectangle that is 4 high and x + 3 wide can be cut into a part of 4x and a part of 12. The whole and the two parts have the same area.',
@@ -79,17 +79,17 @@ D('equiv', { why: 'The distributive property comes from area. A rectangle that i
   go: [['Write 18x + 24 with the greatest common factor in front.', '6(3x + 4)'], ['What number makes these the same? 3(2x + ▢) = 6x + 15', '5'], ['Simplify 7y − 2 + 3(y + 4).', '10y + 10']] });
 D('eq', { why: 'An equation is a balance. To find x, you undo what was done to it. You must do the same thing to both sides, or the balance tips.',
   q: 'Three tickets cost the same as one ticket and two $9 drinks. Write an equation for the price of a ticket, and solve it.',
-  steps: ['Let t be the price of a ticket. The drinks cost 2 × 9 = 18 dollars.', '3t = t + 18.', 'Take 1 ticket from each side: 2t = 18.', 't = 9. Check: 3 × 9 = 27, and 9 + 18 = 27. ✓'], a: 't = 9, so $9',
+  steps: ['Let t be the price of a ticket. The drinks cost 2 × 9 = 18 dollars.', '3t = t + 18.', 'Take 1 ticket from each side: 2t = 18.', 't = 9. Check: 3 × 9 = 27, and 9 + 18 = 27. ✓'], a: 'The equation is 3t = t + 18. A ticket costs $9.',
   said: 'Yan solves x ÷ 4 = 12 and gets x = 3.', fix: 'Yan divided again. To undo ÷ 4, multiply by 4: x = 48. Check: 48 ÷ 4 = 12.',
   go: [['Solve 2⁄3 n = 18.', 'n = 27'], ['Solve 5.4 = x − 2.75.', 'x = 8.15'], ['If x + 3 = 11, what is 2x − 5?', '11']] });
 D('ineq', { why: 'An equation has one answer, but an inequality has many. x > 3 is true for 4, for 3.1 and for a million. The number line shows all of them at once.',
   q: 'A shelf holds at most 60 pounds. A box of 14 pounds is on it. Books weigh 2.5 pounds each. Write an inequality for the number of books, b, and find the most that fit.',
-  steps: ['Books and box together: 2.5b + 14 ≤ 60.', 'Take away the box: 2.5b ≤ 46.', 'Divide: b ≤ 18.4.', 'You cannot have part of a book, so the most is 18.'], a: '2.5b + 14 ≤ 60, and 18 books',
+  steps: ['Books and box together: 2.5b + 14 ≤ 60.', 'Take away the box: 2.5b ≤ 46.', 'Divide: b ≤ 18.4.', 'You cannot have part of a book, so the most is 18.'], a: 'The inequality is 2.5b + 14 ≤ 60. The most books that fit is 18.',
   said: 'Zed graphs "x is at least 5" with an arrow to the left, because "least" sounds small.', fix: '"At least 5" means 5 or more. So put a closed circle on 5 and draw the arrow to the right.',
   go: [['Name an integer that makes both true: x > −4 and x < −2.', '−3'], ['Is 7 a solution of x < 7?', 'No. 7 is not less than 7.'], ['Write an inequality: "You must be under 12 to get the child price."', 'a < 12']] });
 D('coord', { why: 'The two axes cut the plane into four parts. The signs tell you which part you are in. When you reflect a point over an axis, only one sign changes, because you move across only one line.',
   q: 'A triangle has corners at (−4, −2), (3, −2) and (−4, 6). Find its area. Then reflect it over the x-axis. What are the new corners?',
-  steps: ['The bottom side goes from −4 to 3, so it is 7 units.', 'The left side goes from −2 to 6, so it is 8 units.', 'Area: 1⁄2 × 7 × 8 = 28 square units.', 'Over the x-axis, the y-coordinates change sign: (−4, 2), (3, 2) and (−4, −6).'], a: '28 square units. The corners are (−4, 2), (3, 2) and (−4, −6).',
+  steps: ['The bottom side goes from −4 to 3, so it is 7 units.', 'The left side goes from −2 to 6, so it is 8 units.', 'Area: 1⁄2 × 7 × 8 = 28 square units.', 'Over the x-axis, the y-coordinates change sign: (−4, 2), (3, 2) and (−4, −6).'], a: 'The area is 28 square units. The new corners are (−4, 2), (3, 2) and (−4, −6).',
   said: 'Abe says that the distance from (−5, 2) to (3, 2) is 2, because 5 − 3 = 2.', fix: 'The points are on different sides of 0. Add the distances from 0: 5 + 3 = 8 units.',
   go: [['The point (a, b) is in the second quadrant. In which quadrant is (b, a)?', 'The fourth'], ['A point is reflected over both axes and lands on (6, −1). Where did it start?', '(−6, 1)'], ['A rectangle has corners (−2, 5) and (4, −3) across from each other. What is its area?', '48 square units']] });
 D('area', { why: 'Any triangle is half of a parallelogram, and any parallelogram can be cut and moved to make a rectangle. So all of these formulas come from one idea: count the squares in a rectangle.',
@@ -129,7 +129,7 @@ D('twovar', { why: 'One quantity depends on the other. If you know the hours, yo
   go: [['y = 3x + 2. What is x when y is 20?', '6'], ['A taxi costs $4 and $2.50 a mile. Write an equation for the cost, c, of m miles.', 'c = 4 + 2.5m'], ['Which is the independent variable: the age of a tree or its height?', 'The age']] });
 D('statq', { why: 'A question is statistical if you expect different answers. "How old am I?" has one answer. "How old are the students in my school?" has many, and you can study them.',
   q: 'A histogram shows minutes of homework: 0 to 19 has 4 students, 20 to 39 has 9, 40 to 59 has 5 and 60 to 79 has 2. What percent did less than 40 minutes? Can you tell how many did exactly 30?',
-  steps: ['Add all: 4 + 9 + 5 + 2 = 20 students.', 'Less than 40 minutes: 4 + 9 = 13.', '13⁄20 = 65%.', 'A bar shows only a group of values. You cannot see who did exactly 30.'], a: '65%. No, you cannot tell.',
+  steps: ['Add all: 4 + 9 + 5 + 2 = 20 students.', 'Less than 40 minutes: 4 + 9 = 13.', '13⁄20 = 65%.', 'A bar shows only a group of values. You cannot see who did exactly 30.'], a: '65% did less than 40 minutes. You cannot tell how many did exactly 30.',
   said: 'Ian draws a histogram and leaves spaces between the bars.', fix: 'The groups in a histogram touch, because the numbers go on without a break. Spaces are for bar graphs with names, such as red and blue.',
   go: [['Is "How many days are in March?" a statistical question?', 'No. It has only one answer.'], ['Make it statistical: "How tall is Ana?"', 'One way: How tall are the students in Ana\'s class?'], ['In the histogram above, which group holds the median?', '20 to 39 (the 10th and 11th students)']] });
 D('mad', { why: 'The MAD tells how far the numbers are from the mean, on average. A small MAD means that the numbers stay close together. You use absolute value, so that the distances above and below do not cancel.',
@@ -154,7 +154,7 @@ D('nets', { why: 'A net is the solid unfolded and laid flat. Every face is there
   go: [['A cube has a surface area of 54. How long is an edge?', '3'], ['How many faces does a pyramid with a 5-sided base have?', '6'], ['A box without a lid is 8 by 5 by 3. What is its surface area?', '118']] });
 D('circgraph', { why: 'A circle graph shows how one whole is shared. The parts must add up to 100%. If they do not, something is missing or was counted twice.',
   q: 'A circle graph shows how a club spends $800: food 35%, trips 1⁄4, prizes $120 and the rest for books. What percent is for books, and how much money is that?',
-  steps: ['Trips: 1⁄4 = 25%.', 'Prizes: 120 ÷ 800 = 15%.', 'Books: 100 − 35 − 25 − 15 = 25%.', '25% of 800 is 200 dollars.'], a: '25%, or $200',
+  steps: ['Trips: 1⁄4 = 25%.', 'Prizes: 120 ÷ 800 = 15%.', 'Books: 100 − 35 − 25 − 15 = 25%.', '25% of 800 is 200 dollars.'], a: '25% is for books. That is $200.',
   said: 'Rob asks 50 people to pick ALL of the sports that they like. He shows the votes in a circle graph.', fix: 'People could pick more than one, so the parts add up to more than 100%. A bar graph is the right choice.',
   go: [['A part of a circle graph is 15%. There are 240 votes. How many votes is that?', '36'], ['One part is 1⁄3 of the circle. About what percent is it?', 'About 33%'], ['Graph A shows 50% of 60 kids. Graph B shows 20% of 200 kids. Which part is more kids?', 'Graph B (40 is more than 30)']] });
 })();

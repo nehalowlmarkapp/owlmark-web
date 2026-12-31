@@ -269,7 +269,7 @@ g: Give your child one rule, such as "4 sides," and look for shapes that fit it.
 q: How many faces does a cube have? => 6 | What solid is a party hat? => A cone | How many corners does a rectangle have? => 4 | Two equal triangles can make what shape? => A square, a rectangle or a bigger triangle | How many small squares do you need to make a bigger square, if one is not enough? => 4
 k: frac len
 dw: A rule for a shape names only what must be true. A square follows the rule for rectangles: 4 sides and 4 square corners. So every square is a rectangle, but not every rectangle is a square.
-dx: A trapezoid is made of 3 equal triangles in a row. How many of those triangles do you need for 2 trapezoids? What shape do the 2 trapezoids make if their long sides touch? | One trapezoid needs 3 triangles. | 3 + 3 = 6 triangles. | The new shape has 6 equal sides. => 6 triangles; they make a hexagon
+dx: A trapezoid is made of 3 equal triangles in a row. How many of those triangles do you need for 2 trapezoids? What shape do the 2 trapezoids make if their long sides touch? | One trapezoid needs 3 triangles. | 3 + 3 = 6 triangles. | The new shape has 6 equal sides. => You need 6 triangles. The 2 trapezoids make a hexagon.
 ds: Cole says a long, thin shape with 3 sides is not a triangle, because triangles have to look like a roof.
 df: The rule is 3 straight sides and closed. A long, thin one fits the rule, so it is a triangle.
 dg: Which solids can roll: cube, ball, cylinder? => Ball and cylinder | A shape has 4 equal sides and 4 square corners. Give it two names. => Square and rectangle | How many corners do 2 triangles and 1 square have in all? => 10

@@ -4094,9 +4094,22 @@ function route(){
   if (h === 'account-pw') pwOpen = true;
   if (v && v !== prev) window.scrollTo(0, 0);
   if (!v && prev && h){ const el = document.getElementById(h); if (el) el.scrollIntoView(); }
-  navSync(); renderSign(); renderFamily(); renderAccount(); wipBar();
+  navSync(); renderSign(); renderFamily(); renderAccount(); wipBar(); planPage();
 }
 window.addEventListener('hashchange', route);
+/* A parent who opens a child from My kids lands on that child's weekly plan; Overview is the first button of the same bar (Nehal 2026-12-31).
+   Links from other places ("See progress", emails, the child pills) still open the overview, and so does a child with answers in an unfinished
+   practice, because that page has the "Keep going" card and a new practice would erase them. No extra history step: Back leads to My kids. */
+let planGo = null;
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#famapp .kids a[href^="#child/"]'); planGo = a && !e.ctrlKey && !e.metaKey && !e.shiftKey ? a.getAttribute('href').split('/')[1] : null; }, true);
+function planPage(){
+  const k = planGo && !fam.kidMode && famChild === planGo ? kidById(planGo) : null; planGo = null;
+  if (!k || Object.keys((wipOf(k.id) || {}).ans || {}).length || !hasPlan(famSubj, k.grade)) return;
+  pane = 'plan'; planWeek = null; st = fresh(nearG(famSubj, k.grade), k.id, famSubj); save(); render(); practiceOn(true); window.scrollTo(0, 0);
+}
+// Who is practicing? Asked before the first set also when the parent starts it from the plan, a topic or a test page.
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#app [data-pday], #app [data-topic], #app [data-lesson], #app #go'), k = b && curView() === 'family' && kidById(st.kid);
+  if (k && !b.disabled && (b.id === 'go' || family()) && whoAsk(k, () => b.click())){ e.preventDefault(); e.stopPropagation(); } }, true);
 // "See progress" / "Back to my page" on a report: close the practice and show the child's page (also when the address is #child/...).
 document.addEventListener('click', e => { const a = e.target.closest('#app a[href="#family"], #app a[href^="#child/"]'); if (!a || curView() !== 'family') return; e.preventDefault(); practiceOn(false); if (fam.kidMode) { renderFamily(); window.scrollTo(0, 0); } else toChild(a.getAttribute('href').split('/')[1] || st.kid); });
 // "My kids" in the header also leaves an open practice chooser when the address is still #child/... (route() sees no page change).
@@ -5042,7 +5055,7 @@ function childPage(k){
   const wip = st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on'), wn = wipN(st);
   let wname = ''; if (wip){ let tp = null; try { tp = st.mode === 'topic' && !st.daily ? ((TOPICS[SUBJ[st.subject].pre + st.grade] || []).find(t => t.id === st.topic) || null) : null; } catch(e){}
     wname = (st.daily ? 'Daily 10 minutes' : st.mode === 'topic' && String(st.topic).startsWith('sim-') ? 'Simulation practice' : st.mode === 'topic' ? 'Topic practice' + (tp ? ': ' + tp.name : '') : st.mode === 'full' ? 'Full-length practice test' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'recheck' ? 'Re-check' : 'Quick sample'); }
-  const wsub = wip && SUBJ[st.subject] ? SUBJ[st.subject].name : '', wprog = wip ? (st.pre ? 'not started yet' : st.mode === 'topic' ? `${wn} of ${(st.seq || []).length} questions answered` : `${wn} question${wn === 1 ? '' : 's'} answered so far`) : '';
+  const wsub = wip && SUBJ[st.subject] ? SUBJ[st.subject].name : '', wprog = wip ? (st.pre ? 'not started yet' : st.mode === 'topic' ? `${wn} of ${st.n || (st.seq || []).length} questions answered` : `${wn} question${wn === 1 ? '' : 's'} answered so far`) : '';
   const wipCard = wip ? `<div class="asec wip"><h3>${kidV ? 'You have practice in progress' : 'Practice in progress'}${st.preview ? ' (parent preview)' : ''}</h3><p style="margin:0 0 10px"><b>${esc(wsub)} · ${esc(wname)}</b><br>${wprog}. ${st.preview ? 'This preview is kept on this device only. Nothing is added to ' + esc(k.nick) + '\'s progress.' : (kidV ? 'Your' : 'The') + (k.carry ? ' answers are saved.' : ' answers are saved on this device.')}</p>${st.preview ? '' : wipNote(kidV, esc(k.nick), k.carry)}<div class="row-b"><button class="sun" type="button" data-do="resume">▶︎ Keep going</button><button class="ghost" type="button" data-do="discard">Discard it</button></div></div>` : '';
   const seeCard = repSee(k) && SUBJ[st.subject] ? `<div class="asec wip"><h3>${kidV ? 'Your last practice' : 'Last practice'}</h3><p style="margin:0 0 10px"><b>${esc(SUBJ[st.subject].name)} · ${esc(tname({ mode: st.mode === 'topic' ? (st.daily ? 'daily' : 'topic:' + st.topic) : st.mode, grade: st.grade, subj: st.subject }))}</b><br>The answers and steps stay on this device until the next practice starts.</p><div class="row-b"><button class="ghost" type="button" data-do="seerep">📋 See the answers again</button></div></div>` : '';
   const khelp = kidV ? `<details class="kidhelp khelp"><summary>❓ <b>Help</b></summary>

@@ -31,7 +31,7 @@ D('symbols', { why: 'A symbol is a short way to say something big. A star on a f
 D('events', { why: 'The Declaration said that all men are created equal. It took a very long time for the laws to catch up. When you put the big years in order, you can see the country come closer to its own words.',
   read: '1776: "All men are created equal."\n1865: Slavery ends.\n1920: Women can vote in every state.\n1960s: New laws give equal rights.',
   q: 'How many years passed from 1776 until slavery ended? How many from 1776 until women could vote in every state?',
-  steps: ['1865 − 1776 = 89 years.', '1920 − 1776 = 144 years.', 'Both are longer than most people live.', 'So the words came first, and the change came slowly.'], a: '89 years and 144 years.',
+  steps: ['1865 − 1776 = 89 years.', '1920 − 1776 = 144 years.', 'Both are longer than most people live.', 'So the words came first, and the change came slowly.'], a: 'It took 89 years until slavery ended, and 144 years until women could vote in every state.',
   said: 'Eve says, "We bought Louisiana from Spain."', fix: 'We bought it from France, in 1803, for $15 million.',
   go: [['What happened in 1969?', 'People landed on the Moon.'], ['How did our country change in 1803?', 'It became about twice as big.'], ['What did the colonies say in 1776?', 'That they were free from Britain']] });
 D('moving', { why: 'Two families can take the same road for different reasons. One goes with hope. One is made to go. Always ask, "Did they choose to move?" The answer changes the whole story.',

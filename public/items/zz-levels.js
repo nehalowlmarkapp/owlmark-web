@@ -60,6 +60,13 @@
     7gen-cylv2-04 b7slope-g8r-plant-01`);
   LV('6', 2, `g6r-sale-01 g6lf-0030 b6circle-7gen-circ2* b6circle-g7r-wheel* b6circle-g7r-pool* b6prob-g7r-bag-01 g6r-left-01 g6lh-0011`);
   LV('8', 2, `b8pct-g7lf-0046 8gen-write2-01 g8r-plant-01 g8o-0011`);
+  // The same after the real-paper questions of g6-paper.js to g8-paper.js took their place (2026-12-31).
+  LV('6', 2, `g6na-006 g6na-011 g6na-024 g6lv-0024..25 g6mi-0012..13 g6ne-004..005 g6ne-023 g6mi-0024..25 g6r-trail-01 g6r-ribbon-01 m6p-005 g6mi-0030..31 g6mi-0022 g6mi-0037 g6nc-021
+    g6nd-023 g6mi-0002 g6lv-0009 g6nf-015 g6mi-0050 6gen-multi2-10 6gen-rate3-01 fs6v-005`);
+  LV('7', 2, `g7mi-0009 g7na-024 g7mi-0012 g7lg-0085 g7lh-0035 g7mi-0028 g7mi-0041..42 fs7r-006 g7mi-0084 g7mi-0089 g7mi-0092 g7mi-0077 g7mi-0051 ok7m-0038..43 g7mi-0059
+    b7sim-8gen-sim2-01 b7prism-fs6v-005 b7abs-g6mi-0002`);
+  LV('8', 2, `g8lg-0071 g8mi-0032 g8lh-0101..102 g8mi-0036..37 g8lh-0040..41 b8sa-g7r-can-02 b8sa-7gen-cylv2-08 8gen-sim2-01 8gen-pyth3-01 g8r-ladder-01 g8lh-0003 g8mi-0019
+    g8q3-004 g8q7-002`);
   KEEP('8', 1, `8gen-sciw 8gen-rep2 8gen-rep3 8gen-interp 8gen-write2 8gen-sim2 8gen-pyth3 g8r-root g8r-plans g8r-plant g8r-drain g8r-gyms g8r-dist g8r-shadow
     g8r-area g8r-sq g8r-light g8r-taxi g8r-fit g8r-ladder g8r-coin b8pct-7gen-pct1 b8pct-7gen-pct2 b8pct-7gen-pct3 b8pct-g7r-chg b8area-7gen-comp b8area-g7r-trap
     b8sa-7gen-cylsa3 b8sa-7gen-cylv2 b8sa-g7r-can b8expr-g7r-rect b8fdp-g7r-free`);
