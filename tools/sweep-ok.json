@@ -46,5 +46,7 @@
  "7|prob|1 opening",
  "7|simul|1 opening",
  "7|solid|0 opening",
- "7|volps|1 opening"
+ "7|volps|1 opening",
+ "7|tsum|0 opening",
+ "7|tsum|1 opening"
 ]
