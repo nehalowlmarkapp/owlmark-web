@@ -1,0 +1,797 @@
+/* Grade 7 math lessons, rewritten the way an experienced teacher explains (Nehal, 2026-12-31: "Lessons and Owlmark study notes should be
+   like written by an experienced teacher or professor"). Topic by topic: the opening says what the idea means, the first example is a real
+   situation that uses the key word, every number says what it is, and the answer is a full sentence.
+   T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
+   Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
+{
+const L = window.OWL_LESSONS['7'], LIVE = ['pct'];
+const T = (id, ...parts) => {
+  if (!L[id]) throw new Error('teach-7: no lesson ' + id);
+  if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
+  const o = L[id] = { ...L[id], ...parts[0] };
+  if (parts.length > 1){ const old = o.parts || []; if (old.length !== parts.length - 1) throw new Error('teach-7: parts of ' + id); o.parts = old.map((p, i) => ({ ...p, ...parts[i + 1] })); }
+};
+const w = (title, q, steps, a, careful, x = {}) => ({ title, q, steps: steps.split(' | '), a, ...(careful ? { careful } : {}), ...x });
+
+/* ---------- Number and operations ---------- */
+T('ops', {
+  hook: 'A rational number is any number you can write as a fraction. So 3, −2, 0.5 and −3/4 are all rational. You already know the sign rules for integers. Here is the good news: fractions and decimals follow the very same rules, because a sign only tells you on which side of 0 the number is.',
+  bridge: 'The freezer problem used two rules: first you multiplied, and then you added two numbers with different signs. The box below shows a short example of each rule, and the steps explain them.',
+  watch: [
+    w('', 'A lab keeps samples in a freezer at −18.5°C. The samples are spoiled if the freezer gets warmer than −12°C. The power goes out, and the temperature inside rises 2.25 degrees every hour. Are the samples still safe after 4 hours?',
+      'Find the total rise: 4 hours × 2.25 degrees = 9 degrees. | A rise is added to the start, so write −18.5 + 9. | The signs are different. Subtract the sizes, 18.5 − 9 = 9.5, and keep the sign of the larger size. 18.5 is larger, and it is negative, so the freezer is at −9.5°C. | Compare with the limit. On a thermometer, −9.5 is above −12, so −9.5°C is warmer.',
+      'No, the samples are not safe. After 4 hours the freezer is at −9.5°C, and that is warmer than the limit of −12°C.', 'Do not think that −9.5 is colder than −12 because 9.5 is less than 12. With negative numbers, the one closer to 0 is the greater one.'),
+    w('many operations in one line', 'Evaluate −3 + 2 × |1 − 6|.',
+      'The absolute value bars work like parentheses, so go inside them first: 1 − 6 = −5. | |−5| is the distance from 0 to −5, which is 5. | Multiply before you add: 2 × 5 = 10. | Now add: −3 + 10 = 7.',
+      '−3 + 2 × |1 − 6| = 7', 'Do not start with −3 + 2. The 2 is multiplied by what comes after it, so that part goes first.')],
+  ex: { q: 'A bank takes a fee of $2.75 out of Rae’s account every month. Which number shows the change in her account after 6 months?', a: '−16.50', why: 'Step 1: Money goes out, so each fee is a change of −2.75 dollars.\nStep 2: It happens 6 times: 6 × (−2.75). Different signs make a negative product.\nStep 3: 6 × 2.75 = 16.50, so the change is −16.50. Rae has $16.50 less.\nWhy not 16.50? That would mean that the bank gives her money.' },
+  wrong: ['16.50', '−8.75', '3.25'],
+  tip: 'Do the problem in two passes. First decide the sign of the answer. Then work with the sizes.' });
+
+T('conv', {
+  hook: 'A fraction, a decimal and a percent can all name the same amount. We change from one form to another to compare numbers, or to use the form that is easiest for the job. A calculator wants 0.625. A store sign wants 62.5%. A tape measure wants 5/8.',
+  bridge: 'To compare the three players, you changed a fraction and a percent into decimals. The box below shows more changes of this kind, and the steps tell you how to make each one.',
+  watch: [
+    w('', 'A coach picks one player to take the free throws. This season Ana made 35 of her 42 free throws. Bo’s record is 0.8, and Cam’s is 83%. Who has the best record?',
+      'Three forms are hard to compare, so change them all to decimals. | Ana: 35 out of 42 is 35/42, and 35 ÷ 42 = 0.8333... The 3 repeats forever, so we write 0.83̅. | Bo is at 0.8, the same as 0.800. | Cam: 83% means 83 out of 100, so it is 0.830. | Compare: 0.8333... is a little more than 0.830, and both are more than 0.800.',
+      'Ana has the best record. She makes about 83.3% of her free throws, compared to 83% for Cam and 80% for Bo.', 'Do not read Bo’s 0.8 as 8%. 0.8 is the same as 0.80, and that is 80%.'),
+    w('a decimal that stops', 'A drill bit is 7/8 inch wide. The screen on a machine needs a decimal. What should you type?',
+      'The fraction bar means divide: 7 ÷ 8. | 8 goes into 70 eight times (64), and 6 is left over. | 8 goes into 60 seven times (56), and 4 is left over. | 8 goes into 40 five times, and nothing is left over. The decimal stops.',
+      'You should type 0.875, because 7/8 = 0.875.')],
+  ex: { q: 'A customer at the deli asks for 1 5/8 pounds of turkey. The scale shows decimals. Which number should it show?', a: '1.625 pounds', why: 'Step 1: The whole number stays: 1 pound.\nStep 2: Change the fraction: 5/8 means 5 ÷ 8 = 0.625.\nStep 3: Put them together: 1 + 0.625 = 1.625. The scale should show 1.625 pounds.\nWhy not 1.58? A fraction bar means divide. You cannot just write its two numbers behind the point.' },
+  wrong: ['1.58 pounds', '2.6 pounds', '1.5 pounds'],
+  tip: 'Look at the bottom of a fraction in lowest terms. If its only prime factors are 2 and 5, the decimal stops. If not, it repeats.' });
+
+T('word', {
+  hook: 'Negative numbers describe real amounts: a temperature below 0, money that you owe, a place below sea level. The hard part of these problems is not the arithmetic. It is deciding which amounts are positive and which are negative before you start.',
+  bridge: 'Leo’s balance went below 0. A temperature can do the same thing. The number line shows a temperature that drops from 6°F, and the steps work for any story with negative numbers.',
+  watch: [
+    w('', 'Leo has $84.50 in his bank account. On Monday he pays $61.75 for sneakers with his card. On Tuesday he pays $39.99 for a game. His bank lets the account go below $0. What is his balance now?',
+      'Leo spends money, so both payments are negative changes: −61.75 and −39.99. | Put the two changes together: −61.75 + (−39.99) = −101.74. | Add the change to the start: 84.50 + (−101.74). | The signs are different. Subtract the sizes: 101.74 − 84.50 = 17.24. | 101.74 is the larger size and it is negative, so the balance is −17.24.',
+      'Leo’s balance is −$17.24. That means he owes the bank $17.24.', 'Do not stop at “−17.24”. Always say what a negative answer means in the story. Here it means that Leo owes money.'),
+    w('how much did it change?', 'At 6 a.m. it was −17°F. At noon it was 24°F. How many degrees did the temperature rise?',
+      'A change is end − start: 24 − (−17). | Subtracting a negative is the same as adding: 24 + 17 = 41. | See it on a thermometer: 17 degrees up to 0, and then 24 more.',
+      'The temperature rose 41 degrees.', 'Do not subtract 24 − 17. The two temperatures are on different sides of 0, so the distance between them is greater than 24.')],
+  ex: { q: 'A research submarine is at −2,350 feet. It rises 875 feet. Where is it now?', a: '−1,475 feet', why: 'Step 1: Rising is a positive change, so write −2,350 + 875.\nStep 2: The signs are different. Subtract the sizes: 2,350 − 875 = 1,475.\nStep 3: 2,350 is the larger size, and it is negative. So the submarine is at −1,475 feet, or 1,475 feet below the surface.\nWhy not −3,225? That would be deeper, but the submarine went up.' },
+  wrong: ['−3,225 feet', '1,475 feet', '−1,525 feet'],
+  tip: 'Before you compute, ask: “Will my answer be above 0 or below 0?” Then check that it is.' });
+
+T('exp', {
+  hook: 'An exponent is a short way to write repeated multiplication: 2³ means 2 × 2 × 2. The exponent only counts how many times the base is used as a factor. Each law on this page is just a quick way of counting factors, so you never have to learn it by heart without knowing why it works.',
+  bridge: 'The tablet problem used two laws: you added exponents to multiply, and you subtracted them to divide. The box below shows both laws again and one more, and the steps explain why they work.',
+  watch: [
+    w('', 'Computers count in powers of 2. A school has 2⁵ tablets, and each one has 2³⁵ bytes of free space. One photo takes about 2²² bytes. How many photos fit on all of the tablets together? Write the answer as a power of 2.',
+      'Find the free space on all of the tablets: 2⁵ tablets times 2³⁵ bytes. | 2⁵ has 5 factors of 2, and 2³⁵ has 35 more. Together there are 5 + 35 = 40 factors: 2⁴⁰ bytes. | “How many fit” means divide by the size of one photo: 2⁴⁰ ÷ 2²². | 22 factors on the bottom cancel 22 factors on the top: 40 − 22 = 18. That leaves 2¹⁸.',
+      'About 2¹⁸ photos fit on the tablets. That is 262,144 photos.', 'Do not multiply the bases. 2⁵ × 2³⁵ is not 4⁴⁰. You only count factors of 2, so the base stays 2.'),
+    w('a power of a power', 'Simplify (2³)².',
+      'The exponent 2 outside says: use 2³ as a factor two times. So (2³)² = 2³ × 2³. | Count the factors of 2: 3 + 3 = 6. That is the same as 3 × 2. | (2³)² = 2⁶ = 64.',
+      '(2³)² = 2⁶ = 64', 'Do not add the exponents here. You add them in 2³ × 2², but you multiply them in (2³)². If you forget which is which, write out the factors.')],
+  ex: { q: 'A shipping box is a cube. Each edge is 4² inches long, so its volume is (4²)³ cubic inches. Which power of 4 is equal to that?', a: '4⁶', why: 'Step 1: The exponent 3 outside says: use 4² as a factor three times. (4²)³ = 4² × 4² × 4².\nStep 2: Count the factors of 4: 2 + 2 + 2 = 6, or 3 × 2 = 6.\nStep 3: So the volume is 4⁶ cubic inches.\nWhy not 4⁵? You add exponents only when you multiply two powers, as in 4² × 4³.' },
+  wrong: ['4⁵', '12²', '64⁶'],
+  tip: 'Not sure which rule to use? Write the powers out with small numbers and count the factors.' });
+
+T('roots', {
+  hook: 'To find the area of a square room, you multiply the side by itself. A square root goes the other way: you know the area, and you want the side. The square root of 81 is 9, because a square with sides of 9 has an area of 81.',
+  bridge: 'You knew the area of the court and went back to its side. That is a square root. The steps show what the sign √ means and which squares are worth knowing by heart.',
+  watch: [
+    w('', 'A school paints a square game court. It covers 256 square feet. The coach wants tape along all four sides, and one roll of tape is 60 feet long. Is one roll enough?',
+      'The court is a square, so side × side = 256. The side is √256. | Try numbers: 15 × 15 = 225 is too small, and 16 × 16 = 256 fits. So each side is 16 feet long. | Tape goes around the court: 4 × 16 = 64 feet. | Compare with the roll: 64 feet is more than 60 feet.',
+      'No, one roll is not enough. The coach needs 64 feet of tape, and that is 4 feet more than one roll has.', 'Do not divide 256 by 4 to get the side. That works when you know the distance around, but 256 is the area.'),
+    w('between two whole numbers', 'A square garden has an area of 150 square yards. Between which two whole numbers is the length of its side?',
+      '150 is not a perfect square, so look for the perfect squares next to it. | 12 × 12 = 144 is just below 150, and 13 × 13 = 169 is above it. | So √150 is between 12 and 13. It is close to 12, because 150 is much closer to 144.',
+      'The side is between 12 and 13 yards long, just a little more than 12.')],
+  ex: { q: 'A square patio has an area of 225 square feet. How long is one side?', a: '15 feet', why: 'Step 1: The patio is a square, so side × side = 225.\nStep 2: 15 × 15 = 225, so √225 = 15.\nStep 3: One side of the patio is 15 feet long.\nWhy not 56.25 feet? That is 225 ÷ 4. You divide by 4 only when you know the distance around.' },
+  wrong: ['56.25 feet', '112.5 feet', '25 feet'],
+  tip: 'Check a square root by multiplying it by itself. You must get the number under the √ sign.' });
+
+T('abs', {
+  hook: 'Absolute value answers one question: how far is this number from 0? If you walk 5 blocks east or 5 blocks west, you have walked 5 blocks both times. In the same way |5| = 5 and |−5| = 5. A distance is never negative, so an absolute value is never negative.',
+  bridge: 'The drone and the diver were on opposite sides of 0, and you needed the distance of each one from 0. The number line shows the same idea with −5 and 5, and the steps tell you what the bars | | mean.',
+  watch: [
+    w('', 'A drone hovers 35 feet above a lake. Right below it, a diver is at −48 feet. How far apart are the drone and the diver?',
+      'The surface of the water is 0. | The diver is |−48| = 48 feet from the surface. | The drone is |35| = 35 feet from the surface. | They are on opposite sides of 0, so add the two distances: 48 + 35 = 83.',
+      'The drone and the diver are 83 feet apart.', 'Do not subtract 48 − 35. That works only when both are on the same side of 0.'),
+    w('on the same side of 0', 'The floor of a cave is at −310 feet. A ledge in the cave is at −125 feet. A climber goes from the floor to the ledge. How far up does the climber go?',
+      'Both places are below 0. The floor is 310 feet down, and the ledge is 125 feet down. | They are on the same side of 0, so subtract the distances: 310 − 125 = 185. | Check: −310 + 185 = −125. ✓',
+      'The climber goes up 185 feet.')],
+  ex: { q: 'One winter morning it was 27 degrees below zero in a town in Minnesota. That is −27°F. How many degrees is that away from 0°F?', a: '27 degrees', why: 'Step 1: “How far away from 0” asks for the absolute value: |−27|.\nStep 2: −27 is 27 steps from 0, so |−27| = 27.\nStep 3: The temperature is 27 degrees away from 0°F.\nWhy not −27? A distance has no minus sign. The minus sign only tells on which side of 0 it is.' },
+  wrong: ['−27 degrees', '0 degrees', '54 degrees'],
+  tip: 'Different sides of 0: add the distances. Same side of 0: subtract them.' });
+
+T('primef', {
+  hook: 'Every whole number greater than 1 is either prime or built from primes by multiplying. That gives two useful tools. The greatest common factor (GCF) is the biggest number that divides both numbers. The least common multiple (LCM) is the smallest number that both of them divide into.',
+  bridge: 'For the cookout you needed the LCM, the first number on both lists of multiples. Its partner is the GCF, the greatest number on both lists of factors. The box below shows the factors of 12 and 18, and the steps use these numbers for both.',
+  watch: [
+    w('', 'Veggie dogs come in packs of 10, and buns come in packs of 8. For a cookout, Mr. Hall wants the same number of dogs and buns, with none left over. What is the fewest of each that he can buy? How many packs of each is that?',
+      'The number of dogs is a multiple of 10, and the number of buns is a multiple of 8. So you need a multiple of both: the LCM. | Multiples of 10: 10, 20, 30, 40. | Multiples of 8: 8, 16, 24, 32, 40. | 40 is the first number on both lists. | Packs of dogs: 40 ÷ 10 = 4. Packs of buns: 40 ÷ 8 = 5.',
+      'Mr. Hall needs at least 40 dogs and 40 buns. That is 4 packs of dogs and 5 packs of buns.', 'Do not use the GCF. The GCF of 10 and 8 is 2, but nobody can buy only 2 buns out of a pack of 8. When two things grow until they match, use the LCM.'),
+    w('when you split things up', 'For a charity run, the student council has 84 granola bars and 126 bottles of water. They pack bags that are all the same, and they use everything. What is the greatest number of bags? What is in each one?',
+      'The number of bags must divide both 84 and 126. The greatest one is the GCF. | Factors of 84: 1, 2, 3, 4, 6, 7, 12, 14, 21, 28, 42, 84. | 84 does not divide 126, but 42 does: 126 ÷ 42 = 3. So the GCF is 42. | In each bag: 84 ÷ 42 = 2 granola bars and 126 ÷ 42 = 3 bottles.',
+      'They can pack 42 bags, each with 2 granola bars and 3 bottles of water.')],
+  ex: { q: 'A florist has 48 roses and 72 tulips. She wants to make as many equal bunches as possible and use every flower. How many bunches can she make?', a: '24', why: 'Step 1: She splits flowers into equal bunches, so the number of bunches must divide both 48 and 72. The greatest one is the GCF.\nStep 2: 24 divides both: 48 ÷ 24 = 2 and 72 ÷ 24 = 3. No larger number does.\nStep 3: She can make 24 bunches, each with 2 roses and 3 tulips.\nWhy not 12? With 12 bunches she uses every flower, too, but she can make more.' },
+  wrong: ['12', '144', '120'],
+  tip: 'Splitting into equal groups? Use the GCF. Waiting for two things to match? Use the LCM.' });
+
+T('sci', {
+  hook: 'Scientists work with numbers like 150,000,000 kilometers, the distance to the Sun. All those zeros are easy to miscount. Scientific notation writes the number as a number from 1 up to 10, times a power of 10: 1.5 × 10⁸. The exponent tells you at a glance how big the number is.',
+  bridge: 'In the screw problem, the numbers were already in scientific notation. The box below shows how a very large and a very small number get there. The steps start with that, and then they show how to calculate.',
+  watch: [
+    w('', 'A company made 4.8 × 10⁹ screws last year. It sells them in boxes of 1.5 × 10³ screws. How many boxes did it fill?',
+      'You want to know how many boxes fit in the total, so divide: (4.8 × 10⁹) ÷ (1.5 × 10³). | Divide the front numbers: 4.8 ÷ 1.5 = 3.2. | Divide the powers of 10. Three factors of 10 cancel, so subtract the exponents: 9 − 3 = 6. | The result is 3.2 × 10⁶.',
+      'The company filled 3.2 × 10⁶ boxes. That is 3,200,000 boxes.', 'Do not divide the exponents. Divide the front numbers, but subtract the exponents: 9 − 3 = 6, not 9 ÷ 3 = 3.'),
+    w('when the front number gets too big', 'A printer makes 6.5 × 10⁵ dots each second. How many dots does it make in 4 × 10² seconds?',
+      'Multiply the front numbers: 6.5 × 4 = 26. | Add the exponents: 10⁵ × 10² = 10⁷. | 26 × 10⁷ is the right amount, but the front number must be less than 10. | Write 26 as 2.6 × 10. That gives one more factor of 10: 2.6 × 10⁸.',
+      'The printer makes 2.6 × 10⁸ dots.')],
+  ex: { q: 'A stadium has 82,500 seats. Which is this number in scientific notation?', a: '8.25 × 10⁴', why: 'Step 1: The front number must be at least 1 and less than 10, so it is 8.25.\nStep 2: The decimal point moves 4 places from 82,500 to 8.25, so the exponent is 4.\nStep 3: 82,500 = 8.25 × 10⁴.\nWhy not 82.5 × 10³? It is the same amount, but 82.5 is not less than 10.' },
+  wrong: ['82.5 × 10³', '8.25 × 10³', '0.825 × 10⁵'],
+  tip: 'Large numbers have positive exponents. Numbers between 0 and 1 have negative exponents.' }, {
+  hook: '“How many times as large?” is a division question. The Sun is about 1.5 × 10⁸ km from us, and the Moon is about 3.8 × 10⁵ km. Subtracting would tell how much farther the Sun is. Dividing tells how many times as far: about 400 times.',
+  watch: [
+    w('', 'About 8 × 10⁹ people live on Earth. A city has about 2 × 10⁶ people. How many times as large as the city is the population of Earth?',
+      '“How many times as large” means divide: (8 × 10⁹) ÷ (2 × 10⁶). | Front numbers: 8 ÷ 2 = 4. | Powers of 10: subtract the exponents, 9 − 6 = 3. | 4 × 10³ = 4,000.',
+      'The population of Earth is about 4,000 times as large as the population of the city.', 'Do not divide the exponents. 10⁹ ÷ 10⁶ means 9 factors of 10 over 6 factors of 10, and 3 are left.'),
+    w('when the front number gets too small', 'A phone can store 2 × 10¹⁰ bytes of music. One song uses 5 × 10⁶ bytes. How many songs fit?',
+      'Divide the front numbers: 2 ÷ 5 = 0.4. | Subtract the exponents: 10 − 6 = 4. That gives 0.4 × 10⁴. | 0.4 is less than 1, so move one factor of 10 over: 0.4 × 10⁴ = 4 × 10³.',
+      'About 4 × 10³ songs fit. That is 4,000 songs.')],
+  ex: { q: 'One star is 9 × 10⁸ miles wide. A planet is 3 × 10⁴ miles wide. How many times as wide as the planet is the star?', a: '3 × 10⁴ times', why: 'Step 1: “How many times as wide” means divide: (9 × 10⁸) ÷ (3 × 10⁴).\nStep 2: Front numbers: 9 ÷ 3 = 3. Exponents: 8 − 4 = 4.\nStep 3: The star is 3 × 10⁴ = 30,000 times as wide as the planet.\nWhy not 3 × 10²? That comes from 8 ÷ 4. The exponents are subtracted.' },
+  wrong: ['3 × 10² times', '6 × 10⁴ times', '3 × 10¹² times'],
+  tip: 'Say the answer in words too: 10³ is “thousands”, and 10⁶ is “millions”. Then you can hear if it makes sense.' });
+
+/* ---------- Expressions and equations ---------- */
+T('expr', {
+  hook: 'Two expressions are equivalent if they give the same value for every number you put in for x. To simplify means to write the shortest expression that is still equivalent. You can combine 4x and 2x, because both count x’s. You cannot combine 4x and 3, because 3 is only a number.',
+  bridge: 'In the gym problem, one minus sign changed two terms. That is where most mistakes happen, so the box below shows one more example, line by line, and the steps explain each line.',
+  steps: ['The minus sign stands in front of (x − 5), so you take away everything in the parentheses. Taking away x gives −x. Taking away −5 gives +5.', 'Write it without parentheses: 4x + 3 − x + 5. This is the second line in the box.', 'Group the like terms. The x-terms are 4x − x = 3x, and the numbers are 3 + 5 = 8.', 'The simplest form is 3x + 8.', 'Check with an easy number, such as x = 1. The first line gives (4 + 3) − (1 − 5) = 7 − (−4) = 11, and the last line gives 3 × 1 + 8 = 11. ✓'],
+  watch: [
+    w('', 'At a gym, x is the price of one month in dollars. The adult yearly pass costs 12x − 40 dollars, because you get $40 off. The student yearly pass costs 10x + 15 dollars, because a student pays for only 10 months and for a $15 card. How much more does the adult pass cost? Write it in simplest form.',
+      '“How much more” means subtract the whole student price: (12x − 40) − (10x + 15). | You take away both parts of the student price, so both signs change: 12x − 40 − 10x − 15. | Put the x-terms together: 12x − 10x = 2x. | Put the numbers together: −40 − 15 = −55. | Test it with a month that costs $60: 12 × 60 − 40 = 680 and 10 × 60 + 15 = 615. The difference is 65, and 2 × 60 − 55 = 65. ✓',
+      'The adult pass costs 2x − 55 dollars more than the student pass.', 'The numbers are −40 − 15, not −40 + 15. The parentheses mean that you take away 10x and also take away 15.'),
+    w('factoring goes the other way', 'A coach orders the same gear for every player. The bill is 24x + 36 dollars, where x is the price of one pair of socks. There are 12 players. Factor the bill to see what each player gets.',
+      'Factoring undoes the distributive property. Look for the greatest number that divides both terms. | The GCF of 24 and 36 is 12, and that is also the number of players. | 24x ÷ 12 = 2x and 36 ÷ 12 = 3. | Write the 12 in front: 12(2x + 3). | Check by multiplying: 12 × 2x = 24x and 12 × 3 = 36. ✓',
+      'The bill is 12(2x + 3) dollars. Each player gets two pairs of socks and something else that costs $3.')],
+  ex: { q: 'Mr. Diaz puts a fence along two sides of his garden. One side is 2.5x + 6 feet long, and the other is 4x − 1.5 feet long. How much fence does he need for the two sides together?', a: '6.5x + 4.5 feet', why: 'Step 1: “Together” means add: (2.5x + 6) + (4x − 1.5).\nStep 2: Add the x-terms: 2.5x + 4x = 6.5x.\nStep 3: Add the numbers: 6 − 1.5 = 4.5. He needs 6.5x + 4.5 feet of fence.\nWhy not 6.5x + 7.5? The 1.5 has a minus sign in front of it, so it makes the length smaller.' },
+  wrong: ['6.5x + 7.5 feet', '11x feet', '1.5x + 4.5 feet'],
+  tip: 'Test your answer. Put x = 2 into the first expression and into yours. The two values must match.' });
+
+T('eq', {
+  hook: 'An equation says that two amounts are equal, like a scale that balances. To find x, you take away everything around it, and you do the same thing to both sides so that the scale stays level. In 3x + 5 = 20, x was multiplied by 3 first, and then 5 was added. You undo the last step first, the way you take off your shoes before your socks.',
+  bridge: 'Dana’s equation was solved in two moves: first the fee was taken away, and then you divided. The box below shows the same two moves with small numbers, so that you can see the pattern.',
+  steps: ['Look at the side with x: 3x + 5. The + 5 came last, so undo it first. Take away 5 from both sides: 3x = 15.', 'Now x is only multiplied by 3. Undo that and divide both sides by 3: x = 5.', 'Check. Put 5 back in for x: 3 × 5 + 5 = 20. ✓', 'In a story, first write what the letter stands for, then write the equation, and then make the same two moves.'],
+  watch: [
+    w('', 'A climbing gym charges $45 once to join. After that, each class costs $18.50. Dana has paid $211.50 in all. How many classes did she take?',
+      'Let c be the number of classes. The classes cost 18.50c dollars, and joining cost $45: 18.50c + 45 = 211.50. | Take away the joining fee from both sides: 18.50c = 166.50. Now you see what Dana paid for classes only. | Each class is $18.50, so divide both sides by 18.50: c = 9. | Check: 9 × 18.50 = 166.50, and 166.50 + 45 = 211.50. ✓',
+      'Dana took 9 classes.', 'Do not divide 211.50 by 18.50 first. Part of the $211.50 paid for joining, not for classes.'),
+    w('with parentheses', 'Three friends go to the movies. Each one buys a ticket and an $8.75 popcorn, and together they pay $69.75. Solve 3(x + 8.75) = 69.75 to find the price of one ticket.',
+      'x + 8.75 is what one friend pays for a ticket and a popcorn. Three friends pay $69.75, so divide both sides by 3: x + 8.75 = 23.25. | Take away the $8.75 popcorn from both sides: x = 14.50. | Check: 14.50 + 8.75 = 23.25, and 3 × 23.25 = 69.75. ✓',
+      'One movie ticket costs $14.50.')],
+  ex: { q: 'A teacher buys 6 boxes of markers. After a year, 15 markers are dried out, and the other 129 still work. Solve 6x − 15 = 129 to find how many markers were in each box.', a: '24 markers', why: 'Step 1: The 15 was subtracted last, so undo it first. Add 15 to both sides: 6x = 144. That is all the markers she bought.\nStep 2: They came in 6 boxes, so divide by 6: x = 24.\nStep 3: Check: 6 × 24 − 15 = 144 − 15 = 129. ✓ There were 24 markers in each box.\nWhy not 19? You get 19 if you subtract 15 again. To undo a subtraction, you add.' },
+  wrong: ['19 markers', '144 markers', '36 markers'],
+  tip: 'Put your answer back into the first equation. If both sides match, you know that you are right.' }, {
+  pic: null, cap: 'The $5.50 is paid once. The $7.25 is paid again for every game.',
+  hook: 'Many real costs have two parts. One part you pay once, like shoes at a bowling alley. The other part grows with every game, every hour or every mile. The word “per” or “each” tells you which number is multiplied by the unknown.',
+  bridge: 'A plumber’s bill has a part you pay once and a part that grows. So does an evening at a bowling alley. Read the price card, and then see how it turns into an equation.',
+  fig: { k: 'card', t: 'Bowling alley', s: 'Prices for one person', rows: [['Shoes, once', '$5.50'], ['Each game', '$7.25'], ['=Lee paid', '$34.50']] },
+  steps: ['Find what is paid once. On the card, that is $5.50 for the shoes.', 'Find what is paid again and again. That is $7.25 for each game, so g games cost 7.25g dollars.', 'Write the equation. Games plus shoes make the total: 7.25g + 5.50 = 34.50.', 'Take away the shoes from both sides: 7.25g = 29. Lee paid $29 for games.', 'Divide by the price of one game: 29 ÷ 7.25 = 4. Lee played 4 games.'],
+  watch: [
+    w('', 'A plumber charges $95 to come to the house. Then she charges $110 for every hour she works. The bill is $397.50. How long did she work?',
+      'The $95 is paid once. The $110 is paid for each hour, h. So 110h + 95 = 397.50. | Take away the $95 from both sides: 110h = 302.50. That is the money for her time. | Divide by $110 an hour: h = 2.75. | 0.75 of an hour is 45 minutes. | Check: 2.75 × 110 = 302.50, and 302.50 + 95 = 397.50. ✓',
+      'The plumber worked 2.75 hours. That is 2 hours and 45 minutes.', 'Do not divide the bill by $205, the sum of the two prices. You pay the $95 only once, no matter how long she stays.'),
+    w('an amount that goes down', 'Mia had $150 on a gift card. She uses it to pay for music, and that costs $17.99 a month. Now $42.06 is left. How many months has she paid for?',
+      'She started with 150 and loses 17.99 each month, m: 150 − 17.99m = 42.06. | Take away 150 from both sides: −17.99m = −107.94. | Divide both sides by −17.99: m = 6. | Check: 6 × 17.99 = 107.94, and 150 − 107.94 = 42.06. ✓',
+      'Mia has paid for 6 months.')],
+  ex: { q: 'A taxi charges $4.50 to start and $3.25 for each mile. A ride costs $30.50. How many miles long is the ride?', a: '8 miles', why: 'Step 1: The $4.50 is paid once, and the $3.25 for each mile, m: 3.25m + 4.50 = 30.50.\nStep 2: Take away the start: 3.25m = 26.\nStep 3: Divide by $3.25 a mile: m = 8. The ride is 8 miles long.\nWhy not about 9.4 miles? That is 30.50 ÷ 3.25. It treats the start fee as if it paid for miles.' },
+  wrong: ['about 9.4 miles', 'about 3.9 miles', '26 miles'],
+  tip: 'Write in words what your letter stands for: “h = the number of hours”. Then your last line is already the answer.' });
+
+T('ineq', {
+  hook: 'An equation usually has one answer. An inequality has many: x > −3 means every number greater than −3. You solve it like an equation, with one difference. When you multiply or divide both sides by a negative number, the sign turns around. Try it with 2 < 5. Multiply both sides by −1 and you get −2 and −5, and now −2 is the greater one.',
+  bridge: 'In the tank problem, you divided by −35, and ≥ turned into ≤. The number line shows the same rule in a shorter example, −2x < 6. It also shows how to draw all the answers.',
+  steps: ['In −2x < 6, x is multiplied by −2. To get x alone, divide both sides by −2.', '−2 is negative, so the sign turns around: < becomes >. And 6 ÷ (−2) = −3. So x > −3.', 'Draw it. −3 itself is not an answer, so its circle is open. All greater numbers are answers, so the arrow goes to the right.', 'Check with a number under the arrow, such as 0: −2 × 0 = 0, and 0 < 6 is true. ✓'],
+  watch: [
+    w('', 'A water tank for horses holds 500 gallons. The horses drink 35 gallons a day. The farmer never wants fewer than 150 gallons in the tank. For how many days can she wait before she fills it again?',
+      'After d days, 500 − 35d gallons are left. There must be at least 150: 500 − 35d ≥ 150. | Take away 500 from both sides: −35d ≥ −350. | Divide both sides by −35. That is a negative number, so ≥ turns into ≤: d ≤ 10. | Check: after 10 days, 500 − 350 = 150 gallons are left. After 11 days, it is only 115. ✓',
+      'She can wait at most 10 days.', 'Do not forget to turn the sign. Then you get d ≥ 10. That would say that the tank has enough water only after day 10, and that makes no sense.'),
+    w('dividing by a positive number', 'It costs $12 to get into the fair, and each ride costs $4.75. Jo has $50. Solve 4.75r + 12 ≤ 50 to find how many rides, r, she can take.',
+      'Take away the $12 from both sides: 4.75r ≤ 38. That is the money for rides. | Divide both sides by 4.75. It is positive, so the sign stays: r ≤ 8. | Check with 8 rides: 8 × 4.75 = 38, and 38 + 12 = 50. ✓',
+      'r ≤ 8, so Jo can take 8 rides at most.')],
+  ex: { q: 'A freight elevator can carry at most 2,500 pounds. A worker who weighs 180 pounds rides up with b boxes of 40 pounds each. Which inequality gives the number of boxes?', a: 'b ≤ 58', why: 'Step 1: Boxes and worker together may weigh at most 2,500 pounds: 40b + 180 ≤ 2,500.\nStep 2: Take away the worker: 40b ≤ 2,320.\nStep 3: Divide by 40. It is positive, so the sign stays: b ≤ 58. He can take up to 58 boxes.\nWhy not b ≤ 62.5? That is 2,500 ÷ 40. It forgets that the worker is in the elevator, too.' },
+  wrong: ['b ≤ 62.5', 'b ≥ 58', 'b ≤ 67'],
+  tip: 'Pick one number from your answer and try it in the first inequality. It takes five seconds and catches a wrong sign.' });
+
+T('twovar', {
+  hook: 'In many situations, one amount depends on another. The longer you rent a bike, the more you pay. The hours are the independent variable: you choose them. The cost is the dependent variable: it follows from the hours. A table, a graph and an equation can all show the same rule.',
+  pic: null, fig: { k: 'fgr', xl: 'Hours', yl: 'Cost ($)', xm: 3, ym: 50, xs: 1, ys: 5, ln: [[[0, 5], [3, 50]]], dots: [[0, 5], [1, 20], [2, 35], [3, 50]] },
+  cap: 'Renting a bike. The line starts at $5, for the helmet. Then it goes up $15 for each hour.',
+  bridge: 'The pool problem started with a table. This time you start with a graph. It shows what a shop charges for a bike and a helmet, and the steps turn it into an equation.',
+  steps: ['Ask which amount depends on the other. The cost depends on the hours. So the hours, h, are the independent variable, and the cost, c, is the dependent variable.', 'Read the first dot. At 0 hours the cost is already $5. That is the helmet, and you pay for it once.', 'Read the next dots: $20, $35 and $50. The cost goes up $15 for every hour.', 'Write both parts as one rule: c = 15h + 5.', 'Check it with the last dot. For 3 hours, 15 × 3 + 5 = 50. ✓'],
+  watch: [
+    w('from a table to an equation', 'A heater warms a swimming pool. After 1, 2 and 3 hours, the water is 63.5°F, 65°F and 66.5°F. Write an equation for the temperature t after h hours. How warm will the water be after 8 hours if it goes on like this?',
+      'From one hour to the next, the temperature goes up 1.5 degrees. So the equation has 1.5h. | Test it at hour 1: 1.5 × 1 = 1.5, but the water was 63.5°F. The difference is 62, so t = 1.5h + 62. The water was 62°F at the start. | Test another hour. Hour 3: 1.5 × 3 + 62 = 66.5. ✓ | Hour 8: 1.5 × 8 + 62 = 74.',
+      'The equation is t = 1.5h + 62. After 8 hours the water will be 74°F.', 'Do not test only one row. t = 63.5h works for hour 1, but for hour 2 it gives 127°F.'),
+    w('using the equation', 'A bike and a helmet cost c = 15h + 5 dollars for h hours. Ty has $72.50. For how many hours can he rent them?',
+      'The $72.50 is the cost, so put it in for c: 72.50 = 15h + 5. | Take away the $5 for the helmet: 67.50 = 15h. | Divide by $15 an hour: h = 4.5.',
+      'Ty can rent the bike and the helmet for 4.5 hours.')],
+  ex: { q: 'A taxi costs $4.50 to start, plus $3.25 for each mile, m. Which equation gives the cost, c?', a: 'c = 3.25m + 4.50', why: 'Step 1: The cost depends on the miles, so c stands alone on one side.\nStep 2: The $3.25 is paid for each mile, so it is multiplied by m.\nStep 3: The $4.50 is paid once, so it is added: c = 3.25m + 4.50.\nWhy not c = 7.75m? Then you would pay the start fee again for every mile.' },
+  wrong: ['c = 4.50m + 3.25', 'c = 7.75m', 'm = 3.25c + 4.50'],
+  tip: 'Finish the sentence “The ... depends on the ...”. The second word is the independent variable, and it goes on the x-axis.' });
+
+T('slope', {
+  hook: 'Slope is a rate of change. It tells how much y changes when x goes up by 1. On a graph of distance and time, the slope is the speed. On a graph of money and weeks, it is how much you save each week. A steeper line means a faster change.',
+  bridge: 'The candle’s line went down, so its slope was negative. The line in the picture goes up. The steps show how to count the slope between the two points A and B.',
+  steps: ['Slope is rise ÷ run, or (change in y) ÷ (change in x).', 'Go from A(0, −1) to B(2, 3). The rise is 3 − (−1) = 4, and the run is 2 − 0 = 2.', 'Divide: 4 ÷ 2 = 2. When x goes up by 1, y goes up by 2.', 'The line goes up to the right, so the slope is positive. A line that goes down to the right has a negative slope, and a flat line has a slope of 0.', 'The line crosses the y-axis at −1. With the slope 2, its equation is y = 2x − 1.'],
+  watch: [
+    w('', 'A candle is 8.5 inches tall after it has burned for 1 hour. After 4 hours it is 6.25 inches tall. The graph of its height is a line. What is the slope, and what does it mean?',
+      'The two points are (1, 8.5) and (4, 6.25): hours first, then height. | Change in height: 6.25 − 8.5 = −2.25. The candle lost 2.25 inches. | Change in time: 4 − 1 = 3 hours. | Slope = −2.25 ÷ 3 = −0.75.',
+      'The slope is −0.75. The candle gets 0.75 inch shorter every hour.', 'Keep the same order on the top and on the bottom. If you start with the second point for y, start with it for x, too.'),
+    w('from an equation', 'A pool is being filled. Its depth in inches after x hours is y = 1.5x + 6. What do the 1.5 and the 6 tell you?',
+      'In y = mx + b, m is the slope, and b is the value of y when x = 0. | m = 1.5: the depth goes up 1.5 inches each hour. | b = 6: the water was already 6 inches deep at the start.',
+      'The slope 1.5 means that the water rises 1.5 inches an hour. The 6 means that the pool had 6 inches of water at the start.')],
+  ex: { q: 'A graph shows how far Kay has cycled. It has hours on the x-axis and miles on the y-axis, and it goes through (0, 0) and (2.5, 30). What is the slope of the line?', a: '12', why: 'Step 1: The rise is 30 − 0 = 30 miles, and the run is 2.5 − 0 = 2.5 hours.\nStep 2: Slope = rise ÷ run = 30 ÷ 2.5 = 12.\nStep 3: It means that Kay cycles 12 miles every hour.\nWhy not 75? That is 30 × 2.5. A rate “per hour” comes from dividing.' },
+  wrong: ['75', '27.5', 'about 0.08'],
+  tip: 'Say the slope with its units: “12 miles per hour”. Then you know what the number means.' });
+
+/* ---------- Ratios, proportions and percents ---------- */
+T('prop', {
+  hook: 'A recipe keeps its taste if you double everything, or halve everything. The ratio of rice to people stays the same. A proportion is an equation that says two ratios are equal. You use it when you know one pair of numbers and want the missing number in another pair that has the same ratio.',
+  pic: null, fig: { k: 'card', t: 'Rice', s: 'From the back of the bag', rows: [['2 cups of rice', 'serves 6 people'], ['? cups of rice', 'serves 45 people']] },
+  cap: 'Two pairs with the same ratio make a proportion.',
+  bridge: 'With the pancakes, you multiplied both numbers by 25. Often there is no easy number like that. The rice in the picture shows two ways that always work.',
+  steps: ['Write both ratios in the same order, cups over people: 2/6 = c/45.', 'One way is the unit rate. 2 ÷ 6 = 1/3, so each person needs 1/3 cup. 45 people need 45 × 1/3 = 15 cups.', 'The other way is to multiply across the equal sign: 6 × c = 2 × 45, so 6c = 90 and c = 15.', 'Ask if it makes sense. More people need more rice, and 15 cups is more than 2 cups. ✓ For 45 people you need 15 cups of rice.'],
+  watch: [
+    w('', 'A bag of pancake mix says that 3 cups of mix make 14 pancakes. A school wants to serve 350 pancakes at a breakfast. How many cups of mix does it need?',
+      'Write both ratios in the same order, cups over pancakes: 3/14 = x/350. | Compare the pancakes: 350 ÷ 14 = 25, so the school makes the recipe 25 times. | It needs 25 times as much mix: 3 × 25 = 75. | Check: 75 cups for 350 pancakes simplifies to 3 cups for 14 pancakes. ✓',
+      'The school needs 75 cups of pancake mix.', 'Keep the same order on both sides. If the cups are on top on the left, they must be on top on the right.'),
+    w('when the numbers do not fit so well', 'A truck used 9 gallons of gas for the first 207 miles of a trip. The whole trip is 620 miles, and the tank holds 26 gallons. Can the truck make the whole trip on one full tank?',
+      'Gallons over miles: 9/207 = x/620. | Multiply across the equal sign: 207 × x = 9 × 620 = 5,580. | Divide by 207: x ≈ 26.96 gallons. | Compare with the tank: 26.96 gallons is more than 26 gallons.',
+      'No. The truck needs about 27 gallons for the trip, but the tank holds only 26.')],
+  ex: { q: 'A painter used 5 gallons of paint for 1,875 square feet of wall. How many gallons does he need for 3,000 square feet?', a: '8 gallons', why: 'Step 1: Find what one gallon covers: 1,875 ÷ 5 = 375 square feet.\nStep 2: Divide the wall by that: 3,000 ÷ 375 = 8. He needs 8 gallons.\nStep 3: Check: 5/1,875 and 8/3,000 are both 1/375. ✓\nWhy not about 3.1 gallons? A larger wall cannot need less paint. There the two areas were switched.' },
+  wrong: ['about 3.1 gallons', '7 gallons', '10 gallons'],
+  tip: 'Before you compute, decide if the answer must be larger or smaller than the number you know. More people need more rice.' });
+
+T('propr', {
+  hook: 'Two amounts are proportional if one is always the same number times the other. When every gallon of gas costs $3.15, the cost is always 3.15 times the number of gallons. That number, 3.15, is called the constant of proportionality, k. If there is a starting fee, the two amounts are not proportional, because you pay the fee even when you buy nothing.',
+  pic: null, fig: { k: 'xy', hx: 'Gallons (x)', hy: 'Cost $ (y)', x: [2, 5, 12], y: ['6.30', '15.75', '37.80'] },
+  cap: 'Gas at one station. In every column, y ÷ x is 3.15.',
+  bridge: 'Hours and pay were proportional. Now look at a table from a gas station. The steps show how to test it, and how the table, the equation and the graph belong together.',
+  steps: ['Divide y by x in every column: 6.30 ÷ 2 = 3.15, 15.75 ÷ 5 = 3.15 and 37.80 ÷ 12 = 3.15.', 'It is the same number every time, so the cost is proportional to the gallons, and k = 3.15.', 'Write the equation y = kx. Here it is y = 3.15x.', 'The number k is also the unit rate: one gallon costs $3.15.', 'On a graph, the points lie on a straight line through (0, 0), because 0 gallons cost $0.'],
+  watch: [
+    w('', 'Nora’s pay slips say: 4 hours, $58.00. 6.5 hours, $94.25. 9 hours, $130.50. Is her pay proportional to her hours? If it is, write an equation.',
+      'Divide the pay by the hours on every slip. | 58.00 ÷ 4 = 14.50, 94.25 ÷ 6.5 = 14.50 and 130.50 ÷ 9 = 14.50. | It is 14.50 every time, so the pay is proportional to the hours. | 14.50 is the constant of proportionality. It is what she earns in one hour, so the equation is y = 14.50x.',
+      'Yes, her pay is proportional to her hours. The equation is y = 14.50x, where x is the hours and y is the pay in dollars.', 'Do not check only two slips. They can match by luck, and the third one can break the pattern.'),
+    w('a starting fee breaks it', 'A taxi charges $4.50 to start and $3.25 for each mile. Is the cost proportional to the miles?',
+      'Find some costs: 1 mile costs $7.75, and 2 miles cost $11.00. | Divide the cost by the miles: 7.75 ÷ 1 = 7.75, but 11.00 ÷ 2 = 5.50. | The results are different. | The reason is the $4.50: you pay it even for 0 miles.',
+      'No, the cost is not proportional to the miles, because every ride has a $4.50 starting fee.')],
+  ex: { q: 'A graph shows the cost of apples by the pound. It is a straight line through (0, 0) and (6, 11.94). What is the constant of proportionality?', a: '1.99', why: 'Step 1: The line is straight and goes through (0, 0), so the cost is proportional to the pounds.\nStep 2: k = y ÷ x = 11.94 ÷ 6 = 1.99.\nStep 3: It means that one pound of apples costs $1.99.\nWhy not about 0.50? That is 6 ÷ 11.94, the pounds you get for one dollar.' },
+  wrong: ['about 0.50', '5.94', '71.64'],
+  tip: 'Ask what happens at 0. If 0 of one amount does not give 0 of the other, they are not proportional.' }, {
+  emoji: '📈',
+  hook: 'You can see a proportional relationship on a graph. It is a straight line, and it goes through (0, 0), because 0 of one amount gives 0 of the other. The point where x = 1 is the most useful one: its height is the unit rate.',
+  pic: null, fig: { k: 'fgr', xl: 'Hours', yl: 'Miles', xm: 4, ym: 12, xs: 1, ys: 1, ln: [[[0, 0], [4, 10]]], dots: [[0, 0], [1, 2.5], [2, 5], [4, 10]] },
+  cap: 'A hiker’s trip. The line is straight and starts at (0, 0).',
+  bridge: 'The cyclist’s line went through (0, 0), but the line of the savings jar did not. The graph below shows a hiker. The steps tell you what to look for on any graph.',
+  steps: ['Is the line straight? Yes. All the dots lie on one line.', 'Does it go through (0, 0)? Yes. In 0 hours the hiker walks 0 miles. So the distance is proportional to the time.', 'Find the dot where x = 1. Its height is 2.5, so the hiker walks 2.5 miles in one hour. That is the unit rate.', 'If the graph has no easy dot at x = 1, use another one and divide y by x: at (4, 10), 10 ÷ 4 = 2.5.'],
+  watch: [
+    w('', 'A graph shows how far a cyclist has gone. It is a straight line from (0, 0) to (2.5, 35), with hours on the x-axis and miles on the y-axis. How fast does the cyclist ride? Which point on the graph shows this?',
+      'The line is straight and goes through (0, 0), so the distance is proportional to the time. | Speed is the miles for ONE hour: 35 ÷ 2.5 = 14. | The point for one hour has x = 1, so its height is 14.',
+      'The cyclist rides 14 miles per hour. The point (1, 14) shows it.', 'Do not read 35 as the speed. The point (2.5, 35) means 35 miles in 2.5 hours, not in one hour.'),
+    w('straight, but not proportional', 'Another graph shows the dollars in a savings jar after x weeks. It is a straight line through (0, 45), (1, 70) and (2, 95). Is the money proportional to the weeks?',
+      'Look at x = 0. The line starts at 45, not at 0. | So there were $45 in the jar before the first week. | The ratios show it, too: 70 ÷ 1 = 70, but 95 ÷ 2 = 47.5. They are not equal.',
+      'No. Even though the line is straight, the money is not proportional to the weeks, because the line does not go through (0, 0).')],
+  ex: { q: 'A graph shows the water from a kitchen faucet. It has minutes on the x-axis and gallons on the y-axis. It is a straight line through (0, 0) and (4, 8.8). What is y when x = 1?', a: '2.2', why: 'Step 1: The line goes through (0, 0), so it is proportional, and y ÷ x is the same everywhere.\nStep 2: 8.8 ÷ 4 = 2.2, so the point (1, 2.2) is on the line.\nStep 3: It means that the faucet gives 2.2 gallons in one minute.\nWhy not 4.8? That is 8.8 − 4. A proportional relationship is about dividing, not subtracting.' },
+  wrong: ['4.8', 'about 0.45', '35.2'],
+  tip: 'Put your finger on x = 1 and go up to the line. The height you read is the unit rate.' });
+
+T('propw', {
+  hook: 'Most everyday rate problems can be solved with one idea: find the amount for ONE, and then multiply. If you know what 1 pound costs, you know the price of any number of pounds. The amount for one is called the unit rate.',
+  pic: ['3 pounds → $17.97', '1 pound → $17.97 ÷ 3 = $5.99', '7 pounds → 7 × $5.99 = $41.93'],
+  cap: 'Ground turkey. First find the price of one pound. Then you know every other price.',
+  bridge: 'For the almonds, you found the price of one pound at each store. The box below uses the same idea to go from the price of 3 pounds of ground turkey to the price of 7 pounds.',
+  steps: ['You know that 3 pounds cost $17.97, and you want the price of 7 pounds. Go through ONE pound.', 'Divide to get the price of one pound: $17.97 ÷ 3 = $5.99. This is the unit rate.', 'Multiply by the pounds you want: 7 × $5.99 = $41.93.', 'Ask if it makes sense. 7 pounds is more than twice 3 pounds, and $41.93 is more than twice $17.97. ✓ So 7 pounds cost $41.93.'],
+  watch: [
+    w('', 'Two stores sell the same almonds. At Green Market, 3 pounds cost $20.25. At City Foods, 5 pounds cost $32.50. Mr. Ortiz needs 8 pounds. How much does he save if he goes to the cheaper store?',
+      'Find the price of one pound at each store. Green Market: $20.25 ÷ 3 = $6.75. | City Foods: $32.50 ÷ 5 = $6.50. That is cheaper. | The difference is $6.75 − $6.50 = $0.25 for each pound. | For 8 pounds: 8 × $0.25 = $2.00.',
+      'Mr. Ortiz saves $2.00 at City Foods. There he pays $52.00 instead of $54.00 at Green Market.', 'Do not compare $20.25 with $32.50. Those are prices for different amounts.'),
+    w('with fractions', 'A recipe uses 3/4 cup of sugar for 2 batches of cookies. For a bake sale you want 5 batches. How much sugar do you need?',
+      'Sugar for one batch: 3/4 ÷ 2 = 3/8 cup. | Five batches: 5 × 3/8 = 15/8 cups. | 15/8 = 1 7/8, because 8/8 is one whole cup and 7/8 is left.',
+      'You need 1 7/8 cups of sugar for 5 batches.')],
+  ex: { q: 'A pack of 5 notebooks costs $13.45. At the same price for each, how much do 3 notebooks cost?', a: '$8.07', why: 'Step 1: Find the price of one notebook: $13.45 ÷ 5 = $2.69.\nStep 2: Multiply by 3: 3 × $2.69 = $8.07. Three notebooks cost $8.07.\nWhy not $22.42? Three notebooks cannot cost more than five. There the 3 and the 5 were switched.' },
+  wrong: ['$2.69', '$4.48', '$22.42'],
+  tip: 'Write the unit next to every number: dollars per pound, cups per batch. The units tell you what to divide by.' });
+
+T('pct', {
+  title: 'Discount, tax and tip', pic: null, cap: null,
+  about: 'This skill is about percents of money. A discount makes a price smaller, and a sales tax or a tip makes it larger. A percent change compares a new number with the one it started from. Simple interest is money that is paid for using someone else’s money.',
+  hook: 'Percent means “out of 100”. A discount, a sales tax and a tip are all a percent of some price. A discount makes the price smaller. Tax and tips make it larger.',
+  bridge: 'Ari’s game had a discount and then a tax. A store receipt shows the same two steps, one under the other. Follow the receipt for a hoodie from the top to the bottom.',
+  ask: 'A hoodie costs $54. Today it is 25% off, and the store adds 8% sales tax to the sale price. How much do you pay?',
+  fig: { k: 'card', t: 'Receipt', s: 'One hoodie', rows: [['Regular price', '$54.00'], ['Discount', '25% off'], ['Sale price', '?'], ['Sales tax', '8% of the sale price'], ['=You pay', '?']] },
+  steps: ['Ask: a percent of what? The discount is 25% of the regular price, $54.', 'Write the percent as a decimal and multiply: 0.25 × $54 = $13.50.', 'A discount comes off the price: $54.00 − $13.50 = $40.50. This is the sale price.', 'The tax is 8% of what the hoodie costs now, and that is $40.50: 0.08 × $40.50 = $3.24.', 'Tax is added: $40.50 + $3.24 = $43.74.'],
+  ans: 'You pay $43.74 for the hoodie. The sale took $13.50 off, and the tax added $3.24.',
+  watch: [
+    w('sale first, then tax', 'A video game costs $69.99. This week it is 20% off. The store adds 7% sales tax to the sale price. How much does Ari pay at the register?',
+      'Find the discount: 20% of $69.99 is 0.20 × $69.99 = $13.998. Round to cents: $14.00. | Take it off to get the sale price: $69.99 − $14.00 = $55.99. | Find the tax. It is 7% of the sale price: 0.07 × $55.99 ≈ $3.92. | Tax is added: $55.99 + $3.92 = $59.91. | Check: the answer is less than $69.99, because 20% off is more than 7% tax. ✓',
+      'Ari pays $59.91 at the register.', 'Do not just take 20 − 7 = 13% off. The two percents belong to different prices: the 20% to $69.99, and the 7% to $55.99.'),
+    w('a bill with a tip', 'Four friends eat together at a restaurant. The food costs $92. They leave an 18% tip and share the total equally. How much does each friend pay?',
+      'Find the tip: 18% of $92 is 0.18 × $92 = $16.56. | A tip is added: $92.00 + $16.56 = $108.56. | Share it among 4 friends: $108.56 ÷ 4 = $27.14.',
+      'Each friend pays $27.14, and $4.14 of that is the tip.', 'Do not add $18 for the tip. The tip is 18 percent of the food, and that is $16.56.')],
+  turn: [
+    { q: 'A pair of jeans costs $64. Today it is 30% off, and the store adds 6% sales tax to the sale price. How much do you pay?', a: '$47.49',
+      why: 'Step 1: The discount is 30% of $64: 0.30 × $64 = $19.20.\nStep 2: The sale price is $64.00 − $19.20 = $44.80.\nStep 3: The tax is 6% of $44.80: 0.06 × $44.80 ≈ $2.69.\nStep 4: Tax is added: $44.80 + $2.69 = $47.49. So you pay $47.49 for the jeans.',
+      wrong: [['$48.64', 'You took 6% of $64 for the tax. The store adds the tax to the sale price. How much is that?'], ['$44.80', 'That is the sale price. One more thing is added at the register.'], ['$42.11', 'You found the tax, but you took it away. Does a tax make the price smaller or larger?']] },
+    { q: 'Three cousins eat pizza at a restaurant. The food costs $57. They leave a 20% tip and share the total equally. How much does each cousin pay?', a: '$22.80',
+      why: 'Step 1: The tip is 20% of $57: 0.20 × $57 = $11.40.\nStep 2: A tip is added: $57.00 + $11.40 = $68.40.\nStep 3: Share it among 3 cousins: $68.40 ÷ 3 = $22.80. So each cousin pays $22.80.',
+      wrong: [['$19.00', 'You shared only the food. The cousins also leave a tip.'], ['$25.67', 'You added $20 for the tip, but it is 20 percent. How much is 20% of $57?'], ['$15.20', 'You took the tip away from the food. Is a tip added or taken away?']] }],
+  lead: 'You can now find a percent of a price and add it or take it away. In the next lesson, you know both prices and look for the percent.',
+  tip: 'A faster way: 20% off means that you still pay 80%. So an $85 jacket costs 0.80 × $85 = $68, in one step.' }, {
+  title: 'Percent increase and decrease', pic: null, cap: null,
+  hook: 'A price that rises $10 is big news for a $20 T-shirt and almost nothing for a $900 laptop. Percent change shows this: it compares the change with the amount you started from. That is why you always divide by the original amount.',
+  ask: 'A bus pass cost $64 a month last year. This year it costs $80. What is the percent increase?',
+  fig: { k: 'card', t: 'Bus pass', s: 'One month', rows: [['Last year', '$64.00'], ['This year', '$80.00'], ['Change', '?'], ['=Percent increase', '?']] },
+  steps: ['Find the change: $80 − $64 = $16.', 'Find the original amount. That is where the price started: $64.', 'Divide the change by the original amount: 16 ÷ 64 = 0.25.', 'Write it as a percent: 0.25 × 100% = 25%. In one line: percent change = (change ÷ original amount) × 100%.'],
+  ans: 'The price of the bus pass went up, from $64 to $80. That is a 25% increase.',
+  watch: [
+    w('a decrease', 'A pair of running shoes cost $120 last month. Now it costs $87. What is the percent decrease?',
+      'Find the change: $120 − $87 = $33. | The original price is $120, so divide by it: 33 ÷ 120 = 0.275. | Write it as a percent: 0.275 = 27.5%.',
+      'The price of the shoes went down 27.5%, from $120 to $87.', 'Do not divide by $87. That is the new price, and percent change looks back to where the price started.'),
+    w('which one grew faster?', 'Ten years ago, 8,460 people lived in Oakville. Today there are 9,729. In the same years, Riverton grew from 41,200 people to 45,320. Which town grew by the greater percent?',
+      'Oakville: the change is 9,729 − 8,460 = 1,269 people. Compare it with the start: 1,269 ÷ 8,460 = 0.15 = 15%. | Riverton: the change is 45,320 − 41,200 = 4,120 people. Compare it with the start: 4,120 ÷ 41,200 = 0.10 = 10%. | Compare the percents: 15% is greater than 10%.',
+      'Oakville grew by the greater percent: 15% compared to 10% for Riverton, even though Riverton got more new people.', 'Do not choose Riverton just because 4,120 people are more than 1,269. For its size, Riverton grew less.')],
+  turn: [
+    { q: 'A phone cost $640 in spring. Now it costs $544. What is the percent decrease?', a: '15%',
+      why: 'Step 1: The change is $640 − $544 = $96.\nStep 2: The price started at $640, so divide by it: 96 ÷ 640 = 0.15.\nStep 3: 0.15 = 15%. So the price of the phone went down 15%.',
+      wrong: [['about 17.6%', 'You divided by $544, the new price. Where did the price start?'], ['96%', 'The price went down 96 dollars, not 96 percent. Compare the $96 with the original price.'], ['85%', 'That is what is left of the old price. The question asks how much it went down.']] },
+    { q: 'Video A went from 1,240 views to 1,612 views in one day. Video B went from 15,800 views to 18,960 views. Which video grew by the greater percent?', a: 'Video A: 30% compared to 20%',
+      why: 'Step 1: Video A: 1,612 − 1,240 = 372 more views, and 372 ÷ 1,240 = 0.30 = 30%.\nStep 2: Video B: 18,960 − 15,800 = 3,160 more views, and 3,160 ÷ 15,800 = 0.20 = 20%.\nStep 3: 30% is greater than 20%. So Video A grew by the greater percent, even though Video B got more new views.',
+      wrong: [['Video B, because 3,160 is more than 372', 'You compared the new views. Now compare each change with the views that the video had at the start.'], ['Video A: about 23% compared to about 17%', 'It is Video A, but check your percents. You divided by the new numbers. Where did each video start?'], ['Video B: 120% compared to 30%', 'For Video B, you divided all of the views by the old views. Divide only the change.']] }],
+  lead: 'Percent change compares a change with the start. In the next lesson, money in a bank grows by a percent every year.',
+  tip: 'Up 25% and then down 25% does not bring you back. The second percent is a percent of a larger amount.' }, {
+  title: 'Simple interest', pic: null, cap: null,
+  hook: 'Interest is money that is paid for using someone else’s money. When you save, the bank pays you interest. When you borrow, you pay it. With simple interest, the amount is the same every year, because it is always a percent of the money at the start. That starting money is called the principal.',
+  ask: 'Someone puts $1,250 into a savings account that pays 4% simple interest a year. How much money is in the account after 3 years?',
+  fig: { k: 'card', t: 'Savings account', s: '4% simple interest a year', rows: [['Money at the start (principal)', '$1,250.00'], ['Interest in year 1', '?'], ['Interest in year 2', 'the same'], ['Interest in year 3', 'the same'], ['=In the account after 3 years', '?']] },
+  steps: ['Find the interest for one year: 4% of $1,250 is 0.04 × $1,250 = $50.', 'Simple interest is the same every year. For 3 years, it is 3 × $50 = $150.', 'As a formula: interest = principal × rate × years, or I = P × r × t. Here, 1,250 × 0.04 × 3 = 150.', 'Read what is asked. The interest is $150, but the question asks for all the money in the account: $1,250 + $150 = $1,400.'],
+  ans: 'After 3 years, $1,400 is in the account: the $1,250 from the start and $150 of interest.',
+  watch: [
+    w('saving for a goal', 'Nia puts $650 into a savings account that pays 3.5% simple interest a year. She wants a bike that costs $780. Does she have enough in the account after 5 years?',
+      'Interest for one year: 3.5% of $650 is 0.035 × $650 = $22.75. | For 5 years: 5 × $22.75 = $113.75. | In the account she has her own money and the interest: $650 + $113.75 = $763.75. | Compare: $763.75 is less than $780.',
+      'No. After 5 years Nia has $763.75, so she is $16.25 short.', 'Do not write 3.5% as 0.35. That would give $227.50 of interest a year, and no savings account pays that much. 3.5% is 0.035.'),
+    w('for part of a year', 'Mr. Bell borrows $4,800 for a new roof at 6.5% simple interest a year. He pays it back after 9 months. How much interest does he owe?',
+      'The rate is for a year, so write the time in years: 9 months is 9/12 = 0.75 year. | Interest for a whole year: 0.065 × $4,800 = $312. | For 0.75 of a year: 0.75 × $312 = $234.',
+      'Mr. Bell owes $234 in interest, on top of the $4,800 that he borrowed.', 'Do not multiply by 9. The 6.5% is for a whole year, and 9 months are less than a year.')],
+  turn: [
+    { q: 'Omar puts $1,640 into a savings account that pays 4.5% simple interest a year. How much money is in the account after 3 years?', a: '$1,861.40',
+      why: 'Step 1: One year brings 4.5% of $1,640: 0.045 × $1,640 = $73.80.\nStep 2: Three years bring 3 × $73.80 = $221.40.\nStep 3: Add the money from the start: $1,640.00 + $221.40 = $1,861.40. So $1,861.40 is in the account after 3 years.',
+      wrong: [['$221.40', 'That is only the interest. What else is in the account?'], ['$1,713.80', 'You added the interest for one year. How many years does Omar save?'], ['$3,854.00', 'You multiplied by 0.45, and that is 45%. How do you write 4.5% as a decimal?']] },
+    { q: 'Ms. Kim borrows $3,600 at 7% simple interest a year. She pays it back after 8 months. How much interest does she owe?', a: '$168.00',
+      why: 'Step 1: The interest for a whole year is 7% of $3,600: 0.07 × $3,600 = $252.\nStep 2: 8 months are 8/12 = 2/3 of a year.\nStep 3: 2/3 of $252 is $252 ÷ 3 × 2 = $168. So Ms. Kim owes $168 in interest.',
+      wrong: [['$252.00', 'That is the interest for a whole year. What part of a year are 8 months?'], ['$2,016.00', 'You multiplied by 8, as if she paid 7% every month. The 7% is for a whole year.'], ['$201.60', 'You used 0.8 year. A year has 12 months, so 8 months are 8/12 of a year.']] }],
+  lead: 'Discounts, tax, tips, percent change and interest all start with the same question: a percent of what?',
+  tip: 'Read the last line of the problem again. Does it ask for the interest only, or for all the money in the account?' });
+
+T('units', {
+  hook: 'The same length can be 1 mile or about 1.6 kilometers. Nothing changes but the size of the unit. A conversion fact tells you how many small units make one big unit. When the units get smaller, you need more of them, and when they get bigger, you need fewer.',
+  bridge: 'For the race, you used one fact: 1 mile is about 1.6 kilometers. The box below shows this fact and three more. The steps use them for a suitcase and a ruler.',
+  steps: ['Find the fact that has both of your units. An airline lets a suitcase weigh 50 pounds. For kilograms, you need 1 kg ≈ 2.2 lb.', 'Ask which unit is larger. A kilogram is larger than a pound, so you need fewer of them. Divide: 50 ÷ 2.2 ≈ 22.7 kilograms.', 'Going to the smaller unit, you need more of them, so multiply. A ruler is 12 inches long: 12 × 2.54 = 30.48 centimeters.', 'Check the size at the end. Larger unit, smaller number. Smaller unit, larger number.'],
+  watch: [
+    w('', 'Nora signs up for a 10-kilometer race. Her training plan is in miles. About how many miles is the race? Use 1 mile ≈ 1.6 kilometers.',
+      'One mile covers 1.6 kilometers. The question is how many times 1.6 kilometers fit into 10 kilometers. | “How many fit” means divide: 10 ÷ 1.6 = 6.25. | A mile is longer than a kilometer, so the number of miles must be smaller than 10. It is. ✓',
+      'The race is about 6.25 miles long.', 'Do not multiply. That gives 16 miles, but a mile is longer than a kilometer, so 10 kilometers must be fewer than 10 miles.'),
+    w('a rate has two units', 'A deer runs 30 miles per hour. How many feet per second is that? One mile is 5,280 feet.',
+      'Change the miles to feet: 30 × 5,280 = 158,400 feet in one hour. | Change the hour to seconds: 60 × 60 = 3,600 seconds. | Divide to get the feet for one second: 158,400 ÷ 3,600 = 44.',
+      'The deer runs 44 feet per second.')],
+  ex: { q: 'A computer screen is 24 inches wide. How many centimeters is that? (1 inch = 2.54 cm)', a: '60.96 cm', why: 'Step 1: A centimeter is smaller than an inch, so you need more of them. Multiply.\nStep 2: 24 × 2.54 = 60.96. The screen is 60.96 centimeters wide.\nWhy not 9.45 cm? That is 24 ÷ 2.54. A smaller unit cannot give a smaller number.' },
+  wrong: ['9.45 cm', '26.54 cm', '609.6 cm'],
+  tip: 'Decide first: will my number get bigger or smaller? Then you know if you need to multiply or divide.' });
+
+T('urate', {
+  hook: 'A unit rate tells how much you get for ONE: miles in one hour, dollars for one pound. When the amounts are fractions, the idea does not change. If you walk 3/4 of a mile in a quarter of an hour, you walk four times as far in a whole hour, because four quarters make one hour.',
+  pic: ['3/4 mile in 1/4 hour', '3/4 ÷ 1/4 = 3/4 × 4', '= 3 miles in 1 hour'],
+  cap: 'A walk to school. Dividing by 1/4 is the same as multiplying by 4.',
+  bridge: 'The hose filled a pool in parts of an hour. The box below shows a walk that also takes only part of an hour. The steps show how to find the speed for one whole hour.',
+  steps: ['Speed means miles for ONE hour. So you divide the miles by the hours: 3/4 ÷ 1/4.', 'A quarter of an hour fits into one hour 4 times. That is why dividing by 1/4 is the same as multiplying by 4.', 'Multiply: 3/4 × 4 = 12/4 = 3. You walk 3 miles per hour.', 'Ask if it makes sense. A whole hour is longer than a quarter of an hour, so you must get farther than 3/4 mile. ✓', 'If you see a mixed number, change it into a fraction first: 1 1/2 = 3/2.'],
+  watch: [
+    w('', 'A garden hose fills 2/3 of a small pool in 1/4 of an hour. The owner has half an hour before guests come. Will the pool be full in time?',
+      'Find how much the hose fills in ONE hour. Divide the pool by the hours: 2/3 ÷ 1/4. | Dividing by 1/4 is multiplying by 4: 2/3 × 4 = 8/3 = 2 2/3 pools in one hour. | In half an hour it fills half of that: 8/3 ÷ 2 = 4/3 of a pool. | 4/3 is more than 1 whole pool.',
+      'Yes, the pool will be full in time. In half an hour, the hose can fill 1 1/3 pools of that size.', 'Flip only the fraction that you divide by. 2/3 stays as it is.'),
+    w('the price of one pound', 'A piece of cheese weighs 3/4 pound and costs $8.25. What is the price of one pound?',
+      'You want dollars per pound, so divide the dollars by the pounds: 8.25 ÷ 3/4. | Multiply by the flip: 8.25 × 4/3 = 33/3 = 11. | Check: 3/4 pound is less than a pound, so a whole pound must cost more than $8.25. ✓',
+      'One pound of the cheese costs $11.00.')],
+  ex: { q: 'A painter finishes 5/6 of a room in 2/3 of an hour. At this speed, how many rooms does he paint in one hour?', a: '1 1/4 rooms', why: 'Step 1: You want rooms per hour, so divide the rooms by the hours: 5/6 ÷ 2/3.\nStep 2: Multiply by the flip: 5/6 × 3/2 = 15/12.\nStep 3: 15/12 = 5/4 = 1 1/4. He paints 1 1/4 rooms in one hour.\nWhy not 5/9 of a room? That is 5/6 × 2/3. In a whole hour he must paint more than in 2/3 of an hour.' },
+  wrong: ['5/9 of a room', '4/5 of a room', '1 1/2 rooms'],
+  tip: 'The unit after the word “per” is the one you divide by. Miles per hour: miles ÷ hours.' });
+
+T('fin', {
+  hook: 'Money problems use the math you already know, with some new words. Simple interest is always a percent of the money you started with. Compound interest is a percent of all the money that is there now, so you also earn interest on earlier interest. That is why savings grow a little faster every year.',
+  pic: null, cap: 'Both accounts start with $1,000 and pay 4% a year.',
+  bridge: 'Kim’s bank paid compound interest. To see the difference, put two savings accounts next to each other. One pays simple interest, and the other pays compound interest.',
+  fig: { k: 'card', cards: [{ t: 'Simple interest', rows: [['Start', '$1,000.00'], ['After year 1', '$1,040.00'], ['=After year 2', '$1,080.00']] }, { t: 'Compound interest', rows: [['Start', '$1,000.00'], ['After year 1', '$1,040.00'], ['=After year 2', '$1,081.60']] }] },
+  steps: ['Year 1 is the same in both accounts: 4% of $1,000 is $40, so both have $1,040.', 'In year 2, simple interest is again 4% of the first $1,000. That is $40 more: $1,080.', 'In year 2, compound interest is 4% of all the money that is there, $1,040. That is $41.60 more: $1,081.60. The extra $1.60 is interest on the first $40.', 'A shorter way for compound interest: multiply by 1.04 once for every year. $1,000 × 1.04 × 1.04 = $1,081.60.', 'Another money word is net worth. It is what you own (assets) minus what you owe (liabilities).'],
+  watch: [
+    w('two years of compound interest', 'Kim saves $2,500. The bank pays 4.2% interest, compounded once a year. How much does she have after 2 years? How much more is that than with simple interest?',
+      'Year 1: 4.2% of $2,500 is 0.042 × $2,500 = $105, so she has $2,605. | Year 2: now the 4.2% is taken from $2,605. That is $109.41, so she has $2,714.41. | With simple interest, both years pay $105: $2,500 + $210 = $2,710. | The difference: $2,714.41 − $2,710 = $4.41.',
+      'Kim has $2,714.41 after 2 years. That is $4.41 more than with simple interest.', 'Do not add $105 twice. In year 2 she also earns interest on the first $105.'),
+    w('net worth', 'Ray has a car worth $8,400 and $1,275 in the bank. He still owes $5,150 on his car loan and $380 on his credit card. What is his net worth?',
+      'Assets are what he owns: $8,400 + $1,275 = $9,675. | Liabilities are what he owes: $5,150 + $380 = $5,530. | Net worth is assets minus liabilities: $9,675 − $5,530 = $4,145.',
+      'Ray has a net worth of $4,145.')],
+  ex: { q: 'How much simple interest does $1,850 earn at 3.5% a year in 4 years?', a: '$259', why: 'Step 1: One year brings 3.5% of $1,850: 0.035 × $1,850 = $64.75.\nStep 2: Simple interest is the same every year, so four years bring 4 × $64.75 = $259.\nWhy not $2,109? That is the $1,850 and the interest together. The question asks only for the interest.' },
+  wrong: ['$64.75', '$2,109', '$2,590'],
+  tip: 'Make two columns: “owns” and “owes”. Put every amount in one of them before you add.' });
+
+T('wcap', {
+  hook: 'To measure the same thing with a smaller unit, you need more of them. 2.5 kilograms is 2,500 grams, because a gram is tiny. So when you change to a smaller unit you multiply, and when you change to a larger unit you divide.',
+  bridge: 'For the shelf, you needed the fact that 12 inches make a foot. The box below lists the facts you use most often. The steps show how to use them in both directions.',
+  steps: ['Find the fact that has both of your units. A newborn baby weighs 7 1/2 pounds, and the nurse writes ounces: 1 lb = 16 oz.', 'An ounce is smaller than a pound, so you need more of them. Multiply: 7.5 × 16 = 120 ounces.', 'The other way, divide. A hallway is 450 centimeters long. 1 m = 100 cm, so it is 450 ÷ 100 = 4.5 meters long.', 'Metric facts are always 10, 100 or 1,000, so the digits stay the same and only move. For feet, pounds and gallons, you need the number from the box.'],
+  watch: [
+    w('', 'A shelf is 45 inches long. The store cuts boards only in whole feet and inches. How should you write the length for the store?',
+      '1 foot = 12 inches. A foot is larger than an inch, so there will be fewer feet: divide by 12. | 12 × 3 = 36 inches, so there are 3 full feet. | 45 − 36 = 9 inches are left. | As a fraction of a foot, that is 9/12 = 3/4. So 45 inches is also 3 3/4 feet.',
+      'You should write 3 feet 9 inches. That is the same as 3 3/4 feet.', 'Do not read 45 ÷ 12 = 3.75 as 3 feet 75 inches. It means 3 feet and 0.75 of a foot.'),
+    w('metric units', 'A science teacher has 2.5 liters of vinegar. Each group needs 175 milliliters, and there are 15 groups. Is there enough vinegar for all of them?',
+      'The units must match. 1 liter = 1,000 milliliters, so 2.5 liters = 2.5 × 1,000 = 2,500 milliliters. | Find what all the groups need: 15 × 175 = 2,625 milliliters. | Compare: 2,625 is more than 2,500.',
+      'No, the teacher is 125 milliliters short. The groups need 2,625 milliliters, but there are only 2,500.')],
+  ex: { q: 'A puppy weighs 2.75 kilograms. The vet needs the weight in grams. What should the vet write?', a: '2,750 grams', why: 'Step 1: 1 kilogram = 1,000 grams.\nStep 2: A gram is smaller than a kilogram, so you need more of them. Multiply: 2.75 × 1,000 = 2,750.\nStep 3: The vet should write 2,750 grams.\nWhy not 275 grams? That is only 100 times 2.75. There are 1,000 grams in a kilogram.' },
+  wrong: ['275 grams', '27.5 grams', '0.00275 grams'],
+  tip: 'Smaller unit, bigger number. If you change to a smaller unit and your number gets smaller, you used the wrong operation.' });
+
+/* ---------- Geometry ---------- */
+T('area', {
+  hook: 'You already know the area of a rectangle: base times height. The other shapes come from it. Cut a slanted end off a parallelogram, move it to the other side, and you have a rectangle. A trapezoid has two different bases, so you use the length that is halfway between them. Shapes that look complicated can be cut into simple ones.',
+  pic: null, fig: { k: 'quad', type: 'trap', b1: 14.5, b2: 9.5, h: 6, unit: 'ft' },
+  cap: 'A wooden deck. The bases are the two parallel sides, and the height is the distance between them.',
+  bridge: 'The garden was a trapezoid, and so is the deck in the picture. The steps go through its area slowly, and then they show what to do with other shapes.',
+  steps: ['Find the bases. They are the two parallel sides, 14.5 feet and 9.5 feet.', 'Find the length halfway between them: (14.5 + 9.5) ÷ 2 = 24 ÷ 2 = 12 feet. A rectangle this long would cover just as much.', 'Multiply by the height, 6 feet: 12 × 6 = 72. The deck has an area of 72 square feet.', 'In a parallelogram, both bases are equal, so its area is simply base × height.', 'If a shape has no formula, cut it into rectangles, triangles and trapezoids. Find each area, and then add them.'],
+  watch: [
+    w('', 'A garden has the shape of a trapezoid. The two parallel sides are 26 feet and 18 feet long, and they are 15.5 feet apart. One bag of soil covers 12 square feet. How many bags must the gardener buy?',
+      'The parallel sides are the bases, 26 and 18. The distance between them, 15.5, is the height. | Find the length halfway between the bases: (26 + 18) ÷ 2 = 22 feet. | Multiply by the height: 22 × 15.5 = 341 square feet. | Each bag covers 12 square feet: 341 ÷ 12 ≈ 28.4 bags. A store sells only whole bags, so 28 are not enough.',
+      'The gardener must buy 29 bags of soil for the 341 square feet.', 'Do not forget to divide by 2. Then you get 682 square feet. That is more than a full rectangle of 26 by 15.5 feet, which has only 403.'),
+    w('a shape made of two shapes', 'The front of a shed is a rectangle 10 feet wide and 7.5 feet high, with a triangle on top. The triangle is 10 feet wide and 4 feet high. How many square feet must be painted?',
+      'Cut the front into two shapes you know. | Rectangle: 10 × 7.5 = 75 square feet. | Triangle: 1/2 × 10 × 4 = 20 square feet. | Add them: 75 + 20 = 95.',
+      '95 square feet must be painted.')],
+  ex: { q: 'A slanted parking space has the shape of a parallelogram. Its base is 10.5 feet, and its height is 18 feet. How much ground does it cover?', a: '189 square feet', why: 'Step 1: The ground it covers is the area. For a parallelogram, that is base × height.\nStep 2: 10.5 × 18 = 189. The space covers 189 square feet.\nWhy not 94.5? You take half for a triangle. A parallelogram can be turned into a full rectangle.' },
+  wrong: ['94.5 square feet', '28.5 square feet', '57 square feet'],
+  tip: 'The height always makes a right angle with the base. A slanted side is never the height.' });
+
+T('circle', {
+  hook: 'Measure around any circle, and divide by the distance across it. You always get the same number, a bit more than 3. We call it π (pi), about 3.14. So the distance around a circle, its circumference, is π times the diameter.',
+  pic: null, fig: { k: 'circ', v: 4.5, show: 'r', unit: 'in' },
+  cap: 'A paper plate. The line from the center to the edge is the radius.',
+  bridge: 'The wheel asked for the distance around, and the sprinkler asked for the space inside. The paper plate in the picture shows both, and the steps help you keep them apart.',
+  steps: ['Read the picture. The radius goes from the center to the edge: 4.5 inches. The diameter goes all the way across, so it is 2 × 4.5 = 9 inches.', 'The distance around is the circumference: π × diameter = 3.14 × 9 = 28.26 inches.', 'The space inside is the area: π × r × r = 3.14 × 4.5 × 4.5 ≈ 63.6 square inches.', 'Look at the units. A distance is in inches, and an area is in square inches.'],
+  watch: [
+    w('', 'A bike wheel is 26 inches across. About how many feet does the bike go when the wheel turns 50 times? Use 3.14 for π.',
+      'In one turn, the bike moves as far as the distance around the wheel. That is the circumference. | 26 inches across is the diameter: 3.14 × 26 = 81.64 inches. | 50 turns: 50 × 81.64 = 4,082 inches. | There are 12 inches in a foot: 4,082 ÷ 12 ≈ 340 feet.',
+      'The bike goes about 340 feet.', 'Do not use the area. Area tells how much space is inside the wheel. A distance around something is its circumference.'),
+    w('around or inside?', 'A lawn sprinkler turns in a full circle and sprays water 15 feet far. How many square feet of grass get wet? Use 3.14 for π.',
+      'Square feet fill the inside, so you need the area: π × r × r. | The water goes from the center to the edge, so 15 feet is the radius. | 15 × 15 = 225, and 3.14 × 225 = 706.5.',
+      'About 706.5 square feet of grass get wet.')],
+  ex: { q: 'A round swimming pool is 18 feet across. A family wants to put a rope of lights all the way around it. How long must the rope be? Use 3.14 for π.', a: '56.52 feet', why: 'Step 1: “All the way around” asks for the circumference: π × diameter.\nStep 2: 18 feet across is the diameter: 3.14 × 18 = 56.52. The rope must be 56.52 feet long.\nWhy not 254.34? That is 3.14 × 9 × 9, the area. It tells how much space the water covers.' },
+  wrong: ['254.34 feet', '28.26 feet', '113.04 feet'],
+  tip: 'Around the edge: use the diameter. Inside: use the radius times itself.' }, {
+  hook: 'Why is the area of a circle π × r × r? Cut the circle into many thin slices and lay them side by side, points up and points down. They form a shape close to a rectangle. Its height is r, and its length is half of the circumference, which is π × r. So the area is π × r × r.',
+  pic: ['9 inches across → radius 4.5 inches', 'A = π × r × r', 'A = 3.14 × 4.5 × 4.5', 'A ≈ 63.6 square inches'],
+  cap: 'The area of a paper plate that is 9 inches across.',
+  bridge: 'For the pizzas, you first had to turn “inches across” into a radius. The box below does this for a paper plate, line by line.',
+  steps: ['The problem says 9 inches across. That is the diameter. The radius is half of it: 9 ÷ 2 = 4.5 inches.', 'Multiply the radius by itself: 4.5 × 4.5 = 20.25.', 'Multiply by π: 3.14 × 20.25 ≈ 63.6.', 'Area is counted in squares, so write square inches. The plate has an area of about 63.6 square inches.'],
+  watch: [
+    w('', 'A small pizza is 10 inches across and costs $12.99. A large one is 16 inches across and costs $21.99. Which one gives you more pizza for each dollar? Use 3.14 for π.',
+      'Small: the radius is 5 inches. The area is 3.14 × 25 = 78.5 square inches. | Large: the radius is 8 inches. The area is 3.14 × 64 = 200.96 square inches. | Small, for each dollar: 78.5 ÷ 12.99 ≈ 6.0 square inches. | Large, for each dollar: 200.96 ÷ 21.99 ≈ 9.1 square inches.',
+      'The large pizza gives you more for each dollar: about 9.1 square inches, compared to about 6.0 for the small one.', 'Do not use the distance across instead of the radius. With 10 instead of 5, the area comes out 4 times too large.'),
+    w('half of a circle', 'A window above a door is a half circle with a radius of 1.75 feet. How much glass does it need? Use 3.14 for π.',
+      'Find the whole circle first: 1.75 × 1.75 = 3.0625, and 3.14 × 3.0625 ≈ 9.62 square feet. | The window is half of it: 9.62 ÷ 2 = 4.81.',
+      'The window needs about 4.81 square feet of glass.')],
+  ex: { q: 'A round rug is 8 feet across. How much floor does it cover? Use 3.14 for π.', a: '50.24 square feet', why: 'Step 1: The floor it covers is the area: π × r × r.\nStep 2: 8 feet across is the diameter, so the radius is 4 feet, and 4 × 4 = 16.\nStep 3: 3.14 × 16 = 50.24. The rug covers 50.24 square feet.\nWhy not 200.96? That is 3.14 × 8 × 8. It uses the diameter instead of the radius.' },
+  wrong: ['200.96 square feet', '25.12 square feet', '12.56 square feet'],
+  tip: 'r² means r × r. For r = 6 that is 36, not 12.' });
+
+T('scale', {
+  hook: 'A map or a floor plan is a small copy of something large. Every length was made smaller by the same factor, so the shape stays true. The scale tells you what one unit on the paper stands for in real life, and that lets you go back to the real size.',
+  pic: ['Scale: 1 inch = 25 miles', '3.5 inches on the map → 3.5 × 25 = 87.5 miles', '210 miles in real life → 210 ÷ 25 = 8.4 inches'],
+  cap: 'A road map. From the map to real life, multiply. From real life to the map, divide.',
+  bridge: 'You used a scale in both directions: from a floor plan to a real room, and from real towns to a map. The box below shows both directions for one road map.',
+  steps: ['Read the scale. 1 inch on this map stands for 25 miles.', 'From the map to real life, multiply. A road is 3.5 inches long on the map: 3.5 × 25 = 87.5 miles.', 'From real life to the map, divide. Two cities are 210 miles apart: 210 ÷ 25 = 8.4 inches on the map.', 'For an area, change both lengths first and then multiply. A square of 1 inch by 1 inch stands for 25 miles by 25 miles, and that is 625 square miles.'],
+  watch: [
+    w('', 'On a floor plan, 1 inch stands for 4 feet. A bedroom is 3.5 inches long and 2.75 inches wide on the plan. How many square feet of carpet does the real room need?',
+      'Find the real length: 3.5 × 4 = 14 feet. | Find the real width: 2.75 × 4 = 11 feet. | Now find the area of the real room: 14 × 11 = 154.',
+      'The room needs 154 square feet of carpet.', 'Do not find the area on the plan, 9.625 square inches and multiply it by 4. The length and the width both grow 4 times, so the area grows 4 × 4 = 16 times.'),
+    w('from real life to the map', 'On a map, 0.5 inch stands for 20 miles. Two towns are 130 miles apart. How far apart are they on the map?',
+      'See how many times 20 miles fit into 130 miles: 130 ÷ 20 = 6.5. | Each time takes 0.5 inch on the map: 6.5 × 0.5 = 3.25.',
+      'The towns are 3.25 inches apart on the map.')],
+  ex: { q: 'A model car is made so that 1 inch on the model stands for 24 inches on the real car. The model is 7.5 inches long. How long is the real car?', a: '15 feet', why: 'Step 1: From the model to real life, multiply: 7.5 × 24 = 180 inches.\nStep 2: Change to feet: 180 ÷ 12 = 15. The real car is 15 feet long.\nWhy not 180 feet? The 180 are inches. Always check the unit before you write the answer.' },
+  wrong: ['180 feet', '31.5 feet', '7.5 feet'],
+  tip: 'Write the scale as a pair and keep the order: paper first, real life second.' });
+
+T('prism', {
+  hook: 'Volume and surface area answer two different questions about a box. Volume tells how much fits inside, counted in small cubes. Surface area tells how much paper covers the outside, counted in small squares. So volume multiplies three lengths, and surface area adds the areas of the faces.',
+  pic: null, fig: { k: 'box3', l: 12, w: 7.5, h: 5, unit: 'in' },
+  cap: 'A shoe box: 12 inches long, 7.5 inches wide and 5 inches high.',
+  bridge: 'The gift box asked how much paper covers the outside. The garden bed asked how much soil fits inside. The steps answer both questions for the shoe box in the picture.',
+  steps: ['How much fits inside? That is volume, length × width × height: 12 × 7.5 × 5 = 450 cubic inches.', 'How much covers the outside? That is surface area. A box has three pairs of equal faces.', 'Top and bottom: 12 × 7.5 = 90 each, so 180 together. Front and back: 12 × 5 = 60 each, so 120 together. The two ends: 7.5 × 5 = 37.5 each, so 75 together.', 'Add them: 180 + 120 + 75 = 375 square inches.', 'Look at the units. Volume is in cubic inches, and surface area is in square inches.'],
+  watch: [
+    w('', 'A gift box is 14 inches long, 10 inches wide and 4.5 inches high. You have a sheet of wrapping paper that is 24 inches by 20 inches. Does the sheet have enough paper to cover the box?',
+      'Covering the outside means surface area. A box has three pairs of equal faces. | Top and bottom: 14 × 10 = 140 each, 280 together. | Front and back: 14 × 4.5 = 63 each, 126 together. | Left and right: 10 × 4.5 = 45 each, 90 together. | Add: 280 + 126 + 90 = 496 square inches. | The sheet has 24 × 20 = 480 square inches.',
+      'No. The box has a surface area of 496 square inches, but the sheet has only 480.', '14 × 10 × 4.5 = 630 is the volume. It tells how much fits inside, and it says nothing about paper.'),
+    w('volume with a fraction', 'A garden bed is 8 feet long, 4 feet wide and 7/8 foot deep. Soil comes in bags of 1 1/2 cubic feet. How many bags do you need to fill it?',
+      'Filling means volume: 8 × 4 = 32, and 32 × 7/8 = 28 cubic feet. | Divide by the size of a bag: 28 ÷ 1 1/2 = 28 × 2/3 ≈ 18.7. | 18 bags are not enough, so round up.',
+      'You need 19 bags of soil to fill the garden bed.')],
+  ex: { q: 'A fish tank is 24 inches long, 12 inches wide and 16 inches high. How much water fills it to the top?', a: '4,608 cubic inches', why: 'Step 1: Filling means volume: length × width × height.\nStep 2: 24 × 12 = 288, and 288 × 16 = 4,608. It takes 4,608 cubic inches of water.\nWhy not 1,728? That is the surface area. It tells how much glass covers the outside if there is a lid.' },
+  wrong: ['1,728 cubic inches', '288 cubic inches', '52 cubic inches'],
+  tip: 'Listen for the verb. Fill, pour and hold ask for volume. Cover, wrap and paint ask for surface area.' }, {
+  hook: 'Imagine that you cut a cereal box along some edges and press it flat. The flat shape is called a net. It shows every face of the box at once, so you cannot forget one. The surface area is the area of the whole net.',
+  pic: ['Shoe box: 12 × 7.5 × 5 inches', 'top + bottom: 2 × (12 × 7.5) = 180', 'front + back: 2 × (12 × 5) = 120', 'two ends: 2 × (7.5 × 5) = 75', 'all six faces: 375 square inches'],
+  cap: 'Three pairs of equal faces.',
+  bridge: 'The storage bin had five faces, because it had no lid. A closed box has six, and they come in pairs. The box below lists the pairs for a shoe box.',
+  steps: ['Find the three different faces. For the shoe box they are 12 × 7.5 = 90, 12 × 5 = 60 and 7.5 × 5 = 37.5 square inches.', 'Every face has an equal one on the other side of the box, so double each area: 180, 120 and 75.', 'Add all six faces: 180 + 120 + 75 = 375 square inches.', 'Read the story again. Is a lid missing? Does nobody paint the bottom? Then leave out that face.'],
+  watch: [
+    w('', 'A storage bin without a lid is 18 inches long, 12 inches wide and 10 inches high. How much cardboard is it made of?',
+      'Draw the net. Without the lid there are only 5 faces. | Bottom: 18 × 12 = 216. | Front and back: 2 × (18 × 10) = 360. | Left and right: 2 × (12 × 10) = 240. | Add: 216 + 360 + 240 = 816.',
+      'The bin is made of 816 square inches of cardboard.', 'Read the story before you use a formula. The formula for a closed box would count a lid that is not there.'),
+    w('a cube', 'A wooden seat is a cube with edges of 1.5 feet. One can of spray paint covers 10 square feet. How many cans do you need to paint the whole cube?',
+      'Every face is a square: 1.5 × 1.5 = 2.25 square feet. | A cube has 6 faces: 6 × 2.25 = 13.5 square feet. | 13.5 ÷ 10 = 1.35, and you cannot buy a part of a can.',
+      'You need 2 cans of paint for the 13.5 square feet.')],
+  ex: { q: 'A closed box is 9 inches long, 4 inches wide and 2.5 inches high. What is its surface area?', a: '137 square inches', why: 'Step 1: Find the three different faces: 9 × 4 = 36, 9 × 2.5 = 22.5 and 4 × 2.5 = 10.\nStep 2: Add them: 36 + 22.5 + 10 = 68.5.\nStep 3: Every face has an equal one across from it: 2 × 68.5 = 137 square inches.\nWhy not 90? That is 9 × 4 × 2.5, the volume.' },
+  wrong: ['68.5 square inches', '90 square inches', '72 square inches'],
+  tip: 'Write the area on each part of the net as you go. Then count that you have six numbers.' });
+
+T('cyl', {
+  hook: 'A soup can is a cylinder: two equal circles with a curved side between them. Peel off the label and lay it flat. It is a rectangle! One side is the height of the can, and the other is the distance around the circle. That is all you need for the surface area. For the volume, think of a stack of circles: the area of one circle times the height.',
+  pic: null, fig: { k: 'cyl', r: 1.5, h: 4.5, unit: 'in' },
+  cap: 'A soup can with a radius of 1.5 inches and a height of 4.5 inches.',
+  bridge: 'You found how much a bottle holds, and how much paper a label needs. The steps find both for the soup can in the picture, and then its whole surface.',
+  steps: ['Start with the circle at the bottom: 3.14 × 1.5 × 1.5 = 7.065 square inches.', 'Volume: multiply the circle by the height, 4.5 inches. 7.065 × 4.5 ≈ 31.8 cubic inches of soup.', 'The label is a rectangle. Its length is the distance around the can, 2 × 3.14 × 1.5 = 9.42 inches, and its height is 4.5 inches: 9.42 × 4.5 = 42.39 square inches.', 'The whole surface is the label and two circles: 42.39 + 7.065 + 7.065 = 56.52 square inches.'],
+  watch: [
+    w('', 'A tall water bottle has a radius of 1.5 inches and a height of 8 inches. A short one has a radius of 2 inches and a height of 5.5 inches. Both are cylinders. Which one holds more? Use 3.14 for π.',
+      'Holding water means volume: the area of the circle times the height. | Tall bottle: 3.14 × 1.5 × 1.5 = 7.065 square inches, and 7.065 × 8 = 56.52 cubic inches. | Short bottle: 3.14 × 2 × 2 = 12.56 square inches, and 12.56 × 5.5 = 69.08 cubic inches.',
+      'The short bottle holds more: 69.08 cubic inches, compared to 56.52 for the tall one.', 'Do not choose the tall bottle just because it looks bigger. The radius is multiplied by itself, so it matters more than the height.'),
+    w('the label', 'A paint can has a radius of 3.25 inches and a height of 7.5 inches. How much paper is in a label that goes once around the can? Use 3.14 for π.',
+      'Flat, the label is a rectangle. | Its length is the distance around the can: 2 × 3.14 × 3.25 = 20.41 inches. | Its height is 7.5 inches: 20.41 × 7.5 ≈ 153.1.',
+      'The label has about 153.1 square inches of paper.')],
+  ex: { q: 'The floor of a round pool has an area of 254 square feet. The water is 3.5 feet deep. How much water is in the pool?', a: '889 cubic feet', why: 'Step 1: The water has the shape of a cylinder. Its volume is the area of the circle times the height.\nStep 2: The area is already given, 254 square feet: 254 × 3.5 = 889. There are 889 cubic feet of water.\nWhy not 889 square feet? Square feet measure a flat surface. Water fills a space, so you count cubes.' },
+  wrong: ['257.5 cubic feet', '889 square feet', '1,778 cubic feet'],
+  tip: 'Total surface area is the label and two circles. A label alone is only the curved side.' });
+
+T('solid', {
+  hook: 'A prism has the same shape from bottom to top, so its volume is the area of the base times the height. A pyramid gets thinner and ends in a point. If you fill a pyramid with sand and pour it into a prism with the same base and height, you must do it exactly 3 times. So a pyramid holds one third of the prism.',
+  pic: ['base: 4.5 × 4.5 = 20.25 square inches', 'prism: 20.25 × 8 = 162 cubic inches', 'pyramid: 162 ÷ 3 = 54 cubic inches'],
+  cap: 'A prism and a pyramid with the same base and the same height, 8 inches.',
+  bridge: 'The tent was a prism, and the candle was a pyramid. The box below puts the candle next to a prism of the same size, so that you can see where the one third comes from.',
+  steps: ['Find the base first. In a prism, it is the face that has a matching twin. In a pyramid, it is the face across from the point. Here it is a square with an area of 20.25 square inches.', 'Multiply the base by the height. That is the prism: 20.25 × 8 = 162 cubic inches.', 'For the pyramid, take one third of it: 162 ÷ 3 = 54 cubic inches.', 'If a problem asks for surface area, open the solid into its net and add the area of every face.', '“Lateral area” means only the sides. “Total surface area” also counts the base or the two bases.'],
+  watch: [
+    w('a tent', 'A tent has the shape of a triangular prism. The front is a triangle 6 feet wide and 4.5 feet high. The tent is 7.5 feet long. How much space is inside?',
+      'The base is the face that has a matching twin: the triangle at the front and at the back. | Its area is 1/2 × 6 × 4.5 = 13.5 square feet. | Multiply by the length of the tent: 13.5 × 7.5 = 101.25.',
+      'There are 101.25 cubic feet of space in the tent.', 'Do not take the floor of the tent as the base. The base of a prism is not always at the bottom. Here it is the triangle.'),
+    w('a pyramid', 'A candle is a pyramid with a square bottom, 4.5 inches on each side, and a height of 8 inches. How much wax is in it?',
+      'The area of the bottom is 4.5 × 4.5 = 20.25 square inches. | A prism of this size has 20.25 × 8 = 162 cubic inches. | The pyramid has one third of it: 162 ÷ 3 = 54.',
+      'The candle has 54 cubic inches of wax.')],
+  ex: { q: 'A chocolate box is a triangular prism. Each end is a triangle 5.5 centimeters wide and 4.8 centimeters high. The box is 21 centimeters long. What is its volume?', a: '277.2 cubic cm', why: 'Step 1: The base is the triangle: 1/2 × 5.5 × 4.8 = 13.2 square centimeters.\nStep 2: Multiply by the length: 13.2 × 21 = 277.2 cubic centimeters.\nWhy not 554.4? That forgets the 1/2. A triangle is half of a rectangle.' },
+  wrong: ['554.4 cubic cm', '92.4 cubic cm', '31.3 cubic cm'],
+  tip: 'Does it end in a point? Then take one third.' });
+
+T('tri', {
+  hook: 'Try to make a triangle with sticks of 3, 4 and 9 inches. The two short sticks are too short to meet above the long one. That is the whole rule: two sides together must be longer than the third side. The angles have a rule, too. They always add up to 180°.',
+  bridge: 'Jo tested which fence pieces can close a triangle. The box below shows the test for two sets of sticks. One set works, and the other does not.',
+  steps: ['Add the two shorter sides. For 4, 6 and 9 that is 4 + 6 = 10. It is more than 9, so the sides meet and make a triangle.', 'For 3, 4 and 9 it is 3 + 4 = 7. That is less than 9, so the two short sides do not reach each other.', 'If the sum is exactly the longest side, the sides lie flat. That is not a triangle either.', 'Three side lengths that work make exactly one triangle.', 'Angles are different. Three angles that add up to 180° make many triangles, with the same shape and any size.'],
+  watch: [
+    w('', 'Jo has two fence pieces for a triangle-shaped garden. One is 8.5 feet long, and the other is 14 feet long. A store sells pieces of 5, 9, 16 and 24 feet. Which ones can be the third side?',
+      'The third side must be shorter than the other two together: 8.5 + 14 = 22.5. So 24 feet is too long. | It must also be longer than their difference: 14 − 8.5 = 5.5. So 5 feet is too short. | The third side is more than 5.5 feet and less than 22.5 feet. 9 and 16 are between them.',
+      'The pieces of 9 feet and 16 feet can be the third side.', 'Do not check only if a piece is too long. A piece can also be too short: 5 + 8.5 = 13.5, and that does not reach 14.'),
+    w('one triangle or many?', 'A worker is told to cut a triangle with angles of 30°, 60° and 90°. Is that enough to know exactly which triangle to cut?',
+      '30 + 60 + 90 = 180, so such a triangle exists. | No side length is given. A small triangle and a very large one can both have these angles.',
+      'No, because many triangles have these angles. The worker needs at least one side length, too.')],
+  ex: { q: 'Ben builds a triangle-shaped frame from three strips of wood. Which lengths, in inches, can he use?', a: '6.5, 8, 13', why: 'Step 1: Add the two shorter strips and compare the sum with the longest one.\nStep 2: 6.5 + 8 = 14.5, and that is more than 13. So these strips make a triangle.\nWhy not 5, 8, 13? 5 + 8 is exactly 13, so the strips lie flat on each other.' },
+  wrong: ['5, 8, 13', '4.5, 6, 12', '7, 7, 15'],
+  tip: 'You only need one test: add the two shorter sides, and compare the sum with the longest side.' }, {
+  hook: 'Cut a block of cheese and look at the new flat face. That face is called a cross section. Its shape depends on the solid and on the way you cut. A cut parallel to the base shows the shape of the base. A cut straight down can show something else.',
+  bridge: 'One pyramid gave two different shapes, a square and a triangle. The picture shows the second cut, straight down through the top. The steps help you find the shape of any cut.',
+  steps: ['Look at the picture and count the flat faces that the cut goes through. It goes through two sloped faces and the base. That is three.', 'Each flat face gives the slice one straight edge. Three edges make a triangle.', 'A cut parallel to the base has the same shape as the base. In a prism it has the same size, too. In a pyramid it is smaller.', 'In a round solid, such as a cylinder or a cone, a cut parallel to the base is a circle.'],
+  watch: [
+    w('', 'A loaf of bread is 9 inches long, 4.5 inches wide and 4 inches high. Each slice is cut parallel to its ends. What shape is a slice, and what is its area?',
+      'The slices are parallel to the ends, so each slice has the shape of an end. | The end is a rectangle 4.5 inches wide and 4 inches high. | Its area is 4.5 × 4 = 18 square inches.',
+      'Each slice is a rectangle with an area of 18 square inches.', 'Do not use the length of the loaf, 9 inches. It only tells how many slices you can cut.'),
+    w('two cuts through one pyramid', 'A pyramid has a square base. Ana cuts it parallel to the base. Luis cuts another one straight down through the top point. What shape does each of them see?',
+      'Ana’s cut is parallel to the base and goes through all four sloped faces, so it has four edges. It is a square, but smaller than the base. | Luis’s cut goes through two sloped faces and the base. That makes three edges.',
+      'Ana sees a small square, and Luis sees a triangle.')],
+  ex: { q: 'A baker rolls cookie dough into a long cylinder. Then she cuts slices parallel to the ends. What shape is each slice?', a: 'Circle', why: 'Step 1: The ends of a cylinder are circles.\nStep 2: A cut parallel to the ends has the same shape as the ends, so each slice is a circle.\nWhy not a rectangle? You would see a rectangle if she cut the roll the long way, from one end to the other.' },
+  wrong: ['Rectangle', 'Triangle', 'Square'],
+  tip: 'Count the faces that the knife goes through. Each flat face gives the slice one straight edge.' });
+
+T('angles', {
+  hook: 'When two lines cross, they make four angles, and one of them is enough to find the rest. Next to each other on a straight line, two angles make half a turn, 180°. Across from each other they are equal, because both make 180° with the same neighbor.',
+  bridge: 'You used two ideas: angles on a straight line, and angles across from each other. The picture shows both at the place where two lines cross.',
+  steps: ['Look at the two angles of 60°. They are across from each other, so they are equal. Their name is vertical angles.', 'An angle next to a 60° angle lies with it on a straight line. Together they make 180°, so it is 180° − 60° = 120°. Two angles that make 180° are supplementary.', 'Two angles that make a square corner add up to 90°. They are complementary.', 'Go all the way around the point: 60° + 120° + 60° + 120° = 360°.', 'If an angle has an x in it, write an equation with the right total. Then solve it.'],
+  watch: [
+    w('', 'A playground slide meets the ground. The angle under the slide is (2x + 6)°. The angle next to it, along the ground, is 142°. The two angles make a straight line. How steep is the slide?',
+      'Two angles on a straight line add up to 180°: 2x + 6 + 142 = 180. | Put the numbers together: 2x + 148 = 180. | Take away 148: 2x = 32, so x = 16. | The question asks for the angle, not for x: 2 × 16 + 6 = 38.',
+      'The slide makes an angle of 38° with the ground.', 'Do not stop at x = 16. Put x back into the angle, and read the question again.'),
+    w('across from each other', 'Two roads cross. One angle between them is (4x − 7)°, and the angle across from it is 65°. What is x, and how large are the other two angles?',
+      'Angles across from each other are equal: 4x − 7 = 65. | Add 7 and then divide by 4: 4x = 72, so x = 18. | Each of the other two angles is next to a 65° angle on a straight line: 180° − 65° = 115°.',
+      'x is 18, and the other two angles are 115° each.')],
+  ex: { q: 'A carpenter puts a diagonal board across a square corner. It cuts the corner into two angles, and one of them is 38.5°. How large is the other one?', a: '51.5°', why: 'Step 1: A square corner is 90°, so the two angles add up to 90°. They are complementary.\nStep 2: 90° − 38.5° = 51.5°. The other angle is 51.5°.\nWhy not 141.5°? That would be right for a straight line, 180°.' },
+  wrong: ['141.5°', '61.5°', '38.5°'],
+  tip: 'C comes before S, and 90 comes before 180. Complementary angles make 90°, and supplementary angles make 180°.' });
+
+T('tsum', {
+  hook: 'Draw any triangle on paper, tear off its three corners and put them side by side. They always make a straight line. So the three angles of every triangle add up to 180°, whether it is tiny or huge. If you know two angles, you can always find the third.',
+  pic: ['A triangle has angles of 48°, 77° and ?', '48° + 77° = 125°', '180° − 125° = 55°'],
+  cap: 'All three angles share 180°. Take away what you know, and the rest is the third angle.',
+  bridge: 'In the roof problem, two angles were equal. Most triangles are not like that. The box below shows a triangle with three different angles.',
+  steps: ['Write down the total. All three angles together make 180°.', 'Add the angles that you know: 48° + 77° = 125°.', 'Take that away from 180°: 180° − 125° = 55°. This is the third angle.', 'A right triangle already has one angle of 90°. So its other two angles add up to 90°.', 'If two sides of a triangle are equal, the two angles across from them are equal, too.'],
+  watch: [
+    w('', 'The end of a roof has the shape of a triangle with two equal sides. The angle at the top is 108°. What angle does each side of the roof make with the attic floor?',
+      'The two sides are equal, so the two angles at the floor are equal, too. | All three angles add up to 180°. The two floor angles share what is left: 180° − 108° = 72°. | Each one gets half: 72° ÷ 2 = 36°. | Check: 108 + 36 + 36 = 180. ✓',
+      'Each side of the roof makes an angle of 36° with the attic floor.', 'Do not answer 72°. That is both floor angles together, so divide by 2 to get one of them.'),
+    w('with an equation', 'The angles of a triangle are x°, (x + 15)° and (2x + 5)°. How large is each one?',
+      'Together they are 180°: x + x + 15 + 2x + 5 = 180. | Put like terms together: 4x + 20 = 180. | 4x = 160, so x = 40. | The angles are 40°, 40 + 15 = 55° and 2 × 40 + 5 = 85°. | Check: 40 + 55 + 85 = 180. ✓',
+      'The angles are 40°, 55° and 85°.')],
+  ex: { q: 'The sail of a boat is a right triangle. One of its other angles is 37.5°. How large is the third angle?', a: '52.5°', why: 'Step 1: A right triangle has one angle of 90°.\nStep 2: Add the two angles you know: 90° + 37.5° = 127.5°.\nStep 3: 180° − 127.5° = 52.5°. The third angle is 52.5°.\nWhy not 142.5°? That is 180° − 37.5°. It forgets the right angle.' },
+  wrong: ['142.5°', '127.5°', '62.5°'],
+  tip: 'Check at the end: do all three angles add up to 180°?' });
+
+T('trans', {
+  hook: 'You can move a shape without changing it. A translation slides it, a reflection flips it over a line, and a rotation turns it around a point. Think of a paper triangle on a table. It lands in a new place, but its sides and angles stay the same, so the two triangles are congruent.',
+  bridge: 'The wall in the game was flipped over the x-axis. The picture shows the same kind of flip. The solid triangle is the old one, and the dashed triangle is the new one.',
+  steps: ['Start with one corner of the solid triangle, (4, 1). It is 1 unit above the x-axis.', 'Flip it. It lands just as far below the x-axis, at (4, −1). x stays, and y changes its sign.', 'Do the same with the other corners: (1, 1) goes to (1, −1), and (1, 3) goes to (1, −3).', 'Other moves have their own rules. Over the y-axis, x changes its sign. A half turn around the origin changes both signs. A slide adds to x (right) or to y (up).', 'Compare the two triangles. They have the same sides and the same angles, so they are congruent.'],
+  watch: [
+    w('', 'In a video game, a wall has corners at A(1, 2), B(4, 2) and C(4, 5). The program flips the wall over the x-axis. Then it slides it 3 units to the left. Where does corner C end up?',
+      'Flipping over the x-axis moves a point to the other side of the x-axis, just as far away. x stays, and y changes its sign: C(4, 5) goes to (4, −5). | Sliding left makes x smaller: 4 − 3 = 1, and y stays. | So C lands at (1, −5).',
+      'Corner C ends up at (1, −5).', 'The line is called the x-axis, but x does not change. Over the x-axis, y is the one that changes its sign.'),
+    w('a half turn', 'Point P(2, 5) turns 180° around the origin. Where does it land?',
+      'A half turn takes the point to the opposite side of the origin, just as far away. | Right becomes left: 2 becomes −2. Up becomes down: 5 becomes −5.',
+      'P lands at (−2, −5).')],
+  ex: { q: 'A character in a game stands at (−1, 4). It moves 3 units to the right and 6 units down. Where is it now?', a: '(2, −2)', why: 'Step 1: Right makes x larger: −1 + 3 = 2.\nStep 2: Down makes y smaller: 4 − 6 = −2.\nStep 3: The character is at (2, −2).\nWhy not (2, 10)? That goes 6 units up, not down.' },
+  wrong: ['(2, 10)', '(−4, −2)', '(−7, 7)'],
+  tip: 'Make a quick sketch. The four parts of the grid tell you which signs your answer must have.' });
+
+T('sim', {
+  hook: 'Two shapes are similar if one is an exact enlargement of the other. The angles are the same, and every side is multiplied by the same number, the scale factor. That lets you measure things you cannot reach: the sun makes similar triangles with a person, a tree and their shadows.',
+  pic: ['Person: 5.5 ft tall → shadow 4 ft', 'Tree: ? ft tall → shadow 26 ft', '26 ÷ 4 = 6.5', '5.5 × 6.5 = 35.75 ft'],
+  cap: 'The two triangles are similar, so all sides grow by the same scale factor.',
+  bridge: 'Lena’s shadow helped you find the height of a flagpole. The same idea works for a tree. The box below has all the numbers, and the steps explain what each line means.',
+  steps: ['Find a pair of matching sides where you know both lengths. Here they are the shadows, 4 feet and 26 feet.', 'Divide the new one by the old one to get the scale factor: 26 ÷ 4 = 6.5. The tree’s triangle is 6.5 times as large.', 'Multiply the side you know by the same factor: 5.5 × 6.5 = 35.75. The tree is 35.75 feet tall.', 'Check with ratios. 5.5 ÷ 4 = 1.375, and 35.75 ÷ 26 = 1.375, too. ✓', 'The angles do not grow. In similar shapes, matching angles are equal.'],
+  watch: [
+    w('', 'Lena is 5 feet tall, and her shadow is 4 feet long. At the same time, a flagpole has a shadow of 22 feet. How tall is the flagpole?',
+      'The sun shines at the same angle on both, so the two triangles are similar. | Compare the shadows: 22 ÷ 4 = 5.5. The flagpole’s triangle is 5.5 times as large. | The height grows by the same factor: 5 × 5.5 = 27.5. | Check with ratios: 5/4 = 1.25, and 27.5/22 = 1.25. ✓',
+      'The flagpole is 27.5 feet tall.', 'Do not add instead of multiplying. The shadow is 18 feet longer, but the pole is not 18 feet taller than Lena.'),
+    w('match the sides', 'Triangle ABC is similar to triangle DEF. AB is 4 cm, DE is 10 cm and BC is 6.5 cm. How long is EF?',
+      'The letters tell you which sides match: AB goes with DE, and BC goes with EF. | Scale factor: 10 ÷ 4 = 2.5. | EF = 6.5 × 2.5 = 16.25.',
+      'EF is 16.25 centimeters long.')],
+  ex: { q: 'A photo is 4 inches wide and 6 inches high. Mia prints a similar one that is 14 inches wide. How high is it?', a: '21 inches', why: 'Step 1: The widths match: 14 ÷ 4 = 3.5. The new photo is 3.5 times as wide.\nStep 2: The height grows by the same factor: 6 × 3.5 = 21. The new photo is 21 inches high.\nWhy not 16 inches? That adds 10 to both sides, and then the picture would look stretched.' },
+  wrong: ['16 inches', '9.3 inches', '24 inches'],
+  tip: 'Write matching sides under each other before you divide. The order of the letters shows you the pairs.' });
+
+T('dil', {
+  emoji: '🔍',
+  hook: 'A dilation makes a shape larger or smaller and keeps its form, like zooming in on a photo. Every distance from the center is multiplied by the same number, the scale factor. More than 1 makes the shape larger. Between 0 and 1 makes it smaller. The new shape is similar to the old one.',
+  pic: null, fig: { k: 'qplane', n: 5, poly: [[2, 2], [5, 2], [2, 4]], poly2: [[1, 1], [2.5, 1], [1, 2]] },
+  cap: 'The dashed triangle is the solid one after a dilation from the origin with a scale factor of 1/2.',
+  bridge: 'The logo became half as large. The picture shows what that looks like. The solid triangle is the old one, and the dashed triangle is the new one.',
+  steps: ['Take a corner of the solid triangle, (5, 2), and multiply both numbers by the scale factor, 1/2. It goes to (2.5, 1).', 'Do the same with the others: (2, 2) goes to (1, 1), and (2, 4) goes to (1, 2).', 'Compare the sides. The bottom of the solid triangle is 5 − 2 = 3 units long. The bottom of the dashed one is 2.5 − 1 = 1.5 units. That is half, too.', 'The angles did not change, so the two triangles have the same shape. They are similar.'],
+  watch: [
+    w('', 'A designer draws a logo with corners at A(2, 1), B(6, 1) and C(6, 4). She dilates it from the origin with a scale factor of 1/2. Where are the new corners?',
+      'From the origin, multiply both coordinates of each corner by 1/2. | A(2, 1) goes to (1, 0.5). | B(6, 1) goes to (3, 0.5). | C(6, 4) goes to (3, 2). | Check a side: AB was 6 − 2 = 4 units long, and now it is 3 − 1 = 2. It is half as long. ✓',
+      'The new corners are (1, 0.5), (3, 0.5) and (3, 2).', 'Do not take 1/2 away from every coordinate. That would only slide the logo. A dilation multiplies.'),
+    w('find the scale factor', 'A dilation from the origin moves (8, 6) to (6, 4.5). What is the scale factor?',
+      'Divide the new number by the old one: 6 ÷ 8 = 0.75. | Test it with the other coordinate: 6 × 0.75 = 4.5. ✓ | It is less than 1, so the shape becomes smaller.',
+      'The scale factor is 0.75, or 3/4.')],
+  ex: { q: 'A dilation from the origin moves the point (4, 6) to (10, 15). What is the scale factor?', a: '2.5', why: 'Step 1: Divide the new number by the old one: 10 ÷ 4 = 2.5.\nStep 2: Test the other coordinate: 6 × 2.5 = 15. ✓ The scale factor is 2.5.\nWhy not 0.4? That is 4 ÷ 10. A scale factor below 1 would make the shape smaller, but here it grew.' },
+  wrong: ['0.4', '6', '9'],
+  tip: 'New ÷ old gives the scale factor. Check it with both coordinates.' });
+
+T('volps', {
+  hook: 'Pour water from a cone into a cylinder with the same base and height. You need exactly 3 cones to fill the cylinder. So a cone holds one third of the cylinder around it, and a pyramid holds one third of its prism. A sphere has its own formula: V = 4/3 × π × r³.',
+  bridge: 'The paper cone held one third of what its height promised. The steps show where the one third comes in, with the cone in the picture.',
+  steps: ['Find the area of the round base: π × 3 × 3 = 9π square centimeters.', 'Multiply by the height, 7 centimeters. That is a full cylinder: 9π × 7 = 63π cubic centimeters.', 'The cone is one third of it: 63π ÷ 3 = 21π cubic centimeters.', 'A pyramid works the same way. Multiply the area of its base by the height, and take one third.', 'A ball has no base. Use V = 4/3 × π × r³.'],
+  watch: [
+    w('', 'A shop sells lemonade in two paper cups. One is a cone with a radius of 1.5 inches and a height of 5 inches. The other is a cylinder with the same radius and a height of 2 inches. Which one holds more?',
+      'The area of the circle is the same for both: π × 1.5 × 1.5 = 2.25π square inches. | Cone: 2.25π × 5 = 11.25π, and one third of that is 3.75π cubic inches. | Cylinder: 2.25π × 2 = 4.5π cubic inches. | 4.5π is more than 3.75π.',
+      'The cylinder holds more: 4.5π cubic inches, compared to 3.75π for the cone.', 'Do not choose the cone just because it is more than twice as high. A cone holds only one third of a cylinder with the same height.'),
+    w('a ball', 'A beach ball is 18 inches across. How much air is in it? Leave π in your answer.',
+      '18 inches across means that the radius is 9 inches. | r³ = 9 × 9 × 9 = 729. | 4/3 × 729 = 972.',
+      'The ball holds 972π cubic inches of air.')],
+  ex: { q: 'A paper cone for popcorn has a radius of 2.5 inches and a height of 6 inches. What is its volume in terms of π?', a: '12.5π cubic inches', why: 'Step 1: The round opening has an area of π × 2.5 × 2.5 = 6.25π square inches.\nStep 2: A cylinder of this height has 6.25π × 6 = 37.5π cubic inches.\nStep 3: The cone holds one third of it: 37.5π ÷ 3 = 12.5π cubic inches.\nWhy not 37.5π? That is the cylinder. You need three cones to fill it.' },
+  wrong: ['37.5π cubic inches', '18.75π cubic inches', '5π cubic inches'],
+  tip: 'Use the height that goes straight up from the base, never the slanted side.' });
+
+/* ---------- Data and probability ---------- */
+T('stats', {
+  hook: 'When you compare two groups, one number is not enough. The center (mean or median) tells what is typical. The spread (range, IQR or MAD) tells how much the values differ from each other. Two teams can have the same typical score, but one of them can be much harder to predict.',
+  bridge: 'The two buses had almost the same median, but very different spreads. The two basketball teams in the box are another pair like that. The steps show how to compare them.',
+  steps: ['Find the center. The scores are in order, so the median is the one in the middle: 45 for Team A and 45 for Team B.', 'Find the spread. The range is the highest score minus the lowest: 47 − 40 = 7 for Team A, and 60 − 30 = 30 for Team B.', 'Say what it means. Both teams usually score about 45 points. But Team A is much steadier, because its scores differ by only 7 points, compared to 30 for Team B.', 'Is one value far away from all the others? Then use the median and the IQR, because an outlier pulls the mean and the range.'],
+  watch: [
+    w('', 'Two buses take Ivy to school. Bus A took 18, 20, 21, 22 and 24 minutes on five days. Bus B took 12, 15, 20, 28 and 35 minutes. Ivy must never be late. Which bus should she take?',
+      'Find the medians, the middle values: Bus A 21 minutes, Bus B 20 minutes. They are almost the same. | Find the ranges: Bus A 24 − 18 = 6 minutes, Bus B 35 − 12 = 23 minutes. | Bus B is sometimes very fast and sometimes very slow. Bus A is nearly always the same.',
+      'Ivy should take Bus A. Even though both buses usually need about 20 minutes, the times of Bus A differ by only 6 minutes, compared to 23 for Bus B.', 'Do not look only at the medians. Then Bus B seems better by one minute, but the spread tells the important part.'),
+    w('one value that is far away', 'The ages at a birthday table are 11, 12, 12, 13, 14 and 60. Which number describes a typical age better, the mean or the median?',
+      'Mean: the sum is 122, and 122 ÷ 6 ≈ 20.3. Nobody at the table is close to 20. | Median: halfway between the two middle values, 12 and 13, so 12.5. | The 60 is an outlier. It pulls the mean up, but it hardly moves the median.',
+      'The median, 12.5, describes a typical age better than the mean of about 20.3.')],
+  ex: { q: 'Seven houses on a street were sold for about $320,000 each. Then a mansion on the same street was sold for $2,400,000. Which measure hardly changes?', a: 'the median', why: 'Step 1: The mansion is an outlier, far away from the other prices.\nStep 2: The median is in the middle of the ordered list. One more price at the end hardly moves the middle.\nWhy not the mean? It adds up all the prices, so the $2,400,000 pulls it far up.' },
+  wrong: ['the mean', 'the range', 'the total of all prices'],
+  tip: 'First ask what is typical. Then ask how much it changes. Good answers use both.' });
+
+T('sample', {
+  hook: 'Asking all 1,240 students in a school takes too long, so you ask a small part of them, a sample. If the sample is random, every student has the same chance to be asked, and the sample looks like the whole school. If you ask only your friends, it looks like your friends.',
+  pic: ['Sample: 12 of 40 students like soccer', '12 ÷ 40 = 0.30 = 30%', 'School of 850: 0.30 × 850 = 255'],
+  cap: 'The percent in the sample is used for the whole school.',
+  bridge: 'The cafeteria asked 80 students to plan for 1,240. The box below shows a smaller survey, about sports. The steps show how to go from a sample to a whole school.',
+  steps: ['Name the two groups. The sample is the 40 students who were asked. The population is the whole school, 850 students.', 'Ask if the sample is fair. It is, if the 40 students were picked at random, so that everyone had the same chance.', 'Find the percent in the sample: 12 ÷ 40 = 0.30 = 30%.', 'Use the same percent for the whole school: 0.30 × 850 = 255. About 255 students in the school like soccer.'],
+  watch: [
+    w('', 'A school has 1,240 students. The cafeteria asks 80 students, chosen at random from the school list, and 22 of them want a lunch without meat. About how many lunches without meat should it cook?',
+      'Check the sample first. It is random, so it can stand for the whole school. | Find the part in the sample: 22 ÷ 80 = 0.275, or 27.5%. | Use the same part for everyone: 0.275 × 1,240 = 341.',
+      'The cafeteria should cook about 341 lunches without meat.', 'Do not think that 341 is exact. Another random sample may give 310 or 370, so the cafeteria should cook a few extra.'),
+    w('is the sample fair?', 'To find out if the town wants a new skate park, Max asks 40 people at the skate shop. 36 of them say yes. Can he say that 90% of the town wants the park?',
+      'The population is the whole town. | People at a skate shop like skating more than most people do. | Others in the town had no chance to be asked, so the sample is biased.',
+      'No, because his sample is biased. He should ask people who are picked at random from the whole town.')],
+  ex: { q: 'A principal wants to know what lunch the 850 students of her school like best. Which sample is the fairest?', a: '50 students picked at random from the school list', why: 'Step 1: In a fair sample, every student has the same chance to be asked.\nStep 2: The school list has every student on it, and the 50 are picked at random. So this sample is fair.\nWhy not the first 50 in the pizza line? They already chose pizza, and all other students have no chance to be asked.' },
+  wrong: ['the first 50 students in the pizza line', '50 students from the soccer teams', 'the 50 students who live closest to the school'],
+  tip: 'Ask: “Who could not be in this sample?” If you find a whole group, the sample is not fair.' });
+
+T('graphs', {
+  hook: 'Each kind of graph answers one kind of question. A circle graph shows how a whole is split into parts. A line graph shows how something changes over time. Bars compare separate groups. Choose the graph that lets a reader see the answer without computing.',
+  pic: null, fig: { k: 'pie', title: 'How Maya spends $240 a month', parts: [['Savings', 50], ['Food', 25], ['Games', 25]] },
+  cap: 'Maya earns $240 a month by walking dogs. The whole circle stands for the $240.',
+  bridge: 'In the family’s circle graph, one slice was given in percent and the other in degrees. Maya’s circle graph is simpler. The steps show how percents, dollars and degrees belong together.',
+  steps: ['The whole circle is 100%, and here that is $240. Check the slices: 50% + 25% + 25% = 100%.', 'For the dollars, take the percent of the whole. Savings: 0.50 × $240 = $120. Food: 0.25 × $240 = $60.', 'For the size of a slice, take the percent of 360°. Savings: 0.50 × 360° = 180°, half of the circle. Food: 0.25 × 360° = 90°, a quarter of it.', 'Other questions need other graphs. Change over time: a line graph. Separate groups: a bar graph. Numbers in equal intervals: a histogram.'],
+  watch: [
+    w('', 'A family spends $5,400 a month. In their circle graph, the slice for rent is 36%, and the slice for food is 54° wide. How many dollars go to rent, and how many go to food?',
+      'Rent is 36% of the whole: 0.36 × $5,400 = $1,944. | Food is given in degrees. The whole circle has 360°, so the slice is 54 ÷ 360 = 0.15 of it. | 0.15 × $5,400 = $810.',
+      'Each month, the family spends $1,944 on rent and $810 on food.', 'Do not read 54° as 54%. The slice is 54 of 360 degrees, and that is only 15% of the circle.'),
+    w('choose the graph', 'Zoe measured the temperature every hour from 8 a.m. to 6 p.m. She wants to show when it rose the fastest. Which graph should she use?',
+      'She wants to show a change over time. | On a line graph, the steepest part is where the temperature rose the fastest. | A circle graph cannot show this, because the temperatures are not parts of a whole.',
+      'Zoe should use a line graph.')],
+  ex: { q: 'A class measures a sunflower every Monday for 10 weeks. Which graph best shows how the plant grew?', a: 'line graph', why: 'Step 1: The height is measured again and again, so the question is about change over time.\nStep 2: A line graph shows change over time. You see at once when the plant grew fast.\nWhy not a circle graph? The ten heights are not parts of one whole.' },
+  wrong: ['circle graph', 'histogram', 'box plot'],
+  tip: 'Parts of a whole: circle graph. Change over time: line graph. Separate groups: bar graph. Numbers in intervals: histogram.' });
+
+T('prob', {
+  hook: 'Probability is a number from 0 to 1 that tells how likely something is. 0 means it cannot happen, 1 means it must happen, and 1/2 means both ways are equally likely. If all outcomes are equally likely, you count: the outcomes you want, out of all the outcomes there are.',
+  bridge: 'The wheels had equal parts, and you counted the parts you wanted. A bag of marbles works the same way. The picture shows a bag with 3 red and 2 blue marbles.',
+  steps: ['Count all the marbles that you could pick: 5.', 'Count the ones you want. 3 of them are red.', 'Divide: P(red) = 3/5 = 0.6. You read P(red) as “the probability of red”.', 'Use it to predict. If you pick 200 times and always put the marble back, expect 3/5 × 200 = 120 reds.', '3/5 comes from reasoning, so it is the theoretical probability. If you really pick and get 7 reds in 10 tries, 7/10 is the experimental probability.'],
+  watch: [
+    w('', 'A school fair has a wheel with 8 equal parts, and 3 of them win a prize. The fair expects 240 spins. Each prize costs $2.75. About how much money should it plan for prizes?',
+      '3 of 8 equal parts win, so the probability of a prize is 3/8. | In 240 spins, expect 3/8 × 240 = 90 prizes. | Each prize costs $2.75: 90 × $2.75 = $247.50.',
+      'The fair should plan about $247.50 for prizes, because it can expect about 90 winners.', 'Do not think that there will be exactly 90 winners. There may be 83 or 97. The more spins, the closer the part of winners comes to 3/8.'),
+    w('what really happened', 'Another wheel has 4 equal parts, and one of them is red. In 200 spins it stopped on red 78 times. Would you say that the wheel is fair?',
+      'By reasoning, red should come up 1/4 of the time: 1/4 × 200 = 50 times. | It came up 78 times. That is 78 ÷ 200 = 39%, and 25% was expected. | A small difference is normal. After 200 spins, a difference this large is a strong sign.',
+      'Probably not. Red came up 39% of the time, compared to the 25% that a fair wheel should give.')],
+  ex: { q: 'A bag has 8 green, 12 yellow and 5 red marbles. You pick one without looking. What is the probability that it is green?', a: '8/25', why: 'Step 1: Count all the marbles: 8 + 12 + 5 = 25.\nStep 2: 8 of them are green, so P(green) = 8/25.\nWhy not 8/17? That compares green with the other marbles. You need all of them, and the green ones are in the bag, too.' },
+  wrong: ['8/17', '1/3', '17/25'],
+  tip: 'Your answer can never be more than 1 or less than 0. If it is, you divided the wrong way around.' }, {
+  hook: 'Sometimes you care about two things that happen together, like a coin and a number cube. Each side of the coin can come with each of the 6 numbers. That gives 2 × 6 = 12 pairs, and each pair is equally likely. A list or a table makes sure that you miss none.',
+  bridge: 'You listed the pairs of a spinner and a coin. The box below does it for a coin and a number cube. H1 means heads on the coin and a 1 on the cube.',
+  steps: ['Count each part. The coin has 2 results, and the cube has 6.', 'Multiply to know how many pairs there are: 2 × 6 = 12. Then you can check your list.', 'Write the list in order: first all pairs with heads, and then all pairs with tails.', 'Find the pairs you want. Heads and a 6 is only H6.', 'Divide by all the pairs: 1 of 12, so the probability is 1/12.'],
+  watch: [
+    w('', 'You win a game if you spin blue AND flip heads. The spinner has three equal parts: red, blue and green. What is the probability that you win?',
+      'Every color can come with heads or tails: 3 × 2 = 6 pairs. | List them: red-H, red-T, blue-H, blue-T, green-H, green-T. | Only one of the 6 pairs wins: blue-H.',
+      'The probability that you win is 1/6.', 'There are not 3 + 2 = 5 pairs. Each color makes two pairs, so you multiply.'),
+    w('at least one', 'You flip two coins. What is the probability of at least one head?',
+      'List the pairs: HH, HT, TH, TT. | “At least one” means one or two heads: HH, HT and TH. | That is 3 of the 4 pairs. | A shortcut: the only pair without a head is TT, so 1 − 1/4 = 3/4.',
+      'The probability of at least one head is 3/4.')],
+  ex: { q: 'A store gives away a phone case. The computer picks one of 5 colors and one of 3 sizes at random. What is the probability that you get a blue case in the largest size?', a: '1/15', why: 'Step 1: Every color can come with every size: 5 × 3 = 15 pairs.\nStep 2: Only one pair is blue and the largest size.\nStep 3: The probability is 1/15.\nWhy not 1/8? That adds 5 + 3. Each color comes in 3 sizes, so you multiply.' },
+  wrong: ['1/8', '1/5', '2/15'],
+  tip: '“At least one” is often easier backward: find the probability of none, and subtract it from 1.' });
+
+T('comp', {
+  hook: 'A compound event is made of two or more simple events, like a coin flip and a spin. To find its probability, you must see every result that can happen. A table is good for two events. A tree works for three or more. Then count, just as you do with one event.',
+  bridge: 'The sandwiches and drinks were a compound event, and so are a coin and a spinner. The table in the picture shows every result, one in each box.',
+  steps: ['The rows are the 2 sides of the coin. The columns are the 3 colors of the spinner.', 'Count the boxes: 2 × 3 = 6. All of them are equally likely.', 'Find the boxes you want. “Heads and blue” is one box, so its probability is 1/6.', 'You can also multiply the two chances: 1/2 × 1/3 = 1/6. This works because the coin does not change what the spinner does.'],
+  watch: [
+    w('', 'A lunch box is packed at random. It gets one of 5 sandwiches and one of 6 drinks. One of the sandwiches is turkey, and one of the drinks is milk. What is the probability that you get turkey with milk?',
+      'Each sandwich can come with each drink: 5 × 6 = 30 different lunches. | Only one of them is turkey with milk. | So the probability is 1/30. | Check by multiplying the chances: 1/5 × 1/6 = 1/30. ✓',
+      'The probability of turkey with milk is 1/30.', 'Do not add 1/5 + 1/6. It is harder to get both than to get just one, so the answer must be smaller than 1/5 and smaller than 1/6.'),
+    w('more than one good result', 'You roll two number cubes. What is the probability that the sum is 4?',
+      'There are 6 × 6 = 36 pairs. | A sum of 4 comes from 1 and 3, from 2 and 2, and from 3 and 1. That is 3 pairs. | 3/36 = 1/12.',
+      'The probability of a sum of 4 is 1/12.', '1 and 3 counts twice. Think of one red cube and one blue cube: then 1 and 3 is a different pair than 3 and 1.')],
+  ex: { q: 'You flip a coin and roll a number cube. What is the probability of tails and an even number?', a: '1/4', why: 'Step 1: There are 2 × 6 = 12 pairs.\nStep 2: Tails can come with 2, 4 or 6. That makes 3 pairs.\nStep 3: 3/12 = 1/4.\nWhy not 1/2? Half of the numbers are even, but you also need tails.' },
+  wrong: ['1/2', '1/12', '3/8'],
+  tip: 'Write down one complete result, like “turkey, milk”. Then you know what you are counting.' });
+
+T('simul', {
+  bridge: 'Theo used 4 digits as his model, because his chance was 1 out of 4. A chance of 60% needs another model. The box below shows it for a basketball player who makes 60% of her shots.',
+  hook: 'Some questions are hard to answer by counting, and it would take too long to watch the real thing. A simulation is a model that has the same chances. If a player makes 60% of her shots, let 6 of the 10 digits mean “she scores”. Then random digits can play a hundred games for you in a few minutes.',
+  watch: [
+    w('', 'A cereal box has a toy inside 1 time out of 4. Theo wants to know how likely he is to get at least one toy in 3 boxes. He lets the digits 1, 2, 3 and 4 stand for boxes, where 1 means a toy, and skips all other digits. In 40 trials of 3 digits, 23 trials had at least one 1. What is his estimate?',
+      'Check the model first. 1 of 4 digits means a toy, so the chance is 1/4. It fits. | One trial is 3 digits, because he buys 3 boxes. | A success is a trial with at least one 1. There were 23. | Divide by the number of trials: 23 ÷ 40 = 0.575.',
+      'Theo estimates that he gets at least one toy about 58% of the time.', 'Do not divide by the 120 digits. Each trial answers the question once, so divide by the 40 trials.'),
+    w('plan it yourself', 'The chance of rain is 1/6 on each of the next 5 days. How can you simulate the 5 days with a number cube?',
+      'A number cube has 6 equal results, and one of them must mean rain. Let 1 mean rain. | 2, 3, 4, 5 and 6 mean dry. | There are 5 days, so one trial is 5 rolls.',
+      'Roll the cube 5 times for each trial. A 1 means rain, and any other number means a dry day.')],
+  tip: 'Before you start, finish two sentences: “One trial is ...” and “It is a success if ...”.' });
+}

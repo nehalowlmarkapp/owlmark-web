@@ -749,10 +749,25 @@ function wipBack(id){ const p = document.getElementById('practice'); if (st.kid 
 // and any left alone for 30 days (wipOld).
 const wipOld = () => { try { Object.keys(localStorage).filter(k => k.startsWith('owl.wipc.')).forEach(k => { let c = null; try { c = JSON.parse(localStorage.getItem(k)); } catch(e){} if (!c || Date.now() - (c.sv || 0) > 30 * 864e5) localStorage.removeItem(k); }); Object.keys(localStorage).filter(k => k.startsWith(WIPK)).forEach(k => { let s = null; try { s = JSON.parse(localStorage.getItem(k)); } catch(e){} if (!s || Date.now() - (s.sv || 0) > 30 * 864e5) localStorage.removeItem(k); }); } catch(e){} };
 function wipClean(ids){ try { Object.keys(localStorage).filter(k => /^owl\.wipc?\./.test(k) && !(ids && ids.includes(k.split('.')[2]))).forEach(k => localStorage.removeItem(k)); } catch(e){} }
+/* When unfinished work can be lost (Nehal, 2026-12-31). Each line was checked: a killed browser forgets its last minutes, Safari deletes a
+   site's data after 7 days without a visit, a private window forgets everything when it closes, and scratch drawings live in the tab only.
+   who: 'kid', 'parent' or 'guest' (no account). */
+const loseNote = (who, nick, carry) => { const k = who === 'kid', g = who === 'guest', they = who === 'parent' ? nick : 'you', my = who === 'parent' ? `${nick}'s` : 'your';
+  return `<details class="lose"><summary>When can ${k ? 'my' : 'the'} answers be lost?</summary>
+  <p>${carry ? `The answers of an unfinished practice are saved in ${k ? "your family's" : 'your'} account, because ${k ? 'your parent' : 'you'} turned on "Finish on another device". All other answers, typed writing and work space drawings stay only in this browser, to protect ${my} privacy. Those can be lost if:` : `<b>To protect ${my} privacy, Owlmark does not store ${my} answers. They stay only in this browser.</b> That is why they can be lost if:`}</p>
+  <ul><li>the browser's history, cookies or site data are cleared, by a person or by a cleaning app</li>
+  <li>the browser or the device crashes, or the battery runs out (often only the last minutes are missing)</li>
+  <li>${they} used a private or Incognito window and closed it</li>
+  <li>${they} signed out of a school or library computer that erases everything</li>
+  <li>${they} did not open Owlmark for a week (Safari on iPhone, iPad and Mac deletes them after 7 days)</li>
+  <li>${they} changed to another browser${carry ? '' : ' or another device'}, because the answers do not move along</li>
+  <li>${they} started something new before finishing</li></ul>
+  <p>${g ? `This practice does not belong to a child's profile, so its score stays only in this browser, too.${fam.state === 'in' ? '' : ' With a free account, the scores of every finished practice are saved.'}` : `Signing out of Owlmark does not erase the answers. Once a practice is finished, the score is saved in ${k ? "your family's" : 'your'} account.`}</p>
+  <p><b>To be safe,</b> finish a practice in one sitting${carry || g ? '' : k ? ', or ask a parent to turn on "Finish on another device" for you' : `, or turn on "Finish on another device" for ${nick} under Account, Children`}.</p></details>`; };
 // What a break does and does not keep, in plain words, on the "practice in progress" card.
 const wipNote = (kidV, nick, carry) => kidV
-  ? `<p class="note">${carry ? 'You can finish it here or on another device where you sign in.' : 'Come back on this same device to finish.'} Your place is kept for 30 days, even if you sign out. If you start something new, this one is erased.</p>`
-  : `<p class="note"><b>Good to know:</b> ${carry ? `${nick}'s place is kept for 30 days and shows on every device where ${nick} or you sign in. Typed writing stays on the device where it was typed. Starting something new for ${nick} erases the unfinished one.` : `${nick}'s place is kept for 30 days in this browser or app only, even after signing out. It does not show on another phone, tablet or computer, unless you turn on "Finish on another device" for ${nick} under Account, Children. Starting something new for ${nick} or clearing the browser's data erases it.`} Finished practice is saved to your account.</p>`;
+  ? `<p class="note">${carry ? 'You can finish it here or on another device where you sign in.' : 'Come back on this same device to finish.'} Your place is kept for up to 30 days, even if you sign out. If you start something new, this one is erased.</p>${loseNote('kid', nick, carry)}`
+  : `<p class="note"><b>Good to know:</b> ${carry ? `${nick}'s place is kept for up to 30 days and shows on every device where ${nick} or you sign in. Typed writing stays on the device where it was typed. Starting something new for ${nick} erases the unfinished one.` : `${nick}'s place is kept for up to 30 days, but only in this browser or app. It does not show on another phone, tablet or computer, unless you turn on "Finish on another device" for ${nick} under Account, Children. Starting something new for ${nick} erases it.`} Finished practice is saved to your account.</p>${loseNote('parent', nick, carry)}`;
 // Questions really answered: in a practice set the checked ones, in a test every one with an answer (a cleared first try does not count).
 const wipN = s => s.mode === 'topic' ? Object.keys(s.chk || {}).length : Object.values(s.ans || {}).filter(v => v != null && v !== '' && !(Array.isArray(v) && !v.length)).length;
 // The "answered" count above a test question follows every answer as it is given, written ones too.
@@ -1737,8 +1752,10 @@ function tryNote(it, a){
   if (it.type === 'plot' && it.answer.pts && !it.answer.shape){ const ok = it.answer.pts.filter(([x, y]) => a.some(p => p[0] === x && p[1] === y)).length; return it.answer.pts.length < 2 ? 'That point is not in the right place yet. The first number tells how far to go to the side, and the second number tells how far to go up or down.' : ok ? `${ok} of the ${it.answer.pts.length} points ${is(ok)} in the right place.` : 'The points are not in the right place yet. Check one point at a time.'; }
   return '';
 }
+// A note written for this wrong choice (it.cn, by the words of the choice): what the thinking behind it was, and what to look at next.
+const cnOf = (it, a) => !it.cn ? '' : it.type === 'mc' ? it.cn[String(it.choices[a])] || '' : it.type === 'entry' && a != null && a !== '' ? it.cn[Object.keys(it.cn).find(k => Math.abs(k - String(a).replace(/[^\d.\-]/g, '')) < 1e-9)] || '' : '';
 function pickNote(it, a){
-  if (!Array.isArray(a) || !a.length) return '';
+  if (!Array.isArray(a) || !a.length) return cnOf(it, a);
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, q = js => js.map(j => `"${it.choices[j]}"`).join(', ');
   if (it.type === 'multi'){
     const right = a.filter(x => it.answer.includes(x)), extra = a.filter(x => !it.answer.includes(x)), miss = it.answer.length - right.length;
@@ -2321,6 +2338,7 @@ function hintTells(it, h){
       return !W.some(o => { const l = [...o].filter(w => !S.has(w)); return l.length && l.filter(w => H.has(w)).length / l.length >= .5; }); }); });
 }
 function stepHint(it){
+  if (it.hint) return it.hint; // written by hand for this question
   if (it.formula) return `Step 1 is the formula: ${it.formula}.`; // formula only (Nick, 2026-12-16): the child puts in the numbers
   const s1 = stepCalc(it); if (s1 && !hintTells(it, s1)) return s1;
   const two = twoStep(it); return two ? `Work out ${two} first. Then use that answer for the next step.` : stepGeneric(it);
@@ -2412,7 +2430,9 @@ function splitSteps(t){
 // Some older solutions start a step with a small letter ("Step 1: count by 5s"): a sentence starts with a capital. Letters such as x or n and units stay.
 const capStep = x => x.replace(/^((?:Step \d+: )?)([a-z])(?=[a-z]{2,}[ ,:])/, (m, a, b) => a + b.toUpperCase());
 const whyHtml = t => { let L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length === 1) L = splitSteps(L[0]); if (L.length < 2) return esc(L[0] || '');
-  const isWhy = x => /^Why\b/.test(x); return `<ol class="wsteps">${L.filter(x => !isWhy(x)).map(x => `<li>${esc(capStep(x))}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy"><span class="wem" aria-hidden="true">🤔</span> ${esc(x)}</p>`).join('')}`; };
+  const isWhy = x => /^Why\b/.test(x);
+  const S = L.filter(x => !isWhy(x)), own = S.every(x => /^Step \d+:/.test(x)); // "Step 1:" is the number then, so the list shows none of its own
+  return `<ol class="wsteps${own ? ' own' : ''}">${S.map(x => `<li>${esc(capStep(x)).replace(/^Step \d+:/, '<b>$&</b>')}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy"><span class="wem" aria-hidden="true">🤔</span> ${esc(x)}</p>`).join('')}`; };
 // Column addition and subtraction, worked place by place like a teacher at the board:
 // a stacked picture with the regrouped digits, then one step per place value.
 const PLACE = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands'], pl = (n, p) => `${n} ${n === 1 ? PLACE[p].replace(/s$/, '') : PLACE[p]}`;
@@ -3467,10 +3487,10 @@ function question(){
     ${it.fig ? figBox(it) : ''}
     ${body(it, a)}
     ${jotHtml()}
-    ${hintOn ? `<div class="fb h" role="status" data-rdbox><b>Almost! Try once more.</b><p>${esc(tryNote(it, st.try1[it.id]) || diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}<p>${rdBtn()}</p></div>` : ''}
+    ${hintOn ? `<div class="fb h" role="status" data-rdbox><b>Almost! Try once more.</b><p>${esc(cnOf(it, st.try1[it.id]) || tryNote(it, st.try1[it.id]) || diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula || it.hint ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}<p>${rdBtn()}</p></div>` : ''}
     ${chk && it.type === 'write' ? `<div class="fb y" role="status" data-rdbox><b>Your answer is saved.</b><p>A written answer has no single right wording. Check yours against this list:</p><ul>${(it.rubric || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${it.model ? `<details><summary>See a sample answer</summary><p style="white-space:pre-line">${esc(it.model)}</p></details>` : ''}<p class="rdrow">${rdBtn()}</p></div>` : chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status" data-rdbox><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim())}</b>.`}
       ${!ok && pickNote(it, a) ? `<p>${esc(pickNote(it, a))}</p>` : ''}
-      ${!ok && diagnose(it, a) ? `<p><span class="bem">🔍</span> ${esc(diagnose(it, a))}</p>` : ''}
+      ${!ok && !cnOf(it, a) && diagnose(it, a) ? `<p><span class="bem">🔍</span> ${esc(diagnose(it, a))}</p>` : ''}
       ${it.why || colMatch(it) ? `<div class="wbox">${ok ? '' : '<b>How to solve it:</b> '}${colWork(it) || whyHtml(it.why)}</div>` : ''}
       <p class="rdrow">${rdBtn()}${!ok && L ? `<button type="button" class="ghost small" id="relesson">📘 Review the lesson</button>` : ''}</p></div>` : ''}`;
   const cpl = tlOn() ? calcPlan() : null, cOff = tlOn() && calcOffAt(st.i);
@@ -3481,7 +3501,8 @@ function question(){
     ${tlOn() ? tlBar(it) : ''}${cPart}<div class="tq${tlOn() && tzv() >= 2 ? ' big' : ''}${tlOn() ? (d => (d.c ? ' tdc-' + d.c : '') + (d.f ? ' tdf-on' : ''))(tdGet()) : ''}"${tlOn() && tzv() > 1 ? ` style="zoom:${tzv()}"` : ''}>
     ${it.psg ? `<div class="psg${psgOpen ? ' open' : ''}"><div class="psg-box" tabindex="0"${tlOn() ? ` data-hl="p:${esc([].concat(it.psg).join('+'))}"${hiStyle()}` : ''}>${passage(it.psg)}</div><button type="button" class="linkbtn psgx" id="psgx">${psgOpen ? `Make the ${it.pt ? 'task' : 'passage'} box smaller` : `Show the whole ${it.pt ? 'task' : 'passage'}`}</button><div>${qa}</div></div>` : qa}
     </div>${drOn() ? drNav(it) : `<div class="nav2">
-      <button class="ghost" id="back" type="button" ${st.i > minQ() && !tlFlow().noBack ? '' : 'disabled'}>Back</button>
+      <button class="ghost" id="back" type="button" ${st.i > minQ() && !tlFlow().noBack ? '' : 'disabled'}>Back</button>${tp && ltid && owlNote(ltid) ? `
+      <a class="btn ghost qnote" href="/owl-notes/#${esc(owlNote(ltid))}" target="_blank" rel="noopener">📒 Owl Notes study guide</a>` : ''}
       <button class="sun" id="next" type="button">${tp && !chk ? (hintOn ? 'Check again' : 'Check answer') : tp ? (st.i === n-1 ? 'Finish and see results' : 'Next question') : st.i === n-1 || (st.i === items.length-1 && st.end) ? 'Finish and see report' : 'Next question'}</button>
     </div>${curView() === 'family' ? `<p class="qexit"><button class="linkbtn" id="qexit" type="button">⏸ Take a break</button><small class="note">${st.preview ? 'Your place is kept on this device.' : 'Saved on this device. Come back here to finish.'}</small></p>` : ''}`}`;
   jotMount(it);
@@ -4004,7 +4025,7 @@ function preTest(){
     <ul class="prelist">
       <li>📋 <b>${n} questions${m === 'full' ? wrN() : ''}.</b>${m === 'full' ? (prof && prof.general ? ' This is a long practice test, so it takes a while.' : prof && prof.lenNote ? ' ' + prof.lenNote : ' This is as long as the real test, so it takes a while.') : ''}</li>
       <li>⏱️ ${mins ? `<b>${mins >= 120 ? `${mins} minutes (${+(mins / 60).toFixed(1)} hours)` : mins + ' minutes'} on the clock.</b> That is the most time allowed, not how long it should take. The clock starts when you press Start.` : '<b>No timer.</b> Take your time.'}</li>
-      <li>⏸️ <b>Need a break?</b> Just close the page. ${st.preview ? 'This preview is kept on this device so you can come back to it (nothing is added to your child\'s progress)' : 'Your answers are saved on this device'}${mins ? ' and the clock stops while you are away' : ''}. Press <b>Keep going</b> when you come back.</li>
+      <li>⏸️ <b>Need a break?</b> Just close the page. ${st.preview ? 'This preview is kept on this device so you can come back to it (nothing is added to your child\'s progress)' : 'Your answers are saved on this device'}${mins ? ' and the clock stops while you are away' : ''}. Press <b>Keep going</b> when you come back.${st.preview ? '' : (k => loseNote(!k ? 'guest' : fam.kidMode ? 'kid' : 'parent', k ? esc(k.nick) : '', k && k.carry))(kidById(st.kid))}</li>
       ${calcPlan() ? (p => `<li>🧮 <b>Two parts, like test day.</b> ${p.last ? `Questions 1 to ${p.at} allow a calculator. Questions ${p.at + 1} to ${p.n} do not.` : `Questions 1 to ${p.at} have no calculator. Questions ${p.at + 1} to ${p.n} do.`} Have scratch paper ready.</li>
 ${fl.must ? '' : `
       <li>↩️ You can go back and change an answer inside the part you are working on.</li>`}`)(calcPlan()) : fl.must ? '' : '<li>↩️ You can go back and change an answer before you finish.</li>'}
@@ -5137,7 +5158,7 @@ function childPage(k){
   const khelp = kidV ? `<details class="kidhelp khelp"><summary>❓ <b>Help</b></summary>
     <p><b>What do I do first?</b> Your 10 minutes, then one day of your plan. The yellow button shows what to do next.</p>
     <p><b>Stuck on a question?</b> Give it your best try. In practice, a miss gives you a hint and a second try, then the steps. Tests have no hints, but you see how to solve everything at the end.</p>
-    <p><b>Need to stop?</b> Tap Take a break under the question, or just close the page. Your answers are saved on this device. Next time, press Keep going.</p>
+    <p><b>Need to stop?</b> Tap Take a break under the question, or just close the page. Your answers are saved on this device. Next time, press Keep going.</p>${loseNote('kid', '', k.carry)}
     <p><b>The owl is not talking?</b> Turn the sound up, switch off silent mode, and press ▶︎ again. You can always read the owl's words in the bubble.</p>
     <p><b>Forgot your username or password?</b> Ask your grown-up. They can see your username and make a new password on their Account page.</p>
     <p><b>Something looks wrong?</b> Tell your grown-up. They can send us a message from their account.</p></details>` : '';

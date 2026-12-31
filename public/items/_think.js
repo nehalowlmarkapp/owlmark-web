@@ -18,18 +18,18 @@ window.OWL_THINK = (key, pre, build) => {
 };
 /* OWL_MATH_LV(bank key, id prefix, build): math questions for one of the five levels of one topic (see src/levels.js for what the marks do).
    topic = [topic id, code, category or '' for a Florida code, why line]. The solution is written "step | step | step"; a line of its own after " || " takes the place of
-   the topic's why line. A number as the answer makes a typed question (x.u is its unit). The right choice is written first. */
+   the topic's why line. A wrong choice may be [choice, note]: the note tells the child what went wrong there (it.cn). x.hint is the hint after a first miss. A number as the answer makes a typed question (x.u is its unit; x.wrong = [[number, note], ...] for the usual mistakes). The right choice is written first. */
 window.OWL_MATH_LV = (key, pre, build) => {
   const B = (window.OWL_BANK || {})[key]; if (!B) return;
   const NEW = [], ROM = { 1: { diff: 1 }, 2: { diff: 2, ez: 1 }, 3: { diff: 3, md: 1 }, 4: { diff: 3, think: true }, 5: { diff: 5, think: true } };
   // The category comes from the older questions on the same standard; OWN and TX topics name it themselves.
   const cats = {}; for (const it of B.items){ const c = it.align && it.align['FL-BEST']; if (c){ const m = cats[c] = cats[c] || {}; m[it.cat] = (m[it.cat] || 0) + 1; } }
   const catOf = c => { const m = cats[c]; if (!m) throw new Error(`${pre}: no category for ${c}`); return Object.keys(m).sort((a, b) => m[b] - m[a])[0]; };
-  const lv = ([tp, code, cat, note], v, stem, ans, why, x = {}) => { const [l, own] = why.split(' || '), st = l.split(' | '), n = NEW.length, { u, ...rest } = x;
+  const lv = ([tp, code, cat, note], v, stem, ans, why, x = {}) => { const [l, own] = why.split(' || '), st = l.split(' | '), n = NEW.length, { u, wrong, ...rest } = x;
     if (v === 5 ? st.length < 4 : st.length > (v > 2 ? 4 : 3)) throw new Error(`${pre}${n + 1}: the number of steps does not fit the level`);
     const it = { id: pre + String(n + 1).padStart(4, '0'), cat: cat || catOf(`MA.${key}.${code}`), tp, align: { 'FL-BEST': cat ? code : `MA.${key}.${code}` }, ...ROM[v], stem, why: st.map((t, i) => `Step ${i + 1}: ${t}`).join('\n') + '\n' + (own || note), ...rest };
-    if (Array.isArray(ans)){ const c = ans.slice(1).map(String), at = B.shuffle ? 0 : n % ans.length; c.splice(at, 0, String(ans[0])); Object.assign(it, { type: 'mc', choices: c, answer: at }); }
-    else Object.assign(it, { type: 'entry', answer: ans, unit: u || '' });
+    if (Array.isArray(ans)){ const cn = {}, c = ans.slice(1).map(w => { if (Array.isArray(w)) cn[String(w[0])] = w[1]; return String(Array.isArray(w) ? w[0] : w); }); if (Object.keys(cn).length) it.cn = cn; const at = B.shuffle ? 0 : n % ans.length; c.splice(at, 0, String(ans[0])); Object.assign(it, { type: 'mc', choices: c, answer: at }); }
+    else Object.assign(it, { type: 'entry', answer: ans, unit: u || '' }, wrong ? { cn: Object.fromEntries(wrong) } : {});
     NEW.push(it); };
   const tbl = (h, rows) => ({ fig: { k: 'tbl', h, rows } }), plot = (label, vals, cnt) => ({ fig: { k: 'lplot', label, vals: vals.map(String), cnt } });
   build({ lv, tbl, plot });
