@@ -63,7 +63,7 @@ for (const [g, id, name, only, after, cat, from, lesson] of ROWS){
   const NEW = []; let n = 0;
   for (const [fg, ft, test] of from){ const t = TP[fg].find(x => x.id === ft);
     for (const i of BK[fg].items) if (!i.psg && !i.pt && !i.explain && !i.rsv && TP.match(t, i) && (!test || test(i))){
-      const o = { ...i, id: `b${g}${id}-${i.id}`, cat: ct, align: { 'FL-BEST': k }, practice: true }; delete o.one; delete o.gap; n++;
+      const o = { ...i, id: `b${g}${id}-${i.id}`, cat: ct, align: { 'FL-BEST': k }, practice: true, tp: id }; delete o.one; delete o.gap; n++;
       // Grades 1, 2, 4 and 5 keep the right answer first and mix the choices later; the other grades show them as they are written.
       if (BK[fg].shuffle && !B.shuffle && i.type === 'mc' && i.answer === 0 && !i.fixed && i.choices.length > 2){ const ch = i.choices.slice(), r = ch.shift(), a = n % (ch.length + 1); ch.splice(a, 0, r); o.choices = ch; o.answer = a; }
       NEW.push(o); } }

@@ -40,7 +40,7 @@ const nearG = (s, g) => { const gs = gradesFor(s); return gs.includes(g) ? g : g
 const app = document.getElementById('app');
 const KEY = 'owl.test.math.v3';
 const escA = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); // for values and labels inside a tag: the text itself, unchanged
-const esc = s => escA(s).replace(/−\$(?=\d)/g, '−\u2060$').replace(/\|−(?=\d)/g, '|\u2060−').replace(/(^|[^\d⁄/.,])(\d+) (?=\d+[⁄/]\d)/g, '$1$2\u00a0').replace(/(\d) × 10(?=[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ])/g, '$1\u00a0×\u00a010').replace(/(^|[\s(])-(?=[\d.]*\d)/g, '$1−').replace(/(^|[^\s×÷·+−=;≤≥]\s|[(“])([−\d.]{1,5}[a-z]?|[a-z]) (&lt;|&gt;|[≤≥=]) ([−\d.]{1,6}|[a-z])(?![^\s,.;:?!)”])/g, '$1$2\u00a0$3\u00a0$4').replace(/\(([−\d.]{1,6}|[a-z]), ([−\d.]{1,6}|[a-z])\)/g, '($1,\u00a0$2)').replace(/(^|[^\wéñ.+−×÷=⁄/])([a-z])[ \u00a0]=[ \u00a0]([−\d.]{0,6}[a-z]) ([+−]) ([\d.,]{1,6})(?![\d,]*\d|[a-z(]| [+−×÷=])/g, '$1$2\u00a0=\u00a0$3\u00a0$4\u00a0$5'); // y = −2x + 5, −$45, |−12|, 4 1/8, 3 × 10⁴, x < −5 and (3, −8) stay on one line; -55 gets a real minus sign
+const esc = s => escA(s).replace(/\b([xy]-)(?=axis)/g, '$1\u2060').replace(/−\$(?=\d)/g, '−\u2060$').replace(/\|−(?=\d)/g, '|\u2060−').replace(/(^|[^\d⁄/.,])(\d+) (?=\d+[⁄/]\d)/g, '$1$2\u00a0').replace(/(\d) × 10(?=[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ])/g, '$1\u00a0×\u00a010').replace(/(^|[\s(])-(?=[\d.]*\d)/g, '$1−').replace(/(^|[^\s×÷·+−=;≤≥]\s|[(“])([−\d.]{1,5}[a-z]?|[a-z]) (&lt;|&gt;|[≤≥=]) ([−\d.]{1,6}|[a-z])(?![^\s,.;:?!)”])/g, '$1$2\u00a0$3\u00a0$4').replace(/\(([−\d.]{1,6}|[a-z]), ([−\d.]{1,6}|[a-z])\)/g, '($1,\u00a0$2)').replace(/(^|[^\wéñ.+−×÷=⁄/])([a-z])[ \u00a0]=[ \u00a0]([−\d.]{0,6}[a-z]) ([+−]) ([\d.,]{1,6})(?![\d,]*\d|[a-z(]| [+−×÷=])/g, '$1$2\u00a0=\u00a0$3\u00a0$4\u00a0$5'); // y = −2x + 5, −$45, |−12|, 4 1/8, 3 × 10⁴, x < −5 and (3, −8) stay on one line; -55 gets a real minus sign
 const escB = s => esc(s).replace(/&lt;(\/?(?:b|i|u)|br)&gt;/g, '<$1>'); // question text may set a word in bold, italics or underline
 const escLn = s => escB(s).replace(/\n/g, '<br>'); // keeps the line breaks of a question that sets equations or steps on lines of their own
 let bank, cats, sets, items, tick = null;
@@ -2474,8 +2474,8 @@ function splitSteps(t){
 // Some older solutions start a step with a small letter ("Step 1: count by 5s"): a sentence starts with a capital. Letters such as x or n and units stay.
 const capStep = x => x.replace(/^((?:Step \d+: )?)([a-z])(?=[a-z]{2,}[ ,:])/, (m, a, b) => a + b.toUpperCase());
 const whyHtml = t => { let L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length === 1) L = splitSteps(L[0]); if (L.length < 2) return esc(L[0] || '');
-  const isWhy = x => /^Why\b/.test(x);
-  const S = L.filter(x => !isWhy(x)), own = S.every(x => /^Step \d+:/.test(x)); // "Step 1:" is the number then, so the list shows none of its own
+  const isStep = x => /^Step \d+:/.test(x), last = L.reduce((n, x, i) => isStep(x) ? i : n, -1), isWhy = (x, i) => /^Why\b/.test(x) || (last >= 0 && i > last); // a closing thought after the last "Step n:" is not one more step
+  const S = L.filter((x, i) => !isWhy(x, i)), own = S.every(x => /^Step \d+:/.test(x)); // "Step 1:" is the number then, so the list shows none of its own
   return `<ol class="wsteps${own ? ' own' : ''}">${S.map(x => `<li>${esc(capStep(x)).replace(/^Step \d+:/, '<b>$&</b>')}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy"><span class="wem" aria-hidden="true">🤔</span> ${esc(x)}</p>`).join('')}`; };
 // Column addition and subtraction, worked place by place like a teacher at the board:
 // a stacked picture with the regrouped digits, then one step per place value.

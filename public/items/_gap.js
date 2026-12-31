@@ -15,7 +15,8 @@ const G = window.OWL_GAPS = {
   4: { addsub: ['MA.4.NSO.9.1', 'whole', 'MA.4.NSO.2.2'], shapes: ['MA.4.GR.9.1', 'geo', 'MA.4.GR.1.1'] },
   6: { div: ['MA.6.NSO.9.1', 'nso', 'MA.6.NSO.2.1'], twovar: ['MA.6.AR.9.1', 'ar', 'MA.6.AR.2.2'] },
   7: { urate: ['MA.7.AR.9.1', 'prop', 'MA.7.AR.4.2'], tri: ['MA.7.GR.9.1', 'geo', 'MA.7.GR.1.3'], angles: ['MA.7.GR.9.2', 'geo', 'MA.7.GR.1.3'] },
-  8: { compf: ['MA.8.F.9.1', 'lin', 'MA.8.F.1.2'], congr: ['MA.8.GR.9.1', 'geo', 'MA.8.GR.2.1'], volcs: ['MA.8.GR.9.2', 'geo', 'MA.8.GR.1.1'], twoway: ['MA.8.DP.9.1', 'lin', 'MA.8.DP.1.2'] }
+  8: { compf: ['MA.8.F.9.1', 'lin', 'MA.8.F.1.2'], congr: ['MA.8.GR.9.1', 'geo', 'MA.8.GR.2.1'], volcs: ['MA.8.GR.9.2', 'geo', 'MA.8.GR.1.1'], twoway: ['MA.8.DP.9.1', 'lin', 'MA.8.DP.1.2'],
+    paral: ['MA.8.GR.9.3', 'geo', 'MA.8.GR.1.4'] } // paral: a line across two parallel lines. No topic of its own: practiced in "Angle relationships" (2026-12-31)
 };
 // States that do not teach the skill in that grade, by Common Core code. Florida uses its own built-in test. Read 2026-12-29 in the
 // states' own standards or their crosswalks: TX, GA, IN, NE, OK, SC, VA, MN, MD (revised 2025: symmetry is grade 2, angle pairs and
@@ -26,7 +27,7 @@ const OFF = window.OWL_GAP_OFF = {
   '4.NBT.B.4': 'IN OK', '4.G.A.3': 'IN SC VA MD OK',
   '6.NS.B.2': 'TX VA MN OK GA IN', '6.EE.C.9': 'NE GA VA',
   '7.RP.A.1': 'VA IN MN OK', '7.G.A.2': 'TX GA IN NE OK VA MN MD', '7.G.A.3': 'TX IN NE OK VA MN SC TN NC', '7.G.B.5': 'IN OK VA MN MD',
-  '8.F.A.2': 'TX NE OK MN VA', '8.G.A.2': 'GA IN OK MN VA MD TN', '8.G.C.9': 'OK VA MN MD', '8.SP.A.4': 'TX GA IN NE OK NY TN SC VA MN'
+  '8.F.A.2': 'TX NE OK MN VA', '8.G.A.2': 'GA IN OK MN VA MD TN', '8.G.C.9': 'OK VA MN MD', '8.SP.A.4': 'TX GA IN NE OK NY TN SC VA MN', '8.G.A.5': 'AR GA IN OK VA MN MD'
 };
 const off = (code, s) => s === 'FL' || ` ${OFF[code] || ''} `.includes(` ${s} `);
 window.OWL_GAP_ON = (code, s) => !off(code, s);

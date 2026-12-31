@@ -63,12 +63,15 @@ F.compo = (f, { svg, T }) => {
     poly([[X, 100], [X + 180, 100], [X + 180, 190], [X, 190]]) + poly([[X, 100], [X + 180, 100], [X + 230, 30], [X + 50, 30]], '#cfe6e9') + line([X + 50, 30], [X + 50, 100], HT) + sq(X + 50, 100)
     + T(X + 90, 214, u(f.b, f), B) + T(X - 8, 150, u(f.r, f), R) + T(X + 58, 82, u(f.p, f), L + ` fill="${CORAL}"`));
 };
-// Two similar shapes side by side. f.t 'tri' | 'rect', f.a = [bottom, side] of the first, f.b = [bottom, side] of the second, f.n = names.
+// Two similar shapes side by side, drawn to the sizes on their labels. f.t 'tri' | 'rect', f.a = [bottom, side] of the first, f.b = [bottom, side] of the second, f.n = names.
 F.simil = (f, { svg, T }) => {
-  const sh = (x, y, k, v, n) => { const w = 110 * k, h = 90 * k, p = f.t === 'rect' ? [[x, y], [x + w, y], [x + w, y - h], [x, y - h]] : [[x, y], [x + w, y], [x, y - h]];
-    return poly(p, k < 1 ? PALE : '#cfe6e9') + (f.t === 'rect' ? '' : sq(x, y)) + T(x + w / 2, y + 22, u(v[0], f), B) + T(x - 8, y - h / 2 + 6, u(v[1], f), R) + T(x + w * (f.t === 'rect' ? .5 : .3), y - h * .25, n, B + ` style="fill:${INK}"`); };
+  const val = v => { const n = Number(String(v).replace(/,/g, '')); return n > 0 ? n : 0; }, A = f.a.map(val), C = f.b.map(val), lim = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const pr = [A, C].find(q => q[0] && q[1]), asp = pr ? lim(pr[0] / pr[1], .4, 2.6) : 1.2, m = [0, 1].find(q => A[q] && C[q]), gr = m === undefined ? 1.8 : lim(C[m] / A[m], 1 / 3, 3);
+  const W = Math.min(140, 130 * asp), H = W / asp, k1 = gr >= 1 ? 1 / gr : 1, k2 = gr >= 1 ? 1 : gr, x2 = 78 + W * k1 + 92;
+  const sh = (x, y, w, h, v, n, col) => { const q = f.t === 'rect' ? [[x, y], [x + w, y], [x + w, y - h], [x, y - h]] : [[x, y], [x + w, y], [x, y - h]], small = w < 60 || h < 44;
+    return poly(q, col) + (f.t === 'rect' ? '' : sq(x, y)) + T(x + w / 2, y + 22, u(v[0], f), B) + T(x - 8, y - h / 2 + 6, u(v[1], f), R) + (small ? T(x + w / 2, y + 42, n, B + ` style="fill:${INK}"`) : T(x + w * (f.t === 'rect' ? .5 : .3), y - h * .2, n, B + ` style="fill:${INK}"`)); };
   const nm = f.n || ['A', 'B'];
-  return svg(430, 190, `Two similar ${f.t === 'rect' ? 'rectangles' : 'right triangles'}. ${nm[0]}: bottom ${u(f.a[0], f)}, side ${u(f.a[1], f)}. ${nm[1]}: bottom ${u(f.b[0], f)}, side ${u(f.b[1], f)}`, sh(70, 160, .8, f.a, nm[0]) + sh(240, 160, 1.45, f.b, nm[1]));
+  return svg(Math.round(x2 + W * k2 + 30), 200, `Two similar ${f.t === 'rect' ? 'rectangles' : 'right triangles'}. ${nm[0]}: bottom ${u(f.a[0], f)}, side ${u(f.a[1], f)}. ${nm[1]}: bottom ${u(f.b[0], f)}, side ${u(f.b[1], f)}`, sh(78, 150, W * k1, H * k1, f.a, nm[0], PALE) + sh(x2, 150, W * k2, H * k2, f.b, nm[1], '#cfe6e9'));
 };
 // Two dot plots on the same scale. f.rows = [[name, [values]], [name, [values]]], f.lo, f.hi, f.xl.
 F.dots2 = (f, { svg, T, esc }) => {

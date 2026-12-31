@@ -240,7 +240,7 @@ if (ST && ST.profile){
 }
 /* Questions written later for a skill of _gap.js carry its code but not its mark. They get it here, with the Common Core code, so that every
    state's test treats them like the first ones (2026-12-31). */
-const GCC = { '4.shapes': s => /symmetr|fold/i.test(s) ? '4.G.A.3' : '4.G.A.2', '7.tri': s => /slice|\bcuts?\b/i.test(s) && !/straw|stick|board|pole|pipe|fence/i.test(s) ? '7.G.A.3' : '7.G.A.2' };
+const GCC = { '8.paral': () => '8.G.A.5', '4.shapes': s => /symmetr|fold/i.test(s) ? '4.G.A.3' : '4.G.A.2', '7.tri': s => /slice|\bcuts?\b/i.test(s) && !/straw|stick|board|pole|pipe|fence/i.test(s) ? '7.G.A.3' : '7.G.A.2' };
 for (const g in window.OWL_GAPS || {}) for (const it of ((window.OWL_BANK || {})[g] || {}).items || []){ const c = it.align && it.align['FL-BEST'], id = c && !it.gap && Object.keys(OWL_GAPS[g]).find(k => OWL_GAPS[g][k][0] === c); if (!id) continue;
   it.gap = id; if (!it.align.CCSS) it.align = { ...it.align, CCSS: GCC[g + '.' + id] ? GCC[g + '.' + id](String(it.stem)) : ((window.OWL_CCSS[g] || {})[id] || { cc: [] }).cc[0] }; }
 for (const [k, n] of Object.entries(window.OWL_BORROW || {})) if (!LIKE[k.slice(4)]) throw new Error('std-own.js: LIKE has no ' + k);

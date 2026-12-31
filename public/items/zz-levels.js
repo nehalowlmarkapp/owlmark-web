@@ -76,6 +76,10 @@
   RSV('8', 'g8t-0052 g8t-0053 g8v-0047 g8v-0048');   // right triangles: five sets with the same task
   RSV('8', 'g8v-0053 g8v-0054'); // scatter plots: five tables with the same task, three stay
   KEEP('8', 3, `8gen-scop1 8gen-ooo2 8gen-ooo3 g8r-ooo 8gen-space 8gen-mono1 8gen-mono2 8gen-binom2 8gen-binom3 8gen-factor 8gen-meq1 8gen-meq2 8gen-meq3 8gen-ineq 8gen-root1 8gen-root2 8gen-isprop 8gen-slope2 8gen-slope3 8gen-write1 8gen-sysg 8gen-nsol 8gen-sysok 8gen-func1 8gen-func2 8gen-linr1 8gen-linr2 8gen-incdec g8r-func b8box-6gen-box2 b8box-6gen-box3 b8box-6gen-five 8gen-pyth1 8gen-pyth2 8gen-cdist 8gen-tri2 8gen-tri1`);
+  KEEP('8', 2, `8gen-apply1 8gen-apply2 8gen-which 8gen-dil 8gen-sim1`);
+  RSV('8', 'g8p-0015..19 g8p-0022..23');
+  KEEP('8', 2, `8gen-ang1 8gen-ang2 8gen-tang1 8gen-tang2 8gen-poly1 8gen-poly2 g8r-tri`);
+  RSV('8', 'g8v-0036..39');
   LV('8', 1, `8gen-isprop*`);
   LV('8', 2, `8gen-irr1* 8gen-iexp1* 8gen-scop1* 8gen-root1* 8gen-slope3* g8r-drain* 8gen-meq1* 8gen-linr1* g8h-0037 g8na-001 g8na-020
     g8q1-001..002 g8q1-014 g8q5-005 g8p-0013..0019 8gen-sim1* g8v-0033..39 g8q3-001 g8q7-001 g8q7-003 g8q7-016 8gen-mono1* 8gen-pyth1*`);

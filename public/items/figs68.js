@@ -177,4 +177,39 @@ F.box3 = (f, { svg, T }) => {
   c += T(X + l / 2, Y + 24, `${f.l} ${ab(f.unit)}`, 'font-weight="700"') + T(X + l + dx / 2 + 26, Y + dy / 2 + 8, `${f.w} ${ab(f.unit)}`, 'font-weight="700" text-anchor="start"') + T(X - 8, Y - h / 2, `${f.h} ${ab(f.unit)}`, 'font-weight="700" text-anchor="end"');
   return svg(X + l + dx + 110, Y + 36, `Rectangular prism ${f.l} by ${f.w} by ${f.h} ${f.unit}`, `<g transform="translate(40 0)">${c}</g>`);
 };
+
+// Two parallel lines cut by a third line. f.deg = the angle above a line and right of the third line, f.lab = { place: text }: places 1 to 4 at
+// the upper crossing (upper left, upper right, lower left, lower right), 5 to 8 at the lower one, f.nm = names of the two lines and the third.
+F.par = (f, { svg, T }) => {
+  const W = 340, d = f.deg || 65, a = d * Math.PI / 180, y1 = 66, y2 = 156, cot = Math.cos(a) / Math.sin(a), xt = W / 2 + 45 * cot, xb = W / 2 - 45 * cot, nm = f.nm || ['p', 'q', 't'], SP = ['upper left', 'upper right', 'lower left', 'lower right'];
+  const ln = (x1, ya, x2, yb, w) => `<line x1="${x1.toFixed(1)}" y1="${ya}" x2="${x2.toFixed(1)}" y2="${yb}" stroke="${TEAL}" stroke-width="${w}"/>`, mk = y => `<path d="M36 ${y - 6} l8 6 l-8 6" fill="none" stroke="${TEAL}" stroke-width="2.5"/>`;
+  let c = ln(14, y1, W - 14, y1, 3) + ln(14, y2, W - 14, y2, 3) + ln(xt + 50 * cot, y1 - 50, xb - 50 * cot, y2 + 50, 3) + mk(y1) + mk(y2);
+  const NM = 'font-size="15" font-style="italic"'; const word = nm[0].length > 2, NX = word ? 14 : W - 16, NA = NM + ` text-anchor="${word ? 'start' : 'end'}"`; c += T(NX, y1 - 10, nm[0], NA) + T(NX, y2 - 10, nm[1], NA) + (nm[2] ? T(xt + 50 * cot + 10, y1 - 40, nm[2], NM + ' text-anchor="start"') : '');
+  for (const k in f.lab || {}){ const t = String(f.lab[k]), i = (k - 1) % 4, x = k > 4 ? xb : xt, y = k > 4 ? y2 : y1, size = i === 1 || i === 2 ? d : 180 - d, mid = [90 + d / 2, d / 2, 180 + d / 2, 270 + d / 2][i] * Math.PI / 180;
+    const r = Math.min(50, Math.max(27, 16 / Math.sin(size * Math.PI / 360))), up = i < 2, left = i === 0 || i === 2, st = `font-weight="700"${/\d°$/.test(t) && !/x/.test(t) ? '' : ` fill="${CORAL}"`}`;
+    c += t.length > 5 ? T(x + (left ? -1 : 1) * (12 + (up === left ? 0 : 22 * Math.max(cot, 0))) , y + (up ? -10 : 22), t, st + ` font-size="15" text-anchor="${left ? 'end' : 'start'}"`) : T(x + r * Math.cos(mid), y - r * Math.sin(mid) + 5, t, st); }
+  return svg(W, 214, `Two parallel lines, ${nm[0]} and ${nm[1]}, cut by a third line. ` + Object.entries(f.lab || {}).map(([k, t]) => `${SP[(k - 1) % 4]} at ${k > 4 ? nm[1] : nm[0]}: ${t}`).join('; '), c);
+};
+// A zigzag between two parallel lines. f.a and f.b = the angles at the upper and the lower line, the angle x is at the corner P.
+F.zig = (f, { svg, T }) => {
+  const r = Math.PI / 180, y1 = 40, y2 = 190, py = 112, px = 236, ax = px - (py - y1) / Math.tan(f.a * r), bx = px - (y2 - py) / Math.tan(f.b * r); let c = '';
+  for (const y of [y1, y2]) c += `<line x1="14" y1="${y}" x2="326" y2="${y}" stroke="${TEAL}" stroke-width="3"/><path d="M36 ${y - 6} l8 6 l-8 6" fill="none" stroke="${TEAL}" stroke-width="2.5"/>`;
+  c += `<path d="M${ax.toFixed(1)} ${y1} L${px} ${py} L${bx.toFixed(1)} ${y2}" fill="none" stroke="${INK}" stroke-width="3"/>` + T(ax + 52, y1 + 20, f.a + '°', 'font-weight="700"') + T(bx + 36, y2 - 12, f.b + '°', 'font-weight="700"') + T(px - 30, py + 6, 'x', `font-weight="700" fill="${CORAL}"`) + T(px + 14, py + 6, 'P', 'font-weight="700"');
+  return svg(340, 214, `A path between two parallel lines with a corner at P. It makes an angle of ${f.a}° with the upper line and ${f.b}° with the lower line. The angle x is at P.`, c);
+};
+// A regular polygon cut into triangles from one corner. f.n = number of sides.
+F.ngon = (f, { svg }) => {
+  const n = f.n, P = [...Array(n)].map((_, i) => { const t = (i * 360 / n + 90 + 180 / n) * Math.PI / 180; return [+(110 + 92 * Math.cos(t)).toFixed(1), +(100 + 92 * Math.sin(t)).toFixed(1)]; });
+  let c = `<polygon points="${P.map(p => p.join(',')).join(' ')}" fill="${PALE}" stroke="${TEAL}" stroke-width="3"/>`;
+  for (let i = 2; i < n - 1; i++) c += `<line x1="${P[0][0]}" y1="${P[0][1]}" x2="${P[i][0]}" y2="${P[i][1]}" stroke="${CORAL}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  return svg(220, 200, `A regular polygon with ${n} sides. Lines from one corner cut it into ${n - 2} triangles`, c);
+};
+
+// Three pieces for a triangle: f.a, f.b (left and right piece) and f.c (the longest one, at the bottom), f.unit. If they are too short to meet, there is a gap.
+F.tri3 = (f, { svg, T }) => {
+  const a = num(f.a), b = num(f.b), c = num(f.c), s = 260 / c, X = 40, meet = a + b > c, y0 = f.a !== undefined && meet ? (a * a + c * c - b * b) / (2 * c) : 0, h = meet ? Math.sqrt(Math.max(0, a * a - y0 * y0)) * s : 0, Y = meet ? Math.max(70, h + 30) : 90, t = 22 * Math.PI / 180, u = v => `${v} ${ab(f.unit)}`, W7 = 'font-weight="700"';
+  const P = meet ? [X + y0 * s, Y - h] : [X + a * s * Math.cos(t), Y - a * s * Math.sin(t)], Q = meet ? P : [X + 260 - b * s * Math.cos(t), Y - b * s * Math.sin(t)], L = (x1, y1, x2, y2, col) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="6" stroke-linecap="round"/>`;
+  return svg(340, Y + 34, `Three pieces of ${u(f.a)}, ${u(f.b)} and ${u(f.c)}. ` + (meet ? 'They make a triangle.' : 'The two shorter pieces do not reach each other.'), L(X, Y, X + 260, Y, TEAL) + L(X, Y, ...P, CORAL) + L(X + 260, Y, ...Q, CORAL)
+    + T(X + 130, Y + 26, u(f.c), W7) + T((X + P[0]) / 2 - 6, (Y + P[1]) / 2 - 12, u(f.a), W7 + ' text-anchor="end"') + T((X + 260 + Q[0]) / 2 + 8, (Y + Q[1]) / 2 - 12, u(f.b), W7 + ' text-anchor="start"'));
+};
 }
