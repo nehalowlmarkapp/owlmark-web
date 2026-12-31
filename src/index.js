@@ -40,7 +40,7 @@ const newId = p => p + b64url(crypto.getRandomValues(new Uint8Array(9)));
 const validEmail = e => e.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 const cleanNick = n => String(n || '').trim().replace(/\s+/g, ' ').slice(0, 20);
 // Profile sticker: an index into the site's fixed set of animal stickers (stored in the kids.color column). No photos.
-const STICKERS = 24; // 0-11 animal stickers (K-5), 12-23 icons for Grades 6-8
+const STICKERS = 60; // 0-11, 24-35 and 48-59 stickers for K-5, 12-23 and 36-47 icons for grades 6-8 (AVATARS in public/app.js)
 const stickerOf = (v, dflt) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 && n < STICKERS ? n : dflt % STICKERS; };
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY XX'.split(' '));
 // Weekly goal: questions answered correctly per week (0 = no goal).
