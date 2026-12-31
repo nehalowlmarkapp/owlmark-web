@@ -3244,7 +3244,11 @@ function calcPlan(){
 const calcOffAt = i => { const p = calcPlan(); if (p) return p.last ? i >= p.at : i < p.at;
   const o = st && st.mode === 'full' && st.subject === 'math' && prof && prof.calcOff, it = o && o.items && byId[st.seq[i]]; return !!(it && o.items.includes(it.cat)); };
 // After Part 2 starts, Part 1 is closed, like test day. minQ() = the first question that can still be opened.
-const minQ = () => { const p = st && st.part2 ? calcPlan() : null; return p ? p.at : 0; };
+const partQ = () => { const p = st && st.part2 ? calcPlan() : null; return p ? p.at : 0; };
+// On a test without going back it is the question on the screen, or the first one of its reading passage.
+const minQ = () => { let a = partQ(); if (st && st.started && !st.done && items && items.length && tlFlow().once){ let j = Math.min(st.i, items.length - 1); const k = psgKey(items[j]); while (k && j > 0 && psgKey(items[j - 1]) === k) j--; a = Math.max(a, j); } return a; };
+// Where every question must be answered, nobody can jump over an open one.
+const maxQ = () => { if (!tlFlow().must) return Infinity; const j = items.findIndex(x => x.type !== 'write' && !hasAns(x, st.ans[x.id])); return j < 0 ? Infinity : j; };
 function calcKind(at = st.i){
   if (isSoc(st.subject)) return null; // no calculator on a social studies or civics test
   if (st.subject === 'sci') return prof && prof.sciCalc ? (prof.sciCalc === 'sci' ? 'sci' : 'basic') : null; // states that give a calculator on the science test: four-function, or scientific where sciCalc is 'sci' (items/state-sci.js)
@@ -3469,20 +3473,20 @@ document.addEventListener('keydown', e => { if (TL.panel !== 'calc' || !tlOn() |
   if (!v || (v === '%' && calcKind() === 'sci') || (/[\^π]/.test(v) && calcKind() !== 'sci')) return; e.preventDefault(); calcKey(v); tlPanel(); });
 
 function tlItemsHtml(){
-  const T = tl(), n = items.length;
-  return `<p class="note" style="margin:0 0 8px">${tlFlow().noBack ? 'On this test you answer each question once and keep going, like test day.' : 'Tap a number to go to that question.'}</p><div class="qgrid">${items.map((it, j) => { const a = hasAns(it, st.ans[it.id]), mk = T.mk[it.id], nt = (T.nt[it.id] || '').trim();
-    return `<button type="button" data-qj="${j}" ${(tlFlow().noBack && j !== st.i) || j < minQ() ? 'disabled' : ''} class="${a ? 'ans' : 'skip'}${j === st.i ? ' cur' : ''}${mk ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? ', answered' : ', not answered'}${mk ? ', marked for review' : ''}${nt ? ', has a note' : ''}">${j + 1}${mk ? '<i class="qf">🚩</i>' : ''}${nt ? '<i class="qn">✎</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
+  const T = tl(), n = items.length, lo = minQ(), hi = maxQ(), once = tlFlow().once;
+  return `<p class="note" style="margin:0 0 8px">${tlFlow().noBack || (once && st.subject !== 'read') ? 'On this test you answer each question once and keep going, like test day.' : once ? 'You can go back to the questions about this passage. Earlier ones are closed, like test day.' : 'Tap a number to go to that question.'}</p><div class="qgrid">${items.map((it, j) => { const a = hasAns(it, st.ans[it.id]), mk = T.mk[it.id], nt = (T.nt[it.id] || '').trim();
+    return `<button type="button" data-qj="${j}" ${(tlFlow().noBack && j !== st.i) || j < lo || j > hi ? 'disabled' : ''} class="${a ? 'ans' : 'skip'}${j === st.i ? ' cur' : ''}${mk ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? ', answered' : ', not answered'}${mk ? ', marked for review' : ''}${nt ? ', has a note' : ''}">${j + 1}${mk ? '<i class="qf">🚩</i>' : ''}${nt ? '<i class="qn">✎</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
     <p class="note qkey"><span class="ans">1</span> answered <span class="skip">1<i class="qs">!</i></span> not answered <span>🚩</span> marked <span>✎</span> note</p>
-    ${minQ() ? '<p class="note">Part 1 is closed. You can still open every question in Part 2.</p>' : ''}${n < st.seq.length || (st.mode !== 'topic' && n < (sets[st.mode] || sets.sample).length) ? '<p class="note">More questions appear as you go. This test picks the next question from your answers.</p>' : ''}`;
+    ${partQ() ? '<p class="note">Part 1 is closed. You can still open every question in Part 2.</p>' : ''}${n < st.seq.length || (st.mode !== 'topic' && n < (sets[st.mode] || sets.sample).length) ? '<p class="note">More questions appear as you go. This test picks the next question from your answers.</p>' : ''}`;
 }
 // End of test, like the real flow: a review screen with every question number (flags on marked ones), then End test, then a yes/no check.
 function tlReviewHtml(){
-  const T = tl(), noBack = tlFlow().noBack;
+  const T = tl(), f0 = tlFlow(), noBack = f0.noBack || (f0.once && !(st.i > minQ())), lo = minQ();
   if (TL.confirm) return `<p><b>End the test now?</b></p><p>After you end it, you can't change your answers.</p><p class="row-b" style="margin-top:14px"><button type="button" class="sun" id="tlfin">Yes, end the test</button><button type="button" class="ghost" id="tlno">No, go back</button></p>`;
   const un = items.filter(it => !hasAns(it, st.ans[it.id]) && it.type !== 'write').length, mk = items.filter(it => T.mk[it.id]).length;
   return `<p>You reached the end. ${noBack ? '' : 'Tap a number to look at a question again.'}</p>
     <div class="qgrid">${items.map((it, j) => { const a = hasAns(it, st.ans[it.id]) || it.type === 'write', m = T.mk[it.id];
-      return `<button type="button" data-qj="${j}" ${noBack || j < minQ() ? 'disabled' : ''} class="${a ? 'ans' : 'skip'}${m ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? '' : ', not answered'}${m ? ', marked for review' : ''}">${j + 1}${m ? '<i class="qf">🚩</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
+      return `<button type="button" data-qj="${j}" ${noBack || j < lo ? 'disabled' : ''} class="${a ? 'ans' : 'skip'}${m ? ' mk' : ''}" aria-label="Question ${j + 1}${a ? '' : ', not answered'}${m ? ', marked for review' : ''}">${j + 1}${m ? '<i class="qf">🚩</i>' : ''}${a ? '' : '<i class="qs" aria-hidden="true">!</i>'}</button>`; }).join('')}</div>
     ${un ? `<p class="note" style="margin-top:10px">${un} not answered (!).</p>` : ''}${mk ? `<p class="note">${mk} marked for review (🚩).</p>` : ''}
     <p class="row-b" style="margin-top:14px"><button type="button" class="sun" id="tlend">End test</button>${noBack ? '' : '<button type="button" class="ghost" data-tp="close">Keep working</button>'}</p>`;
 }
@@ -3654,7 +3658,7 @@ function tlBind(it, finish){
   tlPanel(); tlQTimer(it);
   // Questions that share a passage: number tabs to move between them.
   if (it.psg){ const key = [].concat(it.psg).join('+'), js = items.map((x, j) => x.psg && [].concat(x.psg).join('+') === key ? j : -1).filter(j => j >= 0);
-    const tabs = app.querySelector('.qtabs'); if (tabs && js.length > 1) tabs.innerHTML = `<span class="note">Questions for this ${it.pt ? 'task' : 'passage'}:</span>${js.map(j => `<button type="button" data-qj="${j}" class="${j === st.i ? 'cur' : ''}${hasAns(items[j], st.ans[items[j].id]) ? ' ans' : ''}" ${j === st.i ? 'aria-current="true"' : ''}>${j + 1}${T.mk[items[j].id] ? '🚩' : ''}</button>`).join('')}`;
+    const tabs = app.querySelector('.qtabs'); if (tabs && js.length > 1) tabs.innerHTML = `<span class="note">Questions for this ${it.pt ? 'task' : 'passage'}:</span>${js.map(j => `<button type="button" data-qj="${j}" ${j > maxQ() ? 'disabled' : ''} class="${j === st.i ? 'cur' : ''}${hasAns(items[j], st.ans[items[j].id]) ? ' ans' : ''}" ${j === st.i ? 'aria-current="true"' : ''}>${j + 1}${T.mk[items[j].id] ? '🚩' : ''}</button>`).join('')}`;
     if (tabs) tabs.querySelectorAll('[data-qj]').forEach(b => b.onclick = () => { st.i = +b.dataset.qj; save(); render(); }); }
   // Finishing with skipped or marked questions: show them first, once.
   return () => { if (!finish || TL.review) return false;
@@ -3792,10 +3796,16 @@ function drawMount(it){
    Grades 3+ reading may move around inside a passage set but must answer the whole set before the next passage;
    K-2 Star tests: answer before Next, no going back, and a time limit per question (a timeout counts as wrong and moves on).
    Samples, weekly practice and other states' tests stay flexible. */
+/* The other states with adaptive tests (Nehal, 2026-12-30: "Yes, match each state"), read in the states' own test directions that day.
+   ANS_BACK: every question must be answered before Next, and a child may go back. ANS_ONCE: answered questions stay closed; in reading a child
+   may go back inside the passage. ANS_SCI: the document speaks for the science test, too. Not confirmed, so left open: AR DC ME MI NH NV UT. */
+const ANS_BACK = 'CA CT DE HI ID IN MN OR SD WA WV WY'.split(' '), ANS_ONCE = 'AK ND NE VA VT'.split(' '), ANS_SCI = 'CT HI IN MN OR SD WV WY'.split(' ');
 let qtick = null;
 const psgKey = x => x && x.psg ? [].concat(x.psg).join('+') : null;
 function tlFlow(){
-  if (!tlOn() || st.mode !== 'full' || prof) return {};
+  if (!tlOn() || st.mode !== 'full') return {};
+  if (prof){ const s = curState(), u = st.subject, sci = u === 'sci'; if (gnum() < 3 || !(u === 'math' || u === 'read' || (sci && ANS_SCI.includes(s)))) return {};
+    return ANS_ONCE.includes(s) ? { must: true, once: true } : ANS_BACK.includes(s) ? { must: true } : {}; }
   if (bank.style === 'star') return { must: true, noBack: true, qsec: bank.short === 'Star Math' ? 240 : bank.short === 'Star Reading' ? (st.i < 10 ? 120 : 180) : 150 };
   if (gnum() >= 3) return st.subject === 'math' ? { must: true } : { set: true };
   return {};
@@ -3803,7 +3813,7 @@ function tlFlow(){
 // Returns a message when the rules say the child can't move on yet.
 function tlBlock(it){
   const f = tlFlow(), T = tl();
-  if (f.must && !hasAns(it, st.ans[it.id])) return 'Answer this question first';
+  if (f.must && it.type !== 'write' && !hasAns(it, st.ans[it.id])) return begun(st.ans[it.id]) ? 'Finish this question first. Every part needs an answer.' : 'Answer this question first. Not sure? Choose your best guess.';
   if (f.set && it.psg){ const k = psgKey(it), nx = items[st.i + 1];
     if (!nx || psgKey(nx) !== k){ const miss = items.findIndex(x => psgKey(x) === k && x.type !== 'write' && !hasAns(x, st.ans[x.id]));
       if (miss >= 0) return `Answer question ${miss + 1} first. Finish every question about this passage before the next one.`; } }
@@ -4580,7 +4590,7 @@ function resumeCard(){
 // Whose practice this is, on top of every question (children who share a computer).
 const whoQ = () => { const k = kidById(st.kid); return k && !st.preview ? `<span class="whoq">${avatar(k)[0]} ${esc(k.nick)} · ${gname(k.grade)}</span>` : ''; };
 function preTest(){
-  const app = document.getElementById('app'), m = st.mode, mins = testMinutes(), n = m === 'weekly' ? (st.wq || st.seq || []).length || sets.weekly.length : (sets[m] || sets.sample).length;
+  const fl = tlFlow(), app = document.getElementById('app'), m = st.mode, mins = testMinutes(), n = m === 'weekly' ? (st.wq || st.seq || []).length || sets.weekly.length : (sets[m] || sets.sample).length;
   const name = m === 'full' ? 'Full-length practice test' : m === 'weekly' ? 'Weekly practice' : 'Quick sample';
   app.innerHTML = `<div class="gstart pretest">${whoQ()}<p class="note" style="margin:0">${gname(st.grade)} ${SUBJ[st.subject] ? SUBJ[st.subject].name.toLowerCase() : ''}</p><h3 style="margin-top:4px">${name}: before you start</h3>
     <ul class="prelist">
@@ -4588,7 +4598,9 @@ function preTest(){
       <li>⏱️ ${mins ? `<b>${mins >= 120 ? `${mins} minutes (${+(mins / 60).toFixed(1)} hours)` : mins + ' minutes'} on the clock.</b> That is the most time allowed, not how long it should take. The clock starts when you press Start.` : '<b>No timer.</b> Take your time.'}</li>
       <li>⏸️ <b>Need a break?</b> Just close the page. ${st.preview ? 'This preview is kept on this device so you can come back to it (nothing is added to your child\'s progress)' : 'Your answers are saved on this device'}${mins ? ' and the clock stops while you are away' : ''}. Press <b>Keep going</b> when you come back.</li>
       ${calcPlan() ? (p => `<li>🧮 <b>Two parts, like test day.</b> ${p.last ? `Questions 1 to ${p.at} allow a calculator. Questions ${p.at + 1} to ${p.n} do not.` : `Questions 1 to ${p.at} have no calculator. Questions ${p.at + 1} to ${p.n} do.`} Have scratch paper ready.</li>
-      <li>↩️ You can go back and change an answer inside the part you are working on.</li>`)(calcPlan()) : '<li>↩️ You can go back and change an answer before you finish.</li>'}
+${fl.must ? '' : `
+      <li>↩️ You can go back and change an answer inside the part you are working on.</li>`}`)(calcPlan()) : fl.must ? '' : '<li>↩️ You can go back and change an answer before you finish.</li>'}
+      ${fl.must ? `<li>✅ <b>Answer each question before you go on, like test day.</b> ${fl.noBack || fl.once ? (fl.once && st.subject === 'read' ? 'You can go back to questions about the same passage, but not to earlier ones.' : 'You cannot go back to it later, so check your answer first.') : `You can go back and change an answer${calcPlan() ? ' inside the part you are working on' : ''}.`}</li>` : ''}
       ${m !== 'sample' && st.subject === 'math' && +st.grade >= 6 ? '<li>⌨️ <b>Some answers are typed.</b> <button type="button" class="linkbtn" id="prewarm">Try the answer box first</button> (about 2 minutes, not scored).</li>' : ''}
       ${m === 'full' && tasks.length ? `<li>🧩 <b>The last ${tasks[0].ids.length} questions are a performance task.</b> They are all about one real-life situation. Some ask your child to explain in writing; a parent can score those with a checklist.</li>` : ''}
       ${m === 'full' ? `<li>🔢 <b>How the score works.</b> ${prof && prof.scoreNote ? esc(prof.scoreNote) : 'Some questions are worth 2 points, so the score can be out of more points than there are questions.'}${writeN() ? ` The ${writeN() === 1 ? 'written answer is' : `${writeTxt()} written answers are`} not in the score; a parent can score ${writeN() === 1 ? 'it' : 'them'} with a checklist.` : ''}</li>` : ''}

@@ -20,7 +20,7 @@ const KIDS = { k_1: ['1', 'full', 'FL'], k_5: ['5', 'full', 'FL'], k_7: ['7', 'f
       if (to === 'stay'){ let tmr = false; if (mode === 'full' && g !== '1') tmr = await p.evaluate(() => { const z = OWL_DEBUG().st, e = document.getElementById('tmr'); if (!e) return false; const m = e.innerText.match(/(\d+):/); z.t0 -= m[1] * 60000 - 60000; return true; }); await run(mode === 'daily' ? 5 * MIN : g === '1' ? 9 * MIN : 2 * MIN); const z = await see(); if (g === '1' ? z.i !== 2 : mode === 'daily' ? z.done || Math.abs(z.used - a.used - 300) > 5 : z.done !== tmr) bad.push(`${w}: ${JSON.stringify([a, z])}`); }
       else { if (to[0] === '#') await p.evaluate(h => { if (h === '#family') document.getElementById('practice').classList.remove('on'); location.hash = h; }, to); else await p.goto(B + to);
         await c.clock.runFor(1000); await run(to[0] === '#' ? 12 * MIN : 0); if (to[0] !== '#'){ await c.clock.fastForward(20 * 60 * MIN); await load('/#child/' + kid); }
-        await back(); const z = await see(); if (z.done || z.i !== a.i || z.used - a.used > 25 || z.used < 0 || (a.q !== null && (a.q - z.q > 25 || z.q > 245))) bad.push(`${w}: ${JSON.stringify([a, z])}`); }
+        await back(); await c.clock.runFor(2500); const z = await see(); if (z.done || z.i !== a.i || z.used - a.used > 25 || z.used < 0 || (a.q !== null && (a.q - z.q > 25 || z.q > 245))) bad.push(`${w}: ${JSON.stringify([a, z])}`); }
       n++; } catch (x) { bad.push(w + ': ' + x.message.slice(0, 200)); } await c.close(); };
   await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await one(jobs.shift()); }));
   await b.close(); console.log(n + ' clocks checked'); console.log(bad.length ? 'PROBLEMS\n' + bad.join('\n') : 'No problems'); process.exit(bad.length ? 1 : 0);
