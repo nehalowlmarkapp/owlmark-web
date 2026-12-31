@@ -38,17 +38,29 @@ const listOf = a => { const hard = a.some(x => /,| and /.test(x)), sep = hard ? 
 // The search box on every list of notes (Nehal, 2026-12-28). Each card carries the words of its "Words to know" in data-w, so a search finds more than the name.
 const finder = hint => `<form class="on-find" id="onfind" role="search"><input type="search" id="onq" aria-label="Search the Owl Notes" placeholder="${hint}" autocomplete="off" enterkeyhint="search" maxlength="60"></form>`;
 const terms = n => (n.words || []).map(w => w[0]).join(' ');
+// The short questions at the end of each list, also used for its structured data (tools/mknotes.cjs). Numbers and unit names come from the set.
+// A question marked true is about what is free, so families with a plan do not see it.
+const MOREQ = { 7: [['Are volume and surface area formulas included?', 'Yes. The notes give the volume formulas for prisms, cylinders, pyramids, cones and spheres, and the surface area formulas for prisms and cylinders, each with worked examples.']] };
+function faq(g){
+  const G = GROUPS[g], N = NOTES[g], st = stateOf(g), og = `${st ? st + ' ' : ''}${ogr(gnum(g))} ${subj(g)}`, total = Object.keys(N).length, free = (FREE[g] || []).filter(k => N[k]).length;
+  const units = G.groups.map(([h, ids]) => `${low(h)} (${ids.filter(k => N[k]).length})`), plus = isK2(g) ? 'A bonus page, Think harder, adds a longer problem and three challenges' : /^[3-8]$/.test(String(g)) ? 'A bonus page, Think harder, adds a longer problem and three challenges' : /^R[3-8]$/.test(String(g)) ? 'A bonus page, Think harder, adds a short text to try, a harder question and three challenges' : /^S[3-8]$/.test(String(g)) ? 'A bonus page, Think harder, adds an investigation to read, a harder question and three challenges' : /^[HV]/.test(String(g)) && Object.values(N).every(n => n.deep || n.more) ? 'A bonus page, Think harder, adds a source or case to read, a harder question and three challenges' : '';
+  return [[`Which ${og} topics do Owl Notes cover?`, `${total} notes in ${units.length} units: ${units.slice(0, -1).join('; ')}; and ${units[units.length - 1]}.`],
+    ...(MOREQ[g] || []),
+    [`How many ${og} notes are free to print?`, `${free} of the ${total}. You can read and print them in full without an account. The other ${total - free} show a free preview, and a plan opens all of them.`, true],
+    ['What is on each sheet?', `The big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, ${isK2(g) ? 'something to do at home' : 'test tips'} and five quick checks.${plus ? ' ' + plus + '.' : ''}`]];
+}
 function list(g){
   const G = GROUPS[g], N = NOTES[g], n = gnum(g), st = stateOf(g), og = `${st ? st + ' ' : ''}${ogr(n)} ${subj(g)}`, total = Object.keys(N).length, free = (FREE[g] || []).filter(k => N[k]);
   const others = [n, 'R' + n, 'S' + n].filter(o => o !== g && NOTES[o] && /^[RS]?[K\d]$/.test(g)).concat(st ? Object.keys(NOTES).filter(o => o !== g && stateOf(o) === st) : []);
-  // One line under each group heading that names its skills (groups with a single note need no line).
-  const blurb = ids => { const a = ids.filter(k => N[k]).map(k => short(N[k].name)); return a.length < 2 ? '' : `<p class="on-grpd">Core ${esc(og)} skills, including ${esc(listOf(a.slice(0, 6)))}${a.length > 6 ? ', and more' : ''}.</p>`; };
+  // One line under each unit's heading: how many notes, then the parts of a large unit (tools/note-cues.cjs) or the names of its notes.
+  const blurb = ([h, ids, cue]) => { const a = ids.filter(k => N[k]).map(k => short(N[k].name)); return `<p class="on-grpd"><b>${a.length} note${a.length === 1 ? '' : 's'}</b>${cue ? '. ' + cue.map(([t, x]) => `<b>${esc(t)}:</b> ${esc(x)}.`).join(' ') : a.length < 2 ? '' : ': ' + esc(listOf(a)) + '.'}</p>`; };
   return `<div class="on-bar"><div class="on-crumb" role="navigation" aria-label="Breadcrumb"><a href="/" id="onback">Home</a> / <a href="/owl-notes/">Owl Notes</a> / <span>${esc(label(g))}</span></div><span class="on-cross">${others.map(o => `<a href="${gpath(o)}">${esc(label(o))} notes →</a>`).join('')}</span></div>
     <h1>${st ? esc(st) + ' ' : ''}${esc(Ogr(n))} ${esc(G.subject || 'Math')} Study Guides (Owl Notes)</h1>
-    <p class="on-sub">Binder-ready study sheets for every ${esc(og)} skill, ${isK2(g) ? 'made for a child and a grown-up to read together' : 'built for state test prep and homework help'}. Each sheet covers the big idea with a picture, the words to know, the rules, two worked examples, a mistake to watch for, ${isK2(g) ? 'something to do at home' : 'test tips'} and five quick checks${isK2(g) ? ', plus a Think harder page with a longer problem and three challenges' : /^[3-8]$/.test(String(g)) ? ', plus a Think harder page with a longer problem and three challenges' : /^R[3-8]$/.test(String(g)) ? ', plus a Think harder page with a short text to try, a harder question and three challenges' : /^S[3-8]$/.test(String(g)) ? ', plus a Think harder page with an investigation to read, a harder question and three challenges' : /^[HV]/.test(String(g)) && Object.values(N).every(n => n.deep || n.more) ? ', plus a Think harder page with a source or case to read, a harder question and three challenges' : ''}.</p>
-    ${S.paid ? '' : `<p class="on-sub on-pay"><b>${free.length} notes below are free to open and print in full.</b> Every other note shows its big idea, rules and first worked example. Unlock all ${total} ${esc(label(g))} notes, plus unlimited practice tests, from <b>${price(g)} a month</b>.</p>`}
+    <p class="on-sub">${total} one-page study sheets for ${esc(og)}, ${isK2(g) ? 'made for a child and a grown-up to read together' : 'built for state test prep and homework help'}. Each one explains one ${/^[HV]/.test(String(g)) ? 'topic' : 'skill'} with a picture, the rules, worked examples and quick checks.</p>
     <div class="on-cta">${S.paid ? `<a class="on-btn" href="${slink(g)}">Go to practice →</a>` : `<a class="on-btn on-pay" href="${plink(g)}">Try a free 10-question ${esc(label(g))} practice set →</a><a class="on-btn on-btn2 on-pay" href="/#pricing">See plans and pricing</a>`}${finder('Search notes')}</div><p class="on-found" id="onfound" role="status" hidden></p>
-    ${G.groups.map(([h, ids]) => `<h2 class="on-grp">${esc(h)}</h2>${blurb(ids)}<ul class="on-list">${ids.filter(k => N[k]).map(k => `<li data-w="${esc(terms(N[k]))}"><a href="${npath(g, k)}" target="_blank" rel="noopener">${esc(N[k].name)}${S.paid ? '' : open(g, k) ? ' <span class="on-free">Free</span>' : ' <span class="on-lock" aria-label="Included with a plan">🔒</span>'}<span class="on-desc">${esc(lead(N[k].big))}</span></a></li>`).join('')}</ul>`).join('')}
+    ${S.paid ? '' : `<ul class="on-plans on-pay"><li><b>Free:</b> ${free.length} notes to read and print in full, no account needed</li><li><b>Preview:</b> the other ${total - free.length} show the big idea, the picture, the rules and the first worked example</li><li><b>With a plan:</b> all ${total} notes and unlimited practice, from ${price(g)} a month</li></ul>
+    <section class="on-freebar on-pay" aria-labelledby="onfreeh"><h2 id="onfreeh">Free ${esc(og)} study sheets</h2><p>${order(g).filter(k => free.includes(k)).map(k => `<a href="${npath(g, k)}" target="_blank" rel="noopener">${esc(N[k].name)}</a>`).join('')}</p></section>`}
+    ${G.groups.map(([h, ids, cue]) => `<h2 class="on-grp" id="${slug(h)}">${esc(h)}</h2>${blurb([h, ids, cue])}<ul class="on-list">${ids.filter(k => N[k]).map(k => `<li data-w="${esc(terms(N[k]))}"><a href="${npath(g, k)}" target="_blank" rel="noopener">${esc(N[k].name)}${S.paid ? '' : open(g, k) ? ' <span class="on-free">Free</span>' : ' <span class="on-lock">Preview</span>'}<span class="on-desc">${esc(lead(N[k].big))}</span></a></li>`).join('')}</ul>`).join('')}
     <div id="onmore"></div>
     ${S.paid ? '' : `<section class="on-card on-end"><div><h2>Ready to print all ${total} ${esc(og)} study sheets?</h2>
       <p>Owlmark plans include the printable Owl Notes for Kindergarten to grade 8 (your subject, science and social studies on the One subject plan, every subject on the Family plan), plus talking owl lessons, mistake fingerprints and full-length state practice tests, all ad-free.</p>
@@ -57,6 +69,7 @@ function list(g){
       <li><b>Family ($9.99/mo or $79/yr):</b> every Owl Note in every subject, plus unlimited math, science, social studies and ELA reading practice for up to 3 kids</li></ul>
       <p class="on-gate-btns"><a class="on-btn" href="/#pricing">Unlock all notes from ${price(g)} a month</a><a class="on-btn on-btn2" href="/#signin">Sign in</a></p></div>
       ${free[0] ? `<a class="on-thumb" href="${npath(g, free[0])}"><img src="/notes-img/${slugOf(g)}.jpg" width="450" height="582" loading="lazy" alt="A printable ${esc(label(g))} Owl Note: ${esc(N[free[0]].name)}"><span>See a free note: ${esc(N[free[0]].name)}</span></a>` : ''}</section>`}
+    <section class="on-qa" id="faq"><h2 class="on-grp">Questions about ${esc(og)} Owl Notes</h2><div class="on-faq">${faq(g).map(([q, a, pay]) => `<div${pay ? ' class="on-pay"' : ''}><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join('')}</div></section>
     <p class="on-foot">Owl Notes are written by Owlmark. They are a study aid, not an official state document.</p>`;
 }
 function note(g, k){
@@ -110,7 +123,7 @@ function note(g, k){
     ${S.paid ? `<p class="on-noprint"><a href="${slink(g, k)}"><b>${topicFor(g, k) === k ? 'Practice this skill on Owlmark' : `Practice the closest skill on Owlmark: ${esc(NOTES[g][topicFor(g, k)].name)}`} →</b></a></p>` : `<p class="on-noprint"><a href="${plink(g)}"><b>Practice this skill on Owlmark${stateOf(g) ? ` (${esc(label(g))})` : subj(g) === 'social studies' ? ' (Texas grade 8 social studies)' : subj(g) === 'civics' ? ' (Massachusetts grade 8 civics)' : ''} →</b></a></p>`}
     <div class="on-nav">${prev ? `<a href="${npath(g, prev)}">← ${esc(NOTES[g][prev].name)}</a>` : '<span></span>'}${next ? `<a href="${npath(g, next)}">${esc(NOTES[g][next].name)} →</a>` : ''}</div>`;
 }
-return { list, note, topicFor, finder, terms, lead, order, gpath, npath, slug, open, label, gnum, subj, stateOf };
+return { list, faq, note, topicFor, finder, terms, lead, order, gpath, npath, slug, open, label, gnum, subj, stateOf };
 }
 if (typeof module !== 'undefined' && module.exports){ module.exports = make; return; }
 const root = document.getElementById('on'), g = document.body.dataset.g, k = document.body.dataset.k;
@@ -147,10 +160,10 @@ const spell = ws => { VOC = VOC || [...new Set(ALL.flatMap(n => n.text.trim().sp
     for (const v of VOC) if (Math.abs(v.length - w.length) <= lim){ const x = far(w, v); if (x < bd){ bd = x; best = v; } } if (best) changed = true; return best || w; }); return changed ? out : null; };
 const mk = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; };
 const card = n => { const li = mk('li'), a = mk('a', '', n.name + ' '); a.href = n.href; a.target = '_blank'; a.rel = 'noopener';
-  const l = mk('span', n.free ? 'on-free' : 'on-lock', n.free ? 'Free' : '🔒'); if (!n.free) l.setAttribute('aria-label', 'Included with a plan'); a.append(l, mk('span', 'on-from', n.label), mk('span', 'on-desc', n.lead)); li.append(a); return li; };
+  const l = mk('span', n.free ? 'on-free' : 'on-lock', n.free ? 'Free' : 'Preview'); a.append(l, mk('span', 'on-from', n.label), mk('span', 'on-desc', n.lead)); li.append(a); return li; };
 function find(){
   const box = document.getElementById('onq'), found = document.getElementById('onfound'), more = document.getElementById('onmore'); if (!box || !found || !more) return;
-  const menu = k === '-menu', lists = [...root.querySelectorAll('.on-list')], here = ((root.querySelector('.on-crumb span') || {}).textContent) || '', rest = [...root.querySelectorAll('.on-end,.on-menu,.on-grpd')];
+  const menu = k === '-menu', lists = [...root.querySelectorAll('.on-list')], here = ((root.querySelector('.on-crumb span') || {}).textContent) || '', rest = [...root.querySelectorAll('.on-end,.on-menu,.on-grpd,.on-qa,.on-freebar,.on-plans')];
   const num = x => +String(x).replace(/\D/g, ''), kind = x => /^[\dK]/.test(x) ? 'M' : x[0], st = x => /^H[A-Z]/.test(x) ? x.slice(0, 2) : '';
   // Same subject first, then the nearest grade. Another state's social studies comes last.
   const rank = (n, ws) => (st(n.key) && st(n.key) !== st(g) && !menu ? 100 : menu && st(n.key) ? 20 : 0) + (hit(n.nm, ws) ? 0 : 40) + (menu || kind(n.key) === kind(g) ? 0 : 10) + (menu ? 0 : Math.abs(num(n.key) - num(g)));
