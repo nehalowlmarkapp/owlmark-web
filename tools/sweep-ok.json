@@ -81,6 +81,12 @@
  "8|slope|1 opening",
  "8|lineq|0 opening",
  "8|lineq|1 opening",
+ "8|fin|0 opening",
+ "8|fin|1 opening",
+ "8|fin|2 opening",
+ "8|sys|0 opening",
+ "8|sys|1 opening",
+ "8|sys|2 opening",
  "8|prob|0 opening",
  "8|prob|1 opening"
 ]
