@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -507,21 +507,55 @@ T('units', {
   tip: 'Change one unit at a time, and write the unit next to every number. For square units, change the length and the width.' });
 
 T('urate', {
+  emoji: '🚶', title: 'Find the amount for one',
+  about: 'A unit rate tells how much you get for ONE: miles in one hour, dollars for one pound. When the amounts are fractions, the idea does not change. Divide by the amount that should become 1.',
   hook: 'A unit rate tells how much you get for ONE: miles in one hour, dollars for one pound. When the amounts are fractions, the idea does not change. If you walk 3/4 of a mile in a quarter of an hour, you walk four times as far in a whole hour, because four quarters make one hour.',
-  pic: ['3/4 mile in 1/4 hour', '3/4 ÷ 1/4 = 3/4 × 4', '= 3 miles in 1 hour'],
-  cap: 'A walk to school. Dividing by 1/4 is the same as multiplying by 4.',
-  bridge: 'The hose filled a pool in parts of an hour. The box below shows a walk that also takes only part of an hour. The steps show how to find the speed for one whole hour.',
-  steps: ['Speed means miles for ONE hour. So you divide the miles by the hours: 3/4 ÷ 1/4.', 'A quarter of an hour fits into one hour 4 times. That is why dividing by 1/4 is the same as multiplying by 4.', 'Multiply: 3/4 × 4 = 12/4 = 3. You walk 3 miles per hour.', 'Ask if it makes sense. A whole hour is longer than a quarter of an hour, so you must get farther than 3/4 mile. ✓', 'If you see a mixed number, change it into a fraction first: 1 1/2 = 3/2.'],
+  pic: null, ask: 'Mia walks to school. She walks 3/4 mile in 1/4 hour. What is her speed in miles per hour?',
+  fig: { k: 'card', t: 'Walk to school', s: 'Always the same speed', rows: [['In 1/4 hour', '3/4 mile'], ['In 1 hour', '? miles']] },
+  cap: 'You know the miles for a quarter of an hour. You want the miles for one hour.',
+  bridge: 'For the pool, you divided by the hours to find how much the hose fills in one hour. Mia’s walk to school works the same way. Divide the miles by the hours.',
+  steps: ['“Miles per hour” means the miles for ONE hour. So divide the miles by the hours: 3/4 ÷ 1/4.', 'A quarter of an hour fits into one hour 4 times. That is why dividing by 1/4 is the same as multiplying by 4.', 'Multiply: 3/4 × 4 = 12/4 = 3.', 'Ask if it makes sense. A whole hour is longer than a quarter of an hour, so Mia must get farther than 3/4 mile. ✓'],
+  ans: 'Mia walks 3 miles per hour.',
   watch: [
-    w('', 'A garden hose fills 2/3 of a small pool in 1/4 of an hour. The owner has half an hour before guests come. Will the pool be full in time?',
-      'Find how much the hose fills in ONE hour. Divide the pool by the hours: 2/3 ÷ 1/4. | Dividing by 1/4 is multiplying by 4: 2/3 × 4 = 8/3 = 2 2/3 pools in one hour. | In half an hour it fills half of that: 8/3 ÷ 2 = 4/3 of a pool. | 4/3 is more than 1 whole pool.',
-      'Yes, the pool will be full in time. In half an hour, the hose can fill 1 1/3 pools of that size.', 'Flip only the fraction that you divide by. 2/3 stays as it is.'),
-    w('the price of one pound', 'A piece of cheese weighs 3/4 pound and costs $8.25. What is the price of one pound?',
-      'You want dollars per pound, so divide the dollars by the pounds: 8.25 ÷ 3/4. | Multiply by the flip: 8.25 × 4/3 = 33/3 = 11. | Check: 3/4 pound is less than a pound, so a whole pound must cost more than $8.25. ✓',
-      'One pound of the cheese costs $11.00.')],
-  ex: { q: 'A painter finishes 5/6 of a room in 2/3 of an hour. At this speed, how many rooms does he paint in one hour?', a: '1 1/4 rooms', why: 'Step 1: You want rooms per hour, so divide the rooms by the hours: 5/6 ÷ 2/3.\nStep 2: Multiply by the flip: 5/6 × 3/2 = 15/12.\nStep 3: 15/12 = 5/4 = 1 1/4. He paints 1 1/4 rooms in one hour.\nWhy not 5/9 of a room? That is 5/6 × 2/3. In a whole hour he must paint more than in 2/3 of an hour.' },
-  wrong: ['5/9 of a room', '4/5 of a room', '1 1/2 rooms'],
-  tip: 'The unit after the word “per” is the one you divide by. Miles per hour: miles ÷ hours.' });
+    w('is it enough?', 'A garden hose fills 2/3 of a small pool in 1/4 hour. The owner has half an hour before the guests come. Will the pool be full in time?',
+      'Find how much the hose fills in ONE hour. Divide the pool by the hours: 2/3 ÷ 1/4. | Dividing by 1/4 is the same as multiplying by 4: 2/3 × 4 = 8/3. That is 2 2/3 pools in one hour. | In half an hour, the hose fills half as much: 8/3 ÷ 2 = 4/3. | 4/3 is 1 1/3, and that is more than 1 whole pool.',
+      'Yes, the pool will be full in time, because the hose can fill 1 1/3 pools of this size in half an hour.', 'Do not turn both fractions upside down. Only the fraction that you divide by changes. The 2/3 stays as it is.'),
+    w('with a mixed number', 'A drone takes photos of a farm. It flies 10 1/2 miles in 3/8 hour. How many miles per hour is that?',
+      'Write the mixed number as one fraction: 10 1/2 = 21/2. | “Miles per hour” means miles ÷ hours: 21/2 ÷ 3/8. | Multiply by the reciprocal of 3/8: 21/2 × 8/3 = 168/6 = 28. | Check the size. 3/8 hour is less than half an hour, so in one hour the drone must get more than twice as far as 10 1/2 miles. ✓',
+      'The drone flies 28 miles per hour.', 'Do not divide the 10 and the 1/2 one after the other. Change the mixed number to a fraction first.')],
+  turn: [
+    { q: 'A painter finishes 5/6 of a room in 2/3 hour. At this speed, how many rooms does the painter paint in one hour?', a: '1 1/4 rooms',
+      why: 'Step 1: You want the rooms for one hour, so divide the rooms by the hours: 5/6 ÷ 2/3.\nStep 2: Multiply by the reciprocal of 2/3: 5/6 × 3/2 = 15/12 = 1 1/4.\nStep 3: The painter paints 1 1/4 rooms in one hour.',
+      wrong: [['5/9 of a room', 'You multiplied by 2/3. In a whole hour, the painter must paint more than in 2/3 hour.'], ['4/5 of a room', 'You divided the hours by the rooms. That is the time for one room.'], ['1 1/2 rooms', 'You added the two fractions. For the amount in one hour, divide.']] },
+    { q: 'A ferry goes 13 1/2 miles in 3/4 hour. How many miles per hour is that?', a: '18 miles per hour',
+      why: 'Step 1: Write the mixed number as one fraction: 13 1/2 = 27/2.\nStep 2: Divide the miles by the hours: 27/2 ÷ 3/4 = 27/2 × 4/3 = 108/6 = 18.\nStep 3: The ferry goes 18 miles per hour.',
+      wrong: [['10 1/8 miles per hour', 'You multiplied by 3/4. In a whole hour, the ferry must get farther than 13 1/2 miles.'], ['54 miles per hour', 'You multiplied by 4 but did not divide by 3. The 13 1/2 miles are for THREE quarter hours.'], ['12 3/4 miles per hour', 'You subtracted. Miles and hours are different units, so divide.']] }],
+  lead: 'Now you can find the amount for one. In the next lesson, you use it to compare prices and to plan the time for a job.',
+  tip: 'The unit after the word “per” is the one you divide by. Miles per hour: miles ÷ hours.' }, {
+  emoji: '🧀', title: 'Compare and plan',
+  about: 'A price for 3/4 pound and a price for 1 1/2 pounds cannot be compared right away. Find the price of ONE pound for each. The same idea tells you how long a whole job will take.',
+  hook: 'Which is the better price, $8.25 for 3/4 pound or $15.00 for 1 1/2 pounds? You cannot tell yet, because the weights are different. Find the price of ONE pound for each piece. Then you compare two prices for the same weight, and the answer is easy to see.',
+  pic: null, ask: 'Two pieces of the same cheese are in the store. Which piece has the lower price per pound?',
+  fig: { k: 'card', t: 'Cheese', s: '', rows: [['Small piece', '3/4 pound', '$8.25'], ['Large piece', '1 1/2 pounds', '$15.00']], h: ['Piece', 'Weight', 'Price'] },
+  cap: 'The weights are different. Find the price of one pound for each piece.',
+  bridge: 'For the trail, you found the time for one whole job. The cheese below uses the same idea with prices: find the price of one pound for each piece, and then compare.',
+  steps: ['“Dollars per pound” means dollars ÷ pounds. For the small piece: $8.25 ÷ 3/4.', 'Multiply by the reciprocal of 3/4: $8.25 × 4/3 = $33 ÷ 3 = $11.00 for one pound.', 'Do the same for the large piece. Its weight is 1.5 pounds: $15.00 ÷ 1.5 = $10.00 for one pound.', 'Compare: $11.00 − $10.00 = $1.00.'],
+  ans: 'The large piece has the lower price per pound. One pound costs $10.00, compared to $11.00 for the small piece.',
+  watch: [
+    w('who is faster?', 'Two swimmers train in a lake. Kai swims 3/5 mile in 1/4 hour. Nora swims 1 1/2 miles in 2/3 hour. Who is faster, and by how much?',
+      'The times are different, so find the miles in ONE hour for each swimmer. | Kai: 3/5 ÷ 1/4 = 3/5 × 4 = 12/5. As a decimal, that is 2.4 miles per hour. | Nora: 1 1/2 ÷ 2/3 = 3/2 × 3/2 = 9/4. As a decimal, that is 2.25 miles per hour. | Compare: 2.4 − 2.25 = 0.15.',
+      'Kai is faster. Kai swims 2.4 miles per hour, and Nora swims 2.25 miles per hour, so the difference is 0.15 mile per hour.', 'Do not choose Nora only because 1 1/2 miles is the longer distance. She also needed more time.'),
+    w('how long does it take?', 'A team repairs a hiking trail. In 3 1/2 days, it finishes 2/5 of the trail. At this speed, how many days does the whole trail take?',
+      'This time, ONE means one whole trail. So divide the days by the part of the trail: 3 1/2 ÷ 2/5. | Write the mixed number as one fraction: 3 1/2 = 7/2. | Multiply by the reciprocal of 2/5: 7/2 × 5/2 = 35/4 = 8 3/4. | Check the size. 2/5 is less than half of the trail, so the whole trail must take more than 7 days. ✓',
+      'The whole trail takes 8 3/4 days.', 'Do not divide 2/5 by 3 1/2 here. That tells you the part of the trail for one day, not the days for the whole trail.')],
+  turn: [
+    { q: 'Rice costs $5.25 for 1 3/4 pounds at Store A. At Store B, it costs $2.10 for 3/4 pound. Which store has the lower price per pound?', a: 'Store B, with $2.80 for one pound',
+      why: 'Step 1: Store A: $5.25 ÷ 1.75 = $3.00 for one pound.\nStep 2: Store B: $2.10 ÷ 0.75 = $2.80 for one pound.\nStep 3: $2.80 is less than $3.00, so Store B has the lower price per pound.',
+      wrong: [['Store A, with $3.00 for one pound', 'That is the right price for Store A. How much does one pound cost at Store B?'], ['Store B, with $2.10 for one pound', '$2.10 is the price of 3/4 pound. How much does a whole pound cost?'], ['They have the same price per pound.', 'Divide the dollars by the pounds for each store.']] },
+    { q: 'A printer needs 4 1/2 minutes for 3/8 of a large poster. At this speed, how many minutes does the whole poster take?', a: '12 minutes',
+      why: 'Step 1: ONE means one whole poster, so divide the minutes by the part of the poster: 4 1/2 ÷ 3/8.\nStep 2: 9/2 × 8/3 = 72/6 = 12.\nStep 3: The whole poster takes 12 minutes.',
+      wrong: [['1 11/16 minutes', 'You multiplied by 3/8. The whole poster must take longer than 4 1/2 minutes.'], ['36 minutes', 'You multiplied by 8 but did not divide by 3. The 4 1/2 minutes are for THREE eighths.'], ['4 7/8 minutes', 'You added the two numbers. How long does ONE eighth of the poster take?']] }],
+  tip: 'Before you divide, say what ONE means: one hour, one pound or one whole job. Then divide by the number that belongs to it.' });
 
 T('fin', {
   hook: 'Money problems use the math you already know, with some new words. Simple interest is always a percent of the money you started with. Compound interest is a percent of all the money that is there now, so you also earn interest on earlier interest. That is why savings grow a little faster every year.',

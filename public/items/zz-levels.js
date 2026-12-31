@@ -38,6 +38,7 @@
   RSV('7', 'g7ab-0003 g7c-0004');
   // Proportional relationships: bare template questions with small numbers, replaced by g7-propr.js (2026-12-31).
   RSV('7', '7gen-isprop* 7gen-k1* 7gen-k2* 7gen-k3* 7gen-repr1* 7gen-repr2* g7r-tbl*');
+  RSV('7', 'g7q1-001 g7q1-002 g7q1-003 g7q1-004 g7q1-006 g7q1-007 g7q1-008 g7q1-009 g7q1-012 g7q1-013 g7q1-014 g7q1-015 g7q1-016 g7q1-018');   // replaced by g7-urate.js
   RSV('7', '7gen-prop1* 7gen-prop2*');   // the same for proportions, replaced by g7-prop.js
   // One-line stories with new numbers each time. The questions of g7-real.js and g7-life*.js stand in front now.
   KEEP('7', 1, `7gen-repr1 7gen-pct1 7gen-pct2 7gen-pct3 7gen-sample 7gen-sys 7gen-two3 7gen-comp 7gen-circ2 7gen-cylsa3 7gen-cylv2 7gen-theo2 7gen-ratw2 7gen-ratw3
