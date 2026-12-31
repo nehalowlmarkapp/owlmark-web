@@ -90,6 +90,9 @@
   RSV('5', 'g5r-150..151 g5r-154 g5r-157 g5r-354 g5t-0028 g5t-0034..35 g5t-0037 g5r-172 g5r-177 b5cmpf-g4r-133 b5cmpf-g4r-135 b5cmpf-g4r-315 b5cmpf-g4r-317');
   KEEP('5', 3, '5gen-multi3 5gen-ooo1 5gen-ooo2 5gen-ooo3 5gen-unk2 5gen-rule1 5gen-rule3 5gen-vol1 5gen-vol2 5gen-volw2 5gen-volw3');
   KEEP('5', 3, '5gen-decarea2 5gen-decarea3 5gen-multi2 b5sa-6gen-sa2 b5tria-6gen-comp2 b5tria-6gen-comp3 b5tria-6gen-tri2');
+  KEEP('5', 5, '5gen-money1');
+  KEEP('5', 4, 'b5tsum-8gen-tang1 5gen-coord2 b5prob-7gen-space 5gen-quad52');
+  KEEP('5', 3, '5gen-conv1 5gen-conv2 5gen-conv3 5gen-money2 5gen-money3 5gen-lgraph1 5gen-lgraph2 5gen-lgraph3 5gen-lpf1 5gen-lpf2 5gen-quad51 5gen-solids1 5gen-solids2 5gen-solids3 5gen-tri1 b5ang-4gen-angle2');
   RSV('5', '5gen-mult3* g5r-15 g5r-18 g5r-6 g5v-0005..7 g5r-25 g5r-34 g5v-0011..13 g5r-42 g5r-55 g5r-68 g5r-73 g5r-83 g5r-107 g5r-94 g5r-99 g5v-0019..21');
   RSV('6', 'g6v-0062..64 g6t-0055..57 g6k-0020 g6o-0008 b6prob-g7v-0036..38 b6prob-g7v-0041..43 b6prob-g7t-0037..39');
   KEEP('6', 2, `6gen-nline1 6gen-opp1 6gen-nline2 6gen-opp2 6gen-order2 6gen-order3 6gen-abs2 6gen-intas1 6gen-intas2 6gen-intas3 6gen-intmd2 6gen-frmd2 6gen-decm1 6gen-decm2 6gen-decm3 6gen-multi2 6gen-multi3 6gen-gcf1 6gen-gcf2 6gen-prime 6gen-dist 6gen-pow1 6gen-pow2 6gen-pow3 6gen-fdp2 6gen-fdp3 6gen-rtable 6gen-rate1 6gen-unit1 6gen-rate2 6gen-pct1 6gen-pct2 6gen-pct3 tp-tx-6-salary tp-tx-6-register 6gen-eval1 6gen-eval2 6gen-eval3 6gen-words1 6gen-equiv1 6gen-equiv2 6gen-equiv3 6gen-eqas1 6gen-eqmd1 6gen-sol 6gen-eqas2 6gen-eqfd2 6gen-eqfd3 6gen-eqmd2 6gen-ineq1 6gen-ineq2 6gen-cdist 6gen-plot1 6gen-plot2 6gen-rect 6gen-comp2 6gen-tri2 6gen-vol2 6gen-sa2 6gen-sa3`);
