@@ -3591,7 +3591,7 @@ function question(){
   app.querySelectorAll('[data-fc]').forEach(x => { x.oninput = () => { const v = (Array.isArray(st.ans[it.id]) ? st.ans[it.id] : []).slice(); v[+x.dataset.fc] = x.value; st.ans[it.id] = v; save(); };
     x.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); const n = app.querySelector(`[data-fc="${+x.dataset.fc + 1}"]`); (n || document.getElementById('next')).focus(); }; });
   const wr = document.getElementById('wr');
-  if (wr) wr.oninput = () => { st.ans[it.id] = wr.value; save(); const c = document.getElementById('wrn'); if (c) c.textContent = wr.value.trim().split(/\s+/).filter(Boolean).length + ' words'; };
+  if (wr) wr.oninput = () => { st.ans[it.id] = wr.value; save(); const c = document.getElementById('wrn'); if (c){ c.className = 'note'; c.removeAttribute('role'); } if (c) c.textContent = wr.value.trim().split(/\s+/).filter(Boolean).length + ' words'; };
   const ent = document.getElementById('ent');
   if (ent){ ent.oninput = () => { st.ans[it.id] = ent.value; save(); }; ent.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); document.getElementById('next').click(); } }; }
   // After Check answer, Enter moves on to the next question.
@@ -3632,7 +3632,7 @@ function question(){
   app.querySelectorAll('[data-m]').forEach(s => s.onchange = () => {
     const v = st.ans[it.id] || []; v[+s.dataset.m] = s.value; st.ans[it.id] = v; save();
   });
-  if (chk && wr) wr.readOnly = true;   // the list and the sample answer are on the screen now, so the answer stays as the child wrote it
+  if (chk && wr){ wr.readOnly = true; const n = document.getElementById('wrn'); if (n) n.textContent += ' · 🔒 Saved. This answer cannot be changed now.'; }   // the list and the sample answer are on the screen now, so the answer stays as the child wrote it
   if (chk) app.querySelectorAll('input, select, [data-p], [data-h], [data-bv], [data-ins], [data-np]').forEach(el => el.disabled = true);
   if (hintOn && it.type === 'mc'){ const w = app.querySelector(`input[name=q][value="${st.try1[it.id]}"]`); if (w){ w.disabled = true; w.closest('.opt').classList.add('tried'); } }
   const fin = !tp && (st.i === n-1 || (st.i === items.length-1 && st.end));
@@ -3641,6 +3641,8 @@ function question(){
   document.getElementById('back').onclick = () => go(-1);
   document.getElementById('next').onclick = () => {
     if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = it.type === 'write' ? 'Write an answer first' : 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
+      // A few random letters are not an answer: ask once for a sentence before the checklist and the sample answer open.
+      if (it.type === 'write' && gnum() > 2 && String(v).trim().split(/\s+/).length < 5 && st.wnudge !== it.id){ st.wnudge = it.id; const n = document.getElementById('wrn'); if (n){ n.className = 'err'; n.setAttribute('role', 'alert'); n.textContent = 'Try to write at least one full sentence first. After you press Check answer, you cannot change it.'; } if (wr) wr.focus(); return; }
       if (Array.isArray(v) && it.type !== 'write' && !hasAns(it, v)){ const nb = document.getElementById('next'); nb.textContent = 'Finish your answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = retry ? 'Check again' : 'Check answer'; }, 1800); return; } // a half-done answer does not use up a try
       if (!retry && canRetry && !correct(it, v)){ st.try1 = st.try1 || {}; st.try1[it.id] = Array.isArray(v) ? JSON.parse(JSON.stringify(v)) : v; if (!Array.isArray(v)) st.ans[it.id] = it.type === 'entry' ? '' : undefined; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); const e2 = document.getElementById('ent'); if (e2) e2.focus(); return; }
       st.chk = st.chk || {}; st.chk[it.id] = 1; save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
