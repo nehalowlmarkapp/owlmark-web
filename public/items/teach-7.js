@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -334,21 +334,55 @@ T('propr', {
   tip: 'Put your finger on x = 1 and go up to the line. The height you read is the unit rate.' });
 
 T('propw', {
-  hook: 'Most everyday rate problems can be solved with one idea: find the amount for ONE, and then multiply. If you know what 1 pound costs, you know the price of any number of pounds. The amount for one is called the unit rate.',
-  pic: ['3 pounds → $17.97', '1 pound → $17.97 ÷ 3 = $5.99', '7 pounds → 7 × $5.99 = $41.93'],
-  cap: 'Ground turkey. First find the price of one pound. Then you know every other price.',
-  bridge: 'For the almonds, you found the price of one pound at each store. The box below uses the same idea to go from the price of 3 pounds of ground turkey to the price of 7 pounds.',
-  steps: ['You know that 3 pounds cost $17.97, and you want the price of 7 pounds. Go through ONE pound.', 'Divide to get the price of one pound: $17.97 ÷ 3 = $5.99. This is the unit rate.', 'Multiply by the pounds you want: 7 × $5.99 = $41.93.', 'Ask if it makes sense. 7 pounds is more than twice 3 pounds, and $41.93 is more than twice $17.97. ✓ So 7 pounds cost $41.93.'],
+  title: 'Go through the amount for one',
+  about: 'Many everyday problems have a rate that stays the same: a price per pound, miles per hour, cups per batch. Find the amount for one first. Then you can multiply to get any other amount.',
+  hook: 'Many everyday problems have a rate that stays the same: a price per pound, miles per hour, cups per batch. One idea solves them all. Find the amount for ONE, and then multiply. If you know what 1 pound costs, you know the price of any number of pounds.',
+  pic: null, ask: 'A family buys 3 pounds of ground turkey for $17.97. What would 7 pounds cost at the same price per pound?',
+  fig: { k: 'card', t: 'Ground turkey', s: 'Same price for every pound', rows: [['3 pounds', '$17.97'], ['1 pound', '?'], ['7 pounds', '?']] },
+  cap: 'Go from 3 pounds to 1 pound, and then from 1 pound to 7 pounds.',
+  bridge: 'For the almonds, you found the price of one pound at each store. The next example uses the same idea to go from the price of 3 pounds of ground turkey to the price of 7 pounds.',
+  steps: ['You know the price of 3 pounds, and you want the price of 7 pounds. Go through ONE pound.', 'Divide to get the price of one pound: $17.97 ÷ 3 = $5.99. This is the unit rate.', 'Multiply by the pounds you want: 7 × $5.99 = $41.93.', 'Ask if it makes sense. 7 pounds is more than twice 3 pounds, and $41.93 is more than twice $17.97. ✓'],
+  ans: '7 pounds of ground turkey would cost $41.93.',
   watch: [
-    w('', 'Two stores sell the same almonds. At Green Market, 3 pounds cost $20.25. At City Foods, 5 pounds cost $32.50. Mr. Ortiz needs 8 pounds. How much does he save if he goes to the cheaper store?',
-      'Find the price of one pound at each store. Green Market: $20.25 ÷ 3 = $6.75. | City Foods: $32.50 ÷ 5 = $6.50. That is cheaper. | The difference is $6.75 − $6.50 = $0.25 for each pound. | For 8 pounds: 8 × $0.25 = $2.00.',
+    w('compare two stores', 'Two stores sell the same almonds. At Green Market, 3 pounds cost $20.25. At City Foods, 5 pounds cost $32.50. Mr. Ortiz needs 8 pounds. How much does he save if he goes to the cheaper store?',
+      'Find the price of one pound at Green Market: $20.25 ÷ 3 = $6.75. | Find the price of one pound at City Foods: $32.50 ÷ 5 = $6.50. That is cheaper. | The difference is $6.75 − $6.50 = $0.25 for each pound. | For 8 pounds: 8 × $0.25 = $2.00.',
       'Mr. Ortiz saves $2.00 at City Foods. There he pays $52.00 instead of $54.00 at Green Market.', 'Do not compare $20.25 with $32.50. Those are prices for different amounts.'),
-    w('with fractions', 'A recipe uses 3/4 cup of sugar for 2 batches of cookies. For a bake sale you want 5 batches. How much sugar do you need?',
-      'Sugar for one batch: 3/4 ÷ 2 = 3/8 cup. | Five batches: 5 × 3/8 = 15/8 cups. | 15/8 = 1 7/8, because 8/8 is one whole cup and 7/8 is left.',
-      'You need 1 7/8 cups of sugar for 5 batches.')],
-  ex: { q: 'A pack of 5 notebooks costs $13.45. At the same price for each, how much do 3 notebooks cost?', a: '$8.07', why: 'Step 1: Find the price of one notebook: $13.45 ÷ 5 = $2.69.\nStep 2: Multiply by 3: 3 × $2.69 = $8.07. Three notebooks cost $8.07.\nWhy not $22.42? Three notebooks cannot cost more than five. There the 3 and the 5 were switched.' },
-  wrong: ['$2.69', '$4.48', '$22.42'],
-  tip: 'Write the unit next to every number: dollars per pound, cups per batch. The units tell you what to divide by.' });
+    w('with fractions', 'A recipe uses 3/4 cup of sugar for 2 batches of cookies. For a bake sale, a class wants to make 5 batches. How much sugar does it need?',
+      'Find the sugar for one batch: 3/4 ÷ 2 = 3/8 cup. | Five batches need 5 × 3/8 = 15/8 cups. | Write it as a mixed number. 8/8 is one whole cup, and 7/8 is left, so 15/8 = 1 7/8.',
+      'The class needs 1 7/8 cups of sugar for 5 batches.', 'Do not multiply 3/4 by 5. The 3/4 cup is for two batches, not for one.')],
+  turn: [
+    { q: 'A plane flies 1,380 miles in 3 hours. At this speed, how far does it fly in 7 hours?', a: '3,220 miles',
+      why: 'Step 1: Find the miles for one hour: 1,380 ÷ 3 = 460.\nStep 2: Multiply by 7 hours: 7 × 460 = 3,220.\nStep 3: The plane flies 3,220 miles in 7 hours.',
+      wrong: [['1,384 miles', 'You added the 4 extra hours to the miles. How far does the plane fly in ONE hour?'], ['460 miles', 'That is the distance for one hour. The question asks about 7 hours.'], ['9,660 miles', 'The 1,380 miles are for 3 hours, not for one.']] },
+    { q: 'A painter uses 2 1/2 gallons of paint for 4 rooms of the same size. How much paint do 10 rooms need?', a: '6 1/4 gallons',
+      why: 'Step 1: Find the paint for one room: 2 1/2 ÷ 4 = 2.5 ÷ 4 = 0.625 gallon.\nStep 2: Multiply by 10 rooms: 10 × 0.625 = 6.25.\nStep 3: 6.25 is 6 1/4, so 10 rooms need 6 1/4 gallons of paint.',
+      wrong: [['8 1/2 gallons', 'You added 6 for the 6 extra rooms. Does one room need a whole gallon?'], ['25 gallons', 'The 2 1/2 gallons are for 4 rooms, not for one.'], ['5 gallons', 'That is the paint for 8 rooms. The question asks about 10.']] }],
+  lead: 'You can now go through one to any amount. In the next lesson, the problem has a second part: a limit, or something that you can buy only as a whole.',
+  tip: 'Write the unit next to every number: dollars per pound, cups per batch. The units tell you what to divide by.' }, {
+  emoji: '🧭', title: 'Problems with a second step',
+  hook: 'Real problems often do not end with the proportion. You may have to compare the result with a limit, keep something back, or buy whole cans and boxes. So solve in two parts. First find the amount you need. Then go back to the question and ask what it wants to know.',
+  pic: null, ask: 'A driver starts a trip of 420 miles with a full tank. Can the car make the trip without a stop for gas?',
+  fig: { k: 'card', t: 'Car notes', s: 'Blue van', rows: [['Last trip', '195 miles, 7.5 gallons'], ['Tank when full', '18 gallons'], ['Next trip', '420 miles']] },
+  cap: 'The last trip tells you how much gas the van uses.',
+  bridge: 'In the example, you had to round up to whole cans. The van below has a different second step. This time, you compare the result with a limit.',
+  steps: ['The last trip gives the rate. One gallon takes the van 195 ÷ 7.5 = 26 miles.', 'Find how far a full tank goes: 18 × 26 = 468 miles.', 'Go back to the question. The trip is 420 miles, and 468 is more than 420.', 'So the gas is enough, and there is some left for 468 − 420 = 48 more miles.'],
+  ans: 'Yes, the van can make the trip without a stop. A full tank is enough for 468 miles, and the trip is only 420 miles.',
+  watch: [
+    w('round up to whole cans', 'A school paints a gym wall that is 84 feet long and 20 feet high. One can of paint covers 350 square feet and costs $32. How much does the paint cost?',
+      'Find the area of the wall: 84 × 20 = 1,680 square feet. | Find the cans: 1,680 ÷ 350 = 4.8. | The store sells only whole cans, so the school must buy 5 cans. | 5 cans cost 5 × $32 = $160.',
+      'The paint costs $160. The school needs 4.8 cans, but it can buy only whole cans, so it pays for 5.', 'Do not multiply $32 by 4.8. You cannot buy a part of a can.'),
+    w('something must stay', 'A boat uses 45 gallons of fuel in 6 hours. Its tank holds 150 gallons, but 30 gallons must always stay in the tank. For how many hours can the boat go out?',
+      'Find the fuel for one hour: 45 ÷ 6 = 7.5 gallons. | The boat may not use all of the fuel: 150 − 30 = 120 gallons. | Find how many hours 120 gallons last: 120 ÷ 7.5 = 16.',
+      'The boat can go out for 16 hours, because it may use only 120 of the 150 gallons.', 'Do not divide 150 by 7.5. Then the boat would come back with an empty tank.')],
+  turn: [
+    { q: 'A class of 340 students goes on a trip. A bus has 48 seats and costs $575 for the day. How much do the buses cost?', a: '$4,600',
+      why: 'Step 1: Find the number of buses: 340 ÷ 48 is about 7.1.\nStep 2: 7 buses have only 7 × 48 = 336 seats, so 4 students would have no seat. The school needs 8 buses.\nStep 3: 8 buses cost 8 × $575 = $4,600.',
+      wrong: [['$4,025', 'That is the price of 7 buses. How many seats do 7 buses have?'], ['$575', 'That is the price of one bus.'], ['$27,600', 'You multiplied $575 by the 48 seats. You pay for each bus, not for each seat.']] },
+    { q: 'A phone uses 24% of its battery in 3 hours. It is at 100% now. A warning comes at 20%. After how many hours does the warning come?', a: '10 hours',
+      why: 'Step 1: Find how much the phone uses in one hour: 24 ÷ 3 = 8%.\nStep 2: The warning comes at 20%, so the phone can use 100 − 20 = 80% before that.\nStep 3: 80 ÷ 8 = 10, so the warning comes after 10 hours.',
+      wrong: [['12.5 hours', 'That is when the battery is empty. The warning comes earlier.'], ['2.5 hours', 'That is how long the last 20% lasts. How long does it take to get DOWN to 20%?'], ['8 hours', 'The 8 is the percent that the phone uses in one hour.']] }],
+  lead: 'Before you choose an answer, read the question once more. Did it ask for the amount, for the rest, for the cost, or for a yes or no?',
+  tip: 'Put a line under the words "at least", "must stay", "whole" and "enough". They tell you what the second step is.' });
 
 T('pct', {
   title: 'Discount, tax and tip', pic: null, cap: null,
