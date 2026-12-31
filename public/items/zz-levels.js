@@ -155,6 +155,9 @@
     g5r-256 g5r-257 g5r-264 g5r-265 g5r-266 g5r-269 g5r-270 g5r-271 g5r-279 g5r-280 g5r-281 g5r-286 g5r-295 g5r-296 g5r-297 g5r-305 g5r-306 g5r-307 g5r-312
     g5r-313 g5r-314 g5r-318 g5r-319 g5r-325 g5r-328 g5r-329 g5r-330 g5r-340 g5r-341 g5r-343 g5r-349 g5r-355 g5r-356 g5r-357 g5r-366`);
   KEEP('5', 6, `5gen-mult1 5gen-mult2 5gen-div1 5gen-div2 5gen-div3 5gen-decmd2 5gen-decmd3 5gen-conv1 5gen-conv2 5gen-conv3 5gen-lgraph1 5gen-lgraph2 5gen-lgraph3 5gen-lpf1`);
+  // grade 4, Dec 31: too many of one kind (first five topics)
+  RSV('4', `4gen-facts1-03 4gen-facts1-05..08 4gen-facts1-11 4gen-facts1-17 4gen-facts1-19 4gen-facts1-25..26 4gen-facts1-28 4gen-facts2-02 4gen-facts2-05 4gen-facts2-07 4gen-facts2-15 4gen-facts2-21 4gen-facts2-29 4gen-facts3-10..11 4gen-facts3-13..15 4gen-facts3-22 4gen-facts3-29 4gen-round1-03 4gen-round1-09 4gen-round1-15 4gen-round2-07 4gen-round2-10 4gen-round2-15 4gen-round3-02 4gen-round3-04 4gen-round3-13 4gen-cmp2-05 4gen-cmp2-10..11 4gen-m322-20 4gen-m322-22..23 4gen-m322-30 4gen-m323-06..08 g4r-46 g4r-48..50 g4r-52..55`);
+  RSV('4', `4gen-rem2-03 4gen-rem2-05..06 4gen-rem3-05 g4r-68 g4r-70..71 g4r-73 g4r-104 g4k-0005..7 g4k-0009 g4t-0024..26 4gen-est3-08 4gen-est3-18 g4r-95 g4r-87 g4r-274`);
 
   // Grade 4 math, against the 2025 and 2026 MCAS results.
   LV('4', 3, `4gen-tenhund3* g4m-0020 g4m-0133 4gen-round3* g4m-0006 g4m-0111 g4r-68..71 4gen-rem3* g4m-0113..114 4gen-prime2* g4o-0018..20 4gen-patx3*
