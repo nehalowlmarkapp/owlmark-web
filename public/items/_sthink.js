@@ -22,9 +22,9 @@ window.OWL_SCI_THINK = (g, pre, build, opt = {}) => {
   const turn = (l, k) => { const a = l.slice(1), at = k % l.length; a.splice(at, 0, l[0]); return [a, at]; };
   const mc = (c, diff, stem, choices, why, fig) => put(c, { type: 'mc', diff, stem, choices, answer: 0, why, ...(fig ? { fig } : {}) });
   const easy = (c, diff, stem, choices, why, fig) => put(c, { type: 'mc', think: undefined, diff, stem, choices, answer: 0, why, ...(fig ? { fig } : {}) });
-  // lv: a question for one of the five levels (see qLv in app.js). 1 one fact in one short question; 2 one step; 3 two steps; 5 four steps or more.
+  // lv: a question for one of the five levels (see qLv in app.js). 1 one fact in one short question; 2 one step; 3 two steps; 4 a harder one with a reason to weigh; 5 four steps or more.
   const lv = (c, v, stem, choices, why, fig) => { const steps = why.split(' | ').length - 1; if (v === 5 && steps < 4) throw new Error(`${pre}${n + 1}: an extra hard question needs four steps`);
-    put(c, { type: 'mc', think: v === 5 ? true : undefined, ...(v === 2 ? { one: true } : v === 3 ? { more: true } : {}), diff: v === 1 ? 1 : v === 5 ? 4 : 2, stem, choices, answer: 0, why, ...(fig ? { fig } : {}) }); };
+    put(c, { type: 'mc', think: v >= 4 ? true : undefined, ...(v === 2 ? { one: true } : v === 3 ? { more: true } : {}), diff: v === 1 ? 1 : v === 5 ? 4 : v === 4 ? 3 : 2, stem, choices, answer: 0, why, ...(fig ? { fig } : {}) }); };
   const sort = (c, diff, stem, tiles, bins, answer, why, fig) => put(c, { type: 'drag', diff, stem, tiles, bins, answer, why, ...(fig ? { fig } : {}) });
   const two = (c, a, b, why, fig) => put(c, { type: 'ebsr', diff: 3, stem: 'This question has two parts. Answer Part A, then Part B.',
     parts: [a, b].map(([stem, l], i) => { const [choices, answer] = turn(l, n + i * 2 + stem.length); return { type: 'mc', stem, choices, answer }; }), why, ...(fig ? { fig } : {}) });
