@@ -55,6 +55,11 @@
   LV('8', 4, `g8j-0002 g8y-0049 g8f-0027 g8t-0012 g8t-0014..17 g8y-0050 g8y-0009..10 g8y-0013 g8f-0019 g8j-0020 g8y-0005 g8h-0033..34 g8y-0031 g8j-0022
     g8j-0024 g8f-0017 g8f-0007 g8y-0042 g8y-0041 g8j-0029 g8y-0038 g8y-0048 g8f-0006 g8f-0011 g8y-0002 g8y-0004 g8i-0012 g8y-0023 g8y-0024 g8nd-016`);
   LV('8', 2, `b8pct-7gen-pct1*`);
+  // One-line stories with one or two plain steps are like the EASIER questions of a state test (Nehal, 2026-12-30: "Few questions felt real").
+  LV('7', 2, `g7nb-004..010 g7nb-022..024 7gen-circ2-01 g7q1-006 g7lf-0046 g7r-can-04 g7r-gym-04 7gen-two3-08 g7r-wheel-01 g7r-pool-01 7gen-theo2-04 g7r-bag-01
+    7gen-cylv2-04 b7slope-g8r-plant-01`);
+  LV('6', 2, `g6r-sale-01 g6lf-0030 b6circle-7gen-circ2* b6circle-g7r-wheel* b6circle-g7r-pool* b6prob-g7r-bag-01 g6r-left-01 g6lh-0011`);
+  LV('8', 2, `b8pct-g7lf-0046 8gen-write2-01 g8r-plant-01 g8o-0011`);
   KEEP('8', 1, `8gen-sciw 8gen-rep2 8gen-rep3 8gen-interp 8gen-write2 8gen-sim2 8gen-pyth3 g8r-root g8r-plans g8r-plant g8r-drain g8r-gyms g8r-dist g8r-shadow
     g8r-area g8r-sq g8r-light g8r-taxi g8r-fit g8r-ladder g8r-coin b8pct-7gen-pct1 b8pct-7gen-pct2 b8pct-7gen-pct3 b8pct-g7r-chg b8area-7gen-comp b8area-g7r-trap
     b8sa-7gen-cylsa3 b8sa-7gen-cylv2 b8sa-g7r-can b8expr-g7r-rect b8fdp-g7r-free`);
