@@ -498,7 +498,7 @@ function showLesson(id, start, page = 1, pi = null){
       ${pics(L)}
       <h4>How to ${howTo()} it</h4><ol class="lsteps">${L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join('')}</ol>
       ${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}
-      <div class="row-b" style="margin-top:18px"><button class="sun" type="button" id="lnext">Next: Watch me</button><button class="ghost" type="button" id="lback">Back</button></div></div>`;
+      <div class="row-b" style="margin-top:18px"><button class="sun" type="button" id="lnext">Next: Watch me</button><button class="ghost" type="button" id="lback">${pi ? `Back to Lesson ${pi}` : 'Back'}</button></div></div>`;
     document.getElementById('lnext').onclick = () => showLesson(id, start, 2, pi);
     app.querySelectorAll('[data-lp]').forEach(b => b.onclick = () => showLesson(id, start, 1, +b.dataset.lp));
     owlTalk(L);
@@ -527,7 +527,8 @@ function showLesson(id, start, page = 1, pi = null){
   if (say) say.onclick = () => {
     const parts = [...app.querySelectorAll('.lesson h3, .lhook p, .lpic div, .lcap, .lesson h4, .lsteps li, .ltip, .lq, .lcare, .lturn > p, [data-lc]')].flatMap(e => e.matches('li') ? boxTexts(e) : [e.textContent]);
     readOut(parts, say, vBase()); };
-  const bk = document.getElementById('lback'); if (bk) bk.onclick = () => render();
+  // Back on the first page of Lesson 2 leads to Lesson 1, not out of the topic (Nehal 2026-12-31).
+  const bk = document.getElementById('lback'); if (bk) bk.onclick = () => pi ? showLesson(id, start, 2, pi - 1) : render();
   goPractice();
 }
 /* Weekly practice plan (Family plan): 36 weeks, three practice days a week. Progress is kept on this device per child. */
