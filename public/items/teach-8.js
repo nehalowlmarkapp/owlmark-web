@@ -523,4 +523,55 @@ T('roots', {
       wrong: [['0.05 meter', '0.05 × 0.05 × 0.05 is only 0.000125.'], ['0.35 meter', 'You took the square root. For a cube, you need three equal factors.'], ['0.04 meter', 'You divided by 3. Which number, used as a factor three times, gives 0.125?']] }],
   tip: 'Squares: two answers, + and −. Cubes: one answer with the same sign as the cube.' });
 
+T('slope', {
+  emoji: '⛰️', title: 'Slope: rise divided by run',
+  about: 'Slope tells you how steep a line is and in which direction it goes. Divide the change in y (the rise) by the change in x (the run). A line that goes up to the right has a positive slope, and a line that goes down has a negative slope.',
+  hook: 'Two trails go up a hill. One rises 200 feet, and the other one rises 300 feet. Which one is steeper? You cannot tell yet, because you do not know how far forward each trail goes. If the first one rises 200 feet on 1,000 feet, that is 0.2 foot for each foot forward. If the second one rises 300 feet on 3,000 feet, that is only 0.1 foot for each foot forward. So the first trail is steeper. This number is called the slope: rise divided by run. Rise means how much a line goes up or down. Run means how far it goes to the right.',
+  pic: null, ask: 'What is the slope of the line in the graph?',
+  fig: { k: 'fgr', xl: 'x', yl: 'y', xm: 8, ym: 20, xs: 1, ys: 2, ln: [[[0, 1], [7.6, 20]]], dots: [[2, 6, '(2, 6)'], [6, 16, '(6, 16)']] },
+  cap: 'Two points on the line are marked. You need no more than that.',
+  bridge: 'With (2, 5) and (6, 17), you found the slope from two pairs of numbers. In the graph, you read the two points from the line first.',
+  steps: ['Read two points from the line: (2, 6) and (6, 16).', 'Rise: y changes from 6 to 16. That is 16 − 6 = 10.', 'Run: x changes from 2 to 6. That is 6 − 2 = 4.', 'Slope = rise ÷ run = 10 ÷ 4 = 2.5.'],
+  ans: 'The slope is 2.5. The line goes up by 2.5 for each step to the right.',
+  watch: [
+    w('from two points', 'What is the slope of the line through (2, 5) and (6, 17)?',
+      'Rise: the change in y is 17 − 5 = 12. | Run: the change in x is 6 − 2 = 4. | Divide the rise by the run: 12 ÷ 4 = 3.',
+      'The slope is 3. The line goes up by 3 for each step to the right.', 'Do not change the order. If you start with 17 on top, start with 6 at the bottom, because both belong to the same point.'),
+    w('a road that goes down', 'At a rest stop, a mountain road is 4,850 feet above the sea. After 2,000 feet forward, it is only 4,730 feet above the sea. What is its slope?',
+      'The height changes from 4,850 to 4,730: 4,730 − 4,850 = −120 feet. | The run is 2,000 feet. | Slope = −120 ÷ 2,000 = −0.06.',
+      'The slope is −0.06. The road goes down 6 feet for each 100 feet forward. A road sign calls that a 6% grade.', 'Do not leave out the minus sign. It tells you that the road goes down.')],
+  turn: [
+    { q: 'What is the slope of the line through (−3, 8) and (5, −8)?', a: '−2',
+      why: 'Step 1: The rise is −8 − 8 = −16.\nStep 2: The run is 5 − (−3) = 8.\nStep 3: −16 ÷ 8 = −2. The line goes down by 2 for each step to the right.',
+      wrong: [['2', 'From (−3, 8) to (5, −8), does the line go up or down?'], ['−8', 'What is 5 − (−3)? Subtracting a negative number is like adding.'], ['−1/2', 'You divided the run by the rise. The rise belongs on top.']] },
+    { q: 'A trail begins at 6,240 feet above the sea and ends at 7,140 feet. It goes 7,500 feet forward. What is its slope?', a: '0.12',
+      why: 'Step 1: The trail rises 7,140 − 6,240 = 900 feet.\nStep 2: The run is 7,500 feet.\nStep 3: 900 ÷ 7,500 = 0.12, so it rises 12 feet for each 100 feet forward.',
+      wrong: [['0.95', 'You used the height at the end. How many feet does the trail RISE?'], ['8.3', 'You divided the run by the rise. The rise belongs on top.'], ['900', 'That is the rise. Now divide it by the run.']] }],
+  lead: 'A slope can also be a price or a speed. The next lesson shows how you read that from a graph, a table or an equation.',
+  tip: 'Rise on top, run at the bottom. Start with the same point in both places.' }, {
+  emoji: '🏭', title: 'Slope as a speed or a price', re: 'each|per|minute|hour|month|cost|price|faster|proportional|rate',
+  about: 'In a real situation, the slope tells you how much there is for one minute, one hour or one pound. If the graph also goes through (0, 0), the two amounts are proportional.',
+  hook: 'If you pay $24 for 6 pounds of apples and $40 for 10 pounds, the price goes up by $16 for 4 more pounds. That is $4 for each pound, and $4 is the slope. You find it in different places. In a graph, it is rise divided by run. In a table, it is the change in one row divided by the change in the other row. In an equation such as y = 4x, it is the number in front of x. For 0 pounds you pay $0, so the line starts at (0, 0). Then the price and the weight are called proportional.',
+  pic: null, ask: 'Machine A is in the graph. Machine B fills y = 52x bottles in x minutes. Which machine is faster?',
+  fig: { k: 'fgr', xl: 'Minutes', yl: 'Bottles', xm: 6, ym: 360, xs: 1, ys: 60, ln: [[[0, 0], [6, 360]]], dots: [[2, 120, '(2, 120)'], [5, 300, '(5, 300)']] },
+  cap: 'The graph shows how many bottles Machine A fills.',
+  bridge: 'For the gravel, you found the price of one ton from a table. Now you find the bottles for one minute from a graph and from an equation.',
+  steps: ['Read two points from the graph: (2, 120) and (5, 300).', 'Rise: 300 − 120 = 180 bottles. Run: 5 − 2 = 3 minutes.', 'The slope is 180 ÷ 3 = 60, so Machine A fills 60 bottles a minute.', 'In y = 52x, the slope is the number in front of x. So Machine B fills 52 bottles a minute.'],
+  ans: 'Machine A is faster. It fills 60 bottles a minute, and Machine B fills only 52.',
+  watch: [
+    w('a price', 'A garden center sells 3 tons of gravel for $144 and 5 tons for $240. What does one ton cost, and is the price proportional to the weight?',
+      'The price changes by 240 − 144 = 96 dollars. | The weight changes by 5 − 3 = 2 tons. | The slope is 96 ÷ 2 = 48. | Check (0, 0): 3 × 48 = 144, so nothing is added to the price of the 3 tons.',
+      'One ton costs $48. The price is proportional to the weight: p = 48t.', 'Do not divide 240 by 2. The 2 tons cost only the DIFFERENCE of $96.'),
+    w('not proportional', 'A moving company charges $250 for 2 hours and $430 for 4 hours. What does each hour cost, and is the price proportional to the time?',
+      'The price changes by 430 − 250 = 180 dollars. | The time changes by 4 − 2 = 2 hours. | The slope is 180 ÷ 2 = 90, so each hour costs $90. | Check (0, 0): 2 hours cost 2 × 90 = 180 dollars, but the bill says $250. So there is a fee of $70, even for 0 hours.',
+      'Each hour costs $90. The price is not proportional to the time, because there is a fee of $70.', 'Do not divide 250 by 2 and say “$125 an hour”. That works only if there is no fee at the start.')],
+  turn: [
+    { q: 'A graph shows the water in a tank. It is a line through (0, 0) and (8, 120), with minutes first and gallons second. What does the slope tell you?', a: '15 gallons flow in each minute.',
+      why: 'Step 1: Rise: 120 − 0 = 120 gallons. Run: 8 − 0 = 8 minutes.\nStep 2: The slope is 120 ÷ 8 = 15.\nStep 3: So 15 gallons flow in each minute.',
+      wrong: [['120 gallons flow in each minute.', 'That is the water after 8 minutes. How much is it for one?'], ['The tank is full after 15 minutes.', 'The slope is gallons divided by minutes. What is 120 ÷ 8?'], ['112 gallons flow in each minute.', 'You subtracted. The slope is rise DIVIDED by run.']] },
+    { q: 'Truck A drives y = 58x miles in x hours. Truck B drives 122 miles in 2 hours and 305 miles in 5 hours. Which truck is faster, and by how much?', a: 'Truck B, by 3 miles an hour',
+      why: 'Step 1: The slope of Truck A is the number in front of x: 58 miles an hour.\nStep 2: Truck B: (305 − 122) ÷ (5 − 2) = 183 ÷ 3 = 61 miles an hour.\nStep 3: 61 − 58 = 3, so Truck B is faster by 3 miles an hour.',
+      wrong: [['Truck A, by 3 miles an hour', 'What is the speed of Truck B? Divide the miles by the hours.'], ['Truck B, by 64 miles an hour', 'You compared 122 miles with 58. How far does Truck B drive in ONE hour?'], ['They are equally fast.', 'What is 122 ÷ 2? Compare it with 58.']] }],
+  tip: 'The slope answers the question “How much for one?”. Then look at 0: is there a fee or an amount at the start?' });
+
 }

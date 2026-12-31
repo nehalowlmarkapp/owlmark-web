@@ -155,4 +155,21 @@ R('roots', {
     steps: ['One side is √40,000 = 200 feet.', 'The distance around is 4 × 200 = 800 feet.', 'The fence costs 800 × 22.50 = $18,000.'], a: 'No, it is not enough. The fence costs $18,000, so $3,000 is missing.',
     said: 'Lou says, “x² = 50 means x = 25, because half of 50 is 25.”', fix: 'x² means x times x, and not 2 times x. 25 × 25 is 625. The answers are √50 and −√50, and that is about 7.07 and −7.07.',
     go: [['Solve (x − 3)² = 49.', 'x = 10 or x = −4'], ['Between which whole numbers is the side of a square with an area of 200 square inches?', '14 and 15'], ['A cube has edges of 5 feet. How many times as much does a cube with edges of 10 feet hold?', '8 times as much']]} });
+R('slope', {
+  big: 'Slope tells you how steep a line is and in which direction it goes: rise divided by run. In a real situation, it tells you how much there is for one hour, one mile or one pound. If the line also goes through (0, 0), the two amounts are proportional.',
+  cap: 'From (1, 3) to (4, 9), the run is 3 and the rise is 6. The slope is 6 ÷ 3 = 2.',
+  words: [['Rise', 'The change in y: how far the line goes up or down between two points.'], ['Run', 'The change in x: how far the line goes to the right between the same points.'], ['Proportional', 'One of them always costs or counts the same. The line goes through (0, 0): y = mx.']],
+  rules: ['Slope = (change in y) ÷ (change in x). In short: m = (y₂ − y₁) ÷ (x₂ − x₁).', 'Up to the right: the slope is positive. Down to the right: the slope is negative.', 'A flat line has the slope 0. A line straight up has no slope, because you cannot divide by 0.', 'In y = mx, the slope is the number in front of x.'],
+  ex: { q: 'A mountain road is 4,850 feet above the sea at a rest stop. After 2,000 feet forward, it is 4,730 feet above the sea. What is its slope?', steps: ['Rise: 4,730 − 4,850 = −120 feet.', 'Run: 2,000 feet.', 'Slope: −120 ÷ 2,000 = −0.06.'], a: 'The slope is −0.06. The road goes down 6 feet for each 100 feet forward.' },
+  ex2: { q: 'Test style: Truck A drives y = 58x miles in x hours. Truck B drives 122 miles in 2 hours and 305 miles in 5 hours. Which truck is faster, and by how much?', steps: ['Truck A: the slope is 58, so it drives 58 miles an hour.', 'Truck B: (305 − 122) ÷ (5 − 2) = 183 ÷ 3 = 61 miles an hour.', '61 − 58 = 3.'], a: 'Truck B is faster by 3 miles an hour.' },
+  watch: 'Start with the same point on top and at the bottom. For (1, 3) and (4, 9), (9 − 3) ÷ (1 − 4) gives −2, and that has the wrong sign. The right slope is (9 − 3) ÷ (4 − 1) = 2.',
+  tip: 'Rise on top, run at the bottom. You rise from bed before you run.',
+  life: 'A slope can be a speed, an hourly pay, the price of a gallon or the steepness of a ramp. The sign “8% grade” on a road means a slope of 0.08.',
+  test: 'If a question compares a graph, a table and an equation, find the slope of each one first. Then you compare only two or three numbers.',
+  quick: [['Slope through (0, 0) and (2, 8)?', '4'], ['Slope through (2, 5) and (6, 3)?', '−1⁄2'], ['What is the slope of a flat line?', '0'], ['What is the slope of y = 3x?', '3'], ['Challenge: Slope through (−1, 4) and (3, −4)?', '−2']],
+  deep: { why: 'Why can you use any two points of a line? A line is equally steep everywhere. If you go twice as far to the right, it also rises twice as much. So rise divided by run stays the same.',
+    q: 'A family pays $54 for 3,000 gallons of water in June and $78 for 5,000 gallons in July. Each gallon costs the same, and there is a fixed fee each month. How much is the fee?',
+    steps: ['The bill grows by 78 − 54 = 24 dollars for 5,000 − 3,000 = 2,000 more gallons.', 'The slope is 24 ÷ 2,000 = 0.012, so each gallon costs $0.012.', 'In June, the water costs 3,000 × 0.012 = 36 dollars.', 'The rest of the bill is the fee: 54 − 36 = 18.'], a: 'The fixed fee is $18 a month. So the bill is not proportional to the water.',
+    said: 'Mai says, “The slope through (2, 5) and (6, 11) is (6 − 2) ÷ (11 − 5) = 2⁄3.”', fix: 'Mai put the run on top. The change in y belongs on top: (11 − 5) ÷ (6 − 2) = 6⁄4 = 3⁄2.',
+    go: [['Slope through (−3, 8) and (5, −8)?', '−2'], ['A ramp needs 12 feet forward for each foot up. How long must it be for a door that is 2.5 feet up?', '30 feet forward'], ['(2, k), (5, 11) and (9, 19) are on one line. What is k?', 'k = 5']]} });
 })();
