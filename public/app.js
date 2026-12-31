@@ -1224,15 +1224,39 @@ function progressOf(h, last, k){
 }
 const delta = d => d > 0 ? `<span class="up">▲ ${d}</span>` : d < 0 ? `<span class="down">▼ ${-d}</span>` : '<span class="flat">no change</span>';
 
-function trendChart(h){
-  const pts = h.slice(-12), W = 520, H = 170, L = 44, R = 10, Tp = 12, B = 26;
-  const x = i => pts.length === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (pts.length - 1), y = p => Tp + (100 - p) * (H - Tp - B) / 100;
-  const grid = [0, 50, 80, 100].map(p => `<line x1="${L}" x2="${W-R}" y1="${y(p)}" y2="${y(p)}" class="${p === 80 ? 'goal' : 'gl'}"/><text x="${L-6}" y="${y(p)+5}" text-anchor="end" class="ax">${p}%</text>`).join('');
-  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(pctOf(p)).toFixed(1)}`).join(' ');
-  const dots = pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(pctOf(p)).toFixed(1)}" r="${p.mode === 'full' ? 6 : 5}" class="${p.mode === 'full' ? 'df' : p.mode === 'weekly' ? 'dw' : 'ds'}"><title>${fmtDate(p.t1 || p.t0)}: ${pctOf(p)}% (${gname(p.grade)} ${p.mode === 'full' ? 'full test' : p.mode === 'weekly' ? 'weekly practice' : 'sample'})</title></circle>`).join('');
-  const lab = pts.map((p, i) => (i === 0 || i === pts.length - 1) ? `<text x="${x(i)}" y="${H-6}" text-anchor="${pts.length === 1 ? 'middle' : i ? 'end' : 'start'}" class="ax">${new Date(p.t1 || p.t0).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</text>` : '').join('');
-  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores over the last ${pts.length} test${pts.length === 1 ? '' : 's'}, oldest to newest: ${pts.map(p => pctOf(p) + '%').join(', ')}">${grid}<path d="${line}" class="ln"/>${dots}${lab}<text x="${W-R}" y="${y(80)+15}" text-anchor="end" class="ax">goal 80%</text></svg>
-    <p class="note legend">${pts.some(p => p.mode === 'weekly') ? '<i class="dw"></i> weekly practice test ' : ''}${pts.some(p => p.mode === 'full') ? '<i class="df"></i> full-length test ' : ''}${pts.some(p => p.mode !== 'full' && p.mode !== 'weekly') ? '<i class="ds"></i> quick sample' : ''}</p>`;
+/* Scores over time. Nehal, 2026-12-31: "add Skills as one combined score and one line that combines all three". So full-length tests, weekly
+   tests and skills practice (Daily 10 minutes and topic practice, one combined score a week) share one line. The dots stand at their dates. */
+function scoreChart(tests, prac){
+  const W = innerWidth < 600 ? 330 : 620, H = 210, L = 42, R = 20, Tp = 22, B = 26, WK = 7 * 864e5, when = x => x.t1 || x.t0, kind = x => x.mode === 'full' ? 'df' : x.mode === 'weekly' ? 'dw' : 'ds';
+  const lastT = Math.max(0, ...tests.map(when), ...prac.map(when)); let T = tests.slice(-12).filter(x => when(x) > lastT - 26 * WK);
+  const from = Math.min(lastT - 12 * WK, ...T.map(when)), wks = {};
+  for (const x of prac) if (when(x) >= from){ const d = new Date(when(x)), w = +new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7), a = wks[w] = wks[w] || { n: 0, got: 0, s: 0 }; a.n += x.n || 0; a.got += x.got || 0; a.s += when(x) * (x.n || 0); }
+  const pts = [...T.map(x => ({ t: when(x), p: pctOf(x), c: kind(x), g: x.grade })), ...Object.values(wks).filter(a => a.n >= 5).map(a => ({ t: a.s / a.n, p: pctN(a.got, a.n), c: 'dk', n: a.n }))].sort((a, b) => a.t - b.t);
+  if (!pts.length) return '';
+  // Dots stand at their dates, but never closer than a few pixels, so two tests on one day can both be seen.
+  const room = W - L - R - 16, t0 = pts[0].t, span = pts[pts.length - 1].t - t0, gap = Math.min(16, room / pts.length); let far = 0;
+  pts.forEach((q, i) => { q.x = i ? Math.max((q.t - t0) / (span || 1) * room, pts[i - 1].x + gap) : 0; far = q.x; });
+  pts.forEach(q => { q.x = L + 8 + (pts.length === 1 ? room / 2 : q.x * Math.min(1, room / far)); q.y = Tp + (100 - q.p) * (H - Tp - B) / 100; });
+  const f = v => v.toFixed(1), name = { df: 'Full-length test', dw: 'Weekly practice test', ds: 'Quick sample', dk: 'Skills practice' }, md = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const grid = [0, 50, 80, 100].map(p => { const v = f(Tp + (100 - p) * (H - Tp - B) / 100); return `<line x1="${L}" x2="${W - R}" y1="${v}" y2="${v}" class="${p === 80 ? 'goal' : 'gl'}"/><text x="${L - 6}" y="${+v + 4}" text-anchor="end" class="ax">${p}%</text>`; }).join('');
+  const lines = pts.length > 1 ? `<path d="${pts.map((q, i) => (i ? 'L' : 'M') + f(q.x) + ' ' + f(q.y)).join(' ')}" class="ln"/>` : '';
+  const dots = pts.map(q => { const t = `<title>${name[q.c]}, ${md(q.t)}: ${q.p}%${q.n ? ` of ${q.n} questions that week` : q.g ? ` (${gname(q.g)})` : ''}</title>`;
+    return q.c === 'dk' ? `<rect x="${f(q.x - 4.5)}" y="${f(q.y - 4.5)}" width="9" height="9" rx="1.5" class="dk">${t}</rect>` : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${q.c === 'df' ? 6 : 5}" class="${q.c}">${t}</circle>`; }).join('');
+  // The percent stands beside its dot where there is room: tests first, the newest first.
+  const used = pts.map(q => [q.x - 6, q.y - 6, q.x + 6, q.y + 6]), free = b => b[0] >= L - 5 && b[2] <= W && b[1] >= 0 && b[3] <= H - B + 6 && !used.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]);
+  const labs = pts.slice().reverse().sort((a, b) => (a.c === 'dk') - (b.c === 'dk')).map(q => { const w = `${q.p}%`.length * 7.5 / 2;
+    for (const dy of q.c === 'dk' ? [20, -9] : [-9, 20]){ const b = [q.x - w, q.y + dy - 11, q.x + w, q.y + dy + 1]; if (free(b)){ used.push(b); return `<text x="${f(q.x)}" y="${f(q.y + dy)}" text-anchor="middle" class="vl">${q.p}%</text>`; } } return ''; }).join('');
+  const ends = []; const dates = [pts[0], pts[pts.length - 1], ...pts.slice(1, -1)].map(q => { const x = Math.min(Math.max(q.x, L + 12), W - 22); if (ends.some(e => Math.abs(e - x) < 56)) return ''; ends.push(x); return `<text x="${f(x)}" y="${H - 6}" text-anchor="middle" class="ax">${md(q.t)}</text>`; }).join('');
+  const has = c => pts.some(q => q.c === c);
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escA(`Scores, oldest to newest: ${pts.map(q => `${name[q.c]} ${md(q.t)} ${q.p}%`).join(', ')}. The goal is 80%.`)}">${grid}${lines}${dots}${labs}${dates}</svg>
+    <p class="note legend">${['df', 'dw', 'ds', 'dk'].filter(has).map(c => `<span><i class="${c}"></i>${name[c]}${c === 'dk' ? ', by week' : ''}</span>`).join('')}<span><i class="dg"></i>Goal 80%</span></p>`;
+}
+// The chart's card on the child's page, for the subject of the page.
+function scoreCard(s, tests, prac){
+  const nm = SUBJ[s].name.toLowerCase(), svg = scoreChart(tests, prac), q = prac.reduce((a, x) => a + (x.n || 0), 0);
+  return `<div class="asec" id="sccard"><h3>Test and skills scores</h3>
+    ${svg ? `${svg}<p class="note"><small>${tests.length ? '' : `No ${nm} practice tests yet. `}${prac.length ? 'Skills practice is Daily 10 minutes and practice by topic. Each square is one combined score for a week with 5 or more questions.' : 'Daily 10 minutes and practice by topic will show here as skills practice.'}</small></p>`
+      : `<p class="note">${q ? `Only ${q} ${nm} question${q === 1 ? '' : 's'} so far. The chart starts after 5 questions in one week, or after the first practice test.` : `No ${nm} practice yet. Scores show here after the first practice test, or after 5 questions of skills practice in one week.`}</p>`}</div>`;
 }
 
 const D = Math.PI/180;
@@ -5227,7 +5251,7 @@ function childPage(k){
           ${grp('m', 'mastered', '🎓', kidV ? 'You got 8 out of 10 or better on these. Nice work!' : '80% or better over at least 8 questions.')}
           <p class="note">${cnt('n').length} of ${rows.length} skills not started yet.${!kidV && cnt('n').length < rows.length ? ' Tap any skill to see what it means.' : ''}${!kidV && !cnt('m').length ? ' 0 mastered is normal at the start: a skill needs 80% or better over at least 8 questions.' : ''}</p></div>
         </div>${family(subj) ? pathCard(k, subj, mine) : ''}<div${kidV && !all.length ? ' hidden' : ''}>
-        <div class="asec"><h3>Practice test scores</h3>${tests.length ? trendChart(tests) + `<p class="note"><small>Tests only. Daily 10 minutes and topic sets count in Skills, This week and Recent activity.</small></p>` : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} practice tests yet.${mine.length ? ` This chart shows tests only. Topic sets and daily practice (${mine.reduce((a, x) => a + (x.n || 0), 0)} questions so far) count in Skills, This week and Recent activity.` : ''}</p>`}</div>
+        ${scoreCard(subj, tests, mine.filter(x => !tests.includes(x)))}
         ${pc.six}
         <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)${wpNote(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div></div>
       </div>
@@ -5469,7 +5493,7 @@ function renderFamily(){
       <div class="row-b"><a class="btn sun small" href="#child/${escA(k.id)}">${esc(k.nick)}'s page</a><button class="ghost" type="button" data-do="edit" data-id="${escA(k.id)}">Edit</button></div>
       ${open && !family('any') ? `<div class="prog">${upsell('Progress and the sticker book')}</div>` : ''}
       ${open && family('any') ? `<div class="prog">
-        ${h.length ? `<h4>Scores over time</h4>${trendChart(h)}` : ''}
+        ${h.length ? `<h4>Scores over time</h4>${scoreChart(h, [])}` : ''}
         ${pr ? `<h4>Improvement in ${gname(last.grade)} ${esc(SUBJ[subjOfResult(last)].name.toLowerCase())}</h4>
           <p>${pr.half > 1 ? `First ${pr.half} tests` : 'First test'}: <b>${pr.a}%</b> · ${pr.half > 1 ? `latest ${pr.half}` : 'latest'}: <b>${pr.b}%</b> · ${delta(pr.b - pr.a)}</p>
           <div class="cats">${pr.cats.map(c => `<div class="cat"><span>${esc(c.name)}</span><span>${c.a}% → ${c.b}% ${delta(c.b - c.a)}</span><div class="track"><i style="width:${c.b}%"></i></div></div>`).join('')}</div>
