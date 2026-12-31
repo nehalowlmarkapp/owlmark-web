@@ -115,3 +115,11 @@ main .on-ghost{background:transparent;border:2px solid var(--teal2);color:var(--
 .on-fix summary{cursor:pointer;font-weight:700;color:var(--teal);padding:8px 0;min-height:28px}.on-fix p{margin-top:4px}
 .on-paper{display:none}
 @media print{.on-deep{break-before:page;page-break-before:always}.on-deeph{margin:0 0 4px;font-size:16pt}.on-fix{display:none}.on-paper{display:block}.on-room{font-weight:700;padding-bottom:64px}#ongo li{padding-bottom:62px}#ongo .a{display:none}.on-read p{line-height:1.3;margin:0 0 .35em}.on-read~.on-watch .on-room{padding-bottom:52px}.on-read~.on-card #ongo li{padding-bottom:52px}.on-key{border-top:1px dashed #999;margin-top:14px;padding-top:6px;font-size:9pt}}
+/* Computer screens (Nehal 2026-12-31: "narrow column with lots of empty space"). The side padding of legal.css is 5% of the screen inside a fixed width,
+   so the column got narrower on bigger screens. Lists of notes use the site's full width, three or four cards in a row; a single note keeps one steady reading width. */
+@media screen and (min-width:900px){
+  #on{max-width:calc(700px + 2*max(5vw,16px))}
+  #on:has(.on-list){max-width:calc(1240px + 2*max(5vw,16px))}
+  #on:has(.on-list) .on-list{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  #on:has(.on-list) :is(.on-sub,.on-grpd,.on-end>div){max-width:80ch}
+}
