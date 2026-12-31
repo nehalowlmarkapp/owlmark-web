@@ -74,7 +74,7 @@ window.OWL_MATH_LV('7', 'g7lh-', ({ lv, tbl }) => {
 
   // ---------- Laws of exponents ----------
   C = ['exp', 'NSO.1.1', '', 'Why add the exponents? An exponent counts factors, and multiplying puts all of the factors together.'];
-  X('Which value of n makes this true? (2³ × 2ⁿ) ÷ 2⁴ = 32', ['6', '5', '4', '8'], 'Write 32 as a power of 2: 2 × 2 × 2 × 2 × 2 = 32, so it is 2⁵. | On the left, add the exponents of the product: 3 + n. | Subtract the exponent of the divisor: 3 + n − 4 = n − 1. | n − 1 must be 5. | So n = 6.');
+  X('Which value of n makes this true? (2³ × 2ⁿ) ÷ 2⁴ = 32', ['6', ['5', '32 is 2⁵, but n is not the exponent of 32. What happens to the 3 and the 4?'], ['4', 'Then the left side is 2³ × 2⁴ ÷ 2⁴ = 2³ = 8.'], ['8', 'Then the left side is 2³ × 2⁸ ÷ 2⁴ = 2⁷ = 128.']], 'Write 32 as a power of 2: 2 × 2 × 2 × 2 × 2 = 32, so 32 = 2⁵. | On the left, multiplying adds exponents: 2³ × 2ⁿ has 3 + n factors of 2. | Dividing by 2⁴ takes away 4 factors: 3 + n − 4 = n − 1. | n − 1 must be 5, so n = 6. || Why check? 2³ × 2⁶ = 2⁹, and 2⁹ ÷ 2⁴ = 2⁵ = 32.', { hint: 'Which power of 2 is 32?' });
 
   // ---------- Prime factorization ----------
   C = ['primef', 'OWN.7.primef', 'nsa', 'Why go on until every factor is prime? Then every number has just one such list.'];

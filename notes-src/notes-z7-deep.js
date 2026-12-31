@@ -451,4 +451,21 @@ R('graphs', {
     steps: ['Last year: (96 × 1,500,000) ÷ 360 = 400,000 dollars.', 'This year: (84 × 1,800,000) ÷ 360 = 420,000 dollars.', '420,000 − 400,000 = 20,000 dollars.'], a: 'The town spends $20,000 more on roads this year, even though the part in the circle graph is smaller.',
     said: 'In a survey of 50 people, 15 like jazz best. Ida says: “15 people like jazz, so I draw an angle of 15°.”', fix: 'Ida used the number of people as degrees. First find the part of the whole: 15 ÷ 50 = 0.30. The angle is 0.30 × 360° = 108°.',
     go: [['A circle graph has three parts. The second part is twice as large as the first one, and the third part has an angle of 90°. What is the angle of the first part?', '90° (270 ÷ 3)'], ['The numbers on the side of a bar graph start at 200. One bar shows 220 and the other one shows 260. How many times as tall does the second bar look?', '3 times (60 ÷ 20)'], ['18 students are 24% of a circle graph. How many students are there in all?', '75 students']] } });
+R('exp', {
+  big: 'An exponent counts factors. 2³ means 2 × 2 × 2, so the 2 is there three times. If you know this, you do not have to learn the laws of exponents by heart. You put factors together, you take factors away, or you count groups of factors.',
+  cap: 'The table shows the three laws. In each row, the last box shows how you count the factors.',
+  words: [['Base', 'The number that is multiplied. In 2⁵, the base is 2.'], ['Exponent', 'The small number. It counts how often the base is a factor. In 2⁵, it is 5.'], ['Power', 'The base and the exponent together, such as 2⁵.'], ['Power of a power', 'A power with one more exponent outside, such as (2⁵)³.']],
+  rules: ['Multiply powers with the same base: add the exponents. 2³ × 2⁴ = 2⁷.', 'Divide powers with the same base: subtract the exponents. 5⁶ ÷ 5² = 5⁴.', 'Power of a power: multiply the exponents. (3²)³ = 3⁶.', 'Any number except 0 with the exponent 0 is 1. 7⁰ = 1.'],
+  ex: { q: 'A phone has 2³⁴ bytes of free space, and one song takes 2²³ bytes. How many songs fit on the phone?', steps: ['“How many fit” means that you divide: 2³⁴ ÷ 2²³.', 'Subtract the exponents: 34 − 23 = 11. The base is still 2.', '2¹¹ = 2,048.'], a: 'There is room for 2¹¹ songs, and that is 2,048 songs.' },
+  ex2: { q: 'Test style: What is the value of (3²)³ ÷ 3⁴ + 9⁰?', steps: ['Power of a power: (3²)³ = 3⁶, because 2 × 3 = 6.', 'Divide: 3⁶ ÷ 3⁴ = 3² = 9.', 'The exponent 0: 9⁰ = 1.', 'Add: 9 + 1 = 10.'], a: 'The value is 10.' },
+  watch: 'Do not use the laws when powers are ADDED. 2³ + 2⁴ is 8 + 16 = 24. It is not 2⁷, because 2⁷ is 128.',
+  tip: 'Multiply: add. Divide: subtract. Power of a power: multiply. If you are not sure, write out the factors.',
+  life: 'Computers count memory in powers of 2. Things that double again and again, such as bacteria or the views of a video, also grow in powers of 2.',
+  test: 'You may look for an equal expression, find a value, or find a missing exponent. First write all numbers with the same base, if you can.',
+  quick: [['Write 5² × 5 as a power of 5.', '5³ (it is 125)'], ['What is the value of 10⁶ ÷ 10⁴?', '100'], ['Write (2³)⁴ as a power of 2.', '2¹²'], ['What is the value of 7⁰ + 7¹?', '8'], ['Challenge: What is the value of 4⁵ ÷ 4³ × 2²?', '64 (16 × 4)']],
+  deep: { why: 'Why is 5⁰ equal to 1 and not 0? Look at 5³, 5² and 5¹: 125, 25 and 5. Each time the exponent goes down by 1, you divide by 5. Go one step further: 5 ÷ 5 = 1. So 5⁰ is 1. The laws agree with this: 5³ ÷ 5³ = 5⁰, and a number divided by itself is 1.',
+    q: 'At 9 a.m., there are 2⁷ bacteria in a dish. They double every 30 minutes. A nurse wants to stop the test when there are 2¹⁵ bacteria. At what time is that?',
+    steps: ['Each doubling brings one more factor of 2.', 'From 2⁷ to 2¹⁵, there are 15 − 7 = 8 doublings.', 'Each one takes 30 minutes: 8 × 30 = 240 minutes, and that is 4 hours.'], a: 'There are 2¹⁵ bacteria at 1 p.m.',
+    said: 'Tom writes: 2³ × 2⁴ = 4⁷.', fix: 'Tom added the exponents, and that is right. But he also multiplied the bases. There are seven factors, and each one is still a 2. So 2³ × 2⁴ = 2⁷ = 128.',
+    go: [['Find n: 3ⁿ × 3² = 3⁹.', 'n = 7'], ['Which is greater, 4⁶ or 2¹¹?', '4⁶, because 4⁶ = 2¹²'], ['A square has sides of 5³ meters. What is its area as a power of 5?', '5⁶ square meters']] } });
 })();

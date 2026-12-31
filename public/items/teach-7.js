@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq', 'ineq', 'angles', 'tri', 'circle', 'area', 'prism', 'cyl', 'stats', 'sample', 'prob', 'comp', 'simul', 'volps', 'solid', 'sim', 'dil', 'trans', 'tsum', 'graphs', 'roots', 'fin', 'primef'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq', 'ineq', 'angles', 'tri', 'circle', 'area', 'prism', 'cyl', 'stats', 'sample', 'prob', 'comp', 'simul', 'volps', 'solid', 'sim', 'dil', 'trans', 'tsum', 'graphs', 'roots', 'fin', 'primef', 'exp'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -193,18 +193,55 @@ T('word', {
   tip: 'Read the question again at the end. Does your answer say yes or no, how many full days, or how much money?' });
 
 T('exp', {
-  hook: 'An exponent is a short way to write repeated multiplication: 2³ means 2 × 2 × 2. The exponent only counts how many times the base is used as a factor. Each law on this page is just a quick way of counting factors, so you never have to learn it by heart without knowing why it works.',
-  bridge: 'The tablet problem used two laws: you added exponents to multiply, and you subtracted them to divide. The box below shows both laws again and one more, and the steps explain why they work.',
+  emoji: '📱', title: 'Multiply and divide powers',
+  about: 'An exponent counts how often a number is used as a factor. If you multiply powers with the same base, you add the exponents. If you divide, you subtract them.',
+  hook: '2³ means 2 × 2 × 2. The large 2 is called the base. The small 3 is the exponent, and it counts how many times the base is a factor. This makes it easy to multiply: 2³ × 2² is three 2s and two more 2s, and that makes five 2s, or 2⁵. If you divide, factors go away: 2⁵ ÷ 2² leaves three 2s, or 2³. You do not have to learn these laws by heart. You only have to count factors.',
+  pic: null, ask: 'How many photos fit on the phone?',
+  fig: { k: 'card', t: 'Phone storage', s: 'Settings', rows: [['Free space', '2³⁵ bytes'], ['One photo', '2²² bytes'], ['Battery', '78%']] },
+  cap: 'A byte is a very small piece of data. Computers count bytes in powers of 2.',
+  bridge: 'The views of the video were multiplied, so you added the exponents. Now you ask how often one number fits into another one, so you divide.',
+  steps: ['“How many fit” means that you divide: 2³⁵ ÷ 2²².', '2³⁵ has 35 factors of 2, and 2²² has 22 of them.', 'Dividing takes 22 factors away: 35 − 22 = 13. The base is still 2, so 2¹³ is left.', '2¹³ = 8,192.'],
+  ans: 'There is room for 2¹³ photos, and that is 8,192 photos.',
   watch: [
-    w('', 'Computers count in powers of 2. A school has 2⁵ tablets, and each one has 2³⁵ bytes of free space. One photo takes about 2²² bytes. How many photos fit on all of the tablets together? Write the answer as a power of 2.',
-      'Find the free space on all of the tablets: 2⁵ tablets times 2³⁵ bytes. | 2⁵ has 5 factors of 2, and 2³⁵ has 35 more. Together there are 5 + 35 = 40 factors: 2⁴⁰ bytes. | “How many fit” means divide by the size of one photo: 2⁴⁰ ÷ 2²². | 22 factors on the bottom cancel 22 factors on the top: 40 − 22 = 18. That leaves 2¹⁸.',
-      'About 2¹⁸ photos fit on the tablets. That is 262,144 photos.', 'Do not multiply the bases. 2⁵ × 2³⁵ is not 4⁴⁰. You only count factors of 2, so the base stays 2.'),
-    w('a power of a power', 'Simplify (2³)².',
-      'The exponent 2 outside says: use 2³ as a factor two times. So (2³)² = 2³ × 2³. | Count the factors of 2: 3 + 3 = 6. That is the same as 3 × 2. | (2³)² = 2⁶ = 64.',
-      '(2³)² = 2⁶ = 64', 'Do not add the exponents here. You add them in 2³ × 2², but you multiply them in (2³)². If you forget which is which, write out the factors.')],
-  ex: { q: 'A shipping box is a cube. Each edge is 4² inches long, so its volume is (4²)³ cubic inches. Which power of 4 is equal to that?', a: '4⁶', why: 'Step 1: The exponent 3 outside says: use 4² as a factor three times. (4²)³ = 4² × 4² × 4².\nStep 2: Count the factors of 4: 2 + 2 + 2 = 6, or 3 × 2 = 6.\nStep 3: So the volume is 4⁶ cubic inches.\nWhy not 4⁵? You add exponents only when you multiply two powers, as in 4² × 4³.' },
-  wrong: ['4⁵', '12²', '64⁶'],
-  tip: 'Not sure which rule to use? Write the powers out with small numbers and count the factors.' });
+    w('a video that doubles', 'A video has 2⁶ views at noon. After that, the number of views doubles every hour. How many views does it have at 5 p.m.?',
+      'To double means to multiply by 2. In 5 hours, that happens 5 times: 2⁶ × 2⁵. | Count the factors of 2: 6 + 5 = 11. So there are 2¹¹ views. | 2¹¹ = 2,048.',
+      'At 5 p.m., the video has 2¹¹ views, and that is 2,048 views.', 'Do not multiply the bases. 2⁶ × 2⁵ is not 4¹¹, because all of the factors are still 2s.'),
+    w('cut a ribbon', 'A ribbon is 3⁵ inches long. You cut it into pieces that are 3² inches long. How many pieces do you get?',
+      '“How many pieces” means that you divide: 3⁵ ÷ 3². | Take 2 of the 5 factors away: 5 − 2 = 3. So 3³ is left. | 3³ = 3 × 3 × 3 = 27.',
+      'You get 27 pieces. You can check it: the ribbon is 243 inches long, each piece is 9 inches long, and 243 ÷ 9 = 27.', 'Do not divide the bases. 3 ÷ 3 = 1 would give 1³, but the factors that are left are still 3s.')],
+  turn: [
+    { q: 'What is 5⁴ × 5² as a power of 5?', a: '5⁶',
+      why: 'Step 1: 5⁴ has 4 factors of 5, and 5² has 2 factors of 5.\nStep 2: Together there are 4 + 2 = 6 factors of 5.\nStep 3: So 5⁴ × 5² = 5⁶.',
+      wrong: [['25⁶', 'Write out the factors. Are they 5s or 25s?'], ['5⁸', 'You multiplied 4 and 2. How many 5s do you count?'], ['5²', 'You subtracted. Does multiplying take factors away?']] },
+    { q: 'What is the value of (1/2)⁷ ÷ (1/2)⁴?', a: '1/8',
+      why: 'Step 1: The base is the same, so subtract the exponents: 7 − 4 = 3.\nStep 2: (1/2)³ is left.\nStep 3: 1/2 × 1/2 × 1/2 = 1/8.',
+      wrong: [['1/2,048', 'You added the exponents. Do you multiply or divide here?'], ['1/6', 'You used 2 × 3. What is 2 × 2 × 2?'], ['1', 'How many factors of 1/2 are left?']] }],
+  lead: 'Sometimes a power has an exponent of its own, such as (4²)³. And what does the exponent 0 mean? The next lesson shows both.',
+  tip: 'Not sure? Write out the factors with small numbers and count them.' }, {
+  emoji: '📦', title: 'A power of a power, and the exponent 0',
+  about: 'In (4²)³, the power 4² is used as a factor three times, so you multiply the exponents. Any number except 0 with the exponent 0 is 1.',
+  hook: 'What does (4²)³ mean? The 3 outside the parentheses says: use 4² as a factor three times. So it is 4² × 4² × 4². Each of them brings two 4s, and that makes 3 × 2 = 6 factors of 4. So for a power of a power, you MULTIPLY the exponents. The exponent 0 looks strange, but it follows from dividing. 4² ÷ 4² must be 1, because any number divided by itself is 1. If you subtract the exponents, you get 4⁰. So 4⁰ is 1.',
+  pic: null, ask: 'The box is a cube. What is its volume as a power of 4?',
+  fig: { k: 'card', t: 'Shipping box', s: 'All edges are equally long', rows: [['Long', '4² inches'], ['Wide', '4² inches'], ['Tall', '4² inches'], ['=Volume', '? cubic inches']] },
+  cap: 'The volume of a box is long × wide × tall.',
+  bridge: 'The pens were 10² × 10² × 10². The volume of a cube works in the same way.',
+  steps: ['Volume = 4² × 4² × 4². You can also write it as (4²)³.', 'Each 4² has 2 factors of 4, and there are 3 of them: 3 × 2 = 6 factors.', 'So the volume is 4⁶ cubic inches.', '4⁶ = 4,096.'],
+  ans: 'The volume is 4⁶ cubic inches, and that is 4,096 cubic inches.',
+  watch: [
+    w('pens in boxes', 'A store room has 10² shelves with 10² boxes on each shelf. Each box holds 10² pens. How many pens are there?',
+      'Multiply: 10² × 10² × 10². This is (10²)³. | Each 10² has 2 factors of 10, so there are 3 × 2 = 6 factors of 10. | 10⁶ is a 1 with 6 zeros.',
+      'There are 10⁶ pens, and that is 1,000,000 pens.', 'Do not add the two exponents of (10²)³. 2 + 3 = 5 is right for 10² × 10³, but not here.'),
+    w('the exponent 0', 'What is the value of 8⁰ + 5⁶ ÷ 5⁴?',
+      'Any number except 0 with the exponent 0 is 1. So 8⁰ = 1. | Divide the powers of 5: 6 − 4 = 2, so 5⁶ ÷ 5⁴ = 5² = 25. | Add: 1 + 25 = 26.',
+      'The value is 26.', 'Do not write 0 for 8⁰. The exponent 0 means that no factor of 8 is left, and then 1 is left, not 0.')],
+  turn: [
+    { q: 'What is (3²)⁴ as a power of 3?', a: '3⁸',
+      why: 'Step 1: (3²)⁴ means 3² × 3² × 3² × 3².\nStep 2: Each 3² has 2 factors of 3, so there are 4 × 2 = 8 factors.\nStep 3: So (3²)⁴ = 3⁸.',
+      wrong: [['3⁶', 'You added 2 and 4. How many times is 3² a factor?'], ['9⁸', 'Is the base 3 or 9 if you write out all the factors?'], ['3²', 'You subtracted. That is for dividing.']] },
+    { q: 'What is the value of 6⁰ + 6²?', a: '37',
+      why: 'Step 1: The exponent 0 gives 1, so 6⁰ = 1.\nStep 2: 6² = 6 × 6 = 36.\nStep 3: 1 + 36 = 37.',
+      wrong: [['36', 'You used 0 for 6⁰. What is 6² ÷ 6²?'], ['42', 'You used 6 for 6⁰. That is 6¹.'], ['13', 'You used 6 × 2 for 6². What does the exponent count?']] }],
+  tip: 'Multiply powers: add. Divide powers: subtract. Power of a power: multiply.' });
 
 T('roots', {
   emoji: '🟨', title: 'From the area back to the side',

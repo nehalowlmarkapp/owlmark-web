@@ -53,6 +53,7 @@
   RSV('7', '7gen-exp2*');   // replaced by g7-prob.js
   RSV('7', '7gen-theo2* 7gen-likely* 7gen-space-02 7gen-space-03 7gen-space-04 7gen-space-05 7gen-space-06');   // replaced by g7-comp.js
   RSV('7', '7gen-graph*');   // replaced by g7-graphs.js
+  RSV('7', '7gen-laws1*');   // replaced by g7-exp.js
   RSV('7', '7gen-prop1* 7gen-prop2*');   // the same for proportions, replaced by g7-prop.js
   // One-line stories with new numbers each time. The questions of g7-real.js and g7-life*.js stand in front now.
   KEEP('7', 1, `7gen-repr1 7gen-pct1 7gen-pct2 7gen-pct3 7gen-sample 7gen-sys 7gen-two3 7gen-comp 7gen-circ2 7gen-cylsa3 7gen-cylv2 7gen-theo2 7gen-ratw2 7gen-ratw3
