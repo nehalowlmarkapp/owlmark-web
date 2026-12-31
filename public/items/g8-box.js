@@ -1,0 +1,14 @@
+/* Grade 8 math, "Box plots" (Virginia): questions in the way agreed with Nehal on 2026-12-31. Real data, a hint of its own,
+   a note for every usual mistake, and steps in full sentences. */
+window.OWL_MATH_LV('8', 'g8bx-', ({ lv }) => {
+  const B = ['box', 'OWN.8.box', 'lin', 'Why five numbers? They cut the data into four parts, and each part has about a quarter of the values.'];
+  const PAY = { k: 'box', v: [31, 38, 46, 62, 97], lo: 20, hi: 100, step: 10, title: 'Yearly pay (thousands of dollars)' };
+  // ---------- Level 2 ----------
+  lv(B, 2, 'The box plot shows the yearly pay of 840 workers. What is the median pay?', ['$46,000', ['$62,000', 'That is the right end of the box. Where is the line inside the box?'], ['$38,000', 'That is the left end of the box. Where is the line inside the box?'], ['$46', 'Read the title: the numbers are thousands of dollars.']], 'The median is the line inside the box. | The line is at 46. | The numbers are thousands of dollars, so the median pay is $46,000. || Why is the median useful here? Half of the workers earn less than that, and half earn more.',
+    { hint: 'Which part of a box plot shows the median? Then read the title.', fig: PAY });
+  lv(B, 2, 'The box plot shows the yearly pay of 840 workers. How long is the box? In other words, what is the interquartile range?', ['$24,000', ['$66,000', 'That is the range, from the lowest to the highest pay.'], ['$8,000', 'That is only the left part of the box.'], ['$16,000', 'That is only the right part of the box.']], 'The box goes from 38 to 62. | 62 − 38 = 24, and the numbers are thousands of dollars. | So the interquartile range is $24,000. || Why look at the box? It shows the pay of the middle half of the workers.',
+    { hint: 'Where does the box start, and where does it end?', fig: PAY });
+  // ---------- Level 3 ----------
+  lv(B, 3, 'The box plot shows the yearly pay of 840 workers. The union says, “About 210 of our workers get less than $38,000.” Is that right?', ['Yes, because 38 is the lower quartile, and a quarter of 840 is 210.', ['No, because 38 is the lower quartile, so it should be 420 workers.', 'Half of the workers are below the median. What is the median?'], ['No, because 38 is the lowest pay, so it should be 0 workers.', 'The lowest pay is the left end of the whole plot.'], ['Yes, because the part to the left of the box is the shortest one.', 'The length of a part does not tell you how many workers are in it.']], '38 is the left end of the box, and that is the lower quartile. | About a quarter of the workers are below it. | 840 ÷ 4 = 210, so the union is right. || Why does the length of a part not matter? Each of the four parts has about the same number of workers.',
+    { hint: 'Which of the five numbers is 38? What part of the workers is below it?', fig: PAY });
+});

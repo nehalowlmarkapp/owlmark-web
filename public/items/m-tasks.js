@@ -267,7 +267,8 @@ function T(g, code, diff, setup, A, B, why){
   T(8, 'GR.1.2', 3, `A ${th} is shaped like a cylinder with a radius of ${r} ${u} and a height of ${h} ${u}. A second ${th} has the same height but a radius twice as long. Leave answers in terms of π.`,
     [`What is the volume of the first ${th}?`, [`${V}π cubic ${u}`, `${2 * r * h}π cubic ${u}`, `${r * h}π cubic ${u}`, `${V * 2}π cubic ${u}`]],
     [`How does the volume of the second ${th} compare with the first?`, ['It is 4 times as large.', 'It is 2 times as large.', 'It is 8 times as large.', 'It is the same.']],
-    `Step 1: Volume of a cylinder = π × radius² × height.\nStep 2: π × ${r}² × ${h} = π × ${r * r} × ${h} = ${V}π cubic ${u}.\nStep 3: Double the radius: π × ${2 * r}² × ${h} = ${4 * V}π, and ${4 * V} ÷ ${V} = 4.\nWhy 4 times and not 2? The radius is squared in the formula, so doubling it multiplies the volume by 2 × 2.`); });
+    `Step 1: Volume of a cylinder = π × radius² × height.\nStep 2: π × ${r}² × ${h} = π × ${r * r} × ${h} = ${V}π cubic ${u}.\nStep 3: Double the radius: π × ${2 * r}² × ${h} = ${4 * V}π, and ${4 * V} ÷ ${V} = 4.\nWhy 4 times and not 2? The radius is squared in the formula, so doubling it multiplies the volume by 2 × 2.`);
+  const it = out['8'][out['8'].length - 1]; it.gap = 'volcs'; it.align = { 'FL-BEST': 'MA.8.GR.9.2', CCSS: '8.G.C.9' }; });   // Common Core states only: they stood under the Pythagorean theorem before (2026-12-31)
 
 for (const key of Object.keys(out)){ const have = new Set(BANK[key].items.map(x => x.id)); const add = out[key].filter(x => !have.has(x.id)); BANK[key].items.push(...add); report.added[key] = add.length; }
 if (report.bad.length) console.warn('m-tasks.js:', report.bad);

@@ -57,6 +57,10 @@ F.tri = (f, { svg, T }) => {
   return svg(W, Y + 40, `Triangle with base ${f.b} ${f.unit} and height ${f.h} ${f.unit} shown as a dashed line`, c);
 };
 
+// Pictures follow the sizes on their labels: num() reads '2 1/2', keep() lets no side get shorter than 0.3 of the longest one.
+const num = v => typeof v === 'number' ? v : String(v).trim().split(' ').reduce((n, x) => { const [a, b] = x.split('/'); return n + a / (b || 1); }, 0) || 1;
+const keep = a => { const n = a.map(num), m = Math.max(...n) * 0.3; return n.map(v => Math.max(v, m)); };
+
 // Parallelogram or trapezoid with labeled bases and height. f.type 'para' | 'trap', f.b1 (bottom), f.b2 (top, trapezoid), f.h, f.unit.
 F.quad = (f, { svg, T }) => {
   const mx = Math.max(f.b1, f.b2 || 0), s = 240 / Math.max(mx, f.h * 1.4), b1 = f.b1 * s, h = f.h * s, X = 30, Y = 34 + h;
@@ -78,16 +82,17 @@ F.circ = (f, { svg, T }) => {
 
 // Cylinder with radius and height. f.r, f.h, f.unit.
 F.cyl = (f, { svg, T }) => {
-  const cx = 100, rx = 70, ry = 18, top = 50, H = 140; let c = `<path d="M${cx - rx} ${top} V${top + H} A${rx} ${ry} 0 0 0 ${cx + rx} ${top + H} V${top}" fill="${PALE}" stroke="${TEAL}" stroke-width="3"/>`;
+  const [r2, hh] = keep([num(f.r) * 2, f.h]), s = Math.min(150 / r2, 170 / hh), rx = r2 * s / 2, H = hh * s, ry = rx * 0.26, top = 30 + ry, cx = 100; let c = `<path d="M${cx - rx} ${top} V${top + H} A${rx} ${ry} 0 0 0 ${cx + rx} ${top + H} V${top}" fill="${PALE}" stroke="${TEAL}" stroke-width="3"/>`;
   c += `<ellipse cx="${cx}" cy="${top}" rx="${rx}" ry="${ry}" fill="#cfe6e9" stroke="${TEAL}" stroke-width="3"/><path d="M${cx - rx} ${top + H} A${rx} ${ry} 0 0 1 ${cx + rx} ${top + H}" fill="none" stroke="${TEAL}" stroke-width="2" stroke-dasharray="6 5"/>`;
   c += `<line x1="${cx}" y1="${top}" x2="${cx + rx}" y2="${top}" stroke="${CORAL}" stroke-width="3"/>` + T(cx + rx / 2, top - ry - 6, `${f.r} ${ab(f.unit)}`, 'font-weight="700" fill="#e8492e"');
   c += `<line x1="${cx + rx + 14}" y1="${top}" x2="${cx + rx + 14}" y2="${top + H}" stroke="${INK}" stroke-width="2"/>` + T(cx + rx + 20, top + H / 2, `${f.h} ${ab(f.unit)}`, 'font-weight="700" text-anchor="start"');
-  return svg(260, top + H + 30, `Cylinder with radius ${f.r} ${f.unit} and height ${f.h} ${f.unit}`, c);
+  return svg(260, top + H + ry + 10, `Cylinder with radius ${f.r} ${f.unit} and height ${f.h} ${f.unit}`, c);
 };
 
 // Right triangle with legs a, b and hypotenuse c (any can be '?'). f.unit.
 F.rtri = (f, { svg, T }) => {
-  const X = 80, Y = 190, w = 230, h = 150; let c = `<polygon points="${X},${Y} ${X + w},${Y} ${X},${Y - h}" fill="${PALE}" stroke="${TEAL}" stroke-width="3"/><rect x="${X}" y="${Y - 16}" width="16" height="16" fill="none" stroke="${CORAL}" stroke-width="2"/>`;
+  const q = v => v === '?' ? 0 : num(v), leg = v => Math.sqrt(Math.max(1, q(f.c) ** 2 - v * v)), [A, B] = keep([q(f.a) || leg(q(f.b)), q(f.b) || leg(q(f.a))]), s = Math.min(230 / B, 170 / A);
+  const w = B * s, h = A * s, X = 80, Y = 24 + h; let c = `<polygon points="${X},${Y} ${X + w},${Y} ${X},${Y - h}" fill="${PALE}" stroke="${TEAL}" stroke-width="3"/><rect x="${X}" y="${Y - 16}" width="16" height="16" fill="none" stroke="${CORAL}" stroke-width="2"/>`;
   const u = v => v === '?' ? '?' : `${v} ${f.unit}`, us = v => v === '?' ? '?' : `${v} ${ab(f.unit)}`;
   c += T(X + w / 2, Y + 26, us(f.b), 'font-weight="700"') + T(X - 8, Y - h / 2, us(f.a), 'font-weight="700" text-anchor="end"') + T(X + w / 2 + 14, Y - h / 2 - 10, us(f.c), 'font-weight="700" text-anchor="start" fill="#e8492e"');
   return svg(X + w + 90, Y + 40, `Right triangle with legs ${u(f.a)} and ${u(f.b)} and hypotenuse ${u(f.c)}`, c);
@@ -114,25 +119,27 @@ F.xang = (f, { svg, T }) => {
 
 // Box plot. f.v = [min, Q1, median, Q3, max], f.lo, f.hi, f.step, f.title.
 F.box = (f, { svg, T, esc }) => {
-  const W = 480, L = 30, R = W - 30, X = v => L + (v - f.lo) / (f.hi - f.lo) * (R - L), y = 50, [a, q1, md, q3, b] = f.v.map(X);
+  const W = 360, L = 26, R = W - 26, X = v => L + (v - f.lo) / (f.hi - f.lo) * (R - L), y = 50, [a, q1, md, q3, b] = f.v.map(X);
   let c = `<line x1="${a}" y1="${y}" x2="${q1}" y2="${y}" stroke="${INK}" stroke-width="2"/><line x1="${q3}" y1="${y}" x2="${b}" y2="${y}" stroke="${INK}" stroke-width="2"/>`;
   c += `<rect x="${q1}" y="${y - 22}" width="${q3 - q1}" height="44" fill="${SUN}" fill-opacity=".6" stroke="${INK}" stroke-width="2"/><line x1="${md}" y1="${y - 22}" x2="${md}" y2="${y + 22}" stroke="${CORAL}" stroke-width="3"/>`;
   c += `<line x1="${a}" y1="${y - 12}" x2="${a}" y2="${y + 12}" stroke="${INK}" stroke-width="2"/><line x1="${b}" y1="${y - 12}" x2="${b}" y2="${y + 12}" stroke="${INK}" stroke-width="2"/>`;
   c += `<line x1="${L}" y1="${y + 46}" x2="${R}" y2="${y + 46}" stroke="${INK}" stroke-width="2"/>`;
-  for (let v = f.lo; v <= f.hi; v += f.step){ const x = X(v); c += `<line x1="${x}" y1="${y + 40}" x2="${x}" y2="${y + 52}" stroke="${INK}"/>` + T(x, y + 70, v, 'font-size="13"'); }
+  const room = (R - L) / ((f.hi - f.lo) / f.step), wide = String(f.hi).length * 9 + (f.hi >= 1000 ? 14 : 9), each = Math.ceil(wide / room);   // numbers large enough for a phone: only every 2nd or 3rd one if they do not fit
+  for (let v = f.lo, k = 0; v <= f.hi; v += f.step, k++){ const x = X(v); c += `<line x1="${x}" y1="${y + 40}" x2="${x}" y2="${y + 52}" stroke="${INK}"/>` + (k % each ? '' : T(x, y + 71, v >= 1000 ? v.toLocaleString('en-US') : v, 'font-size="16"')); }
   return `<p style="margin:0 0 4px;font-weight:700">${esc(f.title)}</p>` + svg(W, y + 80, `Box plot. Minimum ${f.v[0]}, first quartile ${f.v[1]}, median ${f.v[2]}, third quartile ${f.v[3]}, maximum ${f.v[4]}`, c);
 };
 
 // Scatter plot. f.pts = [[x, y]], f.xl, f.yl axis labels, f.xmax, f.ymax, f.line = [x1, y1, x2, y2] optional.
 F.scatter = (f, { svg, T, esc }) => {
-  const W = 380, H = 280, L = 50, B = H - 40, X = x => L + x / f.xmax * (W - L - 20), Y = y => B - y / f.ymax * (B - 20); let c = '';
+  const num = v => v < 1000 ? String(+v.toFixed(2)) : v.toLocaleString('en-US'), top = num(f.ymax).length, W = 380, H = 310, L = Math.max(50, 32 + top * 9), B = H - 46, X = x => L + x / f.xmax * (W - L - 20), Y = y => B - y / f.ymax * (B - 20); let c = '';
   const sx = f.xstep || f.xmax / 5, sy = f.ystep || f.ymax / 5;
-  for (let v = 0; v <= f.ymax; v += sy) c += `<line x1="${L}" y1="${Y(v)}" x2="${W - 20}" y2="${Y(v)}" stroke="${GRID}"/>` + `<text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="currentColor">${v}</text>`;
-  for (let v = 0; v <= f.xmax; v += sx) c += `<text x="${X(v)}" y="${B + 16}" text-anchor="middle" font-size="12" fill="currentColor">${v}</text>`;
+  for (let v = 0; v <= f.ymax; v += sy) c += `<line x1="${L}" y1="${Y(v)}" x2="${W - 20}" y2="${Y(v)}" stroke="${GRID}"/>` + `<text x="${L - 6}" y="${Y(v) + 5}" text-anchor="end" font-size="15" fill="currentColor">${num(v)}</text>`;
+  for (let v = 0; v <= f.xmax; v += sx) c += `<text x="${X(v)}" y="${B + 19}" text-anchor="middle" font-size="15" fill="currentColor">${num(v)}</text>`;
   c += `<line x1="${L}" y1="${B}" x2="${W - 20}" y2="${B}" stroke="${INK}" stroke-width="2"/><line x1="${L}" y1="${B}" x2="${L}" y2="14" stroke="${INK}" stroke-width="2"/>`;
   if (f.line) c += `<line x1="${X(f.line[0])}" y1="${Y(f.line[1])}" x2="${X(f.line[2])}" y2="${Y(f.line[3])}" stroke="${CORAL}" stroke-width="3"/>`;
   f.pts.forEach(([x, y]) => { c += `<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="5" fill="${TEAL}"/>`; });
-  c += T((L + W) / 2, H - 4, f.xl, 'font-size="13" font-weight="700"') + `<text x="14" y="${B / 2}" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle" transform="rotate(-90 14 ${B / 2})">${esc(f.yl)}</text>`;
+  const fs = (t, room) => Math.min(15, room / (.58 * Math.max(1, String(t || '').length))).toFixed(1);
+  c += T((L + W - 20) / 2, H - 5, f.xl, `font-size="${fs(f.xl, W - L)}" font-weight="700"`) + `<text x="14" y="${B / 2}" font-size="${fs(f.yl, B - 4)}" font-weight="700" fill="currentColor" text-anchor="middle" transform="rotate(-90 14 ${B / 2})">${esc(f.yl)}</text>`;
   return `<p style="margin:0 0 4px;font-weight:700">${esc(f.title || '')}</p>` + svg(W, H, `Scatter plot of ${f.yl} against ${f.xl} with ${f.pts.length} points` + (f.line ? ' and a line of fit' : ''), c);
 };
 
@@ -163,7 +170,7 @@ F.pie = (f, { svg, T, esc }) => {
 
 // Rectangular prism with labeled edges (not unit cubes). f.l, f.w, f.h, f.unit.
 F.box3 = (f, { svg, T }) => {
-  const X = 30, Y = 170, l = 180, h = 100, dx = 60, dy = -40; let c = '';
+  const [L, W, H] = keep([f.l, f.w, f.h]), s = Math.min(180 / L, 170 / H), l = L * s, h = H * s, dx = Math.min(80, Math.max(24, W * s * 0.45)), dy = -dx * 2 / 3, X = 30, Y = 30 - dy + h; let c = '';
   c += `<polygon points="${X},${Y} ${X + l},${Y} ${X + l},${Y - h} ${X},${Y - h}" fill="${SUN}" stroke="${TEAL}" stroke-width="3"/>`;
   c += `<polygon points="${X},${Y - h} ${X + l},${Y - h} ${X + l + dx},${Y - h + dy} ${X + dx},${Y - h + dy}" fill="#ffe08a" stroke="${TEAL}" stroke-width="3"/>`;
   c += `<polygon points="${X + l},${Y} ${X + l + dx},${Y + dy} ${X + l + dx},${Y - h + dy} ${X + l},${Y - h}" fill="#e0a92a" stroke="${TEAL}" stroke-width="3"/>`;

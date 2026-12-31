@@ -1,0 +1,16 @@
+/* Grade 8 math, "The Pythagorean theorem": questions in the way agreed with Nehal on 2026-12-31. Real plans and rules beside short questions,
+   larger and decimal numbers, a hint of its own, a note for every usual mistake, and steps in full sentences. */
+window.OWL_MATH_LV('8', 'g8py-', ({ lv }) => {
+  const P = ['pyth', 'GR.1.1', '', 'Why square the sides? The squares on the two legs together are as large as the square on the hypotenuse.'];
+  const card = (t, s, rows) => ({ k: 'card', t, s, rows });
+  // ---------- Level 1 ----------
+  lv(P, 1, 'A right triangle has the legs 9 and 40. Which equation helps you to find the hypotenuse c?', ['9² + 40² = c²', ['9² + c² = 40²', '40 is a leg. Which side has to be by itself?'], ['9 + 40 = c', 'The rule is about the squares of the sides.'], ['(9 + 40)² = c²', 'Square each leg first, and then add.']], 'The rule is: leg² + leg² = hypotenuse². | The legs are 9 and 40, and the hypotenuse is c. | So the equation is 9² + 40² = c². || Why is c by itself? It is the hypotenuse, and its square is the sum of the other two.',
+    { hint: 'Which sides are squared and added?' });
+  lv(P, 1, 'What is √1,600?', ['40', ['800', 'You divided by 2. Which number times itself is 1,600?'], ['400', '400 × 400 is 160,000.'], ['4', '4 × 4 is only 16.']], 'You look for a number that is 1,600 when you multiply it by itself. | 4 × 4 = 16, so 40 × 40 = 1,600. | √1,600 = 40. || Why do you need this for triangles? The rule gives you c², and the square root gives you c.',
+    { hint: 'Which number times itself is 1,600?' });
+  // ---------- Level 3 ----------
+  lv(P, 3, 'A door in a shop is 1 foot above the sidewalk. The card shows the rule for the ramp. How long is the slanted top of the ramp, to the nearest tenth?', ['12.0 feet', ['13.0 feet', 'You added 12 and 1. The slanted top is the hypotenuse.'], ['11.9 feet', 'You subtracted the squares. Is the slanted top a leg or the hypotenuse?'], ['145.0 feet', 'That is the square. You still have to take the square root.']], 'For each foot up, the ramp goes 12 feet along the ground. The door is 1 foot up, so the legs are 1 foot and 12 feet. | 1² + 12² = 1 + 144 = 145. | √145 ≈ 12.04, so the slanted top is about 12.0 feet long. || Why is it hardly longer than 12 feet? The ramp is so flat that the slanted side is nearly level.',
+    { hint: 'How far does the ramp go along the ground? Which side is the slanted top?', fig: card('Ramp for wheelchairs', 'rule for new shops', [['For each 1 foot up', '12 feet along the ground'], ['Width of the ramp', '3 feet or more'], ['Level place at the top', '5 feet long']]) });
+  lv(P, 3, 'A firefighter puts a ladder against a building. The ladder is 41 feet long, and its bottom is 9 feet from the wall. How high does it reach?', ['40 feet', ['50 feet', 'You added 41 and 9. Can the ladder reach higher than its own length?'], ['32 feet', 'You subtracted 9 from 41. Square both numbers first.'], ['about 42 feet', 'You added the squares. The ladder is the hypotenuse, so subtract.']], 'The ladder is the longest side, so it is the hypotenuse. | 41² − 9² = 1,681 − 81 = 1,600. | √1,600 = 40, so the ladder reaches 40 feet high. || Why subtract? You know the hypotenuse and look for a leg.',
+    { hint: 'Is the ladder a leg or the hypotenuse?' });
+});

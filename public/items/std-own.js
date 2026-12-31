@@ -163,8 +163,8 @@ const FLA = {
   4: 'pv round facts mult div est compare multi eq factors pat equiv cmpf dec addf multf angles area conv timemoney data',
   5: 'pv round mult div decas decmd fdiv1 addf multf divf multi ooo pat vol area shapes coord conv money data pct',
   6: 'rat abs int intmd frmd decas decmd multi gcf exp fdp ratio rate pct expr equiv eq ineq coord area vol nets stats statq plots',
-  7: 'ops conv word exp expr eq ineq prop propr propw pct units area circle scale cyl stats sample graphs prob simul',
-  8: 'irr exp sci ooo prob poly eq ineq roots slope lineq sys func scatter pyth angles drawtri trans sim' };
+  7: 'ops conv word exp expr eq ineq prop propr propw pct pcterr units area circle scale cyl stats sample graphs prob simul',
+  8: 'irr exp sci ooo prob poly eq ineq roots slope lineq sys func fmodel scatter pyth angles drawtri trans sim' }; // pcterr: a clarification of MA.7.AR.3.1; fmodel: MA.8.F.1.3 (read 2026-12-31)
 for (const g in FLA) S[g + '~FL'] = FLA[g];
 const nameOf = (g, id) => T[g].find(t => t.id === id).name;
 /* READING (2026-12-30). The topics are Owlmark's own and wider than one standard, so a state's list is all of the grade's topics without the
@@ -226,7 +226,7 @@ const LIKE = { '3.meas': 'M.1.1', '3.fracset': 'FR.1.1', '4.compare': 'AR.2.2', 
   '7.abs': 'NSO.2.1', '7.twovar': 'AR.4.2', '7.volps': 'GR.1.4', '7.comp': 'DP.2.3', '7.pcterr': 'AR.3.1', '7.simul': 'DP.2.4', '7.primef': 'NSO.1.2', '7.sci': 'NSO.1.2', '7.roots': 'NSO.1.2', '7.slope': 'AR.4.2', '7.prism': 'GR.1.4', '7.sim': 'GR.1.5', '7.wcap': 'GR.1.4', '7.dil': 'GR.1.5', '7.trans': 'GR.1.5', '7.tsum': 'GR.1.5',
   '8.pct': 'NSO.1.7', '8.fdp': 'NSO.1.2', '8.expr': 'AR.1.3', '8.area': 'GR.1.1', '8.sa': 'GR.1.1', '8.pyr': 'GR.1.1', '8.box': 'DP.1.1', '8.stats': 'DP.1.1', '8.fmodel': 'F.1.3', '8.drawtri': 'GR.1.3', '8.pyth3': 'GR.1.1', '8.judge': 'DP.1.3' };
 const ST = window.OWL_STATE, own = it => { const c = (it.align && it.align['FL-BEST']) || ''; return c.startsWith('OWN.') ? c.slice(4) : ''; };
-const off = window.OWL_OWN_OFF = (it, g, s) => { const l = OWN[g + '~' + s] || ROWN[g + '~' + s], t = l && (T[g] || []).find(t => T.match(t, it)); return !!t && !` ${l} `.includes(` ${t.id} `); }; // g is the bank: '5' math, 'R5' reading. app.js asks this for Kindergarten to grade 2, which have no state profile
+const off = window.OWL_OWN_OFF = (it, g, s) => { const l = OWN[g + '~' + s] || ROWN[g + '~' + s] || ((s === 'FL' || !s) && FLA[g]), t = l && (T[g] || []).find(t => T.match(t, it)); return !!t && !` ${l} `.includes(` ${t.id} `); }; // g is the bank: '5' math, 'R5' reading. asked for Kindergarten to grade 2, which have no state profile, and for Florida's built-in tests (since 2026-12-31: questions written after _gap.js could reach them)
 if (ST && ST.profile){
   const base = ST.profile;
   ST.profile = (state, subj, grade, ...r) => {
@@ -238,5 +238,10 @@ if (ST && ST.profile){
     return p;
   };
 }
+/* Questions written later for a skill of _gap.js carry its code but not its mark. They get it here, with the Common Core code, so that every
+   state's test treats them like the first ones (2026-12-31). */
+const GCC = { '4.shapes': s => /symmetr|fold/i.test(s) ? '4.G.A.3' : '4.G.A.2', '7.tri': s => /slice|\bcuts?\b/i.test(s) && !/straw|stick|board|pole|pipe|fence/i.test(s) ? '7.G.A.3' : '7.G.A.2' };
+for (const g in window.OWL_GAPS || {}) for (const it of ((window.OWL_BANK || {})[g] || {}).items || []){ const c = it.align && it.align['FL-BEST'], id = c && !it.gap && Object.keys(OWL_GAPS[g]).find(k => OWL_GAPS[g][k][0] === c); if (!id) continue;
+  it.gap = id; if (!it.align.CCSS) it.align = { ...it.align, CCSS: GCC[g + '.' + id] ? GCC[g + '.' + id](String(it.stem)) : ((window.OWL_CCSS[g] || {})[id] || { cc: [] }).cc[0] }; }
 for (const [k, n] of Object.entries(window.OWL_BORROW || {})) if (!LIKE[k.slice(4)]) throw new Error('std-own.js: LIKE has no ' + k);
 }

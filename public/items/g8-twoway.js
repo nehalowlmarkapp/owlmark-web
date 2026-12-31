@@ -1,0 +1,14 @@
+/* Grade 8 math, "Two-way tables": questions in the way agreed with Nehal on 2026-12-31. Larger numbers in real tables,
+   a hint of its own, a note for every usual mistake, and steps in full sentences. */
+window.OWL_MATH_LV('8', 'g8tw-', ({ lv, tbl }) => {
+  const W = ['twoway', 'MA.8.DP.9.1', 'lin', 'Why look at the rows one by one? Each row has its own total, and you compare parts of this total.'];
+  const AIR = tbl(['', 'On time', 'Late', 'Total'], [['Morning flights', '1,320', '180', '1,500'], ['Evening flights', '750', '250', '1,000'], ['Total', '2,070', '430', '2,500']]);
+  // ---------- Level 2 ----------
+  lv(W, 2, 'An airport writes down its flights for one week. How many of the evening flights were late?', ['250', ['180', 'Those are the morning flights that were late.'], ['430', 'Those are all of the flights that were late.'], ['750', 'Those are the evening flights that were on time.']], 'Find the row “Evening flights.” | Find the column “Late.” | They meet at 250, so 250 of the evening flights were late. || Why do you need both the row and the column? The row tells you which flights, and the column tells you if they were late.',
+    { hint: 'Which row and which column do you need?', ...AIR });
+  lv(W, 2, 'An airport writes down its flights for one week. What percent of the evening flights were late?', ['25%', ['10%', 'You divided by all 2,500 flights. The question is only about the evening flights.'], ['58%', 'You divided by all of the late flights. Look at the total of the row.'], ['75%', 'That is the percent of the evening flights that were on time.']], '“Of the evening flights” tells you to use the total of this row: 1,000. | 250 of these flights were late. | 250 ÷ 1,000 = 0.25, so 25% of the evening flights were late. || Why not divide by 2,500? Most of these flights were in the morning.',
+    { hint: 'How many evening flights were there in all?', ...AIR });
+  // ---------- Level 3 ----------
+  lv(W, 3, 'An airport writes down its flights for one week. A traveler hates to be late. What should you tell this traveler?', ['Fly in the morning: 12% of these flights were late, compared to 25% in the evening.', ['Fly in the evening: 750 flights were on time, compared to 1,320 in the morning.', 'Is a larger or a smaller number on time better? And do both rows have the same total?'], ['Fly in the morning: 180% of these flights were late, compared to 250% in the evening.', 'These are numbers of flights, not percents.'], ['It does not matter: 180 and 250 are about the same.', 'Do the two rows have the same total?']], 'Morning: 180 ÷ 1,500 = 0.12, so 12% of the flights were late. | Evening: 250 ÷ 1,000 = 0.25, so 25% of the flights were late. | 12% is less than 25%, so the traveler should fly in the morning. || Why are evening flights late more often? A delay in the morning can make the next flights of the same plane late, too.',
+    { hint: 'What percent of the flights were late in each row?', ...AIR });
+});
