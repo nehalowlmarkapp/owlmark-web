@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -334,6 +334,7 @@ T('propr', {
   tip: 'Put your finger on x = 1 and go up to the line. The height you read is the unit rate.' });
 
 T('propw', {
+  emoji: '🛒',
   title: 'Go through the amount for one',
   about: 'Many everyday problems have a rate that stays the same: a price per pound, miles per hour, cups per batch. Find the amount for one first. Then you can multiply to get any other amount.',
   hook: 'Many everyday problems have a rate that stays the same: a price per pound, miles per hour, cups per batch. One idea solves them all. Find the amount for ONE, and then multiply. If you know what 1 pound costs, you know the price of any number of pounds.',
@@ -375,7 +376,7 @@ T('propw', {
       'Find the fuel for one hour: 45 ÷ 6 = 7.5 gallons. | The boat may not use all of the fuel: 150 − 30 = 120 gallons. | Find how many hours 120 gallons last: 120 ÷ 7.5 = 16.',
       'The boat can go out for 16 hours, because it may use only 120 of the 150 gallons.', 'Do not divide 150 by 7.5. Then the boat would come back with an empty tank.')],
   turn: [
-    { q: 'A class of 340 students goes on a trip. A bus has 48 seats and costs $575 for the day. How much do the buses cost?', a: '$4,600',
+    { q: 'A school takes 340 students on a trip. A bus has 48 seats and costs $575 for the day. How much do the buses cost?', a: '$4,600',
       why: 'Step 1: Find the number of buses: 340 ÷ 48 is about 7.1.\nStep 2: 7 buses have only 7 × 48 = 336 seats, so 4 students would have no seat. The school needs 8 buses.\nStep 3: 8 buses cost 8 × $575 = $4,600.',
       wrong: [['$4,025', 'That is the price of 7 buses. How many seats do 7 buses have?'], ['$575', 'That is the price of one bus.'], ['$27,600', 'You multiplied $575 by the 48 seats. You pay for each bus, not for each seat.']] },
     { q: 'A phone uses 24% of its battery in 3 hours. It is at 100% now. A warning comes at 20%. After how many hours does the warning come?', a: '10 hours',
@@ -455,19 +456,55 @@ T('pct', {
   tip: 'Read the last line of the problem again. Does it ask for the interest only, or for all the money in the account?' });
 
 T('units', {
-  hook: 'The same length can be 1 mile or about 1.6 kilometers. Nothing changes but the size of the unit. A conversion fact tells you how many small units make one big unit. When the units get smaller, you need more of them, and when they get bigger, you need fewer.',
-  bridge: 'For the race, you used one fact: 1 mile is about 1.6 kilometers. The box below shows this fact and three more. The steps use them for a suitcase and a ruler.',
-  steps: ['Find the fact that has both of your units. An airline lets a suitcase weigh 50 pounds. For kilograms, you need 1 kg ≈ 2.2 lb.', 'Ask which unit is larger. A kilogram is larger than a pound, so you need fewer of them. Divide: 50 ÷ 2.2 ≈ 22.7 kilograms.', 'Going to the smaller unit, you need more of them, so multiply. A ruler is 12 inches long: 12 × 2.54 = 30.48 centimeters.', 'Check the size at the end. Larger unit, smaller number. Smaller unit, larger number.'],
+  title: 'Multiply or divide?',
+  about: 'The same length can be 1 mile or about 1.6 kilometers. Only the size of the unit changes. A smaller unit gives a larger number, so you multiply. A larger unit gives a smaller number, so you divide.',
+  hook: 'The same length can be 1 mile or about 1.6 kilometers. The length does not change, only the size of the unit. Think of filling a bucket. With a small cup, you need many cups. With a big cup, you need only a few. Units work the same way: a smaller unit gives a larger number, and a larger unit gives a smaller number.',
+  pic: null, ask: 'An airline allows 23 kilograms for each suitcase. A scale at home shows pounds. What is the limit in pounds?',
+  fig: { k: 'card', t: 'Suitcase limit', s: '1 kilogram is about 2.2 pounds', rows: [['In kilograms', '23'], ['In pounds', '?']] },
+  cap: 'The suitcase stays the same. Only the unit changes.',
+  bridge: 'For the race, you changed kilometers to miles. The next example goes from a larger unit to a smaller one: from kilograms to pounds.',
+  steps: ['Find the fact that has both of your units: 1 kilogram is about 2.2 pounds.', 'Ask which unit is smaller. A pound is lighter than a kilogram, so you need more pounds. The number must be larger than 23.', 'To get a larger number, multiply: 23 × 2.2 = 50.6.', 'Ask if it makes sense. A kilogram is a little more than 2 pounds, so 23 kilograms must be a little more than 46 pounds. ✓'],
+  ans: 'The limit is about 50.6 pounds. A suitcase of 50 pounds is allowed.',
   watch: [
-    w('', 'Nora signs up for a 10-kilometer race. Her training plan is in miles. About how many miles is the race? Use 1 mile ≈ 1.6 kilometers.',
-      'One mile covers 1.6 kilometers. The question is how many times 1.6 kilometers fit into 10 kilometers. | “How many fit” means divide: 10 ÷ 1.6 = 6.25. | A mile is longer than a kilometer, so the number of miles must be smaller than 10. It is. ✓',
-      'The race is about 6.25 miles long.', 'Do not multiply. That gives 16 miles, but a mile is longer than a kilometer, so 10 kilometers must be fewer than 10 miles.'),
-    w('a rate has two units', 'A deer runs 30 miles per hour. How many feet per second is that? One mile is 5,280 feet.',
-      'Change the miles to feet: 30 × 5,280 = 158,400 feet in one hour. | Change the hour to seconds: 60 × 60 = 3,600 seconds. | Divide to get the feet for one second: 158,400 ÷ 3,600 = 44.',
-      'The deer runs 44 feet per second.')],
-  ex: { q: 'A computer screen is 24 inches wide. How many centimeters is that? (1 inch = 2.54 cm)', a: '60.96 cm', why: 'Step 1: A centimeter is smaller than an inch, so you need more of them. Multiply.\nStep 2: 24 × 2.54 = 60.96. The screen is 60.96 centimeters wide.\nWhy not 9.45 cm? That is 24 ÷ 2.54. A smaller unit cannot give a smaller number.' },
-  wrong: ['9.45 cm', '26.54 cm', '609.6 cm'],
-  tip: 'Decide first: will my number get bigger or smaller? Then you know if you need to multiply or divide.' });
+    w('to a larger unit', 'Nora signs up for a 10-kilometer race. Her training plan is in miles. About how many miles is the race? Use 1 mile ≈ 1.6 kilometers.',
+      'Ask which unit is larger. A mile is longer than a kilometer, so you need fewer miles. The number must be smaller than 10. | Find how many times 1.6 kilometers fit into 10 kilometers. “How many fit” means divide: 10 ÷ 1.6 = 6.25. | Check the size: 6.25 is smaller than 10. ✓',
+      'The race is about 6.25 miles long.', 'Do not multiply. That gives 16 miles, but a mile is longer than a kilometer, so the number of miles must be smaller than 10.'),
+    w('will it fit?', 'A kitchen has a space of 30 inches for a new fridge. An online store says that its fridge is 74.5 centimeters wide. Does it fit? Use 1 inch = 2.54 centimeters.',
+      'The space is in inches, and the fridge is in centimeters. Change one of them, for example the space. | A centimeter is shorter than an inch, so you need more of them. Multiply: 30 × 2.54 = 76.2 centimeters. | Now both widths have the same unit. Compare: 74.5 is less than 76.2. | Find the space that is left: 76.2 − 74.5 = 1.7 centimeters.',
+      'Yes, the fridge fits, because it is 74.5 centimeters wide and the space is 76.2 centimeters wide. There are 1.7 centimeters left.', 'Do not compare 30 with 74.5. The number 74.5 looks larger only because a centimeter is a smaller unit.')],
+  turn: [
+    { q: 'A bike tour is 96 kilometers long. 1 mile is about 1.6 kilometers. About how many miles is the tour?', a: '60 miles',
+      why: 'Step 1: A mile is longer than a kilometer, so the number of miles is smaller than 96.\nStep 2: Find how many times 1.6 fits into 96: 96 ÷ 1.6 = 60.\nStep 3: The tour is about 60 miles long.',
+      wrong: [['153.6 miles', 'You multiplied. A mile is longer than a kilometer, so do you need more miles or fewer?'], ['94.4 miles', 'You subtracted 1.6. How many times does 1.6 fit into 96?'], ['6 miles', 'Check the decimal point: 6 miles are not even 10 kilometers.']] },
+    { q: 'A sofa is 90 inches long. The wall in the living room is 230 centimeters long. Does the sofa fit along the wall? Use 1 inch = 2.54 centimeters.', a: 'Yes, and 1.4 centimeters are left.',
+      why: 'Step 1: Change the length of the sofa to centimeters: 90 × 2.54 = 228.6.\nStep 2: Compare with the wall: 228.6 is less than 230.\nStep 3: 230 − 228.6 = 1.4, so the sofa fits, and 1.4 centimeters are left.',
+      wrong: [['Yes, and 140 centimeters are left.', 'You subtracted inches from centimeters. Change one of them first.'], ['No, it is 1.4 centimeters too long.', 'The difference is right. But which is longer, 228.6 or 230?'], ['Yes, and 194.6 centimeters are left.', 'You divided 90 by 2.54. A centimeter is shorter than an inch, so do you need more or fewer?']] }],
+  lead: 'A speed has two units, and so has an area. In the next lesson, you change both.',
+  tip: 'First ask, “Will my number get larger or smaller?” A smaller unit means multiply. A larger unit means divide.' }, {
+  emoji: '🦌', title: 'Speeds and areas',
+  about: 'A speed such as 30 miles per hour has two units: a distance and a time. A square foot has two units as well: a length and a width. To change such a measure, change one unit at a time.',
+  hook: 'Some measures are made of two units. A speed of 30 miles per hour has a distance and a time. A square foot has a length and a width, and both are 1 foot. When you change such a measure, change one unit first and then the other. Then you always know what your number means.',
+  pic: null, ask: 'A deer runs 30 miles per hour. How many feet does it run in one second?',
+  fig: { k: 'card', t: 'A running deer', s: '1 mile is 5,280 feet', rows: [['In 1 hour', '30 miles'], ['In 1 hour', '? feet'], ['In 1 second', '? feet']] },
+  cap: 'First change the miles to feet. Then change the hour to seconds.',
+  bridge: 'For the wind, you went from one second to one hour. For the deer, you go the other way, from one hour to one second.',
+  steps: ['Change the distance first. Each mile is 5,280 feet: 30 × 5,280 = 158,400. The deer runs 158,400 feet in one hour.', 'Now change the time. One hour is 60 minutes, and each minute is 60 seconds: 60 × 60 = 3,600 seconds.', 'The deer runs 158,400 feet in 3,600 seconds. Divide to get the feet for one second: 158,400 ÷ 3,600 = 44.', 'Ask if it makes sense. In one second, the deer covers about the length of a school bus. That is fast, but it is possible. ✓'],
+  ans: 'The deer runs 44 feet in one second.',
+  watch: [
+    w('from seconds to hours', 'A weather station measures a wind of 25 meters per second. The news reports the wind in kilometers per hour. Which number belongs in the news?',
+      'Change the time first. One hour has 60 × 60 = 3,600 seconds. | In one second, the wind moves 25 meters. In one hour, it moves 3,600 × 25 = 90,000 meters. | Change the distance. One kilometer is 1,000 meters: 90,000 ÷ 1,000 = 90 kilometers.',
+      'The news reports a wind of 90 kilometers per hour.', 'Do not stop after the first unit. The number 90,000 is right, but it means meters per hour, not kilometers per hour.'),
+    w('square units', 'A patio is 18 feet long and 12 feet wide. A store sells outdoor carpet for $38 a square yard. How much does the carpet for the whole patio cost? 1 yard is 3 feet.',
+      'Find the area of the patio: 18 × 12 = 216 square feet. | Find how many square feet are in one square yard. It is 3 feet long and 3 feet wide: 3 × 3 = 9 square feet. | A square yard is larger than a square foot, so divide: 216 ÷ 9 = 24 square yards. | Multiply by the price: 24 × $38 = $912.',
+      'The carpet costs $912, because the patio needs 24 square yards at $38 each.', 'Do not divide 216 by 3. A yard is 3 feet, but a square yard is 9 square feet: 3 rows with 3 in each row.')],
+  turn: [
+    { q: 'A cheetah runs 30 meters per second for a short time. How many kilometers per hour is that?', a: '108 kilometers per hour',
+      why: 'Step 1: One hour has 3,600 seconds: 3,600 × 30 = 108,000 meters in one hour.\nStep 2: One kilometer is 1,000 meters: 108,000 ÷ 1,000 = 108.\nStep 3: The cheetah runs 108 kilometers per hour.',
+      wrong: [['1.8 kilometers per hour', 'You used 60 seconds. That is the distance in one MINUTE.'], ['108,000 kilometers per hour', 'That is the number of METERS in one hour. How many kilometers are that?'], ['30 kilometers per hour', 'Both units change. How many meters does the cheetah run in 3,600 seconds?']] },
+    { q: 'A stage is 27 feet long and 10 feet wide. A floor cover costs $14 a square yard. How much does the cover for the whole stage cost?', a: '$420',
+      why: 'Step 1: The area is 27 × 10 = 270 square feet.\nStep 2: One square yard is 3 × 3 = 9 square feet: 270 ÷ 9 = 30 square yards.\nStep 3: 30 × $14 = $420. The cover costs $420.',
+      wrong: [['$1,260', 'You divided by 3. How many square feet are in one SQUARE yard?'], ['$3,780', 'You used the price for each square FOOT. It is for each square yard.'], ['$30', '30 is the number of square yards. Now multiply by the price.']] }],
+  tip: 'Change one unit at a time, and write the unit next to every number. For square units, change the length and the width.' });
 
 T('urate', {
   hook: 'A unit rate tells how much you get for ONE: miles in one hour, dollars for one pound. When the amounts are fractions, the idea does not change. If you walk 3/4 of a mile in a quarter of an hour, you walk four times as far in a whole hour, because four quarters make one hour.',
