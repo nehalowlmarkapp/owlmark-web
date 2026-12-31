@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -677,21 +677,55 @@ T('circle', {
   tip: 'r² means r × r. For r = 6 that is 36, not 12.' });
 
 T('scale', {
-  hook: 'A map or a floor plan is a small copy of something large. Every length was made smaller by the same factor, so the shape stays true. The scale tells you what one unit on the paper stands for in real life, and that lets you go back to the real size.',
-  pic: ['Scale: 1 inch = 25 miles', '3.5 inches on the map → 3.5 × 25 = 87.5 miles', '210 miles in real life → 210 ÷ 25 = 8.4 inches'],
-  cap: 'A road map. From the map to real life, multiply. From real life to the map, divide.',
-  bridge: 'You used a scale in both directions: from a floor plan to a real room, and from real towns to a map. The box below shows both directions for one road map.',
-  steps: ['Read the scale. 1 inch on this map stands for 25 miles.', 'From the map to real life, multiply. A road is 3.5 inches long on the map: 3.5 × 25 = 87.5 miles.', 'From real life to the map, divide. Two cities are 210 miles apart: 210 ÷ 25 = 8.4 inches on the map.', 'For an area, change both lengths first and then multiply. A square of 1 inch by 1 inch stands for 25 miles by 25 miles, and that is 625 square miles.'],
+  emoji: '🗺️', title: 'From paper to real life and back',
+  about: 'A map or a floor plan is a small copy of something large. The scale tells you what one unit on the paper stands for in real life. From paper to real life, multiply. From real life to paper, divide.',
+  hook: 'A map or a floor plan is a small copy of something large. Every length was made smaller in the same way, so the shape stays true. The scale tells you what one unit on the paper stands for in real life. With it, you can find the real size of anything on the paper, and you can also draw something large on a small sheet.',
+  pic: null, ask: 'On a road map, 1 inch stands for 25 miles. A road is 3.5 inches long on the map. How long is the real road?',
+  fig: { k: 'card', t: 'Road map', s: 'Scale: 1 inch = 25 miles', rows: [['On the map', '3.5 inches'], ['In real life', '? miles']] },
+  cap: 'You know the length on the map. You want the length in real life.',
+  bridge: 'For the two towns, you went from real life to the map. This time you go the other way: from a road on the map to the real road.',
+  steps: ['Read the scale: 1 inch on the map stands for 25 miles.', 'You go from the map to real life, so the number gets larger. Multiply: 3.5 × 25 = 87.5.', 'Check it in parts. 3 inches stand for 75 miles, and half an inch stands for 12.5 miles: 75 + 12.5 = 87.5. ✓'],
+  ans: 'The real road is 87.5 miles long.',
   watch: [
-    w('', 'On a floor plan, 1 inch stands for 4 feet. A bedroom is 3.5 inches long and 2.75 inches wide on the plan. How many square feet of carpet does the real room need?',
-      'Find the real length: 3.5 × 4 = 14 feet. | Find the real width: 2.75 × 4 = 11 feet. | Now find the area of the real room: 14 × 11 = 154.',
-      'The room needs 154 square feet of carpet.', 'Do not find the area on the plan, 9.625 square inches and multiply it by 4. The length and the width both grow 4 times, so the area grows 4 × 4 = 16 times.'),
-    w('from real life to the map', 'On a map, 0.5 inch stands for 20 miles. Two towns are 130 miles apart. How far apart are they on the map?',
-      'See how many times 20 miles fit into 130 miles: 130 ÷ 20 = 6.5. | Each time takes 0.5 inch on the map: 6.5 × 0.5 = 3.25.',
-      'The towns are 3.25 inches apart on the map.')],
-  ex: { q: 'A model car is made so that 1 inch on the model stands for 24 inches on the real car. The model is 7.5 inches long. How long is the real car?', a: '15 feet', why: 'Step 1: From the model to real life, multiply: 7.5 × 24 = 180 inches.\nStep 2: Change to feet: 180 ÷ 12 = 15. The real car is 15 feet long.\nWhy not 180 feet? The 180 are inches. Always check the unit before you write the answer.' },
-  wrong: ['180 feet', '31.5 feet', '7.5 feet'],
-  tip: 'Write the scale as a pair and keep the order: paper first, real life second.' });
+    w('from real life to the map', 'On a map, 1 inch stands for 25 miles. Two cities are 210 miles apart. How far apart are they on the map?',
+      'You go from real life to the map, so the number gets smaller. | Find how many times 25 miles fit into 210 miles: 210 ÷ 25 = 8.4. | Each time takes 1 inch on the map, so the distance is 8.4 inches. | Check the size: 8 inches stand for 200 miles, and 210 miles is a little more. ✓',
+      'The cities are 8.4 inches apart on the map.', 'Do not multiply 210 by 25. That gives 5,250 inches, and no map is that long.'),
+    w('a scale that does not start with 1', 'On the plan of a park, 3/4 inch stands for 30 feet. A path is 5 1/4 inches long on the plan. How long is the real path?',
+      'The scale is about 3/4 inch, not about 1 inch. So find how many times 3/4 inch fits into 5 1/4 inches. | Write 5 1/4 as 21/4: 21/4 ÷ 3/4 = 21/3 = 7. It fits 7 times. | Each time stands for 30 feet: 7 × 30 = 210.',
+      'The real path is 210 feet long.', 'Do not multiply 5 1/4 by 30. The 30 feet belong to 3/4 inch, not to a whole inch.')],
+  turn: [
+    { q: 'A model of a tower uses 1 inch for every 40 feet. The real tower is 1,050 feet high. How high is the model?', a: '26.25 inches',
+      why: 'Step 1: You go from real life to the model, so divide.\nStep 2: Find how many times 40 feet fit into 1,050 feet: 1,050 ÷ 40 = 26.25.\nStep 3: The model is 26.25 inches high.',
+      wrong: [['42,000 inches', 'You multiplied. The model must be much smaller than the tower.'], ['1,010 inches', 'You subtracted. How many times do 40 feet fit into 1,050 feet?'], ['26 inches', '26 inches stand for 1,040 feet. What about the other 10 feet?']] },
+    { q: 'On a map, 1/2 inch stands for 15 miles. A river is 4 1/2 inches long on the map. How long is the real river?', a: '135 miles',
+      why: 'Step 1: Find how many half inches are in 4 1/2 inches: 4 1/2 ÷ 1/2 = 9.\nStep 2: Each half inch stands for 15 miles: 9 × 15 = 135.\nStep 3: The real river is 135 miles long.',
+      wrong: [['67.5 miles', 'You used 15 miles for each whole inch. The 15 miles belong to HALF an inch.'], ['60 miles', 'That is for 4 half inches, or 2 inches. How many half inches are in 4 1/2 inches?'], ['19.5 miles', 'You added. How many half inches are in 4 1/2 inches?']] }],
+  lead: 'A scale is for lengths. In the next lesson, you see what happens with an area, and how to change to a new scale.',
+  tip: 'From paper to real life, multiply. From real life to paper, divide. Then ask if the size makes sense.' }, {
+  emoji: '📐', title: 'Areas and new scales',
+  about: 'A scale tells you what a length stands for. To find a real area, change the length and the width first, and then multiply. To change to a new scale, go through the real size.',
+  hook: 'A scale is for lengths. If 1 inch stands for 4 feet, then a square of 1 inch by 1 inch stands for 4 feet by 4 feet. That is 16 square feet, not 4. So do not use the scale on an area. First find the real length and the real width. Then find the area.',
+  pic: null, ask: 'How many square feet of carpet does this bedroom need?',
+  fig: { k: 'card', t: 'Bedroom on the plan', s: 'Scale: 1 inch = 4 feet', rows: [['Length', '3.5 inches'], ['Width', '2.75 inches'], ['Real area', '? square feet']] },
+  cap: 'First find the real length and the real width.',
+  bridge: 'For the stage, you went through the real lengths. Do the same with this bedroom: find the real length and the real width before you find the area.',
+  steps: ['Find the real length. Each inch stands for 4 feet: 3.5 × 4 = 14 feet.', 'Find the real width: 2.75 × 4 = 11 feet.', 'Now find the area of the real room: 14 × 11 = 154 square feet.', 'Ask if it makes sense. A bedroom of 14 feet by 11 feet is a normal size. ✓'],
+  ans: 'The bedroom needs 154 square feet of carpet.',
+  watch: [
+    w('a new scale', 'A designer has a drawing of a stage with the scale 1 inch = 6 feet. On it, the stage is 5 inches long and 3 inches wide. The designer makes a new drawing with the scale 1 inch = 4 feet. What size is the stage on the new drawing?',
+      'Go through the real stage. The real length is 5 × 6 = 30 feet, and the real width is 3 × 6 = 18 feet. | On the new drawing, every 4 feet become 1 inch. The length is 30 ÷ 4 = 7.5 inches. | The width is 18 ÷ 4 = 4.5 inches. | Check the size: now 1 inch stands for fewer feet, so the drawing must get larger. ✓',
+      'On the new drawing, the stage is 7.5 inches long and 4.5 inches wide.', 'Do not subtract 2 inches because 6 − 4 = 2. A new scale multiplies all of the lengths by the same number.'),
+    w('what does it cost?', 'On the plan of a playground, 2 centimeters stand for 5 meters. The playground is 16 centimeters long and 12 centimeters wide on the plan. A soft floor costs $38 for each square meter. How much does the floor cost?',
+      'Find what 1 centimeter stands for: 5 ÷ 2 = 2.5 meters. | Find the real lengths: 16 × 2.5 = 40 meters, and 12 × 2.5 = 30 meters. | Find the real area: 40 × 30 = 1,200 square meters. | Multiply by the price: 1,200 × $38 = $45,600.',
+      'The soft floor for the playground costs $45,600.', 'Do not find the area on the plan first and multiply it by 2.5. The length and the width both change, so you would have to multiply by 2.5 two times.')],
+  turn: [
+    { q: 'On a floor plan, 1 inch stands for 6 feet. A hall is 4.5 inches long and 1.5 inches wide on the plan. How many square feet does the real hall have?', a: '243 square feet',
+      why: 'Step 1: The real length is 4.5 × 6 = 27 feet.\nStep 2: The real width is 1.5 × 6 = 9 feet.\nStep 3: The real area is 27 × 9 = 243 square feet.',
+      wrong: [['40.5 square feet', 'You found the area on the plan and multiplied by 6 only once. The length AND the width change.'], ['36 square feet', 'You added the two real lengths. The area is length × width.'], ['6.75 square feet', 'That is the area on the plan, in square inches.']] },
+    { q: 'A drawing of a boat has the scale 1 inch = 8 feet. On it, the boat is 6 inches long. How long is the boat on a new drawing with the scale 1 inch = 5 feet?', a: '9.6 inches',
+      why: 'Step 1: The real boat is 6 × 8 = 48 feet long.\nStep 2: On the new drawing, every 5 feet become 1 inch: 48 ÷ 5 = 9.6.\nStep 3: The boat is 9.6 inches long on the new drawing.',
+      wrong: [['3.75 inches', 'You went the wrong way. Now 1 inch stands for fewer feet, so the drawing gets larger.'], ['9 inches', 'You added 3 inches because 8 − 5 = 3. Go through the real boat.'], ['48 inches', 'That is the length of the real boat, in FEET. How long is it on the new drawing?']] }],
+  tip: 'Always go through the real lengths. From them, you can find an area, a price or a new drawing.' });
 
 T('prism', {
   hook: 'Volume and surface area answer two different questions about a box. Volume tells how much fits inside, counted in small cubes. Surface area tells how much paper covers the outside, counted in small squares. So volume multiplies three lengths, and surface area adds the areas of the faces.',
