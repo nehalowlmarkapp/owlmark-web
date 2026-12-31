@@ -3,7 +3,7 @@
 window.OWL_MATH_LV('8', 'g8fi-', ({ lv }) => {
   const Q = ['fin', 'TX.8.fin', 'geo', 'Why look at all of the payments? A small payment each month can cost more in the end.'];
   // ---------- Level 1 ----------
-  lv(Q, 1, 'You pay back a loan with 12 payments of $215. How much do you pay in all?', 2580, 'There are 12 equal payments of $215. | 12 × 215 = 2,580, so you pay $2,580 in all. || Why is that not the price of the loan? A part of it is the money that you got. Only the rest is interest.',
+  lv(Q, 1, 'You pay back a loan with 12 payments of $215. How much do you pay in all?', 2580, 'There are 12 equal payments of $215. | 12 × 215 = 2,580, so you pay $2,580 in all. || Why does the loan not cost you all of the $2,580? A part of it is the money that you got. Only the rest is interest.',
     { u: 'dollars', wrong: [['227', 'You added 12 and 215. How many times do you pay $215?'], ['2365', 'You counted only 11 payments.']], hint: 'How many times do you pay $215?' });
   lv(Q, 1, 'A college gives you a grant of $4,500. How much of it do you have to pay back?', ['$0', ['$4,500', 'That is right for a loan. A grant is a gift.'], ['$4,500 and the interest', 'You pay interest on a loan. Is a grant a loan?'], ['half of it, $2,250', 'A grant is money that the college gives you. Do you pay back a gift?']], 'A grant is money that you get for college. | It is a gift and not a loan, so you pay back $0. || Why do people look for grants first? Every dollar from a grant is a dollar that you do not have to borrow.',
     { hint: 'Is a grant a loan or a gift?' });
