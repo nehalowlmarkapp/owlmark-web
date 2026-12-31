@@ -40,7 +40,7 @@ const nearG = (s, g) => { const gs = gradesFor(s); return gs.includes(g) ? g : g
 const app = document.getElementById('app');
 const KEY = 'owl.test.math.v3';
 const escA = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); // for values and labels inside a tag: the text itself, unchanged
-const esc = s => escA(s).replace(/−\$(?=\d)/g, '−\u2060$').replace(/\|−(?=\d)/g, '|\u2060−').replace(/(^|[^\d⁄/.,])(\d+) (?=\d+[⁄/]\d)/g, '$1$2\u00a0'); // −$45, |−12| and 4 1/8 stay on one line
+const esc = s => escA(s).replace(/−\$(?=\d)/g, '−\u2060$').replace(/\|−(?=\d)/g, '|\u2060−').replace(/(^|[^\d⁄/.,])(\d+) (?=\d+[⁄/]\d)/g, '$1$2\u00a0').replace(/(\d) × 10(?=[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ])/g, '$1\u00a0×\u00a010').replace(/(^|[\s(])-(?=[\d.]*\d)/g, '$1−'); // −$45, |−12|, 4 1/8 and 3 × 10⁴ stay on one line; -55 gets a real minus sign
 const escB = s => esc(s).replace(/&lt;(\/?(?:b|i|u)|br)&gt;/g, '<$1>'); // question text may set a word in bold, italics or underline
 const escLn = s => escB(s).replace(/\n/g, '<br>'); // keeps the line breaks of a question that sets equations or steps on lines of their own
 let bank, cats, sets, items, tick = null;

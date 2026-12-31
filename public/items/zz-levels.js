@@ -71,7 +71,9 @@
 
   // Grade 8 math, against the 2025 and 2026 MCAS results.
   // rewritten grade 8 topics
-  KEEP('8', 2, `8gen-irr1 8gen-irr2 8gen-order 8gen-iexp1 8gen-iexp2 8gen-iexp3 g8r-neg`);
+  RSV('8', 'g8k-0018 g8k-0019');   // replaced by g8-sci.js
+  KEEP('8', 2, `8gen-irr1 8gen-irr2 8gen-order 8gen-iexp1 8gen-iexp2 8gen-iexp3 g8r-neg 8gen-scop2 8gen-scop3 8gen-sci2 8gen-sci3`);
+  KEEP('8', 3, `8gen-scop1 8gen-ooo2 8gen-ooo3 g8r-ooo`);
   LV('8', 1, `8gen-isprop*`);
   LV('8', 2, `8gen-irr1* 8gen-iexp1* 8gen-scop1* 8gen-root1* 8gen-slope3* g8r-drain* 8gen-meq1* 8gen-linr1* g8h-0037 g8na-001 g8na-020
     g8q1-001..002 g8q1-014 g8q5-005 g8p-0013..0019 8gen-sim1* g8v-0033..39 g8q3-001 g8q7-001 g8q7-003 g8q7-016 8gen-mono1* 8gen-pyth1*`);

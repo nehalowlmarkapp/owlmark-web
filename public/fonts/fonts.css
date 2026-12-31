@@ -3,3 +3,8 @@
 @font-face{font-family:Fredoka;font-style:normal;font-weight:600;font-display:swap;src:url(fredoka-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:"Nunito Sans";font-style:normal;font-weight:400;font-display:swap;src:url(nunito-sans-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:"Nunito Sans";font-style:normal;font-weight:700;font-display:swap;src:url(nunito-sans-latin-700-normal.woff2) format('woff2')}
+/* Exponents and small lower digits: the same height for every digit, for the minus sign and for the letter n (made from Nunito Sans, tools note: weights 400 and 700). */
+@font-face{font-family:"Nunito Sans";font-style:normal;font-weight:400;font-display:swap;src:url(nunito-sans-small-400-normal.woff2) format('woff2');unicode-range:U+B2,U+B3,U+B9,U+2B8,U+2E3,U+1D43,U+1D47,U+1D50,U+1D57,U+2070,U+2074-2079,U+207A,U+207B,U+207D-207F,U+2080-2089}
+@font-face{font-family:"Nunito Sans";font-style:normal;font-weight:700;font-display:swap;src:url(nunito-sans-small-700-normal.woff2) format('woff2');unicode-range:U+B2,U+B3,U+B9,U+2B8,U+2E3,U+1D43,U+1D47,U+1D50,U+1D57,U+2070,U+2074-2079,U+207A,U+207B,U+207D-207F,U+2080-2089}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:500;font-display:swap;src:url(nunito-sans-small-700-normal.woff2) format('woff2');unicode-range:U+B2,U+B3,U+B9,U+2B8,U+2E3,U+1D43,U+1D47,U+1D50,U+1D57,U+2070,U+2074-2079,U+207A,U+207B,U+207D-207F,U+2080-2089}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:600;font-display:swap;src:url(nunito-sans-small-700-normal.woff2) format('woff2');unicode-range:U+B2,U+B3,U+B9,U+2B8,U+2E3,U+1D43,U+1D47,U+1D50,U+1D57,U+2070,U+2074-2079,U+207A,U+207B,U+207D-207F,U+2080-2089}
