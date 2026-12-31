@@ -2120,6 +2120,12 @@ function diagnose(it, a){
   const rd = readDiag(it, a); if (rd) return rd;
   const ex = exprHint(it, a); if (ex) return ex;
   const pick = it.type === 'mc' ? it.choices[a] : it.type === 'entry' ? a : null, right = it.type === 'mc' ? it.choices[it.answer] : it.type === 'entry' ? it.answer : null;
+  // Fractions and mixed numbers: compare their values, not their top numbers ("12/18" is less than 4).
+  if (!(bank && bank.ms) && /\d\/\d/.test(`${pick} ${right}`)){
+    const fv = t => { const m = String(t ?? '').replace(/,/g, '').match(/^\D*?(?:(\d+) )?(\d+)\/(\d+)/), n = numOf(t); return m ? Number(m[1] || 0) + Number(m[2]) / Number(m[3]) : n; }, pv = fv(pick), rv = fv(right);
+    if (pv == null || rv == null || Math.abs(pv - rv) < 1e-9) return '';
+    return pv > rv ? 'Your answer is too big. Look again at what the question asks.' : 'Your answer is too small. Look again at what the question asks.';
+  }
   const v = numOf(pick), c = numOf(right); if (v == null || c == null || v === c) return '';
   if (bank && bank.ms) return msDiagnose(pick, right, it); // Grades 6-8: negatives and decimals need sign-aware hints
   const pat = patternHint(it); if (pat) return pat;

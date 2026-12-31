@@ -79,6 +79,18 @@
   KEEP('6', 3, `6gen-abs1 6gen-intmd1 6gen-ratio`);   // grade 6 topics, rewritten on 2026-12-31
   KEEP('6', 2, `6gen-mmm1 6gen-change 6gen-statq 6gen-shape 6gen-box2 6gen-box3 6gen-five b6circgraph-7gen-pie b6circgraph-7gen-graph b6prob-7gen-likely b6prob-7gen-space b6prob-7gen-exp2 b6prob-7gen-exp3`);
   KEEP('6', 3, `6gen-mmm2`);
+  // Grade 5, in the order of the topics (2026-12-31)
+  KEEP('5', 2, '5gen-expand2 5gen-value2 5gen-round3');
+  KEEP('5', 3, '5gen-round1 5gen-round2 5gen-div3 5gen-decmd2 5gen-pow2');
+  KEEP('5', 4, '5gen-cmp3 5gen-mult1 5gen-mult2 5gen-div2 5gen-decas3 5gen-decmd3');
+  KEEP('5', 5, '5gen-div1');
+  KEEP('5', 3, '5gen-fdiv3 5gen-share2 b5prime-4gen-prime2 b5prime-4gen-prime3');
+  RSV('5', 'b5gcf-g6r-buns-03 b5gcf-g6r-buns-06 b5gcf-g6r-kits-07 b5gcf-g6o-0006 b5gcf-g6v-0011 b5gcf-g6v-0015..16 b5prime-g4t-0030..31 b5prime-g4o-0020 g5r-125 g5r-115 g5v-0028..30');
+  KEEP('5', 4, '5gen-fmul3 b5cmpf-4gen-fcmp3');
+  RSV('5', 'g5r-150..151 g5r-154 g5r-157 g5r-354 g5t-0028 g5t-0034..35 g5t-0037 g5r-172 g5r-177 b5cmpf-g4r-133 b5cmpf-g4r-135 b5cmpf-g4r-315 b5cmpf-g4r-317');
+  KEEP('5', 3, '5gen-multi3 5gen-ooo1 5gen-ooo2 5gen-ooo3 5gen-unk2 5gen-rule1 5gen-rule3 5gen-vol1 5gen-vol2 5gen-volw2 5gen-volw3');
+  KEEP('5', 3, '5gen-decarea2 5gen-decarea3 5gen-multi2 b5sa-6gen-sa2 b5tria-6gen-comp2 b5tria-6gen-comp3 b5tria-6gen-tri2');
+  RSV('5', '5gen-mult3* g5r-15 g5r-18 g5r-6 g5v-0005..7 g5r-25 g5r-34 g5v-0011..13 g5r-42 g5r-55 g5r-68 g5r-73 g5r-83 g5r-107 g5r-94 g5r-99 g5v-0019..21');
   RSV('6', 'g6v-0062..64 g6t-0055..57 g6k-0020 g6o-0008 b6prob-g7v-0036..38 b6prob-g7v-0041..43 b6prob-g7t-0037..39');
   KEEP('6', 2, `6gen-nline1 6gen-opp1 6gen-nline2 6gen-opp2 6gen-order2 6gen-order3 6gen-abs2 6gen-intas1 6gen-intas2 6gen-intas3 6gen-intmd2 6gen-frmd2 6gen-decm1 6gen-decm2 6gen-decm3 6gen-multi2 6gen-multi3 6gen-gcf1 6gen-gcf2 6gen-prime 6gen-dist 6gen-pow1 6gen-pow2 6gen-pow3 6gen-fdp2 6gen-fdp3 6gen-rtable 6gen-rate1 6gen-unit1 6gen-rate2 6gen-pct1 6gen-pct2 6gen-pct3 tp-tx-6-salary tp-tx-6-register 6gen-eval1 6gen-eval2 6gen-eval3 6gen-words1 6gen-equiv1 6gen-equiv2 6gen-equiv3 6gen-eqas1 6gen-eqmd1 6gen-sol 6gen-eqas2 6gen-eqfd2 6gen-eqfd3 6gen-eqmd2 6gen-ineq1 6gen-ineq2 6gen-cdist 6gen-plot1 6gen-plot2 6gen-rect 6gen-comp2 6gen-tri2 6gen-vol2 6gen-sa2 6gen-sa3`);
   RSV('6', 'g6t-0007..9 g6v-0004..5 g6v-0035 g6v-0038..39 g6o-0005..6 g6v-0012..13 g6v-0016 g6v-0022 g6o-0022 g6v-0029..30 g6v-0032 g6v-0050 g6v-0052..53 g6k-0002 g6k-0004 g6o-0024..25 6gen-unit2* g6ne-001 g6ne-004 g6k-0006..7 g6t-0030 g6t-0032..33 tp-tx-6-college-02 g6x-0005..8 g6x-0012 g6x-0019 g6x-0032 g6x-0036 g6t-0015..17 g6k-0013..14 g6t-0041..43 g6v-0046..48 g6o-0015');

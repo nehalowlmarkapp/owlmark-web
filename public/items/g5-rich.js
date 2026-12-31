@@ -150,7 +150,7 @@ for (let i = 0; i < 10; i++){
   if (p === r && q === t) continue;
   M('MA.5.FR.2.2', 3, `${n}'s garden is ${r}/${t} of an acre. ${n} plants ${crop} on ${p}/${q} of the garden. What part of an acre has ${crop}?`, `${mixed(p * r, q * t)} acre`,
     [`${p + r}/${q + t} acre`, `${p * t}/${q * r} acre`.replace(/(\d+)\/(\d+)/, (x, a, c) => mixed(+a, +c)), `${p * r}/${q + t} acre`],
-    `Step 1: "${p}/${q} of ${r}/${t}" means multiply: ${p}/${q} × ${r}/${t}.\nStep 2: multiply the numerators and the denominators: ${p} × ${r} = ${p * r} and ${q} × ${t} = ${q * t}, so ${p * r}/${q * t}.\nStep 3: simplify: ${p * r}/${q * t}${mixed(p * r, q * t) !== `${p * r}/${q * t}` ? ` = ${mixed(p * r, q * t)}` : ''} acre.`);
+    `Step 1: "${p}/${q} of ${r}/${t}" means multiply: ${p}/${q} × ${r}/${t}.\nStep 2: multiply the numerators and the denominators: ${p} × ${r} = ${p * r} and ${q} × ${t} = ${q * t}, so ${p * r}/${q * t}.\nStep 3: ${mixed(p * r, q * t) !== `${p * r}/${q * t}` ? `simplify: ${p * r}/${q * t} = ${mixed(p * r, q * t)}. So ` : 'so '}${mixed(p * r, q * t)} of an acre has ${crop}.`);
 }
 for (let i = 0; i < 8; i++){
   const w = ri(2, 6), [p, q] = pick([[1, 2], [3, 4], [1, 4], [2, 3], [1, 3]]), L = ri(4, 12), area = (w * q + p) * L, ans = mixed(area, q);
