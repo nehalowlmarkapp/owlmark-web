@@ -3663,6 +3663,8 @@ function tlBind(it, finish){
   // Finishing with skipped or marked questions: show them first, once.
   return () => { if (!finish || TL.review) return false;
     if (drOn()){ drOpen('review'); return true; }
+    // The list is open already: Finish goes on to "End the test now?", and once more ends it (it used to open the same list again and again).
+    if (TL.panel === 'review' && document.getElementById('tpanel')){ if (TL.confirm){ TL.panel = null; TL.review = true; TL.confirm = false; tlPanel(); return false; } TL.confirm = true; tlPanel(); document.getElementById('tlfin')?.focus(); return true; }
     TL.confirm = false; TL.panel = 'review'; tlPanel(); tlBarSync(); const p = document.getElementById('tpanel'); if (p) p.querySelector('button:not(.tpx)')?.focus(); return true; };
 }
 /* Dictionary (Texas STAAR reading: TEA requires a dictionary for RLA tests). Our data comes from WordNet 3.1
@@ -4197,7 +4199,7 @@ function question(){
       st.chk = st.chk || {}; st.chk[it.id] = 1; if (st.i + 1 < st.seq.length) lvReady(st.i + 1, () => { lvNext(st.i + 1); save(); }); save(); question(); const f = app.querySelector('.fb'); if (f) f.scrollIntoView({block:'nearest'}); return; }
     const why = tlOn() && tlBlock(it);
     if (why){ const nb = document.getElementById('next'), was = nb.textContent; nb.textContent = why.split('.')[0]; flowSay(why); setTimeout(() => { if (nb.isConnected) nb.textContent = was; }, 1800); return; }
-    if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id){ skipAsk = it.id;
+    if (!tp && !hasAns(it, st.ans[it.id]) && skipAsk !== it.id && TL.panel !== 'review'){ skipAsk = it.id;
       flowSay(begun(st.ans[it.id]) ? 'This question is not finished yet. Finish it, or press Next again to go on.' : 'You have not answered this question yet. Answer it, or press Next again to skip it.'); return; }
     skipAsk = null;
     if (tlFinish()) return;
