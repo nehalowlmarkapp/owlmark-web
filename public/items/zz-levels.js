@@ -43,4 +43,22 @@
     tp-tx-7-inctax tp-tx-7-budget7 b7sim-g8r-shadow b7sim-8gen-sim2 b7slope-g8r-plant b7wcap-g5r b7prism-g6r-box b7abs-g6r-debt b7abs-6gen-absw2`);
   KEEP('7', 6, `7gen-laws1 7gen-laws2 7gen-laws3 7gen-ooo2 7gen-ooo3 7gen-rat1 7gen-rat2 7gen-lexp1 7gen-lexp2 7gen-lexp3 7gen-ineq2 7gen-ineq3 7gen-two1 7gen-space
     7gen-measure 7gen-pie b7sci-8gen-sci3 g7r-law`);
+
+  // Grade 8 math, against the 2025 and 2026 MCAS results.
+  LV('8', 1, `8gen-isprop*`);
+  LV('8', 2, `8gen-irr1* 8gen-iexp1* 8gen-scop1* 8gen-root1* 8gen-slope3* g8r-drain* 8gen-meq1* 8gen-linr1* g8h-0037 g8na-001 g8na-020
+    g8q1-001..002 g8q1-014 g8q5-005 g8p-0013..0019 8gen-sim1* g8v-0033..39 g8q3-001 g8q7-001 g8q7-003 g8q7-016 8gen-mono1* 8gen-pyth1*`);
+  LV('8', 3, `8gen-order* 8gen-iexp2* 8gen-iexp3* g8r-neg* 8gen-scop2* 8gen-scop3* 8gen-sci2* 8gen-sci3* 8gen-root2* g8r-root-01..02 g8r-root-04
+    8gen-slope2* 8gen-write1* g8o-0014..16 g8h-0018..20 8gen-sysok* 8gen-nsol* 8gen-func1* 8gen-linr2* g8h-0035 g8f-0015..16 g8y-0032..33 g8j-0023
+    g8na-011..12 g8h-0048 g8q2-008 g8q6-011 8gen-tang2* g8r-tri* g8h-0045 8gen-cdist* 8gen-tri2* g8h-0041 g8y-0040 g8q3-002 g8q4-003 g8q8-002
+    8gen-binom2* 8gen-binom3* g8r-ooo* g8h-0021 g8i-0010`);
+  LV('8', 4, `g8j-0002 g8y-0049 g8f-0027 g8t-0012 g8t-0014..17 g8y-0050 g8y-0009..10 g8y-0013 g8f-0019 g8j-0020 g8y-0005 g8h-0033..34 g8y-0031 g8j-0022
+    g8j-0024 g8f-0017 g8f-0007 g8y-0042 g8y-0041 g8j-0029 g8y-0038 g8y-0048 g8f-0006 g8f-0011 g8y-0002 g8y-0004 g8i-0012 g8y-0023 g8y-0024 g8nd-016`);
+  LV('8', 2, `b8pct-7gen-pct1*`);
+  KEEP('8', 1, `8gen-sciw 8gen-rep2 8gen-rep3 8gen-interp 8gen-write2 8gen-sim2 8gen-pyth3 g8r-root g8r-plans g8r-plant g8r-drain g8r-gyms g8r-dist g8r-shadow
+    g8r-area g8r-sq g8r-light g8r-taxi g8r-fit g8r-ladder g8r-coin b8pct-7gen-pct1 b8pct-7gen-pct2 b8pct-7gen-pct3 b8pct-g7r-chg b8area-7gen-comp b8area-g7r-trap
+    b8sa-7gen-cylsa3 b8sa-7gen-cylv2 b8sa-g7r-can b8expr-g7r-rect b8fdp-g7r-free`);
+  KEEP('8', 6, `8gen-ineq 8gen-mono1 8gen-mono2 8gen-order 8gen-iexp2 8gen-iexp3 8gen-sci3 8gen-scop1 8gen-scop2 8gen-scop3 8gen-binom2 8gen-binom3 8gen-meq1 8gen-meq2
+    8gen-meq3 8gen-func1 8gen-func2 8gen-ooo2 8gen-ooo3 8gen-root2 b8expr-7gen-lexp1 b8expr-7gen-lexp2 b8expr-7gen-lexp3 b8expr-g7x b8box-6gen-box2 b8box-6gen-box3
+    b8stats-7gen-measure g8r-neg`);
 })();
