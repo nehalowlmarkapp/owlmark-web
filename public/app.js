@@ -1405,9 +1405,9 @@ const figs = {
     return `<p style="margin:0 0 4px;font-weight:700">${esc(f.title)}</p><table class="sl"><thead><tr><th>Stem</th><th>Leaf</th></tr></thead><tbody>${all.map(s => `<tr><td>${s}</td><td>${f.data.filter(x => Math.floor(x / 10) === s).map(x => x % 10).join(' ')}</td></tr>`).join('')}</tbody></table><p class="note" style="margin:4px 0 0">Key: ${Math.floor(k / 10)} | ${k % 10} means ${k}</p>`;
   },
   lgraph(f){
-    const mx = Math.ceil(Math.max(...f.v) / 10) * 10, mn = Math.max(0, Math.floor(Math.min(...f.v) / 10) * 10 - 10), H = 280, W = 90 + f.v.length * 80, y = v => 20 + (H - 60) * (1 - (v - mn) / (mx - mn)); let c = '';
+    const mx = Math.ceil(Math.max(...f.v) / 10) * 10, mn = Math.max(0, Math.floor(Math.min(...f.v) / 10) * 10 - 10), n = f.v.length, st = Math.min(80, Math.max(250 / n, Math.max(...f.labels.map(l => String(l).length)) * 9 + 10)), H = 250, W = 76 + n * st, y = v => 20 + (H - 60) * (1 - (v - mn) / (mx - mn)); let c = '';
     for (let t = mn; t <= mx; t += 5){ c += `<line x1="56" y1="${y(t)}" x2="${W - 20}" y2="${y(t)}" stroke="${t % 10 ? '#e3ecee' : '#c6d6d9'}"/>` + (t % 10 ? '' : `<text x="50" y="${y(t) + 5}" text-anchor="end" font-size="13" fill="currentColor">${t}</text>`); }
-    const X = i => 96 + i * 80; c += `<polyline points="${f.v.map((v, i) => X(i) + ',' + y(v)).join(' ')}" fill="none" stroke="#0f4c5c" stroke-width="3"/>`;
+    const X = i => +(56 + st / 2 + i * st).toFixed(1); c += `<polyline points="${f.v.map((v, i) => X(i) + ',' + y(v)).join(' ')}" fill="none" stroke="#0f4c5c" stroke-width="3"/>`;
     f.v.forEach((v, i) => { c += `<circle cx="${X(i)}" cy="${y(v)}" r="5" fill="#e8492e"/>` + T(X(i), H - 18, f.labels[i]); });
     return `<p style="margin:0 0 4px;font-weight:700">${esc(f.title)}</p>` + svg(W, H, `Line graph. ${f.labels.map((l, i) => `${l}: ${f.v[i]}`).join(', ')}`, c);
   },
