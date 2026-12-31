@@ -67,7 +67,7 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
         let pool = []; try { pool = all.topicPool(t); } catch (e) {}
         if (pool.length < 10) out.topics.push(`${t.id} "${t.name}": ${pool.length} questions`);
         const L = D.lessonOf(t.id); if (!L) { out.lessons.push(`${t.id}: no lesson`); continue; }
-        for (const pg of [1, 2]) { try { D.showLesson(t.id, () => {}, pg); out.nl++; const el = document.querySelector('.lesson'); if (!el || el.innerText.trim().length < 40) out.lessons.push(`${t.id} page ${pg}: empty`); else if (/undefined|NaN|\[object/.test(el.innerText)) out.lessons.push(`${t.id} page ${pg}: shows "undefined/NaN"`); } catch (e) { out.lessons.push(`${t.id} page ${pg}: ${e.message}`); } }
+        for (const pg of [1, 2, 3]) { try { D.showLesson(t.id, () => {}, pg); out.nl++; const el = document.querySelector('.lesson'); if (!el || el.innerText.trim().length < 40) out.lessons.push(`${t.id} page ${pg}: empty`); else if (/undefined|NaN|\[object/.test(el.innerText)) out.lessons.push(`${t.id} page ${pg}: shows "undefined/NaN"`); } catch (e) { out.lessons.push(`${t.id} page ${pg}: ${e.message}`); } }
       }
       // Lesson teaching checks (math): the steps must work with the numbers in the page's own picture or caption,
       // and the opening line should not use different numbers than the picture. Reviewed exceptions: tools/sweep-ok.json.

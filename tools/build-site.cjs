@@ -137,7 +137,7 @@ for (const k in B) {
   // Lessons come with a paid plan. A free account gets only what the skill card on a child's page shows its parent (skillCard in app.js):
   // the idea and one worked example. The steps, the other examples, the parts, the common mistakes and the questions come with the plan.
   const cards = l => Object.fromEntries(Object.entries(l).map(([id, L]) => { const w = [].concat(L.watch || [])[0], o = { card: true };
-    for (const f of ['emoji', 'hook']) if (L[f] !== undefined) o[f] = L[f];
+    for (const f of ['emoji', 'hook', 'about']) if (L[f] !== undefined) o[f] = L[f];
     return [id, { ...o, ...(w ? { watch: [w] } : L.ex ? { ex: L.ex } : {}) }]; }));
   const tier = (items, bonus, les) => ({ items, ...(B[k].passages ? { passages: les === 'full' ? B[k].passages : used(items, B[k].passages) } : {}), ...(items.some(i => [].concat(i.psg || []).some(q => stateOnly(k, q))) ? { shared: Object.fromEntries(Object.entries(used(items, ST.passages)).filter(([q]) => stateOnly(k, q))) } : {}), ...(bonus.length ? { nx: bonus } : {}), ...(les ? { lessons: les === 'full' ? LS[k] || {} : cards(LS[k] || {}) } : {}) });
   ver.update(put(`full/${k}.json`, tier(B[k].items, sample(full, NEXT_N * 4), 'full')));

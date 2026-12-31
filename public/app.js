@@ -404,9 +404,11 @@ const howTo = () => st.subject === 'math' ? 'solve' : 'do';
 // What the owl says on lesson page 1: [the part it points at, its words].
 function owlLines(L){
   const lines = [[app.querySelector('.lhook'), L.hook]];
+  if (L.ask) lines.push([app.querySelector('.lask'), L.ask]);
   if (L.cap) lines.push([app.querySelector('.lcap'), L.cap]);
   lines.push([app.querySelector('.lesson h4'), `Here is how to ${howTo()} it.`]);
   app.querySelectorAll('.lsteps li').forEach((li, i) => lines.push([li, `Step ${i + 1}. ${li.textContent}`]));
+  if (L.ans) lines.push([app.querySelector('.lans'), L.ans]);
   if (L.tip) lines.push([app.querySelector('.ltip'), `Owl tip! ${L.tip}`]);
   return lines;
 }
@@ -484,12 +486,56 @@ const owlNote = id0 => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`], id
   const t = st.subject === 'sci' && topicsFor().find(x => x.id === id), o = t && t.ng && OWL_NOTE_IDS[`sci-${t.ng}`]; return o && o.has(id) ? `S${t.ng}-${id}` : ''; };
 const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt || (!o.mono && o.pic.some(l => /[A-Za-z]{3}/.test(l)) && !o.pic.some(l => /\p{Extended_Pictographic}/u.test(l))) ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
 let lesAt = null; // the lesson that was drawn last, for placeNote
+/* A lesson in three short pages (Nehal 2026-12-31): the idea with one question, then "Watch me", then "Your turn" with a hint for each wrong choice.
+   L.turn = [{ q, a, why, wrong: [[choice, hint], ...] }], L.ask = the question above the picture, L.ans = its answer, L.lead = the sentence that leads to the next lesson. */
+function lesson3(id, t, L, start, page, pi, NP, partTitle, PL){
+  const mid = start && start.mid, more = pi < NP - 1, W = [].concat(L.watch || []), go = (pg, k = pi) => showLesson(id, start, pg, k);
+  const head = `<p class="note" style="margin:0">${esc(t.name)} · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}</p>
+      <h3 class="wq">${NP > 1 ? `Lesson ${pi + 1} of ${NP}: ` : ''}${esc(partTitle || t.name)}</h3>
+      <ol class="l3dots" aria-label="Pages of this lesson">${['The idea', 'Watch me', 'Your turn'].map((x, k) => `<li${k === page - 1 ? ' class="on" aria-current="step"' : ''}>${x}</li>`).join('')}</ol>`;
+  const end = (back, fwd) => `<div class="row-b lend">${back}${mid && (pi || page > 1) ? '<button class="ghost" type="button" id="lmid">Back to my question</button>' : ''}${fwd}</div>`, bt = (i, x) => `<button class="ghost" type="button" id="${i}">${x}</button>`, sun = (i, x) => `<button class="sun fwd" type="button" id="${i}">${x}</button>`;
+  if (page === 1){
+    app.innerHTML = `<div class="lesson l3">${head}
+      ${OWL_TALK}
+      <div class="lhook"><span class="lem" aria-hidden="true">${L.emoji || '💡'}</span><p>${esc(L.hook)}</p></div>
+      ${L.ask ? `<p class="lq lask">${esc(L.ask)}</p>` : ''}${pics(L)}
+      <h4>How to ${howTo()} it</h4><ol class="lsteps">${L.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      ${L.ans ? `<p class="lans">✅ ${esc(L.ans)}</p>` : ''}
+      ${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}
+      ${end(bt('lback', pi ? `Back to Lesson ${pi}` : mid ? 'Back to my question' : 'Back'), sun('lnext', 'Next: Watch me'))}</div>`;
+    owlTalk(L);
+  } else if (page === 2){
+    app.innerHTML = `<div class="lesson l3">${head}
+      ${W.map((w, i) => `<section class="l3ex"><h4>${W.length > 1 ? `Example ${i + 1}` : 'Example'}${w.title ? `: ${esc(w.title)}` : ''}</h4><p class="lq">${esc(w.q)}</p>${w.board ? boardHtml(w.board) : `${pics(w)}<ol class="lsteps">${w.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`}<p class="lans">✅ ${esc(w.a)}</p>${w.careful ? `<p class="lcare"><span class="bem" aria-hidden="true">⚠️</span> <b>Be careful:</b> ${esc(w.careful)}</p>` : ''}</section>`).join('')}
+      ${end(bt('lprev', 'Back'), sun('lnext', 'Next: Your turn'))}</div>`;
+  } else {
+    const ord = (n, k) => [...Array(n).keys()].sort((a, b) => ((a * 7 + id.length * 3 + k * 5 + pi) % n) - ((b * 7 + id.length * 3 + k * 5 + pi) % n));
+    app.innerHTML = `<div class="lesson l3">${head}
+      ${L.turn.map((x, k) => `<div class="lex lturn"><h4 style="margin:0 0 6px">✏️ Your turn${L.turn.length > 1 ? ` · Question ${k + 1}` : ''}</h4><p>${esc(x.q)}</p><div class="lchk" role="group" aria-label="Choices">${ord(x.wrong.length + 1, k).map((o, j) => `<button type="button" class="ghost" data-lt="${k}" data-lc="${o}">${String.fromCharCode(65 + j)}. ${esc(o ? x.wrong[o - 1][0] : x.a)}</button>`).join('')}</div><div id="lfb${k}" role="status" data-rdbox></div></div>`).join('')}
+      ${L.lead ? `<p class="llead">${esc(L.lead)}</p>` : ''}
+      ${end(bt('lprev', 'Back'), more ? sun('lnl', 'Next lesson') : start && !mid ? sun('lgo', 'Practice questions') : '')}
+      ${!more && owlNote(id) ? `<p class="note onlink"><a href="/owl-notes/#${esc(owlNote(id))}" target="_blank" rel="noopener">📒 Owl Note for this skill</a> <span>one page to review and print</span></p>` : ''}</div>`;
+    const tries = L.turn.map(() => 0);
+    app.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => {
+      const k = +b.dataset.lt, o = +b.dataset.lc, x = L.turn[k], fb = document.getElementById('lfb' + k), all = [...app.querySelectorAll(`[data-lt="${k}"]`)]; tries[k]++; b.classList.add(o ? 'wrong' : 'right');
+      if (o && tries[k] < 2){ b.disabled = true; fb.innerHTML = `<b>Not quite.</b> ${esc(x.wrong[o - 1][1])}<br>Try again.`; return; }
+      fb.innerHTML = `${o ? `<b>The answer is ${esc(x.a)}</b>` : tries[k] > 1 ? '👏 <b>You got it on the second try!</b>' : '🎉 <b>You got it!</b>'} ${whyHtml(x.why.replace(/^Step \d+: /gm, ''))}<span class="rdrow">${rdBtn()}</span>`;
+      all.forEach(z => { z.disabled = true; if (z.dataset.lc === '0') z.classList.add('right'); if (z.classList.contains('wrong')) z.classList.add('was'); });
+    });
+  }
+  const on = (i, f) => { const b = document.getElementById(i); if (b) b.onclick = f; }, seen = () => { if (NP > 1 && !mid) try { localStorage.setItem(lpKey(id), pi); } catch(e){} };
+  on('lback', () => pi ? go(3, pi - 1) : render()); on('lprev', () => go(page - 1)); on('lnext', () => go(page + 1)); on('lmid', () => start());
+  on('lnl', () => { seen(); go(1, pi + 1); }); on('lgo', () => { curPart = null; seen(); start(); });
+  goPractice();
+}
 function showLesson(id, start, page = 1, pi = null){
   readStop();
   const L0 = lessonOf(id), t = topicsFor().find(x => x.id === id); if (!L0 || !t) return start && start();
   const PL = lessonParts(L0), NP = PL.length; if (pi === null) pi = curPart && curPart.id === id && !start ? curPart.i : lpNext(id); pi = Math.max(0, Math.min(NP - 1, pi));
   const L = PL[pi], partTitle = NP > 1 ? (L.title || (pi === 0 ? 'The basics' : '')) : '';
   focusMode(true); lesAt = { id, page, pi, go: start ? 1 : 0, day: start && start.day || null, n: start && start.n || 0 };
+  const P3 = Array.isArray(L.turn); if (!P3 && page > 2) page = lesAt.page = 2;
+  if (P3) return lesson3(id, t, L, start, Math.min(3, page), pi, NP, partTitle, PL);
   const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}  · page ${page} of 2</p><h3 class="wq">${esc(t.name)}${partTitle && page === 2 ? `<span class="lpt">Lesson ${pi + 1} of ${NP}: ${esc(partTitle)}</span>` : ''}</h3>${owlNote(id) ? `<p class="note onlink"><a href="/owl-notes/#${esc(owlNote(id))}" target="_blank" rel="noopener">📒 Owl Note for this skill</a> <span>one page to review and print</span></p>` : ''}${NP > 1 && page === 1 ? `<div class="lparts" role="group" aria-label="Lesson parts"><span class="lplab">Lessons in this topic<small>Tap one to switch lessons.</small></span>${PL.map((x, k) => `<button type="button" class="ghost${k === pi ? ' on' : ''}" data-lp="${k}" aria-pressed="${k === pi}">${k + 1}. ${esc(x.title || (k === 0 ? 'The basics' : 'Part ' + (k + 1)))}</button>`).join('')}</div>` : ''}${page === 2 && ['K', '1', '2'].includes(String(st.grade)) && window.speechSynthesis ? '<button class="ghost" type="button" id="lsay" style="margin:6px 0">🔊 Read this page to me</button>' : ''}`;
   if (page === 1){
     app.innerHTML = `<div class="lesson">${head}
@@ -528,7 +574,7 @@ function showLesson(id, start, page = 1, pi = null){
     const parts = [...app.querySelectorAll('.lesson h3, .lhook p, .lpic div, .lcap, .lesson h4, .lsteps li, .ltip, .lq, .lcare, .lturn > p, [data-lc]')].flatMap(e => e.matches('li') ? boxTexts(e) : [e.textContent]);
     readOut(parts, say, vBase()); };
   // Back on the first page of Lesson 2 leads to Lesson 1, not out of the topic (Nehal 2026-12-31).
-  const bk = document.getElementById('lback'); if (bk) bk.onclick = () => pi ? showLesson(id, start, 2, pi - 1) : render();
+  const bk = document.getElementById('lback'); if (bk) bk.onclick = () => pi ? showLesson(id, start, 3, pi - 1) : render();
   goPractice();
 }
 /* Weekly practice plan (Family plan): 36 weeks, three practice days a week. Progress is kept on this device per child. */
@@ -4946,14 +4992,14 @@ const skName = (k, subj, at, name) => fam.kidMode || !at || !(LESSONS[SUBJ[subj]
 function skillCard(from, k, root){
   const { s: subj, g, t: tid } = from.dataset, key = SUBJ[subj].pre + g, t = (TOPICS[key] || []).find(x => x.id === tid); need(key, k ? k.state || '' : ''); const L = (LESSONS[key] || {})[tid]; if (!t || !L || L.hold || !k) return;
   const W = [].concat(L.watch || [])[0], ex = L.ex, note = (OWL_NOTE_IDS[`${subj}-${g}`] || new Set()).has(tid), li = a => `<ol class="lsteps">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
-  const shown = W ? `<p class="lq">${esc(W.q)}</p>${W.board ? boardHtml(W.board) : pics(W) + li(W.steps)}<p class="lans">✅ ${esc(W.a)}</p>${W.careful ? `<p class="lcare"><span class="bem" aria-hidden="true">⚠️</span> <b>Common mistake:</b> ${esc(W.careful)}</p>` : ''}`
+  const shown = W ? `<p class="lq">${esc(W.q)}</p>${W.board ? boardHtml(W.board) : pics(W) + li(W.steps)}<p class="lans">✅ ${esc(W.a)}</p>${W.careful ? `<p class="lcare"><span class="bem" aria-hidden="true">⚠️</span> <b>${/^Do not/.test(W.careful) ? 'Be careful' : 'Common mistake'}:</b> ${esc(W.careful)}</p>` : ''}`
     : ex ? `<p class="lq">${esc(ex.q)}</p>${li(String(ex.why || '').split('\n').filter(Boolean))}<p class="lans">✅ ${esc(ex.a)}</p>` : '';
   const d = document.createElement('div'); d.className = 'whoask skask'; d.skat = { id: k.id, s: subj, g, t: tid }; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'skh');
   d.innerHTML = `<div class="whobox skbox"><button type="button" class="skx" data-x="1" aria-label="Close">✕</button><div class="skin">
       <p class="note">${esc(gname(g))} ${esc(SUBJ[subj].name.toLowerCase())} skill</p><h3 id="skh">${esc(t.name)}</h3>
-      <h4>In plain words</h4><p>${L.emoji ? `<span aria-hidden="true">${L.emoji}</span> ` : ''}${esc(L.hook)}</p>
+      <h4>In plain words</h4><p>${L.emoji ? `<span aria-hidden="true">${L.emoji}</span> ` : ''}${esc(L.about || L.hook)}</p>
       ${shown ? `<h4>A worked example</h4>${shown}` : ''}
-      ${L.card ? '<p class="note">🔒 The full lesson, step by step, comes with a paid plan. <a href="/pricing">See the plans</a></p>' : `${shown ? `<p class="skbr">${esc(L.bridge || (/^[HV]/.test(key) ? 'You have seen one question. The card below shows the bigger picture, and the steps help you read it.' : 'You have seen one example. These steps help you with every question like it.'))}</p>` : ''}<details><summary>How to ${subj === 'math' ? 'solve' : 'do'} it, step by step</summary>${pics(L)}${li(L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => x.charAt(0).toUpperCase() + x.slice(1)))}${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}</details>`}</div>
+      ${L.card ? '<p class="note">🔒 The full lesson, step by step, comes with a paid plan. <a href="/pricing">See the plans</a></p>' : `${shown ? `<p class="skbr">${esc(L.bridge || (/^[HV]/.test(key) ? 'You have seen one question. The card below shows the bigger picture, and the steps help you read it.' : 'You have seen one example. These steps help you with every question like it.'))}</p>` : ''}<details><summary>How to ${subj === 'math' ? 'solve' : 'do'} it, step by step</summary>${L.ask ? `<p class="lq">${esc(L.ask)}</p>` : ''}${pics(L)}${li(L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => x.charAt(0).toUpperCase() + x.slice(1)))}${L.ans ? `<p class="lans">✅ ${esc(L.ans)}</p>` : ''}${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}</details>`}</div>
     <div class="row-b"><button class="sun" type="button" data-go="1">Practice this skill</button>${note ? `<a class="btn ghost" href="/owl-notes/#${esc(key)}-${esc(tid)}" target="_blank" rel="noopener">📒 Owl Note</a>` : ''}</div></div>`;
   document.body.appendChild(d); document.body.classList.add('skopen');
   const key2 = e => { if (e.key === 'Escape') return close(true);
