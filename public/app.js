@@ -1958,7 +1958,7 @@ function clock(){
 }
 function speak(it, btn){
   // sayChoices: false keeps the child decoding the printed words on their own (phonics, word reading)
-  return readOut([it.say || it.stem, ...(it.sayChoices !== false ? (it.choices || []).map((c, j) => `${String.fromCharCode(65+j)}. ${c}`) : [])], btn);
+  return readOut([it.say || it.stem, ...(it.sayChoices !== false ? (it.choices || []).map((c, j) => `${String.fromCharCode(65+j)}. ${c}`) : []), ...(gnum() <= 2 && /^(entry|write)$/.test(it.type) ? ['Type your answer in this box.'] : [])], btn); // the line above the box in K to 2, recorded in voice D
 }
 
 // Typed answers in kindergarten to grade 2 (Nehal, 2026-12-31: a first grader was lost at the first one): a line above the box, a keyboard
