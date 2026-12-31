@@ -1,0 +1,11 @@
+/* Grade 6 math, "Money skills" (Texas): questions in the way agreed with Nehal on 2026-12-31. Real papers (a register, a bank letter, a bill),
+   a hint of its own, a note for every usual mistake, and steps in full sentences. */
+window.OWL_MATH_LV('6', 'g6fi-', ({ lv }) => {
+  const F = ['fin', 'TX.6.fin', 'gdp', 'Why do the math first? With the numbers on paper, you see what a choice really costs.'];
+  const card = (t, s, rows, h) => ({ fig: { k: 'card', t, s, rows, ...(h ? { h } : {}) } });
+  // ---------- Level 1 ----------
+  lv(F, 1, 'Max has $250 in his bank account. He makes a withdrawal of $40. What is his new balance?', 210, 'A withdrawal takes money out of the account. | Subtract it: 250 − 40 = 210. | So his new balance is $210.', { u: 'dollars', wrong: [[290, 'You added. A withdrawal takes money out.'], [40, 'That is the money that he takes out. How much is left?']], hint: 'Does a withdrawal make the balance larger or smaller?' });
+  // ---------- Level 2 ----------
+  lv(F, 2, 'Mrs. Lee pays with a debit card. Where does the money come from?', ['It is taken out of her bank account at once.', ['She borrows it from the bank and pays it back later.', 'That is a credit card.'], ['The store gives her the money.', 'The store gets the money.'], ['It is taken from her next paycheck.', 'A debit card can only use money that is already in the account.']], 'A debit card belongs to a bank account. | When she pays, the bank takes the money out of this account at once. | So she can only spend money that she has. || Why do some people like debit cards better? They cannot build up a debt and pay no interest.', { hint: 'Which card lets you borrow, a debit card or a credit card?' });
+  lv(F, 2, 'Use the check register. What is the balance after both payments?', 379.5, 'Add the two payments: 86.50 + 54.00 = 140.50 dollars. | Subtract them from the start: 520.00 − 140.50 = 379.50. | So the balance is $379.50.', { u: 'dollars', wrong: [[660.5, 'You added the payments to the balance. Payments take money out.'], [433.5, 'You forgot the internet bill.'], [466, 'You forgot the electric bill.']], hint: 'Does a payment add money or take it out?', ...card('Check register', '', [['Starting balance', '$520.00'], ['Electric bill', '− $86.50'], ['Internet bill', '− $54.00'], ['New balance', '?']]) });
+});

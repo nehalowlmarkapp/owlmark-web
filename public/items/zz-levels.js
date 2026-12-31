@@ -76,6 +76,9 @@
   RSV('8', 'g8t-0052 g8t-0053 g8v-0047 g8v-0048');   // right triangles: five sets with the same task
   RSV('8', 'g8v-0053 g8v-0054'); // scatter plots: five tables with the same task, three stay
   KEEP('8', 3, `8gen-scop1 8gen-ooo2 8gen-ooo3 g8r-ooo 8gen-space 8gen-mono1 8gen-mono2 8gen-binom2 8gen-binom3 8gen-factor 8gen-meq1 8gen-meq2 8gen-meq3 8gen-ineq 8gen-root1 8gen-root2 8gen-isprop 8gen-slope2 8gen-slope3 8gen-write1 8gen-sysg 8gen-nsol 8gen-sysok 8gen-func1 8gen-func2 8gen-linr1 8gen-linr2 8gen-incdec g8r-func b8box-6gen-box2 b8box-6gen-box3 b8box-6gen-five 8gen-pyth1 8gen-pyth2 8gen-cdist 8gen-tri2 8gen-tri1`);
+  KEEP('6', 3, `6gen-abs1 6gen-intmd1 6gen-ratio`);   // grade 6 topics, rewritten on 2026-12-31
+  KEEP('6', 2, `6gen-nline1 6gen-opp1 6gen-nline2 6gen-opp2 6gen-order2 6gen-order3 6gen-abs2 6gen-intas1 6gen-intas2 6gen-intas3 6gen-intmd2 6gen-frmd2 6gen-decm1 6gen-decm2 6gen-decm3 6gen-multi2 6gen-multi3 6gen-gcf1 6gen-gcf2 6gen-prime 6gen-dist 6gen-pow1 6gen-pow2 6gen-pow3 6gen-fdp2 6gen-fdp3 6gen-rtable 6gen-rate1 6gen-unit1 6gen-rate2 6gen-pct1 6gen-pct2 6gen-pct3 tp-tx-6-salary tp-tx-6-register`);
+  RSV('6', 'g6t-0007..9 g6v-0004..5 g6v-0035 g6v-0038..39 g6o-0005..6 g6v-0012..13 g6v-0016 g6v-0022 g6o-0022 g6v-0029..30 g6v-0032 g6v-0050 g6v-0052..53 g6k-0002 g6k-0004 g6o-0024..25 6gen-unit2* g6ne-001 g6ne-004 g6k-0006..7 g6t-0030 g6t-0032..33 tp-tx-6-college-02');
   KEEP('8', 2, `8gen-apply1 8gen-apply2 8gen-which 8gen-dil 8gen-sim1`);
   RSV('8', 'g8p-0015..19 g8p-0022..23');
   KEEP('8', 2, `8gen-ang1 8gen-ang2 8gen-tang1 8gen-tang2 8gen-poly1 8gen-poly2 g8r-tri`);

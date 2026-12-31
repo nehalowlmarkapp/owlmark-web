@@ -1,0 +1,11 @@
+/* Grade 6 math, "Percent problems": questions in the way agreed with Nehal on 2026-12-31. A college game, a town and a paycheck with larger numbers beside
+   the small ones, a hint of its own, a note for every usual mistake, and steps in full sentences. */
+window.OWL_MATH_LV('6', 'g6pq-', ({ lv }) => {
+  const P = ['pct', 'AR.3.4', '', 'Why is it important to know the whole? A percent is always a part of something, and that something is 100%.'];
+  const card = (t, s, rows, h) => ({ fig: { k: 'card', t, s, rows, ...(h ? { h } : {}) } });
+  // ---------- Level 2 ----------
+  lv(P, 2, 'A town has 42,000 people. 5% of them are older than 80. How many people is that?', ['2,100', ['4,200', 'That is 10% of 42,000.'], ['210,000', 'You multiplied by 5. That is more people than the town has.'], ['8,400', 'You divided by 5. That is 20%.']], '10% of 42,000 is 42,000 ÷ 10 = 4,200. | 5% is half of 10%: 4,200 ÷ 2 = 2,100. | So 2,100 people are older than 80. || Why start with 10%? You only have to divide by 10, and then you can build many other percents.', { hint: 'How much is 10% of 42,000?' });
+  lv(P, 2, 'You know that 20% of a number is 14. How can you find the number?', ['Multiply 14 by 5.', ['Multiply 14 by 20.', 'How many times does 20% go into 100%?'], ['Find 20% of 14.', '14 is only a part. The number must be larger than 14.'], ['Subtract 14 from 100.', '100% is not the number 100.']], '100% is the whole number, and 20% goes into 100% five times. | So the whole number is 5 times 14. | 5 × 14 = 70, and you find it if you multiply 14 by 5. || Why is the number larger than 14? 14 is only 20% of it.', { hint: 'How many times does 20% go into 100%?' });
+  // ---------- Level 3 ----------
+  lv(P, 3, 'The pay stub shows what Mr. Diaz earned this week. How much money does he take home?', ['$702', ['$198', 'That is the money that is taken away.'], ['$810', 'You took away only the 10%.'], ['$878', 'You subtracted 22 dollars. 22% of 900 dollars is much more.']], 'The deductions are 10% + 12% = 22% of his pay. | 22% of 900 dollars is 0.22 × 900 = 198 dollars. | 900 − 198 = 702, so he takes home $702.', { hint: 'What percent of his pay is taken away in all?', ...card('Pay stub', 'Mr. Diaz, week 32', [['Pay for the week', '$900'], ['Income tax', '10%'], ['Other deductions', '12%'], ['Hours', '40']]) });
+});

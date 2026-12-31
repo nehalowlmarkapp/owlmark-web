@@ -212,4 +212,18 @@ F.tri3 = (f, { svg, T }) => {
   return svg(340, Y + 34, `Three pieces of ${u(f.a)}, ${u(f.b)} and ${u(f.c)}. ` + (meet ? 'They make a triangle.' : 'The two shorter pieces do not reach each other.'), L(X, Y, X + 260, Y, TEAL) + L(X, Y, ...P, CORAL) + L(X + 260, Y, ...Q, CORAL)
     + T(X + 130, Y + 26, u(f.c), W7) + T((X + P[0]) / 2 - 6, (Y + P[1]) / 2 - 12, u(f.a), W7 + ' text-anchor="end"') + T((X + 260 + Q[0]) / 2 + 8, (Y + Q[1]) / 2 - 12, u(f.b), W7 + ' text-anchor="start"'));
 };
+// Fraction of a fraction: a square cut into f.d1 columns (f.n1 of them light) and f.d2 rows (f.n2 of them), the overlap is dark. f.l1, f.l2 = labels.
+F.fgrid = (f, { svg, T }) => {
+  const X = 90, Y = 34, S = 150, w = S / f.d1, h = S / f.d2; let c = '';
+  for (let i = 0; i < f.d1; i++) for (let j = 0; j < f.d2; j++){ const a = i < f.n1, b = j < f.n2; c += `<rect x="${(X + i * w).toFixed(1)}" y="${(Y + j * h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${a && b ? '#ffc83d' : a ? '#cfe6e9' : '#ffffff'}" stroke="${TEAL}" stroke-width="2"/>`; }
+  c += T(X + f.n1 * w / 2, Y - 10, f.l1, 'font-weight="700"') + T(X - 12, Y + f.n2 * h / 2 + 6, f.l2, 'font-weight="700" text-anchor="end"');
+  return svg(270, 200, `A square with ${f.d1} columns and ${f.d2} rows. ${f.n1} columns are colored. In these columns, the top ${f.n2} rows are yellow`, c);
+};
+// Bars of the same length, each cut into equal parts. f.rows = [[label, parts, shaded parts]].
+F.bars1 = (f, { svg, T }) => {
+  const X = 74, W = 250; let c = '';
+  f.rows.forEach(([l, d, n], j) => { const y = 14 + j * 54, w = W / d; c += T(X - 10, y + 24, l, 'font-weight="700" text-anchor="end"');
+    for (let i = 0; i < d; i++) c += `<rect x="${(X + i * w).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="36" fill="${i < n ? (j % 2 ? '#ffc83d' : '#cfe6e9') : '#fff'}" stroke="${TEAL}" stroke-width="2"/>`; });
+  return svg(340, 10 + f.rows.length * 54, 'Bars of the same length. ' + f.rows.map(([l, d, n]) => `${l}: ${n} of ${d} equal parts are shaded`).join('. '), c);
+};
 }

@@ -63,7 +63,7 @@ F.tape = (f, { svg, T }) => {
 // Double number line. f.a, f.b = the values over and under the marks, f.na, f.nb = what they count.
 F.dnl = (f, { svg, T }) => {
   const k = f.a.length - 1, X = i => +(28 + i * 284 / k).toFixed(1); let c = '';
-  [[f.a, 48, -14, f.na, 20], [f.b, 88, 24, f.nb, 134]].forEach(([l, y, dy, nm, ny]) => { c += `<line x1="16" y1="${y}" x2="330" y2="${y}" stroke="${TEAL}" stroke-width="3"/>` + T(16, ny, nm, B7 + ' font-size="14" text-anchor="start"'); l.forEach((v, i) => { c += `<line x1="${X(i)}" y1="${y - 7}" x2="${X(i)}" y2="${y + 7}" stroke="${INK}" stroke-width="2.2"/>` + (i || dy > 0 ? T(X(i), y + dy, v, B7 + ' font-size="14"') : T(X(i), y + dy, v, B7 + ' font-size="14"')); }); });
+  [[f.a, 48, -14, f.na, 15], [f.b, 88, 24, f.nb, 134]].forEach(([l, y, dy, nm, ny]) => { c += `<line x1="16" y1="${y}" x2="330" y2="${y}" stroke="${TEAL}" stroke-width="3"/>` + T(16, ny, nm, B7 + ' font-size="14" text-anchor="start"'); l.forEach((v, i) => { c += `<line x1="${X(i)}" y1="${y - 7}" x2="${X(i)}" y2="${y + 7}" stroke="${INK}" stroke-width="2.2"/>` + (i || dy > 0 ? T(X(i), y + dy, v, B7 + ' font-size="14"') : T(X(i), y + dy, v, B7 + ' font-size="14"')); }); });
   return svg(344, 142, `Double number line. ${f.na}: ${f.a.join(', ')}. ${f.nb}: ${f.b.join(', ')}`, c);
 };
 }
