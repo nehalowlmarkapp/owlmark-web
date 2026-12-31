@@ -1646,7 +1646,7 @@ async function loadFam(again){
   syncPricing();
   if (firstLoad && fam.state === 'in' && !fam.kidMode && (!location.hash || location.hash === '#')) history.replaceState(null, '', location.pathname + location.search + '#family');
   firstLoad = false;
-  route(); if (!st.started || held || packNew || (st.done && st.kid && st.saved !== st.t0)) render();
+  route(); if (!st.started || held || packNew || repBack || (st.done && st.kid && st.saved !== st.t0)) render();
   skillGo();
   // The practice bank of each child on this page, ahead of the first tap.
   if (fam.state === 'in') setTimeout(async () => { for (const k of (kidById(famChild) ? [kidById(famChild)] : fam.kids)) for (const s of ['math', 'read']) if (family(s)) await packSoon(SUBJ[s].pre + nearG(s, k.grade), k.state || ''); }, 1500);
@@ -4575,6 +4575,19 @@ let resumeAsk = hadOpen;
 const inTest = on => { try { on ? sessionStorage.setItem('owl.intest', '1') : sessionStorage.removeItem('owl.intest'); } catch (e) {} };
 let jumpBack = (() => { try { const n = performance.getEntriesByType('navigation')[0]; return hadOpen && ['', '#practice'].includes(location.hash) && sessionStorage.getItem('owl.intest') === '1' && !!n && n.type !== 'navigate'; } catch (e) { return false; } })();
 if (jumpBack){ resumeAsk = false; try { history.scrollRestoration = 'manual'; } catch (e) {} }
+/* The score report after a reload (Nehal 2026-12-30: "I went back up to see something and the page reloaded ... Now I can't review that test").
+   When the page goes away while a report is on the screen, this browser tab notes which one, how far down it was and which questions were open;
+   a reload shows it again at that place. repSee: a report that is still on this device can be opened again from the child's page. */
+const repOn = () => { const a = document.getElementById('app'), b = a && st && st.started && st.done ? a.getBoundingClientRect() : null; return !!b && b.height > 0 && b.bottom > 0 && b.top < innerHeight && (st.kid ? curView() === 'family' && document.getElementById('practice').classList.contains('on') : !curView()); };
+const repNote = () => { try { if (repBack) return; repOn() ? sessionStorage.setItem('owl.inrep', JSON.stringify({ t0: st.t0, y: Math.round(-document.getElementById('app').getBoundingClientRect().top), op: [...document.querySelectorAll('#app details.rv')].map(d => d.open ? 1 : 0) })) : sessionStorage.removeItem('owl.inrep'); } catch (e) {} };
+let repBack = (() => { try { const n = performance.getEntriesByType('navigation')[0], r = JSON.parse(sessionStorage.getItem('owl.inrep') || 'null'); return r && st && st.started && st.done && r.t0 === st.t0 && n && n.type !== 'navigate' ? r : null; } catch (e) { return null; } })();
+if (repBack) try { history.scrollRestoration = 'manual'; } catch (e) {}
+addEventListener('pagehide', repNote); document.addEventListener('visibilitychange', () => { if (document.hidden) repNote(); });
+function repPut(){ const r = repBack; if (!r || fam.state === 'loading') return; if (!st.done || st.t0 !== r.t0){ repBack = null; return; }
+  const d = [...document.querySelectorAll('#app details.rv')]; if (!d.length && st.mode !== 'recheck') return; // the questions are still on their way
+  repBack = null; if (d.length === (r.op || []).length) d.forEach((x, i) => { x.open = !!r.op[i]; });
+  const go = () => window.scrollTo({ top: Math.max(0, document.getElementById('app').getBoundingClientRect().top + window.scrollY + (Number(r.y) || 0)), behavior: 'instant' }); go(); requestAnimationFrame(go); }
+const repSee = k => st.started && st.done && st.kid === k.id && !st.preview && st.mode !== 'recheck' && !document.getElementById('practice').classList.contains('on');
 const toTest = () => { if (document.body.classList.contains('plat-drc')) window.scrollTo({ top: 0, behavior: 'instant' }); else { const nav = document.querySelector('body > nav'); window.scrollTo({ top: Math.max(0, document.getElementById('app').getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 0) - 12), behavior: 'instant' }); } };
 function wipBar(){ const b = document.getElementById('wipbar'); if (!b) return; b.hidden = !(resumeAsk && st.started && !st.done && !st.kid && !curView());
   if (!b.hidden) b.querySelector('button').onclick = () => { resumeAsk = false; render(); toTest(); }; }
@@ -4681,7 +4694,7 @@ function render(){
   else { question(); if (timed()){ clock(); tick = setInterval(clock, 1000); } else tick = setInterval(() => { if (st.started && !st.done && !(st.pz && drOn())) awayTick(); }, 5000); }
   if (kidById(st.kid) && !fam.kidMode && (st.started ? st.preview : whoIs(st.kid) === 'me')) document.getElementById('app').insertAdjacentHTML('afterbegin', `<p class="pvbar">👀 Parent preview · nothing here is saved to ${esc(kidById(st.kid).nick)}'s progress</p>`);
   focusMode(!!st.started);
-  inTest(st.started && !st.done && !st.kid); if (jumpBack){ jumpBack = false; toTest(); }
+  inTest(st.started && !st.done && !st.kid); if (jumpBack){ jumpBack = false; toTest(); } repPut();
 }
 // While a child works on a lesson, questions or a report, the practice is the whole page: the dashboard is hidden.
 function focusMode(on){ const p = document.getElementById('practice'); if (p) p.classList.toggle('busy', on); }
@@ -4747,7 +4760,7 @@ function route(){
   if (fam.state === 'in' && fam.kidMode && fam.kids[0]){
     const first = pageAt !== 'kid', k = fam.kids[0];
     pageAt = 'kid'; famChild = k.id; document.body.dataset.view = 'family';
-    if (first){ practiceOn(!k.picked || !!(st.started && !st.done)); window.scrollTo(0, 0); }
+    if (first){ practiceOn(!k.picked || !!(st.started && (!st.done || repBack))); window.scrollTo(0, 0); }
     navSync(); renderSign(); renderFamily(); renderAccount(); kidPick(); return;
   }
   // owlmarkapp.com/#beta-feedback (the link in beta invites): sign in first if needed, then the survey opens on My kids.
@@ -4764,7 +4777,7 @@ function route(){
   // My kids and a child's page always closes the practice, so the page matches its address.
   const page = fam.state === 'in' ? (cm ? h0 : v || 'home') : 'wait';
   if (page !== pageAt){ const arrive = v !== prev || pageAt === 'wait'; pageAt = page;
-    practiceOn(arrive && v === 'family' && !!(st.started && !st.done && st.kid) && (famChild ? famChild === st.kid : fam.kids.length === 1)); }
+    practiceOn(arrive && v === 'family' && !!(st.started && (!st.done || repBack) && st.kid) && (famChild ? famChild === st.kid : fam.kids.length === 1)); }
   if (h === 'account-pw') pwOpen = true;
   if (v && v !== prev) window.scrollTo(0, 0);
   if (!v && prev && h){ const el = document.getElementById(h); if (el) el.scrollIntoView(); }
@@ -5773,6 +5786,7 @@ function childPage(k){
     wname = (st.daily ? 'Daily 10 minutes' : st.mode === 'topic' && String(st.topic).startsWith('sim-') ? 'Simulation practice' : st.mode === 'topic' ? 'Topic practice' + (tp ? ': ' + tp.name : '') : st.mode === 'full' ? 'Full-length practice test' : st.mode === 'weekly' ? 'Weekly practice' : st.mode === 'recheck' ? 'Re-check' : 'Quick sample'); }
   const wsub = wip && SUBJ[st.subject] ? SUBJ[st.subject].name : '', wprog = wip ? (st.pre ? 'not started yet' : st.mode === 'topic' ? `${wn} of ${(st.seq || []).length} questions answered` : `${wn} question${wn === 1 ? '' : 's'} answered so far`) : '';
   const wipCard = wip ? `<div class="asec wip"><h3>${kidV ? 'You have practice in progress' : 'Practice in progress'}${st.preview ? ' (parent preview)' : ''}</h3><p style="margin:0 0 10px"><b>${esc(wsub)} · ${esc(wname)}</b><br>${wprog}. ${st.preview ? 'This preview is kept on this device only. Nothing is added to ' + esc(k.nick) + '\'s progress.' : (kidV ? 'Your' : 'The') + (k.carry ? ' answers are saved.' : ' answers are saved on this device.')}</p>${st.preview ? '' : wipNote(kidV, esc(k.nick), k.carry)}<div class="row-b"><button class="sun" type="button" data-do="resume">▶︎ Keep going</button><button class="ghost" type="button" data-do="discard">Discard it</button></div></div>` : '';
+  const seeCard = repSee(k) && SUBJ[st.subject] ? `<div class="asec wip"><h3>${kidV ? 'Your last practice' : 'Last practice'}</h3><p style="margin:0 0 10px"><b>${esc(SUBJ[st.subject].name)} · ${esc(tname({ mode: st.mode === 'topic' ? (st.daily ? 'daily' : 'topic:' + st.topic) : st.mode, grade: st.grade, subj: st.subject }))}</b><br>The answers and steps stay on this device until the next practice starts.</p><div class="row-b"><button class="ghost" type="button" data-do="seerep">📋 See the answers again</button></div></div>` : '';
   const khelp = kidV ? `<details class="kidhelp khelp"><summary>❓ <b>Help</b></summary>
     <p><b>What do I do first?</b> Your 10 minutes, then one day of your plan. The yellow button shows what to do next.</p>
     <p><b>Stuck on a question?</b> Give it your best try. In practice, a miss gives you a hint and a second try, then the steps. Tests have no hints, but you see how to solve everything at the end.</p>
@@ -5795,7 +5809,7 @@ function childPage(k){
     ${kidV ? '' : fbStrip(true)}
     ${kidV ? '' : (w => `<p class="wholine who-${w || 'ask'}">${w === 'kid' ? `🧒 <b>${esc(k.nick)} is practicing.</b> Practice started here is saved to ${esc(k.nick)}'s progress.` : w === 'me' ? `👀 <b>Parent preview.</b> Practice you start here is not saved and does not change ${esc(k.nick)}'s scores, plan or skills.` : `The Start buttons below count as <b>${esc(k.nick)}'s work</b>. We'll ask who is practicing before the first one.`} ${w ? `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="${w === 'kid' ? 'me' : 'kid'}">${w === 'kid' ? "Switch to parent preview" : `${esc(k.nick)} is practicing now`}</button>` : `<button class="linkbtn" type="button" data-do="who" data-id="${esc(k.id)}" data-w="me">I'm just looking</button>`}</p>`)(whoIs(k.id))}
     ${kidV ? '' : guide}
-    ${khelp}${wipCard}
+    ${khelp}${wipCard}${seeCard}
     ${subjNav(k, subj, 'home')}
     ${!family(subj) && !kidV ? upsell('The weekly plan, daily practice and full-length tests', subj) : ''}
     <div class="cgrid">
@@ -6133,6 +6147,7 @@ function renderFamily(){
         const go = document.querySelector(`#app [data-pday="${b.dataset.day}"]`); if (go) go.click(); return; }
       if (b.dataset.do === 'recheck'){ startRecheck(k.id, +b.dataset.t); return; }
       if (b.dataset.do === 'pathtest'){ pane = 'test'; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); practiceOn(true); startTest('full'); return; }
+      if (b.dataset.do === 'seerep'){ practiceOn(true); render(); renderFamily(); goPractice(); return; }
       if (b.dataset.do === 'resume'){ famSubj = st.subject || famSubj; practiceOn(true); renderFamily(); goPractice(); return; }
       if (['practice', 'topics', 'test'].includes(b.dataset.do)){ pane = { practice: 'plan', topics: 'topic', test: 'test' }[b.dataset.do];   // yellow follows the open section
         b.parentElement.querySelectorAll('[data-do=practice],[data-do=topics],[data-do=test]').forEach(x => { const on = x === b; x.classList.toggle('sun', on); x.classList.toggle('ghost', !on); }); }
