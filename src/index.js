@@ -387,7 +387,7 @@ async function addKid(req, p, env) {
     await env.DB.prepare('UPDATE parents SET consent_version = ?, consent_at = ?, consent_confirm_sent_at = NULL WHERE id = ?').bind(CONSENT_VERSION, now(), p.id).run();
   }
   const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM kids WHERE parent_id = ?').bind(p.id).first();
-  if (n.n >= 3) return fail(400, 'You can add up to 3 children.');
+  if (n.n >= 3) return fail(400, 'Every plan includes up to 3 children. To add an additional child, please contact us at admin@owlmarkapp.com.');
   const id = newId('k_');
   const sticker = stickerOf(d.sticker, n.n);
   await env.DB.prepare('INSERT INTO kids (id, parent_id, nick, grade, color, created_at, state, goal, pgoal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, p.id, nick, grade, sticker, now(), stateOf(d.state), goalOf(d.goal), pgoalOf(d.pgoal)).run();
