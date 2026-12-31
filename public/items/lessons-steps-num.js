@@ -253,7 +253,7 @@
       'Something can be cut (pizza, ribbon)? Write the remainder as a fraction: 7 ÷ 4 = 1 R3, so each gets 1 3/4 pizzas.'],
     '5|decas|0': [
       'Write the numbers so the decimal points line up: 4.50 above 2.36.',
-      'Fill empty places with zeros so both numbers have the same number of places: $4.5 is written 4.50.',
+      'Fill empty places with zeros so both numbers have the same number of places: 4.5 is written 4.50.',
       'Add like whole numbers, starting from the right: hundredths 0 + 6 = 6, tenths 5 + 3 = 8, ones 4 + 2 = 6.',
       'Bring the decimal point straight down into the answer: 6.86, so the total is $6.86.'],
     '5|fdiv1|0': [

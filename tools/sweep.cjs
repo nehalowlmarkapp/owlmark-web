@@ -75,7 +75,8 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
         for (const [id, l0] of Object.entries(L)) [l0, ...(l0.parts || [])].forEach((l, i) => { const key = `${g}|${id}|${i}`;
           const pn = new Set(nums([].concat(l.pic || []).join(' ') + ' ' + (l.cap || '') + ' ' + (l.fig ? JSON.stringify(l.fig).replace(/,/g, ' ') : ''))), st = nums((l.steps || []).join(' ')), hit = new Set(st.filter(v => pn.has(v))).size;
           if (pn.size && hit < Math.min(2, pn.size)) out.teach.push(`${key} steps use ${hit} of the picture's numbers (${[...pn].slice(0, 6).join(', ')})`);
-          const hn = nums(l.hook || ''); if (hn.length && pn.size && !hn.some(v => pn.has(v))) out.teach.push(`${key} opening line numbers (${hn.slice(0, 4).join(', ')}) are not in the picture`); }); }
+          const hn = nums(l.hook || ''); if (l.mono) nums([].concat(l.pic || []).join('\n').replace(/([\d.]) (?=[\d.])/g, '$1')).forEach(v => pn.add(v));   // column work is drawn with spaces: "4 . 5 0" is 4.50
+          if (hn.length && pn.size && !hn.some(v => pn.has(v))) out.teach.push(`${key} opening line numbers (${hn.slice(0, 4).join(', ')}) are not in the picture`); }); }
       // The steps must walk through the picture itself: they have to use most of the numbers drawn in it (not only the caption's).
       // This cannot judge pictures without numbers (emoji, letters such as x), so those still need a person to read them.
       if (subj === 'math') { const L = (window.OWL_LESSONS || {})[g] || {}, nums = x => new Set((String(x == null ? '' : x).match(/\d+(?:[.,]\d+)?/g) || []).map(v => v.replace(',', '')));
@@ -83,10 +84,13 @@ const GR = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
           if (pn.size >= 2 && hit / pn.size < 0.6) out.teach.push(`${g}|${id}|${i} picture: the steps use ${hit} of the ${pn.size} numbers drawn in the picture`); }); }
       // Questions with a picture: the explanation has to point at the picture (use one of its numbers or labels, or name it).
       { const SEE = /\b(graph|plot|table|bars?|picture|shown|shows|points?|line|X's|X marks?|rows?|key|stack|angle|section|diagram|arrow|path|shadow|column|blocks?|coins?|clock|hand|shapes?|sides?|grid|squares?|leaf|leaves|stem|box|circle|radius|diameter|base|height|layers?|cubes?|ticks?|dashed|trace|loop|switch|calendar|ray|corner|symbols?|pole|ramp|count|touch)\b/i;
+        // Emoji pictures: the explanation has to name every kind of emoji drawn. An emoji that is not in this list is judged as before.
+        const EMO = { '🔴': 'red', '🟡': 'yellow', '🟢': 'green', '🔵': 'blue', '🟣': 'purple', '🟠': 'orange', '🟥': 'red', '🟨': 'yellow', '🟩': 'green', '🟦': 'blue', '❤️': 'red', '💛': 'yellow', '💙': 'blue', '💚': 'green', '🐱': 'cat', '🐶': 'dog', '🍎': 'apple', '🍌': 'banana', '🌞': 'sun|day', '🌙': 'moon|night', '⭐': 'star' };
+        const named = (vals, wl) => { const em = [...new Set(vals.filter(v => /\p{Extended_Pictographic}/u.test(v) && v !== '❓'))]; return em.length > 0 && em.every(e => EMO[e] && new RegExp('\\b(' + EMO[e] + ')s?\\b').test(wl)); };
         const flat = (o, a = []) => { if (o == null) return a; if (typeof o === 'object') Object.values(o).forEach(v => flat(v, a)); else a.push(String(o)); return a; };
         for (const it of items) { if (!it.fig || typeof it.fig !== 'object' || it.type === 'write' || !it.why) continue; const vals = flat(it.fig), why = String(it.why), wl = why.toLowerCase();
-          const nn = new Set((why.match(/\d+(?:[.,]\d+)?/g) || []).map(v => v.replace(',', ''))), fnum = vals.join(' ').match(/\d+(?:[.,]\d+)?/g) || [];
-          const hit = fnum.some(v => nn.has(v.replace(',', ''))) || vals.some(v => (v.toLowerCase().match(/[a-z]{4,}/g) || []).some(w => wl.includes(w))) || SEE.test(why);
+          const plain = v => v.replace(',', '').replace(/\.0+$/, ''), nn = new Set((why.match(/\d+(?:[.,]\d+)?/g) || []).map(plain)), fnum = vals.join(' ').match(/\d+(?:[.,]\d+)?/g) || [];
+          const hit = fnum.some(v => nn.has(plain(v))) || vals.some(v => (v.toLowerCase().match(/[a-z]{4,}/g) || []).some(w => wl.includes(w))) || SEE.test(why) || named(vals, wl);
           if (!hit) out.teach.push(`${it.id} figure: the explanation never refers to the picture | ${txt(it.stem || '').slice(0, 70)}`); } }
       return out;
     }, [subj, g]);

@@ -23,5 +23,10 @@
  "5|pat|0 picture",
  "6|eq|1 picture",
  "8|ooo|0 picture",
- "K|seq|0 picture"
+ "K|seq|0 picture",
+ "K|build|0 steps",
+ "3|fracset|0 opening",
+ "4|compare|0 opening",
+ "6|prob|0 opening",
+ "8|judge|0 opening"
 ]
