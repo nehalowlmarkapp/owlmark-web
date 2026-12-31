@@ -3,6 +3,7 @@
    place of the set, so new sets and new questions go at the END of their list. Loaded after all other social studies files. */
 (() => {
  const PLACE = {
+  HL3: 'time=l3time proof=l3proof people=l3people symbols=l3symbols events=l3events moving=l3moving tech=l3tech laws=l3laws ideas=l3ideas citizen=l3citizen market=l3market choices=l3choices maps=l3maps land=l3land',
   HM8: 'french=frenchwar acts=revcause declare=documents revwar=revwar revpeople=revpeople articles=articles convention=framing constitution=branches ratify=ratify presidents=presidents parties=parties louisiana=louisiana war1812=war1812 nation=nation growth=growth immigrants=immigrants slavery=slavery2 jackson=jackson removal=removal reform=reform west=west disunion=disunion civilwar=civilwar freedom=freedom homefront=homefront recon=recon denied=denied',
   H7: 'sources=sources rivers=rivers greecerome=greece religions=religions routes=africa inventions=renaiss colonies=slavery1 modern=coldwar nonviolence=rights60 maps=maps geodata=evidence_data regions=culture resources=environment systems=systems markets=supply citizens=citizen rights=equal govtypes=govtypes cooperation=world consumers=choices goods=trade',
   HF7: 'roots=greece documents=documents independence=revcause framing=framing rulelaw=principles citizen=citizen rights=rights limits=cases courts=courts elections=elections media=media local=local economy=systems world=world sept11=modern forms=govtypes branches=branches florida=stategov flconst=levels',
