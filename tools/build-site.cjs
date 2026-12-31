@@ -6,7 +6,7 @@
      dist/_bank/<secret>/<tier>/  the questions, one file per bank. The Worker never serves this folder to visitors: it
                         hands the questions out at /api/bank after checking the account (src/bank.js). The secret part
                         changes with the questions and is written only to src/bank-index.json, which the Worker reads.
-   Tiers: guest (a small sample), free (signed in, no plan: a larger sample and the lessons), full (paid plan).
+   Tiers: guest (a small sample), free (signed in, no plan: a larger sample and the idea and one worked example per skill), full (paid plan).
    Nothing changes for whoever writes questions: add the file to public/items and a script tag to public/index.html.
    The build stops, and nothing is deployed, if a question would end up in a public file.
    Usage: node tools/build-site.cjs */
@@ -133,7 +133,12 @@ const ver = crypto.createHash('sha1'), ORDER = ['K', '1', '2', '3', '4', '5', '6
 for (const k in B) {
   // Bonus questions come from the next grade (math, app.js setup): a few easy and medium ones travel with this grade.
   const nx = /^[K0-9]$/.test(k) && B[ORDER[ORDER.indexOf(k) + 1]], full = !nx ? [] : nx.items.filter(i => !i.psg && !i.topicOnly && !i.gap && (i.diff || 2) <= 2);
-  const tier = (items, bonus, les) => ({ items, ...(B[k].passages ? { passages: les === 'full' ? B[k].passages : used(items, B[k].passages) } : {}), ...(items.some(i => [].concat(i.psg || []).some(q => stateOnly(k, q))) ? { shared: Object.fromEntries(Object.entries(used(items, ST.passages)).filter(([q]) => stateOnly(k, q))) } : {}), ...(bonus.length ? { nx: bonus } : {}), ...(les ? { lessons: LS[k] || {} } : {}) });
+  // Lessons come with a paid plan. A free account gets only what the skill card on a child's page shows its parent (skillCard in app.js):
+  // the idea and one worked example. The steps, the other examples, the parts, the common mistakes and the questions come with the plan.
+  const cards = l => Object.fromEntries(Object.entries(l).map(([id, L]) => { const w = [].concat(L.watch || [])[0], o = { card: true };
+    for (const f of ['emoji', 'hook']) if (L[f] !== undefined) o[f] = L[f];
+    return [id, { ...o, ...(w ? { watch: [w] } : L.ex ? { ex: L.ex } : {}) }]; }));
+  const tier = (items, bonus, les) => ({ items, ...(B[k].passages ? { passages: les === 'full' ? B[k].passages : used(items, B[k].passages) } : {}), ...(items.some(i => [].concat(i.psg || []).some(q => stateOnly(k, q))) ? { shared: Object.fromEntries(Object.entries(used(items, ST.passages)).filter(([q]) => stateOnly(k, q))) } : {}), ...(bonus.length ? { nx: bonus } : {}), ...(les ? { lessons: les === 'full' ? LS[k] || {} : cards(LS[k] || {}) } : {}) });
   ver.update(put(`full/${k}.json`, tier(B[k].items, sample(full, NEXT_N * 4), 'full')));
   ver.update(put(`free/${k}.json`, tier(sample(B[k].items, FREE_N), sample(full, NEXT_N), 'free')));
   ver.update(put(`guest/${k}.json`, tier(sample(B[k].items, GUEST_N), sample(full, NEXT_N), '')));

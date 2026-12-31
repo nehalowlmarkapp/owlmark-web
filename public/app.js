@@ -953,7 +953,7 @@ function weeklySeq(N = WEEKLY_N){
 }
 /* Mini-lessons (items/lessons.js): a short Learn it page with a real-life example and a picture, shown before
    the first plan day of a topic, or any time from the Lesson button. */
-const lessonOf = id => { const L = (LESSONS[bankKey()] || {})[id]; return L && !L.hold ? L : undefined; };
+const lessonOf = id => { const L = (LESSONS[bankKey()] || {})[id]; return L && !L.hold && !L.card ? L : undefined; }; // card: a free account has only the example for the skill card
 /* The owl teacher on lesson page 1: an animated owl reads the hook, the picture's caption, each step and the tip,
    lighting up each part as it speaks and showing the words in a speech bubble. Uses the device's voice; without one,
    it shows the words one part at a time. */
@@ -5541,7 +5541,7 @@ function skillCard(from, k, root){
       <h4>In plain words</h4><p>${L.emoji ? `<span aria-hidden="true">${L.emoji}</span> ` : ''}${esc(L.hook)}</p>
       <h4>How ${nk} is doing</h4><p>${how}</p>
       ${shown ? `<h4>A worked example</h4>${shown}` : ''}
-      <details><summary>How to do it, step by step</summary>${pics(L)}${li(L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => x.charAt(0).toUpperCase() + x.slice(1)))}${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}</details></div>
+      ${L.card ? '<p class="note">🔒 The full lesson, step by step, comes with a paid plan. <a href="/pricing">See the plans</a></p>' : `<details><summary>How to do it, step by step</summary>${pics(L)}${li(L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => x.charAt(0).toUpperCase() + x.slice(1)))}${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}</details>`}</div>
     <div class="row-b"><button class="sun" type="button" data-go="1">Practice this skill</button>${note ? `<a class="btn ghost" href="/owl-notes/#${esc(key)}-${esc(tid)}" target="_blank" rel="noopener">📒 Owl Note</a>` : ''}</div></div>`;
   document.body.appendChild(d); document.body.classList.add('skopen');
   const key2 = e => { if (e.key === 'Escape') return close(true);

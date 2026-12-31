@@ -2,7 +2,7 @@
 // refuses that folder to visitors, and this is the only way to get them. Who gets what, per bank ('3' = Grade 3 math,
 // 'R3' reading, 'S5' science, 'H8' social studies, 'V8' civics, 'HD8' Delaware, 'HF7' Florida, 'HG8' Georgia, 'HI5' Indiana, 'HK8' Kentucky, 'HL8' Louisiana, 'HM8' Maryland, 'HN8' Michigan, 'HT8' Tennessee, 'HV7' Virginia and 'HW8' Wisconsin social studies):
 //   guest  no account: a small sample
-//   free   signed in: a larger sample and the lessons, for the grade of a child on the account and the one below (Nehal 2026-12-30); other grades as a guest
+//   free   signed in: a larger sample and the idea and one worked example per skill (not the lessons, they come with a plan), for the grade of a child on the account and the one below (Nehal 2026-12-30); other grades as a guest
 //   full   a paid plan that covers the subject, for the grade of a child on the account
 //          (a Math or Reading plan also covers science)
 // A family can open at most MAX_GRADES different grades in 30 days, so one plan cannot be used to copy every grade.
