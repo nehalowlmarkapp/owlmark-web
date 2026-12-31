@@ -399,8 +399,8 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 addEventListener('pagehide', () => { if (rdNow) readStop(); });
 const OWL_TALK = `<div class="owlx"><svg class="owlfig" viewBox="100 124 190 210" aria-hidden="true"><g class="obody"><ellipse cx="195" cy="230" rx="88" ry="96" fill="#a06a47"/><ellipse cx="195" cy="262" rx="54" ry="58" fill="#f3d9b5"/><path d="M158 264q12 10 24 0M200 270q12 10 24 0M170 286q12 10 24 0M204 300q10 8 20 0" stroke="#c99f74" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M118 150 L143 180 L135 132Z M272 150 L247 180 L255 132Z" fill="#a06a47"/><g class="oeyes"><circle cx="160" cy="190" r="34" fill="#fff"/><circle cx="230" cy="190" r="34" fill="#fff"/><circle cx="165" cy="191" r="18" fill="#10262d"/><circle cx="225" cy="191" r="18" fill="#10262d"/><circle cx="172" cy="183" r="7" fill="#fff"/><circle cx="232" cy="183" r="7" fill="#fff"/><circle cx="159" cy="198" r="3" fill="#fff"/><circle cx="219" cy="198" r="3" fill="#fff"/></g><circle cx="160" cy="190" r="35" fill="none" stroke="#10262d" stroke-width="4"/><circle cx="230" cy="190" r="35" fill="none" stroke="#10262d" stroke-width="4"/><circle cx="137" cy="232" r="10" fill="#ff8f7a" opacity=".55"/><circle cx="253" cy="232" r="10" fill="#ff8f7a" opacity=".55"/><path class="ojaw" d="M187 230 L203 230 L195 244Z" fill="#c23a22"/><path d="M184 220 L206 220 L195 234Z" fill="#e8492e"/><path class="owing" d="M115 228 q-30 40 10 80 q20 -40 -10 -80Z" fill="#7a4d32"/><path d="M275 228 q30 40 -10 80 q-20 -40 10 -80Z" fill="#7a4d32"/><path d="M165 318 l-8 10 M175 318 l0 12 M185 318 l8 10 M210 318 l-8 10 M220 318 l0 12 M230 318 l8 10" stroke="#ffb02e" stroke-width="6" stroke-linecap="round"/></g></svg>
   <div class="owlside"><p class="owlbub" id="obub" role="status">Hi! I'm your Owlmark owl. Tap play and I'll teach you this lesson.</p><div class="orow"><button class="sun" type="button" id="oplay">▶︎ Watch the owl explain</button><span class="ospd" role="group" aria-label="Voice speed">${VRATES.map(v => `<button type="button" class="ghost" data-vr="${v}">${v}x</button>`).join('')}</span></div></div></div>`;
-// Math is solved (Nehal 2026-12-31). Kindergarten to grade 3 keeps the old words until the new ones are recorded.
-const howTo = () => st.subject === 'math' && !/^[K123]$/.test(st.grade) ? 'solve' : 'do';
+// Math is solved (Nehal 2026-12-31). Both owl lines are recorded for kindergarten to grade 3.
+const howTo = () => st.subject === 'math' ? 'solve' : 'do';
 // What the owl says on lesson page 1: [the part it points at, its words].
 function owlLines(L){
   const lines = [[app.querySelector('.lhook'), L.hook]];
@@ -503,24 +503,25 @@ function showLesson(id, start, page = 1, pi = null){
     app.querySelectorAll('[data-lp]').forEach(b => b.onclick = () => showLesson(id, start, 1, +b.dataset.lp));
     owlTalk(L);
   } else {
-    const W = L.watch, ex = L.ex, ch = ex && L.wrong ? [ex.a, ...L.wrong] : null;
+    const W = L.watch, ex = L.ex, ch = ex && L.wrong ? [ex.a, ...L.wrong] : null, more = pi < NP - 1;
     // Shuffle the check choices with a fixed seed so they stay put on re-render.
     const order = ch ? ch.map((_, i) => i).sort((a, b) => ((a * 7 + id.length * 3) % ch.length) - ((b * 7 + id.length * 3) % ch.length)) : [];
     app.innerHTML = `<div class="lesson">${head}
       ${W ? [].concat(W).map((w, i) => `<h4>${i ? '👀 Another example' : '👀 Watch me'}${w.title ? `: ${esc(w.title)}` : ''}</h4><p class="lq">${esc(w.q)}</p>${w.board ? boardHtml(w.board) : `${pics(w)}<ol class="lsteps">${w.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`}${w.careful ? `<p class="lcare"><span class="bem" aria-hidden="true">⚠️</span> <b>Be careful:</b> ${esc(w.careful)}</p>` : ''}<p class="lans">✅ ${esc(w.a)}</p>`).join('') : ''}
       ${ch ? `<div class="lex lturn"><h4 style="margin:0 0 6px">✏️ Your turn</h4><p>${esc(ex.q)}</p><div class="lchk" role="group" aria-label="Choices">${order.map((o, k) => `<button type="button" class="ghost" data-lc="${o}">${String.fromCharCode(65 + k)}. ${esc(ch[o])}</button>`).join('')}</div><div id="lfb" role="status" data-rdbox></div></div>` : ''}
-      <div class="row-b" style="margin-top:18px">${start ? `<button class="sun" type="button" id="lgo" ${ch ? 'hidden' : ''}>Start practice questions</button>` : ''}<button class="ghost" type="button" id="lprev">Back to page 1</button></div></div>`;
+      <div class="row-b lend"><button class="ghost" type="button" id="lprev">Back to page 1</button>${start ? `<button class="${more ? 'ghost' : 'sun fwd'}" type="button" id="lgo">${start.mid ? 'Back to my question' : more ? 'Practice this lesson' : 'Practice questions'}</button>` : ''}${more ? '<button class="sun fwd" type="button" id="lnl">Next lesson</button>' : ''}</div></div>`;
+    // Lesson 1 leads to lesson 2, and the last lesson leads to questions on the whole topic (Nehal 2026-12-31).
+    if (more) document.getElementById('lnl').onclick = () => { try { localStorage.setItem(lpKey(id), pi); } catch(e){} showLesson(id, start, 1, pi + 1); goPractice(); };
     let tries = 0;
     app.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => {
       const ok = b.dataset.lc === '0', fb = document.getElementById('lfb'); tries++;
       b.classList.add(ok ? 'right' : 'wrong');
-      if (ok || tries >= 2){ fb.innerHTML = `${ok ? (tries > 1 ? '👏 <b>You got it on the second try!</b>' : '🎉 <b>You got it!</b>') : `<b>The answer is ${esc(ex.a)}.</b>`} ${whyHtml(ex.why)}<span class="rdrow">${rdBtn()}</span>`; app.querySelectorAll('[data-lc]').forEach(x => { x.disabled = true; if (x.dataset.lc === '0') x.classList.add('right'); if (x.classList.contains('wrong')) x.classList.add('was'); });
-        const g = document.getElementById('lgo'); if (g){ g.hidden = false; g.focus(); } }
+      if (ok || tries >= 2){ fb.innerHTML = `${ok ? (tries > 1 ? '👏 <b>You got it on the second try!</b>' : '🎉 <b>You got it!</b>') : `<b>The answer is ${esc(ex.a)}.</b>`} ${whyHtml(ex.why)}<span class="rdrow">${rdBtn()}</span>`; app.querySelectorAll('[data-lc]').forEach(x => { x.disabled = true; if (x.dataset.lc === '0') x.classList.add('right'); if (x.classList.contains('wrong')) x.classList.add('was'); }); }
       else fb.innerHTML = '<b>Not quite.</b> Look back at the steps and try again.';
     });
     document.getElementById('lprev').onclick = () => showLesson(id, start, 1, pi);
   }
-  const g = document.getElementById('lgo'); if (g) g.onclick = () => { curPart = { id, i: pi, re: L.re ? new RegExp(L.re, 'i') : null }; if (NP > 1) try { localStorage.setItem(lpKey(id), pi); } catch(e){} start(); };
+  const g = document.getElementById('lgo'); if (g) g.onclick = () => { if (!start.mid) curPart = NP > 1 && pi === NP - 1 ? null : { id, i: pi, re: L.re ? new RegExp(L.re, 'i') : null }; if (NP > 1 && !start.mid) try { localStorage.setItem(lpKey(id), pi); } catch(e){} start(); };
   // K-2: read the lesson page aloud (hook, picture labels, steps, examples, the "Your turn" question and its choices).
   const say = document.getElementById('lsay');
   if (say) say.onclick = () => {
@@ -3509,7 +3510,7 @@ function question(){
   if (hintOn && it.type === 'mc'){ const w = app.querySelector(`input[name=q][value="${st.try1[it.id]}"]`); if (w){ w.disabled = true; w.closest('.opt').classList.add('tried'); } }
   const fin = !tp && (st.i === n-1 || (st.i === items.length-1 && st.end));
   const tlFinish = tlOn() ? tlBind(it, fin) : () => false;
-  const rl = document.getElementById('relesson'); if (rl) rl.onclick = () => showLesson(ltid, () => { render(); goPractice(); }, 1, curPart && curPart.id === ltid ? curPart.i : null);
+  const rl = document.getElementById('relesson'); if (rl) rl.onclick = () => showLesson(ltid, Object.assign(() => { render(); goPractice(); }, { mid: 1 }), 1, curPart && curPart.id === ltid ? curPart.i : null);
   document.getElementById('back').onclick = () => go(-1);
   document.getElementById('next').onclick = () => {
     if (tp && !chk){ const v = st.ans[it.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length)){ const nb = document.getElementById('next'); nb.textContent = it.type === 'write' ? 'Write an answer first' : 'Choose an answer first'; setTimeout(() => { if (nb.isConnected) nb.textContent = 'Check answer'; }, 1600); return; }
@@ -3932,7 +3933,7 @@ function placePut(){ const r = placeBack; if (!r || fam.state === 'loading') ret
   if (r.w === 'q'){ render(); renderFamily(); y(); return; }
   if (!r.mid){ pane = r.pane || 'plan'; planWeek = r.wk || null; st = fresh(r.g, k.id, r.s); save(); setup(st.grade); }
   render(); renderFamily();
-  if (r.w === 'lesson' && lessonOf(r.les.id)){ const L = r.les, go = !L.go ? null : r.mid ? () => { render(); goPractice(); } : Object.assign(() => startTopic(L.id, L.day), { day: L.day, ...(L.n ? { n: L.n } : {}) }); showLesson(L.id, go, L.page, L.pi); }
+  if (r.w === 'lesson' && lessonOf(r.les.id)){ const L = r.les, go = !L.go ? null : r.mid ? Object.assign(() => { render(); goPractice(); }, { mid: 1 }) : Object.assign(() => startTopic(L.id, L.day), { day: L.day, ...(L.n ? { n: L.n } : {}) }); showLesson(L.id, go, L.page, L.pi); }
   y(); }
 const repSee = k => st.started && st.done && st.kid === k.id && !st.preview && st.mode !== 'recheck' && !document.getElementById('practice').classList.contains('on');
 const toTest = () => { if (document.body.classList.contains('plat-drc')) window.scrollTo({ top: 0, behavior: 'instant' }); else { const nav = document.querySelector('body > nav'); window.scrollTo({ top: Math.max(0, document.getElementById('app').getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 0) - 12), behavior: 'instant' }); } };
