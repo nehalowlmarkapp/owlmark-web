@@ -1,5 +1,6 @@
 /* Grade 6 math lessons, rewritten the way an experienced teacher explains (Nehal, 2026-12-31). Topic by topic, as in teach-7.js and teach-8.js: three
    pages (the idea, watch me, your turn), a real situation first, every number says what it is, and the answer is a full sentence.
+   Topics that some states teach in grade 6 and others later use the new grade 7 and 8 lessons.
    Loaded after teach-8.js. Holds no questions. */
 {
 const L = window.OWL_LESSONS['6'];
@@ -10,6 +11,11 @@ const T = (id, ...parts) => {
   if (parts.length > 1) o.parts = parts.slice(1).map((p, i) => ({ ...old[i], ...p }));
 };
 const w = (title, q, steps, a, careful, x = {}) => ({ title, q, steps: steps.split(' | '), a, ...(careful ? { careful } : {}), ...x });
+
+{ const L7 = window.OWL_LESSONS['7'], L8 = window.OWL_LESSONS['8'], P = L7.prob, C = L7.comp;
+  for (const [a, b] of [['trans', L8.trans], ['pairs', L7.angles], ['tsum', L7.tsum], ['circle', L7.circle], ['circgraph', L7.graphs]]) L[a] = { ...b };
+  { const { re, ...p } = L8.angles.parts.find(p => /more sides/.test(p.title)); L.inang = { ...p, bridge: 'The yard had five different angles. A stop sign has eight equal ones.' }; }
+  { const { parts, lead, ...c } = C; L.prob = { ...P, parts: [{ ...P.parts[0], lead: 'Sometimes two things happen, such as a coin flip and a roll. The next lesson shows how to see every outcome.' }, { ...c, re: 'both|two |and then|tree|outcomes|coin and|cubes' }] }; } }
 
 T('rat', {
   emoji: '🌡️', title: 'Numbers below zero',
@@ -988,5 +994,471 @@ T('fin', {
       why: 'Step 1: In one year, the helper earns 47,000 − 34,000 = 13,000 dollars more.\nStep 2: In 3 years, that is 3 × 13,000 = 39,000 dollars.\nStep 3: 39,000 − 11,000 = 28,000, so the helper earns $28,000 more.',
       wrong: [['$39,000', 'You forgot the cost of the training.'], ['$2,000', 'You looked at only one year.'], ['$6,000', 'You subtracted the training three times. It is paid once.']] }],
   tip: 'A grant or a scholarship is a gift. A loan must be paid back.' });
+
+T('expr', {
+  emoji: '✍️', title: 'Write an expression', re: 'which expression|write an expression|means|gives',
+  about: 'A letter such as n stands for a number that you do not know yet. “12 more than n” is written n + 12, and “3 times n” is written 3n.',
+  hook: 'You buy movie tickets online. Each ticket costs $14, and the website adds a fee of $5 to the order. 2 tickets cost 14 × 2 + 5 = 33 dollars. 3 tickets cost 14 × 3 + 5 = 47 dollars. Did you see the pattern? Only one number changes, and that is the number of tickets. So we write a letter in its place: 14n + 5. This short line is called an expression. It works for 2 tickets, for 7 tickets and even for 100. (14n means 14 × n. We leave out the × because it looks like the letter x.)',
+  pic: null, ask: 'Which expression gives the cost of a party with g guests?',
+  fig: { k: 'card', t: 'Jump House', s: 'birthday party prices', rows: [['Room for the party', '$75'], ['Each guest', '$16'], ['Cake', '$30']] }, cap: 'Which price is paid again and again?',
+  bridge: 'In the example, you turned words into an expression. A price list works the same way.',
+  steps: ['The room is paid once: 75 dollars.', 'Each guest costs 16 dollars, so g guests cost 16g dollars.', 'The cake is paid once: 30 dollars. Add the three parts.'],
+  ans: 'The cost is 75 + 16g + 30 dollars, and that is the same as 16g + 105.',
+  watch: [
+    w('from words to signs', 'Write an expression for “8 less than 5 times a number n.”',
+      '“5 times a number n” is 5 × n, or 5n. | “8 less than” means that you subtract 8 from it. | So write 5n first, and then − 8.',
+      'The expression is 5n − 8.', 'Do not write 8 − 5n. “8 less than 100” is 100 − 8, so the number after “than” comes first.'),
+    w('something gets smaller', 'A school has 2,400 sheets of paper. It uses 150 sheets every day. Write an expression for the number of sheets that are left after d days.',
+      'In d days, the school uses 150 × d = 150d sheets. | The paper gets less, so subtract. | Start with 2,400 and take 150d away.',
+      'After d days, 2,400 − 150d sheets are left.', 'Do not write (2,400 − 150)d. The school gets the 2,400 sheets only once.')],
+  turn: [
+    { q: 'Which expression means “12 more than 4 times a number n”?', a: '4n + 12',
+      why: 'Step 1: “4 times a number n” is 4n.\nStep 2: “12 more than” means that you add 12.\nStep 3: So the expression is 4n + 12.',
+      wrong: [['12n + 4', 'Which number is multiplied by n?'], ['4(n + 12)', 'Here 12 is added before you multiply.'], ['16n', 'You can only join terms that both have an n.']] },
+    { q: 'Ida has $350. She spends $22 every week. Which expression gives the dollars that she has after w weeks?', a: '350 − 22w',
+      why: 'Step 1: In w weeks, she spends 22w dollars.\nStep 2: Her money gets less, so subtract.\nStep 3: She has 350 − 22w dollars after w weeks.',
+      wrong: [['350 + 22w', 'Does she have more or less money each week?'], ['328w', 'She has the $350 only once.'], ['22w − 350', 'Start with the money that she has.']] }],
+  lead: 'Now you can write an expression. The next lesson shows how to find its value when you know the number.',
+  tip: 'Paid once? Write just the number. Paid each time? Put the letter next to it.' }, {
+  emoji: '🔢', title: 'Find the value of an expression', re: 'value|evaluate|when \\w =|how many more|how much',
+  about: 'To find the value of an expression, write the number in the place of the letter. Then work in the right order: parentheses, exponents, multiply and divide, add and subtract.',
+  hook: 'A taxi app uses the expression 3 + 2.50m for the price of a ride, where m is the number of miles. How much is a ride of 12 miles? Take out the m and put in the 12: 3 + 2.50 × 12. Now be careful! If you go from left to right, you get 5.50 × 12 = 66 dollars. That would be a very bad deal. But multiplying comes before adding. So the ride costs 3 + 30 = 33 dollars.',
+  pic: null, ask: 'What is the value of n² + 4n for n = 10?',
+  fig: { k: 'tbl', h: ['Part', 'For n = 10'], rows: [['n²', '10 × 10'], ['4n', '4 × 10'], ['n² + 4n', '?']] }, cap: 'The letter n is the same number in both parts.',
+  bridge: 'In the example with the parentheses, you had one n. Here n is in two places, and once it has an exponent.',
+  steps: ['Write 10 in the place of each n: 10² + 4 × 10.', 'The exponent comes first: 10² = 10 × 10 = 100.', 'Multiply: 4 × 10 = 40. Then add: 100 + 40 = 140.'],
+  ans: 'For n = 10, the value of n² + 4n is 140.',
+  watch: [
+    w('parentheses first', 'What is the value of 6(n − 15) + 20 when n = 40?',
+      'Write 40 in the place of n: 6 × (40 − 15) + 20. | Parentheses first: 40 − 15 = 25. | Multiply: 6 × 25 = 150. Then add: 150 + 20 = 170.',
+      'The value is 170.', 'Do not add 25 + 20 first. Multiplying comes before adding.'),
+    w('two letters', 'A shop packs a apples and b pears in each of 24 baskets. The expression 24(a + b) gives the number of pieces of fruit. How many pieces are that for a = 5 and b = 3?',
+      'Write both numbers in their places: 24 × (5 + 3). | Parentheses first: 5 + 3 = 8 pieces in each basket. | Multiply: 24 × 8 = 192.',
+      'There are 192 pieces of fruit.', 'Do not work out 24 × 5 + 3. Each basket has 3 pears, not only the first one.')],
+  turn: [
+    { q: 'What is the value of 8(n + 12) − 50 when n = 13?', a: '150',
+      why: 'Step 1: Write 13 in the place of n: 8 × (13 + 12) − 50.\nStep 2: Parentheses first: 13 + 12 = 25, and 8 × 25 = 200.\nStep 3: 200 − 50 = 150.',
+      wrong: [['66', 'You used 8 × 13 + 12. The 8 multiplies the 12, too.'], ['200', 'You still have to subtract 50.'], ['250', 'You added 50 at the end. Look at the sign.']] },
+    { q: 'What is the value of 3x + y² when x = 20 and y = 9?', a: '141',
+      why: 'Step 1: Write the numbers in their places: 3 × 20 + 9².\nStep 2: 3 × 20 = 60, and 9² = 9 × 9 = 81.\nStep 3: 60 + 81 = 141.',
+      wrong: [['78', '9² is 9 × 9, not 9 × 2.'], ['4,761', 'You added before you used the exponent.'], ['69', 'You forgot the exponent.']] }],
+  tip: 'Put the number in place of the letter. Then use the order of operations.' });
+
+T('equiv', {
+  emoji: '🎁', title: 'Multiply out parentheses', re: '\\(|parenthes|distributive|same as|equivalent',
+  about: 'The number in front of the parentheses multiplies every term inside: 6(x + 15) = 6x + 90.',
+  hook: 'You make 6 gift bags. Each bag gets x candies and 15 stickers. How many things are in all of the bags? You can count one bag first, x + 15, and take it 6 times: 6(x + 15). Or you can count all candies and then all stickers: 6x + 90. Both ways give the same number, whatever x is. So 6(x + 15) and 6x + 90 are called equivalent expressions. A common mistake is to write 6x + 15. But then only one of the six bags would have stickers!',
+  pic: null, ask: 'A room is 8 feet wide. Its length is x + 12 feet. What is its area without parentheses?',
+  fig: { k: 'tbl', h: ['Part of the room', 'Length', 'Area'], rows: [['Part 1', 'x', '8x'], ['Part 2', '12', '96'], ['Whole room', 'x + 12', '?']] }, cap: 'A line across the room makes two parts. Both are 8 feet wide.',
+  bridge: 'In the example with the trays, you multiplied each part. With a room, you can see the two parts.',
+  steps: ['Part 1 is 8 feet wide and x feet long: 8 × x = 8x square feet.', 'Part 2 is 8 feet wide and 12 feet long: 8 × 12 = 96 square feet.', 'The whole room is both parts together, so 8(x + 12) = 8x + 96.'],
+  ans: 'The area of the room is 8x + 96 square feet.',
+  watch: [
+    w('multiply every part', 'A bakery fills 5 trays. Each tray has x muffins and 24 rolls. Write the number of pieces in two ways.',
+      'One tray has x + 24 pieces, so 5 trays have 5(x + 24). | Multiply every part by 5: 5 × x = 5x and 5 × 24 = 120. | Check with x = 10: 5 × 34 = 170, and 50 + 120 = 170.',
+      'There are 5(x + 24) pieces, or 5x + 120.', 'Do not write 5x + 24. There are rolls on all 5 trays, not on only one.'),
+    w('go the other way', 'Write 24x + 36 with parentheses. Use the greatest common factor.',
+      'The greatest common factor of 24 and 36 is 12. | 24x = 12 × 2x, and 36 = 12 × 3. | Write the 12 in front: 12(2x + 3).',
+      '24x + 36 = 12(2x + 3).', 'Do not write 12(2x + 36). Divide both terms by 12.')],
+  turn: [
+    { q: 'Which expression is equivalent to 9(x + 20)?', a: '9x + 180',
+      why: 'Step 1: The 9 multiplies both parts.\nStep 2: 9 × x = 9x, and 9 × 20 = 180.\nStep 3: So 9(x + 20) = 9x + 180.',
+      wrong: [['9x + 20', 'The 9 multiplies the 20, too.'], ['x + 180', 'The 9 multiplies the x, too.'], ['189x', 'You can only join terms that both have an x.']] },
+    { q: 'Which expression is equivalent to 30x + 45?', a: '15(2x + 3)',
+      why: 'Step 1: The greatest common factor of 30 and 45 is 15.\nStep 2: 30x = 15 × 2x, and 45 = 15 × 3.\nStep 3: So 30x + 45 = 15(2x + 3).',
+      wrong: [['15(2x + 45)', 'Divide the 45 by 15, too.'], ['75x', 'The 45 has no x, so you cannot join the two terms.'], ['5(6x + 45)', 'Multiply it out: 5 × 45 is 225.']] }],
+  lead: 'What if an expression has many terms, such as 3x + 5 + 4x? The next lesson shows how to make it shorter.',
+  tip: 'The number in front goes to every term in the parentheses.' }, {
+  emoji: '🧺', title: 'Combine like terms', re: '\\dx [+−] \\d|like terms|simplif|shorter',
+  about: 'Terms with the same letter can be put together: 30x + 12x = 42x. A number without a letter stays by itself.',
+  hook: 'You have 3 boxes of pencils and 5 loose pencils. A friend gives you 4 more boxes. What do you have now? 7 boxes and 5 loose pencils. You would never say “12 boxes,” because you do not know if 5 pencils fill a box. It is the same with letters. If a box holds x pencils, then 3x + 5 + 4x = 7x + 5. The x’s go together, and the 5 stays by itself. Terms with the same letter are called like terms.',
+  pic: null, ask: 'Write the cost of all four things in a short way.',
+  fig: { k: 'card', t: 'School store', s: 'one order', rows: [['12 notebooks for x dollars each', '12x'], ['Delivery', '$8'], ['5 more notebooks', '5x'], ['Gift wrap', '$6']] }, cap: 'Look for the lines with an x.',
+  bridge: 'In the first example, you joined the x’s. This order has numbers to join, too.',
+  steps: ['Put the notebooks together: 12x + 5x = 17x.', 'Put the numbers together: 8 + 6 = 14.', 'So 12x + 8 + 5x + 6 = 17x + 14.'],
+  ans: 'The order costs 17x + 14 dollars.',
+  watch: [
+    w('join the like terms', 'Make 30x + 12 + 15x − 4 shorter.',
+      'Join the terms with x: 30x + 15x = 45x. | Join the numbers: 12 − 4 = 8. | 45x and 8 are not like terms, so stop here.',
+      '30x + 12 + 15x − 4 = 45x + 8.', 'Do not write 53x. The 8 has no x.'),
+    w('parentheses first', 'Make 4(3x + 10) + 5x shorter.',
+      'Multiply out the parentheses: 12x + 40 + 5x. | Join the terms with x: 12x + 5x = 17x. | Check with x = 1: 4 × 13 + 5 = 57, and 17 + 40 = 57.',
+      '4(3x + 10) + 5x = 17x + 40.', 'Do not add 10 + 5x. They are not like terms.')],
+  turn: [
+    { q: 'Which expression is the same as 25x + 14 + 10x − 9?', a: '35x + 5',
+      why: 'Step 1: Join the terms with x: 25x + 10x = 35x.\nStep 2: Join the numbers: 14 − 9 = 5.\nStep 3: So it is 35x + 5.',
+      wrong: [['40x', 'The 5 has no x, so it stays by itself.'], ['35x + 23', 'The 9 is subtracted.'], ['15x + 5', 'The 10x is added.']] },
+    { q: 'Which expression is the same as 3(5x + 20) + 2x?', a: '17x + 60',
+      why: 'Step 1: Multiply out the parentheses: 15x + 60 + 2x.\nStep 2: Join the terms with x: 15x + 2x = 17x.\nStep 3: So it is 17x + 60.',
+      wrong: [['17x + 20', 'The 3 multiplies the 20, too.'], ['77x', 'The 60 has no x.'], ['21x + 60', 'The 3 does not multiply the 2x. It is outside of the parentheses.']] }],
+  tip: 'Test your answer: put x = 1 or x = 10 into both expressions.' });
+
+T('eq', {
+  emoji: '⚖️', title: 'Undo adding and subtracting', re: '\\w [+−] [\\d(.−]+ =|gave|spent|rose|left|more',
+  about: 'To solve x + 48 = 125, undo the “plus 48”: subtract 48 on both sides. So x = 77.',
+  hook: 'Someone puts a wrapped box and a 25-pound weight on a scale. The scale shows 60 pounds. How heavy is the box? Just take the weight off! 60 − 25 = 35, so the box weighs 35 pounds. You have just solved an equation: b + 25 = 60. The letter b stands for the number that you want to know. The 25 was added, so you undo it by subtracting. This is the whole secret of equations: find out what was done to the letter, and undo it.',
+  pic: null, ask: 'How much did the lunch cost?',
+  fig: { k: 'card', t: 'Bus card', s: 'Tuesday', rows: [['Money on the card at the start', '$42.50'], ['Lunch at the station', '?'], ['Money left on the card', '$29.25']] }, cap: 'Let c be the cost of the lunch: 29.25 + c = 42.50.',
+  bridge: 'In the example, an amount was added to x. Here you write the equation from a story first.',
+  steps: ['The money that is left and the lunch make the amount at the start: 29.25 + c = 42.50.', '29.25 is added to c, so subtract 29.25 on both sides.', 'c = 42.50 − 29.25 = 13.25.'],
+  ans: 'The lunch cost $13.25.',
+  watch: [
+    w('undo adding', 'Solve x + 48 = 125.',
+      'Here 48 is added to x. | Undo it: subtract 48 on both sides. | x = 125 − 48 = 77. Check: 77 + 48 = 125.',
+      'x = 77', 'Do not add 48 again. Then you would get 173, and 173 + 48 is not 125.'),
+    w('undo subtracting', 'Mr. Bell takes $180 out of his bank account. Then he has $645 left. How much did he have before?',
+      'Let m be the money before: m − 180 = 645. | 180 is subtracted, so add 180 on both sides. | m = 645 + 180 = 825.',
+      'He had $825 before.', 'Do not subtract 180 again. He had more money before, not less.')],
+  turn: [
+    { q: 'Solve n + 156 = 400.', a: '244',
+      why: 'Step 1: 156 is added to n.\nStep 2: Subtract 156 on both sides: 400 − 156 = 244.\nStep 3: Check: 244 + 156 = 400, so n = 244.',
+      wrong: [['556', 'You added 156. Undo it by subtracting.'], ['254', 'Check your answer: 254 + 156 is 410.'], ['344', 'Check your answer: 344 + 156 is 500.']] },
+    { q: 'A shirt is $12.50 off. Now it costs $27.25. What did it cost before?', a: '$39.75',
+      why: 'Step 1: Let p be the price before: p − 12.50 = 27.25.\nStep 2: Add 12.50 on both sides: 27.25 + 12.50 = 39.75.\nStep 3: So the shirt cost $39.75 before.',
+      wrong: [['$14.75', 'You subtracted. Was the price higher or lower before?'], ['$29.75', 'Check it: 29.75 − 12.50 is 17.25.'], ['$39.25', 'Add the cents again: 25 cents and 50 cents.']] }],
+  lead: 'What if the letter is multiplied by a number, as in 6x = 252? The next lesson shows how to undo that.',
+  tip: 'Plus is undone by minus, and minus is undone by plus.' }, {
+  emoji: '🧩', title: 'Undo multiplying and dividing', re: '\\d+[a-z] =|× n|÷|/\\d+ =|each|equal|identical',
+  about: 'To solve 6x = 252, divide both sides by 6: x = 42. To solve x ÷ 6 = 42, multiply both sides by 6: x = 252.',
+  hook: '12 friends rent a boat, and all of them pay the same. Together they pay $408. How much is it for each friend? Write p for the pay of one friend. Then 12 friends pay 12 × p, and that is 408 dollars: 12p = 408. The p is multiplied by 12. To undo this, divide by 12: 408 ÷ 12 = 34. So each friend pays $34. Is it right? Put it back into the equation: 12 × 34 = 408. It fits! This check takes only a few seconds.',
+  pic: null, ask: 'How many miles is one inch on this map?',
+  fig: { k: 'dnl', a: ['0', '1', '2', '3', '4', '5'], b: ['0', '?', '', '', '', '175'], na: 'Inches on the map', nb: 'Miles' }, cap: '5 inches stand for 175 miles.',
+  bridge: 'In the example with the tickets, you divided by the number of tickets. On the map, you divide by the number of inches.',
+  steps: ['Let m be the miles for 1 inch. 5 inches are 5 times as much: 5m = 175.', 'm is multiplied by 5, so divide both sides by 5.', 'm = 175 ÷ 5 = 35. Check: 5 × 35 = 175.'],
+  ans: 'One inch on the map is 35 miles.',
+  watch: [
+    w('undo multiplying', '18 tickets for a show cost $450. Every ticket has the same price. What does one ticket cost?',
+      'Let t be the price of one ticket: 18t = 450. | t is multiplied by 18, so divide both sides by 18. | t = 450 ÷ 18 = 25.',
+      'One ticket costs $25.', 'Do not subtract 18. 18t means 18 times t.'),
+    w('undo dividing', 'A pile of flyers is shared equally among 8 helpers. Each helper gets 125 flyers. How many flyers were in the pile?',
+      'Let f be the number of flyers: f ÷ 8 = 125. | f is divided by 8, so multiply both sides by 8. | f = 125 × 8 = 1,000.',
+      '1,000 flyers were in the pile.', 'Do not divide 125 by 8. The whole pile must be larger than one share.')],
+  turn: [
+    { q: 'Solve 15n = 480.', a: '32',
+      why: 'Step 1: n is multiplied by 15.\nStep 2: Divide both sides by 15: 480 ÷ 15 = 32.\nStep 3: Check: 15 × 32 = 480, so n = 32.',
+      wrong: [['465', 'You subtracted 15. But 15n means 15 times n.'], ['7,200', 'You multiplied by 15 again. Undo it.'], ['30', 'Check it: 15 × 30 is 450.']] },
+    { q: 'Solve x ÷ 12 = 45.', a: '540',
+      why: 'Step 1: x is divided by 12.\nStep 2: Multiply both sides by 12: 45 × 12 = 540.\nStep 3: Check: 540 ÷ 12 = 45, so x = 540.',
+      wrong: [['3.75', 'You divided again. Undo the division.'], ['57', 'You added 12. How do you undo a division?'], ['33', 'You subtracted 12. How do you undo a division?']] }],
+  tip: 'Always put your answer back into the equation. It takes only a few seconds.' });
+
+T('twovar', {
+  emoji: '🔗', title: 'One number depends on another', re: 'depend|independent|table|what is y|which equation|how much|fits',
+  about: 'When one number depends on another, you can write an equation. If each hour pays $15, the pay is p = 15h.',
+  hook: 'You ride your bike 12 miles every hour. After 1 hour you have gone 12 miles, after 2 hours 24 miles, and after 3 hours 36 miles. Two numbers change here: the hours and the miles. But they do not change in the same way. The hours just go on. The miles depend on the hours, so we call the miles the dependent variable. The hours are the independent variable. With m for miles and h for hours, one short equation tells the whole story: m = 12h.',
+  pic: null, ask: 'Which equation gives the pages p that a printer prints in t minutes?',
+  fig: { k: 'tbl', h: ['Minutes, t', 'Pages, p'], rows: [['2', '70'], ['5', '175'], ['8', '280']] }, cap: 'One rule must fit all three rows.',
+  bridge: 'In the example with the pay, you knew the amount for 1 hour. A table hides it, so you must find it first.',
+  steps: ['Row 1: in 2 minutes, 70 pages, so 70 ÷ 2 = 35 pages in 1 minute.', 'Row 2: 175 ÷ 5 = 35. Row 3: 280 ÷ 8 = 35. The rule fits all rows.', 'So the pages are 35 times the minutes.'],
+  ans: 'The equation is p = 35t.',
+  watch: [
+    w('write the equation', 'Ella earns $15 for each hour of work. Let h be the hours and p her pay in dollars. Write an equation. What is her pay for 24 hours?',
+      'Her pay depends on the hours. For h hours, it is 15 × h. | So the equation is p = 15h. | For 24 hours: p = 15 × 24 = 360.',
+      'The equation is p = 15h, and she earns $360 for 24 hours.', 'Do not write h = 15p. That would mean 15 hours for every dollar.'),
+    w('go backward', 'A car uses the equation d = 60t for the miles d in t hours. How long does the car take for 270 miles?',
+      'Here you know d, and you want to find t: 270 = 60t. | t is multiplied by 60, so divide: 270 ÷ 60 = 4.5. | Check: 60 × 4.5 = 270.',
+      'The car takes 4.5 hours for 270 miles.', 'Do not multiply 60 × 270. 270 is the number of miles, not the number of hours.')],
+  turn: [
+    { q: 'A pump moves 45 gallons every minute. Which equation gives the gallons g after t minutes?', a: 'g = 45t',
+      why: 'Step 1: The gallons depend on the minutes.\nStep 2: In t minutes, the pump moves 45 × t gallons.\nStep 3: So g = 45t.',
+      wrong: [['t = 45g', 'This gives 45 minutes for 1 gallon.'], ['g = 45 + t', 'Try t = 2. Does the pump move 47 gallons?'], ['g = t ÷ 45', 'Try t = 2. The pump moves 90 gallons.']] },
+    { q: 'The equation c = 14n gives the cost c, in dollars, of n tickets. How many tickets can you buy for $210?', a: '15',
+      why: 'Step 1: You know the cost: 210 = 14n.\nStep 2: Divide by 14: 210 ÷ 14 = 15.\nStep 3: So you can buy 15 tickets.',
+      wrong: [['2,940', 'You multiplied. The 210 is the cost, not the number of tickets.'], ['196', 'You subtracted 14. But 14n means 14 times n.'], ['14', 'That is the price of one ticket.']] }],
+  lead: 'What if there is a fee at the start, too? The next lesson shows how a table and a graph help you to see it.',
+  tip: 'Ask: Which number changes because of the other one? That is the dependent variable.' }, {
+  emoji: '📈', title: 'A start and a step', re: 'start|fee|fixed|plus|graph|each week|once|after',
+  about: 'If an amount starts at 40 and grows by 25 each week, the equation is y = 25x + 40.',
+  hook: 'You want to join a climbing club. You pay $40 once, and then $25 every month. After 1 month you have paid 65 dollars, after 2 months 90 dollars, and after 3 months 115 dollars. Look at the steps: 65, 90, 115. It is always 25 more. So 25 goes with the months, and the 40 is added once: c = 25m + 40. On a graph, the points lie on a straight line. It starts at 40 and goes up 25 for each month.',
+  pic: null, ask: 'The graph shows the cost of a boat for some hours. What is the equation?',
+  fig: { k: 'fgr', xl: 'Hours', yl: 'Cost ($)', xm: 4, ym: 120, xs: 1, ys: 20, ln: [[[0, 40], [4, 120]]], dots: [[0, 40, '$40'], [1, 60, '$60'], [2, 80, '$80'], [3, 100, '$100']] }, cap: 'See where the line starts, and how far it goes up for each hour.',
+  bridge: 'In the example with the sunflower, a table gave the numbers. Here you read them from a graph.',
+  steps: ['For 0 hours, the point is at 40. So 40 dollars are paid once.', 'From 0 to 1 hour, the line goes from 40 up to 60. That is 20 dollars for each hour.', 'So the cost c for h hours is 20 × h plus 40.'],
+  ans: 'The equation is c = 20h + 40.',
+  watch: [
+    w('find the step and the start', 'A sunflower is measured every week. After week 1 it is 27 inches tall, after week 2 it is 30 inches, and after week 3 it is 33 inches. Write an equation for its height h after w weeks.',
+      'The step: 30 − 27 = 3 and 33 − 30 = 3, so it grows 3 inches each week. | The start: go back one week from 27: 27 − 3 = 24 inches. | So the equation is h = 3w + 24. Check week 3: 3 × 3 + 24 = 33.',
+      'The equation is h = 3w + 24.', 'Do not write h = 27w. That fits week 1, but for week 2 it gives 54.'),
+    w('compare two offers', 'Gym A costs $60 to join and then $15 a month. Gym B costs $27 a month and nothing to join. Which gym is cheaper for 12 months?',
+      'Gym A: 15 × 12 + 60 = 240 dollars. | Gym B: 27 × 12 = 324 dollars. | 240 is less than 324.',
+      'Gym A is cheaper for 12 months: $240 compared to $324.', 'Do not look only at the first month. There, Gym B is cheaper: $27 compared to $75.')],
+  turn: [
+    { q: 'A plumber charges $85 to come and then $60 for each hour. Which equation gives the cost c for h hours?', a: 'c = 60h + 85',
+      why: 'Step 1: Each hour costs 60 dollars, so h hours cost 60h.\nStep 2: The 85 dollars are paid once, so add them.\nStep 3: The equation is c = 60h + 85.',
+      wrong: [['c = 85h + 60', 'Which price is paid for each hour?'], ['c = 145h', 'The $85 are paid only once.'], ['c = 60h − 85', 'The plumber asks for the $85, too, so add them.']] },
+    { q: 'A table shows y = 50 for x = 1, y = 80 for x = 2 and y = 110 for x = 3. Which equation fits?', a: 'y = 30x + 20',
+      why: 'Step 1: y grows by 30 each time, so the equation has 30x.\nStep 2: For x = 1, 30 × 1 = 30, but y is 50. So add 20.\nStep 3: Check x = 3: 30 × 3 + 20 = 110. So y = 30x + 20 fits.',
+      wrong: [['y = 50x', 'This fits only x = 1.'], ['y = x + 49', 'This fits only x = 1. Try x = 2.'], ['y = 20x + 30', 'By how much does y grow each time?']] }],
+  tip: 'Paid or added again and again: with the letter. Paid once: by itself.' });
+
+T('ineq', {
+  emoji: '🎢', title: 'Read and write an inequality', re: 'which inequality|which sign|fits|allowed|makes|may|words',
+  about: '“At least 48” is written h ≥ 48, and “at most 250” is written w ≤ 250. The line under the sign means that the number itself is allowed.',
+  hook: 'A sign at a roller coaster says, “You must be at least 48 inches tall.” Kim is 52 inches tall. She may ride. Leo is 46 inches tall. He may not ride. But what about Sam, who is exactly 48 inches? “At least 48” means 48 or more, so Sam may ride, too! Many heights are allowed, not only one. So we do not write h = 48. We write h ≥ 48. The sign ≥ means “greater than or equal to.” This is called an inequality.',
+  pic: null, ask: 'Which inequality shows how many people p may be on the boat?',
+  fig: { k: 'card', t: 'River Boat', s: 'safety rules', rows: [['People on the boat', 'at most 150'], ['Children without a parent', 'at least 12 years old'], ['Speed', 'less than 8 miles per hour']] }, cap: 'Three rules, and each one needs its own sign.',
+  bridge: 'In the example with the savings, “more than” did not include the number itself. Now look at “at most.”',
+  steps: ['“At most 150” means 150 or fewer. So 150 people are allowed, and 151 are too many.', 'The number of people is less than or equal to 150, so the sign is ≤.', 'Test it: 149 fits, 150 fits, and 151 does not fit.'],
+  ans: 'The inequality is p ≤ 150.',
+  watch: [
+    w('more than', 'Jo wants to save more than $500 for a bike. Write an inequality for her savings s. Does $500 fit?',
+      '“More than 500” means greater than 500. | 500 itself is not more than 500, so the sign has no line under it: >. | So s > 500. $500 does not fit, but $500.01 does.',
+      'The inequality is s > 500, and $500 does not fit.', 'Do not write s ≥ 500. That would also allow exactly $500.'),
+    w('test some numbers', 'Which of the numbers −8, −5, −2 and 3 make x < −4 true?',
+      'x must be less than −4. On a number line, these numbers are to the left of −4. | −8 and −5 are to the left of −4. | −2 and 3 are to the right of it.',
+      '−8 and −5 make it true.', 'Do not choose −2 because 2 is less than 4. With negative numbers, −2 is greater than −4.')],
+  turn: [
+    { q: 'You must be at least 16 years old to drive. Which inequality shows the ages a that are allowed?', a: 'a ≥ 16',
+      why: 'Step 1: “At least 16” means 16 or more.\nStep 2: 16 itself is allowed, so the sign has a line under it.\nStep 3: The inequality is a ≥ 16.',
+      wrong: [['a > 16', 'Is a person who is exactly 16 allowed to drive?'], ['a ≤ 16', 'This means 16 or younger.'], ['a < 16', 'This means younger than 16.']] },
+    { q: 'Which number makes x < −10 true?', a: '−15',
+      why: 'Step 1: x must be to the left of −10 on a number line.\nStep 2: −15 is to the left of −10.\nStep 3: So −15 makes x < −10 true.',
+      wrong: [['−10', '−10 is not less than −10. They are equal.'], ['−5', '−5 is to the right of −10.'], ['0', '0 is greater than −10.']] }],
+  lead: 'So many numbers can fit an inequality that you cannot list them all. The next lesson shows how to draw them.',
+  tip: 'Test the number itself. Is it allowed? Then the sign has a line under it.' }, {
+  emoji: '➡️', title: 'Draw it on a number line', re: 'number line|graph|circle|arrow|greatest number|how many',
+  about: 'A closed circle means that the number itself fits. An open circle means that it does not. The arrow shows all the other numbers that fit.',
+  hook: 'How many numbers are greater than 3? 4, 5, 6 and so on. But also 3.5, and 3.01, and 100. You could write all day and never finish! So we draw them. Put a circle at 3 and an arrow to the right. The arrow says, “All of these, and it never ends.” The circle tells about the 3 itself. For x > 3, the 3 does not fit, so leave the circle open. For x ≥ 3, the 3 fits, so fill it in.',
+  pic: null, ask: 'Which inequality does this number line show?',
+  fig: { k: 'zline', from: -6, to: 4, ray: { x: -2, dir: '<', closed: false } }, cap: 'Look at two things: the circle and the arrow.',
+  bridge: 'In the example, you drew a graph for an inequality. Now you go the other way: from the graph to the inequality.',
+  steps: ['The circle is at −2. It is open, so −2 itself does not fit.', 'The arrow goes to the left. There, the numbers are less than −2.', 'Test −4: it is on the arrow, and −4 is less than −2.'],
+  ans: 'The number line shows x < −2.',
+  watch: [
+    w('draw a graph', 'A store gives free delivery for orders of $35 or more. How do you show this on a number line?',
+      'Write it as an inequality for the order d: d ≥ 35. | 35 itself fits, so draw a closed circle at 35. | All greater numbers fit, too, so draw the arrow to the right.',
+      'Draw a closed circle at 35 and an arrow to the right.', 'Do not use an open circle. An order of exactly $35 gets free delivery.'),
+    w('a limit in a story', 'An elevator holds at most 1,200 pounds. A box weighs 45 pounds. What is the greatest number of boxes b that it can carry?',
+      'b boxes weigh 45b pounds, so 45b ≤ 1,200. | 1,200 ÷ 45 is a little more than 26, because 26 × 45 = 1,170. | 27 boxes would be 27 × 45 = 1,215 pounds, and that is too heavy.',
+      'The elevator can carry at most 26 boxes: b ≤ 26.', 'Do not round up to 27. The limit would be broken.')],
+  turn: [
+    { q: 'A number line has a closed circle at 6 and an arrow to the left. Which inequality does it show?', a: 'x ≤ 6',
+      why: 'Step 1: The circle is closed, so 6 itself fits.\nStep 2: The arrow goes to the left, so the numbers are less than 6.\nStep 3: That is x ≤ 6.',
+      wrong: [['x < 6', 'For this, the circle would be open.'], ['x ≥ 6', 'For this, the arrow would go to the right.'], ['x > 6', 'Look at the circle and at the arrow again.']] },
+    { q: 'A bus can carry at most 54 people, and 38 are on it. How many more people n can get on?', a: 'n ≤ 16',
+      why: 'Step 1: Together there are 38 + n people, so 38 + n ≤ 54.\nStep 2: 54 − 38 = 16.\nStep 3: At most 16 more people can get on: n ≤ 16.',
+      wrong: [['n < 16', 'Can exactly 16 more people get on? 38 + 16 = 54.'], ['n ≥ 16', 'With more than 16 people, the bus is too full.'], ['n ≤ 54', 'There are 38 people on the bus.']] }],
+  tip: 'A line under the sign means a closed circle. No line means an open circle.' });
+
+T('coord', {
+  emoji: '🗺️', title: 'Every point has an address', re: 'quadrant|coordinates of point|plot|which point|axis|where|left|right',
+  about: 'A point has two numbers. The first one tells how far to go left or right, and the second one tells how far to go up or down. A minus sign means left or down.',
+  hook: 'How do you tell a friend exactly where a treasure is? “Over there” is not enough. On a grid, two numbers are enough. Start in the middle, at (0, 0). The first number tells how far to go left or right. The second number tells how far to go up or down. Plus means right or up. Minus means left or down. So (−4, 2) means: 4 to the left, then 2 up. The line across is called the x-axis, and the line that goes up is called the y-axis. They cut the grid into four parts, the quadrants.',
+  pic: null, ask: 'Where is the treasure?',
+  fig: { k: 'qplane', n: 6, pts: [[-3, -5, 'T'], [0, 0, '']] }, cap: 'T is the treasure. Each small square is 1 unit wide.',
+  bridge: 'You went from the numbers to the point. In the picture, you go the other way: from the point to its numbers.',
+  steps: ['Start at (0, 0). To be above the treasure, you go 3 to the left. The first number is −3.', 'Then you go 5 down. The second number is −5.', 'Write the numbers in this order: left or right first, up or down second.'],
+  ans: 'The treasure is at (−3, −5).',
+  watch: [
+    w('find the place', 'A game screen has (0, 0) in its middle. A coin is at (40, −65). In which part of the screen is the coin?',
+      'The first number is 40, so the coin is 40 to the right of the middle. | The second number is −65, so it is 65 below the middle. | Right and down is the lower right part. It is called Quadrant IV, because you count the quadrants from the upper right and go around to the left.',
+      'The coin is in the lower right part of the screen, in Quadrant IV.', 'Do not start with the second number. (−65, 40) would be in the upper left part.'),
+    w('a zero in the pair', 'Where is the point (0, −3.5)?',
+      'The first number is 0, so you do not go left or right. | The second number is −3.5, so you go 3.5 down. | You are still on the line that goes up and down, the y-axis.',
+      'The point is on the y-axis, 3.5 units below (0, 0).', 'Do not say that it is in a quadrant. A point on an axis is between two quadrants.')],
+  turn: [
+    { q: 'On a map, (0, 0) is the town square. A lake is at (−15, 24). Which way is the lake from the square?', a: '15 to the left and 24 up',
+      why: 'Step 1: The first number is −15: go 15 to the left.\nStep 2: The second number is 24: go 24 up.\nStep 3: So the lake is 15 to the left and 24 up.',
+      wrong: [['15 to the right and 24 up', 'What does the minus sign of −15 mean?'], ['24 to the left and 15 up', 'The first number tells left or right.'], ['15 to the left and 24 down', '24 has no minus sign.']] },
+    { q: 'Which of these points is on the x-axis?', a: '(−9, 0)',
+      why: 'Step 1: The x-axis is the line that goes across through 0.\nStep 2: On this line, you go neither up nor down, so the second number is 0.\nStep 3: That is (−9, 0).',
+      wrong: [['(0, −9)', 'This point is 9 below 0, on the y-axis.'], ['(9, 9)', 'This point is 9 above the x-axis.'], ['(−9, 1)', 'This point is 1 above the x-axis.']] }],
+  lead: 'Now you can find every point. The next lesson shows how far two points are apart, without counting squares.',
+  tip: 'First walk to the left or right, then climb up or down.' }, {
+  emoji: '📏', title: 'Distances and mirror points', re: 'distance|far|apart|perimeter|area|rectangle|reflect|blocks|square',
+  about: 'If two points share a number, they are on one straight line, and the distance follows from the other two numbers. A reflection changes the sign of only one number.',
+  hook: 'Your school is 4 blocks to the left of the library, and the park is 5 blocks to the right of it. How far is it from the school to the park? 4 + 5 = 9 blocks, because you pass the library on the way. On a grid, the library is the 0. If the two points are on different sides of 0, add the two distances to 0. If they are on the same side, subtract them.',
+  pic: null, ask: 'A garden is drawn on a grid. Each unit is 1 yard. How long is the fence around it?',
+  fig: { k: 'qplane', n: 6, poly: [[-4, 3], [5, 3], [5, -2], [-4, -2]], pts: [[-4, 3, 'A'], [5, 3, 'B'], [5, -2, 'C'], [-4, -2, 'D']] }, cap: 'The corners are A(−4, 3), B(5, 3), C(5, −2) and D(−4, −2).',
+  bridge: 'You found the distance between two points. The garden has four sides, and you find each side in the same way.',
+  steps: ['A(−4, 3) and B(5, 3) share the 3. From −4 to 5, there are 4 + 5 = 9 yards.', 'B(5, 3) and C(5, −2) share the 5. From 3 to −2, there are 3 + 2 = 5 yards.', 'Opposite sides are equal: 9 + 5 + 9 + 5 = 28.'],
+  ans: 'The fence is 28 yards long.',
+  watch: [
+    w('same side or different sides', 'How far is it from (−18, 7) to (25, 7)? And how far is it from (−18, 7) to (−5, 7)?',
+      'All three points share the 7, so you only look at the first numbers. | −18 and 25 are on different sides of 0: 18 + 25 = 43. | −18 and −5 are on the same side of 0: 18 − 5 = 13.',
+      'The first distance is 43 units, and the second one is 13 units.', 'Do not always add. If you go from −18 to −5, you never get to 0.'),
+    w('a mirror', 'Point P(−6, 4) is reflected across the x-axis. Where is it now, and how far is it from P?',
+      'The x-axis is a mirror that lies flat. It switches up and down. | So only the second number changes its sign: (−6, 4) goes to (−6, −4). | P is 4 above the mirror, and the new point is 4 below it: 4 + 4 = 8.',
+      'The new point is (−6, −4). It is 8 units from P.', 'Do not change the first number. A flat mirror does not switch left and right.')],
+  turn: [
+    { q: 'How far is it from (3, −12) to (3, 9)?', a: '21 units',
+      why: 'Step 1: Both points share the 3, so look at −12 and 9.\nStep 2: They are on different sides of 0, so add: 12 + 9 = 21.\nStep 3: The points are 21 units apart.',
+      wrong: [['3 units', 'You subtracted. Are −12 and 9 on the same side of 0?'], ['12 units', 'This is only the way from −12 to 0.'], ['9 units', 'This is only the way from 0 to 9.']] },
+    { q: 'Point K(8, −3) is reflected across the y-axis. Where is it now?', a: '(−8, −3)',
+      why: 'Step 1: The y-axis is a mirror that goes straight up and down. It switches left and right.\nStep 2: So only the first number changes its sign: 8 becomes −8.\nStep 3: The new point is (−8, −3).',
+      wrong: [['(8, 3)', 'This is the reflection across the x-axis.'], ['(−8, 3)', 'Only one number changes its sign.'], ['(−3, 8)', 'The numbers do not switch places.']] }],
+  tip: 'Different sides of 0: add. Same side of 0: subtract.' });
+
+T('area', {
+  emoji: '⛺', title: 'Triangles and parallelograms',
+  about: 'Two equal triangles make a parallelogram. The area of a parallelogram is base × height, and the area of a triangle is half of that. The height always goes straight up from the base.',
+  hook: 'Take a sheet of paper and cut it from corner to corner. You get two equal triangles. So each triangle has half of the area of the sheet. That is the whole secret: find the area of the rectangle, base × height, and take half. It works for every triangle, because two equal triangles always make a rectangle or a slanted shape called a parallelogram. The height is not the slanted side. It goes straight up from the base.',
+  pic: null, ask: 'How much cloth is in the front of this tent?',
+  fig: { k: 'tri', b: 9, h: 6, unit: 'feet', shape: 'acute' }, cap: 'The dashed line is the height. It makes a square corner with the base.',
+  bridge: 'The sign was a triangle, and you took half. The front of this tent is a triangle, too.',
+  steps: ['The base is the side at the bottom: 9 feet.', 'The height is the dashed line: 6 feet.', 'A rectangle of this size has 9 × 6 = 54 square feet.', 'The triangle is half of it: 54 ÷ 2 = 27 square feet.'],
+  ans: 'The front of the tent has 27 square feet of cloth.',
+  watch: [
+    w('a triangle', 'A sign has the shape of a triangle. Its base is 45 inches, and its height is 32 inches. The slanted sides are 39 inches long. What is its area?',
+      'You need the base and the height: 45 inches and 32 inches. You do not need the slanted sides. | The rectangle has 45 × 32 = 1,440 square inches. | Half of it is 1,440 ÷ 2 = 720.',
+      'The area of the sign is 720 square inches.', 'Do not use the 39 inches. A slanted side leans over, so it is longer than the height.'),
+    w('a parallelogram', 'A solar panel on a roof is a parallelogram. Its base is 6.5 feet, and its height is 4 feet. What is its area?',
+      'Cut a triangle off one end and move it to the other end. Now you have a rectangle. | It has the same base and the same height. | 6.5 × 4 = 26.',
+      'The area of the panel is 26 square feet.', 'Do not take half here. A parallelogram has the same area as the whole rectangle.')],
+  turn: [
+    { q: 'A triangle has a base of 28 cm and a height of 15 cm. What is its area?', a: '210 square cm',
+      why: 'Step 1: The rectangle has 28 × 15 = 420 square cm.\nStep 2: The triangle is half of it: 420 ÷ 2 = 210.\nStep 3: The area of the triangle is 210 square cm.',
+      wrong: [['420 square cm', 'This is the whole rectangle. What part of it is the triangle?'], ['43 square cm', 'You added the base and the height.'], ['105 square cm', 'You took half two times.']] },
+    { q: 'A parallelogram has a base of 120 feet and a height of 45 feet. Its slanted sides are 50 feet long. What is its area?', a: '5,400 square feet',
+      why: 'Step 1: The area of a parallelogram is base × height.\nStep 2: The height is 45 feet. The slanted side of 50 feet is not the height.\nStep 3: 120 × 45 = 5,400, so the area is 5,400 square feet.',
+      wrong: [['6,000 square feet', 'You used the slanted side. Which length goes straight up?'], ['2,700 square feet', 'Half is right for a triangle.'], ['340 square feet', 'This is the distance around.']] }],
+  lead: 'Many real shapes are neither a rectangle nor a triangle. The next lesson shows how to cut them into parts.',
+  tip: 'Triangle: base × height, then half. Parallelogram: base × height.' }, {
+  emoji: '🧩', title: 'Shapes made of parts',
+  about: 'Cut a shape into rectangles and triangles. Find the area of each part and add. If a part is missing, subtract it.',
+  hook: 'Your room is shaped like an L, and you want a new carpet. There is no formula for an L. But one line cuts the L into two rectangles, and you know how to find those. Add the two areas, and you are done. You can also do it the other way: think of one large rectangle and take away the corner that is missing. Both ways give the same answer.',
+  pic: null, ask: 'The front of this barn is painted red. How many square feet is it?',
+  fig: { k: 'compo', t: 'house', w: 24, h: 10, t2: 7, unit: 'feet' }, cap: 'The front is a rectangle with a triangle on top.',
+  bridge: 'You cut the first shape into two rectangles. The front of this barn is a rectangle and a triangle.',
+  steps: ['The rectangle: 24 × 10 = 240 square feet.', 'The triangle is as wide as the barn, 24 feet, and 7 feet high: (24 × 7) ÷ 2 = 84 square feet.', 'Add the two parts: 240 + 84 = 324 square feet.'],
+  ans: 'The front of the barn has 324 square feet.',
+  watch: [
+    w('an L-shaped room', 'An L-shaped room is made of two rectangles. One is 14 feet by 10 feet, and the other one is 6 feet by 5 feet. Carpet costs $3 per square foot. What does the carpet cost?',
+      'The first rectangle: 14 × 10 = 140 square feet. | The second one: 6 × 5 = 30 square feet. | Together that is 140 + 30 = 170 square feet. | 170 × 3 = 510.',
+      'The carpet costs $510.', 'Do not stop at 170. That is the area, and the question asks for the cost.'),
+    w('a part is missing', 'A wall is 20 feet long and 8 feet high. It has a window of 5 feet by 3.5 feet. How many square feet of the wall are painted?',
+      'The whole wall: 20 × 8 = 160 square feet. | The window is not painted: 5 × 3.5 = 17.5 square feet. | Take it away: 160 − 17.5 = 142.5.',
+      '142.5 square feet of the wall are painted.', 'Do not add the window. Nobody paints the glass.')],
+  turn: [
+    { q: 'A shape is a square with sides of 12 inches and a triangle on top. The triangle has the same width and is 5 inches high. What is the area of the shape?', a: '174 square inches',
+      why: 'Step 1: The square has 12 × 12 = 144 square inches.\nStep 2: The triangle has (12 × 5) ÷ 2 = 30 square inches.\nStep 3: 144 + 30 = 174, so the shape has 174 square inches.',
+      wrong: [['204 square inches', 'Did you take half for the triangle?'], ['144 square inches', 'This is only the square.'], ['114 square inches', 'The triangle is on top. Do you add it or take it away?']] },
+    { q: 'A yard is 50 feet by 30 feet. A pool in the yard is 24 feet by 12 feet. How much of the yard is NOT covered by the pool?', a: '1,212 square feet',
+      why: 'Step 1: The yard has 50 × 30 = 1,500 square feet.\nStep 2: The pool has 24 × 12 = 288 square feet.\nStep 3: 1,500 − 288 = 1,212, so 1,212 square feet are not covered by the pool.',
+      wrong: [['1,788 square feet', 'You added the pool. It is a part of the yard.'], ['288 square feet', 'This is the pool itself.'], ['1,500 square feet', 'This is the whole yard, with the pool.']] }],
+  tip: 'Extra part: add. Missing part: subtract.' });
+
+T('symm', {
+  emoji: '🦋', title: 'Fold it: lines of symmetry', re: 'symmetr|fold|mirror', fig: null,
+  about: 'A shape has a line of symmetry if you can fold it on this line and both halves match exactly. Then every side and every corner has a partner on the other side.',
+  hook: 'Fold a sheet of paper, cut out half of a heart along the fold, and open it. You get a whole heart, and both halves match exactly. The fold is called a line of symmetry. Because the halves match, you only have to measure one of them. Every side has a partner of the same length on the other side, and every corner has a partner that is just as far from the fold.',
+  pic: null, ask: 'You put a string of lights all the way around this playhouse wall. How long is the string?',
+  fig: { k: 'shp', h: 7, u: 26, s: [{ p: [[0, 0], [8, 0], [8, 4], [4, 7], [0, 4]], cut: [[4, 0, 4, 7]], sl: [[2, .5, '4 ft'], [.8, 2, '4 ft'], [2.5, 5, '5 ft']], say: 'wall of a playhouse with a dashed line of symmetry; the left half has sides of 4, 4 and 5 feet' }] }, cap: 'The dashed line is the line of symmetry. Only the left half has numbers.',
+  bridge: 'You used folds to count the lines of symmetry. Now you use one line to find the sides that have no number.',
+  steps: ['The left half has sides of 4, 4 and 5 feet: 4 + 4 + 5 = 13 feet.', 'Each side has a partner on the right: 2 × 13 = 26 feet.', 'The dashed line is inside the wall, so it does not count.'],
+  ans: 'The string of lights is 26 feet long.',
+  watch: [
+    w('test the folds', 'A flag is a rectangle, 60 inches by 36 inches, all in one color. Kim says that it has 4 lines of symmetry. Is she right?',
+      'Fold it left on right: the halves match. | Fold it top on bottom: the halves match. | Fold it from corner to corner: the other two corners do not meet, so the halves do not match.',
+      'No. The flag has only 2 lines of symmetry.', 'Do not count the lines from corner to corner. They work for a square, but not for other rectangles.'),
+    w('find the partner of a point', 'A logo is drawn on a grid. The y-axis is its line of symmetry. One corner is at (−4.5, 3). Where is the partner of this corner?',
+      'The corner is 4.5 to the left of the y-axis. | Its partner is just as far on the other side: 4.5 to the right. | It is just as high as before: 3.',
+      'The partner is at (4.5, 3).', 'Do not change the 3. If you fold on a line that goes up and down, the height stays the same.')],
+  turn: [
+    { q: 'How many lines of symmetry does a square have?', a: '4',
+      why: 'Step 1: Fold it left on right and top on bottom. That makes 2 lines.\nStep 2: All sides are equal, so the two folds from corner to corner work, too. That makes 2 more.\nStep 3: A square has 4 lines of symmetry.',
+      wrong: [['2', 'Try the folds from corner to corner, too.'], ['1', 'You can fold a square in more than one way.'], ['8', 'Every line has two ends. Count it only once.']] },
+    { q: 'A kite has one line of symmetry. The two sides of its left half are 45 cm and 70.5 cm long. What is the perimeter of the kite?', a: '231 cm',
+      why: 'Step 1: The left half has 45 + 70.5 = 115.5 cm.\nStep 2: Each side has a partner on the right: 2 × 115.5 = 231.\nStep 3: The perimeter of the kite is 231 cm.',
+      wrong: [['115.5 cm', 'This is only one half.'], ['230 cm', 'What is 70.5 + 70.5?'], ['186 cm', 'You counted only the long side two times.']] }],
+  lead: 'The two halves match exactly. The next lesson is about whole figures that match like this.',
+  tip: 'Fold it in your mind. Do the edges meet? Then it is a line of symmetry.' }, {
+  emoji: '🧩', title: 'Congruent: same shape, same size', re: 'congruent|cookie|moves?|solid',
+  about: 'Two figures are congruent if one fits exactly on the other. You may slide, turn or flip it. All matching sides and angles are equal, and the order of the letters shows what matches.',
+  hook: 'Two cookies come from the same cookie cutter. One is upside down on the tray, and one is turned. Still, they have the same shape and the same size. In math, we call them congruent. If you slide, turn or flip a figure, it stays congruent. If you make it larger or smaller, it does not. The names of the figures tell you the partners: if triangle ABC is congruent to triangle DEF, then A goes with D, B goes with E, and C goes with F.',
+  pic: null, ask: 'Triangle ABC is congruent to triangle DEF. How long is side DE?',
+  fig: { k: 'qplane', n: 6, poly: [[1, 1], [6, 1], [1, 4]], poly2: [[-1, -2], [-6, -2], [-1, -5]], pts: [[1, 1, 'A'], [6, 1, 'B'], [1, 4, 'C'], [-1, -2, 'D'], [-6, -2, 'E'], [-1, -5, 'F']] }, cap: 'The solid triangle is ABC, and the dashed triangle is DEF. Each small square is 1 unit wide.',
+  bridge: 'The names told you which sides match. Use the names again for the two triangles in the picture.',
+  steps: ['A goes with D, and B goes with E. So DE is the partner of AB.', 'A(1, 1) and B(6, 1) are 6 − 1 = 5 units apart.', 'Check it in the picture: from D to E, there are 5 units, too.'],
+  ans: 'Side DE is 5 units long, because it matches side AB.',
+  watch: [
+    w('read the names', 'Triangle ABC is congruent to triangle PQR. AB = 85 feet, BC = 60 feet, and AC = 110 feet. How long is the fence along side QR?',
+      'The names show the partners: A and P, B and Q, C and R. | Q goes with B, and R goes with C, so QR is the partner of BC. | BC = 60 feet.',
+      'The fence along side QR is 60 feet long.', 'Do not guess from a picture. A triangle can be turned or flipped, but the names stay right.'),
+    w('a missing side', 'Two congruent triangles have a perimeter of 31 cm each. Two sides of the first one are 9.5 cm and 12 cm long. How long is its third side, and how long are the sides of the second triangle?',
+      'The two sides are 9.5 + 12 = 21.5 cm together. | The third side is 31 − 21.5 = 9.5 cm. | The second triangle is congruent, so it has the same three sides.',
+      'The third side is 9.5 cm. The second triangle also has sides of 9.5 cm, 12 cm and 9.5 cm.', 'Do not take half of the perimeter. Each triangle has its own 31 cm.')],
+  turn: [
+    { q: 'Triangle KLM is congruent to triangle XYZ. Angle K measures 48°, angle L measures 67°, and angle M measures 65°. What is the measure of angle Y?', a: '67°',
+      why: 'Step 1: The names show the partners: K and X, L and Y, M and Z.\nStep 2: So angle Y matches angle L.\nStep 3: Angle Y measures 67°.',
+      wrong: [['48°', 'This is angle K. Its partner is X.'], ['65°', 'This is angle M. Its partner is Z.'], ['180°', 'This is the sum of all three angles.']] },
+    { q: 'Rectangle 1 is 3 by 7 inches. Rectangle 2 is 4 by 6 inches. Are they congruent?', a: 'No, because their sides are different.',
+      why: 'Step 1: Congruent rectangles have the same sides.\nStep 2: 3 and 7 inches are not the same as 4 and 6 inches.\nStep 3: So they are not congruent, although both perimeters are 20 inches.',
+      wrong: [['Yes, because both have a perimeter of 20 inches.', 'Would one of them fit exactly on the other one?'], ['Yes, because all rectangles are congruent.', 'All rectangles have right angles. But do they all have the same size?'], ['No, because one of them is turned.', 'A figure that is turned can still be congruent. Look at the sides.']] }],
+  tip: 'Slide, turn or flip: still congruent. Larger or smaller: not congruent.' });
+
+T('vol', {
+  emoji: '📦', title: 'How much fits inside: volume', re: 'volume|cubes|cubic|fill|fit|hold|water|deep',
+  about: 'Volume tells how many cubes of the same size fill a box. For a box, it is length × width × height, and this is also true if the lengths are fractions or decimals.',
+  hook: 'Fill the bottom of a box with sugar cubes. If 6 cubes fit along the length and 4 along the width, one layer has 6 × 4 = 24 cubes. Now add more layers. With 5 layers, there are 24 × 5 = 120 cubes. That is all there is to volume: one layer, times the number of layers. So volume = length × width × height. It works for half cubes, too, so a box can be 2 1/2 feet long.',
+  pic: null, ask: 'How many cubic inches of cereal fit in this box?',
+  fig: { k: 'box3', l: 8, w: 2.5, h: 12, unit: 'in' }, cap: 'The box is 8 inches long, 2.5 inches wide and 12 inches high.',
+  bridge: 'The planter had a fraction in it. This box has a decimal, and you use the same three steps.',
+  steps: ['The bottom of the box has 8 × 2.5 = 20 square inches.', 'So one layer, 1 inch high, has 20 cubic inches.', 'The box is 12 inches high: 20 × 12 = 240.'],
+  ans: '240 cubic inches of cereal fit in the box.',
+  watch: [
+    w('a fraction', 'A planter is 6 feet long, 2 feet wide and 1 1/2 feet high. How much soil fills it to the top?',
+      'The bottom has 6 × 2 = 12 square feet. | The height is 1 1/2 feet, so multiply 12 by 1 1/2. | 12 × 1 = 12, and 12 × 1/2 = 6. Together that is 18.',
+      '18 cubic feet of soil fill the planter.', 'Do not add the three lengths. 6 + 2 + 1 1/2 tells nothing about the space inside.'),
+    w('small cubes', 'How many cubes with edges of 1/2 inch fill a box that is 3 inches long, 2 inches wide and 1 1/2 inches high?',
+      'In every inch, there is room for 2 of these cubes. | So 6 cubes fit along the length, 4 along the width, and 3 fit on top of each other. | 6 × 4 × 3 = 72.',
+      '72 small cubes fill the box.', 'Do not think that 2 small cubes fill 1 cubic inch. You need 2 × 2 × 2 = 8 of them.')],
+  turn: [
+    { q: 'A fish tank is 30 inches long, 12 inches wide and 18 inches high. What is its volume?', a: '6,480 cubic inches',
+      why: 'Step 1: The bottom has 30 × 12 = 360 square inches.\nStep 2: Multiply it by the height: 360 × 18 = 6,480.\nStep 3: The volume of the tank is 6,480 cubic inches.',
+      wrong: [['60 cubic inches', 'You added the three lengths.'], ['360 cubic inches', 'This is only the bottom layer.'], ['2,232 cubic inches', 'This is the area of all the faces.']] },
+    { q: 'How many cubes with edges of 1/2 foot fill a box that is 2 feet long, 1 foot wide and 1 foot high?', a: '16',
+      why: 'Step 1: 4 cubes fit along the length, 2 along the width, and 2 on top of each other.\nStep 2: 4 × 2 × 2 = 16.\nStep 3: 16 cubes fill the box.',
+      wrong: [['4', '2 small cubes do not fill 1 cubic foot. Count along each side.'], ['8', 'This is only one layer.'], ['2', 'This is the volume in cubic feet.']] }],
+  lead: 'Volume tells what fits inside. The next lesson is about the outside: how much paper or paint covers a box?',
+  tip: 'One layer, times the number of layers.' }, {
+  emoji: '🎁', title: 'What covers the outside: surface area', re: 'surface|paint|wrap|paper|cover|faces|net',
+  about: 'The surface area of a box is the area of its six faces together. Opposite faces are equal, so you find three faces and double them.',
+  hook: 'You want to wrap a present. How much paper do you need? The volume does not help you, because paper goes around the box, not into it. So unfold the box in your mind. It has six flat faces, and each one is a rectangle. Opposite faces are equal: top and bottom, front and back, left and right. Find three different faces, double each one, and add.',
+  pic: null, ask: 'How much paper covers this present, if nothing overlaps?',
+  fig: { k: 'box3', l: 12, w: 9, h: 4, unit: 'in' }, cap: 'The box is 12 inches long, 9 inches wide and 4 inches high.',
+  bridge: 'The toy chest had one face that was not painted. A present is covered on all six faces.',
+  steps: ['Top and bottom: 2 × (12 × 9) = 216 square inches.', 'Front and back: 2 × (12 × 4) = 96 square inches.', 'Left and right: 2 × (9 × 4) = 72 square inches.', 'Add them: 216 + 96 + 72 = 384.'],
+  ans: '384 square inches of paper cover the present.',
+  watch: [
+    w('one face is left out', 'A toy chest is 4 feet long, 2 feet wide and 1.5 feet high. It is painted on the outside, but not on the bottom. How many square feet is that?',
+      'The top: 4 × 2 = 8 square feet. | Front and back: 2 × (4 × 1.5) = 12 square feet. | Left and right: 2 × (2 × 1.5) = 6 square feet. | 8 + 12 + 6 = 26.',
+      '26 square feet are painted.', 'Do not double the top. Its partner is the bottom, and the bottom is not painted.'),
+    w('inside or outside?', 'A box is 10 inches long, 6 inches wide and 5 inches high. How much does it hold, and how much cardboard is it made of?',
+      'It holds its volume: 10 × 6 × 5 = 300 cubic inches. | The cardboard is the surface area: 2 × 60 + 2 × 50 + 2 × 30 = 280 square inches.',
+      'It holds 300 cubic inches, and it is made of 280 square inches of cardboard.', 'Do not mix up the units. Cubic inches fill a box, and square inches cover it.')],
+  turn: [
+    { q: 'A cube has edges of 7 cm. What is its surface area?', a: '294 square cm',
+      why: 'Step 1: One face is a square of 7 × 7 = 49 square cm.\nStep 2: A cube has 6 equal faces: 6 × 49 = 294.\nStep 3: The surface area is 294 square cm.',
+      wrong: [['343 square cm', '7 × 7 × 7 is the volume.'], ['49 square cm', 'This is only one face.'], ['196 square cm', 'You counted 4 faces. How many does a cube have?']] },
+    { q: 'A box is 10 by 8 by 3 inches. How much paper covers all of its faces?', a: '268 square inches',
+      why: 'Step 1: The three different faces are 10 × 8 = 80, 10 × 3 = 30 and 8 × 3 = 24 square inches.\nStep 2: Together they are 80 + 30 + 24 = 134.\nStep 3: Each face has a partner: 2 × 134 = 268 square inches.',
+      wrong: [['134 square inches', 'Each face has a partner on the other side.'], ['240 square inches', 'This number is the volume.'], ['21 square inches', 'You added the three lengths.']] }],
+  tip: 'Three pairs of faces: top and bottom, front and back, left and right.' });
+
+T('nets', {
+  emoji: '📦', title: 'Unfold it: nets', re: 'net|surface|faces|paper|cloth|paint|solid',
+  about: 'A net is a solid that is cut open and laid flat. It shows every face at the same time, so you can find each area and add. This gives the surface area of the solid.',
+  hook: 'Take an empty cereal box, cut it along some edges and lay it flat. The flat shape is called a net. Now you can see every face at the same time, and none of them hides on the back. A box has 6 rectangles. A tent with a floor has 2 triangles and 3 rectangles. A pyramid has a square and 4 triangles. To find out how much material a solid needs, find the area of each part of its net and add.',
+  pic: null, ask: 'The net makes a gift box with triangles at both ends. How much cardboard does it need?',
+  fig: { k: 'net', t: 'tri', b: 6, h: 4, s: 5, l: 10, unit: 'inches' }, cap: 'The net has 2 equal triangles and 3 rectangles.',
+  bridge: 'The pyramid had one base and 4 triangles. This box has 2 triangles, and rectangles between them.',
+  steps: ['One triangle: 6 × 4 ÷ 2 = 12 square inches. There are 2 of them: 24.', 'The rectangles are all 10 inches long. Their widths are the sides of the triangle: 6, 5 and 5 inches.', '6 × 10 = 60, 5 × 10 = 50, and again 50. That makes 160 square inches.', 'Add all of the parts: 24 + 160 = 184.'],
+  ans: 'The gift box needs 184 square inches of cardboard.',
+  watch: [
+    w('a pyramid', 'A paper lantern is a square pyramid. The square at the bottom has sides of 12 inches, and each triangle is 15 inches high. How much paper is in the lantern, with the bottom?',
+      'The square: 12 × 12 = 144 square inches. | One triangle: 12 × 15 ÷ 2 = 90 square inches. | There are 4 triangles: 4 × 90 = 360 square inches. | 144 + 360 = 504.',
+      'The lantern has 504 square inches of paper.', 'Do not count only one triangle. Each side of the square has its own.'),
+    w('which faces do you need?', 'A tent is a triangular prism without a floor. Its ends are triangles, 6 feet wide and 4 feet high. The slanted edges are 5 feet, and the tent is 7.5 feet long. How much cloth is that?',
+      'Two triangles: 2 × (6 × 4 ÷ 2) = 24 square feet. | Two slanted rectangles: 2 × (5 × 7.5) = 75 square feet. | There is no floor, so stop here: 24 + 75 = 99.',
+      'The tent has 99 square feet of cloth.', 'Do not use every face without thinking. Read which faces are missing.')],
+  turn: [
+    { q: 'A square pyramid has a base with sides of 8 cm. Each triangle is 10 cm high. What is its surface area?', a: '224 square cm',
+      why: 'Step 1: The square has 8 × 8 = 64 square cm.\nStep 2: One triangle has 8 × 10 ÷ 2 = 40 square cm, so 4 of them have 160 square cm.\nStep 3: 64 + 160 = 224, so the surface area is 224 square cm.',
+      wrong: [['384 square cm', 'Did you take half for the triangles?'], ['104 square cm', 'There are 4 triangles, not one.'], ['160 square cm', 'You forgot the base.']] },
+    { q: 'A box without a lid is 10 inches long, 6 inches wide and 5 inches high. How much cardboard is it made of?', a: '220 square inches',
+      why: 'Step 1: The bottom has 10 × 6 = 60 square inches. There is no top.\nStep 2: Front and back: 2 × (10 × 5) = 100. Left and right: 2 × (6 × 5) = 60.\nStep 3: 60 + 100 + 60 = 220, so the box is made of 220 square inches of cardboard.',
+      wrong: [['280 square inches', 'You counted a lid. This box has none.'], ['300 square inches', 'This number is the volume.'], ['140 square inches', 'Each side has a partner across from it.']] }],
+  tip: 'Count the faces of the net first. Then find each area, and add.' });
 
 }

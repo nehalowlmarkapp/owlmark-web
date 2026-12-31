@@ -45,12 +45,18 @@ F.net = (f, { svg, T }) => {
 // right side, so its diameter is h) | 'hole' (w, h, a, b = rectangle cut out) | 'quarter' (s = square, quarter circle shaded) | 'para' (b, p, r: parallelogram on a rectangle).
 F.compo = (f, { svg, T }) => {
   const X = 60, Y = 30;
-  if (f.t === 'L') return svg(380, 220, `L shape. It is ${u(f.w, f)} wide and ${u(f.h, f)} tall. A ${u(f.cw, f)} by ${u(f.ch, f)} rectangle is missing from the top right corner`,
-    poly([[X, Y], [X + 120, Y], [X + 120, Y + 70], [X + 220, Y + 70], [X + 220, Y + 150], [X, Y + 150]]) + `<path d="M${X + 120} ${Y} h100 v70" fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 5"/>`
-    + T(X + 110, Y + 174, u(f.w, f), B) + T(X - 8, Y + 80, u(f.h, f), R) + T(X + 170, Y - 8, u(f.cw, f), B) + T(X + 228, Y + 40, u(f.ch, f), L));
-  if (f.t === 'house') return svg(340, 240, `Rectangle ${u(f.w, f)} wide and ${u(f.h, f)} tall with a triangle ${u(f.t2, f)} tall on top`,
-    poly([[X, 100], [X + 200, 100], [X + 200, 200], [X, 200]]) + poly([[X, 100], [X + 200, 100], [X + 100, 25]], '#cfe6e9') + line([X + 100, 100], [X + 100, 25], HT) + sq(X + 100, 100)
-    + T(X + 100, 224, u(f.w, f), B) + T(X - 8, 155, u(f.h, f), R) + T(X + 108, 80, u(f.t2, f), L + ` fill="${CORAL}"`));
+  if (f.t === 'L') {   // to scale, too
+    const k = Math.min(220 / f.w, 160 / f.h), W = f.w * k, H = f.h * k, cw = Math.min(Math.max(f.cw * k, 30), W - 30), ch = Math.min(Math.max(f.ch * k, 28), H - 28), x = X + W - cw, y = Y + ch;
+    return svg(380, Y + H + 40, `L shape. It is ${u(f.w, f)} wide and ${u(f.h, f)} tall. A ${u(f.cw, f)} by ${u(f.ch, f)} rectangle is missing from the top right corner`,
+      poly([[X, Y], [x, Y], [x, y], [X + W, y], [X + W, Y + H], [X, Y + H]]) + `<path d="M${x} ${Y} h${cw} v${ch}" fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 5"/>`
+      + T(X + W / 2, Y + H + 24, u(f.w, f), B) + T(X - 8, Y + H / 2 + 5, u(f.h, f), R) + T(x + cw / 2, Y - 8, u(f.cw, f), B) + T(X + W + 8, Y + ch / 2 + 5, u(f.ch, f), L));
+  }
+  if (f.t === 'house') {   // drawn to scale, as far as the labels have room
+    const k = Math.min(200 / f.w, 170 / (f.h + f.t2)), W = f.w * k, t2 = Math.max(f.t2 * k, 34), h = Math.max(f.h * k, 34), a = 24 + t2, b = a + h, m = X + W / 2;
+    return svg(340, b + 40, `Rectangle ${u(f.w, f)} wide and ${u(f.h, f)} tall with a triangle ${u(f.t2, f)} tall on top`,
+      poly([[X, a], [X + W, a], [X + W, b], [X, b]]) + poly([[X, a], [X + W, a], [m, 24]], '#cfe6e9') + line([m, a], [m, 24], HT) + sq(m, a)
+      + T(m, b + 24, u(f.w, f), B) + T(X - 8, (a + b) / 2 + 5, u(f.h, f), R) + T(m + 8, a - Math.max(14, t2 * .28), u(f.t2, f), L + ` fill="${CORAL}"`));
+  }
   if (f.t === 'semi') return svg(350, 190, `Rectangle ${u(f.w, f)} by ${u(f.h, f)} with a half circle on one ${u(f.h, f)} side`,
     poly([[X, Y], [X + 160, Y], [X + 160, Y + 110], [X, Y + 110]]) + `<path d="M${X + 160} ${Y} a55 55 0 0 1 0 110" fill="#cfe6e9" stroke="${TEAL}" stroke-width="3"/>` + line([X + 160, Y], [X + 160, Y + 110], dash)
     + T(X + 80, Y + 134, u(f.w, f), B) + T(X - 8, Y + 60, u(f.h, f), R));

@@ -2026,7 +2026,7 @@ T('prob', {
       wrong: [['126', 'That is about how many players win. The question asks for the others.'], ['825', 'You subtracted 15. 0.15 is a part, and not a number of players.'], ['56', 'You divided by 15. Find 85% of 840.']] }],
   lead: 'Counting works if all outcomes are equally likely. But is a real wheel really fair? In the next lesson, you look at what happened.',
   tip: 'Is your answer more than 1 or less than 0? Then something went wrong.' }, {
-  emoji: '🔬', title: 'What really happened: experiments',
+  emoji: '🔬', title: 'What really happened: experiments', re: 'experiment|spins|rolled|flipped|tries|trials|at-bats|expect|fair',
   about: 'You can also find a probability by trying it out. Divide how often something happened by how often you tried. The more often you try, the closer you come to the true probability.',
   hook: 'You cannot count the equal parts of a baseball player or of a thumbtack. But you can try it out and write down what happens. How often did it happen, compared to how often you tried? This number is called the experimental probability. After 10 tries, it can be far off, because luck plays a big part. After 500 tries, it is usually close to the true probability. So before you trust a result, ask how many tries there were.',
   pic: null, ask: 'A wheel has 4 equal parts. Is this wheel probably fair?',

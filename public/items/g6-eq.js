@@ -1,0 +1,11 @@
+/* Grade 6 math, "One-step equations": questions in the way agreed with Nehal on 2026-12-31. A phone bill, a stadium and a map beside plain
+   math, a hint of its own, a note for every usual mistake, and steps in full sentences. */
+window.OWL_MATH_LV('6', 'g6qe-', ({ lv }) => {
+  const Q = ['eq', 'AR.2.2', '', 'Why do the same on both sides? Both sides are equal. If you change only one side, they are not equal any more.'];
+  const card = (t, s, rows, h) => ({ fig: { k: 'card', t, s, rows, ...(h ? { h } : {}) } });
+  // ---------- Level 2 ----------
+  lv(Q, 2, 'A stadium has 42,500 seats. For tonight’s game, 38,750 seats are sold. Which equation helps you find the number of empty seats, e?', ['38,750 + e = 42,500', ['e − 38,750 = 42,500', 'Then there would be more empty seats than seats in the stadium.'], ['42,500 + e = 38,750', 'The sold seats and the empty seats together make all seats.'], ['38,750 × e = 42,500', 'You do not multiply the seats.']], 'Some seats are sold, and the others are empty. | Sold seats plus empty seats are all seats. | So the equation is 38,750 + e = 42,500.', { hint: 'What do the sold seats and the empty seats make together?' });
+  lv(Q, 2, 'Solve for n: n − 2.75 = 12.5', 15.25, 'Here 2.75 is subtracted from n. | To undo this, add 2.75 on both sides. | n = 12.5 + 2.75 = 15.25.', { wrong: [[9.75, 'You subtracted 2.75. It is already subtracted, so undo it.'], [15.8, 'Line up the decimal points: 12.50 + 2.75.'], [40, 'Line up the decimal points: 12.50 + 2.75.']], hint: 'How do you undo “minus 2.75”?' });
+  // ---------- Level 3 ----------
+  lv(Q, 3, 'A family pays the phone bill for 4 phones. Every phone costs the same. How much does one phone cost each month?', ['$32.50', ['$38.50', 'You divided the whole bill by 4. The tax is not for the phones.'], ['$130.00', 'That is the cost of all 4 phones.'], ['$44.50', 'You added the tax. It is already part of the total.']], 'Subtract the taxes from the total: 154 − 24 = 130 dollars for the phones. | Let p be the cost of one phone: 4p = 130. | To undo the multiplication, divide both sides by 4: 130 ÷ 4 = 32.50. | So one phone costs $32.50 each month.', { hint: 'How much of the bill is for the phones?', ...card('Phone bill', 'May', [['4 phones', '?'], ['Taxes and fees', '$24.00'], ['Total', '$154.00']]) });
+});
