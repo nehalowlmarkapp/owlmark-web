@@ -61,4 +61,17 @@
   KEEP('8', 6, `8gen-ineq 8gen-mono1 8gen-mono2 8gen-order 8gen-iexp2 8gen-iexp3 8gen-sci3 8gen-scop1 8gen-scop2 8gen-scop3 8gen-binom2 8gen-binom3 8gen-meq1 8gen-meq2
     8gen-meq3 8gen-func1 8gen-func2 8gen-ooo2 8gen-ooo3 8gen-root2 b8expr-7gen-lexp1 b8expr-7gen-lexp2 b8expr-7gen-lexp3 b8expr-g7x b8box-6gen-box2 b8box-6gen-box3
     b8stats-7gen-measure g8r-neg`);
+
+  // Grade 6 math, against the 2025 and 2026 MCAS results.
+  LV('6', 2, `6gen-ratio* g6q1-001..002 g6q3-001 6gen-gcf1* 6gen-words1* 6gen-eval1* 6gen-ineq1* g6q2-001..003 g6q4-001..002 6gen-statq* 6gen-equiv1*`);
+  LV('6', 3, `g6i-0018 g6r-deal* 6gen-pct3* g6r-part* g6r-shots* g6i-0017 g6na-013 g6na-016 g6q1-003..004 g6q1-020 g6q3-002..004 g6h-0018 g6i-0011
+    g6h-0025 6gen-order3* g6j-0001 g6f-0013 g6h-0041 g6h-0050 g6h-0047 g6f-0020 g6o-0014..15 g6h-0051 6gen-vol2* g6r-box* 6gen-comp3* g6r-wall* g6r-sail*
+    g6nf-b* g6h-0064 g6y-0041 6gen-box3*`);
+  LV('6', 4, `g6y-0011..12 g6nd-020 g6j-0026 g6j-0028 g6y-0014 g6h-0036 g6j-0024 g6y-0009..10 g6j-0011 g6h-0016 g6j-0022 g6aa-0018 g6j-0034..40
+    g6h-0044 g6f-0018 g6y-0027 g6y-0003 g6y-0034 g6h-0062 g6j-0049 g6y-0037 g6j-0006 g6j-0008`);
+  KEEP('6', 1, `g6r-lemon g6r-deal g6r-part g6r-sale g6r-shots g6r-recipe g6r-ribbon g6r-trail g6r-gas g6r-rice 6gen-rate3 6gen-unit2 6gen-multi2 6gen-multi3 g6r-kits
+    6gen-gcf3 6gen-absw2 6gen-absw3 g6r-debt g6r-map g6r-chain g6r-cube g6r-tix g6r-rows g6r-left g6r-ride 6gen-comp3 g6r-sail g6r-wall g6r-box g6r-mean g6r-bank
+    g6r-temp g6r-dive g6r-sub g6r-avg b6prob-g7r-spin b6prob-g7r-bag`);
+  KEEP('6', 6, `6gen-rate1 6gen-rate2 6gen-decm1 6gen-decm2 6gen-decm3 6gen-words1 6gen-eval3 6gen-eqas1 6gen-eqas2 6gen-eqmd1 6gen-eqmd2 6gen-ineq1 6gen-opp1 6gen-opp2
+    6gen-order2 6gen-intas3 6gen-intmd1 6gen-intmd2 6gen-cdist 6gen-pow2 6gen-pow3 6gen-fdp2 6gen-box2 6gen-box3`);
 })();
