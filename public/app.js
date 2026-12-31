@@ -1043,10 +1043,13 @@ const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short',
    from results the parent already saves; no extra child data is collected. */
 const AVATARS = [['🦉','Owl'],['🐢','Turtle'],['🦊','Fox'],['🐼','Panda'],['🦁','Lion'],['🐸','Frog'],['🐙','Octopus'],['🦄','Unicorn'],['🐝','Bee'],['🐬','Dolphin'],['🦖','Dino'],['🐱','Cat'],
   // 12-23: icons for Grades 6-8 (Nick 2026-12-17: older kids find the animal stickers a bit silly). Dark circles, no cartoon animals.
-  ['🚀','Rocket'],['⚡','Lightning'],['🎧','Music'],['🎮','Gamer'],['🏀','Hoops'],['⚽','Soccer'],['🎸','Guitar'],['🎨','Artist'],['🪐','Planet'],['🏔️','Summit'],['🐺','Wolf'],['🦅','Eagle']];
+  ['🚀','Rocket'],['⚡','Lightning'],['🎧','Music'],['🎮','Gamer'],['🏀','Hoops'],['⚽','Soccer'],['🎸','Guitar'],['🎨','Artist'],['🪐','Planet'],['🏔️','Summit'],['🐺','Wolf'],['🦅','Eagle'],
+  // Added 2026-12-31 (Nehal). The number of a picture is what the account saves, so new ones always go at the end: 24 to 35 younger kids, 36 to 47 grades 6 to 8. Third value: its background.
+  ['🐶','Puppy','#ffe6c2'],['🐰','Bunny','#ffd6e0'],['🦋','Butterfly','#fff0b8'],['🐧','Penguin','#cdeeff'],['🐨','Koala','#c9f0e3'],['🐵','Monkey','#d6e6ff'],['🐞','Ladybug','#d5f2c4'],['🦈','Shark','#ffe2a8'],['🚂','Train','#cfe8ff'],['🚒','Fire truck','#fff0b8'],['🌈','Rainbow','#d3ddff'],['🧁','Cupcake','#c9f0e3'],['⚾','Baseball','#5c1a33'],['🏈','Football','#1d4630'],['🧪','Scientist','#3b2a5c'],['<svg width="1em" height="1em" viewBox="0 0 64 64" aria-hidden="true" style="vertical-align:-.15em"><path fill="#d5dbe8" d="M10 62c0-12 9-18 22-18s22 6 22 18z"/><circle cx="32" cy="27" r="23" fill="#f3f5fa"/><rect x="5" y="22" width="7" height="12" rx="3" fill="#ff8a5c"/><rect x="52" y="22" width="7" height="12" rx="3" fill="#ff8a5c"/><rect x="14" y="14" width="36" height="27" rx="13" fill="#23306b"/><path d="M20 26c1-5 5-8 10-8" fill="none" stroke="#8fb8ff" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="33" r="1.6" fill="#ffc93c"/><circle cx="37" cy="24" r="1.2" fill="#fff"/><rect x="24" y="53" width="16" height="7" rx="2" fill="#7c8ec4"/><circle cx="28" cy="56.500" r="1.500" fill="#ffc93c"/><circle cx="34" cy="56.500" r="1.500" fill="#ff8a5c"/></svg>','Astronaut','#1e1b45'],['✈️','Plane','#17566b'],['🚤','Boat','#1a5f8a'],['🛹','Skate','#1a2c47'],['💻','Coder','#2b4a7c'],['🧋','Boba','#17595f'],['🐯','Tiger','#6b3410'],['<svg width="1em" height="1em" viewBox="0 0 64 64" aria-hidden="true" style="vertical-align:-.15em"><path fill="#cfd6ea" d="M20 52c0-9 11-13 11-21-4 1-6 5-11 5-4 0-7-3-6-7 1-3 6-7 8-12 1-3 1-6 1-9l6 5c13 0 20 9 20 21 0 7-3 12-3 18z"/><path fill="#9aa5c8" d="M37 14c8 4 12 11 12 20 0 7-3 12-3 18h-6c0-7 3-11 3-18 0-8-2-14-6-20z"/><circle cx="27" cy="22" r="2.2" fill="#33265f"/><rect x="14" y="50" width="37" height="8" rx="3" fill="#e6eaf6"/></svg>','Knight','#33265f'],['👑','Crown','#8f1733']];
 const AV_TEEN = 12, TEEN_BG = ['#1f3b57', '#3b2a5c', '#173f3a', '#4a2340', '#5a3418', '#1d4630', '#40233a', '#283a63', '#2a2f4f', '#2e4a52', '#33373d', '#4a3a1c'];
+const avTeen = c => ((c || 0) % AVATARS.length) % 24 >= AV_TEEN;   // the older kids' set
 const avatar = k => AVATARS[(k.c || 0) % AVATARS.length];
-const avBg = c => { c = (c || 0) % AVATARS.length; return c >= AV_TEEN ? TEEN_BG[c - AV_TEEN] : COLORS[c % COLORS.length]; };
+const avBg = c => { c = (c || 0) % AVATARS.length; return AVATARS[c][2] ? AVATARS[c][2] : c >= AV_TEEN ? TEEN_BG[c - AV_TEEN] : COLORS[c % COLORS.length]; };
 const olderG = g => ['6', '7', '8'].includes(String(g));
 // Older kids collect "badges"; younger kids collect "stickers" (same rewards).
 const stkW = (k, n) => (k && olderG(k.grade) ? 'badge' : 'sticker') + (n === 1 ? '' : 's');
@@ -4257,7 +4260,7 @@ function kidRepick(){
     const f = [d.querySelector('input[name=ks]:checked'), d.querySelector('[data-avswap]'), no, yes].filter(Boolean), i = f.indexOf(document.activeElement);
     e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); });
   document.body.appendChild(d); document.body.classList.add('skopen');
-  avShow(d, (k.c || 0) % AVATARS.length >= AV_TEEN); // open on the set that holds today's picture
+  avShow(d, avTeen(k.c)); // open on the set that holds today's picture
   const on = d.querySelector('input[name=ks]:checked'); if (on) on.focus();
 }
 document.addEventListener('click', e => { if (e.target.closest('#avbtn')) kidRepick(); });
@@ -4437,20 +4440,20 @@ function stdBlurb(c){
 }
 const stdNote = c => stdBlurb(c);
 // Adding a child is one question per screen (name, grade, sticker, consent); editing shows everything at once.
-// Two sets: animal stickers (K-5) and icons (Grades 6-8). The child's grade picks which set shows first; the other is one tap away.
+// Two sets: stickers (K-5) and icons (Grades 6-8). The child's grade picks which set shows first; the other is one tap away.
 // On/Off switches (Nehal 2026-12-31). The ones in the Edit form are saved with its Save button, so a changed one says so.
 const swNew = '<p class="swnew" role="status"></p>';
 document.addEventListener('change', e => { const t = e.target, n = t.matches && t.matches('.kform .sw') && t.closest('fieldset').querySelector('.swnew'); if (n) n.textContent = t.checked === t.defaultChecked ? '' : `Turned ${t.checked ? 'on' : 'off'}. Tap Save below to keep it.`; });
 const stickerPick = (k, grade) => { const old = olderG(grade != null ? grade : k ? k.grade : '3'), cur = k ? (k.c || 0) % AVATARS.length : (old ? AV_TEEN : 0) + fam.kids.length % AV_TEEN;
-  const set = (t, from) => `<div class="avpick" data-avset="${t}"${(t === 'teen') !== old ? ' hidden' : ''}>${AVATARS.slice(from, from + AV_TEEN).map((a, i) => { const j = from + i; return `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === cur ? 'checked' : ''}><span class="avtile"><span class="av" style="background:${avBg(j)}" aria-hidden="true">${a[0]}</span><span class="avname">${a[1]}</span></span></label>`; }).join('')}</div>`;
-  return `<div class="avsets">${set('kid', 0)}${set('teen', AV_TEEN)}<button type="button" class="linkbtn avswap" data-avswap>${old ? 'Show the animal stickers' : 'Show icons for older kids'}</button></div>`; };
+  const set = t => `<div class="avpick" data-avset="${t}"${(t === 'teen') !== old ? ' hidden' : ''}>${AVATARS.map((a, j) => { if (avTeen(j) !== (t === 'teen')) return ''; return `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === cur ? 'checked' : ''}><span class="avtile"><span class="av" style="background:${avBg(j)}" aria-hidden="true">${a[0]}</span><span class="avname">${a[1]}</span></span></label>`; }).join('')}</div>`;
+  return `<div class="avsets">${set('kid')}${set('teen')}<button type="button" class="linkbtn avswap" data-avswap>${old ? 'Show stickers for younger kids' : 'Show icons for older kids'}</button></div>`; };
 // Show one set; when its tile is not the one picked, pick the same spot in the shown set.
 function avShow(root, old){
   root.querySelectorAll('.avsets').forEach(w => { const sh = old ? 'teen' : 'kid';
     w.querySelectorAll('[data-avset]').forEach(d => d.hidden = d.dataset.avset !== sh);
     const on = w.querySelector('input[name=ks]:checked'), vis = w.querySelector(`[data-avset="${sh}"]`);
-    if (on && on.closest('[hidden]')){ const n = +on.value % AV_TEEN, x = vis.querySelectorAll('input[name=ks]')[n]; if (x) x.checked = true; }
-    const b = w.querySelector('[data-avswap]'); if (b) b.textContent = old ? 'Show the animal stickers' : 'Show icons for older kids'; });
+    if (on && on.closest('[hidden]')){ const n = [...on.closest('.avpick').querySelectorAll('input[name=ks]')].indexOf(on), x = vis.querySelectorAll('input[name=ks]')[n]; if (x) x.checked = true; }
+    const b = w.querySelector('[data-avswap]'); if (b) b.textContent = old ? 'Show stickers for younger kids' : 'Show icons for older kids'; });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-avswap]'); if (!b) return; const w = b.closest('.avsets'); avShow(w.parentElement, !w.querySelector('[data-avset="kid"]').hidden); });
 document.addEventListener('change', e => { const t = e.target, n = t.id === 'kst' && document.getElementById('kstn2'); if (n) n.innerHTML = t.value ? `New: <b>${esc(kidWhere({ state: t.value }))}</b>. We'll ask you to confirm when you save: the readiness estimate starts over and the weekly plan may change.` : ''; });
