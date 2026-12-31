@@ -123,3 +123,11 @@ main .on-ghost{background:transparent;border:2px solid var(--teal2);color:var(--
   #on:has(.on-list) .on-list{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
   #on:has(.on-list) :is(.on-sub,.on-grpd,.on-end>div){max-width:80ch}
 }
+/* The front page: jump links, note counts, one card per state, questions (Nehal 2026-12-31) */
+.on-jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}.on-jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--teal2);border-radius:999px;font-weight:700;text-decoration:none}.on-jump a:hover,.on-jump a:focus-visible{border-color:var(--teal);background:var(--teal2)}
+.on-n{display:block;font-size:14px;font-weight:400;color:var(--soft);margin-top:2px}.on-menu section{scroll-margin-top:12px}
+.on-list.on-states{display:block;columns:3 300px;column-gap:14px}.on-states li{border:2px solid var(--teal2);border-radius:14px;padding:12px 16px 8px;margin:0 0 14px;break-inside:avoid}.on-states h3{font:600 18px Fredoka,sans-serif;margin:0 0 2px}
+.on-list.on-states a{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;height:auto;border:0;border-radius:8px;padding:6px 0}.on-states a b{text-decoration:underline}.on-list.on-states a:hover{background:none}.on-states .on-n{margin:0}
+.on-faq{display:grid;gap:8px 40px}.on-faq h3{font-size:17px;margin:10px 0 4px}.on-faq p{margin:0;max-width:70ch}@media (min-width:900px){.on-faq{grid-template-columns:1fr 1fr}}
+@media print{.on-jump{display:none}}
+@media screen and (max-width:520px){.on-menu .on-list:not(.on-states){grid-template-columns:1fr 1fr;gap:8px}.on-menu .on-list:not(.on-states) a{padding:12px}}
