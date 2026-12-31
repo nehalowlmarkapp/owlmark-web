@@ -4,7 +4,7 @@
    T(topic, main part, part 2, part 3) changes only the fields that are given. Pictures and steps that are not named here stay.
    Loaded after every file that makes grade 7 lessons (note-m7-think.js is the last). Holds no questions. */
 {
-const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq', 'ineq', 'angles', 'tri', 'circle', 'area', 'prism', 'cyl', 'stats', 'sample', 'prob', 'comp', 'simul'];
+const L = window.OWL_LESSONS['7'], LIVE = ['pct', 'propr', 'prop', 'propw', 'units', 'urate', 'conv', 'scale', 'ops', 'word', 'expr', 'eq', 'ineq', 'angles', 'tri', 'circle', 'area', 'prism', 'cyl', 'stats', 'sample', 'prob', 'comp', 'simul', 'volps', 'solid'];
 const T = (id, ...parts) => {
   if (!L[id]) throw new Error('teach-7: no lesson ' + id);
   if (!LIVE.includes(id)) return;   // rewritten, but still waiting for the three-page flow
@@ -1075,21 +1075,55 @@ T('cyl', {
   tip: 'Before you calculate, count the parts: one curved side, and zero, one or two circles.' });
 
 T('solid', {
-  hook: 'A prism has the same shape from bottom to top, so its volume is the area of the base times the height. A pyramid gets thinner and ends in a point. If you fill a pyramid with sand and pour it into a prism with the same base and height, you must do it exactly 3 times. So a pyramid holds one third of the prism.',
-  pic: ['base: 4.5 × 4.5 = 20.25 square inches', 'prism: 20.25 × 8 = 162 cubic inches', 'pyramid: 162 ÷ 3 = 54 cubic inches'],
-  cap: 'A prism and a pyramid with the same base and the same height, 8 inches.',
-  bridge: 'The tent was a prism, and the candle was a pyramid. The box below puts the candle next to a prism of the same size, so that you can see where the one third comes from.',
-  steps: ['Find the base first. In a prism, it is the face that has a matching twin. In a pyramid, it is the face across from the point. Here it is a square with an area of 20.25 square inches.', 'Multiply the base by the height. That is the prism: 20.25 × 8 = 162 cubic inches.', 'For the pyramid, take one third of it: 162 ÷ 3 = 54 cubic inches.', 'If a problem asks for surface area, open the solid into its net and add the area of every face.', '“Lateral area” means only the sides. “Total surface area” also counts the base or the two bases.'],
+  emoji: '⛺', title: 'Volume: prisms and pyramids',
+  about: 'For a prism, multiply the area of the base by the height or length. For a pyramid with the same base and height, take one third of that.',
+  hook: 'A tent, a box and a wedge of cheese are prisms. A prism has the same shape from one end to the other. So you find the area of this shape, which is called the base, and multiply it by the length. A pyramid is different. It gets narrower and ends in a point, so it holds less. How much less? If you fill a pyramid with sand and pour it into a prism with the same base and height, you must do it exactly 3 times. So a pyramid holds one third of the prism.',
+  pic: null, ask: 'How much sand fits into this pyramid?',
+  fig: { k: 'pyr', l: 10, w: 9, h: 8, unit: 'inches' },
+  cap: 'The base is 10 inches by 9 inches. The height goes straight up to the point and is 8 inches.',
+  bridge: 'The tent was a prism. Now look at a pyramid, and see where the one third comes in.',
+  steps: ['Find the area of the base: 10 × 9 = 90 square inches.', 'Multiply by the height of 8 inches. This gives you the box around the pyramid: 90 × 8 = 720 cubic inches.', 'The pyramid holds one third of the box: 720 ÷ 3 = 240.', 'Test it: the pyramid must hold less than half of the box, and 240 is less than 360. ✓'],
+  ans: '240 cubic inches of sand fit into the pyramid.',
   watch: [
-    w('a tent', 'A tent has the shape of a triangular prism. The front is a triangle 6 feet wide and 4.5 feet high. The tent is 7.5 feet long. How much space is inside?',
-      'The base is the face that has a matching twin: the triangle at the front and at the back. | Its area is 1/2 × 6 × 4.5 = 13.5 square feet. | Multiply by the length of the tent: 13.5 × 7.5 = 101.25.',
-      'There are 101.25 cubic feet of space in the tent.', 'Do not take the floor of the tent as the base. The base of a prism is not always at the bottom. Here it is the triangle.'),
-    w('a pyramid', 'A candle is a pyramid with a square bottom, 4.5 inches on each side, and a height of 8 inches. How much wax is in it?',
-      'The area of the bottom is 4.5 × 4.5 = 20.25 square inches. | A prism of this size has 20.25 × 8 = 162 cubic inches. | The pyramid has one third of it: 162 ÷ 3 = 54.',
-      'The candle has 54 cubic inches of wax.')],
-  ex: { q: 'A chocolate box is a triangular prism. Each end is a triangle 5.5 centimeters wide and 4.8 centimeters high. The box is 21 centimeters long. What is its volume?', a: '277.2 cubic cm', why: 'Step 1: The base is the triangle: 1/2 × 5.5 × 4.8 = 13.2 square centimeters.\nStep 2: Multiply by the length: 13.2 × 21 = 277.2 cubic centimeters.\nWhy not 554.4? That forgets the 1/2. A triangle is half of a rectangle.' },
-  wrong: ['554.4 cubic cm', '92.4 cubic cm', '31.3 cubic cm'],
-  tip: 'Does it end in a point? Then take one third.' });
+    w('a tent', 'A tent has the shape of a triangular prism. The front is a triangle that is 6 feet wide and 4.5 feet tall. The tent is 7.5 feet long. How much space is in the tent?',
+      'The base is the face that has an equal partner across from it. Here it is the triangle at the front. | The triangle: 6 × 4.5 ÷ 2 = 13.5 square feet. | Multiply by the length: 13.5 × 7.5 = 101.25.',
+      'There are 101.25 cubic feet of space in the tent.', 'Do not take the floor of the tent as the base. The base of a prism is not always at the bottom.'),
+    w('a candle', 'A candle is a pyramid with a square base. The sides of the base are 4.5 inches long, and the candle is 8 inches tall. How much wax is in it?',
+      'The base: 4.5 × 4.5 = 20.25 square inches. | A box of this height: 20.25 × 8 = 162 cubic inches. | The pyramid is one third of it: 162 ÷ 3 = 54.',
+      'There are 54 cubic inches of wax in the candle.', 'Do not divide by 2. A triangle is half of a rectangle, but a pyramid is one third of a box.')],
+  turn: [
+    { q: 'A chocolate box is a triangular prism. The triangle is 5.5 centimeters wide and 4.8 centimeters tall. The box is 21 centimeters long. What is its volume?', a: '277.2 cubic centimeters',
+      why: 'Step 1: The triangle: 5.5 × 4.8 ÷ 2 = 13.2 square centimeters.\nStep 2: Multiply by the length: 13.2 × 21 = 277.2.\nStep 3: The volume of the box is 277.2 cubic centimeters.',
+      wrong: [['554.4 cubic centimeters', 'You did not take half for the triangle.'], ['92.4 cubic centimeters', 'You took one third. Does this box end in a point?'], ['31.3 cubic centimeters', 'You added the three lengths. What do you do to find a volume?']] },
+    { q: 'A stone pyramid in a park has a base of 12 feet by 15 feet and is 9 feet tall. What is its volume?', a: '540 cubic feet',
+      why: 'Step 1: The base: 12 × 15 = 180 square feet.\nStep 2: A box of this height: 180 × 9 = 1,620 cubic feet.\nStep 3: The pyramid is one third of it: 1,620 ÷ 3 = 540 cubic feet.',
+      wrong: [['1,620 cubic feet', 'That is a box. The pyramid gets narrower to the top.'], ['810 cubic feet', 'You took half. How many pyramids fill a box?'], ['60 cubic feet', 'You took one third of the base. What about the height?']] }],
+  lead: 'Now you know how much fits INTO a solid. In the next lesson, you find how much paper or paint covers its OUTSIDE.',
+  tip: 'Does it end in a point? Then take one third.' }, {
+  emoji: '🎁', title: 'Surface area: add all the faces',
+  about: 'The surface area is the area of all faces together. Make a list of the faces, find the area of each one, and add them. The “lateral” area is only the sides, without the bases.',
+  hook: 'How much paper do you need to wrap a gift? You must cover every face of the box, and this area is called the surface area. Think of a box that you cut open and lay flat on the table. Now you see all of its faces next to each other. A triangular prism has 5 faces: 2 triangles and 3 rectangles. A square pyramid has 5 faces, too: 1 square and 4 triangles. Find the area of each face, and add them.',
+  pic: null, ask: 'How much cardboard do you need to make this box?',
+  fig: { k: 'net', t: 'tri', b: 6, h: 4, s: 5, l: 10, unit: 'inches' },
+  cap: 'The box is a triangular prism. Here it is cut open and laid flat, so you see all 5 faces.',
+  bridge: 'The gift box had the same kinds of faces. Now find each of them in a box that is cut open.',
+  steps: ['Two triangles with a base of 6 inches and a height of 4 inches: 6 × 4 ÷ 2 = 12 each, so 24 square inches.', 'One rectangle at the 6-inch side: 6 × 10 = 60 square inches.', 'Two rectangles at the 5-inch sides: 5 × 10 = 50 each, so 100 square inches.', 'Add all 5 faces: 24 + 60 + 100 = 184.'],
+  ans: 'You need 184 square inches of cardboard.',
+  watch: [
+    w('a gift box', 'A gift box is a triangular prism that is 12 inches long. The triangles have a right angle between sides of 5 and 12 inches, and the third side is 13 inches. How much paper covers the box?',
+      'Two triangles: 5 × 12 ÷ 2 = 30 each, so 60 square inches. | Three rectangles, one at each side of the triangle: 5 × 12, 12 × 12 and 13 × 12. That is 60 + 144 + 156 = 360 square inches. | 60 + 360 = 420.',
+      '420 square inches of paper cover the box.', 'Do not forget the second triangle. In a drawing, you often see only the one at the front.'),
+    w('only the sides', 'The roof of a tower is a pyramid with a square base. The sides of the base are 14 feet long, and each triangle has a height of 11.5 feet. How many square feet of tiles cover the roof?',
+      'The tiles cover only the four triangles. The square is the ceiling of the tower and gets no tiles. | One triangle: 14 × 11.5 ÷ 2 = 80.5 square feet. | Four triangles: 4 × 80.5 = 322.',
+      '322 square feet of tiles cover the roof.', 'Do not add the square base here. This area without the base is called the lateral area.')],
+  turn: [
+    { q: 'A paper pyramid has a square base with sides of 8 centimeters. Each triangle has a height of 10 centimeters. What is its whole surface area?', a: '224 square centimeters',
+      why: 'Step 1: The square base: 8 × 8 = 64 square centimeters.\nStep 2: Four triangles: 8 × 10 ÷ 2 = 40 each, so 160 square centimeters.\nStep 3: 64 + 160 = 224 square centimeters.',
+      wrong: [['160 square centimeters', 'That is only the four triangles. Which face is missing?'], ['384 square centimeters', 'You did not take half for the triangles.'], ['104 square centimeters', 'You added only one triangle. How many are there?']] },
+    { q: 'A doorstop is a triangular prism. Its triangles have a right angle between sides of 3 and 4 inches, and the third side is 5 inches. It is 2.5 inches wide. What is its surface area?', a: '42 square inches',
+      why: 'Step 1: Two triangles: 3 × 4 ÷ 2 = 6 each, so 12 square inches.\nStep 2: Three rectangles: 2.5 × (3 + 4 + 5) = 2.5 × 12 = 30 square inches.\nStep 3: 12 + 30 = 42 square inches.',
+      wrong: [['36 square inches', 'You added only one triangle.'], ['15 square inches', 'That is the volume in cubic inches. The question asks for the outside.'], ['54 square inches', 'You did not take half for the triangles.']] }],
+  tip: 'Count the faces first. Your list must have one area for each face.' });
 
 T('tri', {
   emoji: '🏕️', title: 'Can three sides meet?',
@@ -1286,19 +1320,55 @@ T('dil', {
   tip: 'New ÷ old gives the scale factor. Check it with both coordinates.' });
 
 T('volps', {
-  hook: 'Pour water from a cone into a cylinder with the same base and height. You need exactly 3 cones to fill the cylinder. So a cone holds one third of the cylinder around it, and a pyramid holds one third of its prism. A sphere has its own formula: V = 4/3 × π × r³.',
-  bridge: 'The paper cone held one third of what its height promised. The steps show where the one third comes in, with the cone in the picture.',
-  steps: ['Find the area of the round base: π × 3 × 3 = 9π square centimeters.', 'Multiply by the height, 7 centimeters. That is a full cylinder: 9π × 7 = 63π cubic centimeters.', 'The cone is one third of it: 63π ÷ 3 = 21π cubic centimeters.', 'A pyramid works the same way. Multiply the area of its base by the height, and take one third.', 'A ball has no base. Use V = 4/3 × π × r³.'],
+  emoji: '🍦', title: 'One third: cones and pyramids',
+  about: 'A cone holds one third of the cylinder around it. A pyramid holds one third of the prism around it. So multiply the area of the base by the height, and then divide by 3.',
+  hook: 'Take a paper cone and a can with the same round base and the same height. Fill the cone with water and pour it into the can. You must do this exactly 3 times until the can is full. So the cone holds one third of the can. A pyramid and a box work in the same way. You already know the volume of a can and of a box: the area of the base times the height. For a cone or a pyramid, do the same, and then divide by 3.',
+  pic: null, ask: 'How much water does this paper cone hold, in terms of π?',
+  fig: { k: 'cone', r: 3, h: 7, unit: 'centimeters' },
+  cap: 'The radius is 3 centimeters. The height goes straight up through the middle and is 7 centimeters.',
+  bridge: 'The cone cup held one third of what you would expect from its height. Now look at another paper cone and find the one third step by step.',
+  steps: ['Find the area of the round base: π × 3 × 3 = 9π square centimeters.', 'Multiply by the height of 7 centimeters. This gives you the can around the cone: 9π × 7 = 63π cubic centimeters.', 'The cone holds one third of the can: 63π ÷ 3 = 21π.', 'Do you need a number without π? Then multiply 21 by 3.14. That is 65.94.'],
+  ans: 'The paper cone holds 21π cubic centimeters of water, and that is about 66 cubic centimeters.',
   watch: [
-    w('', 'A shop sells lemonade in two paper cups. One is a cone with a radius of 1.5 inches and a height of 5 inches. The other is a cylinder with the same radius and a height of 2 inches. Which one holds more?',
-      'The area of the circle is the same for both: π × 1.5 × 1.5 = 2.25π square inches. | Cone: 2.25π × 5 = 11.25π, and one third of that is 3.75π cubic inches. | Cylinder: 2.25π × 2 = 4.5π cubic inches. | 4.5π is more than 3.75π.',
-      'The cylinder holds more: 4.5π cubic inches, compared to 3.75π for the cone.', 'Do not choose the cone just because it is more than twice as high. A cone holds only one third of a cylinder with the same height.'),
-    w('a ball', 'A beach ball is 18 inches across. How much air is in it? Leave π in your answer.',
-      '18 inches across means that the radius is 9 inches. | r³ = 9 × 9 × 9 = 729. | 4/3 × 729 = 972.',
-      'The ball holds 972π cubic inches of air.')],
-  ex: { q: 'A paper cone for popcorn has a radius of 2.5 inches and a height of 6 inches. What is its volume in terms of π?', a: '12.5π cubic inches', why: 'Step 1: The round opening has an area of π × 2.5 × 2.5 = 6.25π square inches.\nStep 2: A cylinder of this height has 6.25π × 6 = 37.5π cubic inches.\nStep 3: The cone holds one third of it: 37.5π ÷ 3 = 12.5π cubic inches.\nWhy not 37.5π? That is the cylinder. You need three cones to fill it.' },
-  wrong: ['37.5π cubic inches', '18.75π cubic inches', '5π cubic inches'],
-  tip: 'Use the height that goes straight up from the base, never the slanted side.' });
+    w('which cup holds more?', 'A stand sells lemonade in two paper cups. One is a cone with a radius of 1.5 inches and a height of 5 inches. The other is a cylinder with the same radius and a height of 2 inches. Which cup holds more?',
+      'The round base is the same for both cups: π × 1.5 × 1.5 = 2.25π square inches. | The cone: 2.25π × 5 ÷ 3 = 3.75π cubic inches. | The cylinder: 2.25π × 2 = 4.5π cubic inches. | 4.5π is more than 3.75π.',
+      'The cylinder holds more lemonade, even though it is much shorter: 4.5π cubic inches, compared to 3.75π for the cone.', 'Do not choose the cone just because it is taller. A cone holds only one third of a cylinder of the same height.'),
+    w('a glass pyramid', 'The glass roof of a museum is a pyramid. Its base is a square with sides of 35 meters, and it is 21 meters tall. How much air is under the roof?',
+      'The area of the base: 35 × 35 = 1,225 square meters. | A box of this height: 1,225 × 21 = 25,725 cubic meters. | The pyramid holds one third of it: 25,725 ÷ 3 = 8,575.',
+      'There are 8,575 cubic meters of air under the roof.', 'Do not use the slanted side as the height. The height goes straight up from the floor to the point.')],
+  turn: [
+    { q: 'A paper cone for popcorn has a radius of 2.5 inches and a height of 6 inches. What is its volume in terms of π?', a: '12.5π cubic inches',
+      why: 'Step 1: The round base: π × 2.5 × 2.5 = 6.25π square inches.\nStep 2: The cylinder around the cone: 6.25π × 6 = 37.5π cubic inches.\nStep 3: The cone holds one third of it: 37.5π ÷ 3 = 12.5π cubic inches.',
+      wrong: [['37.5π cubic inches', 'That is the cylinder around the cone. What part of it is the cone?'], ['5π cubic inches', 'You used the radius only one time. How do you find the area of a circle?'], ['18.75π cubic inches', 'You took half. Think of how many cones fill the cylinder.']] },
+    { q: 'A candle is a pyramid with a square base. The sides of the base are 4.5 inches long, and the candle is 8 inches tall. How much wax is in it?', a: '54 cubic inches',
+      why: 'Step 1: The base: 4.5 × 4.5 = 20.25 square inches.\nStep 2: A box of this height: 20.25 × 8 = 162 cubic inches.\nStep 3: The pyramid is one third of it: 162 ÷ 3 = 54 cubic inches of wax.',
+      wrong: [['162 cubic inches', 'That is a box of wax. The candle ends in a point.'], ['81 cubic inches', 'You took half. A pyramid is a smaller part of the box.'], ['12 cubic inches', 'You multiplied 4.5 by 8 only one time. The base has two sides of 4.5 inches.']] }],
+  lead: 'A ball has no flat base, so “base times height” does not work. In the next lesson, you see the formula for a ball.',
+  tip: 'Does it end in a point? Then divide by 3.' }, {
+  emoji: '⚽', title: 'Balls, and solids that are put together',
+  about: 'The volume of a ball is 4/3 × π × radius × radius × radius. If a solid has two parts, such as a cone with half a ball on top, find both volumes and add them.',
+  hook: 'A ball is called a sphere in math. It has no base and no height, only a radius: the distance from the center to the outside. Its volume is 4/3 × π × radius × radius × radius. Why does the radius stand there three times? Because a ball grows in three directions. If you double the radius, the ball becomes 2 times as wide, 2 times as deep and 2 times as tall. So it holds 2 × 2 × 2 = 8 times as much.',
+  pic: null, ask: 'How much air is in a basketball, in cubic inches?',
+  fig: { k: 'card', t: 'Basketball', s: 'Youth size', rows: [['Distance across', '9 inches'], ['Radius', '?'], ['Color', 'orange'], ['Use for π', '3.14']] },
+  cap: 'The paper gives you the distance across, and this is the diameter.',
+  bridge: 'The beach ball was 18 inches across, so you halved it first. Do the same with the basketball.',
+  steps: ['Find the radius. It is half of the distance across: 9 ÷ 2 = 4.5 inches.', 'Multiply the radius three times: 4.5 × 4.5 × 4.5 = 91.125.', 'Take 4/3 of it: 91.125 ÷ 3 = 30.375, and 4 × 30.375 = 121.5. So the volume is 121.5π.', 'Multiply by 3.14: 121.5 × 3.14 = 381.51.'],
+  ans: 'About 382 cubic inches of air are in the basketball.',
+  watch: [
+    w('a beach ball', 'A beach ball is 18 inches across. How much air is in it? Leave π in your answer.',
+      '18 inches across means that the radius is 9 inches. | 9 × 9 × 9 = 729. | 4/3 of 729: 729 ÷ 3 = 243, and 4 × 243 = 972.',
+      'The beach ball holds 972π cubic inches of air.', 'Do not put 18 into the formula. Then your answer would be 8 times as large as the ball.'),
+    w('two parts together', 'Ice cream fills a cone and makes half a ball on top. The radius of both is 1.5 inches, and the cone is 4 inches tall. How much ice cream is there, in terms of π?',
+      'The cone: π × 1.5 × 1.5 × 4 ÷ 3 = 3π cubic inches. | A whole ball: 4/3 × π × 1.5 × 1.5 × 1.5 = 4.5π cubic inches. So half a ball is 2.25π. | Add both parts: 3π + 2.25π = 5.25π.',
+      'There are 5.25π cubic inches of ice cream, and that is about 16.5 cubic inches.', 'Do not forget that there is only half a ball. The other half would be inside the cone.')],
+  turn: [
+    { q: 'A rubber ball has a radius of 3 inches. What is its volume in terms of π?', a: '36π cubic inches',
+      why: 'Step 1: 3 × 3 × 3 = 27.\nStep 2: 4/3 of 27: 27 ÷ 3 = 9, and 4 × 9 = 36.\nStep 3: The volume of the ball is 36π cubic inches.',
+      wrong: [['12π cubic inches', 'You used the radius two times. How many directions does a ball have?'], ['27π cubic inches', 'You left out the 4/3.'], ['108π cubic inches', 'You multiplied by 4. What else does 4/3 tell you to do?']] },
+    { q: 'A silo is a cylinder with half a ball on top. The radius of both is 6 feet, and the cylinder is 20 feet tall. What is its volume in terms of π?', a: '864π cubic feet',
+      why: 'Step 1: The cylinder: π × 6 × 6 × 20 = 720π cubic feet.\nStep 2: A whole ball: 4/3 × π × 216 = 288π cubic feet. So half a ball is 144π cubic feet.\nStep 3: 720π + 144π = 864π cubic feet.',
+      wrong: [['1,008π cubic feet', 'You added a whole ball. Look at the top of the silo again.'], ['720π cubic feet', 'That is only the cylinder. What is on top of it?'], ['384π cubic feet', 'You took one third of the cylinder. It does not end in a point.']] }],
+  tip: 'Always write down the radius first. “Across” is the diameter.' });
 
 /* ---------- Data and probability ---------- */
 T('stats', {
