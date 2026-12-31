@@ -63,5 +63,9 @@
  "7|sci|1 opening",
  "7|slope|1 opening",
  "7|twovar|1 opening",
- "7|abs|0 opening"
+ "7|abs|0 opening",
+ "8|pct|0 opening",
+ "8|pct|1 opening",
+ "8|pyr|0 opening",
+ "8|stats|1 opening"
 ]
