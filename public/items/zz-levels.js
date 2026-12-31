@@ -203,4 +203,48 @@
   LV('R5', 2, 'r5lang-fig* r5lang-rootw*'); LV('R6', 2, 'r6lang-fig* r6lang-rootw*');
   const LOOK = 'bike-2 bike-2x fish-2 fish-2x fish-3 peng-2 skate-2'.split(' ').map(x => 'tres-lr-' + x).join(' ') + ' tres-rx-dogs-2 tres-rx-garden-2 tres-rx-garden-2x';
   ['R3', 'R4', 'R5'].forEach(g => LV(g, 2, LOOK));
+  // SCIENCE, grades 3 to 8, against the 2025 and 2026 MCAS results of grades 5 and 8 (164 questions with the share of children who got each
+  // one right). One question can sit in several grades and states under a longer name ("va8-s8-rs7h-0001"): the name of its first home counts.
+  const home = id => { let m; while ((m = /^(?:two|tp|[a-z]{1,2}\d)-[xr]?((?:s|co|va|tn|ut|wy|ky|la|in|sc)\d.*)$/.exec(id))) id = m[1]; return id; };
+  const HOME = {}, seen = new Set(), walk = (x, d) => { if (!x || typeof x !== 'object' || d > 5 || seen.has(x)) return; seen.add(x);
+    if (typeof x.id === 'string' && x.stem !== undefined){ const h = home(x.id); (HOME[h] = HOME[h] || []).push(x); return; } Object.values(x).forEach(v => walk(v, d + 1)); };
+  Object.keys(B).filter(k => /^S\d$/.test(k)).forEach(k => walk(B[k].items, 0)); walk((window.OWL_STATE || {}).items, 0);
+  Object.keys(window).filter(k => /^OWL_[A-Z0-9]+_SCI$/.test(k)).forEach(k => walk(window[k], 0));
+  const SCI = (n, text) => { if (!Object.keys(HOME).length) return; for (const e of text.split(/\s+/)){ const r = /^(.*?)(\d+)\.\.(\d+)$/.exec(e), ids = [];
+    if (r) for (let i = +r[2]; i <= +r[3]; i++) ids.push(r[1] + String(i).padStart(r[2].length, '0')); else ids.push(e);
+    ids.forEach(id => { if (HOME[id]) HOME[id].forEach(it => { it.lh = n; }); else if (B.S3 && B.S5 && B.S8) MISS.push('S ' + id); }); } };
+  SCI(2, `co8-305 in6-0032 s3-0011 s3-0022 s3-0044 s3-0055 s3-0066 s3-0077 s3-0088 s3-0099 s3-0110 s3-0121 s3e0004..5 s3e0019..21 s3e0032..34 s3e0045..47 s3e0050
+    s3e0055 s3e0060..61 s3f0004..6 s3f0017 s3f0020 s3f0027 s3f0031..34 s3f0045 s3f0047 s3f0059..60 s3f0074..75 s3f0086..87 s3i-0023 s3i-0026 s3p0015
+    s3p0027..28 s3p0039..40 s3p0042 s3p0048 s3p0051..52 s3p0057 s3p0063..64 s3p0069 s3p0075..76 s3p0084 s4-0011 s4-0022 s4-0033 s4-0044 s4-0055 s4-0066
+    s4-0077 s4-0088 s4-0099 s4-0110 s4-0175 s4e0003 s4e0026..27 s4e0031 s4e0040 s4e0047 s4e0051 s4e0062..63 s4e0075 s4e0093 s4f0003 s4f0013 s4f0027..28
+    s4f0040 s4f0051..52 s4f0065 s4f0077 s4i-0040 s4p0015..16 s4p0027..28 s4p0032 s4p0039..40 s4p0051..52 s4p0063 s4t-0053 s5-0003 s5-0011 s5-0044 s5-0124
+    s5-0136..138 s5-0147 s5-0151 s5-0153 s5-0155 s5-0197 s5-0405 s5-0411 s5-0422 s5-0432..433 s5-0449 s5-0456 s5-0615 s5-0725 s5-0757 s5-0759 s5-0767
+    s5-0814 s5-0816..818 s5-0820 s5-0829 s5-0831 s5-0834 s5-0836 s5-0884 s5h-0095 s5h-0122 s5h-0127 s5i-0010 s5p0003 s5p0012 s5p0014 s5p0017 s5p0027
+    s5p0056 s5p0072 s5p0075 s5p0084 s5p0087 s5p0099 s5p0104 s6-0007 s6-0011 s6-0025 s6-0037 s6-0051 s6-0080 s6-0089 s6-0105 s6h-0050 s6p0008 s6p0021
+    s6p0031 s6p0035 s6p0045 s6p0054 s6p0068 s6p0079 s6p0091 s7-0009 s7-0020 s7-0053 s7-0064 s7-0075 s7-0086 s7-0098 s7-0108 s7-0121 s7-0154 s8-0011 s8-0022
+    s8-0041 s8-0044 s8-0055 s8-0077 s8-0099 s8-0122 s8-0134 s8-0158 s8-0170 s8-0184 s8-0198..199 s8-0232 s8-0408 s8-0416 s8-0425 s8-0477 s8-0500 s8-0513
+    s8-0576..577 s8-0579 s8-0581..582 s8-0586..587 s8-0600 s8-0639 s8-0650 s8-0677 s8-0795 s8-0799..801 s8-0812 s8-0815 s8-0864 s8-1113 s8-1133 s8-1135
+    s8-6007 s8-6051 s8-7098 s8-7122 s8-7132 s8-7134 s8h-0088 s8p0006 s8p0009 s8p0011 s8p0021 s8p0033`);
+  SCI(3, `s3e0008..9 s3e0025 s3e0035 s3e0037 s3e0041 s3e0048..49 s3e0052 s3e0062..63 s3e0067 s3f0007..9 s3f0021..23 s3f0035..37 s3f0040 s3f0051..52 s3f0062
+    s3f0076..77 s3f0088 s3f0094 s3h-0001..2 s3h-0007..8 s3h-0011 s3h-0013 s3h-0015 s3h-0017 s3h-0019..21 s3h-0025..26 s3h-0028 s3h-0031..34 s3h-0036..38
+    s3h-0040 s3h-0043..46 s3h-0049 s3h-0051 s3h-0055..57 s3h-0059 s3i-0001 s3i-0005 s3i-0012 s3i-0016 s3i-0040 s3p0005..6 s3p0009..10 s3p0016..17 s3p0021
+    s3p0023 s3p0029..31 s3p0033 s3p0036 s3p0041 s3p0045 s3p0053..55 s3p0060 s3p0066..67 s3p0072 s3p0077..78 s3p0080..81 s3p0089..90 s3p0093 s3p0095
+    s4e0004..6 s4e0008 s4e0012 s4e0017 s4e0020 s4e0023 s4e0028..29 s4e0032 s4e0034 s4e0042 s4e0045 s4e0052..53 s4e0057 s4e0065 s4e0071 s4e0076..77 s4e0079
+    s4e0081 s4e0088..89 s4e0091 s4f0005 s4f0012 s4f0017 s4f0019 s4f0033 s4f0035 s4f0037 s4f0041..42 s4f0047 s4f0049 s4f0053 s4f0055..56 s4f0059 s4f0067
+    s4f0071 s4f0078..79 s4i-0004 s4i-0007 s4i-0015 s4i-0019 s4i-0023 s4i-0027 s4i-0032 s4p0005..6 s4p0008 s4p0017..19 s4p0021 s4p0029..30 s4p0033
+    s4p0041..42 s4p0044 s4p0053..54 s4p0056..57 s4p0065..66 s4p0078 s4p0081 s4t-0001 s4t-0005 s4t-0007..12 s4t-0014 s4t-0021..22 s4t-0024..26 s4t-0028
+    s4t-0030..33 s4t-0037 s4t-0043..46 s4t-0050..52 s4t-0055..58 s5h-0001..2 s5h-0005 s5h-0007..11 s5h-0013..15 s5h-0018 s5h-0021..24 s5h-0026..31 s5h-0037
+    s5h-0040..42 s5h-0044 s5h-0046..47 s5h-0050..60 s5h-0062 s5h-0064 s5h-0066 s5h-0069..72 s5h-0074..83 s5h-0085..86 s5h-0088..94 s5h-0096 s5h-0098..107
+    s5h-0109..117 s5h-0120..121 s5h-0123..126 s5h-0128..132 s5h-0134..139 s5i-0001..2 s5i-0004 s5i-0008 s5i-0013 s5i-0019 s5i-0023 s5i-0025 s5i-0027
+    s5i-0032 s5i-0044 s5i-0048 s5i-0053 s5p0004..5 s5p0008 s5p0015..16 s5p0019 s5p0024 s5p0028..29 s5p0032 s5p0034 s5p0036 s5p0039..40 s5p0042 s5p0046
+    s5p0050..51 s5p0053 s5p0057 s5p0061..62 s5p0065..66 s5p0073..74 s5p0077 s5p0080 s5p0082 s5p0085..86 s5p0089 s5p0092 s5p0095 s5p0101 s5p0105..106
+    s5p0108..109 s6h-0002..3 s6h-0005 s6h-0007..10 s6h-0012 s6h-0014..15 s6h-0017 s6h-0019..28 s6h-0030..33 s6h-0035 s6h-0038..39 s6h-0041 s6h-0043..49
+    s6h-0051 s6h-0053..54 s6h-0056..59 s6i-0001 s6i-0011 s6i-0019 s6i-0027 s6i-0039 s6p0002..4 s6p0007 s6p0010 s6p0014 s6p0023 s6p0026 s6p0028 s6p0032..33
+    s6p0038..39 s6p0042..43 s6p0047 s6p0050 s6p0056..57 s6p0062..63 s6p0067 s6p0069 s6p0072 s6p0074..75 s6p0078 s6p0083 s6p0086..87 s6p0090 s6p0092 s6p0099
+    s6p0103..104 s6p0106 s6t0003 s6t0006 s6t0011 s6t0015 s6t0020 s6t0023 s6t0026 s7h-0001..3 s7h-0007..14 s7h-0016..17 s7h-0019..23 s7h-0025..27
+    s7h-0031..36 s7h-0038 s7h-0040..41 s7h-0043..53 s7h-0055 s7h-0057..59 s7h-0061..66 s7i-0003 s7i-0006 s7i-0015 s7i-0020 s7i-0027 s7i-0035 s7i-0043
+    s8h-0001 s8h-0007 s8h-0010..11 s8h-0015 s8h-0019 s8h-0021..22 s8h-0024 s8h-0026 s8h-0028 s8h-0030..39 s8h-0042 s8h-0044 s8h-0048..50 s8h-0052..53
+    s8h-0055..56 s8h-0060..62 s8h-0069..76 s8h-0078..81 s8h-0086 s8h-0089..92 s8p0002 s8p0010 s8p0014 s8p0016 s8p0019 s8p0022 s8p0026 s8p0028 s8t0001
+    s8t0005`);
+  SCI(4, `co8-304 s7-0165 s7-0167 s8-0130 s8-0654 s8-0851 s8-0853 s8-0861`);
 })();
