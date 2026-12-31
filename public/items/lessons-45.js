@@ -258,7 +258,7 @@ window.OWL_LESSONS['5'] = {
     steps: ['Area = length × width, in square units.', 'Perimeter = 2 × (length + width), in plain units.', 'With decimals, multiply like whole numbers and place the point. 3.5 × 2 = 7.', 'With fractions, add or multiply as you learned for fractions.'],
     tip: 'Same formulas, any kind of number.',
     ex: { q: 'A rectangle is 3.5 m long and 2 m wide. What is its area?', a: '7 square meters', why: 'Area = length × width = 3.5 × 2.\n3 × 2 = 6 and 0.5 × 2 = 1.\n6 + 1 = 7.\nSo the area is 7 square meters.' }, wrong: ['11 m', '7 m', '5.5 square meters'],
-    watch: [{ q: 'A rectangle is 2 1/2 ft long and 4 ft wide. What is its perimeter?', steps: ['One length + one width: 2 1/2 + 4 = 6 1/2 ft.', 'A rectangle has two of each, so double it: 2 × 6 1/2.', '2 × 6 = 12 and 2 × 1/2 = 1. 12 + 1 = 13.', 'The perimeter is 13 feet.'], a: '13 feet', careful: 'Perimeter adds all four sides. 2 1/2 + 4 = 6 1/2 is only half the way around.' }] },
+    watch: [{ q: 'A rectangle is 2 1/2 ft long and 4 ft wide. What is its perimeter?', steps: ['One length + one width: 2 1/2 + 4 = 6 1/2 ft.', 'A rectangle has two of each, so double it: 2 × 6 1/2.', '2 × 6 = 12 and 2 × 1/2 = 1. 12 + 1 = 13.', 'The perimeter is 13 feet.'], a: '13 feet', careful: 'Perimeter adds all four sides. 2 1/2 + 4 = 6 1/2 is only half the distance around.' }] },
 
   shapes: { emoji: '🔺', hook: 'A shape can have more than one name, like a person who is a student, a sister and a soccer player all at once.',
     fig: { k: 'shapes', list: ['square', 'rectangle', 'rhombus', 'parallelogram', 'trapezoid'], labels: ['square', 'rectangle', 'rhombus', 'parallelogram', 'trapezoid'] },
