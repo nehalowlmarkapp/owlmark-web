@@ -4905,7 +4905,7 @@ function skillsOfRes(k, subj, list){
   return sk;
 }
 /* Skill cards (Nick 2026-12-23): on a child's page a parent can tap a skill name to see what the skill means, one worked
-   example from its lesson, the child's results, and a button to practice it. Signed-in kids see plain names (or start the skill). */
+   example from its lesson, and a button to practice it. No results here: they break the flow of learning (Nehal 2026-12-31) and stand on the progress page. Signed-in kids see plain names (or start the skill). */
 const topicNamed = (subj, grade, name) => { const P = SUBJ[subj].pre, gs = [grade, ...ALLG.filter(g => g !== grade)];
   for (const g of gs){ const t = (TOPICS[P + g] || []).find(t => t.name === name); if (t) return { t, g }; } return null; };
 const skName = (k, subj, at, name) => fam.kidMode || !at || !(LESSONS[SUBJ[subj].pre + at.g] || {})[at.t.id] ? `<b>${esc(name)}</b>`
@@ -4913,15 +4913,12 @@ const skName = (k, subj, at, name) => fam.kidMode || !at || !(LESSONS[SUBJ[subj]
 function skillCard(from, k, root){
   const { s: subj, g, t: tid } = from.dataset, key = SUBJ[subj].pre + g, t = (TOPICS[key] || []).find(x => x.id === tid); need(key, k ? k.state || '' : ''); const L = (LESSONS[key] || {})[tid]; if (!t || !L || L.hold || !k) return;
   const W = [].concat(L.watch || [])[0], ex = L.ex, note = (OWL_NOTE_IDS[`${subj}-${g}`] || new Set()).has(tid), li = a => `<ol class="lsteps">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
-  const r = g === k.grade ? skillStatus(k, subj, fam.hist[k.id] || []).find(x => x.t.id === tid) : null, nk = esc(k.nick);
-  const how = !r || !r.n ? `${nk} has not practiced this skill yet.` : `<b>${r.ok} of ${r.n} right</b> in all practice${r.n >= 5 ? ` (${r.pct}%)` : ''}. ${r.s === 'm' ? '🎓 Mastered.' : r.s === 'h' ? 'May need help.' : r.n < 5 ? 'Too few questions to judge yet.' : 'Practicing.'}`;
   const shown = W ? `<p class="lq">${esc(W.q)}</p>${W.board ? boardHtml(W.board) : pics(W) + li(W.steps)}<p class="lans">✅ ${esc(W.a)}</p>${W.careful ? `<p class="lcare"><span class="bem" aria-hidden="true">⚠️</span> <b>Common mistake:</b> ${esc(W.careful)}</p>` : ''}`
     : ex ? `<p class="lq">${esc(ex.q)}</p>${li(String(ex.why || '').split('\n').filter(Boolean))}<p class="lans">✅ ${esc(ex.a)}</p>` : '';
   const d = document.createElement('div'); d.className = 'whoask skask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'skh');
   d.innerHTML = `<div class="whobox skbox"><button type="button" class="skx" data-x="1" aria-label="Close">✕</button><div class="skin">
       <p class="note">${esc(gname(g))} ${esc(SUBJ[subj].name.toLowerCase())} skill</p><h3 id="skh">${esc(t.name)}</h3>
       <h4>In plain words</h4><p>${L.emoji ? `<span aria-hidden="true">${L.emoji}</span> ` : ''}${esc(L.hook)}</p>
-      <h4>How ${nk} is doing</h4><p>${how}</p>
       ${shown ? `<h4>A worked example</h4>${shown}` : ''}
       ${L.card ? '<p class="note">🔒 The full lesson, step by step, comes with a paid plan. <a href="/pricing">See the plans</a></p>' : `<details><summary>How to do it, step by step</summary>${pics(L)}${li(L.steps.map(x => x.replace(/^Step \d+:\s*/i, '')).map(x => x.charAt(0).toUpperCase() + x.slice(1)))}${L.tip ? `<p class="ltip">🦉 <b>Owl tip:</b> ${esc(L.tip)}</p>` : ''}</details>`}</div>
     <div class="row-b"><button class="sun" type="button" data-go="1">Practice this skill</button>${note ? `<a class="btn ghost" href="/owl-notes/#${esc(key)}-${esc(tid)}" target="_blank" rel="noopener">📒 Owl Note</a>` : ''}</div></div>`;
