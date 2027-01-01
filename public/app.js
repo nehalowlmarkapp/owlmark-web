@@ -5555,14 +5555,15 @@ document.addEventListener('click', e => { if (e.target.closest('[data-capto]')) 
 document.addEventListener('click', e => { if (!e.target.closest('[data-kidmore]')) return; const m = document.getElementById('cmsg'), em = document.getElementById('cemail');
   if (em && !em.value) em.value = fam.email || ''; if (m && !m.value.trim()) m.value = 'I have 3 children on my account and would like to add an additional child.'; });
 /* "3-min parent tour": an optional card for a new account (first 30 days). The ✕ or watching to the end takes it away on this
-   device. The video loads only after a tap, over the page, so nothing waits for it. The same video with its chapters is on /parents. */
-const TOUR_KEY = 'owl.ptour', tourOff = () => { try { localStorage.setItem(TOUR_KEY, '1'); } catch(e){} document.querySelectorAll('.ptour').forEach(x => x.remove()); };
-function tourCard(){
+   device. The video loads only after a tap, over the page, so nothing waits for it. The same video with its chapters is on /parents.
+   tourCard(true) stands below Sign-in on the Account page for every parent, for good: no ✕ (Nehal 2027-01-01). */
+const TOUR_KEY = 'owl.ptour', tourOff = () => { try { localStorage.setItem(TOUR_KEY, '1'); } catch(e){} document.querySelectorAll('.ptour:not(.keep)').forEach(x => x.remove()); };
+function tourCard(keep){
   let off = null; try { off = localStorage.getItem(TOUR_KEY); } catch(e){}
-  if (off || fam.kidMode || fam.state !== 'in' || !fam.since || Date.now() - fam.since > 30 * 864e5) return '';
-  return `<div class="ptour" role="region" aria-label="Parent tour video"><button type="button" class="ptpic" data-ptour="play" aria-label="Watch the 3-minute parent tour"><img src="/video/parent-tour-thumb.jpg?v=1" width="54" height="96" alt=""><i aria-hidden="true"><svg viewBox="0 0 12 14"><path d="M0 0L12 7L0 14Z" fill="#10262d"/></svg></i></button>
-    <div class="pttx"><b>3-min parent tour</b><p>New here? See how Owlmark works, whenever you like.</p>
-    <div class="row-b"><button type="button" class="sun small" data-ptour="play">Watch</button><a href="/parents" target="_blank" rel="noopener">Pick a topic</a></div></div><button type="button" class="ptx" data-ptour="no" aria-label="Not now, hide this card" title="Not now">✕</button></div>`;
+  if (fam.kidMode || fam.state !== 'in' || !keep && (off || !fam.since || Date.now() - fam.since > 30 * 864e5)) return '';
+  return `<div class="ptour${keep ? ' keep' : ''}" role="region" aria-label="Parent tour video"><button type="button" class="ptpic" data-ptour="play" aria-label="Watch the 3-minute parent tour"><img src="/video/parent-tour-thumb.jpg?v=1" width="54" height="96" alt=""><i aria-hidden="true"><svg viewBox="0 0 12 14"><path d="M0 0L12 7L0 14Z" fill="#10262d"/></svg></i></button>
+    <div class="pttx"><b>3-min parent tour</b><p>${keep ? 'See how Owlmark works, or look up one part of it.' : 'New here? See how Owlmark works, whenever you like.'}</p>
+    <div class="row-b"><button type="button" class="sun small" data-ptour="play">Watch</button><a href="/parents" target="_blank" rel="noopener">Pick a topic</a></div></div>${keep ? '' : '<button type="button" class="ptx" data-ptour="no" aria-label="Not now, hide this card" title="Not now">✕</button>'}</div>`;
 }
 function tourPlay(back){
   const d = document.createElement('div'); d.className = 'tourbox'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Owlmark parent tour, 3 minutes');
@@ -5768,7 +5769,7 @@ function renderAccount(){
     <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button></div>${askBox()}</div>`;
   if (famEdit || (kidCred && !kidCred.seen)) acctTab = 'kids';
   if (location.hash === '#account-pw') acctTab = 'signin';
-  const TABS = [['signin', 'Sign-in', pwSec], ['kids', 'Children', kidsSec], ['email', 'Weekly email', repSec], ...(billing ? [['plan', 'Plan and billing', planSec]] : []), ['privacy', 'Privacy and data', privSec + '<p><button class="ghost" type="button" data-a="logout">Sign out</button></p>']];
+  const TABS = [['signin', 'Sign-in', pwSec + tourCard(true)], ['kids', 'Children', kidsSec], ['email', 'Weekly email', repSec], ...(billing ? [['plan', 'Plan and billing', planSec]] : []), ['privacy', 'Privacy and data', privSec + '<p><button class="ghost" type="button" data-a="logout">Sign out</button></p>']];
   if (!TABS.some(t => t[0] === acctTab)) acctTab = 'signin';
   el.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}<div class="tabs2" role="tablist" aria-label="Account sections">${TABS.map(t => `<a href="#account" role="tab" data-atab="${t[0]}" aria-selected="${t[0] === acctTab}"${t[0] === acctTab ? ' aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div>${fbStrip(true)}${TABS.find(t => t[0] === acctTab)[2]}${fbStrip()}`;
   el.querySelectorAll('[data-atab]').forEach(a => a.onclick = e => { e.preventDefault(); acctTab = a.dataset.atab; famNote = '';
