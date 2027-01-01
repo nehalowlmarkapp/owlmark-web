@@ -98,8 +98,25 @@ const make = ({ svg, esc, T }) => {
     return title(f) + svg(440, rows.length * H + 16, f.alt || 'Boxes on a table. Arrows show a push on the left side and a push on the right side of each box.' + (f.unit ? '' : ' A longer arrow means a stronger push.'), c);
   };
 
-  return { wave, waves, cell, plant, cycle, forces };
+  /* ---- How we see: a lamp, a book and an eye, with arrows for the light. f.wall = true puts a wall between the book and the eye ---- */
+  const sight = f => {
+    let c = `<circle cx="70" cy="44" r="20" fill="#ffc93c" ${S} stroke-width="2"/><rect x="61" y="63" width="18" height="14" rx="3" fill="#8fa9ae" ${S} stroke-width="1.5"/>` + T(70, 100, 'lamp', 'font-size="16"');
+    c += `<path d="M180 190 q28 -14 48 0 q20 -14 48 0 v34 q-28 -12 -48 2 q-20 -14 -48 -2z" fill="#9fd3e6" ${S} stroke-width="2"/>` + line(228, 190, 228, 225) + T(228, 250, 'book', 'font-size="16"');
+    c += `<path d="M346 62 q32 -34 66 0 q-34 30 -66 0z" fill="#fff" ${S} stroke-width="2"/><circle cx="376" cy="60" r="11" fill="#1f7a8c"/><circle cx="376" cy="60" r="5" fill="#10262d"/>` + T(379, 100, 'eye', 'font-size="16"');
+    c += arrow(92, 66, 202, 176, 'stroke-width="4"', '#d98a00') + (f.wall ? arrow(250, 176, 292, 138, 'stroke-width="4"', '#d98a00') + `<rect x="297" y="80" width="16" height="110" fill="#b99b6b" ${S} stroke-width="2"/>` + T(305, 210, 'wall', 'font-size="16"') : arrow(250, 176, 352, 82, 'stroke-width="4"', '#d98a00'));
+    return title(f) + svg(440, 262, f.alt || 'A lamp, a book and an eye. An arrow for the light goes from the lamp to the book, and a second arrow goes from the book ' + (f.wall ? 'to a wall.' : 'to the eye.'), c);
+  };
+
+  /* ---- Pairs of bar magnets. f.rows = [{ label, a: 'NS', b: 'SN', q: true }]: which ends face each other. f.show = 'move' adds arrows (pull together or push apart) ---- */
+  const magpair = f => { const H = 84, rows = f.rows || [], W1 = 52, h = 34;
+    const mag = (x, y, t) => [...t].map((e, i) => `<rect x="${x + i * W1}" y="${y - h / 2}" width="${W1}" height="${h}" fill="${e === 'N' ? '#f0a39a' : '#a9c9ec'}" ${S} stroke-width="2"/>` + T(x + i * W1 + W1 / 2, y + 7, e, 'font-size="19" font-weight="700" fill="#10262d"')).join('');
+    let c = ''; rows.forEach((r, i) => { const y = 6 + i * H + H / 2, pull = r.a[1] !== r.b[0];
+      c += T(12, y + 5, r.label, 'font-size="16" font-weight="700" text-anchor="start"') + mag(130, y, r.a) + mag(290, y, r.b) + (r.q ? T(262, y + 8, '?', 'font-size="24" font-weight="700"') : f.show === 'move' ? (pull ? arrow(160, y - 27, 206, y - 27, 'stroke-width="3"', '#2f6b33') + arrow(364, y - 27, 318, y - 27, 'stroke-width="3"', '#2f6b33') : arrow(206, y - 27, 160, y - 27, 'stroke-width="3"', '#c8452e') + arrow(318, y - 27, 364, y - 27, 'stroke-width="3"', '#c8452e')) : ''); });
+    return title(f) + svg(440, rows.length * H + 12, f.alt || rows.map(r => `${r.label}: a magnet with its ${r.a[1] === 'N' ? 'north' : 'south'} end facing the ${r.b[0] === 'N' ? 'north' : 'south'} end of another magnet.`).join(' '), c);
+  };
+
+  return { wave, waves, cell, plant, cycle, forces, sight, magpair };
 };
 let kinds = null; const F = window.OWL_FIGS = window.OWL_FIGS || {};
-for (const k of ['wave', 'waves', 'cell', 'plant', 'cycle', 'forces']) F[k] = (f, h) => (kinds = kinds || make(h))[k](f);
+for (const k of ['wave', 'waves', 'cell', 'plant', 'cycle', 'forces', 'sight', 'magpair']) F[k] = (f, h) => (kinds = kinds || make(h))[k](f);
 }

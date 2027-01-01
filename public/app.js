@@ -527,7 +527,7 @@ function lesson3(id, t, L, start, page, pi, NP, partTitle, PL){
   } else {
     const ord = (n, k) => [...Array(n).keys()].sort((a, b) => ((a * 7 + id.length * 3 + k * 5 + pi) % n) - ((b * 7 + id.length * 3 + k * 5 + pi) % n));
     app.innerHTML = `<div class="lesson l3">${head}
-      ${L.turn.map((x, k) => `<div class="lex lturn"><h4 style="margin:0 0 6px">✏️ Your turn${L.turn.length > 1 ? ` · Question ${k + 1}` : ''}</h4><p>${esc(x.q)}</p><div class="lchk" role="group" aria-label="Choices">${ord(x.wrong.length + 1, k).map((o, j) => `<button type="button" class="ghost" data-lt="${k}" data-lc="${o}">${String.fromCharCode(65 + j)}. ${esc(o ? x.wrong[o - 1][0] : x.a)}</button>`).join('')}</div><div id="lfb${k}" role="status" data-rdbox></div></div>`).join('')}
+      ${L.turn.map((x, k) => `<div class="lex lturn"><h4 style="margin:0 0 6px">✏️ Your turn${L.turn.length > 1 ? ` · Question ${k + 1}` : ''}</h4><p>${esc(x.q)}</p>${pics(x)}<div class="lchk" role="group" aria-label="Choices">${ord(x.wrong.length + 1, k).map((o, j) => `<button type="button" class="ghost" data-lt="${k}" data-lc="${o}">${String.fromCharCode(65 + j)}. ${esc(o ? x.wrong[o - 1][0] : x.a)}</button>`).join('')}</div><div id="lfb${k}" role="status" data-rdbox></div></div>`).join('')}
       ${L.lead ? `<p class="llead">${esc(L.lead)}</p>` : ''}
       ${end(bt('lprev', 'Back'), more ? sun('lnl', 'Next lesson') : start && !mid ? sun('lgo', 'Practice questions') : '')}
       ${!more && owlNote(id) ? `<p class="note onlink"><a href="/owl-notes/to/${escA(owlNote(id))}" target="_blank" rel="noopener">📒 Owl Note for this skill</a> <span>study notes to review and print</span></p>` : ''}</div>`;

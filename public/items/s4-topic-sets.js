@@ -82,7 +82,7 @@ set('SC.4.P.9.1', 'ps', 'p4clues', 'Three Cups', [
 // ===== Forms of energy =====
 set('SC.4.P.10.1', 'ps', 'p4solar', 'The Solar Car Race', [
   'A class builds a small car with a solar panel. The panel changes light into electrical energy, and a motor uses this energy to turn the wheels.',
-  'The students time how long the car needs for a track of 10 meters. They do this in different kinds of light. They always use the same car and the same track.'],
+  'The students time how long the car takes to go 10 meters. They do this in different kinds of light. They always use the same car and the same track.'],
   tbl(['Light', 'Time for 10 meters'], [['full sunshine', '5 seconds'], ['thin clouds', '10 seconds'], ['thick clouds', '20 seconds'], ['deep shade', 'does not move']], 'The same car in different light'), [
   ['mc', 2, 'What is the pattern?', ['More light makes the car faster.', 'More light makes the car slower.', 'More light makes the track shorter.', 'The light makes no difference at all.'],
     'A shorter time means a faster car. | In full sunshine it takes 5 seconds, under thin clouds 10, and under thick clouds 20. | So the more light the panel gets, the faster the car goes.'],
