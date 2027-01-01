@@ -861,7 +861,7 @@ T('fmodel', {
   fig: { k: 'card', t: 'Water prices', s: 'City of Fairview', rows: [['Fee for each month', '$14.50'], ['Each 1,000 gallons', '$6.25'], ['Bills are sent', 'on the 5th']] },
   cap: 'Not every line of the paper has something to do with the price.',
   bridge: 'The height of the plane went down, so the change was negative. A water bill goes up with each gallon.',
-  steps: ['The start is the price for 0 gallons: the fee of $14.50.', 'The change is $6.25 for each 1,000 gallons.', 'Let x be the number of thousand gallons. The model is y = 6.25x + 14.50.', '8,000 gallons are 8 thousand, so x = 8: 6.25 × 8 + 14.50 = 64.50.'],
+  steps: ['The start is the price for 0 gallons: the fee of $14.50.', 'The change is $6.25 for each 1,000 gallons.', 'Let x be the number of thousand gallons. The model is y = 6.25x + 14.50.', '8,000 gallons is 8 thousand, so x = 8: 6.25 × 8 + 14.50 = 64.50.'],
   ans: 'The Lee family pays $64.50 for that month.',
   watch: [
     w('a value that goes down', 'A plane is 36,000 feet high. It goes down by 1,500 feet each minute. Write a model for its height y after x minutes. When is it 12,000 feet high?',

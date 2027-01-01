@@ -272,7 +272,7 @@ R('addf', {
   quick: [['4/9 + 3/9', '7/9'], ['1 − 2/7', '5/7'], ['1 3/5 + 2 4/5', '4 2/5'], ['3 1/6 − 1 5/6', '1 2/6'], ['Challenge: □ + 5/8 = 1 1/8', '4/8']],
   deep: { why: 'Why do only the top numbers change? Look at 3/8 + 2/8 with pizza slices. All slices come from pizzas that were cut into 8. If you put 3 slices and 2 slices on one plate, you have 5 slices. Did the slices get smaller? No. So they are still eighths. If you add the bottom numbers, too, you get 5/16. That would be less than half a pizza, and it would even be less than the 3 slices that you began with.',
     q: 'A carpenter has a board that is 8 feet long. He cuts off two pieces of 2 5/8 feet each. Is what is left long enough for a shelf of 3 feet?',
-    steps: ['Both pieces: 2 5/8 + 2 5/8 = 4 10/8 = 5 2/8 feet.', 'Write 8 as 7 8/8.', '7 8/8 − 5 2/8 = 2 6/8.', '2 6/8 feet are less than 3 feet.'], a: 'No. Only 2 6/8 feet are left, and the shelf needs 3 feet.',
+    steps: ['Both pieces: 2 5/8 + 2 5/8 = 4 10/8 = 5 2/8 feet.', 'Write 8 as 7 8/8.', '7 8/8 − 5 2/8 = 2 6/8.', '2 6/8 feet is less than 3 feet.'], a: 'No. Only 2 6/8 feet are left, and the shelf needs 3 feet.',
     said: 'Mark writes 6 − 1 3/4 = 5 3/4.', fix: 'He took the 1 away, but not the 3/4. 6 = 5 4/4, and 5 4/4 − 1 3/4 = 4 1/4.',
     go: [['Find three different fractions with the bottom number 10 that add up to 1.', 'For example 1/10 + 2/10 + 7/10'], ['Which is more, 2 5/6 + 1 2/6 or 4?', '2 5/6 + 1 2/6, because it is 4 1/6.'], ['How much is missing from 3 7/12 to 5?', '1 5/12']]} });
 R('multf', {
@@ -281,7 +281,7 @@ R('multf', {
   words: [['Unit fraction', 'A fraction with the top number 1, such as 1/5.'], ['Multiple', 'What you get when you take something again and again: 2/5, 4/5, 6/5.'], ['Mixed number', 'A whole number and a fraction, such as 1 1/5.']],
   rules: ['3 × 2/5 means 2/5 + 2/5 + 2/5.', 'Multiply the whole number by the top number.', 'The bottom number stays, because the pieces do not change their size.', 'If you have more than a whole, write a mixed number: 6/5 = 1 1/5.'],
   ex: { q: 'A cat eats 2/5 can of food each day. How much does it eat in 3 days?', steps: ['3 groups of 2 fifths: 3 × 2 = 6 fifths.', '5 fifths are one can, and 1 fifth is left over.'], a: 'The cat eats 6/5 cans, or 1 1/5 cans, in 3 days.' },
-  ex2: { q: 'Test style: Each of 7 guests drinks 3/4 quart of lemonade. Are 5 quarts enough?', steps: ['7 × 3/4 = 21/4 quarts.', '5 quarts are 20/4 quarts.', '21/4 is more than 20/4.'], a: 'No. The guests drink 21/4 quarts, and 5 quarts are only 20/4.' },
+  ex2: { q: 'Test style: Each of 7 guests drinks 3/4 quart of lemonade. Are 5 quarts enough?', steps: ['7 × 3/4 = 21/4 quarts.', '5 quarts is 20/4 quarts.', '21/4 is more than 20/4.'], a: 'No. The guests drink 21/4 quarts, and 5 quarts are only 20/4.' },
   watch: 'Do not multiply the bottom number. 3 × 2/5 is 6/5. 6/15 is the same as 2/5, and that is only one group.',
   tip: 'Count in steps: 2/5, 4/5, 6/5, 8/5. This is like counting by twos.',
   life: 'You need this when you double a recipe, or when you feed a pet for a whole week.',
@@ -289,7 +289,7 @@ R('multf', {
   quick: [['5 × 1/8', '5/8'], ['4 × 2/3', '8/3, or 2 2/3'], ['6 × 1/6', '1'], ['Which is more, 3 × 1/4 or 1?', '1'], ['Challenge: □ × 3/8 = 15/8', '5']],
   deep: { why: 'Why is 4 × 3/5 the same as 12 × 1/5? Each 3/5 is made of 3 pieces of the size 1/5. Four groups have 4 × 3 = 12 of these pieces. So you can think of any such problem in this way: how many small pieces are there in all? Then you only need to trade them for wholes. 12 fifths are 2 wholes and 2 fifths.',
     q: 'A school kitchen uses 2/3 cup of oats for one tray of bars. Each bag has 8 cups of oats. How many trays can they make with one bag?',
-    steps: ['8 cups are 24/3 cups.', 'One tray takes 2 thirds.', '24 ÷ 2 = 12.', 'Check: 12 × 2/3 = 24/3 = 8.'], a: 'They can make 12 trays with one bag.',
+    steps: ['8 cups is 24/3 cups.', 'One tray takes 2 thirds.', '24 ÷ 2 = 12.', 'Check: 12 × 2/3 = 24/3 = 8.'], a: 'They can make 12 trays with one bag.',
     said: 'Sue says, “When I multiply, the answer is always larger. So 3 × 1/4 must be more than 3.”', fix: 'You take one fourth 3 times, so you have only 3/4. It is more than 1/4, but it is less than 3.',
     go: [['Which is more, 5 × 3/4 or 6 × 5/8?', 'They are equal: 15/4 = 30/8.'], ['How many times must you take 2/5 to get 4?', '10 times'], ['Write 12/7 as a whole number times a fraction.', 'For example 4 × 3/7']]} });
 R('angles', {
@@ -360,4 +360,55 @@ R('triarea', {
     steps: ['The rectangle: 20 × 12 = 240 square feet.', 'The triangle: 20 × 6 = 120, and half of it is 60 square feet.', '240 + 60 = 300.'], a: '300 square feet must be painted.',
     said: 'Kim says, “If I double the height of a triangle, the area stays the same, because I take half anyway.”', fix: 'Base 6 and height 4 give 12. Base 6 and height 8 give 24. The area doubles, too.',
     go: [['A triangle and a rectangle have the same base and the same area. The rectangle is 5 inches tall. How tall is the triangle?', '10 inches'], ['Find two triangles with an area of 12 and whole sides.', 'For example base 6 and height 4, or base 8 and height 3'], ['A square with sides of 10 is cut from corner to corner, twice. How large is each of the 4 parts?', '25']]} });
+R('conv', {
+  big: 'A large unit is made of many small ones. To change a large unit into a small one, multiply.',
+  cap: 'Key facts to know by heart.',
+  words: [['Unit', 'What you measure with, such as feet, pounds or hours.'], ['Convert', 'Write the same amount with another unit.'], ['Kilo', 'It means 1,000. A kilometer is 1,000 meters, and a kilogram is 1,000 grams.']],
+  rules: ['From a large unit to a small one: multiply.', 'You get a bigger number, because small units are small, and you need more of them.', 'If a measure has two units, change the large one first. Then add the small one.', 'Before you compare, add or subtract, write everything in the same unit.'],
+  ex: { q: 'A watermelon weighs 9 pounds. How many ounces is that?', steps: ['1 pound is 16 ounces.', 'Ounces are smaller, so multiply: 9 × 16.', '9 × 10 = 90, and 9 × 6 = 54. Together that is 144.'], a: 'The watermelon weighs 144 ounces.' },
+  ex2: { q: 'Test style: A carpenter has a board that is 6 feet 4 inches long. He cuts off 30 inches. How long is the board now?', steps: ['Change the feet: 6 × 12 = 72 inches.', 'Add the 4 inches: 72 + 4 = 76 inches.', '76 − 30 = 46.'], a: 'The board is now 46 inches long. That is 3 feet 10 inches.' },
+  watch: 'Do not compare only the numbers. 3 kilograms is more than 900 grams, even though 3 is less than 900.',
+  tip: 'Ask yourself: will I need more of them or fewer of them? If the new unit is smaller, you need more.',
+  life: 'You change units when you cook, when you buy a rug, and when you check how much you can lift on a plane or carry in a backpack.',
+  test: 'Some tests print the facts on a reference sheet, and some do not. Know the facts for time and length by heart.',
+  quick: [['Inches in 5 feet?', '60'], ['Grams in 7 kilograms?', '7,000'], ['Quarts in 8 gallons?', '32'], ['Minutes in 1 hour 25 minutes?', '85'], ['Challenge: Ounces in 2 1/2 pounds?', '40']],
+  deep: { why: 'Why does the number get bigger when the unit gets smaller? Imagine that you walk across a room with big steps, and you count 6. Now walk back with tiny steps. You count 24. The room did not grow. Each step covers less, so you need more of them. Feet and inches work the same way.',
+    q: 'A fruit stand gets a crate with 12 pounds 8 ounces of cherries. It fills bags of 10 ounces each. How many bags can it fill?',
+    steps: ['Change the pounds: 12 × 16 = 192 ounces.', 'Add the 8 ounces: 192 + 8 = 200 ounces.', 'Each bag gets 10 ounces: 200 ÷ 10 = 20.'], a: 'The stand can fill 20 bags, and no cherries are left over.',
+    said: 'Lee says, “2 hours 30 minutes is 230 minutes.”', fix: 'An hour has 60 minutes, not 100. 2 × 60 = 120, and 120 + 30 = 150 minutes.',
+    go: [['How many seconds are in 1 hour?', '3,600'], ['How many cups are in 1 gallon?', '16'], ['A table is 1 meter 45 centimeters long. Two of them stand end to end. How long are they together?', '2 meters 90 centimeters']]} });
+R('timemoney', {
+  big: 'For time, jump from the start to the end. For money, add up what you pay and count up to find the change.',
+  cap: '9:45 a.m. to 12:20 p.m.: 15 minutes + 2 hours + 20 minutes = 2 hours 35 minutes.',
+  words: [['Elapsed time', 'How much time has passed from the start to the end.'], ['a.m. and p.m.', 'a.m. is from midnight to noon. p.m. is from noon to midnight.'], ['Change', 'The money that you get back when you pay with too much.']],
+  rules: ['Jump to the next full hour first. Then jump the full hours, and then the minutes that are left.', 'If you know the end and look for the start, jump back.', '60 minutes make an hour. So 75 minutes is 1 hour 15 minutes.', 'To find the change, count up from the price to the money that you give.', 'Line up the decimal points when you add dollars and cents.'],
+  ex: { q: 'A bike ride starts at 10:35 a.m. and ends at 1:15 p.m. How long is it?', steps: ['From 10:35 to 11:00 is 25 minutes.', 'From 11:00 a.m. to 1:00 p.m. is 2 hours.', 'From 1:00 to 1:15 is 15 minutes. 25 + 15 = 40 minutes.'], a: 'The bike ride is 2 hours 40 minutes long.' },
+  ex2: { q: 'Test style: Ruby buys 3 bagels for $2.25 each and a juice for $3.50. She pays with a $20 bill. How much change does she get?', steps: ['The bagels: 2.25 + 2.25 + 2.25 = 6.75 dollars.', 'With the juice: 6.75 + 3.50 = 10.25 dollars.', 'Count up: from 10.25 to 11.00 is 75 cents, and from 11 to 20 is 9 dollars.'], a: 'Ruby gets $9.75 back.' },
+  watch: 'Do not subtract times like normal numbers. From 2:50 to 3:10 is 20 minutes, not 60.',
+  tip: 'Write the jumps on a line, like stops on a bus trip. Then add the jumps at the end.',
+  life: 'You need this to catch a bus, to plan a party, and to see if you got the right change at the store.',
+  test: 'Look at a.m. and p.m. in the choices. Two choices often have the same numbers, but only one of them is right.',
+  quick: [['From 7:30 to 8:15?', '45 minutes'], ['2:40 p.m. plus 35 minutes?', '3:15 p.m.'], ['How much are 7 quarters?', '$1.75'], ['Change from $10 for $6.40?', '$3.60'], ['Challenge: 90 minutes before 1:00 p.m.?', '11:30 a.m.']],
+  deep: { why: 'Why can you count up to find the change? The price and the change together make the money that you gave. So it does not matter if you start at $20 and take the price away, or if you start at the price and climb to $20. The distance is the same. Counting up is easier, because you go to a full dollar first.',
+    q: 'A family wants to be at the airport at 2:15 p.m. The drive takes 1 hour 20 minutes, and they want to stop for lunch for 45 minutes. When must they leave home?',
+    steps: ['Add the two times: 1 hour 20 minutes and 45 minutes is 1 hour 65 minutes. That is 2 hours 5 minutes.', 'Go back 2 hours from 2:15 p.m.: 12:15 p.m.', 'Go back 5 minutes more: 12:10 p.m.'], a: 'The family must leave home at 12:10 p.m.',
+    said: 'Omar says, “A show from 11:30 a.m. to 1:30 p.m. is 10 hours long, because 11 − 1 is 10.”', fix: 'After noon, the clock starts again at 1. From 11:30 to noon is half an hour, and from noon to 1:30 is 1 1/2 hours. Together that is 2 hours.',
+    go: [['How can you pay exactly $0.65 with the fewest coins? Use quarters, dimes and nickels.', '2 quarters, 1 dime and 1 nickel'], ['A clock is 12 minutes fast. It shows 4:05. What is the real time?', '3:53'], ['Lessons are 40 minutes long, with 10 minutes between them. The first one starts at 9:00. When does the third one end?', '11:20']]} });
+R('data', {
+  big: 'A plot shows many numbers at once. Read the title and the labels first, and then look for the smallest, the middle and the largest number.',
+  cap: 'Data: 23, 25, 25, 28, 30, 31, 34, 42, 46. Nine values, already in order.',
+  words: [['Stem', 'The tens digit. It stands on the left.'], ['Leaf', 'The ones digit. Each leaf is one number.'], ['Median', 'The number in the middle when all of them are in order.'], ['Mode', 'The number that is there the most often.'], ['Range', 'The largest number minus the smallest one.']],
+  rules: ['Each X in a line plot is one thing. Count the X’s.', 'Each leaf in a stem-and-leaf plot is one number. Count the leaves, not the stems.', 'To find the median, put the numbers in order. Then count in from both ends.', 'Longer than 3 does not include 3. At least 3 does.'],
+  ex: { q: 'Use the plot in the picture. What are the median, the mode and the range?', steps: ['There are 9 numbers, so the middle one is the fifth: 30.', '25 is there twice, and all others are there once.', 'The range: 46 − 23 = 23.'], a: 'The median is 30, the mode is 25, and the range is 23.' },
+  ex2: { q: 'Test style: A line plot of ribbon pieces has 4 X’s above 1/4 foot, 3 X’s above 1/2 foot and 2 X’s above 3/4 foot. How long are all of the pieces together?', steps: ['4 × 1/4 = 1 foot.', '3 × 1/2 = 1 1/2 feet.', '2 × 3/4 = 6/4, and that is 1 1/2 feet.', '1 + 1 1/2 + 1 1/2 = 4.'], a: 'All of the pieces together are 4 feet long.' },
+  watch: 'If a number is there three times, it counts three times. Do not skip the ones that look the same.',
+  tip: 'Cross out one number at each end, again and again. The last one in the middle is the median.',
+  life: 'You see plots and graphs in weather reports, in sports news and on the back of a cereal box.',
+  test: 'Many tests ask for two things in one question, such as “how many pieces” and “how long together.” Underline what you must find.',
+  quick: [['4 | 2 in a plot is which number?', '42'], ['Median of 3, 8, 9, 12, 20?', '9'], ['Range of 15, 22, 40?', '25'], ['Mode of 6, 7, 7, 9?', '7'], ['Challenge: 3 X’s above 1 1/2. How much together?', '4 1/2']],
+  deep: { why: 'Why do people look at the middle number, and not only at the largest one? In five ball games, a team scores 20, 22, 23, 25 and 60 points. The 60 was one lucky day. If you say “the team scores 60,” your friends expect too much. The median, 23, tells much better how the team plays on most days.',
+    q: 'Eight friends write down how many minutes they walk to school: 6, 9, 12, 12, 15, 18, 21, 27. A ninth friend walks 30 minutes. How do the median and the range change?',
+    steps: ['Before: 8 numbers have two in the middle, 12 and 15. Halfway between them is 13 1/2.', 'The range is 27 − 6 = 21.', 'After: 9 numbers have one in the middle, the fifth: 15.', 'The new range is 30 − 6 = 24.'], a: 'The median grows from 13 1/2 to 15 minutes, and the range grows from 21 to 24 minutes.',
+    said: 'Ella says, “A plot with the stems 2, 3 and 4 shows three numbers.”', fix: 'Count the leaves, and not the stems. Each stem can have many leaves, and each leaf is one number.',
+    go: [['Find five numbers with a median of 10 and a range of 6.', 'For example 7, 9, 10, 11, 13'], ['A line plot has 12 X’s. 5 are above 1/2, and the others are above 1. How much is it all together?', '9 1/2'], ['Can the mode be the smallest number of all?', 'Yes, for example in 2, 2, 5, 8.']]} });
 })();

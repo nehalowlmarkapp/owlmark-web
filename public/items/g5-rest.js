@@ -26,7 +26,7 @@ window.OWL_MATH_LV('5', 'g5rt-', ({ lv, tbl }) => {
     'The edge of the board is a straight line, so both sides together are 180°. | The other side: 180 − 57 = 123. | Two equal angles: 123 ÷ 2 = 61.5. | Each of them measures 61.5°.',
     { hint: 'Both sides of the blade together make a straight line.' });
   lv(A, 2, 'The minute hand of a clock goes all the way around in 60 minutes. Through how many degrees does it turn in 20 minutes?', ['120°', ['20°', '20 is the number of minutes.'], ['60°', 'This is the turn in 10 minutes.'], ['180°', 'This is the turn in half an hour.']],
-    'A full turn is 360°. | 20 minutes are one third of an hour. | 360 ÷ 3 = 120, so it turns through 120°. || Why divide by 3? 20 minutes fit into 60 minutes three times.', { hint: 'What part of an hour is 20 minutes?' });
+    'A full turn is 360°. | 20 minutes is one third of an hour. | 360 ÷ 3 = 120, so it turns through 120°. || Why divide by 3? 20 minutes fit into 60 minutes three times.', { hint: 'What part of an hour is 20 minutes?' });
 
   lv(C, 4, 'A city map has the points on the card. 1 unit on the grid is 0.25 mile. A bus drives along the grid lines from the station to the museum and then to the zoo. How many miles is that?', ['4 miles',
     ['16 miles', 'This is the number of units. Each one is only 0.25 mile.'], ['2.25 miles', 'This is only the way to the museum.'], ['1.75 miles', 'This is only the way from the museum to the zoo.']],

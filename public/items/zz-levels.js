@@ -161,6 +161,15 @@
   RSV('4', `4gen-prime3-03..04 4gen-prime3-07 4gen-prime2-05 4gen-prime2-07..09 g4r-114 g4r-291 g4t-0029 g4t-0031 g4o-0020 4gen-patx3-08 g4k-0022 g4r-123 4gen-pat2-06 4gen-equiv3-04 4gen-equiv3-07 g4r-166 g4r-305 4gen-fcmp2-09 4gen-fcmp2-11 g4t-0035`);
   RSV('4', `4gen-dec2-08..10 4gen-dec2-15 4gen-hund2-02 4gen-hund2-04..05 4gen-tenth2-03..04 4gen-tenth2-07 g4o-0014 g4r-327 4gen-tenhund3-08..09 g4k-0017 g4k-0019 g4r-171 g4r-185 g4v-0029..30 g4v-0032 g4v-0034 g4v-0036 b4decas-g5r-73..79 b4decas-g5r-81 b4decas-g5r-83..84 b4decas-g5r-87 b4decas-g5t-0045..47 4gen-faddw2-12 4gen-faddw3-14 g4k-0011 4gen-addsub3-12..13 4gen-addsub3-18 g4r-143 g4r-338 4gen-angle2-06..07 4gen-missang2-15 4gen-missang3-09 g4k-0028 g4r-192 g4r-347 g4v-0046..48 g4t-0060..61`);
   RSV('4', `b4solid-5gen-solids1-04 b4solid-5gen-solids2-04 b4solid-5gen-solids3-05 b4solid-g5r-362 b4solid-g5r-365 4gen-area1-04..06 4gen-area2-02..03 4gen-area3-08 g4k-0014 g4r-201 g4r-212 g4r-356 g4t-0063 g4t-0065 g4o-0023 b4vol-5gen-vol3-10 b4vol-5gen-vol3-15..16 b4vol-g5r-248..250 b4vol-g5t-0040..41 b4vol-g5k-0015`);
+  // conversions, time, data, chance, line graphs, money: same template, other numbers
+  RSV('4', `4gen-conv1-05 4gen-conv1-06 4gen-conv2-01 4gen-conv2-02 4gen-conv3-02 4gen-conv3-06 g4r-221 g4r-222 g4r-223 g4r-225 g4r-227 g4r-229 g4r-230 g4r-231
+    4gen-money2-09 4gen-time3-15 4gen-money3-05 4gen-money3-06 4gen-money3-08 g4v-0060 g4v-0062
+    4gen-lpf1-02 4gen-lpf1-06 4gen-lpf1-14 4gen-lpf1-15 4gen-lpf2-18 4gen-lpf2-21 4gen-lpf2-22 4gen-stem2-02 4gen-stem2-04 4gen-stem2-08 4gen-stem2-09 4gen-stem2-12 4gen-stem2-13 4gen-stem2-18 4gen-stem2-19
+    4gen-stem3-11 4gen-stem3-12 4gen-stem3-14 4gen-stem3-15 4gen-stem3-16 4gen-stem3-17 4gen-stem3-18 4gen-stem3-19 4gen-stem3-28
+    b4prob-7gen-space-02 b4prob-7gen-space-04 b4prob-7gen-space-06 b4prob-7gen-space-07 b4prob-7gen-space-09 b4prob-7gen-space-10 b4prob-g7v-0035 b4prob-g7v-0036 b4prob-g7v-0037 b4prob-g7r-bag-02 b4prob-g7r-bag-03 b4prob-g7r-bag-08 b4prob-g7t-0042 b4prob-g7t-0043 b4prob-g7t-0044
+    b4lgr-5gen-lgraph1-10 b4lgr-5gen-lgraph1-17 b4lgr-5gen-lgraph1-22 b4lgr-5gen-lgraph1-23 b4lgr-5gen-lgraph1-30 b4lgr-5gen-lgraph2-03 b4lgr-5gen-lgraph2-08 b4lgr-5gen-lgraph2-12 b4lgr-5gen-lgraph2-13 b4lgr-5gen-lgraph2-18 b4lgr-5gen-lgraph2-19 b4lgr-5gen-lgraph2-28
+    b4lgr-5gen-lgraph3-03 b4lgr-5gen-lgraph3-04 b4lgr-5gen-lgraph3-06 b4lgr-5gen-lgraph3-07 b4lgr-5gen-lgraph3-26 b4lgr-5gen-lgraph3-30 b4lgr-g5r-349
+    tp-tx-4-profit-02 tp-tx-4-profit-03 tp-tx-4-profit-06 tp-tx-4-profit-08 tp-tx-4-profit-09 tp-tx-4-allow-08 tp-tx-4-allow-10 tp-tx-4-fixed-03 tp-tx-4-fixed-04 tp-tx-4-fixed-08`);
 
   // Grade 4 math, against the 2025 and 2026 MCAS results.
   LV('4', 3, `4gen-tenhund3* g4m-0020 g4m-0133 4gen-round3* g4m-0006 g4m-0111 g4r-68..71 4gen-rem3* g4m-0113..114 4gen-prime2* g4o-0018..20 4gen-patx3*

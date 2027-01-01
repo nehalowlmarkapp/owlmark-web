@@ -344,7 +344,7 @@ T('decmd', {
       why: 'Step 1: 0.08 has two places after the point, so multiply both numbers by 100.\nStep 2: 480 ÷ 8 = 60.\nStep 3: Check: 60 × 0.08 = 4.8.',
       wrong: [['6', 'You multiplied 4.8 by 10 only. Multiply both numbers by 100.'], ['0.6', 'Dividing by a number less than 1 gives a larger answer.'], ['600', 'Check it: 600 × 0.08 = 48.']] },
     { q: 'A wire of 9.6 meters is cut into 4 equal pieces. How long is each piece?', a: '2.4 meters',
-      why: 'Step 1: 9.6 meters are 96 tenths of a meter.\nStep 2: 96 tenths ÷ 4 = 24 tenths.\nStep 3: 24 tenths are 2.4, so each piece is 2.4 meters long.',
+      why: 'Step 1: 9.6 meters is 96 tenths of a meter.\nStep 2: 96 tenths ÷ 4 = 24 tenths.\nStep 3: 24 tenths are 2.4, so each piece is 2.4 meters long.',
       wrong: [['24 meters', 'A piece cannot be longer than the whole wire.'], ['0.24 meter', 'Check it: 4 × 0.24 is less than 1.'], ['38.4 meters', 'You multiplied.']] }],
   tip: 'Estimate first. Then you know where the decimal point belongs.' });
 
@@ -1241,7 +1241,7 @@ T('coord', {
 T('conv', {
   emoji: '📏', title: 'Many small ones or a few large ones', re: '.',
   about: 'To change to a smaller unit, multiply. To change to a larger unit, divide. The length or the weight itself stays the same.',
-  hook: 'Measure a door with your hand, and then with your thumb. You need many more thumbs than hands, but the door did not grow. It is the same with units. 7 feet are 84 inches, because each foot has 12 inches. Smaller unit, larger number: multiply. Larger unit, smaller number: divide. If you are not sure, ask yourself, “Must the number get larger or smaller?” Then you know what to do.',
+  hook: 'Measure a door with your hand, and then with your thumb. You need many more thumbs than hands, but the door did not grow. It is the same with units. 7 feet is 84 inches, because each foot has 12 inches. Smaller unit, larger number: multiply. Larger unit, smaller number: divide. If you are not sure, ask yourself, “Must the number get larger or smaller?” Then you know what to do.',
   pic: null, ask: 'Mia has 3 boards. Each one is 2 feet 8 inches long. How long are they together, in feet?',
   fig: { k: 'tbl', h: ['Unit', 'In inches'], rows: [['2 feet', '24'], ['8 inches', '8'], ['1 board', '32'], ['3 boards', '?']] }, cap: 'It is easier to multiply when all of the board is in one unit.',
   bridge: 'The water bottles had liters and milliliters. The boards have feet and inches, and you also start with the smaller unit.',
