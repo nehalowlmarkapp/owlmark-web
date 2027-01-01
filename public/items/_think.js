@@ -19,13 +19,13 @@ window.OWL_THINK = (key, pre, build) => {
 /* OWL_TIPS(bank key, { id: { h: hint, n: [[wrong choice, note], ...], y: Why line, s: a new explanation } }): adds the hint and the notes to questions that were written before these fields existed. */
 window.OWL_TIPS = (key, m) => {
   const B = (window.OWL_BANK || {})[key]; if (!B) return;
-  // Grades 6 to 8 share their science topics (s68-share.js). A copy has the id of its original with s6-x, s7-x, s8-x or s8-r in front, so it gets the same hint and notes.
-  const own = id => id.replace(/^(s[678]-x|s8-r)/, ''), copies = {};
-  if (/^S[678]$/.test(key)) for (const k of ['S6', 'S7', 'S8']) for (const it of window.OWL_BANK[k].items) { const o = own(it.id); if (m[it.id] && k === key) continue; (copies[o] = copies[o] || []).push(it); }
+  // Grades 6 to 8 share their science topics (s68-share.js, _sthink.js). A copy of a question in another grade gets the same hint, notes and steps.
+  const sig = it => JSON.stringify([it.stem, it.choices, it.parts, it.tiles, it.text, it.fig && it.fig.rows, it.psg]), copies = {};
+  if (/^S[678]$/.test(key)) for (const k of ['S6', 'S7', 'S8']) for (const it of window.OWL_BANK[k].items) { if (k === key && m[it.id]) continue; const o = sig(it); (copies[o] = copies[o] || []).push(it); }
   const by = {}; for (const it of B.items) if (m[it.id]) by[it.id] = it;
   for (const id in m){ const it = by[id], { h, n, y, s } = m[id]; if (!it) throw new Error('OWL_TIPS: no question ' + id);
     if (n && it.type === 'mc' && n.some(([c]) => !it.choices.some(x => String(x) === c))) throw new Error('OWL_TIPS: choices of ' + id);
-    for (const x of [it, ...(copies[own(id)] || []).filter(x => x !== it && x.stem === it.stem && JSON.stringify(x.choices) === JSON.stringify(it.choices))]){
+    for (const x of [it, ...(copies[sig(it)] || [])]){
       if (h) x.hint = h; if (n) x.cn = Object.fromEntries(n);
       if (s) x.why = s;
       if (y) x.why = x.why.split('\n').map((l, i, a) => i === a.length - 1 && /^Why/.test(l) ? y : l).join('\n'); } }
