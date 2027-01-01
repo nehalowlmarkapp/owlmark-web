@@ -173,9 +173,19 @@ const make = ({ svg, esc, T }) => {
     return title(f) + svg(300, 272, f.alt || 'A round Earth with four people standing on different sides of it. Each one holds a ball.', c);
   };
 
-  return { circuit, ramp, mooncal, phases, web, shadow, bowl, stream, layers, orbit, spin, ray, globe };
+  /* ---- Distance and time graph of one or more trips: x and y = { max, step, label }, lines = [{ pts: [[t, d]...], name, at: [t, d] of the name }] ---- */
+  const trip = f => { const x0 = 46, x1 = 322, y0 = 34, y1 = 234, X = t => +(x0 + (x1 - x0) * t / f.x.max).toFixed(1), Y = d => +(y1 - (y1 - y0) * d / f.y.max).toFixed(1), COL = ['#0f7c8c', '#e8492e', '#8a5bd6'];
+    let c = '';
+    for (let t = 0; t <= f.x.max + 1e-9; t += f.x.step) c += `<line x1="${X(t)}" y1="${y0}" x2="${X(t)}" y2="${y1}" stroke="${DIM}" stroke-width="0.7"/>` + T(X(t), y1 + 18, String(+t.toFixed(2)), 'font-size="13"');
+    for (let d = 0; d <= f.y.max + 1e-9; d += f.y.step) c += `<line x1="${x0}" y1="${Y(d)}" x2="${x1}" y2="${Y(d)}" stroke="${DIM}" stroke-width="0.7"/>` + T(x0 - 7, Y(d) + 5, String(+d.toFixed(2)), 'font-size="13" text-anchor="end"');
+    c += line(x0, y1, x1, y1) + line(x0, y0, x0, y1) + T(4, 18, f.y.label, 'font-size="14" font-weight="700" text-anchor="start"') + T((x0 + x1) / 2, y1 + 40, f.x.label, 'font-size="14" font-weight="700"');
+    f.lines.forEach((l, i) => { c += `<polyline points="${l.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}" ${NF} stroke="${COL[i]}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>` + l.pts.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="${COL[i]}"/>`).join('') + (l.name ? T(X(l.at[0]), Y(l.at[1]), l.name, 'font-size="14" font-weight="700"') : ''); });
+    return title(f) + svg(338, y1 + 48, f.alt || `A graph with time across and distance up. ${f.lines.map(l => (l.name ? l.name + ': ' : '') + l.pts.map(p => p[0] + ', ' + p[1]).join('; ')).join('. ')}`, c);
+  };
+
+  return { trip, circuit, ramp, mooncal, phases, web, shadow, bowl, stream, layers, orbit, spin, ray, globe };
 };
 // Same table as the grade 6-8 figures (figs68.js): each kind is called as fn(figure, helpers).
 let kinds = null; const F = window.OWL_FIGS = window.OWL_FIGS || {};
-for (const k of ['circuit', 'ramp', 'mooncal', 'phases', 'web', 'shadow', 'bowl', 'stream', 'layers', 'orbit', 'spin', 'ray', 'globe']) F[k] = (f, h) => (kinds = kinds || make(h))[k](f);
+for (const k of ['trip', 'circuit', 'ramp', 'mooncal', 'phases', 'web', 'shadow', 'bowl', 'stream', 'layers', 'orbit', 'spin', 'ray', 'globe']) F[k] = (f, h) => (kinds = kinds || make(h))[k](f);
 }

@@ -178,7 +178,7 @@ R('land', {
     ex: { q: 'A radio reporter says, "The barometer has been falling since this morning. The wind is getting stronger, and a cold front will arrive at about 4 p.m." Your class wants to have a picnic from 3 to 5 p.m. What should the class do, and why?',
       steps: ['A falling barometer means that the air pressure is dropping. This is a sign of clouds and rain.', 'At a cold front, cold air pushes the warm air up fast. Tall clouds form, and it often rains hard.', 'The front arrives at 4 p.m. This is in the middle of the picnic.'],
       a: 'The class should have the picnic on another day, because the falling pressure and the cold front will most likely bring heavy rain at about 4 p.m.' },
-    ex2: { q: 'Test style. City A is on the coast, and City B is 500 miles inland. Both are the same distance from the equator, and both are low. City A has an average high of 52°F in January and 68°F in July. City B has 30°F in January and 88°F in July. What makes the two climates so different?',
+    ex2: { q: 'Test style. City A is on the coast, and City B is 500 miles inland. Both are the same distance from the equator, and both are low. City A has an average high of 52°F in January and 68°F in July. In City B, it is 30°F in January and 88°F in July. What makes the two climates so different?',
       steps: ['Find out how much each city changes. City A: 68 − 52 = 16 degrees. City B: 88 − 30 = 58 degrees.', 'The distance from the equator and the height are the same. So look at the ocean.', 'Water warms up slowly and cools down slowly. So the ocean keeps City A mild.'],
       a: 'The ocean makes the difference. City A is next to it and changes by only 16 degrees. City B is far away from it and changes by 58 degrees.' },
     deep: { why: 'One number does not make a forecast. Look at how the numbers change, and check if they all point to the same weather. With climate it is the other way around. One unusual day does not matter, because climate is the average of many years.',
@@ -237,4 +237,32 @@ R('land', {
     ex2: { q: 'A student lets bacteria grow on a jelly plate. Then she puts three small paper circles on it. Circle 1 was dipped in water, Circle 2 in hand soap, and Circle 3 in a strong cleaner. The next day, there is an empty ring around some of the circles, where no bacteria grow: 0 millimeters at Circle 1, 4 at Circle 2, and 11 at Circle 3. Which one stopped the bacteria best, and why did she use the circle with water?',
       steps: ['An empty ring means that the bacteria could not grow there. So a wide ring means that it worked well.', 'Compare the rings: 0, 4 and 11 millimeters. Circle 3 has the widest one.', 'Circle 1 shows what the paper and the water do without any soap. They do nothing.'],
       a: 'The strong cleaner stopped the bacteria best, with a ring of 11 millimeters. She needed the circle with water to be sure that the soap and the cleaner made the rings, and not the wet paper.' } });
+  // ---------- Static electricity and electromagnets ----------
+  R('static', {
+    big: 'Rubbing can build up a static charge. It stays on an object until it jumps, as in a shock from a doorknob or in lightning. In a circuit, charge flows all the time. When it flows through a coil of wire, the coil becomes an electromagnet: a magnet that you can turn on and off.',
+    ex: { q: 'On a cold, dry day, Mrs. Diaz starts to pump gas. Because of the wind, she sits down in her car again. After two minutes, she slides out and walks to the pump. A sign says: "Touch metal away from the pump before you touch the nozzle." Why should she do this?',
+      steps: ['Her coat rubs on the seat when she slides out. So a charge builds up on her body.', 'In dry air, the charge stays there until she touches metal. Then it jumps, and there is a small spark.', 'Near the nozzle, there can be gasoline in the air, and a spark could set it on fire. Away from the pump, a spark does no harm.'],
+      a: 'She should touch the metal of her car door first. Then the charge jumps there, and not near the gasoline.' },
+    ex2: { q: 'Test style. At a recycling plant, a belt carries steel cans and aluminum cans. A large electromagnet hangs over the belt. Which cans does it lift? How does the worker get them off the magnet again?',
+      steps: ['Magnets pull on iron and steel. They do not pull on aluminum.', 'So the steel cans go up, and the aluminum cans stay on the belt.', 'An electromagnet pulls only while electricity flows through its coil.'],
+      a: 'It lifts only the steel cans. The worker moves the magnet over a bin and turns the electricity off. Then the magnet lets go, and the cans fall into the bin.' } });
+  // ---------- Sound ----------
+  R('sound', {
+    big: 'Every sound starts with something that vibrates, which means that it moves back and forth very fast. The vibration passes from particle to particle through air, water or a solid until it gets to your ear. More energy makes a sound louder. Faster vibrations make it higher. With no particles, there is no sound, and this is why space is silent.',
+    ex: { q: 'On the Fourth of July, Ana watches the fireworks across a lake. She sees a flash, and 4 seconds later she hears the boom. In air, sound goes about 1,100 feet in a second. A mile is 5,280 feet. Are the fireworks more or less than a mile away?',
+      steps: ['Light gets to you almost at once. So the 4 seconds is the time that the sound took.', 'Sound goes 1,100 feet in each second. 4 × 1,100 = 4,400.', 'Compare 4,400 feet with 5,280 feet.'],
+      a: 'The fireworks are about 4,400 feet away. This is a little less than a mile.' } });
+  // ---------- Energy of moving things ----------
+  R('kinetic', {
+    big: 'Everything that moves has energy of motion. It is also called kinetic energy. An object has more of it when it is faster and when it has more mass. Energy can wait as stored energy, for example at the top of a hill. When objects hit each other, energy goes from one to the other, and a part of it becomes sound and heat.',
+    ex2: { q: 'Test style. Two eggs fall from the same height, 5 feet. Egg A lands on a stone floor and breaks. Egg B lands on thick, soft foam and does not break. The eggs are the same. Did Egg B have less energy when it landed? Why does a bike helmet have foam inside?',
+      steps: ['The eggs have the same mass and fall from the same height. So they land at the same speed and with the same energy.', 'The stone floor does not bend. So the egg stops at once, and its energy breaks the shell.', 'The foam bends. It takes the energy in slowly, over a longer way.'],
+      a: 'No, both eggs had the same energy. The foam took it in slowly and saved Egg B. The foam in a helmet does the same for your head.' } });
+  // ---------- Speed and motion graphs ----------
+  R('motion', {
+    big: 'Speed tells how far something goes in a certain time. Divide the distance by the time to find it. A graph of distance and time shows the whole trip in one line. If you can read the line, you know when the object was fast, when it was slow, when it stood still, and when it came back.',
+    ex2: { q: 'Test style. A school bus drives 12 miles to school. It takes 30 minutes, and it stops 6 times to let children get on. Between the stops, it goes 35 miles per hour. What is its average speed for the whole trip, and why is it lower than 35?',
+      steps: ['The bus goes 12 miles in 30 minutes.', 'An hour has two times 30 minutes. So in an hour, the bus would go 2 × 12 = 24 miles.', 'At each stop, the time goes on, but the bus gets no farther.'],
+      a: 'The average speed is 24 miles per hour. It is lower than 35, because the time at the 6 stops counts, too.' },
+    deep: { steps: ['Find the time of each ride. Bea rides from 9:00 to 9:30, which is 30 minutes. Cal rides from 9:10 to 9:30, which is 20 minutes.', 'The distance is the same, 6 kilometers. Cal takes less time, so he is faster.', 'Bea\'s line starts at 9:00. Cal\'s line starts at 9:10 and is steeper.', 'Both lines end at the same point: 9:30 and 6 kilometers.'] } });
 })();
