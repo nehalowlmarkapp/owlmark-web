@@ -233,7 +233,7 @@
   LV('1', 5, `g1y-0001 g1y-0003 g1h-0005 g1y-0005 g1aa-0002 g1j-0006 g1y-0007 g1i-0002 g1y-0009 g1y-0012 g1h-0021 g1y-0013..014 g1i-0009 g1y-0015 g1h-0033 g1y-0017 g1y-0018..019
     g1h-0041 g1y-0020..021 g1j-0019 g1h-0044 g1aa-0007..008 g1y-0024 g1y-0025..026 g1i-0013 g1y-0027 g1i-0020 g1h-0068 g1y-0029 g1aa-0003 g1i-0036 g1j-0026 g1aa-0009 g1i-0026
     g1y-0031 g1y-0033 g1aa-0005 g1i-0027 g1y-0035 g1h-0089 g1j-0027`);
-  RSV('1', `g1r-3 g1r-4 g1r-5 g1r-8 g1r-9 g1r-11 g1r-15 g1r-21 g1r-24 g1r-25 g1r-26 g1r-32 g1r-47 g1r-48 g1r-49 g1r-58 g1r-61 g1r-62 g1r-63 g1r-66 g1r-67 g1r-68
+  RSV('1', `g1h-0069 g1h-0070 g1m-0015 g1y-0034 g1r-3 g1r-4 g1r-5 g1r-8 g1r-9 g1r-11 g1r-15 g1r-21 g1r-24 g1r-25 g1r-26 g1r-32 g1r-47 g1r-48 g1r-49 g1r-58 g1r-61 g1r-62 g1r-63 g1r-66 g1r-67 g1r-68
     g1r-73 g1r-74 g1r-75 g1r-80 g1r-82 g1r-83 g1r-92 g1r-93 g1r-95 g1r-99 g1r-100 g1r-101 g1r-104 g1r-105 g1r-106 g1r-107 g1r-110 g1r-114 g1r-121 g1r-123
     g1r-127 g1r-130 g1r-132 g1r-133 g1r-147 g1r-161 g1r-162 g1r-163`);
   KEEP('1', 6, `1gen-which 1gen-solid 1gen-skip3 1gen-cmp1 1gen-more2 1gen-word1 1gen-unk3 1gen-eqparts 1gen-clips1 1gen-clips2 1gen-order2 1gen-order3 1gen-shape2`);

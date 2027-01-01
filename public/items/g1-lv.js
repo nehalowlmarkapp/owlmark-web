@@ -125,7 +125,7 @@ window.OWL_MATH_LV('1', 'g1lv-', ({ lv }) => {
   M('Look at the note. Ben wants to give 1 cookie to each of his 14 friends. How many more cookies does he need?', 5, 'Ben has 9 cookies, and he needs 14. | Go from 9 to 14. | 14 − 9 = 5 more cookies.', { u: 'cookies', ...card('In the kitchen', '', [['Cookies', '9'], ['Apples', '3']]) });
 
   T('eq', 'AR.2.3', 'Why must both sides be the same? The equal sign tells you that.');
-  M('Pip writes 8 + 2 = 10 + 3 = 13. The teacher says that one equal sign is wrong. Why?', ['8 + 2 is not the same as 10 + 3.', '10 + 3 is not the same as 13.', '8 + 2 is not the same as 10.', 'You can not use the number 13.'], 'Work out each part: 8 + 2 = 10. | 10 + 3 = 13. | 10 and 13 are not the same. | So 8 + 2 is not the same as 10 + 3.');
+  M('Pip writes 8 + 2 = 10 + 3 = 13. The teacher says that one equal sign is wrong. Why?', ['8 + 2 is not the same as 10 + 3.', '10 + 3 is not the same as 13.', '8 + 2 is not the same as 10.', 'You cannot use the number 13.'], 'Work out each part: 8 + 2 = 10. | 10 + 3 = 13. | 10 and 13 are not the same. | So 8 + 2 is not the same as 10 + 3.');
   M('What number makes this true? 9 + 3 = ☐ + 2', ['10', '12', '14', '4'], 'Work out the first side: 9 + 3 = 12. | The other side must be 12, too. | 10 + 2 = 12, so the number is 10.');
 
   T('frac', 'FR.1.1', 'Why must the parts be equal? Only equal parts are halves or fourths.');
