@@ -109,7 +109,7 @@ set('SC.5.E.5.1', 'es', 'p5light', 'Old Light', [
   ['mc', 2, 'What does a LONGER time in the table tell you?', ['The object is farther away.', 'The object is much hotter.', 'The object is much older.', 'The object moves faster.'],
     'Light always travels at the same speed through space. | So if it needs more time, it has a longer way to go. | The Moon is the closest, and the Andromeda galaxy is by far the farthest.'],
   ['mc', 4, 'A student is 10 years old. The student looks at the nearest star after the Sun. How old was the student when this light LEFT the star?', ['About 6 years old', 'About 4 years old', 'About 10 years old', 'About 14 years old'],
-    'How long was the light on its way? | It needed 4.2 years. | 10 − 4.2 = 5.8, so the student was almost 6 years old. We see the star as it was then, and not as it is today.'],
+    'How long was the light on its way? | It took 4.2 years. | 10 − 4.2 = 5.8, so the student was almost 6 years old. We see the star as it was then, and not as it is today.'],
   ['ebsr', 4, 'The Sun looks much bigger and brighter than the nearest star after it. What is the best reason?', ['The Sun is much closer to us.', 'The Sun is the biggest star of all.', 'The Sun is the only star that gives light.', 'The Sun is a planet and not a star.'],
     ['Which data support your answer?', ['8.3 minutes and 4.2 years', '1.3 seconds and 8.3 minutes', '4.2 years and 2.5 million years', '1.3 seconds and 2.5 million years']],
     'Think of a flashlight close to you and one on a far hill. | The close one looks brighter, even if both are alike. | Light from the Sun needs only minutes, but light from the nearest other star needs years. The Sun is a star of middle size.'],

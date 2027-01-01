@@ -123,7 +123,7 @@ R('land', {
     big: 'The solar system is the Sun and everything that goes around it: eight planets, their moons, asteroids and comets. The Sun is a star, one of about 100 billion stars in our galaxy, the Milky Way.',
     ex: { q: 'Jupiter goes around the Sun once in about 12 Earth years. Ava turns 10 today. Today, Jupiter is next to a bright star in the night sky. How old will Ava be when Jupiter has gone around the Sun once and is near this star again?',
       steps: ['One trip of Jupiter around the Sun takes about 12 Earth years.', 'The star is so far away that it stays in its place in the picture of the sky. So we only need the time for one trip.', 'Add 12 years to her age: 10 + 12 = 22.'],
-      a: 'Ava will be about 22 years old, because Jupiter needs about 12 Earth years for one trip around the Sun.' },
+      a: 'Ava will be about 22 years old, because Jupiter takes about 12 Earth years for one trip around the Sun.' },
     ex2: { q: 'Test style. An astronomer finds an object that is 60 miles wide. It is made of rock, it goes around Mars, and it does not give off light. Is it a planet, a moon, an asteroid or a star?',
       steps: ['It does not give off light, so it is not a star.', 'Ask what it goes around. Planets and asteroids go around the Sun.', 'This object goes around Mars, and Mars is a planet.'],
       a: 'It is a moon, because it goes around a planet. Its size does not decide this.' },
@@ -132,4 +132,30 @@ R('land', {
       q: 'What pattern do you see in the table? Is the longer path the only reason why the year of Jupiter is so long?',
       steps: ['Read the table from top to bottom. When the distance grows, the year gets longer.', 'Jupiter is about 5 times as far from the Sun as Earth, so its path is about 5 times as long.', 'If the longer path were the only reason, its year would be about 5 Earth years long. But it is about 12 years long.', 'So there must be a second reason. Jupiter also moves more slowly than Earth, because the pull of the Sun is weaker out there.'],
       a: 'The farther a planet is from the Sun, the longer its year. The longer path is not the only reason for the long year of Jupiter. Jupiter also moves more slowly than Earth.' } });
+  R('rocks', {
+    big: 'Rocks are made of minerals. Tests such as hardness and streak tell you which mineral you have. Rocks belong to three groups, and each group is named for the way the rock was made. People use rocks and minerals every day, and nature needs a very long time to make new ones.',
+    ex: { q: 'Ray finds a clear mineral with flat sides. His fingernail (hardness 2.5) cannot scratch it, but a steel nail (hardness 5.5) can. His book lists gypsum (2), fluorite (4) and quartz (7). Which mineral could it be?',
+      steps: ['The fingernail cannot scratch it. So its hardness is more than 2.5, and it is not gypsum.', 'The steel nail scratches it. So its hardness is less than 5.5, and it is not quartz.', 'Only fluorite, with a hardness of 4, lies between 2.5 and 5.5.'],
+      a: 'It could be fluorite, because its hardness of 4 lies between the fingernail (2.5) and the steel nail (5.5).' },
+    ex2: { q: 'Test style. A layer of mud with clam shells became rock at the bottom of a sea. Later, the rock was pushed deep into Earth, where it got hot and was pressed, but did not melt. Now the shells are gone, and the rock splits into flat sheets. Which kind of rock was it first, and which kind is it now?',
+      steps: ['Mud and shells in a layer were pressed into rock. This is sedimentary rock.', 'Then heat and pressure changed the rock.', 'It did not melt, so it did not become igneous rock. It became metamorphic rock.'],
+      a: 'First it was a sedimentary rock, and now it is a metamorphic rock.' },
+    deep: { why: 'A rock is like a diary. Large crystals, thin layers, fossils and wavy stripes each tell you about a time in its life. Some rocks even have two stories in one piece. Learn to read the signs, and you will know what happened to a rock long before there were people.',
+      read: 'A piece of rock from a volcano\nLarge white crystals: up to 12 millimeters long\nGray rock around them: crystals too small to see\nLayers: none\nFossils: none',
+      q: 'How can one piece of rock have both large crystals and crystals that are too small to see?',
+      steps: ['There are no layers and no fossils, and the rock comes from a volcano. So it is igneous rock.', 'Large crystals need a lot of time. So the melted rock began to cool slowly, deep under the volcano.', 'Tiny crystals mean that melted rock cooled quickly. This happens at the surface.', 'So the melted rock came up with some large crystals already in it. Then everything around them cooled quickly.'],
+      a: 'The rock cooled in two parts. First it cooled slowly under the ground, and the large crystals grew. Then the volcano erupted, and the rest cooled so quickly that its crystals stayed tiny.' } });
+  R('energy', {
+    big: 'Energy makes things move, change or get warm. It has many forms, such as light, heat, sound, electrical energy, chemical energy and the energy of motion. Energy can change from one form into another, but it never gets lost.',
+    ex: { q: 'A radio for camping has a handle and a small battery inside. You turn the handle for one minute. Then you put the radio down, and it plays music for ten minutes. Which forms does the energy take, from your hand to the music?',
+      steps: ['Your hand turns the handle. This is energy of motion.', 'A small machine in the radio turns the motion into electrical energy.', 'You are not turning any more, but the music plays. So the energy was stored in the battery as chemical energy.', 'The battery gives electrical energy to the speaker, and the speaker makes sound.'],
+      a: 'The energy goes from motion to electrical energy, then to chemical energy in the battery, back to electrical energy, and then to sound.' },
+    ex2: { q: 'Test style. A computer takes in 100 units of electrical energy. Out of these, 12 units become light, 3 units become sound, and 5 units become moving air from its fan. How many units become heat?',
+      steps: ['Add the forms that you know: 12 + 3 + 5 = 20 units.', 'What goes in must come out. So subtract: 100 − 20 = 80 units.'],
+      a: '80 units become heat. This is why the bottom of a laptop gets so warm.' },
+    deep: { why: 'Energy is easiest to follow when you ask two questions at each step. Which form goes in? Which forms come out? When you add everything that comes out, you always get what went in. If some of it seems to be missing, look for heat.',
+      read: 'A roller coaster without a motor\nStart: 150 feet high, 0 miles per hour\nFirst valley: 0 feet high, 65 miles per hour\nSecond hill: 100 feet high, 35 miles per hour',
+      q: 'Where does the car have the most energy of motion? And why can the second hill not be as high as the start?',
+      steps: ['Energy of motion is largest where the speed is largest. This is in the first valley, at 65 miles per hour.', 'At the start, all of the energy is stored by height. It is the only energy that the car gets.', 'On the way, the wheels rub on the track, and the car pushes through the air. This turns some of the energy into heat.', 'So the energy that is left is less than at the start, and it is not enough for a hill of 150 feet.'],
+      a: 'The car has the most energy of motion in the first valley. The second hill must be lower than the start, because some of the energy has turned into heat on the way.' } });
 })();

@@ -104,7 +104,7 @@ set('OWL5.SEASON', 'es', 'p5cities', 'Four Cities, Two Days', [
 // ===== The Moon =====
 set('OWL5.MOON', 'es', 'p5diary', 'The Moon Diary', [
   'Leo keeps a diary of the Moon. He writes down its shape and the time when it rises. On some days, clouds are in the way, so he has four good entries.',
-  'From one new Moon to the next, the Moon needs about 29 and a half days.'],
+  'From one new Moon to the next, the Moon takes about 29 and a half days.'],
   tbl(['Date', 'Shape', 'The Moon rises at about'], [['May 1', 'new Moon (not seen)', '6 a.m.'], ['May 8', 'first quarter (right half lit)', 'noon'], ['May 15', 'full Moon', '6 p.m.'], ['May 23', 'last quarter (left half lit)', 'midnight']], 'Leo\'s diary'), [
   ['mc', 2, 'On which date will Leo most likely see the next NEW Moon?', ['May 30', 'May 26', 'June 8', 'June 15'],
     'How long is it from one new Moon to the next? | It is about 29 and a half days, and the last one was on May 1. | 1 + 29 = 30, so the next new Moon is on about May 30.'],
