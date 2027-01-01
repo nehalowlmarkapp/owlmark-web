@@ -76,5 +76,16 @@ window.OWL_TIPS('S7', {
 's7-xs6-0031': {"h":"How many cells were there at the start? For Part B, where can the genes of the new cells come from?"},
 's7-xs6-0030': {"h":"Look for an adult that does something for an egg or for its young, and not for itself."},
 's7-xs6-0249': {"h":"Look only at the seed plants in the table. Which of their traits does the parent not have?"},
-'s7-xs6-0141': {"h":"The flowers need bees that carry pollen from male flowers. Which actions bring more bees or keep them alive?"}
+'s7-xs6-0141': {"h":"The flowers need bees that carry pollen from male flowers. Which actions bring more bees or keep them alive?"},
+'s7-xs6-0039': {"h":"Compare the two places: what does one tree get that the other one does not? For Part B, you need trees with similar genes in two places."},
+'s7-xs6-0041': {"h":"You need a result that shows a difference, and a fact that shows that the test was fair."},
+'s7-xs6-0049': {"h":"Nobody took the water away, and it did not soak in. What did the sunlight do to it?"},
+'s7-xs6-0051': {"h":"Gravity pulls down. In which two does water move downward?"},
+'s7-xs6-0061': {"h":"\"Slowly\" is the key word. If air rises slowly over a large area, what kind of clouds and rain do you get?"},
+'s7-xs6-0062': {"h":"An air mass is known for two things: how warm it is and how moist it is."},
+'s7-xs6-0212': {"h":"The evidence must be about the morning of Day 4. What was different from the morning before?"},
+'s7-xs6-0072': {"h":"Picture the two spots of light. Which one is larger, and is a larger spot brighter or dimmer?"},
+'s7-xs6-0074': {"h":"Look for one reason why some places get more heat, and one way in which heat moves to other places."},
+'s7-xs6-0255': {"h":"Check each sentence with every row of the table. One row that does not fit is enough to cross it out."},
+'s7-xs6-0152': {"h":"Compare two towns at a time: first two that differ in their distance from the sea, and then two that differ in height."}
 });
