@@ -284,7 +284,7 @@ set('OWL3.PARTS', 'ls', 'p3beaks', 'The Beak Game', [
     'Which tool could crack nuts? | Only the pliers could. They are short and strong. | A short, thick beak works like the pliers, so this bird can still eat.'],
   ['mc', 3, 'Why is it good if two kinds of birds in one forest have DIFFERENT beaks?', ['They eat different food, so there is more for each kind.', 'They eat the same food, so there is less for each kind.', 'They can trade their beaks when they are hungry.', 'They can each use both beaks at the same time.'],
     'What would happen if all birds ate only worms? | The worms would soon be gone. | With different beaks, the birds eat different things, so they do not take food from each other.'],
-  ['write', 3, 'Draw a new bird in your mind that eats fish. What would its beak and its feet be like? Tell how they help.',
+  ['write', 3, 'Imagine a new bird that eats fish. What would its beak and its feet be like? Tell how they help.',
     ['How can a bird hold a slippery fish?', 'How does it get into the water or over it?'],
     ['Describes a beak that fits, such as long and sharp or with a hook', 'Describes feet that fit, such as webbed feet or long legs', 'Tells how the parts help'],
     'One good answer: My bird has a long, sharp beak to grab a slippery fish. It has webbed feet, so it can swim fast after the fish. Its feathers do not get wet easily.\n\nWhy: The parts of an animal fit the way that it lives and the food that it eats.']]);

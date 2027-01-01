@@ -1,7 +1,7 @@
 {
  "S3-inquiry": [
   "/owl-notes/grade-3-science/thinking-like-a-scientist",
-  "Scientists find things out by asking questions and testing them."
+  "Scientists ask questions and test them."
  ],
  "S3-forces": [
   "/owl-notes/grade-3-science/balanced-and-unbalanced-forces",
@@ -9,15 +9,15 @@
  ],
  "S3-motion": [
   "/owl-notes/grade-3-science/patterns-of-motion",
-  "Some things move in the same way again and again: a swing, a seesaw, the hands of a clock."
+  "Some things move in the same way again and again: a swing, a wheel, the hands of a clock."
  ],
  "S3-magnets": [
   "/owl-notes/grade-3-science/magnets-and-static-electricity",
-  "Most forces need touching: you push a cart with your hands."
+  "A magnet pulls on iron and steel."
  ],
  "S3-gravity": [
   "/owl-notes/grade-3-science/gravity",
-  "Gravity is a pull."
+  "Gravity is a force that pulls things toward the center of Earth."
  ],
  "S3-energy": [
   "/owl-notes/grade-3-science/forms-of-energy",
@@ -25,7 +25,7 @@
  ],
  "S3-lightheat": [
   "/owl-notes/grade-3-science/light-and-heat",
-  "Light travels in a straight line until it hits something."
+  "Light travels in straight lines."
  ],
  "S3-matter": [
   "/owl-notes/grade-3-science/measuring-and-comparing-matter",
@@ -37,123 +37,123 @@
  ],
  "S3-mix": [
   "/owl-notes/grade-3-science/mixing-things-together",
-  "When you put two things together and each one stays what it is, you have a mixture."
+  "A mixture has two or more things in it, and each one stays what it is."
  ],
  "S3-particles": [
   "/owl-notes/grade-3-science/the-tiny-particles-in-matter",
-  "Everything around you is made of tiny bits that are called particles."
+  "All matter is made of tiny particles that are too small to see."
  ],
  "S3-sound": [
   "/owl-notes/grade-3-science/sound",
-  "Every sound begins with something that shakes back and forth very fast."
+  "A sound starts when something vibrates."
  ],
  "S3-circuits": [
   "/owl-notes/grade-3-science/circuits",
-  "Electricity can turn on a light, a fan or a toy, but only if it has a path."
+  "A circuit is a closed path for electricity."
  ],
  "S3-machines": [
   "/owl-notes/grade-3-science/simple-machines",
-  "You do not need an engine to do heavy work."
+  "A simple machine makes work easier."
  ],
  "S3-lifecycle": [
   "/owl-notes/grade-3-science/life-cycles-of-plants-and-animals",
-  "Every living thing changes as it grows."
+  "A life cycle is all the stages in the life of a plant or an animal."
  ],
  "S3-groups": [
   "/owl-notes/grade-3-science/animals-that-live-in-groups",
-  "Many animals live in groups: a pack of wolves, a flock of birds, a herd of musk oxen."
+  "Some animals live alone, and others live in groups."
  ],
  "S3-traits": [
   "/owl-notes/grade-3-science/traits-from-parents-and-from-the-environment",
-  "A trait is a feature of a living thing, such as fur color, leaf shape or height."
+  "A trait is a feature of a living thing, such as eye color, leaf shape or height."
  ],
  "S3-fossils": [
   "/owl-notes/grade-3-science/fossils-and-life-long-ago",
-  "A fossil is evidence of a plant or animal that lived long ago, kept in rock."
+  "A fossil is what is left of a living thing from long ago."
  ],
  "S3-survive": [
   "/owl-notes/grade-3-science/surviving-in-a-habitat",
-  "A habitat is the place where a plant or animal lives."
+  "A habitat is the place where a plant or an animal lives."
  ],
  "S3-plants": [
   "/owl-notes/grade-3-science/how-plants-live-and-grow",
-  "A plant has parts, and each part has a job."
+  "A plant is a living thing that makes its own food."
  ],
  "S3-sorting": [
   "/owl-notes/grade-3-science/sorting-animals-and-plants",
-  "There are so many living things that scientists sort them into groups."
+  "Scientists sort living things by their bodies, not by the place where they live."
  ],
  "S3-seasons": [
   "/owl-notes/grade-3-science/living-things-and-the-seasons",
-  "The seasons bring changes in temperature, in light and in food."
+  "The seasons change the temperature, the daylight, the rain and the food."
  ],
  "S3-food": [
   "/owl-notes/grade-3-science/food-chains",
-  "All living things need energy."
+  "A food chain shows how energy goes from one living thing to the next."
  ],
  "S3-parts": [
   "/owl-notes/grade-3-science/body-parts-that-help",
-  "Plants and animals have parts that help them to live."
+  "Plants and animals have body parts that help them live."
  ],
  "S3-year": [
   "/owl-notes/grade-3-science/living-things-through-the-year",
-  "Seasons bring changes."
+  "The year has warm and cold, wet and dry times."
  ],
  "S3-senses": [
   "/owl-notes/grade-3-science/how-living-things-sense-and-respond",
-  "You notice what happens around you all day long."
+  "Living things notice what happens around them."
  ],
  "S3-body": [
   "/owl-notes/grade-3-science/the-human-body",
-  "Your body has many parts, and each one has a job."
+  "Your body has many parts that work together."
  ],
  "S3-weather": [
   "/owl-notes/grade-3-science/weather-data-and-seasons",
-  "Weather is what the air outside is like: hot or cold, wet or dry, calm or windy."
+  "Weather is what the air is like outside at one time and place."
  ],
  "S3-climate": [
   "/owl-notes/grade-3-science/climates-and-weather-hazards",
-  "Climate is the usual weather of a place over many years."
+  "Weather is what the air is like at one time."
  ],
  "S3-sources": [
   "/owl-notes/grade-3-science/energy-sources",
-  "Every lamp, car and heater needs energy from somewhere."
+  "We need energy to light our homes, drive cars and keep warm."
  ],
  "S3-sun": [
   "/owl-notes/grade-3-science/the-sun-our-star",
-  "The Sun is a star."
+  "The Sun is a star, a huge ball of hot, glowing gas."
  ],
  "S3-stars": [
   "/owl-notes/grade-3-science/stars-and-telescopes",
-  "A star is a giant ball of hot, glowing gas."
+  "A star is a huge ball of hot, glowing gas."
  ],
  "S3-sky": [
   "/owl-notes/grade-3-science/the-sun-the-moon-and-the-planets",
-  "You live on Earth, and Earth is always moving."
+  "The Sun is in the middle of the solar system."
  ],
  "S3-soil": [
   "/owl-notes/grade-3-science/rocks-and-soil",
-  "Soil looks simple, but it is a mix of many things."
+  "Rocks are different in color, texture and hardness."
  ],
  "S3-land": [
   "/owl-notes/grade-3-science/how-the-land-changes",
-  "The land is always changing."
+  "The land changes all the time."
  ],
  "S3-res": [
   "/owl-notes/grade-3-science/natural-resources",
-  "Everything you use comes from nature in some way."
+  "Natural resources are things from nature that people use: water, air, soil, trees, metal, coal and oil."
  ],
  "S3-wcycle": [
   "/owl-notes/grade-3-science/the-water-cycle",
-  "The water that you drink today is very old."
+  "The water on Earth goes around again and again."
  ],
  "S3-spheres": [
   "/owl-notes/grade-3-science/land-water-air-and-life-on-earth",
-  "Earth has four big parts: the land, the water, the air and all living things."
+  "Earth has four big parts: land, water, air and living things."
  ],
  "S3-impact": [
   "/owl-notes/grade-3-science/people-pollution-and-nature",
-  "You live on Earth together with millions of kinds of plants and animals."
+  "What people do changes nature."
  ],
  "S4-inquiry": [
   "/owl-notes/grade-4-science/thinking-like-a-scientist",

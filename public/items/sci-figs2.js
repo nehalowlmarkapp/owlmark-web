@@ -82,8 +82,8 @@ const make = ({ svg, esc, T }) => {
     const P = st.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
     const edge = ([x, y], [tx, ty]) => { const dx = tx - x, dy = ty - y, k = Math.min(dx ? (bw / 2 + 5) / Math.abs(dx) : 9, dy ? (bh / 2 + 5) / Math.abs(dy) : 9); return [x + dx * k, y + dy * k]; };
     let c = ''; P.forEach((p, i) => { const q = P[(i + 1) % n], [a, b] = edge(p, q), [d, e] = edge(q, p); c += arrow(a.toFixed(1), b.toFixed(1), +d.toFixed(1), +e.toFixed(1), 'stroke-width="2.5"', '#5c7379'); });
-    P.forEach(([x, y], i) => { c += hot(f, i, st[i], x - bw / 2, y - bh / 2, bw, bh, `<rect x="${(x - bw / 2).toFixed(1)}" y="${(y - bh / 2).toFixed(1)}" width="${bw}" height="${bh}" rx="9" fill="#eef6f7" ${S} stroke-width="1.5"/>` + T(x.toFixed(1), (y + 5).toFixed(1), st[i], `font-size="${n > 4 ? 14.5 : 15.5}" fill="#10262d"`)); });
-    if (f.center) c += T(cx, cy + 5, f.center, 'font-size="14.5" font-style="italic"');
+    P.forEach(([x, y], i) => { c += hot(f, i, st[i], x - bw / 2, y - bh / 2, bw, bh, `<rect x="${(x - bw / 2).toFixed(1)}" y="${(y - bh / 2).toFixed(1)}" width="${bw}" height="${bh}" rx="9" fill="#eef6f7" ${S} stroke-width="1.5"/>` + T(x.toFixed(1), (y + 5).toFixed(1), st[i], `font-size="${Math.max(n > 4 ? 14.5 : 15.5, Math.min(20, (bw - 10) / (0.5 * String(st[i]).length))).toFixed(1)}" fill="#10262d"`)); });
+    if (f.center) c += T(cx, cy + 5, f.center, 'font-size="17" font-style="italic"');
     return title(f) + svg(440, 316, f.alt || `A cycle with ${n} stages joined by arrows: ${st.join(', then ')}, then back to ${st[0]}.`, c);
   };
 
