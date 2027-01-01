@@ -3,7 +3,7 @@
    FACTS WERE CHECKED AGAINST (read 2026-12-29), with the lists in s4-pool.js and s4-pool2.js:
    - NASA, Planetary Fact Sheet (distance from the Sun 36, 93, 142 and 484 million miles; year 88, 365, 687 and 4,331 days; gravity 0.38, 1,
      0.38 and 2.36 times Earth's for Mercury, Earth, Mars and Jupiter)
-   - NOAA JetStream, The Sea Breeze (land warms and cools faster than the ocean; wind from the sea by day and from the land at night)
+   - NOAA JetStream, The Sea Breeze (land warms and cools faster than the ocean; wind from the sea during the day and from the land at night)
    - NOAA, Currents tutorial, The global conveyor belt (salt stays behind when sea ice forms, so the cold water left gets saltier and sinks)
    - Persson et al. 2003, PNAS (more small fish in a lake, fewer tiny animals that eat algae, more algae)
    - University of Minnesota Extension, Riparian buffers (plants along a stream keep soil out of it)
@@ -30,13 +30,13 @@ set('OWL4.WATER', 'es', 'p4pans', 'Where Did the Water Go?', [
   'She puts clear plastic over Pan D and seals it. After two days, she measures the water. Drops hang on the inside of the plastic on Pan D.'],
   tbl(['Container', 'Place', 'Cover', 'Water left'], [['A, wide pan', 'sunny', 'none', '110 mL'], ['B, wide pan', 'shady', 'none', '160 mL'], ['C, narrow jar', 'sunny', 'none', '165 mL'], ['D, wide pan', 'sunny', 'plastic', '198 mL']], 'After two days'), [
   ['mc', 3, 'Rosa wants to find out if SUNSHINE makes a difference. Which two containers should she compare?', ['A and B', 'A and C', 'B and C', 'B and D'],
-    'In a fair test, only one thing is different. Which two are alike in shape and cover? | A and B are both wide pans with no cover. One stood in the sun, and the other in the shade. | The place is the only difference between A and B, so they show what sunshine does.'],
+    'In a fair test, only one thing is different. Which two are alike in shape and cover? | A and B are both wide pans with no cover. One was in the sun, and the other was in the shade. | The place is the only difference between A and B, so they show what sunshine does.'],
   ['mc', 3, 'How much MORE water evaporated from Pan A than from Jar C?', ['55 mL', '35 mL', '90 mL', '275 mL'],
     'The table shows the water that is LEFT. How much is missing from each one? | A lost 200 − 110 = 90 mL, and C lost 200 − 165 = 35 mL. | 90 − 35 = 55, so 55 mL more evaporated from the wide pan. More of its water touches the air.'],
   ['drag', 2, 'Match what happened to the part of the water cycle.', ['The water in Pan A turned into a gas.', 'Drops formed under the plastic on Pan D.', 'Large drops fell back into Pan D.'], ['Evaporation', 'Condensation', 'Precipitation'], [0, 1, 2],
     'Look at how the water changed: into a gas, into a liquid, or only its place. | Liquid to gas is evaporation. Gas to liquid is condensation. | Drops that fall are like rain, so they are precipitation. Pan D is a small model of the water cycle.'],
   ['ebsr', 4, 'Why did Pan D keep almost all of its water?', ['The water vapor could not get out, and it turned back into drops.', 'The plastic kept the Sun\'s heat out, so no water could evaporate.', 'The plastic made new water when the sunshine heated it up.', 'The water in Pan D was colder than ice for both of the days.'],
-    ['Which observation supports your answer the most?', ['Drops hung on the inside of the plastic.', 'Pan D and Pan A were both wide pans.', 'Rosa measured the water after two days.', 'Pan B stood in the shade with no cover.']],
+    ['Which observation supports your answer the most?', ['Drops hung on the inside of the plastic.', 'Pan D and Pan A were both wide pans.', 'Rosa measured the water after two days.', 'Pan B was in the shade with no cover.']],
     'Look for a sign that some water in Pan D did turn into a gas. | Drops on the inside of the plastic can only come from water that evaporated and then touched the cooler plastic. | So the vapor was trapped, it turned back into drops, and the water stayed in the pan.'],
   ['write', 3, 'A hot, sunny town keeps its drinking water in a wide, open pond. Tell the town two ways to lose less water. Use Rosa\'s data.',
     ['Which container lost the most water?', 'Which containers lost less, and what was different?', 'How could the town do the same with a pond?'],
@@ -237,7 +237,7 @@ set('OWL4.BODY', 'ls', 'p4ruler', 'Catch the Ruler', [
   ['drag', 3, 'Put the steps in order for one try.', ['The brain tells the hand to close.', 'The eyes see that the ruler moves.', 'Muscles in the arm close the fingers.', 'Nerves carry the message to the brain.'], ['First', 'Second', 'Third', 'Fourth'], [2, 0, 3, 1],
     'Where does the information come into the body? | The eyes see the ruler. Nerves carry the message to the brain. | The brain decides and sends a new message through nerves to the muscles, and the fingers close.'],
   ['mc', 2, 'What does a SMALLER number in the table mean?', ['Sam closed his fingers sooner.', 'Sam closed his fingers later.', 'The ruler was much lighter.', 'Sam had stronger fingers.'],
-    'The ruler keeps falling until Sam catches it. | If it falls only a short way, only a little time has passed. | So a smaller number means that his body reacted faster.'],
+    'The ruler keeps falling until Sam catches it. | If it falls only a short distance, only a little time has passed. | So a smaller number means that his body reacted faster.'],
   ['ebsr', 4, 'What did counting backward do to Sam?', ['It made him slower, because his brain had two jobs at once.', 'It made him faster, because his brain was already awake.', 'It made his eyes weaker, so he did not see the ruler at all.', 'It made no difference, because he uses his mouth to count.'],
     ['Which data support your answer?', ['28 cm in Test 2 and 20 cm in Test 1', '20 cm in Test 1 and 17 cm in Test 3', '21 cm and 19 cm in two tries of Test 1', '18 cm and 16 cm in two tries of Test 3']],
     'Compare the test with counting to the one that is the same without counting. | In Test 1 the ruler fell about 20 cm. In Test 2 it fell about 28 cm. | It fell farther, so Sam reacted later. His brain had to count and watch at the same time.'],
