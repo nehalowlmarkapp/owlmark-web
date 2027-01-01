@@ -170,6 +170,11 @@
     b4lgr-5gen-lgraph1-10 b4lgr-5gen-lgraph1-17 b4lgr-5gen-lgraph1-22 b4lgr-5gen-lgraph1-23 b4lgr-5gen-lgraph1-30 b4lgr-5gen-lgraph2-03 b4lgr-5gen-lgraph2-08 b4lgr-5gen-lgraph2-12 b4lgr-5gen-lgraph2-13 b4lgr-5gen-lgraph2-18 b4lgr-5gen-lgraph2-19 b4lgr-5gen-lgraph2-28
     b4lgr-5gen-lgraph3-03 b4lgr-5gen-lgraph3-04 b4lgr-5gen-lgraph3-06 b4lgr-5gen-lgraph3-07 b4lgr-5gen-lgraph3-26 b4lgr-5gen-lgraph3-30 b4lgr-g5r-349
     tp-tx-4-profit-02 tp-tx-4-profit-03 tp-tx-4-profit-06 tp-tx-4-profit-08 tp-tx-4-profit-09 tp-tx-4-allow-08 tp-tx-4-allow-10 tp-tx-4-fixed-03 tp-tx-4-fixed-04 tp-tx-4-fixed-08`);
+  // grade 3, place value to multiples of 10: same template, other numbers
+  RSV('3', `3gen-read1-04 3gen-read1-06 3gen-read2-04 3gen-read2-05 3gen-read2-06 3gen-read3-03 3gen-read3-04 3gen-read3-05 3gen-read3-06 g3v-0003 g3v-0004 g3v-0005 g3v-0012 g3v-0013 g3v-0016
+    3gen-round1-07 3gen-round1-08 3gen-round2-15 3gen-round2-17 3gen-round2-18 g3t-0016 g3t-0017 g3t-0018
+    g3ops-112 g3ops-115 g3ops-116 g3ops-118 g3ops-122 g3ops-126 g3ops-128 3gen-estim3-22 3gen-estim3-24 g3t-0007 g3t-0008 g3t-0009
+    3gen-tens1-13 3gen-tens2-09 g3r-119 g3r-121 g3v-0022`);
 
   // Grade 4 math, against the 2025 and 2026 MCAS results.
   LV('4', 3, `4gen-tenhund3* g4m-0020 g4m-0133 4gen-round3* g4m-0006 g4m-0111 g4r-68..71 4gen-rem3* g4m-0113..114 4gen-prime2* g4o-0018..20 4gen-patx3*
