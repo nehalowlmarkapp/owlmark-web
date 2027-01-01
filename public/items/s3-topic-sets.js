@@ -45,9 +45,9 @@ set('SC.3.P.10.1', 'ps', 'p3band', 'The Rubber Band Car', [
 // ===== Energy sources =====
 set('SC.4.E.6.3', 'es', 'p3lamp', 'The Garden Lamp', [
   'Grandpa has a garden lamp with a small solar panel on top. The panel takes in sunlight in the day and fills a battery. At night, the battery makes the lamp shine.',
-  'Eli wants to know how much sunshine the lamp needs. He writes down how long it stands in the sun and how long it shines at night.'],
+  'Eli wants to know how much sunshine the lamp needs. He writes down how long it is in the sun and how long it shines at night.'],
   tbl(['Hours in the sun', 'Hours it shines'], [['2', '3'], ['4', '6'], ['6', '9']], 'Eli\'s test of the lamp'), [
-  ['mc', 2, 'What does Eli find out?', ['More hours in the sun make the lamp shine longer.', 'More hours in the sun make the lamp shine for less time.', 'The lamp shines for the same time every night.', 'The lamp shines longest when it stands in the shade.'],
+  ['mc', 2, 'What does Eli find out?', ['More hours in the sun make the lamp shine longer.', 'More hours in the sun make the lamp shine for less time.', 'The lamp shines for the same time every night.', 'The lamp shines longest when it is in the shade.'],
     'Read the first column and then the second one. | 2 hours give 3, 4 hours give 6, and 6 hours give 9. | Both numbers go up. More sunlight fills the battery more.'],
   ['mc', 3, 'The night has 12 hours. How many hours of sun does the lamp need to shine all night?', ['8', '6', '10', '12'],
     'What happens each time the lamp gets 2 more hours of sun? | It shines 3 hours longer. | 6 hours give 9 hours. Two more hours of sun give 12 hours of light, so it needs 8 hours.'],
@@ -239,7 +239,7 @@ set('OWL3.RES', 'es', 'p3paper', 'The Paper Test', [
   tbl(['Week', 'What they did', 'New sheets'], [['1', 'nothing special', '400'], ['2', 'wrote on both sides', '250'], ['3', 'both sides and old paper', '150']], 'Paper in Room 5'), [
   ['mc', 2, 'How many FEWER new sheets did they use in Week 3 than in Week 1?', ['250', '150', '100', '550'],
     'Take the number for Week 3 away from the number for Week 1. | 400 − 150 = 250. | They used 250 fewer sheets, and that saves trees.'],
-  ['mc', 3, 'Trees can grow again. So why should we still save paper?', ['A new tree needs many years to grow big.', 'A new tree grows big in only one week.', 'Paper is made of sand and not of trees.', 'Trees do not help any animals or people.'],
+  ['mc', 3, 'Trees can grow again. So why should we still save paper?', ['A new tree takes many years to grow big.', 'A new tree grows big in only one week.', 'Paper is made of sand and not of trees.', 'Trees do not help any animals or people.'],
     'How long does it take until a small tree is big enough to make paper? | It takes many years. | If we cut trees faster than new ones grow, there will be fewer trees.'],
   ['drag', 3, 'Match each action to its name.', ['The children use fewer new sheets.', 'They draw on the back of old paper.', 'A factory makes new paper from old paper.'], ['Reduce', 'Reuse', 'Recycle'], [0, 1, 2],
     'Reduce means to use less. Reuse means to use again. | Recycle means to make something new out of old things. | Drawing on old paper is using it again, so it is reuse.'],
@@ -318,7 +318,7 @@ set('OWL3.YEAR', 'ls', 'p3maple', 'The Maple Tree by the Window', [
   ['mc', 3, 'What goes together in the table?', ['Short days and few leaves', 'Short days and many leaves', 'Long days and no leaves', 'Long days and red leaves'],
     'Look at the month with the fewest hours of sun. | January has 9 hours and no leaves. July has 15 hours and the most leaves. | The tree gets a signal from the short days that winter is coming.'],
   ['ebsr', 4, 'Is the tree DEAD in January?', ['No, it is resting.', 'Yes, it has no leaves.', 'Yes, it is too cold.', 'No, it is still green.'],
-    ['Which fact shows it best?', ['It has buds, and new leaves will grow from them.', 'It has a red string, and the string is still there.', 'It has lost its leaves, and they are on the ground.', 'It stands in front of the window of Room 8.']],
+    ['Which fact shows it best?', ['It has buds, and new leaves will grow from them.', 'It has a red string, and the string is still there.', 'It has lost its leaves, and they are on the ground.', 'It is in front of the window of Room 8.']],
     'What is a bud? | It is a small, closed part from which new leaves or flowers grow. | A dead branch would not make new leaves in spring. So the tree is only resting.'],
   ['mc', 3, 'Why does it help the tree to have no leaves in winter?', ['It loses less water, and heavy snow breaks fewer branches.', 'It gets more food, because the bare branches make it.', 'It can move to a warm place more easily with no leaves.', 'It grows faster in winter than it does in the summer.'],
     'What goes out of leaves all the time? | Water does. In winter, the ground is frozen, and the roots get little water. | Bare branches also hold less snow. So dropping the leaves helps the tree to live.'],
