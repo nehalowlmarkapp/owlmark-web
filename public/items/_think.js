@@ -16,13 +16,14 @@ window.OWL_THINK = (key, pre, build) => {
   build({ mc, en, mu, two, fig, tbl });
   B.items.push(...NEW);
 };
-/* OWL_TIPS(bank key, { id: { h: hint, n: [[wrong choice, note], ...], y: Why line } }): adds the hint and the notes to questions that were written before these fields existed. */
+/* OWL_TIPS(bank key, { id: { h: hint, n: [[wrong choice, note], ...], y: Why line, s: a new explanation } }): adds the hint and the notes to questions that were written before these fields existed. */
 window.OWL_TIPS = (key, m) => {
   const B = (window.OWL_BANK || {})[key]; if (!B) return;
   const by = {}; for (const it of B.items) if (m[it.id]) by[it.id] = it;
-  for (const id in m){ const it = by[id], { h, n, y } = m[id]; if (!it) throw new Error('OWL_TIPS: no question ' + id);
+  for (const id in m){ const it = by[id], { h, n, y, s } = m[id]; if (!it) throw new Error('OWL_TIPS: no question ' + id);
     if (n && it.type === 'mc' && n.some(([c]) => !it.choices.some(x => String(x) === c))) throw new Error('OWL_TIPS: choices of ' + id);
     if (h) it.hint = h; if (n) it.cn = Object.fromEntries(n);
+    if (s) it.why = s;
     if (y) it.why = it.why.split('\n').map((l, i, a) => i === a.length - 1 && /^Why/.test(l) ? y : l).join('\n'); }
 };
 /* OWL_MATH_LV(bank key, id prefix, build): math questions for one of the five levels of one topic (see src/levels.js for what the marks do).
