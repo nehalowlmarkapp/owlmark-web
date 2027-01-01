@@ -94,18 +94,20 @@ for (const g of G68) each(g, 'voc', 'R.3.4', 'rhet', g === 'R6' ? 2 : 1, 'appeal
 /* Rhetorical devices (R.3.4, Grades 7-8): sentence, device */
 const DV = { rq: 'rhetorical question', rep: 'repetition', par: 'parallelism', hyp: 'hyperbole', ant: 'antithesis', all: 'allusion' };
 const DVW = { rq: 'It asks a question that is not meant to be answered, to make the listener think the answer is obvious.', rep: 'It repeats the same word or phrase to stress an idea.', par: 'It uses the same grammar pattern in a row (like three phrases built the same way) to create rhythm.', hyp: 'It exaggerates on purpose to make a point.', ant: 'It puts two opposite ideas side by side to show a contrast.', all: 'It refers to a well-known story, person or event that the reader is expected to know.' };
+// devices that could also be right for a sentence are never offered as wrong choices
+const DVX = { rq: [], rep: ['par'], par: ['rep'], hyp: [], ant: ['par', 'rep'], all: ['hyp'] };
 const DEVICES = [
   ['Who among us has never needed a second chance?', 'rq'], ['We will not give up. We will not give in. We will not go home.', 'rep'],
   ['I have told you a million times to close the door.', 'hyp'], ['It is not the size of the dog in the fight; it is the size of the fight in the dog.', 'ant'],
   ['We came to learn, to build and to lead.', 'par'], ['Taking that test felt like facing Goliath with a slingshot.', 'all'],
   ['Is a few dollars really worth a child\'s safety?', 'rq'], ['Clean water, clean air, clean streets: that is all we ask.', 'rep'],
-  ['This backpack weighs a ton.', 'hyp'], ['Ask not what your team can do for you, but what you can do for your team.', 'ant'],
-  ['She ran faster, jumped higher and worked harder than anyone.', 'par'], ['He was a real Romeo, writing poems to everyone in class.', 'all'],
+  ['This backpack weighs a ton.', 'hyp'], ['Talk divides us, but work unites us.', 'ant'],
+  ['She ran faster, jumped higher and threw farther than the year before.', 'par'], ['He was a real Romeo, writing poems to everyone in class.', 'all'],
   ['How many more storms must we wait through before we act?', 'rq'], ['Every child, every family, every street deserves a park.', 'rep'],
   ['The line at the cafeteria stretched to the moon.', 'hyp'], ['Easy to start, hard to finish.', 'ant'],
-  ['Our plan is simple to explain, cheap to build and quick to finish.', 'par'], ['Our science fair project turned out to be our Achilles\' heel.', 'all']
+  ['Our plan is simple to explain, cheap to build and quick to finish.', 'par'], ['In every debate, his temper was his Achilles\' heel.', 'all']
 ];
-for (const g of ['R7', 'R8']) each(g, 'voc', 'R.3.4', 'rhet', 2, 'device', DEVICES, ([s, k]) => ({ s: `Read the sentence. "${s}" Which rhetorical device does it use?`, a: DV[k], d: pickN(Object.keys(DV).filter(x => x !== k), 3).map(x => DV[x]), w: 'Read the sentence out loud and listen for a pattern: a question, a repeated word, a repeated structure, an exaggeration, a contrast or a reference to a famous story.\nMatch the pattern to the device.\nWhy this answer? ' + DVW[k] }));
+for (const g of ['R7', 'R8']) each(g, 'voc', 'R.3.4', 'rhet', 2, 'device', DEVICES, ([s, k]) => ({ s: `Read the sentence. "${s}" Which rhetorical device does it use?`, a: DV[k], d: pickN(Object.keys(DV).filter(x => x !== k && !DVX[k].includes(x)), 3).map(x => DV[x]), w: 'Read the sentence out loud and listen for a pattern: a question, a repeated word, a repeated structure, an exaggeration, a contrast or a reference to a famous story.\nMatch the pattern to the device.\nWhy this answer? ' + DVW[k] }));
 
 /* Connotation (V.1.3): [most positive, neutral, negative, most negative, sentence frame, second positive word].
    Weekly review 2026-12-20: every key must be clear-cut. The "most positive" question shows the positive word with a

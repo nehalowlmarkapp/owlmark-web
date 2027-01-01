@@ -19,7 +19,7 @@ Object.assign(B.passages, {
     `But the next evening, when Tomás came home, Mr. Feld was sitting on the front steps. "Hot enough for you?" he said. Then, after a pause: "Sit down a minute. I'll tell you about the time we saw a whale."`] },
   chef: { diff: 2, title: `The Greatest Chef on the Third Floor`, paras: [
     `Let me start by saying that I am, without question, the best cook in my family. Possibly the best cook in the building. This is not bragging. It is simply a fact, like gravity.`,
-    `On Sunday, I decided to surprise everyone with my famous spaghetti. I say "famous" because I have made it twice before, and both times my family talked about it for weeks. My brother still brings up the first time whenever anyone mentions fire extinguishers.`,
+    `On Sunday, I decided to surprise everyone with my famous spaghetti. I have cooked for my family twice before, and both times they talked about it for weeks. I say "famous" because the first time, it was this very spaghetti. My brother still brings up the first time whenever anyone mentions fire extinguishers.`,
     `I do not believe in recipes. Recipes are for people who lack imagination. I added pasta, sauce, a cup of cinnamon (for depth), some pickles (for crunch) and a generous amount of hot sauce (for personality).`,
     `When I served it, my family was speechless. My father took one bite and then stared at the wall for a long time, which I believe was a sign of deep emotion. My mother said, "Well, it's certainly... creative," and then said she wasn't very hungry because she had eaten a big lunch. She had not eaten lunch. I was with her all day.`,
     `My little sister asked if she could have cereal instead. I explained that her taste buds were simply not mature enough yet.`,
