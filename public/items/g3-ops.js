@@ -114,4 +114,6 @@ b.items.push(...out);
 // Two-column data table figure (rows of label + value).
 { const F = window.OWL_FIGS = window.OWL_FIGS || {};
   // Tables whose cells hold sentences (social studies and science source sets) are left-aligned (class txt).
-  F.tbl = (f, { esc }) => `<table class="sl tbl${f.txt || f.rows.some(r => r.slice(1).some(x => String(x).length > 30)) ? ' txt' : ''}">${f.title ? `<caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${esc(f.title)}</caption>` : ''}<thead><tr>${f.h.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+  // A column of words (most cells without a digit) is left-aligned too; numbers stay on the right.
+  const words = (rows, i) => i && rows.filter(r => !/\d/.test(String(r[i]))).length > rows.length / 2;
+  F.tbl = (f, { esc }) => `<table class="sl tbl${f.txt || f.rows.some(r => r.slice(1).some(x => String(x).length > 30)) ? ' txt' : ''}">${f.title ? `<caption style="caption-side:top;text-align:left;font-weight:700;padding-bottom:6px">${esc(f.title)}</caption>` : ''}<thead><tr>${f.h.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r => `<tr>${r.map((x, i) => `<td${words(f.rows, i) ? ' style="text-align:left"' : ''}>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }

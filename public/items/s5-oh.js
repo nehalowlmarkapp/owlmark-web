@@ -15,7 +15,7 @@
      Jupiter 4,333; a closer planet has a shorter path and moves faster because the Sun's gravity pulls on it harder)
      https://spaceplace.nasa.gov/years-on-other-planets/en/
    - NASA Space Place, What Is a Light-Year? (sunlight takes about 8.3 minutes to reach Earth; the next closest star,
-     Proxima Centauri, is about 4.3 light-years away; Polaris is about 320 light-years away)
+     Proxima Centauri, is about 4.3 light-years away; Polaris is about 447 light-years away (Gaia))
      https://spaceplace.nasa.gov/light-year/en/
    - NOAA SciJinks, Why does Earth have Seasons? (Earth's axis is tilted about 23.5 degrees; the hemisphere tilted toward
      the Sun gets more direct rays and has summer; Earth is closest to the Sun around January and farthest around July,
@@ -58,8 +58,8 @@ const NEW = [
       ['The Sun is the only star that gives off its own light.', 'The Sun is the largest star in the universe.', 'The other stars shine only at night.', 'The Sun is much closer to Earth than the other stars are.'], 3],
     ['Which information from the table best supports the answer to Part A?',
       ['The table lists three different stars.', 'Light from the Sun reaches Earth in minutes, but light from the other stars takes years.', 'Light from Polaris takes longer to reach Earth than light from Proxima Centauri.', 'All three stars give off light that reaches Earth.'], 1],
-    'Step 1: Compare the times in the table. Light that takes longer to arrive has come from farther away.\nStep 2: The table shows that light from the Sun takes about 8 minutes. Light from Proxima Centauri takes more than 4 years, and light from Polaris takes about 320 years. So the Sun is far closer than the other stars. The answer to Part A is that the Sun is much closer to Earth than the other stars are.\nStep 3: The evidence is the difference in the table between minutes and years. The answer to Part B is that light from the Sun reaches Earth in minutes, but light from the other stars takes years.\nWhy: The Sun is a star, one of many in the universe. Other stars look like tiny points of light only because they are so far away.',
-    T(['Star', 'Time for its light to reach Earth'], [['The Sun', 'about 8 minutes'], ['Proxima Centauri', 'more than 4 years'], ['Polaris (the North Star)', 'about 320 years']], 'Light from three stars')),
+    'Step 1: Compare the times in the table. Light that takes longer to arrive has come from farther away.\nStep 2: The table shows that light from the Sun takes about 8 minutes. Light from Proxima Centauri takes more than 4 years, and light from Polaris takes more than 400 years. So the Sun is far closer than the other stars. The answer to Part A is that the Sun is much closer to Earth than the other stars are.\nStep 3: The evidence is the difference in the table between minutes and years. The answer to Part B is that light from the Sun reaches Earth in minutes, but light from the other stars takes years.\nWhy: The Sun is a star, one of many in the universe. Other stars look like tiny points of light only because they are so far away.',
+    T(['Star', 'Time for its light to reach Earth'], [['The Sun', 'about 8 minutes'], ['Proxima Centauri', 'more than 4 years'], ['Polaris (the North Star)', 'more than 400 years']], 'Light from three stars')),
   two('s5-0775', E, '5.ESS.3',
     ['On a sunny day, a student measures the shadow of a stick that is 1 meter tall. The table shows her data. At which time in the table was the Sun highest in the sky?',
       ['9 a.m.', '11 a.m.', '1 p.m.', '5 p.m.'], 2],

@@ -48,4 +48,31 @@ R('land', {
       steps: ['Find the fresh water that is not ice: 1,000 − 975 − 17 = 8 buckets of 1,000. Most of this is under the ground.', 'So the water that covers Earth is not the water in the toilet. The toilet uses fresh, clean water.', 'Find out how much leaks in a year of 52 weeks: 180 × 52 = 9,360 gallons.'],
       a: 'It matters, because the house loses about 9,360 gallons of clean fresh water in a year. Only about 8 of every 1,000 buckets on Earth are fresh and not ice, so Theo counts water that nobody can drink.' }
   });
+  R('eco', {
+    big: 'An ecosystem is a place with all of its living things and the things around them that are not alive, such as water, light and soil. Producers make food with sunlight. Consumers eat other living things. Decomposers break down what is dead and give nutrients back to the soil. All of them are connected, so one change leads to the next one.',
+    ex: { q: 'In a salt marsh, marsh grass is eaten by snails, snails are eaten by blue crabs, and blue crabs are eaten by herons. One summer, people catch nearly all of the blue crabs. What happens to the snails, to the grass and to the herons?',
+      steps: ['Write the chain: grass → snail → crab → heron.', 'Go down from the crabs. Crabs eat snails. With few crabs, there are more snails.', 'Go down one more step. Snails eat grass. With more snails, there is less grass.', 'Now go up. Herons eat crabs. With few crabs, they find less food.'],
+      a: 'There are more snails and less grass, and the herons find less food. In the end, people who catch too many crabs can lose a part of the marsh.' },
+    ex2: { q: 'Test style. A class buries 80 grams of apple peel in each of two boxes. Box 1 has soil from a garden. Box 2 has sand that was baked in an oven, so nothing in it is alive. Both are damp, and both stand in the same room. After 6 weeks, 25 grams are left in Box 1 and 76 grams in Box 2. Maya says, "The soil just dissolved the peel." What is a better explanation?',
+      steps: ['Find out how much is gone: 80 − 25 = 55 grams in Box 1, and 80 − 76 = 4 grams in Box 2.', 'Water, temperature and time were the same in both boxes. So they cannot be the reason.', 'One thing was different: Box 1 had living things in its soil, such as bacteria and fungi.'],
+      a: 'Decomposers in the garden soil broke down 55 grams of the peel. In the sand without living things, only 4 grams are gone, even though it was just as damp and warm.' }
+  });
+  R('adapt', {
+    big: 'A structure is a part of a living thing, such as a beak, a root or a wing. Its function is the job that it does. A structure or a behavior that helps a living thing survive in its place is an adaptation. So always connect three things: the structure, its job, and the problem of the place. The same structure can help in one place and hurt in another.',
+    ex: { q: 'A camel walks on loose, hot sand. Its feet are wide and flat, and it can close its nostrils. Explain how each of the two structures helps.',
+      steps: ['Name the problems of the place. Feet sink into loose sand, and the wind blows sand into the face.', 'Wide, flat feet spread the weight over more sand. So the camel does not sink in so deep.', 'Closed nostrils keep the sand out of its nose in a storm.'],
+      a: 'The wide feet keep the camel from sinking into the sand, and the closed nostrils keep blowing sand out of its nose.' },
+    ex2: { q: 'Test style. A class makes two models of bird feet from wire. Foot 1 has skin of plastic between the toes, and Foot 2 has none. They pull each foot through a tub of water. Foot 1 needs a pull of 18 newtons, and Foot 2 needs 5 newtons. Which foot is the model for a duck, and how does this help the duck?',
+      steps: ['Compare the numbers. 18 newtons is more than 3 times as much as 5 newtons. So the water pushes much harder against Foot 1.', 'A duck swims by pushing water back with its feet.', 'A foot that pushes against more water moves the duck forward better.'],
+      a: 'Foot 1 is the model for a duck. The water pushes against it with 18 newtons instead of 5, so each kick moves the duck farther.' }
+  });
+  R('nos', {
+    big: 'Science is built on evidence. Evidence is what you can see, count or measure, and what other people can check. In a fair test, only one thing is different, and everything else stays the same. Scientists repeat their tests, show all of their numbers, and say only what the data show.',
+    ex: { q: 'Rosa wants to know which ball bounces highest. She drops a tennis ball from 150 centimeters onto the sidewalk, and a golf ball from 100 centimeters onto the grass. The tennis ball bounces 80 centimeters high, and the golf ball bounces 20. She says, "The tennis ball is the better bouncer." How can she fix her test?',
+      steps: ['Name the thing that she wants to compare. It is the kind of ball.', 'Look for other differences. The height is 150 and 100 centimeters. The ground is a sidewalk and grass. So there are three differences, and not one.', 'Keep the height and the ground the same. Then only the ball is different.', 'Drop each ball more than one time, and write down every number.'],
+      a: 'She should drop both balls from the same height onto the same ground, several times each. Now she cannot tell whether the ball, the height or the grass made the difference.' },
+    ex2: { q: 'Test style. Four groups measure the boiling point of the same salt water: 102°C, 101°C, 102°C and 94°C. A student wants to report the mean of all four numbers. Is this a good idea?',
+      steps: ['Look at the numbers. Three are close together: 102, 101 and 102. One is far away: 94.', 'Find the mean of all four: (102 + 101 + 102 + 94) ÷ 4 = 399 ÷ 4 = 99.75°C.', 'This number does not fit any of the three groups that agree.'],
+      a: 'No. The mean of 99.75°C hides the problem. First, the class should find out what Group 4 did differently, and then this group should measure again. All four numbers stay in the report.' }
+  });
 })();
