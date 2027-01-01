@@ -84,4 +84,13 @@ R('land', {
       steps: ['Compare the distances: 300 ÷ 30 = 10. So Star S is 10 times as far away.', 'The same light looks dimmer from farther away. So with the same light, Star S would look dimmer.', 'But both look equally bright. So Star S must make up for the distance with more light.'],
       a: 'Star S gives off more light. It is 10 times as far away as Star R, and it still looks just as bright.' }
   });
+  R('grow', {
+    big: 'Living things need two things: matter to build their bodies, and energy to keep going. Plants build themselves from water and carbon dioxide, and they get their energy from sunlight. Animals get both from their food. Decomposers break down dead things, so that the matter can be used again. Energy is different: it goes one way, from the Sun through food, and leaves as heat.',
+    ex: { q: 'Nora plants a tomato seed in 3,000 grams of dry soil. After four months, the dry plant has a mass of 210 grams, and the dry soil has 2,993 grams. How much of the plant cannot come from the soil, and where does it come from?',
+      steps: ['Find out what the soil lost: 3,000 − 2,993 = 7 grams.', 'Take this away from the plant: 210 − 7 = 203 grams.', 'The plant also took in water with its roots and carbon dioxide from the air with its leaves.'],
+      a: 'At least 203 of the 210 grams cannot come from the soil. They come from water and from carbon dioxide in the air.' },
+    ex2: { q: 'Test style. An eagle catches a trout. The trout ate mayflies, and the mayflies ate algae. Trace the energy that the eagle uses to fly. Then name one other thing that its body uses energy for.',
+      steps: ['Go back one step at a time: eagle, trout, mayflies, algae.', 'Algae make their own food with the energy of sunlight. So the Sun is the first source.', 'Think of what a body does all day: it moves, grows, repairs itself and stays warm.'],
+      a: 'The energy came from the Sun to the algae, then to the mayflies, to the trout and to the eagle. The eagle also uses energy to keep its body warm.' }
+  });
 })();
