@@ -416,11 +416,11 @@ const ABS = [['Ava showed great courage on the high diving board.', 'courage', [
   ['The firefighters were thanked for their bravery.', 'bravery', ['firefighters', 'their']], ['Freedom is a big part of the story of our country.', 'Freedom', ['story', 'country']]];
 add('R3', 'lang', 'C.3.1', 'gram', 3, 'abs', 12, () => { const i = Math.floor(R() * ABS.length), [s, a, d] = ABS[i];
   return { s: `Which word in the sentence is an abstract noun (it names a feeling, quality or idea)? "${s}"`, a, d: [...d, ABS3[i]], w: `"${a}" names something you cannot see, hear or touch, so it is an abstract noun.` }; });
-const SUBJ = [['Ben and Ana', true], ['The dog', false], ['My cousins', true], ['Our teacher', false], ['The players', true], ['Each student', false], ['The box of crayons', false], ['The birds in the tree', true]];
+const SUBJ = [['Ben and Ana', true], ['My little sister', false], ['My cousins', true], ['Our teacher', false], ['The players', true], ['Each student', false], ['The boy with the crayons', false], ['The girls in the tree house', true]];
 const VB = [['walk', 'walks', 'to school'], ['eat', 'eats', 'lunch at noon'], ['need', 'needs', 'a new pencil'], ['sit', 'sits', 'by the window'], ['want', 'wants', 'to help']];
 add('R3', 'lang', 'C.3.1', 'gram', 2, 'agree', 20, () => { const [sb, pl] = pick(SUBJ), [v, vs, rest] = pick(VB);
   return { s: `Which word finishes the sentence? "${sb} ____ ${rest}."`, a: pl ? v : vs, d: [pl ? vs : v, ING(v), (pl ? 'is ' : 'are ') + ING(v)],
-    w: pl ? `"${sb}" means more than one, so the verb has no -s: ${v}.` : `"${sb}" is one ${sb === 'The box of crayons' ? 'box' : 'person or thing'}, so the verb ends in -s: ${vs}.` }; });
+    w: pl ? `"${sb}" means more than one, so the verb has no -s: ${v}.` : `"${sb}" is one ${sb === 'The boy with the crayons' ? 'boy' : 'person'}, so the verb ends in -s: ${vs}.` }; });
 
 /* ---------- Grade 4: compound sentences, dialogue, confused words, progressive tense, relative pronouns, fragments ---------- */
 const CLAUSES = [['The bell rang', 'the students lined up', 'and'], ['Kai wanted to swim', 'the water was too cold', 'but'], ['We can bake cookies', 'we can make a pie', 'or'],

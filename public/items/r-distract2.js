@@ -53,7 +53,7 @@ const W = {
   'r3r-0164': ['His tubes are too flat, so the marble stops in the middle.', 'His tape is too weak, so the tubes fall off the wall.', 'His marble is too big, so it gets stuck in the first tube.'],
   'r3r-0168': ['rolled across the floor without a sound', 'broke into many small pieces', 'slid slowly down the wall'],
   // Grade 4
-  'r4r-0001': ['Theo is upset that Mr. Albright will not let the family help with his shutters.', 'Theo is worried that the hurricane will hit before Dad gets home from work.', 'Theo is angry that Marisol gets to go to the party and he does not.'],
+  'r4r-0001': ['The narrator is upset that Mr. Albright will not let the family help with his shutters.', 'The narrator is worried that the hurricane will hit before Dad gets home from work.', 'The narrator is angry that Marisol gets to go to the party and he does not.'],
   'r4r-0005': ['said he was glad to get help', 'asked the boy a question', 'told a story about the past'],
   'r4r-0007': ['It makes him worried that this storm will be worse than the one in 1960.', 'It makes him wish he could skip the work and go to the party after all.', 'It makes him think that putting up shutters is a waste of time.'],
   'r4r-0011': ['The coming hurricane makes the family stay inside, so they never see Mr. Albright.', 'The quiet street lets Theo finish his chores early and go to the party.', 'The hurricane knocks down Mr. Albright\'s house, so the family must take him in.'],
