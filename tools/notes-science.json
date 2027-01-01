@@ -505,7 +505,7 @@
  ],
  "S6-atmos": [
   "/owl-notes/grade-6-science/layers-of-the-atmosphere",
-  "The air around Earth has layers."
+  "The air around Earth has layers, and temperature tells them apart."
  ],
  "S6-ocean": [
   "/owl-notes/grade-6-science/the-ocean",
@@ -513,11 +513,11 @@
  ],
  "S6-sheds": [
   "/owl-notes/grade-6-science/watersheds-and-groundwater",
-  "Wherever you stand, you are in a watershed."
+  "Wherever you are, you are in a watershed."
  ],
  "S6-soil": [
   "/owl-notes/grade-6-science/soil-and-minerals",
-  "Soil is a mix of broken rock, dead plants and animals, water and air."
+  "Soil is a mix of broken rock, rotted plants and animals, water and air."
  ],
  "S6-thermal": [
   "/owl-notes/grade-6-science/thermal-energy-and-temperature",
@@ -533,11 +533,11 @@
  ],
  "S6-machines": [
   "/owl-notes/grade-6-science/work-and-simple-machines",
-  "In science, you do work when a force moves something."
+  "In science, work is done when a force moves something: work = force × distance."
  ],
  "S6-circuits": [
   "/owl-notes/grade-6-science/electric-circuits",
-  "Electric charge flows only around a closed loop."
+  "An electric current flows only around a closed path made of conductors, such as copper."
  ],
  "S7-atoms": [
   "/owl-notes/grade-7-science/atoms-and-molecules",
