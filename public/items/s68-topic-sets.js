@@ -49,7 +49,7 @@ set(8, 'S8P4.e', 'ps', 'p8echo', 'Mapping the Sea Floor', [
   ['mc', 3, 'How deep is the water at Point 1?', ['300 meters', '600 meters', '375 meters', '1,500 meters'],
     'The pulse goes down AND back. How long does it need for one way? | One way takes half of 0.4 seconds, which is 0.2 seconds. | 1,500 × 0.2 = 300, so the water is 300 meters deep.'],
   ['mc', 3, 'What does the floor look like between Points 2 and 4?', ['There is a deep valley or trench at Point 3.', 'There is a tall underwater mountain at Point 3.', 'The floor is flat from Point 2 to Point 4.', 'The floor rises slowly from Point 2 to Point 4.'],
-    'A longer time means a longer way. | Points 2 and 4 are 450 and 600 meters deep. At Point 3, the pulse needs 2.0 seconds, so the water is 1,500 meters deep there. | The floor drops down far and comes up again, so there is a valley or trench.'],
+    'A longer time means a longer way. | Points 2 and 4 are 450 and 600 meters deep. At Point 3, the pulse takes 2.0 seconds, so the water is 1,500 meters deep there. | The floor drops down far and comes up again, so there is a valley or trench.'],
   ['ebsr', 4, 'Points 1 and 5 are equally deep, but the echo at Point 5 is much weaker. What is the best explanation?', ['The floor at Point 5 is soft mud that absorbs more of the sound.', 'The sound travels more slowly in the water above Point 5.', 'The floor at Point 5 is much farther away from the ship.', 'The pulse at Point 5 had a higher pitch when it came back.'],
     ['Which data rule out the idea that Point 5 is farther away?', ['Both points have a time of 0.4 seconds.', 'Point 5 has a very weak echo.', 'Point 1 has a strong echo.', 'Point 3 has a weak echo.']],
     'What changes the strength of an echo? Distance does, and so does the material. | The times are equal, so the distance is the same. | So the material must be different. Soft materials absorb more of a wave\'s energy, and hard ones reflect more.'],
@@ -123,7 +123,7 @@ set(8, '7.MS-ETS1-2', 'ps', 'p8filter', 'Clearing Muddy Water', [
   'The team builds four designs and tests each one three times. The table shows the averages. The water is for plants only. It is not safe to drink.'],
   tbl(['Design', 'Layers', 'Cloudi\u00ADness', 'Time for 1 L', 'Cost'], [['A', 'gravel', '45', '1 min', '$1'], ['B', 'sand', '12', '4 min', '$2'], ['C', 'sand, cotton', '6', '9 min', '$3'], ['D', 'gravel, sand', '9', '4 min', '$3']], 'Averages of three tests'), [
   ['mc', 2, 'Which design meets ALL three criteria?', ['Design D', 'Design A', 'Design B', 'Design C'],
-    'Check each design against the three limits: cloudiness 10, time 5 minutes, cost $4. | A and B are too cloudy, with 45 and 12. C needs 9 minutes. | Design D has a cloudiness of 9, needs 4 minutes and costs $3. It meets all three.'],
+    'Check each design against the three limits: cloudiness 10, time 5 minutes, cost $4. | A and B are too cloudy, with 45 and 12. C takes 9 minutes. | Design D has a cloudiness of 9, takes 4 minutes and costs $3. It meets all three.'],
   ['ebsr', 4, 'What does the COTTON layer do to a sand filter?', ['It makes the water clearer, but it slows the water down.', 'It makes the water clearer and also speeds the water up.', 'It makes the water cloudier, but it speeds the water up.', 'It changes the cost, but it does not change the water.'],
     ['Which two designs must you compare to see this?', ['Designs B and C', 'Designs A and C', 'Designs B and D', 'Designs C and D']],
     'Which two designs are alike in everything but the cotton? | B has only sand. C has sand and cotton. | The cloudiness goes from 12 to 6, which is better. The time goes from 4 to 9 minutes, which is worse. Engineers call this a trade-off.'],
@@ -134,7 +134,7 @@ set(8, '7.MS-ETS1-2', 'ps', 'p8filter', 'Clearing Muddy Water', [
   ['write', 4, 'The garden club says, "We do not care how long it takes, but the water must be as clear as possible." Which design do you recommend now, and why did the best design change?',
     ['Which criterion has changed?', 'Which design has the clearest water?', 'Does it still meet the other limits?'],
     ['Recommends Design C', 'Uses data for the cloudiness and the cost', 'Explains that the best design depends on the criteria'],
-    'One good answer: Now I recommend Design C. It has the clearest water, with a cloudiness of 6, and it costs $3, which is under the limit of $4. It needs 9 minutes for one liter, but the club does not mind. Design D was the best one before, because time was one of the criteria.\n\nWhy: No design is the best for everyone. The best one is the one that fits the criteria of the people who use it.']]);
+    'One good answer: Now I recommend Design C. It has the clearest water, with a cloudiness of 6, and it costs $3, which is under the limit of $4. It takes 9 minutes for one liter, but the club does not mind. Design D was the best one before, because time was one of the criteria.\n\nWhy: No design is the best for everyone. The best one is the one that fits the criteria of the people who use it.']]);
 
 // ===== Structures =====
 set(8, '7.MS-ETS3-4(MA)', 'ps', 'p8span', 'Bridges from Craft Sticks', [

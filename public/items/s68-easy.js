@@ -11,9 +11,9 @@ const easy = (...a) => LIST.push(a);
 let C;
 // ===== Atoms and molecules =====
 C = 'MS-PS1-1';
-easy(C, 1, 'What is a molecule?', ['Two or more atoms joined together', 'The center of an atom', 'A mixture of sand and salt', 'A piece of a planet'], 'Think about what the H2O in water stands for. | It has two hydrogen atoms and one oxygen atom that hold together. | A molecule is two or more atoms joined together.');
-easy(C, 1, 'The formula for water is H2O. How many hydrogen atoms are in one molecule of water?', ['2', '1', '3', '0'], 'The letter H stands for hydrogen. | The small number after a letter tells how many atoms of that kind there are. | The 2 comes after the H, so there are 2 hydrogen atoms.');
-easy(C, 2, 'One molecule of carbon dioxide is CO2. How many atoms does it have in all?', ['3', '2', '1', '4'], 'C stands for carbon and O for oxygen. | There is 1 carbon atom, and the small 2 means 2 oxygen atoms. | 1 + 2 = 3 atoms.');
+easy(C, 1, 'What is a molecule?', ['Two or more atoms joined together', 'The center of an atom', 'A mixture of sand and salt', 'A piece of a planet'], 'Think about what the H₂O in water stands for. | It has two hydrogen atoms and one oxygen atom that hold together. | A molecule is two or more atoms joined together.');
+easy(C, 1, 'The formula for water is H₂O. How many hydrogen atoms are in one molecule of water?', ['2', '1', '3', '0'], 'The letter H stands for hydrogen. | The small number after a letter tells how many atoms of that kind there are. | The 2 comes after the H, so there are 2 hydrogen atoms.');
+easy(C, 2, 'One molecule of carbon dioxide is CO₂. How many atoms does it have in all?', ['3', '2', '1', '4'], 'C stands for carbon and O for oxygen. | There is 1 carbon atom, and the small 2 means 2 oxygen atoms. | 1 + 2 = 3 atoms.');
 easy(C, 2, 'Which one is an element, with only one kind of atom?', ['Gold', 'Water', 'Table salt', 'Sugar'], 'Look for one that has its own box on the periodic table. | Water has hydrogen and oxygen. Salt has sodium and chlorine. Sugar has three kinds of atoms. | Gold has only gold atoms, so it is an element.');
 easy(C, 1, 'Which list goes from smallest to largest?', ['Atom, molecule, drop of water', 'Molecule, atom, drop of water', 'Drop of water, molecule, atom', 'Atom, drop of water, molecule'], 'What are molecules made of? | Atoms join to make a molecule, and a drop has a huge number of molecules. | So the order is atom, molecule, drop of water.');
 // ===== Chemical reactions =====

@@ -17,7 +17,7 @@
    FACTS WERE CHECKED AGAINST (read 2026-12-23):
    - American Chemical Society, middleschoolchemistry.com: chapter 2 student reading (particle motion, temperature,
      changes of state, sublimation) and chapter 6 student reading (atoms rearrange in a chemical reaction, methane
-     burning CH4 + 2 O2 -> CO2 + 2 H2O, signs of chemical change, temperature and reaction rate, exothermic and
+     burning CH₄ + 2 O₂ -> CO₂ + 2 H₂O, signs of chemical change, temperature and reaction rate, exothermic and
      endothermic); chapter 6 lesson 6 testing chart (baking soda and vinegar)
    - CK-12 Life Science for Middle School (LibreTexts) 2.08 (photosynthesis and cellular respiration: reactants,
      products, mitochondria, how the two are related)
