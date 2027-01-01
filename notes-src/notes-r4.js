@@ -140,7 +140,7 @@ N.ctx = { name: 'Context clues',
   watch: 'Do not pick a meaning that fits the word alone but not the sentence. Always put your meaning back into the sentence to check it.',
   tip: 'Before, during, after: read all three sentences.',
   life: 'You will see new words in every subject. Context clues let you keep reading without stopping.',
-  test: 'Questions ask what a word means "as used in paragraph 3". Some ask which phrase from the text helps you know the meaning. That phrase is the context clue.',
+  test: 'Questions ask what a word means "as used in paragraph 3." Some ask which phrase from the text helps you know the meaning. That phrase is the context clue.',
   links: ['words', 'roots', 'fig'],
   quick: [['Which signal word often shows a contrast clue?', 'But, however or unlike'], ['"Reptiles, such as snakes and turtles,..." What kind of clue is this?', 'An example clue'], ['"The soup was bland, so I added salt." What does bland mean?', 'Without much flavor'], ['How can you check your guess?', 'Put it in the sentence and reread'], ['Challenge: "The puppy was so docile that even the baby could pet it without worry." What does docile mean, and what is the clue?', 'Calm and gentle; even a baby could pet it safely']] };
 
