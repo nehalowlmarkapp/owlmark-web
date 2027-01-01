@@ -86,7 +86,7 @@ const make = ({ svg, esc, T }) => {
 
   /* ---- Shadows: one small picture per time of day ---- */
   const shadow = f => `${title(f)}<div style="display:flex;flex-wrap:wrap;gap:10px">` + f.suns.map(s => {
-    const W = 220, gy = 150, px = s.side === 'R' ? 70 : 150, ph = 56, a = s.alt * Math.PI / 180, d = s.side === 'R' ? 1 : -1, len = Math.min(120, ph / Math.tan(a));
+    const W = 240, gy = 150, px = s.side === 'R' ? 128 : 112, ph = 56, a = s.alt * Math.PI / 180, d = s.side === 'R' ? 1 : -1, len = Math.min(120, ph / Math.tan(a));
     const sx = px + d * 96 * Math.cos(a), sy = Math.max(24, gy - ph - 96 * Math.sin(a) * 0.9);
     let c = line(8, gy, W - 8, gy, 'stroke-width="3"') + `<line x1="${px}" y1="${gy}" x2="${(px - d * len).toFixed(1)}" y2="${gy}" stroke="${DIM}" stroke-width="9" stroke-linecap="round"/>` + line(px, gy, px, gy - ph, 'stroke-width="5"');
     c += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(px - d * len).toFixed(1)}" y2="${gy}" stroke="${DIM}" stroke-width="1.5" stroke-dasharray="5 5"/>` + sunIcon(+sx.toFixed(1), +sy.toFixed(1), 11);

@@ -772,8 +772,8 @@ window.OWL_BANK['S5'] = {
   { id: 'circuit', name: 'Electricity and energy', codes: ['5.8B', '4.8A'] },
   { id: 'light', name: 'How light behaves', codes: ['5.8C'] },
   { id: 'sky', name: 'Earth, Sun and Moon', codes: ['5.9A', '4.9A', '4.9B', '3.9B'] },
-  { id: 'water', name: 'Water cycle, weather and climate', codes: ['5.10A', '4.10A', '4.10B', '4.10C'] },
-  { id: 'land', name: 'Rocks, landforms and natural resources', codes: ['5.10B', '5.10C', '3.10C', '4.11A'] },
+  { id: 'water', name: 'Water cycle, weather and climate', codes: ['5.10A', '4.10A', '4.10C'] },
+  { id: 'land', name: 'Rocks, landforms and natural resources', codes: ['5.10B', '5.10C', '4.10B', '3.10C', '4.11A'] },
   { id: 'eco', name: 'Ecosystems and food webs', codes: ['5.12A', '4.12B', '3.12B'] },
   { id: 'adapt', name: 'Structures that help living things survive', codes: ['5.13A', '3.12D'] },
   // National grade 5 topics (see the note above the nat: true questions).
