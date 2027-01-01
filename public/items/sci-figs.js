@@ -16,7 +16,7 @@ const make = ({ svg, esc, T }) => {
 
   /* ---- Circuit: one battery and one or two branches (loops), each a list of parts on its own wire ---- */
   const part = (p, x, y) => {
-    const lab = p.label ? T(x, y + 42, p.label, 'font-size="13"') : '';
+    const lab = p.label ? T(x, y + 44, p.label, 'font-size="18"') : '';
     if (p.t === 'bulb') return `<circle cx="${x}" cy="${y - 17}" r="15" ${NF} ${S} stroke-width="2.5"/><path d="M${x - 5} ${y - 3} v-12 q5 -10 10 0 v12" ${NF} ${S} stroke-width="1.5"/><rect x="${x - 8}" y="${y - 3}" width="16" height="10" rx="2" fill="currentColor"/>` + lab;
     if (p.t === 'buzzer') return `<path d="M${x - 16} ${y + 2} a16 16 0 0 1 32 0z" fill="${DIM}" ${S} stroke-width="2.5"/><rect x="${x - 20}" y="${y + 2}" width="40" height="7" rx="2" fill="currentColor"/><circle cx="${x}" cy="${y - 17}" r="3" fill="currentColor"/>` + lab;
     if (p.t === 'motor') return `<circle cx="${x}" cy="${y}" r="16" ${NF} ${S} stroke-width="2.5"/>` + T(x, y + 6, 'M', 'font-size="16" font-weight="700"') + lab;
@@ -26,7 +26,7 @@ const make = ({ svg, esc, T }) => {
   const circuit = f => {
     const loops = f.loops, xL = 50, xR = 390, yT = 46, ys = loops.map((_, i) => 140 + i * 96), yB = ys[ys.length - 1], bx = 220;
     let c = line(xL, yT, bx - 34, yT) + line(bx + 36, yT, xR, yT) + line(xL, yT, xL, yB) + line(xR, yT, xR, yB);
-    c += `<rect x="${bx - 34}" y="${yT - 14}" width="62" height="28" rx="4" fill="${DIM}" ${S} stroke-width="2"/><rect x="${bx + 28}" y="${yT - 6}" width="8" height="12" fill="currentColor"/>` + T(bx - 20, yT + 6, '−', 'font-size="16" font-weight="700"') + T(bx + 16, yT + 6, '+', 'font-size="16" font-weight="700"') + T(bx, yT - 22, f.battery || 'Battery', 'font-size="13"');
+    c += `<rect x="${bx - 34}" y="${yT - 14}" width="62" height="28" rx="4" fill="${DIM}" ${S} stroke-width="2"/><rect x="${bx + 28}" y="${yT - 6}" width="8" height="12" fill="currentColor"/>` + T(bx - 20, yT + 6, '−', 'font-size="16" font-weight="700"') + T(bx + 16, yT + 6, '+', 'font-size="16" font-weight="700"') + T(bx, yT - 22, f.battery || 'Battery', 'font-size="18"');
     let n = 0;
     loops.forEach((ps, i) => { const y = ys[i], xs = ps.map((_, k) => xL + (k + 1) * (xR - xL) / (ps.length + 1)); let from = xL;
       ps.forEach((p, k) => { c += line(from, y, xs[k] - 19, y); from = xs[k] + 19; c += hot(f, n++, p.label || p.t, xs[k] - 34, y - 40, 68, 90, part(p, xs[k], y)); });
@@ -154,14 +154,14 @@ const make = ({ svg, esc, T }) => {
 
   /* ---- Light rays: at a mirror (reflection) or passing from air into water (refraction) ---- */
   const ray = f => { const y = 120, x = 220;
-    let c = f.mode === 'water' ? `<rect x="20" y="${y}" width="400" height="80" fill="${WATER}"/>` + line(20, y, 420, y, 'stroke-width="2"') + T(60, y - 10, 'Air', 'font-size="13"') + T(64, y + 24, 'Water', 'font-size="13"')
-      : `<rect x="60" y="${y}" width="320" height="10" fill="${DIM}" ${S} stroke-width="1.5"/>` + Array.from({ length: 16 }, (_, i) => line(70 + i * 20, y + 10, 62 + i * 20, y + 20, 'stroke-width="1"')).join('') + T(350, y + 36, 'Mirror', 'font-size="13"');
+    let c = f.mode === 'water' ? `<rect x="20" y="${y}" width="400" height="80" fill="${WATER}"/>` + line(20, y, 420, y, 'stroke-width="2"') + T(60, y - 10, 'Air', 'font-size="18"') + T(64, y + 24, 'Water', 'font-size="18"')
+      : `<rect x="60" y="${y}" width="320" height="10" fill="${DIM}" ${S} stroke-width="1.5"/>` + Array.from({ length: 16 }, (_, i) => line(70 + i * 20, y + 10, 62 + i * 20, y + 20, 'stroke-width="1"')).join('') + T(350, y + 36, 'Mirror', 'font-size="18"');
     c += `<line x1="${x}" y1="${y - 96}" x2="${x}" y2="${y + (f.mode === 'water' ? 78 : 0)}" stroke="${DIM}" stroke-width="1.2" stroke-dasharray="5 5"/>`;
     c += arrow(x - 110, y - 92, x, y, 'stroke-width="3"', '#d99a00');
     const outs = f.mode === 'water' ? [[x + 44, y + 78], [x + 100, y + 78], [x, y + 78], [x - 60, y + 78]] : [[x + 110, y - 92], [x + 40, y - 96], [x + 150, y - 40], [x - 110, y - 92]];
     const L = f.paths || ['A'], show = f.paths ? outs.slice(0, f.paths.length) : [outs[0]];
     show.forEach(([ox, oy], i) => { c += hot(f, i, L[i], ox - 16 + (f.mode === 'water' ? 0 : 4), oy - (f.mode === 'water' ? 8 : 24), 32, 30, arrow(x, y, ox, oy, `stroke-width="3"${f.paths ? ' stroke-dasharray="7 5"' : ''}`, '#d99a00') + (f.paths ? T(ox + (f.mode === 'water' ? 0 : 8), oy + (f.mode === 'water' ? 16 : -6), L[i], 'font-size="16" font-weight="700"') : '')); });
-    c += T(x - 118, y - 70, f.inLabel || 'Light', 'font-size="13" text-anchor="end"');
+    c += T(x - 118, y - 70, f.inLabel || 'Light', 'font-size="18" text-anchor="end"');
     return title(f) + svg(440, f.mode === 'water' ? 226 : 164, f.alt || (f.mode === 'water' ? 'A ray of light passing from air into water' : 'A ray of light striking a mirror'), c);
   };
 

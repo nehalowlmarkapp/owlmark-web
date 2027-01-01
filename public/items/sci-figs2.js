@@ -91,9 +91,9 @@ const make = ({ svg, esc, T }) => {
           With f.unit the arrows carry numbers (for example 5 N); without it only their lengths differ. ---- */
   const forces = f => { const H = 70, rows = f.rows || [], mx = Math.max(1, ...rows.flatMap(r => [r.l || 0, r.r || 0]));
     let c = ''; rows.forEach((r, i) => { const y = 8 + i * H + H / 2, len = v => 26 + 70 * v / mx, bx = 240;
-      let g = T(14, y + 5, r.label, 'font-size="16" font-weight="700" text-anchor="start"') + `<rect x="${bx - 26}" y="${y - 20}" width="52" height="40" rx="4" fill="#d9c08a" ${S} stroke-width="2"/>` + line(bx - 150, y + 21, bx + 150, y + 21, 'stroke-width="1.5"');
-      if (r.l) g += arrow(bx - 30 - len(r.l), y, bx - 30, y, 'stroke-width="5"', '#c8452e') + (f.unit ? T(bx - 30 - len(r.l) / 2, y - 9, r.l + ' ' + f.unit, 'font-size="14"') : '');
-      if (r.r) g += arrow(bx + 30 + len(r.r), y, bx + 30, y, 'stroke-width="5"', '#2f6fb0') + (f.unit ? T(bx + 30 + len(r.r) / 2, y - 9, r.r + ' ' + f.unit, 'font-size="14"') : '');
+      let g = T(14, y + 5, r.label, 'font-size="18" font-weight="700" text-anchor="start"') + `<rect x="${bx - 26}" y="${y - 20}" width="52" height="40" rx="4" fill="#d9c08a" ${S} stroke-width="2"/>` + line(bx - 150, y + 21, bx + 150, y + 21, 'stroke-width="1.5"');
+      if (r.l) g += arrow(bx - 30 - len(r.l), y, bx - 30, y, 'stroke-width="5"', '#c8452e') + (f.unit ? T(bx - 30 - len(r.l) / 2, y - 9, r.l + ' ' + f.unit, 'font-size="18"') : '');
+      if (r.r) g += arrow(bx + 30 + len(r.r), y, bx + 30, y, 'stroke-width="5"', '#2f6fb0') + (f.unit ? T(bx + 30 + len(r.r) / 2, y - 9, r.r + ' ' + f.unit, 'font-size="18"') : '');
       c += hot(f, i, r.label, 6, y - H / 2 + 3, 428, H - 6, g); });
     return title(f) + svg(440, rows.length * H + 16, f.alt || 'Boxes on a table. Arrows show a push on the left side and a push on the right side of each box.' + (f.unit ? '' : ' A longer arrow means a stronger push.'), c);
   };
