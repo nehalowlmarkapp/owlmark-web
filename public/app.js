@@ -5289,6 +5289,7 @@ function childPage(k){
     <p><b>Forgot your username or password?</b> Ask your grown-up. They can see your username and make a new password on their Account page.</p>
     <p><b>Something looks wrong?</b> Tell your grown-up. They can send us a message from their account.</p></details>` : '';
   const guide = `<details class="kidhelp khelp"><summary>📖 <b>How to read this page</b></summary>
+    <p><b>Prefer to watch?</b> The <a href="/parents" target="_blank" rel="noopener">parent guide</a> has a 3-minute tour, and you can jump to the part you need.</p>
     <p><b>Who is practicing.</b> ${whoIs(k.id) === 'me' ? `You chose parent preview, so nothing you start on this page is saved or counted as ${esc(k.nick)}'s work. Use the switch line on this page when ${esc(k.nick)} takes over.` : `Start buttons on this page count as ${esc(k.nick)}'s work. Choose "I'm a parent, just looking" for a parent preview: you can try anything and nothing is saved.`}</p>
     <p><b>Today's 10 minutes, the plan and the test-ready path</b> are the three things ${esc(k.nick)} can do. The 10 minutes is the daily habit, the plan follows the school year with 3 short days a week, and the path is test, fix the weakest skills, retest.</p>
     <p><b>Skills.</b> Each skill has one percent over all practice. <i>Mastered</i> is 80% or better over at least 8 questions, <i>may need help</i> is under 60% over at least 5, and the rest are <i>practicing</i>. 0 mastered is normal in the first week or two: there are not enough questions yet.</p>
@@ -5553,6 +5554,27 @@ document.addEventListener('click', e => { if (e.target.closest('[data-capto]')) 
 // From the three-children note to the contact form: the parent's email and a first sentence are filled in, unless something is typed there already.
 document.addEventListener('click', e => { if (!e.target.closest('[data-kidmore]')) return; const m = document.getElementById('cmsg'), em = document.getElementById('cemail');
   if (em && !em.value) em.value = fam.email || ''; if (m && !m.value.trim()) m.value = 'I have 3 children on my account and would like to add an additional child.'; });
+/* "3-min parent tour": an optional card for a new account (first 30 days). The ✕ or watching to the end takes it away on this
+   device. The video loads only after a tap, over the page, so nothing waits for it. The same video with its chapters is on /parents. */
+const TOUR_KEY = 'owl.ptour', tourOff = () => { try { localStorage.setItem(TOUR_KEY, '1'); } catch(e){} document.querySelectorAll('.ptour').forEach(x => x.remove()); };
+function tourCard(){
+  let off = null; try { off = localStorage.getItem(TOUR_KEY); } catch(e){}
+  if (off || fam.kidMode || fam.state !== 'in' || !fam.since || Date.now() - fam.since > 30 * 864e5) return '';
+  return `<div class="ptour" role="region" aria-label="Parent tour video"><button type="button" class="ptpic" data-ptour="play" aria-label="Watch the 3-minute parent tour"><img src="/video/parent-tour-thumb.jpg?v=1" width="54" height="96" alt=""><i aria-hidden="true"><svg viewBox="0 0 12 14"><path d="M0 0L12 7L0 14Z" fill="#10262d"/></svg></i></button>
+    <div class="pttx"><b>3-min parent tour</b><p>New here? See how Owlmark works, whenever you like.</p>
+    <div class="row-b"><button type="button" class="sun small" data-ptour="play">Watch</button><a href="/parents" target="_blank" rel="noopener">Pick a topic</a></div></div><button type="button" class="ptx" data-ptour="no" aria-label="Not now, hide this card" title="Not now">✕</button></div>`;
+}
+function tourPlay(back){
+  const d = document.createElement('div'); d.className = 'tourbox'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Owlmark parent tour, 3 minutes');
+  d.innerHTML = '<button type="button">Close ✕</button><video controls playsinline width="720" height="1280" poster="/video/parent-tour-poster.jpg?v=1" src="/api/video/parent-tour.mp4?v=1"><track kind="captions" srclang="en" label="English" src="/video/parent-tour.vtt"></video>';
+  const v = d.querySelector('video'), c = d.querySelector('button'); let tries = 0;
+  const shut = () => { v.pause(); v.onerror = null; v.removeAttribute('src'); v.load(); d.remove(); document.documentElement.style.overflow = ''; document.removeEventListener('keydown', key, true); const b = back && back.isConnected ? back : document.querySelector('.ptour [data-ptour]'); if (b) b.focus(); };
+  const key = e => { if (e.key === 'Escape'){ e.preventDefault(); shut(); } else if (e.key === 'Tab'){ e.preventDefault(); (document.activeElement === c ? v : c).focus(); } };
+  c.onclick = shut; d.onclick = e => { if (e.target === d) shut(); }; v.onended = tourOff;
+  v.onerror = () => { if (tries++) return; const at = v.currentTime; v.src = '/api/video/parent-tour.mp4?v=1&r=' + Date.now(); v.currentTime = at; v.play().catch(() => {}); };
+  document.body.append(d); document.documentElement.style.overflow = 'hidden'; document.addEventListener('keydown', key, true); c.focus(); v.play().catch(() => {});
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ptour]'); if (!b) return; if (b.dataset.ptour === 'no') tourOff(); else tourPlay(b); });
 function renderFamily(){
   if (!famEl) return;
   if (curView() !== 'family'){ famEl.innerHTML = ''; return; }
@@ -5639,7 +5661,7 @@ function renderFamily(){
   const ck = famEdit !== 'new' && fam.kids.length && (!billing || fam.plan && fam.plan.active || planPicked || fam.kids.length) ? kidById(famChild || (fam.kids.length === 1 ? pick() : '')) : null; // two or more children: #family is the overview, each child has a page
   if (ck){ try { localStorage.setItem('owl.child', ck.id); } catch(e){} }
   if (ck){
-    const top = `${wipGone ? '<p class="infonote" role="status" style="margin:0 0 12px">This practice was finished or discarded on another device, so it was closed here.</p>' : ''}${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}${todoCard()}`;
+    const top = `${wipGone ? '<p class="infonote" role="status" style="margin:0 0 12px">This practice was finished or discarded on another device, so it was closed here.</p>' : ''}${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}${tourCard()}${todoCard()}`;
     wipBack(ck.id);
     famEl.innerHTML = top + childPage(ck) + '<button type="button" id="skgo" data-do="topic" hidden></button>'; // pressed by the skill card
     document.getElementById('famh').hidden = true;
@@ -5680,9 +5702,9 @@ function renderFamily(){
   }
   document.getElementById('famh').hidden = false;
   const adding = famEdit === 'new' || !fam.kids.length;
-  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${pwBanner}${wantBanner}
+  famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${pwBanner}${wantBanner}${adding && !choosing ? '' : tourCard()}
     ${choosing ? chooser : adding && !fam.verified ? `${steps(1)}<div class="panel" style="max-width:600px"><h3>Confirm your email</h3><p>We sent a link to <b id="vmail"></b>. Open it on any device to confirm your email, then come back here to add your child. Not there? Check spam.</p><p class="err" id="verr" role="alert"></p><div class="row-b"><button class="ghost" type="button" id="vagain">Send the link again</button><button class="ghost" type="button" id="vdone">I confirmed it</button></div></div>`
-    : adding ? `${!fam.kids.length ? steps(1) : ''}<div class="panel" style="max-width:600px"><h3>${fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${kidForm(null)}</div>`
+    : adding ? `${!fam.kids.length ? steps(1) : ''}<div class="panel" style="max-width:600px"><h3>${fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${kidForm(null)}</div>${tourCard()}`
     : `${!pl.active && billing ? planLine() : ''}${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: open <b>${esc(fam.kids[0].nick)}'s page</b> and start a practice. Results are saved here automatically.</p>` : ''}${todoCard()}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 3 ? `<p class="note" style="margin:18px 0 0;max-width:none">${KID_CAP}</p>` : '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>'}${fbStrip()}`}`;
   bindKidForm(renderFamily);
   const vm = document.getElementById('vmail'); if (vm) vm.textContent = fam.email;
