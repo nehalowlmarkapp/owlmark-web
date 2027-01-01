@@ -32,8 +32,26 @@ function mondayOf(t) {
   const guess = Date.parse(mon + 'T05:00:00Z'), hr = +new Date(guess).toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }) % 24;
   return guess - hr * 3600000; // 05:00Z is midnight in winter (EST), 1 AM in summer (EDT)
 }
+// Midnight New York time on the 1st of the month holding t.
+function monthOf(t) {
+  const ym = new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).slice(0, 7), guess = Date.parse(ym + '-01T05:00:00Z');
+  return guess - (+new Date(guess).toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }) % 24) * 3600000;
+}
+// Same rules as fullMonth and weakWin in public/app.js.
+const testDone = r => r.mode === 'full' && !(r.blank != null ? r.blank > 50 : r.got / Math.max(1, r.n) < .1);
+function weakWin(list, ws) {
+  const last = {}; let won = 0;
+  for (const x of list.filter(x => /^topic:(?!sim-)/.test(x.mode) && x.n >= 5 && x.t0 >= ws - 56 * DAY).sort((a, b) => a.t0 - b.t0)) {
+    const key = x.subj + '|' + x.grade + '|' + x.mode, p = x.got / x.n * 100; if (p >= 70 && last[key] < 70 && x.t0 >= ws) won = 1; last[key] = p; }
+  return won ? 1 : Object.values(last).some(p => p < 70) ? 0 : null;
+}
+// A skill first tried this week, with one topic practice at 80% or more. old: skills tried before this list starts. Same rule in public/app.js.
+function newWin(list, ws, old = new Set()){
+  const t = list.filter(x => /^topic:(?!sim-)/.test(x.mode) && x.n >= 5), key = x => (x.subj || '') + '|' + x.grade + '|' + x.mode, was = new Set([...old, ...t.filter(x => x.t0 < ws).map(key)]);
+  return t.some(x => x.t0 >= ws && x.got / x.n >= .8 && !was.has(key(x)));
+}
 // One child's week in one subject. rows = that subject's results from the last 8 weeks.
-function kidWeek(nm, kid, rows, t) {
+function kidWeek(nm, kid, rows, t, old) {
   const ws = mondayOf(t), week = rows.filter(r => r.t0 >= ws), prev = rows.filter(r => r.t0 >= ws - WEEK && r.t0 < ws);
   const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
   const n = sum(week, r => r.n), got = sum(week, r => r.got), pn = sum(prev, r => r.n), pgot = sum(prev, r => r.got);
@@ -83,7 +101,7 @@ function kidWeek(nm, kid, rows, t) {
   const dailyDays = tenDays(week).size;
   let streak = 0; { const d = new Date(t); if (!dset.has(dk(+d))) d.setTime(+d - DAY);
     for (let i = 0; i < 60; i++, d.setTime(+d - DAY)) { const wd = new Date(dk(+d) + 'T12:00:00Z').getUTCDay(); if (dset.has(dk(+d))) streak++; else if (wd !== 0 && wd !== 6) break; } }
-  return { kid, goalGot: got, weeklyDone, dailyDays, streak, sets: week.length, n, score: pct(got, n), prev: n >= 10 && pn >= 10 ? pct(pgot, pn) : null, mins,
+  return { kid, goalGot: got, weeklyDone, fullMon: rows.some(r => testDone(r) && (r.t1 || r.t0) >= monthOf(t)), weak: weakWin(rows, ws), fresh: newWin(rows, ws, old), mon: new Date(t).toLocaleDateString('en-US', { month: 'long', timeZone: 'America/New_York' }), dailyDays, streak, sets: week.length, n, score: pct(got, n), prev: n >= 10 && pn >= 10 ? pct(pgot, pn) : null, mins,
     days: byDay.filter(d => d.n).length, byDay, heat, ws, log, skills, next, cats, trend, full };
 }
 
@@ -166,9 +184,12 @@ function insights(w) {
     if (x.streak >= 3) hi.push(`${x.streak}-day ${shown(subj).toLowerCase()} streak of daily 10 minutes.`);
     if (w.kid.goal && x.goalGot >= w.kid.goal) hi.push(`Reached the ${shown(subj).toLowerCase()} goal of ${w.kid.goal} correct answers.`);
     if (x.next.length) next.push(`${shown(subj)}: practice ${x.next.slice(0, 2).join(' and ')} (most missed this week).`);
-    if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need && x.plan.done < x.plan.need) next.push(`${shown(subj)}: finish all ${x.plan.need} plan days (${x.plan.done} done this week).`);
-    if (w.paid && (w.kid.pgoal & 2) && !x.weeklyDone) next.push(`${shown(subj)}: take the weekly practice.`);
     if (w.paid && (w.kid.pgoal & 4) && x.dailyDays < 5) next.push(`${shown(subj)}: do the daily 10 minutes on 5 days (${x.dailyDays} this week).`);
+    if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need && x.plan.done < x.plan.need) next.push(`${shown(subj)}: finish all ${x.plan.need} plan days (${x.plan.done} done this week).`);
+    if (w.paid && (w.kid.pgoal & 2) && !x.weeklyDone) next.push(`${shown(subj)}: take the weekly practice test.`);
+    if (w.paid && (w.kid.pgoal & 8) && !x.fullMon) next.push(`${shown(subj)}: take a full-length practice test this month.`);
+    if (w.paid && (w.kid.pgoal & 16) && x.weak === 0) next.push(`${shown(subj)}: bring one weak skill to 70% or more.`);
+    if (w.paid && (w.kid.pgoal & 32) && !x.fresh) next.push(`${shown(subj)}: master one new skill with 80% or more.`);
     const spq = x.n ? x.mins * 60 / x.n : 0;
     if (x.n >= 10 && spq && spq < 15 && x.score < 70) next.push(`${shown(subj)}: slow down a little. About ${Math.round(spq)} seconds a question with ${x.score}% right; reading each question twice helps.`);
     if (x.days && x.days < 3) next.push(`${shown(subj)}: aim for 3 or more short days. Practiced ${x.days} day${x.days === 1 ? '' : 's'} this week.`);
@@ -207,9 +228,12 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
       const none = subs.filter(([, x]) => !x.sets).map(([s]) => s.toLowerCase()); if (none.length && act.length) bits.push(`No ${none.join(' or ')} this week.`);
       html.push(`<p style="font-size:14px;line-height:1.55;background:#fff8e1;border-left:4px solid ${C.sun};padding:10px 12px;margin:10px 0;border-radius:0 8px 8px 0"><b>At a glance:</b> ${escH(bits.join(' '))}</p>`); w.sum = bits.join(' '); }
     for (const [subj, x] of subs) { x.goals = [];
-      if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need) x.goals.push([x.plan.done >= x.plan.need, `plan ${Math.min(x.plan.done, x.plan.need)}/${x.plan.need} days`]);
-      if (w.paid && (w.kid.pgoal & 2)) x.goals.push([x.weeklyDone, 'weekly practice']);
       if (w.paid && (w.kid.pgoal & 4)) x.goals.push([x.dailyDays >= 5, `daily 10 min ${Math.min(x.dailyDays, 5)}/5 days`]);
+      if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need) x.goals.push([x.plan.done >= x.plan.need, `plan ${Math.min(x.plan.done, x.plan.need)}/${x.plan.need} days`]);
+      if (w.paid && (w.kid.pgoal & 2)) x.goals.push([x.weeklyDone, 'weekly practice test']);
+      if (w.paid && (w.kid.pgoal & 8)) x.goals.push([x.fullMon, `full-length test in ${x.mon}`]);
+      if (w.paid && (w.kid.pgoal & 16) && x.weak != null) x.goals.push([!!x.weak, 'one weak skill improved']);
+      if (w.paid && (w.kid.pgoal & 32)) x.goals.push([x.fresh, 'one new skill mastered']);
       if (w.kid.goal) x.goals.push([x.goalGot >= w.kid.goal, `${Math.min(x.goalGot, w.kid.goal)}/${w.kid.goal} correct`]); }
     const ins = insights(w);
     html.push(T(`<tr>${box('HIGHLIGHTS THIS WEEK', ins.hi, '#f39c12')}</tr><tr><td style="height:8px"></td></tr><tr>${box('GOALS FOR NEXT WEEK', ins.next.length ? ins.next : ['Keep the same rhythm: a few short days in each subject.'], C.blue)}</tr>`, 'margin:12px 0 4px'));
@@ -218,9 +242,12 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
       html.push(subjectHtml(subj, x, w));
       const lines = x.sets ? [`${x.n} questions, ${x.score}% right${x.prev == null ? '' : ` (last week ${x.prev}%)`}, ${x.days} days, about ${x.mins} minutes`] : ['No practice this week'];
       if (x.skills.length) lines.push('Skills: ' + x.skills.slice(0, 5).map(s => `${s.name} ${s.p}%`).join(', '));
-      if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need) lines.push(`Weekly plan: ${Math.min(x.plan.done, x.plan.need)} of ${x.plan.need} days`);
-      if (w.paid && (w.kid.pgoal & 2)) lines.push(`Weekly practice: ${x.weeklyDone ? 'done' : 'not taken yet'}`);
       if (x.dailyDays) lines.push(`Daily 10 minutes: ${x.dailyDays} day${x.dailyDays === 1 ? '' : 's'}${x.streak > 1 ? `, ${x.streak}-day streak` : ''}`);
+      if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need) lines.push(`Weekly plan: ${Math.min(x.plan.done, x.plan.need)} of ${x.plan.need} days`);
+      if (w.paid && (w.kid.pgoal & 2)) lines.push(`Weekly practice test: ${x.weeklyDone ? 'done' : 'not taken yet'}`);
+      if (w.paid && (w.kid.pgoal & 8)) lines.push(`Full-length practice test in ${x.mon}: ${x.fullMon ? 'done' : 'not taken yet'}`);
+      if (w.paid && (w.kid.pgoal & 16) && x.weak != null) lines.push(`One weak skill improved: ${x.weak ? 'done' : 'not yet'}`);
+      if (w.paid && (w.kid.pgoal & 32)) lines.push(`One new skill mastered: ${x.fresh ? 'done' : 'not yet'}`);
       if (w.kid.goal) lines.push(`Correct answers goal: ${Math.min(x.goalGot, w.kid.goal)} of ${w.kid.goal}`);
       const r = (w.ready || {})[subj]; if (r) lines.push(`Test readiness: ${r.lv}, ${r.p}% (Owlmark estimate, not an official score)`);
       parts.push(`${shown(subj)}\n- ${lines.join('\n- ')}`);
@@ -246,11 +273,15 @@ async function familyWeeks(env, p, t) {
     try { const v = JSON.parse(r.v); if (v && v.wk > t - 8 * DAY) sums[r.kid_id] = v; } catch (e) {}
   }
   if (!kids.length) return { weeks: [], all: [] };
-  const all = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, subj, mode, got, n, missed, cats, skills, tops FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, t - 8 * WEEK).all()).results, home = Object.fromEntries(kids.map(k => [k.id, k.state]));
+  const all = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, subj, mode, got, n, missed, cats, skills, tops, blank FROM results WHERE parent_id = ? AND t0 >= ?').bind(p.id, mondayOf(t) - 8 * WEEK).all()).results, home = Object.fromEntries(kids.map(k => [k.id, k.state]));
   for (const r of all) r.subj = subjFor(r, home[r.kid_id]);
+  // Skills practiced before the weeks above, so an old skill never counts as a new one.
+  const old = {};
+  for (const r of (await env.DB.prepare("SELECT DISTINCT kid_id, grade, test, subj, mode FROM results WHERE parent_id = ? AND t0 < ? AND mode LIKE 'topic:%'").bind(p.id, mondayOf(t) - 8 * WEEK).all()).results)
+    (old[r.kid_id] = old[r.kid_id] || new Set()).add((subjFor(r, home[r.kid_id]) || '') + '|' + r.grade + '|' + r.mode);
   const weeks = kids.map(k => { const mine = all.filter(r => r.kid_id === k.id), by = (sums[k.id] || {}).by || {};
     // Science and social studies join the report only for a child who has practiced it in the last 8 weeks (most states and grades have no science test).
-    const subj = Object.fromEntries([['Math', 'math'], ['Reading', 'read'], ['Science', 'sci'], ['Social Studies', 'soc'], ['Civics', 'civ']].filter(([S]) => (S !== 'Science' && S !== 'Social Studies' && S !== 'Civics') || mine.some(r => subjectOf(nm, r) === S)).map(([S, s]) => [S, { ...kidWeek(nm, k, mine.filter(r => subjectOf(nm, r) === S), t), plan: by[s] }]));
+    const subj = Object.fromEntries([['Math', 'math'], ['Reading', 'read'], ['Science', 'sci'], ['Social Studies', 'soc'], ['Civics', 'civ']].filter(([S]) => (S !== 'Science' && S !== 'Social Studies' && S !== 'Civics') || mine.some(r => subjectOf(nm, r) === S)).map(([S, s]) => [S, { ...kidWeek(nm, k, mine.filter(r => subjectOf(nm, r) === S), t, old[k.id]), plan: by[s] }]));
     return { kid: k, subj, paid,
     ready: paid ? readiness(nm, all.filter(r => r.kid_id === k.id && r.grade === k.grade), t) : null }; });
   return { weeks, all };
