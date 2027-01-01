@@ -2130,6 +2130,11 @@ function diagnose(it, a){
   if (bank && bank.ms) return msDiagnose(pick, right, it); // Grades 6-8: negatives and decimals need sign-aware hints
   const pat = patternHint(it); if (pat) return pat;
   const clk = clockHint(it, a); if (clk) return clk;
+  // Choices with other words or with two numbers ("6 moon packs", "3 star packs and 1 moon pack") are not one number that is too big or too small.
+  if (it.type === 'mc'){
+    const words = t => String(t).toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(' ').map(w => w.replace(/s$/, '')).join(' '), many = t => (String(t).replace(/(\d),(\d)/g, '$1$2').match(/\d+(\.\d+)?/g) || []).length > 1;
+    if (words(pick) !== words(right) || many(pick) || many(right)) return '';
+  }
   const tid = [st.topic, st.dtop && st.dtop[it.id], /perimeter/i.test(it.stem) && 'perim', /\barea\b/i.test(it.stem) && 'area'].filter(Boolean).join(' '), nums = (String(it.stem).replace(/,/g, '').match(/\d+(\.\d+)?/g) || []).map(Number).filter(n => n !== c).slice(0, 4);
   const [x, y] = nums, two = nums.length >= 2, f = n => n.toLocaleString();
   // Story problems with three numbers: name the step that was skipped or added.
