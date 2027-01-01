@@ -136,7 +136,7 @@ const make = ({ svg, esc, T }) => {
 
   /* ---- Earth's orbit: four positions around the Sun, axis tilted the same way at each ---- */
   const orbit = f => { const cx = 230, cy = 122, P = [[52, 122], [230, 40], [408, 122], [230, 204]], names = f.names || ['A', 'B', 'C', 'D'];
-    let c = `<ellipse cx="${cx}" cy="${cy}" rx="178" ry="82" ${NF} stroke="${DIM}" stroke-width="1.5" stroke-dasharray="6 6"/>` + sunIcon(cx, cy, 20) + T(cx, cy + 50, 'Sun', 'font-size="13"');
+    let c = `<ellipse cx="${cx}" cy="${cy}" rx="178" ry="82" ${NF} stroke="${DIM}" stroke-width="1.5" stroke-dasharray="6 6"/>` + sunIcon(cx, cy, 20) + T(cx + 52, cy + 5, 'Sun', 'font-size="13"');
     P.forEach(([x, y], i) => { const dx = cx - x, dy = cy - y, a = Math.atan2(dy, dx) * 180 / Math.PI;
       c += hot(f, i, names[i], x - (i % 2 ? 48 : 30), y - 30, i % 2 ? 80 : 60, i % 2 ? 60 : 80, `<circle cx="${x}" cy="${y}" r="17" fill="#3d8fb0" ${S} stroke-width="1.5"/><path d="M${x} ${y - 17} A17 17 0 0 0 ${x} ${y + 17}Z" fill="${DARK}" opacity=".75" transform="rotate(${(a).toFixed(0)} ${x} ${y})"/>` + line(x - 9, y + 23, x + 9, y - 23, 'stroke-width="2"') + T(x + 13, y - 22, 'N', 'font-size="11"') + `<path d="M${x - 15} ${y + 6} Q${x} ${y + 12} ${x + 16} ${y - 4}" ${NF} stroke="#fff" stroke-width="1"/>` + T(x + (i % 2 ? -34 : 0), y + (i % 2 ? 5 : 44), names[i], 'font-size="16" font-weight="700"')); });
     return title(f) + svg(460, 246, f.alt || 'Earth at four positions in its orbit around the Sun. Earth\'s axis is tilted the same way at every position.', c);
@@ -183,9 +183,37 @@ const make = ({ svg, esc, T }) => {
     return title(f) + svg(338, y1 + 48, f.alt || `A graph with time across and distance up. ${f.lines.map(l => (l.name ? l.name + ': ' : '') + l.pts.map(p => p[0] + ', ' + p[1]).join('; ')).join('. ')}`, c);
   };
 
-  return { trip, circuit, ramp, mooncal, phases, web, shadow, bowl, stream, layers, orbit, spin, ray, globe };
+  /* ---- The Moon's path around Earth, seen from above the North Pole, sunlight from the left ---- */
+  const moonpath = f => { const cx = 262, cy = 150, R = 104, names = f.names || ['1', '2', '3', '4'], at = [[cx - R, cy], [cx, cy + R], [cx + R, cy], [cx, cy - R]];
+    const half = (x, y, r, day) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${day}" ${S} stroke-width="1.5"/><path d="M${x} ${y - r} A${r} ${r} 0 0 1 ${x} ${y + r}Z" fill="${DARK}"/>`;
+    let c = [0, 1, 2, 3, 4].map(i => arrow(14, 50 + i * 50, 92, 50 + i * 50, 'stroke-width="2"', '#d99a00')).join('') + T(54, 30, 'Sunlight', 'font-size="14"');
+    c += `<circle cx="${cx}" cy="${cy}" r="${R}" ${NF} stroke="${DIM}" stroke-width="1.5" stroke-dasharray="6 6"/>` + half(cx, cy, 24, '#bfe3f0') + T(cx, cy + 44, 'Earth', 'font-size="14"');
+    at.forEach(([x, y], i) => { const lx = x + [-28, 0, 28, 0][i], ly = y + [6, 34, 6, -24][i]; c += hot(f, i, names[i], x - 24, y - 42, 70, 64, half(x, y, 15, '#f6ecb6') + T(lx, ly, names[i], 'font-size="18" font-weight="700"')); });
+    c += T(cx + 78, cy + 98, 'path of the', 'font-size="13" text-anchor="start"') + T(cx + 78, cy + 114, 'Moon', 'font-size="13" text-anchor="start"');
+    return title(f) + svg(440, 296, f.alt || 'Earth seen from above with the Moon at four places on its path. Sunlight comes from the left, so the left half of the Moon is lit at each place.', c); };
+
+  /* ---- Eclipse: three bodies in one line; the middle one throws its shadow on the last one ---- */
+  const lineup = f => { const o = f.order, solar = o[1] === 'Moon', X = [56, solar ? 236 : 226, 380], cy = 78, rm = solar ? 12 : 30, rl = solar ? 30 : 12;
+    const ball = (n, x) => n === 'Sun' ? `<circle cx="${x}" cy="${cy}" r="40" fill="${SUN}" ${S} stroke-width="1.5"/>` : n === 'Moon' ? `<circle cx="${x}" cy="${cy}" r="12" fill="${x === X[2] ? '#a5523a' : '#e9e4d0'}" ${S} stroke-width="1.5"/>` : `<circle cx="${x}" cy="${cy}" r="30" fill="#3d8fb0" ${S} stroke-width="1.5"/>`;
+    const e = solar ? X[2] - rl + 1 : 428, he = solar ? 3 : 24;
+    let c = `<polygon points="${X[1]},${cy - rm} ${e},${cy - he} ${e},${cy + he} ${X[1]},${cy + rm}" fill="${DARK}" opacity=".45"/>` + [-16, 0, 16].map(d => arrow(104, cy + d, X[1] - rm - 12, cy + d, 'stroke-width="2"', '#d99a00')).join('');
+    c += o.map((n, i) => ball(n, X[i])).join('') + (solar ? `<circle cx="${X[2] - 27}" cy="${cy}" r="3.5" fill="${DARK}"/>` : '');
+    c += o.map((n, i) => T(X[i], 140, f.names ? f.names[i] : n, 'font-size="15" font-weight="700"')).join('') + T((X[1] + X[2]) / 2 + 2, 36, 'shadow', 'font-size="13"');
+    return title(f) + svg(440, 152, f.alt || `${o.join(', ')} in one line. The one in the middle throws its shadow on the last one.`, c); };
+
+  /* ---- Ways in which two plates move ---- */
+  const platemove = f => { const w = 142, AR = 'stroke-width="3"';
+    const c = f.list.map((q, i) => { const x = i * w + 6, m = x + 65, top = 62, a = '#c9a36a', b = '#8fb08a';
+      const bl = (x1, y1, ww, hh, col) => `<rect x="${x1}" y="${y1}" width="${ww}" height="${hh}" fill="${col}" ${S} stroke-width="1.5"/>`;
+      const inner = q.move === 'slide' ? bl(x, 30, 130, 34, a) + bl(x, 64, 130, 34, b) + arrow(x + 28, 47, x + 102, 47, AR) + arrow(x + 102, 81, x + 28, 81, AR)
+        : q.move === 'push' ? bl(x, top, 65, 36, a) + bl(m, top, 65, 36, b) + arrow(x + 6, 44, m - 8, 44, AR) + arrow(x + 124, 44, m + 8, 44, AR)
+        : bl(x, top, 57, 36, a) + bl(m + 8, top, 57, 36, b) + arrow(m - 10, 44, x + 4, 44, AR) + arrow(m + 10, 44, x + 126, 44, AR);
+      return hot(f, i, q.label, x - 2, 22, 134, 104, inner + T(m, 122, q.label, 'font-size="16" font-weight="700"')); }).join('');
+    return title(f) + svg(f.list.length * w, 132, f.alt || `Two plates at each place. ${f.list.map(q => `${q.label}: the plates ${q.move === 'push' ? 'push together' : q.move === 'pull' ? 'pull apart' : 'slide past each other'}`).join('. ')}.`, `<g style="color:#10262d">${c}</g>`); };
+
+  return { trip, moonpath, lineup, platemove, circuit, ramp, mooncal, phases, web, shadow, bowl, stream, layers, orbit, spin, ray, globe };
 };
 // Same table as the grade 6-8 figures (figs68.js): each kind is called as fn(figure, helpers).
 let kinds = null; const F = window.OWL_FIGS = window.OWL_FIGS || {};
-for (const k of ['trip', 'circuit', 'ramp', 'mooncal', 'phases', 'web', 'shadow', 'bowl', 'stream', 'layers', 'orbit', 'spin', 'ray', 'globe']) F[k] = (f, h) => (kinds = kinds || make(h))[k](f);
+for (const k of ['trip', 'moonpath', 'lineup', 'platemove', 'circuit', 'ramp', 'mooncal', 'phases', 'web', 'shadow', 'bowl', 'stream', 'layers', 'orbit', 'spin', 'ray', 'globe']) F[k] = (f, h) => (kinds = kinds || make(h))[k](f);
 }
