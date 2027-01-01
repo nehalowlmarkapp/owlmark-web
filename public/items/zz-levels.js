@@ -245,7 +245,7 @@
   LV('K', 5, `gKh-0069 gKh-0005 gKh-0076 gKh-0071 gKh-0018 gKh-0086 gKj-0007 gKaa-0004 gKaa-0001 gKaa-0003 gKy-0007 gKh-0030 gKaa-0012 gKy-0009..010 gKh-0109 gKy-0011 gKaa-0006
     gKh-0118 gKh-0113 gKaa-0007 gKaa-0013 gKh-0048 gKaa-0011 gKq1-011 gKq1-017 gKq2-012 gKh-0055 gKy-0014 gKh-0132..133 gKh-0141 gKh-0136 gKh-0061 mKp-021 mKq-015`);
   RSV('K', `gKr-4 gKr-12 gKr-17 gKr-21 gKr-22 gKr-23 gKr-24 gKr-41 gKr-44 gKr-54 gKr-55 gKr-71 gKr-77 gKr-85 gKr-88 gKr-89 gKr-91 gKr-101 gKr-115 gKr-116 gKr-117
-    gKr-118 gKr-121 gKr-122 gKr-130 gKr-131 gKr-132`);
+    gKr-118 gKr-121 gKr-122 gKr-130 gKr-131 gKr-132 gKy-0013 gKy-0003 gKy-0006`);
   KEEP('K', 6, `kgen-count2 kgen-cmp3 kgen-shape2 kgen-solid kgen-len2 kgen-seq2 kgen-ord2 kgen-line2`);
   // Reading, against the 2025 and 2026 MCAS results of grades 3 to 8 (kinds of questions; notes in level-benchmarks/reading-notes.md).
   // What children in the state get right most often (two of three or more): what a comparison means, the central idea or theme when it stands

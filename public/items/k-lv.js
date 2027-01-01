@@ -23,7 +23,7 @@ window.OWL_MATH_LV('K', 'gKlv-', ({ lv }) => {
   X('You count from 1 to 20. How many numbers do you say after 15?', ['5', '4', '15', '6'], 'Start after 15. | Say 16, 17, 18. | Say 19, 20. | That makes 5 numbers.');
 
   T('cmp', 'NSO.1.4', 'Why count both groups? Then you know which number is more.');
-  M('Look at the card. Who has the most toy cars?', ['Kai', 'Ann', 'Joe', 'Sue'], 'Say the numbers in order: 6, 8, 9, 11. | The last one is the most. | 11 is the number of Kai.', card('Toy cars', [['Ann', '8'], ['Joe', '6'], ['Kai', '11'], ['Sue', '9']]));
+  M('Look at the card. Who has the most toy cars?', ['Kai', 'Ann', 'Joe', 'Sue'], 'Say the numbers in order: 6, 8, 9, 11. | The last one is the most. | Kai has 11, so Kai has the most.', card('Toy cars', [['Ann', '8'], ['Joe', '6'], ['Kai', '11'], ['Sue', '9']]));
   X('Al has 5 nuts. Bo has 2 more nuts than Al. Cy has 1 fewer nut than Bo. How many nuts does Cy have?', ['6', '7', '4', '8'], 'Al has 5 nuts. | Bo has 2 more: 6, 7. | Cy has 1 fewer than 7. | So Cy has 6 nuts.');
   X('Six kids stand in a line. Eva is fourth. The first two kids go in. Which place does Eva have now?', ['second', 'fourth', 'third', 'first'], 'Eva is fourth, so 3 kids stand in front of her. | 2 of them go in. | Now 1 kid is in front of her. | So Eva is second.');
 
@@ -61,7 +61,7 @@ window.OWL_MATH_LV('K', 'gKlv-', ({ lv }) => {
   T('build', 'GR.9.1', 'Why build it? When you build a shape, you see how many parts it needs.', '', 'K.G.B.5');
   M('Look at the card. Pia makes a shape with all of her sticks. Which shape can it be?', ['a square', 'a triangle', 'a circle', 'a hexagon'], 'Pia has 4 sticks. | A triangle needs 3 sticks, and a hexagon needs 6. | A square needs 4 sticks, so it can be a square.', card('Pia has', [['Sticks', '4'], ['They are', 'all the same']]));
   X('Ed has 10 sticks. He makes 2 triangles that do not touch. Then he makes a square with the rest. How many sticks does he use for the square?', ['4', '3', '6', '10'], 'One triangle needs 3 sticks. | Two triangles need 6 sticks. | Take them away: 10 − 6 = 4 sticks. | A square needs 4 sticks, so he uses 4.');
-  X('Zoe makes a square with 4 small squares of the same size. Then she takes 1 small square away. How many corners stick out or go in now?', ['6', '4', '3', '8'], 'Draw 2 squares on top and 2 squares under them. | Take one away at a corner. | Now the shape looks like the letter L. | Count its corners: 1, 2, 3, 4, 5, 6.');
+  X('Zoe makes a square with 4 small squares of the same size. Then she takes 1 small square away. How many corners does the new shape have?', ['6', '4', '3', '8'], 'Draw 2 squares on top and 2 squares under them. | Take one away at a corner. | Now the shape looks like the letter L. | Count its corners: 1, 2, 3, 4, 5, 6.');
 
   T('meas', 'M.1.2', 'Why start at the same line? Only then can you see which thing is longer.');
   M('Look at the card. Which thing is the longest?', ['the bat', 'the shoe', 'the pen', 'the cup'], 'Say the numbers in order: 2, 3, 5, 9. | The last one is the most cubes. | The bat is 9 cubes long.', card('How many cubes long?', [['Shoe', '5'], ['Pen', '3'], ['Bat', '9'], ['Cup', '2']]));
@@ -70,7 +70,7 @@ window.OWL_MATH_LV('K', 'gKlv-', ({ lv }) => {
   T('data', 'DP.1.1', 'Why sort things? Then you can count each group.');
   M('The kids counted what they saw at the park. How many more ducks than dogs did they see?', ['3', '7', '4', '11'], 'They saw 7 ducks and 4 dogs. | Count on from 4 to 7: 5, 6, 7. | That is 3 more.', card('At the park', [['Ducks', '7'], ['Dogs', '4'], ['Cats', '1']]));
   X('10 kids voted for a snack. 4 kids like nuts. 3 kids like figs. The others like corn. Which two snacks got the same number of votes?', ['figs and corn', 'nuts and figs', 'nuts and corn', 'no two snacks'], 'Put nuts and figs together: 4 + 3 = 7 votes. | There are 10 votes in all. | Corn got 10 − 7 = 3 votes. | Figs got 3 votes, too. So it is figs and corn.');
-  X('There are 6 red cars and 2 blue cars. Tia puts 2 red cars away. Then she gets 3 more blue cars. Which color has more now?', ['blue', 'red', 'Both are the same.', 'You can not know it.'], 'Red: 6 − 2 = 4 cars. | Blue: 2 + 3 = 5 cars. | 5 is more than 4. | So there are more blue cars.');
+  X('There are 6 red cars and 2 blue cars. Tia puts 2 red cars away. Then she gets 3 more blue cars. Which color has more now?', ['blue', 'red', 'Both are the same.', 'You cannot tell.'], 'Red: 6 − 2 = 4 cars. | Blue: 2 + 3 = 5 cars. | 5 is more than 4. | So there are more blue cars.');
 
   T('coins', 'OWN.K.coins', 'Why look at the size and the color? They help you to tell the coins apart.', 'geo');
   M('Look at the card. How many coins are in the bank?', ['8', '5', '3', '6'], 'There are 5 pennies. | Count on 3 more for the dimes: 6, 7, 8. | There are 8 coins.', card('In the bank', [['Pennies', '5'], ['Dimes', '3']]));
