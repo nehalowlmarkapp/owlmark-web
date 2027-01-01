@@ -29,7 +29,7 @@ const M = (code, diff, stem, right, wrongs, why, x = {}) => {
 const ROWS = [['marching band', 'players', 'rows'], ['theater', 'seats', 'rows'], ['garden', 'plants', 'rows'], ['parking lot', 'cars', 'rows'], ['choir', 'singers', 'rows'], ['orchard', 'trees', 'rows']];
 for (let i = 0; i < 12; i++){
   const [pl, th, r] = ROWS[i % ROWS.length], a = ri(3, 9), e = ri(4, 9), x = ri(3, 12);
-  E('MA.3.NSO.2.4', 2, `A ${pl} has ${a} ${r} with ${e} ${th} in each row. Then ${x} more ${th} are added at the end. How many ${th} are there in all?`, a * e + x, th,
+  E('MA.3.NSO.2.4', 2, `${/^[aeiou]/.test(pl) ? 'An' : 'A'} ${pl} has ${a} ${r} with ${e} ${th} in each row. Then ${x} more ${th} are added at the end. How many ${th} are there in all?`, a * e + x, th,
     `Step 1: the ${r} are equal groups, so multiply: ${a} × ${e} = ${a * e} ${th}.\nStep 2: add the ${x} extra ${th}: ${a * e} + ${x} = ${a * e + x} ${th}.\nWhy two steps? The extra ${th} are not in a full row, so they are added after you multiply.`);
 }
 for (let i = 0; i < 10; i++){

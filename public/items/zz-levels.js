@@ -175,6 +175,8 @@
     3gen-round1-07 3gen-round1-08 3gen-round2-15 3gen-round2-17 3gen-round2-18 g3t-0016 g3t-0017 g3t-0018
     g3ops-112 g3ops-115 g3ops-116 g3ops-118 g3ops-122 g3ops-126 g3ops-128 3gen-estim3-22 3gen-estim3-24 g3t-0007 g3t-0008 g3t-0009
     3gen-tens1-13 3gen-tens2-09 g3r-119 g3r-121 g3v-0022`);
+  RSV('3', `g3r-4 g3r-5 g3r-11 g3r-16 g3r-24 g3r-35 g3r-44 g3r-51 g3r-64 g3r-71 3gen-fact3-05 3gen-fact3-06 3gen-fact3-08 3gen-fact2-04 3gen-prop3-02 3gen-prop3-03 3gen-unk2-03 g3o-0003 g3o-0005 g3o-0006 g3o-0012 g3t-0035 g3t-0036`);
+  RSV('3', `g3ops-1 g3ops-2 g3ops-4 g3ops-5 g3ops-8 g3ops-9 g3ops-12 g3ops-13 g3ops-15 g3ops-16 g3ops-25 g3ops-26 g3ops-33 g3ops-34 g3ops-35 g3ops-36 g3ops-38 g3ops-40 g3ops-41 g3ops-42 g3ops-43 g3ops-44 g3ops-45 g3ops-46 g3ops-47 g3ops-48 g3ops-50 g3ops-61 g3ops-62 g3ops-65 g3ops-71 g3ops-72 g3ops-73 g3ops-74 g3ops-76 g3ops-77 g3ops-78 g3ops-79 g3ops-80 g3ops-81 g3ops-82 3gen-two2-02 3gen-two2-08 3gen-two2-09 3gen-two3-10 3gen-two3-15 3gen-two3-16 g3v-0061 g3v-0063 g3v-0064 3gen-mult2-04 3gen-mult2-07 3gen-area1-12 3gen-area3-02 3gen-area3-03 3gen-area3-04 3gen-area3-05 3gen-area3-11 3gen-perim2-06 3gen-perim2-10 3gen-perim2-12 3gen-miss2-03 3gen-miss3-10 3gen-miss3-11 3gen-miss3-14 g3o-0009 g3o-0021 g3o-0026 g3r-199 g3r-209 g3r-215 g3r-225 g3r-191 g3r-308 g3r-312 g3v-0038`);
 
   // Grade 4 math, against the 2025 and 2026 MCAS results.
   LV('4', 3, `4gen-tenhund3* g4m-0020 g4m-0133 4gen-round3* g4m-0006 g4m-0111 g4r-68..71 4gen-rem3* g4m-0113..114 4gen-prime2* g4o-0018..20 4gen-patx3*

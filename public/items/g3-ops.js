@@ -21,9 +21,9 @@ const TWO = 'MA.3.AR.1.2';
 
 // 1. Some are done; each one left takes the same time. (rest, then multiply)
 const REST = [
-  ['plant', 'trees', 'tree', 'hours'], ['paint', 'fence boards', 'board', 'minutes'], ['wrap', 'gifts', 'gift', 'minutes'],
+  ['paint', 'rooms', 'room', 'hours'], ['paint', 'fence boards', 'board', 'minutes'], ['wrap', 'gifts', 'gift', 'minutes'],
   ['build', 'birdhouses', 'birdhouse', 'hours'], ['fold', 'paper cranes', 'crane', 'minutes'], ['wash', 'cars', 'car', 'minutes'],
-  ['sew', 'patches', 'patch', 'minutes'], ['bake', 'pies', 'pie', 'minutes']];
+  ['sew', 'patches', 'patch', 'minutes'], ['decorate', 'cupcakes', 'cupcake', 'minutes']];
 for (let i = 0; i < 16; i++){
   const [v, th, one, u] = REST[i % REST.length], nm = pick(NAMES), left = ri(3, 9), done = ri(2, 9), t = left + done, e = u === 'hours' ? ri(2, 5) : pick([3, 4, 5, 6, 8, 10]);
   E(TWO, i < 8 ? 2 : 3, `${nm} needs to ${v} ${t} ${th}. ${nm} has already finished ${done} of them. Each ${one} takes ${e} ${u}. How many ${u} will it take to ${v} the rest?`, left * e, u,
