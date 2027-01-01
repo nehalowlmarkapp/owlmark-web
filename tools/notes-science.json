@@ -501,7 +501,7 @@
  ],
  "S6-impact": [
   "/owl-notes/grade-6-science/people-climate-and-the-environment",
-  "The average temperature of Earth has risen by more than 2 degrees Fahrenheit in the past 100 years."
+  "People change the land, the water and the air."
  ],
  "S6-atmos": [
   "/owl-notes/grade-6-science/layers-of-the-atmosphere",
@@ -521,11 +521,11 @@
  ],
  "S6-thermal": [
   "/owl-notes/grade-6-science/thermal-energy-and-temperature",
-  "Thermal energy flows from warmer matter to cooler matter until both reach the same temperature."
+  "Temperature tells how fast the particles in a thing move on average."
  ],
  "S6-kinetic": [
   "/owl-notes/grade-6-science/kinetic-energy-and-energy-transfer",
-  "Kinetic energy is the energy of motion."
+  "Everything that moves has kinetic energy."
  ],
  "S6-mixsol": [
   "/owl-notes/grade-6-science/mixtures-and-solutions",
@@ -653,7 +653,7 @@
  ],
  "S8-heredity": [
   "/owl-notes/grade-8-science/heredity-alleles-and-punnett-squares",
-  "Offspring look like their parents because parents pass on genes."
+  "You have two alleles of each gene, one from each parent."
  ],
  "S8-germs": [
   "/owl-notes/grade-8-science/germs-and-disease",
@@ -685,10 +685,10 @@
  ],
  "S8-engineer": [
   "/owl-notes/grade-8-science/engineering-design-materials-and-manufacturing",
-  "Engineers solve problems by designing things."
+  "Engineers solve problems for people."
  ],
  "S8-systems": [
   "/owl-notes/grade-8-science/technology-systems-communication-structures-and-transportation",
-  "A system is a set of parts that work together to do a job."
+  "A system is a group of parts that work together to do a job."
  ]
 }

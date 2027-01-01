@@ -87,5 +87,20 @@ window.OWL_TIPS('S7', {
 's7-xs6-0072': {"h":"Picture the two spots of light. Which one is larger, and is a larger spot brighter or dimmer?"},
 's7-xs6-0074': {"h":"Look for one reason why some places get more heat, and one way in which heat moves to other places."},
 's7-xs6-0255': {"h":"Check each sentence with every row of the table. One row that does not fit is enough to cross it out."},
-'s7-xs6-0152': {"h":"Compare two towns at a time: first two that differ in their distance from the sea, and then two that differ in height."}
+'s7-xs6-0152': {"h":"Compare two towns at a time: first two that differ in their distance from the sea, and then two that differ in height."},
+'s7-xs6-0084': {"h":"Two things happen when it gets warmer: one to the ice on land and one to the water itself. What does warm water do?"},
+'s7-xs6-0114': {"h":"Picture a sponge that is full of water. What happens to it when you take the water out?"},
+'s7-xs6-0116': {"h":"The rain cannot soak into a paved lot. Which design changes this? Then ask what you have to measure to see if it works."},
+'s7-xs6-0112': {"h":"\"Each person\" means: divide the water by the number of people. \"In total\" means: read the number in the table."},
+'s7-xs6-0261': {"h":"You need two links of a chain: one from burning to the gas, and one from the gas to heat."},
+'s7-xs6-0218': {"h":"When do drivers like to keep the engine on? Could the weather change this?"},
+'s7-xs6-0095': {"h":"Each cube gives about the same energy. In which cup is it shared by less water?"},
+'s7-xs6-0096': {"h":"She changes the mass. What else could change how fast the water warms? These things must stay the same."},
+'s7-xs6-0128': {"h":"Where can the energy still get out? Put more of the best material in its way."},
+'s7-xs6-0188': {"h":"Check each sentence with all four rows of the table. One row that does not fit is enough to cross it out."},
+'s7-xs6-0134': {"h":"Go back to the first two paragraphs. Which two things were the same every time?"},
+'s7-xs6-0102': {"h":"One marble got slower, and the other one got faster. What moved from one to the other?"},
+'s7-xs6-0106': {"h":"Look for something that changed when the hammer hit: a motion or a temperature."},
+'s7-xs6-0237': {"h":"Two choices tell you how the test was set up. Look for what happened because of the hits."},
+'s7-xs6-0194': {"h":"What else could warm the sand, if it were not the falling? The gloves and the second tube check this."}
 });
