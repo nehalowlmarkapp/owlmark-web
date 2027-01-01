@@ -165,9 +165,17 @@ const make = ({ svg, esc, T }) => {
     return title(f) + svg(440, f.mode === 'water' ? 226 : 164, f.alt || (f.mode === 'water' ? 'A ray of light passing from air into water' : 'A ray of light striking a mirror'), c);
   };
 
-  return { circuit, ramp, mooncal, phases, web, shadow, bowl, stream, layers, orbit, spin, ray };
+  /* ---- A round Earth with people on all sides, each holding a ball; arrows show where the ball falls ---- */
+  const globe = f => { const cx = 150, cy = 136, r = 62;
+    let c = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#bfe3f0" ${S} stroke-width="2"/><path d="M${cx - 34} ${cy - 34} q22 -12 34 4 q-4 18 -20 20 q-18 -6 -14 -24zM${cx + 14} ${cy + 4} q20 -6 26 12 q-8 22 -20 20 q-12 -14 -6 -32z" fill="#a9d6a0"/><circle cx="${cx}" cy="${cy}" r="4" fill="currentColor"/>` + T(cx, cy + 20, 'center', 'font-size="12"');
+    f.people.forEach((p, i) => { const a = p.at * Math.PI / 180, R = r + 62, lx = cx + R * Math.cos(a), ly = cy - R * Math.sin(a) + 5;
+      c += hot(f, i, p.label, lx - 16, ly - 20, 32, 30, `<g transform="rotate(${90 - p.at} ${cx} ${cy}) translate(${cx} ${cy - r})"><path d="M-5 0 L0 -14 L5 0 M0 -14 L0 -28 M0 -25 L14 -24 M0 -25 L-8 -17" ${NF} ${S} stroke-width="2"/><circle cx="0" cy="-34" r="6" fill="#ffe0bd" ${S} stroke-width="1.5"/><circle cx="18" cy="-24" r="5" fill="#e8492e" ${S} stroke-width="1"/>${f.arrows ? '<path d="M18 -16 L18 -5" stroke="#d2691e" stroke-width="3"/><polygon points="12,-7 24,-7 18,3" fill="#d2691e"/>' : ''}</g>` + T(lx.toFixed(1), ly.toFixed(1), p.label, 'font-size="16" font-weight="700"')); });
+    return title(f) + svg(300, 272, f.alt || 'A round Earth with four people standing on different sides of it. Each one holds a ball.', c);
+  };
+
+  return { circuit, ramp, mooncal, phases, web, shadow, bowl, stream, layers, orbit, spin, ray, globe };
 };
 // Same table as the grade 6-8 figures (figs68.js): each kind is called as fn(figure, helpers).
 let kinds = null; const F = window.OWL_FIGS = window.OWL_FIGS || {};
-for (const k of ['circuit', 'ramp', 'mooncal', 'phases', 'web', 'shadow', 'bowl', 'stream', 'layers', 'orbit', 'spin', 'ray']) F[k] = (f, h) => (kinds = kinds || make(h))[k](f);
+for (const k of ['circuit', 'ramp', 'mooncal', 'phases', 'web', 'shadow', 'bowl', 'stream', 'layers', 'orbit', 'spin', 'ray', 'globe']) F[k] = (f, h) => (kinds = kinds || make(h))[k](f);
 }

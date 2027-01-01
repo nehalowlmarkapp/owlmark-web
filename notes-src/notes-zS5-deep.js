@@ -75,4 +75,13 @@ R('land', {
       steps: ['Look at the numbers. Three are close together: 102, 101 and 102. One is far away: 94.', 'Find the mean of all four: (102 + 101 + 102 + 94) ÷ 4 = 399 ÷ 4 = 99.75°C.', 'This number does not fit any of the three groups that agree.'],
       a: 'No. The mean of 99.75°C hides the problem. First, the class should find out what Group 4 did differently, and then this group should measure again. All four numbers stay in the report.' }
   });
+  R('stars', {
+    big: 'Three ideas belong together here. Gravity pulls everything toward the center of Earth, so "down" points to the center in every country. The Sun is an average star, and it looks so bright because it is so close. And Earth moves in two ways: its spin makes the patterns of a day, and its trip around the Sun makes the patterns of a year.',
+    ex: { q: 'On a drawing of Earth, Kofi stands at the top of the circle, and Maria stands at the bottom. Both of them drop a stone. In which direction do you draw each arrow?',
+      steps: ['Mark the center of the circle with a dot.', 'Each stone is pulled toward the center. So start at each stone and draw a line to the dot.', 'Kofi is at the top, so his arrow goes down the page. Maria is at the bottom, so her arrow goes up the page.'],
+      a: 'Both arrows point to the center of Earth. On the page, Kofi\'s arrow goes down and Maria\'s arrow goes up. But for both of them, the stone falls to their feet.' },
+    ex2: { q: 'Test style. Star R is 30 light-years away, and Star S is 300 light-years away. From Earth, both look equally bright. Which star gives off more light? Support your answer with the data.',
+      steps: ['Compare the distances: 300 ÷ 30 = 10. So Star S is 10 times as far away.', 'The same light looks dimmer from farther away. So with the same light, Star S would look dimmer.', 'But both look equally bright. So Star S must make up for the distance with more light.'],
+      a: 'Star S gives off more light. It is 10 times as far away as Star R, and it still looks just as bright.' }
+  });
 })();
