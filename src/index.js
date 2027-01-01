@@ -45,7 +45,7 @@ const stickerOf = (v, dflt) => { const n = Math.round(Number(v)); return Number.
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY XX'.split(' '));
 // Weekly goal: questions answered correctly per week (0 = no goal).
 const goalOf = v => { const n = Math.round(Number(v)); return [0, 10, 25, 50, 100].includes(n) ? n : 0; };
-const pgoalOf = v => { const n = Math.round(Number(v)); return n >= 0 && n <= 7 ? n : 3; }; // bits: 1 plan days, 2 weekly practice, 4 daily 10 minutes (5 days)
+const pgoalOf = v => { const n = Math.round(Number(v)); return n >= 0 && n <= 63 ? n : 3; }; // bits: 1 plan days, 2 weekly practice, 4 daily 10 minutes (5 days), 8 full test once a month, 16 one weak skill a week, 32 one new skill a week
 const stateOf = v => US_STATES.has(String(v || '').toUpperCase()) ? String(v).toUpperCase() : null;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nickOk = n => n && !/@|\d{3,}|https?:/i.test(n);
