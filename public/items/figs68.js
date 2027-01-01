@@ -153,7 +153,7 @@ F.plan = (f, { svg, T }) => {
   if (f.circ) c += `<circle cx="${X(f.circ[0])}" cy="${Y(f.circ[1])}" r="${f.circ[2] * u}" fill="#fff" stroke="${TEAL}" stroke-width="2"/>`;
   const D = { b: [0, 22, 'middle'], t: [0, -10, 'middle'], l: [-9, 5, 'end'], r: [9, 5, 'start'], c: [0, 5, 'middle'] };
   for (const [x, y, t, s] of f.lab || []) c += `<text x="${X(x) + D[s][0]}" y="${Y(y) + D[s][1]}" text-anchor="${D[s][2]}" font-size="15" font-weight="700" fill="${s === 'c' ? INK : 'currentColor'}">${t}</text>`;
-  return svg(W, H, f.say, c);
+  return svg(W, H, f.say || 'Drawing of a shape. Labels: ' + (f.lab || []).map(l => l[2]).join(', '), c);
 };
 
 // x-y (input-output) table. f.x, f.y arrays; f.hx, f.hy headers.

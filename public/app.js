@@ -1280,7 +1280,7 @@ const T = (x, y, t, o='') => `<text x="${x}" y="${y}"${/text-anchor/.test(o) ? '
 const shapePath = {
   triangle: 'M40 8 L72 68 L8 68Z', square: 'M10 10 H70 V70 H10Z', rectangle: 'M2 22 H78 V62 H2Z', circle: '',
   hexagon: 'M22 6 H58 L76 40 L58 74 H22 L4 40Z', pentagon: 'M40 4 L76 30 L62 74 H18 L4 30Z',
-  trapezoid: 'M22 16 H58 L76 66 H4Z', rhombus: 'M40 2 L76 40 L40 78 L4 40Z', parallelogram: 'M22 16 H78 L58 66 H2Z'
+  trapezoid: 'M22 16 H58 L76 66 H4Z', rhombus: 'M40 2 L64 40 L40 78 L16 40Z', parallelogram: 'M22 16 H78 L58 66 H2Z'
 };
 const figs = {
   // Dictionary entry box (STAAR-style dictionary questions) plus the sentence to read.

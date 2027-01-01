@@ -187,8 +187,8 @@ for (let i = 0; i < 8; i++){
 const fmt = m => `${((Math.floor(m / 60) + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')}`;
 for (let i = 0; i < 12; i++){
   const st = ri(13, 16) * 60 + pick([0, 15, 30, 45, 10, 40]), parts = [ri(1, 4) * 5 + 10, ri(3, 7) * 5, ri(2, 6) * 5], end = st + parts.reduce((a, x) => a + x, 0);
-  const [a, bb, c] = pick([['warm-up', 'drills', 'a practice game'], ['reading time', 'a snack', 'homework'], ['a bus ride', 'a museum tour', 'lunch']]);
-  M('MA.3.M.2.2', 3, `Soccer club starts at ${fmt(st)} p.m. First there are ${parts[0]} minutes of ${a}, then ${parts[1]} minutes of ${bb}, then ${parts[2]} minutes of ${c}. What time does it end?`.replace('Soccer club', pick(['Soccer club', 'After-school club', 'The field trip'])), `${fmt(end)} p.m.`,
+  const [a, bb, c] = pick([['warm-up', 'passing drill', 'practice game'], ['reading time', 'snack', 'homework time'], ['bus ride', 'museum tour', 'lunch']]);
+  M('MA.3.M.2.2', 3, `Soccer club starts at ${fmt(st)} p.m. First there is a ${parts[0]}-minute ${a}, then a ${parts[1]}-minute ${bb}, and then a ${parts[2]}-minute ${c}. What time does it end?`.replace('Soccer club', (pick([0, 1, 2]), { 'warm-up': 'Soccer practice', 'reading time': 'After-school club', 'bus ride': 'The field trip' }[a])), `${fmt(end)} p.m.`,
     [`${fmt(end - 10)} p.m.`, `${fmt(end + 15)} p.m.`, `${fmt(st + parts[0] + parts[1])} p.m.`],
     `Step 1: add all the minutes: ${parts[0]} + ${parts[1]} + ${parts[2]} = ${parts.reduce((a, x) => a + x, 0)} minutes.\nStep 2: count on from ${fmt(st)}: jump to the next hour first, then add the minutes that are left.\nStep 3: ${fmt(st)} + ${parts.reduce((a, x) => a + x, 0)} minutes = ${fmt(end)} p.m.\nBe careful: after :59 comes a new hour.`);
 }
