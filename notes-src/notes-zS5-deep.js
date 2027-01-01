@@ -119,4 +119,17 @@ R('land', {
       q: 'Which helper carries the pollen of each flower? Give the clue that you used.',
       steps: ['Flower 1 has a long tube. A hummingbird has a long bill, and it sees red well.', 'Flower 2 has nothing that brings an animal, but its light, dry pollen can blow away. So the wind carries it.', 'Flower 3 opens at night, and moths fly at night. White petals and a strong smell are easy to find in the dark.'],
       a: 'A hummingbird carries the pollen of Flower 1, because only a long bill fits into the tube. The wind carries the pollen of Flower 2, because it is light and dry. A moth carries the pollen of Flower 3, because this flower opens at night.' } });
+  R('solar', {
+    big: 'The solar system is the Sun and everything that goes around it: eight planets, their moons, asteroids and comets. The Sun is a star, one of about 100 billion stars in our galaxy, the Milky Way.',
+    ex: { q: 'Jupiter goes around the Sun once in about 12 Earth years. Ava turns 10 today. Today, Jupiter is next to a bright star in the night sky. How old will Ava be when Jupiter has gone around the Sun once and is near this star again?',
+      steps: ['One trip of Jupiter around the Sun takes about 12 Earth years.', 'The star is so far away that it stays in its place in the picture of the sky. So we only need the time for one trip.', 'Add 12 years to her age: 10 + 12 = 22.'],
+      a: 'Ava will be about 22 years old, because Jupiter needs about 12 Earth years for one trip around the Sun.' },
+    ex2: { q: 'Test style. An astronomer finds an object that is 60 miles wide. It is made of rock, it goes around Mars, and it does not give off light. Is it a planet, a moon, an asteroid or a star?',
+      steps: ['It does not give off light, so it is not a star.', 'Ask what it goes around. Planets and asteroids go around the Sun.', 'This object goes around Mars, and Mars is a planet.'],
+      a: 'It is a moon, because it goes around a planet. Its size does not decide this.' },
+    deep: { why: 'The numbers in space are so large that we need models. If Earth were a pea, the Sun would be a large beach ball. But no model shows everything. If you make the sizes right, the distances do not fit into the room. So ask about each model: what does it show, and what does it leave out?',
+      read: 'Planet   Distance (Earth = 1)   Length of its year\nVenus   0.7   225 days\nEarth   1   365 days\nMars   1.5   687 days\nJupiter   5.2   about 12 Earth years',
+      q: 'What pattern do you see in the table? Is the longer path the only reason why the year of Jupiter is so long?',
+      steps: ['Read the table from top to bottom. When the distance grows, the year gets longer.', 'Jupiter is about 5 times as far from the Sun as Earth, so its path is about 5 times as long.', 'If the longer path were the only reason, its year would be about 5 Earth years long. But it is about 12 years long.', 'So there must be a second reason. Jupiter also moves more slowly than Earth, because the pull of the Sun is weaker out there.'],
+      a: 'The farther a planet is from the Sun, the longer its year. The longer path is not the only reason for the long year of Jupiter. Jupiter also moves more slowly than Earth.' } });
 })();
