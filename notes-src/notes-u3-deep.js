@@ -78,7 +78,7 @@ D('cmpf', { why: 'If the parts are the same size, more parts is more. If you hav
   steps: ['Three of them are eighths. 1⁄8 is less than 3⁄8, and 3⁄8 is less than 7⁄8.', 'Now find a place for 3⁄4. Fourths are bigger than eighths, so 3⁄4 is more than 3⁄8.', '3⁄4 is 1⁄4 away from a whole. 7⁄8 is only 1⁄8 away.', 'So 7⁄8 is the greatest.'], a: '1⁄8, 3⁄8, 3⁄4, 7⁄8',
   said: 'Zed says that 2⁄6 is more than 2⁄3, because 6 is more than 3.', fix: 'Both have 2 parts. Thirds are bigger than sixths, because the whole is cut into fewer parts. So 2⁄3 is more.',
   go: [['What whole number can go in the box? 2⁄6 < ▢⁄6 < 4⁄6', '3'], ['Is 5⁄8 more or less than a half? How do you know?', 'More, because half is 4⁄8'], ['Amy ate 3⁄4 of her cookie and Bo ate 3⁄4 of his. Bo ate more. How?', 'His cookie was bigger']] });
-D('whole', { why: 'A fraction bar can mean "shared into". 8⁄4 means that you have 8 fourths. Every 4 fourths make a whole, so 8 fourths make 2 wholes.',
+D('whole', { why: 'A fraction bar can mean "shared into." 8⁄4 means that you have 8 fourths. Every 4 fourths make a whole, so 8 fourths make 2 wholes.',
   q: 'A baker cuts pies into sixths. She has 3 whole pies and sells 13 pieces. How many pieces are left? How many whole pies is that, and how many more sixths?',
   steps: ['3 pies make 3 × 6 = 18 pieces, or 18⁄6.', 'Take away what she sold: 18 − 13 = 5 pieces.', '5 pieces is 5⁄6 of a pie.', 'That is less than 6⁄6, so there is no whole pie left.'], a: '5 pieces are left. That is 0 whole pies and 5 sixths of a pie.',
   said: 'Cy says that 4⁄1 is 1⁄4.', fix: '4⁄1 means 4 wholes, because each part is a whole thing. It is 4. The fraction 1⁄4 is a small part of one whole.',

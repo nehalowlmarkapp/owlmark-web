@@ -24,7 +24,7 @@ N.sound = { name: 'Sound waves',
   watch: 'Do not mix up pitch and loudness. Pitch goes with frequency. Loudness goes with amplitude. A sound can be high and quiet, or low and loud.',
   tip: 'For a speed question, find the state of matter first. Gas is usually slowest and solid is usually fastest.',
   life: 'An empty room with bare walls echoes. Add a carpet, curtains and a sofa, and the same room sounds quieter, because soft materials absorb sound.',
-  test: 'Expect a table of speeds in different materials, or a short story about an echo, a string or a drum. You may have to say what a compression is, link frequency to pitch and amplitude to loudness, or sort statements into "sound only", "light only" and "both".',
+  test: 'Expect a table of speeds in different materials, or a short story about an echo, a string or a drum. You may have to say what a compression is, link frequency to pitch and amplitude to loudness, or sort statements into "sound only," "light only" and "both."',
   links: ['waves', 'light', 'lenses'],
   quick: [['Can sound travel through empty space?', 'No. Sound needs matter.'], ['Which property of a sound wave sets its pitch?', 'Its frequency'], ['Which property of a sound wave sets its loudness?', 'Its amplitude'], ['In which is sound usually fastest: a gas, a liquid or a solid?', 'A solid'], ['Challenge: A tone has a frequency of 440 hertz. How many waves pass a point in 2 seconds?', '880 waves']] };
 

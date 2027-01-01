@@ -323,7 +323,7 @@ N.graphs = { name: 'Circle graphs and choosing a graph',
 
 N.prob = { name: 'Probability',
   big: 'Probability measures how likely an event is, from 0 (impossible) to 1 (certain). Theoretical probability comes from counting outcomes; experimental probability comes from what actually happened.',
-  words: [['Outcome', 'One possible result.'], ['Event', 'One or more outcomes, such as "rolling an even number".'], ['Theoretical probability', 'Favorable outcomes ÷ all equally likely outcomes.'], ['Experimental probability', 'Times it happened ÷ number of trials.'], ['Complement', 'The event not happening: P(not A) = 1 − P(A).']],
+  words: [['Outcome', 'One possible result.'], ['Event', 'One or more outcomes, such as "rolling an even number."'], ['Theoretical probability', 'Favorable outcomes ÷ all equally likely outcomes.'], ['Experimental probability', 'Times it happened ÷ number of trials.'], ['Complement', 'The event not happening: P(not A) = 1 − P(A).']],
   rules: ['P(event) = favorable ÷ total.', 'Probabilities are between 0 and 1 (0% to 100%).', 'Prediction = probability × number of trials.', 'More trials make experimental results get closer to theoretical.'],
   pic: tbl(['Probability', 'Words'], [['0', 'impossible'], ['between 0 and 1⁄2', 'unlikely'], ['1⁄2', 'equally likely'], ['between 1⁄2 and 1', 'likely'], ['1', 'certain']]), cap: 'The likelihood scale.',
   ex: { q: 'A bag has 3 red, 5 blue and 2 green marbles. What is the probability of picking blue?', steps: ['Total marbles: 3 + 5 + 2 = 10.', 'Favorable (blue): 5.', 'P(blue) = 5⁄10 = 1⁄2.'], a: '1⁄2' },

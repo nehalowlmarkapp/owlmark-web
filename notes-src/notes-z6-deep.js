@@ -30,7 +30,7 @@ R('abs', {
   watch: 'Read the question carefully. “Which number is less?” asks for the place on the number line. “Which debt is larger?” asks for the absolute value.',
   tip: 'The two lines ask: How far from 0?',
   life: 'You use absolute value if only the size matters: how deep a diver is, how large a debt is, or how far off a guess was.',
-  test: 'Look for words such as “how far”, “debt”, “depth” and “off by”. They ask for an absolute value.',
+  test: 'Look for words such as “how far,” “debt,” “depth” and “off by.” They ask for an absolute value.',
   quick: [['What is |−360|?', '360'], ['What is |−9.5| − |4|?', '5.5'], ['Which two numbers have an absolute value of 8?', '8 and −8'], ['It was −11°F in the morning and 17°F at noon. How large was the change?', '28 degrees'], ['Challenge: A submarine is at −450 feet, and a diver is at −60 feet. How far apart are they?', '390 feet']],
   deep: { why: 'Why do you add the absolute values if two numbers are on different sides of 0? Imagine that you walk from −4 to 3. You must pass 0. The first part of the way, from −4 to 0, is 4 units long. The second part, from 0 to 3, is 3 units long. The whole way is 4 + 3 = 7 units. If both numbers are on the same side, you never pass 0, and the shorter distance is a part of the longer one. Then you subtract.',
     q: 'Three numbers a, b and c are on a number line. a is negative, and |a| = 6. b is halfway between a and 0. |c| = |b|, but c is not equal to b. How far is c from a?',
@@ -142,7 +142,7 @@ R('decmd', {
 R('multi', {
   big: 'A long problem gets easy if you plan before you calculate. Read the last sentence first, and ask what you need to know for it. Then go step by step, and write a label next to every result.',
   cap: 'A plan with four steps that works for every word problem.',
-  words: [['Multi-step problem', 'A problem that needs two or more calculations.'], ['Label', 'A word next to a number, such as “dollars” or “miles”.'], ['The rest', 'What is left after a part is taken away.'], ['Extra information', 'A number in the problem that you do not need.']],
+  words: [['Multi-step problem', 'A problem that needs two or more calculations.'], ['Label', 'A word next to a number, such as “dollars” or “miles.”'], ['The rest', 'What is left after a part is taken away.'], ['Extra information', 'A number in the problem that you do not need.']],
   rules: ['Read the last sentence first. It tells you what you are looking for.', 'Find out which number is missing, and calculate it first.', 'Ask of every price: for each one, or only once?', 'Ask of every fraction: a part of what?', 'Do not round in the middle. Round only at the end, if the question wants it.'],
   ex: { q: 'You buy 3 tacos for $8.25 each and 3 drinks for $2.50 each. How much change do you get from $40?', steps: ['Tacos: 3 × 8.25 = 24.75 dollars.', 'Drinks: 3 × 2.50 = 7.50 dollars.', 'Total: 24.75 + 7.50 = 32.25 dollars.', '40.00 − 32.25 = 7.75.'], a: 'You get $7.75 back.' },
   ex2: { q: 'Test style: Lena has $90. She spends 2/5 of it on a game and 1/3 of the rest on a book. How much does the book cost?', steps: ['The game costs 2/5 of 90 = 36 dollars.', 'The rest is 90 − 36 = 54 dollars.', '1/3 of 54 is 18.'], a: 'The book costs $18.' },
@@ -176,7 +176,7 @@ R('gcf', {
 R('exp', {
   big: 'An exponent is a short way to write a long multiplication. The base is the number that you multiply, and the exponent tells how many times it is a factor: 5³ = 5 × 5 × 5 = 125.',
   cap: 'Each new row for the base 2 is multiplied by 2 one more time.',
-  words: [['Base', 'The number that is multiplied. In 5³, it is 5.'], ['Exponent', 'The small number. It counts the factors.'], ['Squared', 'To the second power: 12² is “12 squared”.'], ['Cubed', 'To the third power: 5³ is “5 cubed”.']],
+  words: [['Base', 'The number that is multiplied. In 5³, it is 5.'], ['Exponent', 'The small number. It counts the factors.'], ['Squared', 'To the second power: 12² is “12 squared.”'], ['Cubed', 'To the third power: 5³ is “5 cubed.”']],
   rules: ['Write the power as a product first: 2⁶ = 2 × 2 × 2 × 2 × 2 × 2.', 'A number to the first power is the number itself: 7¹ = 7.', 'The exponent belongs only to the number right in front of it: 2 × 5² = 2 × 25 = 50.', 'With parentheses, it belongs to everything in them: (2 × 5)² = 10² = 100.', 'Order: parentheses, powers, multiply and divide, add and subtract.'],
   ex: { q: 'What is the value of 5⁴?', steps: ['5⁴ = 5 × 5 × 5 × 5.', '5 × 5 = 25, and 25 × 5 = 125.', '125 × 5 = 625.'], a: '5⁴ = 625.' },
   ex2: { q: 'Test style: What is 4 × (2 + 3)² − 10?', steps: ['Parentheses: 2 + 3 = 5.', 'Power: 5² = 25.', 'Multiply and subtract: 4 × 25 = 100, and 100 − 10 = 90.'], a: 'The value is 90.' },

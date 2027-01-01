@@ -130,7 +130,7 @@ window.OWL_BANK.R5.items.push(
   // Plant a Piece of Real Florida
   q(51, 'native5', F, 2, 'Paragraph 1 describes "wide green lawns of thirsty grass." What does the word thirsty tell the reader about the grass?', 'It needs a lot of water.', ['It grows near the ocean.', 'It is eaten by animals.', 'It turns brown at night.'],
     'Grass cannot feel thirst. What does a thirsty person need? Look for another place where the author tells about lawns and water.\nThe author says that lawns "use a great deal of water," so thirsty tells us that the grass needs a lot of water.'),
-  q(52, 'native5', W, 2, 'Paragraph 5 says that native plants usually need less fertilizer. Soil that is fertile is good for growing plants. What is fertilizer?', 'something added to soil to help plants grow', ['a machine that cuts grass very short', 'a fence that keeps small animals off a lawn', 'a person who paints pictures of gardens'],
+  q(52, 'native5', W, 2, 'The article says that native plants usually need less fertilizer. Soil that is fertile is good for growing plants. What is fertilizer?', 'something added to soil to help plants grow', ['a machine that cuts grass very short', 'a fence that keeps small animals off a lawn', 'a person who paints pictures of gardens'],
     'Find the word fertile inside fertilizer. What would a gardener use to make poor soil fertile?\nFertilizer makes soil fertile. It is something added to soil to help plants grow.'),
   // What the Old Bridge Carries
   q(53, 't5bridge', V, 2, 'The old bridge says that people "lean upon my rail." What is a rail in this poem?', 'a bar along the side of the bridge', ['a track that trains run on', 'a small bird near the river', 'a metal hook that is used for catching fish'],

@@ -2502,10 +2502,10 @@ function splitSteps(t){
 }
 // Some older solutions start a step with a small letter ("Step 1: count by 5s"): a sentence starts with a capital. Letters such as x or n and units stay.
 const capStep = x => x.replace(/^((?:Step \d+: )?)([a-z])(?=[a-z]{2,}[ ,:])/, (m, a, b) => a + b.toUpperCase());
-const whyHtml = t => { let L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length === 1) L = splitSteps(L[0]); if (L.length < 2) return esc(L[0] || '');
+const whyHtml = t => { let L = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); if (L.length === 1) L = splitSteps(L[0]); if (L.length < 2) return escB(L[0] || '');
   const isStep = x => /^Step \d+:/.test(x), last = L.reduce((n, x, i) => isStep(x) ? i : n, -1), isWhy = (x, i) => /^Why\b/.test(x) || (last >= 0 && i > last); // a closing thought after the last "Step n:" is not one more step
   const S = L.filter((x, i) => !isWhy(x, i)), own = S.every(x => /^Step \d+:/.test(x)); // "Step 1:" is the number then, so the list shows none of its own
-  return `<ol class="wsteps${own ? ' own' : ''}">${S.map(x => `<li>${esc(capStep(x)).replace(/^Step \d+:/, '<b>$&</b>')}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy"><span class="wem" aria-hidden="true">🤔</span> ${esc(x)}</p>`).join('')}`; };
+  return `<ol class="wsteps${own ? ' own' : ''}">${S.map(x => `<li>${escB(capStep(x)).replace(/^Step \d+:/, '<b>$&</b>')}</li>`).join('')}</ol>${L.filter(isWhy).map(x => `<p class="wwhy"><span class="wem" aria-hidden="true">🤔</span> ${escB(x)}</p>`).join('')}`; };
 // Column addition and subtraction, worked place by place like a teacher at the board:
 // a stacked picture with the regrouped digits, then one step per place value.
 const PLACE = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands'], pl = (n, p) => `${n} ${n === 1 ? PLACE[p].replace(/s$/, '') : PLACE[p]}`;

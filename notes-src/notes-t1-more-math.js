@@ -70,7 +70,7 @@ add('6', 'Ratios and percents', 'density', { name: 'Mass, volume and density',
   ex: { q: 'A wooden block is 5 cm by 4 cm by 3 cm. Its mass is 42 grams. What is its density? Will it float in water?', steps: ['Volume = 5 × 4 × 3 = 60 cm³.', 'Density = mass ÷ volume = 42 ÷ 60 = 0.7.', '0.7 is less than 1, the density of water, so the block floats.'], a: 'The density is 0.7 g/cm³. The block floats, because that is less than the 1 g/cm³ of water.' },
   ex2: { q: 'Test style: A metal has a density of 2.7 g/cm³. What is the mass of a cube of this metal with sides of 10 cm?', steps: ['Volume = 10 × 10 × 10 = 1,000 cm³.', 'Mass = density × volume = 2.7 × 1,000.', 'Mass = 2,700 grams.', 'That is 2.7 kilograms, because 1,000 grams is 1 kilogram.'], a: '2,700 g (2.7 kg)' },
   watch: 'Do not divide upside down. Density is mass first, then volume. The unit g/cm³ tells you the order: grams divided by cubic centimeters.',
-  tip: 'Read the slash in g/cm³ as "for each". 2.7 grams for each cubic centimeter.',
+  tip: 'Read the slash in g/cm³ as "for each." 2.7 grams for each cubic centimeter.',
   life: 'You see density when ice floats in your drink, because ice is a little less dense than water.',
   test: 'You may get any two of mass, volume and density, and find the third. Sometimes you find the volume of a box first.',
   links: ['rate', 'vol', 'decmd'],
@@ -111,7 +111,7 @@ add('7', 'Ratios, proportions and percents', 'pcterr', { name: 'Percent error, c
   ex: { q: 'Maya’s family buys a new bathroom scale. To test it, Maya puts a 25-pound gym weight on it. The scale shows 23 pounds. What is the percent error of the scale?', steps: ['Find the actual value. The gym weight really is 25 pounds, so 25 is the actual value.', 'Find how far off the scale is: 23 − 25 = −2. The minus sign only tells you that the scale shows too little. You want the size of the mistake, so take the absolute value: |−2| = 2 pounds.', 'Compare the error with the actual weight: 2 ÷ 25 = 0.08.', 'Write it as a percent: 0.08 × 100% = 8%.'], a: 'The percent error of the scale is 8%. It shows 2 pounds too little for a 25-pound weight.' },
   ex2: { q: 'Test style: Omar works in a bike shop. The shop pays him $300 a week. He also gets a commission: 4% of the money that customers pay for the bikes he sells. Last week Omar earned $420 in all. How much did customers pay for the bikes he sold?', steps: ['Take away the weekly pay: $420 − $300 = $120. That part is his commission.', 'The commission is 4% of the sales, s. Set up the equation: 0.04 × s = 120.', 'Divide: s = 120 ÷ 0.04 = 3,000.', 'Check: 4% of $3,000 = $120, and $300 + $120 = $420. ✓'], a: 'Customers paid $3,000 for the bikes Omar sold.' },
   watch: 'Do not divide by the guess or by the wrong reading. If a scale shows 23 pounds for a 25-pound weight, the percent error is 2 ÷ 25, not 2 ÷ 23.',
-  tip: 'Before you divide, say "percent of the real one". That tells you what goes on the bottom.',
+  tip: 'Before you divide, say "percent of the real one." That tells you what goes on the bottom.',
   life: 'Scientists report percent error to show how exact a measurement is. Many people who sell cars, houses or phones earn a commission. You may see fees when you buy tickets online.',
   test: 'You may find a percent error, compare two people\'s errors, or work backward from total pay to find the sales.',
   links: ['pct', 'propr', 'eq'],
@@ -132,10 +132,10 @@ add('7', 'Geometry', 'volps', { name: 'Volume of pyramids, cones and spheres',
 add('7', 'Statistics and probability', 'simul', { name: 'Simulations',
   big: 'Some chance questions are hard to work out with a list or a tree diagram. A simulation acts out the event many times with something easier, such as coins, number cubes or random digits. The more times you run it, the better your estimate gets.',
   words: [['Simulation', 'A model that uses random results to act out a real event.'], ['Trial', 'One complete run of the event.'], ['Random digits', 'Digits from 0 to 9 picked by chance, so each one is equally likely.'], ['Estimated probability', 'Successful trials ÷ total trials.']],
-  rules: ['Choose a tool whose chances match the real event. For 60%, let 6 of the 10 digits mean "yes".', 'Decide what one trial is and what counts as a success.', 'Run many trials and record every one.', 'Estimate: successes ÷ trials.'],
+  rules: ['Choose a tool whose chances match the real event. For 60%, let 6 of the 10 digits mean "yes."', 'Decide what one trial is and what counts as a success.', 'Run many trials and record every one.', 'Estimate: successes ÷ trials.'],
   pic: tbl(['Real chance', 'Tool', 'What counts as yes'], [['1⁄2', 'coin', 'heads'], ['1⁄3', 'number cube', '1 or 2'], ['25%', 'spinner with 4 equal parts', 'one part'], ['60%', 'random digits 0 to 9', '1, 2, 3, 4, 5, 6']]), cap: 'A good tool has the same chance as the real event.',
   ex: { q: 'A player makes 60% of her free throws. Let 1 to 6 mean a make, and 7, 8, 9 and 0 mean a miss. Each pair of digits is two shots: 37, 52, 81, 60, 14, 99, 25, 43, 76, 08. Estimate the chance that she makes both shots.', steps: ['A trial is one pair. A success is a pair with both digits from 1 to 6.', 'Check each pair. The successes are 52, 14, 25 and 43.', 'That is 4 successes in 10 trials: 4⁄10 = 40%.'], a: 'About 40%' },
-  ex2: { q: 'Test style: There is a 25% chance of rain on each of the next 3 days. Describe one trial of a simulation that estimates the chance of rain on at least one day.', steps: ['25% is 1⁄4, so use a spinner with 4 equal parts. One part means rain.', 'There are 3 days, so one trial is 3 spins.', 'A success is a trial with at least one "rain".', 'Run many trials, then find successes ÷ trials.'], a: 'Spin a 4-part spinner 3 times; the trial is a success if "rain" comes up at least once' },
+  ex2: { q: 'Test style: There is a 25% chance of rain on each of the next 3 days. Describe one trial of a simulation that estimates the chance of rain on at least one day.', steps: ['25% is 1⁄4, so use a spinner with 4 equal parts. One part means rain.', 'There are 3 days, so one trial is 3 spins.', 'A success is a trial with at least one "rain."', 'Run many trials, then find successes ÷ trials.'], a: 'Spin a 4-part spinner 3 times; the trial is a success if "rain" comes up at least once' },
   watch: 'Do not count single digits or single spins when a trial has more than one. If a trial is two shots, look at both shots together.',
   tip: 'Plan before you spin: what is my tool, what is one trial, and what is a success?',
   life: 'Weather forecasters and game designers run simulations on computers again and again.',
@@ -152,7 +152,7 @@ add('8', 'Geometry', 'drawtri', { name: 'Building triangles: one, many or none',
   ex: { q: 'Can sides of 4 cm, 6 cm and 11 cm make a triangle?', steps: ['Find the two shorter sides: 4 and 6.', 'Add them: 4 + 6 = 10.', 'Compare with the longest side: 10 is less than 11, so the two sides cannot meet.'], a: 'No triangle is possible' },
   ex2: { q: 'Test style: Ana says angles of 50°, 60° and 70° make exactly one triangle. Is she right?', steps: ['Add the angles: 50 + 60 + 70 = 180, so a triangle is possible.', 'No side length is given, so the triangle can be any size.', 'A small one and a large one both have these angles.'], a: 'No. Many triangles have these three angles, because nothing tells you how long the sides are. They all have the same shape but different sizes.' },
   watch: 'Do not decide that three angles fix a triangle. Angles set the shape, but only a side length sets the size.',
-  tip: 'No side given? Then the answer is "many" or "none", never "one".',
+  tip: 'No side given? Then the answer is "many" or "none," never "one."',
   life: 'Builders use triangles in bridges and roofs because three fixed sides allow only one shape, so it cannot bend.',
   test: 'You may sort lists of sides and angles into one, many or none, or find how long a third side can be.',
   links: ['angles', 'pyth', 'sim'],
@@ -200,7 +200,7 @@ more('6', 'vol', { rules: ['A second way to write it is V = B × h, where B is t
 more('6', 'ratio', { links: ['ratmodel'] });
 more('7', 'circle', { words: [['Circle', 'All the points that are the same distance from one center point.']], rules: ['The two formulas are connected: A = 1⁄2 × C × r. For r = 4, C = 8π and A = 1⁄2 × 8π × 4 = 16π.'] });
 more('7', 'sample', { rules: ['Take several samples of the same size and compare them. The spread between them shows how far off one sample could be.'], links: ['simul'] });
-more('7', 'ineq', { rules: ['Equation or inequality? "Is" or "equals" gives an equation. "At least", "at most", "more than" or "fewer than" gives an inequality.'] });
+more('7', 'ineq', { rules: ['Equation or inequality? "Is" or "equals" gives an equation. "At least," "at most," "more than" or "fewer than" gives an inequality.'] });
 more('7', 'pct', { links: ['pcterr'] });
 more('7', 'prob', { links: ['simul'] });
 more('8', 'irr', { rules: ['Turn a repeating decimal into a fraction: let x = 0.4̅, so 10x = 4.4̅. Subtract to get 9x = 4, so x = 4⁄9.'] });

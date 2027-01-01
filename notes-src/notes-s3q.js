@@ -17,7 +17,7 @@ N.sound = { name: 'Sound',
   watch: 'High and loud do not mean the same thing. A mouse makes a high sound that is very soft.',
   tip: 'For pitch, ask "How fast?" For volume, ask "How hard?"',
   life: 'When you speak, two small folds in your throat vibrate. Put your fingers on your neck and hum to feel them.',
-  test: 'If a question says "high" or "low", look for how fast it vibrates. If it says "loud" or "soft", look for the energy.',
+  test: 'If a question says "high" or "low," look for how fast it vibrates. If it says "loud" or "soft," look for the energy.',
   links: ['energy', 'senses'],
   quick: [['What makes every sound?', 'Something that vibrates'], ['A faster vibration makes what kind of pitch?', 'A high pitch'], ['Can sound go through water?', 'Yes'], ['What is an echo?', 'A sound that bounces back'], ['Challenge: Why is it silent on the Moon?', 'There is no air there to carry the sound']] };
 
@@ -101,7 +101,7 @@ N.particles = { name: 'The tiny particles in matter',
   watch: 'The particles of ice are not cold little ice cubes. They are the same particles as in water.',
   tip: 'Act it out: stand still in a row (solid), walk close to your friends (liquid), run around the gym (gas).',
   life: 'A bike pump works because air can be squeezed. You push many particles of air into a small tire.',
-  test: 'Look for the words "close", "slide" and "far apart". They tell you the state.',
+  test: 'Look for the words "close," "slide" and "far apart." They tell you the state.',
   links: ['matter', 'water'],
   quick: [['Can you see one particle?', 'No, it is too small'], ['In which state are particles far apart?', 'In a gas'], ['What does heat do to particles?', 'It makes them move faster'], ['Why does a stone keep its shape?', 'Its particles stay in place'], ['Challenge: Why does food color spread faster in hot water?', 'The particles in hot water move faster']] };
 

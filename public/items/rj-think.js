@@ -16,7 +16,7 @@ window.OWL_READ('5', 'r5j-', ({ mc, two, pick, pass }) => {
     'The pumpkin was so large that it took three people and a door to move it. Nia\'s father and two neighbors rolled it onto the old door, lifted the door into the truck, and drove to the fair at ten miles an hour, as if they were carrying a sleeping king.',
     'Nia rode in the back with one hand on its orange side. She had planted the seed in May. She had pulled weeds in June, picked off beetles in July, and carried so much water in August that her arms had grown a new shape. All summer she had pictured one thing: a blue ribbon with her name on the card.',
     '"Two hundred and eleven pounds," the judge called out, and people clapped. The next largest weighed a hundred and sixty. Nia shook hands with a man in a straw hat. Somebody took a photo. The ribbon was smooth and cool, and she held it all the way home.',
-    'Old Mr. Brandt was on his porch next door when the truck pulled in. He had been ill in the spring, and he still walked with a stick. "Let me see it, then," he said. Nia ran up the steps and laid the ribbon across his palm. He looked at it for a long time.',
+    'Old Mr. Brandt was on his porch next door when the truck pulled in. He had been sick in the spring, and he still walked with a stick. "Let me see it, then," he said. Nia ran up the steps and laid the ribbon across his palm. He looked at it for a long time.',
     '"She drank well," he said. "Didn\'t she? Those hot nights."',
     'Nia laughed. "I watered her every single day."',
     '"Days, yes," said Mr. Brandt, and he gave the ribbon back.',
