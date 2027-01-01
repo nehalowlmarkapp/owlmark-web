@@ -214,7 +214,7 @@ set(8, 1, 'OWLM.GERM', 'ls', 'p8lunch', 'The Forgotten Lunch', [
   'A health class wants to know how warm food can get before it is unsafe. A lab makes one large bowl of chicken salad with about 100 bacteria in each gram. Then it puts the same amount into three boxes.',
   'One box goes into a refrigerator, one stays on a table in a classroom, and one goes into a warm car. Every two hours, the lab counts the bacteria. The students do not touch or taste the food.'],
   tbl(['Time', 'Refrigerator, 4°C', 'Classroom, 21°C', 'Car, 37°C'], [['Start', '100', '100', '100'], ['2 hours', '100', '200', '1,600'], ['4 hours', '100', '400', '25,600'], ['6 hours', '110', '800', '409,600']], 'Bacteria in one gram of salad'), [
-  ['mc', 3, 'How long did the bacteria in the CAR need to double in number?', ['30 minutes', '2 hours', '1 hour', '15 minutes'],
+  ['mc', 3, 'How long did it take the bacteria in the CAR to double in number?', ['30 minutes', '2 hours', '1 hour', '15 minutes'],
     'In 2 hours, the number grew from 100 to 1,600. How many times did it double? | 100, 200, 400, 800, 1,600. That is 4 times in 2 hours. | 120 minutes ÷ 4 = 30 minutes for each doubling.'],
   ['mc', 4, 'After 4 hours, how many times as many bacteria were in the car box as in the classroom box?', ['64 times', '16 times', '8 times', '25,200 times'],
     'Which operation compares two numbers with "times as many"? | Division. Take the two numbers in the row for 4 hours. | 25,600 ÷ 400 = 64.'],
