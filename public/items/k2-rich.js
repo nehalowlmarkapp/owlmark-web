@@ -364,7 +364,7 @@ function grade(G){
   /* Place value to 1,000 */
   for (let i = 0; i < 6; i++){
     const h = ri(2, 8), t = ri(1, 9), o = ri(1, 9), [p] = names(1);
-    M('NSO.1.2', 2, `A store sells pencils in boxes of 100, packs of 10 and single pencils. ${p} buys ${h} boxes, ${t} packs and ${o} single pencils. How many pencils is that?`, h * 100 + t * 10 + o, [h * 100 + o * 10 + t, h + t + o, (h + 1) * 100 + t * 10 + o],
+    M('NSO.1.2', 2, `A store sells pencils in boxes of 100, packs of 10 and single pencils. ${p} buys ${h} boxes, ${t} pack${t === 1 ? '' : 's'} and ${o} single pencil${o === 1 ? '' : 's'}. How many pencils is that?`, h * 100 + t * 10 + o, [h * 100 + o * 10 + t, h + t + o, (h + 1) * 100 + t * 10 + o],
       `Step 1: ${h} boxes = ${h} hundreds = ${h * 100}. ${t} packs = ${t} tens = ${t * 10}. ${o} singles = ${o}.\nStep 2: ${h * 100} + ${t * 10} + ${o} = ${h * 100 + t * 10 + o}.`);
   }
   for (let i = 0; i < 6; i++){
@@ -533,7 +533,7 @@ function grade(G){
   /* Perimeter */
   for (let i = 0; i < 6; i++){
     const l = ri(6, 15), w = ri(3, l - 1), [p] = names(1);
-    M('GR.2.2', 3, `${p}'s garden is a rectangle ${l} feet long and ${w} feet wide. ${p} puts a fence all the way around. How many feet of fence does ${p} need?`, `${2 * l + 2 * w} feet`, [`${l + w} feet`, `${l * w} feet`, `${2 * l + w} feet`],
+    M('GR.2.2', 3, `${p}'s garden is a rectangle ${l} feet long and ${w} feet wide. ${p} puts a fence all the distance around. How many feet of fence does ${p} need?`, `${2 * l + 2 * w} feet`, [`${l + w} feet`, `${l * w} feet`, `${2 * l + w} feet`],
       `Step 1: a rectangle has 2 long sides and 2 short sides. Perimeter = length + width + length + width.\nStep 2: ${l} + ${w} + ${l} + ${w} = ${2 * l + 2 * w} feet.`);
   }
   for (let i = 0; i < 5; i++){

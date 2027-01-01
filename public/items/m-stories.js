@@ -21,7 +21,7 @@ E(P, 1, 'A party flag is shaped like a triangle. Its sides are 8 inches, 8 inche
 E(P, 3, 'The distance around a triangle is 20 centimeters. One side is 7 centimeters and another side is 6 centimeters. How long is the third side?', 7, 'centimeters',
   'The 3 sides add up to 20 centimeters.\nAdd the two sides you know: 7 + 6 = 13.\nFind what is left: 20 − 13 = 7 centimeters.\nWhy subtract? You know the whole distance and two of its three parts.');
 E(P, 3, 'Dad is building a pen for the dog. The sides of the pen are 10 feet, 6 feet, 10 feet and 6 feet. He has 30 feet of fence. How many more feet of fence does he need?', 2, 'feet',
-  'Step 1: find the distance around the pen: 10 + 6 + 10 + 6 = 32 feet.\nStep 2: compare with the fence he has: 32 − 30 = 2 feet.\nWhy two steps? You need the whole perimeter before you can see how much is missing.');
+  'Step 1: Find the distance around the pen: 10 + 6 + 10 + 6 = 32 feet.\nStep 2: Compare with the fence he has: 32 − 30 = 2 feet.\nWhy two steps? You need the whole perimeter before you can see how much is missing.');
 E(P1, 2, 'A sticker has 5 sides. Every side is 4 centimeters long. What is the perimeter of the sticker?', 20, 'centimeters',
   'Add all 5 sides: 4 + 4 + 4 + 4 + 4.\nCount by fours: 4, 8, 12, 16, 20.\nThe perimeter is 20 centimeters.\nWhy? Perimeter is the total length of all the sides, and this shape has 5 of them.');
 E(P, 2, 'Rosa puts tape around the edge of a square picture so it will not rip. Each side of the picture is 9 inches. How many inches of tape does she use?', 36, 'inches',
@@ -37,7 +37,7 @@ M(P, 3, 'Tom walks once around a sandbox that is 8 feet long and 3 feet wide. Ni
 E(D, 1, 'Each X on this line plot is one pencil from the supply box. How many pencils were measured in all?', 13, 'pencils',
   'Each X stands for one pencil, so count every X.\n2 + 3 + 5 + 1 + 2 = 13.\nThere are 13 pencils.\nWhy not add the numbers on the line? Those are the lengths. The X\'s are the pencils.', plot('Pencil lengths (inches)', [3, 4, 5, 6, 7], [2, 3, 5, 1, 2]));
 E(D, 3, 'The line plot shows how many goals each soccer player scored this season. How many goals did the players who scored 3 goals make altogether?', 15, 'goals',
-  'Step 1: count the X\'s above 3. There are 5 players.\nStep 2: each of them scored 3 goals: 5 × 3 = 15.\nWhy multiply? There are 5 equal groups of 3 goals.', plot('Goals scored by each player', [0, 1, 2, 3, 4], [4, 3, 2, 5, 1]));
+  'Step 1: Count the X\'s above 3. There are 5 players.\nStep 2: Each of them scored 3 goals: 5 × 3 = 15.\nWhy multiply? There are 5 equal groups of 3 goals.', plot('Goals scored by each player', [0, 1, 2, 3, 4], [4, 3, 2, 5, 1]));
 E(D, 1, 'A baker weighed every loaf of bread before the shop opened and made this line plot. Which weight, in pounds, was the most common?', 3, 'pounds',
   'The most common weight has the tallest stack of X\'s.\nThe tallest stack is above 3, with 6 X\'s.\nThe most common weight is 3 pounds.\nWhy the tallest stack? Each X is one loaf, so more X\'s means more loaves of that weight.', plot('Loaf weights (pounds)', [1, 2, 3, 4], [2, 4, 6, 3]));
 E(D, 2, 'Jo planted beans and measured each sprout after two weeks. The line plot shows the heights. How many inches taller is the tallest sprout than the shortest one?', 6, 'inches',
@@ -51,7 +51,7 @@ M(D, 2, 'The line plot shows how many pets each family on Oak Street has. Which 
 E(D, 3, 'At Pine Lake, a fish shorter than 8 inches must go back in the water. The line plot shows all the fish Dee and her uncle caught. How many fish must go back?', 7, 'fish',
   'Shorter than 8 means 5, 6 and 7 inches.\n2 + 1 + 4 = 7 fish.\nWhy stop at 7? A fish that is exactly 8 inches is not shorter than 8.', plot('Fish lengths (inches)', [5, 6, 7, 8, 9, 10], [2, 1, 4, 3, 2, 1]));
 E(D, 3, 'A post office worker weighed the boxes on a cart and made this line plot. Half of the 6-pound boxes were then loaded on a truck. How many 6-pound boxes are still on the cart?', 4, 'boxes',
-  'Step 1: count the X\'s above 6. There are 8 boxes.\nStep 2: half of 8 is 4, so 4 boxes were loaded.\nStep 3: 8 − 4 = 4 boxes are still on the cart.\nWhy use only the X\'s above 6? The other X\'s are boxes with other weights.', plot('Box weights (pounds)', [4, 5, 6, 7], [3, 2, 8, 1]));
+  'Step 1: Count the X\'s above 6. There are 8 boxes.\nStep 2: Half of 8 is 4, so 4 boxes were loaded.\nStep 3: 8 − 4 = 4 boxes are still on the cart.\nWhy use only the X\'s above 6? The other X\'s are boxes with other weights.', plot('Box weights (pounds)', [4, 5, 6, 7], [3, 2, 8, 1]));
 }
 
 /* ---------- Grade 3: equal-area parts ---------- */
@@ -73,7 +73,7 @@ E(F, 1, 'A farmer splits a field into strips with equal area. Each strip is 1/6 
 E(F, 2, 'Every tile covers 1/8 of the area of a small table. Ana has already put down 5 tiles. How many more tiles does she need to cover the whole table?', 3, 'tiles',
   'The whole table is 8/8, so it takes 8 tiles.\nAna has 5 down: 8 − 5 = 3 more tiles.\nWhy 8 tiles? Each one covers 1/8, and eight eighths make a whole.');
 E(F, 3, 'Neighbors share a garden bed with an area of 12 square feet. They split it into 3 equal parts and grow tomatoes in 2 of them. How many square feet are used for tomatoes?', 8, 'square feet',
-  'Step 1: find one part: 12 ÷ 3 = 4 square feet.\nStep 2: tomatoes fill 2 parts: 2 × 4 = 8 square feet.\nWhy divide first? The parts are equal, so sharing 12 into 3 groups gives the size of each part.');
+  'Step 1: Find one part: 12 ÷ 3 = 4 square feet.\nStep 2: Tomatoes fill 2 parts: 2 × 4 = 8 square feet.\nWhy divide first? The parts are equal, so sharing 12 into 3 groups gives the size of each part.');
 }
 
 /* ---------- Grade 4: patterns ---------- */
@@ -99,21 +99,21 @@ E(A, 3, 'Pattern A starts at 0 and adds 3 each time. Pattern B starts at 0 and a
 /* ---------- Grade 5: area and perimeter ---------- */
 { const { M, E } = set('5', 'fs5a', 'geo'), A = 'MA.5.GR.2.1';
 E(A, 3, 'A print shop charges $3 for each square foot of a poster. Lin orders a poster that is 4 feet long and 2.5 feet wide. How many dollars does it cost?', 30, 'dollars',
-  'Step 1: find the area: 4 × 2.5 = 10 square feet.\nStep 2: each square foot costs $3: 10 × 3 = 30 dollars.\nWhy area? The price depends on how much paper is covered, not on the distance around it.');
+  'Step 1: Find the area: 4 × 2.5 = 10 square feet.\nStep 2: Each square foot costs $3: 10 × 3 = 30 dollars.\nWhy area? The price depends on how much paper is covered, not on the distance around it.');
 E(A, 2, 'The screen of a music player is 5.5 inches tall and 2.5 inches wide. How many square inches of plastic film cover the screen exactly?', 13.75, 'square inches',
   'Covering the screen means find the area: 5.5 × 2.5.\n5.5 × 2 = 11 and 5.5 × 0.5 = 2.75.\n11 + 2.75 = 13.75 square inches.\nWhy split 2.5? Multiplying by 2 and by one half is easier than doing it all at once.');
 E(A, 2, 'Mr. Cole lays brick edging all the way around a flower bed. The bed is a rectangle 6 1/2 feet long and 3 1/4 feet wide. How many feet of edging does he need? You can type a decimal.', 19.5, 'feet',
   'All the way around means find the perimeter.\nOne length and one width: 6 1/2 + 3 1/4 = 9 3/4 feet.\nDouble it: 9 3/4 + 9 3/4 = 19 1/2 feet, or 19.5.\nWhy double? A rectangle has 2 lengths and 2 widths.');
 E(A, 3, 'A bedroom wall is 10 feet long and 8.5 feet high. It has one window that is 4.5 feet by 3 feet. How many square feet of the wall need paint? The window is not painted.', 71.5, 'square feet',
-  'Step 1: the whole wall: 10 × 8.5 = 85 square feet.\nStep 2: the window: 4.5 × 3 = 13.5 square feet.\nStep 3: take away the window: 85 − 13.5 = 71.5 square feet.\nWhy subtract? The window is part of the wall\'s area but gets no paint.');
+  'Step 1: The whole wall: 10 × 8.5 = 85 square feet.\nStep 2: The window: 4.5 × 3 = 13.5 square feet.\nStep 3: Take away the window: 85 − 13.5 = 71.5 square feet.\nWhy subtract? The window is part of the wall\'s area but gets no paint.');
 E(A, 3, 'The distance around a rectangular name tag is 21 centimeters. The tag is 6.5 centimeters long. How wide is it?', 4, 'centimeters',
-  'Step 1: the two lengths use 6.5 + 6.5 = 13 centimeters.\nStep 2: the two widths share the rest: 21 − 13 = 8 centimeters.\nStep 3: each width is 8 ÷ 2 = 4 centimeters.\nWhy divide by 2? The two widths of a rectangle are equal.');
+  'Step 1: The two lengths use 6.5 + 6.5 = 13 centimeters.\nStep 2: The two widths share the rest: 21 − 13 = 8 centimeters.\nStep 3: Each width is 8 ÷ 2 = 4 centimeters.\nWhy divide by 2? The two widths of a rectangle are equal.');
 M(A, 3, 'A store sells two rugs. The striped rug is 6 feet by 4.5 feet. The dotted rug is 5 feet by 5.2 feet. Which rug covers more floor?', ['The striped rug, by 1 square foot', 'The dotted rug, by 1 square foot', 'The striped rug, by 0.3 square foot', 'They cover the same amount of floor.'],
   'Striped: 6 × 4.5 = 27 square feet.\nDotted: 5 × 5.2 = 26 square feet.\n27 − 26 = 1, so the striped rug covers 1 more square foot.\nWhy multiply instead of adding the sides? Covering a floor is about area.');
 E(A, 3, 'A vet builds a rectangular run for dogs. It is 12.5 meters long and 4 meters wide, with a fence on all four sides. The fence costs $2 per meter. How many dollars does the fence cost?', 66, 'dollars',
-  'Step 1: find the perimeter: 12.5 + 4 + 12.5 + 4 = 33 meters.\nStep 2: each meter costs $2: 33 × 2 = 66 dollars.\nWhy perimeter? A fence goes around the edge.');
+  'Step 1: Find the perimeter: 12.5 + 4 + 12.5 + 4 = 33 meters.\nStep 2: Each meter costs $2: 33 × 2 = 66 dollars.\nWhy perimeter? A fence goes around the edge.');
 E(A, 3, 'A sheet of paper is 11 inches long and 8.5 inches wide. Ty cuts a strip 1.5 inches wide off one of the long sides. What is the area of the sheet that is left?', 77, 'square inches',
-  'Step 1: the long side stays 11 inches. The width gets smaller: 8.5 − 1.5 = 7 inches.\nStep 2: multiply: 11 × 7 = 77 square inches.\nWhy does the length stay the same? The strip was cut along the whole long side, so only the width changed.');
+  'Step 1: The long side stays 11 inches. The width gets smaller: 8.5 − 1.5 = 7 inches.\nStep 2: Multiply: 11 × 7 = 77 square inches.\nWhy does the length stay the same? The strip was cut along the whole long side, so only the width changed.');
 E(A, 3, 'A patio is a rectangle with an area of 18 square meters. It is 2.5 meters wide. How many meters long is it?', 7.2, 'meters',
   'Area = length × width, so 18 = length × 2.5.\nDivide to find the length: 18 ÷ 2.5 = 180 ÷ 25 = 7.2 meters.\nCheck: 7.2 × 2.5 = 18.\nWhy divide? You know the product and one factor, and division finds the other factor.');
 }
@@ -121,37 +121,37 @@ E(A, 3, 'A patio is a rectangle with an area of 18 square meters. It is 2.5 mete
 /* ---------- Grade 5: multi-step word problems ---------- */
 { const { M, E } = set('5', 'fs5m', 'alg'), A = 'MA.5.AR.1.1';
 E(A, 3, 'A ferry can carry 48 cars on each trip. By noon it has made 6 full trips, and 95 cars are still waiting in line. How many trips will the ferry make in all to take every car across?', 8, 'trips',
-  'Step 1: the cars still waiting need 95 ÷ 48 = 1 remainder 47, so 2 more trips.\nStep 2: add the trips already made: 6 + 2 = 8 trips.\nWhy round up? The last 47 cars do not fill the ferry, but they still need a trip.');
+  'Step 1: The cars still waiting need 95 ÷ 48 = 1 remainder 47, so 2 more trips.\nStep 2: Add the trips already made: 6 + 2 = 8 trips.\nWhy round up? The last 47 cars do not fill the ferry, but they still need a trip.');
 E(A, 3, 'A museum guide leads 4 tours every weekday and 7 tours on each Saturday and each Sunday. Each tour has 15 visitors. How many visitors does the guide lead in one full week?', 510, 'visitors',
-  'Step 1: weekday tours: 5 × 4 = 20.\nStep 2: weekend tours: 2 × 7 = 14.\nStep 3: all tours: 20 + 14 = 34.\nStep 4: visitors: 34 × 15 = 510.\nWhy find the tours first? Every tour has the same number of visitors, so you can multiply once at the end.');
+  'Step 1: Weekday tours: 5 × 4 = 20.\nStep 2: Weekend tours: 2 × 7 = 14.\nStep 3: All tours: 20 + 14 = 34.\nStep 4: Visitors: 34 × 15 = 510.\nWhy find the tours first? Every tour has the same number of visitors, so you can multiply once at the end.');
 E(A, 3, 'Beekeepers collect 384 ounces of honey. They keep 60 ounces for themselves and pour the rest into 12-ounce jars. They sell every jar for $9. How many dollars do they earn?', 243, 'dollars',
-  'Step 1: honey to sell: 384 − 60 = 324 ounces.\nStep 2: jars: 324 ÷ 12 = 27.\nStep 3: money: 27 × 9 = 243 dollars.\nWhy subtract first? The honey they keep never goes into a jar.');
+  'Step 1: Honey to sell: 384 − 60 = 324 ounces.\nStep 2: Jars: 324 ÷ 12 = 27.\nStep 3: Money: 27 × 9 = 243 dollars.\nWhy subtract first? The honey they keep never goes into a jar.');
 M(A, 3, 'A hotel has 14 floors with 26 rooms on each floor. Tonight 298 rooms are full, and 19 of the empty rooms are being painted. How many rooms can still be rented tonight?', ['47', '66', '85', '53'],
-  'Step 1: all the rooms: 14 × 26 = 364.\nStep 2: empty rooms: 364 − 298 = 66.\nStep 3: take away the rooms being painted: 66 − 19 = 47.\nWhy not 66? That counts the rooms with wet paint, which nobody can rent.');
+  'Step 1: All the rooms: 14 × 26 = 364.\nStep 2: Empty rooms: 364 − 298 = 66.\nStep 3: Take away the rooms being painted: 66 − 19 = 47.\nWhy not 66? That counts the rooms with wet paint, which nobody can rent.');
 E(A, 3, 'Nora needs 900 points to win a prize. She has earned 75 points a day for 8 days. If she now earns 60 points a day, how many more days does she need?', 5, 'days',
-  'Step 1: points so far: 8 × 75 = 600.\nStep 2: points still needed: 900 − 600 = 300.\nStep 3: days: 300 ÷ 60 = 5.\nWhy use 60 in the last step? That is how many points she earns each day from now on.');
+  'Step 1: Points so far: 8 × 75 = 600.\nStep 2: Points still needed: 900 − 600 = 300.\nStep 3: Days: 300 ÷ 60 = 5.\nWhy use 60 in the last step? That is how many points she earns each day from now on.');
 M(A, 3, 'A farm has 3 fields with 128 apple trees each and 1 field with 96 pear trees. A storm knocks down 1 out of every 8 trees on the farm. How many trees are left?', ['420', '60', '336', '472'],
-  'Step 1: apple trees: 3 × 128 = 384.\nStep 2: all the trees: 384 + 96 = 480.\nStep 3: trees knocked down: 480 ÷ 8 = 60.\nStep 4: trees left: 480 − 60 = 420.\nWhy is 60 not the answer? That is how many fell. The question asks how many are left.');
+  'Step 1: Apple trees: 3 × 128 = 384.\nStep 2: All the trees: 384 + 96 = 480.\nStep 3: Trees knocked down: 480 ÷ 8 = 60.\nStep 4: Trees left: 480 − 60 = 420.\nWhy is 60 not the answer? That is how many fell. The question asks how many are left.');
 }
 
 /* ---------- Grade 6: multi-step problems with fractions and decimals ---------- */
 { const { M, E } = set('6', 'fs6m', 'nso'), S = 'MA.6.NSO.2.3';
 E(S, 2, 'Kim bikes the same loop every Saturday and every Sunday. It is 4.8 miles to the lake, 3.25 miles from the lake to the park, and 2.6 miles from the park to home. How many miles does she bike on a weekend?', 21.3, 'miles',
-  'Step 1: add the parts of one loop: 4.8 + 3.25 + 2.6 = 10.65 miles.\nStep 2: she does it on 2 days: 10.65 × 2 = 21.3 miles.\nWhy line up the decimal points? Tenths must be added to tenths and hundredths to hundredths.');
+  'Step 1: Add the parts of one loop: 4.8 + 3.25 + 2.6 = 10.65 miles.\nStep 2: She does it on 2 days: 10.65 × 2 = 21.3 miles.\nWhy line up the decimal points? Tenths must be added to tenths and hundredths to hundredths.');
 E(S, 3, 'A jug holds 3 1/2 quarts of juice. Eight cups are filled with 3/8 quart each. How many quarts of juice are left in the jug? You can type a decimal or a fraction.', 0.5, 'quart',
-  'Step 1: juice poured: 8 × 3/8 = 24/8 = 3 quarts.\nStep 2: juice left: 3 1/2 − 3 = 1/2 quart.\nWhy multiply first? You need the total amount poured before you can take it away.', { frac: true, shownAns: '1/2' });
+  'Step 1: Juice poured: 8 × 3/8 = 24/8 = 3 quarts.\nStep 2: Juice left: 3 1/2 − 3 = 1/2 quart.\nWhy multiply first? You need the total amount poured before you can take it away.', { frac: true, shownAns: '1/2' });
 M(S, 3, 'Painting one classroom wall takes 2/3 gallon of paint. A crew paints 5 walls like this and then uses 1/2 gallon on the doors. How many gallons does the crew use in all?', ['3 5/6', '3 1/3', '3 3/5', '5 5/6'],
-  'Step 1: the walls: 5 × 2/3 = 10/3 = 3 1/3 gallons.\nStep 2: add the doors: 3 1/3 + 1/2 = 3 2/6 + 3/6 = 3 5/6 gallons.\nWhy change to sixths? Fractions can only be added when the parts are the same size.');
+  'Step 1: The walls: 5 × 2/3 = 10/3 = 3 1/3 gallons.\nStep 2: Add the doors: 3 1/3 + 1/2 = 3 2/6 + 3/6 = 3 5/6 gallons.\nWhy change to sixths? Fractions can only be added when the parts are the same size.');
 E(S, 2, 'A parking garage charges $2.50 for the first hour and $1.75 for each hour after that. How many dollars does it cost to park for 5 hours?', 9.5, 'dollars',
-  'Step 1: after the first hour there are 4 more hours: 4 × 1.75 = 7 dollars.\nStep 2: add the first hour: 7 + 2.50 = 9.50 dollars.\nWhy 4 and not 5? The first hour has its own price.');
+  'Step 1: After the first hour there are 4 more hours: 4 × 1.75 = 7 dollars.\nStep 2: Add the first hour: 7 + 2.50 = 9.50 dollars.\nWhy 4 and not 5? The first hour has its own price.');
 E(S, 3, 'Ravi makes trail mix with 1.2 pounds of nuts at $7.50 per pound and 0.8 pound of raisins at $4 per pound. How many dollars does the mix cost?', 12.2, 'dollars',
-  'Step 1: nuts: 1.2 × 7.50 = 9 dollars.\nStep 2: raisins: 0.8 × 4 = 3.20 dollars.\nStep 3: add: 9 + 3.20 = 12.20 dollars.\nWhy multiply pounds by price? The price is for each pound.');
+  'Step 1: Nuts: 1.2 × 7.50 = 9 dollars.\nStep 2: Raisins: 0.8 × 4 = 3.20 dollars.\nStep 3: Add: 9 + 3.20 = 12.20 dollars.\nWhy multiply pounds by price? The price is for each pound.');
 E(S, 3, 'A trail is 12 miles long. Hana walks 3/4 of it before lunch. She stops to rest every 1 1/2 miles, and her last stop is lunch. How many stops does she make, counting lunch?', 6, 'stops',
-  'Step 1: distance before lunch: 3/4 × 12 = 9 miles.\nStep 2: count the 1 1/2-mile parts in 9 miles: 9 ÷ 1 1/2 = 9 ÷ 3/2 = 9 × 2/3 = 6.\nWhy divide? You are finding how many equal parts fit in 9 miles.');
+  'Step 1: Distance before lunch: 3/4 × 12 = 9 miles.\nStep 2: Count the 1 1/2-mile parts in 9 miles: 9 ÷ 1 1/2 = 9 ÷ 3/2 = 9 × 2/3 = 6.\nWhy divide? You are finding how many equal parts fit in 9 miles.');
 E(S, 2, 'A bake sale earned $86.40. The class pays back $14.40 for ingredients and shares the rest equally among 4 clubs. How many dollars does each club get?', 18, 'dollars',
-  'Step 1: take out the cost: 86.40 − 14.40 = 72 dollars.\nStep 2: share it: 72 ÷ 4 = 18 dollars.\nWhy subtract first? Only the money that is left gets shared.');
+  'Step 1: Take out the cost: 86.40 − 14.40 = 72 dollars.\nStep 2: Share it: 72 ÷ 4 = 18 dollars.\nWhy subtract first? Only the money that is left gets shared.');
 E(S, 3, 'An art teacher opens a 5-pound bag of clay. Six students each take 5/8 pound. How many pounds of clay are left? You can type a decimal or a fraction.', 1.25, 'pounds',
-  'Step 1: clay used: 6 × 5/8 = 30/8 = 3 3/4 pounds.\nStep 2: clay left: 5 − 3 3/4 = 1 1/4 pounds, or 1.25.\nWhy multiply first? You need all the clay the students took before you can find what is left.', { frac: true, shownAns: '1 1/4' });
+  'Step 1: Clay used: 6 × 5/8 = 30/8 = 3 3/4 pounds.\nStep 2: Clay left: 5 − 3 3/4 = 1 1/4 pounds, or 1.25.\nWhy multiply first? You need all the clay the students took before you can find what is left.', { frac: true, shownAns: '1 1/4' });
 }
 
 /* ---------- Grade 6: volume and surface area ---------- */
@@ -159,15 +159,15 @@ E(S, 3, 'An art teacher opens a 5-pound bag of clay. Six students each take 5/8 
 E(V, 1, 'A cereal box is 8 inches wide, 2.5 inches deep and 12 inches tall. How many cubic inches of cereal could it hold if it were completely full?', 240, 'cubic inches',
   'Volume = width × depth × height.\n8 × 2.5 = 20 square inches on the bottom.\n20 × 12 = 240 cubic inches.\nWhy multiply by the height? The box is like 12 layers, and each layer holds 20 cubic inches.');
 E(V, 2, 'A wading pool is a rectangular prism 10 feet long, 6 feet wide and 4 feet deep. The lifeguard fills it halfway. How many cubic feet of water are in the pool?', 120, 'cubic feet',
-  'Step 1: the full pool: 10 × 6 × 4 = 240 cubic feet.\nStep 2: half of that: 240 ÷ 2 = 120 cubic feet.\nAnother way: the water is only 2 feet deep, and 10 × 6 × 2 = 120.\nWhy do both ways match? Half the height gives half the volume.');
+  'Step 1: The full pool: 10 × 6 × 4 = 240 cubic feet.\nStep 2: Half of that: 240 ÷ 2 = 120 cubic feet.\nAnother way: the water is only 2 feet deep, and 10 × 6 × 2 = 120.\nWhy do both ways match? Half the height gives half the volume.');
 E(A, 3, 'Sam has 400 square inches of wrapping paper. A gift box is 10 inches long, 8 inches wide and 5 inches tall. If Sam covers the box with no overlap, how many square inches of paper are left?', 60, 'square inches',
-  'Step 1: find the three different faces: 10 × 8 = 80, 10 × 5 = 50 and 8 × 5 = 40.\nStep 2: each face comes twice: 2 × (80 + 50 + 40) = 340 square inches.\nStep 3: paper left: 400 − 340 = 60 square inches.\nWhy surface area? Wrapping covers the outside of the box, not the inside space.');
+  'Step 1: Find the three different faces: 10 × 8 = 80, 10 × 5 = 50 and 8 × 5 = 40.\nStep 2: Each face comes twice: 2 × (80 + 50 + 40) = 340 square inches.\nStep 3: Paper left: 400 − 340 = 60 square inches.\nWhy surface area? Wrapping covers the outside of the box, not the inside space.');
 E(V, 3, 'A jeweler packs tiny cube-shaped boxes into a tray that is 3 inches long, 2 inches wide and 2 inches tall. Each edge of a tiny box is 1/2 inch. How many tiny boxes fill the tray?', 96, 'boxes',
   'Two half-inch cubes fit along each inch.\nAlong the length: 3 × 2 = 6. Along the width: 2 × 2 = 4. Up the height: 2 × 2 = 4.\n6 × 4 × 4 = 96 boxes.\nWhy not 12? Twelve 1-inch cubes fit in the tray, and 8 tiny boxes fit in the space of each one.');
 E(V, 2, 'A storage bin has a volume of 360 cubic inches. Its bottom is a rectangle 12 inches by 6 inches. How tall is the bin?', 5, 'inches',
-  'Step 1: area of the bottom: 12 × 6 = 72 square inches.\nStep 2: 72 × height = 360, so height = 360 ÷ 72 = 5 inches.\nWhy divide? Volume is the bottom times the height, so division undoes it.');
+  'Step 1: Area of the bottom: 12 × 6 = 72 square inches.\nStep 2: 72 × height = 360, so height = 360 ÷ 72 = 5 inches.\nWhy divide? Volume is the bottom times the height, so division undoes it.');
 E(A, 3, 'A wooden toy chest is 4 feet long, 2 feet wide and 3 feet tall. Tia paints the top and the four sides, but not the bottom. How many square feet does she paint?', 44, 'square feet',
-  'Step 1: front and back: 2 × (4 × 3) = 24 square feet.\nStep 2: two ends: 2 × (2 × 3) = 12 square feet.\nStep 3: top: 4 × 2 = 8 square feet.\nStep 4: add: 24 + 12 + 8 = 44 square feet.\nWhy not use all 6 faces? The bottom is not painted.');
+  'Step 1: Front and back: 2 × (4 × 3) = 24 square feet.\nStep 2: Two ends: 2 × (2 × 3) = 12 square feet.\nStep 3: Top: 4 × 2 = 8 square feet.\nStep 4: Add: 24 + 12 + 8 = 44 square feet.\nWhy not use all 6 faces? The bottom is not painted.');
 M(V, 3, 'A small crate is a cube. A large crate is a cube whose edges are twice as long. How many times as much does the large crate hold?', ['8 times', '2 times', '4 times', '6 times'],
   'Try edges of 1 foot and 2 feet.\nSmall: 1 × 1 × 1 = 1 cubic foot. Large: 2 × 2 × 2 = 8 cubic feet.\nThe large crate holds 8 times as much.\nWhy not 2 times? The length, the width and the height all double: 2 × 2 × 2 = 8.');
 }
@@ -175,21 +175,21 @@ M(V, 3, 'A small crate is a cube. A large crate is a cube whose edges are twice 
 /* ---------- Grade 7: rational number word problems ---------- */
 { const { M, E } = set('7', 'fs7w', 'nsa'), R = 'MA.7.NSO.2.3';
 E(R, 2, 'A diver is at −18.5 feet, compared with the surface of the water. She goes down another 12.25 feet to look at a reef and then comes up 20 feet. What is her position now, in feet? Use a negative sign if she is below the surface.', -10.75, 'feet',
-  'Step 1: going down subtracts: −18.5 − 12.25 = −30.75.\nStep 2: coming up adds: −30.75 + 20 = −10.75 feet.\nWhy is the answer negative? She came up less than she had gone down, so she is still under water.');
+  'Step 1: Going down subtracts: −18.5 − 12.25 = −30.75.\nStep 2: Coming up adds: −30.75 + 20 = −10.75 feet.\nWhy is the answer negative? She came up less than she had gone down, so she is still under water.');
 E(R, 2, 'A share of a company went down $1.75 on Monday, up $3.20 on Tuesday and down $0.95 on Wednesday. What was the total change over the three days, in dollars?', 0.5, 'dollars',
   'Write the changes with signs: −1.75 + 3.20 + (−0.95).\nPut the two losses together: −1.75 − 0.95 = −2.70.\n3.20 − 2.70 = 0.50, so the share went up $0.50.\nWhy group the losses? One gain and one total loss are easier to compare.');
 E(R, 3, 'In a quiz game, a right answer earns 4 points and a wrong answer loses 2.5 points. Marcus gets 8 right and 3 wrong. What is his score?', 24.5, 'points',
-  'Step 1: right answers: 8 × 4 = 32.\nStep 2: wrong answers: 3 × (−2.5) = −7.5.\nStep 3: 32 + (−7.5) = 24.5 points.\nWhy is 3 × (−2.5) negative? It is three losses in a row.');
+  'Step 1: Right answers: 8 × 4 = 32.\nStep 2: Wrong answers: 3 × (−2.5) = −7.5.\nStep 3: 32 + (−7.5) = 24.5 points.\nWhy is 3 × (−2.5) negative? It is three losses in a row.');
 E(R, 2, 'A freezer is turned on when it is 68°F inside. Six hours later it is −4°F. If the temperature changed by the same amount every hour, what was the change each hour, in degrees? Use a negative sign for a drop.', -12, 'degrees',
-  'Step 1: total change: −4 − 68 = −72 degrees.\nStep 2: share it over 6 hours: −72 ÷ 6 = −12 degrees each hour.\nWhy is the total 72 and not 64? From 68 down to 0 is 68 degrees, and from 0 down to −4 is 4 more.');
+  'Step 1: Total change: −4 − 68 = −72 degrees.\nStep 2: Share it over 6 hours: −72 ÷ 6 = −12 degrees each hour.\nWhy is the total 72 and not 64? From 68 down to 0 is 68 degrees, and from 0 down to −4 is 4 more.');
 E(R, 3, 'A baker has 15 cups of flour. One batch of rolls uses 2 1/4 cups. After making as many full batches as possible, how many cups of flour are left? You can type a decimal or a fraction.', 1.5, 'cups',
-  'Step 1: how many batches fit: 15 ÷ 2 1/4 = 15 ÷ 9/4 = 60/9, which is 6 full batches and a part.\nStep 2: flour used: 6 × 2 1/4 = 13 1/2 cups.\nStep 3: flour left: 15 − 13 1/2 = 1 1/2 cups.\nWhy not use the part of a batch? The question asks for full batches only.', { frac: true, shownAns: '1 1/2' });
+  'Step 1: How many batches fit: 15 ÷ 2 1/4 = 15 ÷ 9/4 = 60/9, which is 6 full batches and a part.\nStep 2: Flour used: 6 × 2 1/4 = 13 1/2 cups.\nStep 3: Flour left: 15 − 13 1/2 = 1 1/2 cups.\nWhy not use the part of a batch? The question asks for full batches only.', { frac: true, shownAns: '1 1/2' });
 E(R, 3, 'A drone is hovering 45.6 meters above a field. It drops 2/3 of the way to the ground to take a picture. How high is it now, in meters?', 15.2, 'meters',
-  'Step 1: distance it drops: 2/3 × 45.6 = 91.2 ÷ 3 = 30.4 meters.\nStep 2: new height: 45.6 − 30.4 = 15.2 meters.\nQuick check: it has 1/3 of its height left, and 45.6 ÷ 3 = 15.2.\nWhy subtract? 30.4 is how far it dropped, not where it is.');
+  'Step 1: Distance it drops: 2/3 × 45.6 = 91.2 ÷ 3 = 30.4 meters.\nStep 2: New height: 45.6 − 30.4 = 15.2 meters.\nQuick check: it has 1/3 of its height left, and 45.6 ÷ 3 = 15.2.\nWhy subtract? 30.4 is how far it dropped, not where it is.');
 E(R, 2, 'Priya borrowed $84 from her aunt to buy a skateboard. She has made 5 payments of $12.60. How many dollars does she still owe?', 21, 'dollars',
-  'Step 1: paid so far: 5 × 12.60 = 63 dollars.\nStep 2: still owed: 84 − 63 = 21 dollars.\nWhy multiply first? The payments are all equal, so 5 groups of 12.60 gives the total paid.');
+  'Step 1: Paid so far: 5 × 12.60 = 63 dollars.\nStep 2: Still owed: 84 − 63 = 21 dollars.\nWhy multiply first? The payments are all equal, so 5 groups of 12.60 gives the total paid.');
 E(R, 3, 'A roll of cable is 30 feet long. An electrician cuts 7 pieces that are each 3 3/4 feet long. How many feet of cable are left on the roll? You can type a decimal or a fraction.', 3.75, 'feet',
-  'Step 1: cable used: 7 × 3 3/4 = 7 × 15/4 = 105/4 = 26 1/4 feet.\nStep 2: cable left: 30 − 26 1/4 = 3 3/4 feet.\nWhy does this mean one more piece fits exactly? 3 3/4 feet is the length of one piece, and 8 × 3 3/4 = 30.', { frac: true, shownAns: '3 3/4' });
+  'Step 1: Cable used: 7 × 3 3/4 = 7 × 15/4 = 105/4 = 26 1/4 feet.\nStep 2: Cable left: 30 − 26 1/4 = 3 3/4 feet.\nWhy does this mean one more piece fits exactly? 3 3/4 feet is the length of one piece, and 8 × 3 3/4 = 30.', { frac: true, shownAns: '3 3/4' });
 }
 
 /* ---------- Grade 7: proportional word problems ---------- */
@@ -205,9 +205,9 @@ E(P, 2, 'The label on a bottle of plant food says to mix 3 tablespoons with ever
 M(P, 3, 'A store sells the same rice in four sizes. Which size costs the least per ounce?', ['20 ounces for $6.60', '12 ounces for $4.20', '32 ounces for $11.20', '8 ounces for $3.04'],
   'Divide each price by the ounces.\n6.60 ÷ 20 = $0.33. 4.20 ÷ 12 = $0.35. 11.20 ÷ 32 = $0.35. 3.04 ÷ 8 = $0.38.\nThe 20-ounce bag costs the least per ounce.\nWhy not pick the biggest bag? Bigger is often cheaper per ounce, but not always. The unit price tells you.');
 E(P, 3, 'A leaky faucet fills a 12-ounce cup in 5 hours. At that rate, how many ounces of water drip out in one whole day?', 57.6, 'ounces',
-  'Step 1: ounces in one hour: 12 ÷ 5 = 2.4.\nStep 2: a day has 24 hours: 24 × 2.4 = 57.6 ounces.\nWhy change a day to hours? The rate is in ounces per hour, so the time must be in hours too.');
+  'Step 1: Ounces in one hour: 12 ÷ 5 = 2.4.\nStep 2: A day has 24 hours: 24 × 2.4 = 57.6 ounces.\nWhy change a day to hours? The rate is in ounces per hour, so the time must be in hours too.');
 E(P, 3, 'One machine puts labels on 240 jars in 8 minutes. A factory runs 3 of these machines at the same time. How many jars do they label in 5 minutes?', 450, 'jars',
-  'Step 1: one machine in one minute: 240 ÷ 8 = 30 jars.\nStep 2: one machine in 5 minutes: 30 × 5 = 150 jars.\nStep 3: three machines: 150 × 3 = 450 jars.\nWhy multiply twice? Both more time and more machines mean more jars.');
+  'Step 1: One machine in one minute: 240 ÷ 8 = 30 jars.\nStep 2: One machine in 5 minutes: 30 × 5 = 150 jars.\nStep 3: Three machines: 150 × 3 = 450 jars.\nWhy multiply twice? Both more time and more machines mean more jars.');
 E(P, 2, 'A hiker burned 340 calories walking 4 miles of a flat trail. If she keeps the same pace, how many calories will she burn on the whole 6-mile trail?', 510, 'calories',
   'Calories for one mile: 340 ÷ 4 = 85.\nCalories for 6 miles: 85 × 6 = 510.\nAnother way: 6 miles is 1.5 times 4 miles, and 1.5 × 340 = 510.\nWhy are calories and miles proportional here? The pace and the flat trail stay the same.');
 }
@@ -215,19 +215,19 @@ E(P, 2, 'A hiker burned 340 calories walking 4 miles of a flat trail. If she kee
 /* ---------- Grade 7: scale drawings ---------- */
 { const { M, E } = set('7', 'fs7s', 'geo'), C = 'MA.7.GR.1.5';
 E(C, 3, 'A toy car is made with a scale of 1 to 24, so every inch on the toy is 24 inches on the real car. The toy is 7.5 inches long. How many FEET long is the real car?', 15, 'feet',
-  'Step 1: real length in inches: 7.5 × 24 = 180 inches.\nStep 2: change to feet: 180 ÷ 12 = 15 feet.\nWhy the second step? The scale gives inches, but the question asks for feet.');
+  'Step 1: Real length in inches: 7.5 × 24 = 180 inches.\nStep 2: Change to feet: 180 ÷ 12 = 15 feet.\nWhy the second step? The scale gives inches, but the question asks for feet.');
 E(C, 2, 'On an architect\'s blueprint, every 1/4 inch stands for 1 foot. A hallway is 3 1/2 inches long on the blueprint. How many feet long is the real hallway?', 14, 'feet',
   'Count the 1/4-inch parts in 3 1/2 inches: 3 1/2 ÷ 1/4 = 14.\nEach part stands for 1 foot, so the hallway is 14 feet long.\nWhy is it 4 feet for each inch? There are 4 quarter inches in an inch.');
 E(C, 2, 'A mapmaker uses 1 inch for every 4 miles. A lake is 18 miles long. How many inches long should the lake be on the map?', 4.5, 'inches',
   'Going from real to map means divide by the scale: 18 ÷ 4 = 4.5 inches.\nCheck: 4.5 × 4 = 18 miles.\nWhy divide this time? The drawing is smaller than the real lake.');
 E(C, 2, 'A photo is 4 inches wide and 6 inches tall. Dana enlarges it for a poster that is 10 inches wide, keeping the same shape. How many inches tall is the poster?', 15, 'inches',
-  'Step 1: find the scale factor: 10 ÷ 4 = 2.5.\nStep 2: use it on the height: 6 × 2.5 = 15 inches.\nWhy not add 6 inches to both sides? Adding the same amount would stretch the picture. A scale factor multiplies every length.');
+  'Step 1: Find the scale factor: 10 ÷ 4 = 2.5.\nStep 2: Use it on the height: 6 × 2.5 = 15 inches.\nWhy not add 6 inches to both sides? Adding the same amount would stretch the picture. A scale factor multiplies every length.');
 E(C, 2, 'A sculptor makes a clay model that is 8 inches tall for a statue that will be 12 feet tall. How many feet of the statue does each inch of the model stand for?', 1.5, 'feet',
   'Divide the statue by the model: 12 ÷ 8 = 1.5.\nEach inch of the model stands for 1.5 feet.\nWhy divide by 8? The 12 feet are shared equally over the 8 inches.');
 E(C, 3, 'A floor plan uses 1 centimeter for every 2 meters. The gym is 5 centimeters by 3 centimeters on the plan. What is the real area of the gym, in square meters?', 60, 'square meters',
-  'Step 1: real sides: 5 × 2 = 10 meters and 3 × 2 = 6 meters.\nStep 2: real area: 10 × 6 = 60 square meters.\nWhy not 15 × 2 = 30? Both sides are doubled, so the area is 4 times the plan\'s 15, which is 60.');
+  'Step 1: Real sides: 5 × 2 = 10 meters and 3 × 2 = 6 meters.\nStep 2: Real area: 10 × 6 = 60 square meters.\nWhy not 15 × 2 = 30? Both sides are doubled, so the area is 4 times the plan\'s 15, which is 60.');
 E(C, 3, 'On one map, 1 inch stands for 10 miles, and a road is 6 inches long. On a second map, 1 inch stands for 15 miles. How many inches long is the same road on the second map?', 4, 'inches',
-  'Step 1: the real road: 6 × 10 = 60 miles.\nStep 2: on the second map: 60 ÷ 15 = 4 inches.\nWhy is it shorter on the second map? Each inch covers more miles, so fewer inches are needed.');
+  'Step 1: The real road: 6 × 10 = 60 miles.\nStep 2: On the second map: 60 ÷ 15 = 4 inches.\nWhy is it shorter on the second map? Each inch covers more miles, so fewer inches are needed.');
 M(C, 3, 'Ella redraws a logo so that every length is 3 times as long. What happens to the perimeter and the area of the logo?', ['The perimeter is 3 times as long, and the area is 9 times as large.', 'The perimeter and the area are both 3 times as large.', 'The perimeter is 9 times as long, and the area is 3 times as large.', 'The perimeter is 3 times as long, and the area is 6 times as large.'],
   'Try a 1 by 2 rectangle. Its perimeter is 6 and its area is 2.\nThree times as long: 3 by 6. Its perimeter is 18 and its area is 18.\n18 is 3 times 6, and 18 is 9 times 2.\nWhy 9 for the area? Both the length and the width are multiplied by 3, and 3 × 3 = 9.');
 }
@@ -257,17 +257,17 @@ M(A, 3, 'An ad says, "The average price of our toys is $50!" The five toys cost 
 E(S, 2, 'A jar holds 800 jelly beans that have been mixed well. Theo scoops out 50 without looking, and 14 of them are red. About how many red jelly beans are in the whole jar?', 224, 'jelly beans',
   'Red part of the scoop: 14/50 = 0.28.\nUse the same part of the jar: 0.28 × 800 = 224.\nWhy does it matter that the jar was mixed? A mixed jar gives a random sample, so the scoop should look like the whole jar.');
 E(S, 3, 'Two students asked random people in a town of 1,200 if they own a dog. In the first group, 12 of 30 people said yes. In the second group, 18 of 50 said yes. Put the two groups together to predict how many people in the town own a dog.', 450, 'people',
-  'Step 1: put the samples together: 12 + 18 = 30 yes out of 30 + 50 = 80 people.\nStep 2: 30/80 = 0.375.\nStep 3: 0.375 × 1,200 = 450 people.\nWhy combine them? A larger random sample usually gives a better prediction.');
+  'Step 1: Put the samples together: 12 + 18 = 30 yes out of 30 + 50 = 80 people.\nStep 2: 30/80 = 0.375.\nStep 3: 0.375 × 1,200 = 450 people.\nWhy combine them? A larger random sample usually gives a better prediction.');
 E(S, 3, 'Scientists put tags on 30 turtles in a lake. A month later they catch 40 turtles at random and see that 6 of them have tags. About how many turtles live in the lake?', 200, 'turtles',
   'In the sample, 6 out of 40 have tags: 6/40 = 0.15.\nSo about 0.15 of all the turtles have tags, and that is 30 turtles.\n30 ÷ 0.15 = 200 turtles.\nWhy divide? You know the part (30) and the fraction, and you need the whole.');
 E(S, 3, 'A city asks 120 randomly chosen voters about a plan for a new pool. 66 say yes and the rest say no. If all 3,000 voters vote the same way, how many more yes votes than no votes will there be?', 300, 'votes',
-  'Step 1: no answers in the sample: 120 − 66 = 54.\nStep 2: the difference in the sample: 66 − 54 = 12 out of 120, which is 12/120 = 0.1.\nStep 3: 0.1 × 3,000 = 300 votes.\nCheck: 1,650 yes and 1,350 no. The difference is 300.\nWhy can you use the difference? Every part of the sample grows by the same factor.');
+  'Step 1: No answers in the sample: 120 − 66 = 54.\nStep 2: The difference in the sample: 66 − 54 = 12 out of 120, which is 12/120 = 0.1.\nStep 3: 0.1 × 3,000 = 300 votes.\nCheck: 1,650 yes and 1,350 no. The difference is 300.\nWhy can you use the difference? Every part of the sample grows by the same factor.');
 E(S, 2, 'Jo\'s playlist has 350 songs. She plays 25 of them on shuffle, and 7 are jazz. Based on this, about how many songs on the playlist are jazz?', 98, 'songs',
   'The playlist is 350 ÷ 25 = 14 times as big as the sample.\n14 × 7 = 98 songs.\nWhy does shuffle help? It picks songs at random, so the sample is fair.');
 M(S, 3, 'A farmer tests 200 seeds chosen at random, and 184 of them sprout. She needs about 4,600 plants. About how many seeds should she plant?', ['5,000', '4,600', '4,232', '4,784'],
   'Part that sprouts: 184/200 = 0.92.\n0.92 × seeds = 4,600, so seeds = 4,600 ÷ 0.92 = 5,000.\nWhy more seeds than plants? Some seeds will not sprout, so she must plant extra. 4,232 is what she would get from planting 4,600.');
 E(S, 2, 'A camera at a bird feeder took pictures of 60 visits at random times. Cardinals made 15 of the visits, finches made 27, and sparrows made the rest. If the feeder gets 500 visits in a week, about how many are by sparrows?', 150, 'visits',
-  'Step 1: sparrow visits in the sample: 60 − 15 − 27 = 18.\nStep 2: 18/60 = 0.3.\nStep 3: 0.3 × 500 = 150 visits.\nWhy subtract first? The sparrow count was not given, only that they made the rest of the visits.');
+  'Step 1: Sparrow visits in the sample: 60 − 15 − 27 = 18.\nStep 2: 18/60 = 0.3.\nStep 3: 0.3 × 500 = 150 visits.\nWhy subtract first? The sparrow count was not given, only that they made the rest of the visits.');
 }
 
 /* ---------- Reading: word parts (kindergarten) and syllables (grade 1) ---------- */

@@ -40,7 +40,7 @@ const nearG = (s, g) => { const gs = gradesFor(s); return gs.includes(g) ? g : g
 const app = document.getElementById('app');
 const KEY = 'owl.test.math.v3';
 const escA = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); // for values and labels inside a tag: the text itself, unchanged
-const esc = s => escA(s).replace(/(\d)–(?=\d)/g, '$1–\u2060').replace(/\b([xy]-)(?=axis)/g, '$1\u2060').replace(/−\$(?=\d)/g, '−\u2060$').replace(/\|−(?=\d)/g, '|\u2060−').replace(/(^|[^\d⁄/.,])(\d+) (?=\d+[⁄/]\d)/g, '$1$2\u00a0').replace(/(\d) × 10(?=[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ])/g, '$1\u00a0×\u00a010').replace(/(^|[\s(])-(?=[\d.]*\d)/g, '$1−').replace(/(^|[^\s×÷·+−=;≤≥]\s|[(“])([−\d.]{1,5}[a-z]?|[a-z]) (&lt;|&gt;|[≤≥=]) ([−\d.]{1,6}|[a-z])(?![^\s,.;:?!)”])/g, '$1$2\u00a0$3\u00a0$4').replace(/\(([−\d.]{1,6}|[a-z]), ([−\d.]{1,6}|[a-z])\)/g, '($1,\u00a0$2)').replace(/(^|[^\wéñ.+−×÷=⁄/])([a-z])[ \u00a0]=[ \u00a0]([−\d.]{0,6}[a-z]) ([+−]) ([\d.,]{1,6})(?![\d,]*\d|[a-z(]| [+−×÷=])/g, '$1$2\u00a0=\u00a0$3\u00a0$4\u00a0$5').replace(/(^|[^+−×÷·=\s]\s|[(“])(\d{0,4}[b-z]) ([+−]) (\d{1,4})(?![\d.,]*\d|[a-z(%⁄/]| [+−×÷=])/g, '$1$2\u00a0$3\u00a0$4').replace(/(\d*\.\d*?)((?:\d\u0305)+)/g, (x, a, b) => `<span style="white-space:nowrap">${a}<span style="border-top:.09em solid;padding-top:.02em">${b.replace(/\u0305/g, '<span style="font-size:0">\u0305</span>')}</span></span>`); // a repeating decimal gets a real bar over its digits (the mark itself stays for the reading voice); y = −2x + 5, −$45, |−12|, 4 1/8, 3 × 10⁴, x < −5 and (3, −8) stay on one line; -55 gets a real minus sign
+const esc = s => escA(s).replace(/([\d=+−×÷]) (?=☐)/g, '$1\u00a0').replace(/☐ (?=[\d=+−×÷])/g, '☐\u00a0').replace(/(\d)–(?=\d)/g, '$1–\u2060').replace(/\b([xy]-)(?=axis)/g, '$1\u2060').replace(/−\$(?=\d)/g, '−\u2060$').replace(/\|−(?=\d)/g, '|\u2060−').replace(/(^|[^\d⁄/.,])(\d+) (?=\d+[⁄/]\d)/g, '$1$2\u00a0').replace(/(\d) × 10(?=[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ])/g, '$1\u00a0×\u00a010').replace(/(^|[\s(])-(?=[\d.]*\d)/g, '$1−').replace(/(^|[^\s×÷·+−=;≤≥]\s|[(“])([−\d.]{1,5}[a-z]?|[a-z]) (&lt;|&gt;|[≤≥=]) ([−\d.]{1,6}|[a-z])(?![^\s,.;:?!)”])/g, '$1$2\u00a0$3\u00a0$4').replace(/\(([−\d.]{1,6}|[a-z]), ([−\d.]{1,6}|[a-z])\)/g, '($1,\u00a0$2)').replace(/(^|[^\wéñ.+−×÷=⁄/])([a-z])[ \u00a0]=[ \u00a0]([−\d.]{0,6}[a-z]) ([+−]) ([\d.,]{1,6})(?![\d,]*\d|[a-z(]| [+−×÷=])/g, '$1$2\u00a0=\u00a0$3\u00a0$4\u00a0$5').replace(/(^|[^+−×÷·=\s]\s|[(“])(\d{0,4}[b-z]) ([+−]) (\d{1,4})(?![\d.,]*\d|[a-z(%⁄/]| [+−×÷=])/g, '$1$2\u00a0$3\u00a0$4').replace(/(\d*\.\d*?)((?:\d\u0305)+)/g, (x, a, b) => `<span style="white-space:nowrap">${a}<span style="border-top:.09em solid;padding-top:.02em">${b.replace(/\u0305/g, '<span style="font-size:0">\u0305</span>')}</span></span>`); // a repeating decimal gets a real bar over its digits (the mark itself stays for the reading voice); y = −2x + 5, −$45, |−12|, 4 1/8, 3 × 10⁴, x < −5 and (3, −8) stay on one line; -55 gets a real minus sign
 const escB = s => esc(s).replace(/&lt;(\/?(?:b|i|u)|br)&gt;/g, '<$1>'); // question text may set a word in bold, italics or underline
 const escLn = s => escB(s).replace(/\n/g, '<br>'); // keeps the line breaks of a question that sets equations or steps on lines of their own
 let bank, cats, sets, items, tick = null;
@@ -291,7 +291,7 @@ const qRate = () => { let v = null; try { v = localStorage.getItem('owl.vrate');
 const VULG = { '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8', '⅕': '1/5', '⅖': '2/5', '⅗': '3/5', '⅘': '4/5', '⅙': '1/6', '⅚': '5/6' };
 const UNITW = { cm: 'centimeters', mm: 'millimeters', km: 'kilometers', m: 'meters', in: 'inches', ft: 'feet', yd: 'yards', mi: 'miles' };
 const powWord = e => e === '2' ? ' squared' : e === '3' ? ' cubed' : ` to the power of ${e.replace(/^[-−]/, 'negative ')}`;
-const sayWords = t => String(t).replace(/<\/?(?:b|i|em|u|strong|br)\s*\/?>/g, '').replace(/_{2,}|[☐□]/g, ' blank ').replace(/✓/g, '')
+const sayWords = t => String(t).replace(/\u00a0/g, ' ').replace(/<\/?(?:b|i|em|u|strong|br)\s*\/?>/g, '').replace(/_{2,}|[☐□]/g, ' blank ').replace(/✓/g, '')
   .replace(/(\d+)¢/g, (x, n) => `${n} cent${n === '1' ? '' : 's'}`).replace(/¢/g, ' cents').replace(/≠/g, ' does not equal ').replace(/′/g, ' prime')
   .replace(/((?:\d\u0305)+)/g, x => x.replace(/\u0305/g, '') + ' repeating').replace(/\u0305/g, ' repeating')
   .replace(/\|(\s*[-−]?[\da-z][^|\s]*(?: ?[-−+] ?[\da-z.]+)?)\s*\|/gi, ' the absolute value of $1 ').replace(/\|/g, ', ')
@@ -493,13 +493,22 @@ const owlNote = id0 => { const s = OWL_NOTE_IDS[`${st.subject}-${st.grade}`], id
   const t = st.subject === 'sci' && topicsFor().find(x => x.id === id), o = t && t.ng && OWL_NOTE_IDS[`sci-${t.ng}`]; return o && o.has(id) ? `S${t.ng}-${id}` : ''; };
 const pics = o => `${o.jl ? `<div class="bpic">${jumpsSvg(o.jl.start, o.jl.jumps, o.jl.jumps.length - 1, o.jl.time, o.jl.time ? 'min' : '')}</div>` : ''}${o.pic ? `<div class="lpic${o.mono ? ' mono' : ''}${o.txt || (!o.mono && o.pic.some(l => /[A-Za-z]{3}/.test(l)) && !o.pic.some(l => /\p{Extended_Pictographic}/u.test(l))) ? ' txt' : ''}" aria-hidden="true">${o.pic.map(r => `<div>${esc(r)}</div>`).join('')}</div>` : ''}${o.cap ? `<p class="lcap">${esc(o.cap)}</p>` : ''}${o.fig && figs[o.fig.k] ? `<div class="fig">${figs[o.fig.k](o.fig)}</div>` : ''}`;
 let lesAt = null; // the lesson that was drawn last, for placeNote
+// Kindergarten to grade 2: "Read this page to me" on the pages of a lesson where the owl does not talk.
+const LSAY = '<button class="ghost" type="button" id="lsay" style="margin:6px 0">🔊 Read this page to me</button>';
+const lsayBtn = () => ['K', '1', '2'].includes(String(st.grade)) && window.speechSynthesis ? LSAY : '';
+function lsayOn(){
+  const say = document.getElementById('lsay');
+  if (say) say.onclick = () => {
+    const parts = [...app.querySelectorAll('.lesson h3, .lhook p, .lpic div, .lcap, .lesson h4, .lsteps li, .l3 .lans, .ltip, .lq, .lcare, .lturn > p, [data-lc], .l3 .llead')].flatMap(e => e.matches('li') ? boxTexts(e) : [e.textContent.replace('✅ ', '')]);
+    readOut(parts, say, vBase()); };
+}
 /* A lesson in three short pages (Nehal 2026-12-31): the idea with one question, then "Watch me", then "Your turn" with a hint for each wrong choice.
    L.turn = [{ q, a, why, wrong: [[choice, hint], ...] }], L.ask = the question above the picture, L.ans = its answer, L.lead = the sentence that leads to the next lesson. */
 function lesson3(id, t, L, start, page, pi, NP, partTitle, PL){
   const mid = start && start.mid, more = pi < NP - 1, W = [].concat(L.watch || []), go = (pg, k = pi) => showLesson(id, start, pg, k);
   const head = `<p class="note" style="margin:0">${esc(t.name)} · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}</p>
       <h3 class="wq">${NP > 1 ? `Lesson ${pi + 1} of ${NP}: ` : ''}${esc(partTitle || t.name)}</h3>
-      <ol class="l3dots" aria-label="Pages of this lesson">${['The idea', 'Watch me', 'Your turn'].map((x, k) => `<li${k === page - 1 ? ' class="on" aria-current="step"' : ''}>${x}</li>`).join('')}</ol>`;
+      <ol class="l3dots" aria-label="Pages of this lesson">${['The idea', 'Watch me', 'Your turn'].map((x, k) => `<li${k === page - 1 ? ' class="on" aria-current="step"' : ''}>${x}</li>`).join('')}</ol>${page > 1 ? lsayBtn() : ''}`;
   const end = (back, fwd) => `<div class="row-b lend">${back}${mid && (pi || page > 1) ? '<button class="ghost" type="button" id="lmid">Back to my question</button>' : ''}${fwd}</div>`, bt = (i, x) => `<button class="ghost" type="button" id="${i}">${x}</button>`, sun = (i, x) => `<button class="sun fwd" type="button" id="${i}">${x}</button>`;
   if (page === 1){
     app.innerHTML = `<div class="lesson l3">${head}
@@ -525,7 +534,7 @@ function lesson3(id, t, L, start, page, pi, NP, partTitle, PL){
     const tries = L.turn.map(() => 0);
     app.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => {
       const k = +b.dataset.lt, o = +b.dataset.lc, x = L.turn[k], fb = document.getElementById('lfb' + k), all = [...app.querySelectorAll(`[data-lt="${k}"]`)]; tries[k]++; b.classList.add(o ? 'wrong' : 'right');
-      if (o && tries[k] < 2){ b.disabled = true; fb.innerHTML = `<b>Not quite.</b> ${esc(x.wrong[o - 1][1])}<br>Try again.`; return; }
+      if (o && tries[k] < 2){ b.disabled = true; fb.innerHTML = `<b>Not quite.</b><div>${esc(x.wrong[o - 1][1])}</div><div>Try again.</div>${lsayBtn() ? `<span class="rdrow">${rdBtn()}</span>` : ''}`; return; }
       fb.innerHTML = `${o ? `<b>The answer is ${esc(x.a)}</b>` : tries[k] > 1 ? '👏 <b>You got it on the second try!</b>' : '🎉 <b>You got it!</b>'} ${whyHtml(x.why.replace(/^Step \d+: /gm, ''))}<span class="rdrow">${rdBtn()}</span>`;
       all.forEach(z => { z.disabled = true; if (z.dataset.lc === '0') z.classList.add('right'); if (z.classList.contains('wrong')) z.classList.add('was'); });
     });
@@ -533,7 +542,7 @@ function lesson3(id, t, L, start, page, pi, NP, partTitle, PL){
   const on = (i, f) => { const b = document.getElementById(i); if (b) b.onclick = f; }, seen = () => { if (NP > 1 && !mid) try { localStorage.setItem(lpKey(id), pi); } catch(e){} };
   on('lback', () => pi ? go(3, pi - 1) : render()); on('lprev', () => go(page - 1)); on('lnext', () => go(page + 1)); on('lmid', () => start());
   on('lnl', () => { seen(); go(1, pi + 1); }); on('lgo', () => { curPart = null; seen(); start(); });
-  goPractice();
+  lsayOn(); goPractice();
 }
 function showLesson(id, start, page = 1, pi = null){
   readStop();
@@ -543,7 +552,7 @@ function showLesson(id, start, page = 1, pi = null){
   focusMode(true); lesAt = { id, page, pi, go: start ? 1 : 0, day: start && start.day || null, n: start && start.n || 0 };
   const P3 = Array.isArray(L.turn); if (!P3 && page > 2) page = lesAt.page = 2;
   if (P3) return lesson3(id, t, L, start, Math.min(3, page), pi, NP, partTitle, PL);
-  const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}  · page ${page} of 2</p><h3 class="wq">${esc(t.name)}${partTitle && page === 2 ? `<span class="lpt">Lesson ${pi + 1} of ${NP}: ${esc(partTitle)}</span>` : ''}</h3>${owlNote(id) ? `<p class="note onlink"><a href="/owl-notes/to/${escA(owlNote(id))}" target="_blank" rel="noopener">📒 Owl Note for this skill</a> <span>study notes to review and print</span></p>` : ''}${NP > 1 && page === 1 ? `<div class="lparts" role="group" aria-label="Lesson parts"><span class="lplab">Lessons in this topic<small>Tap one to switch lessons.</small></span>${PL.map((x, k) => `<button type="button" class="ghost${k === pi ? ' on' : ''}" data-lp="${k}" aria-pressed="${k === pi}">${k + 1}. ${esc(x.title || (k === 0 ? 'The basics' : 'Part ' + (k + 1)))}</button>`).join('')}</div>` : ''}${page === 2 && ['K', '1', '2'].includes(String(st.grade)) && window.speechSynthesis ? '<button class="ghost" type="button" id="lsay" style="margin:6px 0">🔊 Read this page to me</button>' : ''}`;
+  const head = `<p class="note" style="margin:0">Lesson · ${esc(gname(st.grade))} ${esc(SUBJ[st.subject].name.toLowerCase())}  · page ${page} of 2</p><h3 class="wq">${esc(t.name)}${partTitle && page === 2 ? `<span class="lpt">Lesson ${pi + 1} of ${NP}: ${esc(partTitle)}</span>` : ''}</h3>${owlNote(id) ? `<p class="note onlink"><a href="/owl-notes/to/${escA(owlNote(id))}" target="_blank" rel="noopener">📒 Owl Note for this skill</a> <span>study notes to review and print</span></p>` : ''}${NP > 1 && page === 1 ? `<div class="lparts" role="group" aria-label="Lesson parts"><span class="lplab">Lessons in this topic<small>Tap one to switch lessons.</small></span>${PL.map((x, k) => `<button type="button" class="ghost${k === pi ? ' on' : ''}" data-lp="${k}" aria-pressed="${k === pi}">${k + 1}. ${esc(x.title || (k === 0 ? 'The basics' : 'Part ' + (k + 1)))}</button>`).join('')}</div>` : ''}${page === 2 ? lsayBtn() : ''}`;
   if (page === 1){
     app.innerHTML = `<div class="lesson">${head}
       ${OWL_TALK}
@@ -576,10 +585,7 @@ function showLesson(id, start, page = 1, pi = null){
   }
   const g = document.getElementById('lgo'); if (g) g.onclick = () => { if (!start.mid) curPart = NP > 1 && pi === NP - 1 ? null : { id, i: pi, re: L.re ? new RegExp(L.re, 'i') : null }; if (NP > 1 && !start.mid) try { localStorage.setItem(lpKey(id), pi); } catch(e){} start(); };
   // K-2: read the lesson page aloud (hook, picture labels, steps, examples, the "Your turn" question and its choices).
-  const say = document.getElementById('lsay');
-  if (say) say.onclick = () => {
-    const parts = [...app.querySelectorAll('.lesson h3, .lhook p, .lpic div, .lcap, .lesson h4, .lsteps li, .ltip, .lq, .lcare, .lturn > p, [data-lc]')].flatMap(e => e.matches('li') ? boxTexts(e) : [e.textContent]);
-    readOut(parts, say, vBase()); };
+  lsayOn();
   // Back on the first page of Lesson 2 leads to Lesson 1, not out of the topic (Nehal 2026-12-31).
   const bk = document.getElementById('lback'); if (bk) bk.onclick = () => pi ? showLesson(id, start, 3, pi - 1) : render();
   goPractice();
@@ -1450,9 +1456,9 @@ const figs = {
   },
   // Fraction bars for lessons: f.den equal parts with f.shade shaded; optional second bar (f.also parts, f.alsoShade shaded).
   fbar(f){
-    const bar = (den, sh, y) => { let c = ''; const w = 360 / den; for (let i = 0; i < den; i++) c += `<rect x="${10 + i * w}" y="${y}" width="${w}" height="44" fill="${i < sh ? '#ffc93c' : '#e3f0f1'}" stroke="#0f4c5c" stroke-width="3"/>`; return c + T(392, y + 30, `${sh}/${den}`, 'font-weight="700" text-anchor="start"'); };
+    const bar = (den, sh, y) => { let c = ''; const w = 360 / den; for (let i = 0; i < den; i++) c += `<rect x="${10 + i * w}" y="${y}" width="${w}" height="44" fill="${i < sh ? '#ffc93c' : '#e3f0f1'}" stroke="#0f4c5c" stroke-width="3"/>`; return c + (f.nolab ? '' : T(392, y + 30, `${sh}/${den}`, 'font-weight="700" text-anchor="start"')); };
     const two = !!f.also, H = two ? 120 : 60;
-    return svg(450, H, `Fraction bar with ${f.shade} of ${f.den} parts shaded` + (two ? ` above a bar with ${f.alsoShade || f.shade * f.also / f.den} of ${f.also} parts shaded` : ''), bar(f.den, f.shade, 8) + (two ? bar(f.also, f.alsoShade != null ? f.alsoShade : f.shade * f.also / f.den, 68) : ''));
+    return svg(f.nolab ? 382 : 450, H, `Fraction bar with ${f.shade} of ${f.den} parts shaded` + (two ? ` above a bar with ${f.alsoShade || f.shade * f.also / f.den} of ${f.also} parts shaded` : ''), bar(f.den, f.shade, 8) + (two ? bar(f.also, f.alsoShade != null ? f.alsoShade : f.shade * f.also / f.den, 68) : ''));
   },
   // Fact-strategy lesson: an f.r × f.c array split after f.k1 rows, each part labeled with its fact, then the sum.
   split(f){
@@ -1497,8 +1503,10 @@ const figs = {
     return svg(X + W + 90, Y + H + 84, f.mode === 'area' ? `Rectangle ${lab(f.w)} by ${lab(f.h)} filled with ${f.w * f.h} unit squares` : `Garden ${lab(f.w)} long and ${lab(f.h)} wide with a dashed path all the way around`, c);
   },
   // Lines lesson: a shape with a dashed line of symmetry, parallel lines, perpendicular lines.
-  linesym(){
-    let c = '<path d="M90 30 C40 -10 0 50 90 110 C180 50 140 -10 90 30Z" fill="#ffd6e0" stroke="#e8492e" stroke-width="3"/><line x1="90" y1="10" x2="90" y2="125" stroke="#0f4c5c" stroke-width="3" stroke-dasharray="8 6"/>' + T(90, 150, 'line of symmetry', 'font-size="15" font-weight="700"');
+  linesym(f){
+    let c = '<path d="M90 30 C40 -10 0 50 90 110 C180 50 140 -10 90 30Z" fill="#ffd6e0" stroke="#e8492e" stroke-width="3"/><line x1="90" y1="10" x2="90" y2="125" stroke="#0f4c5c" stroke-width="3" stroke-dasharray="8 6"/>';
+    if (f && f.heart) return svg(180, 130, 'A heart with a dashed fold line down the middle', c);
+    c += T(90, 150, 'line of symmetry', 'font-size="15" font-weight="700"');
     c += '<line x1="220" y1="40" x2="350" y2="40" stroke="#2a9bb0" stroke-width="5"/><line x1="220" y1="90" x2="350" y2="90" stroke="#2a9bb0" stroke-width="5"/>' + T(285, 150, 'parallel', 'font-size="15" font-weight="700"');
     c += '<line x1="400" y1="65" x2="520" y2="65" stroke="#2a9bb0" stroke-width="5"/><line x1="460" y1="10" x2="460" y2="120" stroke="#2a9bb0" stroke-width="5"/><rect x="460" y="49" width="16" height="16" fill="none" stroke="#e8492e" stroke-width="3"/>' + T(460, 150, 'perpendicular', 'font-size="15" font-weight="700"');
     return svg(540, 160, 'A heart with a dashed line of symmetry down the middle, two parallel lines, and two perpendicular lines meeting at a square corner', c);
