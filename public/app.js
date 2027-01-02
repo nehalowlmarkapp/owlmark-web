@@ -5159,6 +5159,14 @@ function skillCard(from, k, root){
   d.querySelector('[data-x]').focus();
 }
 // Which test a score is from, in the words of the test page (Nehal 2027-01-01: "Unclear which test").
+// State, test and subject for "Last Florida FAST math practice test" (Nehal 2027-01-01); only the subject where the child's grade has no state test.
+function stTest(k, subj){
+  const sn = SUBJ[subj].name.toLowerCase(), r = k.state ? readiness(k, subj, []) : null, t = r && r.test || '', st = (STATES.find(x => x[0] === k.state) || [, ''])[1];
+  if (!t || t.toLowerCase() === sn) return sn;
+  let nm = t.replace(/ Science Test$/, ' Science:').replace(/( ELA)? (Math|ELA|Reading|Science|Social Studies|Civics)$/, (m, a, b, i) => t.slice(0, i) === 'Statewide' ? m : '').replace(/:$/, '').replace(/^(NY|NC|MI|GA) |^NYS /, m => st + (m === 'NYS ' ? ' State ' : ' '));
+  if (!nm.startsWith(st) && !nm.startsWith('DC')) nm = `${st} ${nm}`;
+  return / Science\b|Literacy$|Civics/.test(nm) ? nm : `${nm} ${sn}`;
+}
 const nbDate = x => fmtDate(x.t1 || x.t0).replace(/ /g, '\u00a0');
 const testKind = x => x.mode === 'full' ? 'full-length practice test' : x.mode === 'weekly' ? 'weekly practice test' : 'quick sample';
 function progCards(k, subj, mine, last){
@@ -5185,7 +5193,7 @@ function progCards(k, subj, mine, last){
     ${skills.length ? `<p class="plab">Skills this week</p><ul class="pskills">${skills.map(s => { const d = s.was == null ? null : s.p - s.was; return `<li><span>${skName(k, subj, topicNamed(subj, k.grade, s.nm), s.nm)}<small>${s.g} of ${s.n} right${s.was != null ? ` · last week ${s.was}%` : ''}</small></span><span class="pr">${s.n >= 3 ? starsHtml(s.p) : '<small>too few to rate</small>'}<b class="${lvCls(s.p)}">${s.p}%${d ? ` <i class="${d > 0 ? 'ok' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}</i>` : ''}</b></span></li>`; }).join('')}</ul>` : ''}`
     : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} practice yet this week.</p>`}
     ${n ? `<p class="note">This week's statistics include Daily 10 minutes, practice by topic, weekly practice tests and full-length practice tests in ${SUBJ[subj].name.toLowerCase()}.</p>` : ''}
-    ${last ? `<div class="note lastt" data-p="${pctOf(last)}" data-t="${testKind(last)}"><p class="note">Last ${SUBJ[subj].name.toLowerCase()} practice test:</p><ul>${lastTests}</ul></div>` : ''}</div>`;
+    ${last ? `<div class="note lastt" data-p="${pctOf(last)}" data-t="${testKind(last)}"><p class="note">Last ${esc(stTest(k, subj))} practice test:</p><ul>${lastTests}</ul></div>` : ''}</div>`;
   // Last 6 weeks: share correct per week, and a 4-week practice calendar.
   const trend = Array.from({ length: 6 }, (_, i) => { const a = ws - (5 - i) * W, r = mine.filter(x => x.t0 >= a && x.t0 < a + W), q = sum(r, x => x.n || 0); return { a, p: q ? pctN(sum(r, x => x.got || 0), q) : null }; });
   if (!trend.some(t => t.p != null)) return { week: card1, six: '' };
