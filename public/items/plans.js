@@ -25,7 +25,13 @@ const nthMon = (y, m, n) => { const d = new Date(y, m, 1); d.setDate(1 + ((8 - d
 const lastMon = (y, m) => { const d = new Date(y, m + 1, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
 const monday = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
 const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+/* Family breaks (homeschool switch only): P.off = [['2027-06-07', '2027-08-15'], ...], set by the app, else empty. A week is off when three
+   or more of its weekdays are, and then the plan waits like it does for winter break, so no plan week is lost. */
+P.off = [];
+const offKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+P.isOff = t => { const k = offKey(new Date(t)); return P.off.some(([a, b]) => a <= k && k <= b); };
 function weekKind(mon){
+  if (P.off.length && [0, 1, 2, 3, 4].filter(i => P.isOff(addD(mon, i))).length >= 3) return { kind: 'break', why: 'Family break' };
   const sun = addD(mon, 6), y = mon.getFullYear(), ys = [y - 1, y, y + 1], inW = d => ymd(d) >= ymd(mon) && ymd(d) <= ymd(sun);
   for (const yy of ys){
     const tg = new Date(yy, 10, 1); tg.setDate(1 + ((11 - tg.getDay()) % 7) + 21); // 4th Thursday of November
@@ -44,7 +50,7 @@ function weekKind(mon){
 }
 // Calendar weeks from the plan start: [{ mon, n (plan week, null on breaks), kind, why }]
 P.calendar = (start, weeks) => { const out = []; let mon = monday(start), n = 0;
-  while (n < weeks && out.length < weeks + 20){ const k = weekKind(mon); if (k.kind !== 'break') n++; out.push({ mon: +mon, n: k.kind === 'break' ? null : n, ...k }); mon = addD(mon, 7); }
+  while (n < weeks && out.length < weeks + 20 + (P.off.length ? 60 : 0)){ const k = weekKind(mon); if (k.kind !== 'break') n++; out.push({ mon: +mon, n: k.kind === 'break' ? null : n, ...k }); mon = addD(mon, 7); }
   return out; };
 // School year start: the Monday of the week with August 10 (Florida and most US districts start mid-August).
 // Plans are anchored here, so a family that starts in December lands on the current week of the school year.
@@ -60,8 +66,11 @@ P.schedule = (pl, start) => {
   return { weeks, cal };
 };
 // This week's plan week. On a break week, brk names the break and n is the next plan week.
-P.current = (start, weeks, now = Date.now()) => { const c = P.calendar(start, weeks), t = P.today(start, weeks, now);
+P.current = (start, weeks, now = Date.now()) => { const c = P.calendar(start, weeks), t = P.today(start, weeks, now), m = monday(now);
+  if (P.off.length && +m > c[c.length - 1].mon && weekKind(m).why === 'Family break') return { n: weeks, brk: 'Family break' }; // a summer break after the last plan week
   return t.n ? { n: t.n } : { n: (c.find(x => x.mon > t.mon && x.n) || { n: weeks }).n, brk: t.why }; };
+// The Monday after this break, with breaks in a row taken together.
+P.back = (now = Date.now()) => { let m = addD(monday(now), 7); for (let i = 0; i < 60 && weekKind(m).kind === 'break'; i++) m = addD(m, 7); return +m; };
 P.K = P.build([
   ['Counting to 20', ['count', 'seq'], 4], ['Comparing numbers', ['cmp'], 3], ['Teen numbers', ['teen'], 2], ['Shapes', ['shapes'], 3],
   ['Adding and subtracting within 10', ['facts'], 4], ['Story problems', ['word', 'facts'], 3], ['Making 10', ['ten'], 3], ['Measuring', ['meas'], 2],
