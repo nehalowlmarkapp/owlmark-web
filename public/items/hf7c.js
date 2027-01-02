@@ -122,7 +122,7 @@ window.OWL_BANK.HF7.items.push(
   mc(237, '3.15', 'Which conclusion do the two made-up countries support?', ['A free market tends to give people more choices.', 'Government planners always guess what people want.', 'Stores are fuller when the government sets all prices.', 'Competition leaves shoppers with fewer choices.'],
     ['Compare the last row of the chart.', 'In Veria, shelves are often empty. In Doran, shoppers have many brands.', 'A free market tends to give people more choices.', 'Planners far away cannot know what millions of people want each day. Prices in a market carry that information.'],
     { fig: tbl(['', 'Veria', 'Doran'], [['Prices', 'Set by the government', 'Set by owners who compete'], ['Businesses', 'Owned by the government', 'Owned by private people'], ['Stores', 'Shelves are often empty', 'Many brands to choose from']], 'Two Made-Up Countries') }),
-  mc(238, '3.15', 'In a socialist or communist system, who owns most of the factories, farms and other large businesses?', ['The government', 'Private families', 'Foreign visitors', 'Small shop owners'],
+  mc(238, '3.15', 'In a socialist or communist system, who owns most of the factories, farms and other large businesses?', ['The government', 'Private families', 'Foreign visitors', 'Small store owners'],
     ['These systems are called government-controlled economies.', 'The name tells who is in charge.', 'The government owns most of the large businesses.', 'In the American system, private people own most businesses, and the government sets rules for fair play.']),
 
   /* ---------- 4.1 Domestic and foreign policy ---------- */

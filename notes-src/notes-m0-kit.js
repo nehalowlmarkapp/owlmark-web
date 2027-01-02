@@ -35,7 +35,7 @@ const wrap = (t, max) => String(t).split(' ').reduce((L, x) => { const c = L[L.l
 // A chain of boxes joined by arrows: items [label, sub?]. Long labels wrap, and all boxes grow to fit the longest one.
 function flow(items){
   const n = items.length, w = Math.min(92, (300 - (n - 1) * 14) / n), fs = w < 60 ? 8.5 : 9.5; let s = '';
-  const rows = items.map(([a, b]) => [wrap(a, Math.floor(w / 5.9)), b ? wrap(b, Math.floor(w / (fs * .53))) : []]);
+  const rows = items.map(([a, b]) => [wrap(a, Math.floor(w / 5.9)), b ? wrap(b, Math.floor(w / (fs * .58))) : []]);
   const h = 54 + 12 * Math.max(0, ...rows.map(([a, b]) => a.length + b.length - 2)), mid = 18 + h / 2;
   rows.forEach(([a, b], i) => { const x = 10 + i * (w + 14); let y = mid - (a.length * 12 + b.length * 12 + (b.length ? 6 : 0)) / 2 + 10;
     s += `<rect x="${x}" y="18" width="${w}" height="${h}" rx="8" fill="${SUN}" fill-opacity="${i % 2 ? '.2' : '.45'}" stroke-width="1.3"/>`;

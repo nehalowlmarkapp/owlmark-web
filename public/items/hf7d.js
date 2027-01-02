@@ -20,17 +20,17 @@
    (admitted by an act of Congress on March 3, 1845). */
 {
 const N = window.OWL_SSFL(), { mc, tbl, text, flow, share } = N;
-const FORMS = tbl(['Government', 'How it works'], [['A (made-up)', 'One ruler inherited the throne, and no law limits the ruler'], ['B (made-up)', 'Religious leaders rule, and religious law is the law of the land'], ['C (made-up)', 'Citizens elect representatives, and a constitution limits what leaders may do']], 'Three Made-Up Governments');
+const FORMS = tbl(['Government', 'How it works'], [['1', 'One ruler inherited the throne, and no law limits the ruler'], ['2', 'Religious leaders rule, and religious law is the law of the land'], ['3', 'Citizens elect representatives, and a constitution limits what leaders may do']], 'Three Made-Up Governments');
 const SYS = tbl(['System', 'Where the power is'], [['Unitary', 'The central government holds nearly all of the power'], ['Confederal', 'The states hold most of the power, and the central government is weak'], ['Federal', 'Power is divided between a national government and the states']], 'Three Systems of Government');
 const FLCOURTS = tbl(['Court', 'How many', 'Main work'], [['Florida Supreme Court', '1, with 7 justices', 'Hears appeals; has the final word on Florida law'], ['District courts of appeal', '6', 'Hear appeals from the trial courts'], ['Circuit courts', '20', 'Trials for felonies, family cases and large civil cases'], ['County courts', '67, one in each county', 'Trials for misdemeanors, traffic cases and civil cases up to $50,000']], 'The Courts of Florida');
 const AMENDFL = tbl(['', 'U.S. Constitution', 'Florida Constitution'], [['Who can propose a change', 'Two-thirds of each house of Congress, or a national convention', 'Three-fifths of each house of the Legislature, citizens by petition, or a commission'], ['Who approves it', 'Three-fourths of the states', 'At least 60 percent of Florida\'s voters']], 'Changing Two Constitutions');
 window.OWL_BANK.HF7.items.push(
   /* ---------- 3.1 Forms of government ---------- */
-  mc(301, '3.1', 'Which government in the chart is a theocracy?', ['Government B', 'Government A', 'Government C', 'None of them'],
-    ['The first part of the word theocracy comes from a Greek word for "god."', 'Look for the government that is run by religious leaders.', 'Government B is a theocracy.', 'Government A is an absolute monarchy, and Government C is a republic.'],
+  mc(301, '3.1', 'Which government in the chart is a theocracy?', ['Government 2', 'Government 1', 'Government 3', 'None of them'],
+    ['The first part of the word theocracy comes from a Greek word for "god."', 'Look for the government that is run by religious leaders.', 'Government 2 is a theocracy.', 'Government 1 is an absolute monarchy, and Government 3 is a republic.'],
     { fig: FORMS }),
-  mc(302, '3.1', 'Which government in the chart is most like the government of the United States?', ['Government C', 'Government A', 'Government B', 'None of them'],
-    ['The United States is a constitutional republic.', 'Look for elected representatives and a constitution that limits leaders.', 'Government C is most like the United States.', 'Both parts matter: the people choose the leaders, and the law limits them after they are chosen.'],
+  mc(302, '3.1', 'Which government in the chart is most like the government of the United States?', ['Government 3', 'Government 1', 'Government 2', 'None of them'],
+    ['The United States is a constitutional republic.', 'Look for elected representatives and a constitution that limits leaders.', 'Government 3 is most like the United States.', 'Both parts matter: the people choose the leaders, and the law limits them after they are chosen.'],
     { fig: FORMS }),
   mc(303, '3.1', 'In a made-up country, one person holds all of the power. No election, court or law can limit that person. Which form of government is this?', ['Autocracy', 'Republic', 'Direct democracy', 'Federation'],
     ['The first part of the word you need means "self" or "one\'s own."', 'One person rules by his or her own will.', 'This is an autocracy.', 'An absolute monarchy and a dictatorship are two kinds of autocracy.']),

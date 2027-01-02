@@ -3,9 +3,9 @@
    64parishes.org, Coartación and Free People of Color in Colonial Louisiana; en.wikipedia.org, New France (settlers around 1750 to 1763).
    Lines quoted from the Constitution (Preamble, Article I Section 8, Article II) are word for word from the document. */
 window.OWL_SOC_THINK('HL6', 'hl6k-', '', ({ mc, src, say }) => {
-  mc('6.5', 'Use the made-up travel table. Which place lies farthest north AND farthest west?', ['Place B', 'Place A', 'Place C', 'Place D'],
-    'For north, which number is higher? For west, which number is higher? | North: 45° is the highest. West: 93° is the highest. | Only B has both. In the United States, a bigger number for west means closer to the Pacific.',
-    src('Four made-up places', ['Place', 'Latitude', 'Longitude'], ['A', '30° N', '90° W'], ['B', '45° N', '93° W'], ['C', '45° N', '69° W'], ['D', '25° N', '80° W']));
+  mc('6.5', 'Use the made-up travel table. Which place lies farthest north AND farthest west?', ['Place 2', 'Place 1', 'Place 3', 'Place 4'],
+    'For north, which number is higher? For west, which number is higher? | North: 45° is the highest. West: 93° is the highest. | Only Place 2 has both. In the United States, a bigger number for west means closer to the Pacific.',
+    src('Four made-up places', ['Place', 'Latitude', 'Longitude'], ['1', '30° N', '90° W'], ['2', '45° N', '93° W'], ['3', '45° N', '69° W'], ['4', '25° N', '80° W']));
   mc('6.6', 'Use the table. You want to know why Britain lost the Revolutionary War. Which pair of sources would show you both sides?', ['Sources 1 and 3', 'Sources 1 and 4', 'Sources 2 and 4', 'Sources 1 and 2'],
     'Label each source: American, British or neither. | 1 and 4 are American. 3 is British. 2 was written by someone who was not there. | Sources 1 and 3 give two sides from people who took part. When both sides agree on a fact, it is stronger.',
     src('Four made-up sources', ['Source', 'Who wrote it'], ['1', 'An American captain, letter, 1781'], ['2', 'A movie writer, script, 1985'], ['3', 'A British general, report to London, 1781'], ['4', 'An American farmer, diary, 1780']));
