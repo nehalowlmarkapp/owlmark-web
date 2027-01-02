@@ -10,13 +10,13 @@ D('market', { why: 'Sometimes both sides of a market change on the same day. The
   steps: ['More people want lemonade. Demand goes up, and this pushes the price up.', 'More stands sell it. Supply goes up, and this pushes the price down.', 'The two pushes go in opposite directions.', 'It depends on which one is stronger.'], a: 'The first pushes the price up, and the second pushes it down. You cannot be sure without more facts.',
   said: 'Abe says, "Sellers want low prices, and buyers want high ones."', fix: 'It is the other way around. Buyers want to pay less, and sellers want to earn more.',
   go: [['A bug eats half of the apples. What changes, supply or demand?', 'Supply. It goes down.'], ['What does the price do then?', 'It goes up.'], ['A toy goes out of style. What happens to its price?', 'It goes down, because demand falls.']] });
-D('choices', { why: 'Profit is not the same as the money in the box. You must first take out what it cost you to make the thing. Many young sellers forget this, and they wonder where the money went.',
+D('choices', { why: 'Profit is not the same as the money in the cash box. You must first take out what it cost you to make the thing. Many young sellers forget this, and they wonder where the money went.',
   read: 'Two made-up stands:\nCookies: sell 40 at 50 cents each. They cost $8 to make.\nBracelets: sell 10 at $2 each. They cost $5 to make.\nYou have time for only one.',
   q: 'Which stand earns more profit? What is the opportunity cost of choosing it?',
   steps: ['Cookies: 40 × $0.50 = $20. Profit: 20 − 8 = $12.', 'Bracelets: 10 × $2 = $20. Profit: 20 − 5 = $15.', 'Both take in $20, but the costs are different.', 'If you choose bracelets, you give up the $12 from the cookies.'], a: 'Bracelets, with $15. The opportunity cost is the $12 that the cookies would have earned.',
   said: 'Bea says, "A baker is a producer, so she is never a consumer."', fix: 'She sells bread, but she also buys flour. One person can be both.',
   go: [['Why did many Delaware farms begin to sell chickens after 1923?', 'One farmer had earned a profit.'], ['What is scarcity?', 'Not having enough for everything that people want'], ['Is time a resource?', 'Yes. It can run out.']] });
-D('banks', { why: 'A bank is a kind of bridge between people who have extra money and people who need some. It charges a little more on one side than it pays on the other. That small gap is how it lives.',
+D('banks', { why: 'A bank is a kind of bridge between people who have extra money and people who need some. It charges a little more on one side than it pays on the other. That small difference is how the bank earns its money.',
   read: 'A made-up bank for one year:\nAna saves $1,000. The bank pays her 2 cents for each dollar.\nThe bank lends the $1,000 to Ben. He pays 7 cents for each dollar.',
   q: 'How much does Ana get? How much does Ben pay? What does the bank keep?',
   steps: ['Ana: 1,000 × 2 cents = $20.', 'Ben: 1,000 × 7 cents = $70.', 'The bank keeps 70 − 20 = $50.', 'It uses this to pay workers and to cover loans that are not paid back.'], a: 'Ana gets $20, Ben pays $70, and the bank keeps $50.',
@@ -43,7 +43,7 @@ D('demap', { why: 'Delaware is small, so you can hold the whole state in your he
 D('usmap', { why: 'If you know five big things in order, you can place almost any city between two of them. "It is west of the Mississippi and east of the Rockies" is already a good answer.',
   read: 'A made-up plane flies from Washington, D.C., to California. The pilot says:\n1. "Below us are old, low mountains."\n2. "Now you see a very wide river."\n3. "It is flat for two hours."\n4. "Look at the snow on these peaks!"',
   q: 'Name the four places. What ocean will you see at the end?',
-  steps: ['1: the Appalachian Mountains.', '2: the Mississippi River.', '3: the Great Plains.', '4: the Rocky Mountains. At the end comes the Pacific Ocean.'], a: 'The Appalachians, the Mississippi, the Great Plains and the Rockies. Then the Pacific.',
+  steps: ['The old, low mountains in the east are the Appalachian Mountains.', 'The very wide river is the Mississippi River.', 'The flat land is the Great Plains.', 'The snowy peaks are the Rocky Mountains. West of them is the Pacific Ocean.'], a: 'The Appalachians, the Mississippi, the Great Plains and the Rockies. Then the Pacific.',
   said: 'Gus says, "The Mississippi River flows north to the Great Lakes."', fix: 'It flows south to the Gulf.',
   go: [['Which mountains are older and lower?', 'The Appalachians'], ['Which river is on the border with Mexico?', 'The Rio Grande'], ['Between which two states is Washington, D.C.?', 'Maryland and Virginia']] });
 D('environment', { why: 'Nature is full of connections. If you pull one string, something else moves. That is why good planners ask a second question after "Will it work?" They ask, "What else could happen?"',
@@ -55,7 +55,7 @@ D('environment', { why: 'Nature is full of connections. If you pull one string, 
 D('places', { why: 'A town that has only one reason to be there is in danger. If the mill closes, what is left? A town with a harbor, a railroad and good soil can lose one and keep going.',
   read: 'A made-up town:\n1800: a mill on a river, 100 people\n1860: a railroad comes, 900 people\n1950: a highway is built 10 miles away, and stores move there\n1970: 400 people',
   q: 'What made the town grow? What made it shrink?',
-  steps: ['Falling water ran the mill, so people came.', 'The railroad made it easy to send goods, so more came.', 'The highway took travelers and stores away.', 'Fewer jobs means fewer people.'], a: 'The mill and the railroad made it grow. A new route that passed it by made it shrink.',
+  steps: ['Falling water ran the mill, so people came.', 'The railroad made it easy to send goods, so more came.', 'The highway took travelers and stores away.', 'Fewer jobs mean fewer people.'], a: 'The mill and the railroad made it grow. A new route that passed it by made it shrink.',
   said: 'Ira says, "A port needs shallow water, so that ships do not sink."', fix: 'Ships need deep, calm water.',
   go: [['What could Delaware farmers sell in New York after the railroads came?', 'Peaches'], ['Why do stores open at a crossroads?', 'Many people pass by.'], ['What did mills on the Brandywine need?', 'Falling water']] });
 D('regions', { why: 'A region is an idea that people use to sort places. The same town can be in ten regions, just as you can be in a class, on a team and in a family. So always finish the sentence: "These places are alike because..."',
