@@ -606,7 +606,7 @@ function planNow(sv, pl){ const c = PLANS.current(sv.start, pl.weeks.length), sh
 const newPlan = () => ({ start: PLANS.schoolStart(), done: {}, shift: 0, v: 2 });
 const dayLabel = d => d.test === 'full' ? 'Full-length practice test' : (d.test === 'sample' ? 'Mixed review of the last 4 weeks' : (d.review ? 'Review: ' : '') + ((topicsFor().find(t => t.id === d.topic) || {}).name || d.topic));
 // The day the plan picks up again after a school break ("January 4").
-const brkBack = (pl, start, n) => { const w = PLANS.schedule(pl, start).weeks[n - 1]; return w && w.mon ? new Date(w.mon).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) : ''; };
+const brkBack = (pl, start, n) => { const w = PLANS.schedule(pl, start).weeks[n - 1]; return w && w.mon ? new Date(w.mon).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }).replace(' ', '\u00a0') : ''; };
 function planHtml(){
   const pl = planOf(); if (!pl) return '';
   const head = '<h3 class="sech" style="margin-top:28px">Weekly practice plan';
@@ -5319,7 +5319,7 @@ function childPage(k){
         </div>${family(subj) ? pathCard(k, subj, mine) : ''}<div${kidV && !all.length ? ' hidden' : ''}>
         ${scoreCard(subj, tests, mine.filter(x => !tests.includes(x)))}
         ${pc.six}
-        <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)<span data-wprow="${escA(x.t0)}">${wpNote(k.id, x)}</span>${waLink(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${waDone(k, mine)}${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div></div>
+        <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td class="nw">${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td><span class="nw">${x.got}/${x.n} (${pctOf(x)}%)</span><span data-wprow="${escA(x.t0)}">${wpNote(k.id, x)}</span>${waLink(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${waDone(k, mine)}${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div></div>
       </div>
       <div class="ccol">
         ${family(subj) && subj === 'math' ? wsCard(k) : ''}
@@ -5336,6 +5336,45 @@ function childPage(k){
   // Nothing left that needs doing today: no yellow button, so the page must not point to one.
   if (!html.includes('<button class="sun"')) return html.replace(/(Do your 10 minutes[^<]*?) ?The yellow button shows what to do next\./, 'You did today\'s work! Anything more is a bonus.');
   return html.replace(/<button class="sun"/g, m => first ? (first = false, m) : '<button class="ghost"').replace(wip ? /(pcard|tpath) hot/g : /$^/, '$1').replace(wip ? /asec daily(?!done)/g : /$^/, 'asec daily dailydone');
+}
+
+/* Phones (one column): every card on the child's page folds to one line with its key number, and a tap opens it (Nehal 2027-01-01:
+   the page was about ten screens long). The next thing to do stays open, and Today's 10 minutes always keeps its days and its button.
+   What was opened stays open until the page is loaded again. Computers and print show everything. */
+const FOLD_MQ = window.matchMedia('(max-width:820px)'), foldOpen = {};
+FOLD_MQ.addEventListener('change', () => { if (curView() === 'family' && famEl.querySelector('.cgrid') && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) renderFamily(); });
+function foldSum(c){
+  const q = (s, r = c) => { const e = r.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, n = s => c.querySelectorAll(s).length, h = q('h3'), kidV = !!fam.kidMode;
+  if (c.id === 'sccard'){ const l = (c.closest('.cgrid').textContent.match(/Last [a-z ]+ test: (\d+%)/) || [])[1]; return l ? `Last test ${l}` : c.querySelector('svg') ? 'Chart of tests and practice' : 'Nothing to show yet'; }
+  if (c.matches('.daily')) return c.matches('.dailydone') && q('.ddone') ? '✓ Done for today' : '';
+  if (c.matches('.wscard')) return c.querySelector('[data-ws=day]') ? 'Today\'s worksheet is ready' : kidV ? 'Unlocks after your 10 minutes' : 'One for today, one for the week';
+  if (c.matches('.tpath')){ const on = [...c.querySelectorAll('.tpsteps li')].findIndex(l => l.className === 'on'); return on < 0 ? 'All steps done' : `Step ${on + 1} of 4: ${q('.tpsteps li.on span')}`; }
+  if (c.matches('.pcard')){ const d = n('.pdays li'), k = n('.pdays li.ok'); return d ? (k === d ? 'All days done' : `${k} of ${d} days done`) : c.querySelector('button') ? 'Not started yet' : q('.note b').replace(/:$/, '') + ', no plan days now'; }
+  if (c.matches('.rdy')) return q('.rlv') || `${q('.bignum')} answers so far`;
+  if (c.matches('.mkf')) return n('.mkrow') ? `${n('.mkrow')} to work on` : 'No repeat patterns yet';
+  if (c.querySelector('.sgrp')) return ['h', 'p', 'm'].map((g, i) => `${q(`.sgrp.${g} summary b`)} ${[kidV ? 'to work on' : 'need help', 'practicing', 'mastered'][i]}`).join(' · ');
+  if (c.querySelector('.goal')) return `${q('.goal .ring')} done this week`;
+  if (c.querySelector('.ptiles')) return +q('.ptile b') ? `${q('.ptile b')} questions · ${q('.ptile:nth-child(2) b')} correct` : 'No questions yet';
+  if (c.querySelector('.pheat')) return q('.pbar:last-child em') === '–' ? 'Scores by week and a calendar' : `${q('.pbar:last-child em')} correct this week`;
+  if (c.querySelector('.hist')) return `Last: ${q('.hist tbody tr td:nth-child(2)')}, ${q('.hist tbody tr .nw + td + td .nw') || q('.hist tbody tr td:nth-child(3)')}`;
+  if (c.querySelector('.stks')) return `${n('.stk:not(.off)')} kinds started`;
+  const r = q('.rwrow p') || 'Not set yet'; return r.length > 60 ? r.slice(0, 57) + '…' : r;
+}
+function foldCards(k){
+  if (!FOLD_MQ.matches) return;
+  const g = famEl.querySelector('.cgrid'), all = []; if (!g) return;
+  g.querySelectorAll('.asec').forEach((c, i) => {
+    const h = c.querySelector('h3'); if (!h || (c.matches('.lp') && c.querySelector('[data-do=recheck]'))) return; // a re-check that waits is never folded
+    const daily = c.matches('.daily:not(.dailydone)') || (c.matches('.daily') && !c.querySelector('.ddone')), key = `${k.id}|${c.matches('.rwd') ? 'reward' : h.textContent.replace(/\d+ of.*/, '')}`, sum = foldSum(c);
+    const open = foldOpen[key] != null ? foldOpen[key] : !daily && (c.matches('.hot') || !!c.querySelector('.rwform, .rwrow.won') || (!!fam.kidMode && !!c.querySelector('button.sun')));
+    const b = document.createElement('button'), id = c.id || (c.id = 'fold' + i), set = o => { c.classList.toggle('op', o); b.setAttribute('aria-expanded', o); };
+    b.type = 'button'; b.className = 'fh'; b.setAttribute('aria-controls', id); b.innerHTML = `<span>${h.innerHTML}${sum ? `<small>${esc(sum)}</small>` : ''}</span>`;
+    h.replaceChildren(b); c.classList.add('fold'); if (daily) c.classList.add('fkeep'); set(open);
+    b.onclick = () => { const o = !c.classList.contains('op'); foldOpen[key] = o; set(o); lab(); }; all.push([c, key, set]);
+  });
+  const t = document.createElement('button'), rest = () => all.filter(x => !x[0].classList.contains('fkeep')), lab = () => { t.textContent = rest().every(x => x[0].classList.contains('op')) ? 'Close all sections' : 'Open all sections'; };
+  t.type = 'button'; t.className = 'linkbtn foldall'; lab(); g.appendChild(t);
+  t.onclick = () => { const o = !rest().every(x => x[0].classList.contains('op')); rest().forEach(x => { foldOpen[x[1]] = o; x[2](o); }); lab(); };
 }
 
 /* Parent feedback (signed-in parents only, never kid logins). After 2 weeks on Owlmark a card asks once
@@ -5664,7 +5703,7 @@ function renderFamily(){
   if (ck){
     const top = `${wipGone ? '<p class="infonote" role="status" style="margin:0 0 12px">This practice was finished or discarded on another device, so it was closed here.</p>' : ''}${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${!fam.hasPw && !fam.kidMode ? `<div class="banner"><span><b>Add a password</b> so you can sign in on any device without opening your email.</span><a class="btn sun small" href="#account-pw">Set a password</a></div>` : ''}${tourCard()}${todoCard()}`;
     wipBack(ck.id);
-    famEl.innerHTML = top + childPage(ck) + '<button type="button" id="skgo" data-do="topic" hidden></button>'; // pressed by the skill card
+    famEl.innerHTML = top + childPage(ck) + '<button type="button" id="skgo" data-do="topic" hidden></button>'; foldCards(ck); // pressed by the skill card
     document.getElementById('famh').hidden = true;
     famEl.querySelectorAll('[data-subj]').forEach(a => a.onclick = e => { e.preventDefault(); famSubj = a.dataset.subj;
       // Keep the open practice in step with the tab: start the same section in the new subject,
