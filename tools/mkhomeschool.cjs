@@ -1,9 +1,9 @@
-// The homeschool pages: /homeschool (national) and /homeschool/florida. Run: node tools/mkhomeschool.cjs
+// The homeschool pages: /homeschool (national), /homeschool/florida, and the states in homeschool-states.cjs. Run: node tools/mkhomeschool.cjs
 // Words are written here by hand; the styles come from How Owlmark compares, and the FAQ data is made from the visible questions.
 // Rules: lead with lessons, practice and Owl Notes (not tests). Never say Owlmark is a full curriculum, counts as a state's required
 // test or evaluation, or is approved by a scholarship program. Check the Florida law and scholarship lines against SOURCES first.
-// SOURCES (read 2027-01-02): Florida Statutes 1002.41; fldoe.org FTC "annual assessment requirement"; Step Up For Students 2026-27
-// purchasing guide (educational apps; family plans prorated to the student's share).
+// SOURCES: government websites only, the state education department first (Nehal, 2027-01-02). Florida, read that day: Florida Statutes
+// 1002.41 and 1002.395; fldoe.org "annual assessment requirement" and the PEP questions page.
 const fs = require('fs'), path = require('path'), { check } = require('./titles.cjs');
 const PUB = path.join(__dirname, '..', 'public'), SITE = 'https://owlmarkapp.com', DAY = '2027-01-02', DAYT = 'January 2, 2027';
 const css = fs.readFileSync(path.join(PUB, 'how-owlmark-compares.html'), 'utf8').match(/<style>[\s\S]*?<\/style>/)[0];
@@ -64,6 +64,7 @@ ${faq}
 `;
   const f = path.join(PUB, p.at.slice(1) + '.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html);
 }
+const STATES = require('./homeschool-states.cjs');
 const INDEP = 'Owlmark is independent. It is not affiliated with or endorsed by any state education agency, scholarship organization or test publisher, and every practice question is original.';
 
 page({
@@ -105,7 +106,9 @@ ${PLANS}
 <p><a class="cta" href="/#pricing">See the plans</a></p>
 ${ask('')}
 <h2>Find your state</h2>
-<p>Homeschool rules are different in every state, so check your state education department’s website for notices, records and testing. We have a page for <a href="/homeschool/florida">homeschooling in Florida</a>. For the school tests in other states, <a href="/state-tests/">pick your state</a>.</p>`,
+<p>Homeschool rules are different in every state, so check your state education department’s website for notices, records and testing. These pages explain the main rules in plain words, with links to the official sources:</p>
+<p>${[...STATES, { slug: 'florida', name: 'Florida' }].sort((x, y) => x.name < y.name ? -1 : 1).map(s => `<a href="/homeschool/${s.slug}">${s.name}</a>`).join(' · ')}</p>
+<p>More states are coming. For the school tests in every state, <a href="/state-tests/">pick your state</a>.</p>`,
   faq: [
     ['Is Owlmark a full homeschool curriculum?', 'No. Owlmark gives lessons, practice and study guides for math and ELA reading from Kindergarten to grade 8, and science from grade 3. Use it beside your main curriculum.'],
     ['Can I use Owlmark with more than one child?', 'Yes. Every plan covers up to 3 children, and each child has their own grade, practice and progress.'],
@@ -142,7 +145,7 @@ ${table(['Choice', 'How Owlmark can help'], [
 <p>The Personalized Education Program (PEP) is separate from district home education and has its own rules.</p>
 <ul class="key">
 <li><b>A yearly test.</b> PEP students take a national test from the state’s approved list, or Florida’s statewide tests. In grades 3 to 8 that means the end-of-year tests. They cannot take the fall and winter FAST tests, or the Kindergarten to grade 2 tests (<a href="https://www.fldoe.org/schools/school-choice/k-12-scholarship-programs/ftc/annual-assessment-requirement.stml">Florida Department of Education</a>).</li>
-<li><b>Paying for Owlmark.</b> No scholarship program has reviewed or approved Owlmark. Step Up For Students lists educational apps as a type of purchase it can pay for, but a family plan may be paid only for your student’s share (<a href="https://www.stepupforstudents.org/handbook-web/private-school-purchasing-guide/">purchasing guide</a>). Please confirm with your scholarship organization before you pay.</li>
+<li><b>Paying for Owlmark.</b> No scholarship program has reviewed or approved Owlmark. State law lets the money pay for curriculum and instructional materials, including digital ones (<a href="https://flsenate.gov/Laws/Statutes/2025/1002.395">section 1002.395</a>). Your scholarship organization reviews each purchase (<a href="https://www.fldoe.org/schools/school-choice/k-12-scholarship-programs/ftc/pep-faqs.stml">Florida Department of Education</a>), so please confirm with it before you pay.</li>
 </ul>
 <h2>What you get</h2>
 <ul class="key">
@@ -159,7 +162,37 @@ ${ask('Florida ')}`,
   faq: [
     ['Can a Florida homeschooler take the FAST test?', 'Yes. The state student assessment is one of the five ways to do the yearly evaluation. A certified teacher gives it at a place and under conditions the district approves, so ask your district early.'],
     ['Does Owlmark count as my child’s yearly evaluation?', 'No. Owlmark is practice. Your child still needs one of the five evaluations in Florida law, or the yearly test if they have a PEP scholarship.'],
-    ['Can I use Step Up For Students money for Owlmark?', 'Ask Step Up before you pay. Educational apps are a type of purchase it can pay for, but no scholarship program has reviewed or approved Owlmark, and a family plan may be paid only for your student’s share.'],
+    ['Can I use PEP scholarship money for Owlmark?', 'Ask your scholarship organization before you pay. State law allows digital instructional materials, but the organization reviews each purchase, and no scholarship program has reviewed or approved Owlmark.'],
     ['Is Owlmark a full curriculum?', 'No. It adds lessons, practice and study guides to the curriculum you use, from Kindergarten to grade 8.'],
   ], note: INDEP + ' This page explains the rules in plain words and is not legal advice. Check with your school district or scholarship organization before you decide.' });
-console.log('2 homeschool pages');
+for (const s of STATES) page({
+  at: `/homeschool/${s.slug}`, crumbs: [['Home', '/'], ['Homeschool', '/homeschool'], [s.name, `/homeschool/${s.slug}`]],
+  title: `${s.name} homeschool rules, lessons and practice, K–8 | Owlmark`, desc: s.desc,
+  h1: `Homeschooling in ${s.name}: the rules, and how Owlmark helps`,
+  meta: 'Kindergarten to grade 8 · math and ELA reading, plus science from grade 3',
+  body: `<div class="ans"><p>${s.lead}</p><p>Owlmark adds short lessons, practice and printable study guides to the curriculum you already use. It is not a full curriculum.</p></div>
+<p><a class="cta" href="/?state=${s.code}#practice">Try 10 free questions</a><a class="cta ghost" href="/owl-notes/">See the study guides</a></p>
+<h2>What ${s.name} asks homeschool parents to do</h2>
+${table(['Topic', 'The rule'], s.rules)}
+${s.after || ''}
+<h2>Where Owlmark helps, and where it does not</h2>
+<ul class="key">
+${s.help.map(h => `<li>${h}</li>`).join('\n')}
+<li>Owlmark does not file forms, keep your legal records or count as a test or evaluation that the state asks for.</li>
+</ul>
+<h2>Scholarship and state money</h2>
+${s.money}
+<h2>What you get</h2>
+<ul class="key">
+<li><b>Lessons, then practice.</b> A short lesson on each skill, then 10 questions with every step explained.</li>
+<li><b>Owl Notes study guides.</b> Print them for your child’s binder. 133 are free in full.</li>
+<li><b>Kindergarten to grade 2.</b> Early reading and math with a Read to me button.</li>
+<li><b>State test practice, if you want it.</b> See <a href="/state-tests/${s.slug}">what ${s.name}’s school tests look like</a>.</li>
+</ul>
+<h2>What it costs</h2>
+${PLANS}
+<p><a class="cta" href="/#pricing">See the plans</a></p>
+${ask(s.name + ' ')}`,
+  faq: [...s.faq, ['Is Owlmark a full curriculum?', 'No. It adds lessons, practice and study guides to the curriculum you use, from Kindergarten to grade 8.']],
+  note: INDEP + ` We read these rules on government websites on ${DAYT}. Rules change, and this page is not legal advice, so check the official page before you decide.` });
+console.log(STATES.length + 2, 'homeschool pages');
