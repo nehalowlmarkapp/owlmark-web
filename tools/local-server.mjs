@@ -37,6 +37,7 @@ async function seed() { const t = Date.now();
   for (const [id, nick, g, st] of [['k_maya', 'Maya', '5', 'MD'], ['k_leo', 'Leo', '3', 'FL']]) db.prepare(`INSERT OR IGNORE INTO kids (id, parent_id, nick, grade, color, created_at, state) VALUES (?, 'p_test', ?, ?, 0, ?, ?)`).run(id, nick, g, t, st);
   db.prepare(`INSERT OR REPLACE INTO sessions (id_hash, parent_id, created_at, expires_at) VALUES (?, 'p_test', ?, ?)`).run(sha('psid'), t, t + 864e5);
   db.prepare(`INSERT OR REPLACE INTO sessions (id_hash, parent_id, created_at, expires_at, kid_id) VALUES (?, 'p_test', ?, ?, 'k_maya')`).run(sha('ksid'), t, t + 864e5); }
+if (process.env.OWL_DAYS) { const real = Date.now.bind(Date); Date.now = () => real() + process.env.OWL_DAYS * 864e5; } // the server's clock some days ahead
 await seed();
 env.DEV_MAIL='1';
 http.createServer(async (rq, rs) => { try {

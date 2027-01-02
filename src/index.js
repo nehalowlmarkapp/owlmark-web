@@ -7,6 +7,7 @@
 //   confirmation email is sent later ("email plus"), with a link to revoke.
 // - No IP addresses, analytics or third-party trackers. Data is used only to run Owlmark.
 // - Parents can download everything, delete a child, or delete the whole account.
+import { listFor, tick, ticks, dueSoon } from './hs-dates.js';
 import { schema, migrations } from './schema.js';
 import { joinUpdates, leaveUpdates, approveUpdate, updatesDaily } from './updates.js';
 import { weekly, reportState, reportApi, reportPublic, reportCleanup } from './reports.js';
@@ -161,7 +162,7 @@ function cookie(req, name) {
 const sessionCookie = (v, maxAge) => `owl_sid=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 async function parentFrom(req, env) {
   const sid = cookie(req, 'owl_sid'); if (!sid) return null;
-  const row = await env.DB.prepare(`SELECT p.id, p.email, p.consent_version, p.consent_at, p.pw IS NOT NULL AS has_pw, p.email_verified_at IS NOT NULL AS verified, p.weekly_report, p.hs, p.created_at AS p_at, s.via, s.created_at AS s_at, s.id_hash, s.kid_id
+  const row = await env.DB.prepare(`SELECT p.id, p.email, p.consent_version, p.consent_at, p.pw IS NOT NULL AS has_pw, p.email_verified_at IS NOT NULL AS verified, p.weekly_report, p.hs, p.hsr, p.created_at AS p_at, s.via, s.created_at AS s_at, s.id_hash, s.kid_id
     FROM sessions s JOIN parents p ON p.id = s.parent_id WHERE s.id_hash = ? AND s.expires_at > ?`)
     .bind(await sha(sid), now()).first();
   return row || null;
@@ -308,13 +309,13 @@ async function logout(req, env) {
 const GRADE_MAX = 3, GRADE_WIN = 365 * 86400000;
 const gradeLog = s => { try { return (JSON.parse(s || '[]') || []).filter(t => now() - t < GRADE_WIN); } catch (e) { return []; } };
 async function me(p, env) {
-  const kids = (await env.DB.prepare('SELECT id, nick, grade, sg, color AS c, state, login, goal, pgoal AS pg, tts, wsave, carry, grade_log, reward FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
-    .map(({ grade_log, reward, ...k }) => { const l = gradeLog(grade_log); return { ...k, sg: sgOf(k.sg), reward: rewardOf(reward), rewards: rewardsOf(reward), gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
+  const kids = (await env.DB.prepare('SELECT id, nick, grade, sg, color AS c, state, login, goal, pgoal AS pg, tts, wsave, carry, grade_log, reward, hsc FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
+    .map(({ grade_log, reward, hsc, ...k }) => { const l = gradeLog(grade_log); return { ...k, ...(p.hs ? { hsl: listFor({ ...k, hsc }, now()) } : {}), sg: sgOf(k.sg), reward: rewardOf(reward), rewards: rewardsOf(reward), gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
   const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, subj, mode, got, n, cats, missed, skills, mk, tops, blank FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {}, home = Object.fromEntries(kids.map(k => [k.id, k.state]));
   for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, subj: subjFor(r, home[r.kid_id]), cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: r.mk ? JSON.parse(r.mk) : null, tops: r.tops ? JSON.parse(r.tops) : null });
   const fb = await env.DB.prepare('SELECT MAX(created_at) AS t FROM feedback WHERE parent_id = ?').bind(p.id).first();
-  return json({ ok: true, hs: !!p.hs, email: p.email, since: p.p_at, fbAt: fb && fb.t || null, hasPw: !!p.has_pw, verified: !!p.verified, report: await reportState(p, env), viaLink: p.via === 'link' && now() - p.s_at < 30 * 60000, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
+  return json({ ok: true, hs: !!p.hs, hsr: !!p.hsr, email: p.email, since: p.p_at, fbAt: fb && fb.t || null, hasPw: !!p.has_pw, verified: !!p.verified, report: await reportState(p, env), viaLink: p.via === 'link' && now() - p.s_at < 30 * 60000, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
 }
 
 /* ---------- kid logins ---------- */
@@ -532,7 +533,7 @@ async function exportData(p, env) {
   const data = {
     exported_at: new Date().toISOString(),
     parent: await env.DB.prepare('SELECT email, created_at, consent_version, consent_at FROM parents WHERE id = ?').bind(p.id).first(),
-    children: await q('SELECT id, nick, grade, sg, state, reward, tts, wsave, carry, created_at FROM kids WHERE parent_id = ?'),
+    children: await q('SELECT id, nick, grade, sg, state, reward, tts, wsave, carry, hsc, created_at FROM kids WHERE parent_id = ?'),
     results: await q('SELECT kid_id, t0, t1, grade, test, subj, mode, got, n, cats, missed, skills, mk, tops, blank FROM results WHERE parent_id = ?'),
     worksheets: await q('SELECT id, kid_id, kind, slot, grade, qs, created_at FROM worksheets WHERE parent_id = ?'),
     progress: await q('SELECT kid_id, k, v, t FROM kid_state WHERE parent_id = ?'),
@@ -683,6 +684,23 @@ async function qreportDigest(env, force) {
 }
 
 /* ---------- delayed consent confirmation ("email plus") and cleanup, run by a daily cron ---------- */
+// Homeschool dates in the next 14 days, one email for the family and each date once. Only for parents who turned it on.
+async function hsReminders(env) {
+  const rows = (await env.DB.prepare(`SELECT p.id AS pid, p.email, k.id, k.nick, k.grade, k.state, k.hsc FROM parents p JOIN kids k ON k.parent_id = p.id
+    WHERE p.hs = 1 AND p.hsr = 1 AND p.email_verified_at IS NOT NULL ORDER BY p.id, k.created_at LIMIT 3000`).all()).results, fams = new Map();
+  for (const k of rows) { const due = dueSoon(k, now()); if (due.length) (fams.get(k.pid) || fams.set(k.pid, []).get(k.pid)).push({ k, due, l: listFor(k, now()) }); }
+  const day = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  for (const list of fams.values()) {
+    const note = 'We made this list from government websites. Rules change, and this is not legal advice, so check the official page first.', off = 'You turned these emails on. To stop them, open your account and choose Children.';
+    try {
+      await sendEmail(env, list[0].k.email, 'Homeschool dates coming up',
+        `${list.map(({ k, due, l }) => `${k.nick} (${l.state})\n${due.map(r => `- ${day(r.due)}: ${r.text}`).join('\n')}\nState rules: ${SITE}/homeschool/${l.slug}`).join('\n\n')}\n\n${note}\n\n${off} ${SITE}/#account`,
+        mailWrap('Homeschool dates coming up', `${list.map(({ k, due, l }) => `<p style="margin:16px 0 4px"><b>${esc(k.nick)}</b> (${esc(l.state)})</p><ul style="margin:0;padding-left:20px">${due.map(r => `<li style="margin:6px 0"><b>${day(r.due)}:</b> ${esc(r.text)}</li>`).join('')}</ul><p><a href="${SITE}/homeschool/${l.slug}">See the ${esc(l.state)} rules</a></p>`).join('')}${button(SITE + '/#child/' + list[0].k.id, 'Open the checklist')}<p style="font-size:12px;color:#5b6f76">${note}</p><p style="font-size:12px;color:#5b6f76">${off} <a href="${SITE}/#account">Your account</a></p>`));
+      for (const { k, due } of list) await env.DB.prepare('UPDATE kids SET hsc = ? WHERE id = ?').bind(JSON.stringify([...ticks(k.hsc), ...due.map(r => 'm:' + r.key)]), k.id).run();
+    } catch (e) { console.error('homeschool reminder failed'); }
+    await sleep(200);
+  }
+}
 async function daily(env) {
   await init(env);
   // First, so nothing slower in this job can hold it up.
@@ -718,6 +736,7 @@ async function daily(env) {
   if (env.DEV_MAIL !== '1') { try { await indexNow(env, SITE, now()); } catch (e) { console.error('indexnow failed'); } }
   try { await updatesDaily(env, H); } catch (e) { console.error('updates list job failed'); }
   await weekly(env, H);
+  try { await hsReminders(env); } catch (e) { console.error('homeschool reminders failed'); }
   // Password hashes from before 2026-12-26 get their remaining passes (see hashPw), 60 of each kind a day, so
   // accounts that do not sign in are brought up to strength too. Stops by itself once none are left.
   // Last in the job: it is the heaviest part, and the emails above must go out even if it runs out of time.
@@ -740,7 +759,7 @@ async function api(req, env, url, ctx) {
   if (path === '/api/updates/off' && m === 'POST') { await leaveUpdates(env, url.searchParams.get('t')); return json({ ok: true }); }
   if (path === '/api/updates/off' && m === 'GET') return Response.redirect('https://owlmarkapp.com/report.html#n=' + encodeURIComponent(url.searchParams.get('t') || ''), 302);
   // ?check=1: after a release, are the newest columns there? Answers yes or no and reads no family's data.
-  if (path === '/api/config' && m === 'GET' && url.searchParams.get('check') === '1') return json({ ok: true, db: await env.DB.prepare('SELECT sg, carry, wsave, tts, pgoal, reward FROM kids LIMIT 0').all().then(() => true, () => false) });
+  if (path === '/api/config' && m === 'GET' && url.searchParams.get('check') === '1') return json({ ok: true, db: await env.DB.prepare('SELECT sg, hsc, carry, wsave, tts, pgoal, reward FROM kids LIMIT 0').all().then(() => true, () => false) });
   if (path === '/api/config' && m === 'GET') return json({ ok: true, billing: billingOn(env) });
   if (m !== 'GET') {
     // CSRF guard: state-changing calls must come from our own pages as JSON.
@@ -791,6 +810,12 @@ async function api(req, env, url, ctx) {
     return json({ ok: true, emailed, ...cred });
   }
   if (path === '/api/export' && m === 'GET') return exportData(p, env);
+  if (path === '/api/account/homeschool/remind' && m === 'POST') { await env.DB.prepare('UPDATE parents SET hsr = ? WHERE id = ?').bind((await req.json()).on === true ? 1 : 0, p.id).run(); return json({ ok: true }); }
+  const hk = path.match(/^\/api\/kids\/(k_[A-Za-z0-9_-]+)\/checklist$/);
+  if (hk && m === 'POST') { // one tick on the state checklist
+    const d = await req.json(), k = p.hs && await env.DB.prepare('SELECT id, grade, state, hsc FROM kids WHERE id = ? AND parent_id = ?').bind(hk[1], p.id).first(); if (!k) return fail(404, 'Not found.');
+    const v = tick(k, String(d.key), d.on === true, now()); if (!v) return fail(400, 'This line is no longer on the list. Please reload the page.');
+    await env.DB.prepare('UPDATE kids SET hsc = ? WHERE id = ?').bind(v, k.id).run(); return json({ ok: true, hsl: listFor({ ...k, hsc: v }, now()) }); }
   if (path === '/api/account/homeschool' && m === 'POST') { // off: every subject goes back to the child's own grade; '{}' keeps the yearly limit on grade changes
     const on = (await req.json()).on === true; await env.DB.prepare('UPDATE parents SET hs = ? WHERE id = ?').bind(on ? 1 : 0, p.id).run();
     if (!on) await env.DB.prepare(`UPDATE kids SET sg = '{}' WHERE parent_id = ? AND sg IS NOT NULL`).bind(p.id).run(); return json({ ok: true }); }
