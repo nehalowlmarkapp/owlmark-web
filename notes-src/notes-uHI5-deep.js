@@ -8,18 +8,18 @@ D('early', { why: 'People who study the past do not guess. They ask where a thin
   read: 'Found in one made-up mound in Ohio:\n40 seashells from the Gulf coast\n12 pieces of copper from near Lake Superior\n200 clay pots made from Ohio clay',
   q: 'Which objects are clues about trade? Which object tells you what the people made at home?',
   steps: ['Ohio has no sea, so the shells came from far away.', 'The copper came from the north, near Lake Superior.', 'These people got goods from two directions.', 'The clay is from Ohio, so the pots were made there.'], a: 'The shells and the copper show trade from the south and the north. The pots show what the people made at home.',
-  said: 'Max says, "They left no books, so we can\'t know anything about them."', fix: 'Homes, mounds and objects are clues, too. They tell where people lived, what they ate and with whom they traded.',
+  said: 'Max says, "They left no books, so we can\'t know anything about them."', fix: 'Homes, mounds and objects are clues, too. They tell where people lived, what they ate and who they traded with.',
   go: [['Which town in Indiana did Mississippian people build?', 'Angel Mounds, near Evansville'], ['Who built homes into cliffs?', 'The Ancestral Pueblo people'], ['What was the largest Mississippian town?', 'Cahokia']] });
 D('nations', { why: 'Do not learn each nation as a separate fact. Start with the land and ask three questions. What could they eat? What could they build with? Did they have to move? The answers will often follow from the land.',
   read: 'Three made-up travelers write home:\nA: "Their houses come down in an hour, and then they follow the herd."\nB: "They cut ditches so that the corn can drink."\nC: "The smoke of dried salmon is everywhere, and the houses are of cedar."',
   q: 'Which region is each traveler in? Which clue tells you?',
   steps: ['A: homes that move and a herd mean bison, so it is the Plains.', 'B: ditches for corn mean dry land, so it is the Southwest.', 'C: salmon and cedar mean the Northwest Coast.'], a: 'A is on the Plains, B is in the Southwest, and C is on the Northwest Coast.',
-  said: 'Nia says, "All Native people lived in tepees."', fix: 'Tepees were for people who moved with the bison. Others lived in longhouses, cedar houses or homes of stone and clay.',
+  said: 'Nia says, "All Native people lived in tipis."', fix: 'Tipis were for people who moved with the bison. Others lived in longhouses, cedar houses or homes of stone and clay.',
   go: [['Why did the Inuit not farm?', 'The Arctic is too cold for crops.'], ['Why was a longhouse a good home in the Eastern Woodlands?', 'There was a lot of wood, and the people farmed and stayed in one place.'], ['Why did Plains hunters want homes that are light?', 'They had to move with the herds.']] });
 D('explore', { why: 'Two countries can claim the same land, because a claim is only words until people live there. Keep that in mind when you look at a map of explorers. The lines on it show what kings wanted. They do not show who already lived on the land.',
   read: 'From a made-up class timeline:\n1492  Columbus, for Spain\n1497  Cabot, for England\n1534  Cartier, for France\n1609  Hudson, for the Dutch',
   q: 'How many years passed between the first voyage and the last? What did most of these explorers hope to find?',
-  steps: ['1609 − 1492 = 117 years.', 'That is longer than a person\'s life.', 'Columbus looked for Asia, and most others still looked for a water route to Asia.', 'So the goal stayed the same for more than 100 years.'], a: '117 years. They still hoped to find a water route to Asia.',
+  steps: ['1609 − 1492 = 117 years.', 'That is longer than most people live.', 'Columbus looked for Asia, and most others still looked for a water route to Asia.', 'So the goal stayed the same for more than 100 years.'], a: '117 years. They still hoped to find a water route to Asia.',
   said: 'Owen says, "Hudson was English, so he claimed the river for England."', fix: 'Look at who paid for the trip. In 1609 he sailed for the Dutch, so the Dutch made the claim.',
   go: [['Which country claimed land along the St. Lawrence River?', 'France'], ['Did Columbus reach Asia?', 'No. He reached islands in the Americas.'], ['Whose land did the explorers claim?', 'Land where Native nations already lived']] });
 D('settle', { why: 'A reason leaves marks. People who came for furs built trading posts, and people who came to pray built towns with their families. If you know why a group came, you can often guess what it did next.',
@@ -30,14 +30,14 @@ D('settle', { why: 'A reason leaves marks. People who came for furs built tradin
   go: [['Why did the French settle Quebec?', 'To trade for furs'], ['How many years after Jamestown was Plymouth started?', '13 years'], ['Which group did not choose to come?', 'Enslaved Africans']] });
 D('contact', { why: 'Peace and war can happen between the same two groups. Do not ask, "Were they friends or enemies?" Ask, "When, and about what?" A treaty from 1621 could not stop a fight over land 54 years later.',
   read: 'Settlers near a made-up town:\n1625: 100 people\n1650: 1,500 people\n1675: 6,000 people\nThe land did not grow.',
-  q: 'How does this chart help to explain why peace turned into war?',
+  q: 'How does this chart help explain why peace turned into war?',
   steps: ['In 50 years the number grew from 100 to 6,000.', '6,000 ÷ 100 = 60, so it was 60 times as large.', 'More settlers needed more farms.', 'The farms were on land that Native people used.'], a: 'Many more settlers took more and more land. That broke the peace.',
   said: 'Quin says, "The Pueblo Revolt was a war between two Native nations."', fix: 'The Pueblo people rose up against the Spanish, and they kept them out for 12 years.',
-  go: [['Was the fur trade cooperation or conflict?', 'Cooperation'], ['Who was Metacom?', 'The Wampanoag leader whom the English called King Philip'], ['What was the biggest reason for fighting?', 'Land']] });
+  go: [['Was the fur trade cooperation or conflict?', 'Cooperation'], ['Who was Metacom?', 'The Wampanoag leader the English called King Philip'], ['What was the biggest reason for fighting?', 'Land']] });
 D('thirteen', { why: 'The groups are not only lists of names. Each one is a kind of place. When you know the group, you also know something about the land, the work and the weather. That is why the three teams are worth learning.',
   read: 'Clues for three mystery colonies:\n1. It is the farthest south.\n2. It is in the Middle Colonies and has the longest name.\n3. It is in New England and has two words in its name, and the first one is not "New."',
   q: 'Name each colony.',
-  steps: ['1: The last name on the list of Southern Colonies is Georgia.', '2: The Middle Colonies are New York, New Jersey, Pennsylvania and Delaware. The longest is Pennsylvania.', '3: New Hampshire and Rhode Island have two words. Only one does not begin with "New."'], a: '1 Georgia, 2 Pennsylvania, 3 Rhode Island.',
+  steps: ['Clue 1: The last name on the list of Southern Colonies is Georgia.', 'Clue 2: The Middle Colonies are New York, New Jersey, Pennsylvania and Delaware. The longest is Pennsylvania.', 'Clue 3: New Hampshire and Rhode Island have two words. Only one does not begin with "New."'], a: 'The colonies are Georgia, Pennsylvania and Rhode Island, in this order.',
   said: 'Rob says, "Indiana was one of the colonies because it is in the East."', fix: 'All 13 colonies were between the Atlantic Ocean and the Appalachian Mountains. Indiana is west of the mountains.',
   go: [['Which group had five colonies?', 'The Southern Colonies'], ['Which mountains were on the west side?', 'The Appalachian Mountains'], ['Is Delaware a Middle Colony or a Southern Colony?', 'A Middle Colony']] });
 D('life', { why: 'Use a chain with three links: land, work, life. If one link changes, the next one changes too. A test may give you only one link and ask for the others.',
@@ -49,7 +49,7 @@ D('life', { why: 'Use a chain with three links: land, work, life. If one link ch
 D('resist', { why: 'A protest is a kind of message. Ask who it was for and what it was meant to change. The colonists began with words and with refusing to buy. They ended with a new country, but nobody planned that on the first day.',
   read: 'Four steps in a made-up student\'s notes, out of order:\nA. Common Sense asks people to break away.\nB. Tea is thrown into the harbor.\nC. A jury helps the freedom of the press.\nD. People protest the Stamp Act.',
   q: 'Put the steps in order. Which one is the first to ask for a new country?',
-  steps: ['C is the Zenger trial, 1735.', 'D is 1765.', 'B is 1773.', 'A is 1776. The others asked for fair treatment and not for a new country.'], a: 'C, D, B, A. Only A, Common Sense, asks people to break away from the king.',
+  steps: ['C is the Zenger trial, 1735.', 'D is 1765.', 'B is 1773.', 'A is 1776. The others asked for fair treatment instead of a new country.'], a: 'The order is C, D, B, A. Only A, Common Sense, asks people to break away from the king.',
   said: 'Tim says, "The colonists were angry only because the taxes were high."', fix: 'They were angry because they had no say. Their words were "No taxation without representation."',
   go: [['Who started Rhode Island?', 'Roger Williams'], ['Who wrote Common Sense?', 'Thomas Paine'], ['How many years are between the Stamp Act and the Boston Tea Party?', '8 years']] });
 D('declare', { why: 'The Declaration works like a proof. It says what is true for everyone, what a government is for, what this king did, and then what must follow. If the first parts are true, the end is hard to argue with.',
@@ -61,7 +61,7 @@ D('declare', { why: 'The Declaration works like a proof. It says what is true fo
 D('leaders', { why: 'Wars are not won by soldiers alone. Take away the friend in Paris, the planner in Boston or the march to Vincennes, and the story changes. Ask of each person, "What would be missing without this one?"',
   read: 'Four made-up job ads from the Revolution:\n1. Must speak well at a king\'s court.\n2. Must lead men through cold water to surprise a fort.\n3. Must keep an army together for eight years.\n4. Must get people in Boston to protest.',
   q: 'Who had each job?',
-  steps: ['1: Franklin went to Paris to win France\'s help.', '2: Clark marched to Vincennes in February and took Fort Sackville.', '3: Washington led the army for the whole war.', '4: Samuel Adams planned protests in Boston.'], a: '1 Franklin, 2 Clark, 3 Washington, 4 Samuel Adams.',
+  steps: ['Job 1: Franklin went to Paris to win France\'s help.', 'Job 2: Clark marched to Vincennes in February and took Fort Sackville.', 'Job 3: Washington led the army for the whole war.', 'Job 4: Samuel Adams planned protests in Boston.'], a: 'Franklin had Job 1, Clark had Job 2, Washington had Job 3, and Samuel Adams had Job 4.',
   said: 'Val says, "Benedict Arnold was always on the British side."', fix: 'He fought well for the Americans at first. Then he changed sides, and that is why people call him a traitor.',
   go: [['What is a diplomat?', 'A person who speaks for a country in another country'], ['What was the name of the fort at Vincennes?', 'Fort Sackville'], ['In which year did Clark capture it?', '1779']] });
 D('allies', { why: 'Help is not always a gun. Ships, news, cloth and training can decide a battle. When a question asks how someone helped, name the kind of help and then say what it made possible.',
@@ -79,7 +79,7 @@ D('constitution', { why: 'You understand a fix only when you know what was broke
 D('rights', { why: 'The Bill of Rights is a list of things that the government may not do. So look at who is acting. If the police, a mayor or a judge does it, the list may help you. If your brother does it, you need your parents.',
   read: 'Three made-up cases:\n1. Police look through a man\'s house with no good reason.\n2. A judge puts a thief in jail for 100 years for one loaf of bread.\n3. A town says that people may not meet to talk about a new law.',
   q: 'Which amendment goes with each case?',
-  steps: ['Case 1 is an unfair search, so it is the Fourth.', 'Case 2 is a cruel punishment, so it is the Eighth.', 'Case 3 stops people from meeting, so it is the First.'], a: '1 Fourth, 2 Eighth, 3 First.',
+  steps: ['Case 1 is an unfair search, so it is the Fourth.', 'Case 2 is a cruel punishment, so it is the Eighth.', 'Case 3 stops people from meeting, so it is the First.'], a: 'Case 1 goes with the Fourth Amendment, Case 2 with the Eighth, and Case 3 with the First.',
   said: 'Yan says, "My sister read my diary. That breaks the Fourth Amendment!"', fix: 'It was not kind, but she is not the government. The amendment is about searches by the government.',
   go: [['When was the Bill of Rights added?', 'In 1791'], ['How many amendments are in it?', 'Ten'], ['Which amendment gives you a lawyer and a speedy trial?', 'The Sixth']] });
 D('parties', { why: 'People who disagree are not always enemies. Both parties wanted a strong, free country. They feared different things. One feared a weak nation, and the other feared a new king.',
@@ -91,7 +91,7 @@ D('parties', { why: 'People who disagree are not always enemies. Both parties wa
 D('culture', { why: 'A country is more than its laws. It is also its words, stories and pictures. When people began to spell, paint and invent in their own way, they felt less like a part of Britain.',
   read: 'Two spellings:\nBritish: colour, honour, centre\nWebster: color, honor, center',
   q: 'What did Webster change? Why might he have wanted American children to have their own spelling?',
-  steps: ['He dropped the "u" in colour and honour.', 'He turned "re" around in centre.', 'The new words are closer to how people say them.', 'A country with its own words feels like its own country.'], a: 'He made the spelling simpler and different from the British one. It helped Americans to feel like one new nation.',
+  steps: ['He dropped the "u" in colour and honour.', 'He turned "re" around in centre.', 'The new words are closer to how people say them.', 'A country with its own words feels like its own country.'], a: 'He made the spelling simpler and different from the British one. It helped Americans feel like one new nation.',
   said: 'Ada says, "A patent means that anyone may copy your invention."', fix: 'It is the opposite. For some years, only the inventor may sell it.',
   go: [['Who wrote almanacs and studied the stars?', 'Benjamin Banneker'], ['What did Thomas Jennings invent?', 'A way to clean clothes'], ['Who painted portraits of George Washington?', 'Gilbert Stuart']] });
 D('roots', { why: 'Each step on this stairway adds one idea to the one below. First the king must obey. Then people choose lawmakers. Then they promise to follow their own rules. At the top, the people themselves make the government.',
@@ -103,7 +103,7 @@ D('roots', { why: 'Each step on this stairway adds one idea to the one below. Fi
 D('founding', { why: 'When you mix up two documents, the reason is often that you know the names but not the jobs. Try this: cover the name and ask, "What problem did this paper solve?"',
   read: 'Four made-up questions from 1776 to 1791:\n1. Why are you leaving Britain?\n2. How can Ohio become a state?\n3. What may the new government not do to me?\n4. Who will lead the country and run the courts?',
   q: 'Which document answers each question?',
-  steps: ['1: The Declaration tells why.', '2: The Northwest Ordinance tells how new states can join.', '3: The Bill of Rights lists what the government may not do.', '4: The Constitution has a president and courts. The Articles had neither one.'], a: '1 Declaration, 2 Northwest Ordinance, 3 Bill of Rights, 4 Constitution.',
+  steps: ['Question 1: The Declaration tells why.', 'Question 2: The Northwest Ordinance tells how new states can join.', 'Question 3: The Bill of Rights lists what the government may not do.', 'Question 4: The Constitution has a president and courts. The Articles had neither one.'], a: 'The Declaration answers Question 1, the Northwest Ordinance Question 2, the Bill of Rights Question 3, and the Constitution Question 4.',
   said: 'Cal says, "The Constitution was our first plan of government."', fix: 'The Articles of Confederation came first. The Constitution was the second, stronger plan.',
   go: [['Which two papers on this page are from 1787?', 'The Northwest Ordinance and the Constitution'], ['Which paper gave the states most of the power?', 'The Articles of Confederation'], ['Was Indiana part of the land in the Northwest Ordinance?', 'Yes. It was north of the Ohio River.']] });
 D('branches', { why: 'No branch can finish the job alone. That makes the government slower, and it was planned that way. Before you call something a check, ask which branch is stopping which other one.',
@@ -135,7 +135,7 @@ D('usmap', { why: 'Rivers and mountains made some trips easy and others very har
   q: 'Which two rivers will his boat use, and in which order? Why will the boat not come back the same way?',
   steps: ['The Ohio River is Indiana\'s southern border, so he starts there.', 'The Ohio flows into the Mississippi.', 'The Mississippi flows to the Gulf.', 'A flatboat has no engine, and coming back would be against the current.'], a: 'First the Ohio River and then the Mississippi. The current carries the boat down but works against it on the way back.',
   said: 'Hal says, "The Rocky Mountains are between Indiana and the Atlantic."', fix: 'Those are the Appalachian Mountains. The Rockies are far to the west.',
-  go: [['Which Great Lake touches Indiana?', 'Lake Michigan'], ['What does the word HOMES help you to remember?', 'The five Great Lakes'], ['What is between the Mississippi River and the Rockies?', 'The Great Plains']] });
+  go: [['Which Great Lake touches Indiana?', 'Lake Michigan'], ['What does the word HOMES help you remember?', 'The five Great Lakes'], ['What is between the Mississippi River and the Rockies?', 'The Great Plains']] });
 D('climate', { why: 'When two places are equally far north but do not feel the same, look for water and mountains. Water keeps heat for a long time, and mountains catch the rain. These two facts explain a large part of any climate map.',
   read: 'Two made-up towns at the same latitude:\nTown A: January 41°F, July 63°F\nTown B: January 20°F, July 78°F',
   q: 'Find the difference between July and January for each town. Which town is near an ocean?',
@@ -145,13 +145,13 @@ D('climate', { why: 'When two places are equally far north but do not feel the s
 D('makegrow', { why: 'Growing and making need each other. A mill is useless without wheat, and wheat sells for more when it becomes flour. Look for how one region\'s work became the start of another region\'s work.',
   read: 'A made-up loaf of bread in 1760:\nThe farmer gets 1 penny for the wheat.\nThe miller gets 1 penny for the flour.\nThe baker gets 2 pennies for the bread.',
   q: 'What does the loaf cost in all? Which steps are agriculture, and which are manufacturing?',
-  steps: ['1 + 1 + 2 = 4 pennies.', 'Growing the wheat is agriculture.', 'Making flour and making bread are manufacturing.', 'So 3 of the 4 pennies come from making and not from growing.'], a: 'It costs 4 pennies. The wheat is agriculture. The flour and the bread are manufacturing.',
+  steps: ['1 + 1 + 2 = 4 pennies.', 'Growing the wheat is agriculture.', 'Making flour and making bread are manufacturing.', 'So 3 of the 4 pennies come from making, not from growing.'], a: 'It costs 4 pennies. The wheat is agriculture. The flour and the bread are manufacturing.',
   said: 'Jo says, "By 1800, most Americans worked in factories."', fix: 'Most were still farmers. Cotton mills with machines had only just begun.',
   go: [['Which region had flour mills and ironworks?', 'The Middle Colonies'], ['In which state did cotton mills begin in the 1790s?', 'Rhode Island'], ['Who did most of the work on southern plantations?', 'Enslaved people, who were forced to work']] });
 D('adapt', { why: 'The land gives you a problem, but people choose the answer. Two groups in the same dry valley may build different homes. So write it in two parts: what the land was like, and what the people decided to do.',
   read: 'A made-up general looks at a map:\nA hill above a river road.\nA point of land with water on three sides.\nHer army is small. The enemy has many ships.',
   q: 'Where should she put her army? Use what happened at Saratoga and at Yorktown.',
-  steps: ['At Saratoga, high ground helped the Americans to see and to stop the enemy.', 'At Yorktown, the British were on land with water on most sides.', 'Ships held the water, so they were trapped.', 'The enemy here has many ships, so the point is a trap.'], a: 'On the hill. The point of land would be a trap, as it was for the British at Yorktown.',
+  steps: ['At Saratoga, high ground helped the Americans see and stop the enemy.', 'At Yorktown, the British were on land with water on most sides.', 'Ships held the water, so they were trapped.', 'The enemy here has many ships, so the point is a trap.'], a: 'On the hill. The point of land would be a trap, as it was for the British at Yorktown.',
   said: 'Ken says, "People built sod houses because they did not know how to use wood."', fix: 'They knew how. There were no trees near them, so they used what they had.',
   go: [['How did people farm in dry land?', 'They dug ditches to bring water to the crops.'], ['What did people with rocky soil do?', 'Many turned to the sea.'], ['What is a peninsula?', 'Land with water on most sides']] });
 D('trade', { why: 'In a fair trade, no one has to lose. Each side gives up something that it has too much of. This is why people trade even when no one makes them do it.',
@@ -165,7 +165,7 @@ D('invent', { why: 'Every invention answers a problem, and many make a new one. 
   q: 'Cleaning became much faster, but picking did not. What would a planter who wants more money do next?',
   steps: ['One gin can clean as much as 50 workers did.', 'So the planter can sell much more cotton.', 'Someone still has to pick all of it by hand.', 'Planters forced more enslaved people to do this work.'], a: 'The planter would plant more cotton and force more people to pick it. This is why slavery spread after the gin.',
   said: 'Moe says, "The gin saved work, so fewer people were enslaved."', fix: 'It saved work in only one step. It made cotton so profitable that slavery grew.',
-  go: [['Which machine helped boats to go up a river?', 'The steamboat'], ['Why did prairie farmers want a steel plow?', 'The soil was thick and hard to cut.'], ['How do you know that productivity went up?', 'More is made in the same time.']] });
+  go: [['Which machine helped boats go up a river?', 'The steamboat'], ['Why did prairie farmers want a steel plow?', 'The soil was thick and hard to cut.'], ['How do you know that productivity went up?', 'More is made in the same time.']] });
 D('skills', { why: 'The three ways to make more are like three legs of a stool. A new oven with no trained baker stays cold. So when a business wants to grow, look for the leg that is missing.',
   read: 'A made-up card shop makes 60 cards in 6 hours.\nIdea A: teach everyone a faster fold. Result: 72 cards in 6 hours.\nIdea B: buy a paper cutter for $30. Result: 90 cards in 6 hours.',
   q: 'How many cards an hour does the shop make now, and with each idea? What would you ask before you choose?',
@@ -175,7 +175,7 @@ D('skills', { why: 'The three ways to make more are like three legs of a stool. 
 D('price', { why: 'A price is like a message. A high price tells sellers, "Make more," and it tells buyers, "Do you really need it?" When you read a story about prices, find out which side changed first.',
   read: 'Three made-up news lines about apples:\n1. "A doctor on TV says that apples are the best snack."\n2. "Late frost kills half of the apple blossoms."\n3. "The biggest apple harvest in 20 years!"',
   q: 'For each line, tell what changed, demand or supply, and what the price will do.',
-  steps: ['1: More people want apples. Demand goes up, so the price goes up.', '2: There will be fewer apples. Supply goes down, so the price goes up.', '3: There are more apples. Supply goes up, so the price goes down.'], a: '1 demand, price up. 2 supply, price up. 3 supply, price down.',
+  steps: ['Line 1: More people want apples. Demand goes up, so the price goes up.', 'Line 2: There will be fewer apples. Supply goes down, so the price goes up.', 'Line 3: There are more apples. Supply goes up, so the price goes down.'], a: 'In Line 1, demand goes up, so the price goes up. In Line 2, supply goes down, so the price goes up. In Line 3, supply goes up, so the price goes down.',
   said: 'Oz says, "The price went up, so demand must have gone up."', fix: 'Line 2 shows another reason. The price also goes up when supply goes down.',
   go: [['Which trade barrier is a limit on how many goods may come in?', 'A quota'], ['Which one is a ban?', 'An embargo'], ['Who often pays part of a tariff in the end?', 'The buyers, because the price may go up']] });
 D('budget', { why: 'A budget does not tell you what you cannot have. It tells you what you can have, and when. The hard part is not the math. It is to choose what comes first before the money is in your hand.',

@@ -45,7 +45,7 @@ D('nations', { why: 'The same plant, corn, was grown in the wet Southeast and in
   q: 'Which family lives in the Southwest? What kind of home would each family have?',
   steps: ['Family B has little rain and brings water by ditch.', 'This is irrigation, and the Southwest is dry.', 'In a dry land with little wood, people build with adobe.', 'Family A has rain and trees, so wood is easy to find.'], a: 'Family B. Its home would be adobe, and Family A\'s would be made of wood and other plants.',
   said: 'Gil says, "The Choctaw lived on the Great Plains and followed the bison."', fix: 'They lived in the Southeast, in and near today\'s Louisiana, in towns with fields of corn.',
-  go: [['What was a tepee made of?', 'Hides'], ['Why did people of the Northeast build longhouses?', 'They had forests with a lot of wood.'], ['What is adobe?', 'Bricks of mud and straw that dry in the sun']] });
+  go: [['What was a tipi made of?', 'Hides'], ['Why did people of the Northeast build longhouses?', 'They had forests with a lot of wood.'], ['What is adobe?', 'Bricks of mud and straw that dry in the sun']] });
 D('aztec', { why: 'An empire that is built on fear has a weak point. The towns that paid tribute did not love the Aztec. When the Spanish came, some of these towns saw a chance and joined them.',
   read: 'A made-up town must send each year:\n200 blankets, 40 baskets of corn, 5 bags of feathers\nA messenger says, "The strangers from the sea want to fight the Aztec. Will you help them?"',
   q: 'Why might the town say yes? What does it not know yet?',
