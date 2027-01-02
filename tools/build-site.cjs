@@ -30,7 +30,7 @@ const nItems = w => Object.values(w.OWL_BANK || {}).reduce((n, b) => n + (b.item
 const rules = w => { const S = w.OWL_STATE || {}, o = {};
   for (const k in S) if (!/^(items|passages)$/.test(k) && k[0] !== '_') o['s' + k] = flat(S[k]);
   for (const [n, k] of [['p', 'OWL_PLANS'], ['t', 'OWL_TOPICS'], ['f', 'OWL_FIGS']]) for (const x in w[k] || {}) if (typeof w[k][x] === 'function') o[n + x] = flat(w[k][x]);
-  o.ref = flat(w.OWL_SCI_REF); return o; };
+  o.ref = flat(w.OWL_SCI_REF); o.geo = flat(w.OWL_GEO); return o; };
 let engine = [], n0 = 0, r0 = {}; const loose = [];
 for (const f of files) {
   src[f] = fs.readFileSync(path.join(PUB, f), 'utf8'); vm.runInContext(src[f], W, { filename: f });
@@ -250,6 +250,17 @@ const E = page(); try { vm.runInContext(engOut, E, { filename: 'engine.js' }); }
 if (nItems(E)) stop('engine.js holds questions, passages or lessons');
 for (const [n, k] of [['topics', 'OWL_TOPICS'], ['plans', 'OWL_PLANS'], ['drawings', 'OWL_FIGS'], ['state tests', 'OWL_STATE'], ['standards', 'OWL_CCSS']]) {
   const a = Object.keys(k === 'OWL_STATE' ? W[k].tests : W[k]).sort().join(), b = Object.keys(k === 'OWL_STATE' ? E[k].tests : E[k]).sort().join(); if (a !== b) stop(`${n} are missing in engine.js`); }
+// Every picture must come out of engine.js exactly as it does from the source files (until 2027-01-02, the maps of the United States were empty on the site:
+// the file with their shapes holds no drawing of its own, so it was left out).
+{ const seen = new Set(), bad = [], none = [], help = new Proxy({}, { get: (t, x) => (...a) => `<${String(x)} ${a.map(v => v && typeof v === 'object' ? JSON.stringify(v) : v).join(' ')}>` });
+  const walk = (o, id, d) => { if (!o || typeof o !== 'object' || d > 9) return;
+    if (typeof o.k === 'string' && typeof W.OWL_FIGS[o.k] === 'function') { const s = JSON.stringify(o); if (seen.has(s)) return; seen.add(s);
+      const draw = w => { try { return String(w.OWL_FIGS[o.k](JSON.parse(s), help)); } catch (e) { return 'error'; } }, a = draw(W); if (a === 'error') none.push(`${id} (${o.k})`); else if (a !== draw(E)) bad.push(`${id} (${o.k})`); }
+    for (const x in o) walk(o[x], typeof o.id === 'string' ? o.id : id || x, d + 1); };
+  for (const k in B) walk(B[k].items, k, 0); walk(ST.items, 'state', 0); for (const k in LS) walk(LS[k], '', 0);
+  if (bad.length) stop(`${bad.length} pictures look different with engine.js, for example ${bad.slice(0, 5).join(', ')}. A file that they need is missing in the engine.`);
+  if (none.length > seen.size / 20) stop(`${none.length} pictures could not be compared, for example ${none.slice(0, 5).join(', ')}`);
+  console.log(`${seen.size - none.length} pictures are the same with engine.js, ${none.length} not compared ${none.slice(0, 3).join(', ')}`); }
 // Each state's test must find the same questions of its own as it does straight from public/.
 for (const k in B) { E.OWL_BANK[k].items = B[k].items; E.OWL_BANK[k].passages = B[k].passages; } E.OWL_STATE.passages = ST.passages;
 eachTest((code, s, g, at) => {
