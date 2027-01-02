@@ -4514,6 +4514,10 @@ document.addEventListener('change', e => { const t = e.target, n = t.matches && 
 const stickerPick = (k, grade) => { const old = olderG(grade != null ? grade : k ? k.grade : '3'), cur = k ? (k.c || 0) % AVATARS.length : (old ? AV_TEEN : 0) + fam.kids.length % AV_TEEN;
   const set = t => `<div class="avpick" data-avset="${t}"${(t === 'teen') !== old ? ' hidden' : ''}>${AVATARS.map((a, j) => { if (avTeen(j) !== (t === 'teen')) return ''; return `<label class="avopt"><input type="radio" name="ks" value="${j}" ${j === cur ? 'checked' : ''}><span class="avtile"><span class="av" style="background:${avBg(j)}" aria-hidden="true">${a[0]}</span><span class="avname">${a[1]}</span></span></label>`; }).join('')}</div>`;
   return `<div class="avsets">${set('kid')}${set('teen')}<button type="button" class="linkbtn avswap" data-avswap>${old ? 'Show stickers for younger kids' : 'Show icons for older kids'}</button></div>`; };
+// The closed sticker line in the Edit form shows the picture that is picked now (Nehal 2027-01-01).
+function avNow(root){ root.querySelectorAll('.avfold').forEach(d => { const r = d.querySelector('input[name=ks]:checked'), a = r && AVATARS[Number(r.value)]; if (!a) return;
+  const i = d.querySelector('summary .av'); i.textContent = a[0]; i.style.background = avBg(Number(r.value)); d.querySelector('summary small').textContent = a[1]; }); }
+document.addEventListener('change', e => { if (e.target.name === 'ks'){ const f = e.target.closest('form'); if (f) avNow(f); } });
 // Show one set; when its tile is not the one picked, pick the same spot in the shown set.
 function avShow(root, old){
   root.querySelectorAll('.avsets').forEach(w => { const sh = old ? 'teen' : 'kid';
@@ -4521,6 +4525,7 @@ function avShow(root, old){
     const on = w.querySelector('input[name=ks]:checked'), vis = w.querySelector(`[data-avset="${sh}"]`);
     if (on && on.closest('[hidden]')){ const n = [...on.closest('.avpick').querySelectorAll('input[name=ks]')].indexOf(on), xs = vis.querySelectorAll('input[name=ks]'), x = xs[n % xs.length]; if (x) x.checked = true; }
     const b = w.querySelector('[data-avswap]'); if (b) b.textContent = old ? 'Show stickers for younger kids' : 'Show icons for older kids'; });
+  avNow(root.closest('form') || root);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-avswap]'); if (!b) return; const w = b.closest('.avsets'); avShow(w.parentElement, !w.querySelector('[data-avset="kid"]').hidden); });
 document.addEventListener('change', e => { const t = e.target, n = t.id === 'kst' && document.getElementById('kstn2'); if (n) n.innerHTML = t.value ? `New: <b>${esc(kidWhere({ state: t.value }))}</b>. We'll ask you to confirm when you save: the readiness estimate starts over and the weekly plan may change.` : ''; });
@@ -4538,7 +4543,7 @@ const kidForm = k => k ? `<form class="kform" data-f="${escA(k.id)}" novalidate>
     <fieldset class="gr pgoals"><legend>Read aloud on full practice tests</legend><label class="swl"><input type="checkbox" role="switch" class="sw" id="ktts" ${k.tts ? 'checked' : ''}><i class="swt" aria-hidden="true"></i><span>Read the questions and answers aloud</span></label>${swNew}<small>For grades 3 to 8. Turn it on if ${esc(k.nick)} has test questions read aloud at school. The button shows on the subjects where your state's test can offer it. Reading passages are not read aloud.</small></fieldset>
     <fieldset class="gr pgoals"><legend>Finish on another device</legend><label class="swl"><input type="checkbox" role="switch" class="sw" id="kcy" ${k.carry ? 'checked' : ''}><i class="swt" aria-hidden="true"></i><span>Let ${esc(k.nick)} start a practice on one device and finish it on another</span></label>${swNew}<div class="swp"><p><b>Off:</b> an unfinished practice stays on the device where it was started.</p><p><b>On:</b> the answers ${esc(k.nick)} has chosen so far and the place in the practice are saved to your account, so it can go on at any device where ${esc(k.nick)} or you sign in.</p><p>We delete them when the practice is finished, 30 days after the last answer, or at once when you turn this off. Typed writing, notes and highlights always stay on the device.</p></div></fieldset>
     <fieldset class="gr pgoals"><legend>Written answers</legend><label class="swl"><input type="checkbox" role="switch" class="sw" id="kws" ${k.wsave ? 'checked' : ''}><i class="swt" aria-hidden="true"></i><span>Save ${esc(k.nick)}'s written answers so I can score them from my dashboard</span></label>${swNew}<div class="swp"><p><b>Off:</b> what ${esc(k.nick)} types in a written answer stays on the device it was typed on, and you score it on the score report there.</p><p><b>On:</b> the written answers from each practice are saved to your family account for ${WA_DAYS} days, so you can read and score them from the to-do list on your dashboard, on any device.</p><p>Turning this off deletes the saved writing. Please remind ${esc(k.nick)} not to type names, addresses or other personal details in an answer. More in the <a href="/privacy">privacy notice</a>.</p></div></fieldset>
-    <fieldset class="gr"><legend>Profile sticker or icon</legend>${stickerPick(k)}</fieldset>
+    <details class="avfold"><summary><span class="av" aria-hidden="true"></span><span><b>Profile sticker or icon</b><small></small></span></summary><fieldset class="gr"><legend class="sr">Profile sticker or icon</legend>${stickerPick(k)}</fieldset></details>
     <p class="err" id="kerr" role="alert"></p>
     <div class="row-b"><button class="sun" type="submit" id="kbtn">Save</button><button class="ghost" type="button" id="kcancel">Cancel</button></div>
   </form>`
@@ -4581,6 +4586,7 @@ function bindKidForm(rerender){
       famEdit = null; await loadFam(); if (famDone && location.hash !== '#family') location.hash = '#family'; window.scrollTo(0, 0); // the new login card must be on screen
     } catch(x){ kerr.textContent = x.message; busy(btn, false, 'Save'); }
   };
+  document.querySelectorAll('.kform').forEach(avNow);
   const cancel = document.getElementById('kcancel'); if (cancel) cancel.onclick = () => { famEdit = null; rerender(); };
   // Step-by-step add-child flow.
   if (f && f.classList.contains('wiz')){
