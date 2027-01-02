@@ -20,7 +20,7 @@ N.cite = { name: 'Citing the strongest evidence for an analysis',
   life: 'You will analyze arguments, news and data in high school and beyond.',
   test: 'Extended-response scoring rewards precise evidence and thorough explanation, not quantity of quotes.',
   links: ['story', 'author', 'essay'],
-  quick: [['What is commentary?', 'Your explanation of what the evidence shows'], ['Should quotes be long or short when embedded?', 'Short'], ['Is "the character is nice" a precise claim?', 'No'], ['What word in the example signals a contrast?', 'But'], ['Challenge: Turn "The setting is sad" into a precise claim.', 'Example: The empty, rusting playground reflects the town\'s lost hope.']] };
+  quick: [['What is commentary?', 'Your explanation of what the evidence shows'], ['Should quotes be long or short when embedded?', 'Short'], ['Is "the character is nice" a precise claim?', 'No'], ['Claim: "The bus is often late." Which is stronger evidence, one late day or a month of arrival times?', 'A month of arrival times, because it covers many days'], ['Challenge: Turn "The setting is sad" into a precise claim.', 'Example: The empty, rusting playground reflects the town\'s lost hope.']] };
 
 N.story = { name: 'Characters, setting, plot and perspectives',
   big: 'In grade 8, analyze how lines of dialogue and specific incidents reveal character, move the plot and provoke decisions. Differences between characters\' and readers\' perspectives create effects like suspense and humor.',
