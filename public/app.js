@@ -5158,6 +5158,8 @@ function skillCard(from, k, root){
     if (e.target.closest('[data-go]')){ close(); const b = root.querySelector('#skgo'); Object.assign(b.dataset, { do: 'topic', id: k.id, s: subj, g, t: tid }); b.click(); } };   // same path as every other Start button: asks who is practicing and protects unfinished work
   d.querySelector('[data-x]').focus();
 }
+// Which test a score is from, in the words of the test page (Nehal 2027-01-01: "Unclear which test").
+const testKind = x => x.mode === 'full' ? 'full-length practice test' : x.mode === 'weekly' ? 'weekly practice test' : 'quick sample';
 function progCards(k, subj, mine, last){
   const ws = weekStart(), D = 864e5, W = 7 * D, sum = (a, f) => a.reduce((s, x) => s + f(x), 0), kidV = !!fam.kidMode;
   const week = mine.filter(x => x.t0 >= ws), prev = mine.filter(x => x.t0 >= ws - W && x.t0 < ws);
@@ -5178,7 +5180,8 @@ function progCards(k, subj, mine, last){
     ${n ? `<p class="plab">Questions by day</p><div class="pbars">${bars}</div>
     ${skills.length ? `<p class="plab">Skills this week</p><ul class="pskills">${skills.map(s => { const d = s.was == null ? null : s.p - s.was; return `<li><span>${skName(k, subj, topicNamed(subj, k.grade, s.nm), s.nm)}<small>${s.g} of ${s.n} right${s.was != null ? ` · last week ${s.was}%` : ''}</small></span><span class="pr">${s.n >= 3 ? starsHtml(s.p) : '<small>too few to rate</small>'}<b class="${lvCls(s.p)}">${s.p}%${d ? ` <i class="${d > 0 ? 'ok' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}</i>` : ''}</b></span></li>`; }).join('')}</ul>` : ''}`
     : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} practice yet this week.</p>`}
-    ${last ? `<p class="note">Last ${SUBJ[subj].name.toLowerCase()} test: <b>${pctOf(last)}%</b> on ${fmtDate(last.t1 || last.t0)}</p>` : ''}</div>`;
+    ${last ? `<p class="note lastt" data-p="${pctOf(last)}" data-t="${testKind(last)}">Last ${SUBJ[subj].name.toLowerCase()} test: ${testKind(last)}, <b>${pctOf(last)}%</b> on ${fmtDate(last.t1 || last.t0).replace(/ /g, '\u00a0')}</p>` : ''}
+    ${n ? '<p class="note"><small>Counts Daily 10 minutes, practice by topic, weekly practice tests and full-length practice tests.</small></p>' : ''}</div>`;
   // Last 6 weeks: share correct per week, and a 4-week practice calendar.
   const trend = Array.from({ length: 6 }, (_, i) => { const a = ws - (5 - i) * W, r = mine.filter(x => x.t0 >= a && x.t0 < a + W), q = sum(r, x => x.n || 0); return { a, p: q ? pctN(sum(r, x => x.got || 0), q) : null }; });
   if (!trend.some(t => t.p != null)) return { week: card1, six: '' };
@@ -5272,7 +5275,7 @@ function childPage(k){
   const grp = (s, title, icon, note) => { const r = cnt(s); return `<details class="sgrp ${s}"${s === 'h' && r.length ? ' open' : ''}><summary><span class="sic" aria-hidden="true">${icon}</span><span><b>${r.length}</b> ${title}</span></summary>
     ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" ${kidV ? 'data-do="topic"' : 'data-skc="1" aria-haspopup="dialog"'} data-id="${escA(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.n >= 5 ? ` <small title="${x.ok} of ${x.n} right in all practice">${x.pct}%</small>` : x.n ? ' <small title="Fewer than 5 questions so far">new</small>' : ''}</button>${s === 'm' ? `<button type="button" class="certb" data-cert="${escA(x.t.id)}" data-id="${escA(k.id)}" data-s="${subj}" title="Print a certificate" aria-label="Print a certificate for ${escA(x.t.name)}">🎓</button>` : ''}`).join('')}</div>${s === 'm' ? '<p class="note">Tap 🎓 to print a certificate of mastery.</p>' : ''}` : '<p class="note">None yet.</p>'}</details>`; };
   const wk = weekStart(), week = all.filter(x => x.t0 >= wk && subjOfResult(x) === subj), answered = week.reduce((s, x) => s + (x.n || 0), 0);
-  const tname = x => { const key = SUBJ[subjOfResult(x)].pre + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : String(x.mode).startsWith('topic:sim-') ? 'Simulation practice' : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
+  const tname = x => { const key = SUBJ[subjOfResult(x)].pre + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : String(x.mode).startsWith('topic:sim-') ? 'Simulation practice' : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice test' : 'Quick sample'; };
   const have = earned(all, k), kidV = !!fam.kidMode, pc = progCards(k, subj, mine, last);
   // One unfinished activity at a time, always shown the same way: what it is, how far, Keep going or Discard.
   const wip = st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on'), wn = wipN(st);
@@ -5345,7 +5348,7 @@ const FOLD_MQ = window.matchMedia('(max-width:820px)'), foldOpen = {};
 FOLD_MQ.addEventListener('change', () => { if (curView() === 'family' && famEl.querySelector('.cgrid') && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) renderFamily(); });
 function foldSum(c){
   const q = (s, r = c) => { const e = r.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, n = s => c.querySelectorAll(s).length, h = q('h3'), kidV = !!fam.kidMode;
-  if (c.id === 'sccard'){ const l = (c.closest('.cgrid').textContent.match(/Last [a-z ]+ test: (\d+%)/) || [])[1]; return l ? `Last test ${l}` : c.querySelector('svg') ? 'Chart of tests and practice' : 'Nothing to show yet'; }
+  if (c.id === 'sccard'){ const l = c.closest('.cgrid').querySelector('.lastt'); return l ? `Last: ${l.dataset.t}, ${l.dataset.p}%` : c.querySelector('svg') ? 'Chart of tests and practice' : 'Nothing to show yet'; }
   if (c.matches('.daily')) return c.matches('.dailydone') && q('.ddone') ? '✓ Done for today' : '';
   if (c.matches('.wscard')) return c.querySelector('[data-ws=day]') ? 'Today\'s worksheet is ready' : kidV ? 'Unlocks after your 10 minutes' : 'One for today, one for the week';
   if (c.matches('.tpath')){ const on = [...c.querySelectorAll('.tpsteps li')].findIndex(l => l.className === 'on'); return on < 0 ? 'All steps done' : `Step ${on + 1} of 4: ${q('.tpsteps li.on span')}`; }
