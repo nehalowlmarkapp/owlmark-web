@@ -83,7 +83,24 @@ const AFX = { un: { base: ['happy', 'kind', 'safe', 'lock', 'pack', 'tie', 'fair
   less: { base: ['care', 'fear', 'harm', 'use', 'end', 'spot', 'help', 'sleep'], m: b => `without ${b}`, w: '-less means "without"' } };
 const word = (a, b) => a === 'un' || a === 're' ? a + b : b + a;
 const VERB_UN = ['lock', 'pack', 'tie'];
-const means = (a, b) => a === 'un' && VERB_UN.includes(b) ? AFX.un.mv(b) : AFX[a].m(b);
+/* Meanings in plain English, with three wrong meanings each ("without spots", not "without spot"). */
+const SAYS = {
+spotless: ['without spots', 'full of spots', 'with one big spot', 'spotted again'], fearless: ['without fear', 'full of fear', 'with a little fear', 'in fear again'],
+sleepless: ['without sleep', 'full of sleep', 'with a little sleep', 'asleep again'], useless: ['without any use', 'full of use', 'with a little use', 'in use again'],
+endless: ['without an end', 'full of ends', 'with a short end', 'ended again'], helpless: ['without help', 'full of help', 'with a little help', 'helped again'],
+careless: ['without care', 'full of care', 'with a little care', 'cared for again'], harmless: ['without harm', 'full of harm', 'with a little harm', 'harmed again'],
+thankful: ['full of thanks', 'without thanks', 'with few thanks', 'thanked again'], playful: ['full of play', 'without play', 'with very little play', 'played again'],
+useful: ['of much use', 'without any use', 'of very little use', 'used again'], careful: ['full of care', 'without care', 'with very little care', 'cared for again'],
+helpful: ['full of help', 'without help', 'with very little help', 'helped again'], joyful: ['full of joy', 'without joy', 'with very little joy', 'glad again'],
+colorful: ['full of color', 'without color', 'with very little color', 'colored again'], hopeful: ['full of hope', 'without hope', 'with very little hope', 'hoped for again'],
+reread: ['to read again', 'to read for the first time', 'to stop reading', 'to read very fast'], rewrite: ['to write again', 'to write for the first time', 'to stop writing', 'to write very fast'],
+reheat: ['to heat again', 'to heat for the first time', 'to stop heating', 'to heat very fast'], repaint: ['to paint again', 'to paint for the first time', 'to stop painting', 'to paint very fast'],
+redo: ['to do again', 'to do for the first time', 'to stop doing', 'to do very fast'], rebuild: ['to build again', 'to build for the first time', 'to stop building', 'to build very fast'],
+refill: ['to fill again', 'to fill for the first time', 'to stop filling', 'to fill very fast'], retell: ['to tell again', 'to tell for the first time', 'to stop telling', 'to tell very fast'],
+unkind: ['not kind', 'very kind', 'a little kind', 'kind again'], unwell: ['not well', 'very well', 'nearly well', 'well again'], unfair: ['not fair', 'very fair', 'a little fair', 'fair again'],
+unsafe: ['not safe', 'very safe', 'a little safe', 'safe again'], unhappy: ['not happy', 'very happy', 'a little happy', 'happy again'],
+unlock: ['to open a lock', 'to lock again', 'to lock very well', 'to lock for the first time'], untie: ['to open a knot', 'to tie again', 'to tie very well', 'to tie for the first time'], unpack: ['to take things out of a bag', 'to pack again', 'to pack very well', 'to pack for the first time'] };
+const means = (a, b) => (SAYS[word(a, b)] || [0])[0] || (a === 'un' && VERB_UN.includes(b) ? AFX.un.mv(b) : AFX[a].m(b));
 
 /* Keep each test's blueprint: generated questions add variety without changing the mix of areas. */
 const MIX = { RK: { pa: 7, ph: 9, voc: 5, comp: 6 }, R1: { pa: 5, ph: 8, voc: 6, comp: 8 }, R2: { voc: 10, lit: 12, inf: 12 } }; // the hand-written test blueprints
@@ -154,7 +171,7 @@ add('R2', 'voc', 'ELA.2.V.1.3', 2, 'ant', 30, () => { const [p, q] = pick(ANT2),
   const [w, a] = flip ? [q, p] : [p, q]; return { s: `Which word means the opposite of ${w}?`, a, d: o, w: `${w} and ${a} are opposites. They are antonyms.` }; });
 add('R2', 'voc', 'ELA.2.V.1.2', 2, 'afx', 40, () => { const k = pick(Object.keys(AFX)), b = pick(AFX[k].base), w = word(k, b);
   const d = Object.keys(AFX).filter(x => x !== k).map(x => AFX[x].m(b)).concat([`very ${b}`]);
-  return { s: `What does the word ${w} mean?`, a: means(k, b), d: pickN(d, 3), w: `${AFX[k].w}. So ${w} means "${means(k, b)}."` }; });
+  return { s: `What does the word ${w} mean?`, a: means(k, b), d: [pickN(d, 3), (SAYS[w] || []).slice(1)].pop(), w: `${AFX[k].w}. So ${w} means "${means(k, b)}."` }; });
 add('R2', 'voc', 'ELA.2.V.1.2', 3, 'afx2', 20, () => { const k = pick(Object.keys(AFX)), b = pick(AFX[k].base), m = means(k, b), w = word(k, b);
   const d = Object.keys(AFX).filter(x => x !== k && AFX[x].base.includes(b)).map(x => word(x, b)).concat(Object.keys(AFX).filter(x => x !== k).map(x => word(x, pick(AFX[x].base))));
   return { s: `Which word means "${m}"?`, a: w, d: pickN([...new Set(d)], 3), w: `${AFX[k].w}, so "${m}" is ${w}.` }; });

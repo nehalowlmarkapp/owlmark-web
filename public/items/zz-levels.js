@@ -342,3 +342,13 @@
     s8t0005`);
   SCI(4, `co8-304 s7-0165 s7-0167 s8-0130 s8-0654 s8-0851 s8-0853 s8-0861`);
 })();
+/* READ-ALOUD of the answers, Kindergarten to grade 2 (Nehal, 2027-01-01: "This didn't read aloud options").
+   The button reads the answers too, except where the child must read the words alone or where the ear cannot help:
+   phonics, spelling, reading a word, capital letters and punctuation. Grammar, word meaning and questions that explain something are read. */
+(function(){
+  const G = { RK: /^rKh-(0022|004[678]|005[0123]|0065|0067|0069)$/,
+    R1: /^(r1lang-(pronoun|tense|agree)-|r1h-(0027|004[56789]|0072)$)/,
+    R2: /^(r2lang-(irrpl|irrv|coll|refl|agree|ctx|fig)-|r2h-00(49|50)$|r2k-0026$)/ };
+  const B = window.OWL_BANK || {};
+  Object.keys(G).forEach(k => ((B[k] || {}).items || []).forEach(q => { if (q.sayChoices === false && G[k].test(q.id)) delete q.sayChoices; }));
+})();

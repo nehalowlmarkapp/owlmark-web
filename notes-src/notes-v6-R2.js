@@ -27,31 +27,31 @@ c: Each row goes from a plain word to a stronger one.
 x: Which word means almost the same as shout: whisper, yell or sing? | Shout means to use a loud voice. | Yell also means to use a loud voice. => Yell
 y: Which word fits best? "It was so hot that the ice cream melted in a minute. It was ___." (warm, scorching) | Both words are about heat. | The ice cream melted in a minute, so it was very, very hot. | Scorching is stronger than warm. => Scorching
 o: Synonyms are not always twins. You may be glad to see a friend and thrilled to win a race.
-t: Synonym and same both start with s.
+t: “Synonym” and “same” both start with s.
 l: You use synonyms when you do not want to write "nice" five times.
 g: Pick a tired word, such as "good" or "said," and find five better ones together. Put them in order from weak to strong.
 q: A synonym for begin => Start | A synonym for fast => Quick, speedy or rapid | Which is not a synonym for little: small, tiny, tall? => Tall | Which is stronger: hungry or starving? => Starving | "Ann threw the ball softly to the baby." Which word fits better: tossed or hurled? => Tossed
 k: ant ctx
 dw: Why do we need so many words for one idea? Because small differences matter. "He walked in," "he crept in" and "he marched in" make three different pictures in your mind.
-dx: Put these words in order from the quietest to the loudest, and say which one you would use in a library: yell, talk, whisper, scream | Whisper is the quietest. | Talk is louder, and yell is louder than talk. | Scream is the loudest. => Whisper, talk, yell, scream. In a library you whisper.
+dx: Put these words in order from the quietest to the loudest, and say which one you would use in a library: yell, talk, whisper, scream | Whisper is the quietest. | Talk is louder, and yell is louder than talk. | Scream is the loudest. => The order is “whisper,” “talk,” “yell,” “scream.” In a library, you whisper.
 ds: Sid says that cold and hot are synonyms, because both tell how something feels.
 df: They are in the same group, but they mean the opposite. A synonym for cold is chilly.
 dg: Find a better word for "went" in "The rabbit went across the field." => Hopped, raced, ran or dashed | Which word does not belong: sad, unhappy, gloomy, sleepy? => Sleepy | Sort from weak to strong: furious, angry, annoyed => Annoyed, angry, furious
 # ant | Antonyms
 b: Antonyms are opposites, such as early and late. Words like but, not and instead often tell you that an opposite is near.
 w: Antonym = A word that means the opposite. | Prefix = A part at the start of a word. | un-, dis- = Prefixes that can mean "not" or "the opposite of." | Contrast = Show how two things are different.
-r: Ask, "What is the other end?" | Both words must be the same kind of word. | Look for but, not and instead. | A prefix can make an antonym: like, dislike. Tie, untie.
+r: Ask, "What is the other end?" | Both words must be the same kind of word. | Look for “but,” “not” and “instead.” | A prefix can make an antonym: like, dislike. Tie, untie.
 c: Read each pair as "not this, but that."
 x: What is the antonym of ancient? | Ancient means very, very old. | The other end of old is new. => New (or modern)
 y: "Lee is usually careless, but today he was ___ with the glass." Which word fits? (careful, clumsy) | "But" tells you that today is different. | Careless is the opposite of careful. => Careful
 o: Not every "un" is a prefix. Uncle does not mean "not cle." Take off the un- and see if a real word is left.
-t: Antonym: "anti" means against.
+t: “Anti” means “against.” An antonym goes against the other word.
 l: You use antonyms when you compare two things: "This box is heavy, and that one is light."
 g: Say a sentence and let your child say the opposite: "The first runner was slow." It is fine if there is more than one right answer. Talk about which one fits best.
 q: Antonym of remember => Forget | Antonym of whole => Part (or broken) | Antonym of agree => Disagree | Antonym of the bottom => The top | "The soup was not bland. It was ___." => Spicy (or tasty)
 k: syn afx
 dw: Opposites always share something. Hot and cold are both about heat. Early and late are both about time. If two words have nothing in common, they cannot be opposites.
-dx: Which pair is NOT a pair of antonyms: rough and smooth, wide and narrow, wet and rain, buy and sell? | Rough and smooth are both about how something feels. | Wide and narrow are both about size. Buy and sell are both about trade. | Wet describes something. Rain is water that falls. => Wet and rain
+dx: Which pair is NOT a pair of antonyms: rough and smooth, wide and narrow, wet and rain, buy and sell? | Rough and smooth are both about how something feels. | Wide and narrow are both about size. Buy and sell are both about trade. | Wet describes something. Rain is water that falls. => “Wet” and “rain” are not antonyms, because they do not tell about the same thing.
 ds: Ana says the antonym of "unlock" is "open."
 df: To unlock is to open a lock. The opposite is to close it: lock.
 dg: Make an antonym with a prefix: honest => Dishonest | "Dull" has more than one antonym. Name two. => Sharp (for a knife), bright or exciting | Change one word to make it mean the opposite: "Mia was the last one to finish." => Mia was the first one to finish.
@@ -88,9 +88,9 @@ g: Write base words such as kind, play, help and pain on paper. Let your child a
 q: What does unhappy mean? => Not happy | What does refill mean? => To fill again | Which word means "full of joy"? => Joyful | What does a farmer do? => He or she farms | What does "unbreakable" mean? => It cannot be broken
 k: ant dec spell
 dw: If you know one base word and four parts, you know many words. From use you get reuse, useful, useless and user. That is much faster than learning each one alone.
-dx: Fill in a word made from "care": "Be ___ on the ice. Last week I was ___, and I fell." | The first one means full of care. | The second one means without care. => Careful, careless
+dx: Fill in a word made from "care": "Be ___ on the ice. Last week I was ___, and I fell." | The first one means full of care. | The second one means without care. => Be careful on the ice. Last week I was careless, and I fell.
 ds: Eve says that "recess" means to "cess" again.
-df: Cess is not a word that you know. Here, re- is not a prefix with the meaning "again."
+df: “Cess” is not a word that you know. So “re” is not a prefix here.
 dg: Which means to pay again: prepay, repay or unpaid? "I will ___ you tomorrow." => Repay (to pay back) | Build a word with un- and lock. => Unlock | What do the two -er words mean? "The runner is faster." => Runner: a person who runs. Faster: more fast.
 # fig | Similes and idioms
 b: Sometimes words do not mean just what they say. A simile compares two things with like or as. An idiom is a saying with a meaning of its own.
@@ -106,7 +106,7 @@ g: Say an idiom at dinner, such as "I am all ears." Let your child draw what the
 q: "Her hands were as cold as ice." How were her hands? => Very cold | "The test was a piece of cake." Was it hard? => No, it was easy | Which one is a simile: "I like soup" or "The soup was as hot as the sun"? => "The soup was as hot as the sun" | "Give me a hand with this box." What does the person want? => Help | Finish the simile: "The baby's skin is as soft as ___." => One way: a feather
 k: poetry syn
 dw: A picture helps you feel an idea. "He ran fast" tells you a fact. "He ran like the wind" lets you see it. That is why poets and storytellers love similes.
-dx: "Nina was a little under the weather, so she stayed in bed and drank tea." What is the idiom, and what does it mean? | "Under the weather" sounds strange. Everyone is under the weather! | The clues: she stayed in bed and drank tea. => "Under the weather" means a little sick
+dx: "Nina was a little under the weather, so she stayed in bed and drank tea." What is the idiom, and what does it mean? | "Under the weather" sounds strange. Everyone is under the weather! | The clues: she stayed in bed and drank tea. => The idiom is “under the weather.” It means “a little sick.”
 ds: Rob reads "The news spread like fire" and says there was a fire.
 df: It is a simile. Fire moves fast from place to place. The news went quickly from one person to another.
 dg: What two things are compared? "The moon was like a lamp over the lake." => The moon and a lamp | What does "keep an eye on the soup" mean? => Watch it | Write a simile about a very loud friend. => One way: Sam is as loud as a fire truck.
@@ -124,7 +124,7 @@ g: Pick one sound a week, such as long a. Hunt for words with it, and write them
 q: Which team is in the word beach? => ea | Spell the word for water that falls from clouds. => r-a-i-n | Which word has a bossy r: bat, barn, brat? => Barn | What is missing? t_ _ (something to play with) => oy | Which word does NOT have the long o sound: road, snow, now, note? => Now
 k: spell dec
 dw: English took words from many languages. Each one had its own way to spell. That is why long a can be written ai, ay or a with a silent e.
-dx: Find the three spelling mistakes: "The gerl put her cote on and went out to plai." | Gerl: a young woman is a girl, with ir. | Cote: something you wear is a coat, with oa. | Plai: long a at the end is ay. => Girl, coat, play
+dx: Find the three spelling mistakes: "The gerl put her cote on and went out to plai." | Gerl: a young woman is a girl, with ir. | Cote: something you wear is a coat, with oa. | Plai: long a at the end is ay. => The right words are “girl,” “coat” and “play.”
 ds: Liam reads "bread" as "breed."
 df: The team ea has two sounds. Try both and ask, "Which one makes sense?" You eat bread.
 dg: Write three words with ar. => Car, farm, star, park or others | Which two words sound the same: meet, met, meat? => Meet and meat | Fill in ow or oa: "The g_ _t ate the yell_ _ corn." => goat, yellow
@@ -142,13 +142,13 @@ g: When a long word stops your child, cover all but the first part with your fin
 q: Split the word pencil. => Pen-cil | Split the word music. => Mu-sic | How many syllables in "remember"? => 3 | Is the first vowel in "paper" long or short? => Long | Read: "The helpful carpenter repainted the wooden table." What did the carpenter do? => Painted the table again
 k: vt afx
 dw: Every syllable has just one vowel sound. So the vowels show you how many parts there are. If you find three vowel sounds, there are three parts to read.
-dx: Is it lem-on or le-mon? Try both ways. | Le-mon would have a long e: "lee-mon." | Lem-on has a short e. | Which one is a word you know? => Lem-on
-ds: Tia reads "hotel" as "hot-el."
-df: That is a good try, but it is not a word she knows. Split before the t: ho-tel. The o is long.
+dx: How do you read “wagon,” as wag-on or wa-gon? Try both ways. | “Wa-gon” would have a long a: “way-gon.” | “Wag-on” has a short a. | Ask which one is a word that you know. => You read it as wag-on, with a short a.
+ds: Tia reads “bonus” as “bon-us,” with a short o.
+df: That is a good try, but it is not a word that she knows. Split before the n: bo-nus. The o is long.
 dg: Split "candle." => Can-dle | Which word has an open first syllable: basket, bacon or button? => Bacon (ba-con) | Take off the affixes: "unhelpful" => un-, help, -ful
 # spell | Spelling words you hear
 b: Good spellers listen for the sounds, know the patterns and look at the word to see if it is right. When you add an ending, the base word sometimes changes.
-w: Pattern = Letters that go together in many words. | Double = Write the same letter two times. | Homophones = Words that sound the same but are not spelled the same, such as sea and see. | Base word = The word before you add an ending.
+w: Pattern = Letters that go together in many words. | Double = Write the same letter twice. | Homophones = Words that sound the same but are not spelled the same, such as sea and see. | Base word = The word before you add an ending.
 r: Short vowel and one consonant: double it before -ing or -ed. Hop, hopping. | Silent e: drop it before -ing. Hope, hoping. | Consonant and y: change y to i and add -es. Cry, cries. | After a short vowel, use ck, tch or dge: back, catch, badge. | If two words sound the same, think of the meaning.
 c: The ending is easy. Look at what happens to the base word.
 x: Spell running. | The base word is run. It has a short u and one consonant at the end. | Double the n and add -ing. => r-u-n-n-i-n-g
@@ -160,7 +160,7 @@ g: Read what your child wrote, and praise what is right. Then put a dot next to 
 q: Add -ing to make. => Making | More than one baby => Babies | Add -ed to stop. => Stopped | Which one do you hear with: here or ear? => Ear | Add -ing to swim and to write. => Swimming, writing
 k: vt gram
 dw: Why double the p in hopping? If there were just one p, it would say hoping, with a long o. The extra letter keeps the vowel short.
-dx: Fix the three mistakes: "The babys were cring because they droped the toy." | Baby: change y to i, add -es. | Cry: keep the y before -ing. | Drop: double the p before -ed. => Babies, crying, dropped
+dx: Fix the three mistakes: "The babys were cring because they droped the toy." | Baby: change y to i, add -es. | Cry: keep the y before -ing. | Drop: double the p before -ed. => The right words are “babies,” “crying” and “dropped.”
 ds: Lena writes "I am writeing."
 df: Drop the silent e before -ing: writing.
 dg: Which is right: "I can (here, hear) the bell"? => Hear | Spell the word for more than one penny. => p-e-n-n-i-e-s | Why is it "played" and not "plaied"? => There is a vowel (a) before the y, so the y does not change
@@ -186,14 +186,14 @@ dg: What is the problem for Hare? => A tree is across the path and he cannot jum
 # poetry | Poems and describing words
 b: A poem says a lot with a few words. Poets use rhyme, beat and words that sound alike. They pick words that help you see, hear, smell, taste and feel.
 w: Stanza = A group of lines in a poem. | Rhythm = The beat you can clap. | Alliteration = Words that start with the same sound, such as "seven silly seals." | Adjective = A word that describes a noun, such as shiny. | Adverb = A word that tells how, such as slowly.
-r: Read the poem out loud, two times. | Clap the beat. | Find the rhymes at the ends of the lines. | Ask, "What do I see, hear or feel?" | Ask, "How does the speaker feel?"
+r: Read the poem out loud twice. | Clap the beat. | Find the rhymes at the ends of the lines. | Ask, "What do I see, hear or feel?" | Ask, "How does the speaker feel?"
 c: Poets use these tools to make words sound like music.
 x: Which words start with the same sound? "The big brown bear took a bath." | Say each word and stop after its first sound. | Listen to the first sounds: /b/ in big, brown, bear, bath. => Big, brown, bear and bath
 y: Which sense does this line use? "Popcorn pops, plip-plop, in the pot." | "Plip-plop" is a sound. | You hear it. => Hearing
 o: A poem does not have to rhyme. Many good poems have no rhyme at all.
 t: Look, listen, feel.
 l: Songs, cheers and jump-rope rhymes are poems, too.
-g: Look out of the window together. Ask for one word for each sense, and turn the words into a four-line poem. It does not need to rhyme.
+g: Look out the window together. Ask for one word for each sense, and turn the words into a four-line poem. It does not need to rhyme.
 q: What do you call a group of lines in a poem? => A stanza | Which words rhyme? "The snow is white / on a cold, still night." => White and night | Which sense? "The lemon was so sour that my lips curled." => Taste | Make it better with an adjective: "The dog barked." => One way: The huge dog barked. | How is a poem not like a story? Name one way. => It has lines and stanzas. It may have rhyme and a beat.
 k: fig story
 dw: A beat is easy for your brain to remember. That is why you still know songs from when you were very little. Poets use the same trick.
@@ -230,7 +230,7 @@ x: "Everyone should eat breakfast. It gives you energy to learn." Why did the au
 y: What reason does the author give in the same text? Does it back up the point? | The point: everyone should eat breakfast. | The reason: it gives you energy to learn. => "It gives you energy to learn." Yes, it tells why breakfast is good for you.
 o: A story can teach you a fact, too. Ask what the author wants MOST.
 t: P-I-E: persuade, inform, entertain.
-l: You see persuading each time there is an ad on TV.
+l: An ad on TV wants to persuade you. Ask what it wants you to buy.
 g: Look at a cereal box, a comic and a recipe. Ask, "Why did someone write this?" Let your child look for words that try to sell something.
 q: A book called "All About Whales": what is the purpose? => To inform | A story about a talking shoe: what is the purpose? => To entertain | "Vote for Rosa! She listens to everyone." What is the purpose? => To persuade | A page with 5 steps to plant a seed: what is the purpose? => To show how to do it | "Our park is the best. It has 12 swings." Which sentence is a fact? => It has 12 swings
 k: info story
@@ -245,7 +245,7 @@ b: Holidays, names of places and names of products need a capital. An apostrophe
 w: Apostrophe (') = A mark that looks like a comma up high. | Possessive = Shows who owns something: Sam's hat. | Contraction = Two words made into one: do not, don't. | Greeting = The start of a letter: Dear Grandpa, | Closing = The end of a letter: Love, or Your friend,
 r: Capitals: holidays, places and names of products. | One owner: add 's. The cat's tail. | Contraction: the apostrophe goes where letters are missing. | Put a comma after the greeting and after the closing. | No apostrophe for "more than one": two cats.
 c: The small mark has two different jobs.
-x: Make a contraction: can not | Put the words together. | Take out n and o, and put an apostrophe there. => can't
+x: Make a contraction: cannot | Put the words together. | Take out n and o, and put an apostrophe there. => can't
 y: Fix this sentence: "my sisters bike is in ohio" (There is one sister.) | First word: My. A place: Ohio. | One sister owns the bike: sister's. | Add a period. => My sister's bike is in Ohio.
 o: It's means "it is." Its shows who owns something: "The dog wagged its tail." Say "it is" and see if it fits.
 t: Who owns it? What is missing? If the answer is "nothing," use no apostrophe.

@@ -131,11 +131,11 @@ const OPIN = ['Frogs are the cutest animals.', 'Milk tastes better than juice.',
 /* ---------- Grade 2: capitals, apostrophes and commas ---------- */
 const CONTR = [['do not', "don't"], ['is not', "isn't"], ['are not', "aren't"], ['I am', "I'm"], ['we are', "we're"], ['they are', "they're"], ['it is', "it's"],
   ['you will', "you'll"], ['I will', "I'll"], ['did not', "didn't"], ['was not', "wasn't"], ['have not', "haven't"], ['we have', "we've"], ['let us', "let's"],
-  ['would not', "wouldn't"], ['can not', "can't"], ['you are', "you're"], ['could not', "couldn't"]];
+  ['would not', "wouldn't"], ['cannot', "can't"], ['you are', "you're"], ['could not', "couldn't"]];
 const wrongC = c => { const j = c.indexOf("'"), s = c.replace("'", ''); return [s, s.slice(0, Math.max(1, j - 1)) + "'" + s.slice(Math.max(1, j - 1))]; };
 add('R2', 'lang', 'C.3.1', 'punct', 1, 'contr', 18, () => { const [l, c] = pick(CONTR);
-  return { s: `Which is the contraction for "${l}"?`, a: c, d: [...wrongC(c), l === 'can not' ? "cann't" : l.replace(' ', '')].filter(x => x !== c),
-    w: `In ${c}, the apostrophe (') takes the place of the missing letter${l === 'can not' ? 's' : ''}: ${l} becomes ${c}.` }; });
+  return { s: `Which is the contraction for "${l}"?`, a: c, d: [...wrongC(c), l === 'cannot' ? "cann't" : l.replace(' ', '')].filter(x => x !== c),
+    w: `In ${c}, the apostrophe (') takes the place of the missing letter${l === 'cannot' ? 's' : ''}: ${l} becomes ${c}.` }; });
 const OWNER = [['my sister', 'bike'], ['the dog', 'bowl'], ['our teacher', 'desk'], ['the baby', 'blanket'], ['my uncle', 'truck'], ['the bird', 'nest'],
   ['Grandma', 'garden'], ['the farmer', 'barn'], ['my friend', 'jacket'], ['the cat', 'toy']];
 add('R2', 'lang', 'C.3.1', 'punct', 2, 'poss', 10, () => { const [o, t] = pick(OWNER), last = o.split(' ').pop(), pre = o.split(' ').slice(0, -1).join(' ');
@@ -152,7 +152,7 @@ add('R2', 'lang', 'C.3.1', 'punct', 3, 'letter', 10, () => { const who = pick(['
 
 /* Grade 2 grammar: irregular plurals and past tense, collective nouns, reflexive pronouns */
 const IRRPL = [['child', 'children', 'childs'], ['mouse', 'mice', 'mouses'], ['foot', 'feet', 'foots'], ['tooth', 'teeth', 'tooths'], ['man', 'men', 'mans'],
-  ['woman', 'women', 'womans'], ['goose', 'geese', 'gooses'], ['person', 'people', 'persons'], ['sheep', 'sheep', 'sheeps'], ['deer', 'deer', 'deers']];
+  ['woman', 'women', 'womans'], ['goose', 'geese', 'gooses'], ['person', 'people', 'personren'], ['sheep', 'sheep', 'sheeps'], ['deer', 'deer', 'deers']];
 add('R2', 'lang', 'C.3.1', 'gram', 2, 'irrpl', 10, () => { const [s, p, w] = pick(IRRPL);
   return { s: `Which word means more than one ${s}?`, a: p, d: [w, p === s ? s + 'es' : p + 's', s + 'es', s + 'ren', s + 'ies'],
     w: p === s ? `${cap(s)} is the same for one or more than one: one ${s}, two ${p}.` : `${cap(s)} does not just add -s. One ${s}, two ${p}.` }; });
@@ -168,7 +168,7 @@ add('R2', 'lang', 'C.3.1', 'gram', 2, 'irrv', 20, () => { const [v, p, w] = pick
     w: `${cap(v)} does not add -ed to tell about the past. Today we ${v}; yesterday we ${p}.` }; });
 const COLL = [['fish', 'school'], ['cows', 'herd'], ['birds', 'flock'], ['wolves', 'pack'], ['players', 'team'], ['bees', 'swarm'], ['grapes', 'bunch'], ['cards', 'deck'], ['lions', 'pride'], ['whales', 'pod']];
 add('R2', 'lang', 'C.3.1', 'gram', 3, 'coll', 10, () => { const [n, c] = pick(COLL);
-  return { s: `Which word names a group of ${n}? "We saw a ____ of ${n}."`, a: c, d: pickN(COLL.filter(x => x[1] !== c).map(x => x[1]), 3), w: `A group of ${n} is called a ${c}.` }; });
+  return { s: `Which word names a group of ${n}? "We saw a ____ of ${n}."`, a: c, d: pickN(COLL.filter(x => x[1] !== c).map(x => x[1]), 3).map(x => x === 'bunch' ? 'school' : n === 'cards' && x === 'pack' ? 'flock' : x), w: `A group of ${n} is called a ${c}.` }; });
 const REFL = [['I made this card by ____.', 'myself'], ['We cleaned the whole room ____.', 'ourselves'], ['They built the fort ____.', 'themselves'],
   ['You can tie your shoes ____.', 'yourself'], ['The cat washed ____ in the sun.', 'itself'], ['Grandpa fixed the sink by ____.', 'himself'],
   ['Aunt Rosa taught ____ to knit.', 'herself'], ['The kids served ____ lunch.', 'themselves'], ['I poured the milk ____.', 'myself'], ['Did you bake that ____?', 'yourself']];

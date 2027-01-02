@@ -14,7 +14,9 @@ window.OWL_READ_LV = (grades, pre, build) => { for (const g of grades){
     words: fl('V.1.3', 'voc', 'L.#.4a, L.#.5c', 'wrd'), roots: fl('V.1.2', 'voc', 'L.#.4b', 'root'), punct: fl('C.3.1', 'lang', 'L.#.2', 'punct'), gram: fl('C.3.1', 'lang', 'L.#.1', 'gram'),
     revise: fl('C.1.5', 'write', 'W.#.5', 'rev', { topicOnly: true }), research: fl('C.4.1', 'research', 'W.#.8', 'res', { topicOnly: true }), hear: own('hear', 'listen', 'SL.#.2', { tp: 'hear' }),
     cite: own('cite', 'inf', 'RI.#.1'), media: own('media', 'inf', 'RI.#.7'), essay: own('essay', 'lang', 'W.#.2'), narr: own('narr', 'lang', 'W.#.3'), sent: own('sent', 'inf', 'L.#.1i'),
-    accounts: own('accounts', 'inf', 'RI.#.6'), ideas: own('ideas', 'inf', 'RI.#.3'), psnd: own('psnd', 'pa', 'RF.1.2'), wread: own('wread', 'phon', 'RF.3.3') };
+    accounts: own('accounts', 'inf', 'RI.#.6'), ideas: own('ideas', 'inf', 'RI.#.3'), psnd: own('psnd', 'pa', 'RF.1.2'), wread: own('wread', 'phon', 'RF.3.3'),
+    // Kindergarten to grade 2
+    syn: fl('V.1.3', 'voc', 'L.#.5'), ant: fl('V.1.3', 'voc', 'L.#.5'), afx: fl('V.1.2', 'voc', 'L.#.4b'), vt: fl('F.1.3', 'voc', 'RF.#.3', 'vt'), dec: fl('F.1.3', 'voc', 'RF.#.3', 'dec'), spell: fl('F.1.3', 'voc', 'L.#.2', 'spell') };
   const lay = w => { const l = w.split(' | '); if (l.length < 3) throw new Error(`r${g}${pre}-${n + 1}: the explanation needs a hint, a step and a reason`); return l.slice(0, -1).join('\n') + '\nWhy this answer? ' + l[l.length - 1]; };
   const put = (t, v, o) => { if (!T[t]) throw new Error('no topic ' + t); NEW.push({ id: `r${g}${pre}-${String(++n).padStart(4, '0')}`, ...T[t], diff: [1, 2, 3, 3, 5][v - 1], ...(v > 3 ? { think: true } : {}), lh: v, ...o, why: lay(o.why) }); };
   const mix = (l, r, s) => l.map((c, i) => [c, i < r, (i * 7 + s * 5 + 3) % 13 * 10 + i]).sort((a, b) => a[2] - b[2]);
