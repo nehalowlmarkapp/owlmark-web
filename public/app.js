@@ -5266,7 +5266,6 @@ function pathCard(k, subj, mine){
     <p class="note"><small>${p.ready ? 'The retest uses new questions, then shows before and after.' : `${left} to go. A skill counts as fixed at ${PATH_OK}% or more on its practice set.`}</small></p></div>`;
 }
 // " (so far: 10 science questions)": says where sticker progress came from when a subject tab is still empty.
-const bySubj = all => { const l = Object.keys(SUBJ).map(s => [s, all.filter(x => subjOfResult(x) === s).reduce((a, x) => a + (x.n || 0), 0)]).filter(x => x[1]); return l.length ? ` (so far: ${l.map(([s, n]) => `${n} ${SUBJ[s].name.toLowerCase()}`).join(', ')} question${l.length === 1 && l[0][1] === 1 ? '' : 's'})` : ''; };
 function childPage(k){
   if (!hasSubj(famSubj, k.state, k.grade)) famSubj = 'math'; // this child's state or grade has no science test
   const all = fam.hist[k.id] || [], subj = famSubj, mine = all.filter(x => subjOfResult(x) === subj);
@@ -5330,7 +5329,7 @@ function childPage(k){
         ${family(subj) && !kidV ? readyCard(k, subj, mine) : ''}
         ${family(subj) && !kidV ? fingerCard(k, subj, mine) : ''}
         ${kidV && !all.length ? '' : pc.week}
-        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${stkList(all, k).length * MEDAL.length}</h3><p class="note">${stkW(k, 2).replace(/^./, c => c.toUpperCase())} count all subjects together${bySubj(all)}. Every ${stkW(k, 1)} has five levels: bronze, silver, gold, diamond and crown.</p>${stickerBook(all, k)}</div>
+        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${stkList(all, k).length * MEDAL.length}</h3><p class="note">${stkW(k, 2).replace(/^./, c => c.toUpperCase())} count practice in all subjects. Each one has five levels: bronze, silver, gold, diamond and crown.</p>${stickerBook(all, k)}</div>
       </div>
     </div>${kidV ? '' : fbStrip()}`;
   // Kid view: one yellow button (the next thing to do); every other start button is plain. Unfinished practice comes first.
@@ -5360,7 +5359,7 @@ function foldSum(c){
   if (c.querySelector('.ptiles')) return +q('.ptile b') ? `${q('.ptile b')} questions · ${q('.ptile:nth-child(2) b')} correct` : 'No questions yet';
   if (c.querySelector('.pheat')) return q('.pbar:last-child em') === '–' ? 'Scores by week and a calendar' : `${q('.pbar:last-child em')} correct this week`;
   if (c.querySelector('.hist')) return `Last: ${q('.hist tbody tr td:nth-child(2)')}, ${q('.hist tbody tr .nw + td + td .nw') || q('.hist tbody tr td:nth-child(3)')}`;
-  if (c.querySelector('.stks')) return `${n('.stk:not(.off)')} kinds started`;
+  if (c.querySelector('.stks')) { const e = n('.stk:not(.off)'); return e ? `${e} kind${e === 1 ? '' : 's'} earned` : 'None earned yet'; }
   const r = q('.rwrow p') || 'Not set yet'; return r.length > 60 ? r.slice(0, 57) + '…' : r;
 }
 // The order on a phone (Nehal 2027-01-01). A re-check that waits comes right after the 10 minutes, its report after the scores.
