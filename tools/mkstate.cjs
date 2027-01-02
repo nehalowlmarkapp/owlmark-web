@@ -380,7 +380,7 @@ ${socList}
 ` + foot.replace('<a href="/owl-notes/">', '<a href="/social-studies">Social Studies</a> · <a href="/owl-notes/">'));
 const homeAt = path.join(ROOT, 'index.html');
 fs.writeFileSync(homeAt, require('./home-faq.cjs')(fs.readFileSync(homeAt, 'utf8')));
-const urls = [`${SITE}/`, `${SITE}/state-tests/`, `${SITE}/state-tests/compare`, ...extra.map(u => SITE + u), `${SITE}/social-studies`, `${SITE}/our-story`, `${SITE}/parents`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), ...gpages.map(u => SITE + u), ...(fs.existsSync(path.join(__dirname, 'notes-urls.json')) ? [`${SITE}/owl-notes/`, ...JSON.parse(fs.readFileSync(path.join(__dirname, 'notes-urls.json'), 'utf8')).filter(u => u !== '/owl-notes/').map(u => SITE + u)] : []), `${SITE}/privacy`, `${SITE}/terms`];
+const urls = [`${SITE}/`, `${SITE}/state-tests/`, `${SITE}/state-tests/compare`, ...extra.map(u => SITE + u), `${SITE}/social-studies`, `${SITE}/our-story`, `${SITE}/homeschool`, `${SITE}/homeschool/florida`, `${SITE}/parents`, ...pages.map(([, n]) => `${SITE}/state-tests/${slug(n)}`), ...gpages.map(u => SITE + u), ...(fs.existsSync(path.join(__dirname, 'notes-urls.json')) ? [`${SITE}/owl-notes/`, ...JSON.parse(fs.readFileSync(path.join(__dirname, 'notes-urls.json'), 'utf8')).filter(u => u !== '/owl-notes/').map(u => SITE + u)] : []), `${SITE}/privacy`, `${SITE}/terms`];
 const SM = require('./sitemap.cjs'), smPaths = urls.map(u => u.slice(SITE.length)), smDates = SM.dates(ROOT, smPaths);
 SM.save(smDates);
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), SM.xml(SITE, smPaths, smDates));
