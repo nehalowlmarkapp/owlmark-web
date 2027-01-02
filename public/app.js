@@ -3504,17 +3504,17 @@ document.addEventListener('input', () => { if (document.getElementById('flowmsg'
    Once a stylus has been used, fingers no longer draw, so a resting hand leaves no marks; a finger tap on Pen turns
    finger writing back on. */
 // Math and science ask for steps, reading and social studies for notes. Kindergarten to grade 2 gets the shortest words.
-const jotLab = () => jotOpen ? '✏️ Hide my work space' : gnum() < 3 ? '✏️ Open my work space' : `✏️ Open a work space to write your ${st.subject === 'math' || st.subject === 'sci' ? 'steps' : 'notes'}`;
+const jotLab = id => jotOpen ? '✏️ Hide work space' : '✏️ Optional work space' + (jotGet(id).s.length ? ' · used' : '');
 const jotNote = () => gnum() < 3 ? 'Write or draw here. It is not scored.' : `Your scratch paper. Write or draw your ${st.subject === 'math' || st.subject === 'sci' ? 'steps' : 'notes'} with a stylus, a finger or a mouse. It is not scored, and it stays with this question until you finish.`;
-let jotOpen = (() => { try { return localStorage.getItem('owl.jot') === '1'; } catch (e) { return false; } })(), jotPen = false, jotTool = 'pen', jotMem = {};
+let jotOpen = false, jotOn = null, jotPen = false, jotTool = 'pen', jotMem = {};
 const jotKey = id => 'owl.jotd.' + id;
 const jotGet = id => { if (!jotMem[id]){ let d = null; try { d = JSON.parse(sessionStorage.getItem(jotKey(id)) || 'null'); } catch (e) {} jotMem[id] = d && Array.isArray(d.s) ? d : { s: [], h: 0 }; } return jotMem[id]; };
 const jotPut = id => { try { sessionStorage.setItem(jotKey(id), JSON.stringify(jotMem[id])); } catch (e) {} };
-function jotReset(){ jotMem = {}; jotTool = 'pen'; try { for (let i = sessionStorage.length - 1; i >= 0; i--){ const k = sessionStorage.key(i); if (k && k.indexOf('owl.jotd.') === 0) sessionStorage.removeItem(k); } } catch (e) {} }
-const jotHtml = () => `<div class="jot" id="jot"><button type="button" class="ghost small" data-jot="tog" aria-expanded="${jotOpen}" aria-controls="jotb">${jotLab()}</button>
+function jotReset(){ jotMem = {}; jotOpen = false; jotTool = 'pen'; try { for (let i = sessionStorage.length - 1; i >= 0; i--){ const k = sessionStorage.key(i); if (k && k.indexOf('owl.jotd.') === 0) sessionStorage.removeItem(k); } } catch (e) {} }
+const jotHtml = id => { if (jotOn !== id){ jotOn = id; jotOpen = false; } return `<div class="jot" id="jot"><button type="button" class="ghost small" data-jot="tog" aria-expanded="${jotOpen}" aria-controls="jotb">${jotLab(id)}</button>
   <div class="jotb" id="jotb"${jotOpen ? '' : ' hidden'}><p class="note">${jotNote()}</p>
   <div class="jott" role="toolbar" aria-label="Work space tools"><button type="button" data-jot="pen" aria-pressed="${jotTool === 'pen'}">✏️ Pen</button><button type="button" data-jot="eraser" aria-pressed="${jotTool === 'eraser'}">▱ Eraser</button><button type="button" data-jot="undo">↩ Undo</button><button type="button" data-jot="clear">Clear</button><button type="button" data-jot="more">＋ More room</button><button type="button" data-jot="less">－ Less room</button></div>
-  <canvas id="jotcv" role="img" aria-label="My work space"></canvas></div></div>`;
+  <canvas id="jotcv" role="img" aria-label="My work space"></canvas></div></div>`; };
 function jotMount(it){
   const box = document.getElementById('jot'); if (!box) return;
   const cv = box.querySelector('canvas'), ctx = cv.getContext('2d'), body = box.querySelector('.jotb'), tog = box.querySelector('[data-jot="tog"]'), d = jotGet(it.id);
@@ -3549,7 +3549,7 @@ function jotMount(it){
     jotPut(it.id); if (grow) fit(); else { draw(); sizes(); } });
   // A finger tap on Pen turns finger writing back on after a stylus was used.
   box.querySelector('[data-jot="pen"]').onpointerdown = e => { if (e.pointerType === 'touch') jotPen = false; };
-  tog.onclick = () => { jotOpen = !jotOpen; try { localStorage.setItem('owl.jot', jotOpen ? '1' : '0'); } catch (e) {} body.hidden = !jotOpen; tog.setAttribute('aria-expanded', jotOpen); tog.textContent = jotLab(); if (jotOpen) fit(); };
+  tog.onclick = () => { jotOpen = !jotOpen; body.hidden = !jotOpen; tog.setAttribute('aria-expanded', jotOpen); tog.textContent = jotLab(it.id); if (jotOpen) fit(); };
   jotFit = fit; if (jotOpen) fit();
 }
 let jotFit = null;
@@ -3573,7 +3573,7 @@ function question(){
     ${tlOn() && it.psg ? '<div class="qtabs"></div>' : ''}${it.psg && st.subject !== 'read' && ttsOn() ? `<button type="button" class="ghost small" id="tlsayp" style="margin-bottom:12px">🔊 Read the ${it.pt ? 'task' : 'information'} aloud</button>` : ''}<div class="stem"${tlsOn() ? ` data-hl="s:${escA(it.id)}"${hiStyle()}` : ''}>${escB(it.stem)}</div>
     ${it.fig ? figBox(it) : ''}
     ${body(it, a)}
-    ${jotHtml()}
+    ${jotHtml(it.id)}
     ${hintOn ? `<div class="fb h" role="status" data-rdbox><b>Almost! Try once more.</b><p>${esc(cnOf(it, st.try1[it.id]) || tryNote(it, st.try1[it.id]) || diagnose(it, st.try1[it.id]) || 'Read the question again slowly, then try a different answer.')}</p>${(h => h ? `<p><span class="bem">💡</span> ${esc(h)}</p>` : '')(stepHint(it) ? (it.formula || it.hint ? stepHint(it) : 'Step 1: ' + stepHint(it)) : hintTip(it, L))}<p>${rdBtn()}</p></div>` : ''}
     ${chk && it.type === 'write' ? `<div class="fb y" role="status" data-rdbox><b>Your answer is saved.</b><p>A written answer has no single right wording. Check yours against this list:</p><ul>${(it.rubric || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${it.model ? `<details><summary>See a sample answer</summary><p style="white-space:pre-line">${esc(it.model)}</p></details>` : ''}<p class="rdrow">${rdBtn()}</p></div>` : chk ? `<div class="fb ${ok ? 'y' : 'n'}" role="status" data-rdbox><b>${ok ? (retry ? 'You got it on the second try! <span class="bem">👏</span>' : PRAISE[st.i % PRAISE.length]) : 'Not yet.'}</b>${ok ? '' : ` The answer is <b>${esc(String(key(it)).trim().replace(/\.$/, ''))}</b>${/[?!]$/.test(String(key(it)).trim()) ? '' : '.'}`}
       ${!ok && pickNote(it, a) ? `<p>${esc(pickNote(it, a))}</p>` : ''}
