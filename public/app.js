@@ -5113,6 +5113,62 @@ async function wsOpen(k, kind, btn){
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ws]'); if (!b) return; const k = kidById(b.dataset.id); if (!k) return;
   if (b.dataset.ws === 'any' && !((wsGot[k.id] || {}).now || []).some(x => x.kind === 'any')) return askYes('Make this week\'s worksheet?', `${k.nick} gets one weekly worksheet: ${WEEKLY_N} questions on the same topics as the weekly practice test. You can print it again until the end of ${wsDay(6)}, and the next one is ready on ${wsDay(7)}.`, 'Yes, make it', 'Not now', () => wsOpen(k, 'any', b));
   wsOpen(k, b.dataset.ws, b); });
+/* Practice record (Nehal 2027-01-02, "Printable homeschool record"): what a child did on Owlmark between two dates, to print or save.
+   Made in the browser from the results the parent already sees; nothing new is collected or sent. Parents only, on every plan.
+   It is a practice record. It must never say that it is an attendance record, a test score or an evaluation that a state asks for. */
+const recIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const recMin = x => { const m = (x.t1 - x.t0) / 60000; return x.t1 && x.t0 && m > 0 && m <= 180 ? Math.max(1, Math.round(m)) : null; }; // breaks are already out of t0 (awayTick); a longer time is an old result with a break in it
+const recTime = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`;
+const recDay = t => new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+function recData(k, from, to){
+  const a = new Date(from + 'T00:00:00').getTime(), e = new Date(to + 'T00:00:00'), z = e.setDate(e.getDate() + 1), at = x => x.t1 || x.t0;
+  const rows = (fam.hist[k.id] || []).filter(x => at(x) >= a && at(x) < z && x.n).sort((x, y) => at(x) - at(y)), subs = {}, skills = {};
+  for (const x of rows){
+    const s = subjOfResult(x), nm = SUBJ[s].name, key = SUBJ[s].pre + x.grade, m = recMin(x), o = subs[nm] = subs[nm] || { days: new Set(), min: 0, acts: 0, got: 0, n: 0 };
+    o.days.add(dayKey(at(x))); o.min += m || 0; o.acts++; o.got += x.got || 0; o.n += x.n;
+    const ts = TOPICS[key] || [], add = (id, g, n) => { const t = ts.find(t => t.id === id); if (!t || !n) return; const q = skills[key + id] = skills[key + id] || { s: nm, g: x.grade, t: t.name, got: 0, n: 0 }; q.got += g; q.n += n; }, mode = String(x.mode);
+    if (/^topic:(?!sim-)/.test(mode)) add(mode.slice(6), x.got || 0, x.n);
+    else if (x.tops) for (const [id, v] of Object.entries(x.tops)) add(id, v[0], v[1]);
+    else for (const [c, v] of Object.entries(x.skills || {})){ const own = ts.filter(t => (t.codes || []).includes(c)); if (own.length === 1) add(own[0].id, v[0], v[1]); }
+  }
+  return { rows, subs, skills: Object.values(skills).sort((x, y) => x.s.localeCompare(y.s) || ALLG.indexOf(x.g) - ALLG.indexOf(y.g) || x.t.localeCompare(y.t)), days: new Set(rows.map(x => dayKey(at(x)))).size, min: rows.reduce((n, x) => n + (recMin(x) || 0), 0), odd: rows.some(x => recMin(x) == null) };
+}
+const recAct = x => { const t = (TOPICS[SUBJ[subjOfResult(x)].pre + x.grade] || []).find(t => 'topic:' + t.id === x.mode), m = String(x.mode); return t ? 'Topic practice: ' + t.name : m.startsWith('topic:sim-') ? 'Simulation practice' : m.startsWith('topic:') ? 'Topic practice' : m === 'daily' ? 'Daily practice' : m === 'full' ? 'Full-length practice test' : m === 'weekly' ? 'Weekly practice test' : 'Quick sample'; };
+function recLay(box, k, from, to, log){
+  const d = recData(k, from, to), day = s => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), pc = o => `${o.got} of ${o.n} (${Math.round(o.got / o.n * 100)}%)`;
+  let pg, m; const page = first => { pg = document.createElement('div'); pg.className = 'wspage rec';
+    pg.innerHTML = `${first ? `<header><img src="/logo-owl.svg" alt="" width="52" height="52"><div><h1>Practice record</h1><p class="recp"><b>${esc(k.nick)}</b> · ${esc(gname(k.grade))} · ${day(from)} to ${day(to)}</p><p class="wsname"><b>Child’s full name:</b> <u></u></p></div></header>` : ''}<main></main><footer>&nbsp;</footer>`; box.appendChild(pg); m = pg.querySelector('main'); }, over = () => m.scrollHeight > m.clientHeight + 1;
+  const put = h => { const w = document.createElement('div'); w.innerHTML = h; const e = w.firstElementChild; m.appendChild(e); if (over() && m.children.length > 1){ e.remove(); page(); m.appendChild(e); } };
+  const table = (title, heads, rows, cls) => { let tb = null; const open = more => { const w = document.createElement('div'); w.innerHTML = `<section class="${cls}"><h2>${title}${more ? ', continued' : ''}</h2><table class="rect"><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody></tbody></table></section>`; const e = w.firstElementChild; m.appendChild(e); tb = e.querySelector('tbody'); };
+    open(); rows.forEach(r => { const tr = document.createElement('tr'); tr.innerHTML = r.map(c => `<td>${c}</td>`).join(''); tb.appendChild(tr);
+      if (over()){ tr.remove(); const sec = tb.closest('section'); const empty = !tb.children.length; if (empty) sec.remove(); page(); open(!empty); tb.appendChild(tr); } }); };
+  box.innerHTML = ''; page(true);
+  if (!d.rows.length) put('<p class="recnone">No finished practice in these dates. Choose other dates above.</p>');
+  else {
+    put(`<div class="rectl"><p><b>${d.days}</b> ${d.days === 1 ? 'day' : 'days'} with practice</p><p><b>${recTime(d.min)}</b> of practice</p><p><b>${d.rows.length}</b> ${d.rows.length === 1 ? 'activity' : 'activities'} finished</p></div>`);
+    table('By subject', ['Subject', 'Days', 'Time', 'Activities', 'Points earned'], Object.entries(d.subs).map(([n, o]) => [esc(n), o.days.size, recTime(o.min), o.acts, pc(o)]), 'rs');
+    if (d.skills.length) table('Skills practiced', ['Skill', 'Subject', 'Grade', 'Points earned'], d.skills.map(x => [esc(x.t), esc(x.s), x.g, pc(x)]), 'rk');
+    if (log) table('Every activity', ['Date', 'Subject', 'Activity', 'Time', 'Points'], d.rows.map(x => [recDay(x.t1 || x.t0), `${esc(SUBJ[subjOfResult(x)].name)}, ${x.grade === 'K' ? 'K' : 'grade ' + esc(x.grade)}`, esc(recAct(x)), recMin(x) == null ? 'not known' : recTime(recMin(x)), `${x.got}/${x.n}`]), 'rl');
+  }
+  put(`<section class="recown"><h2>Other learning to add by hand</h2><p>Books, writing, projects, field trips and lessons away from Owlmark.</p>${'<u></u>'.repeat(5)}<p class="recsg"><b>Parent:</b> <u></u> <b>Date:</b> <u></u></p></section>`);
+  put(`<p class="recnt">This is a record of finished practice on Owlmark, made by the parent. Time leaves out long breaks${d.odd ? ', and “not known” times are not in the totals' : ''}. Some questions are worth 2 points. Owlmark scores are not official test scores, and this page does not replace attendance, a test or an evaluation that your state asks for. State rules: owlmarkapp.com/homeschool</p>`);
+  const n = box.children.length; [...box.children].forEach((p, i) => { p.querySelector('footer').innerHTML = `<span>${esc(k.nick)} · ${day(from)} to ${day(to)}</span><span>owlmarkapp.com · Practice record · Page ${i + 1} of ${n}</span>`; });
+  return d;
+}
+async function recOpen(k){
+  const view = wsView(), v = view.v, now = new Date(), y = now.getFullYear() - (now.getMonth() < 6 ? 1 : 0), P = { year: [`${y}-07-01`, recIso(now)], month: [recIso(new Date(now.getFullYear(), now.getMonth(), 1)), recIso(now)], last: [recIso(new Date(now.getFullYear(), now.getMonth() - 1, 1)), recIso(new Date(now.getFullYear(), now.getMonth(), 0))] };
+  v.setAttribute('aria-label', 'Practice record'); v.dataset.t0 = document.title;
+  const o = document.createElement('div'); o.className = 'recbar'; o.innerHTML = `<label>Dates <select id="recp"><option value="year">This school year</option><option value="month">This month</option><option value="last">Last month</option><option value="own">My own dates</option></select></label><label>From <input type="date" id="reca" max="${recIso(now)}"></label><label>To <input type="date" id="recz" max="${recIso(now)}"></label><label class="recck"><input type="checkbox" id="recl" checked> List every activity</label><p class="err" role="alert"></p>`;
+  v.querySelector('.wsbar').after(o); const q = s => o.querySelector(s), pr = v.querySelector('#wsprint');
+  const draw = () => { const a = q('#reca').value, z = q('#recz').value, bad = !a || !z || a > z; q('.err').textContent = bad ? 'Choose a first day that comes before the last day.' : ''; pr.disabled = bad; if (bad) return;
+    recLay(view.box, k, a, z, q('#recl').checked); document.title = `Owlmark Practice Record ${k.nick} ${a.replace(/-/g, '')}-${z.replace(/-/g, '')}`; v.querySelector('.wsbar span').textContent = view.box.children.length === 1 ? '1 page' : `${view.box.children.length} pages`; wsFit(); };
+  const pick = p => { [q('#reca').value, q('#recz').value] = P[p]; draw(); };
+  q('#recp').onchange = e => { if (P[e.target.value]) pick(e.target.value); else q('#reca').focus(); };
+  q('#reca').onchange = q('#recz').onchange = () => { q('#recp').value = 'own'; draw(); }; q('#recl').onchange = draw;
+  await wsFonts(); if (!v.isConnected) return; pick('year'); q('#recp').focus();
+}
+const recCard = k => `<div class="asec recc"><h3>🗂️ Practice record to print</h3><p class="note">See the days, time, skills and scores for any dates, in all subjects. Print it or save it as a PDF for your homeschool binder.</p><div class="row-b"><button class="ghost" type="button" data-rec="${escA(k.id)}">Make a practice record</button></div></div>`;
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rec]'), k = b && !fam.kidMode && kidById(b.dataset.rec); if (k) recOpen(k); });
 /* The answers: owlmarkapp.com/#ws/<sheet number>, the address in the code on the sheet. */
 async function wsAnswers(id){
   const pv = document.getElementById('wsview'); if (pv && pv.shut) pv.shut(); // the answers never open behind a worksheet preview
@@ -5351,7 +5407,7 @@ function childPage(k){
         </div>${family(subj) ? pathCard(k, subj, mine) : ''}<div${kidV && !all.length ? ' hidden' : ''}>
         ${scoreCard(subj, tests, mine.filter(x => !tests.includes(x)))}
         ${pc.six}
-        <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td class="nw">${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td><span class="nw">${x.got}/${x.n} (${pctOf(x)}%)</span><span data-wprow="${escA(x.t0)}">${wpNote(k.id, x)}</span>${waLink(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${waDone(k, mine)}${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div></div>
+        <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td class="nw">${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td><span class="nw">${x.got}/${x.n} (${pctOf(x)}%)</span><span data-wprow="${escA(x.t0)}">${wpNote(k.id, x)}</span>${waLink(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${waDone(k, mine)}${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div>${kidV ? '' : recCard(k)}</div>
       </div>
       <div class="ccol">
         ${family(subj) && subj === 'math' ? wsCard(k) : ''}
@@ -5378,6 +5434,7 @@ FOLD_MQ.addEventListener('change', () => { if (curView() === 'family' && famEl.q
 function foldSum(c){
   const q = (s, r = c) => { const e = r.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, n = s => c.querySelectorAll(s).length, h = q('h3'), kidV = !!fam.kidMode;
   if (c.id === 'sccard'){ const l = c.closest('.cgrid').querySelector('.lastt'); return l ? `Last: ${l.dataset.t}, ${l.dataset.p}%` : c.querySelector('svg') ? 'Chart of tests and practice' : 'Nothing to show yet'; }
+  if (c.matches('.recc')) return 'Any dates, ready to print';
   if (c.matches('.daily')) return c.matches('.dailydone') && q('.ddone') ? '✓ Done for today' : '';
   if (c.matches('.wscard')) return c.querySelector('[data-ws=day]') ? 'Today\'s worksheet is ready' : kidV ? 'Unlocks after your 10 minutes' : 'One for today, one for the week';
   if (c.matches('.tpath')){ const on = [...c.querySelectorAll('.tpsteps li')].findIndex(l => l.className === 'on'); return on < 0 ? 'All steps done' : `Step ${on + 1} of 4: ${q('.tpsteps li.on span')}`; }
@@ -5393,8 +5450,8 @@ function foldSum(c){
   const r = q('.rwrow p') || 'Not set yet'; return r.length > 60 ? r.slice(0, 57) + '…' : r;
 }
 // The order on a phone (Nehal 2027-01-01). A re-check that waits comes right after the 10 minutes, its report after the scores.
-const FOLD_ORDER = ['.daily', '[data-do=recheck]', '.pcard', '.ptiles, .prog:not(:has(.pheat))', '.wscard', '.gcard', '#sccard', '.lp', '.sgrp', '.mkf', '.tpath', '.rdy', '.pheat', '.rwd', '.stks'];
-const foldRank = c => { const i = FOLD_ORDER.findIndex(s => c.matches(s) || c.querySelector(s)); return i < 0 ? 99 : i; }; // Recent activity is last
+const FOLD_ORDER = ['.daily', '[data-do=recheck]', '.pcard', '.ptiles, .prog:not(:has(.pheat))', '.wscard', '.gcard', '#sccard', '.lp', '.sgrp', '.mkf', '.tpath', '.rdy', '.pheat', '.rwd', '.stks', '.recc'];
+const foldRank = c => { const i = FOLD_ORDER.findIndex(s => c.matches(s) || c.querySelector(s)); return i < 0 ? 98 : c.matches('.recc') ? 99 : i; }; // Recent activity and the practice record are last
 function foldCards(k){
   if (!FOLD_MQ.matches) return;
   const g = famEl.querySelector('.cgrid'), all = []; if (!g) return;
