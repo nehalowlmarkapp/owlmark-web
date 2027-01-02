@@ -4810,10 +4810,10 @@ function readyCard(k, subj, mine){
   const help = skillLinks(r.codes, k, 3);
   return `<div class="asec rdy">${head}<p class="rlv ${r.lv[2]}"><b>${r.lv[1]}</b> <span>${r.p}% correct lately</span></p>
     <div class="rcats">${r.cats.map(c => { const has = c.raw >= READY_CAT_MIN && c.p != null, lv = has && READY_LV.find(l => c.p >= l[0]);
-      return `<div class="rc"><div class="rtop"><span>${esc(c.name)}</span>${has ? `<b class="${lv[2]}">${c.p}% · ${lv[1]}</b>` : '<small class="note">not enough practice yet</small>'}</div>${has ? `<div class="rbar ${lv[2]}" title="The line marks ${READY_LV[0][0]}%, on track"><i style="width:${c.p}%"></i><u style="left:${READY_LV[0][0]}%"></u></div>` : ''}</div>`; }).join('')}</div>
-    <p class="note rkey"><span class="ok">●</span> ${READY_LV[0][0]}% or more: on track <span class="mid">●</span> ${READY_LV[1][0]}–${READY_LV[0][0] - 1}%: close <span class="low">●</span> under ${READY_LV[1][0]}%: needs work</p>
-    ${help ? `<p class="note"><b>Most helpful to practice next:</b> ${help}</p>` : ''}
-    <p class="note"><small>An Owlmark estimate from the last 8 weeks of practice, with recent work counting more. It is not an official score and doesn't predict a test result.</small></p></div>`;
+      return `<div class="rc"><div class="rtop"><span>${esc(c.name)}</span>${has ? `<b class="${lv[2]}">${c.p}%<i> · ${lv[1]}</i></b>` : '<small class="note">not enough practice yet</small>'}</div>${has ? `<div class="rbar ${lv[2]}" title="The line marks ${READY_LV[0][0]}%, on track"><i style="width:${c.p}%"></i><u style="left:${READY_LV[0][0]}%"></u></div>` : ''}</div>`; }).join('')}</div>
+    <p class="note rkey"><span><b class="ok">●</b> ${READY_LV[0][0]}% or more: on track</span> <span><b class="mid">●</b> ${READY_LV[1][0]}–${READY_LV[0][0] - 1}%: close</span> <span><b class="low">●</b> under ${READY_LV[1][0]}%: needs work</span></p>
+    ${help ? `<p class="note rnext"><b>Most helpful to practice next:</b> <span>${help}</span></p>` : ''}
+    <p class="note"><small>An Owlmark estimate from the last 8 weeks of practice. It is not an official score or a prediction.</small></p></div>`;
 }
 /* Mistake fingerprint (Nick chose 2026-12-17): each missed question is sorted into a kind of mistake, using the
    same checks as the "Almost! Try once more" feedback (diagnose). Results save only the counts per kind ({kind: n}),
@@ -5355,7 +5355,7 @@ function foldSum(c){
   if (c.matches('.wscard')) return c.querySelector('[data-ws=day]') ? 'Today\'s worksheet is ready' : kidV ? 'Unlocks after your 10 minutes' : 'One for today, one for the week';
   if (c.matches('.tpath')){ const on = [...c.querySelectorAll('.tpsteps li')].findIndex(l => l.className === 'on'); return on < 0 ? 'All steps done' : `Step ${on + 1} of 4: ${q('.tpsteps li.on span')}`; }
   if (c.matches('.pcard')){ const d = n('.pdays li'), k = n('.pdays li.ok'); return d ? (k === d ? 'All days done' : `${k} of ${d} days done`) : c.querySelector('button') ? 'Not started yet' : q('.note b').replace(/:$/, '') + ', no plan days now'; }
-  if (c.matches('.rdy')) return q('.rlv') || `${q('.bignum')} answers so far`;
+  if (c.matches('.rdy')) return q('.rlv') ? `${q('.rlv b')} · ${q('.rlv span')}` : `${q('.bignum')} answers so far`;
   if (c.matches('.mkf')) return n('.mkrow') ? `${n('.mkrow')} to work on` : 'No repeat patterns yet';
   if (c.querySelector('.sgrp')) return ['h', 'p', 'm'].map((g, i) => `${q(`.sgrp.${g} summary b`)} ${[kidV ? 'to work on' : 'need help', 'practicing', 'mastered'][i]}`).join(' · ');
   if (c.querySelector('.goal')) return `${q('.goal .ring')} done this week`;
