@@ -20,6 +20,7 @@ import { billingOn, planOf, checkout, portal, closeBilling, webhook } from './bi
 import { videoGet } from './video.js';
 import { subjFor, BANK_PRE } from './subject.js';
 import { indexNow } from './indexnow.js';
+import { sgOf, sgClean } from './grades.js';
 
 const SITE = 'https://owlmarkapp.com';
 const CONSENT_VERSION = 'coppa-2026-12-15';
@@ -160,7 +161,7 @@ function cookie(req, name) {
 const sessionCookie = (v, maxAge) => `owl_sid=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 async function parentFrom(req, env) {
   const sid = cookie(req, 'owl_sid'); if (!sid) return null;
-  const row = await env.DB.prepare(`SELECT p.id, p.email, p.consent_version, p.consent_at, p.pw IS NOT NULL AS has_pw, p.email_verified_at IS NOT NULL AS verified, p.weekly_report, p.created_at AS p_at, s.via, s.created_at AS s_at, s.id_hash, s.kid_id
+  const row = await env.DB.prepare(`SELECT p.id, p.email, p.consent_version, p.consent_at, p.pw IS NOT NULL AS has_pw, p.email_verified_at IS NOT NULL AS verified, p.weekly_report, p.hs, p.created_at AS p_at, s.via, s.created_at AS s_at, s.id_hash, s.kid_id
     FROM sessions s JOIN parents p ON p.id = s.parent_id WHERE s.id_hash = ? AND s.expires_at > ?`)
     .bind(await sha(sid), now()).first();
   return row || null;
@@ -307,13 +308,13 @@ async function logout(req, env) {
 const GRADE_MAX = 3, GRADE_WIN = 365 * 86400000;
 const gradeLog = s => { try { return (JSON.parse(s || '[]') || []).filter(t => now() - t < GRADE_WIN); } catch (e) { return []; } };
 async function me(p, env) {
-  const kids = (await env.DB.prepare('SELECT id, nick, grade, color AS c, state, login, goal, pgoal AS pg, tts, wsave, carry, grade_log, reward FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
-    .map(({ grade_log, reward, ...k }) => { const l = gradeLog(grade_log); return { ...k, reward: rewardOf(reward), rewards: rewardsOf(reward), gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
+  const kids = (await env.DB.prepare('SELECT id, nick, grade, sg, color AS c, state, login, goal, pgoal AS pg, tts, wsave, carry, grade_log, reward FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results
+    .map(({ grade_log, reward, ...k }) => { const l = gradeLog(grade_log); return { ...k, sg: sgOf(k.sg), reward: rewardOf(reward), rewards: rewardsOf(reward), gradeLeft: Math.max(0, GRADE_MAX - l.length), gradeNext: l.length >= GRADE_MAX ? Math.min(...l) + GRADE_WIN : null }; });
   const res = (await env.DB.prepare('SELECT kid_id, t0, t1, grade, test, subj, mode, got, n, cats, missed, skills, mk, tops, blank FROM results WHERE parent_id = ? ORDER BY t0').bind(p.id).all()).results;
   const hist = {}, home = Object.fromEntries(kids.map(k => [k.id, k.state]));
   for (const r of res) (hist[r.kid_id] = hist[r.kid_id] || []).push({ ...r, kid_id: undefined, subj: subjFor(r, home[r.kid_id]), cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: r.mk ? JSON.parse(r.mk) : null, tops: r.tops ? JSON.parse(r.tops) : null });
   const fb = await env.DB.prepare('SELECT MAX(created_at) AS t FROM feedback WHERE parent_id = ?').bind(p.id).first();
-  return json({ ok: true, email: p.email, since: p.p_at, fbAt: fb && fb.t || null, hasPw: !!p.has_pw, verified: !!p.verified, report: await reportState(p, env), viaLink: p.via === 'link' && now() - p.s_at < 30 * 60000, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
+  return json({ ok: true, hs: !!p.hs, email: p.email, since: p.p_at, fbAt: fb && fb.t || null, hasPw: !!p.has_pw, verified: !!p.verified, report: await reportState(p, env), viaLink: p.via === 'link' && now() - p.s_at < 30 * 60000, consent: p.consent_version === CONSENT_VERSION, consentVersion: CONSENT_VERSION, kids, hist, plan: await planOf(p, env) });
 }
 
 /* ---------- kid logins ---------- */
@@ -367,9 +368,9 @@ async function kidSignIn(req, env) {
 }
 
 async function kidMe(p, env) {
-  const k = await env.DB.prepare('SELECT id, nick, grade, color AS c, state, goal, pgoal AS pg, tts, wsave, carry, picked, reward FROM kids WHERE id = ? AND parent_id = ?').bind(p.kid_id, p.id).first();
+  const k = await env.DB.prepare('SELECT id, nick, grade, sg, color AS c, state, goal, pgoal AS pg, tts, wsave, carry, picked, reward FROM kids WHERE id = ? AND parent_id = ?').bind(p.kid_id, p.id).first();
   if (!k) return fail(401, 'Please sign in.');
-  k.rewards = rewardsOf(k.reward); k.reward = k.rewards[0] || null;
+  k.sg = sgOf(k.sg); k.rewards = rewardsOf(k.reward); k.reward = k.rewards[0] || null;
   const res = (await env.DB.prepare('SELECT t0, t1, grade, test, subj, mode, got, n, cats, missed, skills, mk, tops, blank FROM results WHERE kid_id = ? ORDER BY t0').bind(k.id).all()).results
     .map(r => ({ ...r, subj: subjFor(r, k.state), cats: JSON.parse(r.cats || '{}'), missed: JSON.parse(r.missed || '[]'), skills: JSON.parse(r.skills || '{}'), mk: r.mk ? JSON.parse(r.mk) : null, tops: r.tops ? JSON.parse(r.tops) : null }));
   return json({ ok: true, kidMode: true, consent: true, kids: [k], hist: { [k.id]: res }, plan: await planOf(p, env) });
@@ -424,14 +425,17 @@ async function editKid(req, p, env, id) {
   if (!nickOk(nick)) return fail(400, 'Please use a short nickname, not a full name, email or number.');
   if (!GRADES.has(grade)) return fail(400, 'Please choose a grade.');
   // The grade is checked first: when it cannot change, nothing else on the form is saved either (a refused form used to save half).
-  const cur = await env.DB.prepare('SELECT grade, grade_log FROM kids WHERE id = ? AND parent_id = ?').bind(id, p.id).first();
+  const cur = await env.DB.prepare('SELECT grade, sg, grade_log FROM kids WHERE id = ? AND parent_id = ?').bind(id, p.id).first();
   if (!cur) return fail(404, 'Not found.');
-  if (cur.grade !== grade) {
+  // Another grade for one subject counts as a grade change too; setting both on one form is one change, and the first time is free.
+  const sg = d.sg === undefined || !p.hs ? cur.sg : sgClean(d.sg, grade), sgNew = (sg || '{}') !== (cur.sg || '{}');
+  if (cur.grade !== grade || (sgNew && cur.sg)) {
     const log = gradeLog(cur.grade_log);
     if (log.length >= GRADE_MAX) return fail(400, `You can change a child's grade up to ${GRADE_MAX} times a year. The next change opens on ${new Date(Math.min(...log) + GRADE_WIN).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.`);
     log.push(now());
     await env.DB.prepare('UPDATE kids SET grade_log = ? WHERE id = ? AND parent_id = ?').bind(JSON.stringify(log), id, p.id).run();
   }
+  if (sgNew) await env.DB.prepare('UPDATE kids SET sg = ? WHERE id = ? AND parent_id = ?').bind(sg, id, p.id).run();
   if (d.goal !== undefined) await env.DB.prepare('UPDATE kids SET goal = ? WHERE id = ? AND parent_id = ?').bind(goalOf(d.goal), id, p.id).run();
   if (d.pgoal !== undefined) await env.DB.prepare('UPDATE kids SET pgoal = ? WHERE id = ? AND parent_id = ?').bind(pgoalOf(d.pgoal), id, p.id).run();
   if (d.tts !== undefined) await env.DB.prepare('UPDATE kids SET tts = ? WHERE id = ? AND parent_id = ?').bind(d.tts === true ? 1 : 0, id, p.id).run();
@@ -528,7 +532,7 @@ async function exportData(p, env) {
   const data = {
     exported_at: new Date().toISOString(),
     parent: await env.DB.prepare('SELECT email, created_at, consent_version, consent_at FROM parents WHERE id = ?').bind(p.id).first(),
-    children: await q('SELECT id, nick, grade, state, reward, tts, wsave, carry, created_at FROM kids WHERE parent_id = ?'),
+    children: await q('SELECT id, nick, grade, sg, state, reward, tts, wsave, carry, created_at FROM kids WHERE parent_id = ?'),
     results: await q('SELECT kid_id, t0, t1, grade, test, subj, mode, got, n, cats, missed, skills, mk, tops, blank FROM results WHERE parent_id = ?'),
     worksheets: await q('SELECT id, kid_id, kind, slot, grade, qs, created_at FROM worksheets WHERE parent_id = ?'),
     progress: await q('SELECT kid_id, k, v, t FROM kid_state WHERE parent_id = ?'),
@@ -736,7 +740,7 @@ async function api(req, env, url, ctx) {
   if (path === '/api/updates/off' && m === 'POST') { await leaveUpdates(env, url.searchParams.get('t')); return json({ ok: true }); }
   if (path === '/api/updates/off' && m === 'GET') return Response.redirect('https://owlmarkapp.com/report.html#n=' + encodeURIComponent(url.searchParams.get('t') || ''), 302);
   // ?check=1: after a release, are the newest columns there? Answers yes or no and reads no family's data.
-  if (path === '/api/config' && m === 'GET' && url.searchParams.get('check') === '1') return json({ ok: true, db: await env.DB.prepare('SELECT carry, wsave, tts, pgoal, reward FROM kids LIMIT 0').all().then(() => true, () => false) });
+  if (path === '/api/config' && m === 'GET' && url.searchParams.get('check') === '1') return json({ ok: true, db: await env.DB.prepare('SELECT sg, carry, wsave, tts, pgoal, reward FROM kids LIMIT 0').all().then(() => true, () => false) });
   if (path === '/api/config' && m === 'GET') return json({ ok: true, billing: billingOn(env) });
   if (m !== 'GET') {
     // CSRF guard: state-changing calls must come from our own pages as JSON.
@@ -787,6 +791,9 @@ async function api(req, env, url, ctx) {
     return json({ ok: true, emailed, ...cred });
   }
   if (path === '/api/export' && m === 'GET') return exportData(p, env);
+  if (path === '/api/account/homeschool' && m === 'POST') { // off: every subject goes back to the child's own grade; '{}' keeps the yearly limit on grade changes
+    const on = (await req.json()).on === true; await env.DB.prepare('UPDATE parents SET hs = ? WHERE id = ?').bind(on ? 1 : 0, p.id).run();
+    if (!on) await env.DB.prepare(`UPDATE kids SET sg = '{}' WHERE parent_id = ? AND sg IS NOT NULL`).bind(p.id).run(); return json({ ok: true }); }
   if (path === '/api/account/password' && m === 'POST') return setPassword(req, p, env);
   if (path.startsWith('/api/account/re')) { const r = await reportApi(req, p, env, H, path, m); if (r) return r; }
   if (path === '/api/account/verify' && m === 'POST') {

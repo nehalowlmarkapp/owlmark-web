@@ -104,6 +104,11 @@ migrations.push(`ALTER TABLE kids ADD COLUMN wsave INTEGER NOT NULL DEFAULT 0`);
 // carry: the parent lets this child finish an unfinished practice on another device. Off (0) by default: then the unfinished practice
 // never leaves the device. On: its chosen answers and place are kept in kid_state under wipc.s for up to 30 days.
 migrations.push(`ALTER TABLE kids ADD COLUMN carry INTEGER NOT NULL DEFAULT 0`);
+// Another grade for math, reading or science, set by a parent (JSON {read: '3'}; only subjects that differ from the child's grade). See src/grades.js.
+migrations.push(`ALTER TABLE kids ADD COLUMN sg TEXT`);
+// Homeschool tools (practice record, a grade for each subject), turned on by a parent on the Account page (0/1). Off for everyone: public school
+// families must see nothing new (Nehal 2027-01-02).
+migrations.push(`ALTER TABLE parents ADD COLUMN hs INTEGER NOT NULL DEFAULT 0`);
 
 // "Report a problem" on a question: counts only (question id, fixed reason, state-grade-subject, day). No account,
 // child, device or free text is stored, so children and guests can use it.

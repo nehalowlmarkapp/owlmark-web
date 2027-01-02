@@ -3,6 +3,7 @@
 // pages; this file decides whether a sheet may be made, remembers which questions are on it (never any answers of the
 // child), and hands that list back for a reprint or for the answer page behind the code on the sheet.
 import { planOf } from './billing.js';
+import { gradeFor } from './grades.js';
 
 const DAY = 86400000, GRADES = new Set(['K', '1', '2', '3', '4', '5', '6', '7', '8']), MIN_Q = 4, MAX_Q = { day: 12, any: 20 }; // the weekly sheet is as long as the weekly practice test
 export const KEEP_DAYS = 90;
@@ -28,8 +29,9 @@ export async function worksheet(p, env, url, req, json, fail, unseal) {
   }
   const d = m === 'POST' ? await req.json() : {}, kidId = String((m === 'POST' ? d.kid : url.searchParams.get('kid')) || '');
   if (p.kid_id && p.kid_id !== kidId) return fail(403, 'Not allowed.');
-  const kid = await env.DB.prepare('SELECT id, grade FROM kids WHERE id = ? AND parent_id = ?').bind(kidId, p.id).first();
+  const kid = await env.DB.prepare('SELECT id, grade, sg FROM kids WHERE id = ? AND parent_id = ?').bind(kidId, p.id).first();
   if (!kid) return fail(404, 'Child not found.');
+  kid.grade = gradeFor(kid, 'math'); // worksheets are math
   if (!paid) return fail(403, 'Worksheets come with a paid plan that includes math.');
   const tz = String((m === 'POST' ? d.tz : url.searchParams.get('tz')) || ''), today = dayIn(Date.now(), tz), week = monday(today);
   const slotOf = { day: today, any: week };
