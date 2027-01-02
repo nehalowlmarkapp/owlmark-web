@@ -64,7 +64,7 @@ N.colony = { name: 'Founding the Georgia colony',
 
 N.royal = { name: 'From trustees to a royal colony',
   big: 'Have you ever joined a club with so many rules that people wanted to quit? Georgia\'s first settlers felt that way. The trustees banned rum, large farms and slavery. In about twenty years the rules were gone, and the colony became a very different place.',
-  words: [['Royal colony', 'A colony ruled by a governor whom the king chooses.'], ['Assembly', 'A group of elected lawmakers.'], ['Plantation', 'A very large farm that grows a crop to sell.'], ['Enslaved', 'Forced to work with no pay and no freedom.'], ['Indigo', 'A plant used to make blue dye.'], ['Ban', 'A rule that forbids something.']],
+  words: [['Royal colony', 'A colony ruled by a governor who is chosen by the king.'], ['Assembly', 'A group of elected lawmakers.'], ['Plantation', 'A very large farm that grows a crop to sell.'], ['Enslaved', 'Forced to work with no pay and no freedom.'], ['Indigo', 'A plant used to make blue dye.'], ['Ban', 'A rule that forbids something.']],
   rules: ['The trustees wanted small farms where families did their own work, so they limited land and banned rum and slavery.', 'Settlers complained, and the trustees gave in one rule at a time.', 'Slavery became legal in 1751. In about 25 years, some 18,000 people were enslaved in Georgia.', 'The trustees\' rule ended in 1752. The first royal governor, John Reynolds, arrived in 1754, and voters elected an assembly.', 'The colony sold rice, indigo, lumber and deerskins.'],
   pic: tbl(['', 'Under the trustees', 'As a royal colony'], [['Who ruled', 'Trustees in Britain', 'A governor chosen by the king'], ['Voice for colonists', 'Very little', 'An elected assembly'], ['Land', 'Small farms', 'Large plantations allowed'], ['Slavery', 'Banned until 1751', 'Legal, and growing fast']]), cap: 'Compare Georgia before and after.',
   ex: { q: 'What replaced the rule of the trustees?', steps: ['The trustees gave the colony back to the king in 1752.', 'A colony that belongs to the king is a royal colony.', 'The king chose a governor to lead it.'], a: 'A royal governor, with an elected assembly' },
@@ -72,7 +72,7 @@ N.royal = { name: 'From trustees to a royal colony',
   watch: 'Be careful not to think that royal means no voice. Under the king\'s governor, colonists had an elected assembly, which the trustees had never given them.',
   tip: 'Three changes came together in the early 1750s: slavery legal, trustees out, king in.',
   life: 'You can see why rules need the support of the people who live under them. When enough settlers refused to follow a rule, it did not last.',
-  test: 'Expect a chart that compares the trustee and royal periods, and a question asking what changed, why, or whom it helped and hurt.',
+  test: 'Expect a chart that compares the trustee and royal periods, and a question asking what changed, why, or who was helped and hurt.',
   links: ['colony', 'revolution', 'growth'],
   quick: [['Name two things the trustees banned.', 'Any two of rum, slavery and large farms'], ['When did slavery become legal in Georgia?', '1751'], ['Who was the first royal governor?', 'John Reynolds'], ['Name two goods that the colony sold.', 'Any two of rice, indigo, lumber and deerskins'], ['Challenge: Who gained and who lost when the trustees\' rules were dropped?', 'Planters gained land and wealth, and thousands of Africans lost their freedom']] };
 
