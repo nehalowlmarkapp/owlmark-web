@@ -95,6 +95,7 @@ ${table(['Grades', 'What is there'], [
 <li><b>Pick any topic in the grade.</b> Match the practice to what you taught this week, in any order.</li>
 <li><b>Or follow a plan.</b> The 36-week plan follows a school calendar, and you can move to the week before or after.</li>
 <li><b>A weekly email.</b> It shows the days practiced, the skills covered and the share of answers that were right.</li>
+<li><b>A different grade for each subject.</b> Turn on homeschool tools on your Account page to set grade 5 for math and grade 3 for reading.</li>
 <li><b>State test practice if you want it.</b> It is there for all 50 states and DC, and you can leave it out.</li>
 </ul>
 <h2>What Owlmark does not do</h2>
@@ -102,7 +103,6 @@ ${table(['Grades', 'What is there'], [
 <li><b>It does not replace your curriculum.</b> There is no full writing program, and there are no high school courses.</li>
 <li><b>It does not keep your legal records.</b> Keep your own attendance and portfolio in the way your state asks.</li>
 <li><b>It does not count as a required yearly test.</b> Our practice scores are not official scores.</li>
-<li><b>It uses one grade for each child.</b> Today you cannot set grade 5 for math and grade 3 for reading.</li>
 </ul>
 <h2>What it costs</h2>
 ${PLANS}
@@ -111,7 +111,7 @@ ${ask('')}
 <h2>Find your state</h2>
 <p>Homeschool rules are different in every state, so check your state education department’s website for notices, records and testing. These pages explain the main rules in plain words, with links to the official sources:</p>
 <p>${[...STATES, { slug: 'florida', name: 'Florida' }].sort((x, y) => x.name < y.name ? -1 : 1).map(s => `<a href="/homeschool/${s.slug}">${s.name}</a>`).join(' · ')}</p>
-<p>More states are coming. For the school tests in every state, <a href="/state-tests/">pick your state</a>.</p>`,
+<p>For the school tests in every state, <a href="/state-tests/">pick your state</a>.</p>`,
   faq: [
     ['Is Owlmark a full homeschool curriculum?', 'No. Owlmark gives lessons, practice and study guides for math and ELA reading from Kindergarten to grade 8, and science from grade 3. Use it beside your main curriculum.'],
     ['Can I use Owlmark with more than one child?', 'Yes. Every plan covers up to 3 children, and each child has their own grade, practice and progress.'],
