@@ -1,5 +1,6 @@
 import { planOf } from './billing.js';
 import { gradeFor } from './grades.js';
+import { hswOf, offOn } from './hs-week.js';
 import { subjFor, BANK_PRE } from './subject.js';
 // Weekly progress report email, sent on Sunday mornings to the parent and to up to 2 other adults
 // the parent adds (e.g. the other parent), after each of them confirms their address.
@@ -52,7 +53,7 @@ function newWin(list, ws, old = new Set()){
   return t.some(x => x.t0 >= ws && x.got / x.n >= .8 && !was.has(key(x)));
 }
 // One child's week in one subject. rows = that subject's results from the last 8 weeks.
-function kidWeek(nm, kid, rows, t, old) {
+function kidWeek(nm, kid, rows, t, old, hsw) {
   const ws = mondayOf(t), week = rows.filter(r => r.t0 >= ws), prev = rows.filter(r => r.t0 >= ws - WEEK && r.t0 < ws);
   const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
   const n = sum(week, r => r.n), got = sum(week, r => r.got), pn = sum(prev, r => r.n), pgot = sum(prev, r => r.got);
@@ -101,7 +102,7 @@ function kidWeek(nm, kid, rows, t, old) {
   const dset = tenDays(rows);
   const dailyDays = tenDays(week).size;
   let streak = 0; { const d = new Date(t); if (!dset.has(dk(+d))) d.setTime(+d - DAY);
-    for (let i = 0; i < 60; i++, d.setTime(+d - DAY)) { const wd = new Date(dk(+d) + 'T12:00:00Z').getUTCDay(); if (dset.has(dk(+d))) streak++; else if (wd !== 0 && wd !== 6) break; } }
+    for (let i = 0; i < 60; i++, d.setTime(+d - DAY)) { const wd = new Date(dk(+d) + 'T12:00:00Z').getUTCDay(); if (dset.has(dk(+d))) streak++; else if (wd !== 0 && wd !== 6 && !offOn(hsw, dk(+d))) break; } }
   return { kid, goalGot: got, weeklyDone, fullMon: rows.some(r => testDone(r) && (r.t1 || r.t0) >= monthOf(t)), weak: weakWin(rows, ws), fresh: newWin(rows, ws, old), mon: new Date(t).toLocaleDateString('en-US', { month: 'long', timeZone: 'America/New_York' }), dailyDays, streak, sets: week.length, n, score: pct(got, n), prev: n >= 10 && pn >= 10 ? pct(pgot, pn) : null, mins,
     days: byDay.filter(d => d.n).length, byDay, heat, ws, log, skills, next, cats, trend, full };
 }
@@ -174,6 +175,7 @@ function subjectHtml(subj, x, w) {
 
 // Highlights and next week's goals, worked out from the numbers (no fixed praise).
 function insights(w) {
+  const off = w.off;
   const hi = [], next = [], subs = Object.entries(w.subj);
   for (const [subj, x] of subs) {
     if (!x.sets) { if (subs.some(([, y]) => y.sets)) next.push(`Do a few ${shown(subj).toLowerCase()} days too. The daily 10 minutes is an easy way to start.`); continue; }
@@ -199,6 +201,7 @@ function insights(w) {
   const bySub = next.reduce((o, l) => { const k = l.split(':')[0]; (o[k] = o[k] || []).push(l); return o; }, {}), mixed = [];
   for (let i = 0; mixed.length < next.length; i++) for (const k of Object.keys(bySub)) if (bySub[k][i]) mixed.push(bySub[k][i]);
   next.splice(0, next.length, ...mixed);
+  if (off) next.splice(0, next.length, `Family break until ${new Date(off + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}. Enjoy it!`);
   if (!hi.length) hi.push('Got started this week. Every question helps.');
   return { hi: hi.slice(0, 3), next: next.slice(0, 3) };
 }
@@ -270,6 +273,8 @@ async function familyWeeks(env, p, t) {
   const kids = (await env.DB.prepare('SELECT id, nick, grade, sg, state, goal, pgoal FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results;
   // Plan-day progress the app saved this week (goal.wk), and whether a paid plan is on.
   const paid = (await planOf(p, env)).active;
+  const fw = await env.DB.prepare('SELECT hs, hsw FROM parents WHERE id = ?').bind(p.id).first(), hsw = fw && fw.hs ? hswOf(fw.hsw) : null;
+  const off = (offOn(hsw, new Date(t + DAY).toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) || [])[1]; // tomorrow is in a family break: its last day
   const sums = {};
   for (const r of (await env.DB.prepare(`SELECT kid_id, v FROM kid_state WHERE parent_id = ? AND k = 'goal.wk'`).bind(p.id).all()).results) {
     try { const v = JSON.parse(r.v); if (v && v.wk > t - 8 * DAY) sums[r.kid_id] = v; } catch (e) {}
@@ -283,8 +288,8 @@ async function familyWeeks(env, p, t) {
     (old[r.kid_id] = old[r.kid_id] || new Set()).add((subjFor(r, home[r.kid_id]) || '') + '|' + r.grade + '|' + r.mode);
   const weeks = kids.map(k => { const mine = all.filter(r => r.kid_id === k.id), by = (sums[k.id] || {}).by || {};
     // Science and social studies join the report only for a child who has practiced it in the last 8 weeks (most states and grades have no science test).
-    const subj = Object.fromEntries([['Math', 'math'], ['Reading', 'read'], ['Science', 'sci'], ['Social Studies', 'soc'], ['Civics', 'civ']].filter(([S]) => (S !== 'Science' && S !== 'Social Studies' && S !== 'Civics') || mine.some(r => subjectOf(nm, r) === S)).map(([S, s]) => [S, { ...kidWeek(nm, k, mine.filter(r => subjectOf(nm, r) === S), t, old[k.id]), plan: by[s] }]));
-    return { kid: k, subj, paid,
+    const subj = Object.fromEntries([['Math', 'math'], ['Reading', 'read'], ['Science', 'sci'], ['Social Studies', 'soc'], ['Civics', 'civ']].filter(([S]) => (S !== 'Science' && S !== 'Social Studies' && S !== 'Civics') || mine.some(r => subjectOf(nm, r) === S)).map(([S, s]) => [S, { ...kidWeek(nm, k, mine.filter(r => subjectOf(nm, r) === S), t, old[k.id], hsw), plan: by[s] }]));
+    return { kid: k, subj, paid, off,
     ready: paid ? readiness(nm, all.filter(r => r.kid_id === k.id && r.grade === gradeFor(k, r.subj)), t) : null }; });
   return { weeks, all };
 }

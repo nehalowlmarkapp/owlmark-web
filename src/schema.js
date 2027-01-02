@@ -113,6 +113,8 @@ migrations.push(`ALTER TABLE parents ADD COLUMN hs INTEGER NOT NULL DEFAULT 0`);
 // hsr: email the parent about two weeks before a date on the list (0/1), off until the parent turns it on.
 migrations.push(`ALTER TABLE kids ADD COLUMN hsc TEXT`);
 migrations.push(`ALTER TABLE parents ADD COLUMN hsr INTEGER NOT NULL DEFAULT 0`);
+// hsw: the family's school days and breaks as JSON (src/hs-week.js), used only while the homeschool switch is on.
+migrations.push(`ALTER TABLE parents ADD COLUMN hsw TEXT`);
 
 // "Report a problem" on a question: counts only (question id, fixed reason, state-grade-subject, day). No account,
 // child, device or free text is stored, so children and guests can use it.

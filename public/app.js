@@ -608,11 +608,12 @@ function plGet(){ let v = null; try { v = JSON.parse(localStorage.getItem(plKey(
 function plSet(v){ try { v ? localStorage.setItem(plKey(), JSON.stringify({ ...v, at: Date.now() })) : localStorage.removeItem(plKey()); syncMark(plKey()); } catch(e){} }
 let planWeek = null;
 // This week of the plan: the school-year week for today, plus any shift the parent chose ("Make this our week").
-function planNow(sv, pl){ const c = PLANS.current(sv.start, pl.weeks.length), sh = sv.shift || 0; return sh ? { ...c, n: Math.max(1, Math.min(pl.weeks.length, c.n + sh)) } : c; }
+// With family breaks, a plan that was moved back keeps going after the school-year calendar ends, up to its last week.
+function planNow(sv, pl){ const sh = sv.shift || 0, c = PLANS.current(sv.start, pl.weeks.length + ((PLANS.off || []).length && sh < 0 ? -sh : 0)); return sh ? { ...c, n: Math.max(1, Math.min(pl.weeks.length, c.n + sh)) } : c; }
 const newPlan = () => ({ start: PLANS.schoolStart(), done: {}, shift: 0, v: 2 });
 const dayLabel = d => d.test === 'full' ? 'Full-length practice test' : (d.test === 'sample' ? 'Mixed review of the last 4 weeks' : (d.review ? 'Review: ' : '') + ((topicsFor().find(t => t.id === d.topic) || {}).name || d.topic));
 // The day the plan picks up again after a school break ("January 4").
-const brkBack = (pl, start, n) => { const w = PLANS.schedule(pl, start).weeks[n - 1]; return w && w.mon ? new Date(w.mon).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }).replace(' ', '\u00a0') : ''; };
+const brkBack = (pl, start, n) => { if ((PLANS.off || []).length) return new Date(PLANS.back()).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }).replace(' ', '\u00a0'); const w = PLANS.schedule(pl, start).weeks[n - 1]; return w && w.mon ? new Date(w.mon).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }).replace(' ', '\u00a0') : ''; };
 function planHtml(){
   const pl = planOf(); if (!pl) return '';
   const head = '<h3 class="sech" style="margin-top:28px">Weekly practice plan';
@@ -622,9 +623,9 @@ function planHtml(){
   if (!sv && fam.kidMode) return `${head}</h3><p class="note">Your plan has one theme a week and 3 short practice days. Each day starts with a quick lesson, then ${PLAN_DAY_N} questions. You'll start at week ${PLANS.current(PLANS.schoolStart(), pl.weeks.length).n}, right where your class is this year.</p><button class="sun" type="button" id="plstart">Start my plan</button>`;
   if (!sv) return `${head}</h3><p class="note">36 weeks (a full 180-day school year), one theme a week, three short practice days (about 15 minutes each). Full-length practice tests come in weeks 3, 15 and 32, ahead of the fall, winter and spring ${ccMode() || st.subject === 'sci' ? 'testing seasons' : 'FAST windows'}. The plan follows the school calendar: it pauses for Thanksgiving and winter break, and three-day-weekend weeks and Halloween week are light, with one short set. The plan follows the school year, so starting today puts your child at week ${PLANS.current(PLANS.schoolStart(), pl.weeks.length).n}. You can move to an earlier or later week any time.</p><button class="ghost" type="button" id="plstart">Start the weekly plan</button>`;
   const now = planNow(sv, pl), cur = now.n, w = planWeek || cur, wk = PLANS.schedule(pl, sv.start).weeks[w - 1], light = wk.kind === 'light';
-  const when = wk.mon ? new Date(wk.mon).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+  const when = wk.mon && !(now.brk && !planWeek && (PLANS.off || []).length) ? new Date(wk.mon).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '', onDay = when || (now.brk && (PLANS.off || []).length ? brkBack() : '');
   return `${head} · Week ${w} of ${pl.weeks.length}${w === cur ? (now.brk ? ' (after the break)' : ' (this week)') : ''}</h3>
-    ${now.brk && !planWeek ? `<p class="note"><b>${esc(now.brk)}:</b> no practice planned right now. Enjoy the break! Week ${cur} starts${when ? ' on ' + when : ' when school is back'}. ${fam.kidMode ? 'You can' : 'Your child can'} start early, but there is no need to.</p>` : ''}
+    ${now.brk && !planWeek ? `<p class="note"><b>${esc(now.brk)}:</b> no practice planned right now. Enjoy the break! Week ${cur} starts${onDay ? ' on ' + onDay : ' when school is back'}. ${fam.kidMode ? 'You can' : 'Your child can'} start early, but there is no need to.</p>` : ''}
     <p style="margin:0 0 8px"><b>${esc(wk.title)}</b>${when ? ` <span class="note">· week of ${when}</span>` : ''}</p>
     ${light ? `<p class="note"><b>Light week (${esc(wk.why)}).</b> Day 1 is plenty this week; days 2 and 3 are optional.</p>` : ''}
     <ol class="pdays">${wk.days.map((d, i) => { const dn = sv.done[`${w}-${i}`]; return `<li class="${dn ? 'ok' : ''}"><span class="pd">${dn ? '✓ ' : ''}Day ${i + 1}${light && i ? ' (optional)' : ''}</span><span class="pl">${esc(dayLabel(d))}${i === 1 && d.topic && d.topic === wk.days[0].topic ? ', second set' : ''}${d.test === 'full' ? '' : ` · ${PLAN_DAY_N} questions`}</span>${dn ? doneOn(dn) : ''}<span class="row-b">${d.topic && !d.review && lessonOf(d.topic) && !(i && wk.days[0].topic === d.topic) ? `<button type="button" class="ghost" data-lesson="${escA(d.topic)}">📘 Lesson</button>` : ''}<button type="button" class="${dn || now.brk ? 'ghost' : 'sun'}" data-pday="${i}">${dn ? 'Do again' : now.brk && w >= cur ? 'Start early' : 'Start'}</button></span></li>`; }).join('')}</ol>
@@ -1038,6 +1039,7 @@ async function loadFam(again){
     if (fam.state === 'loading' && location.protocol !== 'file:' && !(again >= 2)){ await new Promise(r => setTimeout(r, again === 1 ? 3000 : 1000)); return loadFam(again === 1 ? 2 : 1); }
     if (fam.state !== 'out') fam = { state: location.protocol === 'file:' || !/owlmarkapp\.com|localhost|127\.0\.0\.1/.test(location.hostname) ? 'offline' : 'out', kids: [], hist: {} }; }
   try { if (fam.state !== 'offline') localStorage.setItem('owl.sess', sessSay()); } catch(e){} sessNew = false;
+  try { PLANS.off = (fam.hsw && fam.hsw.b) || []; } catch(e){}
   if (fam.state === 'out') inHint(false); else if (fam.state === 'in'){ lpClean(); waClean(); }
   const packNew = packCheck();
   document.documentElement.classList.remove('maybein');
@@ -1091,7 +1093,7 @@ const sameTest = (a, b) => a.grade === b.grade && a.test === b.test && a.mode ==
    Nothing is taken away: practice finished before STK_CUT still earns the bronze, silver and gold levels by the old
    numbers (STK_OLD), worked out from the saved results, so it is the same on every device. */
 const dayOf = x => new Date(new Date(x.t1 || x.t0).toDateString()).getTime();
-const brkDay = t => { try { const s = PLANS.schoolStart(t), c = PLANS.today(s, 36, t); return !c.n; } catch(e){ return false; } }; // a school break in the plan's calendar
+const brkDay = t => { try { if (PLANS.off && PLANS.off.length && PLANS.isOff(t)) return true; const s = PLANS.schoolStart(t), c = PLANS.today(s, 36, t); return !c.n; } catch(e){ return false; } }; // a school break in the plan's calendar
 function streakW(h){   // best run of practice days in a row; weekends and school breaks never break it (same rule as dailyStreak)
   const set = new Set(h.map(dayOf)); if (!set.size) return 0;
   const days = [...set].sort((a, b) => a - b); let best = 0, run = 0;
@@ -5177,6 +5179,76 @@ async function recOpen(k){
   q('#reca').onchange = q('#recz').onchange = () => { q('#recp').value = 'own'; draw(); }; q('#recl').onchange = draw;
   await wsFonts(); if (!v.isConnected) return; pick('year'); q('#recp').focus();
 }
+/* Family week (homeschool switch only, paid plans): this week's plan days of every child on the family's school days, and the family breaks.
+   Nothing is saved but the school days and breaks (fam.hsw, src/hs-week.js). The places are worked out from the plans' own checkmarks each time:
+   the week's plan days are spread evenly, a day that was missed moves to the next school day, and no day gets more than it has to. */
+const HW_D = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], HW_S = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const hwSet = () => ({ d: (fam.hsw && fam.hsw.d) || [1, 2, 3, 4, 5], b: (fam.hsw && fam.hsw.b) || [] });
+const hwDate = (s, y) => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', ...(y ? { year: 'numeric' } : {}) });
+const hwDay = i => { const d = new Date(weekStart()); d.setDate(d.getDate() + i); d.setHours(12); return +d; }, hwIso = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const hwOn = () => fam.state === 'in' && !fam.kidMode && fam.hs && PLANS.schedule && fam.kids.some(k => CORE.some(s => family(s) && planFor(SUBJ[s].pre + gradeOf(k, s), k.state)));
+// One child's plan days this week: list in plan order, start: subjects whose plan is not started, brk: name of a break.
+function hwItems(k){
+  const list = [], start = []; let brk = '';
+  CORE.forEach((s, o) => { const bk = SUBJ[s].pre + gradeOf(k, s), pl = planFor(bk, k.state); if (!family(s) || !pl) return;
+    let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){}
+    const now = sv && sv.done ? planNow(sv, pl) : PLANS.current(PLANS.schoolStart(), pl.weeks.length); if (now.brk){ brk = now.brk; return; }
+    if (!sv || !sv.done){ start.push(s); return; }
+    const wks = PLANS.schedule(pl, sv.start).weeks, days = n => { const wk = wks[n - 1]; return wk ? wk.days.slice(0, wk.kind === 'light' ? 1 : 9).map((d, i) => ({ s, o, w: n, i, t: sv.done[`${n}-${i}`], name: pdName(bk, d) })) : []; };
+    // Left from last week: only when that week was begun, so a plan that starts today does not open with a pile of old work.
+    const ws = weekStart(), last = days(now.n - 1), was = x => x.t && !(x.t >= ws); if (last.some(was)) list.push(...last.filter(x => !was(x)).map(x => ({ ...x, late: 1 })));
+    list.push(...days(now.n)); });
+  return { list: list.sort((a, b) => (b.late || 0) - (a.late || 0) || a.i - b.i || a.o - b.o), start, brk };
+}
+// Puts the list on school days (0 Monday to 6 Sunday). today: 0 to 6. Returns the same items with day, or day null when no school day is left.
+function hwPlace(list, days, today){
+  const ws = weekStart(), fresh = list.filter(x => !x.late), load = {}, left = days.filter(d => d >= today);
+  const at = x => days.length ? x.late ? days[0] : days[Math.floor(fresh.indexOf(x) * days.length / fresh.length)] : null;
+  const out = list.map(x => ({ ...x, was: at(x), day: null }));
+  out.forEach(x => { if (x.t){ x.day = x.t >= ws ? Math.min(6, Math.round((new Date(x.t).setHours(0, 0, 0, 0) - ws) / 864e5)) : x.was; load[x.day] = (load[x.day] || 0) + 1; } });
+  const open = out.filter(x => !x.t), cap = Math.max(2, Math.ceil((open.length + (load[left[0]] || 0)) / (left.length || 1))); let from = left[0];
+  for (const x of open){ if (!left.length) break; let d = Math.max(x.was, from), i = left.findIndex(y => y >= d); if (i < 0) i = left.length - 1;
+    while (i < left.length - 1 && (load[left[i]] || 0) >= cap) i++;
+    x.day = from = left[i]; load[x.day] = (load[x.day] || 0) + 1; }
+  return out;
+}
+let hwOpen = false, hwMsg = '';
+function hwIn(){
+  const set = hwSet(), today = (new Date().getDay() + 6) % 7, iso = HW_D.map((_, i) => hwIso(hwDay(i))), off = i => PLANS.isOff(hwDay(i)), days = set.d.map(d => d - 1).filter(i => !off(i));
+  const kids = fam.kids.map(k => { const r = hwItems(k); return { k, ...r, list: hwPlace(r.list, days, today) }; }), one = kids.length === 1;
+  const item = (k, x) => `<li class="${x.t ? 'ok' : ''}">${x.t ? `<span>✓ ${SUBJ[x.s].name} Day ${x.i + 1}: ${esc(x.name)}</span>` : `<button type="button" class="linkbtn" data-hwgo="${escA(k.id)}" data-s="${x.s}" data-w="${x.late ? x.w : ''}" data-day="${x.i}">${SUBJ[x.s].name} Day ${x.i + 1}: ${esc(x.name)}</button>${x.late ? '<small>From last week</small>' : x.day != null && x.day !== x.was ? `<small>Moved from ${HW_D[x.was]}</small>` : ''}`}</li>`;
+  const cell = i => kids.map(({ k, list }) => { const a = list.filter(x => x.day === i); return a.length ? `${one ? '' : `<b class="hwn">${esc(k.nick)}</b>`}<ul>${a.map(x => item(k, x)).join('')}</ul>` : ''; }).join('');
+  const show = HW_D.map((_, i) => i).filter(i => set.d.includes(i + 1) || kids.some(x => x.list.some(y => y.day === i)));
+  const grid = kids.some(x => x.list.length) ? `<div class="hwg">${show.map(i => `<div class="hwd${i === today ? ' now' : ''}"><h4>${HW_D[i]}${i === today ? ' <em>today</em>' : ''}</h4>${cell(i) || `<p class="note">${off(i) ? 'Family break' : i < today ? 'Nothing done' : 'Nothing planned'}</p>`}</div>`).join('')}</div>` : '';
+  const rest = kids.map(({ k, list }) => { const a = list.filter(x => x.day == null); return a.length ? `<div class="hwl"><b class="hwn">${one ? 'Still open this week' : `${esc(k.nick)}: still open this week`}</b><ul>${a.map(x => item(k, { ...x, was: null })).join('')}</ul></div>` : ''; }).join('');
+  const brk = [...new Set(kids.filter(x => x.brk).map(x => x.brk))].map(b => `<p class="note"><b>${esc(b)}:</b> no plan days this week. The plan goes on the week of ${hwDate(hwIso(PLANS.back()))}.</p>`).join('');
+  const start = kids.flatMap(({ k, start }) => start.map(s => `<li><button type="button" class="linkbtn" data-hwgo="${escA(k.id)}" data-s="${s}" data-w="" data-day="">Start the ${SUBJ[s].name.toLowerCase()} plan${one ? '' : ` for ${esc(k.nick)}`}</button></li>`)).join('');
+  const t0 = iso[today], bs = set.b.filter(([, l]) => l >= t0);
+  return `<h3>🗓️ Family week</h3><p class="note">${one ? 'This week’s plan days' : 'Every child’s plan days this week'}, spread over your school days. Work that was missed moves to the next school day.</p>${brk}${grid}${rest}${start ? `<ul class="hws">${start}</ul>` : ''}
+    <details class="hwset" ${hwOpen ? 'open' : ''}><summary>School days and family breaks</summary>
+    <fieldset><legend>School days</legend><div class="hwdays">${HW_D.map((d, i) => `<label><input type="checkbox" data-hwd="${i + 1}" ${set.d.includes(i + 1) ? 'checked' : ''} aria-label="${d}"><span aria-hidden="true">${HW_S[i]}</span></label>`).join('')}</div></fieldset>
+    <h4>Family breaks</h4><p class="note">For summer, a trip or a new baby. The weekly plan waits and goes on where it stopped, and streaks do not break. A week is off when at least three of its weekdays are.</p>
+    ${bs.length ? `<ul class="hwb">${bs.map(([f, l]) => `<li><span>${hwDate(f)} to ${hwDate(l, 1)}</span><button type="button" class="linkbtn" data-hwx="${f}">${f < t0 ? 'End it today' : 'Remove'}<span class="sr"> (break from ${hwDate(f)})</span></button></li>`).join('')}</ul>` : ''}
+    <form class="hwf" novalidate><div><label for="hwf1">First day off</label><input type="date" id="hwf1" min="${t0}"></div><div><label for="hwf2">Last day off</label><input type="date" id="hwf2" min="${t0}"></div><button type="submit" class="ghost">Add a break</button></form>
+    <p class="note hwm" role="status">${esc(hwMsg)}</p></details>`;
+}
+const hwCard = () => hwOn() ? `<div class="asec hwk">${hwIn()}</div>` : '';
+async function hwSave(next, msg){
+  hwOpen = true;
+  try { fam.hsw = (await apiCall('/api/account/homeschool/week', 'POST', next)).hsw; PLANS.off = fam.hsw.b; hwMsg = msg; } catch(x){ hwMsg = x.message; const m = document.querySelector('.hwm'); if (m) m.textContent = x.message; return false; }
+  renderFamily(); return true;
+}
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.hwset')) { hwOpen = e.target.open; if (!hwOpen) hwMsg = ''; } }, true);
+document.addEventListener('change', async e => { const b = e.target.closest && e.target.closest('[data-hwd]'); if (!b) return; const d = [...document.querySelectorAll('[data-hwd]:checked')].map(x => +x.dataset.hwd), n = b.dataset.hwd;
+  if (!await hwSave({ ...hwSet(), d }, 'School days saved.')) b.checked = !b.checked; const x = document.querySelector(`[data-hwd="${n}"]`); if (x) x.focus({ preventScroll: true }); });
+document.addEventListener('submit', async e => { if (!e.target.matches('.hwf')) return; e.preventDefault(); const f = document.getElementById('hwf1').value, l = document.getElementById('hwf2').value, s = hwSet();
+  if (!f || !l){ document.querySelector('.hwm').textContent = 'Please choose the first and the last day off.'; return; }
+  await hwSave({ ...s, b: [...s.b, [f, l]] }, `Break saved: ${hwDate(f)} to ${hwDate(l, 1)}.`); });
+document.addEventListener('click', e => { const x = e.target.closest && e.target.closest('[data-hwx]'), g = e.target.closest && e.target.closest('[data-hwgo]');
+  if (x){ const s = hwSet(), f = x.dataset.hwx, t0 = hwIso(Date.now()), y = hwIso(Date.now() - 864e5), now = f < t0;   // a break that has begun keeps its past days, so the plan does not jump ahead
+    hwSave({ ...s, b: s.b.flatMap(b => b[0] !== f ? [b] : now ? [[f, y]] : []) }, now ? 'Welcome back! The break has ended.' : 'Break removed.'); return; }
+  if (g){ const k = kidById(g.dataset.hwgo); if (!k) return; const w = +g.dataset.w || null, d = g.dataset.day; famSubj = g.dataset.s; planWeek = w; toChild(k.id); renderFamily();
+    const b = (!w && d !== '' && famEl.querySelector(`[data-do=pday][data-day="${d}"]`)) || famEl.querySelector('[data-do=practice]'); if (b){ b.click(); } } });
 const recCard = k => `<div class="asec recc"><h3>🗂️ Practice record to print</h3><p class="note">See the days, time, skills and scores for any dates, in all subjects. Print it or save it as a PDF for your homeschool binder.</p><div class="row-b"><button class="ghost" type="button" data-rec="${escA(k.id)}">Make a practice record</button></div></div>`;
 /* What the child's state asks homeschool families to do (src/hs-dates.js on the server sends the lines): parents only, switch on. */
 const hslDay = s => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -5311,6 +5383,7 @@ function planBreak(k, subj){ k = kidAs(k, subj);
   let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){}
   return (sv && sv.done ? planNow(sv, pl) : PLANS.current(PLANS.schoolStart(), pl.weeks.length)).brk || '';
 }
+const pdName = (bk, d) => d.test === 'full' ? 'Full-length practice test' : d.test === 'sample' ? 'Mixed review of the last 4 weeks' : (d.review ? 'Review: ' : '') + (((TOPICS[bk] || []).find(t => t.id === d.topic) || {}).name || d.topic);
 function planCard(k, subj){ k = kidAs(k, subj);
   const g = nearG(subj, k.grade), bk = SUBJ[subj].pre + g, pl = planFor(bk, k.state), kidV = !!fam.kidMode; if (!pl || !PLANS.schedule || !family(subj)) return '';
   let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){}
@@ -5321,7 +5394,7 @@ function planCard(k, subj){ k = kidAs(k, subj);
   const now = planNow(sv, pl), wk = PLANS.schedule(pl, sv.start).weeks[now.n - 1]; if (!wk) return '';
   if (now.brk) return `<div class="asec pcard">${head}<p class="note"><b>${esc(now.brk)}:</b> no plan days right now. Enjoy the break! Week ${now.n} starts on ${brkBack(pl, sv.start, now.n) || 'the first school week'}.</p></div>`;
   const light = wk.kind === 'light', req = light ? 1 : wk.days.length, isDone = i => !!sv.done[`${now.n}-${i}`];
-  const label = d => d.test === 'full' ? 'Full-length practice test' : d.test === 'sample' ? 'Mixed review of the last 4 weeks' : (d.review ? 'Review: ' : '') + (((TOPICS[bk] || []).find(t => t.id === d.topic) || {}).name || d.topic);
+  const label = d => pdName(bk, d);
   const next = wk.days.findIndex((_, i) => !isDone(i)), today = Object.entries(sv.done).some(([key, t]) => key.startsWith(now.n + '-') && dayKey(t) === dToday());
   const allDone = wk.days.every((_, i) => isDone(i) || (light && i)), hot = !allDone && !today && (dailyDone(k, subj) || !dailyParts(k, subj));
   return `<div class="asec pcard${hot ? ' hot' : ''}">${head}<p class="note" style="margin:0 0 10px">Week ${now.n}: <b>${esc(wk.title)}</b>${light ? ' · light week, Day 1 is enough' : ''}${now.n > 1 && !Object.keys(sv.done).length ? `<br><small>The plan follows the school year, so it starts at week ${now.n}. ${kidV ? 'You have' : esc(k.nick) + ' has'} not missed anything.</small>` : ''}</p>
@@ -5431,7 +5504,7 @@ function childPage(k){
         </div>${family(subj) ? pathCard(k, subj, mine) : ''}<div${kidV && !all.length ? ' hidden' : ''}>
         ${scoreCard(subj, tests, mine.filter(x => !tests.includes(x)))}
         ${pc.six}
-        <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td class="nw">${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}${x.grade !== k.grade ? ` <small>(${gname(x.grade)})</small>` : ''}</td><td><span class="nw">${x.got}/${x.n} (${pctOf(x)}%)</span><span data-wprow="${escA(x.t0)}">${wpNote(k.id, x)}</span>${waLink(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${waDone(k, mine)}${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div>${kidV || !fam.hs ? '' : hslCard(k) + recCard(k)}</div>
+        <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td class="nw">${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}${x.grade !== k.grade ? ` <small>(${gname(x.grade)})</small>` : ''}</td><td><span class="nw">${x.got}/${x.n} (${pctOf(x)}%)</span><span data-wprow="${escA(x.t0)}">${wpNote(k.id, x)}</span>${waLink(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${waDone(k, mine)}${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div>${kidV || !fam.hs ? '' : (fam.kids.length === 1 ? hwCard() : '') + hslCard(k) + recCard(k)}</div>
       </div>
       <div class="ccol">
         ${family(subj) && subj === 'math' ? wsCard(k) : ''}
@@ -5459,6 +5532,7 @@ function foldSum(c){
   const q = (s, r = c) => { const e = r.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, n = s => c.querySelectorAll(s).length, h = q('h3'), kidV = !!fam.kidMode;
   if (c.id === 'sccard'){ const l = c.closest('.cgrid').querySelector('.lastt'); return l ? `Last: ${l.dataset.t}, ${l.dataset.p}%` : c.querySelector('svg') ? 'Chart of tests and practice' : 'Nothing to show yet'; }
   if (c.matches('.recc')) return 'Any dates, ready to print';
+  if (c.matches('.hwk')) return 'Plan days, school days and breaks';
   if (c.matches('.hslc')){ const k = kidById(c.dataset.kid), l = k && k.hsl, r = l && l.year.find(r => r.due && !r.done); return r ? hslWhen(r) : l ? 'What your state asks for' : 'Not ready for this state'; }
   if (c.matches('.daily')) return c.matches('.dailydone') && q('.ddone') ? '✓ Done for today' : '';
   if (c.matches('.wscard')) return c.querySelector('[data-ws=day]') ? 'Today\'s worksheet is ready' : kidV ? 'Unlocks after your 10 minutes' : 'One for today, one for the week';
@@ -5475,8 +5549,8 @@ function foldSum(c){
   const r = q('.rwrow p') || 'Not set yet'; return r.length > 60 ? r.slice(0, 57) + '…' : r;
 }
 // The order on a phone (Nehal 2027-01-01). A re-check that waits comes right after the 10 minutes, its report after the scores.
-const FOLD_ORDER = ['.daily', '[data-do=recheck]', '.pcard', '.ptiles, .prog:not(:has(.pheat))', '.wscard', '.gcard', '#sccard', '.lp', '.sgrp', '.mkf', '.tpath', '.rdy', '.pheat', '.rwd', '.stks', '.hslc', '.recc'];
-const foldRank = c => { const i = FOLD_ORDER.findIndex(s => c.matches(s) || c.querySelector(s)); return i < 0 ? 97 : c.matches('.recc') ? 99 : c.matches('.hslc') ? 98 : i; }; // Recent activity, the state checklist and the practice record are last
+const FOLD_ORDER = ['.daily', '[data-do=recheck]', '.pcard', '.ptiles, .prog:not(:has(.pheat))', '.wscard', '.gcard', '#sccard', '.lp', '.sgrp', '.mkf', '.tpath', '.rdy', '.pheat', '.rwd', '.stks', '.hwk', '.hslc', '.recc'];
+const foldRank = c => { const i = FOLD_ORDER.findIndex(s => c.matches(s) || c.querySelector(s)); return i < 0 ? 96 : c.matches('.recc') ? 99 : c.matches('.hslc') ? 98 : c.matches('.hwk') ? 97 : i; }; // Recent activity, the state checklist and the practice record are last
 function foldCards(k){
   if (!FOLD_MQ.matches) return;
   const g = famEl.querySelector('.cgrid'), all = []; if (!g) return;
@@ -5866,7 +5940,7 @@ function renderFamily(){
   famEl.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}${paidBox()}${pwBanner}${wantBanner}${adding && !choosing ? '' : tourCard()}
     ${choosing ? chooser : adding && !fam.verified ? `${steps(1)}<div class="panel" style="max-width:600px"><h3>Confirm your email</h3><p>We sent a link to <b id="vmail"></b>. Open it on any device to confirm your email, then come back here to add your child. Not there? Check spam.</p><p class="err" id="verr" role="alert"></p><div class="row-b"><button class="ghost" type="button" id="vagain">Send the link again</button><button class="ghost" type="button" id="vdone">I confirmed it</button></div></div>`
     : adding ? `${!fam.kids.length ? steps(1) : ''}<div class="panel" style="max-width:600px"><h3>${fam.kids.length ? 'Add a child' : 'Add your first child'}</h3>${kidForm(null)}</div>${tourCard()}`
-    : `${!pl.active && billing ? planLine() : ''}${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: open <b>${esc(fam.kids[0].nick)}'s page</b> and start a practice. Results are saved here automatically.</p>` : ''}${todoCard()}<div class="kids">${fam.kids.map(card).join('')}</div>${fam.kids.length >= 3 ? `<p class="note" style="margin:18px 0 0;max-width:none">${KID_CAP}</p>` : '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>'}${fbStrip()}`}`;
+    : `${!pl.active && billing ? planLine() : ''}${fam.kids.length === 1 && !(fam.hist[fam.kids[0].id] || []).length ? `${steps(2)}<p class="note" style="margin:0 0 14px">Last step: open <b>${esc(fam.kids[0].nick)}'s page</b> and start a practice. Results are saved here automatically.</p>` : ''}${todoCard()}<div class="kids">${fam.kids.map(card).join('')}</div>${hwCard()}${fam.kids.length >= 3 ? `<p class="note" style="margin:18px 0 0;max-width:none">${KID_CAP}</p>` : '<button class="ghost" type="button" id="kadd" style="margin-top:18px">Add another child</button>'}${fbStrip()}`}`;
   bindKidForm(renderFamily);
   const vm = document.getElementById('vmail'); if (vm) vm.textContent = fam.email;
   const va = document.getElementById('vagain'); if (va) va.onclick = async () => { busy(va, true, 'Sending...'); try { await apiCall('/api/account/verify', 'POST', {}); va.textContent = 'Sent. Check your email'; } catch(x){ document.getElementById('verr').textContent = x.message; busy(va, false, 'Send the link again'); } };
@@ -5926,7 +6000,7 @@ function renderAccount(){
   const planSec = billing ? `<div class="asec"><h3>Plan and billing</h3>${planLine()}<p class="note">${planNote()}</p></div>` : '';
   // Off for everyone; the only line a public school family sees (Nehal 2027-01-02: keep the public school setup simple).
   const hsSec = `<div class="asec" id="hssec"><h3>Homeschooling</h3><label class="swl long"><input type="checkbox" role="switch" class="sw" id="hson" ${fam.hs ? 'checked' : ''}><i class="swt" aria-hidden="true"></i><span>Show homeschool tools</span></label>
-    <p class="note">${fam.hs ? 'You can print a practice record and see a state checklist at the end of each child\'s page, and choose a different grade for a subject when you edit a child. If you turn this off, every subject goes back to the child\'s own grade. Results are kept.' : 'For families who teach at home: a state checklist, a printable practice record and a different grade for each subject.'}</p>${fam.hs ? `<label class="swl long"><input type="checkbox" role="switch" class="sw" id="hsron" ${fam.hsr ? 'checked' : ''}><i class="swt" aria-hidden="true"></i><span>Email me about two weeks before a date on the state checklist</span></label><p class="note">Some states, such as Florida, have no fixed date, so there is no email for them.</p>` : ''}<p class="note" id="hsmsg" role="status"></p></div>`;
+    <p class="note">${fam.hs ? 'You can print a practice record and see a state checklist at the end of each child\'s page, plan the family week and breaks on My kids (with a paid plan), and choose a different grade for a subject when you edit a child. If you turn this off, every subject goes back to the child\'s own grade. Results are kept.' : 'For families who teach at home: a state checklist, a family week with breaks, a printable practice record and a different grade for each subject.'}</p>${fam.hs ? `<label class="swl long"><input type="checkbox" role="switch" class="sw" id="hsron" ${fam.hsr ? 'checked' : ''}><i class="swt" aria-hidden="true"></i><span>Email me about two weeks before a date on the state checklist</span></label><p class="note">Some states, such as Florida, have no fixed date, so there is no email for them.</p>` : ''}<p class="note" id="hsmsg" role="status"></p></div>`;
   const privSec = `<div class="asec"><h3>Privacy and data</h3><p class="note">See our <a href="/privacy" target="_blank" rel="noopener">privacy notice</a>. Questions: privacy@owlmarkapp.com.</p>
     <ul class="note" style="margin:8px 0 12px;padding-left:20px"><li><b>Download my data</b> saves a file with your account details, your children's profiles and their results. Nothing changes.</li><li><b>Withdraw consent</b> deletes every child profile and all practice results. Your account stays, and a paid plan keeps renewing until you cancel it.</li><li><b>Delete account</b> deletes your account, children and results for good and ends any paid plan. It cannot be undone.</li></ul><p class="note"><small>Each of the last two asks you to confirm twice before anything is deleted.</small></p>
     <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button></div>${askBox()}</div>`;
@@ -5941,7 +6015,7 @@ function renderAccount(){
   bindShow(el); bindKidForm(renderAccount); bindActions(el, renderAccount);
   const repon = document.getElementById('repon'), repmsg = document.getElementById('repmsg');
   const hson = document.getElementById('hson'); if (hson) hson.onchange = async () => { const on = hson.checked;
-    if (!on && !askOk){ hson.checked = true; const d = fam.kids.filter(k => sgText(k)).map(k => k.nick); askYes('Turn off homeschool tools?', (d.length ? `Every subject goes back to the child's own grade (now different for ${d.join(' and ')}). ` : '') + 'All results are kept. The practice record and the state checklist are hidden, and date reminders stop. Print the record first if you want a copy.', 'Yes, turn off', 'Keep them on', () => { hson.checked = false; hson.onchange(); }); return; }
+    if (!on && !askOk){ hson.checked = true; const d = fam.kids.filter(k => sgText(k)).map(k => k.nick); askYes('Turn off homeschool tools?', (d.length ? `Every subject goes back to the child's own grade (now different for ${d.join(' and ')}). ` : '') + 'All results are kept. The practice record, the state checklist and the family week are hidden, family breaks stop counting, and date reminders stop. Print the record first if you want a copy.', 'Yes, turn off', 'Keep them on', () => { hson.checked = false; hson.onchange(); }); return; }
     hson.disabled = true; try { await apiCall('/api/account/homeschool', 'POST', { on }); await loadFam(); const m = document.getElementById('hsmsg'); if (m) m.textContent = on ? 'Homeschool tools are on.' : 'Homeschool tools are off.'; const s = document.getElementById('hson'); if (s) s.focus({ preventScroll: true }); } catch(x){ hson.disabled = false; hson.checked = !on; document.getElementById('hsmsg').textContent = x.message; } };
   const hsron = document.getElementById('hsron'); if (hsron) hsron.onchange = async () => { const on = hsron.checked, m = document.getElementById('hsmsg'); hsron.disabled = true; try { await apiCall('/api/account/homeschool/remind', 'POST', { on }); fam.hsr = on; m.textContent = on ? 'Date reminders are on.' : 'Date reminders are off.'; } catch(x){ hsron.checked = !on; m.textContent = x.message; } hsron.disabled = false; };
   if (repon) repon.onchange = async () => { try { await apiCall('/api/account/report', 'POST', { on: repon.checked }); fam.report = { ...rp, on: repon.checked }; repmsg.textContent = repon.checked ? 'Weekly report on.' : 'Weekly report off. Invited people stop getting it too.'; } catch(x){ repon.checked = !repon.checked; repmsg.textContent = x.message; } };
