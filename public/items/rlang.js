@@ -64,7 +64,7 @@ const WITH_I = ['Mom and I made soup', 'Can I have a turn', 'Today I lost a toot
   const e = deck(TELL.concat(ASK).concat(g === 'R1' ? WOW : []));
   add(g, 'lang', code, 'punct', g === 'RK' ? 2 : 1, 'endmark', g === 'RK' ? 26 : 32, () => { const s = e();
     if (ASK.includes(s)) return { s: `Which mark goes at the end? "${s} __"`, a: '?', d: ['.', ',', '!'], w: 'This sentence asks something, so it ends with a question mark (?).' };
-    if (WOW.includes(s)) return { s: `Which mark goes at the end? "${s} __"`, a: '!', d: ['?', ',', ':'], w: 'This sentence shows strong feeling, so it ends with an exclamation mark (!).' };
+    if (WOW.includes(s)) return { s: `Which mark goes at the end? "${s} __"`, a: '!', d: ['?', ',', ':'], w: 'This sentence shows strong feeling, so it ends with an exclamation point (!).' };
     return { s: `Which mark goes at the end? "${s} __"`, a: '.', d: ['?', ',', ':'], w: 'This sentence tells something, so it ends with a period (.).' }; });
   const iw = deck(WITH_I);
   add(g, 'lang', code, 'punct', 2, 'bigI', 8, () => { const s = iw(), end = /^(Can|May)/.test(s) ? '?' : '.';

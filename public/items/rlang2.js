@@ -99,18 +99,18 @@ const KIND_LIST = [
   ['Be careful on the icy steps.', 'command', 'It begins with the action word "Be" and tells someone how to act. The word "you" is understood.'],
   ["Don't forget your lunch.", 'command', 'It tells someone what not to do. The word "you" is understood: (You) don\'t forget your lunch.'],
   ['Wait here until the bell rings.', 'command', 'It begins with the action word "Wait" and tells someone what to do.'],
-  ['What a beautiful sunset!', 'exclamation', 'It starts with "What," but it does not ask anything. It shows strong feeling and ends with an exclamation mark.'],
-  ['How tall that tree has grown!', 'exclamation', 'It starts with "How," but it does not ask anything. It shows surprise and ends with an exclamation mark.'],
+  ['What a beautiful sunset!', 'exclamation', 'It starts with "What," but it does not ask anything. It shows strong feeling and ends with an exclamation point.'],
+  ['How tall that tree has grown!', 'exclamation', 'It starts with "How," but it does not ask anything. It shows surprise and ends with an exclamation point.'],
   ["I can't believe it's snowing!", 'exclamation'], ['That roller coaster was amazing!', 'exclamation'], ['Hooray, the puppy is home!', 'exclamation'],
   ['What a mess this room is!', 'exclamation', 'It starts with "What," but it does not ask a question. It shows strong feeling.'],
   ['Wow, you finished the whole puzzle!', 'exclamation'], ['We won the championship!', 'exclamation']];
 const KK = ['statement', 'question', 'command', 'exclamation'];
 const KDEF = { statement: 'A statement tells a fact or an idea and ends with a period.', question: 'A question asks something and ends with a question mark.',
   command: 'A command tells someone to do something. It often begins with an action word, and "you" is understood. It usually ends with a period.',
-  exclamation: 'An exclamation shows strong feeling, like surprise or joy, and ends with an exclamation mark.' };
+  exclamation: 'An exclamation shows strong feeling, like surprise or joy, and ends with an exclamation point.' };
 const an = k => (/^[aeiou]/.test(k) ? 'an ' : 'a ') + k;
 const kindQ = ([s, k, note]) => ({ s: `What kind of sentence is this? "${s}"`, a: k, d: KK.filter(x => x !== k),
-  w: `Look at the end mark: it ends with ${{ '.': 'a period', '?': 'a question mark', '!': 'an exclamation mark' }[s.slice(-1)]}.\n${note || KDEF[k]}\nSo "${s}" is ${an(k)}.` });
+  w: `Look at the end mark: it ends with ${{ '.': 'a period', '?': 'a question mark', '!': 'an exclamation point' }[s.slice(-1)]}.\n${note || KDEF[k]}\nSo "${s}" is ${an(k)}.` });
 /* Pick the sentence: four sentences, one of each kind, using tricky ones as wrong choices when possible. */
 const KIND_PICK = KK.flatMap(k => [0, 1, 2, 3].map(i => [k, i]));
 const kindPickQ = ([k, i]) => { const mine = KIND_LIST.filter(e => e[1] === k), a = mine[(i * 3 + 1) % mine.length];

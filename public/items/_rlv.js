@@ -17,6 +17,11 @@ window.OWL_READ_LV = (grades, pre, build) => { for (const g of grades){
     accounts: own('accounts', 'inf', 'RI.#.6'), ideas: own('ideas', 'inf', 'RI.#.3'), psnd: own('psnd', 'pa', 'RF.1.2'), wread: own('wread', 'phon', 'RF.3.3'),
     // Kindergarten to grade 2
     syn: fl('V.1.3', 'voc', 'L.#.5'), ant: fl('V.1.3', 'voc', 'L.#.5'), afx: fl('V.1.2', 'voc', 'L.#.4b'), vt: fl('F.1.3', 'voc', 'RF.#.3', 'vt'), dec: fl('F.1.3', 'voc', 'RF.#.3', 'dec'), spell: fl('F.1.3', 'voc', 'L.#.2', 'spell') };
+  // Kindergarten and grade 1: their own topics, and the areas their older questions use
+  if (/^[K1]$/.test(g)) Object.assign(T, { rhyme: fl('F.1.2', 'pa', 'RF.#.2'), vowels: fl('F.1.2', 'pa', 'RF.#.2'), parts: fl('F.1.2', 'pa', 'RF.#.2'), sounds: fl('F.1.2', 'pa', 'RF.#.2'), snd: fl('F.1.2', 'pa', 'RF.#.2', 'snd'),
+    letters: fl('F.1.3', 'ph', 'RF.#.3', 'let'), digraph: fl('F.1.3', 'ph', 'RF.#.3'), longv: fl('F.1.3', 'ph', 'RF.#.3'), dec: fl('F.1.3', 'ph', 'RF.#.3', 'dec'), spell: fl('F.1.3', 'ph', 'L.#.2d', 'spell'), sight: fl('F.1.4', 'ph', 'RF.#.3'),
+    endings: fl('V.1.2', 'voc', 'L.#.4'), opp: fl('V.1.3', 'voc', 'L.#.5'), group: fl('V.1.3', 'voc', 'L.#.5'), story: fl('R.1.1', 'comp', 'RL.#.3'), theme: fl('R.1.2', 'comp', 'RL.#.2'), poetry: fl('R.1.4', 'comp', 'RL.#.4'),
+    main: fl('R.2.2', 'comp', 'RI.#.2'), struct: fl('R.2.1', 'comp', 'RI.#.5'), fo: fl('R.2.4', 'comp', 'RI.#.8', 'fo') });
   const lay = w => { const l = w.split(' | '); if (l.length < 3) throw new Error(`r${g}${pre}-${n + 1}: the explanation needs a hint, a step and a reason`); return l.slice(0, -1).join('\n') + '\nWhy this answer? ' + l[l.length - 1]; };
   const put = (t, v, o) => { if (!T[t]) throw new Error('no topic ' + t); NEW.push({ id: `r${g}${pre}-${String(++n).padStart(4, '0')}`, ...T[t], diff: [1, 2, 3, 3, 5][v - 1], ...(v > 3 ? { think: true } : {}), lh: v, ...o, why: lay(o.why) }); };
   const mix = (l, r, s) => l.map((c, i) => [c, i < r, (i * 7 + s * 5 + 3) % 13 * 10 + i]).sort((a, b) => a[2] - b[2]);

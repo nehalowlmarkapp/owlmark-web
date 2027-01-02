@@ -36,7 +36,7 @@ window.OWL_BANK['RK'] = {
     mc('rKr-0016', H, 'ELA.K.F.1.4', 'Find the word is.', ['is', 'it', 'in'], '"Is" is spelled i-s. It ends with t and in ends with n.', { ...quiet, diff: 3 }),
 
     mc('rKr-0017', V, 'ELA.K.V.1.3', 'Which one is a fruit?', ['🍌 banana', '🥕 carrot', '🧀 cheese'], 'A banana is a fruit. A carrot is a vegetable and cheese is made from milk.', { diff: 1, sample: true }),
-    mc('rKr-0018', V, 'ELA.K.V.1.3', 'Red, blue, dog. Which word does not belong with the others?', ['dog', 'red', 'blue'], 'Red and blue are colors. A dog is an animal, so it does not belong.', { diff: 1 }),
+    mc('rKr-0018', V, 'ELA.K.V.1.3', 'Red, blue, green, dog. Which word does not belong with the others?', ['dog', 'red', 'blue'], 'Red and blue are colors. A dog is an animal, so it does not belong.', { diff: 1 }),
     mc('rKr-0019', V, 'ELA.K.V.1.3', 'Which word names a feeling?', ['happy', 'table', 'run'], 'Happy is a way we can feel. A table is a thing, and run is something we do.', { diff: 2 }),
     mc('rKr-0020', V, 'ELA.K.R.3.1', 'Listen: The big, fluffy dog ran fast. Which word tells how the dog feels when you touch it?', ['fluffy', 'big', 'fast'], 'Fluffy describes soft fur, so it tells how the dog feels to touch. Big tells size and fast tells how it ran.', { diff: 2 }),
     mc('rKr-0021', V, 'ELA.K.R.3.1', 'Listen: The tiny mouse hid under a leaf. Which word tells the size of the mouse?', ['tiny', 'under', 'hid'], 'Tiny means very small, so it tells the size.', { diff: 2 }),
