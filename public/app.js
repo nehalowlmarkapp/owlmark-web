@@ -4810,10 +4810,10 @@ function readyCard(k, subj, mine){
   const help = skillLinks(r.codes, k, 3);
   return `<div class="asec rdy">${head}<p class="rlv ${r.lv[2]}"><b>${r.lv[1]}</b> <span>${r.p}% correct lately</span></p>
     <div class="rcats">${r.cats.map(c => { const has = c.raw >= READY_CAT_MIN && c.p != null, lv = has && READY_LV.find(l => c.p >= l[0]);
-      return `<div class="rc"><div class="rtop"><span>${esc(c.name)}</span>${has ? `<b class="${lv[2]}">${c.p}% · ${lv[1]}</b>` : '<small class="note">not enough practice yet</small>'}</div>${has ? `<div class="rbar ${lv[2]}" title="The line marks ${READY_LV[0][0]}%, on track"><i style="width:${c.p}%"></i><u style="left:${READY_LV[0][0]}%"></u></div>` : ''}</div>`; }).join('')}</div>
-    <p class="note rkey"><span class="ok">●</span> ${READY_LV[0][0]}% or more: on track <span class="mid">●</span> ${READY_LV[1][0]}–${READY_LV[0][0] - 1}%: close <span class="low">●</span> under ${READY_LV[1][0]}%: needs work</p>
-    ${help ? `<p class="note"><b>Most helpful to practice next:</b> ${help}</p>` : ''}
-    <p class="note"><small>An Owlmark estimate from the last 8 weeks of practice, with recent work counting more. It is not an official score and doesn't predict a test result.</small></p></div>`;
+      return `<div class="rc"><div class="rtop"><span>${esc(c.name)}</span>${has ? `<b class="${lv[2]}">${c.p}%<i> · ${lv[1]}</i></b>` : '<small class="note">not enough practice yet</small>'}</div>${has ? `<div class="rbar ${lv[2]}" title="The line marks ${READY_LV[0][0]}%, on track"><i style="width:${c.p}%"></i><u style="left:${READY_LV[0][0]}%"></u></div>` : ''}</div>`; }).join('')}</div>
+    <p class="note rkey"><span><b class="ok">●</b> ${READY_LV[0][0]}% or more: on track</span> <span><b class="mid">●</b> ${READY_LV[1][0]}–${READY_LV[0][0] - 1}%: close</span> <span><b class="low">●</b> under ${READY_LV[1][0]}%: needs work</span></p>
+    ${help ? `<p class="note rnext"><b>Most helpful to practice next:</b> <span>${help}</span></p>` : ''}
+    <p class="note"><small>An Owlmark estimate from the last 8 weeks of practice. It is not an official score or a prediction.</small></p></div>`;
 }
 /* Mistake fingerprint (Nick chose 2026-12-17): each missed question is sorted into a kind of mistake, using the
    same checks as the "Almost! Try once more" feedback (diagnose). Results save only the counts per kind ({kind: n}),
@@ -5158,6 +5158,17 @@ function skillCard(from, k, root){
     if (e.target.closest('[data-go]')){ close(); const b = root.querySelector('#skgo'); Object.assign(b.dataset, { do: 'topic', id: k.id, s: subj, g, t: tid }); b.click(); } };   // same path as every other Start button: asks who is practicing and protects unfinished work
   d.querySelector('[data-x]').focus();
 }
+// Which test a score is from, in the words of the test page (Nehal 2027-01-01: "Unclear which test").
+// State, test and subject for "Last Florida FAST math practice test" (Nehal 2027-01-01); only the subject where the child's grade has no state test.
+function stTest(k, subj){
+  const sn = SUBJ[subj].name.toLowerCase(), r = k.state ? readiness(k, subj, []) : null, t = r && r.test || '', st = (STATES.find(x => x[0] === k.state) || [, ''])[1];
+  if (!t || t.toLowerCase() === sn) return sn;
+  let nm = t.replace(/ Science Test$/, ' Science:').replace(/( ELA)? (Math|ELA|Reading|Science|Social Studies|Civics)$/, (m, a, b, i) => t.slice(0, i) === 'Statewide' ? m : '').replace(/:$/, '').replace(/^(NY|NC|MI|GA) |^NYS /, m => st + (m === 'NYS ' ? ' State ' : ' '));
+  if (!nm.startsWith(st) && !nm.startsWith('DC')) nm = `${st} ${nm}`;
+  return / Science\b|Literacy$|Civics/.test(nm) ? nm : `${nm} ${sn}`;
+}
+const nbDate = x => fmtDate(x.t1 || x.t0).replace(/ /g, '\u00a0');
+const testKind = x => x.mode === 'full' ? 'full-length practice test' : x.mode === 'weekly' ? 'weekly practice test' : 'quick sample';
 function progCards(k, subj, mine, last){
   const ws = weekStart(), D = 864e5, W = 7 * D, sum = (a, f) => a.reduce((s, x) => s + f(x), 0), kidV = !!fam.kidMode;
   const week = mine.filter(x => x.t0 >= ws), prev = mine.filter(x => x.t0 >= ws - W && x.t0 < ws);
@@ -5172,13 +5183,17 @@ function progCards(k, subj, mine, last){
   const bars = byDay.map((d, i) => `<div class="pbar"><em>${d.n || ''}</em><span class="${d.n ? lvCls(pctN(d.g, d.n)) : ''}" style="height:${d.n ? Math.max(6, Math.round(d.n / mx * 100)) : 0}%"></span><small>${'MTWTFSS'[i]}</small></div>`).join('');
   const sk = skillsOfRes(k, subj, week), skP = skillsOfRes(k, subj, prev);
   const skills = Object.entries(sk).map(([nm, a]) => ({ nm, ...a, p: pctN(a.g, a.n), was: a.n >= 5 && skP[nm] && skP[nm].n >= 5 ? pctN(skP[nm].g, skP[nm].n) : null })).sort((a, b) => b.n - a.n).slice(0, 6);
+  // One line for each kind of test (Nehal 2027-01-01). Free accounts only have the quick sample.
+  const lastTests = [['weekly', 'Weekly'], ['full', 'Full-length'], ['sample', 'Quick sample']].map(([m, nm]) => { const x = mine.filter(r => r.mode === m).pop();
+    return m === 'sample' ? (x && last === x ? `<li>${nm}, <b>${pctOf(x)}%</b> on ${nbDate(x)}</li>` : '') : !x && !family(subj) ? '' : `<li>${nm}, ${x ? `<b>${pctOf(x)}%</b> on ${nbDate(x)}${notDone(x) ? ' (not finished)' : ''}` : 'not taken yet'}</li>`; }).join('');
   const card1 = `<div class="asec prog"><h3>This week</h3>
     <div class="ptiles">${tile(n, 'questions')}${tile(n ? p + '%' : '–', was == null ? 'correct' : `correct<br>last week ${was}%`, n ? lvCls(p) : '')}${tile(days, `day${days === 1 ? '' : 's'} practiced`)}${tile(mins, `minute${mins === 1 ? '' : 's'}${spq ? `<br>${spq} sec each` : ''}`)}</div>
     ${n && n < 20 ? `<p class="note" style="margin:6px 0 0"><small>Only ${n} question${n === 1 ? '' : 's'} so far this week, so the percent can swing a lot.</small></p>` : ''}
     ${n ? `<p class="plab">Questions by day</p><div class="pbars">${bars}</div>
     ${skills.length ? `<p class="plab">Skills this week</p><ul class="pskills">${skills.map(s => { const d = s.was == null ? null : s.p - s.was; return `<li><span>${skName(k, subj, topicNamed(subj, k.grade, s.nm), s.nm)}<small>${s.g} of ${s.n} right${s.was != null ? ` · last week ${s.was}%` : ''}</small></span><span class="pr">${s.n >= 3 ? starsHtml(s.p) : '<small>too few to rate</small>'}<b class="${lvCls(s.p)}">${s.p}%${d ? ` <i class="${d > 0 ? 'ok' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}</i>` : ''}</b></span></li>`; }).join('')}</ul>` : ''}`
     : `<p class="note">No ${SUBJ[subj].name.toLowerCase()} practice yet this week.</p>`}
-    ${last ? `<p class="note">Last ${SUBJ[subj].name.toLowerCase()} test: <b>${pctOf(last)}%</b> on ${fmtDate(last.t1 || last.t0)}</p>` : ''}</div>`;
+    ${n ? `<p class="note">This week's statistics include Daily 10 minutes, practice by topic, weekly practice tests and full-length practice tests in ${SUBJ[subj].name.toLowerCase()}.</p>` : ''}
+    ${last ? `<div class="note lastt" data-p="${pctOf(last)}" data-t="${testKind(last)}"><p class="note">Last ${esc(stTest(k, subj))} practice test:</p><ul>${lastTests}</ul></div>` : ''}</div>`;
   // Last 6 weeks: share correct per week, and a 4-week practice calendar.
   const trend = Array.from({ length: 6 }, (_, i) => { const a = ws - (5 - i) * W, r = mine.filter(x => x.t0 >= a && x.t0 < a + W), q = sum(r, x => x.n || 0); return { a, p: q ? pctN(sum(r, x => x.got || 0), q) : null }; });
   if (!trend.some(t => t.p != null)) return { week: card1, six: '' };
@@ -5262,8 +5277,6 @@ function pathCard(k, subj, mine){
     <div class="row-b">${tbtn(p.ready ? '📝 Take the retest' : 'Retest now anyway', p.ready ? 'sun' : 'linkbtn')}</div>
     <p class="note"><small>${p.ready ? 'The retest uses new questions, then shows before and after.' : `${left} to go. A skill counts as fixed at ${PATH_OK}% or more on its practice set.`}</small></p></div>`;
 }
-// " (so far: 10 science questions)": says where sticker progress came from when a subject tab is still empty.
-const bySubj = all => { const l = Object.keys(SUBJ).map(s => [s, all.filter(x => subjOfResult(x) === s).reduce((a, x) => a + (x.n || 0), 0)]).filter(x => x[1]); return l.length ? ` (so far: ${l.map(([s, n]) => `${n} ${SUBJ[s].name.toLowerCase()}`).join(', ')} question${l.length === 1 && l[0][1] === 1 ? '' : 's'})` : ''; };
 function childPage(k){
   if (!hasSubj(famSubj, k.state, k.grade)) famSubj = 'math'; // this child's state or grade has no science test
   const all = fam.hist[k.id] || [], subj = famSubj, mine = all.filter(x => subjOfResult(x) === subj);
@@ -5272,7 +5285,7 @@ function childPage(k){
   const grp = (s, title, icon, note) => { const r = cnt(s); return `<details class="sgrp ${s}"${s === 'h' && r.length ? ' open' : ''}><summary><span class="sic" aria-hidden="true">${icon}</span><span><b>${r.length}</b> ${title}</span></summary>
     ${r.length ? `<p class="note">${note}</p><div class="smap">${r.map(x => `<button type="button" class="linkish sk ${x.s}" ${kidV ? 'data-do="topic"' : 'data-skc="1" aria-haspopup="dialog"'} data-id="${escA(k.id)}" data-s="${subj}" data-g="${k.grade}" data-t="${x.t.id}">${esc(x.t.name)}${x.n >= 5 ? ` <small title="${x.ok} of ${x.n} right in all practice">${x.pct}%</small>` : x.n ? ' <small title="Fewer than 5 questions so far">new</small>' : ''}</button>${s === 'm' ? `<button type="button" class="certb" data-cert="${escA(x.t.id)}" data-id="${escA(k.id)}" data-s="${subj}" title="Print a certificate" aria-label="Print a certificate for ${escA(x.t.name)}">🎓</button>` : ''}`).join('')}</div>${s === 'm' ? '<p class="note">Tap 🎓 to print a certificate of mastery.</p>' : ''}` : '<p class="note">None yet.</p>'}</details>`; };
   const wk = weekStart(), week = all.filter(x => x.t0 >= wk && subjOfResult(x) === subj), answered = week.reduce((s, x) => s + (x.n || 0), 0);
-  const tname = x => { const key = SUBJ[subjOfResult(x)].pre + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : String(x.mode).startsWith('topic:sim-') ? 'Simulation practice' : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice' : 'Quick sample'; };
+  const tname = x => { const key = SUBJ[subjOfResult(x)].pre + x.grade, t = String(x.mode).startsWith('topic:') && (TOPICS[key] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : String(x.mode).startsWith('topic:sim-') ? 'Simulation practice' : x.mode === 'daily' ? 'Daily 10 minutes' : x.mode === 'full' ? 'Full-length test' : x.mode === 'weekly' ? 'Weekly practice test' : 'Quick sample'; };
   const have = earned(all, k), kidV = !!fam.kidMode, pc = progCards(k, subj, mine, last);
   // One unfinished activity at a time, always shown the same way: what it is, how far, Keep going or Discard.
   const wip = st.started && !st.done && st.kid === k.id && !document.getElementById('practice').classList.contains('on'), wn = wipN(st);
@@ -5327,7 +5340,7 @@ function childPage(k){
         ${family(subj) && !kidV ? readyCard(k, subj, mine) : ''}
         ${family(subj) && !kidV ? fingerCard(k, subj, mine) : ''}
         ${kidV && !all.length ? '' : pc.week}
-        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${stkList(all, k).length * MEDAL.length}</h3><p class="note">${stkW(k, 2).replace(/^./, c => c.toUpperCase())} count all subjects together${bySubj(all)}. Every ${stkW(k, 1)} has five levels: bronze, silver, gold, diamond and crown.</p>${stickerBook(all, k)}</div>
+        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${stkList(all, k).length * MEDAL.length}</h3><p class="note">${stkW(k, 2).replace(/^./, c => c.toUpperCase())} earned include combined practice in all subjects. Each one has five levels: bronze, silver, gold, diamond and crown.</p>${stickerBook(all, k)}</div>
       </div>
     </div>${kidV ? '' : fbStrip()}`;
   // Kid view: one yellow button (the next thing to do); every other start button is plain. Unfinished practice comes first.
@@ -5345,19 +5358,19 @@ const FOLD_MQ = window.matchMedia('(max-width:820px)'), foldOpen = {};
 FOLD_MQ.addEventListener('change', () => { if (curView() === 'family' && famEl.querySelector('.cgrid') && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) renderFamily(); });
 function foldSum(c){
   const q = (s, r = c) => { const e = r.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, n = s => c.querySelectorAll(s).length, h = q('h3'), kidV = !!fam.kidMode;
-  if (c.id === 'sccard'){ const l = (c.closest('.cgrid').textContent.match(/Last [a-z ]+ test: (\d+%)/) || [])[1]; return l ? `Last test ${l}` : c.querySelector('svg') ? 'Chart of tests and practice' : 'Nothing to show yet'; }
+  if (c.id === 'sccard'){ const l = c.closest('.cgrid').querySelector('.lastt'); return l ? `Last: ${l.dataset.t}, ${l.dataset.p}%` : c.querySelector('svg') ? 'Chart of tests and practice' : 'Nothing to show yet'; }
   if (c.matches('.daily')) return c.matches('.dailydone') && q('.ddone') ? '✓ Done for today' : '';
   if (c.matches('.wscard')) return c.querySelector('[data-ws=day]') ? 'Today\'s worksheet is ready' : kidV ? 'Unlocks after your 10 minutes' : 'One for today, one for the week';
   if (c.matches('.tpath')){ const on = [...c.querySelectorAll('.tpsteps li')].findIndex(l => l.className === 'on'); return on < 0 ? 'All steps done' : `Step ${on + 1} of 4: ${q('.tpsteps li.on span')}`; }
   if (c.matches('.pcard')){ const d = n('.pdays li'), k = n('.pdays li.ok'); return d ? (k === d ? 'All days done' : `${k} of ${d} days done`) : c.querySelector('button') ? 'Not started yet' : q('.note b').replace(/:$/, '') + ', no plan days now'; }
-  if (c.matches('.rdy')) return q('.rlv') || `${q('.bignum')} answers so far`;
+  if (c.matches('.rdy')) return q('.rlv') ? `${q('.rlv b')} · ${q('.rlv span')}` : `${q('.bignum')} answers so far`;
   if (c.matches('.mkf')) return n('.mkrow') ? `${n('.mkrow')} to work on` : 'No repeat patterns yet';
   if (c.querySelector('.sgrp')) return ['h', 'p', 'm'].map((g, i) => `${q(`.sgrp.${g} summary b`)} ${[kidV ? 'to work on' : 'need help', 'practicing', 'mastered'][i]}`).join(' · ');
   if (c.querySelector('.goal')) return `${q('.goal .ring')} done this week`;
   if (c.querySelector('.ptiles')) return +q('.ptile b') ? `${q('.ptile b')} questions · ${q('.ptile:nth-child(2) b')} correct` : 'No questions yet';
   if (c.querySelector('.pheat')) return q('.pbar:last-child em') === '–' ? 'Scores by week and a calendar' : `${q('.pbar:last-child em')} correct this week`;
   if (c.querySelector('.hist')) return `Last: ${q('.hist tbody tr td:nth-child(2)')}, ${q('.hist tbody tr .nw + td + td .nw') || q('.hist tbody tr td:nth-child(3)')}`;
-  if (c.querySelector('.stks')) return `${n('.stk:not(.off)')} kinds started`;
+  if (c.querySelector('.stks')) { const e = n('.stk:not(.off)'); return e ? `${e} kind${e === 1 ? '' : 's'} earned` : 'None earned yet'; }
   const r = q('.rwrow p') || 'Not set yet'; return r.length > 60 ? r.slice(0, 57) + '…' : r;
 }
 // The order on a phone (Nehal 2027-01-01). A re-check that waits comes right after the 10 minutes, its report after the scores.
