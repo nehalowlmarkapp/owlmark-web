@@ -5323,7 +5323,7 @@ function childPage(k){
       </div>
       <div class="ccol">
         ${family(subj) && subj === 'math' ? wsCard(k) : ''}
-        <div class="asec"><h3>Goals</h3>${goalBar(k, subj) || (kidV ? '<p class="note">No weekly goal yet. Ask your grown-up to set one.</p>' : `<p class="note">No weekly goal. <a href="#account" data-do="edit" data-id="${escA(k.id)}">Set one</a></p>`)}</div>
+        <div class="asec gcard"><h3>Goals</h3>${goalBar(k, subj) || (kidV ? '<p class="note">No weekly goal yet. Ask your grown-up to set one.</p>' : `<p class="note">No weekly goal. <a href="#account" data-do="edit" data-id="${escA(k.id)}">Set one</a></p>`)}</div>
         ${family(subj) && !kidV ? readyCard(k, subj, mine) : ''}
         ${family(subj) && !kidV ? fingerCard(k, subj, mine) : ''}
         ${kidV && !all.length ? '' : pc.week}
@@ -5360,10 +5360,14 @@ function foldSum(c){
   if (c.querySelector('.stks')) return `${n('.stk:not(.off)')} kinds started`;
   const r = q('.rwrow p') || 'Not set yet'; return r.length > 60 ? r.slice(0, 57) + '…' : r;
 }
+// The order on a phone (Nehal 2027-01-01). A re-check that waits comes right after the 10 minutes, its report after the scores.
+const FOLD_ORDER = ['.daily', '[data-do=recheck]', '.pcard', '.ptiles, .prog:not(:has(.pheat))', '.wscard', '.gcard', '#sccard', '.lp', '.sgrp', '.mkf', '.tpath', '.rdy', '.pheat', '.rwd', '.stks'];
+const foldRank = c => { const i = FOLD_ORDER.findIndex(s => c.matches(s) || c.querySelector(s)); return i < 0 ? 99 : i; }; // Recent activity is last
 function foldCards(k){
   if (!FOLD_MQ.matches) return;
   const g = famEl.querySelector('.cgrid'), all = []; if (!g) return;
-  g.querySelectorAll('.asec').forEach((c, i) => {
+  const cards = [...g.querySelectorAll('.asec')].filter(c => !c.closest('[hidden]')).sort((a, b) => foldRank(a) - foldRank(b)); g.append(...cards);
+  cards.forEach((c, i) => {
     const h = c.querySelector('h3'); if (!h || (c.matches('.lp') && c.querySelector('[data-do=recheck]'))) return; // a re-check that waits is never folded
     const daily = c.matches('.daily:not(.dailydone)') || (c.matches('.daily') && !c.querySelector('.ddone')), key = `${k.id}|${c.matches('.rwd') ? 'reward' : h.textContent.replace(/\d+ of.*/, '')}`, sum = foldSum(c);
     const open = foldOpen[key] != null ? foldOpen[key] : !daily && (c.matches('.hot') || !!c.querySelector('.rwform, .rwrow.won') || (!!fam.kidMode && !!c.querySelector('button.sun')));
