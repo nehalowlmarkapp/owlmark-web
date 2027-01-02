@@ -29,4 +29,6 @@
   go('V8', '8.T', { framing: 'f-whiskey', branches: 'f-veto', elections: 'f-electoral f-district', amend: 'f-amendmath f-search', court: 'f-tinker', powers: 'f-federal f-nullify', press: 'f-newsjob f-revere', media: 'f-truth', citizens: 'f-pay f-jurysize' });
   go('HF7', 'SS.7.CG.', { independence: 'f-revere', framing: 'f-whiskey', rulelaw: 'f-adams f-jurysize', rights: 'f-tinker f-search', documents: 'f-amendmath', limits: 'f-july4', elections: 'f-electoral f-district', media: 'f-newsjob', branches: 'f-veto', local: 'f-federal' });
   go('H7', 'SS.7.', { regions: 'f-scalezoom', geodata: 'f-pyramid', resources: 'f-twomaps', systems: 'f-external', markets: 'f-breakeven f-realwage', consumers: 'f-credit f-sunk', goods: 'f-compadv f-exrate f-tariffwho' });
+  // The question on the unemployment rate belongs to government and the economy, not to tariffs (ids stay the same).
+  for (const it of ((window.OWL_BANK || {}).HD7 || { items: [] }).items) if (it.id === 'hd7z-0021') it.align = { 'FL-BEST': 'DE.7.E2.budget', TEKS: 'DE.7.E2.budget' };
 })();

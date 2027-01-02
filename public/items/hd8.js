@@ -16,7 +16,7 @@
      nearly 20,000 free; Wilmington held 15 enslaved people in 1840 and none in 1850)
    - History.com, "Delaware rejects secession" (January 3, 1861); The Lehrman Institute, "Abraham Lincoln and Delaware"
      (the 1861 plan to pay slaveholders; the votes of 1860 and 1864)
-   - American Society of Civil Engineers, Chesapeake and Delaware Canal (1829, 14 miles, nearly 500 miles saved)
+   - American Society of Civil Engineers, Chesapeake and Delaware Canal (1829, 14 miles); Wikipedia and the Army Corps of Engineers give nearly 300 miles saved
    - Library of Congress, Inside Adams, "Du Pont" (1802 powder works on the Brandywine; none sold to the Confederacy)
    - Delaware Public Archives, Bombardment of Lewes markers (1933 text: March 13; 2023 text: April 6-7, 1813);
      Delaware Division of Historical and Cultural Affairs, "Delaware and the War of 1812, Part II"
@@ -55,7 +55,7 @@ window.OWL_BANK.HD8 = {
       fig: tbl(['Date', 'Event'], [['November 1860', 'Lincoln wins the presidency but gets less than a quarter of Delaware\'s votes.'], ['January 3, 1861', 'Delaware\'s lawmakers refuse, by a large majority, to leave the Union.'], ['November 1861', 'Lincoln offers a plan to pay Delaware slaveholders if the state will end slavery step by step. State lawmakers do not accept it.'], ['January 1, 1863', 'The Emancipation Proclamation frees enslaved people in areas fighting against the Union. Delaware is not one of them.'], ['December 6, 1865', 'The Thirteenth Amendment ends slavery in the whole country, including Delaware.'], ['1901', 'Delaware finally approves the Thirteenth, Fourteenth and Fifteenth Amendments.']]) },
     hd8canal: { title: 'A Shortcut Across Delaware', paras: [
       'Look at a map and you will see that Delaware and Maryland share a long piece of land between two bays. In the early 1800s, a ship going from Philadelphia to Baltimore had to sail down Delaware Bay, around the whole peninsula and up Chesapeake Bay.',
-      'In 1829, a canal opened across the narrow top of the peninsula. It was 14 miles long, 10 feet deep and 66 feet wide, with locks to raise and lower boats. A deep cut through a ridge three miles long made it one of the most expensive canals of its time. It shortened the trip by nearly 500 miles.',
+      'In 1829, a canal opened across the narrow top of the peninsula. It was 14 miles long, 10 feet deep and 66 feet wide, with locks to raise and lower boats. A deep cut through a ridge three miles long made it one of the most expensive canals of its time. It shortened the trip by nearly 300 miles.',
       'Traffic grew for decades. In 1872, the canal\'s busiest year, more than 1.3 million tons of cargo passed through. In 1919 the national government bought the canal and rebuilt it at sea level, without locks. Large ships still use it today.'] }
   },
   items: [
@@ -155,19 +155,19 @@ window.OWL_BANK.HD8 = {
     'Delaware was like the North because its lawmakers voted by a large majority to stay in the Union. It was like the South because slavery was legal there and lawmakers turned down Lincoln\'s plan to end it. Lincoln also won less than a quarter of the state\'s votes in 1860.'),
   /* ---------- Delaware: the canal ---------- */
   mc(37, 'H1.delaware', 'What was the main reason for building the canal?', ['To shorten the trip between Philadelphia and Baltimore', 'To bring drinking water to Delaware farms', 'To keep British warships from attacking towns on Delaware Bay', 'To mark the border between Delaware and Maryland'],
-    ['Read the first paragraph for the problem. Ships had to sail around the whole peninsula.', 'Read the second paragraph for the result. The trip became nearly 500 miles shorter.', 'So the canal was built as a shortcut for ships.', 'A cause is often a problem that people wanted to solve.'], of('hd8canal')),
+    ['Read the first paragraph for the problem. Ships had to sail around the whole peninsula.', 'Read the second paragraph for the result. The trip became nearly 300 miles shorter.', 'So the canal was built as a shortcut for ships.', 'A cause is often a problem that people wanted to solve.'], of('hd8canal')),
   mc(38, 'H1.delaware', 'Why did the canal cost so much?', ['Workers had to dig a deep cut through a ridge three miles long.', 'The canal was the longest in the United States.', 'The national government charged a high tax on ships.', 'Its locks were damaged in a war and had to be built a second time.'],
     ['Find the sentence about cost in the second paragraph.', 'It says that a deep cut through a ridge made the canal one of the most expensive of its time.', 'At 14 miles, the canal was short. Its length was not the problem.', 'Land that rises between two bodies of water is what makes a canal hard to dig.'], of('hd8canal')),
   drop(39, 'H1.delaware', 'Complete the sentences about change over time.', 'When the canal opened in {0}, boats passed through {1}. After 1919 it was rebuilt {2}, so larger ships could pass more quickly.', [['1829', '1872', '1919'], ['locks', 'tunnels', 'a sea-level channel'], ['without locks', 'with more locks', 'as a railroad']], ['1829', 'locks', 'without locks'],
     ['Find the opening date in the second paragraph: 1829.', 'The same paragraph says that locks raised and lowered boats.', 'The third paragraph says that the canal was rebuilt at sea level, without locks.', 'A sea-level canal has no steps in it, so ships do not have to stop and wait.'], of('hd8canal')),
   multi(40, 'H1.delaware', 'Select the TWO effects of the canal that the reading supports.', ['Ships saved time on the trip between two large ports.', 'A great amount of cargo came to pass through Delaware.', 'Philadelphia stopped being a port.', 'Delaware Bay became too shallow for ships.', 'Baltimore lost most of its trade.'], [0, 1],
-    ['An effect is something that happened because of the canal.', 'The trip was nearly 500 miles shorter, and more than 1.3 million tons of cargo passed through in 1872.', 'The reading does not say that any port or bay was harmed.', 'Choose only effects that the text supports, even if another choice sounds possible.'], of('hd8canal')),
+    ['An effect is something that happened because of the canal.', 'The trip was nearly 300 miles shorter, and more than 1.3 million tons of cargo passed through in 1872.', 'The reading does not say that any port or bay was harmed.', 'Choose only effects that the text supports, even if another choice sounds possible.'], of('hd8canal')),
   mc(41, 'H1.delaware', 'Which statement shows continuity, something that stayed the same from 1829 until today?', ['Ships use the canal as a shortcut between the bays.', 'Boats wait while locks raise them to the level of the bay.', 'The canal is 10 feet deep.', 'A private company runs the canal.'],
     ['Continuity means that something did not change.', 'Check each choice against the last paragraph. The locks were removed, and the national government bought the canal.', 'The last sentence says that large ships still use it, so its purpose is the same.', 'Historians look for what changed and also for what stayed the same.'], of('hd8canal')),
   write(42, 'H1.delaware', 'hd8canal', 'Explain one cause and one effect of building the canal. Use details from the reading.',
     ['What problem did ships have before 1829?', 'What was different after the canal opened?'],
-    ['Gives a cause (the long trip around the peninsula)', 'Gives an effect with a detail (nearly 500 miles saved, or the growth of traffic by 1872)'],
-    'Before 1829, a ship going from Philadelphia to Baltimore had to sail all the way around the peninsula, and this long trip caused people to want a shortcut. One effect was that the trip became nearly 500 miles shorter. Traffic grew until more than 1.3 million tons of cargo passed through in 1872.')
+    ['Gives a cause (the long trip around the peninsula)', 'Gives an effect with a detail (nearly 300 miles saved, or the growth of traffic by 1872)'],
+    'Before 1829, a ship going from Philadelphia to Baltimore had to sail all the way around the peninsula, and this long trip caused people to want a shortcut. One effect was that the trip became nearly 300 miles shorter. Traffic grew until more than 1.3 million tons of cargo passed through in 1872.')
   ]
 };
 }

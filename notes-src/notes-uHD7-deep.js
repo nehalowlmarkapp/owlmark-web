@@ -20,7 +20,7 @@ D('majority', { why: 'In a vote, someone always loses. Democracy works only if l
   read: 'Votes in a made-up town:\nA. 700 to 300: Put the new library on Oak Street.\nB. 900 to 100: Close the newspaper that the 100 like to read.\nC. 600 to 400: People of one religion must pay a higher tax.',
   q: 'Which votes would a court strike down? Name the amendment for each.',
   steps: ['A is a normal choice, so the majority may decide.', 'B takes away the freedom of the press. That is the First Amendment.', 'C treats one religion worse than the others. That goes against the First and the Fourteenth.', 'The size of the vote does not matter in B and C.'], a: 'B, because of the First Amendment, and C, because of the First and the Fourteenth.',
-  said: 'Cam says, "Brown v. Board was decided by the voters."', fix: 'It was decided by a court. In many places the majority of voters would have kept segregation.',
+  said: 'Cam says, "If a law gets 70 percent of the votes, no court can touch it."', fix: 'The number of votes does not matter. A court can strike down any law that goes against the Constitution.',
   go: [['What is a majority of 100 voters?', '51 or more'], ['What can a small group do when a law is unfair to it?', 'Go to court'], ['Which amendment promises equal protection?', 'The Fourteenth']] });
 D('freedoms', { why: 'Property rights and civil rights may look like two topics, but they lean on each other. If the government can take your printing press, your freedom to write is gone. If you can\'t speak up, you can\'t defend your house.',
   read: 'A made-up city wants to build a road through Ms. Diaz\'s yard.\nThe yard is worth $30,000.\nThe city offers $5,000.\nMs. Diaz says so at a meeting, and a newspaper prints her story.',
