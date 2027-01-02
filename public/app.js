@@ -4741,7 +4741,7 @@ function goalBar(k, subj){
   if (k.goal) { const n = goalNow(k, subj); parts.push(Math.min(1, n / k.goal)); rows.push([n >= k.goal, `${Math.min(n, k.goal)} of ${k.goal} correct ${subj ? SUBJ[subj].name.toLowerCase() + ' ' : ''}answers`, n / k.goal]); }
   if (!rows.length) return '';
   const p = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length * 100) : 0, all = parts.length > 0 && rows.every(r => r[0] !== false);
-  return `<div class="goal"><div class="ring" style="--p:${p}" role="img" aria-label="${p}% of weekly goals"><span>${p}%</span></div><div><b>${subj ? SUBJ[subj].name + ' goals this week' : 'Weekly goals'}</b>${all ? ' 🎉 All done!' : ''}<ul class="glist">${rows.map(([ok, t, v, mon]) => `<li class="${ok ? 'ok' : ''}">${ok == null && !mon ? '–' : ok ? '✓' : '○'} ${esc(t)}${v != null && parts.length > 1 ? ` <small>(${Math.round(Math.min(1, v) * 100)}%)</small>` : ''}</li>`).join('')}</ul><small>${parts.length > 1 ? `The circle is how much of these ${parts.length} goals is done (their average), not a test score. ` : ''}Resets every Monday.${pg & 8 ? ' The full-length test is a monthly goal, so it is not in the circle.' : ''}</small></div></div>`;
+  return `<div class="goal"><div class="ring" style="--p:${p}" role="img" aria-label="${p}% of weekly goals"><span>${p}%</span></div><div><b>${subj ? SUBJ[subj].name + ' goals this week' : 'Weekly goals'}</b>${all ? ' 🎉 All done!' : ''}<ul class="glist">${rows.map(([ok, t, v, mon]) => `<li class="${ok ? 'ok' : ''}">${ok == null && !mon ? '–' : ok ? '✓' : '○'} ${esc(t)}${v != null && parts.length > 1 ? ` <small>(${Math.round(Math.min(1, v) * 100)}%)</small>` : ''}</li>`).join('')}</ul><small>${parts.length > 1 ? 'The circle shows progress on this week\'s goals, not a test score. ' : ''}Goals start over every Monday.${pg & 8 ? ' The full-length test has the whole month, so it is not in the circle.' : ''}</small></div></div>`;
 }
 const loginCard = (nick, login, password) => `<div class="logincard"><p class="note" style="margin:0 0 6px">${esc(nick)}'s Owlmark login</p><p>Username: <b>${esc(login)}</b></p><p>Password: <b>${esc(password)}</b></p><p class="note" style="margin:6px 0 0">Sign in at owlmarkapp.com, then choose Kid sign in.</p></div>`;
 // Prints just the login card from this page (no pop-up window, which browsers often block).
@@ -5335,7 +5335,7 @@ function childPage(k){
       </div>
       <div class="ccol">
         ${family(subj) && subj === 'math' ? wsCard(k) : ''}
-        <div class="asec gcard"><h3>Goals</h3>${goalBar(k, subj) || (kidV ? '<p class="note">No weekly goal yet. Ask your grown-up to set one.</p>' : `<p class="note">No weekly goal. <a href="#account" data-do="edit" data-id="${escA(k.id)}">Set one</a></p>`)}</div>
+        <div class="asec gcard"><h3>Goals</h3>${goalBar(k, subj) || (kidV ? '<p class="note">No weekly goal yet. Ask your grown-up to set one.</p>' : `<p class="note">No weekly goal. <a href="#account" data-do="goals" data-id="${escA(k.id)}">Set one</a></p>`)}${!kidV && goalBar(k, subj) ? `<div class="row-b"><button class="ghost" type="button" data-do="goals" data-id="${escA(k.id)}">Adjust goals</button></div>` : ''}</div>
         ${family(subj) && !kidV ? readyCard(k, subj, mine) : ''}
         ${family(subj) && !kidV ? fingerCard(k, subj, mine) : ''}
         ${kidV && !all.length ? '' : pc.week}
@@ -5733,6 +5733,9 @@ function renderFamily(){
     famEl.querySelectorAll('[data-skc]').forEach(b => b.onclick = () => skillCard(b, kidById(b.dataset.id), famEl));
     famEl.querySelectorAll('[data-do]').forEach(b => b.onclick = e => {
       const id = b.dataset.id, k = kidById(id);
+      // Goals are the parent's choice, and a child may be holding the parent's phone: ask first (Nehal 2027-01-01).
+      if (b.dataset.do === 'goals'){ e.preventDefault(); return askYes('Are you a parent or guardian?', `Only a parent or guardian can change ${k.nick}'s goals.`, "Yes, I'm a parent or guardian", 'Not now', () => { famEdit = id; acctTab = 'kids'; addEventListener('hashchange', () => setTimeout(() => { const f = document.querySelector('#account .gsel'); if (!f) return;
+        window.scrollTo({ top: Math.max(0, f.getBoundingClientRect().top + window.scrollY - document.querySelector('body > nav').offsetHeight - 16), behavior: 'instant' }); const c = f.querySelector('input'); if (c) c.focus({ preventScroll: true }); }, 0), { once: true }); location.hash = 'account'; }); }
       if (b.dataset.do === 'edit'){ e.preventDefault(); famEdit = id; acctTab = 'kids'; location.hash = 'account'; return; }
       if (b.dataset.do === 'addkid'){ famEdit = 'new'; renderFamily(); const kn = document.getElementById('kn'); if (kn) kn.focus(); return; }
       if (b.dataset.do === 'who'){ whoSet(id, b.dataset.w); renderFamily(); return; }
