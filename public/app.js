@@ -5265,7 +5265,6 @@ function pathCard(k, subj, mine){
     <div class="row-b">${tbtn(p.ready ? '📝 Take the retest' : 'Retest now anyway', p.ready ? 'sun' : 'linkbtn')}</div>
     <p class="note"><small>${p.ready ? 'The retest uses new questions, then shows before and after.' : `${left} to go. A skill counts as fixed at ${PATH_OK}% or more on its practice set.`}</small></p></div>`;
 }
-// " (so far: 10 science questions)": says where sticker progress came from when a subject tab is still empty.
 function childPage(k){
   if (!hasSubj(famSubj, k.state, k.grade)) famSubj = 'math'; // this child's state or grade has no science test
   const all = fam.hist[k.id] || [], subj = famSubj, mine = all.filter(x => subjOfResult(x) === subj);
