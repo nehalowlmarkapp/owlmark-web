@@ -36,6 +36,12 @@ const bkey = g => (SUBJ[st.subject] ? SUBJ[st.subject].pre : '') + g;
 const gradesFor = s => ALLG.filter(g => BANK[SUBJ[s].pre + g]);
 // A child's own grade if the subject has it, else the closest lower grade (a Grade 7 child sees Grade 5 reading until 6-8 reading exists).
 const nearG = (s, g) => { const gs = gradesFor(s); return gs.includes(g) ? g : gs.filter(x => ALLG.indexOf(x) <= ALLG.indexOf(g)).pop() || gs[0] || '3'; };
+/* A parent can set another grade for math, reading or science (Nehal 2026-27 homeschool blueprint): kid.sg = { read: '3' }. Everywhere else the child's own grade counts.
+   kidAs(k, subject) is the child as that subject sees them: its .grade is the grade they practice in that subject; mainG(k) is always their own grade. */
+const SG = ['math', 'read', 'sci'], mainG = k => k.grade0 || k.grade, gradeOf = (k, s) => (k.sg && k.sg[s]) || mainG(k);
+const kidAs = (k, s) => k && gradeOf(k, s) !== k.grade ? { ...k, grade: gradeOf(k, s), grade0: mainG(k) } : k;
+const kidSubjs = k => Object.keys(SUBJ).filter(s => hasSubj(s, k.state, gradeOf(k, s)));
+const sgText = k => SG.filter(s => gradeOf(k, s) !== mainG(k)).map(s => `${SUBJ[s].name}: ${gname(gradeOf(k, s))}`).join(' · '), gradeLine = k => gname(mainG(k)) + (sgText(k) ? ' · ' + sgText(k) : '');
 /*@end*/
 const app = document.getElementById('app');
 const KEY = 'owl.test.math.v3';
@@ -121,7 +127,7 @@ function packCheck(){
   if (!PACKS || !['in', 'out'].includes(fam.state)) return false;
   let n = 0;
   for (const k of Object.keys(packGot)){ const s = subjOfBank(k), g = k.slice(-1);
-    const mine = fam.state === 'in' && fam.kids.some(c => nearG(s, c.grade) === g), want = mine ? family(s) ? 'full' : 'free' : fam.state === 'in' && fam.kids.some(c => ALLG.indexOf(c.grade) === ALLG.indexOf(g) + 1) ? 'free' : 'guest'; // the same rule as tierFor in src/bank.js
+    const mine = fam.state === 'in' && fam.kids.some(c => nearG(s, gradeOf(c, s)) === g), want = mine ? family(s) ? 'full' : 'free' : fam.state === 'in' && fam.kids.some(c => ALLG.indexOf(gradeOf(c, s)) === ALLG.indexOf(g) + 1) ? 'free' : 'guest'; // the same rule as tierFor in src/bank.js
     if (packGot[k] !== want){ packDrop(k); n++; } }
   return n > 0;
 }
@@ -643,7 +649,7 @@ function skillLinks(codes, kid, max = 4){
   const seen = new Set(), out = [];
   for (const c of codes){ const k = skillOf(c, kid), key = k.id ? k.subject + k.g + k.id : k.name; if (seen.has(key)) continue; seen.add(key); out.push(k); if (out.length >= max) break; }
   // The comma stays with its link: a line never starts with one.
-  return out.map(k => k.id ? `<button type="button" class="linkish" data-do="topic" data-id="${escA(kid ? kid.id : '')}" data-s="${k.subject}" data-g="${k.g}" data-t="${k.id}">${esc(k.name)}${kid && k.g !== kid.grade ? ` <small>(${k.g === 'K' ? 'Kindergarten' : 'Grade ' + k.g})</small>` : ''}</button>` : esc(k.name)).map((h, i, l) => `<span class="skl">${h}${i < l.length - 1 ? ',' : ''}</span>`).join(' ');
+  return out.map(k => k.id ? `<button type="button" class="linkish" data-do="topic" data-id="${escA(kid ? kid.id : '')}" data-s="${k.subject}" data-g="${k.g}" data-t="${k.id}">${esc(k.name)}${kid && k.g !== gradeOf(kid, k.subject) ? ` <small>(${k.g === 'K' ? 'Kindergarten' : 'Grade ' + k.g})</small>` : ''}</button>` : esc(k.name)).map((h, i, l) => `<span class="skl">${h}${i < l.length - 1 ? ',' : ''}</span>`).join(' ');
 }
 // Parent page: who is practicing? "kid" saves to the child's progress; "me" is a parent preview that saves nothing.
 // Asked once per browser session for each child, and shown (with a switch) at the top of the child's page.
@@ -1009,7 +1015,7 @@ function skillGo(){
   if (!skillAsk || fam.state !== 'in' || !fam.kids.length || (fam.kidMode && !fam.kids[0].picked)) return;
   const { pre, g, t } = skillAsk, subj = Object.keys(SUBJ).find(s => SUBJ[s].pre === pre); skillAsk = null; if (!subj) return;
   const has = (k, gr) => topicsAll(pre + gr, k.state || '').find(x => x.id === t) || (SKILL_NEAR[pre + gr + '-' + t] || []).map(id => topicsAll(pre + gr, k.state || '').find(x => x.id === id)).find(Boolean);
-  const can = fam.kids.filter(k => hasSubj(subj, k.state, nearG(subj, k.grade))), gr = k => nearG(subj, k.grade);
+  const can = fam.kids.filter(k => hasSubj(subj, k.state, nearG(subj, gradeOf(k, subj)))), gr = k => nearG(subj, gradeOf(k, subj));
   const go = k => { toChild(k.id); const b = document.getElementById('skgo'); if (!b) return; const x = t && (gr(k) === g || pre === 'S') && has(k, gr(k));
     Object.assign(b.dataset, x ? { do: 'topic', id: k.id, s: subj, g: gr(k), t: x.id } : { do: 'topics', id: k.id, s: subj }); b.click(); };
   // Grades 6 to 8 share one list of science topics, so a grade 7 child can practice a skill whose note sits in grade 6.
@@ -1038,7 +1044,7 @@ async function loadFam(again){
   wipOld(); if (st.kid && wipOpen(st)) save(); // practice left open before each child had their own place
   if (fam.state === 'in' && !fam.kidMode) wipClean(fam.kids.map(k => k.id));
   if (fam.kidMode && fam.kids[0]) wipBack(fam.kids[0].id);
-  if (fam.kidMode && fam.kids[0] && (st.kid !== fam.kids[0].id || (!st.started && st.grade !== fam.kids[0].grade && BANK[bkey(fam.kids[0].grade)]))){ const k = fam.kids[0]; st = fresh(BANK[bkey(k.grade)] ? k.grade : st.grade, k.id); save(); }
+  if (fam.kidMode && fam.kids[0] && (st.kid !== fam.kids[0].id || (!st.started && st.grade !== gradeOf(fam.kids[0], st.subject) && BANK[bkey(gradeOf(fam.kids[0], st.subject))]))){ const k = kidAs(fam.kids[0], st.subject); st = fresh(BANK[bkey(k.grade)] ? k.grade : st.grade, k.id); save(); }
   const held = !!st.kid && st.home === undefined;
   if (st.kid && kidById(st.kid)) st.home = homeOf(st.kid);
   if (st.kid && !kidById(st.kid)){ st.kid = null; save(); }
@@ -1050,7 +1056,7 @@ async function loadFam(again){
   route(); if (!st.started || held || packNew || repBack || (st.done && st.kid && st.saved !== st.t0)) render();
   placePut(); skillGo();
   // The practice bank of each child on this page, ahead of the first tap.
-  if (fam.state === 'in') setTimeout(async () => { for (const k of (kidById(famChild) ? [kidById(famChild)] : fam.kids)) for (const s of ['math', 'read']) if (family(s)) await packSoon(SUBJ[s].pre + nearG(s, k.grade), k.state || ''); }, 1500);
+  if (fam.state === 'in') setTimeout(async () => { for (const k of (kidById(famChild) ? [kidById(famChild)] : fam.kids)) for (const s of ['math', 'read']) if (family(s)) await packSoon(SUBJ[s].pre + nearG(s, gradeOf(k, s)), k.state || ''); }, 1500);
   syncPull(); backAsk();
 }
 const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -1070,7 +1076,7 @@ const avatar = k => AVATARS[(k.c || 0) % AVATARS.length];
 const avBg = c => { c = (c || 0) % AVATARS.length; return AVATARS[c][2] ? AVATARS[c][2] : c >= AV_TEEN ? TEEN_BG[c - AV_TEEN] : COLORS[c % COLORS.length]; };
 const olderG = g => ['6', '7', '8'].includes(String(g));
 // Older kids collect "badges"; younger kids collect "stickers" (same rewards).
-const stkW = (k, n) => (k && olderG(k.grade) ? 'badge' : 'sticker') + (n === 1 ? '' : 's');
+const stkW = (k, n) => (k && olderG(mainG(k)) ? 'badge' : 'sticker') + (n === 1 ? '' : 's');
 const pctOf = x => Math.round(x.got / x.n * 100);
 const doneOn = t => { const d = new Date(t); return typeof t === 'number' && t > 1e12 ? `<span class="pdate">Done ${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>` : ''; };
 const dayKey = t => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
@@ -1127,7 +1133,7 @@ const STK_SUBJ = [   // like STK, plus which subjects it is for
   ['ssci', '🔬', 'Scientist', [100, 400, 1000, 2000, 3500], 'points earned in science', subjPts(s => s === 'sci'), s => s === 'sci'],
   ['ssoc', '🏛️', 'Historian', [100, 400, 1000, 2000, 3500], 'points earned in social studies', subjPts(isSoc), isSoc]
 ];
-const stkList = (h, k) => STK.concat(STK_SUBJ.filter(s => (k && subjList(k.state || 'FL', k.grade).some(s[6])) || s[5](h) > 0));
+const stkList = (h, k) => STK.concat(STK_SUBJ.filter(s => (k && kidSubjs({ ...k, state: k.state || 'FL' }).some(s[6])) || s[5](h) > 0));
 const MEDAL = [['🥉', 'Bronze'], ['🥈', 'Silver'], ['🥇', 'Gold'], ['💎', 'Diamond'], ['👑', 'Crown']];
 const STK_CUT = Date.UTC(2026, 11, 28, 5), STK_OLD = { qs: [100, 500, 2000], days: [5, 20, 60], streak: [3, 10, 30], daily: [5, 25, 75], topic: [3, 15, 40], test: [1, 10, 30], full: [1, 5, 15], star: [3, 20, 60], perfect: [1, 3, 10], master: [1, 5, 15], up: [1, 3, 8], comeback: [1, 3, 6], both: [1, 5, 20] }; // the numbers before 2026-12-28 (midnight Eastern)
 // Flat list (one entry per level) so "new sticker" checks and counts stay simple.
@@ -1138,7 +1144,7 @@ const stkVals = (h, k) => Object.fromEntries(stkList(h, k).map(s => [s[0], s[5](
 let stkMemo = ['', null];
 const earned = (h, k) => { const v = stkVals(h, k), out = new Set(); stkList(h, k).forEach(s => s[3].forEach((g, i) => { if (v[s[0]] >= g) out.add(s[0] + (i + 1)); }));
   const h0 = h.filter(x => (x.t1 || x.t0) < STK_CUT);
-  if (h0.length){ const mk = (k ? k.id + ':' + k.grade : '') + ':' + h0.length + ':' + (h0[h0.length - 1].t1 || h0[h0.length - 1].t0); if (stkMemo[0] !== mk) stkMemo = [mk, { ...stkVals(h0, k), up: upsOld(h0) }];
+  if (h0.length){ const mk = (k ? k.id + ':' + gradeLine(k) : '') + ':' + h0.length + ':' + (h0[h0.length - 1].t1 || h0[h0.length - 1].t0); if (stkMemo[0] !== mk) stkMemo = [mk, { ...stkVals(h0, k), up: upsOld(h0) }];
     Object.entries(STK_OLD).forEach(([key, gs]) => gs.forEach((g, i) => { if (stkMemo[1][key] >= g) out.add(key + (i + 1)); })); }
   return out; };
 const stickerChip = (b, on) => `<div class="stk${on ? '' : ' off'}" title="${escA(b[3])}"><span aria-hidden="true">${b[1]}</span><b>${esc(b[2])}</b><small>${on ? 'Earned: ' + esc(b[3]) : esc(b[3])}</small></div>`;
@@ -1922,7 +1928,7 @@ function intro(){
     ${atEnd && pn !== 'plan' && pn !== 'topic' ? testSeg : ''}`;
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st = fresh(b.dataset.g, st.kid); save(); render(); app.querySelector(`[data-g="${b.dataset.g}"]`)?.focus(); });
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = e => { e.preventDefault(); const s = b.dataset.s, gs = gradesFor(s); st = fresh(gs.includes(st.grade) ? st.grade : gs[0], st.kid, s); planWeek = null; save(); render(); app.querySelector(`[data-s="${s}"]`)?.focus(); });
-  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidById(b.dataset.k); st = fresh(k && BANK[bkey(k.grade)] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`)?.focus(); });
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = kidAs(kidById(b.dataset.k), st.subject); st = fresh(k && BANK[bkey(k.grade)] ? k.grade : st.grade, k ? k.id : null); save(); render(); app.querySelector(`[data-k="${b.dataset.k}"]`)?.focus(); });
   app.querySelectorAll('[data-std]').forEach(b => b.onclick = () => { STD = b.dataset.std; try { localStorage.setItem('owl.std', STD); } catch(e){} render(); app.querySelector(`[data-std="${STD}"]`)?.focus(); });
   const ts = document.getElementById('tsearch');
   if (ts) ts.oninput = () => { const q = ts.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let any = false;
@@ -3859,7 +3865,7 @@ function lpBuild(k, res){
 // A skill practiced since the test can no longer show what the child knew on test day, so the re-check leaves it out.
 const lpLive = (kid, r) => Object.keys(r.sk).filter(id => !(fam.hist[kid] || []).some(x => x.t0 > r.t1 && (x.mode === 'topic:' + id || (x.mode === 'daily' && x.tops && x.tops[id]))));
 const lpOpen = (kid, r) => !!r && !r.done && Date.now() - r.t1 < LP_DAYS * 864e5 && lpLive(kid, r).length > 0;
-const lpLast = (k, subj) => { const o = lpAll(k.id), t = Object.keys(o).filter(t => o[t].b === SUBJ[subj].pre + k.grade).sort((a, b) => b - a)[0]; return t ? { t0: +t, r: o[t] } : null; };
+const lpLast = (k, subj) => { k = kidAs(k, subj); const o = lpAll(k.id), t = Object.keys(o).filter(t => o[t].b === SUBJ[subj].pre + k.grade).sort((a, b) => b - a)[0]; return t ? { t0: +t, r: o[t] } : null; };
 function startRecheck(kid, t0){
   const r = lpAll(kid)[t0], b = r && Object.keys(SUBJ).find(s => SUBJ[s].pre + r.b.slice(SUBJ[s].pre.length) === r.b && s === 'math'); if (!b || !lpOpen(kid, r)) return;
   resumeAsk = false; st = fresh(r.b.slice(SUBJ[b].pre.length), kid, b); st.mode = 'recheck'; setup(st.grade);
@@ -3898,7 +3904,7 @@ function lpAsk(k, r, btn){
     <p class="note">${kv ? 'Take a break first. Tomorrow is a good day for it.' : `Best after a break, later today or tomorrow, and before practicing these skills. Open until ${fmtDate(r.t1 + LP_DAYS * 864e5)}.`}</p>
     <div class="row-b">${btn}</div>`;
 }
-function lpCard(k, subj){
+function lpCard(k, subj){ k = kidAs(k, subj);
   if (!lpOn(k, subj, k.grade)) return ''; const l = lpLast(k, subj); if (!l) return '';
   if (l.r.done === 1) return `<div class="asec lp"><h3>${fam.kidMode ? 'What your re-check showed' : 'Lost Points Report'}</h3>${fam.kidMode ? lpKid(l.r) : `<p class="note">Full test on ${fmtDate(l.r.t1)}, ${lpPts(l.r.lost)} lost</p>${lpHtml(k, l.r)}`}</div>`;
   return lpOpen(k.id, l.r) ? `<div class="asec lp">${lpAsk(k, l.r, `<button class="sun" type="button" data-do="recheck" data-id="${escA(k.id)}" data-s="${subj}" data-t="${l.t0}">🔎 Start the re-check</button>`)}</div>` : '';
@@ -4114,7 +4120,7 @@ function resumeCard(){
 }
 // Before question 1 of any test: what to expect, and that it can be finished later. The clock starts on the button.
 // Whose practice this is, on top of every question (children who share a computer).
-const whoQ = () => { const k = kidById(st.kid); return k && !st.preview ? `<span class="whoq">${avatar(k)[0]} ${esc(k.nick)} · ${gname(k.grade)}</span>` : ''; };
+const whoQ = () => { const k = kidById(st.kid); return k && !st.preview ? `<span class="whoq">${avatar(k)[0]} ${esc(k.nick)} · ${gname(gradeOf(k, st.subject))}</span>` : ''; };
 function preTest(){
   const fl = tlFlow(), app = document.getElementById('app'), m = st.mode, mins = testMinutes(), n = m === 'weekly' ? st.n || sets.weekly.length : (sets[m] || sets.sample).length;
   const name = m === 'full' ? 'Full-length practice test' : m === 'weekly' ? 'Weekly practice' : 'Quick sample';
@@ -4236,10 +4242,10 @@ const busy = (btn, on, label) => { if (btn){ btn.disabled = on; if (label) btn.t
 // The subject tabs with that subject's features right under them (Nehal 2026-12-28: "moving the subject features under the subjects on both
 // parent and child's pages so they can easily follow and see what is available and what they are on"). The child page (cur = 'home') and the
 // plan, topic and test views (cur = the open pane) draw the same two rows, so the place a child is in is always the filled one.
-function subjNav(k, subj, cur){
+function subjNav(k, subj, cur){ k = kidAs(k, subj);
   const home = cur === 'home', id = esc(k.id), lock = family(subj) ? '' : ' <span role="img" aria-label="paid plan">🔒</span>', now = x => x === cur ? ' class="fbi on" aria-current="page"' : ' class="fbi"';
   const go = (pn, d) => `<button${now(pn)} type="button" ${home ? `data-do="${d}" data-id="${id}" data-s="${subj}"` : `data-pane="${pn}"`}>${PANES[pn][1]}${pn === 'test' ? '' : lock}</button>`;
-  return `<div class="tabs2 subjtabs" role="group" aria-label="Subject">${subjList(k.state, k.grade).map(x => `<a href="#child/${id}" ${home ? 'data-subj' : 'data-s'}="${x}"${x === subj ? ' aria-current="page"' : ''}>${SUBJ[x].name}</a>`).join('')}</div>
+  return `<div class="tabs2 subjtabs" role="group" aria-label="Subject">${kidSubjs(k).map(x => `<a href="#child/${id}" ${home ? 'data-subj' : 'data-s'}="${x}"${x === subj ? ' aria-current="page"' : ''}>${SUBJ[x].name}</a>`).join('')}</div>
     <div class="fbar" role="navigation" aria-label="${SUBJ[subj].name} activities"><b>${SUBJ[subj].name}:</b><button${now('home')} type="button"${home ? '' : ' id="panehome"'}>${fam.kidMode ? '🏠 My page' : '🏠 Overview'}</button>${hasPlan(subj, k.grade) ? go('plan', 'practice') : ''}${go('topic', 'topics')}${OWL_NOTE_IDS[`${subj}-${k.grade}`] ? `<a class="fbi" href="${notesHref(subj, k.grade)}">📒 Owl Notes</a>` : ''}${go('test', 'test')}</div>`;
 }
 const PANES = { plan: ['📅 Weekly plan', '📅 Weekly plan'], topic: ['🎯 Practice by topic', '🎯 Practice by topic'], test: ['📝 Practice tests', '📝 Take a practice test'] };
@@ -4552,6 +4558,8 @@ const kidForm = k => k ? `<form class="kform" data-f="${escA(k.id)}" novalidate>
     <div><label for="kn">First name or nickname</label><input id="kn" maxlength="20" ${noPm('owl-kid')} spellcheck="false" value="${escA(k.nick)}"><small>A first name or nickname is all we need. No last names.</small></div>
     <div><label for="kst">State</label><select id="kst">${stateOpts(k.state || '')}</select><small>Sets the standards and the practice test format for your state. Changing it switches practice tests to the new state's test; past results are kept.</small><p class="note" id="kstn2" aria-live="polite" style="margin:6px 0 0">${k.state ? 'Now: <b>' + esc(kidWhere(k)) + '</b>' : ''}</p></div>
     <div><label for="kg">Grade</label><select id="kg" ${k.gradeLeft === 0 ? 'disabled' : ''}>${gradeOpts(k.grade)}</select><small>${k.gradeLeft === 0 ? `Grade changes are used up for this year. The next one opens on ${fmtDate(k.gradeNext)}.` : `Changing the grade starts that grade's plan and skills list; earlier results stay in the history. You can change the grade ${k.gradeLeft == null ? 3 : k.gradeLeft} more time${k.gradeLeft === 1 ? '' : 's'} this year (3 a year).`}</small></div>
+    ${!fam.hs ? '' : `<details class="sgf"${sgText(k) ? ' open' : ''}><summary>Different grade for a subject</summary><small>For a child who works ahead or needs more time in one subject. Lessons, practice, tests and worksheets in that subject use the grade you choose here.</small>
+      <div class="sgr">${SG.map(s => `<label>${SUBJ[s].name}<select data-sg="${s}" ${k.gradeLeft === 0 ? 'disabled' : ''}><option value="">Same as above</option>${gradesFor(s).map(g => `<option value="${g}"${k.sg && k.sg[s] === g ? ' selected' : ''}>${gname(g)}</option>`).join('')}</select></label>`).join('')}</div></details>`}
     <fieldset class="gr pgoals gsel"><legend>Select goals for ${esc(k.nick)}</legend><small>These goals come with a paid plan.</small>${pgBoxes(pgOf(k))}</fieldset>
     <div><label for="kgoal">Correct answers goal</label><select id="kgoal">${[[0,'No goal'],[10,'10 correct answers a week'],[25,'25 correct answers a week'],[50,'50 correct answers a week'],[100,'100 correct answers a week']].map(([v, t]) => `<option value="${v}" ${v === (k.goal || 0) ? 'selected' : ''}>${t}</option>`).join('')}</select><small>Optional, on top of the goals above. It counts every correct answer in the week, from all practice. 25 is about three 10-question sessions.</small></div>
     <fieldset class="gr pgoals"><legend>Read aloud on full practice tests</legend><label class="swl"><input type="checkbox" role="switch" class="sw" id="ktts" ${k.tts ? 'checked' : ''}><i class="swt" aria-hidden="true"></i><span>Read the questions and answers aloud</span></label>${swNew}<small>For grades 3 to 8. Turn it on if ${esc(k.nick)} has test questions read aloud at school. The button shows on the subjects where your state's test can offer it. Reading passages are not read aloud.</small></fieldset>
@@ -4587,15 +4595,17 @@ function bindKidForm(rerender){
       const go = f.querySelector('input[name=kgo]:checked'), gsel = document.getElementById('kgoal'), goal = go ? Number(go.value) : gsel ? Number(gsel.value) : undefined;
       const pgb = [...f.querySelectorAll('input[name=kpg]')], pgoal = pgb.length ? pgb.reduce((a, b) => a + (b.checked ? Number(b.value) : 0), 0) : undefined;
       const was = f.dataset.f ? kidById(f.dataset.f) : null, tn = c => { const w = kidWhere({ state: c }); return w ? w.replace(' · ', ' (').replace(' practice', ')') : 'no state'; };
-      const stCh = was && state && was.state !== state, grCh = was && grade && was.grade !== grade;
+      const stCh = was && state && was.state !== state, grCh = was && grade && was.grade !== grade, sg = {};
+      f.querySelectorAll('[data-sg]').forEach(x => { if (x.value && x.value !== grade) sg[x.dataset.sg] = x.value; });
+      const nw = { grade, sg }, sgCh = was ? SG.filter(s => gradeOf(was, s) !== gradeOf(nw, s) && (sg[s] || (was.sg && was.sg[s]))) : [];
       // Confirm inside the form (a browser can hide a pop-up confirm, which made Save look broken).
-      const sig = `${state}|${grade}`;
-      if ((stCh || grCh) && f.dataset.ok !== sig){
+      const sig = `${state}|${grade}|${JSON.stringify(sg)}`;
+      if ((stCh || grCh || sgCh.length) && f.dataset.ok !== sig){
         f.dataset.ok = sig; let c = document.getElementById('kconf'); if (!c){ c = document.createElement('div'); c.id = 'kconf'; c.className = 'confirm'; c.setAttribute('role', 'alert'); kerr.before(c); }
-        c.innerHTML = `<p><b>${esc(stCh ? `Switch ${nick} from ${tn(was.state)} to ${tn(state)}?` : `Move ${nick} from ${gname(was.grade)} to ${gname(grade)}?`)}</b></p><ul style="margin:6px 0 6px 18px;padding:0"><li>Practice tests and topics follow the new ${stCh ? 'state test' : 'grade'}.</li><li>The readiness estimate starts over, because it is worked out for one test and grade.</li><li>The weekly plan may show different topics for this week.</li></ul><p style="margin:0">Past scores, ${stkW(was, 2)}, streak and goals are kept. Press <b>Yes, save this change</b> to go ahead.</p>`;
+        c.innerHTML = `<p><b>${esc([stCh && `Switch ${nick} from ${tn(was.state)} to ${tn(state)}?`, grCh && `Move ${nick} from ${gname(was.grade)} to ${gname(grade)}?`, sgCh.length && `${nick} will practice ${sgCh.map(s => `${SUBJ[s].name} in ${gname(gradeOf(nw, s))}`).join(' and ')}.`].filter(Boolean).join(' '))}</b></p><ul style="margin:6px 0 6px 18px;padding:0"><li>Practice tests and topics follow the new ${stCh ? 'state test' : 'grade'}.</li><li>The readiness estimate starts over, because it is worked out for one test and grade.</li><li>The weekly plan may show different topics for this week.</li></ul><p style="margin:0">Past scores, ${stkW(was, 2)}, streak and goals are kept. Press <b>Yes, save this change</b> to go ahead.</p>`;
         busy(btn, false, 'Yes, save this change'); c.scrollIntoView({ block: 'center' }); return; }
-      if (f.dataset.f){ await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sticker, state, goal, pgoal, tts: document.getElementById('ktts').checked, wsave: !!(document.getElementById('kws') || {}).checked, carry: !!(document.getElementById('kcy') || {}).checked });
-        savedNote = stCh ? `Saved. ${nick} now practices for ${tn(state)}.` : grCh ? `Saved. ${nick} is now in ${gname(grade)}.` : `Saved ${nick}'s changes.`; setTimeout(() => { savedNote = ''; }, 20000); }
+      if (f.dataset.f){ await apiCall('/api/kids/' + f.dataset.f, 'PUT', { nick, grade, sg, sticker, state, goal, pgoal, tts: document.getElementById('ktts').checked, wsave: !!(document.getElementById('kws') || {}).checked, carry: !!(document.getElementById('kcy') || {}).checked });
+        savedNote = stCh ? `Saved. ${nick} now practices for ${tn(state)}.` : grCh ? `Saved. ${nick} is now in ${gname(grade)}.` : sgCh.length ? `Saved. ${nick} now practices ${sgCh.map(s => `${SUBJ[s].name} in ${gname(gradeOf(nw, s))}`).join(' and ')}.` : `Saved ${nick}'s changes.`; setTimeout(() => { savedNote = ''; }, 20000); }
       else { const r = await apiCall('/api/kids', 'POST', { nick, grade, sticker, state, goal, pgoal, consent: cons ? fam.consentVersion : undefined }); try { localStorage.setItem('owl.child', r.id); } catch(e){} famDone = { id: r.id, nick, login: r.login, password: r.password, state, goal, step: 1 }; }
       famEdit = null; await loadFam(); if (famDone && location.hash !== '#family') location.hash = '#family'; window.scrollTo(0, 0); // the new login card must be on screen
     } catch(x){ kerr.textContent = x.message; busy(btn, false, 'Save'); }
@@ -4727,7 +4737,7 @@ const dailyDaysWk = (k, subj) => tenDays(fam.hist[k.id] || [], subj, weekStart()
 function planGoal(k, only){
   let done = 0, need = 0, brk = null;
   for (const s of only ? [only] : ['math', 'read']) {
-    const bk = SUBJ[s].pre + k.grade, pl = planFor(bk, k.state); if (!family(s) || !pl || !PLANS.schedule) continue;
+    const bk = SUBJ[s].pre + gradeOf(k, s), pl = planFor(bk, k.state); if (!family(s) || !pl || !PLANS.schedule) continue;
     let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){} if (!sv || !sv.done){ brk = PLANS.current(PLANS.schoolStart(), pl.weeks.length).brk || brk; continue; }
     const now = planNow(sv, pl); if (now.brk) { brk = now.brk; continue; }
     const wk = PLANS.schedule(pl, sv.start).weeks[now.n - 1]; if (!wk) continue;
@@ -4744,7 +4754,7 @@ function newWin(list, ws, old = new Set()){
 const weeklyDone = (k, subj) => (fam.hist[k.id] || []).some(x => x.mode === 'weekly' && x.t0 >= weekStart() && (!subj || subjOfResult(x) === subj));
 const pgOf = k => k.pg == null ? 3 : k.pg;
 // With subj (a child page tab), every goal counts that subject only (Nick 2026-12-16); without it, both together.
-function goalBar(k, subj){
+function goalBar(k, subj){ k = kidAs(k, subj);
   const paid = family('any'), pg = paid ? pgOf(k) : 0, rows = [], parts = [];
   if (pg & 4) { const n = dailyDaysWk(k, subj); parts.push(Math.min(1, n / DAILY_GOAL)); rows.push([n >= DAILY_GOAL, `${subj ? SUBJ[subj].name + ' daily' : 'Daily'} 10 minutes: ${Math.min(n, DAILY_GOAL)} of ${DAILY_GOAL} days${subj ? ' (tests and weekly practice do not count here)' : ''}`, n / DAILY_GOAL]); }
   if (pg & 1 && (!subj || hasPlan(subj, k.grade))) {
@@ -4778,7 +4788,7 @@ function printCard(nick, login, password){
 // Bank short names miss grades or state-named tests (STAAR Reading, CAASPP ELA...), so fall back to the test name.
 const READ_TEST = /Reading|ELA|Literacy|English/i;
 const subjOfResult = x => { if (x.subj && SUBJ[x.subj]) return x.subj; /* the server fills it in, also for old results (src/subject.js); the rest is for a result not saved yet */ if (/Civics EOC/i.test(x.test || '')) return 'socfl'; if (/Civics/i.test(x.test || '')) return 'civ'; if (/DeSSA Social Studies/i.test(x.test || '')) return 'socde'; if (/Georgia Milestones Social Studies/i.test(x.test || '')) return 'socga'; if (/ILEARN Social Studies/i.test(x.test || '')) return 'socin'; if (/KSA Social Studies/i.test(x.test || '')) return 'socky'; if (/LEAP Social Studies/i.test(x.test || '')) return 'socla'; if (/MCAP Social Studies/i.test(x.test || '')) return 'socmd'; if (/M-STEP Social Studies/i.test(x.test || '')) return 'socmi'; if (/TCAP Social Studies/i.test(x.test || '')) return 'soctn'; if (/SOL Social Studies/i.test(x.test || '')) return 'socva'; if (/Forward Social Studies/i.test(x.test || '')) return 'socwi'; if (/Social Studies/i.test(x.test || '')) return 'soc'; if (/Science/i.test(x.test || '')) return 'sci'; const k = Object.keys(BANK).find(k => BANK[k].short === x.test && (k === x.grade || k === 'R' + x.grade)); return k ? (k[0] === 'R' ? 'read' : 'math') : READ_TEST.test(x.test || '') ? 'read' : 'math'; };
-function skillStatus(k, subj, all){
+function skillStatus(k, subj, all){ k = kidAs(k, subj);
   const key = SUBJ[subj].pre + k.grade, home = k.state || curState(), ts = topicsAll(key, home), core = topicsOf(key, home); // topics outside the state's own list show once they have been practiced
   // One cumulative percentage per skill (Nick 2026-12-17): every question answered on that skill, from topic sets,
   // tests, weekly practice and daily practice. Newer results carry right/total per skill (tops). Older ones only have
@@ -4801,7 +4811,7 @@ function skillStatus(k, subj, all){
    Each reporting category's accuracy is weighted toward recent work (half weight every 3 weeks, full tests count 1.5x);
    the overall level is the average of categories with enough answers. It is never an official or predicted score. */
 const READY_MIN = 30, READY_CAT_MIN = 5, READY_LV = [[75, 'On track', 'ok'], [60, 'Close', 'mid'], [0, 'Needs work', 'low']];
-function readiness(k, subj, mine){
+function readiness(k, subj, mine){ k = kidAs(k, subj);
   const now = Date.now(), from = now - 56 * 864e5, pre = SUBJ[subj].pre, bk = BANK[pre + k.grade]; if (!bk) return null;
   const prof = STATE && STATE.profile && k.state && (k.state !== 'FL' || (SUBJ[subj] || {}).only) ? STATE.profile(k.state, subj, k.grade) : null;
   const names = prof ? prof.cats : bk.cats, rows = mine.filter(x => x.grade === k.grade && x.t0 >= from && x.cats);
@@ -4822,7 +4832,7 @@ function readiness(k, subj, mine){
   const p = Math.round(ready.reduce((s, c) => s + c.p, 0) / ready.length), lv = READY_LV.find(l => p >= l[0]);
   return { test, cats, total, codes, open: true, p, lv };
 }
-function readyCard(k, subj, mine){
+function readyCard(k, subj, mine){ k = kidAs(k, subj);
   const r = readiness(k, subj, mine); if (!r) return '';
   const what = r.test ? `the ${esc(r.test)} test` : `${gname(k.grade)} ${SUBJ[subj].name.toLowerCase()}`;
   const head = `<h3>Ready for ${what}?</h3>`;
@@ -4882,7 +4892,7 @@ function fingerprint(mine){
   for (const x of mine) if ((x.t1 || x.t0) >= since && x.mk) for (const [k, n] of Object.entries(x.mk)) if (MK[k] && n > 0){ const b = by[k] = by[k] || { k, n: 0, s: 0, last: 0 }; b.n += n; b.s++; b.last = Math.max(b.last, x.t1 || x.t0); }
   return Object.values(by).filter(b => b.n >= 3 && b.s >= 2).sort((a, b) => b.n - a.n || b.last - a.last).slice(0, 3);
 }
-function fingerCard(k, subj, mine){
+function fingerCard(k, subj, mine){ k = kidAs(k, subj);
   const fp = fingerprint(mine), key = SUBJ[subj].pre + k.grade, ts = TOPICS[key] || [];
   const head = `<h3>${fam.kidMode ? 'Mistakes that keep coming back' : 'Mistake fingerprint'}</h3>`, since = Date.now() - 8 * 7 * 864e5;
   // Only results saved after the fingerprint started (2026-12-17) carry mistake counts (x.mk is an object, even if empty).
@@ -4930,7 +4940,7 @@ function dailyStreak(k, subj){
   }
   return n;
 }
-function dailyParts(k, subj){
+function dailyParts(k, subj){ k = kidAs(k, subj);
   const g = BANK[SUBJ[subj].pre + k.grade] ? k.grade : nearG(subj, k.grade), key = SUBJ[subj].pre + g, ts = topicsAll(key, k.state);
   if (!ts.length) return null;
   const kg = { ...k, grade: g }, mine = (fam.hist[k.id] || []).filter(x => subjOfResult(x) === subj && x.grade === g);
@@ -4958,12 +4968,12 @@ function dailyParts(k, subj){
   if (short > 0) fresh.push(...rot(ts.filter(t => !used.has(t.id))).slice(0, short));
   return { g, key, fresh, fix, now: now ? [now] : [] };
 }
-function dailyCard(k, subj){
+function dailyCard(k, subj){ k = kidAs(k, subj);
   const p = dailyParts(k, subj); if (!p) return '';
   const done = dailyDone(k, subj), s = dailyStreak(k, subj), kidV = !!fam.kidMode;
   const ws = weekStart(), days = tenDays(fam.hist[k.id] || [], subj, ws);
   // Dots are for this subject only, so a math day never shows a ✓ on the reading card (Nick 2026-12-16). The streak counts either subject.
-  const other = subjList(k.state, k.grade).find(x => x !== subj && dailyDone(k, x));
+  const other = kidSubjs(k).find(x => x !== subj && dailyDone(k, x));
   const dots = ['M', 'T', 'W', 'T', 'F'].map((l, i) => { const t = ws + i * 864e5 + 432e5, on = days.has(dayKey(t)), td = dayKey(t) === dToday(); return `<span class="dd${on ? ' on' : ''}${td ? ' td' : ''}" title="${on ? 'Done' : 'Not done'}">${on ? '✓' : l}</span>`; }).join('');
   const days5 = dailyDaysWk(k, subj);
   const parts = ['fresh', 'fix', 'now'].filter(x => p[x].length).map(x => `<li><b>${DPART[x]}</b><span>${p[x].map(t => esc(t.name)).join(', ')}</span></li>`).join('');
@@ -4980,13 +4990,13 @@ function dailyCard(k, subj){
    The daily sheet has up to 10 new questions on two pages at most. The weekly one has 20, like the weekly practice test. The answers are not on it: the code on the sheet opens them here,
    in the account it was made for. There is no download button on purpose. */
 const WS_G = ['K', '1', '2', '3', '4', '5', '6', '7', '8'], WS_N = 10, WS_PAGES = 8, wsGot = {}, wsAsked = {}; // wsGot: child -> { now, used } from the server
-const wsFor = k => family('math') && WS_G.includes(k.grade);
+const wsFor = k => family('math') && WS_G.includes(gradeOf(k, 'math'));
 const wsTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){ return ''; } };
 const wsLoad = async (k, again) => { if (!again && wsGot[k.id] && wsGot[k.id].day === dToday()) return wsGot[k.id];
   const d = await apiCall(`/api/worksheet?kid=${encodeURIComponent(k.id)}&tz=${encodeURIComponent(wsTz())}`); return wsGot[k.id] = { now: d.now, used: d.used, day: dToday() }; };
 // "Sunday, December 27": day n of this week, counted from Monday (the server's week, too).
 const wsDay = n => { const d = new Date(weekStart()); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); };
-function wsCard(k){
+function wsCard(k){ k = kidAs(k, 'math');
   if (!wsFor(k)) return '';
   // What was already printed today or this week comes from the server, once a day for each child.
   if (wsAsked[k.id] !== dToday()){ wsAsked[k.id] = dToday(); wsLoad(k).then(d => { if (d.now.length && curView() === 'family') renderFamily(); }).catch(() => {}); }
@@ -5091,7 +5101,7 @@ async function wsOpen(k, kind, btn){
   const err = btn.closest('.asec').querySelector('.err'), say = t => { if (err && err.isConnected) err.textContent = t; };
   say(''); btn.disabled = true; let view = null;
   try {
-    const g = await wsLoad(k, true), key = SUBJ.math.pre + nearG('math', k.grade); let s = g.now.find(x => x.kind === kind);
+    const g = await wsLoad(k, true), key = SUBJ.math.pre + nearG('math', gradeOf(k, 'math')); let s = g.now.find(x => x.kind === kind);
     const oops = () => { throw new Error('The questions did not load. Check your internet connection and try again.'); }, d = s ? await wsItems(s.id).catch(oops) : await Promise.resolve(wsPick(k, kind, g.used)).catch(oops);
     view = wsView(); await wsFonts();
     if (s) wsLay(view.box, k, s.grade, d.items, s.qs, s.id);
@@ -5114,7 +5124,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (b.dataset.ws === 'any' && !((wsGot[k.id] || {}).now || []).some(x => x.kind === 'any')) return askYes('Make this week\'s worksheet?', `${k.nick} gets one weekly worksheet: ${WEEKLY_N} questions on the same topics as the weekly practice test. You can print it again until the end of ${wsDay(6)}, and the next one is ready on ${wsDay(7)}.`, 'Yes, make it', 'Not now', () => wsOpen(k, 'any', b));
   wsOpen(k, b.dataset.ws, b); });
 /* Practice record (Nehal 2027-01-02, "Printable homeschool record"): what a child did on Owlmark between two dates, to print or save.
-   Made in the browser from the results the parent already sees; nothing new is collected or sent. Parents only, on every plan.
+   Made in the browser from the results the parent already sees; nothing new is collected or sent. Parents who turned on the homeschool tools only, on every plan.
    It is a practice record. It must never say that it is an attendance record, a test score or an evaluation that a state asks for. */
 const recIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const recMin = x => { const m = (x.t1 - x.t0) / 60000; return x.t1 && x.t0 && m > 0 && m <= 180 ? Math.max(1, Math.round(m)) : null; }; // breaks are already out of t0 (awayTick); a longer time is an old result with a break in it
@@ -5137,7 +5147,7 @@ const recAct = x => { const t = (TOPICS[SUBJ[subjOfResult(x)].pre + x.grade] || 
 function recLay(box, k, from, to, log){
   const d = recData(k, from, to), day = s => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), pc = o => `${o.got} of ${o.n} (${Math.round(o.got / o.n * 100)}%)`;
   let pg, m; const page = first => { pg = document.createElement('div'); pg.className = 'wspage rec';
-    pg.innerHTML = `${first ? `<header><img src="/logo-owl.svg" alt="" width="52" height="52"><div><h1>Practice record</h1><p class="recp"><b>${esc(k.nick)}</b> · ${esc(gname(k.grade))} · ${day(from)} to ${day(to)}</p><p class="wsname"><b>Child’s full name:</b> <u></u></p></div></header>` : ''}<main></main><footer>&nbsp;</footer>`; box.appendChild(pg); m = pg.querySelector('main'); }, over = () => m.scrollHeight > m.clientHeight + 1;
+    pg.innerHTML = `${first ? `<header><img src="/logo-owl.svg" alt="" width="52" height="52"><div><h1>Practice record</h1><p class="recp"><b>${esc(k.nick)}</b> · ${esc(gradeLine(k))} · ${day(from)} to ${day(to)}</p><p class="wsname"><b>Child’s full name:</b> <u></u></p></div></header>` : ''}<main></main><footer>&nbsp;</footer>`; box.appendChild(pg); m = pg.querySelector('main'); }, over = () => m.scrollHeight > m.clientHeight + 1;
   const put = h => { const w = document.createElement('div'); w.innerHTML = h; const e = w.firstElementChild; m.appendChild(e); if (over() && m.children.length > 1){ e.remove(); page(); m.appendChild(e); } };
   const table = (title, heads, rows, cls) => { let tb = null; const open = more => { const w = document.createElement('div'); w.innerHTML = `<section class="${cls}"><h2>${title}${more ? ', continued' : ''}</h2><table class="rect"><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody></tbody></table></section>`; const e = w.firstElementChild; m.appendChild(e); tb = e.querySelector('tbody'); };
     open(); rows.forEach(r => { const tr = document.createElement('tr'); tr.innerHTML = r.map(c => `<td>${c}</td>`).join(''); tb.appendChild(tr);
@@ -5168,7 +5178,7 @@ async function recOpen(k){
   await wsFonts(); if (!v.isConnected) return; pick('year'); q('#recp').focus();
 }
 const recCard = k => `<div class="asec recc"><h3>🗂️ Practice record to print</h3><p class="note">See the days, time, skills and scores for any dates, in all subjects. Print it or save it as a PDF for your homeschool binder.</p><div class="row-b"><button class="ghost" type="button" data-rec="${escA(k.id)}">Make a practice record</button></div></div>`;
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rec]'), k = b && !fam.kidMode && kidById(b.dataset.rec); if (k) recOpen(k); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rec]'), k = b && !fam.kidMode && fam.hs && kidById(b.dataset.rec); if (k) recOpen(k); });
 /* The answers: owlmarkapp.com/#ws/<sheet number>, the address in the code on the sheet. */
 async function wsAnswers(id){
   const pv = document.getElementById('wsview'); if (pv && pv.shut) pv.shut(); // the answers never open behind a worksheet preview
@@ -5245,7 +5255,7 @@ function stTest(k, subj){
 }
 const nbDate = x => fmtDate(x.t1 || x.t0).replace(/ /g, '\u00a0');
 const testKind = x => x.mode === 'full' ? 'full-length practice test' : x.mode === 'weekly' ? 'weekly practice test' : 'quick sample';
-function progCards(k, subj, mine, last){
+function progCards(k, subj, mine, last){ k = kidAs(k, subj);
   const ws = weekStart(), D = 864e5, W = 7 * D, sum = (a, f) => a.reduce((s, x) => s + f(x), 0), kidV = !!fam.kidMode;
   const week = mine.filter(x => x.t0 >= ws), prev = mine.filter(x => x.t0 >= ws - W && x.t0 < ws);
   const n = sum(week, x => x.n || 0), g = sum(week, x => x.got || 0), pn = sum(prev, x => x.n || 0), pg = sum(prev, x => x.got || 0);
@@ -5282,12 +5292,12 @@ function progCards(k, subj, mine, last){
   return { week: card1, six: card2 };
 }
 // Name of the school break this week falls in ('' in a normal week), for a plan that is running or not started yet.
-function planBreak(k, subj){
+function planBreak(k, subj){ k = kidAs(k, subj);
   const bk = SUBJ[subj].pre + nearG(subj, k.grade), pl = planFor(bk, k.state); if (!pl || !PLANS.current) return '';
   let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){}
   return (sv && sv.done ? planNow(sv, pl) : PLANS.current(PLANS.schoolStart(), pl.weeks.length)).brk || '';
 }
-function planCard(k, subj){
+function planCard(k, subj){ k = kidAs(k, subj);
   const g = nearG(subj, k.grade), bk = SUBJ[subj].pre + g, pl = planFor(bk, k.state), kidV = !!fam.kidMode; if (!pl || !PLANS.schedule || !family(subj)) return '';
   let sv = null; try { sv = JSON.parse(localStorage.getItem(`owl.plan.${k.id}.${bk}`)); } catch(e){}
   const head = `<h3>${kidV ? 'My' : 'This week’s'} plan</h3>`;
@@ -5315,7 +5325,7 @@ function startDaily(kid, subj){
    (lesson + topic set each) -> retest with new questions -> before/after, then a new plan from the retest.
    Everything comes from saved results, so it works on every device with no extra storage. */
 const PATH_MAX = 4, PATH_OK = 70;
-function testPath(k, subj, mine){
+function testPath(k, subj, mine){ k = kidAs(k, subj);
   const fulls = mine.filter(x => x.mode === 'full' && x.grade === k.grade && x.tops).sort((a, b) => (a.t1 || a.t0) - (b.t1 || b.t0));
   const cur = fulls[fulls.length - 1], prev = fulls[fulls.length - 2]; if (!cur) return { cur: null };
   const key = SUBJ[subj].pre + cur.grade, ts = TOPICS[key] || [], at = cur.t1 || cur.t0;
@@ -5333,7 +5343,7 @@ function testPath(k, subj, mine){
     .filter(x => x.t && x.a != null && x.b != null && x.n >= 2 && x.a < 80).sort((x, y) => x.a - y.a).slice(0, PATH_MAX) : [];
   return { cur, prev: between ? prev : null, fix, cmp, ready: fix.every(f => f.done) };
 }
-function pathCard(k, subj, mine){
+function pathCard(k, subj, mine){ k = kidAs(k, subj);
   if (!family(subj) || !BANK[SUBJ[subj].pre + k.grade]) return '';
   const p = testPath(k, subj, mine), kidV = !!fam.kidMode, who = kidV ? 'you' : esc(k.nick), r = readiness(k, subj, mine);
   const steps = ['Check-up', 'Fix-it plan', 'Retest', 'Compare'];
@@ -5354,7 +5364,7 @@ function pathCard(k, subj, mine){
     <p class="note"><small>${p.ready ? 'The retest uses new questions, then shows before and after.' : `${left} to go. A skill counts as fixed at ${PATH_OK}% or more on its practice set.`}</small></p></div>`;
 }
 function childPage(k){
-  if (!hasSubj(famSubj, k.state, k.grade)) famSubj = 'math'; // this child's state or grade has no science test
+  if (!hasSubj(famSubj, k.state, gradeOf(k, famSubj))) famSubj = 'math'; k = kidAs(k, famSubj); // this child's state or grade has no science test
   const all = fam.hist[k.id] || [], subj = famSubj, mine = all.filter(x => subjOfResult(x) === subj);
   const tests = mine.filter(x => !/^(topic|daily)/.test(String(x.mode))), last = tests[tests.length - 1], av = avatar(k);
   const rows = skillStatus(k, subj, mine), cnt = s => rows.filter(r => r.s === s);
@@ -5385,10 +5395,10 @@ function childPage(k){
     <p><b>Scores.</b> Some questions are worth 2 points, so a 10-question set can show 12/12. Numbers can jump around at first and settle with more practice.</p>
     <p><b>Ready for the test?</b> An early look at how each area is going. It is Owlmark's estimate, not an official score.</p>
     <p><b>Mistake fingerprint.</b> A kind of mistake that keeps coming back, with a tip for home.</p>
-    ${lpOn(k, 'math', k.grade) ? `<p><b>Lost Points Report.</b> After a full-length math test, a short re-check helps show which lost points are skills to learn and which were slips. It is an estimate, not an official score.</p>` : ''}
+    ${lpOn(k, 'math', gradeOf(k, 'math')) ? `<p><b>Lost Points Report.</b> After a full-length math test, a short re-check helps show which lost points are skills to learn and which were slips. It is an estimate, not an official score.</p>` : ''}
     <p><b>Goals</b> reset every Monday. Change them, the grade or the state with Edit. Questions? Write to admin@owlmarkapp.com.</p></details>`;
   const html = `${kidV ? '' : `<div class="cswitch" role="navigation" aria-label="Children">${fam.kids.map(c => `<a href="#child/${escA(c.id)}" class="cpill"${c.id === k.id ? ' aria-current="page"' : ''}><span class="av" style="background:${avBg(c.c)}" aria-hidden="true">${avatar(c)[0]}</span>${esc(c.nick)}</a>`).join('')}${fam.kids.length < 3 ? '<button type="button" class="cpill" data-do="addkid">+ Add a child</button>' : ''}</div>${fam.kids.length >= 3 ? `<p class="note capn"><small>${KID_CAP}</small></p>` : ''}`}
-    <div class="chead">${kidV ? `<button type="button" class="av big avbtn" id="avbtn" style="background:${avBg(k.c)}" aria-label="Change my picture. Now: ${av[1]}" title="Change my picture">${av[0]}<i aria-hidden="true">✏️</i></button>` : `<span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span>`}<div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gname(k.grade)}${kidV ? '' : ` · ${esc(kidWhere(k))}`}${kidV ? (b => b && family(subj) ? `<br>${esc(b)}: no plan days this week. Do your 10 minutes, then try your test-ready path. The yellow button shows what to do next.` : '<br>Do your 10 minutes first, then the next day of your plan. The yellow button shows what to do next.')(planBreak(k, subj)) : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${escA(k.id)}">Edit</a>`}</p></div></div>
+    <div class="chead">${kidV ? `<button type="button" class="av big avbtn" id="avbtn" style="background:${avBg(k.c)}" aria-label="Change my picture. Now: ${av[1]}" title="Change my picture">${av[0]}<i aria-hidden="true">✏️</i></button>` : `<span class="av big" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span>`}<div><h2>${kidV ? `Hi, ${esc(k.nick)}!` : `${esc(k.nick)}'s page`}</h2><p class="note">${gradeLine(k)}${kidV ? '' : ` · ${esc(kidWhere(k))}`}${kidV ? (b => b && family(subj) ? `<br>${esc(b)}: no plan days this week. Do your 10 minutes, then try your test-ready path. The yellow button shows what to do next.` : '<br>Do your 10 minutes first, then the next day of your plan. The yellow button shows what to do next.')(planBreak(k, subj)) : `${k.login ? ` · kid username <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : ''} · <a href="#account" data-do="edit" data-id="${escA(k.id)}">Edit</a>`}</p></div></div>
     ${kidV ? '' : fbStrip(true)}
     ${kidV ? '' : (w => `<p class="wholine who-${w || 'ask'}">${w === 'kid' ? `🧒 <b>${esc(k.nick)} is practicing.</b> New answers count in ${esc(k.nick)}'s scores.<br>Are you a parent, just looking?` : w === 'me' ? `👀 <b>Parent preview.</b> Practice you start here is not saved and does not change ${esc(k.nick)}'s scores, plan or skills.` : `The Start buttons below count as <b>${esc(k.nick)}'s work</b>. We'll ask who is practicing before the first one.`} ${w ? `<button class="linkbtn" type="button" data-do="who" data-id="${escA(k.id)}" data-w="${w === 'kid' ? 'me' : 'kid'}">${w === 'kid' ? "Use parent preview, nothing is saved" : `${esc(k.nick)} is practicing now`}</button>` : `<button class="linkbtn" type="button" data-do="who" data-id="${escA(k.id)}" data-w="me">I'm just looking</button>`}</p>`)(whoIs(k.id))}
     ${kidV ? '' : guide}
@@ -5407,7 +5417,7 @@ function childPage(k){
         </div>${family(subj) ? pathCard(k, subj, mine) : ''}<div${kidV && !all.length ? ' hidden' : ''}>
         ${scoreCard(subj, tests, mine.filter(x => !tests.includes(x)))}
         ${pc.six}
-        <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td class="nw">${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td><span class="nw">${x.got}/${x.n} (${pctOf(x)}%)</span><span data-wprow="${escA(x.t0)}">${wpNote(k.id, x)}</span>${waLink(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${waDone(k, mine)}${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div>${kidV ? '' : recCard(k)}</div>
+        <div class="asec"><h3>Recent activity</h3>${mine.length || (wip && st.subject === subj && wn) ? `<div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Activity</th><th>Score</th></tr></thead><tbody>${wip && st.subject === subj && wn ? `<tr><td>${fmtDate(st.t0)}</td><td>${esc(wname)} <em class="lv m">in progress</em></td><td>${wn} answered</td></tr>` : ''}${mine.slice().reverse().slice(0, 10).map(x => `<tr><td class="nw">${fmtDate(x.t1 || x.t0)}</td><td>${esc(tname(x))}</td><td><span class="nw">${x.got}/${x.n} (${pctOf(x)}%)</span><span data-wprow="${escA(x.t0)}">${wpNote(k.id, x)}</span>${waLink(k.id, x)}</td></tr>`).join('')}</tbody></table></div>${waDone(k, mine)}${kidV ? '' : '<p class="note"><small>Scores are in points: two-part questions are worth 2, so a 10-question set can show 12/12.</small></p>'}` : `<p class="note">Nothing yet. ${hasPlan(subj, k.grade) ? 'Tap Weekly plan to start.' : 'Start with today’s 10 minutes or a topic.'}</p>`}</div>${kidV || !fam.hs ? '' : recCard(k)}</div>
       </div>
       <div class="ccol">
         ${family(subj) && subj === 'math' ? wsCard(k) : ''}
@@ -5415,7 +5425,7 @@ function childPage(k){
         ${family(subj) && !kidV ? readyCard(k, subj, mine) : ''}
         ${family(subj) && !kidV ? fingerCard(k, subj, mine) : ''}
         ${kidV && !all.length ? '' : pc.week}
-        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${stkList(all, k).length * MEDAL.length}</h3><p class="note">${stkW(k, 2).replace(/^./, c => c.toUpperCase())} earned include combined practice in all subjects. Each one has five levels: bronze, silver, gold, diamond and crown.</p>${stickerBook(all, k)}</div>
+        ${rewardCard(k, have.size, kidV)}<div class="asec"><h3>${olderG(mainG(k)) ? 'Badges' : 'Sticker book'} · ${have.size} of ${stkList(all, k).length * MEDAL.length}</h3><p class="note">${stkW(k, 2).replace(/^./, c => c.toUpperCase())} earned include combined practice in all subjects. Each one has five levels: bronze, silver, gold, diamond and crown.</p>${stickerBook(all, k)}</div>
       </div>
     </div>${kidV ? '' : fbStrip()}`;
   // Kid view: one yellow button (the next thing to do); every other start button is plain. Unfinished practice comes first.
@@ -5662,7 +5672,7 @@ async function rewardAct(b){
 }
 
 /* Certificate of mastery: one printable page for a mastered skill. */
-function printCert(k, tid, subj){
+function printCert(k, tid, subj){ k = kidAs(k, subj);
   const key = SUBJ[subj].pre + k.grade, t = (TOPICS[key] || []).find(x => x.id === tid); if (!t) return;
   let el = document.getElementById('printcard'); if (!el){ el = document.createElement('div'); el.id = 'printcard'; document.body.appendChild(el); }
   const day = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -5716,7 +5726,7 @@ function renderFamily(){
   if (fam.state !== 'in'){ famEl.innerHTML = ''; return; }
   // Skill map: each topic in the child's grade, from topic-set scores and misses on recent tests.
   const skillMap = (k, all) => {
-    const ts = TOPICS[k.grade] || []; if (!ts.length) return '';
+    k = kidAs(k, 'math'); const ts = TOPICS[k.grade] || []; if (!ts.length) return '';
     const rows = skillStatus(k, 'math', all).map(r => ({ ...r, s: r.s === 'h' ? 'p' : r.s }));
     const n = s => rows.filter(r => r.s === s).length, lab = { m: 'Mastered', p: 'Practicing', n: 'Not started' };
     return `<h4>${gname(k.grade)} skill map (every skill and how it is going) · ${n('m')} of ${rows.length} mastered</h4>
@@ -5728,11 +5738,11 @@ function renderFamily(){
     const tname = x => { const t = (TOPICS[SUBJ[subjOfResult(x)].pre + x.grade] || []).find(t => 'topic:' + t.id === x.mode); return t ? t.name : String(x.mode).startsWith('topic:sim-') ? 'Simulation practice' : 'Topic practice'; };
     const open = famView === k.id, av = avatar(k);
     const subs = Object.keys(SUBJ).map(s => { const r = all.filter(x => subjOfResult(x) === s), n = r.reduce((a, x) => a + (x.n || 0), 0); return { s, n, p: pctN(r.reduce((a, x) => a + (x.got || 0), 0), n) }; })
-      .filter(x => x.n || hasSubj(x.s, k.state, k.grade));
+      .filter(x => x.n || hasSubj(x.s, k.state, gradeOf(k, x.s)));
     const pr = open && last ? progressOf(h, last, k) : null;
     return `<div class="kid${open ? ' wide' : ''}">
       <div class="khead"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span>
-        <div><h3><a href="#child/${escA(k.id)}">${esc(k.nick)}</a></h3><small>${gname(k.grade)} · ${esc(kidWhere(k))} · ${have.size} ${stkW(k, have.size)}</small></div></div>
+        <div><h3><a href="#child/${escA(k.id)}">${esc(k.nick)}</a></h3><small>${gradeLine(k)} · ${esc(kidWhere(k))} · ${have.size} ${stkW(k, have.size)}</small></div></div>
       ${all.length ? `<ul class="ksubs">${subs.map(x => `<li><b>${SUBJ[x.s].name}</b><span>${x.n ? `<b class="${lvCls(x.p)}">${x.p}%</b> right · ${x.n} question${x.n === 1 ? '' : 's'}` : 'No practice yet'}</span></li>`).join('')}</ul><p class="note"><small>All practice so far. Last practiced ${fmtDate(Math.max(...all.map(x => x.t1 || x.t0)))}.</small></p>` : `<p class="note">No practice yet. Finish a set to earn the first ${stkW(k, 1)}!</p>`}
       ${goalBar(k)}
       <div class="row-b"><a class="btn sun small" href="#child/${escA(k.id)}">${esc(k.nick)}'s page</a><button class="ghost" type="button" data-do="edit" data-id="${escA(k.id)}">Edit</button></div>
@@ -5746,7 +5756,7 @@ function renderFamily(){
           ${pr.still.length ? `<p class="note"><b>Still tricky (missed more than once):</b> ${skillLinks(pr.still, k, 6)}</p>` : ''}`
         : h.length ? '<p class="note">Finish one more test in the same grade to see improvement by skill area.</p>' : ''}
         ${skillMap(k, all)}
-        <h4>${olderG(k.grade) ? 'Badges' : 'Sticker book'} · ${have.size} of ${stkList(all, k).length * MEDAL.length}</h4>
+        <h4>${olderG(mainG(k)) ? 'Badges' : 'Sticker book'} · ${have.size} of ${stkList(all, k).length * MEDAL.length}</h4>
         ${stickerBook(all, k)}
         ${h.length ? `<h4>All tests</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Test</th><th>Score</th></tr></thead><tbody>${h.slice().reverse().map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(x.test)}, ${x.mode==='full'?'full':'sample'}</td><td>${x.got}/${x.n} (${pctOf(x)}%)${wpNote(k.id, x)}</td></tr>`).join('')}</tbody></table></div>` : ''}
         ${tps.length ? `<h4>Topic practice</h4><div class="scroll"><table class="hist"><thead><tr><th>Date</th><th>Topic</th><th>Score</th></tr></thead><tbody>${tps.slice().reverse().slice(0, 30).map(x => `<tr><td>${fmtDate(x.t1 || x.t0)}</td><td>${gname(x.grade)} ${esc(tname(x))}</td><td>${x.got}/${x.n} (${pctOf(x)}%)</td></tr>`).join('')}</tbody></table></div>` : ''}
@@ -5784,7 +5794,7 @@ function renderFamily(){
         <p>${esc(d.nick)} can sign in on any device with this username and password. We also emailed it to you.</p>${loginCard(d.nick, d.login, d.password)}
         <div class="row-b" style="margin-top:14px"><button class="sun" type="button" id="dnext">Continue</button><button class="ghost" type="button" id="dprint">Print login card</button></div></div>`
       : `<div class="panel wiz" style="max-width:560px"><div class="wbar" aria-hidden="true"><i style="width:100%"></i></div><h3 class="wq" style="margin-top:14px">As ${esc(d.nick)} practices, you'll see what's working</h3>
-        <ul class="perks"><li>${esc(d.nick)} practices ${hasSubj('sci', d.state, (kidById(d.id) || {}).grade) ? 'math, science and reading' : 'math and reading'} skills built on ${std}, and questions adjust to ${esc(d.nick)}'s level.</li><li>A daily 10 minutes mixes a quick review, a skill to fix and something new, with a streak to keep going.</li><li>Every answer comes with a kid-friendly explanation, and ${esc(d.nick)} earns stickers along the way.</li><li>You get a clear picture of the skills ${esc(d.nick)} has mastered and what to practice next, plus a weekly email with progress toward ${esc(d.nick)}'s weekly goals.</li></ul>
+        <ul class="perks"><li>${esc(d.nick)} practices ${hasSubj('sci', d.state, gradeOf(kidById(d.id) || {}, 'sci')) ? 'math, science and reading' : 'math and reading'} skills built on ${std}, and questions adjust to ${esc(d.nick)}'s level.</li><li>A daily 10 minutes mixes a quick review, a skill to fix and something new, with a streak to keep going.</li><li>Every answer comes with a kid-friendly explanation, and ${esc(d.nick)} earns stickers along the way.</li><li>You get a clear picture of the skills ${esc(d.nick)} has mastered and what to practice next, plus a weekly email with progress toward ${esc(d.nick)}'s weekly goals.</li></ul>
         <div class="row-b"><button class="sun" type="button" id="dnext">Go to ${esc(d.nick)}'s page</button></div></div>`;
     document.getElementById('dnext').onclick = () => { if (d.step === 1){ d.step = 2; } else { famDone = null; const h = '#child/' + d.id; if (location.hash !== h){ location.hash = h; window.scrollTo(0, 0); return; } } renderFamily(); window.scrollTo(0, 0); };
     const pr = document.getElementById('dprint'); if (pr) pr.onclick = () => printCard(d.nick, d.login, d.password);
@@ -5804,7 +5814,7 @@ function renderFamily(){
       const open = document.getElementById('practice') && document.getElementById('practice').classList.contains('on'), k = kidById(st.kid);
       if (open && st.subject !== famSubj){
         if (st.started && !st.done) practiceOn(false);
-        else if (k){ const g = BANK[SUBJ[famSubj].pre + k.grade] ? k.grade : nearG(famSubj, k.grade); st = fresh(g, k.id, famSubj); save(); render(); }
+        else if (k){ const kg = gradeOf(k, famSubj), g = BANK[SUBJ[famSubj].pre + kg] ? kg : nearG(famSubj, kg); st = fresh(g, k.id, famSubj); save(); render(); }
       }
       renderFamily(); });
     famEl.querySelectorAll('[data-skc]').forEach(b => b.onclick = () => skillCard(b, kidById(b.dataset.id), famEl));
@@ -5821,16 +5831,16 @@ function renderFamily(){
       // Starting something new replaces unfinished practice: ask first, so work is never lost by surprise.
       if (['daily', 'pday', 'pathtest', 'recheck', 'practice', 'topics', 'test', 'topic'].includes(b.dataset.do) && st.started && !st.done && !st.pre && st.kid === (k ? k.id : st.kid) && Object.keys(st.ans || {}).length && !askOk){ askYes('Start something new?', `You have unfinished practice with ${Object.keys(st.ans).length} answer${Object.keys(st.ans).length === 1 ? '' : 's'} saved. Starting something new erases it.`, 'Yes, start something new', 'Keep my unfinished practice', () => b.click(), () => wipTop(famEl)); return; }
       if (b.dataset.do === 'daily'){ pickSoon(b, () => startDaily(id, b.dataset.s)); return; }
-      if (b.dataset.do === 'pday'){ pickSoon(b, () => { pane = 'plan'; planWeek = null; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); render();
+      if (b.dataset.do === 'pday'){ pickSoon(b, () => { pane = 'plan'; planWeek = null; st = fresh(nearG(b.dataset.s, gradeOf(k, b.dataset.s)), k.id, b.dataset.s); save(); setup(st.grade); render();
         const go = document.querySelector(`#app [data-pday="${b.dataset.day}"]`); if (go) go.click(); if (!pickBusy) goPractice(); }); return; }
       if (b.dataset.do === 'recheck'){ startRecheck(k.id, +b.dataset.t); return; }
-      if (b.dataset.do === 'pathtest'){ pickSoon(b, () => { pane = 'test'; st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); setup(st.grade); startTest('full'); }); return; }
+      if (b.dataset.do === 'pathtest'){ pickSoon(b, () => { pane = 'test'; st = fresh(nearG(b.dataset.s, gradeOf(k, b.dataset.s)), k.id, b.dataset.s); save(); setup(st.grade); startTest('full'); }); return; }
       if (b.dataset.do === 'seerep'){ practiceOn(true); render(); renderFamily(); goPractice(); return; }
       if (b.dataset.do === 'resume'){ famSubj = st.subject || famSubj; practiceOn(true); renderFamily(); goPractice(); return; }
       if (['practice', 'topics', 'test'].includes(b.dataset.do)){ pane = { practice: 'plan', topics: 'topic', test: 'test' }[b.dataset.do];   // yellow follows the open section
         b.parentElement.querySelectorAll('[data-do=practice],[data-do=topics],[data-do=test]').forEach(x => { const on = x === b; x.classList.toggle('sun', on); x.classList.toggle('ghost', !on); }); }
-      if (b.dataset.do === 'practice' || b.dataset.do === 'topics'){ st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); render(); goPractice(); return; }
-      if (b.dataset.do === 'test'){ st = fresh(nearG(b.dataset.s, k.grade), k.id, b.dataset.s); save(); render(); goPractice('testsec'); return; }
+      if (b.dataset.do === 'practice' || b.dataset.do === 'topics'){ st = fresh(nearG(b.dataset.s, gradeOf(k, b.dataset.s)), k.id, b.dataset.s); save(); render(); goPractice(); return; }
+      if (b.dataset.do === 'test'){ st = fresh(nearG(b.dataset.s, gradeOf(k, b.dataset.s)), k.id, b.dataset.s); save(); render(); goPractice('testsec'); return; }
       if (b.dataset.do === 'topic'){ pane = 'plan'; st = fresh(b.dataset.g, id, b.dataset.s); if (!family(b.dataset.s)) { save(); render(); goPractice(); return; } setup(st.grade); const tid = b.dataset.t; if (lessonOf(tid)){ practiceOn(true); const go = () => startTopic(tid); go.n = TOPIC_N; showLesson(tid, go); goPractice(); } else pickSoon(b, () => startTopic(tid)); }
     });
     bindActions(famEl, renderFamily);
@@ -5884,7 +5894,7 @@ function renderAccount(){
   const editing = famEdit && famEdit !== 'new' ? kidById(famEdit) : null;
   const kline = k => { const av = avatar(k); return famDel === k.id
     ? `<div class="kline"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gname(k.grade)} · still here, nothing is deleted yet</small></span></div><div class="kline"><div class="confirm grow">${famDelStep < 2 ? `<p><b>Step 1 of 2.</b> Remove ${esc(k.nick)} and delete all of their results? This cannot be undone.</p><div class="row-b"><button class="sun" type="button" data-do="del1" data-id="${escA(k.id)}">Yes, continue</button><button class="ghost" type="button" data-do="nodel">Keep ${esc(k.nick)}</button></div>` : `<p><b>Last check (step 2 of 2).</b> ${esc(k.nick)}'s profile, results, stickers and kid sign-in will be deleted for good. To confirm, type the name <b>${esc(k.nick)}</b> in the box.</p><label class="sr" for="delname">Type ${esc(k.nick)} to confirm</label><input id="delname" type="text" ${noPm('owl-confirm')} spellcheck="false" placeholder="Type ${escA(k.nick)}" style="max-width:240px"><p class="err" role="alert"></p><div class="row-b"><button class="sun" type="button" data-do="del" data-id="${escA(k.id)}">Delete ${esc(k.nick)} for good</button><button class="ghost" type="button" data-do="nodel">Keep ${esc(k.nick)}</button></div>`}</div></div>`
-    : `<div class="kline"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gname(k.grade)}${k.state ? ' · ' + esc(kidWhere(k)) : ''}${k.goal ? ` · goal ${k.goal} a week` : ''}<br>${k.login ? `Kid username: <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : 'No kid login yet'}</small></span><button class="ghost" type="button" data-do="klogin" data-id="${escA(k.id)}">${k.login ? 'New kid password' : 'Make kid login'}</button><button class="ghost" type="button" data-do="edit" data-id="${escA(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${escA(k.id)}">Remove</button></div>${kidCred && kidCred.id === k.id ? `<div class="kcred">${loginCard(k.nick, kidCred.login, kidCred.password)}<p class="note" style="margin:8px 0 4px">${kidCred.emailed ? '📧 We also emailed this login to you.' : 'Write this down or print it. We could not email it to you this time.'}</p><button class="linkbtn" type="button" data-do="kprint" data-id="${escA(k.id)}">Print login card</button></div>` : ''}`; };
+    : `<div class="kline"><span class="av" style="background:${avBg(k.c)}" role="img" aria-label="${av[1]} picture">${av[0]}</span><span class="grow"><b>${esc(k.nick)}</b><br><small>${gradeLine(k)}${k.state ? ' · ' + esc(kidWhere(k)) : ''}${k.goal ? ` · goal ${k.goal} a week` : ''}<br>${k.login ? `Kid username: <b>${esc(k.login.replace(/^[a-z]/, c => c.toUpperCase()))}</b>` : 'No kid login yet'}</small></span><button class="ghost" type="button" data-do="klogin" data-id="${escA(k.id)}">${k.login ? 'New kid password' : 'Make kid login'}</button><button class="ghost" type="button" data-do="edit" data-id="${escA(k.id)}">Edit</button><button class="ghost" type="button" data-do="askdel" data-id="${escA(k.id)}">Remove</button></div>${kidCred && kidCred.id === k.id ? `<div class="kcred">${loginCard(k.nick, kidCred.login, kidCred.password)}<p class="note" style="margin:8px 0 4px">${kidCred.emailed ? '📧 We also emailed this login to you.' : 'Write this down or print it. We could not email it to you this time.'}</p><button class="linkbtn" type="button" data-do="kprint" data-id="${escA(k.id)}">Print login card</button></div>` : ''}`; };
   const kidsSec = `<div class="asec" id="kidsec"><h3>Children</h3>${savedNote && !famEdit ? `<p class="infonote" role="status" style="margin:0 0 12px">✓ ${esc(savedNote)}</p>` : ''}
     ${famEdit ? `<h4>${editing ? 'Edit ' + esc(editing.nick) : 'Add a child'}</h4>${kidForm(editing)}`
       : `${fam.kids.length ? fam.kids.map(kline).join('') : '<p class="note">No children yet.</p>'}<p class="note">Up to 3 children on every plan. Each child gets their own username and a simple password for Kid sign in, which can only practice: kids can't see this Account page or billing. Kids never need an email.</p>${fam.kids.length >= 3 ? `<p class="note">${KID_CAP.replace(' Every plan includes up to 3 children.', '')}</p>` : '<button class="ghost" type="button" data-do="add">Add a child</button>'}`}</div>`;
@@ -5899,12 +5909,15 @@ function renderAccount(){
       <p class="err" id="rrerr" role="alert"></p><div><button class="ghost" type="submit" id="rrbtn">Send invitation</button></div></form>` : ''}
   </div>`;
   const planSec = billing ? `<div class="asec"><h3>Plan and billing</h3>${planLine()}<p class="note">${planNote()}</p></div>` : '';
+  // Off for everyone; the only line a public school family sees (Nehal 2027-01-02: keep the public school setup simple).
+  const hsSec = `<div class="asec" id="hssec"><h3>Homeschooling</h3><label class="swl long"><input type="checkbox" role="switch" class="sw" id="hson" ${fam.hs ? 'checked' : ''}><i class="swt" aria-hidden="true"></i><span>Show homeschool tools</span></label>
+    <p class="note">${fam.hs ? 'You can print a practice record at the end of each child\'s page, and choose a different grade for a subject when you edit a child. If you turn this off, every subject goes back to the child\'s own grade. Results are kept.' : 'For families who teach at home: a printable practice record and a different grade for each subject.'}</p><p class="note" id="hsmsg" role="status"></p></div>`;
   const privSec = `<div class="asec"><h3>Privacy and data</h3><p class="note">See our <a href="/privacy" target="_blank" rel="noopener">privacy notice</a>. Questions: privacy@owlmarkapp.com.</p>
     <ul class="note" style="margin:8px 0 12px;padding-left:20px"><li><b>Download my data</b> saves a file with your account details, your children's profiles and their results. Nothing changes.</li><li><b>Withdraw consent</b> deletes every child profile and all practice results. Your account stays, and a paid plan keeps renewing until you cancel it.</li><li><b>Delete account</b> deletes your account, children and results for good and ends any paid plan. It cannot be undone.</li></ul><p class="note"><small>Each of the last two asks you to confirm twice before anything is deleted.</small></p>
     <div class="row-b"><a class="btn ghost small" href="/api/export">Download my data</a>${fam.consent ? '<button class="ghost" type="button" data-a="revoke">Withdraw consent</button>' : ''}<button class="ghost" type="button" data-a="account">Delete account</button></div>${askBox()}</div>`;
   if (famEdit || (kidCred && !kidCred.seen)) acctTab = 'kids';
   if (location.hash === '#account-pw') acctTab = 'signin';
-  const TABS = [['signin', 'Sign-in', pwSec + tourCard(true)], ['kids', 'Children', kidsSec], ['email', 'Weekly email', repSec], ...(billing ? [['plan', 'Plan and billing', planSec]] : []), ['privacy', 'Privacy and data', privSec + '<p><button class="ghost" type="button" data-a="logout">Sign out</button></p>']];
+  const TABS = [['signin', 'Sign-in', pwSec + tourCard(true)], ['kids', 'Children', kidsSec + hsSec], ['email', 'Weekly email', repSec], ...(billing ? [['plan', 'Plan and billing', planSec]] : []), ['privacy', 'Privacy and data', privSec + '<p><button class="ghost" type="button" data-a="logout">Sign out</button></p>']];
   if (!TABS.some(t => t[0] === acctTab)) acctTab = 'signin';
   el.innerHTML = `${famNote ? `<p class="err" role="alert" style="margin:0 0 12px">${esc(famNote)}</p>` : ''}<div class="tabs2" role="tablist" aria-label="Account sections">${TABS.map(t => `<a href="#account" role="tab" data-atab="${t[0]}" aria-selected="${t[0] === acctTab}"${t[0] === acctTab ? ' aria-current="page"' : ''}>${t[1]}</a>`).join('')}</div>${fbStrip(true)}${TABS.find(t => t[0] === acctTab)[2]}${fbStrip()}`;
   el.querySelectorAll('[data-atab]').forEach(a => a.onclick = e => { e.preventDefault(); acctTab = a.dataset.atab; famNote = '';
@@ -5912,6 +5925,7 @@ function renderAccount(){
   const ace = el.querySelector('#acemail'); if (ace) ace.textContent = fam.email;
   bindShow(el); bindKidForm(renderAccount); bindActions(el, renderAccount);
   const repon = document.getElementById('repon'), repmsg = document.getElementById('repmsg');
+  const hson = document.getElementById('hson'); if (hson) hson.onchange = async () => { const on = hson.checked; hson.disabled = true; try { await apiCall('/api/account/homeschool', 'POST', { on }); await loadFam(); const m = document.getElementById('hsmsg'); if (m) m.textContent = on ? 'Homeschool tools are on.' : 'Homeschool tools are off.'; const s = document.getElementById('hson'); if (s) s.focus({ preventScroll: true }); } catch(x){ hson.disabled = false; hson.checked = !on; document.getElementById('hsmsg').textContent = x.message; } };
   if (repon) repon.onchange = async () => { try { await apiCall('/api/account/report', 'POST', { on: repon.checked }); fam.report = { ...rp, on: repon.checked }; repmsg.textContent = repon.checked ? 'Weekly report on.' : 'Weekly report off. Invited people stop getting it too.'; } catch(x){ repon.checked = !repon.checked; repmsg.textContent = x.message; } };
   const reppv = document.getElementById('reppv'), repview = document.getElementById('repview');
   if (reppv) reppv.onclick = async () => {

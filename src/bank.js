@@ -7,6 +7,7 @@
 //          (a Math or Reading plan also covers science)
 // A family can open at most MAX_GRADES different grades in 30 days, so one plan cannot be used to copy every grade.
 import { planOf } from './billing.js';
+import { gradeFor } from './grades.js';
 import ix from './bank-index.json';
 
 const MAX_GRADES = 6, MAX_STATES = 8, DAY = 86400000, ORDER = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
@@ -24,7 +25,7 @@ async function noteUse(p, env, what, alert) {
 }
 async function tierFor(p, env, pre, grade, state, alert) {
   if (!p) return { tier: 'guest' };
-  const mine = (await env.DB.prepare('SELECT id, grade, state FROM kids WHERE parent_id = ?').bind(p.id).all()).results.filter(k => !p.kid_id || k.id === p.kid_id);
+  const mine = (await env.DB.prepare('SELECT id, grade, sg, state FROM kids WHERE parent_id = ?').bind(p.id).all()).results.filter(k => !p.kid_id || k.id === p.kid_id).map(k => ({ ...k, grade: gradeFor(k, SUBJECT[pre]) }));
   const kids = mine.filter(k => nearest(pre, k.grade) === grade);
   // The grade just below stays open as a free account's sample: reports of a child who moved up still link to its lessons.
   if (!kids.length) return { tier: mine.some(k => ORDER.indexOf(k.grade) === ORDER.indexOf(grade) + 1) ? 'free' : 'guest' };

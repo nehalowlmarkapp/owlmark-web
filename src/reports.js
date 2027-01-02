@@ -1,4 +1,5 @@
 import { planOf } from './billing.js';
+import { gradeFor } from './grades.js';
 import { subjFor, BANK_PRE } from './subject.js';
 // Weekly progress report email, sent on Sunday mornings to the parent and to up to 2 other adults
 // the parent adds (e.g. the other parent), after each of them confirms their address.
@@ -202,16 +203,17 @@ function insights(w) {
   return { hi: hi.slice(0, 3), next: next.slice(0, 3) };
 }
 
+const gradeLine = k => gname(k.grade) + [['math', 'Math'], ['read', 'Reading'], ['sci', 'Science']].filter(([s]) => gradeFor(k, s) !== k.grade).map(([s, n]) => ` · ${n}: ${gname(gradeFor(k, s))}`).join('');
 function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
   const t = Date.now(), f = d => new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }), range = `${f(mondayOf(t))} to ${f(t)}`;
   const txt = [], html = [];
   const box = (title, items, color) => `<td valign="top" style="border:1px solid ${C.line};border-radius:12px;padding:0;overflow:hidden"><div style="background:${color};color:#fff;font-size:12px;font-weight:bold;letter-spacing:1px;padding:7px 12px;border-radius:11px 11px 0 0">${title}</div><ul style="margin:8px 0;padding:0 12px 0 26px;font-size:13px">${items.map(i => `<li style="margin:4px 0">${escH(i)}</li>`).join('')}</ul></td>`;
   for (const w of kids) {
-    const name = w.kid.nick, head = `${name}, ${gname(w.kid.grade)}`, subs = Object.entries(w.subj);
+    const name = w.kid.nick, head = `${name}, ${gradeLine(w.kid)}`, subs = Object.entries(w.subj);
     const any = subs.some(([, x]) => x.sets || (w.paid && x.plan && x.plan.done));
     // Key facts strip
     const q = subs.reduce((s, [, x]) => s + x.n, 0), g = subs.reduce((s, [, x]) => s + x.goalGot, 0), days = new Set(subs.flatMap(([, x]) => x.byDay.map((d, i) => d.n ? i : -1)).filter(i => i >= 0)).size;
-    html.push(`<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0 4px;border-collapse:collapse;background:${C.teal};border-radius:12px"><tr><td style="padding:14px 16px;color:#fff"><div style="font-size:20px;font-weight:bold">${escH(name)}</div><div style="font-size:12px;opacity:.85">${gname(w.kid.grade)} · ${range}</div></td>
+    html.push(`<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:22px 0 4px;border-collapse:collapse;background:${C.teal};border-radius:12px"><tr><td style="padding:14px 16px;color:#fff"><div style="font-size:20px;font-weight:bold">${escH(name)}</div><div style="font-size:12px;opacity:.85">${gradeLine(w.kid)} · ${range}</div></td>
       <td align="right" style="padding:14px 16px;color:#fff;font-size:12px;line-height:1.5"><b style="font-size:18px;color:${C.sun}">${days}</b> ${days === 1 ? 'day' : 'days'} practiced<br><b>${q}</b> questions · <b>${pct(g, q)}%</b> right</td></tr></table>`);
     if (!any) {
       txt.push(`${head}\nNo practice this week. Even 10 minutes helps: the daily 10 minutes is a great way to start.`);
@@ -265,7 +267,7 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
 // One entry per child with everything the email shows. all = the family's results from the last 8 weeks.
 async function familyWeeks(env, p, t) {
   const nm = await skillNames(env);
-  const kids = (await env.DB.prepare('SELECT id, nick, grade, state, goal, pgoal FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results;
+  const kids = (await env.DB.prepare('SELECT id, nick, grade, sg, state, goal, pgoal FROM kids WHERE parent_id = ? ORDER BY created_at').bind(p.id).all()).results;
   // Plan-day progress the app saved this week (goal.wk), and whether a paid plan is on.
   const paid = (await planOf(p, env)).active;
   const sums = {};
@@ -283,7 +285,7 @@ async function familyWeeks(env, p, t) {
     // Science and social studies join the report only for a child who has practiced it in the last 8 weeks (most states and grades have no science test).
     const subj = Object.fromEntries([['Math', 'math'], ['Reading', 'read'], ['Science', 'sci'], ['Social Studies', 'soc'], ['Civics', 'civ']].filter(([S]) => (S !== 'Science' && S !== 'Social Studies' && S !== 'Civics') || mine.some(r => subjectOf(nm, r) === S)).map(([S, s]) => [S, { ...kidWeek(nm, k, mine.filter(r => subjectOf(nm, r) === S), t, old[k.id]), plan: by[s] }]));
     return { kid: k, subj, paid,
-    ready: paid ? readiness(nm, all.filter(r => r.kid_id === k.id && r.grade === k.grade), t) : null }; });
+    ready: paid ? readiness(nm, all.filter(r => r.kid_id === k.id && r.grade === gradeFor(k, r.subj)), t) : null }; });
   return { weeks, all };
 }
 
