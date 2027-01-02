@@ -29,8 +29,8 @@ R('dec', {
   ex2: { q: 'Read this: “The brave snail went up the green plant.” Where did the snail go?', steps: ['“Brave” has a silent e, so the a is long. “Snail” has the team ai.', 'The question asks where. Look for a place in the sentence.', 'You read “up the green plant.” The team ee makes the long sound in “green.”'], a: 'The snail went up the green plant.' } });
 R('snd', {
   big: 'You can take a word apart with your ears. Say “stop” without the first sound, and you get “top.” You can also put a sound back or change it. This helps you read and spell.',
-  ex: { q: 'How many sounds are in “frog”?', steps: ['Say it very slowly: f, r, o, g.', 'Put up one finger for each sound. You hear both the f and the r.', 'Count your fingers.'], a: '“Frog” has 4 sounds.' },
-  ex2: { q: 'Say “clap.” Now say it without the sound of l. What word is left?', steps: ['Say it slowly: c, l, a, p.', 'The sound of l is the second one. Leave it out.', 'Say the others: c, a, p.'], a: 'The word “cap” is left.' } });
+  ex: { q: 'How many sounds are in “frog”?', steps: ['Say it very slowly.', 'Put up one finger for each sound. You hear both the f and the r.', 'Count your fingers.'], a: '“Frog” has 4 sounds.' },
+  ex2: { q: 'Say “clap.” Now say it without the sound of l. What word is left?', steps: ['Say it slowly.', 'The sound of l is the second one. Leave it out.', 'Say the others: c, a, p.'], a: 'The word “cap” is left.' } });
 R('spell', {
   big: 'To spell a word, say it slowly and write letters for each sound. Some sounds need two letters, like the end of “duck.” Learn the patterns. Then you can spell many words.',
   ex: { q: 'How do you spell “sock”?', steps: ['Say it slowly. You hear three sounds: s, o, k.', 'The o is short. After a short vowel, the sound k at the end is written with c and k.', 'Write a letter or a team for each sound: s, o, ck.'], a: 'You spell it s-o-c-k: “sock.”' },

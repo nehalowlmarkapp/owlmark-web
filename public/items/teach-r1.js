@@ -25,7 +25,7 @@ T('rhyme', {
   bridge: 'In the poem, you listened to the end of the words. Do the same with the next words.',
   watch: [
     w('listen to the end', 'Which word rhymes with “pig”: “pin,” “wig” or “pat”?', 'Say “pig.” The end is “ig.” | “Pin” and “pat” start like “pig.” But their ends are different. | “Wig” ends with “ig,” too.', '“Wig” rhymes with “pig.”', 'Do not listen to the start. A rhyme is at the end.'),
-    w('make a rhyme', 'Make a new word that rhymes with “hen.” Start with the sound of t.', 'Say “hen” without the first sound: “en.” | Put t in front: t, en. | Now say it fast.', 'The new word is “ten.” It rhymes with “hen.”', '')],
+    w('make a rhyme', 'Make a new word that rhymes with “hen.” Start with the sound of t.', 'Say “hen” without the first sound. | Put the sound of t in front. | Now say it fast.', 'The new word is “ten.” It rhymes with “hen.”', '')],
   turn: [
     { q: 'Which word rhymes with “king”?', a: 'string', why: 'Say “king.” The end is “ing.”\nSay “string.” The end is “ing,” too.\nSo “string” rhymes with “king.”\nWhy? Words rhyme when they sound the same at the end.', wrong: [['kiss', 'It starts like “king.” Listen to the end.'], ['queen', 'A king and a queen go together. But do they sound the same?'], ['pink', 'Say the end slowly. Is it just like “king”?']] },
     { q: 'Which two words rhyme?', a: 'bug and rug', why: 'Say both words in each pair.\n“Bug” ends with “ug.” “Rug” ends with “ug,” too.\nSo “bug” and “rug” rhyme.\nWhy? The start can be different. The end must sound the same.', wrong: [['bug and bag', 'These words start the same. Listen to the vowel.'], ['cat and dog', 'These are two pets. But do they sound the same?'], ['sun and sit', 'These words start the same. Listen to the end.']] }],
@@ -59,8 +59,8 @@ T('vowels', {
   ans: '“Map” has the same vowel sound as “bat.” Both words have short a.',
   bridge: 'The table has one word for each short vowel. Use it again for the next words.',
   watch: [
-    w('which vowel is it?', 'Which vowel do you hear in the middle of “lip”?', 'Say it slowly: l, i, p. | Try the words in the table: “bat,” “ten,” “pig.” | “Lip” has the same middle as “pig.”', 'You hear short i in “lip.”', 'Short i and short e sound almost alike. Say “pig” and “ten” to hear which one it is.'),
-    w('change the vowel', 'Start with “cap.” Change the vowel to short u. Which word do you make?', '“Cap” is c, a, p. | Keep the c and the p. Put short u in the middle. | Now say c, u, p.', 'You make the word “cup.”', '')],
+    w('which vowel is it?', 'Which vowel do you hear in the middle of “lip”?', 'Say it slowly. | Try the words in the table: “bat,” “ten,” “pig.” | “Lip” has the same middle as “pig.”', 'You hear short i in “lip.”', 'Short i and short e sound almost alike. Say “pig” and “ten” to hear which one it is.'),
+    w('change the vowel', 'Start with “cap.” Change the vowel to short u. Which word do you make?', 'Say “cap” slowly. Short a is in the middle. | Keep the first and the last sound. Put short u in the middle. | Now say it fast.', 'You make the word “cup.”', '')],
   turn: [
     { q: 'Which word has the same vowel sound as “box”?', a: 'log', why: 'Say “box” slowly. You hear short o in the middle.\nSay “log.” You hear short o again.\nSo the word is “log.”\nWhy? The vowel is the sound in the middle of these words.', wrong: [['bus', 'It starts like “box.” Listen to the middle.'], ['six', 'It ends like “box.” Listen to the middle.'], ['leg', 'It is close to the right word. Listen to the middle.']] },
     { q: 'Which word has short e, as in “ten”?', a: 'web', why: 'Say “ten.” You hear short e in the middle.\nSay “web.” You hear short e again.\nSo the word is “web.”\nWhy? Words can have the same vowel and different letters around it.', wrong: [['tin', 'It is almost like “ten.” Listen to the middle.'], ['wag', 'It starts like the right word. Which vowel is in it?'], ['tub', 'It starts like “ten.” Listen to the middle.']] }],
@@ -163,7 +163,7 @@ T('longv', {
   ans: 'In each row, the silent e makes a new word. The vowel goes from short to long.',
   bridge: 'In the table, an e at the end changed each word. Now you put the e there yourself.',
   watch: [
-    w('read a word with a silent e', 'Read the word “vine.” How do you say the i?', 'Look at the end. There is an e. It is silent. | The e makes the i say its name. | Put the sounds together: v, long i, n.', 'The i says its name in “vine.” A vine is a plant that climbs.', 'Do not say the e at the end. It is quiet.'),
+    w('read a word with a silent e', 'Read the word “vine.” How do you say the i?', 'Look at the end. There is an e. It is silent. | The e makes the i say its name. | Put the sounds together, from left to right.', 'The i says its name in “vine.” A vine is a plant that climbs.', 'Do not say the e at the end. It is quiet.'),
     w('two words, one sentence', 'Which word fits? “I ___ my lunch, and I was not hungry anymore.” Is it “at” or “ate”?', 'Read “at.” It has short a. | Read “ate.” The silent e makes the a say its name. | “Ate” is the word for a meal that is over.', '“I ate my lunch, and I was not hungry anymore.”', 'One small letter can change what a word means.')],
   turn: [
     { q: 'Which word has a silent e and a long o?', a: 'globe', why: 'Look for an e at the end: “globe,” “whale.”\nNow look for the o. “Globe” has one.\nThe e makes the o say its name.\nSo the word is “globe.”\nWhy? A silent e makes the vowel before it long.', wrong: [['clock', 'It has an o. But is there an e at the end?'], ['whale', 'It has a silent e. Which vowel says its name?'], ['frost', 'It has an o. But is there an e at the end?']] },
@@ -194,15 +194,15 @@ T('dec', {
   ask: 'How do you read the word “squid”?',
   fig: t(['Do this', 'With “squid”'], ['Look for a team.', 'The q and the u are a team.'], ['Say the sounds in order.', 's … qu … i … d'], ['Put them together.', 'squid']),
   cap: 'Read the three steps from the top to the bottom.',
-  steps: ['Look for a team. In the table, you see q and u. They are always together.', 'Say the sounds from left to right: s, qu, i, d.', 'Put them together fast: “squid.” Ask, “Do I know this word?” Yes, it lives in the sea.'],
-  ans: 'You find the team “qu,” say s, qu, i, d, and put the sounds together. The word is “squid.”',
+  steps: ['Look for a team. In the table, you see q and u. They are always together.', 'Say the sounds from left to right. The team q and u comes after the s.', 'Put them together fast: “squid.” Ask, “Do I know this word?” Yes, it lives in the sea.'],
+  ans: 'You find the team “qu,” say each sound, and put the sounds together. The word is “squid.”',
   bridge: 'You read one new word with a plan. Use the same plan for the next words.',
   watch: [
-    w('read every letter', 'Is this word “black” or “block”? b-l-o-ck', 'The start is the same in both words. | Look at the vowel. It is an o. | Say the sounds: b, l, o, ck.', 'The word is “block.”', 'Many words start the same way. So do not stop after the first letters.'),
-    w('a word with a silent e', 'Read the word “grape.” What is it?', 'There is an e at the end. So the a says its name. | Say the sounds: g, r, long a, p. | Put them together.', 'The word is “grape.” It is a small fruit.', '')],
+    w('read every letter', 'Is this word “black” or “block”? b-l-o-ck', 'The start is the same in both words. | Look at the vowel. It is an o. | Say each sound from left to right.', 'The word is “block.”', 'Many words start the same way. So do not stop after the first letters.'),
+    w('a word with a silent e', 'Read the word “grape.” What is it?', 'There is an e at the end. So the a says its name. | Say each sound from left to right. | Put them together.', 'The word is “grape.” It is a small fruit.', '')],
   turn: [
-    { q: 'Read this word: “brush.” Which picture shows one?', a: '🪥', why: 'Say the sounds: b, r, u, sh.\nPut them together: “brush.”\nYou can brush your teeth with it.\nSo it is the picture of the toothbrush.\nWhy? You read every letter, not just the first one.', wrong: [['🍞', 'This is bread. It starts with b-r, too. Read the rest.'], ['🌉', 'This is a bridge. It starts with b-r, too. Read the rest.'], ['🐻', 'This is a bear. Look at the second letter.']] },
-    { q: 'Read this word: “coach.” Which word rhymes with it?', a: 'roach', why: 'Look for the teams: “oa” and “ch.”\nSay the sounds: c, long o, ch.\nThe word is “coach.”\n“Roach” ends the same way. So it rhymes.\nWhy? When you read the teams first, the word is easy.', wrong: [['coat', 'It starts like “coach.” Read the end.'], ['catch', 'It ends with c-h. But look at the vowel.'], ['rock', 'Read “coach” again. The o says its name.']] }],
+    { q: 'Read this word: “brush.” Which picture shows one?', a: '🪥', why: 'Say each sound from left to right.\nPut them together: “brush.”\nYou can brush your teeth with it.\nSo it is the picture of the toothbrush.\nWhy? You read every letter, not just the first one.', wrong: [['🍞', 'This is bread. It starts with b-r, too. Read the rest.'], ['🌉', 'This is a bridge. It starts with b-r, too. Read the rest.'], ['🐻', 'This is a bear. Look at the second letter.']] },
+    { q: 'Read this word: “coach.” Which word rhymes with it?', a: 'roach', why: 'Look for the teams: “oa” and “ch.”\nSay each sound from left to right.\nThe word is “coach.”\n“Roach” ends the same way. So it rhymes.\nWhy? When you read the teams first, the word is easy.', wrong: [['coat', 'It starts like “coach.” Read the end.'], ['catch', 'It ends with c-h. But look at the vowel.'], ['rock', 'Read “coach” again. The o says its name.']] }],
   lead: 'Next, you read a whole sentence and answer a question.', tip: 'Look for letter teams first. Then go from left to right.' },
 { title: 'Read a sentence by yourself', emoji: '🐢', pic: null, re: 'Read by yourself|Read this|sentence|Read the list',
   about: 'Reading is more than saying the words. Your child reads a short sentence or two, asks who, what, where or why, and finds the answer in the words.',
@@ -225,19 +225,19 @@ T('dec', {
 T('snd', {
   title: 'How many sounds are there?', emoji: '🖐️', pic: null,
   about: 'A word is made of sounds. “Fox” and “chop” look and sound different, and letters and sounds do not always match. Your child learns to say a word slowly and to put up one finger for each sound.',
-  hook: 'Say “bus” very slowly: b, u, s. Put up one finger for each sound. That is three fingers! Now try “chop”: ch, o, p. It has four letters, but only three sounds.',
+  hook: 'Say “bus” very slowly. Put up one finger for each sound. That is three fingers! Now try “chop.” It has four letters, but only three sounds.',
   ask: 'How many sounds are in each word?',
   fig: t(['Word', 'Say it slowly'], ['bus', 'b … u … s'], ['chop', 'ch … o … p'], ['plum', 'p … l … u … m']),
   cap: 'Say each word slowly. Put up one finger for each sound.',
-  steps: ['Say “bus”: b, u, s. That is 3 sounds.', 'Say “chop.” The letters c and h make one sound. So it is ch, o, p. That is 3 sounds.', 'Say “plum”: p, l, u, m. You hear both p and l. That is 4 sounds.'],
+  steps: ['Say “bus” slowly. That is 3 sounds.', 'Say “chop.” The letters c and h make one sound. That is 3 sounds.', 'Say “plum” slowly. You hear both p and l. That is 4 sounds.'],
   ans: '“Bus” has 3 sounds, “chop” has 3 sounds, and “plum” has 4 sounds.',
   bridge: 'Letters and sounds are not the same. “Chop” shows it. Count some more sounds now.',
   watch: [
-    w('two letters, one sound', 'How many sounds are in “thick”?', 'The letters t and h make one sound: th. | Then you hear i. | The letters c and k make one sound: ck.', '“Thick” has 3 sounds: th, i, ck. It has five letters!', 'Count with your ears and fingers. Do not count the letters.'),
-    w('two sounds side by side', 'How many sounds are in “spot”?', 'Say it very slowly: s, p, o, t. | You hear s, and then you hear p. They are two sounds. | Count your fingers.', '“Spot” has 4 sounds.', 'The letters s and p are not a team. You hear both of them.')],
+    w('two letters, one sound', 'How many sounds are in “thick”?', 'The letters t and h make one sound. | Then you hear a short i. | The letters c and k make one sound.', '“Thick” has 3 sounds. It has five letters!', 'Count with your ears and fingers. Do not count the letters.'),
+    w('two sounds side by side', 'How many sounds are in “spot”?', 'Say it very slowly. | You hear s, and then you hear p. They are two sounds. | Count your fingers.', '“Spot” has 4 sounds.', 'The letters s and p are not a team. You hear both of them.')],
   turn: [
-    { q: 'How many sounds are in “wish”?', a: '3', why: 'Say it slowly: w, i, sh.\nThe letters s and h make one sound.\nPut up your fingers: 3.\nSo “wish” has 3 sounds.\nWhy? Two letters can make one sound.', wrong: [['4', 'It has four letters. But which two work as a team?'], ['2', 'Say it again, very slowly. You missed a sound.'], ['5', 'That is too many. Put up one finger for each sound.']] },
-    { q: 'Which word has 4 sounds?', a: 'flag', why: 'Say each word slowly.\n“Flag” is f, l, a, g. That is 4 sounds.\nThe other words have 3.\nSo the word is “flag.”\nWhy? You hear both the f and the l at the start.', wrong: [['shut', 'The letters s and h make one sound. Count again.'], ['rock', 'The letters c and k make one sound. Count again.'], ['bath', 'The letters t and h make one sound. Count again.']] }],
+    { q: 'How many sounds are in “wish”?', a: '3', why: 'Say it slowly.\nThe letters s and h make one sound.\nPut up your fingers: 3.\nSo “wish” has 3 sounds.\nWhy? Two letters can make one sound.', wrong: [['4', 'It has four letters. But which two work as a team?'], ['2', 'Say it again, very slowly. You missed a sound.'], ['5', 'That is too many. Put up one finger for each sound.']] },
+    { q: 'Which word has 4 sounds?', a: 'flag', why: 'Say each word slowly.\n“Flag” has 4 sounds.\nThe other words have 3.\nSo the word is “flag.”\nWhy? You hear both the f and the l at the start.', wrong: [['shut', 'The letters s and h make one sound. Count again.'], ['rock', 'The letters c and k make one sound. Count again.'], ['bath', 'The letters t and h make one sound. Count again.']] }],
   lead: 'Next, you take a sound away or change it.', tip: 'One finger for each sound. Two letters can be one sound.' },
 { title: 'Take a sound away, or change it', emoji: '🔁', pic: null, re: 'without|take away|Take away|Change|change|left|new word|Start with|IN the middle|last to the first|empty spot',
   about: 'When one sound changes, a new word can appear: “mug” turns into “bug.” Your child learns to take a sound away, to change one, and to keep all the other sounds the same.',
@@ -249,10 +249,10 @@ T('snd', {
   ans: 'You get “bug,” “ring” and “pain.” Only one sound is different. All the other sounds stay the same.',
   bridge: 'In the table, only one sound was different each time. Do the same with these words.',
   watch: [
-    w('take the first sound away', 'Say “sled.” Now say it without the first sound. What is left?', 'Say it slowly: s, l, e, d. | The first sound is s. Take it away. | Say the rest: l, e, d.', '“Led” is left.', 'Take away only one sound. The l must stay.'),
-    w('change the last sound', 'Say “bun.” Change the last sound to s. What word do you get?', 'Say it slowly: b, u, n. | The last sound is n. Put s there. | Say it: b, u, s.', 'You get the word “bus.”', '')],
+    w('take the first sound away', 'Say “sled.” Now say it without the first sound. What is left?', 'Say it slowly. | The first sound is s. Take it away. | Say all the other sounds.', '“Led” is left.', 'Take away only one sound. The l must stay.'),
+    w('change the last sound', 'Say “bun.” Change the last sound to s. What word do you get?', 'Say it slowly. | The last sound is the sound of n. Put the sound of s there. | Say it fast.', 'You get the word “bus.”', '')],
   turn: [
-    { q: 'Say “drip.” Now say it without the first sound. What is left?', a: 'rip', why: 'Say it slowly: d, r, i, p.\nThe first sound is d. Take it away.\nNow you say r, i, p.\nSo “rip” is left.\nWhy? The other sounds stay the same.', wrong: [['dip', 'The d is still there. Take the first sound away.'], ['drop', 'You changed the vowel. Just take one sound away.'], ['trip', 'You changed the first sound. Take it away.']] },
+    { q: 'Say “drip.” Now say it without the first sound. What is left?', a: 'rip', why: 'Say it slowly.\nThe first sound is d. Take it away.\nSay all the other sounds.\nSo “rip” is left.\nWhy? The other sounds stay the same.', wrong: [['dip', 'The d is still there. Take the first sound away.'], ['drop', 'You changed the vowel. Just take one sound away.'], ['trip', 'You changed the first sound. Take it away.']] },
     { q: 'Say “hill.” Change the first sound to the first sound in “pen.” What do you get?', a: 'pill', why: '“Pen” starts with p.\nTake h away from “hill,” and put p there.\nNow you say “pill.”\nSo you get “pill.”\nWhy? Only the first sound is new.', wrong: [['pull', 'The start is right. But the vowel must stay the same.'], ['bill', 'The end is right. What is the first sound in “pen”?'], ['hip', 'The first sound must change, not the last one.']] }],
   lead: 'Next, you write the words that you hear.', tip: 'Say the word slowly first. Then change only one sound.' });
 
@@ -260,19 +260,19 @@ T('snd', {
 T('spell', {
   title: 'Write a letter for each sound', emoji: '✏️', pic: null,
   about: 'To spell a word, your child says it slowly and writes a letter or a letter team for each sound. At the end of a short word, some sounds need two letters: “doll,” “miss,” “pack.”',
-  hook: 'You want to write “plant.” How do you do it? Say it slowly: p, l, a, n, t. Write one letter for each sound. Then read it back. Did you write what you said?',
+  hook: 'You want to write “plant.” How do you do it? Say it slowly. Write one letter for each sound. Then read it back. Did you write what you said?',
   ask: 'You hear the word “stack.” How do you write it?',
   fig: t(['You hear', 'It is the same as in'], ['the first sound', 'the start of “sun”'], ['the next sound', 'the start of “top”'], ['the vowel', 'the start of “ant”'], ['the last sound', 'the end of “duck”']),
   cap: 'Say “stack” slowly. Look at one row for each sound.',
-  steps: ['Say it slowly: s, t, a, ck. You hear four sounds.', 'Look at the table. Write the letters for the first three sounds: s, t, a.', 'The last sound is the end of “duck.” After a short vowel, you write it with two letters: c and k.'],
+  steps: ['Say it slowly. You hear four sounds.', 'Look at the table. Write the letters for the first three sounds: s, t, a.', 'The last sound is the end of “duck.” After a short vowel, you write it with two letters: c and k.'],
   ans: 'You write s-t-a-c-k: “stack.”',
   bridge: 'In “stack,” the last sound needed two letters. Look at more words like that.',
   watch: [
-    w('two letters at the end', 'How do you write “doll”?', 'Say it slowly: d, o, l. | The vowel is short, and the word ends with the sound l. | Then you write the l two times.', 'You write d-o-l-l: “doll.”', 'It is the same with f, s and z: “puff,” “miss,” “fizz.”'),
-    w('read it back', 'Ty hears “snap” and writes “sap.” What is missing?', 'Read what he wrote: s, a, p. | Now say “snap”: s, n, a, p. | The sound of n is not in his word.', 'The n is missing. Ty must write s-n-a-p.', 'Always read your word back. Then you can hear a mistake.')],
+    w('two letters at the end', 'How do you write “doll”?', 'Say it slowly. | The vowel is short, and the word ends with the sound l. | Then you write the l two times.', 'You write d-o-l-l: “doll.”', 'It is the same with f, s and z: “puff,” “miss,” “fizz.”'),
+    w('read it back', 'Ty hears “snap” and writes “sap.” What is missing?', 'Read what he wrote: “sap.” | Now say “snap” slowly. | The sound of n is not in his word.', 'The n is missing. Ty must write s-n-a-p.', 'Always read your word back. Then you can hear a mistake.')],
   turn: [
-    { q: 'How do you spell the thing that you carry on your back? It rhymes with “sack.”', a: 'pack', why: 'The word is “pack.” Say it slowly: p, a, ck.\nThe vowel is short, and the word ends with the sound k.\nSo you write c and k at the end.\nYou write p-a-c-k.\nWhy? After a short vowel, the sound k at the end is spelled “ck.”', wrong: [['pak', 'You hear k. But one letter is missing.'], ['pac', 'The c is not enough at the end.'], ['pake', 'Here the a says its name. Is the vowel long?']] },
-    { q: 'How do you spell the word for a green plant in your yard? You hear g, r, a, s.', a: 'grass', why: 'Say it slowly: g, r, a, s.\nThe vowel is short, and the word ends with s.\nThen you write the s two times.\nYou write g-r-a-s-s.\nWhy? The letters f, l, s and z are often doubled after a short vowel.', wrong: [['gras', 'You hear one s. But how many do you write?'], ['gass', 'Read it back. Which sound is missing?'], ['grasse', 'You do not need the last letter.']] }],
+    { q: 'How do you spell the thing that you carry on your back? It rhymes with “sack.”', a: 'pack', why: 'The word is “pack.” Say it slowly.\nThe vowel is short, and the word ends with the sound k.\nSo you write c and k at the end.\nYou write p-a-c-k.\nWhy? After a short vowel, the sound k at the end is spelled “ck.”', wrong: [['pak', 'You hear k. But one letter is missing.'], ['pac', 'The c is not enough at the end.'], ['pake', 'Here the a says its name. Is the vowel long?']] },
+    { q: 'How do you spell the word for a green plant in your yard? It rhymes with “glass.”', a: 'grass', why: 'Say it slowly.\nThe vowel is short, and the word ends with s.\nThen you write the s two times.\nYou write g-r-a-s-s.\nWhy? The letters f, l, s and z are often doubled after a short vowel.', wrong: [['gras', 'You hear one s. But how many do you write?'], ['gass', 'Read it back. Which sound is missing?'], ['grasse', 'You do not need the last letter.']] }],
   lead: 'Next, you write words with long vowels and other teams.', tip: 'Say it, write it, and read it back.' },
 { title: 'Letter teams in spelling', emoji: '🚗', pic: null, re: 'spelled wrong|spelled|___|missing|wrong|long|sentence|How do you spell|Which list|turns into|sound of k',
   about: 'Some sounds need a letter team or a silent letter: “day,” “car,” “hope,” “show.” Some words have to be learned by heart. Your child learns to pick the right team and to check how the word looks.',
@@ -287,7 +287,7 @@ T('spell', {
     w('find the wrong word', 'Which word is spelled wrong: “may,” “wai” or “say”?', 'All three words end with long a. | At the end of a word, long a is often written “ay.” | “Wai” has an i at the end.', '“Wai” is spelled wrong. You write “way.”', ''),
     w('a word to learn by heart', 'Ana writes, “I sed hello.” Which word is wrong?', 'Read each word. “Sed” looks strange. | It sounds right, but it is a word that you must know by heart. | You write it with a and i.', '“Sed” is wrong. You write s-a-i-d: “said.”', 'Some words do not look the way they sound.')],
   turn: [
-    { q: 'You hear the word “barn.” How do you spell it?', a: 'barn', why: 'Say it slowly: b, ar, n.\nThe team a and r makes the sound in the middle.\nSo you write b-a-r-n.\nWhy? The letters a and r make the sound in “car.”', wrong: [['born', 'Say “born.” Is it the same word?'], ['bran', 'The r is in the wrong place.'], ['ban', 'One letter is missing. Which sound do you hear before n?']] },
+    { q: 'You hear the word “barn.” How do you spell it?', a: 'barn', why: 'Say it slowly.\nThe team a and r makes the sound in the middle.\nSo you write b-a-r-n.\nWhy? The letters a and r make the sound in “car.”', wrong: [['born', 'Say “born.” Is it the same word?'], ['bran', 'The r is in the wrong place.'], ['ban', 'One letter is missing. Which sound do you hear before n?']] },
     { q: 'Which word is spelled right?', a: 'bride', why: 'The i says its name in this word.\nSo there must be a silent e at the very end.\nThe right way is “bride.”\nWhy? A silent e at the end makes the vowel long.', wrong: [['bried', 'The e is in the wrong place.'], ['bridd', 'Two d’s come after a short vowel.'], ['bryde', 'It sounds right. But look at the vowel.']] }],
   lead: 'Next, you learn words by heart.', tip: 'Ask, “Which team makes this sound?” Then look at the word.' });
 
