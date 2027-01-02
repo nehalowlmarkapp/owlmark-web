@@ -225,7 +225,7 @@ T('snd', {
 T('spell', {
   title: 'Say it slowly and write it', emoji: '☀️', pic: null,
   about: 'To spell a short word, your child says it slowly and writes one letter for each sound. The vowel in the middle is the letter that children forget most often.',
-  hook: 'You want to write “sun.” Say it slowly. You hear three sounds. Write one letter for each sound: s, u, n. You did it!',
+  hook: 'You want to write “sun.” Say it slowly. You hear three sounds. Write one letter for each sound. You did it!',
   ask: 'Which letter is missing in each word?',
   fig: t(['Picture', 'Word'], ['☀️', 's _ n'], ['🐜', '_ n t'], ['🦊', 'f o _']),
   cap: 'Say the name of each picture slowly. Which letter is missing?',

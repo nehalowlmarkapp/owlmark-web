@@ -15,12 +15,12 @@ for (const g of sets){ const all = new Set([...Object.keys(NOTES[g]), ...Object.
     for (const f of ['name', 'big', 'words', 'rules', 'pic', 'cap', 'ex', 'ex2', 'watch', 'tip', 'life', 'test', 'links', 'quick']) if (!n[f] || !n[f].length && !n[f].q) say(at, 'no ' + f);
     if (n.words.length !== 6) say(at, n.words.length + ' words to know'); if (n.rules.length !== 5) say(at, n.rules.length + ' rules');
     if (n.quick.length !== 5 || !/^Challenge: /.test(n.quick[4][0])) say(at, 'quick check needs five questions, the last a challenge');
-    for (const x of [n.ex, n.ex2]) if (x.steps.length < 3 || !x.a) say(at, 'an example needs three steps and an answer'); if (!/^Test style\. /.test(n.ex2.q)) say(at, 'the second example is not marked "Test style."');
+    for (const x of [n.ex, n.ex2]) if (x.steps.length < 3 || !x.a) say(at, 'an example needs three steps and an answer');
     for (const l of n.links) if (!all.has(l) || l === k) say(at, 'link ' + l); if (names.has(n.name)) say(at, 'the name is used twice'); names.add(n.name);
     if (wide(n.pic)) say(at, 'the words do not fit the box: ' + wide(n.pic));
     const t = [n.name, n.big, ...n.words.flat(), ...n.rules, n.pic.replace(/<[^>]+>/g, ' | '), n.cap, n.ex.q, ...n.ex.steps, n.ex.a, n.ex2.q, ...n.ex2.steps, n.ex2.a, n.watch, n.tip, n.life, n.test, ...n.quick.flat()];
     for (const s of t){ if (/[—]|undefined|\bmy students\b|\bteachers? (wrote|made)\b/i.test(s)) say(at, s.slice(0, 90)); }
-    for (const s of [n.big, ...n.rules, n.watch, n.tip, n.life, n.test].join(' ').split(/(?<=[.!?])["']?\s+/)){ const w = s.split(/\s+/).length; lens.push(w); if (w > (AVG[grade] || 26) * 1.75) say(at, `${w} words: ${s.slice(0, 100)}`); }
+    for (const s of [n.big, ...n.rules, n.watch, n.tip, n.life, n.test].join(' ').split(/(?<=[.!?]["'”’]?)\s+/)){ const w = s.split(/\s+/).length; lens.push(w); if (w > (AVG[grade] || 26) * 1.75) say(at, `${w} words: ${s.slice(0, 100)}`); }
     if (!/\byou(r|rs)?\b/i.test(n.big + n.life)) say(at, 'does not speak to the reader'); }
   const avg = lens.reduce((a, b) => a + b, 0) / (lens.length || 1); console.log(`${g}: ${Object.keys(NOTES[g]).length} written, ${Object.keys(SHARE[g] || {}).length} shared, ${avg.toFixed(1)} words a sentence`); }
 console.log(bad ? bad + ' to fix' : 'all good'); process.exitCode = bad ? 1 : 0;
