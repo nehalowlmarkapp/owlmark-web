@@ -231,9 +231,9 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
       if (w.paid && (w.kid.pgoal & 4)) x.goals.push([x.dailyDays >= 5, `daily 10 min ${Math.min(x.dailyDays, 5)}/5 days`]);
       if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need) x.goals.push([x.plan.done >= x.plan.need, `plan ${Math.min(x.plan.done, x.plan.need)}/${x.plan.need} days`]);
       if (w.paid && (w.kid.pgoal & 2)) x.goals.push([x.weeklyDone, 'weekly practice test']);
-      if (w.paid && (w.kid.pgoal & 8)) x.goals.push([x.fullMon, `full-length test in ${x.mon}`]);
       if (w.paid && (w.kid.pgoal & 16) && x.weak != null) x.goals.push([!!x.weak, 'one weak skill improved']);
       if (w.paid && (w.kid.pgoal & 32)) x.goals.push([x.fresh, 'one new skill mastered']);
+      if (w.paid && (w.kid.pgoal & 8)) x.goals.push([x.fullMon, `full-length test in ${x.mon}`]);
       if (w.kid.goal) x.goals.push([x.goalGot >= w.kid.goal, `${Math.min(x.goalGot, w.kid.goal)}/${w.kid.goal} correct`]); }
     const ins = insights(w);
     html.push(T(`<tr>${box('HIGHLIGHTS THIS WEEK', ins.hi, '#f39c12')}</tr><tr><td style="height:8px"></td></tr><tr>${box('GOALS FOR NEXT WEEK', ins.next.length ? ins.next : ['Keep the same rhythm: a few short days in each subject.'], C.blue)}</tr>`, 'margin:12px 0 4px'));
@@ -245,9 +245,9 @@ function reportEmail(kids, footerText, footerHtml, mailWrap, button) {
       if (x.dailyDays) lines.push(`Daily 10 minutes: ${x.dailyDays} day${x.dailyDays === 1 ? '' : 's'}${x.streak > 1 ? `, ${x.streak}-day streak` : ''}`);
       if (w.paid && (w.kid.pgoal & 1) && x.plan && x.plan.need) lines.push(`Weekly plan: ${Math.min(x.plan.done, x.plan.need)} of ${x.plan.need} days`);
       if (w.paid && (w.kid.pgoal & 2)) lines.push(`Weekly practice test: ${x.weeklyDone ? 'done' : 'not taken yet'}`);
-      if (w.paid && (w.kid.pgoal & 8)) lines.push(`Full-length practice test in ${x.mon}: ${x.fullMon ? 'done' : 'not taken yet'}`);
       if (w.paid && (w.kid.pgoal & 16) && x.weak != null) lines.push(`One weak skill improved: ${x.weak ? 'done' : 'not yet'}`);
       if (w.paid && (w.kid.pgoal & 32)) lines.push(`One new skill mastered: ${x.fresh ? 'done' : 'not yet'}`);
+      if (w.paid && (w.kid.pgoal & 8)) lines.push(`Full-length practice test in ${x.mon}: ${x.fullMon ? 'done' : 'not taken yet'}`);
       if (w.kid.goal) lines.push(`Correct answers goal: ${Math.min(x.goalGot, w.kid.goal)} of ${w.kid.goal}`);
       const r = (w.ready || {})[subj]; if (r) lines.push(`Test readiness: ${r.lv}, ${r.p}% (Owlmark estimate, not an official score)`);
       parts.push(`${shown(subj)}\n- ${lines.join('\n- ')}`);
