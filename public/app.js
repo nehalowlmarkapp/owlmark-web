@@ -1975,7 +1975,9 @@ function clock(){
 }
 function speak(it, btn){
   // sayChoices: false keeps the child decoding the printed words on their own (phonics, word reading)
-  return readOut([it.say || it.stem, ...(it.sayChoices !== false ? (it.choices || []).map((c, j) => `${String.fromCharCode(65+j)}. ${c}`) : []), ...(gnum() <= 2 && /^(entry|write)$/.test(it.type) ? ['Type your answer in this box.'] : [])], btn); // the line above the box in K to 2, recorded in voice D
+  // K to 2 (Nehal, 2027-01-01: "This didn't read aloud options"): say so, or the silence looks like a fault. Both lines are recorded in voice D.
+  const own = gnum() <= 2 && it.sayChoices === false && (it.choices || []).length ? [it.choices.every(c => !/[\p{L}\p{N}]/u.test(c)) ? 'Now look at the answers.' : 'Now read the answers on your own.'] : [];
+  return readOut([it.say || it.stem, ...(it.sayChoices !== false ? (it.choices || []).map((c, j) => `${String.fromCharCode(65+j)}. ${c}`) : []), ...(gnum() <= 2 && /^(entry|write)$/.test(it.type) ? ['Type your answer in this box.'] : []), ...own], btn); // the line above the box in K to 2, recorded in voice D
 }
 
 // Typed answers in kindergarten to grade 2 (Nehal, 2026-12-31: a first grader was lost at the first one): a line above the box, a keyboard
