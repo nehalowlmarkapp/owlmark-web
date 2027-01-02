@@ -65,6 +65,9 @@ ${faq}
   const f = path.join(PUB, p.at.slice(1) + '.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html);
 }
 const STATES = require('./homeschool-states.cjs');
+// States that joined the federal scholarship tax credit for 2027 (irs.gov list of December 31, 2026).
+const FSTC = new Set('AL AK AR CO CT DC FL GA ID IN IA KS KY LA MI MS MO MT NE NV NH NJ NM NY NC ND OH OK PA SC SD TN TX UT VT VA WV WY'.split(' '));
+const fed = s => FSTC.has(s.code) ? `\n<p>${s.name} has also joined the new federal scholarship tax credit for 2027 (<a href="https://www.irs.gov/government-entities/federal-state-local-governments/federal-scholarship-tax-credit-fstc-participating-states">IRS list</a>). Scholarship groups will give out the money. Whether a homeschool can take part depends on state law (<a href="https://www.irs.gov/newsroom/treasury-irs-provide-guidance-for-the-education-freedom-tax-credit">IRS guidance</a>), so ask the group before you plan on it.</p>` : '';
 const INDEP = 'Owlmark is independent. It is not affiliated with or endorsed by any state education agency, scholarship organization or test publisher, and every practice question is original.';
 
 page({
@@ -146,7 +149,7 @@ ${table(['Choice', 'How Owlmark can help'], [
 <ul class="key">
 <li><b>A yearly test.</b> PEP students take a national test from the state’s approved list, or Florida’s statewide tests. In grades 3 to 8 that means the end-of-year tests. They cannot take the fall and winter FAST tests, or the Kindergarten to grade 2 tests (<a href="https://www.fldoe.org/schools/school-choice/k-12-scholarship-programs/ftc/annual-assessment-requirement.stml">Florida Department of Education</a>).</li>
 <li><b>Paying for Owlmark.</b> No scholarship program has reviewed or approved Owlmark. State law lets the money pay for curriculum and instructional materials, including digital ones (<a href="https://flsenate.gov/Laws/Statutes/2025/1002.395">section 1002.395</a>). Your scholarship organization reviews each purchase (<a href="https://www.fldoe.org/schools/school-choice/k-12-scholarship-programs/ftc/pep-faqs.stml">Florida Department of Education</a>), so please confirm with it before you pay.</li>
-</ul>
+</ul>${fed({ code: 'FL', name: 'Florida' })}
 <h2>What you get</h2>
 <ul class="key">
 <li><b>Lessons, then practice.</b> A short lesson on each skill, then 10 questions with every step explained.</li>
@@ -181,7 +184,7 @@ ${s.help.map(h => `<li>${h}</li>`).join('\n')}
 <li>Owlmark does not file forms, keep your legal records or count as a test or evaluation that the state asks for.</li>
 </ul>
 <h2>Scholarship and state money</h2>
-${s.money}
+${s.money}${fed(s)}
 <h2>What you get</h2>
 <ul class="key">
 <li><b>Lessons, then practice.</b> A short lesson on each skill, then 10 questions with every step explained.</li>
